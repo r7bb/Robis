@@ -1,4 +1,10 @@
-import { BOARD_SORTS, ISSUE_PRIORITIES, type IssuePriority } from '@robis/shared';
+import {
+  BOARD_SORTS,
+  type EstimateScale,
+  estimateValue,
+  ISSUE_PRIORITIES,
+  type IssuePriority,
+} from '@robis/shared';
 import type { Locale } from './i18n/locales.ts';
 import { translate } from './i18n/translate.ts';
 
@@ -22,6 +28,7 @@ type Sortable = {
   id: string;
   priority: IssuePriority;
   estimateMinutes?: number | null;
+  estimatePoints?: number | null;
   dueOn?: string | null;
   number: number;
   /** The customers who asked for it; absent for a card made offline. */
@@ -49,11 +56,12 @@ const asked = (card: Sortable) => card.customerIds?.length ?? 0;
 
 const COMPARE: Record<
   Exclude<BoardSort, 'manual'>,
-  (a: Sortable, b: Sortable, holding: Holding) => number
+  (a: Sortable, b: Sortable, holding: Holding, scale: EstimateScale) => number
 > = {
   priority: byPriority,
-  // The biggest first; with no estimate, last.
-  estimate: (a, b) => (b.estimateMinutes ?? -1) - (a.estimateMinutes ?? -1),
+  // The biggest first, on the board's own scale; with no estimate, last.
+  estimate: (a, b, _holding, scale) =>
+    (estimateValue(b, scale) ?? -1) - (estimateValue(a, scale) ?? -1),
   // The soonest first; with no due day, last.
   due: (a, b) => (a.dueOn ?? '9999-12-31').localeCompare(b.dueOn ?? '9999-12-31'),
   newest: (a, b) => b.number - a.number,
@@ -69,8 +77,10 @@ export function sortCards<T extends Sortable>(
   cards: readonly T[],
   sort: BoardSort,
   holding: Holding = NOTHING_HELD,
+  /** How the board estimates: the estimate order reads minutes or points by it. */
+  scale: EstimateScale = 'time',
 ): T[] {
   if (sort === 'manual') return [...cards];
   const compare = COMPARE[sort];
-  return [...cards].sort((a, b) => compare(a, b, holding));
+  return [...cards].sort((a, b) => compare(a, b, holding, scale));
 }

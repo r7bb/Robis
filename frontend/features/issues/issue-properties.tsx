@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { AgentBadge } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useProjectEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { may } from '../../lib/permissions.ts';
 import { priorityLabel } from '../../lib/priority-names.ts';
@@ -28,6 +29,7 @@ import { SaveAsTemplate } from '../templates/save-as-template.tsx';
 import { AssignMeKey, PriorityKey } from './assign-me-key.tsx';
 import { DueAndWaiting } from './due-and-waiting.tsx';
 import { EstimateField } from './estimate-field.tsx';
+import { EstimatePointsField } from './estimate-points-field.tsx';
 import { ParentPicker } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
 import { VALUE_CELL, VALUE_SELECT } from './property-look.ts';
@@ -40,7 +42,7 @@ type Patch = BodyOf<(typeof contracts)['issues.update']>;
 /**
  * An issue's properties as a rail of rows, a name on the left and its value
  * on the right, each changed where it stands: status, priority, who has it,
- * when it is due, how long it should take, its cycle, milestone, release, parent and
+ * when it is due, how long or how big it should be (as its board estimates), its cycle, milestone, release, parent and
  * labels, then a reminder and saving it as a template. Beside the issue on
  * a wide page; above its description on a phone and in the peek, two rows
  * to a line where there is room for them.
@@ -68,6 +70,8 @@ export function IssueProperties({
 }) {
   const { t, locale } = useT();
   const canEdit = may(role, 'editIssue');
+  // Time, points or sizes, as its board estimates; the other is kept, not shown.
+  const scale = useProjectEstimateScale(workspaceId, issue.projectId);
   const delegate = issue.delegateId
     ? (members?.find((m) => m.userId === issue.delegateId)?.name ?? t('issue.removedAgent'))
     : null;
@@ -159,11 +163,20 @@ export function IssueProperties({
       </Row>
 
       <Row label={t('issue.prop.estimate')}>
-        <EstimateField
-          estimateMinutes={issue.estimateMinutes}
-          canEdit={canEdit}
-          onChange={(estimateMinutes) => onPatch({ estimateMinutes })}
-        />
+        {scale === 'time' ? (
+          <EstimateField
+            estimateMinutes={issue.estimateMinutes}
+            canEdit={canEdit}
+            onChange={(estimateMinutes) => onPatch({ estimateMinutes })}
+          />
+        ) : (
+          <EstimatePointsField
+            scale={scale}
+            estimatePoints={issue.estimatePoints}
+            canEdit={canEdit}
+            onChange={(estimatePoints) => onPatch({ estimatePoints })}
+          />
+        )}
       </Row>
 
       <Row label={t('issue.prop.cycle')}>

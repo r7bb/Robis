@@ -1,5 +1,6 @@
 import {
   DOCUMENT_KINDS,
+  type EstimateScale,
   FAVOURITE_KINDS,
   INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
@@ -868,6 +869,12 @@ export const projects = pgTable(
      * from here at the earliest, so turning it on never closes at once.
      */
     autoCloseSince: timestamp('auto_close_since', { withTimezone: true }),
+    /**
+     * How the board estimates (`estimate-scale.ts`): in time (an issue's
+     * minutes), points or sizes (both its points). Switching keeps every
+     * issue's minutes and points; the board shows, sums and sorts by its own.
+     */
+    estimateScale: text('estimate_scale').$type<EstimateScale>().notNull().default('time'),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -891,6 +898,8 @@ export const projects = pgTable(
       'projects_auto_close_since_set',
       sql`${t.autoCloseAfterDays} is null or ${t.autoCloseSince} is not null`,
     ),
+    // The scales ESTIMATE_SCALES offers.
+    check('projects_estimate_scale', sql`${t.estimateScale} in ('time', 'points', 'sizes')`),
   ],
 );
 
@@ -1034,6 +1043,10 @@ export const issues = pgTable(
     /** How long it is expected to take, in minutes: set against the time
      * logged on it. Null for no estimate. */
     estimateMinutes: integer('estimate_minutes'),
+    /** Its estimate in points, for a board estimating in points or sizes (a
+     * size is kept as its points, `ESTIMATE_SIZES`). Null for none; kept
+     * beside the minutes whatever the board uses, so nothing is lost. */
+    estimatePoints: smallint('estimate_points'),
     /** The issue this is a part of (C1): one in the same project, never
      * itself or its own descendant. Deleting the parent leaves its
      * sub-issues standing on their own. */
@@ -1133,6 +1146,11 @@ export const issues = pgTable(
     check(
       'issues_estimate_range',
       sql`${t.estimateMinutes} is null or ${t.estimateMinutes} between 1 and 30000`,
+    ),
+    // The points ESTIMATE_POINTS offers.
+    check(
+      'issues_estimate_points',
+      sql`${t.estimatePoints} is null or ${t.estimatePoints} in (1, 2, 3, 5, 8, 13)`,
     ),
     check(
       'issues_triage_unplanned',

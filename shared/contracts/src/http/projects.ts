@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CYCLES_AHEAD_DEFAULT } from '../auto-cycles.ts';
+import { ESTIMATE_SCALES } from '../estimate-scale.ts';
 import { createProjectSchema, updateProjectSchema, uuid, wipLimitsSchema } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -45,6 +46,8 @@ const project = z.object({
   autoCloseAfterDays: z.number().int().nullable().default(null),
   /** Whether auto-close takes issues already untouched that long, not only from when it was turned on. */
   autoCloseOlderToo: z.boolean().default(false),
+  /** How the board estimates its issues: in time, points or sizes. */
+  estimateScale: z.enum(ESTIMATE_SCALES).default('time'),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -77,6 +80,7 @@ export const projectContracts = {
             cycleTimeZone: true,
             autoCloseAfterDays: true,
             autoCloseOlderToo: true,
+            estimateScale: true,
             createdAt: true,
           })
           .extend({
@@ -107,7 +111,7 @@ export const projectContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/projects/:projectId',
     summary:
-      'Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), or have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on).',
+      'Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on), or choose whether the board estimates in time, points or sizes (every issue keeps its minutes and points either way).',
     params: projectParams,
     body: updateProjectSchema,
     response: z.object({ project }),

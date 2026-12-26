@@ -39,6 +39,8 @@ export type LocalIssue = {
   dueOn?: string | null;
   /** Its estimate in minutes, and the time logged on it, as the server last said. */
   estimateMinutes?: number | null;
+  /** Its estimate in points, for a board estimating in points or sizes, as the server last said. */
+  estimatePoints?: number | null;
   loggedMinutes?: number;
   /** How many comments it has, as the server last said; absent for a card made offline. */
   commentCount?: number;

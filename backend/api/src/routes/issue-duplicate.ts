@@ -1,5 +1,5 @@
 import { type Database, issueLabels, issues, publishEvent } from '@robis/database';
-import { contracts, isUuid } from '@robis/shared';
+import { contracts, isEstimatePoints, isUuid } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -63,6 +63,8 @@ export async function issueDuplicateRoutes(app: FastifyInstance, opts: { db: Dat
             status: 'TODO',
             priority: source.priority,
             estimateMinutes: source.estimateMinutes,
+            // As the database keeps it: always one of the points offered.
+            estimatePoints: isEstimatePoints(source.estimatePoints) ? source.estimatePoints : null,
             parentId: source.parentId,
           },
         });

@@ -31,6 +31,7 @@ import {
   contracts,
   type DueFilter,
   type EstimateFilter,
+  type EstimateScale,
   isUuid,
   NO_ASSIGNEE,
   NO_CYCLE,
@@ -236,6 +237,7 @@ export async function fileIssue(
       triageEnteredAt: waits ? new Date() : null,
       dueOn: input.dueOn ?? null,
       estimateMinutes: input.estimateMinutes ?? null,
+      estimatePoints: input.estimatePoints ?? null,
       parentId: input.parentId ?? null,
       delegateId: delegateOf(user),
       position,
@@ -351,10 +353,16 @@ function dueCondition(due: DueFilter, today: string): SQL {
   return and(lt(issues.dueOn, today), notInArray(issues.status, [...CLOSED_STATUSES])) as SQL;
 }
 
-/** The estimate filter as a condition, as `matchesEstimate` reads it on the device. */
-function estimateCondition(estimate: EstimateFilter): SQL {
-  if (estimate === 'none') return isNull(issues.estimateMinutes);
-  if (estimate === 'set') return isNotNull(issues.estimateMinutes);
+/**
+ * The estimate filter as a condition, as `matchesEstimate` reads it on the
+ * device: on the board's own scale, minutes or points. Points are not time,
+ * so on a points or sizes board nothing is over its estimate.
+ */
+function estimateCondition(estimate: EstimateFilter, scale: EstimateScale): SQL {
+  const column = scale === 'time' ? issues.estimateMinutes : issues.estimatePoints;
+  if (estimate === 'none') return isNull(column);
+  if (estimate === 'set') return isNotNull(column);
+  if (scale !== 'time') return sql`false`;
   // Over it: more logged against the issue than it was estimated to take.
   return sql`${issues.estimateMinutes} < (
     select coalesce(sum(${timeEntries.minutes}), 0) from ${timeEntries}
@@ -369,6 +377,7 @@ function listFilters(
   projectId: string,
   query: BoardFilter,
   today: string = new Date().toISOString().slice(0, 10),
+  scale: EstimateScale = 'time',
 ): SQL[] {
   const filters: SQL[] = [
     eq(issues.projectId, projectId),
@@ -388,7 +397,7 @@ function listFilters(
   if (query.stuck) filters.push(stuckCondition());
   if (query.blocked) filters.push(blockedCondition(query.blocked));
   if (query.due) filters.push(dueCondition(query.due, today));
-  if (query.estimate) filters.push(estimateCondition(query.estimate));
+  if (query.estimate) filters.push(estimateCondition(query.estimate, scale));
   if (query.labelId) filters.push(labelCondition(db, workspaceId, query.labelId));
   if (query.customerId) filters.push(customerCondition(db, workspaceId, query.customerId));
   return filters;
@@ -499,7 +508,14 @@ export async function issueRoutes(
 
       const project = await loadProject(db, workspaceId, projectId);
 
-      const filters = listFilters(db, workspaceId, projectId, query, query.today);
+      const filters = listFilters(
+        db,
+        workspaceId,
+        projectId,
+        query,
+        query.today,
+        project.estimateScale,
+      );
 
       /*
        * Keyset paging: take rows strictly "after" the cursor in the sort
@@ -534,6 +550,7 @@ export async function issueRoutes(
           position: issues.position,
           dueOn: issues.dueOn,
           estimateMinutes: issues.estimateMinutes,
+          estimatePoints: issues.estimatePoints,
           parentId: issues.parentId,
           cycleId: issues.cycleId,
           milestoneId: issues.milestoneId,

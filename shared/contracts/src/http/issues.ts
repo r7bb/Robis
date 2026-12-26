@@ -42,6 +42,8 @@ const issue = z.object({
   dueOn: z.string().nullable(),
   /** How long it is expected to take, in minutes, or null for no estimate. */
   estimateMinutes: z.number().int().nullable().default(null),
+  /** Its estimate in points (1, 2, 3, 5, 8 or 13; a size is kept as its points), or null. */
+  estimatePoints: z.number().int().nullable().default(null),
   /** The issue it is part of, or null (C1). */
   parentId: uuid.nullable(),
   /** The cycle it is planned for, or null. */
@@ -147,6 +149,7 @@ export const issueContracts = {
             position: true,
             dueOn: true,
             estimateMinutes: true,
+            estimatePoints: true,
             parentId: true,
             cycleId: true,
             milestoneId: true,
@@ -234,7 +237,7 @@ export const issueContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/issues/:issueId',
     summary:
-      'Change an issue: its title, description, status, priority, assignee, place on the board, due day or parent.',
+      'Change an issue: its title, description, status, priority, assignee, place on the board, due day, estimate (minutes, or points 1, 2, 3, 5, 8 or 13; other points are refused with 400 on any board, and both are kept whatever the board shows) or parent.',
     params: issueParams,
     body: updateIssueSchema,
     response: z.object({ issue }),

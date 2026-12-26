@@ -22,6 +22,7 @@ export * from './domain.ts';
 export * from './due-filter.ts';
 export * from './durations.ts';
 export * from './estimate-filter.ts';
+export * from './estimate-scale.ts';
 export * from './events.ts';
 export * from './follow-ups.ts';
 export * from './hidden-marks.ts';

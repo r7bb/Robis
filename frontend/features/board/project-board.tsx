@@ -35,6 +35,7 @@ import {
   withField,
 } from '../../lib/board-filter.ts';
 import { type BoardSort, sortCards, sortFromParams, sortName } from '../../lib/board-sort.ts';
+import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { commentDraftBox } from '../../lib/kept-draft.ts';
 import { COMPOSE_PARAM, planHref } from '../../lib/links.ts';
@@ -181,12 +182,18 @@ export function ProjectBoard({
   };
   // Sorted, a column's order is the sort's, so cards are not dragged into place.
   const manual = sort === 'manual';
+  // Time, points or sizes: the estimate filter and order read the board's own.
+  const scale = useEstimateScale();
   const shown = sortCards(
     board.issues.filter((issue) =>
-      matchesFilter({ ...issue, blocked: blocked.blocked.has(issue.id) }, filter),
+      matchesFilter(
+        { ...issue, blocked: blocked.blocked.has(issue.id), estimateScale: scale },
+        filter,
+      ),
     ),
     sort,
     blocked.holdingUp,
+    scale,
   );
   const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
   // Done issues finished over two weeks ago wait behind "Show older" (done-fold.ts):

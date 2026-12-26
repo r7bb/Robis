@@ -1,4 +1,6 @@
 import {
+  type EstimateScale,
+  estimateValue,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
   type IssuePriority,
@@ -81,13 +83,19 @@ export type TableRow = {
   assigneeName: string | null;
   dueOn?: string | null;
   estimateMinutes?: number | null;
+  estimatePoints?: number | null;
   cycleId?: string | null;
 };
 
 type Value = string | number | null;
 
 /** What a row is sorted by in a column; null for an empty cell. */
-function cellValue(row: TableRow, column: TableColumn, cycleOrder: ReadonlyMap<string, number>) {
+function cellValue(
+  row: TableRow,
+  column: TableColumn,
+  cycleOrder: ReadonlyMap<string, number>,
+  scale: EstimateScale,
+) {
   const values: Record<TableColumn, () => Value> = {
     key: () => row.number,
     title: () => row.title,
@@ -95,7 +103,7 @@ function cellValue(row: TableRow, column: TableColumn, cycleOrder: ReadonlyMap<s
     priority: () => ISSUE_PRIORITIES.indexOf(row.priority),
     assignee: () => row.assigneeName ?? null,
     due: () => row.dueOn ?? null,
-    estimate: () => row.estimateMinutes ?? null,
+    estimate: () => estimateValue(row, scale),
     cycle: () => (row.cycleId ? (cycleOrder.get(row.cycleId) ?? null) : null),
   };
   return values[column]();
@@ -116,13 +124,15 @@ export function sortRows<T extends TableRow>(
   rows: readonly T[],
   sort: TableSort,
   cycleOrder: ReadonlyMap<string, number> = new Map(),
+  /** How the board estimates: its estimate column sorts by minutes or points. */
+  scale: EstimateScale = 'time',
 ): T[] {
   if (!sort) return [...rows];
   const { column, direction } = sort;
   const sign = direction === 'asc' ? 1 : -1;
   return [...rows].sort((a, b) => {
-    const left = cellValue(a, column, cycleOrder);
-    const right = cellValue(b, column, cycleOrder);
+    const left = cellValue(a, column, cycleOrder, scale);
+    const right = cellValue(b, column, cycleOrder, scale);
     if (left === null || right === null) return (left === null ? 1 : 0) - (right === null ? 1 : 0);
     return sign * compareValues(left, right);
   });

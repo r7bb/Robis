@@ -15,7 +15,8 @@ import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { TargetChip } from '../../components/ui/target-chip.tsx';
-import { type EstimateLine, estimateLine } from '../../lib/estimate.ts';
+import { cardEstimate, type EstimateLine } from '../../lib/estimate.ts';
+import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
 import { cardAwayLine } from '../../lib/time-off.ts';
@@ -53,6 +54,7 @@ export function CardFooter({
     labelIds?: readonly string[];
     dueOn?: string | null;
     estimateMinutes?: number | null;
+    estimatePoints?: number | null;
     loggedMinutes?: number;
     /** How many comments it has, as the server last said; absent for a card made offline. */
     commentCount?: number;
@@ -98,13 +100,15 @@ export function CardFooter({
   now?: Date | null;
 }) {
   const { t, locale } = useT();
+  const scale = useEstimateScale();
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
     return label ? [{ id, ...label }] : [];
   });
   const finished = isClosed(issue.status);
   const carried = carriedChip(issue.carriedOver ?? 0, finished, locale);
-  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes, locale);
+  // Logged against estimated on a time board; "3 pts" or "M" on a points or sizes board.
+  const time = cardEstimate(scale, issue, locale);
   const comments = issue.commentCount ?? 0;
   const customers = customerChip(issue.customerCount ?? 0, locale);
   const checklist = cardChecklist(issue);

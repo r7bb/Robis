@@ -15,7 +15,8 @@ import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { PriorityBadge, StatusBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
-import { estimateLine } from '../../lib/estimate.ts';
+import { cardEstimate } from '../../lib/estimate.ts';
+import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { groupEstimate } from './folded-groups.ts';
@@ -209,7 +210,8 @@ function GroupHeading({
   onFold: (key: string) => void;
 }) {
   const { locale } = useT();
-  const hours = groupEstimate(group.rows, locale);
+  const scale = useEstimateScale();
+  const hours = groupEstimate(group.rows, locale, scale);
   const Caret = open ? CaretDownIcon : CaretRightIcon;
   return (
     <button
@@ -457,7 +459,8 @@ function DueCell({ issue }: { issue: LocalIssue }) {
 
 function EstimateCell({ issue }: { issue: LocalIssue }) {
   const { locale } = useT();
-  const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes, locale);
+  const scale = useEstimateScale();
+  const time = cardEstimate(scale, issue, locale);
   return (
     <td
       title={time?.title}

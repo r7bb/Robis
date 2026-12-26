@@ -3,6 +3,10 @@
 import { useParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
 import { ProjectBoard } from '../../../../../../features/board/project-board.tsx';
+import {
+  EstimateScaleContext,
+  useProjectEstimateScale,
+} from '../../../../../../lib/estimate-scale.ts';
 import { useT } from '../../../../../../lib/i18n/locale-context.tsx';
 import { rememberBoard } from '../../../../../../lib/last-board.ts';
 import { useHydrated } from '../../../../../../lib/use-hydrated.ts';
@@ -21,18 +25,22 @@ export default function BoardPage() {
   const { workspaceId, projectId } = useParams<{ workspaceId: string; projectId: string }>();
   const hydrated = useHydrated();
   const { t } = useT();
+  // How this board estimates, for its cards, rows and sums.
+  const scale = useProjectEstimateScale(workspaceId, projectId);
 
   useEffect(() => rememberBoard(workspaceId, projectId), [workspaceId, projectId]);
 
   const loading = <p className="px-6 py-6 text-sm text-faint">{t('boards.loading')}</p>;
   return (
-    <Suspense fallback={loading}>
-      {/* Keyed, so another board starts clean rather than with this one's state. */}
-      {hydrated ? (
-        <ProjectBoard key={projectId} workspaceId={workspaceId} projectId={projectId} />
-      ) : (
-        loading
-      )}
-    </Suspense>
+    <EstimateScaleContext value={scale}>
+      <Suspense fallback={loading}>
+        {/* Keyed, so another board starts clean rather than with this one's state. */}
+        {hydrated ? (
+          <ProjectBoard key={projectId} workspaceId={workspaceId} projectId={projectId} />
+        ) : (
+          loading
+        )}
+      </Suspense>
+    </EstimateScaleContext>
   );
 }

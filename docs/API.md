@@ -1758,9 +1758,9 @@ One issue, with its labels, the issue it is part of, and its sub-issues.
 
 ### `PATCH /workspaces/{workspaceId}/issues/{issueId}`
 
-Change an issue: its title, description, status, priority, assignee, place on the board, due day or parent.
+Change an issue: its title, description, status, priority, assignee, place on the board, due day, estimate (minutes, or points 1, 2, 3, 5, 8 or 13; other points are refused with 400 on any board, and both are kept whatever the board shows) or parent.
 
-- Body: `title`, `description`, `status`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `parentId`, `cycleId`, `milestoneId`, `releaseId`
+- Body: `title`, `description`, `status`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `cycleId`, `milestoneId`, `releaseId`
 - Answers: 200
 - Name: `issues.update`
 
@@ -2804,9 +2804,9 @@ One project.
 
 ### `PATCH /workspaces/{workspaceId}/projects/{projectId}`
 
-Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), or have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on).
+Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on), or choose whether the board estimates in time, points or sizes (every issue keeps its minutes and points either way).
 
-- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`, `autoCloseOlderToo`
+- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`, `autoCloseOlderToo`, `estimateScale`
 - Answers: 200
 - Name: `projects.update`
 
@@ -2905,7 +2905,7 @@ A page of a project's issues, newest first, with a cursor for the next.
 
 File an issue; it takes the next number in its project.
 
-- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `parentId`, `position`, `triage`
+- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `position`, `triage`
 - Answers: 201
 - Name: `issues.create`
 

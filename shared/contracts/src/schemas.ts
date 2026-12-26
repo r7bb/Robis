@@ -13,6 +13,7 @@ import { DOCUMENT_KINDS, ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
 import { DUE_FILTERS } from './due-filter.ts';
 import { ESTIMATE_MINUTES_MAX } from './durations.ts';
 import { ESTIMATE_FILTERS } from './estimate-filter.ts';
+import { ESTIMATE_POINTS, ESTIMATE_SCALES } from './estimate-scale.ts';
 import {
   BROADCAST_ROOMS_MAX,
   CHANNEL_NAME_MAX_LENGTH,
@@ -268,6 +269,11 @@ export const updateProjectSchema = z
      * (true), or counts only from now (false). Only read while it is on.
      */
     autoCloseOlderToo: z.boolean(),
+    /**
+     * How the board estimates: in time, points or sizes. Switching keeps
+     * every issue's minutes and points as they are; the board shows its own.
+     */
+    estimateScale: z.enum(ESTIMATE_SCALES),
   })
   .partial();
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
@@ -283,6 +289,13 @@ export const dueDateSchema = z.iso.date().refine((day) => {
 
 /** An estimate in whole minutes, up to 500 hours. */
 const estimateSchema = z.number().int().min(1).max(ESTIMATE_MINUTES_MAX);
+
+/**
+ * An estimate in points, one of `ESTIMATE_POINTS` (a size is sent as the
+ * points it is kept as). Anything else is refused with a 400, whatever the
+ * board's scale; points on a board estimating in time are kept, not shown.
+ */
+const estimatePointsSchema = z.literal([...ESTIMATE_POINTS]);
 
 export const createIssueSchema = z.object({
   /**
@@ -300,6 +313,8 @@ export const createIssueSchema = z.object({
   assigneeId: uuid.nullable().optional(),
   dueOn: dueDateSchema.nullable().optional(),
   estimateMinutes: estimateSchema.nullable().optional(),
+  /** Its estimate in points (or a size, as its points), for a board that estimates so. */
+  estimatePoints: estimatePointsSchema.nullable().optional(),
   /** Filed as a sub-issue of this one, in the same project (C1). */
   parentId: uuid.nullable().optional(),
   /**
@@ -332,6 +347,8 @@ export const updateIssueSchema = z
     dueOn: dueDateSchema.nullable(),
     /** How long it is expected to take, in minutes, or null for none. */
     estimateMinutes: estimateSchema.nullable(),
+    /** Its estimate in points, 1, 2, 3, 5, 8 or 13 (a size as its points), or null for none. */
+    estimatePoints: estimatePointsSchema.nullable(),
     /** The issue it is part of, or null to stand alone (C1). */
     parentId: uuid.nullable(),
     /** The cycle it is planned for, one of its board's, or null for none. */

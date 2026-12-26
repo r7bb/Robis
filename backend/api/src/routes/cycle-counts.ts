@@ -28,4 +28,8 @@ export const CYCLE_COUNTS = {
   estimatedDoneMinutes: sql<number>`(coalesce(sum(${issues.estimateMinutes}) filter (where ${issues.status} = 'DONE'), 0))::int`,
   // Still open with no estimate: work the hours do not count yet.
   unestimatedOpen: sql<number>`(count(${issues.id}) filter (where ${issues.estimateMinutes} is null and ${issues.status} not in ${closedStatusList}))::int`,
+  // The same in points, for a board estimating in points or sizes.
+  estimatedPoints: sql<number>`(coalesce(sum(${issues.estimatePoints}) filter (where ${issues.status} <> 'CANCELED'), 0))::int`,
+  estimatedDonePoints: sql<number>`(coalesce(sum(${issues.estimatePoints}) filter (where ${issues.status} = 'DONE'), 0))::int`,
+  unpointedOpen: sql<number>`(count(${issues.id}) filter (where ${issues.estimatePoints} is null and ${issues.status} not in ${closedStatusList}))::int`,
 };

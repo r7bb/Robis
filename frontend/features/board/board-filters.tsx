@@ -19,6 +19,7 @@ import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } fr
 import { priorityLabel, statusLabel } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
 import { isFiltered, toggleMine, withField } from '../../lib/board-filter.ts';
+import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useMyId } from '../../lib/use-people.ts';
@@ -223,6 +224,8 @@ function useFilterFields(
   labels: readonly { id: string; name: string }[],
 ): FilterChoice[] {
   const { t, locale } = useT();
+  // Over the estimate means more time logged than estimated: only a time board has it.
+  const timed = useEstimateScale() === 'time';
   const members = useQuery({
     queryKey: ['members', workspaceId],
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
@@ -290,7 +293,10 @@ function useFilterFields(
       field: 'estimate',
       name: t('board.filter.estimate'),
       any: t('board.filter.anyEstimate'),
-      options: worded(ESTIMATE_OPTIONS, t),
+      options: worded(
+        ESTIMATE_OPTIONS.filter((option) => timed || option.value !== 'over'),
+        t,
+      ),
     },
     {
       field: 'stuck',
@@ -372,7 +378,7 @@ const DUE_OPTIONS: readonly KeyedOption[] = [
   { value: 'none', label: 'board.filter.noDue' },
 ];
 
-/** By estimate; over it means more time logged than it was estimated to take. */
+/** By estimate; over it means more time logged than it was estimated to take (time boards only). */
 const ESTIMATE_OPTIONS: readonly KeyedOption[] = [
   { value: 'set', label: 'board.filter.estimated' },
   { value: 'none', label: 'board.filter.noEstimate' },

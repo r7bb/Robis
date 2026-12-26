@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Estimate in points or sizes',
+    brief:
+      'A board can now estimate its issues in points (1, 2, 3, 5, 8, 13) or sizes (XS to XL) as well as in time. Cards, sums and the estimate filter and order follow the board’s choice, and switching keeps every estimate already given.',
+    summary:
+      'Estimates, among a board’s actions under More, is for whoever may change the board’s rules. Choose Time (as before), Points or Sizes. On a points board an issue’s estimate is a list of 1, 2, 3, 5, 8 and 13, and its card says “3 pts”; on a sizes board the list is XS, S, M, L and XL, and the card says “M”. Sizes add up as points (XS 1, S 2, M 3, L 5, XL 8), so the table’s group totals and the cycle line read “13 pts” and “5 of 13 points done” either way. The estimate filter and the estimate order, on the board and in the table, go by the board’s own: points there, minutes on a time board. Over its estimate is offered on time boards only, as points are not time. An issue keeps its minutes and its points whatever its board shows, so switching a board, or moving an issue to a board with another choice, loses nothing, and switching back brings the old estimates back. Workload, forecasts and the planner count hours, so they read estimates in time alone; the panel says so. A copy of an issue keeps its points. Insights shows a cycle’s points where its issues carry no time. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the sizes and their points, the points taken and refused, the scale read from what is stored, which estimate each board reads, sums, the estimate filter and both orders on each scale, what a card, a group and a cycle say in English and Spanish, and the picker’s choices. A new database test checks the setting (time by default, points, sizes, recorded in the trail, other values refused, a guest refused, nobody outside the workspace reaching it or another workspace’s board), points filed, changed, listed and cleared, points not offered refused with a 400 on time and sizes boards alike, both estimates kept through a switch, the list’s filter on the board’s own scale, a copy keeping its points, and an outsider refused; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Estimate in points or sizes',
+      where: 'A board: More, Estimates; an issue’s Estimate',
+      layers: [
+        'Screen: the Estimates panel (Time, Points or Sizes); the issue’s Estimate becomes a list of points or sizes on such a board; cards, the table’s estimate column and group totals, the cycle line, the estimate filter and order follow the board',
+        'API: estimateScale on PATCH /workspaces/:workspaceId/projects/:projectId and in the project answers; estimatePoints (1, 2, 3, 5, 8 or 13, others refused with 400) on issue create, update, get and list, filtered by the board’s own scale; estimatedPoints, estimatedDonePoints and unpointedOpen on cycles',
+        'Database: projects.estimate_scale (time, points or sizes; time by default) and issues.estimate_points (1, 2, 3, 5, 8 or 13), each with a check',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A board can wait on another board',
     brief:
       'A board can now wait on another board in the workspace, such as Website relaunch waiting on Brand refresh, and says so when the board it waits on looks late.',

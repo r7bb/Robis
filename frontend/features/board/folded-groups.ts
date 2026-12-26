@@ -1,8 +1,8 @@
 'use client';
 
-import { durationText } from '@robis/shared';
+import type { EstimateScale, Estimates } from '@robis/shared';
+import { estimateSum } from '../../lib/estimate.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
-import { translate } from '../../lib/i18n/translate.ts';
 import { useStoredList } from '../../lib/use-stored-list.ts';
 import type { RowGroup, TableGroup } from './table-group.ts';
 
@@ -41,15 +41,16 @@ export function openRows<T extends { id: string }>(
   );
 }
 
-/** "~6h" for a group whose rows carry estimates, in words for the title; null when none do. */
+/**
+ * "~6h" for a group whose rows carry estimates, or "13 pts" on a board
+ * estimating in points or sizes, in words for the title; null when none do.
+ */
 export function groupEstimate(
-  rows: readonly { estimateMinutes?: number | null }[],
+  rows: readonly Estimates[],
   locale: Locale = 'en',
+  scale: EstimateScale = 'time',
 ): { text: string; title: string } | null {
-  const total = rows.reduce((sum, row) => sum + (row.estimateMinutes ?? 0), 0);
-  if (total <= 0) return null;
-  const time = durationText(total);
-  return { text: `~${time}`, title: translate(locale, 'estimate.inAll', { time }) };
+  return estimateSum(rows, scale, locale);
 }
 
 const storageKey = (projectId: string, by: TableGroup) => `robis:folded-groups:${projectId}:${by}`;

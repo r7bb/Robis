@@ -10,6 +10,7 @@ import { LinkedText } from '../../components/linked-text.tsx';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useShownMinutes } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { triageHref } from '../../lib/links.ts';
 import { issueCommands } from '../../lib/page-commands.ts';
@@ -162,6 +163,8 @@ export function IssueDetail({
     update.mutate({ status }),
   );
   useIssueLabelCommands(workspaceId, issueId, data);
+  // A board estimating in points keeps any minutes out of sight, here too.
+  const shownMinutes = useShownMinutes(workspaceId, data);
 
   if (issue.isError) return <ErrorState message={(issue.error as Error).message} locale={locale} />;
 
@@ -331,7 +334,7 @@ export function IssueDetail({
               workspaceId={workspaceId}
               issueId={issueId}
               role={role}
-              estimateMinutes={data.estimateMinutes}
+              estimateMinutes={shownMinutes}
             />
 
             <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />

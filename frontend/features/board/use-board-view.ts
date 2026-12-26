@@ -2,6 +2,7 @@
 
 import type { LocalIssue } from '@robis/sync';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useToday } from '../../lib/use-today.ts';
 import type { Cycle } from '../cycles/use-cycles.ts';
@@ -51,6 +52,8 @@ export function useBoardView(
   const today = useToday();
   // The groups' headings are words, in the reader's language.
   const { locale } = useT();
+  // The estimate column sorts by the board's own scale.
+  const scale = useEstimateScale();
 
   const go = (query: string) =>
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
@@ -71,7 +74,7 @@ export function useBoardView(
   // The cycles come earliest first, so their place is when they run.
   const cycleOrder = new Map(cycles.map((cycle, index) => [cycle.id, index]));
   const cycleNames = new Map(cycles.map((cycle) => [cycle.id, cycle.name]));
-  const sorted = view === 'table' ? sortRows(issues, tableSort, cycleOrder) : [];
+  const sorted = view === 'table' ? sortRows(issues, tableSort, cycleOrder, scale) : [];
   // In groups, each group keeps the table's order, and J and K go group by
   // group, past the folded ones.
   const tableGroups =

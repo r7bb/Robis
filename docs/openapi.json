@@ -1747,6 +1747,15 @@
                             "default": false,
                             "type": "boolean"
                           },
+                          "estimateScale": {
+                            "default": "time",
+                            "type": "string",
+                            "enum": [
+                              "time",
+                              "points",
+                              "sizes"
+                            ]
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -1790,6 +1799,7 @@
                           "cycleTimeZone",
                           "autoCloseAfterDays",
                           "autoCloseOlderToo",
+                          "estimateScale",
                           "createdAt",
                           "openIssues",
                           "triagePending"
@@ -2004,6 +2014,15 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "estimateScale": {
+                          "default": "time",
+                          "type": "string",
+                          "enum": [
+                            "time",
+                            "points",
+                            "sizes"
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2056,6 +2075,7 @@
                         "cycleTimeZone",
                         "autoCloseAfterDays",
                         "autoCloseOlderToo",
+                        "estimateScale",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -2235,6 +2255,15 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "estimateScale": {
+                          "default": "time",
+                          "type": "string",
+                          "enum": [
+                            "time",
+                            "points",
+                            "sizes"
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2287,6 +2316,7 @@
                         "cycleTimeZone",
                         "autoCloseAfterDays",
                         "autoCloseOlderToo",
+                        "estimateScale",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -2306,7 +2336,7 @@
       },
       "patch": {
         "operationId": "projects.update",
-        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), or have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on).",
+        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on), or choose whether the board estimates in time, points or sizes (every issue keeps its minutes and points either way).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -2439,6 +2469,14 @@
                   },
                   "autoCloseOlderToo": {
                     "type": "boolean"
+                  },
+                  "estimateScale": {
+                    "type": "string",
+                    "enum": [
+                      "time",
+                      "points",
+                      "sizes"
+                    ]
                   }
                 }
               }
@@ -2582,6 +2620,15 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "estimateScale": {
+                          "default": "time",
+                          "type": "string",
+                          "enum": [
+                            "time",
+                            "points",
+                            "sizes"
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2634,6 +2681,7 @@
                         "cycleTimeZone",
                         "autoCloseAfterDays",
                         "autoCloseOlderToo",
+                        "estimateScale",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -8208,6 +8256,19 @@
                               }
                             ]
                           },
+                          "estimatePoints": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "parentId": {
                             "anyOf": [
                               {
@@ -8428,6 +8489,7 @@
                           "position",
                           "dueOn",
                           "estimateMinutes",
+                          "estimatePoints",
                           "parentId",
                           "cycleId",
                           "milestoneId",
@@ -8564,6 +8626,24 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 30000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "estimatePoints": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          1,
+                          2,
+                          3,
+                          5,
+                          8,
+                          13
+                        ]
                       },
                       {
                         "type": "null"
@@ -8728,6 +8808,19 @@
                             }
                           ]
                         },
+                        "estimatePoints": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "parentId": {
                           "anyOf": [
                             {
@@ -8874,6 +8967,7 @@
                         "position",
                         "dueOn",
                         "estimateMinutes",
+                        "estimatePoints",
                         "parentId",
                         "cycleId",
                         "milestoneId",
@@ -9145,6 +9239,19 @@
                           ]
                         },
                         "estimateMinutes": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "estimatePoints": {
                           "default": null,
                           "anyOf": [
                             {
@@ -9529,6 +9636,7 @@
                         "position",
                         "dueOn",
                         "estimateMinutes",
+                        "estimatePoints",
                         "parentId",
                         "cycleId",
                         "milestoneId",
@@ -9563,7 +9671,7 @@
       },
       "patch": {
         "operationId": "issues.update",
-        "summary": "Change an issue: its title, description, status, priority, assignee, place on the board, due day or parent.",
+        "summary": "Change an issue: its title, description, status, priority, assignee, place on the board, due day, estimate (minutes, or points 1, 2, 3, 5, 8 or 13; other points are refused with 400 on any board, and both are kept whatever the board shows) or parent.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -9662,6 +9770,24 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 30000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "estimatePoints": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          1,
+                          2,
+                          3,
+                          5,
+                          8,
+                          13
+                        ]
                       },
                       {
                         "type": "null"
@@ -9852,6 +9978,19 @@
                             }
                           ]
                         },
+                        "estimatePoints": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "parentId": {
                           "anyOf": [
                             {
@@ -9998,6 +10137,7 @@
                         "position",
                         "dueOn",
                         "estimateMinutes",
+                        "estimatePoints",
                         "parentId",
                         "cycleId",
                         "milestoneId",
@@ -25250,6 +25390,24 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "estimatedPoints": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "estimatedDonePoints": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "unpointedOpen": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "projectName": {
                             "type": "string"
                           },
@@ -25315,6 +25473,9 @@
                           "estimatedMinutes",
                           "estimatedDoneMinutes",
                           "unestimatedOpen",
+                          "estimatedPoints",
+                          "estimatedDonePoints",
+                          "unpointedOpen",
                           "projectName",
                           "projectKey",
                           "open"
@@ -25439,6 +25600,24 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "estimatedPoints": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "estimatedDonePoints": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "unpointedOpen": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -25455,7 +25634,10 @@
                           "added",
                           "estimatedMinutes",
                           "estimatedDoneMinutes",
-                          "unestimatedOpen"
+                          "unestimatedOpen",
+                          "estimatedPoints",
+                          "estimatedDonePoints",
+                          "unpointedOpen"
                         ],
                         "additionalProperties": false
                       }
@@ -25610,6 +25792,24 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "estimatedPoints": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "estimatedDonePoints": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "unpointedOpen": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -25626,7 +25826,10 @@
                         "added",
                         "estimatedMinutes",
                         "estimatedDoneMinutes",
-                        "unestimatedOpen"
+                        "unestimatedOpen",
+                        "estimatedPoints",
+                        "estimatedDonePoints",
+                        "unpointedOpen"
                       ],
                       "additionalProperties": false
                     }
@@ -25773,6 +25976,24 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "estimatedPoints": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "estimatedDonePoints": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "unpointedOpen": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -25789,7 +26010,10 @@
                         "added",
                         "estimatedMinutes",
                         "estimatedDoneMinutes",
-                        "unestimatedOpen"
+                        "unestimatedOpen",
+                        "estimatedPoints",
+                        "estimatedDonePoints",
+                        "unpointedOpen"
                       ],
                       "additionalProperties": false
                     }
@@ -25963,6 +26187,24 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "estimatedPoints": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "estimatedDonePoints": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "unpointedOpen": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -25979,7 +26221,10 @@
                         "added",
                         "estimatedMinutes",
                         "estimatedDoneMinutes",
-                        "unestimatedOpen"
+                        "unestimatedOpen",
+                        "estimatedPoints",
+                        "estimatedDonePoints",
+                        "unpointedOpen"
                       ],
                       "additionalProperties": false
                     }

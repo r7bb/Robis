@@ -23,6 +23,9 @@ const cycle = (id: string, startsOn: string, endsOn: string, counts: Partial<Cyc
     estimatedMinutes: 0,
     estimatedDoneMinutes: 0,
     unestimatedOpen: 0,
+    estimatedPoints: 0,
+    estimatedDonePoints: 0,
+    unpointedOpen: 0,
     ...counts,
   }) satisfies Cycle;
 

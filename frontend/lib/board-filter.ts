@@ -1,6 +1,7 @@
 import {
   type BoardFilter,
   boardFilterSchema,
+  type EstimateScale,
   type IssuePriority,
   type IssueStatus,
   isStuck,
@@ -99,7 +100,10 @@ type Card = {
   carriedOver?: number;
   statusSince?: string | Date | null;
   estimateMinutes?: number | null;
+  estimatePoints?: number | null;
   loggedMinutes?: number;
+  /** How its board estimates, which the estimate filter reads by; time when not said. */
+  estimateScale?: EstimateScale;
   /** Held up by another issue not yet done or canceled; the board learns this apart. */
   blocked?: boolean;
 };
@@ -126,8 +130,13 @@ const TESTS: {
     matchesDue({ dueOn: card.dueOn ?? null, status: card.status }, value, today),
   estimate: (card, value) =>
     matchesEstimate(
-      { estimateMinutes: card.estimateMinutes ?? null, loggedMinutes: card.loggedMinutes ?? 0 },
+      {
+        estimateMinutes: card.estimateMinutes ?? null,
+        estimatePoints: card.estimatePoints ?? null,
+        loggedMinutes: card.loggedMinutes ?? 0,
+      },
       value,
+      card.estimateScale,
     ),
 };
 

@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Estimate in points or sizes.** A board can now estimate its issues in
+  points (1, 2, 3, 5, 8, 13) or sizes (XS to XL) as well as in time. Cards,
+  sums and the estimate filter and order follow the board’s choice, and
+  switching keeps every estimate already given.
 - **A board can wait on another board.** A board can now wait on another
   board in the workspace, such as Website relaunch waiting on Brand refresh,
   and says so when the board it waits on looks late.
 - **Close old issues, including ones already old.** Close old issues on a
   board can now also take issues that were already untouched that long,
   rather than only counting from the day it was turned on.
-- **Bring a deleted issue back from the note.** Deleting an issue now leaves
-  a small note at the bottom of the screen saying it went to the Trash, with
-  Restore to bring it straight back and a link to the Trash.
 
 <!-- latest:end -->
 

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Estimate in points or sizes** (2026-12-26). A board can now estimate its
+  issues in points (1, 2, 3, 5, 8, 13) or sizes (XS to XL) as well as in
+  time. Cards, sums and the estimate filter and order follow the board’s
+  choice, and switching keeps every estimate already given.
 - **A board can wait on another board** (2026-12-26). A board can now wait
   on another board in the workspace, such as Website relaunch waiting on
   Brand refresh, and says so when the board it waits on looks late.

@@ -33,6 +33,7 @@ const FIELD_KEYS: Record<string, MessageKey> = {
   priority: 'history.field.priority',
   dueOn: 'history.field.dueOn',
   estimateMinutes: 'history.field.estimateMinutes',
+  estimatePoints: 'history.field.estimateMinutes',
   parentId: 'history.field.parentId',
   assigneeId: 'history.field.assigneeId',
   labels: 'history.field.labelIds',

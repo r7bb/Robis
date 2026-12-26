@@ -5,7 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
-import { cycleHoursLine } from '../../lib/estimate.ts';
+import { cycleHoursLine, cyclePointsLine } from '../../lib/estimate.ts';
+import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ROW_OF_TOOLS, SOLID_DISABLED, TOOL_BUTTON } from '../board/board-classes.ts';
@@ -119,6 +120,8 @@ function CycleProgress({
   const [charting, setCharting] = useState(false);
   const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
   const { t, plural, locale } = useT();
+  // Hours on a time board; points on a points or sizes board.
+  const timed = useEstimateScale() === 'time';
   return (
     <div>
       {/* One line from a small screen up; on a phone its buttons wrap under it. */}
@@ -136,7 +139,7 @@ function CycleProgress({
             : t('cycle.starts', { day: dayLine(cycle.startsOn) })}
           {' · '}
           {plural('cycle.doneOf', counted, { done: cycle.done, total: counted })}
-          {cycleHoursLine(cycle, locale)}
+          {timed ? cycleHoursLine(cycle, locale) : cyclePointsLine(cycle, locale)}
           {running ? addedLine(cycle.added, locale) : ''}
         </span>
         <span className={ROW_OF_TOOLS}>

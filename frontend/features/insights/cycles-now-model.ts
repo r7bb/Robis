@@ -1,4 +1,4 @@
-import { cycleHoursLine } from '../../lib/estimate.ts';
+import { cycleHoursLine, cyclePointsLine } from '../../lib/estimate.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translatePlural } from '../../lib/i18n/translate.ts';
 import { addedLine, daysLeftLine } from '../cycles/cycle-days.ts';
@@ -12,6 +12,8 @@ type RunningCycle = {
   endsOn: string;
   estimatedMinutes?: number;
   estimatedDoneMinutes?: number;
+  estimatedPoints?: number;
+  estimatedDonePoints?: number;
 };
 
 /** How much of what is planned is done, 0 to 1; a cycle of canceled work only is none done. */
@@ -29,5 +31,7 @@ export function cycleLine(cycle: RunningCycle, today: string, locale: Locale = '
   });
   const carried =
     cycle.carried > 0 ? translatePlural(locale, 'insights.cycles.carried', cycle.carried) : '';
-  return `${done}${cycleHoursLine(cycle, locale)} · ${daysLeftLine(today, cycle.endsOn, locale)}${addedLine(cycle.added, locale)}${carried}`;
+  // Hours where its issues carry time; points where they carry points alone.
+  const estimated = cycleHoursLine(cycle, locale) || cyclePointsLine(cycle, locale);
+  return `${done}${estimated} · ${daysLeftLine(today, cycle.endsOn, locale)}${addedLine(cycle.added, locale)}${carried}`;
 }

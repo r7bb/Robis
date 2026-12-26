@@ -34,6 +34,7 @@ export const ISSUE_FIELDS = [
   'priority',
   'dueOn',
   'estimateMinutes',
+  'estimatePoints',
   'parentId',
   'assigneeId',
 ] as const;
@@ -128,6 +129,7 @@ export async function judgeAgentChanges(db: Executor, now = new Date()): Promise
           priority: issues.priority,
           dueOn: issues.dueOn,
           estimateMinutes: issues.estimateMinutes,
+          estimatePoints: issues.estimatePoints,
           parentId: issues.parentId,
           assigneeId: issues.assigneeId,
         })

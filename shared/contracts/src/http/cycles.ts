@@ -33,6 +33,12 @@ const cycle = z.object({
   estimatedDoneMinutes: z.number().int().nonnegative().default(0),
   /** How many of its open issues have no estimate, so the hours leave them out. */
   unestimatedOpen: z.number().int().nonnegative().default(0),
+  /** The points on its issues, the cancelled left out, for a board estimating in points or sizes. */
+  estimatedPoints: z.number().int().nonnegative().default(0),
+  /** The points on those of them done. */
+  estimatedDonePoints: z.number().int().nonnegative().default(0),
+  /** How many of its open issues have no points. */
+  unpointedOpen: z.number().int().nonnegative().default(0),
 });
 
 const fields = {
