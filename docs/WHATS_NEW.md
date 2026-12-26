@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Each Inbox entry says who did what in the chosen language**
+  (2026-12-26). With Spanish chosen, an Inbox entry’s line (Ana te asignó
+  REL-4, Vence hoy:, El ciclo termina mañana) and the words under it now
+  read in Spanish, in the Inbox and on the catch-up cards. Names, titles and
+  what people wrote stay as written.
 - **The Inbox follows the chosen language** (2026-12-26). With Spanish
   chosen, the Inbox’s tabs (Priority, Other, Later), its empty states, the
   line saying what comes first, why each entry is in Priority, Mark all

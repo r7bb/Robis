@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Each Inbox entry says who did what in the chosen language',
+    brief:
+      'With Spanish chosen, an Inbox entry’s line (Ana te asignó REL-4, Vence hoy:, El ciclo termina mañana) and the words under it now read in Spanish, in the Inbox and on the catch-up cards. Names, titles and what people wrote stay as written.',
+    summary:
+      'Account, Language sets the words Robis uses. Each entry in the Inbox, and each catch-up card, says who did what and to what: commented on, gave you, mentioned you, replied in, asked you in, a meeting moved or called off, an issue due, a cycle ending, a release due, an export ready, an invitation, triage’s answer, a question marked as asked before, and the reminders Robis sends itself. Those words now come from the message files in English and Spanish. People’s names, issue keys, titles and the words people wrote are shown as they were written. A meeting’s starting-in-minutes line is still English for now. English reads exactly as before.',
+    checked:
+      'A new test checks who did what, an unnamed actor and a due line in Spanish; the existing tests still read the English. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The Inbox follows the chosen language',
     brief:
       'With Spanish chosen, the Inbox’s tabs (Priority, Other, Later), its empty states, the line saying what comes first, why each entry is in Priority, Mark all read, Undo and the keys under the list now read in Spanish.',

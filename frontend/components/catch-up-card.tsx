@@ -50,7 +50,7 @@ export function CatchUpCardFace({
   const { locale } = useT();
   const { item, more } = card;
   const why = whyPriority(item, today, now, locale);
-  const body = bodyFor(item, why !== null);
+  const body = bodyFor(item, why !== null, locale);
   const place = cardPlace(item);
   // A place named as the words already say it would only be said twice.
   const placeName = place?.name && place.name !== body ? place.name : null;
@@ -65,7 +65,7 @@ export function CatchUpCardFace({
         ) : null}
         <span className="min-w-0 flex-1">
           <span className="block text-base leading-snug text-content">
-            {headlineFor(item, why !== null)}
+            {headlineFor(item, why !== null, locale)}
           </span>
           <time
             dateTime={item.createdAt}

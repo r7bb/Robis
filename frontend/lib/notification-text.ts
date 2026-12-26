@@ -1,6 +1,16 @@
 import { meetingSoonSaying } from '@robis/shared';
 import { localToday } from './due-date.ts';
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate, type Vars } from './i18n/translate.ts';
 import { boardHref, messageHref } from './links.ts';
+
+/** Words in the reader's language: `say('note.someone')`. */
+type Say = (key: MessageKey, vars?: Vars) => string;
+const sayIn =
+  (locale: Locale): Say =>
+  (key, vars) =>
+    translate(locale, key, vars);
 
 /**
  * What an inbox entry says about something done to you (C3): who did it,
@@ -50,10 +60,10 @@ type Item = {
   };
 };
 
-const MEETING_DID: Record<string, string> = {
-  moved: 'moved',
-  changed: 'changed',
-  canceled: 'called off',
+const MEETING_DID: Record<string, MessageKey> = {
+  moved: 'note.meeting.moved',
+  changed: 'note.meeting.changed',
+  canceled: 'note.meeting.canceled',
 };
 
 /**
@@ -73,33 +83,34 @@ export function relativeDay(day: unknown, today: string): 'later' | 'tomorrow' |
 }
 
 const DUE_SAYING = {
-  later: 'Due soon:',
-  tomorrow: 'Due tomorrow:',
-  today: 'Due today:',
-  past: 'Was due:',
-} as const;
+  later: 'note.due.later',
+  tomorrow: 'note.due.tomorrow',
+  today: 'note.due.today',
+  past: 'note.due.past',
+} as const satisfies Record<string, MessageKey>;
 
 /** An issue due, said as the entry is read. */
-export function dueSaying(dueOn: string | undefined, today: string): string {
-  return DUE_SAYING[relativeDay(dueOn, today)];
+export function dueSaying(dueOn: string | undefined, today: string, locale: Locale = 'en'): string {
+  return translate(locale, DUE_SAYING[relativeDay(dueOn, today)]);
 }
 
 /**
  * Where a message nobody has answered was written, said as the notice
  * reads: "in #design" for a room, "to Ana" for a direct conversation.
  */
-function noAnswerPlace(item: Item): { to: 'in' | 'to'; place: string } {
+function noAnswerPlace(item: Item, say: Say): { direct: boolean; place: string } {
   const direct = Boolean(item.payload.conversationId);
   return {
-    to: direct ? 'to' : 'in',
-    place: item.payload.title ?? (direct ? 'your conversation' : 'chat'),
+    direct,
+    place: item.payload.title ?? say(direct ? 'note.yourConversation' : 'note.chat'),
   };
 }
 
 /** "No one has answered your message in #design yet": a reminder you asked for. */
-export function noAnswerSentence(item: Item): string {
-  const { to, place } = noAnswerPlace(item);
-  return `No one has answered your message ${to} ${place} yet`;
+export function noAnswerSentence(item: Item, locale: Locale = 'en'): string {
+  const say = sayIn(locale);
+  const { direct, place } = noAnswerPlace(item, say);
+  return say(direct ? 'note.noAnswer.to' : 'note.noAnswer.in', { place });
 }
 
 /**
@@ -112,36 +123,38 @@ function robisSays(
   item: Item,
   today: string,
   now: number,
+  say: Say,
+  locale: Locale,
 ): ReturnType<typeof describeNotification> | null {
   const { payload } = item;
   if (item.kind === 'meeting_soon') {
     return {
-      actor: payload.title ?? 'A meeting',
+      actor: payload.title ?? say('note.aMeetingActor'),
       did: meetingSoonSaying(payload.startsAt ?? '', payload.endsAt, now, payload.overtaken),
       subject: null,
       body: undefined,
     };
   }
   if (item.kind === 'no_answer') {
-    const { to, place } = noAnswerPlace(item);
+    const { direct, place } = noAnswerPlace(item, say);
     return {
-      actor: 'No one',
-      did: `has answered your message ${to}`,
+      actor: say('note.noOne'),
+      did: say(direct ? 'note.answeredTo' : 'note.answeredIn'),
       subject: place,
       body: undefined,
     };
   }
   if (item.kind === 'reminder') {
     return {
-      actor: 'Reminder',
-      did: 'about',
+      actor: say('note.reminder'),
+      did: say('note.about'),
       subject: payload.issueKey ?? payload.title ?? null,
       body: payload.issueTitle ?? payload.excerpt,
     };
   }
   if (item.kind === 'issue_due') {
     return {
-      actor: dueSaying(payload.dueOn, today),
+      actor: dueSaying(payload.dueOn, today, locale),
       did: '',
       subject: payload.issueKey ?? null,
       body: payload.issueTitle ?? undefined,
@@ -155,14 +168,14 @@ function robisSays(
  * given to you; arrived in triage in your week on the rota; an agent's
  * proposed change waiting for your yes; a review that has waited for days.
  */
-const ABOUT_ISSUE: Readonly<Record<string, string>> = {
-  assignment: 'gave you',
-  triage_arrival: 'filed into triage, your week to decide:',
-  proposal: 'proposes a change to',
-  review_chase: 'asks about',
-  issue_unblocked: 'finished what was blocking',
-  issue_blocked: 'blocked',
-  board_issue: 'added',
+const ABOUT_ISSUE: Readonly<Record<string, MessageKey>> = {
+  assignment: 'note.gaveYou',
+  triage_arrival: 'note.triageArrival',
+  proposal: 'note.proposes',
+  review_chase: 'note.asksAbout',
+  issue_unblocked: 'note.unblocked',
+  issue_blocked: 'note.blocked',
+  board_issue: 'note.added',
 };
 
 /** Kinds whose own words say what happened, rather than the issue's title. */
@@ -172,116 +185,129 @@ const SAYS_ITS_OWN: ReadonlySet<string> = new Set(['proposal', 'review_chase']);
  * What a line about an issue says under its key: a proposal's own words
  * say the change, a freed issue that it can start, the others its title.
  */
-function issueBody(item: Item): string | undefined {
+function issueBody(item: Item, say: Say): string | undefined {
   const { payload } = item;
   if (SAYS_ITS_OWN.has(item.kind) && payload.body) return payload.body;
-  if (item.kind === 'issue_unblocked') return `${payload.issueTitle ?? 'It'} can start now`;
-  if (item.kind === 'issue_blocked') return waitsOnLine(payload);
-  if (item.kind === 'board_issue') return onBoardLine(payload);
+  if (item.kind === 'issue_unblocked') {
+    return payload.issueTitle
+      ? say('note.canStart', { title: payload.issueTitle })
+      : say('note.canStartIt');
+  }
+  if (item.kind === 'issue_blocked') return waitsOnLine(payload, say);
+  if (item.kind === 'board_issue') return onBoardLine(payload, say);
   return payload.issueTitle ?? undefined;
 }
 
 /** "Now waits on REL-2: Settle the schema", for an issue just made to wait. */
-function waitsOnLine(payload: Item['payload']): string {
-  const blocker = payload.blockerKey ?? 'another issue';
-  return `Now waits on ${blocker}${payload.blockerTitle ? `: ${payload.blockerTitle}` : ''}`;
+function waitsOnLine(payload: Item['payload'], say: Say): string {
+  const blocker = payload.blockerKey ?? say('note.anotherIssue');
+  const line = say('note.waitsOn', { blocker });
+  return `${line}${payload.blockerTitle ? `: ${payload.blockerTitle}` : ''}`;
 }
 
 /** "On Web App: Fix the login loop", for an issue new on a board the reader watches. */
-function onBoardLine(payload: Item['payload']): string | undefined {
+function onBoardLine(payload: Item['payload'], say: Say): string | undefined {
   if (!payload.title) return payload.issueTitle ?? undefined;
-  return `On ${payload.title}${payload.issueTitle ? `: ${payload.issueTitle}` : ''}`;
+  const line = say('note.onBoard', { board: payload.title });
+  return `${line}${payload.issueTitle ? `: ${payload.issueTitle}` : ''}`;
 }
 
-function issueLine(item: Item, actor: string) {
+function issueLine(item: Item, actor: string, say: Say) {
   const did = ABOUT_ISSUE[item.kind];
   if (!did) return null;
-  return { actor, did, subject: item.payload.issueKey ?? null, body: issueBody(item) };
+  return {
+    actor,
+    did: say(did),
+    subject: item.payload.issueKey ?? null,
+    body: issueBody(item, say),
+  };
 }
 
 /** Where a question marked as asked before was first asked, when known. */
-function firstAsked(title: string | undefined): string | undefined {
-  return title ? `First asked in ${title}` : undefined;
+function firstAsked(title: string | undefined, say: Say): string | undefined {
+  return title ? say('note.firstAsked', { title }) : undefined;
 }
 
 export function describeNotification(
   item: Item,
   today: string = localToday(),
   now: number = Date.now(),
+  locale: Locale = 'en',
 ): {
   actor: string;
   did: string;
   subject: string | null;
   body: string | undefined;
 } {
-  const own = robisSays(item, today, now);
+  const say = sayIn(locale);
+  const own = robisSays(item, today, now, say, locale);
   if (own) return own;
-  const actor = item.actorName ?? 'Someone';
+  const actor = item.actorName ?? say('note.someone');
   const { payload } = item;
-  const aboutIssue = issueLine(item, actor);
+  const aboutIssue = issueLine(item, actor, say);
   if (aboutIssue) return aboutIssue;
   switch (item.kind) {
     case 'issue_comment':
       return {
         actor,
-        did: 'commented on',
+        did: say('note.commentedOn'),
         subject: payload.issueKey ?? null,
         body: payload.excerpt,
       };
     case 'meeting':
       return {
         actor,
-        did: MEETING_DID[payload.change ?? 'changed'] ?? 'changed',
-        subject: payload.title ?? 'a meeting',
+        did: say(MEETING_DID[payload.change ?? 'changed'] ?? 'note.meeting.changed'),
+        subject: payload.title ?? say('note.aMeeting'),
         body: undefined,
       };
     case 'space_reply':
       return {
         actor,
-        did: 'replied in',
-        subject: payload.title ?? 'a thread',
+        did: say('note.repliedIn'),
+        subject: payload.title ?? say('note.aThread'),
         body: payload.excerpt,
       };
     case 'triage_outcome':
-      return { actor, ...triageOutcome(payload) };
+      return { actor, ...triageOutcome(payload, say) };
     case 'update_draft':
       return {
         actor,
-        did: 'drafted the weekly update for',
-        subject: payload.title ?? 'a board',
+        did: say('note.draftedUpdate'),
+        subject: payload.title ?? say('note.aBoard'),
         body: payload.body,
       };
     case 'ask':
       return {
         actor,
-        did: 'asked you in',
-        subject: payload.title ?? 'chat',
+        did: say('note.askedIn'),
+        subject: payload.title ?? say('note.chat'),
         body: payload.excerpt,
       };
     case 'story_reply':
       // The words are kept with the story, which shows them while it lasts.
-      return { actor, did: 'replied to your story', subject: '', body: undefined };
+      return { actor, did: say('note.storyReply'), subject: '', body: undefined };
     case 'direct_message':
       // Who, never what: the words stay in the conversation.
-      return { actor, did: 'sent you a message', subject: '', body: undefined };
+      return { actor, did: say('note.sentMessage'), subject: '', body: undefined };
     case 'space_duplicate':
       return {
         actor,
-        did: 'marked as asked before',
-        subject: payload.title ?? 'your question',
-        body: firstAsked(payload.body),
+        did: say('note.askedBefore'),
+        subject: payload.title ?? say('note.yourQuestion'),
+        body: firstAsked(payload.body, say),
       };
     case 'space_answer':
       return {
         actor,
-        did: 'marked your reply as the answer to',
-        subject: payload.title ?? 'a question',
+        did: say('note.markedAnswer'),
+        subject: payload.title ?? say('note.aQuestion'),
         body: undefined,
       };
     default:
       return {
         actor,
-        did: 'mentioned you',
+        did: say('note.mentionedYou'),
         // A mention on the feed names its place ("a post"); one on an issue, the issue.
         subject: payload.issueKey ?? payload.title ?? null,
         body: payload.excerpt,
@@ -290,19 +316,25 @@ export function describeNotification(
 }
 
 /** What triage decided about an issue the reader filed, and what to say under it. */
-function triageOutcome(payload: Item['payload']) {
+function triageOutcome(payload: Item['payload'], say: Say) {
   const subject = payload.issueKey ?? null;
   if (payload.change === 'accepted') {
-    return { did: 'accepted onto the board', subject, body: payload.issueTitle ?? undefined };
+    return { did: say('note.accepted'), subject, body: payload.issueTitle ?? undefined };
   }
   if (payload.change === 'duplicate') {
     return {
-      did: 'marked a copy',
+      did: say('note.markedCopy'),
       subject,
-      body: payload.excerpt ? `A copy of ${payload.excerpt}` : (payload.issueTitle ?? undefined),
+      body: payload.excerpt
+        ? say('note.copyOf', { excerpt: payload.excerpt })
+        : (payload.issueTitle ?? undefined),
     };
   }
-  return { did: 'declined', subject, body: payload.body ?? payload.issueTitle ?? undefined };
+  return {
+    did: say('note.declined'),
+    subject,
+    body: payload.body ?? payload.issueTitle ?? undefined,
+  };
 }
 
 /** An issue, at a comment on it when the entry is about one. */

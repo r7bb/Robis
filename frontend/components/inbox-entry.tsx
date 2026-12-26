@@ -9,6 +9,9 @@ import { StopWatchingFromInbox } from '../features/board/stop-watching-from-inbo
 import { ProposalAnswer } from '../features/workflows/proposal-answer.tsx';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import type { Locale } from '../lib/i18n/locales.ts';
+import { translate } from '../lib/i18n/translate.ts';
 import type { ReplyTarget } from '../lib/inbox-reply.ts';
 import { isWaiting } from '../lib/inbox-tabs.ts';
 import {
@@ -68,30 +71,35 @@ export function hrefFor(item: NotificationItem): string {
 
 /** A cycle's ending and a release's day, worded as the note is read. */
 const CYCLE_SAYS = {
-  later: 'ends soon',
-  tomorrow: 'ends tomorrow',
-  today: 'ends today',
-  past: 'has ended',
+  later: 'entry.cycle.later',
+  tomorrow: 'entry.cycle.tomorrow',
+  today: 'entry.cycle.today',
+  past: 'entry.cycle.past',
 } as const;
 const RELEASE_SAYS = {
-  later: 'is due soon',
-  tomorrow: 'is due tomorrow',
-  today: 'is due today',
-  past: 'was due',
+  later: 'entry.release.later',
+  tomorrow: 'entry.release.tomorrow',
+  today: 'entry.release.today',
+  past: 'entry.release.past',
 } as const;
 
 /** Kinds whose own words say when; in Priority the reason above says it, so they name only what. */
 const SAYS_WHEN: ReadonlySet<string> = new Set(['issue_due', 'cycle_ending', 'release_due']);
 
 /** What an entry is about, its reason above saying when ("Due today"): the issue, cycle or release. */
-function subjectOnly(item: NotificationItem) {
+function subjectOnly(item: NotificationItem, locale: Locale) {
   if (item.kind !== 'issue_due') {
-    const fallback = item.kind === 'release_due' ? 'A release' : 'A cycle';
+    const fallback = translate(
+      locale,
+      item.kind === 'release_due' ? 'entry.aRelease' : 'entry.aCycle',
+    );
     return <span className="font-medium">{item.payload.title ?? fallback}</span>;
   }
   return (
     <>
-      <span className="font-medium">{item.payload.issueTitle ?? 'An issue'}</span>
+      <span className="font-medium">
+        {item.payload.issueTitle ?? translate(locale, 'entry.anIssue')}
+      </span>
       {item.payload.issueKey ? (
         <span className="ml-1 font-mono text-xs text-faint">{item.payload.issueKey}</span>
       ) : null}
@@ -103,22 +111,23 @@ function subjectOnly(item: NotificationItem) {
  * Kinds whose headline is one plain line: a suggestion's title, and "No one
  * has answered your message in #design yet", a reminder you asked for.
  */
-function plainHeadline(item: NotificationItem): string | null {
-  if (item.kind === 'nudge') return item.payload.title ?? 'Suggestion';
-  return item.kind === 'no_answer' ? noAnswerSentence(item) : null;
+function plainHeadline(item: NotificationItem, locale: Locale): string | null {
+  if (item.kind === 'nudge') return item.payload.title ?? translate(locale, 'entry.suggestion');
+  return item.kind === 'no_answer' ? noAnswerSentence(item, locale) : null;
 }
 
 /** What an entry says first: who did what, and to what. The catch-up deck's cards say it too. */
-export function headlineFor(item: NotificationItem, reasoned: boolean) {
-  const plain = plainHeadline(item);
+export function headlineFor(item: NotificationItem, reasoned: boolean, locale: Locale = 'en') {
+  const say = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+  const plain = plainHeadline(item, locale);
   if (plain) return plain;
-  if (reasoned && SAYS_WHEN.has(item.kind)) return subjectOnly(item);
+  if (reasoned && SAYS_WHEN.has(item.kind)) return subjectOnly(item, locale);
 
   if (item.kind === 'cycle_ending') {
     return (
       <>
-        <span className="font-medium">{item.payload.title ?? 'A cycle'}</span>{' '}
-        {CYCLE_SAYS[relativeDay(item.payload.endsOn, localToday())]}
+        <span className="font-medium">{item.payload.title ?? say('entry.aCycle')}</span>{' '}
+        {say(CYCLE_SAYS[relativeDay(item.payload.endsOn, localToday())])}
       </>
     );
   }
@@ -126,8 +135,8 @@ export function headlineFor(item: NotificationItem, reasoned: boolean) {
   if (item.kind === 'release_due') {
     return (
       <>
-        <span className="font-medium">{item.payload.title ?? 'A release'}</span>{' '}
-        {RELEASE_SAYS[relativeDay(item.payload.dueOn, localToday())]}
+        <span className="font-medium">{item.payload.title ?? say('entry.aRelease')}</span>{' '}
+        {say(RELEASE_SAYS[relativeDay(item.payload.dueOn, localToday())])}
       </>
     );
   }
@@ -135,8 +144,9 @@ export function headlineFor(item: NotificationItem, reasoned: boolean) {
   if (item.kind === 'export') {
     return (
       <>
-        The export of{' '}
-        <span className="font-medium">{item.payload.workspaceName ?? 'a workspace'}</span> is ready
+        {say('entry.exportOf')}{' '}
+        <span className="font-medium">{item.payload.workspaceName ?? say('entry.aWorkspace')}</span>{' '}
+        {say('entry.isReady')}
       </>
     );
   }
@@ -144,15 +154,16 @@ export function headlineFor(item: NotificationItem, reasoned: boolean) {
   if (item.kind === 'invitation') {
     return (
       <>
-        <span className="font-medium">{item.actorName ?? 'Someone'}</span> invited you to{' '}
-        <span className="font-medium">{item.payload.workspaceName ?? 'a workspace'}</span>
+        <span className="font-medium">{item.actorName ?? say('note.someone')}</span>{' '}
+        {say('entry.invitedTo')}{' '}
+        <span className="font-medium">{item.payload.workspaceName ?? say('entry.aWorkspace')}</span>
       </>
     );
   }
 
   // A mention, a comment on your issue, an assignment, a meeting change or
   // news from a space (C3). An issue is named by its key, set as code.
-  const { actor, did, subject } = describeNotification(item);
+  const { actor, did, subject } = describeNotification(item, undefined, undefined, locale);
   const isIssue = namesIssue(item);
   return (
     <>
@@ -167,14 +178,18 @@ export function headlineFor(item: NotificationItem, reasoned: boolean) {
 }
 
 /** The words under an entry's headline: a comment's or message's own, or what it is about. */
-export function bodyFor(item: NotificationItem, reasoned: boolean): string | undefined {
+export function bodyFor(
+  item: NotificationItem,
+  reasoned: boolean,
+  locale: Locale = 'en',
+): string | undefined {
   // Its title is the headline already.
   if (reasoned && item.kind === 'issue_due') return undefined;
-  if (item.kind === 'invitation') return 'Accept or decline it on your workspaces page.';
-  if (item.kind === 'export') return 'Download it once, from the People page.';
+  if (item.kind === 'invitation') return translate(locale, 'entry.invitationBody');
+  if (item.kind === 'export') return translate(locale, 'entry.exportBody');
   return item.kind === 'nudge' || item.kind === 'cycle_ending' || item.kind === 'release_due'
     ? item.payload.body
-    : describeNotification(item).body;
+    : describeNotification(item, undefined, undefined, locale).body;
 }
 
 /** Under an entry's words: how many comments fold under it, and when one snoozed is back. */
@@ -380,6 +395,7 @@ export function InboxEntry({
   onReplied?: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { locale } = useT();
   const [choosing, setChoosing] = useState(false);
   const reply = useEntryReply(replyTarget, onReplied);
   const waiting = isWaiting(item.snoozedUntil, Date.now());
@@ -397,7 +413,7 @@ export function InboxEntry({
   const unread = !item.readAt && !waiting;
   // Read, it steps back; one waiting under Later is not read yet.
   const dim = Boolean(item.readAt) && !waiting;
-  const body = bodyFor(item, why !== null);
+  const body = bodyFor(item, why !== null, locale);
 
   return (
     <li data-inbox-row data-entry-id={item.id} className="group/row relative overflow-hidden">
@@ -417,7 +433,7 @@ export function InboxEntry({
         >
           {why ? <PriorityReasonLine why={why} /> : null}
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm text-content">{headlineFor(item, why !== null)}</span>
+            <span className="text-sm text-content">{headlineFor(item, why !== null, locale)}</span>
             {unread && (
               <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-soft" />
             )}

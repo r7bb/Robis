@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Each Inbox entry says who did what in the chosen language.** With
+  Spanish chosen, an Inbox entry’s line (Ana te asignó REL-4, Vence hoy:, El
+  ciclo termina mañana) and the words under it now read in Spanish, in the
+  Inbox and on the catch-up cards. Names, titles and what people wrote stay
+  as written.
 - **The Inbox follows the chosen language.** With Spanish chosen, the
   Inbox’s tabs (Priority, Other, Later), its empty states, the line saying
   what comes first, why each entry is in Priority, Mark all read, Undo and
@@ -276,10 +281,6 @@ no write lost and nothing done twice.
   page lets someone without a code ask for one, with their address and a
   line about themselves. The people who run the server see the requests on
   Account and write back with a code.
-- **A held tab’s menu follows the chosen language.** On a phone, holding a
-  tab opens a menu of places beside it. Its headings and words (Recent
-  searches, New search, Boards and the names read aloud) were in English
-  with Spanish chosen. They now read in Spanish.
 
 <!-- latest:end -->
 

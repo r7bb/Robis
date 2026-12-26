@@ -57,3 +57,36 @@ describe('where it leads', () => {
     expect(notificationHref({ ...item('meeting'), workspaceId: null })).toBe('/workspaces');
   });
 });
+
+describe('in Spanish', () => {
+  test('who did what reads in Spanish, the names and titles left as written', () => {
+    const said = describeNotification(
+      item('assignment', { issueKey: 'REL-4', issueTitle: 'Fix export' }),
+      '2026-12-23',
+      Date.parse('2026-12-23T09:00:00Z'),
+      'es',
+    );
+    expect(said).toEqual({
+      actor: 'Alice',
+      did: 'te asignó',
+      subject: 'REL-4',
+      body: 'Fix export',
+    });
+    expect(
+      describeNotification(
+        { ...item('issue_comment', { issueKey: 'REL-2' }), actorName: null },
+        '2026-12-23',
+        0,
+        'es',
+      ),
+    ).toMatchObject({ actor: 'Alguien', did: 'comentó en' });
+    expect(
+      describeNotification(
+        item('issue_due', { issueKey: 'REL-9', dueOn: '2026-12-23' }),
+        '2026-12-23',
+        0,
+        'es',
+      ).actor,
+    ).toBe('Vence hoy:');
+  });
+});
