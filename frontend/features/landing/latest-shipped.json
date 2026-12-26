@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "New threads, Different shots and mentions on the Feed follow the chosen language",
+    "brief": "With Spanish chosen, a new thread on the Feed still said who started it in English, the Different shots stack kept its buttons and hints in English, and the list of people to mention was named in English for a screen reader. All three now read in Spanish.",
+    "slug": "new-threads-different-shots-and-mentions-on-the-feed-follow-the-chosen-language"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "The Feed’s project health, Here now, team’s week and well done cards follow the chosen language",
     "brief": "With Spanish chosen, the cards around the Feed (how each project is going, who is here now, the team’s week and the people worth a well done) were still in English. They now read in Spanish, and so do the well done words they put in the post box.",
     "slug": "the-feeds-project-health-here-now-teams-week-and-well-done-cards-follow-the-chosen-language"
@@ -12,12 +19,5 @@
     "title": "Reactions, polls and the empty Following tab follow the chosen language",
     "brief": "With Spanish chosen, the reactions under a post (Celebrate, Helpful and the rest), who gave them, a poll’s votes and the empty Following tab were still in English. They now read in Spanish, with one or many said by number.",
     "slug": "reactions-polls-and-the-empty-following-tab-follow-the-chosen-language"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Posts on the Feed and their comments follow the chosen language",
-    "brief": "With Spanish chosen, each post on the Feed still said Save, Comment and Delete in English, and the comment box asked you to Write a comment. Each post and its comments now read in Spanish, and the comment count says one or many as it should.",
-    "slug": "posts-on-the-feed-and-their-comments-follow-the-chosen-language"
   }
 ]

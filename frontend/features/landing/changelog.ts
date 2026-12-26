@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'New threads, Different shots and mentions on the Feed follow the chosen language',
+    brief:
+      'With Spanish chosen, a new thread on the Feed still said who started it in English, the Different shots stack kept its buttons and hints in English, and the list of people to mention was named in English for a screen reader. All three now read in Spanish.',
+    summary:
+      'Account, Language sets the words Robis uses. The Feed shows a line for each new thread in a space you follow (who started it, where, and whether it is a question, idea, discussion or tip), the Different shots stack with Not now, See more and Try it, and a list of people as you type @ in a post. Their words now come from the message files in English and Spanish. What an agent wrote on a shot stays as it was written. English reads exactly as before, and with this the Feed has no English left in Spanish but the words people and agents wrote themselves.',
+    checked:
+      'The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass. Checked on robis.me in Spanish after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title:
       'The Feed’s project health, Here now, team’s week and well done cards follow the chosen language',
     brief:

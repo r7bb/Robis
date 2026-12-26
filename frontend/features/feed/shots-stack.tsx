@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import type { Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ago } from '../../lib/time.ts';
 import { useStories } from '../stories/stories-context.tsx';
 import { type Story, TONE_BACKGROUNDS } from '../stories/story-model.ts';
@@ -57,6 +58,7 @@ function useSetAside(me: string | null, live: readonly Story[]) {
 }
 
 export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) {
+  const { t } = useT();
   const stories = useStories();
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -114,15 +116,13 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
     <section aria-labelledby="shots-heading" className="mt-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="shots-heading" className="text-sm font-medium text-muted">
-          Different shots
+          {t('shots.title')}
         </h2>
-        <p className="text-[11px] text-faint">
-          Swipe the card, or use the buttons (arrow keys too)
-        </p>
+        <p className="text-[11px] text-faint">{t('shots.how')}</p>
       </div>
       {top ? (
         <fieldset onKeyDown={onKeyDown} className="relative mt-3 min-w-0 border-0 p-0">
-          <legend className="sr-only">{`Different shots, ${shots.length} to try`}</legend>
+          <legend className="sr-only">{t('shots.legend', { count: shots.length })}</legend>
           <div className="relative h-56">
             {shots
               .slice(0, 3)
@@ -154,7 +154,7 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
           </div>
           <div className="mt-6 flex items-center justify-between gap-2">
             <button type="button" onClick={() => act('not-now')} className={BUTTON}>
-              Not now
+              {t('shots.notNow')}
             </button>
             <button
               type="button"
@@ -162,14 +162,14 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
               onClick={() => act('tap')}
               className={BUTTON}
             >
-              {expanded ? 'Show less' : 'See more'}
+              {expanded ? t('shots.showLess') : t('shots.seeMore')}
             </button>
             <button
               type="button"
               onClick={() => act('try')}
               className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
             >
-              {top.tryLabel ?? 'Try it'}
+              {top.tryLabel ?? t('shots.tryIt')}
             </button>
           </div>
           <p className="sr-only" aria-live="polite">
@@ -178,7 +178,7 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
         </fieldset>
       ) : (
         <p className="mt-3 rounded-xl border border-line/60 bg-raised/60 px-6 py-6 text-center text-sm text-faint shadow-card">
-          That’s all for today. A new idea comes tomorrow.
+          {t('shots.done')}
         </p>
       )}
       <div aria-live="polite" className="mt-2 min-h-5 text-center">
@@ -191,7 +191,7 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
             }}
             className="rounded px-2 py-0.5 text-xs text-muted underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Set aside. Undo (Z)
+            {t('shots.undo')}
           </button>
         ) : null}
       </div>
@@ -247,7 +247,8 @@ function TopCard({
   const flying = leaving === 'right' ? 520 : leaving === 'left' ? -520 : null;
   const x = flying ?? dx;
   const transform = reduced ? undefined : `translateX(${x}px) rotate(${x / 24}deg)`;
-  const name = author?.name ?? 'An agent';
+  const { t } = useT();
+  const name = author?.name ?? t('shots.anAgent');
 
   return (
     <div
@@ -285,12 +286,12 @@ function TopCard({
           <span
             className={`text-white/80 transition-opacity ${x < -24 ? 'opacity-100' : 'opacity-0'}`}
           >
-            Not now
+            {t('shots.notNow')}
           </span>
           <span
             className={`text-white/80 transition-opacity ${x > 24 ? 'opacity-100' : 'opacity-0'}`}
           >
-            Try it
+            {t('shots.tryIt')}
           </span>
         </div>
       </div>

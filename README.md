@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **New threads, Different shots and mentions on the Feed follow the chosen
+  language.** With Spanish chosen, a new thread on the Feed still said who
+  started it in English, the Different shots stack kept its buttons and
+  hints in English, and the list of people to mention was named in English
+  for a screen reader. All three now read in Spanish.
 - **The Feed’s project health, Here now, team’s week and well done cards
   follow the chosen language.** With Spanish chosen, the cards around the
   Feed (how each project is going, who is here now, the team’s week and the
@@ -278,11 +283,6 @@ no write lost and nothing done twice.
   Helpful and the rest), who gave them, a poll’s votes and the empty
   Following tab were still in English. They now read in Spanish, with one or
   many said by number.
-- **Posts on the Feed and their comments follow the chosen language.** With
-  Spanish chosen, each post on the Feed still said Save, Comment and Delete
-  in English, and the comment box asked you to Write a comment. Each post
-  and its comments now read in Spanish, and the comment count says one or
-  many as it should.
 
 <!-- latest:end -->
 

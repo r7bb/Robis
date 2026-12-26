@@ -11,6 +11,7 @@ import {
 import { Avatar } from '../../components/ui/avatar.tsx';
 import type { Member } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { awayLine } from '../../lib/time-off.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import {
@@ -48,6 +49,7 @@ export function useMentionSuggest({
   /** For the field's aria attributes while the list is open. */
   field: { 'aria-controls'?: string; 'aria-activedescendant'?: string };
 } {
+  const { t } = useT();
   const listId = useId();
   const [handle, setHandle] = useState<Handle | null>(null);
   const [index, setIndex] = useState(0);
@@ -99,7 +101,7 @@ export function useMentionSuggest({
     <div
       id={listId}
       role="listbox"
-      aria-label="People to mention"
+      aria-label={t('mention.people')}
       className={`absolute left-3 right-3 z-30 overflow-hidden rounded-lg border border-line bg-raised py-1 shadow-pop ${above ? 'bottom-full mb-1' : 'top-full mt-1'}`}
     >
       {found.map((member, at) => (

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **New threads, Different shots and mentions on the Feed follow the chosen
+  language** (2026-12-26). With Spanish chosen, a new thread on the Feed
+  still said who started it in English, the Different shots stack kept its
+  buttons and hints in English, and the list of people to mention was named
+  in English for a screen reader. All three now read in Spanish.
 - **The Feed’s project health, Here now, team’s week and well done cards
   follow the chosen language** (2026-12-26). With Spanish chosen, the cards
   around the Feed (how each project is going, who is here now, the team’s

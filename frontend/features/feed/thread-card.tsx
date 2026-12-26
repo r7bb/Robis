@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import type { Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { threadHref } from '../../lib/links.ts';
 import { ago } from '../../lib/time.ts';
 import { KINDS } from '../spaces/spaces-model.ts';
@@ -20,8 +21,9 @@ export function ThreadCard({
   thread: Thread;
   people: ReadonlyMap<string, Member>;
 }) {
+  const { t } = useT();
   const author = people.get(thread.authorId);
-  const name = author?.name ?? 'Someone';
+  const name = author?.name ?? t('post.someone');
   return (
     <Link
       href={threadHref(workspaceId, thread.id)}
@@ -30,14 +32,14 @@ export function ThreadCard({
       <Avatar name={name} seed={thread.authorId} avatar={author?.avatar ?? null} size="md" />
       <span className="min-w-0 flex-1">
         <span className="block text-xs text-faint">
-          {name} started a thread in {thread.spaceName} · {ago(thread.createdAt)}
+          {t('thread.started', { name, space: thread.spaceName })} · {ago(thread.createdAt)}
         </span>
         <span className="block truncate text-sm font-medium text-content">{thread.title}</span>
       </span>
       <span
         className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${KINDS[thread.kind].tone}`}
       >
-        {KINDS[thread.kind].label}
+        {t(`thread.kind.${thread.kind}`)}
       </span>
     </Link>
   );
