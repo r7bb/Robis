@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { formatClock } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import type { Vars } from '../../lib/i18n/translate.ts';
 import { meetingState } from '../../lib/today.ts';
 import { CardLoading, HomeCard } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
@@ -20,6 +23,7 @@ type State = ReturnType<typeof meetingState>;
  */
 export function MeetingsCard() {
   const now = useMinute();
+  const { t } = useT();
   const meetings = useTodayMeetings(now);
   const list = meetings.data
     ? [...meetings.data.meetings].sort((a, b) => a.startsAt.localeCompare(b.startsAt))
@@ -33,11 +37,11 @@ export function MeetingsCard() {
     <HomeCard
       id="home-meetings"
       tint={WIDGET_TINTS.meetings}
-      title="Meetings today"
+      title={t('meetings.title')}
       aside={
         list.length > 0 ? (
           <span className="text-xs tabular-nums">
-            {ahead === 0 ? 'All done' : `${ahead} to go`}
+            {ahead === 0 ? t('meetings.allDone') : t('meetings.toGo', { count: ahead })}
           </span>
         ) : null
       }
@@ -46,19 +50,17 @@ export function MeetingsCard() {
         <CardLoading />
       ) : meetings.isError ? (
         <p role="alert" className="text-sm text-faint">
-          Today’s meetings could not be loaded.{' '}
+          {t('meetings.loadFailed')}{' '}
           <button
             type="button"
             onClick={() => meetings.refetch()}
             className="underline underline-offset-2 hover:text-content"
           >
-            Try again
+            {t('inbox.tryAgain')}
           </button>
         </p>
       ) : list.length === 0 ? (
-        <p className="text-sm leading-relaxed text-faint">
-          No meetings today. Ones you are invited to show here, with a way in.
-        </p>
+        <p className="text-sm leading-relaxed text-faint">{t('meetings.none')}</p>
       ) : (
         // Rows reach out by their own padding, so their words share the card's edge.
         <ol className="-mx-3 space-y-1">
@@ -76,18 +78,23 @@ export function MeetingsCard() {
   );
 }
 
+type Say = (key: MessageKey, vars?: Vars) => string;
+
 /** Where a meeting stands, in a few words. */
-function standing(meeting: TodayMeeting, state: State, now: Date): string {
-  if (meeting.myResponse === 'no') return 'You said no';
+function standing(meeting: TodayMeeting, state: State, now: Date, t: Say): string {
+  if (meeting.myResponse === 'no') return t('meetings.saidNo');
   const start = new Date(meeting.startsAt);
   const end = new Date(start.getTime() + meeting.durationMinutes * MINUTE);
-  if (state === 'over') return 'Over';
-  if (state === 'now') return `Under way, until ${formatClock(end)}`;
+  if (state === 'over') return t('meetings.over');
+  if (state === 'now') return t('meetings.underWay', { time: formatClock(end) });
   const minutes = Math.round((start.getTime() - now.getTime()) / MINUTE);
-  return minutes <= SOON_SAYING_MINUTES ? `In ${minutes} min` : `${meeting.durationMinutes} min`;
+  return minutes <= SOON_SAYING_MINUTES
+    ? t('meetings.inMinutes', { count: minutes })
+    : t('meetings.minutes', { count: meeting.durationMinutes });
 }
 
 function MeetingRow({ meeting, state, now }: { meeting: TodayMeeting; state: State; now: Date }) {
+  const { t } = useT();
   const start = new Date(meeting.startsAt);
   const faded = state === 'over' || meeting.myResponse === 'no';
   const joinable = meeting.joinUrl && (state === 'now' || state === 'soon');
@@ -107,7 +114,7 @@ function MeetingRow({ meeting, state, now }: { meeting: TodayMeeting; state: Sta
       >
         <span className="block truncate text-sm text-content">{meeting.title}</span>
         <span className="mt-0.5 flex min-w-0 gap-2 text-xs text-muted">
-          <span className="shrink-0">{standing(meeting, state, now)}</span>
+          <span className="shrink-0">{standing(meeting, state, now, t)}</span>
           <span className="min-w-0 truncate text-faint">{meeting.workspaceName}</span>
         </span>
       </Link>
@@ -118,7 +125,8 @@ function MeetingRow({ meeting, state, now }: { meeting: TodayMeeting; state: Sta
           rel="noopener noreferrer"
           className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-accent px-3 text-xs font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1"
         >
-          Join<span className="sr-only"> {meeting.title}</span>
+          {t('meetings.join')}
+          <span className="sr-only"> {meeting.title}</span>
         </a>
       ) : null}
     </li>

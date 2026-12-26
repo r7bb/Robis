@@ -268,10 +268,12 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
-- **Catch me up follows the chosen language.** With Spanish chosen, the
-  Catch me up card on Home (how long ago it reaches back, its groups, who
-  filed, moved or finished each issue and the column it went to, new
-  comments, mentions and rooms with messages waiting) now reads in Spanish.
+- **Catch me up and Meetings today follow the chosen language.** With
+  Spanish chosen, the Catch me up card on Home (how long ago it reaches
+  back, its groups, who filed, moved or finished each issue and the column
+  it went to, new comments, mentions and rooms with messages waiting) and
+  the Meetings today card (how many are left, under way until when, in how
+  many minutes, Join) now read in Spanish.
 - **Due while you are away follows the chosen language.** With Spanish
   chosen, the note on Home that lists issues due on a day you are away, its
   Move to when I am back button, what it says after the move, the days it

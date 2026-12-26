@@ -591,6 +591,17 @@ export const en = {
   'catchUp.commentMany': '{count} new, the latest from {who}',
   'catchUp.waiting.one': '{count} message waiting',
   'catchUp.waiting.other': '{count} messages waiting',
+  'meetings.title': 'Meetings today',
+  'meetings.allDone': 'All done',
+  'meetings.toGo': '{count} to go',
+  'meetings.loadFailed': 'Today’s meetings could not be loaded.',
+  'meetings.none': 'No meetings today. Ones you are invited to show here, with a way in.',
+  'meetings.saidNo': 'You said no',
+  'meetings.over': 'Over',
+  'meetings.underWay': 'Under way, until {time}',
+  'meetings.inMinutes': 'In {count} min',
+  'meetings.minutes': '{count} min',
+  'meetings.join': 'Join',
 };
 
 export type MessageKey = keyof typeof en;

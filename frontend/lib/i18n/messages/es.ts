@@ -590,4 +590,16 @@ export const es: Record<MessageKey, string> = {
   'catchUp.commentMany': '{count} nuevos, el último de {who}',
   'catchUp.waiting.one': '{count} mensaje esperando',
   'catchUp.waiting.other': '{count} mensajes esperando',
+  'meetings.title': 'Reuniones de hoy',
+  'meetings.allDone': 'Todas hechas',
+  'meetings.toGo': 'Quedan {count}',
+  'meetings.loadFailed': 'No se pudieron cargar las reuniones de hoy.',
+  'meetings.none':
+    'Hoy no hay reuniones. Las que te inviten aparecen aquí, con un enlace para entrar.',
+  'meetings.saidNo': 'Dijiste que no',
+  'meetings.over': 'Terminada',
+  'meetings.underWay': 'En curso, hasta las {time}',
+  'meetings.inMinutes': 'En {count} min',
+  'meetings.minutes': '{count} min',
+  'meetings.join': 'Entrar',
 };
