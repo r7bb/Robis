@@ -9,11 +9,12 @@ import { meQuery } from '../../lib/me-query.ts';
 import { joinableMeeting } from '../../lib/next-meeting.ts';
 import { recentIssues } from '../../lib/recent-issues.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
+import { useMinute } from '../../lib/use-minute.ts';
 import { type WorkspaceSources, workspaceCommands } from '../../lib/workspace-commands.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { openCapture } from '../capture/capture.ts';
 import { useChannels } from '../chat/use-chat.ts';
-import { useMinute, useTodayMeetings } from '../home/use-today-meetings.ts';
+import { useTodayMeetings } from '../home/use-today-meetings.ts';
 import { openShortcuts } from '../workspace/workspace-shortcuts.tsx';
 
 /** Wait this long after typing stops before searching, as the search box does: searches are rate limited. */

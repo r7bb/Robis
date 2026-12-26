@@ -45,6 +45,7 @@ export function CardFooter({
   timeOff,
   drafted = false,
   targets,
+  now = null,
 }: {
   issue: {
     labelIds?: readonly string[];
@@ -89,6 +90,8 @@ export function CardFooter({
   drafted?: boolean;
   /** The workspace's resolve targets, to mark a card near or past its own. */
   targets?: ResolveTargets;
+  /** The minute it is, for those marks; none yet on the first paint. */
+  now?: Date | null;
 }) {
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
@@ -101,9 +104,7 @@ export function CardFooter({
   const customers = customerChip(issue.customerCount ?? 0);
   const checklist = cardChecklist(issue);
   const stuck = stuckMark(issue.status, issue.statusSince);
-  const target = targets
-    ? targetMark({ ...issue, priority: issue.priority ?? 'NONE' }, targets)
-    : null;
+  const target = cardTarget(issue, targets, now);
   const holds = finished ? null : holdsUpChip(holdingUp);
   const quiet = nothingToSay([
     holds,
@@ -154,6 +155,16 @@ export function CardFooter({
       />
     </div>
   );
+}
+
+/** A card's resolve target mark, once the clock and the targets are known. */
+function cardTarget(
+  issue: { status: IssueStatus; priority?: IssuePriority; prioritySince?: string | Date | null },
+  targets: ResolveTargets | undefined,
+  now: Date | null,
+): TargetMark | null {
+  if (!targets || !now) return null;
+  return targetMark({ ...issue, priority: issue.priority ?? 'NONE' }, targets, now);
 }
 
 /** Logged against estimated, amber once past the estimate. */

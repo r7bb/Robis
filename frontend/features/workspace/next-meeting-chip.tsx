@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { joinableMeeting, nextMeeting, whenOf } from '../../lib/next-meeting.ts';
-import { useMinute, useTodayMeetings } from '../home/use-today-meetings.ts';
+import { useMinute } from '../../lib/use-minute.ts';
+import { useTodayMeetings } from '../home/use-today-meetings.ts';
 
 /**
  * Next up, in the top bar on every workspace page: the meeting under way or

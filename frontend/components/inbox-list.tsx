@@ -3,7 +3,6 @@
 import { contracts, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from 'react';
-import { useMinute } from '../features/home/use-today-meetings.ts';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
 import { useT } from '../lib/i18n/locale-context.tsx';
@@ -24,6 +23,7 @@ import { isDismissKey, isReplyKey, isSnoozeKey, isUndoKey, listStep } from '../l
 import { priorityGlance, whyPriority } from '../lib/priority-inbox.ts';
 import type { SwipeTriage } from '../lib/swipe-triage.ts';
 import type { InboxView } from '../lib/use-inbox-view.ts';
+import { useMinute } from '../lib/use-minute.ts';
 import { useSwipeTriage } from '../lib/use-swipe-triage.ts';
 import { InboxClear } from './inbox-clear.tsx';
 import { InboxEntry } from './inbox-entry.tsx';

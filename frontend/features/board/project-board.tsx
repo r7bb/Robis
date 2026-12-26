@@ -51,6 +51,7 @@ import {
   useMemberStatuses,
   useMemberTimeOff,
 } from '../../lib/use-member-avatars.ts';
+import { useMinute } from '../../lib/use-minute.ts';
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
@@ -126,6 +127,8 @@ export function ProjectBoard({
   const statuses = useMemberStatuses();
   const timeOff = useMemberTimeOff();
   const resolveTargets = useResolveTargets(workspaceId);
+  // Marks near or past a target move on with the clock, only where there are targets.
+  const minute = useMinute(Object.keys(resolveTargets).length > 0);
   const [title, setTitle] = useState('');
   // Picked from the priority hint, never guessed; kept with the title it was
   // picked for, so rewriting the title drops it rather than filing it stale.
@@ -631,6 +634,7 @@ export function ProjectBoard({
                                 progress={progress.get(issue.id)}
                                 drafted={commentDrafts.has(commentDraftBox(issue.id))}
                                 targets={resolveTargets}
+                                now={minute}
                               />
                             </li>
                           </Fragment>

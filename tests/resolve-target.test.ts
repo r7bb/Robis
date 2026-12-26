@@ -30,7 +30,11 @@ describe('resolve targets', () => {
   });
 
   test('quiet early on, near in the last fifth, past once the time is up', () => {
-    const issue = { status: 'IN_PROGRESS' as const, priority: 'HIGH' as const, prioritySince: since };
+    const issue = {
+      status: 'IN_PROGRESS' as const,
+      priority: 'HIGH' as const,
+      prioritySince: since,
+    };
     expect(targetMark(issue, targets, at('2026-12-01T20:00:00Z'))).toBe(null);
     expect(targetMark(issue, targets, at('2026-12-02T05:00:00Z'))?.state).toBe('near');
     const past = targetMark(issue, targets, at('2026-12-02T09:00:00Z'));

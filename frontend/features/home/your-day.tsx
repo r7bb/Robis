@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
+import { useMinute } from '../../lib/use-minute.ts';
 import { type DaySlot, planDay, todayAt } from './day-plan.ts';
 import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
 import type { AssignedIssue } from './use-overview.ts';
-import { type TodayMeeting, useMinute, useTodayMeetings } from './use-today-meetings.ts';
+import { type TodayMeeting, useTodayMeetings } from './use-today-meetings.ts';
 
 /** The working day, on the browser's clock. */
 const START_HOUR = 9;

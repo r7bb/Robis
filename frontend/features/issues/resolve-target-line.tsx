@@ -9,6 +9,7 @@ import {
   targetSpan,
 } from '@robis/shared';
 import { targetLine } from '../../lib/target-words.ts';
+import { useMinute } from '../../lib/use-minute.ts';
 import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
 
 /**
@@ -26,14 +27,15 @@ export function ResolveTargetLine({
   const targets = useResolveTargets(workspaceId);
   const by = resolveBy(issue, targets);
   const hours = targetHours(targets, issue.priority);
-  if (!by || hours === null || isClosed(issue.status)) return null;
-  const past = by.getTime() <= Date.now();
+  const now = useMinute(by !== null);
+  if (!by || !now || hours === null || isClosed(issue.status)) return null;
+  const past = by.getTime() <= now.getTime();
   return (
     <span
       title={`The target here is ${targetSpan(hours)} from when the priority was set`}
       className={`mt-1 block px-2 pb-1 text-xs tabular-nums ${past ? 'text-danger-soft' : 'text-muted'}`}
     >
-      <time dateTime={by.toISOString()}>{targetLine(by)}</time>
+      <time dateTime={by.toISOString()}>{targetLine(by, now)}</time>
     </span>
   );
 }

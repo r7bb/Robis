@@ -8,7 +8,9 @@ describe('resolve target words', () => {
   test('near: the time left, short, and the rule in full on hover', () => {
     const chip = targetChip({ state: 'near', by, hours: 24 }, 'HIGH', at('2026-12-02T06:00:00Z'));
     expect(chip.text).toBe('Target in 3h');
-    expect(chip.title).toMatch(/^Resolve by .+: high priority issues here are resolved within a day$/);
+    expect(chip.title).toMatch(
+      /^Resolve by .+: high priority issues here are resolved within a day$/,
+    );
     expect(
       targetChip({ state: 'near', by, hours: 4 }, 'URGENT', at('2026-12-02T08:35:00Z')).text,
     ).toBe('Target in 25m');
@@ -17,7 +19,9 @@ describe('resolve target words', () => {
   test('past: said plainly', () => {
     const chip = targetChip({ state: 'past', by, hours: 4 }, 'URGENT', at('2026-12-03T00:00:00Z'));
     expect(chip.text).toBe('Past target');
-    expect(chip.title).toMatch(/^Past its target of .+: urgent issues here are resolved within 4 hours$/);
+    expect(chip.title).toMatch(
+      /^Past its target of .+: urgent issues here are resolved within 4 hours$/,
+    );
   });
 
   test('the issue page says when, and how far past', () => {

@@ -6,9 +6,10 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import type { Vars } from '../../lib/i18n/translate.ts';
 import { meetingState } from '../../lib/today.ts';
+import { useMinute } from '../../lib/use-minute.ts';
 import { CardLoading, HomeCard } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
-import { type TodayMeeting, useMinute, useTodayMeetings } from './use-today-meetings.ts';
+import { type TodayMeeting, useTodayMeetings } from './use-today-meetings.ts';
 
 const MINUTE = 60_000;
 /** Within this, "in 12 min"; further off, the clock time is enough. */
