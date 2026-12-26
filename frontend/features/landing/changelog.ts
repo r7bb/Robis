@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A Trash for deleted issues',
+    brief:
+      'A deleted issue now waits in the Trash for 30 days, with its comments, labels and files, so it can be brought back to its board; after that it is gone for good.',
+    summary:
+      'Deleting an issue, one at a time or several from a board, now puts it in the Trash instead of removing it at once, and the confirmation says so. The Trash, at the bottom of the sidebar, is for whoever may delete issues: it lists what was deleted in the workspace, newest first, with its board, who deleted it, when, and how many days it has left. Restore brings an issue back to its board with the same key, its description, comments and their reactions, files, labels, watchers, links to other issues, customer requests, time logged and pull requests. Whatever has gone since stays out rather than stopping it: a label deleted, someone who left the workspace, a cycle that has finished, another issue deleted. Its sub-issues go back under it unless they found another parent meanwhile. An issue whose board was deleted cannot come back, and one whose board is archived waits until the board is brought back; the page says which. Delete for good removes one at once, and Empty trash removes everything, each after a confirmation. Otherwise an hourly look removes whatever has been there 30 days, with its files. The trail records each restore and each delete for good, open boards hear of a restore at once, files in the Trash still count towards the workspace’s storage, the workspace export includes what is in the Trash, and deleting an account takes that person’s watches, stars, reactions and time notes out of the Trash as it does everywhere else. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, what comes back when a label, person, cycle, parent or other issue has gone since, that a comment whose author is gone stays out with its reactions, that only a board’s own import marks return, which files are kept, what deleting an account takes out, the days left, the new routes, how the trail reads, and that the Trash refreshes when an issue is deleted or restored. A new database test checks that a deleted issue lands in the Trash with its comments, labels and files kept, that Restore brings back the issue with its key, comments, labels and sub-issue, that a restore onto an archived or deleted board is refused, that another workspace cannot list, restore or delete an item, that the hourly look removes only what is past 30 days and queues its files, that Delete for good and Empty trash remove items, and that a guest or viewer is refused; it runs in CI, as do the existing tests that follow a deleted issue’s files and trail, updated for the Trash. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Trash',
+      where: 'The sidebar: Trash, at the bottom',
+      layers: [
+        'Screen: the Trash page (Restore, Delete for good, Empty trash, days left); the delete confirmation says an issue goes to the Trash for 30 days',
+        'API: deleting an issue keeps a snapshot of it and what hung off it; GET, POST restore and DELETE under /workspaces/:workspaceId/trash; an hourly job in the API removes what is past 30 days, files and all',
+        'Database: migration 0190 adds trashed_issues',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Close old issues by themselves',
     brief:
       'A board can now close issues nobody has touched in a long while: choose 30, 60, 90 or 180 days, and Robis moves what has waited that long in To do to Cancelled, saying why in its history.',

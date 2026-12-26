@@ -110,6 +110,7 @@ const TABLES = [
   'mutations',
   'comment_mentions',
   'comments',
+  'trashed_issues',
   'issues',
   'request_forms',
   'projects',

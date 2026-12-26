@@ -18,6 +18,7 @@ import {
   spaceReplies,
   spaces,
   spaceThreads,
+  trashedIssues,
   users,
   workspaceMembers,
   workspaces,
@@ -141,6 +142,17 @@ async function collect(db: Executor, workspaceId: string) {
       .select()
       .from(issueLabels)
       .where(eq(issueLabels.workspaceId, workspaceId)),
+    // Deleted issues still in the Trash, with what went with them, less
+    // where their files are kept.
+    'trashed-issues.jsonl': (
+      await db.select().from(trashedIssues).where(eq(trashedIssues.workspaceId, workspaceId))
+    ).map((row) => ({
+      ...without(row, 'fileBytes'),
+      snapshot: {
+        ...row.snapshot,
+        attachments: row.snapshot.attachments.map((a) => without({ ...a }, 'storage_key')),
+      },
+    })),
     'comments.jsonl': (
       await db.select().from(comments).where(eq(comments.workspaceId, workspaceId))
     ).map((c) => without(c, 'searchVector')),
@@ -211,8 +223,8 @@ const README = `A Robis workspace export.
 
 manifest.json says what is here and how many of each. Every other .jsonl
 file holds one JSON object per line, one file per kind: projects, issues,
-comments, documents (with their text), comments on documents, channels,
-messages, meetings and the rest. Ids connect them: an issue's projectId is a project's id.
+issues in the Trash, comments, documents (with their text), comments on
+documents, channels, messages, meetings and the rest. Ids connect them: an issue's projectId is a project's id.
 Attached images and chat pictures are under files/, named by the id of
 the row that points at them.
 

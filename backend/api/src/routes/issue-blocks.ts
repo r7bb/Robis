@@ -34,6 +34,21 @@ const BOARD_LINKS_MAX = 2000;
 /** How far a loop is looked for: further than any real chain of waiting. */
 const LOOP_SEARCH_DEPTH = 50;
 
+/** Whether `from` already waits, however far round, on `to`. */
+export async function waitsOn(tx: Executor, from: string, to: string): Promise<boolean> {
+  const rows = await tx.execute<{ found: boolean }>(sql`
+    with recursive chain(id, depth) as (
+      select blocker_id, 1 from issue_blocks where blocked_id = ${from}
+      union
+      select b.blocker_id, c.depth + 1 from issue_blocks b
+        join chain c on b.blocked_id = c.id
+       where c.depth < ${LOOP_SEARCH_DEPTH}
+    )
+    select exists (select 1 from chain where id = ${to}) as found
+  `);
+  return Boolean([...rows][0]?.found);
+}
+
 /**
  * Blocked by: one issue waiting on another. Both must be in the workspace,
  * an issue never waits on itself, and a link that would close a loop (A
@@ -159,21 +174,6 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
       blockerId: row.blocker_id,
       blockerKey: row.blocker_key,
     }));
-  }
-
-  /** Whether `from` already waits, however far round, on `to`. */
-  async function waitsOn(tx: Executor, from: string, to: string): Promise<boolean> {
-    const rows = await tx.execute<{ found: boolean }>(sql`
-      with recursive chain(id, depth) as (
-        select blocker_id, 1 from issue_blocks where blocked_id = ${from}
-        union
-        select b.blocker_id, c.depth + 1 from issue_blocks b
-          join chain c on b.blocked_id = c.id
-         where c.depth < ${LOOP_SEARCH_DEPTH}
-      )
-      select exists (select 1 from chain where id = ${to}) as found
-    `);
-    return Boolean([...rows][0]?.found);
   }
 
   async function changed(request: FastifyRequest, issue: { id: string; projectId: string }) {

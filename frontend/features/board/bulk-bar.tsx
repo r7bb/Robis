@@ -140,6 +140,7 @@ export function BulkBar({
             allowed={canDelete}
             kind="selection"
             name={plural('bulk.issues', issueIds.length)}
+            outcome={t('bulk.outcome')}
             cascade={t('bulk.cascade')}
             onConfirm={() => apply.mutateAsync({ kind: 'delete' }).then(() => undefined)}
           />

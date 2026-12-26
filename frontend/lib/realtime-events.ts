@@ -49,6 +49,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['release', event.workspaceId],
         // Forecasts run on what the boards finish each week.
         ['forecast', event.workspaceId],
+        // A deleted issue arrives in the Trash; one brought back leaves it.
+        ['trash', event.workspaceId],
       ];
     case 'project.created':
     case 'project.deleted':

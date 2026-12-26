@@ -473,6 +473,12 @@ const PHRASES: Record<string, Phrase> = {
       : moved(p, l, 'audit.issue.status_changed', issueKey(p, l)),
   'issue.updated': (p, l) => say(l, 'audit.issue.updated', { issue: issueKey(p, l) }),
   'issue.deleted': (p, l) => issue(p, l, 'audit.issue.deleted'),
+  'issue.restored': (p, l) => issue(p, l, 'audit.issue.restored'),
+  'issue.purged': (p, l) => issue(p, l, 'audit.issue.purged'),
+  'trash.emptied': (p, l) =>
+    typeof p.count === 'number'
+      ? counted(l, 'audit.trashEmptied', p.count)
+      : say(l, 'audit.trashEmptied.some'),
   'project.created': naming('audit.project.created'),
   'project.updated': naming('audit.project.updated'),
   'project.deleted': naming('audit.project.deleted'),

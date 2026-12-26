@@ -88,6 +88,7 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
     keywords: ['rules', 'when', 'auto', 'triggers'],
   },
   { path: 'labels', title: 'palette.page.labels', keywords: ['tags', 'categories', 'describe'] },
+  { path: 'trash', title: 'nav.trash', keywords: ['deleted', 'restore', 'undo', 'bin'] },
 ];
 
 /** Offered only where the workspace has direct messages on. */

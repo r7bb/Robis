@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-500 routes.
+504 routes.
 
 ## activity
 
@@ -1744,7 +1744,7 @@ File an issue from a template onto a board: its title (or the one given), descri
 
 ### `DELETE /workspaces/{workspaceId}/issues/{issueId}`
 
-Delete an issue, its comments and its images.
+Delete an issue: it waits in the Trash, with its comments and files, for 30 days before it is gone for good.
 
 - Answers: 204
 - Name: `issues.delete`
@@ -3705,6 +3705,36 @@ The open issues assigned to you in this workspace, soonest due first, then by pr
 
 - Answers: 200
 - Name: `today.mine`
+
+## trash
+
+### `DELETE /workspaces/{workspaceId}/trash`
+
+Delete everything in the Trash for good. Returns how many went.
+
+- Answers: 200
+- Name: `trash.empty`
+
+### `GET /workspaces/{workspaceId}/trash`
+
+Deleted issues still in the Trash, newest first: at most 200. Each is kept 30 days.
+
+- Answers: 200
+- Name: `trash.list`
+
+### `DELETE /workspaces/{workspaceId}/trash/{issueId}`
+
+Delete one issue in the Trash for good, files and all. It cannot be brought back.
+
+- Answers: 204
+- Name: `trash.purge`
+
+### `POST /workspaces/{workspaceId}/trash/{issueId}/restore`
+
+Bring a deleted issue back to its board, with its key, comments, labels and the rest that still make sense. 409 when its board has gone or is archived.
+
+- Answers: 200
+- Name: `trash.restore`
 
 ## two-factor-required
 

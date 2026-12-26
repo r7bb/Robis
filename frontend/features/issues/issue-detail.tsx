@@ -198,6 +198,7 @@ export function IssueDetail({
               allowed={canDelete}
               kind="issue"
               name={`${data.key} · ${data.title}`}
+              outcome={t('issue.deleteOutcome')}
               cascade={t('issue.deleteCascade')}
               menuLabel={t('issue.delete')}
               onConfirm={() => remove.mutateAsync()}

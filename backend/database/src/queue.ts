@@ -347,6 +347,13 @@ export const AUTO_CYCLES_JOB = 'cycles.auto';
 export const AUTO_CLOSE_JOB = 'issues.auto_close';
 
 /**
+ * The Trash: the hourly look that removes deleted issues past their days
+ * in the Trash, files and all. It runs in the API, beside the routes that
+ * empty the Trash by hand, never in the worker.
+ */
+export const TRASH_PURGE_JOB = 'issues.trash_purge';
+
+/**
  * Weekly status drafts: the Monday look that writes each busy board's week
  * out as a draft to approve. It runs in the API, which writes the drafts and
  * signs the trail, never in the worker.

@@ -9,6 +9,7 @@ import {
   settleAgentSteps,
   settleDeferredAccountEvents,
   startBeats,
+  TRASH_PURGE_JOB,
   UPDATE_DRAFTS_JOB,
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
@@ -23,6 +24,7 @@ import { autoCyclesHandler, scheduleAutoCycles } from './cycles/auto.ts';
 import { loadEnv } from './env.ts';
 import { runExportJob } from './exports/job.ts';
 import { autoCloseHandler, scheduleAutoClose } from './issues/auto-close.ts';
+import { scheduleTrashPurge, trashPurgeHandler } from './issues/trash.ts';
 import { serveMetrics } from './metrics.ts';
 import { repeatsHandler, scheduleRepeats } from './repeats/run.ts';
 import { sandboxHandler, scheduleSandboxRemoval } from './sandbox/run.ts';
@@ -97,6 +99,12 @@ const stopAutoClose = startApiRunner(db, app.log, 'auto-close', {
   [AUTO_CLOSE_JOB]: autoCloseHandler(db, app.log),
 });
 
+// Deleted issues past their 30 days in the Trash are removed here, files and all.
+await scheduleTrashPurge(db);
+const stopTrashPurge = startApiRunner(db, app.log, 'trash-purge', {
+  [TRASH_PURGE_JOB]: trashPurgeHandler(db, app.log),
+});
+
 // Weekly status drafts are written here, on Monday mornings, never posted.
 await scheduleUpdateDrafts(db);
 const stopUpdateDrafts = startApiRunner(db, app.log, 'update-drafts', {
@@ -127,6 +135,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopRepeats();
     await stopAutoCycles();
     await stopAutoClose();
+    await stopTrashPurge();
     await stopUpdateDrafts();
     await stopWeeklyUpdates();
     await stopSandboxes();

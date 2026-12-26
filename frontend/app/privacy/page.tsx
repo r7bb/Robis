@@ -62,6 +62,12 @@ export default function PrivacyPage() {
         open question for review.
       </p>
       <p>
+        A deleted issue is kept in the workspace’s Trash for 30 days, with its comments, files and
+        the rest that went with it, so a member who may delete issues can bring it back. After 30
+        days, or sooner if someone deletes it for good or empties the Trash, it is removed with its
+        files.
+      </p>
+      <p>
         Photos you share (on issues, in chat, as stories, on your profile and on the feed) are
         stored without their location or camera details and shown only to members of that workspace.
         Stories go after 24 hours. When you delete your account, your stories, profile covers, photo

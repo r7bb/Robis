@@ -4,6 +4,7 @@ import {
   INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
+  type IssueSnapshot,
   type IssueStatus,
   LABEL_COLOURS,
   MESSAGE_REACTIONS,
@@ -1149,6 +1150,40 @@ export const issues = pgTable(
       .on(t.requestFormId, t.createdAt)
       .where(sql`${t.requestFormId} is not null`),
     index('issues_search_idx').using('gin', t.searchVector),
+  ],
+);
+
+/**
+ * A deleted issue in the Trash, kept `TRASH_KEEP_DAYS` so a member can
+ * bring it back: the issue's row and everything that went with it, as a
+ * snapshot (`IssueSnapshot`), and the few fields the Trash lists. Its key
+ * is the issue's own id, so it comes back as the same issue. Its files stay
+ * in storage until it is gone for good. The board it was on may be deleted
+ * meanwhile, which leaves it here naming no board, never to come back; the
+ * workspace going takes it at once.
+ */
+export const trashedIssues = pgTable(
+  'trashed_issues',
+  {
+    issueId: uuid('issue_id').primaryKey(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
+    /** As it read when it went, such as `WEB-12`. */
+    key: text('key').notNull(),
+    title: text('title').notNull(),
+    deletedBy: uuid('deleted_by').references(() => users.id, { onDelete: 'set null' }),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }).notNull().defaultNow(),
+    /** When it is gone for good, whatever happens before. */
+    purgeAfter: timestamp('purge_after', { withTimezone: true }).notNull(),
+    /** What its files weigh, still counted against the workspace's storage. */
+    fileBytes: bigint('file_bytes', { mode: 'number' }).notNull().default(0),
+    snapshot: jsonb('snapshot').$type<IssueSnapshot>().notNull(),
+  },
+  (t) => [
+    index('trashed_issues_workspace_deleted_idx').on(t.workspaceId, t.deletedAt),
+    index('trashed_issues_purge_idx').on(t.purgeAfter),
   ],
 );
 

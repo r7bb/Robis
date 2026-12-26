@@ -434,6 +434,26 @@ function MoreLinks({ workspaceId }: { workspaceId: string }) {
   );
 }
 
+/**
+ * The Trash, down by the theme: a place visited after a mistake, not every
+ * day, so it stays out of the way. Only for whoever may delete issues.
+ */
+function TrashLink({ workspaceId }: { workspaceId: string }) {
+  const pathname = usePathname();
+  const { t } = useT();
+  const href = `/workspaces/${workspaceId}/trash`;
+  const here = pathname === href;
+  return (
+    <Link
+      href={href}
+      aria-current={here ? 'page' : undefined}
+      className={`block rounded px-2 text-xs transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${here ? 'text-content' : 'text-faint'}`}
+    >
+      {t('nav.trash')}
+    </Link>
+  );
+}
+
 export function Sidebar({
   workspaceId,
   projectId,
@@ -492,7 +512,8 @@ export function Sidebar({
       <Boards workspaceId={workspaceId} activeId={projectId} role={role} />
       <Docs workspaceId={workspaceId} role={role} />
 
-      <div className="mt-auto pt-2">
+      <div className="mt-auto space-y-1.5 pt-2">
+        {role && can(role, 'issue:delete') ? <TrashLink workspaceId={workspaceId} /> : null}
         {role ? (
           // Collapsed: six labelled buttons for something changed once per workspace.
           <details className="px-2">

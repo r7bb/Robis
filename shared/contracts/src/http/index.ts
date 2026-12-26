@@ -76,6 +76,7 @@ import { storyContracts } from './stories.ts';
 import { timeEntryContracts } from './time-entries.ts';
 import { timeOffContracts } from './time-off.ts';
 import { todayContracts } from './today.ts';
+import { trashContracts } from './trash.ts';
 import { triageContracts } from './triage.ts';
 import { twoFactorContracts } from './two-factor.ts';
 import { webhookContracts } from './webhooks.ts';
@@ -321,6 +322,7 @@ export const contracts = {
   ...chatReadContracts,
   ...directContracts,
   ...starContracts,
+  ...trashContracts,
   ...favouriteContracts,
   ...boardWatchContracts,
   ...issueHistoryContracts,

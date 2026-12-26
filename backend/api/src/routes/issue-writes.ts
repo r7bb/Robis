@@ -1,7 +1,6 @@
 import {
   type AssignmentJob,
   type AuditActor,
-  attachments,
   type Executor,
   enqueue,
   ISSUE_FIELDS,
@@ -10,7 +9,6 @@ import {
   NOTIFY_ASSIGNMENT_JOB,
   NOTIFY_ISSUE_UNBLOCKED_JOB,
   noticeWindow,
-  queueAttachmentPurge,
   recordAgentChanges,
   recordAudit,
   releases,
@@ -23,6 +21,7 @@ import { isClosed } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
+import { moveToTrash } from '../issues/trash-snapshot.ts';
 
 /**
  * The writes an issue goes through, shared by the single-issue routes and
@@ -265,9 +264,10 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
 }
 
 /**
- * Delete an issue and record it, in the caller's transaction. Its images are
- * queued for purging first: the cascade takes the rows, not the files.
- * False when there was nothing to delete (a concurrent delete got there).
+ * Delete an issue and record it, in the caller's transaction. It goes to
+ * the Trash first, with everything the cascade takes, its files kept in
+ * storage until it is gone for good (trash.ts). False when there was
+ * nothing to delete (a concurrent delete got there).
  */
 export async function deleteIssueRow(
   tx: Tx,
@@ -279,7 +279,7 @@ export async function deleteIssueRow(
     title,
   }: { workspaceId: string; issueId: string; key: string; title: string },
 ): Promise<boolean> {
-  await queueAttachmentPurge(tx, eq(attachments.issueId, issueId));
+  if (!(await moveToTrash(tx, actor, { workspaceId, issueId, key, title }))) return false;
   const deleted = await tx
     .delete(issues)
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))

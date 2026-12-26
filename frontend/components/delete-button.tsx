@@ -12,8 +12,9 @@ import { useOverlay } from '../lib/use-overlay.ts';
  *
  * Everything deletable in Robis cascades to something: a workspace takes its
  * projects, issues and comments with it, a project takes its issues, a
- * document takes its edit history. None of it is recoverable, so the dialog
- * names what is about to go and what goes with it rather than asking a generic
+ * document takes its edit history. Almost none of it is recoverable (an issue
+ * waits in the Trash, which `outcome` says), so the dialog names what is
+ * about to go and what goes with it rather than asking a generic
  * "are you sure?".
  *
  * The dialog is a real modal rather than `window.confirm`: the native one
@@ -86,6 +87,11 @@ export type DeleteButtonProps = {
   kind: string;
   /** What else disappears. Rendered as a warning when present. */
   cascade?: string;
+  /**
+   * What happens to it, after its name, when that is not gone for good:
+   * an issue waits in the Trash. Said as a note rather than a warning.
+   */
+  outcome?: string;
   /** Called with the password when `requiresPassword` is set. */
   onConfirm: (password: string) => void | Promise<void>;
   /**
@@ -100,17 +106,21 @@ export type DeleteButtonProps = {
   className?: string;
   /** What a menu standing in for it calls it (Delete), rather than its long name. */
   menuLabel?: string;
+  /** Words on the button instead of the bin alone, for an action as large as Empty trash. */
+  buttonText?: string;
 };
 
 export function DeleteButton({
   name,
   kind,
   cascade,
+  outcome,
   onConfirm,
   requiresPassword = false,
   allowed = true,
   className = '',
   menuLabel,
+  buttonText,
 }: DeleteButtonProps) {
   const { t } = useT();
   const kindKey = KIND_WORDS[kind];
@@ -175,7 +185,8 @@ export function DeleteButton({
       <button
         ref={openerRef}
         type="button"
-        aria-label={t('delete.label', { kind: kindWord, name })}
+        // Words on the button name it themselves.
+        aria-label={buttonText ? undefined : t('delete.label', { kind: kindWord, name })}
         title={t('delete.title', { kind: kindWord })}
         data-menu-label={menuLabel}
         // Found by what it deletes, not its words, which follow the language.
@@ -188,9 +199,10 @@ export function DeleteButton({
         }}
         // An unseen margin around the icon widens the place to press, for a
         // finger, without moving anything beside it.
-        className={`relative rounded p-1.5 text-faint after:absolute after:-inset-1 after:content-[''] transition hover:bg-danger/10 hover:text-danger-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-danger ${className}`}
+        className={`relative inline-flex items-center gap-1.5 rounded p-1.5 text-faint after:absolute after:-inset-1 after:content-[''] transition hover:bg-danger/10 hover:text-danger-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-danger ${buttonText ? 'px-2.5 text-sm font-medium' : ''} ${className}`}
       >
         <TrashIcon />
+        {buttonText ? <span>{buttonText}</span> : null}
       </button>
 
       {open &&
@@ -228,11 +240,14 @@ export function DeleteButton({
               </h2>
 
               <p className="mt-2 text-sm text-muted">
-                <span className="font-medium text-content">{name}</span> {t('delete.permanent')}
+                <span className="font-medium text-content">{name}</span>{' '}
+                {outcome ?? t('delete.permanent')}
               </p>
 
               {cascade && (
-                <p className="mt-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger-soft">
+                <p
+                  className={`mt-2 rounded-md border px-3 py-2 text-xs ${outcome ? 'border-line bg-surface text-muted' : 'border-danger/30 bg-danger/10 text-danger-soft'}`}
+                >
                   {cascade}
                 </p>
               )}

@@ -1,0 +1,17 @@
+'use client';
+
+import { TrashView } from '../../../../../features/trash/trash-view.tsx';
+import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
+import { may } from '../../../../../lib/permissions.ts';
+
+/** The Trash: deleted issues kept for 30 days, for whoever may delete issues. */
+export default function TrashPage() {
+  const { workspaceId, role } = useWorkspaceRole();
+  const { t } = useT();
+  return (
+    <PageFrame title={t('nav.trash')} lead={t('trash.lead')}>
+      {role ? <TrashView workspaceId={workspaceId} allowed={may(role, 'deleteIssue')} /> : null}
+    </PageFrame>
+  );
+}

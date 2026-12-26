@@ -5,6 +5,7 @@ import {
   queueExportPurge,
   queueMessageImagePurge,
   queuePostPhotoPurge,
+  queueTrashedFilePurge,
 } from './files.ts';
 import type { Tx } from './index.ts';
 import { queueCoverPurge } from './profiles.ts';
@@ -14,6 +15,7 @@ import {
   messages,
   posts,
   stories,
+  trashedIssues,
   workspaceMembers,
   workspaces,
 } from './schema.ts';
@@ -28,6 +30,7 @@ import { queueStoryPurge } from './stories.ts';
  */
 export async function removeWorkspace(tx: Tx, workspaceId: string): Promise<void> {
   await queueAttachmentPurge(tx, eq(attachments.workspaceId, workspaceId));
+  await queueTrashedFilePurge(tx, eq(trashedIssues.workspaceId, workspaceId));
   await queueStoryPurge(tx, eq(stories.workspaceId, workspaceId));
   await queueCoverPurge(tx, eq(workspaceMembers.workspaceId, workspaceId));
   await queueMessageImagePurge(tx, eq(messages.workspaceId, workspaceId));

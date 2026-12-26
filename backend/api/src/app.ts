@@ -142,6 +142,7 @@ import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
 import { timeEntryRoutes } from './routes/time-entries.ts';
 import { timeOffRoutes } from './routes/time-off.ts';
 import { todayRoutes } from './routes/today.ts';
+import { trashRoutes } from './routes/trash.ts';
 import { triageRoutes } from './routes/triage.ts';
 import { twoFactorRoutes } from './routes/two-factor.ts';
 import { updateDraftRoutes } from './routes/update-drafts.ts';
@@ -474,6 +475,7 @@ export function buildApp({
   app.register(directArchiveRoutes, { db });
   app.register(commentReactionRoutes, { db });
   app.register(starRoutes, { db });
+  app.register(trashRoutes, { db });
   app.register(favouriteRoutes, { db });
   app.register(boardWatchRoutes, { db });
   app.register(documentCommentRoutes, { db });

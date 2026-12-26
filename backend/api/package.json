@@ -31,6 +31,7 @@
     "./repeats-run": "./src/repeats/run.ts",
     "./auto-cycles": "./src/cycles/auto.ts",
     "./auto-close": "./src/issues/auto-close.ts",
+    "./issue-trash": "./src/issues/trash.ts",
     "./update-drafts-model": "./src/update-drafts/model.ts",
     "./update-drafts-weekly": "./src/update-drafts/weekly.ts",
     "./update-drafts-workflow": "./src/update-drafts/workflow.ts",

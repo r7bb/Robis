@@ -1,0 +1,305 @@
+/**
+ * The Trash: a deleted issue waits here for `TRASH_KEEP_DAYS`, whole, so a
+ * member can bring it back; after that it is gone for good.
+ *
+ * What is kept is a snapshot of the issue's row and of the rows that hang
+ * off it and would go with it: its comments (with their mentions and
+ * reactions), files, labels, watchers, stars, waiting-on and related
+ * links, customer requests, time logged, chat thread links, pull requests
+ * and import marks, and which issues were its sub-issues or its copies.
+ * Each row is kept as Postgres wrote it (`to_jsonb`), column names and all.
+ *
+ * Bringing one back keeps what still makes sense: a label, person, cycle,
+ * milestone or other issue that has gone since is left out, rather than
+ * the whole restore failing. Deciding that is here, pure, so it is tested
+ * without a database; reading what still stands, and writing, is the
+ * API's.
+ */
+
+/** How long a deleted issue waits in the Trash before it is gone for good. */
+export const TRASH_KEEP_DAYS = 30;
+
+const DAY_MS = 86_400_000;
+
+/** The most the Trash lists at once, newest first. */
+export const TRASH_SHOWN_MAX = 200;
+
+/** One row as Postgres wrote it: column names as keys. */
+export type SnapshotRow = Readonly<Record<string, unknown>>;
+
+/** Everything a deleted issue took with it. */
+export type IssueSnapshot = {
+  version: 1;
+  issue: SnapshotRow;
+  comments: readonly SnapshotRow[];
+  commentMentions: readonly SnapshotRow[];
+  commentReactions: readonly SnapshotRow[];
+  attachments: readonly SnapshotRow[];
+  labels: readonly SnapshotRow[];
+  watchers: readonly SnapshotRow[];
+  stars: readonly SnapshotRow[];
+  blocks: readonly SnapshotRow[];
+  relations: readonly SnapshotRow[];
+  customerRequests: readonly SnapshotRow[];
+  timeEntries: readonly SnapshotRow[];
+  threadLinks: readonly SnapshotRow[];
+  pullRequests: readonly SnapshotRow[];
+  imports: readonly SnapshotRow[];
+  /** Its sub-issues, left standing on their own when it went. */
+  subIssueIds: readonly string[];
+  /** Issues marked copies of it, unmarked when it went. */
+  duplicateIds: readonly string[];
+};
+
+/** The snapshot's lists of rows, by name. */
+export const SNAPSHOT_LISTS = [
+  'comments',
+  'commentMentions',
+  'commentReactions',
+  'attachments',
+  'labels',
+  'watchers',
+  'stars',
+  'blocks',
+  'relations',
+  'customerRequests',
+  'timeEntries',
+  'threadLinks',
+  'pullRequests',
+  'imports',
+] as const;
+export type SnapshotList = (typeof SNAPSHOT_LISTS)[number];
+
+const str = (row: SnapshotRow, column: string): string | null => {
+  const value = row[column];
+  return typeof value === 'string' ? value : null;
+};
+
+/** The ids a snapshot points at, by kind: what the API looks up before it restores. */
+export type SnapshotReferences = {
+  users: string[];
+  labels: string[];
+  issues: string[];
+  cycles: string[];
+  milestones: string[];
+  releases: string[];
+  customers: string[];
+  threads: string[];
+  requestForms: string[];
+};
+
+const unique = (values: readonly (string | null)[]) => [
+  ...new Set(values.filter((v): v is string => v !== null)),
+];
+
+/** Every other row a snapshot points at, so the API can ask which still stand. */
+export function snapshotReferences(snapshot: IssueSnapshot): SnapshotReferences {
+  const { issue } = snapshot;
+  const issueId = str(issue, 'id');
+  const linked = [
+    ...snapshot.blocks.flatMap((b) => [str(b, 'blocker_id'), str(b, 'blocked_id')]),
+    ...snapshot.relations.flatMap((r) => [str(r, 'low_id'), str(r, 'high_id')]),
+  ].filter((id) => id !== issueId);
+  return {
+    users: unique([
+      str(issue, 'assignee_id'),
+      str(issue, 'delegate_id'),
+      str(issue, 'created_by'),
+      ...snapshot.comments.flatMap((c) => [str(c, 'author_id'), str(c, 'pinned_by')]),
+      ...snapshot.commentMentions.map((m) => str(m, 'user_id')),
+      ...snapshot.commentReactions.map((r) => str(r, 'user_id')),
+      ...snapshot.attachments.map((a) => str(a, 'uploader_id')),
+      ...snapshot.watchers.map((w) => str(w, 'user_id')),
+      ...snapshot.stars.map((s) => str(s, 'user_id')),
+      ...snapshot.timeEntries.map((t) => str(t, 'user_id')),
+      ...snapshot.threadLinks.map((t) => str(t, 'linked_by')),
+    ]),
+    labels: unique(snapshot.labels.map((l) => str(l, 'label_id'))),
+    issues: unique([
+      str(issue, 'parent_id'),
+      str(issue, 'duplicate_of_id'),
+      ...linked,
+      ...snapshot.subIssueIds,
+      ...snapshot.duplicateIds,
+    ]),
+    cycles: unique([str(issue, 'cycle_id')]),
+    milestones: unique([str(issue, 'milestone_id')]),
+    releases: unique([str(issue, 'release_id')]),
+    customers: unique(snapshot.customerRequests.map((r) => str(r, 'customer_id'))),
+    threads: unique(snapshot.threadLinks.map((t) => str(t, 'thread_id'))),
+    requestForms: unique([str(issue, 'request_form_id')]),
+  };
+}
+
+/**
+ * What still stands when an issue comes back, as the API found it in the
+ * issue's own workspace (and, for cycles and milestones, its own board).
+ */
+export type RestoreFacts = {
+  /** Who is bringing it back: the filer, if the filer's account has gone. */
+  restorerId: string;
+  /** Accounts that still exist, deleted or not: authors keep their words. */
+  users: ReadonlySet<string>;
+  /** People (or agents) still members of the workspace. */
+  members: ReadonlySet<string>;
+  labels: ReadonlySet<string>;
+  /** Other issues still in the workspace. */
+  issues: ReadonlySet<string>;
+  /** The parent, if it may hold it again: still on the same board. */
+  parentAllowed: boolean;
+  /** Sub-issues that may be re-attached: same board, no parent since, not above it. */
+  freeSubIssues: ReadonlySet<string>;
+  /** Copies still unmarked, that may be marked copies of it again. */
+  freeDuplicates: ReadonlySet<string>;
+  /** Cycles of its board not over yet. */
+  openCycles: ReadonlySet<string>;
+  milestones: ReadonlySet<string>;
+  /** Releases still to ship, or shipped before it was deleted. */
+  releases: ReadonlySet<string>;
+  customers: ReadonlySet<string>;
+  threads: ReadonlySet<string>;
+  requestForms: ReadonlySet<string>;
+};
+
+/** The rows to write back, table by table, and the links to mend on other issues. */
+export type RestorePlan = {
+  issue: SnapshotRow;
+  lists: Record<SnapshotList, SnapshotRow[]>;
+  reattachSubIssues: string[];
+  remarkDuplicates: string[];
+};
+
+const keepIf = (row: SnapshotRow, column: string, still: ReadonlySet<string>) => {
+  const id = str(row, column);
+  return id === null || still.has(id) ? null : { [column]: null };
+};
+
+/** The issue's own row, with each reference that has gone since cleared. */
+function restoredIssue(issue: SnapshotRow, facts: RestoreFacts): SnapshotRow {
+  const creator = str(issue, 'created_by');
+  return {
+    ...issue,
+    ...keepIf(issue, 'assignee_id', facts.members),
+    ...keepIf(issue, 'delegate_id', facts.members),
+    ...(facts.parentAllowed ? null : { parent_id: null }),
+    ...keepIf(issue, 'duplicate_of_id', facts.issues),
+    ...keepIf(issue, 'cycle_id', facts.openCycles),
+    ...keepIf(issue, 'milestone_id', facts.milestones),
+    ...keepIf(issue, 'release_id', facts.releases),
+    ...keepIf(issue, 'request_form_id', facts.requestForms),
+    ...(creator && facts.users.has(creator) ? null : { created_by: facts.restorerId }),
+  };
+}
+
+/** Only the rows whose `columns` all point at something still there. */
+function standing(
+  rows: readonly SnapshotRow[],
+  checks: readonly (readonly [string, ReadonlySet<string>])[],
+): SnapshotRow[] {
+  return rows.filter((row) =>
+    checks.every(([column, still]) => {
+      const id = str(row, column);
+      return id !== null && still.has(id);
+    }),
+  );
+}
+
+/** A link between two issues comes back when the other one is still here. */
+function linksBack(
+  rows: readonly SnapshotRow[],
+  sides: readonly [string, string],
+  issueId: string | null,
+  facts: RestoreFacts,
+): SnapshotRow[] {
+  return rows.filter((row) =>
+    sides.every((side) => {
+      const id = str(row, side);
+      return id !== null && (id === issueId || facts.issues.has(id));
+    }),
+  );
+}
+
+/**
+ * Decide what comes back with an issue: every row whose references still
+ * stand, references that may be cleared cleared, and the rest left out.
+ * Comments come back whole while their author's account exists (it always
+ * does: an account deleted keeps its row, renamed); a pinned-by that has
+ * gone is cleared. Files come back with their comment.
+ */
+export function planRestore(snapshot: IssueSnapshot, facts: RestoreFacts): RestorePlan {
+  const issueId = str(snapshot.issue, 'id');
+  const comments = standing(snapshot.comments, [['author_id', facts.users]]).map((c) => ({
+    ...c,
+    ...keepIf(c, 'pinned_by', facts.users),
+  }));
+  const commentIds = new Set(comments.map((c) => str(c, 'id')).filter((id) => id !== null));
+  const byWhom = (row: SnapshotRow) => ({ ...row, ...keepIf(row, 'created_by', facts.users) });
+  const onKeptComment = (row: SnapshotRow) => {
+    const id = str(row, 'comment_id');
+    return id === null || commentIds.has(id);
+  };
+  return {
+    issue: restoredIssue(snapshot.issue, facts),
+    lists: {
+      comments,
+      commentMentions: standing(snapshot.commentMentions, [
+        ['comment_id', commentIds],
+        ['user_id', facts.users],
+      ]),
+      commentReactions: standing(snapshot.commentReactions, [
+        ['comment_id', commentIds],
+        ['user_id', facts.users],
+      ]),
+      attachments: snapshot.attachments
+        .filter(onKeptComment)
+        .map((a) => ({ ...a, ...keepIf(a, 'uploader_id', facts.users) })),
+      labels: standing(snapshot.labels, [['label_id', facts.labels]]),
+      watchers: standing(snapshot.watchers, [['user_id', facts.members]]),
+      stars: standing(snapshot.stars, [['user_id', facts.members]]),
+      blocks: linksBack(snapshot.blocks, ['blocker_id', 'blocked_id'], issueId, facts).map(byWhom),
+      relations: linksBack(snapshot.relations, ['low_id', 'high_id'], issueId, facts).map(byWhom),
+      customerRequests: standing(snapshot.customerRequests, [['customer_id', facts.customers]]).map(
+        byWhom,
+      ),
+      timeEntries: standing(snapshot.timeEntries, [['user_id', facts.users]]),
+      threadLinks: standing(snapshot.threadLinks, [
+        ['thread_id', facts.threads],
+        ['linked_by', facts.users],
+      ]),
+      pullRequests: [...snapshot.pullRequests],
+      // An import mark belongs to the board it was imported on.
+      imports: snapshot.imports.filter(
+        (row) => str(row, 'project_id') === str(snapshot.issue, 'project_id'),
+      ),
+    },
+    reattachSubIssues: snapshot.subIssueIds.filter((id) => facts.freeSubIssues.has(id)),
+    remarkDuplicates: snapshot.duplicateIds.filter((id) => facts.freeDuplicates.has(id)),
+  };
+}
+
+/** The stored files a snapshot keeps, to remove once it is gone for good. */
+export function snapshotFileKeys(snapshot: IssueSnapshot): string[] {
+  return unique(snapshot.attachments.map((a) => str(a, 'storage_key')));
+}
+
+/**
+ * A snapshot with one person's own marks taken out, as deleting their
+ * account takes them out of the live tables: their watches, stars and
+ * reactions go, and the notes on time they logged. Their comments stay,
+ * as they do on issues not in the Trash.
+ */
+export function forgetPersonInSnapshot(snapshot: IssueSnapshot, userId: string): IssueSnapshot {
+  const notTheirs = (row: SnapshotRow) => str(row, 'user_id') !== userId;
+  return {
+    ...snapshot,
+    watchers: snapshot.watchers.filter(notTheirs),
+    stars: snapshot.stars.filter(notTheirs),
+    commentReactions: snapshot.commentReactions.filter(notTheirs),
+    timeEntries: snapshot.timeEntries.map((t) => (notTheirs(t) ? t : { ...t, note: null })),
+  };
+}
+
+/** Whole days left before an item is gone for good, never below zero. */
+export function trashDaysLeft(purgeAfter: Date, now: Date): number {
+  return Math.max(0, Math.ceil((purgeAfter.getTime() - now.getTime()) / DAY_MS));
+}

@@ -18,6 +18,7 @@ import {
   STORY_EXPIRY_JOB,
   scheduleRecurring,
   startBeats,
+  TRASH_PURGE_JOB,
   UPDATE_DRAFTS_JOB,
   WORKSPACE_EXPORT_JOB,
 } from '@robis/database';
@@ -98,7 +99,8 @@ const runner = new Runner({
   // Insights. Automation rules run in the API, which signs the trail (B9),
   // and so do exports (C6), which read tables this role is not given,
   // repeating issues, which the API files, automatic cycles and auto-close,
-  // which move issues as the API does, sandbox removal and the weekly
+  // which move issues as the API does, emptying the Trash of what is past
+  // its days, which the API does by hand too, sandbox removal and the weekly
   // status drafts, with the weekly update workflow's: none of them is among
   // these handlers, and they stay named here as well.
   // Read at each claim: mail, push and the rest are added below.
@@ -110,6 +112,7 @@ const runner = new Runner({
     WORKSPACE_EXPORT_JOB,
     REPEATS_JOB,
     SANDBOX_JOB,
+    TRASH_PURGE_JOB,
     UPDATE_DRAFTS_JOB,
     WEEKLY_UPDATE_JOB,
   ],

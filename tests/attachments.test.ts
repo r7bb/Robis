@@ -363,7 +363,7 @@ describe('uploads from a phone that was offline', () => {
 });
 
 describe('files follow their rows', () => {
-  test('deleting an issue queues a job that removes its files', async () => {
+  test('a deleted issue keeps its files in the Trash; deleting it for good removes them', async () => {
     const { db } = await getHarness();
     const { owner, workspace, issue } = await issueSetup();
     await attach(owner, workspace.id, issue.id, await photo());
@@ -374,12 +374,40 @@ describe('files follow their rows', () => {
       method: 'DELETE',
       actor: owner,
     });
+    // In the Trash it can still come back, files and all.
+    expect(await db.select().from(jobs).where(eq(jobs.kind, 'storage.purge'))).toHaveLength(0);
+    expect(filesFor(workspace.id)).toHaveLength(2);
 
+    const purged = await request(`/workspaces/${workspace.id}/trash/${issue.id}`, {
+      method: 'DELETE',
+      actor: owner,
+    });
+    expect(purged.statusCode).toBe(204);
     const queued = await db.select().from(jobs).where(eq(jobs.kind, 'storage.purge'));
     expect(queued).toHaveLength(1);
 
     expect((await runPurges()).completed).toBe(1);
     expect(filesFor(workspace.id)).toEqual([]);
+  });
+
+  test('an issue brought back from the Trash has its files again', async () => {
+    const { owner, workspace, issue } = await issueSetup();
+    const added = await attach(owner, workspace.id, issue.id, await photo());
+    expect(added.statusCode).toBe(201);
+    const base = `/workspaces/${workspace.id}`;
+    await request(`${base}/issues/${issue.id}`, { method: 'DELETE', actor: owner });
+
+    const back = await request(`${base}/trash/${issue.id}/restore`, {
+      method: 'POST',
+      actor: owner,
+    });
+    expect(back.statusCode).toBe(200);
+    const listed = await request(`${base}/issues/${issue.id}/attachments`, { actor: owner });
+    expect(listed.json().attachments.map((a: { id: string }) => a.id)).toEqual([
+      added.json().attachment.id,
+    ]);
+    const served = await request(listed.json().attachments[0].url, { actor: owner });
+    expect(served.statusCode).toBe(200);
   });
 
   test('deleting a comment removes its attachments, and the issue keeps its own', async () => {

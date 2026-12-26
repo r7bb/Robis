@@ -44,6 +44,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { forgetInTrash } from '../issues/trash.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 
@@ -152,6 +153,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Time they logged stays as the workspace's record of the work, under
   // "Deleted user"; the notes on it are their own words and go.
   await tx.update(timeEntries).set({ note: null }).where(eq(timeEntries.userId, userId));
+  // Deleted issues waiting in the Trash lose the same marks, so bringing
+  // one back cannot bring them back either.
+  await forgetInTrash(tx, userId);
 
   const tag = userId.replace(/-/g, '');
   await tx

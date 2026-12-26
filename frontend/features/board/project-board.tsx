@@ -796,6 +796,8 @@ function CardHeader({
             allowed={canDelete}
             kind="issue"
             name={issue.pending ? issue.title : `${issue.key} · ${issue.title}`}
+            // One not yet sent never reached the server, so it has no Trash to wait in.
+            outcome={issue.pending ? undefined : t('issue.deleteOutcome')}
             onConfirm={onDelete}
             className="-my-1 -mr-1"
           />

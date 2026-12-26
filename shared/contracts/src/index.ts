@@ -28,6 +28,7 @@ export * from './home-layout.ts';
 export * from './http/index.ts';
 export * from './images.ts';
 export * from './initiative-rollup.ts';
+export * from './issue-trash.ts';
 export * from './limits.ts';
 export * from './list-items.ts';
 export * from './locales.ts';

@@ -8,6 +8,7 @@ import {
   messages,
   posts,
   stories,
+  trashedIssues,
   users,
   workspaceExports,
   workspaces,
@@ -53,6 +54,24 @@ export async function queueKeysPurge(tx: Executor, keys: readonly string[]): Pro
     await enqueue(tx, STORAGE_PURGE_JOB, payload);
   }
   return keys.length;
+}
+
+/**
+ * Queue removal of the files kept for the deleted issues in the Trash that
+ * `where` selects, before those rows go: an issue in the Trash keeps its
+ * files until it is gone for good, so that is when they are removed.
+ */
+export async function queueTrashedFilePurge(tx: Executor, where: SQL): Promise<number> {
+  const rows = await tx
+    .select({
+      key: sql<string>`jsonb_array_elements(${trashedIssues.snapshot}->'attachments')->>'storage_key'`,
+    })
+    .from(trashedIssues)
+    .where(where);
+  return queueKeysPurge(
+    tx,
+    rows.flatMap((row) => (row.key ? [row.key] : [])),
+  );
 }
 
 /**
@@ -105,7 +124,7 @@ export async function workspaceStorageQuota(db: Executor, workspaceId: string): 
   return row?.sandbox ? SANDBOX_STORAGE_QUOTA_BYTES : WORKSPACE_STORAGE_QUOTA_BYTES;
 }
 
-/** Bytes a workspace's files take, as stored: images on issues, story photos, chat pictures (B2), feed photos and pictures in direct messages. */
+/** Bytes a workspace's files take, as stored: images on issues (those in the Trash too), story photos, chat pictures (B2), feed photos and pictures in direct messages. */
 export async function workspaceStorageUsed(db: Executor, workspaceId: string): Promise<number> {
   const [row] = await db
     .select({
@@ -113,7 +132,8 @@ export async function workspaceStorageUsed(db: Executor, workspaceId: string): P
         + coalesce((select sum(${stories.bytes}) from ${stories} where ${stories.workspaceId} = ${workspaceId}), 0)::bigint
         + coalesce((select sum(${messages.imageBytes}) from ${messages} where ${messages.workspaceId} = ${workspaceId}), 0)::bigint
         + coalesce((select sum(${posts.photoBytes}) from ${posts} where ${posts.workspaceId} = ${workspaceId}), 0)::bigint
-        + coalesce((select sum(${directMessages.imageBytes}) from ${directMessages} where ${directMessages.workspaceId} = ${workspaceId}), 0)::bigint`,
+        + coalesce((select sum(${directMessages.imageBytes}) from ${directMessages} where ${directMessages.workspaceId} = ${workspaceId}), 0)::bigint
+        + coalesce((select sum(${trashedIssues.fileBytes}) from ${trashedIssues} where ${trashedIssues.workspaceId} = ${workspaceId}), 0)::bigint`,
     })
     .from(sql`(select 1) as one`);
   return Number(row?.used ?? 0);

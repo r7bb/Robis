@@ -242,7 +242,8 @@ export const issueContracts = {
   'issues.delete': contract({
     method: 'DELETE',
     path: '/workspaces/:workspaceId/issues/:issueId',
-    summary: 'Delete an issue, its comments and its images.',
+    summary:
+      'Delete an issue: it waits in the Trash, with its comments and files, for 30 days before it is gone for good.',
     params: issueParams,
     status: 204,
     response: null,
