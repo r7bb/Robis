@@ -133,6 +133,9 @@ jobs:
           echo "S3Mock did not start" && exit 1
 
       - name: Test
+        # Well past its usual 17 minutes, and inside the job's 45: a hang fails
+        # this step and keeps its log, where a cancelled job keeps none.
+        timeout-minutes: 30
         run: bun test
         env:
           S3_ENDPOINT: http://localhost:9090
