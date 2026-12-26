@@ -83,9 +83,9 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'On the home page, the dark part with the questions now plays like a short clip as it arrives, with less scrolling, and the questions light up, lean toward the mouse and can be dragged around.',
     summary:
-      'The dark chapter used to need a long scroll: two screens, with the end of the sentence waiting on the scroll. Now, as the sheet comes up, it plays on its own: “So much of the day goes on finding things out”, the questions dropping in one after another, “instead of on the work that matters.” once they have landed, then a lime glow running across them once. The pinned scroll is a screen and a half, so the lime chapter opens sooner. With a mouse or a pen, a question lights up in lime and leans toward the pointer, and any of them can be picked up and dropped somewhere else, where it stays. A finger only scrolls past them, and with reduced motion they hold still.',
+      'The dark chapter used to need a long scroll: two screens, with the end of the sentence waiting on the scroll. Now, as the sheet comes up, it plays on its own: “So much of the day goes on finding things out”, the questions dropping in one after another, “instead of on the work that matters.” once they have landed, then a lime glow running across them once. The pinned scroll is a screen and a half, so the lime chapter opens sooner. With a mouse or a pen, a question lights up in lime and leans toward the pointer, and with a mouse any of them can be picked up and dropped somewhere else, where it stays. A finger or a pen only scrolls past them, and with reduced motion they hold still.',
     checked:
-      'New tests cover the timing (the end of the sentence waits for the questions to land), the shorter scroll, how far a question leans, and that touch never picks one up. The landing tests, lint, typecheck and knip pass.',
+      'New tests cover the timing (the end of the sentence waits for the questions to land), the shorter scroll, how far a question leans, and that only a mouse picks one up. The landing tests, lint, typecheck and knip pass.',
   },
   {
     date: '2026-12-26',

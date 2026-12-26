@@ -240,8 +240,12 @@
       top: 30svh;
     }
 
-    /* The questions take the pointer even though the section lets it through. */
-    [data-question] {
+    /*
+     * Once they are showing, the questions take the pointer even though the
+     * section lets it through; before, the hero's buttons under the rising
+     * sheet are never covered by a question nobody can see.
+     */
+    [data-pulled-body][data-playing] [data-question] {
       pointer-events: auto;
     }
 

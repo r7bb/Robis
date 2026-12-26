@@ -54,4 +54,14 @@ describe('one header and one footer for the whole site', () => {
       expect(source).not.toContain('<SiteFooter');
     }
   });
+
+  test('a page’s wishes reach the header before paint and are never wiped by the page before', () => {
+    const frame = read('features/landing/site-frame.tsx');
+    const hook = frame.slice(frame.indexOf('export function useSiteFrame'));
+    const body = hook.slice(0, hook.indexOf('\n}\n'));
+    // Both the push and the clearing run in the layout phase: a passive
+    // cleanup would run after the next page's push and wipe it.
+    expect(body.match(/useLayoutEffect\(/g)?.length).toBe(2);
+    expect(body).not.toContain('useEffect(');
+  });
 });

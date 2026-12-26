@@ -8,6 +8,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
 } from 'react';
 import { SiteFooter } from './footer.tsx';
@@ -52,11 +53,14 @@ export function useSiteFrame(header: HeaderOptions, marks: FrameMarks = {}): voi
   const path = usePathname() ?? '';
   // Compared as text, so a page re-rendering with the same wishes changes nothing.
   const wanted = JSON.stringify({ header, marks });
-  useEffect(() => {
+  // Before paint, so the header never shows one frame of the plain version.
+  useLayoutEffect(() => {
     if (!set) return;
     set({ path, ...(JSON.parse(wanted) as Omit<FrameState, 'path'>) });
   }, [set, path, wanted]);
-  useEffect(() => {
+  // Also a layout effect: a leaving page's layout cleanup runs before the
+  // arriving page's layout effect, so the new wishes are never wiped.
+  useLayoutEffect(() => {
     if (!set) return;
     return () => set(null);
   }, [set]);

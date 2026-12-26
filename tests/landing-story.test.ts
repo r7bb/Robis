@@ -416,19 +416,22 @@ describe('the questions chapter, played like a clip', () => {
     expect(style).not.toContain('height: 200svh;');
   });
 
-  test('the questions can be played with: lit and leaning on hover, dragged by mouse or pen', () => {
+  test('the questions can be played with: lit and leaning on hover, dragged by mouse', () => {
     const view = readFileSync(join(LANDING, 'pulled.tsx'), 'utf8');
     expect(view).toContain('useBubbles(questions)');
     const hook = readFileSync(join(LANDING, 'use-bubbles.ts'), 'utf8');
-    // A finger scrolls the page; it never picks a question up.
-    expect(hook).toContain("event.pointerType === 'touch'");
+    // Only a mouse picks one up: a finger or a pen scrolls the page.
+    expect(hook).toContain("event.pointerType === 'mouse'");
+    expect(hook).toContain("'lostpointercapture'");
     expect(hook).toContain('setPointerCapture');
     expect(hook).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
     expect(style).toMatch(
       /@media \(hover: hover\) and \(pointer: fine\) \{\s*\[data-question-pill\]:hover/,
     );
     // The pinned section lets the pointer through; the questions take it back.
-    expect(style).toMatch(/\[data-question\] \{\s*pointer-events: auto;/);
+    expect(style).toMatch(
+      /\[data-pulled-body\]\[data-playing\] \[data-question\] \{\s*pointer-events: auto;/,
+    );
   });
 });
 

@@ -34,10 +34,11 @@ function offsetOf(item: HTMLElement, name: '--dx' | '--dy'): number {
 }
 
 /**
- * The questions as toys, for a mouse or a pen: one leans toward the pointer
- * as it passes over (`pulled.css` lights it), and any can be picked up and
- * dropped somewhere else, where it stays. A finger only scrolls the page
- * past them, and with reduced motion they hold still.
+ * The questions as toys: one leans toward a mouse or pen as it passes over
+ * (`pulled.css` lights it), and with a mouse any can be picked up and
+ * dropped somewhere else, where it stays. A finger or a pen only scrolls
+ * the page past them (picked up, the page would pan instead and cancel the
+ * drag), and with reduced motion they hold still.
  *
  * One set of listeners on the list, not one per question. Positions live in
  * CSS variables on each question, so nothing here re-renders React.
@@ -54,10 +55,15 @@ export function useBubbles(list: RefObject<HTMLElement | null>): void {
 
     const onDown = (event: PointerEvent) => {
       const item = itemOf(event.target);
-      if (!item || event.pointerType === 'touch' || event.button !== 0 || calm.matches) return;
+      // Control-click on a Mac opens the context menu, and its pointerup never comes.
+      const picks = event.pointerType === 'mouse' && event.button === 0 && !event.ctrlKey;
+      if (!item || !picks || calm.matches) return;
       event.preventDefault();
       item.setPointerCapture(event.pointerId);
       item.setAttribute('data-dragging', '');
+      // Held under the pointer exactly, not where it was leaning.
+      item.style.setProperty('--mx', '0px');
+      item.style.setProperty('--my', '0px');
       drag = {
         item,
         pointer: event.pointerId,
@@ -94,6 +100,7 @@ export function useBubbles(list: RefObject<HTMLElement | null>): void {
       item.style.setProperty('--my', '0px');
     };
 
+    // Let go, cancelled, or the capture lost (a menu, a switch of window): the drag ends.
     const onUp = (event: PointerEvent) => {
       if (!drag || event.pointerId !== drag.pointer) return;
       const { item } = drag;
@@ -109,12 +116,14 @@ export function useBubbles(list: RefObject<HTMLElement | null>): void {
     element.addEventListener('pointerout', onOut);
     element.addEventListener('pointerup', onUp);
     element.addEventListener('pointercancel', onUp);
+    element.addEventListener('lostpointercapture', onUp);
     return () => {
       element.removeEventListener('pointerdown', onDown);
       element.removeEventListener('pointermove', onMove);
       element.removeEventListener('pointerout', onOut);
       element.removeEventListener('pointerup', onUp);
       element.removeEventListener('pointercancel', onUp);
+      element.removeEventListener('lostpointercapture', onUp);
     };
   }, [list]);
 }
