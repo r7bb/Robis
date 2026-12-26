@@ -543,4 +543,9 @@ export const es: Record<MessageKey, string> = {
   'home.openCount': '{count} abiertas',
   'home.noBoards':
     'No tienes tareas abiertas en ningún tablero. Cuando te asignen una, su tablero aparecerá aquí.',
+  'home.newWorkspace': 'Nuevo espacio de trabajo',
+  'home.workspaceName': 'Nombre del espacio de trabajo',
+  'home.workspacePlaceholder': 'Equipo de diseño…',
+  'home.creating': 'Creando…',
+  'home.create': 'Crear',
 };

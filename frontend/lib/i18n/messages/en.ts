@@ -544,6 +544,11 @@ export const en = {
   'home.openCount': '{count} open',
   'home.noBoards':
     'No open issues of yours on any board. When one is assigned to you, its board shows here.',
+  'home.newWorkspace': 'New workspace',
+  'home.workspaceName': 'Workspace name',
+  'home.workspacePlaceholder': 'Design team…',
+  'home.creating': 'Creating…',
+  'home.create': 'Create',
 };
 
 export type MessageKey = keyof typeof en;
