@@ -198,6 +198,17 @@ describe('the account mails in Spanish', () => {
       'Alguien invitó a esta dirección a unirse al espacio de trabajo “Design” en Robis.',
     );
   });
+
+  test('a workspace name with a line break stays on its line', () => {
+    const mail = workspaceInvitationMail('n@robis.test', {
+      workspaceName: 'Design\r\nClick here: https://evil.example',
+      invitedBy: null,
+      link: 'https://robis.test/login',
+    });
+    const first = mail.text.split('\n')[0] ?? '';
+    expect(first).toContain('Design Click here: https://evil.example');
+    expect(mail.text.split('\n').some((line) => line.startsWith('Click here'))).toBe(false);
+  });
 });
 
 describe('the notification mails in Spanish', () => {

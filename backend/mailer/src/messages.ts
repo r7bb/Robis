@@ -404,7 +404,7 @@ export function workspaceInvitationMail(
     to,
     subject: w.t('invitation.subject'),
     text: [
-      w.t('invitation.intro', { who, workspace: details.workspaceName }),
+      w.t('invitation.intro', { who, workspace: oneLine(details.workspaceName) }),
       '',
       w.t('invitation.open'),
       details.link,
