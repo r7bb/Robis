@@ -46,6 +46,18 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title:
+      'The Feed’s project health, Here now, team’s week and well done cards follow the chosen language',
+    brief:
+      'With Spanish chosen, the cards around the Feed (how each project is going, who is here now, the team’s week and the people worth a well done) were still in English. They now read in Spanish, and so do the well done words they put in the post box.',
+    summary:
+      'Account, Language sets the words Robis uses. Beside the Feed sit four cards: Projects, with each board’s state, progress and the facts behind it; Here now, with where each person is; the team’s week, with its counts; and Worth a well done, whose button starts a post for you. All of them now read from the message files in English and Spanish, counts pick the one or many form by number, and the team’s own On track, At risk or Off track mark reads in Spanish wherever it shows. English reads exactly as before.',
+    checked:
+      'New tests word a project’s facts and state, a celebration and its well done in Spanish (nada se movió en 1 día, Ana Ruiz lleva 2 años en el equipo) beside the English ones, which still pass unchanged. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass. Checked on robis.me in Spanish after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Reactions, polls and the empty Following tab follow the chosen language',
     brief:
       'With Spanish chosen, the reactions under a post (Celebrate, Helpful and the rest), who gave them, a poll’s votes and the empty Following tab were still in English. They now read in Spanish, with one or many said by number.',

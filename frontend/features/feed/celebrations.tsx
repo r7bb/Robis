@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ago } from '../../lib/time.ts';
 import {
   CELEBRATIONS_SHOWN,
@@ -37,6 +38,7 @@ export function Celebrations({
   /** Start a post with these words; absent for those who may not post. */
   onWellDone?: (words: string) => void;
 }) {
+  const { t } = useT();
   const query = useQuery({
     queryKey: celebrationsKey(workspaceId),
     queryFn: () => call(contracts['feed.celebrations'], { params: { workspaceId } }),
@@ -71,7 +73,7 @@ export function Celebrations({
         tabIndex={-1}
         className="text-sm font-semibold text-content focus:outline-none"
       >
-        Worth a well done
+        {t('celebrate.title')}
       </h2>
       <ul className="mt-2 space-y-2">
         {shown.map((celebration) => (
@@ -143,8 +145,9 @@ function CelebrationCard({
   onWellDone?: (words: string) => void;
   onPutAway: () => void;
 }) {
-  const name = person?.name ?? 'Someone';
-  const line = lineOf(celebration, name);
+  const { t, locale } = useT();
+  const name = person?.name ?? t('post.someone');
+  const line = lineOf(celebration, name, locale);
   return (
     <article className="relative overflow-hidden rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card">
       <div className="flex items-center gap-3">
@@ -169,16 +172,16 @@ function CelebrationCard({
         {onWellDone ? (
           <button
             type="button"
-            onClick={() => onWellDone(wellDoneOf(celebration, name))}
+            onClick={() => onWellDone(wellDoneOf(celebration, name, locale))}
             className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-medium text-accent-soft transition-[background-color,transform] hover:bg-accent/20 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Say well done
+            {t('celebrate.say')}
           </button>
         ) : null}
         <button
           type="button"
           onClick={onPutAway}
-          aria-label={`Put away: ${line}`}
+          aria-label={t('celebrate.putAway', { line })}
           className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-faint transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           <span aria-hidden="true">×</span>

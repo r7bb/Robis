@@ -69,3 +69,19 @@ describe('a celebration', () => {
     expect(firstName('Robis')).toBe('Robis');
   });
 });
+
+describe('a celebration in Spanish', () => {
+  test('its line and its well done read in the chosen language', () => {
+    const anniversary = of({ kind: 'anniversary', count: 2 });
+    expect(lineOf(anniversary, 'Ana Ruiz', 'es')).toBe('Ana Ruiz lleva 2 años en el equipo');
+    expect(lineOf(of({ kind: 'anniversary', count: 1 }), 'Ana Ruiz', 'es')).toBe(
+      'Ana Ruiz lleva un año en el equipo',
+    );
+    expect(wellDoneOf(anniversary, 'Ana Ruiz', 'es')).toBe(
+      '¡Feliz aniversario, Ana: 2 años en el equipo!',
+    );
+    expect(lineOf(of({ kind: 'project_finished', count: null }), 'Ana', 'es')).toBe(
+      'Un proyecto está terminado: todas las tareas cerradas',
+    );
+  });
+});

@@ -1,4 +1,6 @@
 import type { contracts, ResponseOf } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 
 /**
  * Celebrations as the Feed words them (Phase 2c): pure, so what a card
@@ -15,41 +17,50 @@ export const celebrationsKey = (workspaceId: string) => ['feed-celebrations', wo
 /** Celebrations shown at once: a few, not a wall of them. */
 export const CELEBRATIONS_SHOWN = 5;
 
-const years = (n: number) => (n === 1 ? 'a year' : `${n} years`);
-
 /** A first name to address someone by; the whole name if there is no space. */
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 /** The card's line, given the person's name (or "Someone" if unknown). */
-export function lineOf(celebration: Celebration, name: string): string {
+export function lineOf(celebration: Celebration, name: string, locale: Locale = 'en'): string {
+  const count = celebration.count ?? 0;
   switch (celebration.kind) {
     case 'issues_done':
-      return `${name} has finished ${celebration.count} issues here`;
+      return translate(locale, 'celebrate.issuesDone', { name, count });
     case 'anniversary':
-      return `${name} has been with the team for ${years(celebration.count ?? 1)}`;
+      return translatePlural(locale, 'celebrate.anniversary', celebration.count ?? 1, { name });
     case 'joined':
-      return `${name} joined the team this week`;
+      return translate(locale, 'celebrate.joined', { name });
     case 'project_finished':
-      return `${celebration.projectName ?? 'A project'} is done: every issue closed`;
+      return translate(locale, 'celebrate.projectDone', {
+        project: celebration.projectName ?? translate(locale, 'celebrate.aProject'),
+      });
     case 'cycle_cleared':
-      return `${celebration.projectName ?? 'A board'} cleared ${celebration.cycleName ?? 'its cycle'}: all ${celebration.count} done`;
+      return translate(locale, 'celebrate.cycleCleared', {
+        board: celebration.projectName ?? translate(locale, 'celebrate.aBoard'),
+        cycle: celebration.cycleName ?? translate(locale, 'celebrate.itsCycle'),
+        count,
+      });
   }
 }
 
 /** The words a well done starts with, in the composer, to change or send. */
-export function wellDoneOf(celebration: Celebration, name: string): string {
+export function wellDoneOf(celebration: Celebration, name: string, locale: Locale = 'en'): string {
   const first = firstName(name);
   switch (celebration.kind) {
     case 'issues_done':
-      return `Well done, ${first}, on ${celebration.count} issues finished!`;
+      return translate(locale, 'well.issuesDone', { first, count: celebration.count ?? 0 });
     case 'anniversary':
-      return `Happy anniversary, ${first}: ${years(celebration.count ?? 1)} with the team!`;
+      return translatePlural(locale, 'well.anniversary', celebration.count ?? 1, { first });
     case 'joined':
-      return `Welcome to the team, ${first}!`;
+      return translate(locale, 'well.joined', { first });
     case 'project_finished':
-      return `${celebration.projectName ?? 'The project'} is done. Well done, everyone!`;
+      return translate(locale, 'well.projectDone', {
+        project: celebration.projectName ?? translate(locale, 'well.theProject'),
+      });
     case 'cycle_cleared':
-      return `${celebration.cycleName ?? 'The cycle'} is cleared. Well done, everyone!`;
+      return translate(locale, 'well.cycleCleared', {
+        cycle: celebration.cycleName ?? translate(locale, 'well.theCycle'),
+      });
   }
 }
 

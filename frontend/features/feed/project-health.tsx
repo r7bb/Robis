@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { HealthBadge, healthFill } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { UpdateHealth } from '../projects/update-health.tsx';
 import {
@@ -13,7 +14,7 @@ import {
   type ProjectHealth,
   progressOf,
   projectsKey,
-  STATE_LABELS,
+  stateLabel,
 } from './project-health-model.ts';
 
 /**
@@ -23,6 +24,7 @@ import {
  * until there is a project with issues in it.
  */
 export function ProjectHealthCards({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const projects = useQuery({
     queryKey: projectsKey(workspaceId),
     queryFn: () =>
@@ -41,9 +43,9 @@ export function ProjectHealthCards({ workspaceId }: { workspaceId: string }) {
     <section aria-labelledby="project-health-heading" className="mt-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="project-health-heading" className="text-sm font-semibold text-content">
-          Projects
+          {t('health.title')}
         </h2>
-        <p className="text-xs text-faint">From their issues, as of now</p>
+        <p className="text-xs text-faint">{t('health.lead')}</p>
       </div>
       <ul className="mt-2 grid gap-2 sm:grid-cols-2">
         {list.map((project) => (
@@ -76,9 +78,10 @@ function HealthCard({
   project: ProjectHealth;
   update?: LatestUpdate;
 }) {
+  const { t, locale } = useT();
   const progress = progressOf(project);
-  const label = STATE_LABELS[project.state];
-  const facts = factsOf(project);
+  const label = stateLabel(project.state, locale);
+  const facts = factsOf(project, Date.now(), locale);
   return (
     <Link
       href={boardHref(workspaceId, project.id)}
@@ -101,17 +104,22 @@ function HealthCard({
             style={{ width: `${Math.max(progress, 2)}%` }}
           />
         </div>
-        <span className="shrink-0 text-[11px] tabular-nums text-faint">{progress}% done</span>
+        <span className="shrink-0 text-[11px] tabular-nums text-faint">
+          {t('health.progress', { percent: progress })}
+        </span>
       </div>
       <p className="mt-2 text-pretty text-xs leading-relaxed text-muted">{facts.join(' · ')}</p>
       {update ? (
         <p className="mt-2 flex items-start gap-1.5 border-t border-line pt-2 text-xs text-muted">
-          <span className="shrink-0 text-faint">Team:</span>
+          <span className="shrink-0 text-faint">{t('health.team')}</span>
           <UpdateHealth health={update.health} />
           <span className="line-clamp-2 min-w-0">
             {update.body}{' '}
             <span className="text-faint">
-              · {update.approvedByName ? `approved by ${update.approvedByName}` : update.authorName}
+              ·{' '}
+              {update.approvedByName
+                ? t('health.approvedBy', { name: update.approvedByName })
+                : update.authorName}
             </span>
           </span>
         </p>

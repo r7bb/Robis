@@ -3,6 +3,7 @@ import {
   factsOf,
   type ProjectHealth,
   progressOf,
+  stateLabel,
 } from '@robis/web/features/feed/project-health-model.ts';
 
 /** What a project health card says (Phase 2c): the facts behind its state, in words. */
@@ -51,5 +52,24 @@ describe('a health card', () => {
     expect(progressOf(finished)).toBe(100);
     expect(progressOf(base)).toBe(60);
     expect(progressOf({ open: 0, done: 0 })).toBe(0);
+  });
+});
+
+describe('a health card in Spanish', () => {
+  test('says its facts and state in the chosen language, one or many by number', () => {
+    expect(factsOf({ ...base, overdue: 2 }, NOW, 'es')).toEqual([
+      '2 vencidas',
+      '2 hechas esta semana',
+      '4 abiertas',
+    ]);
+    const quiet = {
+      ...base,
+      state: 'quiet' as const,
+      doneRecently: 0,
+      lastMovedAt: new Date(NOW - 86_400_000).toISOString(),
+    };
+    expect(factsOf(quiet, NOW, 'es')).toEqual(['nada se movió en 1 día', '4 abiertas']);
+    expect(stateLabel('on_track', 'es')).toBe('En marcha');
+    expect(stateLabel('needs_a_look')).toBe('Needs a look');
   });
 });

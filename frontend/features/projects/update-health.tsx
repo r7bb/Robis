@@ -1,10 +1,12 @@
 import { PROJECT_UPDATE_HEALTH, type ProjectUpdateHealth } from '@robis/shared';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 
 /** The team's own judgement of a board, as a word. */
-const UPDATE_HEALTH_NAMES: Record<ProjectUpdateHealth, string> = {
-  on_track: 'On track',
-  at_risk: 'At risk',
-  off_track: 'Off track',
+const UPDATE_HEALTH_NAMES: Record<ProjectUpdateHealth, MessageKey> = {
+  on_track: 'update.on_track',
+  at_risk: 'update.at_risk',
+  off_track: 'update.off_track',
 };
 
 const TONES: Record<ProjectUpdateHealth, string> = {
@@ -15,11 +17,12 @@ const TONES: Record<ProjectUpdateHealth, string> = {
 
 /** On track, at risk or off track, said in words and tone. */
 export function UpdateHealth({ health }: { health: ProjectUpdateHealth }) {
+  const { t } = useT();
   return (
     <span
       className={`inline-flex shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${TONES[health]}`}
     >
-      {UPDATE_HEALTH_NAMES[health]}
+      {t(UPDATE_HEALTH_NAMES[health])}
     </span>
   );
 }
@@ -32,9 +35,10 @@ export function HealthPicker({
   value: ProjectUpdateHealth;
   onChange: (health: ProjectUpdateHealth) => void;
 }) {
+  const { t } = useT();
   return (
     <fieldset className="flex flex-wrap gap-1.5">
-      <legend className="sr-only">How it is going</legend>
+      <legend className="sr-only">{t('update.how')}</legend>
       {PROJECT_UPDATE_HEALTH.map((health) => (
         <button
           key={health}
@@ -47,7 +51,7 @@ export function HealthPicker({
               : 'text-muted ring-line hover:text-content'
           }`}
         >
-          {UPDATE_HEALTH_NAMES[health]}
+          {t(UPDATE_HEALTH_NAMES[health])}
         </button>
       ))}
     </fieldset>

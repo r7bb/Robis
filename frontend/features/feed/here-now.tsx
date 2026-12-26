@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useLive } from '../workspace/live.tsx';
 
 /**
@@ -24,6 +25,7 @@ export function HereNow({
   me: string | null;
   people: ReadonlyMap<string, Member>;
 }) {
+  const { t } = useT();
   const { presence, state } = useLive();
   const projects = useQuery({
     queryKey: ['projects', workspaceId],
@@ -35,8 +37,10 @@ export function HereNow({
   });
   // Where each location is, in words: a board's name, or a document's title.
   const placeName = new Map<string, string>([
-    ...(projects.data?.projects ?? []).map((p) => [p.id, `on ${p.name}`] as const),
-    ...(documents.data?.documents ?? []).map((d) => [d.id, `in ${d.title}`] as const),
+    ...(projects.data?.projects ?? []).map((p) => [p.id, t('here.on', { name: p.name })] as const),
+    ...(documents.data?.documents ?? []).map(
+      (d) => [d.id, t('here.in', { name: d.title })] as const,
+    ),
   ]);
   const here = presence.filter((user) => user.userId !== me).slice(0, SHOWN);
   const agents = [...people.values()].filter((member) => member.kind === 'agent');
@@ -52,7 +56,7 @@ export function HereNow({
           <span className="absolute inline-flex h-full w-full ping-thrice rounded-full bg-emerald-400 opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
         </span>
-        Here now
+        {t('here.title')}
       </h2>
       <ul className="mt-2.5 flex flex-wrap gap-2">
         {here.map((user) => {
@@ -76,7 +80,7 @@ export function HereNow({
                 />
               </span>
               <span className="text-content">{user.name}</span>
-              <span className="text-faint">{where ?? 'around'}</span>
+              <span className="text-faint">{where ?? t('here.around')}</span>
             </li>
           );
         })}
@@ -87,7 +91,7 @@ export function HereNow({
           >
             <Avatar name={agent.name} seed={agent.userId} avatar={agent.avatar ?? null} size="sm" />
             <span className="text-content">{agent.name}</span>
-            <span className="text-accent-soft">agent at work</span>
+            <span className="text-accent-soft">{t('here.agent')}</span>
           </li>
         ))}
       </ul>

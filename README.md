@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The Feed’s project health, Here now, team’s week and well done cards
+  follow the chosen language.** With Spanish chosen, the cards around the
+  Feed (how each project is going, who is here now, the team’s week and the
+  people worth a well done) were still in English. They now read in Spanish,
+  and so do the well done words they put in the post box.
 - **Reactions, polls and the empty Following tab follow the chosen
   language.** With Spanish chosen, the reactions under a post (Celebrate,
   Helpful and the rest), who gave them, a poll’s votes and the empty
@@ -278,11 +283,6 @@ no write lost and nothing done twice.
   in English, and the comment box asked you to Write a comment. Each post
   and its comments now read in Spanish, and the comment count says one or
   many as it should.
-- **The Feed’s Replies button, Your day and the weekly check-in follow the
-  chosen language.** With Spanish chosen, the Feed still showed the Replies
-  button in the post box, the Your day card and the weekly check-in in
-  English. They now read in Spanish, and the count of what else is due says
-  one or many as it should.
 
 <!-- latest:end -->
 

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Feed’s project health, Here now, team’s week and well done cards
+  follow the chosen language** (2026-12-26). With Spanish chosen, the cards
+  around the Feed (how each project is going, who is here now, the team’s
+  week and the people worth a well done) were still in English. They now
+  read in Spanish, and so do the well done words they put in the post box.
 - **Reactions, polls and the empty Following tab follow the chosen
   language** (2026-12-26). With Spanish chosen, the reactions under a post
   (Celebrate, Helpful and the rest), who gave them, a poll’s votes and the
