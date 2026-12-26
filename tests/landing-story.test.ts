@@ -244,7 +244,7 @@ describe('the answers on the card', () => {
     expect(answers).toMatch(
       /\[data-answers-lead\] \{\s*animation: answers-lead linear both;\s*animation-timeline: --pulled;/,
     );
-    expect(readFileSync(join(LANDING, '../../app/page.tsx'), 'utf8')).toContain(
+    expect(readFileSync(join(LANDING, 'landing-page.tsx'), 'utf8')).toContain(
       "timelineScope: '--opening, --pulled'",
     );
   });

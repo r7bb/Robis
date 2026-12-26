@@ -3,13 +3,15 @@ import type { Metadata } from 'next';
 import { SiteFooter } from '../../features/landing/footer.tsx';
 import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { WhatsNew } from '../../features/landing/whats-new.tsx';
+import { canonical } from '../../lib/seo.ts';
 import { WHATS_NEW_TITLE } from '../../lib/tab-title.ts';
 
 /** Feed readers find the feed from the page itself. */
 export const metadata: Metadata = {
   title: WHATS_NEW_TITLE,
   description: 'Everything shipped in Robis, newest first, each with how it was checked.',
-  alternates: { types: { 'application/atom+xml': '/whats-new/feed.xml' } },
+  ...canonical('/whats-new'),
+  alternates: { canonical: '/whats-new', types: { 'application/atom+xml': '/whats-new/feed.xml' } },
 };
 
 /**

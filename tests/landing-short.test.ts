@@ -5,7 +5,7 @@ import { ENGINEERING_FAQ, FAQ } from '@robis/web/features/landing/faq-copy.ts';
 import { STEPS } from '@robis/web/features/landing/story-copy.ts';
 
 const app = join(import.meta.dir, '..', 'frontend', 'app');
-const landing = readFileSync(join(app, 'page.tsx'), 'utf8');
+const landing = readFileSync(join(app, '../features/landing/landing-page.tsx'), 'utf8');
 const howItWorks = readFileSync(join(app, 'how-it-works', 'page.tsx'), 'utf8');
 
 /** Words a newcomer should not meet on the landing's questions. */

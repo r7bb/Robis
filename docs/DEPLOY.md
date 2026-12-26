@@ -266,7 +266,34 @@ The full list, and what each refuses without, is in
 [GETTING_STARTED.md](GETTING_STARTED.md) and
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Running it for free
+## Search engines
+
+The public pages are open to crawlers and the rest is not: `robots.txt`
+(`frontend/app/robots.ts`) keeps them out of `/api/`, `/workspaces/`,
+`/account` and `/go/`, and points them at `sitemap.xml`
+(`frontend/app/sitemap.ts`), which lists the public pages only. Each public
+page names its one address as its canonical link and its share card's url,
+and the home page carries schema.org data naming the site and the app
+(`frontend/lib/seo.ts`). The share picture is `frontend/app/opengraph-image.tsx`.
+
+To have Google and Bing list the site:
+
+1. Open Google Search Console (search.google.com/search-console), add a
+   URL-prefix property for the site's address, and choose the HTML tag
+   way to verify. Copy only the code inside `content="…"`.
+2. Put it in the server's env file as `GOOGLE_SITE_VERIFICATION=<code>`
+   and deploy again; the tag appears in every page's head. Press Verify.
+3. In Search Console, under Sitemaps, submit `sitemap.xml`.
+4. Open Bing Webmaster Tools (bing.com/webmasters) and import the site
+   from Google Search Console, which needs no second code. To verify on
+   its own instead, set `BING_SITE_VERIFICATION=<code>` the same way.
+5. Under URL Inspection (Google) and URL Submission (Bing), ask for the
+   home page to be crawled first.
+
+A code that is not plain letters, digits, dashes and underscores is
+ignored, and both codes are public once set: they are in every page.
+Listing takes days to weeks and is up to each search engine.
+
 
 A way to put Robis online without paying anything, for a portfolio or a
 small invited group. It has not been tried end to end; free tiers change,

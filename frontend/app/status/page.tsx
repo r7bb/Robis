@@ -5,10 +5,13 @@ import { SiteFooter } from '../../features/landing/footer.tsx';
 import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { StatusBoard } from '../../features/status/status-board.tsx';
 import '../../features/status/status.css';
+import { canonical } from '../../lib/seo.ts';
 
 export const metadata: Metadata = {
   title: 'Status · Robis',
   description: 'Whether Robis is working now, part by part, and how it has held up over 90 days.',
+
+  ...canonical('/status'),
 };
 
 /**

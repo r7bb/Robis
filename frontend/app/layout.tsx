@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { ServiceWorker } from '../components/service-worker.tsx';
 import { UpdateReady } from '../components/update-ready.tsx';
+import { SITE_DESCRIPTION, SITE_NAME, searchVerification } from '../lib/seo.ts';
 import { siteOrigin } from '../lib/site-origin.ts';
 import { Providers } from './providers.tsx';
 
@@ -15,9 +16,11 @@ import { Providers } from './providers.tsx';
 export function generateMetadata(): Metadata {
   return {
     metadataBase: siteOrigin(),
-    title: 'Robis',
-    description: 'Collaborative workspace for issues, projects and documents.',
-    openGraph: { siteName: 'Robis', type: 'website' },
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    openGraph: { siteName: SITE_NAME, type: 'website' },
+    // Google Search Console's and Bing Webmaster Tools' ownership codes, when set.
+    verification: searchVerification(),
     twitter: { card: 'summary_large_image' },
     // Installed on a phone (C8): the manifest at /manifest.webmanifest, and
     // what iOS reads instead of it.

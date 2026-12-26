@@ -7,11 +7,14 @@ import { CHAPTER_BG, CHAPTER_FRAME } from '../../features/landing/chapter-frame.
 import { SiteFooter } from '../../features/landing/footer.tsx';
 import { PublicHeader } from '../../features/landing/public-header.tsx';
 import '../../features/download/download.css';
+import { canonical } from '../../lib/seo.ts';
 
 export const metadata: Metadata = {
   title: 'Download Robis',
   description:
     'Install Robis on your phone, tablet or computer from your browser, without an app store. It updates itself when Robis does.',
+
+  ...canonical('/download'),
 };
 
 /**

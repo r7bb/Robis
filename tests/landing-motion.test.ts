@@ -138,7 +138,7 @@ describe('what the choice holds', () => {
   });
 
   test('the page marks itself paused from the same choice', () => {
-    const page = readFileSync(join(FRONTEND, 'app/page.tsx'), 'utf8');
+    const page = readFileSync(join(FRONTEND, 'features/landing/landing-page.tsx'), 'utf8');
     expect(page).toContain('useMotionPaused()');
     expect(page).toContain('data-motion-paused=');
   });

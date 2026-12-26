@@ -1,6 +1,7 @@
 import { DraftLegalPage } from '../../components/legal/draft-page.tsx';
+import { canonical } from '../../lib/seo.ts';
 
-export const metadata = { title: 'Privacy (draft) · Robis' };
+export const metadata = { title: 'Privacy (draft) · Robis', ...canonical('/privacy') };
 
 export default function PrivacyPage() {
   return (

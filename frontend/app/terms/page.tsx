@@ -1,6 +1,7 @@
 import { DraftLegalPage } from '../../components/legal/draft-page.tsx';
+import { canonical } from '../../lib/seo.ts';
 
-export const metadata = { title: 'Terms (draft) · Robis' };
+export const metadata = { title: 'Terms (draft) · Robis', ...canonical('/terms') };
 
 export default function TermsPage() {
   return (

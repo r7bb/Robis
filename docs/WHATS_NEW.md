@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Search engines get a clearer picture of the site** (2026-12-26). The
+  home page’s title in a search result said only Robis. It now says what
+  Robis is, each public page names its one address, the home page tells
+  search engines what the site and app are, and Google’s and Bing’s
+  ownership codes can be set without a code change.
 - **Who is away says so in the chosen language** (2026-12-26). Beside a
   name, Robis says when someone is away today and when they are back, or
   away tomorrow. With Spanish chosen it still said this in English, with an

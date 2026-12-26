@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Site',
+    title: 'Search engines get a clearer picture of the site',
+    brief:
+      'The home page’s title in a search result said only Robis. It now says what Robis is, each public page names its one address, the home page tells search engines what the site and app are, and Google’s and Bing’s ownership codes can be set without a code change.',
+    summary:
+      'A search result shows a page’s title and description. The home page’s title was just the name; it now reads Robis: issues, docs, chat and meetings for your team, with the landing’s own words as its description. Each public page (home, How it works, What’s new, Try, Download, Get started, sign in and up, Status, Privacy and Terms) names its one address as its canonical link and its share card’s url, so a link with a query string counts as the same page. The home page carries schema.org data naming the site and the app, and nothing about price or ratings. Google Search Console’s and Bing Webmaster Tools’ ownership codes are read from the server’s settings and added as their meta tags; docs/DEPLOY.md says how to verify the site and submit its sitemap.',
+    checked:
+      'New tests cover the ownership codes (set, unset and refused when not a plain code), a page’s canonical address, the schema.org data (no price, no rating, no way to close its script early) and the lengths a search result shows. The landing tests read the landing from its new file. Lint, typecheck, knip and the tests that need no database pass. Checked on robis.me after the deploy: the head of each public page shows its canonical link.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Product',
     title: 'Who is away says so in the chosen language',
     brief:

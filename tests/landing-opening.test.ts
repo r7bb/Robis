@@ -121,7 +121,9 @@ describe('the opening on scroll', () => {
 
   test("the header's logo takes over from the giant name on the same timeline", () => {
     expect(gated).toMatch(/\[data-landing\] \[data-dock\] \{[^}]*animation-timeline: --opening;/);
-    expect(read('frontend/app/page.tsx')).toMatch(/timelineScope: '--opening[,']/);
+    expect(read('frontend/features/landing/landing-page.tsx')).toMatch(
+      /timelineScope: '--opening[,']/,
+    );
     expect(read('frontend/features/landing/public-header.tsx')).toMatch(/<Logo[^>]*\bdock\b/);
   });
 
@@ -140,7 +142,7 @@ describe('the opening on scroll', () => {
     expect(css).toContain('[data-landing][data-opening-gone] [data-spark]');
     expect(css).toContain('[data-landing][data-opening-gone] [data-spark-shape]');
     expect(css).toContain('[data-landing][data-opening-gone] [data-piece-drift]');
-    expect(read('frontend/app/page.tsx')).toContain('data-opening-gone={');
+    expect(read('frontend/features/landing/landing-page.tsx')).toContain('data-opening-gone={');
   });
 
   test('each small tile wanders and turns through all four shapes of the mark', () => {

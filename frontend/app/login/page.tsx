@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonical } from '../../lib/seo.ts';
 import { doorTitle } from '../../lib/tab-title.ts';
 import { LoginForm } from './login-form.tsx';
 
@@ -7,7 +8,7 @@ type Search = { searchParams: Promise<{ mode?: string | string[] }> };
 /** The tab says which of the two the page opens on; the form retitles it on a switch. */
 export async function generateMetadata({ searchParams }: Search): Promise<Metadata> {
   const { mode } = await searchParams;
-  return { title: doorTitle(mode === 'register' ? 'register' : 'login') };
+  return { title: doorTitle(mode === 'register' ? 'register' : 'login'), ...canonical('/login') };
 }
 
 /**

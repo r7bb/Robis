@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Search engines get a clearer picture of the site.** The home page’s
+  title in a search result said only Robis. It now says what Robis is, each
+  public page names its one address, the home page tells search engines what
+  the site and app are, and Google’s and Bing’s ownership codes can be set
+  without a code change.
 - **Who is away says so in the chosen language.** Beside a name, Robis says
   when someone is away today and when they are back, or away tomorrow. With
   Spanish chosen it still said this in English, with an English day. It now
@@ -278,11 +283,6 @@ no write lost and nothing done twice.
   started it in English, the Different shots stack kept its buttons and
   hints in English, and the list of people to mention was named in English
   for a screen reader. All three now read in Spanish.
-- **The Feed’s project health, Here now, team’s week and well done cards
-  follow the chosen language.** With Spanish chosen, the cards around the
-  Feed (how each project is going, who is here now, the team’s week and the
-  people worth a well done) were still in English. They now read in Spanish,
-  and so do the well done words they put in the post box.
 
 <!-- latest:end -->
 
