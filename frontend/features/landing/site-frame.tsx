@@ -1,6 +1,8 @@
 'use client';
 
 import { GeistSans } from 'geist/font/sans';
+import { ReactLenis } from 'lenis/react';
+import 'lenis/dist/lenis.css';
 import { usePathname } from 'next/navigation';
 import {
   type CSSProperties,
@@ -28,8 +30,24 @@ import { currentLink, isSitePage } from './site-pages.ts';
  * (the name showing, motion paused), since its styles reach the header's
  * logo through them.
  *
+ * The wheel glides here too (Lenis, MIT): a turn of the wheel or a swipe
+ * on a trackpad eases the page along instead of stepping it, which the
+ * pinned chapters read as one smooth movement. A finger on a phone and the
+ * keyboard scroll natively, it stands aside under reduced motion, and a
+ * list that scrolls inside the page (the site search) keeps its own scroll.
+ *
  * Every other path (the app, the ways in) passes straight through.
  */
+
+/** How much of the way the page moves each frame: lower is a longer glide. */
+const GLIDE = 0.09;
+
+const LENIS_OPTIONS = {
+  lerp: GLIDE,
+  anchors: true,
+  allowNestedScroll: true,
+  stopInertiaOnNavigate: true,
+} as const;
 
 type HeaderOptions = {
   cta?: { href: string; label: string };
@@ -91,6 +109,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         style={home ? ({ timelineScope: '--opening, --pulled' } as CSSProperties) : undefined}
         className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}
       >
+        <ReactLenis root options={LENIS_OPTIONS} />
         <PublicHeader
           current={currentLink(path)}
           overlay={home}

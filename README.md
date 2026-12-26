@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The site glides as it scrolls, and the questions come sooner.** On the
+  public pages a turn of the wheel or a trackpad swipe now eases the page
+  along instead of stepping it, and the opening on the home page takes about
+  half the scrolling, so the questions arrive in two turns of the wheel
+  rather than five.
 - **Trying Robis looks like signing in, and the intro wears the logo.** The
   Try it page was the one way in left on a dark page of its own. It now sits
   in the same frame as signing in and signing up, and the intro’s top bar
@@ -276,9 +281,6 @@ no write lost and nothing done twice.
   Moving between Home, How it works, What’s new, Download, Status, Privacy
   and Terms now changes only the middle of the page. The header stays where
   it is with the new page lit, and the footer links every page.
-- **How long until a meeting or a poll closes follows the chosen language.**
-  The countdowns on the meetings list and on a poll in a room, such as “in 2
-  hours” or “tomorrow”, now read in Spanish when Spanish is chosen.
 
 <!-- latest:end -->
 

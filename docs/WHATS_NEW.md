@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The site glides as it scrolls, and the questions come sooner**
+  (2026-12-26). On the public pages a turn of the wheel or a trackpad swipe
+  now eases the page along instead of stepping it, and the opening on the
+  home page takes about half the scrolling, so the questions arrive in two
+  turns of the wheel rather than five.
 - **Trying Robis looks like signing in, and the intro wears the logo**
   (2026-12-26). The Try it page was the one way in left on a dark page of
   its own. It now sits in the same frame as signing in and signing up, and

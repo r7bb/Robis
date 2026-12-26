@@ -64,4 +64,29 @@ describe('one header and one footer for the whole site', () => {
     expect(body.match(/useLayoutEffect\(/g)?.length).toBe(2);
     expect(body).not.toContain('useEffect(');
   });
+
+  test('the wheel glides on the site’s pages only, and stands aside where it should', () => {
+    const frame = read('features/landing/site-frame.tsx');
+    expect(frame).toContain('<ReactLenis root options={LENIS_OPTIONS} />');
+    // Anchor links still land, and a list scrolling inside the page keeps its own scroll.
+    expect(frame).toMatch(/anchors: true/);
+    expect(frame).toMatch(/allowNestedScroll: true/);
+    // Reduced motion is honoured by Lenis itself; nothing here turns that off.
+    expect(frame).not.toContain('respectReducedMotion: false');
+    expect(frame).not.toContain('syncTouch: true');
+    // Pinned exactly, like the other small packages.
+    expect(read('package.json')).toContain('"lenis": "1.3.32"');
+  });
+});
+
+describe('getting to the questions without a long scroll', () => {
+  test('the opening holds for 70svh of scroll, not 130', () => {
+    const hero = read('features/landing/hero.css');
+    expect(hero).toMatch(/\[data-opening\] \{\s*height: 170svh;/);
+    // Its last motion, the promise, ends with only a short hold after it.
+    const promise = hero.match(
+      /\[data-field-live\] \[data-opening-hero\] \{[^}]*animation-range: contain \d+% contain (\d+)%/,
+    );
+    expect(Number(promise?.[1])).toBeGreaterThanOrEqual(70);
+  });
 });

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Site',
+    title: 'The site glides as it scrolls, and the questions come sooner',
+    brief:
+      'On the public pages a turn of the wheel or a trackpad swipe now eases the page along instead of stepping it, and the opening on the home page takes about half the scrolling, so the questions arrive in two turns of the wheel rather than five.',
+    summary:
+      'The home page’s opening held its stage for more than a screen of scrolling, and for half of that nothing moved, so reaching the questions took about five turns of the wheel. The same opening now plays in about half the scroll, with a short hold after the promise appears. The public pages also glide: a turn of the wheel or a swipe on a trackpad eases the page to where it is going, which the pinned chapters read as one smooth movement. This uses Lenis, a small MIT-licensed library with no dependencies of its own, pinned exactly and noted in the third-party notices. A finger on a phone and the keyboard scroll as they always did, the glide stands aside when the device asks for reduced motion, and the app itself is unchanged.',
+    checked:
+      'New tests check that the glide runs only on the site’s pages with anchor links and inner scrolling kept, that reduced motion is not overridden, that the package is pinned, and that the opening holds for 70svh instead of 130. The landing tests, lint, typecheck, knip and the tests that need no database pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Site',
     title: 'Trying Robis looks like signing in, and the intro wears the logo',
     brief:
       'The Try it page was the one way in left on a dark page of its own. It now sits in the same frame as signing in and signing up, and the intro’s top bar shows the same logo as the rest of the site.',

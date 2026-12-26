@@ -339,32 +339,37 @@
  * On a screen big enough, the stage holds still while the page scrolls
  * under it, and the scroll plays the change, backwards too:
  *
- *   0 to 12%    the loose tiles gather into the mark, their drift dying away
- *   12 to 24%   the name travels up and shrinks onto the header's logo
- *   24%         the header's own logo takes over, still at night
- *   20 to 40%   day rises from the bottom as a row of columns, each capped
+ *   0 to 15%    the loose tiles gather into the mark, their drift dying away
+ *   15 to 32%   the name travels up and shrinks onto the header's logo
+ *   32%         the header's own logo takes over, still at night
+ *   28 to 60%   day rises from the bottom as a row of columns, each capped
  *               with a tile of the mark and rising and falling at its own
  *               pace, the ground and the dots turning with it
- *   36 to 50%   the promise comes up on paper, once the columns
+ *   55 to 78%   the promise comes up on paper, once the columns
  *               have climbed past it
  *
- * Then the stage is let go and sinks back as the dark chapter slides over.
+ * The stage is held for 70svh of scroll, little more than half a screen
+ * past the moment the promise is whole, so the page moves on soon after
+ * (it held for 130svh, half of it standing still, and reaching the next
+ * chapter took five turns of the wheel). Then the stage is let go and
+ * sinks back as the dark chapter slides over.
  */
 @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
   @supports (animation-timeline: view()) {
     [data-opening] {
-      height: 230svh;
+      height: 170svh;
       view-timeline: --opening block;
     }
 
+    /* Just before the promise is whole (78% of the 70svh the stage is held for). */
     [data-opening-span] {
       display: block;
-      height: 58svh;
+      height: 48svh;
     }
 
-    /* Day reaches the header at 40% of the 130svh the stage is held for. */
+    /* Day reaches the header at 60% of the 70svh the stage is held for. */
     [data-opening-dusk] {
-      height: 50svh;
+      height: 40svh;
     }
 
     [data-opening-stage] {
@@ -379,7 +384,7 @@
         stage-sink linear both;
       animation-timeline: --opening, --opening;
       animation-range:
-        contain 20% contain 40%,
+        contain 28% contain 60%,
         exit 0% exit 100%;
     }
 
@@ -441,7 +446,7 @@
       background: none;
       animation: opening-away linear both;
       animation-timeline: --opening;
-      animation-range: contain 24% contain 25%;
+      animation-range: contain 32% contain 33%;
     }
 
     [data-opening-hero],
@@ -449,7 +454,7 @@
       background-image: none;
       animation: promise-in linear both;
       animation-timeline: --opening;
-      animation-range: contain 36% contain 50%;
+      animation-range: contain 55% contain 78%;
     }
 
     /* Tabbed to before the scroll got there: shown at once. */
@@ -462,20 +467,20 @@
       transform-origin: 0 0;
       animation: dock linear both;
       animation-timeline: --opening;
-      animation-range: contain 12% contain 24%;
+      animation-range: contain 15% contain 32%;
     }
 
     [data-piece] {
       animation: scatter linear both;
       animation-timeline: --opening;
-      animation-range: contain 0% contain 12%;
+      animation-range: contain 0% contain 15%;
     }
 
     /* The small tiles leave as the four come home. */
     [data-sparks] {
       animation: sparks-out linear both;
       animation-timeline: --opening;
-      animation-range: contain 0% contain 12%;
+      animation-range: contain 0% contain 15%;
     }
 
     [data-piece-drift] {
@@ -488,7 +493,7 @@
     [data-landing] [data-dock] {
       animation: dock-arrive linear both;
       animation-timeline: --opening;
-      animation-range: contain 24% contain 25%;
+      animation-range: contain 32% contain 33%;
     }
   }
 }

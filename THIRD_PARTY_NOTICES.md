@@ -103,6 +103,15 @@ The account page draws the QR code an authenticator app scans with
 MIT licence, with no dependencies. The authenticator codes themselves are
 computed by Robis (RFC 6238, `backend/auth/src/totp.ts`), with no library.
 
+## Smooth scrolling on the public site
+
+The public site's pages ease wheel and trackpad scrolling with `lenis` 1.3.32
+by darkroom.engineering, pinned exactly, released under the MIT licence, with
+no dependencies of its own (its React, Vue and Nuxt peers are optional; only
+`lenis/react` is used). It runs only on the site's pages
+(`frontend/features/landing/site-frame.tsx`), not in the app, and stands
+aside when the device asks for reduced motion.
+
 ## Icons
 
 The phone's tab bar draws its icons with `@phosphor-icons/react` 2.1.10 by
