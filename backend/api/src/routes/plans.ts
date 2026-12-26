@@ -287,7 +287,10 @@ export async function planRoutes(
           return { ...made, links };
         })
         .catch((error: unknown) => {
-          if (pgErrorCode(error) === UNIQUE_VIOLATION && body.planId) {
+          // The plan's id is the parent issue's, so a plan sent twice meets
+          // its own issue: as the database says it, or as fileIssue does.
+          const idTaken = error instanceof ApiError && error.code === 'issue_id_taken';
+          if ((pgErrorCode(error) === UNIQUE_VIOLATION || idTaken) && body.planId) {
             throw ApiError.conflict('This plan is already on the board', 'plan_filed');
           }
           throw error;
