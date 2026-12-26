@@ -22,10 +22,8 @@ export const metadata: Metadata = {
  */
 export default function WhatsNewPage() {
   return (
-    <>
-      <main>
-        <WhatsNew />
-      </main>
-    </>
+    <main>
+      <WhatsNew />
+    </main>
   );
 }

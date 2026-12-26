@@ -21,27 +21,25 @@ export const metadata: Metadata = {
  */
 export default function StatusPage() {
   return (
-    <>
-      <main className={`relative ${CHAPTER_BG}`}>
-        <div aria-hidden="true" data-status-graticule="" />
-        <div
-          className={`${CHAPTER_FRAME} relative pb-[clamp(3rem,8vh,6rem)] pt-[clamp(3rem,8vh,6rem)]`}
-        >
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-            <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-content lg:col-span-5">
-              Status
-            </h1>
-            <p className="max-w-[60ch] text-pretty text-muted lg:col-span-7 lg:justify-self-end">
-              robis.me runs on one computer behind Cloudflare. Each part below writes a note every
-              minute while it runs; a minute without one counts as down, so a sleeping computer
-              shows here as the outage it is. Days are in UTC.
-            </p>
-          </div>
-          <div className="mt-10">
-            <StatusBoard />
-          </div>
+    <main className={`relative ${CHAPTER_BG}`}>
+      <div aria-hidden="true" data-status-graticule="" />
+      <div
+        className={`${CHAPTER_FRAME} relative pb-[clamp(3rem,8vh,6rem)] pt-[clamp(3rem,8vh,6rem)]`}
+      >
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-content lg:col-span-5">
+            Status
+          </h1>
+          <p className="max-w-[60ch] text-pretty text-muted lg:col-span-7 lg:justify-self-end">
+            robis.me runs on one computer behind Cloudflare. Each part below writes a note every
+            minute while it runs; a minute without one counts as down, so a sleeping computer shows
+            here as the outage it is. Days are in UTC.
+          </p>
         </div>
-      </main>
-    </>
+        <div className="mt-10">
+          <StatusBoard />
+        </div>
+      </div>
+    </main>
   );
 }

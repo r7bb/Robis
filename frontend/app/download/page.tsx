@@ -24,39 +24,37 @@ export const metadata: Metadata = {
  */
 export default function DownloadPage() {
   return (
-    <>
-      <main className={`relative overflow-hidden ${CHAPTER_BG}`}>
-        <div aria-hidden="true" data-download-rings="" />
-        <div
-          className={`${CHAPTER_FRAME} relative grid gap-12 pb-[clamp(3rem,8vh,5rem)] pt-[clamp(3.5rem,9vh,6.5rem)] lg:grid-cols-12 lg:items-center`}
-        >
-          <div className="lg:col-span-7">
-            <Image
-              src="/icons/icon-192.png"
-              alt=""
-              width={64}
-              height={64}
-              priority
-              className="mb-6 rounded-2xl shadow-[0_12px_40px_rgb(var(--surface-deep)/0.35)] lg:hidden"
-            />
-            <h1 className="text-[clamp(2.5rem,6vw,4.75rem)] font-semibold leading-[1] tracking-[-0.05em] text-content">
-              Download Robis
-            </h1>
-            <p className="mt-4 max-w-[44ch] text-pretty text-[clamp(1.05rem,1.4vw,1.25rem)] leading-relaxed text-muted">
-              Install it from your browser, without an app store. It updates itself when Robis does.
-            </p>
-            <div className="mt-10 max-w-2xl">
-              <InstallPanel />
-            </div>
-          </div>
-          <div className="hidden justify-center lg:col-span-5 lg:flex">
-            <HomeScreen />
+    <main className={`relative overflow-hidden ${CHAPTER_BG}`}>
+      <div aria-hidden="true" data-download-rings="" />
+      <div
+        className={`${CHAPTER_FRAME} relative grid gap-12 pb-[clamp(3rem,8vh,5rem)] pt-[clamp(3.5rem,9vh,6.5rem)] lg:grid-cols-12 lg:items-center`}
+      >
+        <div className="lg:col-span-7">
+          <Image
+            src="/icons/icon-192.png"
+            alt=""
+            width={64}
+            height={64}
+            priority
+            className="mb-6 rounded-2xl shadow-[0_12px_40px_rgb(var(--surface-deep)/0.35)] lg:hidden"
+          />
+          <h1 className="text-[clamp(2.5rem,6vw,4.75rem)] font-semibold leading-[1] tracking-[-0.05em] text-content">
+            Download Robis
+          </h1>
+          <p className="mt-4 max-w-[44ch] text-pretty text-[clamp(1.05rem,1.4vw,1.25rem)] leading-relaxed text-muted">
+            Install it from your browser, without an app store. It updates itself when Robis does.
+          </p>
+          <div className="mt-10 max-w-2xl">
+            <InstallPanel />
           </div>
         </div>
-        <div className={`${CHAPTER_FRAME} relative pb-24`}>
-          <EveryDevice />
+        <div className="hidden justify-center lg:col-span-5 lg:flex">
+          <HomeScreen />
         </div>
-      </main>
-    </>
+      </div>
+      <div className={`${CHAPTER_FRAME} relative pb-24`}>
+        <EveryDevice />
+      </div>
+    </main>
   );
 }
