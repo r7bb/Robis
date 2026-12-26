@@ -16,6 +16,7 @@ import { openCapture } from '../capture/capture.ts';
 import { PaletteButton } from '../command/palette-button.tsx';
 import { StatusButton } from '../status/status-button.tsx';
 import { NextMeetingChip } from './next-meeting-chip.tsx';
+import { useCollapsedTitle } from './use-collapsed-title.ts';
 
 /** Breadcrumb, search, notifications, and the way out to /account. */
 export function TopBar({
@@ -53,6 +54,8 @@ export function TopBar({
 }) {
   // The New button starts on the board on screen, as C and the palette do.
   const { projectId } = useParams<{ projectId?: string }>();
+  // A screen's big title, scrolled out of sight, takes the name's place on a phone.
+  const title = useCollapsedTitle();
   return (
     /*
      * Three columns with equal outer tracks, so the search box sits on the
@@ -64,7 +67,10 @@ export function TopBar({
      * (which opens the menu) and New, the inbox and you. Search is a tab in
      * the bar at the bottom (app-tabs.tsx).
      */
-    <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line/70 bg-surface px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:min-h-14 md:py-2.5 md:pl-5 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]">
+    <header
+      data-push=""
+      className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line/70 bg-surface px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:min-h-14 md:py-2.5 md:pl-5 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]"
+    >
       {/* Every cell is placed explicitly. Left to auto-placement, the search
           box (the one item with a fixed row) claims the first column. */}
       <nav
@@ -95,11 +101,21 @@ export function TopBar({
           data-menu-toggle
           aria-expanded={menuOpen}
           aria-controls="workspace-menu"
-          aria-label={`${workspaceName}: open the menu`}
+          aria-label={
+            title
+              ? `${title}, in ${workspaceName}: open the menu`
+              : `${workspaceName}: open the menu`
+          }
           onClick={onOpenMenu}
           className="flex min-h-11 min-w-0 items-center gap-1 rounded-md font-semibold text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
         >
-          <span className="truncate">{workspaceName}</span>
+          {/* The title comes in as the name goes, in the same place (globals.css). */}
+          <span className="collapsed-title grid min-w-0" data-showing={title ? 'title' : 'name'}>
+            <span className="truncate [grid-area:1/1]">{workspaceName}</span>
+            <span aria-hidden="true" className="truncate [grid-area:1/1]">
+              {title ?? ''}
+            </span>
+          </span>
           <CaretDownIcon
             size={14}
             weight="bold"

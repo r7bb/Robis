@@ -45,6 +45,18 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Product',
+    title:
+      'On a phone, Robis moves like an app: a bar that tightens, titles that fold up and a swipe back from anywhere',
+    brief:
+      'The tab bar tightens to its marks as you read down and opens out as you head back up. A held tab’s menu grows out of it, and Feed and Inbox now have one too. The menu pushes the screen aside, a screen’s title folds into the top bar, Search’s box sits by your thumb, and a swipe right from anywhere on a screen goes back.',
+    summary:
+      'Ten things a phone app does, now in Robis on a phone. The tab bar floats as a pill that shrinks while you scroll down a screen, its names folding away, and opens out again as you scroll up or reach the top; a tab’s mark gives one small pop as it becomes the screen you are on. Each of the five tabs, held, opens a menu that grows out of it: Feed leads to Spaces, People and Saved, Inbox to Calendar, Meetings and Activity, beside the boards, rooms and recent searches the others already had. Swiping between the five screens works as before. The menu now pushes the top bar, screen and tab bar aside as it slides in, rather than covering them. A screen’s big title shrinks and fades as it scrolls away and the top bar takes it up where the workspace’s name was. On the Search screen the box sits at the foot, just above the tab bar and the keyboard. And on any screen that is not one of the five, such as an issue, a thread, a document or Calendar, a swipe right from anywhere on it goes back, the screen following your finger; the very edges are left to the phone’s own back swipe. With reduced motion asked for, nothing glides: the bar still tightens, and the menu covers instead of pushing.',
+    checked:
+      'New tests cover when the bar tightens (reading down, heading back up, near the top, small movements left alone) and when a swipe goes back (right only, far enough or flicked). Lint, typecheck, knip and the tests that need no database pass. Checked on robis.me on a phone-sized screen after the deploy.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Site',
     title: 'Search engines get a clearer picture of the site',
     brief:

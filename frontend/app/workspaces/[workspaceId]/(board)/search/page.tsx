@@ -124,10 +124,16 @@ function SearchResults() {
 
   return (
     // Inside the workspace frame, whose top bar names the workspace: no breadcrumb of its own.
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+    // On a phone the box sits at the foot of the screen, by the thumb, just
+    // above the tab bar (and the keyboard, once it is up); first in the page
+    // still, so it is the first thing reached by keys and read aloud.
+    <div className="mx-auto flex min-h-full max-w-3xl flex-col px-4 pt-6 sm:px-6 sm:py-10 md:block">
       <h1 className="text-xl font-semibold tracking-tight text-content">Search</h1>
 
-      <form onSubmit={onSubmit} className="mt-4 flex gap-2">
+      <form
+        onSubmit={onSubmit}
+        className="search-foot sticky bottom-0 z-10 order-last -mx-4 mt-auto flex gap-2 border-t border-line/70 bg-surface/90 px-4 py-3 sm:-mx-6 sm:px-6 backdrop-blur-xl md:static md:order-none md:mx-0 md:mt-4 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
+      >
         <input
           type="search"
           name="q"

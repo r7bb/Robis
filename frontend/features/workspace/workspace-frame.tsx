@@ -315,7 +315,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                   )}
 
                   {/* The peek sits over the right of the middle, not over the chat. */}
-                  <div className="relative flex min-h-0 min-w-0 flex-1">
+                  <div data-push="" className="relative flex min-h-0 min-w-0 flex-1">
                     <main
                       ref={middle}
                       id="main"

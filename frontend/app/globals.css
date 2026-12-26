@@ -1422,6 +1422,138 @@ select:not([multiple]):not([size]):disabled {
   }
 }
 
+/*
+ * The phone's tab bar (app-tabs.tsx), a floating pill: while you read down
+ * a screen it tightens to its marks, its names folding away, and opens out
+ * as you head back up. A tab's mark gives one small pop as it becomes the
+ * screen you are on; nothing moves on its own after that.
+ */
+.app-tabs {
+  transition: padding-inline var(--quick) var(--ease);
+}
+.app-tabs a {
+  transition:
+    color 150ms,
+    transform 150ms,
+    min-height var(--quick) var(--ease);
+}
+.app-tabs .tab-label {
+  display: block;
+  max-height: 1rem;
+  overflow: hidden;
+  transition:
+    max-height var(--quick) var(--ease),
+    opacity var(--micro) var(--ease);
+}
+.app-tabs[data-compact] {
+  padding-inline: 1.75rem;
+}
+.app-tabs[data-compact] a {
+  min-height: 2.5rem;
+}
+.app-tabs[data-compact] .tab-label {
+  max-height: 0;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-tabs,
+  .app-tabs a,
+  .app-tabs .tab-label {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-tabs a[aria-current="page"] .tab-icon {
+    animation: tab-icon-pop 360ms var(--ease);
+  }
+  /* A held tab's menu grows out of the tab, from a pill to a panel (use-hold-menu.tsx). */
+  .action-menu[data-grow]:popover-open {
+    animation: action-menu-grow 240ms var(--ease) both;
+  }
+}
+@keyframes tab-icon-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes action-menu-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.3) translateY(0.75rem);
+    border-radius: 999px;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    border-radius: 0.75rem;
+  }
+}
+
+/*
+ * The phone's drawer pushes the app over rather than covering it: the top
+ * bar, the screen and the tab bar move aside together as it comes in, and
+ * back as it goes (sidebar.tsx). Kept still when asked: the drawer covers.
+ */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  [data-app-frame] [data-push] {
+    transform-origin: left center;
+    transition:
+      translate var(--quick) var(--ease),
+      scale var(--quick) var(--ease);
+  }
+  [data-app-frame]:has(.drawer-panel:not([data-leaving])) [data-push] {
+    translate: 9rem 0;
+    scale: 0.94;
+  }
+}
+
+/*
+ * A screen's big title on a phone shrinks and fades as it scrolls up out
+ * of sight, and the top bar takes it up in the workspace name's place
+ * (use-collapsed-title.ts). Where scroll timelines are not supported the
+ * title simply scrolls away and the bar still takes it up.
+ */
+.collapsed-title > * {
+  transition:
+    opacity var(--micro) var(--ease),
+    translate var(--micro) var(--ease);
+}
+.collapsed-title[data-showing="title"] > :first-child,
+.collapsed-title[data-showing="name"] > :last-child {
+  opacity: 0;
+  translate: 0 -0.35rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collapsed-title > * {
+    transition: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    [data-app-frame] #main h1 {
+      transform-origin: left bottom;
+      animation: title-collapse linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes title-collapse {
+  to {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
 /* Pull to refresh (use-pull-refresh.ts): the arrow turns with the pull, and
    spins only while the screen fetches, never at rest. */
 .pull-turn {

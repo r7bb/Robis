@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **On a phone, Robis moves like an app: a bar that tightens, titles that
+  fold up and a swipe back from anywhere** (2026-12-26). The tab bar
+  tightens to its marks as you read down and opens out as you head back up.
+  A held tab’s menu grows out of it, and Feed and Inbox now have one too.
+  The menu pushes the screen aside, a screen’s title folds into the top bar,
+  Search’s box sits by your thumb, and a swipe right from anywhere on a
+  screen goes back.
 - **Search engines get a clearer picture of the site** (2026-12-26). The
   home page’s title in a search result said only Robis. It now says what
   Robis is, each public page names its one address, the home page tells

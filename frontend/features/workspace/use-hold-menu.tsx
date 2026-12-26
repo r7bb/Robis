@@ -37,6 +37,7 @@ export function useHoldMenu(actions: readonly MenuAction[], label: string, onSta
       label={label}
       opener={opener}
       onClose={onClose}
+      grow
     />
   );
   // The tab pressed again while its menu is up: going somewhere puts it away.

@@ -268,6 +268,12 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **On a phone, Robis moves like an app: a bar that tightens, titles that
+  fold up and a swipe back from anywhere.** The tab bar tightens to its
+  marks as you read down and opens out as you head back up. A held tab’s
+  menu grows out of it, and Feed and Inbox now have one too. The menu pushes
+  the screen aside, a screen’s title folds into the top bar, Search’s box
+  sits by your thumb, and a swipe right from anywhere on a screen goes back.
 - **Search engines get a clearer picture of the site.** The home page’s
   title in a search result said only Robis. It now says what Robis is, each
   public page names its one address, the home page tells search engines what
@@ -278,11 +284,6 @@ no write lost and nothing done twice.
   Spanish chosen it still said this in English, with an English day. It now
   reads in Spanish, day included, in the list of people to mention and in
   the workspace’s member list.
-- **New threads, Different shots and mentions on the Feed follow the chosen
-  language.** With Spanish chosen, a new thread on the Feed still said who
-  started it in English, the Different shots stack kept its buttons and
-  hints in English, and the list of people to mention was named in English
-  for a screen reader. All three now read in Spanish.
 
 <!-- latest:end -->
 

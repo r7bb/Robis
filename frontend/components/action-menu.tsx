@@ -40,6 +40,7 @@ export function ActionMenu({
   onClose,
   header,
   opener,
+  grow = false,
 }: {
   at: MenuPoint | null;
   actions: readonly MenuAction[];
@@ -49,6 +50,8 @@ export function ActionMenu({
   opener?: React.RefObject<HTMLElement | null>;
   /** Shown above the actions, as a row of quick reactions. */
   header?: ReactNode;
+  /** Grows out of what opened it, as a held tab's menu does, rather than just appearing. */
+  grow?: boolean;
 }) {
   const menu = useRef<HTMLDivElement>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);
@@ -157,6 +160,7 @@ export function ActionMenu({
       popover="manual"
       role="menu"
       aria-label={label}
+      data-grow={grow ? '' : undefined}
       onKeyDown={onKey}
       style={{
         left: placed?.left ?? 0,

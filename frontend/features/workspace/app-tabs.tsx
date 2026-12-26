@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import {
   APP_TABS,
   type AppTab,
@@ -21,12 +22,14 @@ import {
   tabTap,
 } from '../../lib/app-tabs.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { JITTER_PX, NEAR_TOP_PX, nextCompact } from '../../lib/tab-compact.ts';
 import { useTabOrder } from '../../lib/tab-order.ts';
 import { useFeedNews } from '../../lib/use-feed-news.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { useUnread } from '../chat/use-reads.ts';
 import { useBoardsHold } from './boards-hold.tsx';
 import { useChatHold } from './chat-hold.tsx';
+import { useFeedHold, useInboxHold } from './places-hold.tsx';
 import { useSearchHold } from './search-hold.tsx';
 import { noteTabMove } from './use-tab-swipe.ts';
 
@@ -37,6 +40,11 @@ import { noteTabMove } from './use-tab-swipe.ts';
  * keeps track as you move. Search sits at the trailing end, as Apple's
  * guidance has it. Hidden from `md` up, where the rails and the top bar
  * carry the same ways.
+ *
+ * It floats as a pill, tightens to its marks while you read down a screen
+ * and opens out again as you head back up (tab-compact.ts); a tab's mark
+ * gives one small pop as it becomes the screen you are on, and a held
+ * tab's menu grows out of it (globals.css).
  */
 
 const TAB =
@@ -69,7 +77,12 @@ function Face({
     <>
       <span className="relative">
         {/* Filled when current, as tab bars mark the screen you are on. */}
-        <Glyph size={22} weight={current ? 'fill' : 'regular'} aria-hidden="true" />
+        <Glyph
+          size={22}
+          weight={current ? 'fill' : 'regular'}
+          aria-hidden="true"
+          className="tab-icon"
+        />
         {badge ? (
           <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-accent-contrast">
             {badge}
@@ -79,7 +92,7 @@ function Face({
           <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full bg-accent ring-2 ring-raised" />
         ) : null}
       </span>
-      <span>{t(TAB_NAMES[tab])}</span>
+      <span className="tab-label">{t(TAB_NAMES[tab])}</span>
       {badge ? (
         <span className="sr-only">
           , {/* The form follows the number; 99+ is said as written. */}
@@ -117,8 +130,17 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
   const boards = useBoardsHold(workspaceId);
   const rooms = useChatHold(workspaceId);
   const searches = useSearchHold(workspaceId);
+  const feedPlaces = useFeedHold(workspaceId);
+  const inboxPlaces = useInboxHold(workspaceId);
+  const compact = useCompactOnScroll(pathname);
   const { t } = useT();
-  const holds: Partial<Record<AppTab, typeof boards>> = { boards, chat: rooms, search: searches };
+  const holds: Partial<Record<AppTab, typeof boards>> = {
+    feed: feedPlaces,
+    boards,
+    chat: rooms,
+    inbox: inboxPlaces,
+    search: searches,
+  };
   const badges: Partial<Record<AppTab, string | null>> = {
     chat: badgeText(chatWaiting(unread)),
     inbox: badgeText(inbox.data?.unreadCount ?? 0),
@@ -128,14 +150,16 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
     <nav
       aria-label={t('tabs.sections')}
       data-print-hide=""
+      data-compact={compact ? '' : undefined}
+      data-push=""
       className="app-tabs shrink-0 bg-surface px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
     >
       <div className="relative flex items-stretch rounded-full border border-line bg-raised/85 p-1 shadow-lg shadow-black/20 backdrop-blur-xl">
         <Highlight at={current} order={order} />
         {order.map((tab) => {
           const here = current === tab;
-          // Boards, Chat and Search, held, list boards, rooms or recent searches: a
-          // touch shortcut only, so no menu is announced; each screen reaches the same places.
+          // Each tab, held, lists places beside it (boards, rooms, recent searches and so on):
+          // a touch shortcut only, so no menu is announced; the drawer reaches the same places.
           const held = holds[tab] ?? null;
           return (
             <Link
@@ -161,11 +185,47 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
           );
         })}
       </div>
+      {feedPlaces.menu}
       {boards.menu}
       {rooms.menu}
+      {inboxPlaces.menu}
       {searches.menu}
     </nav>
   );
+}
+
+/**
+ * Whether the bar is compact: read from the screen's scroll, at most once
+ * a frame, and full size again on each new screen.
+ */
+function useCompactOnScroll(pathname: string): boolean {
+  const [compact, setCompact] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: starts afresh on each new screen
+  useEffect(() => {
+    setCompact(false);
+    const main = document.getElementById('main');
+    if (!main) return;
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+    let last = main.scrollTop;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const now = main.scrollTop;
+        // A slow read adds up: the mark moves only once the screen has gone far enough.
+        if (Math.abs(now - last) < JITTER_PX && now > NEAR_TOP_PX) return;
+        setCompact((was) => nextCompact(was, last, now));
+        last = now;
+      });
+    };
+    main.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      main.removeEventListener('scroll', onScroll);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+  return compact;
 }
 
 /** A tab tapped: off to its screen, or, where you already are, back to the top (and Search's box). */

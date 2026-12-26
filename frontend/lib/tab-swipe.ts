@@ -11,6 +11,25 @@ import { FLICK_SPEED, swipeIntent } from './swipe-away.ts';
 /** How far across the screen, as a share of its width, a slow swipe goes before it moves on. */
 const TURN_SHARE = 0.25;
 
+/**
+ * A screen that is not one of the five (an issue, a thread, a document,
+ * Calendar and the rest), swiped right from anywhere on it: far enough, or
+ * flicked, it goes back, as an app's pushed screen does. Leftwards is not
+ * a swipe there at all, and is left to scroll.
+ */
+export function backSwipeIntent(dx: number, dy: number): 'undecided' | 'swipe' | 'other' {
+  const intent = swipeIntent(Math.abs(dx), dy);
+  return intent === 'swipe' && dx < 0 ? 'other' : intent;
+}
+
+/** Whether a swipe right let go after `dx` over `ms`, on a screen `width` wide, goes back. */
+export function backSwipeOutcome(dx: number, ms: number, width: number): 'back' | null {
+  if (dx <= 0) return null;
+  const far = dx >= width * TURN_SHARE;
+  const quick = dx / Math.max(ms, 1) >= FLICK_SPEED;
+  return far || quick ? 'back' : null;
+}
+
 /** Whether a finger that has moved (dx, dy) is swiping across, scrolling, or not decided yet. */
 export function tabSwipeIntent(dx: number, dy: number): 'undecided' | 'swipe' | 'other' {
   return swipeIntent(Math.abs(dx), dy);

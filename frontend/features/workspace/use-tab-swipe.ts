@@ -1,10 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { type RefObject, useEffect, useRef } from 'react';
 import { type AppTab, tabBeside, tabHref } from '../../lib/app-tabs.ts';
 import { currentTabOrder } from '../../lib/tab-order.ts';
-import { tabSwipeIntent, tabSwipeOutcome } from '../../lib/tab-swipe.ts';
+import {
+  backSwipeIntent,
+  backSwipeOutcome,
+  tabSwipeIntent,
+  tabSwipeOutcome,
+} from '../../lib/tab-swipe.ts';
 
 /** The phone's width, where the five screens and their swipe live (Tailwind's `md` is above it). */
 const PHONE = '(max-width: 767px)';
@@ -90,7 +95,22 @@ function letGo(
   if (outcome === 'drawer') then.openMenu();
 }
 
-/** One screen's swipe: where the finger started, what it is doing, and how far it has gone. */
+/** A swipe back let go: off to the right and back a screen, or where it was. */
+function letGoBack(page: HTMLElement, dx: number, ms: number, back: () => void) {
+  if (backSwipeOutcome(dx, ms, page.offsetWidth) !== 'back') return place(page, 0, true);
+  if (keepsStill()) place(page, 0, false);
+  else place(page, page.offsetWidth * 0.3, true, true);
+  arriving = 'previous';
+  back();
+}
+
+type Then = { go: (to: AppTab) => void; openMenu: () => void; back: () => void };
+
+/**
+ * One screen's swipe: where the finger started, what it is doing, and how
+ * far it has gone. On one of the five screens it moves between them; on
+ * any other (`current` null) a swipe right goes back.
+ */
 class TabSwipe {
   private start: Start | null = null;
   private mode: ReturnType<typeof tabSwipeIntent> = 'undecided';
@@ -98,8 +118,8 @@ class TabSwipe {
 
   constructor(
     private readonly page: HTMLElement,
-    private readonly current: AppTab,
-    private readonly then: { go: (to: AppTab) => void; openMenu: () => void },
+    private readonly current: AppTab | null,
+    private readonly then: Then,
   ) {}
 
   reset = () => {
@@ -120,12 +140,15 @@ class TabSwipe {
     // Something inside took this swipe for itself (a reply, an entry, a lifted card): it is theirs.
     if (event.defaultPrevented || 'cardLifted' in document.body.dataset) return this.reset();
     this.dx = touch.clientX - this.start.x;
+    const dy = touch.clientY - this.start.y;
     if (this.mode === 'undecided')
-      this.mode = tabSwipeIntent(this.dx, touch.clientY - this.start.y);
+      this.mode = this.current ? tabSwipeIntent(this.dx, dy) : backSwipeIntent(this.dx, dy);
     if (this.mode !== 'swipe') return;
     if (event.cancelable) event.preventDefault();
-    const beside = tabBeside(this.current, this.dx < 0 ? 'next' : 'previous', currentTabOrder());
-    place(this.page, beside ? this.dx : this.dx * RUBBER, false);
+    const follows = this.current
+      ? Boolean(tabBeside(this.current, this.dx < 0 ? 'next' : 'previous', currentTabOrder()))
+      : this.dx > 0;
+    place(this.page, follows ? this.dx : this.dx * RUBBER, false);
   };
 
   onEnd = () => {
@@ -133,12 +156,17 @@ class TabSwipe {
     const ms = performance.now() - this.start.at;
     this.start = null;
     this.mode = 'undecided';
-    letGo(this.page, this.dx, ms, this.current, this.then);
+    if (this.current) letGo(this.page, this.dx, ms, this.current, this.then);
+    else letGoBack(this.page, this.dx, ms, this.then.back);
   };
 }
 
-/** The screen that arrives comes in from the side it was swiped or tapped from. */
-function useArrival(pageRef: RefObject<HTMLElement | null>, tab: AppTab | null) {
+/**
+ * The screen that arrives comes in from the side it was swiped or tapped
+ * from; read on each new address, since a swipe back may land on a screen
+ * that is not one of the five either.
+ */
+function useArrival(pageRef: RefObject<HTMLElement | null>, address: string) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs for each new screen
   useEffect(() => {
     const page = pageRef.current;
@@ -152,14 +180,15 @@ function useArrival(pageRef: RefObject<HTMLElement | null>, tab: AppTab | null) 
       window.clearTimeout(done);
       delete page.dataset.tabEnter;
     };
-  }, [tab, pageRef]);
+  }, [address, pageRef]);
 }
 
 /**
  * The five screens on a phone, swiped between (tab-swipe.ts): the page
  * follows a finger sideways, and let go far enough, or flicked, the screen
  * beside comes in from that side; past the first, `openMenu` opens the
- * drawer. A swipe something inside has taken (a message's reply, an inbox
+ * drawer. On any other screen a swipe right, from anywhere on it, goes
+ * back. A swipe something inside has taken (a message's reply, an inbox
  * entry, a card being dragged) is left to it, as are fields, sideways
  * strips and the screen's own edges.
  */
@@ -172,11 +201,11 @@ export function useTabSwipe(
   const router = useRouter();
   const latest = useRef({ openMenu, router });
   latest.current = { openMenu, router };
-  useArrival(pageRef, tab);
+  useArrival(pageRef, usePathname());
 
   useEffect(() => {
     const found = pageRef.current;
-    if (!found || !tab) return;
+    if (!found) return;
     const page: HTMLElement = found;
     let giveUp = 0;
     // The next screen never came: the page comes back, and nothing is left to slide in later.
@@ -192,6 +221,12 @@ export function useTabSwipe(
         latest.current.router.push(tabHref(to, workspaceId));
       },
       openMenu: () => latest.current.openMenu(),
+      // Back where you came from, or, opened straight from a link, to the Feed.
+      back: () => {
+        giveUp = window.setTimeout(comeBack, GIVE_UP_MS);
+        if (window.history.length > 1) latest.current.router.back();
+        else latest.current.router.push(tabHref('feed', workspaceId));
+      },
     });
     // A new touch while a move is still on its way is taken as giving up on it.
     const onStart = (event: TouchEvent) => {
