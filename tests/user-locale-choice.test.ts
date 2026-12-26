@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { contracts, LOCALES } from '@robis/shared';
 import {
   LOCALES as APP_LOCALES,
@@ -76,5 +78,16 @@ describe('the contract', () => {
     expect(me.shape.locale.parse(undefined)).toBeNull();
     expect(me.shape.locale.parse('es')).toBe('es');
     expect(me.shape.locale.safeParse('fr').success).toBe(false);
+  });
+});
+
+describe('the database check', () => {
+  test('allows exactly the languages Robis has', () => {
+    const root = join(import.meta.dir, '..');
+    const schema = readFileSync(join(root, 'backend/database/src/schema.ts'), 'utf8');
+    const check = schema.match(/users_locale_known',\s*sql`\$\{t\.locale\} in \(([^)]*)\)`/);
+    expect(check).not.toBeNull();
+    const allowed = [...(check?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+    expect(allowed.sort()).toEqual([...LOCALES].sort());
   });
 });

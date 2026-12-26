@@ -105,20 +105,21 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   // Saved to the account as it is shown: put back, with a note, if refused.
   const save = useMutation({
-    mutationFn: ({ choice }: { choice: Locale | null; storedBefore: Locale | null }) =>
-      call(contracts['auth.setLocale'], { body: { locale: choice } }),
+    mutationFn: ({
+      choice,
+    }: {
+      choice: Locale | null;
+      storedBefore: Locale | null;
+      accountBefore: Locale | null;
+    }) => call(contracts['auth.setLocale'], { body: { locale: choice } }),
     onMutate: async ({ choice }) => {
       // An answer already on its way must not put the old language back.
       await queryClient.cancelQueries({ queryKey: ['me'] });
-      const before = queryClient.getQueryData<Me>(['me'])?.user.locale ?? null;
       queryClient.setQueryData<Me>(['me'], (current) => withLocale(current, choice));
-      return { before };
     },
     onSuccess: () => setSaveFailed(false),
-    onError: (_error, { storedBefore }, context) => {
-      queryClient.setQueryData<Me>(['me'], (current) =>
-        withLocale(current, context?.before ?? null),
-      );
+    onError: (_error, { storedBefore, accountBefore }) => {
+      queryClient.setQueryData<Me>(['me'], (current) => withLocale(current, accountBefore));
       keep(storedBefore);
       setSaveFailed(true);
     },
@@ -130,11 +131,19 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const choose = useCallback(
     (choice: Locale | null) => {
       const storedBefore = stored;
-      keep(choice);
       // Signed out, the choice is this browser's alone, as before.
-      if (signedIn) mutate({ choice, storedBefore });
+      if (signedIn) {
+        // The account shows the choice in the same render as the browser,
+        // so the account's old language never flashes back in between.
+        const accountBefore = account ?? null;
+        queryClient.setQueryData<Me>(['me'], (current) => withLocale(current, choice));
+        keep(choice);
+        mutate({ choice, storedBefore, accountBefore });
+        return;
+      }
+      keep(choice);
     },
-    [keep, signedIn, mutate, stored],
+    [keep, signedIn, mutate, stored, account, queryClient],
   );
 
   const value = useMemo<LocaleState>(
