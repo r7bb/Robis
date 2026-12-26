@@ -105,6 +105,12 @@ function NewWebhook({ workspaceId, onMade }: { workspaceId: string; onMade: () =
         <input
           className={`${FIELD} mt-1`}
           required
+          // The keyboard for an address, which a phone does not capitalise or correct.
+          type="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           placeholder="https://example.com/robis-hook"
           value={url}
           onChange={(e) => setUrl(e.target.value)}

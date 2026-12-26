@@ -166,6 +166,10 @@ export function BlockedBy({
             aria-label={`Add an issue this ${chosen.label.toLowerCase()}, by key`}
             maxLength={24}
             autoComplete="off"
+            // A key like WR-12: capitals on a phone's keyboard, and nothing to correct.
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
             className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           />
           <button

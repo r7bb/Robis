@@ -178,6 +178,10 @@ export function TimeSpent({
               placeholder="1h 30m"
               maxLength={32}
               autoComplete="off"
+              // 1h 30m is not a word: a phone leaves it as typed.
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               aria-label="Time spent, such as 1h 30m"
               aria-invalid={unreadable}
               aria-describedby={unreadable ? hintId : undefined}

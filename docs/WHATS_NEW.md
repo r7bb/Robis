@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A phone’s keyboard suits issue keys, times and web addresses**
+  (2026-12-25). Three boxes now tell a phone what goes in them. An issue key
+  like WR-12 types in capitals, a time like 1h 30m is left as typed, and a
+  webhook’s address gets the keyboard for addresses without a capital at the
+  start.
 - **A dead link fits a phone and leads back to its workspace** (2026-12-25).
   The page for an address with nothing at it showed the address on one
   unbroken line, so on a phone a long one pushed the page off the side of

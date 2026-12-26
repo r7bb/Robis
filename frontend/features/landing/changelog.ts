@@ -45,6 +45,16 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-25',
+    area: 'Product',
+    title: 'A phone’s keyboard suits issue keys, times and web addresses',
+    brief:
+      'Three boxes now tell a phone what goes in them. An issue key like WR-12 types in capitals, a time like 1h 30m is left as typed, and a webhook’s address gets the keyboard for addresses without a capital at the start.',
+    summary:
+      'A phone guesses at what a box is for, and these three were left to its guess. The box for an issue that blocks or waits on another opened in lower case and offered to correct the key; the box for time spent could have 30m changed under you; and a new webhook’s address began with a capital H and had no keyboard for addresses. The key box now types in capitals, the time box is left as typed, and the address box gets the keyboard for web addresses with no capitals or corrections. Nothing changes on a computer.',
+    checked: 'Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-25',
     area: 'Site',
     title: 'A dead link fits a phone and leads back to its workspace',
     brief:

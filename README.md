@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A phone’s keyboard suits issue keys, times and web addresses.** Three
+  boxes now tell a phone what goes in them. An issue key like WR-12 types in
+  capitals, a time like 1h 30m is left as typed, and a webhook’s address
+  gets the keyboard for addresses without a capital at the start.
 - **A dead link fits a phone and leads back to its workspace.** The page for
   an address with nothing at it showed the address on one unbroken line, so
   on a phone a long one pushed the page off the side of the screen. It now
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   faces of the people online used to include your own, so on your own it
   read 1 online beside your face. It now shows the others only, and Just you
   when nobody else is online.
-- **On a phone, empty places take less room.** A place with nothing in it
-  yet, like the comments on a new issue, says what goes there and offers the
-  button that starts it. On a phone that card now has less space around it,
-  so the page under it comes sooner.
 
 <!-- latest:end -->
 
