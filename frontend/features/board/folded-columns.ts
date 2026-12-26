@@ -1,6 +1,6 @@
 'use client';
 
-import { ISSUE_STATUSES, type IssueStatus } from '@robis/shared';
+import { ISSUE_STATUSES, isUuid } from '@robis/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 /**
@@ -18,26 +18,36 @@ import { useCallback, useEffect, useState } from 'react';
 export const OPEN_WIDTH = 'minmax(10rem, 1fr)';
 const FOLDED_WIDTH = '3rem';
 
-/** The list with `status` folded, or unfolded if it already was. */
-export function toggleFolded(folded: readonly IssueStatus[], status: IssueStatus): IssueStatus[] {
-  return folded.includes(status) ? folded.filter((s) => s !== status) : [...folded, status];
+/**
+ * A column by key: a category for a built-in one, an id for one of the
+ * board's own statuses.
+ */
+type ColumnKey = string;
+
+/** The list with column `key` folded, or unfolded if it already was. */
+export function toggleFolded(folded: readonly ColumnKey[], key: ColumnKey): ColumnKey[] {
+  return folded.includes(key) ? folded.filter((s) => s !== key) : [...folded, key];
 }
 
 /** The columns' widths for the grid, a folded one slim. */
 export function columnTemplate(
-  columns: readonly IssueStatus[],
-  folded: readonly IssueStatus[],
+  columns: readonly ColumnKey[],
+  folded: readonly ColumnKey[],
 ): string {
   return columns.map((c) => (folded.includes(c) ? FOLDED_WIDTH : OPEN_WIDTH)).join(' ');
 }
 
-/** What was kept, read back as known columns only; anything else is nothing folded. */
-export function readFolded(stored: string | null): IssueStatus[] {
+/**
+ * What was kept, read back as columns only (a category, or the id of one
+ * of the board's own statuses); anything else is nothing folded.
+ */
+export function readFolded(stored: string | null): ColumnKey[] {
   try {
     const parsed: unknown = JSON.parse(stored ?? '[]');
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((s): s is IssueStatus =>
-      (ISSUE_STATUSES as readonly unknown[]).includes(s),
+    return parsed.filter(
+      (s): s is ColumnKey =>
+        (ISSUE_STATUSES as readonly unknown[]).includes(s) || (typeof s === 'string' && isUuid(s)),
     );
   } catch {
     return [];
@@ -48,7 +58,7 @@ const storageKey = (projectId: string) => `robis:folded-columns:${projectId}`;
 
 /** The folded columns of this board, read after the first paint so the server's matches. */
 export function useFoldedColumns(projectId: string) {
-  const [folded, setFolded] = useState<IssueStatus[]>([]);
+  const [folded, setFolded] = useState<ColumnKey[]>([]);
   useEffect(() => {
     try {
       setFolded(readFolded(localStorage.getItem(storageKey(projectId))));
@@ -58,9 +68,9 @@ export function useFoldedColumns(projectId: string) {
   }, [projectId]);
 
   const toggle = useCallback(
-    (status: IssueStatus) =>
+    (key: ColumnKey) =>
       setFolded((now) => {
-        const next = toggleFolded(now, status);
+        const next = toggleFolded(now, key);
         try {
           localStorage.setItem(storageKey(projectId), JSON.stringify(next));
         } catch {

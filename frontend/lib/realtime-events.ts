@@ -126,6 +126,13 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['board-dependencies', event.workspaceId],
         ['initiatives', event.workspaceId],
       ];
+    case 'board_states.changed':
+      // The board's columns, its settings and the issue's status picker;
+      // a status deleted moves its issues, so they are read again too.
+      return [
+        ['board-states', event.workspaceId, event.projectId],
+        ['issues', event.workspaceId, event.projectId],
+      ];
     case 'cycle.changed':
       // Robis made the board's cycles or moved work on: its cycle line and cards.
       return [
@@ -170,6 +177,8 @@ export function concernsBoard(event: ServerEvent, projectId: string): boolean {
   if (event.type === 'label.changed') return true;
   // A milestone deleted takes itself off its issues; rare too, so a pull.
   if (event.type === 'milestone.changed') return event.projectId === projectId;
+  // A status of the board's own deleted moves its cards to their category's own.
+  if (event.type === 'board_states.changed') return event.projectId === projectId;
   // Automatic cycles made or work moved on: its cards may sit in another cycle.
   if (event.type === 'cycle.changed') return event.projectId === projectId;
   return (
@@ -188,6 +197,9 @@ export function concernsIssue(event: ServerEvent, issueId: string): boolean {
       return true;
     case 'milestone.changed':
       // Its milestone may have been renamed or deleted.
+      return true;
+    case 'board_states.changed':
+      // Its board's own status may have been renamed or deleted.
       return true;
     case 'issue.updated':
     case 'issue.deleted':

@@ -21,6 +21,8 @@ export type ImportedIssue = {
   priority: IssuePriority;
   labels: { name: string; colour: LabelColour | null }[];
   comments: string[];
+  /** One of its board's own statuses inside `status`, by name (a Robis export); none for the category's own. */
+  state?: { name: string; colour: LabelColour | null } | null;
 };
 
 export type ImportProblem = { row: number; reason: string };

@@ -114,6 +114,7 @@ const TABLES = [
   'comments',
   'trashed_issues',
   'issues',
+  'board_states',
   'request_forms',
   'projects',
   'workspace_invitations',

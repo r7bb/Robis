@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
+  boardStates,
   comments,
   type Database,
   enqueue,
@@ -61,7 +62,7 @@ async function issueIdOf(db: Database, delivery: Delivery): Promise<string | nul
   return comment?.issueId ?? null;
 }
 
-/** An issue's key, status and project, which anyone who can read the issue can read. */
+/** An issue's key, status (and its board's own, if any) and project, which anyone who can read the issue can read. */
 async function issueOf(db: Database, delivery: Delivery) {
   const id = await issueIdOf(db, delivery);
   if (!id) return null;
@@ -70,17 +71,23 @@ async function issueOf(db: Database, delivery: Delivery) {
       id: issues.id,
       number: issues.number,
       status: issues.status,
+      stateId: issues.stateId,
+      stateName: boardStates.name,
       projectId: issues.projectId,
       projectKey: projects.key,
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
+    .leftJoin(boardStates, eq(boardStates.id, issues.stateId))
     .where(and(eq(issues.id, id), eq(issues.workspaceId, delivery.workspaceId)));
   return row
     ? {
         id: row.id,
         key: `${row.projectKey}-${row.number}`,
         status: row.status,
+        // Which of its board's own statuses inside `status`, by id and name; null for the category's own.
+        stateId: row.stateId,
+        state: row.stateName ?? null,
         projectId: row.projectId,
       }
     : null;

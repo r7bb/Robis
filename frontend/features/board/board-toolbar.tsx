@@ -19,6 +19,7 @@ import { EstimateScalePanel } from './estimate-scale-panel.tsx';
 import { ExportTime } from './export-time.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
+import { StatesPanel } from './states-panel.tsx';
 import { WatchBoard } from './watch-board.tsx';
 
 /** The everyday actions that show in the row: Triage, Select issues and Watch. */
@@ -115,6 +116,11 @@ export function BoardToolbar({
         </BoardLink>
         <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
         <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
+        <StatesPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          allowed={may(role, 'setBoardRules')}
+        />
         <CloseParentPanel
           workspaceId={workspaceId}
           projectId={projectId}

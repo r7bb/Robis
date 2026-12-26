@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Boards can have their own statuses',
+    brief:
+      'A board can now add statuses of its own inside the usual five, such as In design inside In progress or Won’t fix inside Cancelled, each with its own column.',
+    summary:
+      'Statuses, in a board’s actions, lists the five with any statuses the board has made inside each. Whoever may change the board’s settings can add one with a name and a colour, change its name or colour, move it up or down among its category’s, and delete it; deleting says first how many issues are in it and that they go back to their category’s own status. Each status of the board’s own gets its own column beside its category’s, so a card can be dragged straight into In design or Waiting on client, and one inside Cancelled shows as a column too. The issue page’s status picker, the table, the palette’s Change status and its quick look name the board’s own status where an issue is in one. Everything that reads status, such as counts, filters, cycles, Insights, automations and closing old issues, still goes by the five, so nothing else changes. Moving an issue to another of the five by any other way puts it in that one’s own status. An issue’s history says where it went (“moved it to In design”), the trail records each status made, changed, reordered and deleted, webhooks include the status’s name, and the workspace export and import carry them. Up to 30 a board. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the columns a board’s statuses make and their order, which column a card is in and what a drop there sets, that a deleted status sends its cards back to their category’s own, moving one up or down, the history, palette and trail lines, what an open board reads again, and that an issue back from the Trash loses a status deleted meanwhile; the offline engine’s tests check that a move to another category leaves the board’s own status. A new database test checks adding, renaming, ordering and deleting them, the limit, that putting an issue in one sets its category, that a status from another board or workspace is refused, that deleting one moves its issues to the category’s own, and that a guest cannot manage them; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Board statuses',
+      where: 'A board’s actions: Statuses',
+      layers: [
+        'Screen: the Statuses panel (add, change, order, delete); a column for each of the board’s own statuses; the status picker, table and palette name them',
+        'API: GET, POST and PUT order under /workspaces/:workspaceId/projects/:projectId/states, PATCH and DELETE /workspaces/:workspaceId/states/:stateId; an issue’s stateId on its list, page and edit',
+        'Database: board_states, and issues.state_id kept inside its category by a trigger',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Dashboards that keep the insights you check most',
     brief:
       'Pin the Insights views you look at every day onto a dashboard of your own, in your own order, and keep it to yourself or share it with the workspace.',

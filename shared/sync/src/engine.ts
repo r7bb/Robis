@@ -27,6 +27,8 @@ export type LocalIssue = {
   number: number;
   title: string;
   status: IssueStatus;
+  /** One of its board's own statuses inside `status`, as the server last said or a move made here. */
+  stateId?: string | null;
   priority: IssuePriority;
   assigneeId: string | null;
   assigneeName: string | null;
@@ -116,6 +118,7 @@ export interface SyncTransport {
     body: Partial<{
       title: string;
       status: IssueStatus;
+      stateId: string | null;
       priority: IssuePriority;
       position: string;
     }>,
@@ -492,15 +495,23 @@ export class SyncEngine {
   async updateIssue(
     workspaceId: string,
     issueId: string,
-    input: Partial<{
+    asked: Partial<{
       title: string;
       status: IssueStatus;
+      stateId: string | null;
       priority: IssuePriority;
       position: string;
     }>,
   ): Promise<LocalIssue | undefined> {
     const existing = await this.storage.get<LocalIssue>(STORE_ISSUES, issueId);
     if (!existing) return undefined;
+    // Moved to another category with none of the board's own statuses
+    // named, it is in that category's own, as the server has it; said
+    // outright, so an earlier queued status of the board's own is not kept.
+    const input =
+      asked.status !== undefined && asked.status !== existing.status && asked.stateId === undefined
+        ? { ...asked, stateId: null }
+        : asked;
 
     const queuedAt = this.stamp();
     // A move starts the card's time in its status afresh here and now, so a

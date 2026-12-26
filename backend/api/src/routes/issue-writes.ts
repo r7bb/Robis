@@ -22,6 +22,7 @@ import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
 import { moveToTrash } from '../issues/trash-snapshot.ts';
+import { heldState, stateNameOf } from './board-states.ts';
 
 /**
  * The writes an issue goes through, shared by the single-issue routes and
@@ -101,6 +102,7 @@ async function assertReleaseMove(
  */
 const DECIDED_IN_TRIAGE = [
   'status',
+  'stateId',
   'assigneeId',
   'cycleId',
   'milestoneId',
@@ -173,6 +175,62 @@ export async function queueUnblocked(tx: Tx, actor: AuditActor, issueId: string)
 }
 
 /**
+ * Which of its board's own statuses an edit leaves an issue in. One named
+ * must be of its own board and sets the category with it (a category given
+ * as well must be the same); a change of category alone puts it in the new
+ * category's own status. Returns the edit as it is to be saved, and the
+ * name of the status it moves into when it moves to another.
+ */
+async function withState(
+  tx: Tx,
+  workspaceId: string,
+  current: { projectId: string; status: string; stateId: string | null },
+  input: UpdateIssueInput,
+): Promise<{ input: UpdateIssueInput; moved: { to: string | null } | null }> {
+  const { stateId } = input;
+  if (stateId === undefined) {
+    const leaves =
+      input.status !== undefined && input.status !== current.status && current.stateId !== null;
+    return leaves
+      ? { input: { ...input, stateId: null }, moved: { to: null } }
+      : { input, moved: null };
+  }
+  if (stateId === null) {
+    return { input, moved: current.stateId === null ? null : { to: null } };
+  }
+  const state = await heldState(tx, workspaceId, current.projectId, stateId);
+  if (input.status !== undefined && input.status !== state.category) {
+    throw ApiError.badRequest(
+      'That status is inside another of the five than the one given',
+      'state_category',
+    );
+  }
+  return {
+    input: { ...input, stateId: state.id, status: state.category },
+    moved: state.id === current.stateId ? null : { to: state.name },
+  };
+}
+
+/**
+ * Into another of its board's own statuses: by name, as it was then, with
+ * the category it is in when that is all that changed. Nothing otherwise.
+ */
+async function stateMoveFacts(
+  tx: Tx,
+  workspaceId: string,
+  current: { status: string; stateId: string | null },
+  moved: { to: string | null } | null,
+  statusChanged: boolean,
+) {
+  if (!moved) return {};
+  return {
+    state: moved.to,
+    fromState: await stateNameOf(tx, workspaceId, current.stateId),
+    ...(statusChanged ? {} : { category: current.status }),
+  };
+}
+
+/**
  * Apply an edit and record it, in the caller's transaction.
  *
  * The status being moved *from* is read again here, under a row lock: a copy
@@ -183,9 +241,11 @@ export async function queueUnblocked(tx: Tx, actor: AuditActor, issueId: string)
  * touched, not their new text, which the trail has no reason to copy.
  */
 export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueUpdate) {
-  const { workspaceId, issueId, input } = update;
+  const { workspaceId, issueId } = update;
   const [current] = await tx
     .select({
+      projectId: issues.projectId,
+      stateId: issues.stateId,
       status: issues.status,
       assigneeId: issues.assigneeId,
       releaseId: issues.releaseId,
@@ -197,12 +257,13 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
     .for('update');
 
   if (!current) throw ApiError.notFound('Issue not found');
+  assertNotPlanningTriage(current.triageEnteredAt, update.input);
+  const { input, moved } = await withState(tx, workspaceId, current, update.input);
   // Finishing a sub-issue may close its parent: hold the parent now, before
   // the audit lock below, in the same order as a change made to the parent.
   if (current.parentId && input.status && !isClosed(current.status) && isClosed(input.status)) {
     await holdParent(tx, workspaceId, current.parentId);
   }
-  assertNotPlanningTriage(current.triageEnteredAt, input);
   if (input.releaseId !== undefined && input.releaseId !== current.releaseId) {
     await assertReleaseMove(tx, workspaceId, current.releaseId, input.releaseId);
   }
@@ -228,6 +289,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       title: update.title,
       fields: Object.keys(input),
       ...(statusChanged ? { from: current.status, to: input.status } : {}),
+      ...(await stateMoveFacts(tx, workspaceId, current, moved, statusChanged)),
       ...update.why,
     },
   });

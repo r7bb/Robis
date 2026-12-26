@@ -62,14 +62,26 @@ export function PriorityBadge({ priority }: { priority: IssuePriority }) {
   );
 }
 
-export function StatusBadge({ status }: { status: IssueStatus }) {
+export function StatusBadge({
+  status,
+  own,
+}: {
+  status: IssueStatus;
+  /** One of its board's own statuses inside `status`: its name and colour. */
+  own?: { name: string; colour: string } | null;
+}) {
   const style = STATUS_STYLES[status];
   const { locale } = useT();
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-      <span className={style.text}>{statusIn(status, locale)}</span>
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${own ? paletteDot(own.colour) : style.dot}`}
+        aria-hidden="true"
+      />
+      <span className={own ? 'text-content' : style.text}>
+        {own?.name ?? statusIn(status, locale)}
+      </span>
     </span>
   );
 }
@@ -93,6 +105,9 @@ const LABEL_DOTS: Record<string, string> = {
   rose: 'bg-rose-400',
   violet: 'bg-violet-400',
 };
+
+/** A palette colour as a dot's class: a board's own status beside its name. */
+export const paletteDot = (colour: string) => LABEL_DOTS[colour] ?? LABEL_DOTS.slate;
 
 /** A label on a card: its colour as a dot and its name, small, so the colour is never alone. */
 export function LabelTag({

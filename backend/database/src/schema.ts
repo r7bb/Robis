@@ -81,6 +81,8 @@ const updatedAt = () => timestamp('updated_at', { withTimezone: true }).notNull(
 export const roleEnum = pgEnum('role', ROLES);
 export const userKindEnum = pgEnum('user_kind', USER_KINDS);
 export const issueStatusEnum = pgEnum('issue_status', ISSUE_STATUSES);
+/** The fixed palette labels and a board's own statuses take their colour from. */
+export const labelColour = pgEnum('label_colour', LABEL_COLOURS);
 export const issuePriorityEnum = pgEnum('issue_priority', ISSUE_PRIORITIES);
 
 export const users = pgTable(
@@ -998,6 +1000,40 @@ export const requestForms = pgTable(
   ],
 );
 
+/**
+ * A board's own status (board-states.ts): a name and a colour inside one of
+ * the five, which it never leaves. `issues.status` stays the category every
+ * count and rule reads; `issues.state_id` says which of its board's own the
+ * issue sits in, and is cleared when its status moves to another category
+ * (the trigger `issues_state_in_category`). A board with none behaves as
+ * it always has. Deleting one puts its issues back in their category's own.
+ */
+export const boardStates = pgTable(
+  'board_states',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    category: issueStatusEnum('category').notNull(),
+    name: text('name').notNull(),
+    colour: labelColour('colour').notNull(),
+    /** Its place among its category's on the board, lowest first. */
+    position: integer('position').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('board_states_project_name_key').on(t.projectId, sql`lower(${t.name})`),
+    index('board_states_project_position_idx').on(t.projectId, t.category, t.position),
+    index('board_states_workspace_idx').on(t.workspaceId),
+    // BOARD_STATE_NAME_MAX, as the contracts hold it.
+    check('board_states_name_length', sql`char_length(${t.name}) between 1 and 40`),
+  ],
+);
+
 export const issues = pgTable(
   'issues',
   {
@@ -1018,6 +1054,13 @@ export const issues = pgTable(
     title: text('title').notNull(),
     description: text('description'),
     status: issueStatusEnum('status').notNull().default('TODO'),
+    /**
+     * Which of its board's own statuses inside `status` it is in, or null
+     * for the category's own. Deleting that status clears it.
+     */
+    stateId: uuid('state_id').references((): AnyPgColumn => boardStates.id, {
+      onDelete: 'set null',
+    }),
     priority: issuePriorityEnum('priority').notNull().default('NONE'),
     /**
      * When its priority was set: when it was filed, or last changed since.
@@ -1132,6 +1175,8 @@ export const issues = pgTable(
     index('issues_project_position_idx').on(t.projectId, t.position),
     index('issues_parent_idx').on(t.parentId),
     index('issues_release_idx').on(t.releaseId),
+    // Clearing a deleted status off its issues, and counting a status's issues.
+    index('issues_state_idx').on(t.stateId).where(sql`${t.stateId} is not null`),
     // A milestone's progress, and clearing it when the milestone goes.
     index('issues_milestone_idx').on(t.milestoneId).where(sql`${t.milestoneId} is not null`),
     // The week view (B8): the issues due on the dates it shows.
@@ -3910,8 +3955,6 @@ export const suggestionFeedback = pgTable(
   },
   (t) => [index('suggestion_feedback_counts_idx').on(t.workspaceId, t.kind, t.action)],
 );
-
-export const labelColour = pgEnum('label_colour', LABEL_COLOURS);
 
 /** A workspace's labels (C1): a name and a colour from the fixed palette. */
 export const labels = pgTable(

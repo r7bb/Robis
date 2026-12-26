@@ -1,6 +1,6 @@
 'use client';
 
-import type { IssueStatus } from '@robis/shared';
+import { type BoardColumn, columnKeyOf, type IssueStatus, placeOf } from '@robis/shared';
 import {
   type DragEvent,
   type KeyboardEvent,
@@ -34,17 +34,30 @@ import { startTouchDrag } from './touch-drag.ts';
  * go without moving, it opens a menu of columns instead (`held`).
  */
 
-type Card = { id: string; key: string; status: IssueStatus; position: string | null };
-type Update = (id: string, input: { status?: IssueStatus; position: string }) => Promise<void>;
-type Aim = { status: IssueStatus; index: number } | null;
+type Card = {
+  id: string;
+  key: string;
+  status: IssueStatus;
+  stateId?: string | null;
+  position: string | null;
+};
+type Update = (
+  id: string,
+  input: { status?: IssueStatus; stateId?: string | null; position: string },
+) => Promise<void>;
+/**
+ * A place among the columns: a column's key (its category for a built-in
+ * one, its id for one of the board's own) and a place in it.
+ */
+type Aim = { column: string; index: number } | null;
 
-const sameAim = (a: Aim, b: Aim) => a?.status === b?.status && a?.index === b?.index;
+const sameAim = (a: Aim, b: Aim) => a?.column === b?.column && a?.index === b?.index;
 
 /** The column under a point on the screen, and the place in it, if any. */
 function aimAt(x: number, y: number): Aim {
   const column = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-column]');
   if (!column) return null;
-  return { status: column.dataset.column as IssueStatus, index: slotUnder(column, y) };
+  return { column: column.dataset.column ?? '', index: slotUnder(column, y) };
 }
 
 /**
@@ -62,13 +75,14 @@ function slotUnder(columnElement: HTMLElement, y: number): number {
 
 export function useBoardDrag(
   cards: readonly Card[],
-  columns: readonly IssueStatus[],
+  /** The columns drawn, in order: where the arrow keys step. */
+  columns: readonly BoardColumn[],
   update: Update,
+  /** Every column the board has, a filter's hidden ones too: where a menu may move a card. */
+  known: readonly BoardColumn[] = columns,
 ) {
   const [dragging, setDragging] = useState<string | null>(null);
-  const [lifted, setLifted] = useState<{ id: string; status: IssueStatus; index: number } | null>(
-    null,
-  );
+  const [lifted, setLifted] = useState<{ id: string; column: string; index: number } | null>(null);
   const [said, setSaid] = useState('');
   // Said aloud in the reader's language as a card is carried by keyboard.
   const { t, locale } = useT();
@@ -99,26 +113,31 @@ export function useBoardDrag(
     if (heldGone) setHeld(null);
   }, [heldGone]);
 
-  const column = (status: IssueStatus) => cards.filter((card) => card.status === status);
-  const ownIndex = (id: string, status: IssueStatus) =>
-    column(status).findIndex((card) => card.id === id);
+  const keyOf = (card: Card) => columnKeyOf(card, known);
+  const columnAt = (key: string) => known.find((c) => c.key === key);
+  const column = (key: string) => cards.filter((card) => keyOf(card) === key);
+  const ownIndex = (id: string, key: string) => column(key).findIndex((card) => card.id === id);
 
-  /** Moves a card to `place` among the other cards of `status`, as the keyboard counts. */
-  async function move(id: string, status: IssueStatus, place: number, from?: LetGo) {
+  /** Moves a card to `place` among the other cards of column `key`, as the keyboard counts. */
+  async function move(id: string, key: string, place: number, from?: LetGo) {
     const card = cards.find((c) => c.id === id);
-    if (!card) return;
+    const target = columnAt(key);
+    if (!card || !target) return;
+    const { status, stateId } = placeOf(target);
+    const own = keyOf(card);
     // Where it is now, kept so the move can be undone; a card never placed gets its place's position.
-    const here = dropPosition(column(card.status), id, ownIndex(id, card.status));
-    const back = { status: card.status, position: card.position ?? here };
-    const next = dropPosition(column(status), id, place);
+    const back = whereItWas(card, dropPosition(column(own), id, ownIndex(id, own)));
+    const next = dropPosition(column(key), id, place);
     // Let go by a pointer or a finger, it glides in from there (use-card-flip.ts);
     // moved by keyboard, it settles where it lands.
     if (from) noteLetGo(id, from, true);
     // Offered before the write, so a slower earlier move cannot replace a newer one's offer.
-    const offer = undoable(card.status, status) ? { id, key: card.key, to: status, back } : null;
+    const offer = undoable(own, key)
+      ? { id, key: card.key, to: status, column: key, toName: target.name, back }
+      : null;
     setLastMove(offer);
     try {
-      await update(id, status === card.status ? { position: next } : { status, position: next });
+      await update(id, own === key ? { position: next } : { status, stateId, position: next });
     } catch (error) {
       // Nothing moved, so there is nothing to take back.
       setLastMove((now) => (now === offer ? null : now));
@@ -138,18 +157,18 @@ export function useBoardDrag(
     if (!last) return;
     setLastMove(null);
     const card = cards.find((c) => c.id === last.id);
-    if (card?.status !== last.to) return;
+    if (!card || keyOf(card) !== (last.column ?? last.to)) return;
     await update(last.id, last.back);
     settle(last.id);
   }
 
   /** A pointer's or finger's drop, into a gap between the cards drawn (drop-gap.ts). */
-  function dropInGap(id: string, status: IssueStatus, gap: number, from?: LetGo) {
-    const place = placeOfGap(ownIndex(id, status), gap);
+  function dropInGap(id: string, key: string, gap: number, from?: LetGo) {
+    const place = placeOfGap(ownIndex(id, key), gap);
     // Let go beside its own place, it glides back home rather than snapping.
     if (place === null) {
       if (from) noteLetGo(id, from, false);
-    } else void move(id, status, place, from);
+    } else void move(id, key, place, from);
   }
 
   function aim(next: Aim) {
@@ -177,7 +196,7 @@ export function useBoardDrag(
         const at = aimed.current;
         release();
         touching.current = null;
-        if (at) latestDrop.current(id, at.status, at.index, from);
+        if (at) latestDrop.current(id, at.column, at.index, from);
         else noteLetGo(id, from, false);
       },
       hold: () => {
@@ -193,26 +212,28 @@ export function useBoardDrag(
   }
 
   function lift(card: Card) {
-    const index = column(card.status).findIndex((c) => c.id === card.id);
-    setLifted({ id: card.id, status: card.status, index });
+    const own = keyOf(card);
+    const index = column(own).findIndex((c) => c.id === card.id);
+    setLifted({ id: card.id, column: own, index });
     setSaid(t('drag.lifted', { key: card.key }));
   }
 
   function shift(card: Card, key: string) {
     if (!lifted) return;
     if (key === 'ArrowUp' || key === 'ArrowDown') {
-      const others = column(lifted.status).filter((c) => c.id !== card.id).length;
+      const others = column(lifted.column).filter((c) => c.id !== card.id).length;
       const index = Math.max(0, Math.min(others, lifted.index + (key === 'ArrowUp' ? -1 : 1)));
       setLifted({ ...lifted, index });
       setSaid(t('drag.position', { key: card.key, at: index + 1, of: others + 1 }));
       return;
     }
-    const at = columns.indexOf(lifted.status);
+    const at = columns.findIndex((c) => c.key === lifted.column);
     const step = key === 'ArrowLeft' ? -1 : 1;
     const next = columns[Math.max(0, Math.min(columns.length - 1, at + step))]!;
-    setLifted({ id: card.id, status: next, index: 0 });
-    // Lower case mid-sentence: "to the top of in progress".
-    setSaid(t('drag.toTop', { key: card.key, column: statusLabel(next, locale).toLowerCase() }));
+    setLifted({ id: card.id, column: next.key, index: 0 });
+    // Lower case mid-sentence: "to the top of in progress"; a board's own as it is written.
+    const name = next.name ?? statusLabel(next.status, locale).toLowerCase();
+    setSaid(t('drag.toTop', { key: card.key, column: name }));
   }
 
   function onKeyDown(event: KeyboardEvent, card: Card) {
@@ -233,7 +254,7 @@ export function useBoardDrag(
     } else if (pick) {
       setLifted(null);
       setSaid(t('drag.dropped', { key: card.key }));
-      void move(card.id, lifted.status, lifted.index);
+      void move(card.id, lifted.column, lifted.index);
     } else if (key.startsWith('Arrow')) {
       shift(card, key);
     }
@@ -275,49 +296,49 @@ export function useBoardDrag(
    * only on the cards already there, which in a short column is a sliver at
    * the top and a drop below it would put the card back where it was.
    */
-  function columnProps(status: IssueStatus) {
+  function columnProps(key: string) {
     return {
-      'data-column': status,
+      'data-column': key,
       onDragOver: (event: DragEvent<HTMLElement>) => {
         if (!dragging) return;
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
         const index = slotUnder(event.currentTarget, event.clientY);
-        aim({ status, index });
+        aim({ column: key, index });
       },
       onDragLeave: (event: DragEvent<HTMLElement>) => {
         // Leaving for a card inside the column is not leaving the column.
         const into = event.relatedTarget as Node | null;
         if (!into || !event.currentTarget.contains(into)) {
-          if (aimed.current?.status === status) aim(null);
+          if (aimed.current?.column === key) aim(null);
         }
       },
       onDrop: (event: DragEvent<HTMLElement>) => {
         event.preventDefault();
         const gap =
-          over?.status === status ? over.index : slotUnder(event.currentTarget, event.clientY);
+          over?.column === key ? over.index : slotUnder(event.currentTarget, event.clientY);
         const id = dragging;
         release();
         if (!id) return;
         // Where the card was as it was let go: it glides from there into its place.
         const from = { left: event.clientX - grip.current.x, top: event.clientY - grip.current.y };
-        dropInGap(id, status, gap, from);
+        dropInGap(id, key, gap, from);
       },
     };
   }
 
   /**
-   * Whether the slot opens before the card at `index` in `status` (or after
-   * the last, at the column's length): not beside the dragged card's own
-   * place, where dropping would leave it where it is.
+   * Whether the slot opens before the card at `index` in column `key` (or
+   * after the last, at the column's length): not beside the dragged card's
+   * own place, where dropping would leave it where it is.
    */
-  function slotAt(status: IssueStatus, index: number): boolean {
-    if (!dragging || over?.status !== status || over.index !== index) return false;
-    return placeOfGap(ownIndex(dragging, status), index) !== null;
+  function slotAt(key: string, index: number): boolean {
+    if (!dragging || over?.column !== key || over.index !== index) return false;
+    return placeOfGap(ownIndex(dragging, key), index) !== null;
   }
 
   /** Whether a dragged card is over this column now. */
-  const isOver = (status: IssueStatus) => over?.status === status;
+  const isOver = (key: string) => over?.column === key;
 
   /** How a card looks while it is being moved. */
   function cardState(id: string) {
@@ -334,8 +355,8 @@ export function useBoardDrag(
     );
   }
 
-  /** From the held card's menu: to the top of another column, as the keyboard moves it. */
-  const moveHeld = (id: string, status: IssueStatus) => void move(id, status, 0);
+  /** From the held card's menu: to the top of another column (by key), as the keyboard moves it. */
+  const moveHeld = (id: string, key: string) => void move(id, key, 0);
 
   return {
     lastMove,
@@ -356,5 +377,14 @@ export function useBoardDrag(
     columnProps,
     slotAt,
     isOver,
+  };
+}
+
+/** Where a card stood before a move, so the move can be undone. */
+function whereItWas(card: Card, here: string) {
+  return {
+    status: card.status,
+    stateId: card.stateId ?? null,
+    position: card.position ?? here,
   };
 }

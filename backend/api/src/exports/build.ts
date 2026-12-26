@@ -1,6 +1,7 @@
 import {
   attachments,
   automationRules,
+  boardStates,
   channels,
   comments,
   type Database,
@@ -136,6 +137,11 @@ async function collect(db: Executor, workspaceId: string) {
     'members.jsonl': members,
     'projects.jsonl': await db.select().from(projects).where(eq(projects.workspaceId, workspaceId)),
     'labels.jsonl': await db.select().from(labels).where(eq(labels.workspaceId, workspaceId)),
+    // Each board's own statuses, which its issues' `stateId` names.
+    'board-states.jsonl': await db
+      .select()
+      .from(boardStates)
+      .where(eq(boardStates.workspaceId, workspaceId)),
     'issues.jsonl': (await db.select().from(issues).where(eq(issues.workspaceId, workspaceId))).map(
       (i) => without(i, 'searchVector'),
     ),

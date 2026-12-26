@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  boardStates,
   customers,
   cycles,
   type Database,
@@ -123,10 +124,10 @@ async function existing(
   );
 }
 
-/** Ids among `ids` of rows on this board: cycles not over, milestones, request forms. */
+/** Ids among `ids` of rows on this board: milestones, its own statuses, request forms. */
 async function onBoard(
   tx: Executor,
-  table: typeof milestones | typeof requestForms,
+  table: typeof milestones | typeof boardStates | typeof requestForms,
   at: { workspaceId: string; projectId: string },
   ids: readonly string[],
 ) {
@@ -279,6 +280,7 @@ async function factsFor(
     freeDuplicates: await freeOf(tx, at, item.snapshot.duplicateIds, 'duplicate'),
     openCycles: await openCyclesOf(tx, at, refs.cycles, now),
     milestones: await onBoard(tx, milestones, at, refs.milestones),
+    states: await onBoard(tx, boardStates, at, refs.states),
     releases: await releasesFor(tx, item, refs.releases),
     customers: await existing(tx, customers, item.workspaceId, refs.customers),
     threads: await existing(tx, spaceThreads, item.workspaceId, refs.threads),

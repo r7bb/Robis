@@ -69,10 +69,16 @@ export const ROW_OF_TOOLS = '-mx-1.5 flex flex-wrap items-center gap-x-1';
 export const SOLID_DISABLED =
   'disabled:cursor-not-allowed disabled:bg-surface disabled:text-faint disabled:ring-1 disabled:ring-inset disabled:ring-line disabled:hover:bg-surface';
 
-/** How many cards each column shows, for the column names above them on a phone. */
-export function countByStatus(cards: readonly { status: IssueStatus }[]): Map<IssueStatus, number> {
-  const counts = new Map<IssueStatus, number>();
-  for (const card of cards) counts.set(card.status, (counts.get(card.status) ?? 0) + 1);
+/**
+ * How many cards each column shows, for the column names above them on a
+ * phone: by status, or by the column `keyOf` puts each card in.
+ */
+export function countByStatus<C extends { status: IssueStatus }>(
+  cards: readonly C[],
+  keyOf: (card: C) => string = (card) => card.status,
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const card of cards) counts.set(keyOf(card), (counts.get(keyOf(card)) ?? 0) + 1);
   return counts;
 }
 
@@ -86,15 +92,16 @@ export function canMoveCards(canEdit: boolean, manual: boolean): boolean {
  * column's left out. Shown as a table or a timeline, `order` is every issue
  * top to bottom, as one column.
  */
-export function keyColumns(
-  columns: readonly IssueStatus[],
-  folded: readonly IssueStatus[],
-  cards: readonly { id: string; status: IssueStatus }[],
+export function keyColumns<C extends { id: string; status: IssueStatus }>(
+  columns: readonly string[],
+  folded: readonly string[],
+  cards: readonly C[],
   order: readonly string[] | null,
+  keyOf: (card: C) => string = (card) => card.status,
 ): (readonly string[])[] {
   if (order) return [order];
   return columns.map((column) =>
-    folded.includes(column) ? [] : cards.filter((c) => c.status === column).map((c) => c.id),
+    folded.includes(column) ? [] : cards.filter((c) => keyOf(c) === column).map((c) => c.id),
   );
 }
 

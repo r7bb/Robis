@@ -13,12 +13,13 @@ import type { LocalIssue } from '@robis/sync';
 import Link from 'next/link';
 import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
-import { PriorityBadge, StatusBadge } from '../../components/ui/badges.tsx';
+import { PriorityBadge } from '../../components/ui/badges.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
 import { cardEstimate } from '../../lib/estimate.ts';
 import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useBoxSize } from '../../lib/use-box-size.ts';
+import { BoardStatusBadge } from './board-status-badge.tsx';
 import { groupEstimate } from './folded-groups.ts';
 import { HIDEABLE_COLUMNS, shownColumns } from './table-columns.ts';
 import { groupName, type RowGroup, type TableGroup } from './table-group.ts';
@@ -415,7 +416,7 @@ function Cell({
       return (
         <td className="px-3 py-2">
           <span className="flex">
-            <StatusBadge status={issue.status} />
+            <BoardStatusBadge workspaceId={workspaceId} issue={issue} />
           </span>
         </td>
       );
@@ -705,7 +706,7 @@ function PhoneRow({
           {issue.title}
         </span>
       </span>
-      <StatusBadge status={issue.status} />
+      <BoardStatusBadge workspaceId={workspaceId} issue={issue} />
       <Assignee issue={issue} avatars={avatars} />
     </>
   );

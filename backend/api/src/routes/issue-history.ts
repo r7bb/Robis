@@ -20,13 +20,15 @@ function readPayload(payload: string) {
     const parsed = JSON.parse(payload) as Record<string, unknown>;
     return {
       from: text(parsed.from),
-      to: text(parsed.to),
+      // A move between a board's own statuses in one category says which it is in.
+      to: text(parsed.to) ?? text(parsed.category),
+      state: text(parsed.state),
       fields: names(parsed.fields),
       reason: text(parsed.reason),
       afterDays: whole(parsed.afterDays),
     };
   } catch {
-    return { from: null, to: null, fields: [], reason: null, afterDays: null };
+    return { from: null, to: null, state: null, fields: [], reason: null, afterDays: null };
   }
 }
 

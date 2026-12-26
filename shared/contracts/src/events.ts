@@ -76,6 +76,11 @@ export type ServerEvent =
       blockedId: string;
       actorId: string;
     }
+  /**
+   * One of a board's own statuses made, renamed, recoloured, reordered or
+   * deleted (a deletion moves its issues to their category's own). Ids only.
+   */
+  | { type: 'board_states.changed'; workspaceId: string; projectId: string; actorId: string }
   /** A board's cycles changed by Robis itself (automatic cycles): made, or work moved on. */
   | { type: 'cycle.changed'; workspaceId: string; projectId: string; actorId: string | null }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }

@@ -203,6 +203,15 @@ function milestoneUpdated(p: Payload, locale: Locale): string {
   return named(locale, 'audit.milestone.edited', name);
 }
 
+/** "renamed the status A to B", or that one of a board's own statuses was changed. */
+function boardStateUpdated(p: Payload, locale: Locale): string {
+  const name = text(p, 'name');
+  const from = text(p, 'from');
+  if (name && from && from !== name)
+    return say(locale, 'audit.board_state.renamed', { from, name });
+  return named(locale, 'audit.board_state.edited', name);
+}
+
 function labelUpdated(p: Payload, locale: Locale): string {
   const name = text(p, 'name');
   const from = text(p, 'from');
@@ -350,6 +359,10 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'milestone.updated': milestoneUpdated,
   'milestone.reordered': fixed('audit.milestone.reordered'),
   'milestone.deleted': naming('audit.milestone.deleted'),
+  'board_state.created': naming('audit.board_state.created'),
+  'board_state.updated': boardStateUpdated,
+  'board_state.reordered': fixed('audit.board_state.reordered'),
+  'board_state.deleted': naming('audit.board_state.deleted'),
   'automation.created': naming('audit.automation.created'),
   'automation.updated': naming('audit.automation.updated'),
   'automation.deleted': naming('audit.automation.deleted'),
@@ -434,7 +447,8 @@ function moved(p: Payload, locale: Locale, key: MessageKey, subject: string): st
   return say(locale, key, {
     subject,
     from: valueLabel(text(p, 'from'), locale),
-    to: valueLabel(text(p, 'to'), locale),
+    // Into one of its board's own statuses: by that one's name.
+    to: text(p, 'state') ?? valueLabel(text(p, 'to'), locale),
   });
 }
 

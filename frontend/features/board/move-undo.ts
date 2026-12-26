@@ -10,8 +10,13 @@ import { translate } from '../../lib/i18n/translate.ts';
 export type LastMove = {
   id: string;
   key: string;
+  /** The category it went to. */
   to: IssueStatus;
-  back: { status: IssueStatus; position: string };
+  /** The column it went to, by key, when that is one of the board's own; its category otherwise. */
+  column?: string;
+  /** That column's name, for one of the board's own; null or none for a built-in one. */
+  toName?: string | null;
+  back: { status: IssueStatus; stateId?: string | null; position: string };
 };
 
 /** How long the offer to undo stays, unless a pointer or focus is on it. */
@@ -35,8 +40,8 @@ export function isUndoKey(event: KeyLike, busy: boolean): boolean {
   return event.key.toLowerCase() === 'z' && (event.metaKey || event.ctrlKey);
 }
 
-/** Whether a move is worth offering to undo: to another column, and back is not where it is now. */
-export function undoable(from: IssueStatus, to: IssueStatus): boolean {
+/** Whether a move is worth offering to undo: to another column (by key), and back is not where it is now. */
+export function undoable(from: string, to: string): boolean {
   return from !== to;
 }
 
@@ -73,5 +78,8 @@ export function changeSaying(
       priority: names.priority(change.to),
     });
   }
-  return translate(locale, 'card.moved', { key: change.key, status: names.status(change.to) });
+  return translate(locale, 'card.moved', {
+    key: change.key,
+    status: change.toName ?? names.status(change.to),
+  });
 }

@@ -17,6 +17,11 @@ const change = z.object({
   /** For a move between columns: the one it left and the one it went to. */
   from: z.string().nullable(),
   to: z.string().nullable(),
+  /**
+   * For a move into one of the board's own statuses, its name as it was
+   * then; null for a category's own, or a change of something else.
+   */
+  state: z.string().nullable().default(null),
   /** Which fields an edit changed, never their values. */
   fields: z.array(z.string()),
   /** Why Robis made a change of its own, when it says: `untouched` for auto-close. */

@@ -31,6 +31,7 @@ export type BoardState = {
     input: Partial<{
       title: string;
       status: IssueStatus;
+      stateId: string | null;
       priority: IssuePriority;
       position: string;
     }>,
@@ -179,6 +180,7 @@ export function useOfflineBoard(workspaceId: string, projectId: string): BoardSt
       input: Partial<{
         title: string;
         status: IssueStatus;
+        stateId: string | null;
         priority: IssuePriority;
         position: string;
       }>,

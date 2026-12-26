@@ -17,6 +17,11 @@ export type HistoryEvent = {
   from: string | null;
   to: string | null;
   fields: readonly string[];
+  /**
+   * For a move into one of its board's own statuses, that one's name as it
+   * was then; null for a category's own.
+   */
+  state?: string | null;
   /** Why Robis made a change of its own, when it says (`untouched` for auto-close). */
   reason?: string | null;
   /** For an auto-close: after how many days left untouched. */
@@ -37,6 +42,7 @@ const FIELD_WORDS: Readonly<Record<string, MessageKey>> = {
   releaseId: 'history.field.releaseId',
   parentId: 'history.field.parentId',
   labelIds: 'history.field.labelIds',
+  stateId: 'history.field.stateId',
 };
 
 const isStatus = (value: string | null): value is IssueStatus =>
@@ -63,6 +69,17 @@ function edited(fields: readonly string[], locale: Locale): string {
   return translate(locale, 'history.edited');
 }
 
+/**
+ * A move between its board's own statuses inside one category: "moved it
+ * to In design", or back to the category's own by its name. Null for any
+ * other edit.
+ */
+function movedWithin(event: HistoryEvent, locale: Locale): string | null {
+  if (!event.fields.includes('stateId')) return null;
+  const to = event.state ?? (isStatus(event.to) ? statusLabel(event.to, locale) : null);
+  return to ? translate(locale, 'history.movedTo', { to }) : null;
+}
+
 export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string {
   switch (event.eventType) {
     case 'issue.created':
@@ -74,11 +91,11 @@ export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string 
       return isStatus(event.from) && isStatus(event.to)
         ? translate(locale, 'history.movedFromTo', {
             from: statusLabel(event.from, locale),
-            to: statusLabel(event.to, locale),
+            to: event.state ?? statusLabel(event.to, locale),
           })
         : translate(locale, 'history.moved');
     case 'issue.updated':
-      return edited(event.fields, locale);
+      return movedWithin(event, locale) ?? edited(event.fields, locale);
     case 'comment.created':
       return translate(locale, 'history.commented');
     case 'comment.edited':
@@ -153,15 +170,17 @@ export function foldHistory(changes: readonly HistoryChange[]): HistoryFold[] {
 
 function foldedMove(fold: HistoryFold, locale: Locale): string {
   const { from } = fold.oldest;
-  const { to } = fold.newest;
+  const { to, state } = fold.newest;
   const count = fold.count;
   if (!isStatus(from) || !isStatus(to)) return translate(locale, 'history.movedTimes', { count });
+  // Left in one of its board's own statuses, it is named by that one.
+  const last = state ?? statusLabel(to, locale);
   return from === to
-    ? translate(locale, 'history.movedLeft', { count, status: statusLabel(to, locale) })
+    ? translate(locale, 'history.movedLeft', { count, status: last })
     : translate(locale, 'history.movedFromToIn', {
         count,
         from: statusLabel(from, locale),
-        to: statusLabel(to, locale),
+        to: last,
       });
 }
 

@@ -4,7 +4,7 @@ import { DotsThreeIcon } from '@phosphor-icons/react';
 import type { IssueStatus } from '@robis/shared';
 import { type ReactNode, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
-import { statusDot } from '../../components/ui/badges.tsx';
+import { paletteDot, statusDot } from '../../components/ui/badges.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { actionsIn, type MenuAction } from '../../lib/proxy-actions.ts';
 import { statusLabel } from '../../lib/status-names.ts';
@@ -20,26 +20,33 @@ const OPTIONS =
 /**
  * A board column's name: its status dot, the name in the board's own ink,
  * and its count. With a work-in-progress limit the count reads as count/limit,
- * amber once past it, and says so aloud.
+ * amber once past it, and says so aloud. One of the board's own statuses
+ * has its own name and colour.
  */
 export function ColumnHeading({
   status,
+  own,
   count,
   limit,
 }: {
   status: IssueStatus;
+  /** One of the board's own statuses: its name and colour. */
+  own?: { name: string; colour: string } | null;
   count: number;
   limit?: { most: number; over: boolean };
 }) {
   const { t, locale } = useT();
-  const name = statusLabel(status, locale);
+  const name = own?.name ?? statusLabel(status, locale);
   return (
     <h2
       title={name}
       className="flex min-w-0 items-center gap-2 whitespace-nowrap text-sm font-medium text-content"
     >
       {/* Decorative: the name beside it already says which status this is. */}
-      <span className={`size-2 shrink-0 rounded-full ${statusDot(status)}`} aria-hidden="true" />
+      <span
+        className={`size-2 shrink-0 rounded-full ${own ? paletteDot(own.colour) : statusDot(status)}`}
+        aria-hidden="true"
+      />
       <span className="truncate">{name}</span>
       <span
         className={`shrink-0 text-xs font-normal tabular-nums ${
@@ -63,9 +70,18 @@ export function ColumnHeading({
  * them, as More does in a row of actions (OverflowBar). From a wide screen
  * up only: a phone shows a column at a time, so has none to fold.
  */
-export function ColumnOptions({ status, children }: { status: IssueStatus; children: ReactNode }) {
+export function ColumnOptions({
+  status,
+  ownName,
+  children,
+}: {
+  status: IssueStatus;
+  /** One of the board's own statuses' name. */
+  ownName?: string | null;
+  children: ReactNode;
+}) {
   const { t, locale } = useT();
-  const name = statusLabel(status, locale);
+  const name = ownName ?? statusLabel(status, locale);
   const kept = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const [at, setAt] = useState<MenuPoint | null>(null);

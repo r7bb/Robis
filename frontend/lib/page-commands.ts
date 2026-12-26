@@ -1,5 +1,6 @@
 import {
   BOARD_COLUMNS,
+  type BoardColumn,
   type BoardFilter,
   ISSUE_LABELS_MAX,
   type IssueStatus,
@@ -17,12 +18,24 @@ import { STATUS_NAMES } from './status-names.ts';
  * the page hides the button.
  */
 
-/** The open issue: move it to any other status. */
+/** The usual columns, for a board with no statuses of its own. */
+const USUAL_COLUMNS: readonly BoardColumn[] = BOARD_COLUMNS.map((status) => ({
+  key: status,
+  status,
+  stateId: null,
+  name: null,
+  colour: null,
+}));
+
+/** The open issue: move it to any other status, its board's own among them. */
 export function issueCommands({
   issueKey,
   status,
   statusLabel,
   setStatus,
+  columns = USUAL_COLUMNS,
+  current = status,
+  setColumn,
   askSapha,
   copyLink,
   duplicate,
@@ -32,6 +45,12 @@ export function issueCommands({
   status: IssueStatus;
   statusLabel: (status: IssueStatus) => string;
   setStatus: (status: IssueStatus) => void;
+  /** Its board's columns, its own statuses among them (board-states.ts); the usual ones if left out. */
+  columns?: readonly BoardColumn[];
+  /** The column it is in, by key; its status if left out. */
+  current?: string;
+  /** Moves it to a column; a column's status alone through `setStatus` if left out. */
+  setColumn?: (column: BoardColumn) => void;
   /** Opens Sapha's panel about this issue; left out where Sapha cannot answer. */
   askSapha?: () => void;
   /** Copies the link to this issue's page. */
@@ -88,28 +107,36 @@ export function issueCommands({
       ...titled(locale, 'palette.statusOf', { key: issueKey }, ['status', 'move']),
       group: 'Actions',
       action: 'editIssue',
-      hint: statusLabel(status),
+      hint: nameOf(columns.find((column) => column.key === current)) ?? statusLabel(status),
       flatten: true,
-      children: BOARD_COLUMNS.filter((next) => next !== status).map((next) => ({
-        id: `issue-status:${next}`,
-        title: translate(locale, 'palette.statusTo', { status: statusLabel(next) }),
-        // In another language the English title too, so "done" still finds Hecho.
-        keywords: [
-          ...(locale === 'en'
-            ? []
-            : [translate('en', 'palette.statusTo', { status: STATUS_NAMES[next] })]),
-          issueKey,
-          'mark',
-          'move',
-        ],
-        group: 'Actions',
-        action: 'editIssue',
-        hint: issueKey,
-        run: () => setStatus(next),
-      })),
+      children: columns
+        .filter((next) => next.key !== current)
+        .map((next) => ({
+          id: `issue-status:${next.key}`,
+          title: translate(locale, 'palette.statusTo', {
+            status: nameOf(next) ?? statusLabel(next.status),
+          }),
+          // In another language the English title too, so "done" still finds Hecho;
+          // a board's own status is found by its name as written.
+          keywords: [
+            ...(locale === 'en' || next.name
+              ? []
+              : [translate('en', 'palette.statusTo', { status: STATUS_NAMES[next.status] })]),
+            issueKey,
+            'mark',
+            'move',
+          ],
+          group: 'Actions',
+          action: 'editIssue',
+          hint: issueKey,
+          run: () => (setColumn ? setColumn(next) : setStatus(next.status)),
+        })),
     },
   ];
 }
+
+/** A column's own name, for one of the board's own statuses; none for a built-in one. */
+const nameOf = (column: BoardColumn | undefined) => column?.name ?? undefined;
 
 /**
  * The open issue's labels: add any it lacks, take off any it has, by name

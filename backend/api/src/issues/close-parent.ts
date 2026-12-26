@@ -99,7 +99,8 @@ async function finished(tx: Tx, workspaceId: string, parent: Closable) {
 async function close(tx: Tx, actor: AuditActor, workspaceId: string, parent: Closable) {
   await tx
     .update(issues)
-    .set({ status: 'DONE', updatedAt: new Date() })
+    // Into done's own status: one of the board's from before is another category's.
+    .set({ status: 'DONE', stateId: null, updatedAt: new Date() })
     .where(and(eq(issues.id, parent.id), eq(issues.workspaceId, workspaceId)));
 
   const robis: AuditActor = { id: null, kind: 'system', requestId: actor.requestId ?? null };

@@ -1,4 +1,4 @@
-import { ISSUE_PRIORITIES, ISSUE_STATUSES } from '@robis/shared';
+import { BOARD_STATE_NAME_MAX, ISSUE_PRIORITIES, ISSUE_STATUSES } from '@robis/shared';
 import { readZip, ZipError } from '@robis/storage';
 import { z } from 'zod';
 import {
@@ -30,7 +30,14 @@ const issueLine = z.object({
   description: z.string().max(20_000).nullable().optional(),
   status: z.enum(ISSUE_STATUSES),
   priority: z.enum(ISSUE_PRIORITIES),
+  stateId: z.string().nullable().optional(),
   createdAt: z.string().optional(),
+});
+const stateLine = z.object({
+  id: z.string(),
+  category: z.enum(ISSUE_STATUSES),
+  name: z.string().trim().min(1).max(BOARD_STATE_NAME_MAX),
+  colour: z.unknown(),
 });
 const labelLine = z.object({
   id: z.string(),
@@ -111,6 +118,16 @@ export function robisIssues(archive: Uint8Array): {
     const label = labelsById.get(link.labelId);
     if (label) labelsOf.set(link.issueId, [...(labelsOf.get(link.issueId) ?? []), label]);
   }
+  // Each board's own statuses, which an issue keeps by name while it is in that category.
+  const statesById = new Map(
+    lines(files, 'board-states.jsonl', stateLine, problems).map((state) => [state.id, state]),
+  );
+  const stateOf = (issue: z.infer<typeof issueLine>) => {
+    const state = issue.stateId ? statesById.get(issue.stateId) : undefined;
+    return state && state.category === issue.status
+      ? { name: state.name, colour: colourFrom(state.colour) }
+      : null;
+  };
   const commentsOf = new Map<string, { body: string; at: string }[]>();
   for (const comment of lines(files, 'comments.jsonl', commentLine, problems)) {
     const list = commentsOf.get(comment.issueId) ?? [];
@@ -127,6 +144,7 @@ export function robisIssues(archive: Uint8Array): {
       status: issue.status,
       priority: issue.priority,
       labels: labelsOf.get(issue.id) ?? [],
+      state: stateOf(issue),
       comments: (commentsOf.get(issue.id) ?? [])
         .sort((a, b) => a.at.localeCompare(b.at))
         .map((c) => c.body),

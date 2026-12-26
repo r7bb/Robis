@@ -5,6 +5,7 @@ import {
   holdLock,
   issueImports,
   issueLabels,
+  issues,
   labels,
   recordAudit,
   type Tx,
@@ -14,6 +15,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { fileIssue } from '../routes/issues.ts';
 import { IMPORT_MAX_ISSUES, type ImportedIssue } from './model.ts';
+import { importStateIds, stateKey } from './states.ts';
 
 /**
  * Put imported issues on a board (C6), all in one transaction, so an import
@@ -117,6 +119,8 @@ type Target = {
   projectId: string;
   owner: Owner;
   labelIds: Map<string, string>;
+  /** The board's own statuses by `stateKey`. */
+  stateIds: Map<string, string>;
 };
 
 /** File one issue with its labels and comments; how many comments it brought. */
@@ -137,6 +141,13 @@ async function fileOne(tx: Tx, actor: AuditActor, target: Target, issue: Importe
   await tx
     .insert(issueImports)
     .values({ projectId, sourceKey: issue.key, issueId: created.id, workspaceId });
+  const stateId = issue.state && target.stateIds.get(stateKey(issue.status, issue.state.name));
+  if (stateId) {
+    await tx
+      .update(issues)
+      .set({ stateId })
+      .where(and(eq(issues.id, created.id), eq(issues.workspaceId, workspaceId)));
+  }
   const labelRows = [
     ...new Set(
       issue.labels.map((l) => target.labelIds.get(l.name.slice(0, LABEL_MAX).trim().toLowerCase())),
@@ -197,7 +208,8 @@ export async function applyImport(
       workspaceId,
       fresh.flatMap((issue) => issue.labels),
     );
-    const target = { workspaceId, projectId, owner, labelIds: ids };
+    const stateIds = await importStateIds(tx, { workspaceId, projectId }, fresh);
+    const target = { workspaceId, projectId, owner, labelIds: ids, stateIds };
     let commentCount = 0;
     // Last first, so the board reads them in the source's order from the top.
     for (const issue of [...fresh].reverse())

@@ -1,6 +1,6 @@
 'use client';
 
-import type { IssueStatus } from '@robis/shared';
+import type { BoardColumn } from '@robis/shared';
 import { type RefObject, useEffect, useState } from 'react';
 import { statusLabel } from '../../components/ui/badges.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -25,8 +25,9 @@ export function ColumnJump({
   counts,
   strip,
 }: {
-  columns: readonly IssueStatus[];
-  counts: ReadonlyMap<IssueStatus, number>;
+  columns: readonly BoardColumn[];
+  /** Cards shown by column key. */
+  counts: ReadonlyMap<string, number>;
   strip: RefObject<HTMLElement | null>;
 }) {
   const [inView, setInView] = useState(0);
@@ -74,7 +75,7 @@ export function ColumnJump({
     >
       {columns.map((column, index) => (
         <button
-          key={column}
+          key={column.key}
           type="button"
           aria-current={index === inView ? 'true' : undefined}
           onClick={() => jumpTo(index)}
@@ -82,8 +83,8 @@ export function ColumnJump({
             index === inView ? 'font-medium text-content' : 'text-muted hover:text-content'
           }`}
         >
-          {statusLabel(column, locale)}{' '}
-          <span className="tabular-nums text-faint">{counts.get(column) ?? 0}</span>
+          {column.name ?? statusLabel(column.status, locale)}{' '}
+          <span className="tabular-nums text-faint">{counts.get(column.key) ?? 0}</span>
         </button>
       ))}
     </nav>

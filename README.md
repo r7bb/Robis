@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Boards can have their own statuses.** A board can now add statuses of
+  its own inside the usual five, such as In design inside In progress or
+  Won’t fix inside Cancelled, each with its own column.
 - **Dashboards that keep the insights you check most.** Pin the Insights
   views you look at every day onto a dashboard of your own, in your own
   order, and keep it to yourself or share it with the workspace.
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
   points (1, 2, 3, 5, 8, 13) or sizes (XS to XL) as well as in time. Cards,
   sums and the estimate filter and order follow the board’s choice, and
   switching keeps every estimate already given.
-- **A board can wait on another board.** A board can now wait on another
-  board in the workspace, such as Website relaunch waiting on Brand refresh,
-  and says so when the board it waits on looks late.
 
 <!-- latest:end -->
 

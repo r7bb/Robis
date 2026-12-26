@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Boards can have their own statuses** (2026-12-26). A board can now add
+  statuses of its own inside the usual five, such as In design inside In
+  progress or Won’t fix inside Cancelled, each with its own column.
 - **Dashboards that keep the insights you check most** (2026-12-26). Pin the
   Insights views you look at every day onto a dashboard of your own, in your
   own order, and keep it to yourself or share it with the workspace.

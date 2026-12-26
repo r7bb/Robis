@@ -9,20 +9,20 @@ import { statusLabel } from '../../lib/status-names.ts';
  * down the strip and its count, the whole strip the way to open it again.
  */
 export function FoldedStrip({
-  status,
+  column,
   count,
   onShow,
 }: {
-  status: IssueStatus;
+  column: { key: string; status: IssueStatus; name: string | null };
   count: number;
   onShow: () => void;
 }) {
   const { t, plural, locale } = useT();
-  const name = statusLabel(status, locale);
+  const name = column.name ?? statusLabel(column.status, locale);
   return (
     <button
       type="button"
-      data-folded={status}
+      data-folded={column.key}
       onClick={onShow}
       aria-label={plural('board.showColumn', count, { name })}
       title={t('board.showColumnTitle', { name })}
@@ -38,14 +38,22 @@ export function FoldedStrip({
  * Fold a column away, from a wide screen up. It waits unseen in the
  * column's options (ColumnOptions), whose menu presses it.
  */
-export function FoldButton({ status, onFold }: { status: IssueStatus; onFold: () => void }) {
+export function FoldButton({
+  column,
+  onFold,
+}: {
+  column: { status: IssueStatus; name: string | null };
+  onFold: () => void;
+}) {
   const { t, locale } = useT();
   return (
     <button
       type="button"
       tabIndex={-1}
       onClick={onFold}
-      aria-label={t('board.foldColumn', { name: statusLabel(status, locale) })}
+      aria-label={t('board.foldColumn', {
+        name: column.name ?? statusLabel(column.status, locale),
+      })}
       data-menu-label={t('board.foldMenu')}
       className="hidden rounded px-1.5 py-0.5 text-[10px] text-faint md:inline-flex"
     >

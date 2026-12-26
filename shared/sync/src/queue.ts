@@ -37,6 +37,8 @@ export type QueuedMutation =
       input: Partial<{
         title: string;
         status: IssueStatus;
+        /** One of the board's own statuses inside `status`, or null for the category's own. */
+        stateId: string | null;
         priority: IssuePriority;
         position: string;
       }>;

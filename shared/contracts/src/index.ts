@@ -10,6 +10,7 @@ export * from './automation-match.ts';
 export * from './avatars.ts';
 export * from './board-dependencies.ts';
 export * from './board-layout.ts';
+export * from './board-states.ts';
 export * from './burn-up.ts';
 export * from './calendar.ts';
 export * from './checklist.ts';

@@ -339,6 +339,12 @@ export const updateIssueSchema = z
     title: z.string().trim().min(1).max(200),
     description: z.string().trim().max(20_000).nullable(),
     status: z.enum(ISSUE_STATUSES),
+    /**
+     * One of its board's own statuses (board-states.ts), which sets its
+     * status to that one's category too; null for the category's own. Left
+     * out, a change of status alone puts it in the new category's own.
+     */
+    stateId: uuid.nullable(),
     priority: z.enum(ISSUE_PRIORITIES),
     assigneeId: uuid.nullable(),
     /** Where the card sits on the board (C1); see `ordering.ts`. */

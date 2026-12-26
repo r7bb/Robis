@@ -544,6 +544,7 @@ export async function issueRoutes(
           number: issues.number,
           title: issues.title,
           status: issues.status,
+          stateId: issues.stateId,
           priority: issues.priority,
           prioritySince: issues.prioritySince,
           assigneeId: issues.assigneeId,

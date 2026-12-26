@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, statusNameOf } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
@@ -24,6 +24,7 @@ import { factsOf } from '../../lib/person-title.ts';
 import { statusLabel } from '../../lib/status-names.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { usePeople } from '../../lib/use-people.ts';
+import { useBoardStates } from '../board/use-board-states.ts';
 import { HOVER_STALE_MS, issueCardFacts } from '../chat/issue-hover-card.ts';
 
 /**
@@ -147,6 +148,8 @@ function IssueLook({
   const { people } = usePeople(workspaceId);
   const { t, locale } = useT();
   const data = issue.data?.issue;
+  // Its board's own statuses, to name the one it is in.
+  const { states } = useBoardStates(workspaceId, data?.projectId);
   if (!data) return <Waiting failed={issue.isError} failedWords="peek.failedIssue" />;
   const facts = issueCardFacts(
     data,
@@ -161,7 +164,7 @@ function IssueLook({
       <h2 className="mt-1 text-base font-semibold leading-snug text-content">{facts.title}</h2>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
         <dt className="text-faint">{t('issue.prop.status')}</dt>
-        <dd>{statusLabel(data.status, locale)}</dd>
+        <dd>{statusNameOf(data, states, (status) => statusLabel(status, locale))}</dd>
         <dt className="text-faint">{t('issue.prop.assignee')}</dt>
         <dd className="truncate">{facts.assignee}</dd>
         <dt className="text-faint">{t('issue.prop.due')}</dt>

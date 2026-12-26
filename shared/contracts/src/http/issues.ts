@@ -30,6 +30,8 @@ const issue = z.object({
   title: z.string(),
   description: z.string().nullable(),
   status,
+  /** One of its board's own statuses inside `status`, or null for the category's own. */
+  stateId: uuid.nullable().default(null),
   priority,
   /** When its priority was set, filed or changed since: a resolve target runs from here. */
   prioritySince: timestamp.nullable().default(null),
@@ -144,6 +146,7 @@ export const issueContracts = {
             key: true,
             title: true,
             status: true,
+            stateId: true,
             priority: true,
             assigneeId: true,
             position: true,

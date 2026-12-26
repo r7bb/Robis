@@ -10,6 +10,7 @@ import { auditContracts } from './audit.ts';
 import { authContracts } from './auth.ts';
 import { automationContracts } from './automation.ts';
 import { boardDependencyContracts } from './board-dependencies.ts';
+import { boardStateContracts } from './board-states.ts';
 import { boardTemplateContracts } from './board-templates.ts';
 import { boardWatchContracts } from './board-watch.ts';
 import { boardWeekContracts } from './board-week.ts';
@@ -321,6 +322,7 @@ export const contracts = {
   ...savedReplyContracts,
   ...cycleContracts,
   ...milestoneContracts,
+  ...boardStateContracts,
   ...boardWeekContracts,
   ...boardTemplateContracts,
   ...chatReadContracts,

@@ -479,6 +479,43 @@ describe('flushing', () => {
   });
 });
 
+describe('a board’s own statuses', () => {
+  const DESIGN = '00000000-0000-4000-8000-0000000000d1';
+  const SPEC = '00000000-0000-4000-8000-0000000000d2';
+
+  test('a card dropped in one keeps it, and a later move to another category leaves it', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Draw it' });
+    await engine.flush();
+
+    const designing = await engine.updateIssue(WORKSPACE, created.id, {
+      status: 'IN_PROGRESS',
+      stateId: DESIGN,
+    });
+    expect(designing).toMatchObject({ status: 'IN_PROGRESS', stateId: DESIGN });
+    // Moved on to another category before that synced: the two edits are one,
+    // and it says outright that it is in the new category's own.
+    const reviewing = await engine.updateIssue(WORKSPACE, created.id, { status: 'IN_REVIEW' });
+    expect(reviewing).toMatchObject({ status: 'IN_REVIEW', stateId: null });
+    await engine.flush();
+    expect(transport.serverIssues.get(created.id)).toMatchObject({
+      status: 'IN_REVIEW',
+      stateId: null,
+    });
+  });
+
+  test('a change within one category, or of something else, keeps it', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Spec it' });
+    await engine.updateIssue(WORKSPACE, created.id, { status: 'IN_PROGRESS', stateId: DESIGN });
+    const spec = await engine.updateIssue(WORKSPACE, created.id, {
+      status: 'IN_PROGRESS',
+      stateId: SPEC,
+    });
+    expect(spec?.stateId).toBe(SPEC);
+    const renamed = await engine.updateIssue(WORKSPACE, created.id, { title: 'Spec it well' });
+    expect(renamed?.stateId).toBe(SPEC);
+  });
+});
+
 describe("the assignee's name", () => {
   /** An issue on the server assigned to Ada, and on this device after a reconcile. */
   async function assignedToAda() {

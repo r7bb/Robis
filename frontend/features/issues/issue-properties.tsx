@@ -1,12 +1,12 @@
 'use client';
 
 import {
-  BOARD_COLUMNS,
   type BodyOf,
+  boardColumns,
+  columnKeyOf,
   type contracts,
   ISSUE_PRIORITIES,
   type IssuePriority,
-  type IssueStatus,
   isClosed,
   type ResponseOf,
   type Role,
@@ -21,6 +21,7 @@ import { may } from '../../lib/permissions.ts';
 import { priorityLabel } from '../../lib/priority-names.ts';
 import { statusLabel } from '../../lib/status-names.ts';
 import { pickerName } from '../../lib/time-off.ts';
+import { useBoardStates } from '../board/use-board-states.ts';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
 import { MilestonePicker } from '../milestones/milestone-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
@@ -72,6 +73,8 @@ export function IssueProperties({
   const canEdit = may(role, 'editIssue');
   // Time, points or sizes, as its board estimates; the other is kept, not shown.
   const scale = useProjectEstimateScale(workspaceId, issue.projectId);
+  // The board's columns: the usual ones, and its own statuses beside their categories.
+  const columns = boardColumns(useBoardStates(workspaceId, issue.projectId).states);
   const delegate = issue.delegateId
     ? (members?.find((m) => m.userId === issue.delegateId)?.name ?? t('issue.removedAgent'))
     : null;
@@ -81,12 +84,15 @@ export function IssueProperties({
       <Row label={t('issue.prop.status')}>
         <Select
           label={t('issue.prop.status')}
-          value={issue.status}
+          value={columnKeyOf(issue, columns)}
           disabled={!canEdit}
-          onChange={(value) => onPatch({ status: value as IssueStatus })}
-          options={BOARD_COLUMNS.map((status) => ({
-            value: status,
-            label: statusLabel(status, locale),
+          onChange={(value) => {
+            const column = columns.find((c) => c.key === value);
+            if (column) onPatch({ status: column.status, stateId: column.stateId });
+          }}
+          options={columns.map((column) => ({
+            value: column.key,
+            label: column.name ?? statusLabel(column.status, locale),
           }))}
         />
         <div className="px-2 pb-1 empty:hidden">

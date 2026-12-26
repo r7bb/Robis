@@ -3,10 +3,14 @@
 import {
   BOARD_COLUMNS,
   BOARD_SORTS,
+  type BoardColumn,
   type BoardFilter,
   type BoardLayout,
+  boardColumns,
+  columnKeyOf,
   contracts,
   type IssuePriority,
+  type IssueStatus,
 } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -119,6 +123,7 @@ import { useAskedFor } from './use-asked-for.ts';
 import { useAssignToMe } from './use-assign-me.ts';
 import { useBlocked } from './use-blocked.ts';
 import { useBoardKeyboard } from './use-board-keyboard.ts';
+import { useBoardStates } from './use-board-states.ts';
 import { useBoardUndo } from './use-board-undo.ts';
 import { useBoardView } from './use-board-view.ts';
 import { useCardFlip } from './use-card-flip.ts';
@@ -195,7 +200,12 @@ export function ProjectBoard({
     blocked.holdingUp,
     scale,
   );
-  const columns = BOARD_COLUMNS.filter((column) => !filter.status || column === filter.status);
+  // The usual columns, and any of the board's own statuses each beside its category's.
+  const allColumns = boardColumns(useBoardStates(workspaceId, projectId).states);
+  const columns = allColumns.filter((column) => !filter.status || column.status === filter.status);
+  const columnKeys = columns.map((column) => column.key);
+  const keyOf = (issue: { status: IssueStatus; stateId?: string | null }) =>
+    columnKeyOf(issue, allColumns);
   // Done issues finished over two weeks ago wait behind "Show older" (done-fold.ts):
   // on the board and in the table, which draw `onShow`; the counts stay all of `shown`.
   // The timeline, laid out by day, shows every one.
@@ -206,15 +216,15 @@ export function ProjectBoard({
   const peek = usePeek();
   const views = useBoardView(
     projectId,
-    onShow.filter((issue) => columns.includes(issue.status)),
+    onShow.filter((issue) => columnKeys.includes(keyOf(issue))),
     cycles,
     peek.peeked,
   );
   const onBoard = views.view === 'board';
   const fold = useFoldedColumns(projectId);
-  const columnCounts = countByStatus(shown);
+  const columnCounts = countByStatus(shown, keyOf);
   // Cards are carried among those drawn, so a place in a column is one on the screen.
-  const drag = useBoardDrag(onShow, columns, board.updateIssue);
+  const drag = useBoardDrag(onShow, columns, board.updateIssue, allColumns);
   // One offer to undo, for a move or a new priority, whichever came last.
   const undo = useBoardUndo(drag, shown, board.updateIssue);
   // One note at the foot at a time: the Trash's replaces the move's.
@@ -236,7 +246,7 @@ export function ProjectBoard({
   // Measured again whenever the columns drawn change width, so a row with more to the right fades there.
   const stripEdges = useScrollEdges(
     strip,
-    `${board.loading}|${columns.join()}|${fold.folded.join()}`,
+    `${board.loading}|${columnKeys.join()}|${fold.folded.join()}`,
   );
   useCardFlip(boardRoot, drag.dragging !== null, views.view);
   const selection = useSelection();
@@ -307,10 +317,10 @@ export function ProjectBoard({
   const [milestonesOpen, setMilestonesOpen] = useState(false);
   const [dependenciesOpen, setDependenciesOpen] = useState(false);
   // Folded by its options, focus goes to the strip that opens it again.
-  const foldColumn = (column: (typeof columns)[number]) => {
-    fold.toggle(column);
+  const foldColumn = (key: string) => {
+    fold.toggle(key);
     requestAnimationFrame(() =>
-      strip.current?.querySelector<HTMLElement>(`[data-folded="${column}"]`)?.focus(),
+      strip.current?.querySelector<HTMLElement>(`[data-folded="${key}"]`)?.focus(),
     );
   };
   const openTriage = useTriageOpener(workspaceId, projectId, thisProject);
@@ -352,7 +362,7 @@ export function ProjectBoard({
     peek,
     // A folded column's cards are out of the way of the keys too. In the
     // table and the timeline, J and K go down the issues as they are shown.
-    columns: keyColumns(columns, fold.folded, onShow, views.order),
+    columns: keyColumns(columnKeys, fold.folded, onShow, views.order, keyOf),
     cards: onShow,
     compose,
     setStatus: (id, status) => void board.updateIssue(id, { status }),
@@ -399,7 +409,7 @@ export function ProjectBoard({
     dragging: drag.dragging,
     lifted: drag.lifted,
   });
-  const { openOnEnter, moveByKey, peekOnPlainClick } = cardEvents(peek, drag, keepFocusOn);
+  const { openOnEnter, moveByKey, peekOnPlainClick } = cardEvents(peek, drag, keepFocusOn, keyOf);
 
   function onCreate(event: FormEvent) {
     event.preventDefault();
@@ -592,27 +602,28 @@ export function ProjectBoard({
               className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)] md:[mask-image:var(--edge-fade)]`}
               style={
                 {
-                  '--columns': columnTemplate(columns, fold.folded),
+                  '--columns': columnTemplate(columnKeys, fold.folded),
                   '--edge-fade': edgeFade(stripEdges),
                 } as CSSProperties
               }
             >
               {columns.map((column) => {
-                const columnIssues = shown.filter((issue) => issue.status === column);
-                const columnCards = onShow.filter((issue) => issue.status === column);
-                const folded = fold.folded.includes(column);
+                const columnIssues = shown.filter((issue) => keyOf(issue) === column.key);
+                const columnCards = onShow.filter((issue) => keyOf(issue) === column.key);
+                const folded = fold.folded.includes(column.key);
+                const head = headOf(column, wip, columnIssues.length, { canLimit, gapAdd });
 
                 return (
                   <section
-                    key={column}
-                    {...drag.columnProps(column)}
-                    className={`${columnClass(drag.isOver(column))} ${folded ? 'md:px-1' : ''}`}
+                    key={column.key}
+                    {...drag.columnProps(column.key)}
+                    className={`${columnClass(drag.isOver(column.key))} ${folded ? 'md:px-1' : ''}`}
                   >
                     {folded ? (
                       <FoldedStrip
-                        status={column}
+                        column={column}
                         count={columnIssues.length}
-                        onShow={() => fold.toggle(column)}
+                        onShow={() => fold.toggle(column.key)}
                       />
                     ) : null}
                     {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
@@ -621,41 +632,44 @@ export function ProjectBoard({
                         data-column-head
                         className={columnHeadClass({
                           columns: columns.length,
-                          limited: wip.of(column) !== undefined,
+                          limited: head.limit !== undefined,
                         })}
                       >
                         <ColumnHeading
-                          status={column}
-                          count={wip.count(column, columnIssues.length)}
-                          limit={wip.of(column)}
+                          status={column.status}
+                          own={head.own}
+                          count={head.count}
+                          limit={head.limit}
                         />
-                        <ColumnOptions status={column}>
-                          {canLimit ? (
+                        <ColumnOptions status={column.status} ownName={column.name}>
+                          {head.limitable ? (
                             <WipLimitControl
                               workspaceId={workspaceId}
                               projectId={projectId}
-                              status={column}
+                              status={column.status}
                               limits={wip.limits}
                             />
                           ) : null}
-                          <FoldButton status={column} onFold={() => foldColumn(column)} />
+                          <FoldButton column={column} onFold={() => foldColumn(column.key)} />
                         </ColumnOptions>
                       </div>
 
                       <GapList
-                        status={column}
+                        status={column.status}
                         cards={columnCards}
-                        offered={gapAdd}
+                        offered={head.gapAdd}
                         onAdd={board.createIssue}
                         end={
                           <>
-                            <DropSlot shown={drag.slotAt(column, columnCards.length)} />
-                            <DoneFoldFoot status={column} fold={doneFold} />
+                            <DropSlot shown={drag.slotAt(column.key, columnCards.length)} />
+                            {head.builtIn ? (
+                              <DoneFoldFoot status={column.status} fold={doneFold} />
+                            ) : null}
                           </>
                         }
                         items={columnCards.map((issue, index) => (
                           <Fragment key={issue.id}>
-                            <DropSlot shown={drag.slotAt(column, index)} />
+                            <DropSlot shown={drag.slotAt(column.key, index)} />
                             <li
                               {...drag.cardProps(issue.id, index, movable, touchFirst)}
                               // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
@@ -947,4 +961,25 @@ function SortChoice({
 /** Where a dragged card will land: a slot that opens between the cards. */
 function DropSlot({ shown }: { shown: boolean }) {
   return shown ? <li aria-hidden="true" className="drop-slot" /> : null;
+}
+
+/**
+ * What a column's head shows. A category's own column keeps its limit and
+ * the gap to add in; one of the board's own statuses has neither.
+ */
+function headOf(
+  column: BoardColumn,
+  wip: ReturnType<typeof useColumnLimits>,
+  total: number,
+  allowed: { canLimit: boolean; gapAdd: boolean },
+) {
+  const builtIn = column.stateId === null;
+  return {
+    builtIn,
+    limitable: allowed.canLimit && builtIn,
+    gapAdd: allowed.gapAdd && builtIn,
+    own: column.name && column.colour ? { name: column.name, colour: column.colour } : null,
+    count: builtIn ? wip.count(column.status, total) : total,
+    limit: builtIn ? wip.of(column.status) : undefined,
+  };
 }

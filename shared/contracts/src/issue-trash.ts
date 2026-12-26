@@ -82,6 +82,8 @@ export type SnapshotReferences = {
   issues: string[];
   cycles: string[];
   milestones: string[];
+  /** Its board's own status it was in. */
+  states: string[];
   releases: string[];
   customers: string[];
   threads: string[];
@@ -124,6 +126,7 @@ export function snapshotReferences(snapshot: IssueSnapshot): SnapshotReferences 
     ]),
     cycles: unique([str(issue, 'cycle_id')]),
     milestones: unique([str(issue, 'milestone_id')]),
+    states: unique([str(issue, 'state_id')]),
     releases: unique([str(issue, 'release_id')]),
     customers: unique(snapshot.customerRequests.map((r) => str(r, 'customer_id'))),
     threads: unique(snapshot.threadLinks.map((t) => str(t, 'thread_id'))),
@@ -160,6 +163,8 @@ export type RestoreFacts = {
   /** Cycles of its board not over yet. */
   openCycles: ReadonlySet<string>;
   milestones: ReadonlySet<string>;
+  /** Its board's own statuses still there. */
+  states: ReadonlySet<string>;
   /** Releases still to ship, or shipped before it was deleted. */
   releases: ReadonlySet<string>;
   customers: ReadonlySet<string>;
@@ -191,6 +196,7 @@ function restoredIssue(issue: SnapshotRow, facts: RestoreFacts): SnapshotRow {
     ...keepIf(issue, 'duplicate_of_id', facts.issues),
     ...keepIf(issue, 'cycle_id', facts.openCycles),
     ...keepIf(issue, 'milestone_id', facts.milestones),
+    ...keepIf(issue, 'state_id', facts.states),
     ...keepIf(issue, 'release_id', facts.releases),
     ...keepIf(issue, 'request_form_id', facts.requestForms),
     ...(creator && facts.users.has(creator) ? null : { created_by: facts.restorerId }),

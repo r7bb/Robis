@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-512 routes.
+517 routes.
 
 ## activity
 
@@ -1799,7 +1799,7 @@ One issue, with its labels, the issue it is part of, and its sub-issues.
 
 Change an issue: its title, description, status, priority, assignee, place on the board, due day, estimate (minutes, or points 1, 2, 3, 5, 8 or 13; other points are refused with 400 on any board, and both are kept whatever the board shows) or parent.
 
-- Body: `title`, `description`, `status`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `cycleId`, `milestoneId`, `releaseId`
+- Body: `title`, `description`, `status`, `stateId`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `cycleId`, `milestoneId`, `releaseId`
 - Answers: 200
 - Name: `issues.update`
 
@@ -3030,6 +3030,29 @@ Give the form a new address. The old one stops working at once.
 - Answers: 200
 - Name: `requestForms.rotate`
 
+### `GET /workspaces/{workspaceId}/projects/{projectId}/states`
+
+A board’s own statuses, by category and then their order, each with how many issues are in it.
+
+- Answers: 200
+- Name: `boardStates.list`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/states`
+
+Add a status of the board’s own inside one of the five, last among that one’s; names are unique on a board whatever their case, at most 30 a board.
+
+- Body: `category` (required), `name` (required), `colour` (required)
+- Answers: 201
+- Name: `boardStates.create`
+
+### `PUT /workspaces/{workspaceId}/projects/{projectId}/states/order`
+
+Put one category’s statuses of the board’s own in a new order: every one of them, each once, first to last.
+
+- Body: `category` (required), `stateIds` (required)
+- Answers: 200
+- Name: `boardStates.reorder`
+
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/time`
 
 The time logged on a board’s issues between two days, oldest first, for an export: day, person, issue, minutes and note.
@@ -3643,6 +3666,23 @@ The issues you starred here, newest first. Nobody else sees them.
 
 - Answers: 200
 - Name: `stars.list`
+
+## states
+
+### `DELETE /workspaces/{workspaceId}/states/{stateId}`
+
+Delete one of a board’s own statuses; its issues stay in its category, in the category’s own status.
+
+- Answers: 204
+- Name: `boardStates.remove`
+
+### `PATCH /workspaces/{workspaceId}/states/{stateId}`
+
+Rename or recolour one of a board’s own statuses; its category stays.
+
+- Body: `name`, `colour`
+- Answers: 200
+- Name: `boardStates.update`
 
 ## status
 

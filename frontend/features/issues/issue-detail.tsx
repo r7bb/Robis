@@ -1,6 +1,13 @@
 'use client';
 
-import { type BodyOf, checklistProgress, contracts, type IssueStatus } from '@robis/shared';
+import {
+  type BodyOf,
+  boardColumns,
+  checklistProgress,
+  columnKeyOf,
+  contracts,
+  type IssueStatus,
+} from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, type ReactNode, useState } from 'react';
@@ -20,6 +27,7 @@ import { remembered } from '../../lib/remembered.ts';
 import { statusLabel } from '../../lib/status-names.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
+import { useBoardStates } from '../board/use-board-states.ts';
 import { useCommands } from '../command/command-provider.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { noteTrashed } from '../trash/trashed-store.ts';
@@ -159,9 +167,7 @@ export function IssueDetail({
   useNoteVisit(workspaceId, issueId, data?.key, data?.title);
   const canEdit = may(role, 'editIssue');
   const canDelete = may(role, 'deleteIssue');
-  const askThis = useIssuePageCommands(workspaceId, issueId, data, (status) =>
-    update.mutate({ status }),
-  );
+  const askThis = useIssuePageCommands(workspaceId, issueId, data, (place) => update.mutate(place));
   useIssueLabelCommands(workspaceId, issueId, data);
   // A board estimating in points keeps any minutes out of sight, here too.
   const shownMinutes = useShownMinutes(workspaceId, data);
@@ -659,10 +665,12 @@ function AskSaphaAbout({ onAsk }: { onAsk: () => void }) {
 function useIssuePageCommands(
   workspaceId: string,
   issueId: string,
-  data: { key: string; status: IssueStatus } | undefined,
-  setStatus: (status: IssueStatus) => void,
+  data: { key: string; status: IssueStatus; stateId: string | null; projectId: string } | undefined,
+  move: (place: { status: IssueStatus; stateId?: string | null }) => void,
 ): (() => void) | undefined {
   const askAbout = useAskSaphaAbout(workspaceId);
+  // Its board's columns, its own statuses among them, to move it to by name.
+  const columns = boardColumns(useBoardStates(workspaceId, data?.projectId).states);
   const askThis = askAbout && data ? () => askAbout(data.key) : undefined;
   const duplicate = useDuplicateIssue(workspaceId, issueId);
   const { locale } = useT();
@@ -673,7 +681,10 @@ function useIssuePageCommands(
           status: data.status,
           statusLabel: (status) => statusLabel(status, locale),
           locale,
-          setStatus,
+          setStatus: (status) => move({ status }),
+          columns,
+          current: columnKeyOf(data, columns),
+          setColumn: (column) => move({ status: column.status, stateId: column.stateId }),
           askSapha: askThis,
           copyLink: () => void copyIssueLink(workspaceId, issueId),
           duplicate: () => duplicate.mutate(),
