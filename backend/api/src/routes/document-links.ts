@@ -116,10 +116,17 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
     return row;
   }
 
+  /** A link's address is a key to the document: a person may see it, never an agent. */
+  function assertPerson(request: FastifyRequest) {
+    if (currentUser(request).kind !== 'human') {
+      throw ApiError.forbidden('A person shares a document, not an agent');
+    }
+  }
+
   /** A person with a confirmed address: speaking outside the workspace is not for an agent or a fresh account. */
   async function assertMayShare(request: FastifyRequest) {
+    assertPerson(request);
     const user = currentUser(request);
-    if (user.kind !== 'human') throw ApiError.forbidden('A person shares a document, not an agent');
     const [row] = await db
       .select({ verifiedAt: users.emailVerifiedAt })
       .from(users)
@@ -143,6 +150,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
     contracts['documents.link'],
     { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
     async (request, { params: { documentId } }) => {
+      assertPerson(request);
       const document = await documentIn(request, documentId);
       const [row] = await db
         .select()
@@ -290,6 +298,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
     contracts['documents.links'],
     { preHandler: [requireAuth, requireMembership(db, 'workspace:update')] },
     async (request) => {
+      assertPerson(request);
       const { workspaceId } = currentMembership(request);
       const rows = await db
         .select({

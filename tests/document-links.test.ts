@@ -133,6 +133,28 @@ describe('turning a link on', () => {
   });
 });
 
+describe('agents', () => {
+  test('an agent may not read a link’s address, nor the list of links', async () => {
+    const { owner, ws, workspace } = await setUp();
+    const doc = await startDocument(owner, ws, { title: 'Plan' }, 'Words');
+    expect((await share(owner, ws, doc.id)).statusCode).toBe(200);
+    const made = await request(`${ws}/agents`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Helper', role: 'MEMBER' },
+    });
+    expect(made.statusCode).toBe(201);
+    const secret = made.json<{ token: { secret: string } }>().token.secret;
+    const headers = { authorization: `Bearer ${secret}` };
+
+    const link = await request(linkAt(ws, doc.id), { headers });
+    expect(link.statusCode).toBe(403);
+    expect(link.body).not.toContain('/d/');
+    const list = await request(`/workspaces/${workspace.id}/document-links`, { headers });
+    expect(list.statusCode).toBe(403);
+  });
+});
+
 describe('ending a link', () => {
   test('turning it off ends it at once; every other address is the same not found', async () => {
     const { owner, workspace, ws } = await setUp();
