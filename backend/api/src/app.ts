@@ -51,6 +51,7 @@ import { authRoutes } from './routes/auth.ts';
 import { authRecoveryRoutes } from './routes/auth-recovery.ts';
 import { automationRoutes } from './routes/automations.ts';
 import { avatarRoutes } from './routes/avatars.ts';
+import { boardDependencyRoutes } from './routes/board-dependencies.ts';
 import { boardTemplateRoutes } from './routes/board-templates.ts';
 import { boardWatchRoutes } from './routes/board-watch.ts';
 import { boardWeekRoutes } from './routes/board-week.ts';
@@ -508,6 +509,7 @@ export function buildApp({
   app.register(issueRelationRoutes, { db });
   app.register(customerRoutes, { db });
   app.register(initiativeRoutes, { db });
+  app.register(boardDependencyRoutes, { db });
   app.register(waitingDueRoutes, { db });
   app.register(timeOffRoutes, { db });
   app.register(reminderRoutes, { db });

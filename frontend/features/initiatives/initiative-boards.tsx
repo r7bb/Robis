@@ -1,5 +1,6 @@
 'use client';
 
+import { HourglassIcon } from '@phosphor-icons/react';
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -116,6 +117,16 @@ function BoardRow({
         </Link>
         {board.archived ? (
           <span className="text-[11px] text-faint">{t('initiative.archived')}</span>
+        ) : null}
+        {board.waitsOn.length > 0 ? (
+          <span className="inline-flex min-w-0 items-center gap-1 text-[11px] text-amber-300">
+            <HourglassIcon size={12} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">
+              {t('initiative.waitsOn', {
+                names: board.waitsOn.map((other) => other.name).join(', '),
+              })}
+            </span>
+          </span>
         ) : null}
         <span className="ml-auto flex shrink-0 items-center gap-3">
           {board.health ? (

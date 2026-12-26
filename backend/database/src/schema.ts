@@ -1657,6 +1657,37 @@ export const initiativeProjects = pgTable(
   ],
 );
 
+/**
+ * One board waiting on another, as "Website relaunch waits on Brand
+ * refresh". Both in one workspace (the API checks), never itself, kept
+ * once per pair, and gone with either board. The API refuses a link that
+ * would close a loop, under one lock per workspace.
+ */
+export const boardDependencies = pgTable(
+  'board_dependencies',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** The board waited on. */
+    blockerProjectId: uuid('blocker_project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    /** The board that waits. */
+    blockedProjectId: uuid('blocked_project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.blockerProjectId, t.blockedProjectId] }),
+    index('board_dependencies_blocked_idx').on(t.blockedProjectId),
+    index('board_dependencies_workspace_idx').on(t.workspaceId),
+    check('board_dependencies_not_self', sql`${t.blockerProjectId} <> ${t.blockedProjectId}`),
+  ],
+);
+
 export const comments = pgTable(
   'comments',
   {

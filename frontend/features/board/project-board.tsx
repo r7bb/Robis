@@ -66,6 +66,7 @@ import { usePeek } from '../issues/issue-peek.tsx';
 import { milestoneName } from '../milestones/milestone-model.ts';
 import { MilestonesLine } from '../milestones/milestones-line.tsx';
 import { useMilestoneNames } from '../milestones/use-milestones.ts';
+import { BoardDependencies } from '../projects/board-dependencies.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { composingTitle } from '../sandbox/carried-issue.ts';
 import { TwoWindowsPrompt } from '../sandbox/two-windows-prompt.tsx';
@@ -297,6 +298,7 @@ export function ProjectBoard({
   const [planningCycle, setPlanningCycle] = useState(false);
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const [milestonesOpen, setMilestonesOpen] = useState(false);
+  const [dependenciesOpen, setDependenciesOpen] = useState(false);
   // Folded by its options, focus goes to the strip that opens it again.
   const foldColumn = (column: (typeof columns)[number]) => {
     fold.toggle(column);
@@ -479,6 +481,7 @@ export function ProjectBoard({
           onPlanCycle={() => setPlanningCycle(true)}
           onOpenMilestones={() => setMilestonesOpen(true)}
           onWriteUpdate={() => setUpdatesOpen(true)}
+          onOpenDependencies={() => setDependenciesOpen(true)}
         />
       </div>
       <FilterSummary filter={filter} shown={shown.length} total={board.issues.length} />
@@ -502,6 +505,15 @@ export function ProjectBoard({
         onOpenChange={setMilestonesOpen}
         showingOnly={filter.milestoneId}
         onShowOnly={(milestoneId) => setFilter(withField(filter, 'milestoneId', milestoneId ?? ''))}
+      />
+
+      {/* The boards this one waits on and holds up, when there are any. */}
+      <BoardDependencies
+        workspaceId={workspaceId}
+        projectId={projectId}
+        canEdit={may(role, 'linkBoards')}
+        open={dependenciesOpen}
+        onOpenChange={setDependenciesOpen}
       />
 
       {/* The latest word on how the board is going, when there is one. */}

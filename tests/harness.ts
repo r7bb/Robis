@@ -95,6 +95,7 @@ const TABLES = [
   'issue_pull_requests',
   'issue_relations',
   'initiative_projects',
+  'board_dependencies',
   'initiatives',
   'milestones',
   'favourites',

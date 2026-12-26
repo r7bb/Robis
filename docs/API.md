@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-504 routes.
+507 routes.
 
 ## activity
 
@@ -2846,6 +2846,28 @@ Plan a cycle on a board: a name and the days it runs, at most eight weeks.
 - Body: `name` (required), `startsOn` (required), `endsOn` (required), `timeZone`
 - Answers: 201
 - Name: `cycles.create`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/dependencies`
+
+The boards this board waits on and the boards waiting on it, each with its open issues, latest health and milestone days, and this board’s next milestone day.
+
+- Answers: 200
+- Name: `boardDependencies.list`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/dependencies`
+
+Have this board wait on another board in the workspace. Adding it again changes nothing; a board never waits on itself, and a link that would make a loop is refused.
+
+- Body: `blockerId` (required)
+- Answers: 201
+- Name: `boardDependencies.add`
+
+### `DELETE /workspaces/{workspaceId}/projects/{projectId}/dependencies/{otherId}`
+
+Remove the link between this board and another, whichever of the two waits on the other.
+
+- Answers: 200
+- Name: `boardDependencies.remove`
 
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/import/csv`
 

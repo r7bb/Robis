@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A board can wait on another board',
+    brief:
+      'A board can now wait on another board in the workspace, such as Website relaunch waiting on Brand refresh, and says so when the board it waits on looks late.',
+    summary:
+      'Waits on another board, among a board’s actions, opens a short panel above the board: pick a board it waits on, or remove one. Above the board a quiet line then names the boards it waits on and the boards waiting on it, each a link. Opened, each board shows how many of its issues are open, or that it is finished or archived, and how its latest update in the last 30 days said it was going. A warning line appears when the board it waits on looks late in a way Robis can tell: one of its milestones is past its day with work still open, its last milestone is after this board’s next one, or its latest update says off track. With no days set, only its health shows. A board never waits on itself, and a link that would make a loop, however far round, is refused with a plain reason. A board waits on at most 20 others. Archived boards stay linked and say so, and deleting a board removes its links. On an initiative, a board waiting on one not yet finished is marked with the names. Links can be made from either board’s side to be removed, every change is in the trail, and open pages update at once. Guests can see the links but not change them. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, that a loop is caught however far round and a tangle still ends, the days a board’s milestones give, when a board counts as finished, each warning and which comes first, the warning sentences in English and Spanish, which boards the picker offers, how the trail reads, and what refreshes when a link changes. A new database test checks adding and removing from either side, that adding again changes nothing, that a board waiting on itself or closing a loop is refused, that a board from another workspace is not found, that a guest can read but not change, that deleting a board removes its links, what each linked board reports, and the initiative mark; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Board dependencies',
+      where: 'A board: Waits on another board, among its actions; the line above the board',
+      layers: [
+        'Screen: the Waits on line and panel above a board (add, remove, health, warning); the initiative page marks boards that wait',
+        'API: GET, POST and DELETE under /workspaces/:workspaceId/projects/:projectId/dependencies, refusing loops under a per-workspace lock; initiatives list what each board waits on',
+        'Database: a new board_dependencies table',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Close old issues, including ones already old',
     brief:
       'Close old issues on a board can now also take issues that were already untouched that long, rather than only counting from the day it was turned on.',

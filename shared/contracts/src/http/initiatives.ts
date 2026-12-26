@@ -84,6 +84,8 @@ const initiativeProject = z.object({
   /** Its latest written update's health from the last thirty days; null when there is none. */
   health: z.enum(PROJECT_UPDATE_HEALTH).nullable(),
   healthAt: timestamp.nullable(),
+  /** The boards it waits on that are not finished yet: not archived, with work still open. */
+  waitsOn: z.array(z.object({ id: uuid, name: z.string() })).default([]),
 });
 
 const initiativeDetail = z.object({ initiative, projects: z.array(initiativeProject) });

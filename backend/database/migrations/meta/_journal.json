@@ -1338,6 +1338,13 @@
       "when": 1798314879965,
       "tag": "0190_issue_trash",
       "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1798323529030,
+      "tag": "0191_board_dependencies",
+      "breakpoints": true
     }
   ]
 }

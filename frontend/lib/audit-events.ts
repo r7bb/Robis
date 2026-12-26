@@ -171,6 +171,15 @@ function initiativeUpdated(p: Payload, locale: Locale): string {
   return named(locale, 'audit.initiative.edited', name);
 }
 
+/** "made the board Web wait on the board Brand", or as much of it as is known. */
+function boardWait(p: Payload, locale: Locale, key: MessageKey): string {
+  const board = (field: string) => {
+    const name = text(p, field);
+    return name ? say(locale, 'audit.theBoard', { name }) : say(locale, 'audit.aBoard');
+  };
+  return say(locale, key, { blocked: board('blocked'), blocker: board('blocker') });
+}
+
 /** "added the board Web to the initiative Launch", or as much of it as is known. */
 function initiativeBoard(p: Payload, locale: Locale, key: MessageKey): string {
   const board = text(p, 'projectName');
@@ -341,6 +350,8 @@ const WORK_PHRASES: Record<string, Phrase> = {
       : say(l, 'audit.project.update_posted');
   },
   'project.update_removed': fixed('audit.project.update_removed'),
+  'project.dependency_added': (p, l) => boardWait(p, l, 'audit.project.dependencyAdded'),
+  'project.dependency_removed': (p, l) => boardWait(p, l, 'audit.project.dependencyRemoved'),
   'release.created': naming('audit.release.created'),
   'release.updated': releaseUpdated,
   'release.removed': naming('audit.release.removed'),

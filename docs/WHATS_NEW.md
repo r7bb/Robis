@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A board can wait on another board** (2026-12-26). A board can now wait
+  on another board in the workspace, such as Website relaunch waiting on
+  Brand refresh, and says so when the board it waits on looks late.
 - **Close old issues, including ones already old** (2026-12-26). Close old
   issues on a board can now also take issues that were already untouched
   that long, rather than only counting from the day it was turned on.

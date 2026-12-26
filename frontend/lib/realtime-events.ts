@@ -51,6 +51,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['forecast', event.workspaceId],
         // A deleted issue arrives in the Trash; one brought back leaves it.
         ['trash', event.workspaceId],
+        // How far along a board waited on is, and whether it still holds anything up.
+        ['board-dependencies', event.workspaceId],
       ];
     case 'project.created':
     case 'project.deleted':
@@ -59,6 +61,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['feed-projects', event.workspaceId],
         ['feed-celebrations', event.workspaceId],
         ['insights-flow', event.workspaceId],
+        // A deleted board takes its links with it, from the boards on their other ends.
+        ['board-dependencies', event.workspaceId],
       ];
     case 'comment.created':
     case 'comment.updated':
@@ -116,6 +120,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'milestone.changed':
       // The board's milestones line, its cards' marks and the issue's picker.
       return [['milestones', event.workspaceId, event.projectId]];
+    case 'dependency.changed':
+      // What either board waits on or holds up, and the initiatives that mark waiting boards.
+      return [
+        ['board-dependencies', event.workspaceId],
+        ['initiatives', event.workspaceId],
+      ];
     case 'cycle.changed':
       // Robis made the board's cycles or moved work on: its cycle line and cards.
       return [

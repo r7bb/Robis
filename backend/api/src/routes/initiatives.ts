@@ -1,4 +1,5 @@
 import {
+  boardDependencies,
   closedStatusList,
   type Database,
   type Executor,
@@ -18,6 +19,7 @@ import {
   emptyRollUp,
   INITIATIVE_PROJECTS_MAX,
   INITIATIVES_MAX,
+  isFinished,
   isUuid,
   PROJECT_UPDATE_FRESH_DAYS,
   rollUpInitiatives,
@@ -181,6 +183,11 @@ async function initiativeDetail(db: Executor, workspaceId: string, initiativeId:
       ),
     )
     .orderBy(sql`lower(${projects.name})`, asc(projects.id));
+  const waiting = await unfinishedBlockers(
+    db,
+    workspaceId,
+    boards.map((board) => board.id),
+  );
   return {
     initiative,
     projects: boards.map((board) => {
@@ -191,9 +198,55 @@ async function initiativeDetail(db: Executor, workspaceId: string, initiativeId:
         issuesClosed: standing?.issuesClosed ?? 0,
         health: standing?.health ?? null,
         healthAt: standing?.healthAt ?? null,
+        waitsOn: waiting.get(board.id) ?? [],
       };
     }),
   };
+}
+
+/**
+ * For each board named, the boards it waits on that are not finished:
+ * not archived, and with no issues yet or some still open. Two queries
+ * for every board named, whatever their number.
+ */
+async function unfinishedBlockers(
+  db: Executor,
+  workspaceId: string,
+  projectIds: readonly string[],
+): Promise<Map<string, { id: string; name: string }[]>> {
+  if (projectIds.length === 0) return new Map();
+  const links = await db
+    .select({
+      blockedId: boardDependencies.blockedProjectId,
+      id: projects.id,
+      name: projects.name,
+      archived: projects.archived,
+    })
+    .from(boardDependencies)
+    .innerJoin(projects, eq(projects.id, boardDependencies.blockerProjectId))
+    .where(
+      and(
+        eq(boardDependencies.workspaceId, workspaceId),
+        eq(projects.workspaceId, workspaceId),
+        inArray(boardDependencies.blockedProjectId, [...projectIds]),
+      ),
+    )
+    .orderBy(sql`lower(${projects.name})`, asc(projects.id));
+  const standings = await standingsOf(db, workspaceId, [...new Set(links.map((l) => l.id))]);
+  const open = links.filter((link) => {
+    const standing = standings.get(link.id);
+    const total = standing?.issuesTotal ?? 0;
+    const openIssues = total - (standing?.issuesClosed ?? 0);
+    return !isFinished({ archived: link.archived, totalIssues: total, openIssues });
+  });
+  return open.reduce(
+    (byBoard, link) =>
+      new Map(byBoard).set(link.blockedId, [
+        ...(byBoard.get(link.blockedId) ?? []),
+        { id: link.id, name: link.name },
+      ]),
+    new Map<string, { id: string; name: string }[]>(),
+  );
 }
 
 /** An owner must be a person in this workspace: not an agent, not a stranger. */

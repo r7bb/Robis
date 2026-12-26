@@ -9,6 +9,7 @@ import { attachmentContracts } from './attachments.ts';
 import { auditContracts } from './audit.ts';
 import { authContracts } from './auth.ts';
 import { automationContracts } from './automation.ts';
+import { boardDependencyContracts } from './board-dependencies.ts';
 import { boardTemplateContracts } from './board-templates.ts';
 import { boardWatchContracts } from './board-watch.ts';
 import { boardWeekContracts } from './board-week.ts';
@@ -105,6 +106,7 @@ export {
   CONDITION_FIELDS,
   CONDITION_OPS,
 } from './automation.ts';
+export { BOARD_DEPENDENCIES_MAX } from './board-dependencies.ts';
 export { BOARD_TEMPLATE_ISSUES_MAX, BOARD_TEMPLATES_MAX } from './board-templates.ts';
 export { CATCH_UP_DAYS_MAX } from './catch-up.ts';
 export { UNREAD_SHOWN_MAX } from './chat-reads.ts';
@@ -306,6 +308,7 @@ export const contracts = {
   ...issueDuplicateContracts,
   ...customerContracts,
   ...initiativeContracts,
+  ...boardDependencyContracts,
   ...documentContracts,
   ...documentTemplateContracts,
   ...documentCommentContracts,

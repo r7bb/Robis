@@ -48,6 +48,7 @@ export function BoardToolbar({
   onPlanCycle,
   onOpenMilestones,
   onWriteUpdate,
+  onOpenDependencies,
 }: {
   workspaceId: string;
   projectId: string;
@@ -74,6 +75,8 @@ export function BoardToolbar({
   onOpenMilestones: () => void;
   /** Opens the board's written updates, to write one. */
   onWriteUpdate: () => void;
+  /** Opens the boards this one waits on and holds up, to add or remove them. */
+  onOpenDependencies: () => void;
 }) {
   const { t } = useT();
   const canCreate = may(role, 'newIssue');
@@ -144,6 +147,9 @@ export function BoardToolbar({
         </PlainAction>
         <PlainAction allowed={may(role, 'writeUpdate')} onPress={onWriteUpdate}>
           {t('board.writeUpdate')}
+        </PlainAction>
+        <PlainAction allowed={may(role, 'linkBoards')} onPress={onOpenDependencies}>
+          {t('board.dependencies')}
         </PlainAction>
         <ShortcutsButton onPress={onShowShortcuts} />
         <DeleteBoard workspaceId={workspaceId} projectId={projectId} name={boardName} role={role} />

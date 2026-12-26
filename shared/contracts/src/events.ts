@@ -65,6 +65,17 @@ export type ServerEvent =
    * (a deletion clears it from its issues). Ids only.
    */
   | { type: 'milestone.changed'; workspaceId: string; projectId: string; actorId: string }
+  /**
+   * One board began or stopped waiting on another (board dependencies).
+   * Ids only: each open board re-reads what it waits on and holds up.
+   */
+  | {
+      type: 'dependency.changed';
+      workspaceId: string;
+      blockerId: string;
+      blockedId: string;
+      actorId: string;
+    }
   /** A board's cycles changed by Robis itself (automatic cycles): made, or work moved on. */
   | { type: 'cycle.changed'; workspaceId: string; projectId: string; actorId: string | null }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }

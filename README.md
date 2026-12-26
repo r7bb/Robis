@@ -268,15 +268,15 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A board can wait on another board.** A board can now wait on another
+  board in the workspace, such as Website relaunch waiting on Brand refresh,
+  and says so when the board it waits on looks late.
 - **Close old issues, including ones already old.** Close old issues on a
   board can now also take issues that were already untouched that long,
   rather than only counting from the day it was turned on.
 - **Bring a deleted issue back from the note.** Deleting an issue now leaves
   a small note at the bottom of the screen saying it went to the Trash, with
   Restore to bring it straight back and a link to the Trash.
-- **A Trash for deleted issues.** A deleted issue now waits in the Trash for
-  30 days, with its comments, labels and files, so it can be brought back to
-  its board; after that it is gone for good.
 
 <!-- latest:end -->
 
