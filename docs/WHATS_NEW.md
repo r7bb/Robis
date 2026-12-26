@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Agents page, planning a project and importing issues speak Spanish**
+  (2026-12-26). With Spanish chosen under Account, the Agents page, the Plan
+  a project wizard and the Import issues page now read in Spanish.
 - **Your language follows your account to every device** (2026-12-26). The
   language you choose under Account is now kept on your account, so a phone
   or another computer you sign in on speaks it too.

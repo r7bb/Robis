@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, BASE_URL, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
+import { type ImportCounts, importSummary } from './import-words.ts';
 
 /**
  * Import issues into a board (C6), from a CSV file, a Robis workspace
@@ -14,26 +16,19 @@ import { boardHref } from '../../lib/links.ts';
  * labels are mapped, and running the same import again adds nothing.
  */
 
-type Result = {
-  found: number;
-  created: number;
-  skipped: number;
-  labelsCreated: number;
-  comments: number;
-  problems: { row: number; reason: string }[];
-};
+type Result = ImportCounts & { problems: { row: number; reason: string }[] };
 
 const SOURCES = {
   csv: {
-    title: 'From a CSV file',
-    hint: 'The first row names the columns: title (needed), description, status, priority, labels and id. Statuses such as open, in progress or closed are mapped. An issue deleted after importing comes back if the same file is imported again.',
+    title: 'importPage.csvTitle',
+    hint: 'importPage.csvHint',
     accept: '.csv,text/csv',
     type: 'text/csv',
     max: IMPORT_CSV_MAX_BYTES,
   },
   robis: {
-    title: 'From a Robis export',
-    hint: 'The zip an admin downloads from People, Export. Every issue in it comes here, with its labels and comments.',
+    title: 'importPage.robisTitle',
+    hint: 'importPage.robisHint',
     accept: '.zip,application/zip',
     type: 'application/zip',
     max: IMPORT_ZIP_MAX_BYTES,
@@ -41,14 +36,6 @@ const SOURCES = {
 } as const;
 
 type Source = keyof typeof SOURCES;
-
-function summary(result: Result) {
-  const parts = [`${result.created} of ${result.found} issues added`];
-  if (result.skipped) parts.push(`${result.skipped} already here`);
-  if (result.labelsCreated) parts.push(`${result.labelsCreated} new labels`);
-  if (result.comments) parts.push(`${result.comments} comments`);
-  return `${parts.join(', ')}.`;
-}
 
 function SourceForm({
   workspaceId,
@@ -60,6 +47,7 @@ function SourceForm({
   source: Source;
 }) {
   const client = useQueryClient();
+  const { t, locale } = useT();
   const spec = SOURCES[source];
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -70,7 +58,7 @@ function SourceForm({
   async function send() {
     if (!file) return;
     if (file.size > spec.max) {
-      setError(`That file is larger than ${spec.max / 1024 / 1024} MB.`);
+      setError(t('importPage.tooLarge', { size: spec.max / 1024 / 1024 }));
       return;
     }
     setBusy(true);
@@ -87,14 +75,14 @@ function SourceForm({
         },
       );
       const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.message ?? 'The import did not work.');
+      if (!response.ok) throw new Error(payload?.message ?? t('importPage.failed'));
       setResult(payload as Result);
       // Not waited for: the import is done, and the button comes back now
       // rather than once every list has reloaded, which over a real network
       // can take seconds.
       void client.invalidateQueries();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The import did not work.');
+      setError(cause instanceof Error ? cause.message : t('importPage.failed'));
     } finally {
       setBusy(false);
     }
@@ -103,14 +91,14 @@ function SourceForm({
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-xl border border-line p-4">
       <h2 id={`${id}-title`} className="text-sm font-semibold text-content">
-        {spec.title}
+        {t(spec.title)}
       </h2>
       <p id={`${id}-hint`} className="mt-1 max-w-[65ch] text-xs leading-relaxed text-muted">
-        {spec.hint}
+        {t(spec.hint)}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <label htmlFor={id} className="sr-only">
-          {spec.title}
+          {t(spec.title)}
         </label>
         <input
           id={id}
@@ -120,8 +108,13 @@ function SourceForm({
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           className="text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-raised file:px-3 file:py-1.5 file:text-sm file:text-content"
         />
-        <Button variant="primary" disabled={!file || busy} onClick={() => void send()}>
-          {busy ? 'Importing…' : 'Import'}
+        <Button
+          variant="primary"
+          disabled={!file || busy}
+          onClick={() => void send()}
+          data-import-send
+        >
+          {busy ? t('importPage.importing') : t('board.import')}
         </Button>
       </div>
       {error ? (
@@ -131,13 +124,16 @@ function SourceForm({
       ) : null}
       {/* Always rendered, so the result is announced when it arrives. */}
       <p role="status" className={result ? 'mt-2 text-sm text-content' : 'sr-only'}>
-        {result ? summary(result) : ''}
+        {result ? importSummary(result, locale) : ''}
       </p>
       {result && result.problems.length > 0 ? (
         <ul className="mt-2 space-y-0.5 text-xs text-faint">
           {result.problems.map((problem) => (
             <li key={`${problem.row}-${problem.reason}`}>
-              {source === 'csv' ? 'Row' : 'Line'} {problem.row}: {problem.reason}
+              {t(source === 'csv' ? 'importPage.row' : 'importPage.line', {
+                row: problem.row,
+                reason: problem.reason,
+              })}
             </li>
           ))}
         </ul>
@@ -152,6 +148,7 @@ const FIELD =
 /** Issues from a GitHub repository; the token is sent for this import and kept nowhere. */
 function GitHubForm({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
   const client = useQueryClient();
+  const { t, locale } = useT();
   const [repo, setRepo] = useState('');
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
@@ -175,7 +172,7 @@ function GitHubForm({ workspaceId, projectId }: { workspaceId: string; projectId
       // can take seconds.
       void client.invalidateQueries();
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'The import did not work.');
+      setError(cause instanceof ApiError ? cause.message : t('importPage.failed'));
     } finally {
       setBusy(false);
     }
@@ -184,22 +181,19 @@ function GitHubForm({ workspaceId, projectId }: { workspaceId: string; projectId
   return (
     <section aria-labelledby="import-github-title" className="rounded-xl border border-line p-4">
       <h2 id="import-github-title" className="text-sm font-semibold text-content">
-        From GitHub
+        {t('importPage.githubTitle')}
       </h2>
       <p id="import-github-hint" className="mt-1 max-w-[65ch] text-xs leading-relaxed text-muted">
-        A repository&rsquo;s issues, not its pull requests, with their labels and comments. Open
-        issues arrive to do, closed ones done. A token is needed only for a private repository or a
-        higher rate limit; it is used for this import alone and never kept. A read-only token is
-        enough.
+        {t('importPage.githubHint')}
       </p>
       <form onSubmit={send} className="mt-3 flex flex-wrap items-center gap-2">
         <label htmlFor="import-github-repo" className="sr-only">
-          Repository, as owner/name
+          {t('importPage.repo')}
         </label>
         <input
           id="import-github-repo"
           className={FIELD}
-          placeholder="owner/name"
+          placeholder={t('importPage.repoPlaceholder')}
           aria-describedby="import-github-hint"
           autoCapitalize="none"
           spellCheck={false}
@@ -207,19 +201,19 @@ function GitHubForm({ workspaceId, projectId }: { workspaceId: string; projectId
           onChange={(event) => setRepo(event.target.value)}
         />
         <label htmlFor="import-github-token" className="sr-only">
-          Token (optional)
+          {t('importPage.token')}
         </label>
         <input
           id="import-github-token"
           className={FIELD}
           type="password"
           autoComplete="off"
-          placeholder="Token (optional)"
+          placeholder={t('importPage.token')}
           value={token}
           onChange={(event) => setToken(event.target.value)}
         />
-        <Button type="submit" variant="primary" disabled={!repo.trim() || busy}>
-          {busy ? 'Importing…' : 'Import'}
+        <Button type="submit" variant="primary" disabled={!repo.trim() || busy} data-import-send>
+          {busy ? t('importPage.importing') : t('board.import')}
         </Button>
       </form>
       {error ? (
@@ -228,13 +222,14 @@ function GitHubForm({ workspaceId, projectId }: { workspaceId: string; projectId
         </div>
       ) : null}
       <p role="status" className={result ? 'mt-2 text-sm text-content' : 'sr-only'}>
-        {result ? summary(result) : ''}
+        {result ? importSummary(result, locale) : ''}
       </p>
     </section>
   );
 }
 
 export function ImportView({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
+  const { t } = useT();
   return (
     <div className="space-y-4">
       <SourceForm workspaceId={workspaceId} projectId={projectId} source="csv" />
@@ -244,7 +239,7 @@ export function ImportView({ workspaceId, projectId }: { workspaceId: string; pr
         href={boardHref(workspaceId, projectId)}
         className="inline-block text-sm text-accent-soft hover:underline"
       >
-        Back to the board
+        {t('triage.backToBoard')}
       </Link>
     </div>
   );

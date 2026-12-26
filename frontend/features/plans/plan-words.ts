@@ -1,8 +1,14 @@
 import type { PlanRole } from '@robis/shared';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { type PluralKey, translate, translatePlural } from '../../lib/i18n/translate.ts';
 import { type DaysOff, endDayOf, workDayOn } from '../../lib/work-days.ts';
 
-/** The words the plan screens share, so each kind of work reads the same everywhere. */
+/**
+ * The words the plan screens share, so each kind of work reads the same
+ * everywhere, in the reader's language. English is the default, which the
+ * landing's planner demo keeps.
+ */
 
 export const ROLE_LABELS: Record<PlanRole, string> = {
   design: 'Design',
@@ -11,11 +17,20 @@ export const ROLE_LABELS: Record<PlanRole, string> = {
   testing: 'Testing',
 };
 
-export const PLATFORM_LABELS = {
-  web: 'A website or web app',
-  phone: 'A phone app',
-  api: 'An API for other apps',
-} as const;
+/** A kind of work by name in the chosen language; English is ROLE_LABELS. */
+export function roleLabel(role: PlanRole, locale: Locale = 'en'): string {
+  return translate(locale, `plan.role.${role}`);
+}
+
+/** A count as the language writes it ("2.5", "2,5"), never grouped, as it always read. */
+function numbers(locale: Locale): (n: number) => string {
+  const format = new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 });
+  return (n) => format.format(n);
+}
+
+function counted(locale: Locale, key: PluralKey, count: number, vars?: Record<string, string>) {
+  return translatePlural(locale, key, count, vars, numbers(locale));
+}
 
 /** A text field on the plan screens. */
 export const FIELD =
@@ -25,16 +40,23 @@ export const FIELD =
 export const TOGGLE_CHIP =
   'rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-content';
 
-/** "1 day", "2.5 days", or of another kind: "14.5 working days". */
-export function daysLabel(days: number, unit = 'day'): string {
-  return `${days} ${days === 1 ? unit : `${unit}s`}`;
+/** "1 day", "2.5 days". */
+export function daysLabel(days: number, locale: Locale = 'en'): string {
+  return counted(locale, 'plan.days', days);
+}
+
+/** "1 working day", "14.5 working days". */
+export function workingDaysLabel(days: number, locale: Locale = 'en'): string {
+  return counted(locale, 'plan.workingDays', days);
 }
 
 /** A working day counted from the start, as people say it: day 1 is the first. */
-export function dayRange(start: number, end: number): string {
+export function dayRange(start: number, end: number, locale: Locale = 'en'): string {
   const first = Math.floor(start) + 1;
   const last = Math.max(first, Math.ceil(end));
-  return first === last ? `Day ${first}` : `Days ${first} to ${last}`;
+  return first === last
+    ? translate(locale, 'plan.dayNumber', { day: first })
+    : translate(locale, 'plan.dayNumbers', { first, last });
 }
 
 /** A day on the plan's calendar, as "Mon 4 Jan". */
@@ -45,10 +67,18 @@ export function planDay(day: string): string {
 }
 
 /** The days a task runs, on the calendar, when the plan starts on `start`. */
-export function dateRange(start: string, from: number, end: number, off?: DaysOff): string {
+export function dateRange(
+  start: string,
+  from: number,
+  end: number,
+  off?: DaysOff,
+  locale: Locale = 'en',
+): string {
   const first = workDayOn(start, from, off);
   const last = endDayOf(start, from, end, off);
-  return first === last ? planDay(first) : `${planDay(first)} to ${planDay(last)}`;
+  return first === last
+    ? planDay(first)
+    : translate(locale, 'plan.dateRange', { first: planDay(first), last: planDay(last) });
 }
 
 /**
@@ -61,6 +91,7 @@ export function awayNote(
   away: ReadonlyMap<string, ReadonlySet<number>>,
   tasks: readonly { assigneeId: string | null; start: number; end: number }[],
   people: readonly { id: string; name: string }[],
+  locale: Locale = 'en',
 ): string | null {
   const parts = people.flatMap(({ id, name }) => {
     const theirs = tasks.filter((t) => t.assigneeId === id);
@@ -68,9 +99,9 @@ export function awayNote(
     const from = Math.floor(Math.min(...theirs.map((t) => t.start)));
     const until = Math.max(...theirs.map((t) => t.end));
     const during = [...(away.get(id) ?? [])].filter((day) => day >= from && day < until).length;
-    return during ? [`${name} (${during} ${during === 1 ? 'day' : 'days'})`] : [];
+    return during ? [counted(locale, 'plan.awayPerson', during, { name })] : [];
   });
-  return parts.length ? `Days away worked round: ${parts.join(', ')}.` : null;
+  return parts.length ? translate(locale, 'plan.awayNote', { people: parts.join(', ') }) : null;
 }
 
 /** How many days away a lane names before it says how many more. */
@@ -87,25 +118,33 @@ export function laneAwayLine(
   finishDay: number,
   start: string,
   off?: DaysOff,
+  locale: Locale = 'en',
 ): string | null {
   const during = [...(days ?? [])].filter((day) => day < finishDay).sort((a, b) => a - b);
   if (!during.length) return null;
   const shown = during.slice(0, AWAY_DAYS_SHOWN).map((day) => planDay(workDayOn(start, day, off)));
   const more = during.length - shown.length;
-  return `Away ${shown.join('; ')}${more ? ` and ${more} more` : ''}`;
+  const list = shown.join('; ');
+  return more
+    ? counted(locale, 'plan.laneAwayMore', more, { days: list })
+    : translate(locale, 'plan.laneAway', { days: list });
 }
 
+const PROBLEMS = {
+  planner_unavailable: 'plan.problem.unavailable',
+  plan_refused: 'plan.problem.refused',
+  rate_limited: 'plan.problem.rateLimited',
+  bad_assignee: 'plan.problem.badAssignee',
+  plan_loop: 'plan.problem.loop',
+} as const;
+
 /** Why a plan could not be drafted or filed, in words for the person waiting. */
-export function planProblem(code: string | undefined, fallback: string): string {
-  if (code === 'planner_unavailable')
-    return 'The planner is not answering just now. Try again in a moment.';
-  if (code === 'plan_refused')
-    return 'The planner could not read that. Try describing the app in a sentence or two.';
-  if (code === 'rate_limited')
-    return 'That is a lot of plans in a minute. Wait a moment and try again.';
-  if (code === 'bad_assignee')
-    return 'Someone on the plan is no longer in this workspace. Pick them again.';
-  if (code === 'plan_loop')
-    return 'Some tasks wait for each other in a loop. Take one of those waits away.';
-  return fallback;
+export function planProblem(
+  code: string | undefined,
+  fallback: string,
+  locale: Locale = 'en',
+): string {
+  return code !== undefined && Object.hasOwn(PROBLEMS, code)
+    ? translate(locale, PROBLEMS[code as keyof typeof PROBLEMS])
+    : fallback;
 }

@@ -7,6 +7,7 @@ import {
   PageFrame,
   useWorkspaceRole,
 } from '../../../../../../../features/workspace/page-frame.tsx';
+import { useT } from '../../../../../../../lib/i18n/locale-context.tsx';
 
 /** The longest description carried in from a link (Sapha's "plan a … app"). */
 const CARRIED_MAX = 2000;
@@ -16,13 +17,11 @@ export default function PlanPage() {
   const { workspaceId, role } = useWorkspaceRole();
   const { projectId } = useParams<{ projectId: string }>();
   const about = useSearchParams().get('about')?.slice(0, CARRIED_MAX) ?? '';
+  const { t } = useT();
   return (
-    <PageFrame
-      title="Plan a project"
-      lead="Describe the app and who is building it. You get the tasks, who does each, what waits for what and a finish day, to change before any of it goes on the board."
-    >
+    <PageFrame title={t('plan.title')} lead={t('plan.lead')}>
       {role && !can(role, 'issue:create') ? (
-        <p className="text-sm text-muted">Only members who can add issues can plan a project.</p>
+        <p className="text-sm text-muted">{t('plan.membersOnly')}</p>
       ) : (
         <PlanWizard workspaceId={workspaceId} projectId={projectId} initialDescription={about} />
       )}

@@ -7,18 +7,17 @@ import {
   PageFrame,
   useWorkspaceRole,
 } from '../../../../../../../features/workspace/page-frame.tsx';
+import { useT } from '../../../../../../../lib/i18n/locale-context.tsx';
 
 /** Import issues into this board (C6), from a CSV file, a Robis export or GitHub. */
 export default function ImportPage() {
   const { workspaceId, role } = useWorkspaceRole();
   const { projectId } = useParams<{ projectId: string }>();
+  const { t } = useT();
   return (
-    <PageFrame
-      title="Import issues"
-      lead="Bring issues onto this board from a CSV file, a Robis export or GitHub. Running the same import again adds nothing."
-    >
+    <PageFrame title={t('importPage.title')} lead={t('importPage.lead')}>
       {role && !can(role, 'project:update') ? (
-        <p className="text-sm text-muted">Only members who can add issues and labels can import.</p>
+        <p className="text-sm text-muted">{t('importPage.membersOnly')}</p>
       ) : (
         <ImportView workspaceId={workspaceId} projectId={projectId} />
       )}

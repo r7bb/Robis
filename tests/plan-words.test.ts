@@ -4,6 +4,7 @@ import {
   daysLabel,
   laneAwayLine,
   planDay,
+  workingDaysLabel,
 } from '@robis/web/features/plans/plan-words.ts';
 
 const people = [
@@ -52,7 +53,7 @@ describe('a count of days', () => {
   test('says one day or many, of the kind asked for', () => {
     expect(daysLabel(1)).toBe('1 day');
     expect(daysLabel(2.5)).toBe('2.5 days');
-    expect(daysLabel(14.5, 'working day')).toBe('14.5 working days');
+    expect(workingDaysLabel(14.5)).toBe('14.5 working days');
   });
 });
 

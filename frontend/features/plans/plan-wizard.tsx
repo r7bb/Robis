@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
 import { issueHref } from '../../lib/links.ts';
 import {
   awayDaysOf,
@@ -36,8 +38,8 @@ import { awayNote, planProblem } from './plan-words.ts';
 type Platform = (typeof PLAN_PLATFORMS)[number];
 type Step = 'describe' | 'questions' | 'review';
 
-function problemOf(error: unknown, fallback: string): string {
-  return planProblem(error instanceof ApiError ? error.code : undefined, fallback);
+function problemOf(error: unknown, fallback: string, locale: Locale): string {
+  return planProblem(error instanceof ApiError ? error.code : undefined, fallback, locale);
 }
 
 /**
@@ -74,6 +76,7 @@ export function PlanWizard({
 }) {
   const router = useRouter();
   const client = useQueryClient();
+  const { t, locale } = useT();
   const { list: members } = usePeople(workspaceId);
   const [step, setStep] = useState<Step>('describe');
   const [description, setDescription] = useState(initialDescription);
@@ -106,7 +109,7 @@ export function PlanWizard({
   const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set());
   const stepBox = useStepFocus(step);
   const [filed, setFiled] = useState(false);
-  useLeaveWarning(step === 'review' && !filed, 'Leave this plan without adding it to the board?');
+  useLeaveWarning(step === 'review' && !filed, t('plan.leave'));
 
   // Each person's days away, so their tasks are dated round them.
   const timeOff: TimeOff = useMemo(
@@ -134,7 +137,7 @@ export function PlanWizard({
       setTitle((was) => was || planTitle(made.app));
       setStep(next === 'auto' ? (made.questions.length ? 'questions' : 'review') : next);
     } catch (caught) {
-      setError(problemOf(caught, 'The plan could not be drafted. Try again.'));
+      setError(problemOf(caught, t('plan.draftFailed'), locale));
     } finally {
       setBusy(false);
     }
@@ -158,7 +161,7 @@ export function PlanWizard({
         router.push(issueHref(workspaceId, planId));
         return;
       }
-      setError(problemOf(caught, 'The plan could not be added to the board. Try again.'));
+      setError(problemOf(caught, t('plan.fileFailed'), locale));
       setBusy(false);
     }
   }
@@ -171,14 +174,18 @@ export function PlanWizard({
     toggleWait: (waiting, on) => {
       setRemoved(null);
       setTasks((was) => {
-        const task = was.find((t) => t.key === waiting);
+        const task = was.find((item) => item.key === waiting);
         if (task?.waitsFor.includes(on)) return withoutWait(was, waiting, on);
         return withWait(was, waiting, on) ?? was;
       });
     },
     // From this render's list: each removal is one click, and Undo puts back exactly that list.
     remove: (key) => {
-      setRemoved({ key, title: tasks.find((t) => t.key === key)?.title ?? '', before: tasks });
+      setRemoved({
+        key,
+        title: tasks.find((item) => item.key === key)?.title ?? '',
+        before: tasks,
+      });
       setDropped((was) => new Set([...was, key]));
       setTasks(withoutTask(tasks, key));
     },
@@ -236,13 +243,14 @@ export function PlanWizard({
           onQuestions={() => setStep('questions')}
           busy={busy}
           error={error}
-          notReady={notReadyReason(title, tasks)}
+          notReady={notReadyReason(title, tasks, locale)}
           onFile={file}
           away={away}
           awayNote={awayNote(
             away,
             plan.tasks,
             assignable.map((member) => ({ id: member.userId, name: member.name })),
+            locale,
           )}
         />
       )}

@@ -1,4 +1,6 @@
 import { WORKFLOW_CATALOGUE, WORKFLOW_KEYS, type WorkflowKey } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * What started an agent run, as the Agents page groups them: one of the
@@ -15,10 +17,13 @@ export function runGroup(source: string): RunGroup {
   return (WORKFLOW_KEYS as readonly string[]).includes(key) ? (key as WorkflowKey) : 'calls';
 }
 
-/** The short word beside a run: a workflow's name, "triage run" or "calls". */
-export function runGroupLabel(group: RunGroup): string {
-  if (group === 'triage_agent') return 'triage run';
-  if (group === 'calls') return 'calls';
+/**
+ * The short word beside a run: a workflow's name, which stays as the
+ * catalogue writes it, or "triage run" or "calls" in the reader's language.
+ */
+export function runGroupLabel(group: RunGroup, locale: Locale = 'en'): string {
+  if (group === 'triage_agent') return translate(locale, 'agentWork.group.triage');
+  if (group === 'calls') return translate(locale, 'agentWork.group.calls');
   return WORKFLOW_CATALOGUE[group].name;
 }
 

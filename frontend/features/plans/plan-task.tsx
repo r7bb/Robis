@@ -4,9 +4,10 @@ import { planWouldLoop } from '@robis/shared';
 import { useId } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { clampDays, type PlanTask, type ScheduledTask } from '../../lib/plan-model.ts';
 import type { DaysOff } from '../../lib/work-days.ts';
-import { dateRange, dayRange, daysLabel, FIELD, ROLE_LABELS, TOGGLE_CHIP } from './plan-words.ts';
+import { dateRange, dayRange, daysLabel, FIELD, roleLabel, TOGGLE_CHIP } from './plan-words.ts';
 
 export type TaskEdits = {
   patch: (key: string, patch: Partial<Pick<PlanTask, 'title' | 'days' | 'assigneeId'>>) => void;
@@ -45,7 +46,8 @@ export function PlanTaskCard({
   onOpen: (key: string | null) => void;
   edits: TaskEdits;
 }) {
-  const titles = new Map(all.map((t) => [t.key, t.title]));
+  const { t, locale } = useT();
+  const titles = new Map(all.map((other) => [other.key, other.title]));
   const waits = task.waitsFor.map((key) => titles.get(key) ?? key);
   const span = finishDay > 0 ? finishDay : 1;
   const critical = markCritical && task.critical;
@@ -59,10 +61,12 @@ export function PlanTaskCard({
       >
         <span className="flex items-baseline justify-between gap-2">
           <span className="min-w-0 break-words text-sm font-medium text-content">
-            {task.title || 'Untitled task'}
+            {task.title || t('plan.untitled')}
           </span>
           <span className="shrink-0 text-xs text-muted tabular-nums">
-            {start ? dateRange(start, task.start, task.end, off) : dayRange(task.start, task.end)}
+            {start
+              ? dateRange(start, task.start, task.end, off, locale)
+              : dayRange(task.start, task.end, locale)}
           </span>
         </span>
         <span className="block h-1 rounded-full" aria-hidden="true">
@@ -75,10 +79,10 @@ export function PlanTaskCard({
           />
         </span>
         <span className="flex flex-wrap gap-x-3 text-xs text-muted">
-          <span>{ROLE_LABELS[task.role]}</span>
-          <span>{daysLabel(task.days)}</span>
-          {critical ? <span className="text-content">Sets the finish day</span> : null}
-          {waits.length ? <span>Waits for {waits.join(', ')}</span> : null}
+          <span>{roleLabel(task.role, locale)}</span>
+          <span>{daysLabel(task.days, locale)}</span>
+          {critical ? <span className="text-content">{t('plan.setsFinish')}</span> : null}
+          {waits.length ? <span>{t('plan.waitsForList', { tasks: waits.join(', ') })}</span> : null}
         </span>
       </button>
       {open ? (
@@ -101,6 +105,7 @@ function TaskEditor({
   edits: TaskEdits;
   onOpen: (key: string | null) => void;
 }) {
+  const { t } = useT();
   const id = useId();
   const others = all.filter((other) => other.key !== task.key);
   return (
@@ -108,7 +113,7 @@ function TaskEditor({
       <div className="grid gap-3 sm:grid-cols-[1fr_12rem_6rem]">
         <div className="space-y-1">
           <label htmlFor={`${id}-title`} className="text-xs text-muted">
-            Title
+            {t('plan.taskTitle')}
           </label>
           <input
             id={`${id}-title`}
@@ -120,7 +125,7 @@ function TaskEditor({
         </div>
         <div className="space-y-1">
           <label htmlFor={`${id}-who`} className="text-xs text-muted">
-            Who
+            {t('plan.who')}
           </label>
           <select
             id={`${id}-who`}
@@ -128,7 +133,7 @@ function TaskEditor({
             value={task.assigneeId ?? ''}
             onChange={(event) => edits.patch(task.key, { assigneeId: event.target.value || null })}
           >
-            <option value="">Nobody yet</option>
+            <option value="">{t('plan.nobodyYet')}</option>
             {people.map((member) => (
               <option key={member.userId} value={member.userId}>
                 {member.name}
@@ -138,7 +143,7 @@ function TaskEditor({
         </div>
         <div className="space-y-1">
           <label htmlFor={`${id}-days`} className="text-xs text-muted">
-            Days
+            {t('plan.daysField')}
           </label>
           <input
             id={`${id}-days`}
@@ -166,7 +171,7 @@ function TaskEditor({
       </div>
       {others.length ? (
         <fieldset className="space-y-1">
-          <legend className="text-xs text-muted">Waits for</legend>
+          <legend className="text-xs text-muted">{t('plan.waitsFor')}</legend>
           <div className="flex flex-wrap gap-1.5">
             {others.map((other) => {
               const waiting = task.waitsFor.includes(other.key);
@@ -177,11 +182,11 @@ function TaskEditor({
                   type="button"
                   aria-pressed={waiting}
                   disabled={loops}
-                  title={loops ? `${other.title} already waits for this task` : undefined}
+                  title={loops ? t('plan.alreadyWaits', { title: other.title }) : undefined}
                   onClick={() => edits.toggleWait(task.key, other.key)}
                   className={TOGGLE_CHIP}
                 >
-                  {other.title || 'Untitled task'}
+                  {other.title || t('plan.untitled')}
                 </button>
               );
             })}
@@ -190,10 +195,10 @@ function TaskEditor({
       ) : null}
       <div className="flex gap-2">
         <Button size="sm" onClick={() => onOpen(null)}>
-          Done
+          {t('plan.done')}
         </Button>
         <Button size="sm" variant="danger" onClick={() => edits.remove(task.key)}>
-          Remove task
+          {t('plan.removeTask')}
         </Button>
       </div>
     </div>

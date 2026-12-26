@@ -5,7 +5,8 @@ import type { FormEvent } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
-import { FIELD, ROLE_LABELS, TOGGLE_CHIP } from './plan-words.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { FIELD, roleLabel, TOGGLE_CHIP } from './plan-words.ts';
 
 export type PlanPerson = { userId: string; roles: PlanRole[] };
 
@@ -35,6 +36,7 @@ export function PlanDescribe({
   error: string | null;
   onDraft: () => void;
 }) {
+  const { t } = useT();
   const humans = members.filter((member) => member.kind === 'human' && member.role !== 'GUEST');
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -44,7 +46,7 @@ export function PlanDescribe({
     <form onSubmit={submit} className="space-y-6">
       <div className="space-y-2">
         <label htmlFor="plan-description" className="text-sm font-medium text-content">
-          What are you building?
+          {t('plan.describeLabel')}
         </label>
         <textarea
           id="plan-description"
@@ -54,17 +56,17 @@ export function PlanDescribe({
           onChange={(event) => onDescription(event.target.value)}
           name="description"
           autoComplete="off"
-          placeholder="A calculator web app that keeps a history of past sums…"
+          placeholder={t('plan.describePlaceholder')}
           aria-describedby="plan-description-hint"
         />
         <p id="plan-description-hint" className="text-xs text-muted">
-          A sentence or two is enough. The planner asks about anything it is unsure of.
+          {t('plan.describeHint')}
         </p>
       </div>
       <PeoplePicker humans={humans} people={people} onPeople={onPeople} />
       {error ? <InlineError>{error}</InlineError> : null}
       <Button type="submit" variant="primary" disabled={!description.trim() || busy}>
-        {busy ? 'Drafting…' : 'Draft the plan'}
+        {busy ? t('plan.drafting') : t('plan.draft')}
       </Button>
     </form>
   );
@@ -79,6 +81,7 @@ function PeoplePicker({
   people: readonly PlanPerson[];
   onPeople: (people: PlanPerson[]) => void;
 }) {
+  const { t } = useT();
   const chosen = new Map(people.map((person) => [person.userId, person]));
   const full = people.length >= PLAN_PEOPLE_MAX;
   const toggle = (userId: string) =>
@@ -102,11 +105,8 @@ function PeoplePicker({
     );
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-content">Who is building it?</legend>
-      <p className="text-xs text-muted">
-        Pick the people and what each of them does. Tasks are shared out by that, and nobody is
-        given two things at once. Leave everyone out to plan the work first.
-      </p>
+      <legend className="text-sm font-medium text-content">{t('plan.peopleLegend')}</legend>
+      <p className="text-xs text-muted">{t('plan.peopleHint')}</p>
       <ul className="divide-y divide-line rounded-lg border border-line">
         {humans.map((member) => {
           const person = chosen.get(member.userId);
@@ -150,9 +150,10 @@ function RoleChoices({
   roles: readonly PlanRole[];
   onToggle: (role: PlanRole) => void;
 }) {
+  const { t, locale } = useT();
   return (
     // biome-ignore lint/a11y/useSemanticElements: a row of toggles, named for the person
-    <div role="group" aria-label={`What ${name} does`} className="flex flex-wrap gap-1">
+    <div role="group" aria-label={t('plan.personDoes', { name })} className="flex flex-wrap gap-1">
       {PLAN_ROLES.map((role) => (
         <button
           key={role}
@@ -161,7 +162,7 @@ function RoleChoices({
           onClick={() => onToggle(role)}
           className={TOGGLE_CHIP}
         >
-          {ROLE_LABELS[role]}
+          {roleLabel(role, locale)}
         </button>
       ))}
     </div>

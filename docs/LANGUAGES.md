@@ -168,7 +168,21 @@ names who has it, or that nobody does), the whiteboard, the duplicate and
 priority hints under a new issue's title, sharing to Robis, the frames
 assistance makes (Summarise, Draft agenda, Make an issue), the pull to
 refresh's spoken words and the suggested first project's name on the
-first run. A repeat kept on another clock names that clock's city as
+first run. So are the Agents page (what people did with each agent's
+changes, the workflows' proposals, what agents changed with Undo, each
+change in a sentence by `lib/agent-change-text.ts`, the latest runs with
+their steps by `runGroupLabel`, and the composer's hints in use, all
+given the language), Plan a project (every step of the wizard: what you
+are building and who, the questions' frame, the start day and days off,
+the review with its lanes, tasks, days away and why it cannot be added
+yet, by `features/plans/plan-words.ts` and `notReadyReason`, given the
+language) and Import issues (each source, the GitHub form and what an
+import did, by `features/imports/import-words.ts`, given the language).
+The planner's own questions, the app it names, its task names and the
+reasons it gives for each wait stay as it writes them, as does the plan's
+suggested title (Build the …, made from the app the planner names and
+filed as written); a workflow's name and the server's reasons for an
+import row it left out stay as written too. A repeat kept on another clock names that clock's city as
 the zone database writes it (London, New York), in English. A line of activity keeps
 names, keys, titles and a workflow's own name as they were written, and
 the security page shows why a check failed or where the chain broke as the
@@ -194,12 +208,12 @@ comes in English. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
 an issue's comment box by `data-comment-box`, the People page's invite
-field by `data-invite-field`, the agent name field by `data-agent-name`
-and the field that names the first board by `data-new-board`. A few
-signed-in screens still hold their English in place: Sapha's panel and
+field by `data-invite-field`, the agent name field by `data-agent-name`,
+the field that names the first board by `data-new-board` and an import's
+Import button by `data-import-send`. One
+signed-in screen still holds its English in place: Sapha's panel and
 its answers (it reads and answers in English, so its frame stays with
-it), the Agents page (what agents did, the workflows' proposals and the
-change trail, for admins), Plan a project and Import issues. What a poll's
+it). What a poll's
 shared rules refuse (too few answers, a closing time past) and the server's
 own messages stay English too. Each moves the same way, a key at a time,
 and a screen half moved still reads, since a missing translation falls

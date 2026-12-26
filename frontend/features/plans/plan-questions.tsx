@@ -3,7 +3,7 @@
 import { PLAN_PLATFORMS, type PlanDraft } from '@robis/shared';
 import type { FormEvent } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
-import { PLATFORM_LABELS } from './plan-words.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 type Platform = (typeof PLAN_PLATFORMS)[number];
 
@@ -32,16 +32,14 @@ export function PlanQuestions({
   onBack: () => void;
   onRedraft: () => void;
 }) {
+  const { t } = useT();
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!busy) onRedraft();
   };
   return (
     <form onSubmit={submit} className="space-y-6">
-      <p className="text-sm text-muted">
-        A few things the planner was not sure of for the {draft.app}. Answer what you know; anything
-        left follows its best guess.
-      </p>
+      <p className="text-sm text-muted">{t('plan.questionsLead', { app: draft.app })}</p>
       <ol className="space-y-4">
         {draft.questions.map((question) =>
           question.id === 'platform' ? (
@@ -66,10 +64,10 @@ export function PlanQuestions({
       {error ? <InlineError>{error}</InlineError> : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" disabled={busy}>
-          {busy ? 'Drafting…' : 'Show the plan'}
+          {busy ? t('plan.drafting') : t('plan.showPlan')}
         </Button>
         <Button variant="ghost" onClick={onBack} disabled={busy}>
-          Back
+          {t('plan.back')}
         </Button>
       </div>
     </form>
@@ -90,6 +88,7 @@ function YesNoQuestion({
   answer: boolean | undefined;
   onAnswer: (wanted: boolean) => void;
 }) {
+  const { t } = useT();
   const label = `plan-question-${id}`;
   return (
     <li className="space-y-2">
@@ -104,7 +103,7 @@ function YesNoQuestion({
           onClick={() => onAnswer(true)}
           className={CHOICE}
         >
-          Yes
+          {t('plan.yes')}
         </button>
         <button
           type="button"
@@ -112,7 +111,7 @@ function YesNoQuestion({
           onClick={() => onAnswer(false)}
           className={CHOICE}
         >
-          No
+          {t('plan.no')}
         </button>
       </div>
     </li>
@@ -130,6 +129,7 @@ function PlatformQuestion({
   platform: Platform | null;
   onPlatform: (platform: Platform) => void;
 }) {
+  const { t } = useT();
   return (
     <li>
       <fieldset className="space-y-2">
@@ -148,7 +148,7 @@ function PlatformQuestion({
                 onChange={() => onPlatform(option)}
                 className="h-4 w-4 accent-accent"
               />
-              {PLATFORM_LABELS[option]}
+              {t(`plan.platform.${option}`)}
             </label>
           ))}
         </div>

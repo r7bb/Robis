@@ -7,6 +7,8 @@ import {
   planOrder,
   planWouldLoop,
 } from '@robis/shared';
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 import { daysOffOf, endDayOf, usableStart, workDayIndex } from './work-days.ts';
 
 /**
@@ -383,11 +385,15 @@ function withKnownWaits(tasks: readonly PlanTask[]): PlanTask[] {
   );
 }
 
-/** Why the plan cannot be added yet, in words; null when it can. */
-export function notReadyReason(title: string, tasks: readonly PlanTask[]): string | null {
-  if (!title.trim()) return 'Give the issue it goes under a title.';
-  if (!tasks.length) return 'Add a task first.';
-  if (tasks.some((task) => !task.title.trim())) return 'Give every task a title.';
-  if (!planOrder(tasks).ok) return 'Some tasks wait for each other in a loop.';
+/** Why the plan cannot be added yet, in words in the reader's language; null when it can. */
+export function notReadyReason(
+  title: string,
+  tasks: readonly PlanTask[],
+  locale: Locale = 'en',
+): string | null {
+  if (!title.trim()) return translate(locale, 'plan.notReady.title');
+  if (!tasks.length) return translate(locale, 'plan.notReady.noTasks');
+  if (tasks.some((task) => !task.title.trim())) return translate(locale, 'plan.notReady.untitled');
+  if (!planOrder(tasks).ok) return translate(locale, 'plan.notReady.loop');
   return null;
 }

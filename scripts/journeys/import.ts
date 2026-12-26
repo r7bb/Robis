@@ -23,7 +23,7 @@ export async function chooseFile(page: Page, selector: string, path: string) {
 }
 
 const status = `document.querySelector('#import-csv')?.closest('section')?.querySelector('[role="status"]')?.textContent ?? ''`;
-const importButton = `[...document.querySelector('#import-csv').closest('section').querySelectorAll('button')].find((b) => b.textContent.trim() === 'Import')`;
+const importButton = `document.querySelector('#import-csv').closest('section').querySelector('[data-import-send]')`;
 
 export async function importJourney(checks: Checks, port: number) {
   process.stdout.write('Import issues\n');

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The Agents page, planning a project and importing issues speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the Agents page, the Plan a project wizard and the Import issues page now read in Spanish.',
+    summary:
+      'The last three signed-in screens that held their English in place now follow the chosen language. The Agents page says what people did with each agent’s changes, the workflows’ proposals, what agents changed (each change a sentence, with statuses and priorities named as the board names them) and the latest runs with their steps. Plan a project follows through every step: what you are building and who, the frame around the planner’s questions, the start day and days off, the lanes, tasks, days away, and why a plan cannot be added yet. Import issues names each source, the GitHub form and what an import did. The planner’s own questions and task names, workflow names, Sapha and the server’s messages stay as they are written. English reads as before, apart from counts of one that used to say 1 tasks, 1 new labels or 1 comments and now say 1 task, 1 new label and 1 comment.',
+    checked:
+      'A new test checks the moved English word for word, that each line has Spanish of its own, every changed helper in both languages, and counts at one and at two. Before the change, the English of every changed helper was written out over many inputs and compared after it: all matched. The import journey now finds its button by a data attribute rather than its word. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Your language follows your account to every device',
     brief:
       'The language you choose under Account is now kept on your account, so a phone or another computer you sign in on speaks it too.',

@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { DAYS_OFF_MAX } from '../../lib/work-days.ts';
 import { DaysOffField } from '../work-days/days-off-field.tsx';
 import { FIELD, planDay } from './plan-words.ts';
@@ -22,11 +23,12 @@ export function PlanDates({
   daysOff: readonly string[];
   onDaysOff: (days: string[]) => void;
 }) {
+  const { t, plural } = useT();
   return (
     <>
       <div className="space-y-2">
         <label htmlFor="plan-start" className="text-sm font-medium text-content">
-          Work starts on
+          {t('plan.startLabel')}
         </label>
         <input
           id="plan-start"
@@ -37,9 +39,7 @@ export function PlanDates({
           onChange={(event) => onStartOn(event.target.value)}
         />
         <p id="plan-start-hint" className="text-xs text-muted">
-          {usable
-            ? 'Each task is due on the working day it should end, weekends and days off skipped. Clear the day to add the tasks without due days.'
-            : 'No due days: the tasks go on the board undated. Pick a day to date them.'}
+          {usable ? t('plan.startHint') : t('plan.undatedHint')}
         </p>
       </div>
       {usable ? (
@@ -47,8 +47,8 @@ export function PlanDates({
           days={daysOff}
           onChange={onDaysOff}
           max={DAYS_OFF_MAX}
-          hint="Holidays and other days nobody works, skipped as weekends are. The workspace’s own are here to start with."
-          fullHint={`At most ${DAYS_OFF_MAX} days off on one plan.`}
+          hint={t('plan.daysOffHint')}
+          fullHint={plural('plan.daysOffFull', DAYS_OFF_MAX)}
           dayLabel={planDay}
         />
       ) : null}
