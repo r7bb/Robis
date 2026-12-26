@@ -33,7 +33,7 @@ export function BoardsCard({
   accentBy: ReadonlyMap<string, string>;
 }) {
   const [all, setAll] = useState(false);
-  const { t } = useT();
+  const { t, plural } = useT();
   const most = Math.max(1, ...boards.map((board) => board.open));
   const shown = all ? boards : boards.slice(0, SHOWN);
   return (
@@ -43,7 +43,7 @@ export function BoardsCard({
       title={t('home.yoursByBoard')}
       aside={
         total > 0 ? (
-          <span className="text-xs tabular-nums">{t('home.openCount', { count: total })}</span>
+          <span className="text-xs tabular-nums">{plural('home.openCount', total)}</span>
         ) : null
       }
     >

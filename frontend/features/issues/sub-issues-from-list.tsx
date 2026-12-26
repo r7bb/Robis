@@ -41,7 +41,7 @@ export function SubIssuesFromList({
   if (titles.length === 0) {
     return make.isSuccess ? (
       <p role="status" className="mt-2 text-xs text-faint">
-        {t('issue.madeFromList', { count: make.data.created.length })}
+        {plural('issue.madeFromList', make.data.created.length)}
       </p>
     ) : null;
   }

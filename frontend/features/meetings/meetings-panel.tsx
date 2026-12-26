@@ -80,7 +80,7 @@ function MeetingCard({
   onRespond: (response: MeetingAnswer) => void;
   onCancel: () => void;
 }) {
-  const { t } = useT();
+  const { t, plural } = useT();
   const mine = responseOf(meeting, currentUserId);
   const accepted = countAccepted(meeting);
 
@@ -112,7 +112,7 @@ function MeetingCard({
 
       <p className="mt-2 text-[11px] tabular-nums text-faint">
         {meeting.organizerName ? `${meeting.organizerName} · ` : ''}
-        {t('meeting.going', { accepted, count: meeting.attendees.length })}
+        {plural('meeting.going', accepted, { total: meeting.attendees.length })}
       </p>
       {canCancel && workspaceId ? (
         <DraftAgenda workspaceId={workspaceId} meetingId={meeting.id} />

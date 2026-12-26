@@ -46,7 +46,7 @@ export function MostHelpful({
   const { t, plural } = useT();
   const line = (helpful: number, answers: number) =>
     [
-      helpful > 0 ? t('spaces.helpfulCount', { count: helpful }) : '',
+      helpful > 0 ? plural('spaces.helpfulCount', helpful) : '',
       answers > 0 ? plural('spaces.answers', answers) : '',
     ]
       .filter(Boolean)
@@ -134,7 +134,7 @@ export function MostHelpful({
                         name: people.get(top.authorId)?.name ?? t('spaces.someone'),
                         space: top.spaceName,
                       }),
-                      t('spaces.helpfulCount', { count: top.helpful }),
+                      plural('spaces.helpfulCount', top.helpful),
                       top.answer ? t('spaces.theAnswer') : '',
                     ]
                       .filter(Boolean)

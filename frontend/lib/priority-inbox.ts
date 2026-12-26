@@ -337,13 +337,14 @@ export function priorityGlance(
   locale: Locale = 'en',
 ): string | null {
   const counts = glanceCounts(items, today, now);
-  const say = (key: MessageKey, count: number) => translate(locale, key, { count });
   const parts = [
     counts.on > 0 ? translatePlural(locale, 'inbox.glance.on', counts.on) : null,
     counts.soon > 0 ? translatePlural(locale, 'inbox.glance.soon', counts.soon) : null,
-    counts.overdue > 0 ? say('inbox.glance.overdue', counts.overdue) : null,
-    counts.due_today > 0 ? say('inbox.glance.dueToday', counts.due_today) : null,
-    counts.blocking > 0 ? say('inbox.glance.blocking', counts.blocking) : null,
+    counts.overdue > 0 ? translatePlural(locale, 'inbox.glance.overdue', counts.overdue) : null,
+    counts.due_today > 0
+      ? translatePlural(locale, 'inbox.glance.dueToday', counts.due_today)
+      : null,
+    counts.blocking > 0 ? translatePlural(locale, 'inbox.glance.blocking', counts.blocking) : null,
   ].filter((part): part is string => part !== null);
   return parts.length > 0 ? parts.join(', ') : null;
 }

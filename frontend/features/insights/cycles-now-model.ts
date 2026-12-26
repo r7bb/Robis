@@ -1,6 +1,6 @@
 import { cycleHoursLine } from '../../lib/estimate.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
-import { translate, translatePlural } from '../../lib/i18n/translate.ts';
+import { translatePlural } from '../../lib/i18n/translate.ts';
 import { addedLine, daysLeftLine } from '../cycles/cycle-days.ts';
 
 type RunningCycle = {
@@ -23,7 +23,10 @@ export function doneShare(cycle: RunningCycle): number {
 /** "3 of 8 done · 4 days left · 1 added mid-cycle · 2 carried over", in the reader's language. */
 export function cycleLine(cycle: RunningCycle, today: string, locale: Locale = 'en'): string {
   const planned = cycle.total - cycle.canceled;
-  const done = translate(locale, 'cycle.doneOf', { done: cycle.done, total: planned });
+  const done = translatePlural(locale, 'cycle.doneOf', planned, {
+    done: cycle.done,
+    total: planned,
+  });
   const carried =
     cycle.carried > 0 ? translatePlural(locale, 'insights.cycles.carried', cycle.carried) : '';
   return `${done}${cycleHoursLine(cycle, locale)} · ${daysLeftLine(today, cycle.endsOn, locale)}${addedLine(cycle.added, locale)}${carried}`;

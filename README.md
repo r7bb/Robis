@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Spanish counts agree with one or many.** In Spanish, a count of one now
+  reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the
+  plural. A few English lines read better at one too.
 - **Security, Activity and Insights speak Spanish.** With Spanish chosen
   under Account, the security page, the Activity page, each line of activity
   on a profile and the Insights page now read in Spanish.
@@ -275,10 +278,6 @@ no write lost and nothing done twice.
   Account, the whole account page, a person’s profile, the agents and
   workspace settings on the People page, and Approve and Decline on an
   agent’s proposal now read in Spanish.
-- **The Feed and Home speak Spanish.** With Spanish chosen under Account,
-  the last English on the Feed and on Home now reads in Spanish: the end of
-  the new posts, the Saved tab, pictures from rooms, Follow and Mute, the
-  poll’s answers and the workspace tiles.
 
 <!-- latest:end -->
 

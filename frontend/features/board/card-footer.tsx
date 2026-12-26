@@ -342,10 +342,10 @@ function ProgressChip({
   said: 'board.subIssuesDone' | 'board.checklistDone';
   mark?: string;
 }) {
-  const { t } = useT();
+  const { plural } = useT();
   if (!progress) return null;
   const all = progress.done === progress.total;
-  const sentence = t(said, { done: progress.done, total: progress.total });
+  const sentence = plural(said, progress.total, { done: progress.done, total: progress.total });
   return (
     <span
       title={sentence}

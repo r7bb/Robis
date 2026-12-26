@@ -106,7 +106,7 @@ export function SubIssues({
   canMakeFromList?: boolean;
 }) {
   const queryClient = useQueryClient();
-  const { t } = useT();
+  const { t, plural } = useT();
   const { list: people } = usePeople(workspaceId);
   const [title, setTitle] = useState('');
   const add = useMutation({
@@ -140,7 +140,7 @@ export function SubIssues({
         {t('issue.subIssues')}
         {items.length > 0 && (
           <span className="ml-2 font-normal tabular-nums text-faint">
-            {t('issue.subDone', { done, total: items.length })}
+            {plural('issue.subDone', items.length, { done, total: items.length })}
           </span>
         )}
         {late > 0 && (

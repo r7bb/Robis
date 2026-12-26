@@ -792,11 +792,11 @@ function filterSummary(
   filter: BoardFilter,
   shown: number,
   total: number,
-  t: ReturnType<typeof useT>['t'],
+  { t, plural }: Pick<ReturnType<typeof useT>, 't' | 'plural'>,
 ): string {
   if (!isFiltered(filter)) return '';
   if (shown === 0) return t('board.noMatch');
-  return t('board.showing', { shown, total });
+  return plural('board.showing', total, { shown, total });
 }
 
 /**
@@ -813,8 +813,8 @@ function FilterSummary({
   shown: number;
   total: number;
 }) {
-  const { t } = useT();
-  const said = filterSummary(filter, shown, total, t);
+  const words = useT();
+  const said = filterSummary(filter, shown, total, words);
   return (
     <p className={`text-xs text-faint ${said ? 'mt-2' : ''}`} aria-live="polite">
       {said}

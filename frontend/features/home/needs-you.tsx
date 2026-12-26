@@ -145,7 +145,7 @@ function AssignedList({
   accentBy: ReadonlyMap<string, string>;
 }) {
   const [all, setAll] = useState(false);
-  const { t } = useT();
+  const { plural } = useT();
   const shown = all ? issues : issues.slice(0, SHOWN);
   return (
     <>
@@ -159,7 +159,10 @@ function AssignedList({
       </ul>
       {all && total > issues.length ? (
         <p className="mt-2 text-xs text-faint">
-          {t('home.dueSoonest', { shown: issues.length, more: total - issues.length })}
+          {plural('home.dueSoonest', total - issues.length, {
+            shown: issues.length,
+            more: total - issues.length,
+          })}
         </p>
       ) : null}
       {issues.length > SHOWN ? (

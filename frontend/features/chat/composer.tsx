@@ -120,7 +120,7 @@ export function Composer({
   onTyping?: () => void;
 }) {
   const [body, setBody] = useState('');
-  const { t } = useT();
+  const { t, plural } = useT();
   useKeptDraft(draftBox, body, setBody);
   // Chosen for the next message sent, then let go.
   const [noAnswer, setNoAnswer] = useState<AnswerReminderChoice | null>(null);
@@ -312,7 +312,7 @@ export function Composer({
 
         {body.length > COUNTER_VISIBLE_FROM ? (
           <span className={`text-[10px] ${remaining < 0 ? 'text-danger-soft' : 'text-faint'}`}>
-            {t('chat.box.left', { count: remaining })}
+            {plural('chat.box.left', remaining)}
           </span>
         ) : null}
       </div>

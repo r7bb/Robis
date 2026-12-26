@@ -159,7 +159,7 @@ function GroupPick({ group, onGroup, tall = false }: GroupChoice & { tall?: bool
 function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const { t, locale } = useT();
+  const { t, plural, locale } = useT();
   return (
     <div className="min-w-0">
       <button
@@ -172,9 +172,7 @@ function ColumnsPick({ hidden, onColumn }: ColumnChoice) {
         <ColumnsIcon size={14} aria-hidden="true" />
         {t('table.columns')}
         {hidden.length > 0 ? (
-          <span className="tabular-nums text-faint">
-            {t('table.hidden', { count: hidden.length })}
-          </span>
+          <span className="tabular-nums text-faint">{plural('table.hidden', hidden.length)}</span>
         ) : null}
       </button>
       {open ? (

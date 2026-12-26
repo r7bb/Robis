@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Spanish counts agree with one or many',
+    brief:
+      'In Spanish, a count of one now reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the plural. A few English lines read better at one too.',
+    summary:
+      'Counts that could be one but always read in the plural in Spanish now pick their form by the number: the Priority glance, the helpful count in spaces, the open count on Home, the meetings still to go, the characters left in chat, what is selected on a board, hidden table columns, work added mid-cycle, a cycle’s done count, checklist and sub-issue progress, the sub-issues made from a list, a meeting’s going count, an issue that did not move, and a board’s filter count. In English, “1 of 1 sub-issue done”, “1 of 1 checklist item done”, “Showing 1 of 1 issue.” and “1 more is on your boards” now read in the singular; every other English line reads as before. Counts that are never one, such as a milestone of ten issues or a span of two weeks, stay as they were.',
+    checked:
+      'A new test reads each changed line in Spanish and English at one and at two, through the Priority glance and the mid-cycle line where a helper words it. The message file test checks each new pair is whole with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Security, Activity and Insights speak Spanish',
     brief:
       'With Spanish chosen under Account, the security page, the Activity page, each line of activity on a profile and the Insights page now read in Spanish.',

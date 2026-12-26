@@ -22,7 +22,7 @@ export function ChecklistDescription({
   onToggle: (next: string) => void;
   onEdit: () => void;
 }) {
-  const { t } = useT();
+  const { t, plural } = useT();
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   const progress = checklistProgress(text);
@@ -50,7 +50,10 @@ export function ChecklistDescription({
               />
             </span>
             <span className="tabular-nums">
-              {t('issue.checklistDone', { done: progress.done, total: progress.total })}
+              {plural('issue.checklistDone', progress.total, {
+                done: progress.done,
+                total: progress.total,
+              })}
             </span>
           </span>
         ) : null}

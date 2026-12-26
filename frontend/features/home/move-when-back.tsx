@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { call, isRefusal } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { Locale } from '../../lib/i18n/locales.ts';
-import { translate, translatePlural } from '../../lib/i18n/translate.ts';
+import { translatePlural } from '../../lib/i18n/translate.ts';
 import { type AwayMove, movedLine } from '../../lib/time-off.ts';
 import { OVERVIEW_KEY } from './use-overview.ts';
 
@@ -52,7 +52,7 @@ function missedLine(missed: number, refused: number, locale: Locale): string {
   const again = missed - refused;
   const parts = [
     refused ? ` ${translatePlural(locale, 'away.notYours', refused)}` : '',
-    again ? ` ${translate(locale, 'away.tryAgain', { count: again })}` : '',
+    again ? ` ${translatePlural(locale, 'away.tryAgain', again)}` : '',
   ];
   return parts.join('');
 }

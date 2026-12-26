@@ -24,7 +24,7 @@ type State = ReturnType<typeof meetingState>;
  */
 export function MeetingsCard() {
   const now = useMinute();
-  const { t } = useT();
+  const { t, plural } = useT();
   const meetings = useTodayMeetings(now);
   const list = meetings.data
     ? [...meetings.data.meetings].sort((a, b) => a.startsAt.localeCompare(b.startsAt))
@@ -42,7 +42,7 @@ export function MeetingsCard() {
       aside={
         list.length > 0 ? (
           <span className="text-xs tabular-nums">
-            {ahead === 0 ? t('meetings.allDone') : t('meetings.toGo', { count: ahead })}
+            {ahead === 0 ? t('meetings.allDone') : plural('meetings.toGo', ahead)}
           </span>
         ) : null
       }

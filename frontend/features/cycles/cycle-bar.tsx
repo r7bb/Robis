@@ -118,7 +118,7 @@ function CycleProgress({
   const running = cycle.startsOn <= today;
   const [charting, setCharting] = useState(false);
   const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
-  const { t, locale } = useT();
+  const { t, plural, locale } = useT();
   return (
     <div>
       {/* One line from a small screen up; on a phone its buttons wrap under it. */}
@@ -135,7 +135,7 @@ function CycleProgress({
             ? daysLeftLine(today, cycle.endsOn, locale)
             : t('cycle.starts', { day: dayLine(cycle.startsOn) })}
           {' · '}
-          {t('cycle.doneOf', { done: cycle.done, total: counted })}
+          {plural('cycle.doneOf', counted, { done: cycle.done, total: counted })}
           {cycleHoursLine(cycle, locale)}
           {running ? addedLine(cycle.added, locale) : ''}
         </span>

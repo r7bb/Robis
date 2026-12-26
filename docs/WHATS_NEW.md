@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Spanish counts agree with one or many** (2026-12-26). In Spanish, a
+  count of one now reads in the singular: “1 vencida”, “1 seleccionada”,
+  “Queda 1”, not the plural. A few English lines read better at one too.
 - **Security, Activity and Insights speak Spanish** (2026-12-26). With
   Spanish chosen under Account, the security page, the Activity page, each
   line of activity on a profile and the Insights page now read in Spanish.

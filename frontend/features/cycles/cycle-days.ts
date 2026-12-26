@@ -37,7 +37,7 @@ export function firstFreeDay(cycles: readonly { endsOn: string }[], today: strin
 
 /** " · 3 added mid-cycle", or nothing when no work was added after its first day. */
 export function addedLine(added: number, locale: Locale = 'en'): string {
-  return added > 0 ? translate(locale, 'cycle.added', { count: added }) : '';
+  return added > 0 ? translatePlural(locale, 'cycle.added', added) : '';
 }
 
 const ORDINAL_ENDS = ['th', 'st', 'nd', 'rd'];

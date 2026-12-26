@@ -70,7 +70,7 @@ export function BulkBar({
     <div className="mt-4 rounded-xl border border-accent/30 bg-raised p-3 shadow-pop">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-content tabular-nums">
-          {t('bulk.selected', { count: issueIds.length })}
+          {plural('bulk.selected', issueIds.length)}
         </span>
         <ActionSelect
           label={t('bulk.moveLabel')}
