@@ -51,8 +51,8 @@ minutes.
    heartbeat file), and how many are there?
 2. What is waiting: `select kind, count(*) from jobs where status = 'pending' and run_at <= now() group by kind`.
    One kind piling up points at that handler or what it calls (mail, push,
-   the MCP server). Six kinds are run by the API, not the worker:
-   `automation.evaluate`, `workspace.export`, `repeats.run`,
+   the MCP server). These kinds are run by the API, not the worker:
+   `automation.evaluate`, `automation.schedule`, `workspace.export`, `repeats.run`,
    `sandboxes.remove`, `update-drafts.weekly` and `workflow.weekly_update`.
    One of those piling up points at the API.
 3. `robis_jobs_total` by kind and outcome (the worker's own jobs): a kind

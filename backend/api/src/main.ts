@@ -1,6 +1,7 @@
 import {
   AUTO_CLOSE_JOB,
   AUTO_CYCLES_JOB,
+  AUTOMATION_SCHEDULE_JOB,
   auditKeyringFromEnv,
   configureAuditKeys,
   createDatabase,
@@ -20,6 +21,7 @@ import { startTracingFromEnv } from '@robis/telemetry';
 import { setLogService } from '@robis/telemetry/log';
 import { buildApp, rateStoreFromEnv } from './app.ts';
 import { startApiRunner, startAutomationRunner } from './automation/runner.ts';
+import { scheduledRulesHandler, scheduleScheduledRules } from './automation/schedule.ts';
 import { autoCyclesHandler, scheduleAutoCycles } from './cycles/auto.ts';
 import { loadEnv } from './env.ts';
 import { runExportJob } from './exports/job.ts';
@@ -81,6 +83,12 @@ const stopBeats = startBeats(db, 'api', (error) =>
   app.log.warn({ err: error }, 'api: status beat not written'),
 );
 
+// Scheduled automation rules run here too, each once for each moment it is due.
+await scheduleScheduledRules(db);
+const stopScheduledRules = startApiRunner(db, app.log, 'scheduled-rules', {
+  [AUTOMATION_SCHEDULE_JOB]: scheduledRulesHandler(db, app.log),
+});
+
 // Repeating issues are filed here too, as the API files every issue.
 await scheduleRepeats(db);
 const stopRepeats = startApiRunner(db, app.log, 'repeats', {
@@ -132,6 +140,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     metricsServer.stop();
     await stopAutomation();
     await stopExports();
+    await stopScheduledRules();
     await stopRepeats();
     await stopAutoCycles();
     await stopAutoClose();

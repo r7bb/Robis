@@ -4310,9 +4310,11 @@ export const instrumentReadings = pgTable(
 );
 
 /**
- * Automation rules (B9): when something happens to an issue (a trigger,
- * from the audit trail), and it matches every condition, do one thing.
- * Conditions and the action are JSON checked by the API's contract.
+ * Automation rules (B9): when something happens (to an issue or a document,
+ * on a schedule, or a webhook arrives), and it matches the conditions, do
+ * the rule's actions, or the first branch's that matches. Conditions,
+ * actions, branches and the schedule are JSON checked by the API's
+ * contract. An incoming webhook's token is kept only as its SHA-256.
  */
 export const automationRules = pgTable(
   'automation_rules',
@@ -4326,6 +4328,16 @@ export const automationRules = pgTable(
     trigger: text('trigger').notNull(),
     conditions: jsonb('conditions').notNull().default([]),
     action: jsonb('action').notNull(),
+    /** Further actions run beside `action` when the rule's own conditions hold. */
+    moreActions: jsonb('more_actions').notNull().default([]),
+    /** Else-if branches, each its own conditions and actions; first match wins. */
+    branches: jsonb('branches').notNull().default([]),
+    /** For a scheduled rule: when it runs, on which zone's clock. */
+    schedule: jsonb('schedule'),
+    /** For a scheduled rule: the next moment it is due (null while it is off). */
+    nextRunAt: timestamp('next_run_at', { withTimezone: true }),
+    /** For an incoming webhook: the SHA-256 (hex) of its token; null while its address is off. */
+    hookTokenHash: text('hook_token_hash'),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -4334,16 +4346,25 @@ export const automationRules = pgTable(
     index('automation_rules_workspace_trigger_idx')
       .on(t.workspaceId, t.trigger)
       .where(sql`${t.enabled}`),
+    index('automation_rules_next_run_idx')
+      .on(t.nextRunAt)
+      .where(sql`${t.enabled} and ${t.trigger} = 'schedule'`),
     check(
       'automation_rules_trigger',
-      sql`${t.trigger} in ('issue.created', 'issue.status_changed', 'issue.label_added')`,
+      sql`${t.trigger} in ('issue.created', 'issue.status_changed', 'issue.label_added', 'issue.customer_request_added', 'document.changed', 'schedule', 'webhook.received')`,
+    ),
+    check(
+      'automation_rules_schedule',
+      sql`(${t.trigger} = 'schedule') = (${t.schedule} is not null)`,
     ),
   ],
 );
 
 /**
- * What each rule did with each event it heard (B9). One row per rule and
- * event, so a retried job finds its row and does nothing twice; a skipped
+ * What each rule did with each event it heard (B9), each scheduled moment
+ * it ran at, and each webhook that reached it. One row per rule and event,
+ * or per rule and run key (`schedule:<moment>`, `webhook:<id>`), so a
+ * retried job or a restart finds its row and does nothing twice; a skipped
  * or stopped run is recorded too, which is how a stopped chain is seen.
  */
 export const automationRuns = pgTable(
@@ -4356,7 +4377,14 @@ export const automationRuns = pgTable(
     workspaceId: uuid('workspace_id')
       .notNull()
       .references(() => workspaces.id, { onDelete: 'cascade' }),
-    eventId: uuid('event_id').notNull(),
+    /** The audit event that set it off; null for a scheduled or webhook run. */
+    eventId: uuid('event_id'),
+    /** What a scheduled or webhook run is known by; null for an event's. */
+    runKey: text('run_key'),
+    /** The issue it filed or commented on, for a run with no event to point at one. */
+    issueId: uuid('issue_id').references(() => issues.id, { onDelete: 'set null' }),
+    /** Which actions ran: 0 the rule's own, 1 its first branch, and so on. */
+    branch: integer('branch'),
     depth: integer('depth').notNull(),
     outcome: text('outcome').notNull(),
     note: text('note'),
@@ -4364,11 +4392,13 @@ export const automationRuns = pgTable(
   },
   (t) => [
     uniqueIndex('automation_runs_rule_event_key').on(t.ruleId, t.eventId),
+    uniqueIndex('automation_runs_rule_run_key').on(t.ruleId, t.runKey),
     index('automation_runs_rule_at_idx').on(t.ruleId, t.at),
     check(
       'automation_runs_outcome',
       sql`${t.outcome} in ('applied', 'unmatched', 'own_change', 'stopped', 'failed')`,
     ),
+    check('automation_runs_source', sql`${t.eventId} is not null or ${t.runKey} is not null`),
   ],
 );
 

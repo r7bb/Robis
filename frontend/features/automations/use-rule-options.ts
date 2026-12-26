@@ -1,0 +1,45 @@
+'use client';
+
+import { contracts } from '@robis/shared';
+import { useQuery } from '@tanstack/react-query';
+import { call } from '../../lib/api.ts';
+import { useChannels } from '../chat/use-chat.ts';
+import { useTemplates } from '../templates/use-templates.ts';
+
+/**
+ * What the rule editor offers to choose from: people (passed in by the rules
+ * page), boards, rooms and issue templates. Each loads once and is shared
+ * with the rest of the app through its usual key.
+ */
+
+type Option = { id: string; name: string };
+
+export type RuleOptions = {
+  members: { userId: string; name: string }[];
+  boards: Option[];
+  rooms: Option[];
+  templates: Option[];
+};
+
+export function useRuleOptions(workspaceId: string, members: RuleOptions['members']): RuleOptions {
+  const projects = useQuery({
+    queryKey: ['projects', workspaceId],
+    queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
+  });
+  const channels = useChannels(workspaceId);
+  const templates = useTemplates(workspaceId);
+  return {
+    members,
+    boards: (projects.data?.projects ?? [])
+      .filter((project) => !project.archived)
+      .map((project) => ({ id: project.id, name: project.name })),
+    rooms: (channels.data?.channels ?? []).map((channel) => ({
+      id: channel.id,
+      name: channel.name,
+    })),
+    templates: (templates.data?.templates ?? []).map((template) => ({
+      id: template.id,
+      name: template.name,
+    })),
+  };
+}

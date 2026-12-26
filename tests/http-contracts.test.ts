@@ -46,6 +46,8 @@ const OUTSIDE: readonly string[] = [
   'GET /workspaces/:workspaceId/exports/:exportId/download/:token',
   // GitHub's webhook (C7): signed bytes from GitHub, not a client call.
   'POST /github/webhook/:workspaceId',
+  // An automation rule's incoming webhook: any JSON a sender posts, believed by its token.
+  'POST /hooks/automations/:ruleId/:token',
 ];
 
 describe('route contracts', () => {

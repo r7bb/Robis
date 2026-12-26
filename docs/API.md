@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-522 routes.
+540 routes.
 
 ## activity
 
@@ -623,9 +623,9 @@ The workspace's automation rules, with a month of their runs by outcome.
 
 ### `POST /workspaces/{workspaceId}/automations`
 
-Add an automation rule: a trigger, conditions that must all hold, and one action.
+Add an automation rule: a trigger, conditions, its actions and any branches. An incoming webhook rule answers with its token, once.
 
-- Body: `name` (required), `trigger` (required), `conditions`, `action` (required), `enabled`
+- Body: `name` (required), `trigger` (required), `conditions`, `action` (required), `moreActions`, `branches`, `schedule`, `enabled`
 - Answers: 201
 - Name: `automations.create`
 
@@ -638,11 +638,25 @@ Remove a rule; what it already did stays in the trail.
 
 ### `PATCH /workspaces/{workspaceId}/automations/{ruleId}`
 
-Change a rule, or turn it off or on.
+Change a rule, or turn it off or on. A rule changed to an incoming webhook answers with its new token, once.
 
-- Body: `name`, `trigger`, `conditions`, `action`, `enabled`
+- Body: `name`, `trigger`, `conditions`, `action`, `moreActions`, `branches`, `schedule`, `enabled`
 - Answers: 200
 - Name: `automations.update`
+
+### `DELETE /workspaces/{workspaceId}/automations/{ruleId}/hook-token`
+
+Turn an incoming webhook rule's address off until a new one is made.
+
+- Answers: 204
+- Name: `automations.revokeHook`
+
+### `POST /workspaces/{workspaceId}/automations/{ruleId}/hook-token`
+
+Make a new address for an incoming webhook rule; the old one stops working. The token is shown only in this answer.
+
+- Answers: 200
+- Name: `automations.rotateHook`
 
 ### `GET /workspaces/{workspaceId}/automations/{ruleId}/runs`
 
@@ -653,9 +667,9 @@ A rule's last fifty runs, newest first, with any note (a chain stopped, an actio
 
 ### `POST /workspaces/{workspaceId}/automations/preview`
 
-Try a rule before saving it: which issues it would have acted on in the last two weeks. Changes nothing.
+Try a rule before saving it: which issues it would have acted on in the last two weeks, or what its next scheduled run or a sample payload would do. Changes nothing.
 
-- Body: `trigger` (required), `conditions`
+- Body: `trigger` (required), `conditions`, `action`, `moreActions`, `branches`, `schedule`, `sample`
 - Answers: 200
 - Name: `automations.preview`
 
@@ -1271,6 +1285,15 @@ Change the words of your own comment on a document; it is marked as edited. Anyo
 - Answers: 200
 - Name: `documentComments.update`
 
+## document-links
+
+### `GET /workspaces/{workspaceId}/document-links`
+
+Every document in the workspace anyone with a link can read, newest link first, for admins to check and turn off.
+
+- Answers: 200
+- Name: `documents.links`
+
 ## document-templates
 
 ### `GET /workspaces/{workspaceId}/document-templates`
@@ -1307,7 +1330,7 @@ Change a template’s name, line or text; documents already made from it stay as
 
 Start a text document from a template, with its words already in it: titled as the template unless a title is given, and inside another document if a parent is given.
 
-- Body: `title`, `parentId`
+- Body: `title`, `parentId`, `draft`
 - Answers: 201
 - Name: `documentTemplates.start`
 
@@ -1324,7 +1347,7 @@ A workspace's documents, most recently changed first.
 
 Start a document, in the workspace or under one of its projects, and inside another document if a parent is given.
 
-- Body: `title` (required), `projectId`, `kind`, `parentId`
+- Body: `title` (required), `projectId`, `kind`, `parentId`, `draft`
 - Answers: 201
 - Name: `documents.create`
 
@@ -1386,6 +1409,35 @@ Follow a document: be told of each new comment on it.
 - Answers: 200
 - Name: `documents.follow`
 
+### `DELETE /workspaces/{workspaceId}/documents/{documentId}/link`
+
+Stop sharing a document by link: its address answers not found at once.
+
+- Answers: 204
+- Name: `documents.unshare`
+
+### `GET /workspaces/{workspaceId}/documents/{documentId}/link`
+
+Whether anyone with a link can read this document, and its address. For those who may edit documents.
+
+- Answers: 200
+- Name: `documents.link`
+
+### `PUT /workspaces/{workspaceId}/documents/{documentId}/link`
+
+Let anyone with the link read this document, read only, or change whether its page names the workspace. Already on, the address stays. Never for a draft or a whiteboard.
+
+- Body: `showWorkspace`
+- Answers: 200
+- Name: `documents.share`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/link/renew`
+
+Make a new link for a document already shared: the old address stops working at once.
+
+- Answers: 200
+- Name: `documents.renewLink`
+
 ### `PUT /workspaces/{workspaceId}/documents/{documentId}/parent`
 
 Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most 5 levels deep counting the pages it brings.
@@ -1393,6 +1445,13 @@ Put a document inside another one in the workspace, or back at the top level wit
 - Body: `parentId` (required)
 - Answers: 200
 - Name: `documents.move`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/publish`
+
+Publish a draft to the workspace: everyone who can read documents sees it from now on. Its writer only; once published it stays published. A draft inside another draft moves to the top level.
+
+- Answers: 200
+- Name: `documents.publish`
 
 ### `POST /workspaces/{workspaceId}/documents/{documentId}/template`
 
@@ -1819,6 +1878,28 @@ Change an issue: its title, description, status, priority, assignee, place on th
 - Body: `title`, `description`, `status`, `stateId`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `cycleId`, `milestoneId`, `releaseId`, `fields`
 - Answers: 200
 - Name: `issues.update`
+
+### `GET /workspaces/{workspaceId}/issues/{issueId}/approval`
+
+Whether an issue waits for approval, who moved it to Done, who may approve its board’s work, and whether the asker may approve it or send it back.
+
+- Answers: 200
+- Name: `approvals.get`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/approval/approve`
+
+Approve work waiting for approval: it moves to Done, recorded. Refused with 403 for someone who is not an approver, or who did the work while others may approve it.
+
+- Answers: 200
+- Name: `approvals.approve`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/approval/send-back`
+
+Send work waiting for approval back to In progress, with the reason posted as a comment. Any of its approvers may.
+
+- Body: `reason` (required)
+- Answers: 200
+- Name: `approvals.sendBack`
 
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/attachments`
 
@@ -2862,7 +2943,7 @@ One project.
 
 Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on), or choose whether the board estimates in time, points or sizes (every issue keeps its minutes and points either way).
 
-- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`, `autoCloseOlderToo`, `estimateScale`
+- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`, `autoCloseOlderToo`, `estimateScale`, `requireApproval`, `approverIds`
 - Answers: 200
 - Name: `projects.update`
 
@@ -2948,6 +3029,21 @@ Put a board’s fields in a new order: every one of them, each once, first to la
 - Answers: 200
 - Name: `boardFields.reorder`
 
+### `GET /workspaces/{workspaceId}/projects/{projectId}/hill`
+
+The board’s hill: each milestone (or, with none, each open parent issue) with where it stands from 0 to 100, where it stood a week ago, and the latest moves.
+
+- Answers: 200
+- Name: `hillCharts.get`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/hill`
+
+Place one of the board’s milestones or open parent issues on its hill. Each move is kept; one to where it already stands changes nothing.
+
+- Body: `kind` (required), `subjectId` (required), `position` (required)
+- Answers: 201
+- Name: `hillCharts.move`
+
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/import/csv`
 
 Import issues from a CSV file whose first row names its columns (title, description, status, priority, labels, id).
@@ -2964,6 +3060,38 @@ Import a GitHub repository's issues (not its pull requests), with labels and com
 - Answers: 200
 - Name: `imports.github`
 
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/jira`
+
+Import a Jira Cloud project's issues (up to 5000), with labels, comments, assignees who are members here, due days, story points, sub-tasks and links. The token is used for this import alone and never kept.
+
+- Body: `site` (required), `email` (required), `apiToken` (required), `projectKey` (required)
+- Answers: 200
+- Name: `imports.jira`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/jira/preview`
+
+A Jira Cloud project’s name and about how many issues it has, before importing. The token is used for this request alone and never kept.
+
+- Body: `site` (required), `email` (required), `apiToken` (required), `projectKey` (required)
+- Answers: 200
+- Name: `imports.jiraPreview`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/linear`
+
+Import a Linear team's issues (up to 5000), with labels, comments, assignees who are members here, due days, estimates, sub-issues and links. The key is used for this import alone and never kept.
+
+- Body: `apiKey` (required), `teamId` (required)
+- Answers: 200
+- Name: `imports.linear`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/import/linear/teams`
+
+The Linear teams a personal API key can read, each with how many issues it has. The key is used for this request alone and never kept.
+
+- Body: `apiKey` (required)
+- Answers: 200
+- Name: `imports.linearTeams`
+
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/import/robis`
 
 Import the issues of a Robis workspace export, with their labels and comments, into this board.
@@ -2976,7 +3104,7 @@ Import the issues of a Robis workspace export, with their labels and comments, i
 
 A page of a project's issues, newest first, with a cursor for the next.
 
-- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `customerId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `today`, `limit`, `cursor`, `field`, `fieldValue`
+- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `customerId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `awaiting`, `today`, `limit`, `cursor`, `field`, `fieldValue`
 - Answers: 200
 - Name: `issues.list`
 
@@ -3214,6 +3342,13 @@ A workspace’s public changelog, for anyone with the address: each published re
 
 - Answers: 200
 - Name: `releaseNotes.changelog`
+
+### `GET /public/documents/{token}`
+
+A document shared by link, for anyone with the address: its title, its text as it reads now, when it last changed, and the workspace’s name if its editors chose to show it. Nothing else. Not found for any address that is not a live link.
+
+- Answers: 200
+- Name: `publicDocuments.read`
 
 ### `POST /public/invite-requests`
 

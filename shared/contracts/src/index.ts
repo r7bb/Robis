@@ -8,6 +8,8 @@ export * from './asks.ts';
 export * from './auto-close.ts';
 export * from './auto-cycles.ts';
 export * from './automation-match.ts';
+export * from './automation-paths.ts';
+export * from './automation-schedule.ts';
 export * from './avatars.ts';
 export * from './board-dependencies.ts';
 export * from './board-fields.ts';

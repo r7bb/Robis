@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Automations can run on a schedule, from a webhook, and with branches',
+    brief:
+      'An automation can now run every day, weekday or week at a time, or every few hours, or when another tool posts to its own webhook address, and a rule can say if this, else if that, otherwise something else.',
+    summary:
+      'On Automations, a rule’s When now offers On a schedule, When a webhook arrives, When a customer asks for an issue and When a document is renamed or moved, beside the three it had. A schedule runs every day, every weekday or every week at a time on a named time zone’s clock, staying at that time when the clocks change, or every 1, 2, 3, 4, 6, 8 or 12 hours on the hour; each moment runs once, even if the server restarts, and a rule that was off or missed moments carries on from now. A scheduled rule can file an issue on a board (from a template or with a title), post in a room, or move a board’s issues that match a condition to a status. A webhook rule gets its own secret address, shown once with a copy button and a sample curl line, that takes JSON of up to 64 KB; a field such as alert.title or items[0].name can become the new issue’s title or description, and the key of an issue in the payload (ENG-12) can be commented on. The address can be made anew, which turns the old one off, or turned off; only its hash is kept, a wrong address is simply not found, and the body is never logged or kept. Any rule can also do a second and third thing, and a rule with a condition can have branches: otherwise if, each with its own actions, and a last otherwise, the first that matches winning. Trying a rule shows a schedule’s next runs and what the next would do, or what a pasted sample payload would do and which branch it would take. What each run did, which branch ran and any failure show in the rule’s runs, and its actions are in the trail under the rule’s name. Turning a rule off or on no longer forgets its condition. In English and Spanish.',
+    checked:
+      'New tests check, without a database, the next run of a schedule across the clocks changing in London and New York (a time that never happens runs once after the gap, one that happens twice runs once), every few hours on a zone’s clock, reading payload fields by path (and never what an object inherits), branches and the otherwise, payload conditions, which actions and conditions each trigger allows, and the editor’s words. A new database test checks that a scheduled rule runs once for its moment however often it is looked at, that a failure is a recorded run and the rule moves on, that a webhook with the wrong token is not found, with the right one files an issue from its payload, over 64 KB is refused and the same delivery runs once, rotating and turning off the address, branches, customer request and document triggers, trying a rule, and that nothing reaches another workspace; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Scheduled and webhook automations',
+      where: 'Automations: a rule’s When, Branches and Try it',
+      layers: [
+        'Screen: the trigger picker with Schedule and Incoming webhook, schedule fields, payload fields, further actions, Branches, the webhook address shown once with copy, a new address and turn off, and trying a rule on its next run or a sample',
+        'API: the automation rule routes take moreActions, branches and schedule; POST and DELETE /workspaces/:workspaceId/automations/:ruleId/hook-token; POST /hooks/automations/:ruleId/:token with no session; a look each minute runs scheduled rules',
+        'Database: automation_rules.more_actions, branches, schedule, next_run_at and hook_token_hash; automation_runs.run_key, issue_id and branch',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Boards can have their own fields',
     brief:
       'A board can now keep fields of its own on every issue, such as a customer tier, a sprint goal, a reviewer or a link to a design.',

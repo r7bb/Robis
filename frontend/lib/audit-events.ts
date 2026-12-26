@@ -387,6 +387,8 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'automation.created': naming('audit.automation.created'),
   'automation.updated': naming('audit.automation.updated'),
   'automation.deleted': naming('audit.automation.deleted'),
+  'automation.hook_rotated': naming('audit.automation.hookRotated'),
+  'automation.hook_revoked': naming('audit.automation.hookRevoked'),
   'workflow.changed': workflowChange,
   'workflow.paused': (p, l) => say(l, 'audit.workflow.autoPaused', { workflow: workflow(p, l) }),
   'workflow.all_paused': fixed('audit.workflow.all_paused'),

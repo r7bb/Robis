@@ -193,8 +193,9 @@ async function collect(db: Executor, workspaceId: string) {
       ...without(a, 'storageKey'),
       file: fileOf.get(a.storageKey) ?? null,
     })),
+    // An incoming webhook's token is kept only hashed, and left out even so.
     'automation-rules.jsonl': ruleRows.map((r) => ({
-      ...r,
+      ...without(r, 'hookTokenHash'),
       action: safeAction(r.action as { secret?: string; url?: string }),
     })),
     'saved-views.jsonl': await db

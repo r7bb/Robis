@@ -81,7 +81,10 @@ describe('trying a rule, in words', () => {
 
 describe('what a rule did', () => {
   const run = (outcome: RuleRun['outcome']): RuleRun => ({
+    id: 1,
     eventId: '00000000-0000-4000-8000-000000000000',
+    source: 'event',
+    branch: null,
     depth: 0,
     outcome,
     note: null,

@@ -46,6 +46,7 @@ export const SANDBOX_REFUSED = [
   'webhooks.update',
   'automations.create',
   'automations.update',
+  'automations.rotateHook',
   'github.connect',
   'github.update',
   'imports.github',

@@ -99,17 +99,27 @@ export {
 } from './agents.ts';
 export { SEARCH_KINDS, SEARCH_LIMIT_MAX } from './audit.ts';
 export {
-  AUTOMATION_CONDITIONS_MAX,
   AUTOMATION_MAX_DEPTH,
   AUTOMATION_PREVIEW_DAYS,
   AUTOMATION_PREVIEW_SHOWN,
   AUTOMATION_RULES_MAX,
+  AUTOMATION_BRANCH_ACTIONS_MAX,
+  AUTOMATION_BRANCHES_MAX,
+  AUTOMATION_CONDITIONS_MAX,
+  AUTOMATION_HOOK_MAX_BYTES,
+  AUTOMATION_MORE_ACTIONS_MAX,
+  AUTOMATION_MOVE_MAX,
   AUTOMATION_TRIGGERS,
   type AutomationAction,
+  type AutomationBranch,
   type AutomationCondition,
   automationAction,
+  automationHookPath,
+  automationSchedule,
   CONDITION_FIELDS,
   CONDITION_OPS,
+  ISSUE_TRIGGERS,
+  type RuleTrigger,
 } from './automation.ts';
 export { BOARD_DEPENDENCIES_MAX } from './board-dependencies.ts';
 export { BOARD_TEMPLATE_ISSUES_MAX, BOARD_TEMPLATES_MAX } from './board-templates.ts';

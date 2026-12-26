@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Automations can run on a schedule, from a webhook, and with branches**
+  (2026-12-26). An automation can now run every day, weekday or week at a
+  time, or every few hours, or when another tool posts to its own webhook
+  address, and a rule can say if this, else if that, otherwise something
+  else.
 - **Boards can have their own fields** (2026-12-26). A board can now keep
   fields of its own on every issue, such as a customer tier, a sprint goal,
   a reviewer or a link to a design.

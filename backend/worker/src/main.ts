@@ -3,6 +3,7 @@ import {
   AUTO_CLOSE_JOB,
   AUTO_CYCLES_JOB,
   AUTOMATION_JOB,
+  AUTOMATION_SCHEDULE_JOB,
   createDatabase,
   type EnqueueOptions,
   enqueue,
@@ -101,7 +102,8 @@ const runner = new Runner({
   // repeating issues, which the API files, automatic cycles and auto-close,
   // which move issues as the API does, emptying the Trash of what is past
   // its days, which the API does by hand too, sandbox removal and the weekly
-  // status drafts, with the weekly update workflow's: none of them is among
+  // status drafts, with the weekly update workflow's, and the look that runs
+  // scheduled automation rules: none of them is among
   // these handlers, and they stay named here as well.
   // Read at each claim: mail, push and the rest are added below.
   ownKinds: true,
@@ -109,6 +111,7 @@ const runner = new Runner({
     AUTO_CLOSE_JOB,
     AUTO_CYCLES_JOB,
     AUTOMATION_JOB,
+    AUTOMATION_SCHEDULE_JOB,
     WORKSPACE_EXPORT_JOB,
     REPEATS_JOB,
     SANDBOX_JOB,

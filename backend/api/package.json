@@ -13,6 +13,8 @@
     "./ics": "./src/calendar/ics.ts",
     "./automation": "./src/automation/evaluate.ts",
     "./automation-runner": "./src/automation/runner.ts",
+    "./automation-schedule": "./src/automation/schedule.ts",
+    "./automation-incoming": "./src/automation/incoming.ts",
     "./export-job": "./src/exports/job.ts",
     "./imports-csv": "./src/imports/csv.ts",
     "./imports-model": "./src/imports/model.ts",

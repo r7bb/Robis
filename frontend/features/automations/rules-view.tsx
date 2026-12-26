@@ -9,17 +9,24 @@ import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { carriedRule } from '../sandbox/carried-rule.ts';
 import { useInSandbox } from '../sandbox/use-in-sandbox.ts';
-import { actionOf, conditionsOf, type Draft, draftOf, START } from './rule-draft.ts';
-import { type Member, QUIET, RuleForm } from './rule-form.tsx';
+import { HookAddress, HookControls } from './hook-address.tsx';
+import { START } from './rule-draft.ts';
+import { type Editor, editorFromDraft, editorOf, ruleBodyOf } from './rule-editor.ts';
+import { type Member, RuleForm } from './rule-form.tsx';
 import { type Rule, ruleSentence, runsLine } from './rule-model.ts';
 import { RuleRuns } from './rule-runs.tsx';
+import { QUIET } from './rule-styles.ts';
 
 /**
  * The rules page (B9), for administrators: every rule as one sentence,
  * with a month of what it did, a way to change it, a switch and a delete;
- * and a form for a new one with one condition and one action, which covers
- * most rules, and a way to try it on the last two weeks before adding it.
+ * and a form for a new one: set off by a change, a schedule or an incoming
+ * webhook, with a condition, its actions and branches, and a way to try it
+ * before adding it. An incoming webhook's address is shown once, when made.
  */
+
+/** A webhook address just made, shown once on its rule. */
+type Fresh = { ruleId: string; token: string } | null;
 
 const KEY = (workspaceId: string) => ['automations', workspaceId] as const;
 
@@ -35,14 +42,6 @@ function useNames(workspaceId: string) {
     nameOf: (id: string) => list.find((m) => m.userId === id)?.name ?? t('rule.someone'),
   };
 }
-
-/** A draft as the body of a rule, new or changed. */
-const ruleBody = (draft: Draft) => ({
-  name: draft.name,
-  trigger: draft.trigger,
-  conditions: conditionsOf(draft),
-  action: actionOf(draft),
-});
 
 function RuleSummary({ rule, nameOf }: { rule: Rule; nameOf: (id: string) => string }) {
   const { t, locale } = useT();
@@ -66,25 +65,28 @@ function RuleSummary({ rule, nameOf }: { rule: Rule; nameOf: (id: string) => str
 function EditRule({
   workspaceId,
   rule,
-  draft,
+  editor,
   members,
   onDone,
+  onToken,
 }: {
   workspaceId: string;
   rule: Rule;
-  draft: Draft;
+  editor: Editor;
   members: Member[];
   onDone: () => void;
+  onToken: (fresh: Fresh) => void;
 }) {
   const { t } = useT();
   const client = useQueryClient();
   const save = useMutation({
-    mutationFn: (next: Draft) =>
+    mutationFn: (next: Editor) =>
       call(contracts['automations.update'], {
         params: { workspaceId, ruleId: rule.id },
-        body: ruleBody(next),
+        body: ruleBodyOf(next),
       }),
-    onSuccess: async () => {
+    onSuccess: async ({ webhookToken }) => {
+      if (webhookToken) onToken({ ruleId: rule.id, token: webhookToken });
       await client.invalidateQueries({ queryKey: KEY(workspaceId) });
       onDone();
     },
@@ -93,7 +95,7 @@ function EditRule({
     <RuleForm
       workspaceId={workspaceId}
       members={members}
-      initial={draft}
+      initial={editor}
       id={`edit-rule-${rule.id}`}
       heading={t('rules.change', { name: rule.name })}
       saveLabel={t('rules.save')}
@@ -114,11 +116,15 @@ function RuleRow({
   rule,
   nameOf,
   members,
+  fresh,
+  setFresh,
 }: {
   workspaceId: string;
   rule: Rule;
   nameOf: (id: string) => string;
   members: Member[];
+  fresh: Fresh;
+  setFresh: (fresh: Fresh) => void;
 }) {
   const { t } = useT();
   const client = useQueryClient();
@@ -141,16 +147,17 @@ function RuleRow({
   const sandbox = useInSandbox();
   const failed = toggle.error ?? remove.error;
   // Only a rule the form can say in full is offered for changing.
-  const draft = sandbox ? null : draftOf(rule);
-  if (editing && draft) {
+  const editor = sandbox ? null : editorOf(rule);
+  if (editing && editor) {
     return (
       <li>
         <EditRule
           workspaceId={workspaceId}
           rule={rule}
-          draft={draft}
+          editor={editor}
           members={members}
           onDone={() => setEditing(false)}
+          onToken={setFresh}
         />
       </li>
     );
@@ -171,7 +178,7 @@ function RuleRow({
           >
             {t('rules.whatItDid')}
           </button>
-          {draft ? (
+          {editor ? (
             <button type="button" className={QUIET} onClick={() => setEditing(true)}>
               {t('rules.edit')}
             </button>
@@ -201,16 +208,41 @@ function RuleRow({
           {failed.message}
         </p>
       ) : null}
+      {rule.trigger === 'webhook.received' && !sandbox ? (
+        <HookControls
+          workspaceId={workspaceId}
+          ruleId={rule.id}
+          on={rule.webhookOn}
+          onToken={(token) => setFresh({ ruleId: rule.id, token })}
+          onChanged={refresh}
+        />
+      ) : null}
+      {fresh?.ruleId === rule.id ? (
+        <HookAddress ruleId={rule.id} token={fresh.token} onDone={() => setFresh(null)} />
+      ) : null}
       {open ? (
         <div id={`rule-runs-${rule.id}`} className="mt-3 border-t border-line pt-2">
-          <RuleRuns workspaceId={workspaceId} ruleId={rule.id} />
+          <RuleRuns
+            workspaceId={workspaceId}
+            ruleId={rule.id}
+            trigger={rule.trigger}
+            branches={rule.branches}
+          />
         </div>
       ) : null}
     </li>
   );
 }
 
-function NewRule({ workspaceId, members }: { workspaceId: string; members: Member[] }) {
+function NewRule({
+  workspaceId,
+  members,
+  onToken,
+}: {
+  workspaceId: string;
+  members: Member[];
+  onToken: (fresh: Fresh) => void;
+}) {
   const { t } = useT();
   const client = useQueryClient();
   const router = useRouter();
@@ -219,10 +251,10 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
   // A rule made on the landing and carried into this sandbox fills the form once.
   const [carried, setCarried] = useState(() => carriedRule(search.toString()));
   const create = useMutation({
-    mutationFn: (draft: Draft) =>
+    mutationFn: (editor: Editor) =>
       call(contracts['automations.create'], {
         params: { workspaceId },
-        body: { ...ruleBody(draft), enabled: true },
+        body: { ...ruleBodyOf(editor), enabled: true },
       }),
   });
   return (
@@ -230,16 +262,17 @@ function NewRule({ workspaceId, members }: { workspaceId: string; members: Membe
       key={carried ? 'carried' : 'new'}
       workspaceId={workspaceId}
       members={members}
-      initial={carried ?? START}
+      initial={editorFromDraft(carried ?? START)}
       id="new-rule"
       heading={carried ? t('rules.newCarried') : t('rules.new')}
       saveLabel={t('rules.add')}
       saving={create.isPending}
       error={create.error}
-      onSave={(draft, done) =>
-        create.mutate(draft, {
-          onSuccess: () => {
+      onSave={(editor, done) =>
+        create.mutate(editor, {
+          onSuccess: ({ rule, webhookToken }) => {
             done();
+            if (webhookToken) onToken({ ruleId: rule.id, token: webhookToken });
             if (carried) {
               setCarried(null);
               router.replace(pathname);
@@ -258,6 +291,7 @@ export function RulesView({ workspaceId }: { workspaceId: string }) {
     queryFn: () => call(contracts['automations.list'], { params: { workspaceId } }),
   });
   const { list, nameOf } = useNames(workspaceId);
+  const [fresh, setFresh] = useState<Fresh>(null);
   const { t } = useT();
   return (
     <div className="space-y-5">
@@ -276,12 +310,15 @@ export function RulesView({ workspaceId }: { workspaceId: string }) {
               rule={rule}
               nameOf={nameOf}
               members={list}
+              fresh={fresh}
+              setFresh={setFresh}
             />
           ))}
         </ul>
       )}
-      <NewRule workspaceId={workspaceId} members={list} />
+      <NewRule workspaceId={workspaceId} members={list} onToken={setFresh} />
       <p className="max-w-[65ch] text-xs leading-relaxed text-faint">{t('rules.note')}</p>
+      <p className="max-w-[65ch] text-xs leading-relaxed text-faint">{t('rules.noteMore')}</p>
     </div>
   );
 }

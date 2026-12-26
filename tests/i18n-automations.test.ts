@@ -65,6 +65,10 @@ describe('a rule in English reads as it always did', () => {
       'an issue is filed',
       'an issue changes status',
       'a label is added to an issue',
+      'a customer asks for an issue',
+      'a document is renamed or moved',
+      'a set time comes round (a schedule)',
+      'a webhook arrives',
     ]);
   });
 

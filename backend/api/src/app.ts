@@ -50,6 +50,7 @@ import { attachmentRoutes } from './routes/attachments.ts';
 import { auditRoutes } from './routes/audit.ts';
 import { authRoutes } from './routes/auth.ts';
 import { authRecoveryRoutes } from './routes/auth-recovery.ts';
+import { automationHookRoutes } from './routes/automation-hooks.ts';
 import { automationRoutes } from './routes/automations.ts';
 import { avatarRoutes } from './routes/avatars.ts';
 import { boardDependencyRoutes } from './routes/board-dependencies.ts';
@@ -553,6 +554,7 @@ export function buildApp({
   app.register(calendarImportRoutes, { db });
   app.register(weekRoutes, { db });
   app.register(automationRoutes, { db });
+  app.register(automationHookRoutes, { db });
   app.register(exportRoutes, { db, storage });
   app.register(importRoutes, { db });
   app.register(webhookRoutes, { db });

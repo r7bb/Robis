@@ -1,4 +1,11 @@
-import type { AutomationAction, AutomationCondition, contracts, ResponseOf } from '@robis/shared';
+import type {
+  AutomationAction,
+  AutomationBranch,
+  AutomationCondition,
+  contracts,
+  ResponseOf,
+} from '@robis/shared';
+import { dateFormat } from '../../lib/i18n/format.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { en, type MessageKey } from '../../lib/i18n/messages/en.ts';
 import { translate, translatePlural } from '../../lib/i18n/translate.ts';
@@ -16,6 +23,10 @@ const TRIGGER_KEYS: Record<Rule['trigger'], MessageKey> = {
   'issue.created': 'rule.trigger.created',
   'issue.status_changed': 'rule.trigger.statusChanged',
   'issue.label_added': 'rule.trigger.labelAdded',
+  'issue.customer_request_added': 'rule.trigger.customerRequest',
+  'document.changed': 'rule.trigger.document',
+  schedule: 'rule.trigger.schedule',
+  'webhook.received': 'rule.trigger.webhook',
 };
 
 /** The triggers in the order the form offers them. */
@@ -32,6 +43,7 @@ const FIELD_KEYS: Record<AutomationCondition['field'], MessageKey> = {
   assignee: 'rule.field.assignee',
   label: 'rule.field.label',
   title: 'rule.field.title',
+  payload: 'rule.field.payload',
 };
 
 const OP_KEYS: Record<AutomationCondition['op'], MessageKey> = {
@@ -64,10 +76,10 @@ function conditionLabel(
       ? condition.value === 'nobody'
         ? translate(locale, 'rule.nobody')
         : nameOf(condition.value)
-      : condition.field === 'label' || condition.field === 'title'
+      : condition.field === 'label' || condition.field === 'title' || condition.field === 'payload'
         ? `“${condition.value}”`
         : valueWords(condition.field, condition.value, locale);
-  const field = translate(locale, FIELD_KEYS[condition.field]);
+  const field = translate(locale, FIELD_KEYS[condition.field], { path: condition.path ?? '' });
   return `${field} ${translate(locale, OP_KEYS[condition.op])} ${value}`;
 }
 
@@ -99,24 +111,113 @@ export function actionLabel(
       return say('rule.action.post');
     case 'webhook':
       return say('rule.action.webhook', { host: new URL(action.url).host });
+    case 'file_issue':
+      return say('rule.action.fileIssue');
+    case 'comment_by_key':
+      return say('rule.action.commentByKey');
+    case 'move_matching':
+      return say('rule.action.moveMatching', {
+        status: valueWords('status', action.status, locale),
+      });
   }
 }
 
-/** The whole rule as one sentence. */
-export function ruleSentence(
-  rule: Pick<Rule, 'trigger' | 'conditions' | 'action'>,
+/** Several actions, in words: "file an issue on a board and post in a channel". */
+function actionsLabel(
+  actions: readonly AutomationAction[],
   nameOf: (id: string) => string,
-  locale: Locale = 'en',
+  locale: Locale,
 ): string {
+  return actions
+    .map((action) => actionLabel(action, nameOf, locale))
+    .join(` ${translate(locale, 'rule.and')} `);
+}
+
+function conditionsLabel(
+  conditions: readonly AutomationCondition[],
+  nameOf: (id: string) => string,
+  locale: Locale,
+): string {
+  return conditions
+    .map((condition) => conditionLabel(condition, nameOf, locale))
+    .join(` ${translate(locale, 'rule.and')} `);
+}
+
+/** A schedule as a rule is set, without its zone. */
+export type ScheduleWords = {
+  every: 'day' | 'weekday' | 'week' | 'hours';
+  time: string;
+  weekday: number;
+  hours: number;
+  timeZone: string;
+};
+
+/** A weekday's name in the reader's language, 0 for Sunday. */
+export function weekdayName(weekday: number, locale: Locale = 'en'): string {
+  // 1 January 2023 was a Sunday.
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2023, 0, 1 + weekday)),
+  );
+}
+
+/** When a scheduled rule runs, in words: "Every weekday at 09:00 (Europe/London)". */
+export function scheduleLabel(schedule: ScheduleWords, locale: Locale = 'en'): string {
+  const zone = ` (${schedule.timeZone})`;
+  switch (schedule.every) {
+    case 'hours':
+      return `${translatePlural(locale, 'rule.schedule.hours', schedule.hours)}${zone}`;
+    case 'week':
+      return `${translate(locale, 'rule.schedule.week', {
+        weekday: weekdayName(schedule.weekday, locale),
+        time: schedule.time,
+      })}${zone}`;
+    case 'weekday':
+      return `${translate(locale, 'rule.schedule.weekday', { time: schedule.time })}${zone}`;
+    default:
+      return `${translate(locale, 'rule.schedule.day', { time: schedule.time })}${zone}`;
+  }
+}
+
+/** What `ruleSentence` reads; a rule from before branches has none of the extras. */
+export type SentenceRule = Pick<Rule, 'trigger' | 'conditions' | 'action'> & {
+  moreActions?: readonly AutomationAction[];
+  branches?: readonly AutomationBranch[];
+  schedule?: ScheduleWords | null;
+};
+
+/** The rule's own part: when, if, then. */
+function headSentence(rule: SentenceRule, nameOf: (id: string) => string, locale: Locale) {
+  const action = actionsLabel([rule.action, ...(rule.moreActions ?? [])], nameOf, locale);
+  if (rule.trigger === 'schedule' && rule.schedule) {
+    return translate(locale, 'rule.sentenceSchedule', {
+      schedule: scheduleLabel(rule.schedule, locale),
+      action,
+    });
+  }
   const trigger = triggerLabel(rule.trigger, locale);
-  const action = actionLabel(rule.action, nameOf, locale);
   if (rule.conditions.length === 0) {
     return translate(locale, 'rule.sentence', { trigger, action });
   }
-  const conditions = rule.conditions
-    .map((condition) => conditionLabel(condition, nameOf, locale))
-    .join(` ${translate(locale, 'rule.and')} `);
+  const conditions = conditionsLabel(rule.conditions, nameOf, locale);
   return translate(locale, 'rule.sentenceIf', { trigger, conditions, action });
+}
+
+/** The whole rule as one sentence, then a sentence for each branch. */
+export function ruleSentence(
+  rule: SentenceRule,
+  nameOf: (id: string) => string,
+  locale: Locale = 'en',
+): string {
+  const branches = (rule.branches ?? []).map((branch) => {
+    const actions = actionsLabel(branch.actions, nameOf, locale);
+    return branch.conditions.length === 0
+      ? translate(locale, 'rule.otherwise', { action: actions })
+      : translate(locale, 'rule.otherwiseIf', {
+          conditions: conditionsLabel(branch.conditions, nameOf, locale),
+          action: actions,
+        });
+  });
+  return [headSentence(rule, nameOf, locale), ...branches].join(' ');
 }
 
 /** A month of what the rule did, in words; null when it has not run. */
@@ -137,7 +238,10 @@ export function runsLine(runs: Rule['runs'], locale: Locale = 'en'): string | nu
 export type RulePreview = ResponseOf<(typeof contracts)['automations.preview']>;
 
 /** What trying a rule found, in one or two sentences. */
-export function previewLine(preview: RulePreview, locale: Locale = 'en'): string {
+export function previewLine(
+  preview: Pick<RulePreview, 'days' | 'seen' | 'matched' | 'partial'>,
+  locale: Locale = 'en',
+): string {
   const days = String(preview.days);
   const partial = preview.partial ? ` ${translate(locale, 'rule.preview.partial')}` : '';
   if (preview.seen === 0) return translate(locale, 'rule.preview.nothing', { days });
@@ -164,9 +268,105 @@ export function runLabel(outcome: RuleRun['outcome'], locale: Locale = 'en'): st
   return translate(locale, RUN_KEYS[outcome]);
 }
 
+/**
+ * Which actions a run took, when it was not the rule's own: "Branch 2", or
+ * "Otherwise" for a last branch with no conditions. Null for the rule's own.
+ */
+export function branchHint(
+  branch: number | null,
+  branches: readonly AutomationBranch[],
+  locale: Locale = 'en',
+): string | null {
+  if (branch === null || branch === 0) return null;
+  const chosen = branches[branch - 1];
+  if (chosen && chosen.conditions.length === 0) return translate(locale, 'ruleRuns.otherwise');
+  return translate(locale, 'ruleRuns.branch', { n: String(branch) });
+}
+
+/** What a run with no issue to show was about. */
+export function runSubject(
+  run: Pick<RuleRun, 'source' | 'issue'>,
+  trigger: Rule['trigger'],
+  locale: Locale = 'en',
+): string | null {
+  if (run.issue) return null;
+  if (run.source === 'schedule') return translate(locale, 'ruleRuns.onSchedule');
+  if (run.source === 'webhook') return translate(locale, 'ruleRuns.fromWebhook');
+  if (trigger === 'document.changed') return translate(locale, 'ruleRuns.aDocument');
+  return translate(locale, 'ruleRuns.removedIssue');
+}
+
 /** Runs worth reading first: what it did and what went wrong, before what it passed over. */
 export function runsWorthShowing(runs: readonly RuleRun[], showAll: boolean): RuleRun[] {
   return showAll
     ? [...runs]
     : runs.filter((run) => run.outcome !== 'unmatched' && run.outcome !== 'own_change');
+}
+
+export type PreviewStep = RulePreview['steps'][number];
+
+/** Which actions trying a sample or the next run would take, in words. */
+export function branchRunLine(branch: number | null, locale: Locale = 'en'): string {
+  if (branch === null) return translate(locale, 'tryRule.nothingRuns');
+  if (branch === 0) return translate(locale, 'tryRule.ownActions');
+  return translate(locale, 'tryRule.branchRuns', { n: String(branch) });
+}
+
+/**
+ * What one action would do, tried. `action` is the action the step is
+ * for, when known, to say the others in the rule's own words.
+ */
+export function stepLine(
+  step: PreviewStep,
+  action: AutomationAction | undefined,
+  nameOf: (id: string) => string,
+  locale: Locale = 'en',
+): string {
+  const say = (key: MessageKey, vars?: Record<string, string>) => translate(locale, key, vars);
+  switch (step.kind) {
+    case 'file_issue':
+      return step.ok && step.text
+        ? say('tryRule.step.file', { title: step.text })
+        : say('tryRule.step.noTitle');
+    case 'comment_by_key':
+      return step.ok && step.text
+        ? say('tryRule.step.comment', { key: step.text })
+        : say('tryRule.step.noIssue');
+    case 'move_matching':
+      return translatePlural(locale, 'tryRule.step.move', step.count ?? 0);
+    case 'post_to_channel':
+      return step.ok && step.text
+        ? say('tryRule.step.post', { room: step.text })
+        : say('tryRule.step.noRoom');
+    default:
+      if (!step.ok) return say('tryRule.step.fails');
+      return action
+        ? say('tryRule.step.would', { action: actionLabel(action, nameOf, locale) })
+        : say('tryRule.step.fine');
+  }
+}
+
+/**
+ * A scheduled run's moment on the rule's own clock, in the reader's
+ * format: "Mon 28 Dec, 09:00". A zone the browser does not know reads in UTC.
+ */
+export function nextRunLine(at: string | Date, timeZone: string): string {
+  const options = {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  } as const;
+  try {
+    return dateFormat({ ...options, timeZone }).format(new Date(at));
+  } catch {
+    return dateFormat({ ...options, timeZone: 'UTC' }).format(new Date(at));
+  }
+}
+
+/** A line to try an incoming webhook from a terminal. */
+export function hookCurl(url: string): string {
+  return `curl -X POST '${url}' -H 'content-type: application/json' -d '{"title":"Printer on fire"}'`;
 }

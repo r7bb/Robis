@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Automations can run on a schedule, from a webhook, and with branches.**
+  An automation can now run every day, weekday or week at a time, or every
+  few hours, or when another tool posts to its own webhook address, and a
+  rule can say if this, else if that, otherwise something else.
 - **Boards can have their own fields.** A board can now keep fields of its
   own on every issue, such as a customer tier, a sprint goal, a reviewer or
   a link to a design.
 - **A board can ask for approval before work counts as done.** An admin can
   set a board to ask for approval: work moved to Done waits in In review
   until an approver approves it or sends it back with a reason.
-- **Hill charts for a board’s milestones.** A board can now show its
-  milestones as dots on a hill: uphill while the work is still being figured
-  out, downhill once it is being made, with where each dot was a week ago.
 
 <!-- latest:end -->
 

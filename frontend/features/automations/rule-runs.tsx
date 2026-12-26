@@ -1,5 +1,6 @@
 'use client';
 
+import type { AutomationBranch } from '@robis/shared';
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -8,17 +9,28 @@ import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 import { ago } from '../../lib/time.ts';
-import { type RuleRun, runLabel, runsWorthShowing } from './rule-model.ts';
+import {
+  branchHint,
+  type Rule,
+  type RuleRun,
+  runLabel,
+  runSubject,
+  runsWorthShowing,
+} from './rule-model.ts';
 
 /**
  * What a rule did lately: its last runs, newest first, each with the issue
- * it was about and any note (a chain stopped, an action that failed). The
+ * it was about or filed (or that the clock or a webhook set it off), which
+ * branch ran, and any note (a chain stopped, an action that failed). The
  * changes it passed over are hidden until asked for, so the rest stand out.
  */
 
-function RunRow({ workspaceId, run }: { workspaceId: string; run: RuleRun }) {
-  const { t, locale } = useT();
+type Shape = { trigger: Rule['trigger']; branches: readonly AutomationBranch[] };
+
+function RunRow({ workspaceId, run, shape }: { workspaceId: string; run: RuleRun; shape: Shape }) {
+  const { locale } = useT();
   const tone = run.outcome === 'failed' ? 'text-danger-soft' : 'text-muted';
+  const hint = branchHint(run.branch, shape.branches, locale);
   return (
     <li className="py-1.5">
       <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
@@ -34,8 +46,9 @@ function RunRow({ workspaceId, run }: { workspaceId: string; run: RuleRun }) {
             <span className="text-content">{run.issue.title}</span>
           </span>
         ) : (
-          <span className="text-faint">{t('ruleRuns.removedIssue')}</span>
+          <span className="text-faint">{runSubject(run, shape.trigger, locale)}</span>
         )}
+        {hint ? <span className="text-faint">{hint}</span> : null}
         <time dateTime={new Date(run.at).toISOString()} className="text-faint">
           {ago(run.at)}
         </time>
@@ -47,7 +60,15 @@ function RunRow({ workspaceId, run }: { workspaceId: string; run: RuleRun }) {
   );
 }
 
-export function RuleRuns({ workspaceId, ruleId }: { workspaceId: string; ruleId: string }) {
+export function RuleRuns({
+  workspaceId,
+  ruleId,
+  trigger,
+  branches,
+}: {
+  workspaceId: string;
+  ruleId: string;
+} & Shape) {
   const [showAll, setShowAll] = useState(false);
   const { t, plural } = useT();
   const runs = useQuery({
@@ -74,7 +95,12 @@ export function RuleRuns({ workspaceId, ruleId }: { workspaceId: string; ruleId:
       ) : (
         <ul className="divide-y divide-line">
           {shown.map((run) => (
-            <RunRow key={`${run.eventId}:${run.at}`} workspaceId={workspaceId} run={run} />
+            <RunRow
+              key={run.id}
+              workspaceId={workspaceId}
+              run={run}
+              shape={{ trigger, branches }}
+            />
           ))}
         </ul>
       )}
