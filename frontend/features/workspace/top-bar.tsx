@@ -10,6 +10,7 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { DemoBadge } from '../../components/ui/primitives.tsx';
 import type { Me } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { may } from '../../lib/permissions.ts';
 import { PushPausedMark } from '../account/push-paused-mark.tsx';
 import { openCapture } from '../capture/capture.ts';
@@ -56,6 +57,7 @@ export function TopBar({
   const { projectId } = useParams<{ projectId?: string }>();
   // A screen's big title, scrolled out of sight, takes the name's place on a phone.
   const title = useCollapsedTitle();
+  const { t } = useT();
   return (
     /*
      * Three columns with equal outer tracks, so the search box sits on the
@@ -74,7 +76,7 @@ export function TopBar({
       {/* Every cell is placed explicitly. Left to auto-placement, the search
           box (the one item with a fixed row) claims the first column. */}
       <nav
-        aria-label="Breadcrumb"
+        aria-label={t('top.breadcrumb')}
         className="crumb-bar col-start-1 row-start-1 flex min-w-0 items-center gap-2 text-sm"
       >
         {/* On a phone the word "Workspaces" left the workspace's own name
@@ -89,7 +91,7 @@ export function TopBar({
           {/* The same word for everyone: hidden visually on a phone, still
               read aloud, so speech and screen-reader users hear the label a
               sighted user sees from `sm` up. */}
-          <span className="sr-only lg:not-sr-only">Workspaces</span>
+          <span className="sr-only lg:not-sr-only">{t('top.workspaces')}</span>
         </Link>
         <span aria-hidden="true" className="hidden text-faint lg:inline">
           /
@@ -103,8 +105,8 @@ export function TopBar({
           aria-controls="workspace-menu"
           aria-label={
             title
-              ? `${title}, in ${workspaceName}: open the menu`
-              : `${workspaceName}: open the menu`
+              ? t('top.openMenuIn', { title, name: workspaceName })
+              : t('top.openMenu', { name: workspaceName })
           }
           onClick={onOpenMenu}
           className="flex min-h-11 min-w-0 items-center gap-1 rounded-md font-semibold text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden"
@@ -151,12 +153,12 @@ export function TopBar({
           onClick={onToggleFocus}
           aria-pressed={focusOn}
           aria-keyshortcuts={'\\'}
-          title={focusOn ? 'Leave focus mode (\\)' : 'Focus mode: hide the side panels (\\)'}
+          title={focusOn ? t('top.focusOff') : t('top.focusOn')}
           className={`hidden items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:inline-flex ${
             focusOn ? 'bg-accent/15 text-content' : 'text-muted hover:bg-raised hover:text-content'
           }`}
         >
-          Focus
+          {t('top.focus')}
           {/* The keycap is seen, not read: aria-keyshortcuts names the key, so the
               button is called "Focus", which is the word on it. */}
           <span aria-hidden="true" className="inline-flex">
@@ -168,25 +170,25 @@ export function TopBar({
             type="button"
             data-chat-toggle
             onClick={onToggleChat}
-            title="Show chat (Ctrl `)"
+            title={t('top.showChat')}
             aria-keyshortcuts="Control+`"
             className="hidden rounded-md px-2 py-1 text-xs md:block text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Chat
+            {t('nav.chat')}
           </button>
         )}
         {may(role, 'newIssue') ? (
           <button
             type="button"
             onClick={() => openCapture(projectId ?? null)}
-            title="New issue (C)"
+            title={t('top.newIssue')}
             aria-keyshortcuts="C"
             className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-card transition-[color,background-color,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-raised md:px-2.5 md:text-xs md:font-medium md:text-content md:hover:border-muted/50 md:motion-safe:active:scale-[0.98]"
           >
             {/* A plus on a phone, at the top, as work apps now put Create. */}
             <PlusIcon size={20} weight="bold" aria-hidden="true" className="md:hidden" />
             {/* Read aloud everywhere, seen from md up: the name always holds the visible word. */}
-            <span className="sr-only md:not-sr-only">New</span>
+            <span className="sr-only md:not-sr-only">{t('top.new')}</span>
             <span aria-hidden="true" className="hidden md:inline">
               <Kbd>C</Kbd>
             </span>
@@ -199,8 +201,8 @@ export function TopBar({
         <Link
           href="/account"
           className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-          aria-label="Your account"
-          title={userName ?? 'Your account'}
+          aria-label={t('top.account')}
+          title={userName ?? t('top.account')}
         >
           <Avatar name={userName ?? '?'} seed={userId ?? undefined} avatar={userAvatar} size="sm" />
         </Link>

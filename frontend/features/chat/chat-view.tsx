@@ -4,6 +4,7 @@ import type { AnswerReminderChoice, Avatar as AvatarRef } from '@robis/shared';
 import { can, type Role } from '@robis/shared';
 import { useCallback, useMemo, useState } from 'react';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useOnline } from '../../lib/use-online.ts';
 import { Summarise } from '../assist/summarise.tsx';
@@ -42,11 +43,11 @@ function onItsWay(
 }
 
 /** Turn a thrown value into something worth showing a person; else what else went wrong. */
-function messageFor(error: unknown, otherwise: string | null = null): string | null {
+function messageFor(error: unknown, otherwise: string | null, failed: string): string | null {
   if (!error) return otherwise;
   if (error instanceof ApiError) return error.message;
 
-  return 'Could not send that message. Check your connection and try again.';
+  return failed;
 }
 
 /**
@@ -79,6 +80,7 @@ export function ChatView({
   onDraftUsed?: () => void;
 }) {
   const channelId = channel?.id ?? null;
+  const { t } = useT();
 
   const history = useMessages(workspaceId, channelId);
   const typing = useTyping(channelId);
@@ -121,7 +123,7 @@ export function ChatView({
       {history.isError ? (
         <div className="flex-1 px-4 py-6">
           <p role="alert" className="text-sm text-danger-soft">
-            Could not load this conversation.
+            {t('chat.loadFailed')}
           </p>
           {/* A dropped connection is the usual cause, so asking again is the way on. */}
           <button
@@ -130,7 +132,7 @@ export function ChatView({
             disabled={history.isFetching}
             className="mt-3 min-h-9 rounded-md border border-line bg-raised px-3 text-xs font-medium text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
           >
-            {history.isFetching ? 'Trying…' : 'Try again'}
+            {history.isFetching ? t('chat.trying') : t('chat.tryAgain')}
           </button>
         </div>
       ) : (
@@ -188,6 +190,7 @@ export function ChatView({
         error={messageFor(
           send.error ?? also.error ?? picture.error ?? schedule.error,
           remindNoAnswer.failure,
+          t('chat.sendFailed'),
         )}
         onSchedule={also.unlessSeveral((body, at) => schedule.mutateAsync({ body, at }))}
         offerNoAnswer
@@ -275,11 +278,12 @@ function RoomHeader({
   /** How many messages are loaded. */
   busy: number;
 }) {
+  const { t } = useT();
   return (
     <header className="flex items-baseline gap-3 border-b border-line px-4 py-3">
       <h2 className="truncate text-sm font-semibold text-content">
         <span className="text-faint">#</span>
-        {channel?.name ?? 'no channel'}
+        {channel?.name ?? t('chat.noRoom')}
       </h2>
 
       {channel?.topic ? <p className="truncate text-xs text-faint">{channel.topic}</p> : null}
@@ -303,7 +307,8 @@ function RoomHeader({
  * shows when nobody is.
  */
 export function TypingLine({ names }: { names: readonly string[] }) {
-  const line = typingLine(names);
+  const { locale } = useT();
+  const line = typingLine(names, locale);
   return (
     <p aria-live="polite" className="h-5 px-4 text-xs text-faint">
       {line ? (

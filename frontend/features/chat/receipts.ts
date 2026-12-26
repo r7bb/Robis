@@ -1,4 +1,6 @@
 import type { InfiniteData } from '@tanstack/react-query';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import type { ChatMessage } from './types.ts';
 
 /**
@@ -39,11 +41,13 @@ export function newestOwnId(
   return null;
 }
 
-/** "Read by Sam", "Read by Sam and Alex", "Read by 4". */
-export function readByLine(names: readonly string[]): string {
-  if (names.length === 1) return `Read by ${names[0]}`;
-  if (names.length === 2) return `Read by ${names[0]} and ${names[1]}`;
-  return `Read by ${names.length}`;
+/** "Read by Sam", "Read by Sam and Alex", "Read by 4"; in the language asked for. */
+export function readByLine(names: readonly string[], locale: Locale = 'en'): string {
+  if (names.length === 1) return translate(locale, 'chat.readBy', { names: names[0] ?? '' });
+  if (names.length === 2) {
+    return translate(locale, 'chat.readByTwo', { first: names[0] ?? '', second: names[1] ?? '' });
+  }
+  return translate(locale, 'chat.readByCount', { count: names.length });
 }
 
 /**

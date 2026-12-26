@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /** How long a sent message can still be taken back. */
 const UNDO_SEND_MS = 5000;
@@ -21,6 +22,7 @@ export function UndoSend({
   onExpire: () => void;
 }) {
   const [held, setHeld] = useState(false);
+  const { t } = useT();
   // A note replaced or gone under the pointer never hears it leave: each new one starts unheld.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `sent` changing is the signal
   useEffect(() => setHeld(false), [sent]);
@@ -49,13 +51,13 @@ export function UndoSend({
     >
       {sent ? (
         <>
-          Sent.
+          {t('chat.sent')}
           <button
             type="button"
             onClick={onUndo}
             className="min-h-9 rounded px-3 text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Undo
+            {t('chat.undo')}
           </button>
         </>
       ) : null}

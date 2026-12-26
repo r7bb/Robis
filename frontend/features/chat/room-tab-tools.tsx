@@ -5,6 +5,7 @@ import { CHANNEL_NAME_MAX_LENGTH } from '@robis/shared/limits';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
 import { InlineError } from '../../components/ui/primitives.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { listedLabelOf, type RoomTab } from './room-tabs.ts';
 
 /** The buttons after the room tabs: every room in a list, and a new room. */
@@ -23,13 +24,14 @@ export function AllRooms({
 }) {
   const [at, setAt] = useState<MenuPoint | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const { t, locale } = useT();
   return (
     <div className="flex shrink-0 items-center">
       <button
         ref={opener}
         type="button"
-        aria-label="All rooms"
-        title="All rooms"
+        aria-label={t('chat.allRooms')}
+        title={t('chat.allRooms')}
         aria-haspopup="menu"
         aria-expanded={at !== null}
         onClick={(event) => {
@@ -47,9 +49,9 @@ export function AllRooms({
       <ActionMenu
         at={at}
         opener={opener}
-        label="All rooms"
+        label={t('chat.allRooms')}
         actions={tabs.map((tab) => ({
-          label: listedLabelOf(tab),
+          label: listedLabelOf(tab, locale),
           pressed: tab.here ? true : undefined,
           run: () => onSelect(tab.id),
         }))}
@@ -74,6 +76,7 @@ export function NewRoom({
   const fieldId = useId();
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const { t } = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -103,8 +106,8 @@ export function NewRoom({
         ref={trigger}
         type="button"
         aria-expanded={open}
-        aria-label="New room"
-        title="New room"
+        aria-label={t('chat.newRoom')}
+        title={t('chat.newRoom')}
         onClick={() => setOpen((was) => !was)}
         className="grid h-7 w-7 place-items-center rounded-md text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
@@ -123,7 +126,7 @@ export function NewRoom({
           className="pop-in absolute right-0 top-full z-30 mt-1 w-60 rounded-lg border border-line bg-raised p-2 shadow-pop"
         >
           <label htmlFor={fieldId} className="mb-1 block text-xs font-medium text-muted">
-            New room
+            {t('chat.newRoom')}
           </label>
           <input
             id={fieldId}
@@ -134,7 +137,7 @@ export function NewRoom({
             maxLength={CHANNEL_NAME_MAX_LENGTH}
             name="room"
             autoComplete="off"
-            placeholder="A name, then Enter…"
+            placeholder={t('chat.newRoomPlaceholder')}
             className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
           />
           <div aria-live="polite">

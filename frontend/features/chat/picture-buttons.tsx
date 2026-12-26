@@ -2,6 +2,7 @@
 
 import { CameraIcon, ImageIcon } from '@phosphor-icons/react';
 import { useId, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { CameraCapture } from '../welcome/camera-capture.tsx';
@@ -30,6 +31,7 @@ export function PictureButtons({
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const [camera, setCamera] = useState(false);
+  const { t } = useT();
 
   function picked(files: FileList | null) {
     for (const file of files ?? []) onPicture(file);
@@ -40,7 +42,7 @@ export function PictureButtons({
       <input
         ref={fileInput}
         type="file"
-        aria-label="Choose pictures"
+        aria-label={t('composer.choosePictures')}
         accept="image/*"
         multiple
         className="sr-only"
@@ -53,7 +55,7 @@ export function PictureButtons({
       <input
         ref={cameraInput}
         type="file"
-        aria-label="Take a photo"
+        aria-label={t('chat.box.takePhoto')}
         accept="image/*"
         capture="environment"
         className="sr-only"
@@ -69,8 +71,8 @@ export function PictureButtons({
         disabled={disabled || sending}
         onClick={() => fileInput.current?.click()}
         // Names start with the word in the tooltip, so speech control can say it (C9).
-        aria-label={sending ? 'Sending a picture' : 'Photo: send a picture'}
-        title={sending ? 'Sending a picture' : 'Photo'}
+        aria-label={sending ? t('chat.box.sendingPicture') : t('chat.box.photoName')}
+        title={sending ? t('chat.box.sendingPicture') : t('composer.photo')}
       >
         <ImageIcon size={16} aria-hidden="true" />
       </button>
@@ -79,8 +81,8 @@ export function PictureButtons({
         className={ICON_BUTTON}
         disabled={disabled || sending}
         onClick={() => (coarse ? cameraInput.current?.click() : setCamera(true))}
-        aria-label="Camera: take a photo"
-        title="Camera"
+        aria-label={t('chat.box.cameraName')}
+        title={t('chat.box.camera')}
       >
         <CameraIcon size={16} aria-hidden="true" />
       </button>
@@ -107,6 +109,7 @@ function CameraDialog({
 }) {
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
+  const { t } = useT();
 
   return (
     <dialog
@@ -116,14 +119,14 @@ function CameraDialog({
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
         <h2 id={titleId} className="text-sm font-semibold">
-          Take a photo
+          {t('chat.box.takePhoto')}
         </h2>
         <button
           type="button"
           onClick={leave}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Close
+          {t('chat.close')}
         </button>
       </div>
       <div className="p-5">

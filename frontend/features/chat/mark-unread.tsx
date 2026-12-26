@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { ChatMessage } from './types.ts';
 
 type MarkUnread = {
@@ -22,16 +23,17 @@ export const MarkUnreadProvider = MarkUnreadContext.Provider;
  */
 export function MarkUnreadButton({ message }: { message: ChatMessage }) {
   const context = useContext(MarkUnreadContext);
+  const { t } = useT();
   if (!context || message.authorId === context.me) return null;
   return (
     <button
       type="button"
       onClick={() => context.markUnreadFrom(message)}
-      title="Come back to this: it and what follows count as unread"
-      aria-label={`Mark unread from ${message.authorName}’s message`}
+      title={t('chat.markUnreadTip')}
+      aria-label={t('chat.markUnreadFrom', { name: message.authorName })}
       className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      Mark unread
+      {t('chat.markUnread')}
     </button>
   );
 }

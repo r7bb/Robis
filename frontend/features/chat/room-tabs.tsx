@@ -14,6 +14,8 @@ import {
 import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
 import { call } from '../../lib/api.ts';
 import { formatClock } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { edgeFade } from '../../lib/scroll-edges.ts';
@@ -71,6 +73,7 @@ export function RoomTabs({
   heldByKeys?: readonly string[] | null;
 }) {
   const { pinned, toggle } = usePinnedRooms(workspaceId);
+  const { t, locale } = useT();
   const strip = useRef<HTMLUListElement>(null);
   const [held, setHeld] = useState<readonly string[] | null>(null);
   const [menu, setMenu] = useState<{ at: MenuPoint; id: string } | null>(null);
@@ -78,7 +81,7 @@ export function RoomTabs({
   const waitToPeek = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drafts = useKeptDraftBoxes(rooms.map((room) => chatDraftBox(room.id)));
 
-  const ordered = tabOrder(roomTabs(rooms, unread, muted, openId, pinned), pinned);
+  const ordered = tabOrder(roomTabs(rooms, unread, muted, openId, pinned, locale), pinned);
   const tabs = heldOrder(ordered, held ?? heldByKeys);
   const hold = () => setHeld((was) => was ?? ordered.map((tab) => tab.id));
   const letGo = (event: { currentTarget: HTMLElement; relatedTarget: EventTarget | null }) => {
@@ -111,7 +114,7 @@ export function RoomTabs({
 
   const menuTab = tabs.find((tab) => tab.id === menu?.id);
   const choices = menuTab
-    ? tabMenuChoices(menuTab, { onSelect, onMarkRead, onMute, onPin: toggle, linkOf })
+    ? tabMenuChoices(menuTab, { onSelect, onMarkRead, onMute, onPin: toggle, linkOf }, locale)
     : [];
 
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, tab: RoomTab) => {
@@ -130,7 +133,7 @@ export function RoomTabs({
 
   return (
     <nav
-      aria-label="Rooms"
+      aria-label={t('chat.rooms')}
       onPointerEnter={hold}
       onPointerLeave={letGo}
       onFocus={hold}
@@ -189,7 +192,7 @@ export function RoomTabs({
       <ActionMenu
         at={menu?.at ?? null}
         actions={choices}
-        label="Room actions"
+        label={t('chat.roomActions')}
         onClose={() => setMenu(null)}
       />
     </nav>
@@ -206,18 +209,25 @@ export function tabMenuChoices(
     onPin: (channelId: string) => void;
     linkOf: (channelId: string) => string;
   },
+  locale: Locale = 'en',
 ) {
-  return roomChoices(tab, {
-    open: () => acts.onSelect(tab.id),
-    markRead: () => acts.onMarkRead([tab.id]),
-    mute: (on) => acts.onMute(tab.id, on),
-    pin: tab.name === HOME_ROOM ? null : () => acts.onPin(tab.id),
-    copyLink:
-      typeof navigator !== 'undefined' && navigator.clipboard
-        ? () =>
-            navigator.clipboard.writeText(new URL(acts.linkOf(tab.id), window.location.origin).href)
-        : null,
-  });
+  return roomChoices(
+    tab,
+    {
+      open: () => acts.onSelect(tab.id),
+      markRead: () => acts.onMarkRead([tab.id]),
+      mute: (on) => acts.onMute(tab.id, on),
+      pin: tab.name === HOME_ROOM ? null : () => acts.onPin(tab.id),
+      copyLink:
+        typeof navigator !== 'undefined' && navigator.clipboard
+          ? () =>
+              navigator.clipboard.writeText(
+                new URL(acts.linkOf(tab.id), window.location.origin).href,
+              )
+          : null,
+    },
+    locale,
+  );
 }
 
 /** Where Left, Right, Home and End move the focus along the tabs; null for other keys. */
@@ -279,9 +289,9 @@ export function Badge({ tab }: { tab: RoomTab }) {
 }
 
 /** What a screen reader hears after a tab's name: its state, as the marks and colour show it. */
-function heardAfterName(tab: RoomTab, drafted: boolean) {
+function heardAfterName(tab: RoomTab, drafted: boolean, draft: string) {
   const rest = tab.label.slice(`#${tab.name}`.length);
-  return drafted ? `${rest}, draft` : rest;
+  return drafted ? `${rest}, ${draft}` : rest;
 }
 
 function TabButton({
@@ -303,6 +313,7 @@ function TabButton({
   onFocusTab: (element: HTMLElement) => void;
   onAway: () => void;
 }) {
+  const { t } = useT();
   // Colour is for news alone; the open room is told by its ink and the bar under it.
   const ink =
     tab.waiting > 0
@@ -333,7 +344,7 @@ function TabButton({
       <span className={tab.waiting > 0 ? 'opacity-70' : 'text-faint'}>#</span>
       {tab.name}
       {/* The name is read from the words shown; what the colour and marks say follows, unseen. */}
-      <span className="sr-only">{heardAfterName(tab, drafted)}</span>
+      <span className="sr-only">{heardAfterName(tab, drafted, t('chat.tab.draft'))}</span>
       {drafted ? (
         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent-soft" />
       ) : null}
@@ -366,7 +377,8 @@ function RoomPreview({ workspaceId, peek }: { workspaceId: string; peek: Peek })
   const latest = useLatestMessage(workspaceId, peek.tab.id);
   const last = latest.data?.messages[0] ?? null;
   const myId = useMyId();
-  const facts = peek.drafted ? [...peek.tab.facts, 'Draft'] : peek.tab.facts;
+  const { t, locale } = useT();
+  const facts = peek.drafted ? [...peek.tab.facts, t('chat.fact.draft')] : peek.tab.facts;
   const left = Math.min(peek.left, (typeof window === 'undefined' ? 0 : window.innerWidth) - 296);
   return (
     <div
@@ -394,16 +406,16 @@ function RoomPreview({ workspaceId, peek }: { workspaceId: string; peek: Peek })
         {last ? (
           <>
             <p className="line-clamp-2 text-[13px] leading-snug text-content">
-              {previewOf(last, myId)}
+              {previewOf(last, myId, locale)}
             </p>
             <p className="mt-1 tabular-nums text-faint">{formatClock(new Date(last.createdAt))}</p>
           </>
         ) : latest.isPending ? (
           <p className="h-[2.6rem] rounded bg-content/5 motion-safe:animate-pulse">
-            <span className="sr-only">Loading…</span>
+            <span className="sr-only">{t('chat.loading')}</span>
           </p>
         ) : (
-          <p className="text-faint">No messages yet.</p>
+          <p className="text-faint">{t('chat.noMessagesYet')}</p>
         )}
       </div>
     </div>

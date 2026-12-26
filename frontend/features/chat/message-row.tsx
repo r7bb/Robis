@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { PersonFacts } from '../../lib/person-title.ts';
 import { quotePreview } from '../../lib/quote-preview.ts';
 import { AskFromMessage } from '../asks/ask-from-message.tsx';
@@ -186,6 +187,7 @@ function BubbleBody({
   onEditDone: () => void;
   mentionsMe: boolean;
 }) {
+  const { t } = useT();
   const meta = <BubbleMeta message={message} delivery={delivery} />;
   // Words last in the bubble: the time tucks in beside their last line.
   const tucked =
@@ -193,7 +195,7 @@ function BubbleBody({
   return (
     <>
       {/* The mark is a colour; this says it. */}
-      {mentionsMe ? <span className="sr-only">Mentions you. </span> : null}
+      {mentionsMe ? <span className="sr-only">{t('chat.mentionsYou')} </span> : null}
       {message.replyTo ? <ReplyQuote quote={message.replyTo} /> : null}
       <BubbleText
         workspaceId={workspaceId}
@@ -257,12 +259,13 @@ export function ReadReceipt({
   nameOf: (userId: string) => string;
   avatars?: ReadonlyMap<string, AvatarRef>;
 }) {
+  const { t, locale } = useT();
   if (readers.length === 0) return null;
   const names = readers.map((reader) => nameOf(reader.userId));
   return (
     <p
       data-read-receipt
-      title={`Read by ${names.join(', ')}`}
+      title={t('chat.readBy', { names: names.join(', ') })}
       className="mt-1 flex items-center gap-1.5 rounded-full bg-surface/80 py-0.5 pr-2 pl-0.5 text-[11px] text-faint"
     >
       <span aria-hidden="true" className="flex -space-x-1.5">
@@ -277,7 +280,7 @@ export function ReadReceipt({
           />
         ))}
       </span>
-      {readByLine(names)}
+      {readByLine(names, locale)}
     </p>
   );
 }
@@ -324,6 +327,7 @@ function MessageActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useT();
   // A pointer opens these with a right click or a long press (MessageMenu),
   // which presses them here; a keyboard tabs to them, and they show while
   // focused, floating over the side the bubble leaves empty, so they are
@@ -346,7 +350,7 @@ function MessageActions({
           onClick={onEdit}
           className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Edit
+          {t('chat.edit')}
         </button>
       ) : null}
       <RemindMe workspaceId={workspaceId} about="message" id={message.id} subtle />
@@ -364,7 +368,7 @@ function MessageActions({
         kind="message"
         name={quotePreview(message.body || 'a picture')}
         onConfirm={() => onDelete()}
-        menuLabel="Delete"
+        menuLabel={t('chat.delete')}
         className="rounded px-1"
       />
     </div>
@@ -383,6 +387,7 @@ export function MessagePicture({
   image: { url: string; width: number; height: number };
   by: string;
 }) {
+  const { t } = useT();
   const src = `${BASE_URL}${image.url}`;
   return (
     <a
@@ -394,7 +399,7 @@ export function MessagePicture({
       {/* biome-ignore lint/performance/noImgElement: members-only bytes with the session cookie */}
       <img
         src={src}
-        alt={`Shared by ${by}`}
+        alt={t('post.sharedBy', { name: by })}
         width={image.width}
         height={image.height}
         loading="lazy"

@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { ChatMessage } from './types.ts';
 
 /** The saved list's cache key, shared by the Saved page. */
@@ -17,6 +18,7 @@ export function SaveButton({
   message: ChatMessage;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const toggle = useMutation({
     mutationFn: () =>
       call(contracts[message.saved ? 'messages.unsave' : 'messages.save'], {
@@ -40,7 +42,7 @@ export function SaveButton({
         toggle.error ? 'text-danger-soft' : message.saved ? 'text-accent-soft' : 'text-faint'
       }`}
     >
-      {message.saved ? 'Saved' : 'Save'}
+      {message.saved ? t('chat.saved') : t('chat.save')}
     </button>
   );
 }

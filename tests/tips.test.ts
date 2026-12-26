@@ -11,4 +11,11 @@ describe('the tip that a message has a menu', () => {
   test('on a touch screen: press and hold', () => {
     expect(messageMenuTip(true)).toBe('Press and hold a message for its actions.');
   });
+
+  test('in Spanish, both ways', () => {
+    expect(messageMenuTip(false, 'es')).toBe(
+      'Haz clic derecho en un mensaje, o pulsa Mayús-F10, para ver sus acciones.',
+    );
+    expect(messageMenuTip(true, 'es')).toBe('Mantén pulsado un mensaje para ver sus acciones.');
+  });
 });

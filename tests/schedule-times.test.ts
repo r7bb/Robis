@@ -29,6 +29,14 @@ describe('schedule times', () => {
     expect(monday?.at).toEqual(new Date(2026, 11, 21, 9));
   });
 
+  test('the same choices in Spanish', () => {
+    expect(scheduleChoices(wednesday, 'es').map((c) => c.label)).toEqual([
+      'En 1 hora',
+      'Mañana a las 9:00',
+      'El lunes a las 9:00',
+    ]);
+  });
+
   test('a moment as a datetime-local value on the local clock', () => {
     expect(localInputValue(new Date(2026, 0, 5, 7, 3))).toBe('2026-01-05T07:03');
   });
@@ -42,6 +50,22 @@ describe('schedule times', () => {
     );
     expect(sendsLine(new Date(2026, 11, 14, 9), wednesday, 'en-GB')).toBe(
       'Sends Mon 14 Dec at 09:00',
+    );
+  });
+});
+
+describe('a scheduled time in Spanish', () => {
+  const wednesday = new Date(2026, 11, 9, 14, 30);
+
+  test('today, tomorrow, or a later day', () => {
+    expect(sendsLine(new Date(2026, 11, 9, 15, 30), wednesday, 'es-ES', 'es')).toBe(
+      'Se envía hoy a las 15:30',
+    );
+    expect(sendsLine(new Date(2026, 11, 10, 9), wednesday, 'es-ES', 'es')).toBe(
+      'Se envía mañana a las 09:00',
+    );
+    expect(sendsLine(new Date(2026, 11, 14, 9), wednesday, 'es-ES', 'es')).toMatch(
+      /^Se envía el lun.* a las 09:00$/,
     );
   });
 });

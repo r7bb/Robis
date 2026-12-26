@@ -14,7 +14,14 @@ import {
   UsersThreeIcon,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { EMPTY_VIEWS, type EmptyViewKey, guideHref } from '../lib/empty-views.ts';
+import {
+  EMPTY_VIEWS,
+  type EmptyViewCopy,
+  type EmptyViewKey,
+  guideHref,
+} from '../lib/empty-views.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../lib/i18n/messages/en.ts';
 import { Button } from './ui/primitives.tsx';
 
 /**
@@ -41,6 +48,27 @@ const ICONS: Record<EmptyViewKey, Icon> = {
   members: UsersThreeIcon,
 };
 
+/** The views whose words have moved into the message files (C9); the rest keep their English. */
+const WORDS: Partial<
+  Record<EmptyViewKey, { title: MessageKey; body: MessageKey; action?: MessageKey }>
+> = {
+  messages: { title: 'chat.noMessages', body: 'chat.emptyBody', action: 'chat.writeFirst' },
+};
+
+/** A view's copy in the reader's language, where its words have moved. */
+function useViewCopy(view: EmptyViewKey): EmptyViewCopy {
+  const { t } = useT();
+  const copy = EMPTY_VIEWS[view];
+  const words = WORDS[view];
+  if (!words) return copy;
+  return {
+    ...copy,
+    title: t(words.title),
+    body: t(words.body),
+    ...(copy.action && words.action ? { action: { ...copy.action, label: t(words.action) } } : {}),
+  };
+}
+
 /** Moves to a field already on the page, bringing it into view. */
 function focusField(selector: string) {
   const field = document.querySelector<HTMLElement>(selector);
@@ -62,7 +90,7 @@ function Action({
   workspaceId?: string;
   compact: boolean;
 }) {
-  const { action, guide } = EMPTY_VIEWS[view];
+  const { action, guide } = useViewCopy(view);
   if (!action) return null;
   if ('href' in action) {
     const href =
@@ -102,7 +130,8 @@ export function EmptyView({
   canFill?: boolean;
   compact?: boolean;
 }) {
-  const { title, body, guide, action } = EMPTY_VIEWS[view];
+  const { t } = useT();
+  const { title, body, guide, action } = useViewCopy(view);
   // The guide link, unless the action already goes to the guide.
   const guideLink =
     guide && !(action && 'href' in action && action.href === 'guide')
@@ -141,13 +170,13 @@ export function EmptyView({
           <Action view={view} workspaceId={workspaceId} compact={false} />
           {guideLink ? (
             <Link href={guideLink} className={LINK}>
-              How it works
+              {t('empty.howItWorks')}
             </Link>
           ) : null}
         </div>
       ) : guideLink ? (
         <Link href={guideLink} className={`${LINK} mt-3 inline-block`}>
-          How it works
+          {t('empty.howItWorks')}
         </Link>
       ) : null}
     </div>

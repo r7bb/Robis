@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "The top bar and chat speak Spanish",
+    "brief": "With Spanish chosen under Account, the bar across the top of every workspace page and the chat beside the board now read in Spanish, down to each message’s menu.",
+    "slug": "the-top-bar-and-chat-speak-spanish"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Documents, initiatives and Triage speak Spanish",
     "brief": "With Spanish chosen under Account, a document’s page, the Initiatives pages and a board’s Triage page now read in Spanish, and so do the words of every delete confirmation.",
     "slug": "documents-initiatives-and-triage-speak-spanish"
@@ -12,12 +19,5 @@
     "title": "Initiatives group boards under one goal",
     "brief": "A new Initiatives page in the side bar. Name a goal, add the boards that work towards it, and see how many of their issues are closed and how each board says it is going, all in one place.",
     "slug": "initiatives-group-boards-under-one-goal"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "People without an account can send a board a request",
-    "brief": "Admins can turn on a request form for a board from its Triage page and share the link. Anyone with the link can send a title, some details and, if they like, an email to be answered at. Each request waits in Triage marked From the request form.",
-    "slug": "people-without-an-account-can-send-a-board-a-request"
   }
 ]

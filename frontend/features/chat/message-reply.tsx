@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { revealBriefly } from '../../lib/use-scroll-to-hash.ts';
 import { SEEK_MESSAGE } from './chat-place.ts';
 import type { ChannelSummary, ChatMessage } from './types.ts';
@@ -26,23 +27,24 @@ export function useReplyStart(): ((message: ChatMessage) => void) | null {
 /** Reply, among a message's actions: answer this one, quoted above yours. */
 export function ReplyButton({ message }: { message: ChatMessage }) {
   const replyTo = useContext(ReplyContext);
+  const { t } = useT();
   if (!replyTo) return null;
   return (
     <button
       type="button"
       onClick={() => replyTo(message)}
-      aria-label={`Reply to ${message.authorName}`}
+      aria-label={t('chat.replyTo', { name: message.authorName })}
       className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
-      Reply
+      {t('chat.reply')}
     </button>
   );
 }
 
 /** What a quote says of the message: its first words, or that it is a picture. */
-function gist(excerpt: string, picture: boolean): string {
+function gist(excerpt: string, picture: boolean, t: ReturnType<typeof useT>['t']): string {
   if (excerpt) return excerpt;
-  return picture ? 'Picture' : 'Message';
+  return picture ? t('chat.picture') : t('chat.message');
 }
 
 const QUOTE_LOOK =
@@ -50,10 +52,11 @@ const QUOTE_LOOK =
 
 /** Who said the answered message and the start of it. */
 function QuoteWords({ quote }: { quote: Quote }) {
+  const { t } = useT();
   return (
     <>
       <span className="shrink-0 font-medium text-muted">{quote.authorName}</span>
-      <span className="truncate">{gist(quote.excerpt, quote.picture)}</span>
+      <span className="truncate">{gist(quote.excerpt, quote.picture, t)}</span>
     </>
   );
 }
@@ -63,6 +66,7 @@ function QuoteWords({ quote }: { quote: Quote }) {
  * start of it. Pressed, it brings that message into view when it is loaded.
  */
 export function ReplyQuote({ quote }: { quote: Quote }) {
+  const { t } = useT();
   function jump() {
     const target = document.getElementById(`message-${quote.id}`);
     if (target) revealBriefly(target);
@@ -73,7 +77,7 @@ export function ReplyQuote({ quote }: { quote: Quote }) {
     <button
       type="button"
       onClick={jump}
-      title="Go to the message this answers"
+      title={t('chat.goToAnswered')}
       className={`${QUOTE_LOOK} transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
     >
       <QuoteWords quote={quote} />
@@ -83,9 +87,10 @@ export function ReplyQuote({ quote }: { quote: Quote }) {
 
 /** The same quote as words only, in a list whose rows are already links (pins, saved). */
 export function ReplyQuoteLine({ quote }: { quote: Quote }) {
+  const { t } = useT();
   return (
     <span className={`${QUOTE_LOOK} mt-0.5`}>
-      <span className="sr-only">Replying to </span>
+      <span className="sr-only">{t('chat.replyingTo')} </span>
       <QuoteWords quote={quote} />
     </span>
   );
@@ -101,6 +106,7 @@ export function ReplyBar({
   onCancel: () => void;
 }) {
   const firstLine = message.body.split('\n', 1)[0] ?? '';
+  const { t } = useT();
   return (
     <div
       data-reply-bar
@@ -108,16 +114,16 @@ export function ReplyBar({
     >
       {/* Said as it appears, as focus has gone to the box below it. */}
       <p role="status" className="min-w-0 flex-1 truncate text-faint">
-        Replying to <span className="font-medium text-muted">{message.authorName}</span>
+        {t('chat.replyingTo')} <span className="font-medium text-muted">{message.authorName}</span>
         <span aria-hidden="true"> · </span>
         <span className="sr-only">: </span>
-        {gist(firstLine, message.image !== null)}
+        {gist(firstLine, message.image !== null, t)}
       </p>
       <button
         type="button"
         onClick={onCancel}
-        aria-label="Cancel reply"
-        title="Cancel reply (Escape)"
+        aria-label={t('chat.cancelReply')}
+        title={t('chat.cancelReplyKey')}
         className="shrink-0 rounded px-1.5 text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <span aria-hidden="true">×</span>
@@ -157,7 +163,7 @@ export function useReplying(
       setAnswering(message);
       // Straight to the box, to write the answer.
       document
-        .querySelector<HTMLTextAreaElement>(`[aria-label="Message #${CSS.escape(name)}"]`)
+        .querySelector<HTMLTextAreaElement>(`[data-message-box="#${CSS.escape(name)}"]`)
         ?.focus();
     },
     [name],

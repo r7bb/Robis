@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { formatWhen, SnoozeChoices } from '../../components/snooze-choices.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Remind me: pick when, and the issue, message or thread comes back to the
@@ -25,6 +26,7 @@ export function RemindMe({
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const { t } = useT();
   const remind = useMutation({
     mutationFn: (at: Date) =>
       call(contracts['reminders.create'], { params: { workspaceId }, body: { about, id, at } }),
@@ -57,18 +59,18 @@ export function RemindMe({
             : 'rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content'
         }
       >
-        Remind me
+        {t('chat.remindMe')}
       </button>
       {set && !open ? (
         <span role="status" className="ml-1 text-[11px] text-accent-soft">
-          Reminder at {formatWhen(set)}
+          {t('chat.reminderAt', { when: formatWhen(set) })}
         </span>
       ) : null}
       {open ? (
         <div className="absolute right-0 z-20 mt-1 w-72 rounded-lg border border-line bg-raised p-3 shadow-xl">
           <SnoozeChoices
             framed={false}
-            action="Remind me"
+            action={t('chat.remindMe')}
             pending={remind.isPending}
             onChoose={(at) => remind.mutate(at)}
             onCancel={() => setOpen(false)}

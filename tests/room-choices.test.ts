@@ -51,3 +51,21 @@ describe('a chat room’s menu', () => {
     expect(log).toEqual(['unpin']);
   });
 });
+
+describe('a chat room’s menu in Spanish', () => {
+  test('every choice, and what copying says', () => {
+    const withPin: RoomActs = { ...acts([]), pin: () => {} };
+    const other = roomChoices({ waiting: 2, muted: true, here: false }, withPin, 'es');
+    expect(other.map((c) => c.label)).toEqual([
+      'Abrir',
+      'Marcar como leída',
+      'Dejar de silenciar',
+      'Fijar arriba',
+      'Copiar enlace',
+    ]);
+    const copy = other.at(-1);
+    expect([copy?.done, copy?.failed]).toEqual(['Enlace copiado', 'No se pudo copiar']);
+    const here = roomChoices({ waiting: 0, muted: false, here: true, pinned: true }, withPin, 'es');
+    expect(here.map((c) => c.label)).toEqual(['Silenciar', 'Desfijar', 'Copiar enlace']);
+  });
+});

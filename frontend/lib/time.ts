@@ -102,11 +102,11 @@ export function isSameDay(a: string | Date, b: string | Date): boolean {
  * of what anybody scrolls through.
  */
 export function formatDaySeparator(value: string | Date, now: Date = new Date()): string {
-  if (isSameDay(value, now)) return 'Today';
+  if (isSameDay(value, now)) return translate(formatLocale(), 'time.today');
 
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (isSameDay(value, yesterday)) return 'Yesterday';
+  if (isSameDay(value, yesterday)) return translate(formatLocale(), 'time.yesterday');
 
   return dayFormat.format(new Date(value));
 }

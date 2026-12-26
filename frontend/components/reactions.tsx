@@ -3,6 +3,7 @@
 import { MESSAGE_REACTIONS, type MessageReaction } from '@robis/shared';
 import { useEffect, useRef, useState } from 'react';
 import { MESSAGE_REACTION_FACES } from '../features/chat/chat-place.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { popEnded, popOnPress } from '../lib/press-pop.ts';
 
 /**
@@ -25,6 +26,7 @@ export function ReactionChips({
   pending: boolean;
   onToggle: (reaction: MessageReaction, on: boolean) => void;
 }) {
+  const { t } = useT();
   if (reactions.length === 0) return null;
   return (
     <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -39,7 +41,7 @@ export function ReactionChips({
             onToggle(reaction, !mine);
           }}
           onAnimationEnd={popEnded}
-          aria-label={`${MESSAGE_REACTION_FACES[reaction].name}, ${count}`}
+          aria-label={`${t(`chat.reaction.${reaction}`)}, ${count}`}
           className={`pop relative flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs transition-colors ${
             mine
               ? 'border-accent/60 bg-accent/10 text-content'
@@ -66,6 +68,7 @@ export function ReactionPicker({
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const { t } = useT();
   useEffect(() => {
     if (!open) return;
     const away = (event: MouseEvent) => {
@@ -93,11 +96,11 @@ export function ReactionPicker({
         onClick={() => setOpen((was) => !was)}
         className={className}
       >
-        React
+        {t('chat.react')}
       </button>
       {open ? (
         <fieldset className="absolute right-0 top-full z-20 mt-1 flex gap-0.5 rounded-xl border border-line bg-raised p-1 shadow-pop">
-          <legend className="sr-only">Add a reaction</legend>
+          <legend className="sr-only">{t('chat.addReaction')}</legend>
           {MESSAGE_REACTIONS.map((reaction) => (
             <button
               key={reaction}
@@ -106,8 +109,8 @@ export function ReactionPicker({
                 setOpen(false);
                 onPick(reaction);
               }}
-              aria-label={MESSAGE_REACTION_FACES[reaction].name}
-              title={MESSAGE_REACTION_FACES[reaction].name}
+              aria-label={t(`chat.reaction.${reaction}`)}
+              title={t(`chat.reaction.${reaction}`)}
               className="rounded px-1 text-base hover:bg-surface"
             >
               <span aria-hidden="true">{MESSAGE_REACTION_FACES[reaction].glyph}</span>

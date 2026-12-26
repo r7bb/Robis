@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useMutedRooms, useMuteRoom } from './use-reads.ts';
 
 /**
@@ -16,6 +17,7 @@ export function MuteRoom({
 }) {
   const muted = useMutedRooms(workspaceId);
   const toggle = useMuteRoom(workspaceId);
+  const { t } = useT();
   if (!channelId) return null;
   const on = muted.has(channelId);
   return (
@@ -24,16 +26,12 @@ export function MuteRoom({
       aria-pressed={on}
       disabled={toggle.isPending}
       onClick={() => toggle.mutate({ channelId, mute: !on })}
-      title={
-        on
-          ? 'Muted: its messages do not count as waiting; a mention still tells you'
-          : 'Mute this room: its messages stop counting as waiting'
-      }
+      title={on ? t('chat.mutedTip') : t('chat.muteTip')}
       className={`shrink-0 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${
         on ? 'text-accent-soft' : 'text-muted'
       }`}
     >
-      {on ? 'Muted' : 'Mute'}
+      {on ? t('chat.muted') : t('chat.mute')}
     </button>
   );
 }

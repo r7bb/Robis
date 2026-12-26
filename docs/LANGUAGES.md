@@ -28,7 +28,14 @@ tabs, empty states, first-up line, keys, why an entry is in Priority and what ea
 document's page (its trail, Move to…, Pages inside, history, contents,
 live line and word count), the Initiatives pages, a board's Triage page
 with its rota and request form settings, the Triage link and a guest's
-Suggest an issue box, the words of the confirmation before anything is
+Suggest an issue box, the workspace's top bar (search and its recent
+searches, Focus, New, Set status with the dialog it opens, and the account
+link), the chat beside the board and on the Chat page (the room tabs and
+the list of rooms, New room, All rooms, who is here, Hide chat, Mute,
+Insights, pins, the empty room, the message box with its tools, Send
+later, Also send to, Remind me if no one answers, replies, reactions, read
+receipts and each message's menu; room names and topics stay as written),
+Today and Yesterday over a day's messages, the words of the confirmation before anything is
 deleted (the note on what goes with it follows its own screen) and the
 language picker are in the message files. The public request form
 itself stays in English. Other screens still hold their English in place;

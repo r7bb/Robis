@@ -4,6 +4,7 @@ import { can } from '@robis/shared';
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { channelHref } from '../../lib/links.ts';
 import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { useWide } from '../../lib/use-wide.ts';
@@ -304,6 +305,7 @@ function RoomTitle({
   topic: string | null | undefined;
   end: ReactNode;
 }) {
+  const { t } = useT();
   return (
     <div className="hidden h-14 items-center gap-3 border-b border-line pl-5 pr-3 lg:flex">
       <span
@@ -314,7 +316,7 @@ function RoomTitle({
       </span>
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-[15px] font-semibold text-content">
-          {name ? `#${name}` : 'Chat'}
+          {name ? `#${name}` : t('nav.chat')}
         </h1>
         {topic ? <p className="truncate text-xs text-faint">{topic}</p> : null}
       </div>

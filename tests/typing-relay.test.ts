@@ -124,4 +124,12 @@ describe('the typing line', () => {
     expect(typingLine(['Sam', 'Alex'])).toBe('Sam and Alex are typing…');
     expect(typingLine(['Sam', 'Alex', 'Kim'])).toBe('Several people are typing…');
   });
+
+  test('the same line in Spanish', async () => {
+    const { typingLine } = await import('@robis/web/features/chat/typing-line.ts');
+    expect(typingLine([], 'es')).toBeNull();
+    expect(typingLine(['Sam'], 'es')).toBe('Sam está escribiendo…');
+    expect(typingLine(['Sam', 'Alex'], 'es')).toBe('Sam y Alex están escribiendo…');
+    expect(typingLine(['Sam', 'Alex', 'Kim'], 'es')).toBe('Varias personas están escribiendo…');
+  });
 });

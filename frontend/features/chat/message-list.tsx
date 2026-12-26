@@ -3,6 +3,7 @@
 import type { Avatar as AvatarRef, MessageReaction } from '@robis/shared';
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatDaySeparator, isSameDay } from '../../lib/time.ts';
 import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberFacts, useMemberStatuses } from '../../lib/use-member-avatars.ts';
@@ -87,6 +88,7 @@ export function MessageList({
   /** The column of messages, watched for growth while the reader is at the end. */
   const messagesColumn = useRef<HTMLDivElement>(null);
   const firstNewId = firstUnread(messages, newSince, currentUserId);
+  const { t } = useT();
   // The message whose words are open to change: one at a time, opened by Edit or by Up in the empty box.
   const [editingId, setEditingId] = useState<string | null>(null);
   const statuses = useMemberStatuses();
@@ -95,7 +97,7 @@ export function MessageList({
   const myHandle = (currentUserId && people.get(currentUserId)?.username) || null;
   const facts = useMemberFacts();
   const newestMine = newestOwnId(messages, currentUserId);
-  const nameOf = (userId: string) => people.get(userId)?.name ?? 'Someone';
+  const nameOf = (userId: string) => people.get(userId)?.name ?? t('chat.preview.someone');
   // Ticks on each of yours; who has read it under the newest of yours only.
   const deliveryFor = (message: ChatMessage) =>
     message.authorId === currentUserId ? deliveryOf(message.createdAt, readers) : null;
@@ -125,7 +127,7 @@ export function MessageList({
   const stopEditing = useCallback(() => {
     setEditingId(null);
     // Back to the message box, ready for the next one.
-    document.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Message #"]')?.focus();
+    document.querySelector<HTMLTextAreaElement>('textarea[data-message-box^="#"]')?.focus();
   }, []);
   const bottomAnchor = useRef<HTMLDivElement>(null);
   // Messages that come in while the channel is open slide in; older ones paged in do not.
@@ -274,7 +276,7 @@ export function MessageList({
               role="status"
               className="mx-auto mb-3 rounded-full bg-raised px-3 py-1 text-center text-xs text-faint shadow-sm"
             >
-              That message is too far back to find here.
+              {t('chat.tooFarBack')}
             </p>
           ) : null}
           {hasOlder ? (
@@ -285,7 +287,7 @@ export function MessageList({
                 disabled={loadingOlder}
                 className="rounded-full border border-line bg-raised px-3 py-1 text-xs text-muted shadow-sm transition-colors hover:border-accent-soft hover:text-content disabled:opacity-50"
               >
-                {loadingOlder ? 'Loading…' : 'Load earlier messages'}
+                {loadingOlder ? t('chat.loading') : t('chat.loadEarlier')}
               </button>
             </div>
           ) : null}
@@ -374,6 +376,7 @@ export function MessageList({
 
 /** Back to the newest message, saying how many came in while reading up. */
 function JumpToLatest({ fresh, onJump }: { fresh: number; onJump: () => void }) {
+  const { t, plural } = useT();
   return (
     <button
       type="button"
@@ -382,9 +385,7 @@ function JumpToLatest({ fresh, onJump }: { fresh: number; onJump: () => void }) 
       className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-line bg-raised px-3 py-1 text-xs font-medium text-content shadow-lg shadow-black/20 transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <span aria-live="polite">
-        {fresh > 0
-          ? `${fresh} new ${fresh === 1 ? 'message' : 'messages'} ↓`
-          : 'Back to the latest ↓'}
+        {fresh > 0 ? plural('chat.newMessages', fresh) : t('chat.backToLatest')}
       </span>
     </button>
   );
@@ -392,11 +393,13 @@ function JumpToLatest({ fresh, onJump }: { fresh: number; onJump: () => void }) 
 
 /** Where what you had not read begins. */
 function NewSeparator() {
+  const { t } = useT();
   return (
     <div className="flex items-center gap-3 py-2">
       <span className="h-px flex-1 bg-accent/50" />
       <span className="rounded-full bg-raised px-2.5 py-0.5 text-xs font-medium text-accent-soft shadow-sm">
-        New<span className="sr-only"> messages from here</span>
+        {t('chat.newMark')}
+        <span className="sr-only"> {t('chat.newMarkRest')}</span>
       </span>
       <span className="h-px flex-1 bg-accent/50" />
     </div>
@@ -405,10 +408,11 @@ function NewSeparator() {
 
 /** While the history is on its way: a few quiet rows, not "No messages yet". */
 function LoadingMessages() {
+  const { t } = useT();
   return (
     <div className="space-y-3 pt-8">
       <p className="sr-only" role="status">
-        Loading messages…
+        {t('chat.loadingMessages')}
       </p>
       {[0.6, 0.4, 0.75].map((width) => (
         <div key={width} aria-hidden="true" className="flex items-start gap-3 px-2">
@@ -441,6 +445,7 @@ function ArrivalLog({
   arrived: (id: string) => boolean;
   myId: string | null;
 }) {
+  const { t } = useT();
   const fresh = messages
     .filter(
       (message) =>
@@ -455,7 +460,7 @@ function ArrivalLog({
         <p key={message.id}>
           {message.body
             ? `${message.authorName}: ${message.body}`
-            : `${message.authorName} sent a picture`}
+            : t('chat.preview.picture', { who: message.authorName })}
         </p>
       ))}
     </div>

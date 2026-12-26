@@ -3,12 +3,12 @@
 import { BellRingingIcon, XIcon } from '@phosphor-icons/react';
 import {
   ANSWER_REMINDER_CHOICES,
-  ANSWER_REMINDER_LABELS,
   type AnswerReminderChoice,
   type AnswerReminderPlace,
 } from '@robis/shared';
 import { type RefObject, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { formatWhen } from '../../components/snooze-choices.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import {
   useAnswerReminder,
   useCancelAnswerReminder,
@@ -21,8 +21,6 @@ import {
  * its Cancel under the message, and the same choice beside the message
  * box, kept for the next message sent. Only the author ever sees any of it.
  */
-
-const TITLE = 'Remind me if no one answers';
 
 const TOOL =
   'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
@@ -58,9 +56,12 @@ function Choices({
   pending?: boolean;
   chosen?: AnswerReminderChoice | null;
 }) {
+  const { t } = useT();
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="px-2.5 pb-1 pt-0.5 text-xs font-medium text-muted">{TITLE}</legend>
+      <legend className="px-2.5 pb-1 pt-0.5 text-xs font-medium text-muted">
+        {t('chat.noAnswer.title')}
+      </legend>
       {ANSWER_REMINDER_CHOICES.map((choice) => (
         <button
           key={choice}
@@ -70,7 +71,7 @@ function Choices({
           onClick={() => onChoose(choice)}
           className={CHOICE}
         >
-          {ANSWER_REMINDER_LABELS[choice]}
+          {t(`chat.noAnswer.${choice}`)}
         </button>
       ))}
     </fieldset>
@@ -97,6 +98,7 @@ export function NoAnswerButton({
   const wrap = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const close = useCallback(() => setOpen(false), []);
+  const { t } = useT();
   useCloseAway(open, close, wrap);
   if (reminder) return null;
   return (
@@ -105,12 +107,12 @@ export function NoAnswerButton({
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        data-menu-label={TITLE}
-        title={TITLE}
+        data-menu-label={t('chat.noAnswer.title')}
+        title={t('chat.noAnswer.title')}
         onClick={() => setOpen((was) => !was)}
         className={TOOL}
       >
-        If no answer
+        {t('chat.noAnswer.button')}
       </button>
       {open ? (
         <div
@@ -142,12 +144,13 @@ export function NoAnswerMark({
 }) {
   const reminder = useAnswerReminder(workspaceId, messageId);
   const cancel = useCancelAnswerReminder(workspaceId);
+  const { t } = useT();
   if (!reminder) return null;
   return (
     <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-accent-soft">
       <BellRingingIcon size={12} aria-hidden="true" />
-      <span title={`You will be reminded ${formatWhen(reminder.dueAt)} if no one answers first`}>
-        Reminder set
+      <span title={t('chat.noAnswer.when', { when: formatWhen(reminder.dueAt) })}>
+        {t('chat.noAnswer.set')}
       </span>
       <time dateTime={new Date(reminder.dueAt).toISOString()} className="text-faint">
         {formatWhen(reminder.dueAt)}
@@ -156,24 +159,18 @@ export function NoAnswerMark({
         type="button"
         onClick={() => cancel.mutate(reminder.id)}
         disabled={cancel.isPending}
-        aria-label="Cancel reminder if no one answers"
+        aria-label={t('chat.noAnswer.cancelLabel')}
         className="rounded px-1 text-faint underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
       >
-        Cancel
+        {t('chat.cancel')}
       </button>
       {cancel.isError ? (
         <span role="alert" className="text-danger-soft">
-          Not cancelled. Try again.
+          {t('chat.noAnswer.notCancelled')}
         </span>
       ) : null}
     </p>
   );
-}
-
-/** "Reminder in 1 hour if no answer", for the box's choice once made. */
-function composerNote(choice: AnswerReminderChoice): string {
-  const label = ANSWER_REMINDER_LABELS[choice];
-  return `Reminder ${label.charAt(0).toLowerCase()}${label.slice(1)} if no answer`;
 }
 
 /**
@@ -193,6 +190,7 @@ export function NoAnswerChoice({
   const wrap = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const close = useCallback(() => setOpen(false), []);
+  const { t } = useT();
   useCloseAway(open, close, wrap);
   return (
     <div ref={wrap} className="relative flex items-center gap-1">
@@ -201,22 +199,23 @@ export function NoAnswerChoice({
         disabled={disabled}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        title={TITLE}
+        title={t('chat.noAnswer.title')}
         onClick={() => setOpen((was) => !was)}
         className={`inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${
           value ? 'text-accent-soft' : 'text-faint'
         }`}
       >
         <BellRingingIcon size={16} aria-hidden="true" />
-        <span className="sr-only">{TITLE}</span>
+        <span className="sr-only">{t('chat.noAnswer.title')}</span>
       </button>
       {value ? (
         <span className="flex items-center gap-0.5 whitespace-nowrap text-[11px] text-accent-soft">
-          <span role="status">{composerNote(value)}</span>
+          {/* "Reminder in 1 hour if no answer", for the box's choice once made. */}
+          <span role="status">{t(`chat.noAnswer.note.${value}`)}</span>
           <button
             type="button"
             onClick={() => onChange(null)}
-            aria-label="Do not remind me"
+            aria-label={t('chat.noAnswer.dont')}
             className="inline-flex size-5 items-center justify-center rounded text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             <XIcon size={12} aria-hidden="true" />

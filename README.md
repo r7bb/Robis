@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The top bar and chat speak Spanish.** With Spanish chosen under Account,
+  the bar across the top of every workspace page and the chat beside the
+  board now read in Spanish, down to each message’s menu.
 - **Documents, initiatives and Triage speak Spanish.** With Spanish chosen
   under Account, a document’s page, the Initiatives pages and a board’s
   Triage page now read in Spanish, and so do the words of every delete
@@ -276,11 +279,6 @@ no write lost and nothing done twice.
   side bar. Name a goal, add the boards that work towards it, and see how
   many of their issues are closed and how each board says it is going, all
   in one place.
-- **People without an account can send a board a request.** Admins can turn
-  on a request form for a board from its Triage page and share the link.
-  Anyone with the link can send a title, some details and, if they like, an
-  email to be answered at. Each request waits in Triage marked From the
-  request form.
 
 <!-- latest:end -->
 

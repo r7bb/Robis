@@ -123,6 +123,34 @@ describe('what a room’s tab says', () => {
     expect(previewOf(mine, 'someone-else')).toBe('Visitor: On it');
     expect(previewOf(mine)).toBe('Visitor: On it');
   });
+
+  test('a tab, its card and its preview in Spanish', () => {
+    const tiles = roomTabs(
+      rooms,
+      new Map([['r-ops', 500]]),
+      new Set(['r-random']),
+      'r-general',
+      ['r-ops'],
+      'es',
+    );
+    const ops = tiles.find((tile) => tile.name === 'ops');
+    expect(ops?.label).toBe('#ops, fijada, 99+ sin leer');
+    expect(ops?.facts).toEqual(['99+ sin leer', 'Fijada']);
+    const general = tiles.find((tile) => tile.name === 'general');
+    expect(general?.label).toBe('#general, abierta');
+    expect(general?.facts).toEqual(['Abierta']);
+    expect(tiles.find((tile) => tile.name === 'random')?.facts).toEqual(['Silenciada']);
+    expect(listedLabelOf({ label: '#general, abierta, fijada' }, 'es')).toBe('#general, fijada');
+    const mine = { authorId: 'me', authorName: 'Visitor', body: '', image: { id: 'x' } };
+    expect(previewOf(mine, 'me', 'es')).toBe('Enviaste una foto');
+    expect(previewOf({ ...mine, body: 'Listo' }, 'me', 'es')).toBe('Tú: Listo');
+    expect(previewOf({ authorName: 'John', body: '', image: null }, null, 'es')).toBe(
+      'John escribió',
+    );
+    expect(previewOf({ authorName: ' ', body: 'Hola', image: null }, null, 'es')).toBe(
+      'Alguien: Hola',
+    );
+  });
 });
 
 describe('pinned rooms kept on this device', () => {

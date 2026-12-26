@@ -1,10 +1,13 @@
 import { UNREAD_SHOWN_MAX } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * The rooms as tabs across the top of the chat, as a browser holds its
  * pages: each room once, #general always first, then the rooms you pinned
  * in the order you pinned them, then rooms with messages waiting (most
- * first), then the quiet ones by name, and muted rooms last.
+ * first), then the quiet ones by name, and muted rooms last. What a tab
+ * says of itself comes in the language asked for.
  */
 
 /** The room every workspace has; it never moves from the front. */
@@ -35,12 +38,14 @@ function badgeOf(waiting: number): string | null {
   return waiting >= UNREAD_SHOWN_MAX ? `${UNREAD_SHOWN_MAX}+` : String(waiting);
 }
 
-function labelOf(name: string, tab: Facts) {
+function labelOf(name: string, tab: Facts, locale: Locale) {
   const parts = [`#${name}`];
-  if (tab.here) parts.push('open');
-  if (tab.pinned) parts.push('pinned');
-  if (tab.muted) parts.push('muted');
-  if (tab.waiting > 0) parts.push(`${badgeOf(tab.waiting)} unread`);
+  if (tab.here) parts.push(translate(locale, 'chat.tab.open'));
+  if (tab.pinned) parts.push(translate(locale, 'chat.tab.pinned'));
+  if (tab.muted) parts.push(translate(locale, 'chat.tab.muted'));
+  if (tab.waiting > 0) {
+    parts.push(translate(locale, 'chat.tab.unread', { count: badgeOf(tab.waiting) ?? '' }));
+  }
   return parts.join(', ');
 }
 
@@ -48,20 +53,23 @@ function labelOf(name: string, tab: Facts) {
  * A room's name in the list of every room: its label without "open", since
  * the list ticks the open room.
  */
-export function listedLabelOf(tab: Pick<RoomTab, 'label'>): string {
+export function listedLabelOf(tab: Pick<RoomTab, 'label'>, locale: Locale = 'en'): string {
+  const open = translate(locale, 'chat.tab.open');
   return tab.label
     .split(', ')
-    .filter((part) => part !== 'open')
+    .filter((part) => part !== open)
     .join(', ');
 }
 
 /** The short facts on a room's preview, most telling first. */
-function factsOf(tab: Facts) {
+function factsOf(tab: Facts, locale: Locale) {
   const facts: string[] = [];
-  if (tab.waiting > 0) facts.push(`${badgeOf(tab.waiting)} unread`);
-  if (tab.here) facts.push('Open');
-  if (tab.pinned) facts.push('Pinned');
-  if (tab.muted) facts.push('Muted');
+  if (tab.waiting > 0) {
+    facts.push(translate(locale, 'chat.tab.unread', { count: badgeOf(tab.waiting) ?? '' }));
+  }
+  if (tab.here) facts.push(translate(locale, 'chat.fact.open'));
+  if (tab.pinned) facts.push(translate(locale, 'chat.fact.pinned'));
+  if (tab.muted) facts.push(translate(locale, 'chat.fact.muted'));
   return facts;
 }
 
@@ -71,6 +79,7 @@ export function roomTabs(
   muted: ReadonlySet<string>,
   openId: string | null,
   pinned: readonly string[],
+  locale: Locale = 'en',
 ): RoomTab[] {
   return rooms.map((room) => {
     const here = room.id === openId;
@@ -87,9 +96,9 @@ export function roomTabs(
       name: room.name,
       ...facts,
       badge: badgeOf(waiting),
-      label: labelOf(room.name, facts),
+      label: labelOf(room.name, facts, locale),
       topic: room.topic?.trim() || null,
-      facts: factsOf(facts),
+      facts: factsOf(facts, locale),
     };
   });
 }
@@ -154,16 +163,27 @@ const PREVIEW_MAX = 90;
 /**
  * A room's last message as its preview says it: the writer's first name (or
  * "You" for the reader's own, given `myId`) and the words, cut short with an
- * ellipsis, or that it was a picture.
+ * ellipsis, or that it was a picture; in the language asked for.
  */
 export function previewOf(
   message: { authorId?: string; authorName: string; body: string; image: unknown },
   myId: string | null = null,
+  locale: Locale = 'en',
 ): string {
   const mine = myId !== null && message.authorId === myId;
-  const who = mine ? 'You' : message.authorName.trim().split(/\s+/)[0] || 'Someone';
+  const who = mine
+    ? translate(locale, 'chat.preview.you')
+    : message.authorName.trim().split(/\s+/)[0] || translate(locale, 'chat.preview.someone');
   const words = message.body.replace(/\s+/g, ' ').trim();
-  if (!words) return message.image ? `${who} sent a picture` : `${who} wrote`;
+  if (!words) {
+    // Your own reads as one phrase, since a language may say it with the verb alone.
+    if (mine) {
+      return translate(locale, message.image ? 'chat.preview.youPicture' : 'chat.preview.youWrote');
+    }
+    return translate(locale, message.image ? 'chat.preview.picture' : 'chat.preview.wrote', {
+      who,
+    });
+  }
   const cut = words.length > PREVIEW_MAX ? `${words.slice(0, PREVIEW_MAX - 1).trimEnd()}…` : words;
   return `${who}: ${cut}`;
 }

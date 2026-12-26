@@ -1,7 +1,7 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { messageHref } from '../../lib/links.ts';
-import { shareLabel } from '../../lib/share-way.ts';
 import { useCopy } from '../../lib/use-copy.ts';
 import { useShare } from '../../lib/use-share.ts';
 import type { ChatMessage } from './types.ts';
@@ -18,6 +18,15 @@ export function CopyMessageLink({
   message: ChatMessage;
 }) {
   const { way, said, share } = useShare();
+  const { t } = useT();
+  const label =
+    said === 'copied'
+      ? t('chat.copied')
+      : said === 'failed'
+        ? t('chat.couldNotCopy')
+        : way === 'share'
+          ? t('chat.share')
+          : t('chat.copyLink');
   const link = () =>
     `${window.location.origin}${messageHref(workspaceId, message.channelId, message.id)}`;
   return (
@@ -26,7 +35,7 @@ export function CopyMessageLink({
       onClick={() => void share(link())}
       className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
     >
-      <span aria-live="polite">{shareLabel(said, way)}</span>
+      <span aria-live="polite">{label}</span>
     </button>
   );
 }
@@ -34,6 +43,7 @@ export function CopyMessageLink({
 /** Copy a message's words as written, without picking them out by hand. */
 export function CopyMessageText({ message }: { message: ChatMessage }) {
   const { said, copy } = useCopy();
+  const { t } = useT();
   if (!message.body) return null;
   return (
     <button
@@ -42,7 +52,11 @@ export function CopyMessageText({ message }: { message: ChatMessage }) {
       className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <span aria-live="polite">
-        {said === 'copied' ? 'Copied' : said === 'failed' ? 'Could not copy' : 'Copy text'}
+        {said === 'copied'
+          ? t('chat.copied')
+          : said === 'failed'
+            ? t('chat.couldNotCopy')
+            : t('chat.copyText')}
       </span>
     </button>
   );

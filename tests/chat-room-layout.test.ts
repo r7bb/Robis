@@ -32,7 +32,8 @@ describe('a run of bubbles', () => {
 describe('the Chat page on a wide screen', () => {
   test('lists every room down the left, each with its last message and what waits', () => {
     expect(rail).toContain('export function RoomRail');
-    expect(rail).toMatch(/aria-label="Rooms"/);
+    expect(rail).toContain("aria-label={t('chat.rooms')}");
+    expect(read('lib/i18n/messages/en.ts')).toContain("'chat.rooms': 'Rooms'");
     expect(rail).toMatch(/hidden[^"]*lg:flex/);
     expect(rail).toContain('useLatestMessage');
     expect(rail).toContain('previewOf(');
@@ -75,9 +76,11 @@ describe('finding a room on the Chat page', () => {
   );
 
   test('a labelled box narrows the list, says when nothing matches, and empties on a pick', () => {
-    expect(rail).toContain('aria-label="Find a room"');
+    expect(rail).toContain("aria-label={t('chat.findRoom')}");
+    expect(read('lib/i18n/messages/en.ts')).toContain("'chat.findRoom': 'Find a room'");
     expect(rail).toContain('const tabs = roomsMatching(all, find);');
-    expect(rail).toContain('No room matches');
+    expect(rail).toContain("t('chat.noRoomMatches'");
+    expect(read('lib/i18n/messages/en.ts')).toContain('No room matches “{query}”.');
     expect(rail).toMatch(/const pick = \(id: string\) => \{\s*setFind\(''\);/);
   });
 

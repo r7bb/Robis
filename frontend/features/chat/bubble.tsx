@@ -5,6 +5,8 @@ import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { personHref } from '../../lib/links.ts';
 import { memberNameClass } from '../../lib/member-colour.ts';
 import { type PersonFacts, personTitle } from '../../lib/person-title.ts';
@@ -144,11 +146,12 @@ function BubbleTail({ mine }: { mine: boolean }) {
  * ticks. Small in the bubble's lower corner, as WhatsApp has it.
  */
 export function BubbleMeta({ message, delivery }: { message: Stamped; delivery: Delivery | null }) {
+  const { t } = useT();
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] leading-none text-faint">
       {message.editedAt ? (
-        <span data-edited title={`Edited ${formatExact(message.editedAt)}`}>
-          edited
+        <span data-edited title={t('chat.editedAt', { when: formatExact(message.editedAt) })}>
+          {t('chat.edited')}
         </span>
       ) : null}
       {message.pinnedAt ? <PinnedMark at={message.pinnedAt} /> : null}
@@ -165,22 +168,23 @@ export function MetaLine({ meta }: { meta: ReactNode }) {
   return <span className="mt-0.5 flex justify-end">{meta}</span>;
 }
 
-const TICK_WORDS: Record<Delivery, string> = {
-  sending: 'Sending',
-  delivered: 'Delivered',
-  read: 'Read',
+const TICK_WORDS: Record<Delivery, MessageKey> = {
+  sending: 'chat.tick.sending',
+  delivered: 'chat.tick.delivered',
+  read: 'chat.tick.read',
 };
 
 /** One tick on its way, two once the server has it, two in the accent once read. */
 export function Ticks({ delivery }: { delivery: Delivery }) {
   const Icon = delivery === 'sending' ? CheckIcon : ChecksIcon;
+  const { t } = useT();
   return (
     <span
-      title={TICK_WORDS[delivery]}
+      title={t(TICK_WORDS[delivery])}
       className={`inline-flex ${delivery === 'read' ? 'text-accent-soft' : ''}`}
     >
       <Icon aria-hidden="true" weight="bold" className="h-3 w-3" />
-      <span className="sr-only">{TICK_WORDS[delivery]}</span>
+      <span className="sr-only">{t(TICK_WORDS[delivery])}</span>
     </span>
   );
 }

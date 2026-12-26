@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The top bar and chat speak Spanish** (2026-12-26). With Spanish chosen
+  under Account, the bar across the top of every workspace page and the chat
+  beside the board now read in Spanish, down to each message’s menu.
 - **Documents, initiatives and Triage speak Spanish** (2026-12-26). With
   Spanish chosen under Account, a document’s page, the Initiatives pages and
   a board’s Triage page now read in Spanish, and so do the words of every

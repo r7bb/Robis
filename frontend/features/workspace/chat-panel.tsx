@@ -2,6 +2,7 @@
 
 import { type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import { Kbd } from '../../components/ui/kbd.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
@@ -39,6 +40,7 @@ function useChatShortcut(panel: Panel, body: RefObject<HTMLDivElement | null>, s
 
 /** The left edge, dragged or moved with the arrow, Home and End keys, sets the width. */
 function ResizeEdge({ panel }: { panel: Panel }) {
+  const { t } = useT();
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     event.preventDefault();
     const handle = event.currentTarget;
@@ -73,7 +75,7 @@ function ResizeEdge({ panel }: { panel: Panel }) {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Chat width"
+      aria-label={t('chat.width')}
       aria-valuenow={panel.width}
       aria-valuemin={CHAT_MIN_WIDTH}
       aria-valuemax={panel.maxWidth}
@@ -87,16 +89,17 @@ function ResizeEdge({ panel }: { panel: Panel }) {
 
 /** The header's way out, with its shortcut shown on a wide screen. */
 function HideChatButton({ onClick }: { onClick: () => void }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       onClick={onClick}
-      title="Hide chat (Ctrl `)"
+      title={t('chat.hideKey')}
       aria-keyshortcuts="Control+`"
       className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       {/* Named by hidden text, with the shortcut shown but not read (C9). */}
-      <span className="sr-only">Hide chat</span>
+      <span className="sr-only">{t('chat.hide')}</span>
       <span aria-hidden="true" className="hidden xl:inline-flex">
         <Kbd>Ctrl</Kbd>
         <Kbd>`</Kbd>
@@ -118,6 +121,7 @@ function HideChatButton({ onClick }: { onClick: () => void }) {
 export function ChatPanel({ panel, ...chat }: FrameChat & { panel: Panel }) {
   const body = useRef<HTMLDivElement>(null);
   const aside = useRef<HTMLElement>(null);
+  const { t } = useT();
   const overlaid = panel.open && panel.overlay;
   const slideOut = useLeaving(aside, () => closeChat(panel), overlaid ? 'chat' : null);
   // Over the page it slides away; beside the board it simply goes.
@@ -147,7 +151,7 @@ export function ChatPanel({ panel, ...chat }: FrameChat & { panel: Panel }) {
   const content = (
     <aside
       ref={aside}
-      aria-label="Chat"
+      aria-label={t('nav.chat')}
       {...(panel.overlay ? { role: 'dialog', 'aria-modal': true } : {})}
       style={panel.overlay ? undefined : { width: panel.width }}
       className={`flex shrink-0 flex-col border-l border-line bg-raised ${
@@ -171,7 +175,7 @@ export function ChatPanel({ panel, ...chat }: FrameChat & { panel: Panel }) {
     <>
       <button
         type="button"
-        aria-label="Close chat"
+        aria-label={t('chat.closePanel')}
         onClick={shut}
         className="sheet-backdrop fixed inset-0 z-20 bg-black/40"
         tabIndex={-1}

@@ -5,6 +5,7 @@ import type { AnswerReminderChoice } from '@robis/shared';
 import { MESSAGE_MAX_LENGTH } from '@robis/shared/limits';
 import {
   type FormEvent,
+  Fragment,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -14,6 +15,7 @@ import {
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { combineSuggest } from '../../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useMentionSuggest } from '../feed/mention-suggest.tsx';
@@ -37,6 +39,27 @@ const COUNTER_VISIBLE_FROM = MESSAGE_MAX_LENGTH - 200;
  * off the screen.
  */
 const MAX_ROWS_PX = 160;
+
+const KEY_CAP = 'rounded border border-line px-1';
+
+/**
+ * Words with keys in them, "{enter} to send", drawn with each `{name}` as
+ * its key cap, so a language can put the keys where its sentence needs them.
+ */
+function withKeyCaps(text: string, caps: Readonly<Record<string, string>>): ReactNode[] {
+  return text.split(/(\{\w+\})/).map((part, index) => {
+    const cap = caps[part.slice(1, -1)];
+    return cap && part.startsWith('{') ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed sentence, never reordered
+      <kbd key={index} className={KEY_CAP}>
+        {cap}
+      </kbd>
+    ) : (
+      // biome-ignore lint/suspicious/noArrayIndexKey: as above
+      <Fragment key={index}>{part}</Fragment>
+    );
+  });
+}
 
 export function Composer({
   workspaceId,
@@ -97,6 +120,7 @@ export function Composer({
   onTyping?: () => void;
 }) {
   const [body, setBody] = useState('');
+  const { t } = useT();
   useKeptDraft(draftBox, body, setBody);
   // Chosen for the next message sent, then let go.
   const [noAnswer, setNoAnswer] = useState<AnswerReminderChoice | null>(null);
@@ -180,13 +204,14 @@ export function Composer({
   const putReply = usePutReply(textarea, body, setBody, resize);
 
   const remaining = MESSAGE_MAX_LENGTH - body.length;
+  // Who the box writes to: a direct conversation's people, or the room.
+  const writesTo = label ?? `#${channelName}`;
 
   return (
     <form onSubmit={submit} className="chat-composer border-t border-line bg-raised px-4 py-3">
       {offline ? (
         <p role="status" className="mb-2 text-xs text-faint">
-          Chat works only online, and nothing typed here is kept for later. Board changes and
-          comments are kept on this device and sent when you are back.
+          {t('chat.box.offline')}
         </p>
       ) : null}
       {above}
@@ -226,12 +251,14 @@ export function Composer({
             maxLength={MESSAGE_MAX_LENGTH}
             placeholder={
               offline
-                ? 'Chat needs a connection'
+                ? t('chat.box.needsConnection')
                 : disabled
-                  ? 'Pick a channel to start talking'
-                  : `Message ${label ?? `#${channelName}`}…`
+                  ? t('chat.box.pickRoom')
+                  : t('chat.box.placeholder', { to: writesTo })
             }
-            aria-label={`Message ${label ?? `#${channelName}`}`}
+            aria-label={t('chat.box.label', { to: writesTo })}
+            // Found by who it writes to, whatever the language its name is in.
+            data-message-box={writesTo}
             name="message"
             autoComplete="off"
             className="max-h-40 min-h-9 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-1.5 text-sm placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
@@ -261,7 +288,7 @@ export function Composer({
           className="h-9 shrink-0"
           disabled={disabled || sending || body.trim().length === 0}
         >
-          {sending ? 'Sending…' : 'Send'}
+          {sending ? t('chat.box.sending') : t('chat.box.send')}
         </Button>
       </div>
 
@@ -276,15 +303,16 @@ export function Composer({
           tools={tools}
         />
         <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
-          <kbd className="rounded border border-line px-1">Enter</kbd> to send,{' '}
-          <kbd className="rounded border border-line px-1">Shift</kbd>+
-          <kbd className="rounded border border-line px-1">Enter</kbd> for a new line,{' '}
-          <kbd className="rounded border border-line px-1">↑</kbd> to edit your last
+          {withKeyCaps(t('chat.box.keys'), {
+            enter: t('chat.key.enter'),
+            shift: t('chat.key.shift'),
+            up: '↑',
+          })}
         </p>
 
         {body.length > COUNTER_VISIBLE_FROM ? (
           <span className={`text-[10px] ${remaining < 0 ? 'text-danger-soft' : 'text-faint'}`}>
-            {remaining} left
+            {t('chat.box.left', { count: remaining })}
           </span>
         ) : null}
       </div>
@@ -302,20 +330,21 @@ type PollToggle = { open: boolean; onToggle: () => void };
 
 /** Start a poll: opens its panel above the box, or puts it away again. */
 function PollButton({ open, onToggle, disabled }: PollToggle & { disabled: boolean }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       data-poll-button
       disabled={disabled}
       aria-expanded={open}
-      title="Start a poll"
+      title={t('chat.box.poll')}
       onClick={onToggle}
       className={`inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 ${
         open ? 'text-accent-soft' : 'text-faint'
       }`}
     >
       <ChartBarHorizontalIcon size={16} aria-hidden="true" />
-      <span className="sr-only">Start a poll</span>
+      <span className="sr-only">{t('chat.box.poll')}</span>
     </button>
   );
 }

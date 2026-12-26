@@ -1,5 +1,7 @@
 import { BROADCAST_ROOMS_MAX } from '@robis/shared/limits';
 import { fold } from '../../lib/fold.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * Also send to: the same words to other rooms besides the one they are
@@ -35,12 +37,18 @@ export function togglePick(picked: readonly string[], id: string): readonly stri
 
 /**
  * Room names as a sentence: "#a", "#a and #b", "#a, #b and #c" (or "#a or
- * #b" after a "not"). A name not known yet is left out, never a bare "#".
+ * #b" after a "not"), the joining word in the language asked for. A name
+ * not known yet is left out, never a bare "#".
  */
-export function roomList(names: readonly string[], joiner: 'and' | 'or' = 'and'): string {
+export function roomList(
+  names: readonly string[],
+  joiner: 'and' | 'or' = 'and',
+  locale: Locale = 'en',
+): string {
   const tagged = names.filter((name) => name.length > 0).map((name) => `#${name}`);
   if (tagged.length < 2) return tagged.join('');
-  return `${tagged.slice(0, -1).join(', ')} ${joiner} ${tagged.at(-1)}`;
+  const word = translate(locale, joiner === 'and' ? 'chat.and' : 'chat.or');
+  return `${tagged.slice(0, -1).join(', ')} ${word} ${tagged.at(-1)}`;
 }
 
 /** Rooms as they were picked, in the room they were picked in. */
@@ -54,20 +62,24 @@ export type AlsoSendPicks = { from: string | null; picked: readonly string[] };
 export function alsoSendState<R extends Room>(
   picks: AlsoSendPicks,
   at: { here: string; rooms: readonly R[]; replying: boolean; pollOpen: boolean },
+  locale: Locale = 'en',
 ) {
   const byId = new Map(at.rooms.map((room) => [room.id, room]));
   const picked =
     picks.from === at.here
       ? picks.picked.flatMap((id) => (id === at.here ? [] : (byId.get(id) ?? [])))
       : [];
-  const heldBy = at.replying ? 'A reply' : at.pollOpen ? 'A poll' : null;
+  const heldBy = at.replying ? 'chat.also.replyOnly' : at.pollOpen ? 'chat.also.pollOnly' : null;
   if (heldBy) {
     const note =
       picked.length > 0
-        ? `${heldBy} goes to this room only, not to ${roomList(
-            picked.map((room) => room.name),
-            'or',
-          )}.`
+        ? translate(locale, heldBy, {
+            rooms: roomList(
+              picked.map((room) => room.name),
+              'or',
+              locale,
+            ),
+          })
         : null;
     return { offered: false, picked, channelIds: [at.here], note };
   }

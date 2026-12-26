@@ -21,7 +21,8 @@ export type MenuAction = {
 
 /** Controls inside these belong to something already open, not to the row. */
 const NOT_AN_ACTION = 'dialog, [popover], fieldset, [data-proxy-skip]';
-const DANGER = /^(delete|take down|remove)\b/i;
+/** In each language a menu speaks: English, then Spanish (borrar, retirar, quitar). */
+const DANGER = /^(delete|take down|remove|borrar|retirar|quitar)\b/i;
 
 /** What a control is called: its words, or its name when it shows only a mark. */
 export function labelOf(control: HTMLElement): string {

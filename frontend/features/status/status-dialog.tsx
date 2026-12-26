@@ -12,6 +12,9 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { formatTagInUse } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { untilLine } from './status-line.ts';
 
@@ -35,6 +38,15 @@ const EMOJI_CHOICES = [
   '😴',
 ] as const;
 
+/** The ready-made statuses' words, by their English, in the reader's language. */
+const PRESET_WORDS: Readonly<Record<string, MessageKey>> = {
+  'In a meeting': 'myStatus.preset.meeting',
+  Focusing: 'myStatus.preset.focusing',
+  Commuting: 'myStatus.preset.commuting',
+  'Off sick': 'myStatus.preset.sick',
+  'On holiday': 'myStatus.preset.holiday',
+};
+
 const FIELD =
   'w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-base text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm';
 
@@ -51,6 +63,11 @@ export function StatusDialog({
 }) {
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
+  const { t, locale } = useT();
+  const presetText = (text: string) => {
+    const key = PRESET_WORDS[text];
+    return key ? t(key) : text;
+  };
   const queryClient = useQueryClient();
   const [emoji, setEmoji] = useState(current?.emoji ?? '');
   const [text, setText] = useState(current?.text ?? '');
@@ -94,27 +111,27 @@ export function StatusDialog({
       <form onSubmit={submit}>
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <h2 id={titleId} className="text-sm font-semibold">
-            Set a status
+            {t('myStatus.setA')}
           </h2>
           <button
             type="button"
             onClick={leave}
             className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Close
+            {t('myStatus.close')}
           </button>
         </div>
 
         <div className="space-y-4 px-5 py-4">
           <fieldset>
-            <legend className="text-[11px] font-medium text-faint">Emoji</legend>
+            <legend className="text-[11px] font-medium text-faint">{t('myStatus.emoji')}</legend>
             <div className="mt-2 grid grid-cols-8 gap-1">
               {EMOJI_CHOICES.map((choice) => (
                 <button
                   key={choice}
                   type="button"
                   aria-pressed={emoji === choice}
-                  aria-label={`Use ${choice}`}
+                  aria-label={t('myStatus.use', { emoji: choice })}
                   onClick={() => setEmoji(emoji === choice ? '' : choice)}
                   className={`grid h-9 place-items-center rounded-md text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                     emoji === choice ? 'bg-accent/20 ring-1 ring-accent' : 'hover:bg-surface'
@@ -127,20 +144,20 @@ export function StatusDialog({
           </fieldset>
 
           <label className="block text-xs text-faint">
-            What’s happening
+            {t('myStatus.happening')}
             <input
               name="status-text"
               autoComplete="off"
               value={text}
               onChange={(event) => setText(event.target.value)}
               maxLength={STATUS_TEXT_MAX}
-              placeholder="In a meeting, back at 3…"
+              placeholder={t('myStatus.placeholder')}
               className={`${FIELD} mt-1`}
             />
           </label>
 
           <label className="block text-xs text-faint">
-            Clear after
+            {t('myStatus.clearAfter')}
             <select
               value={keepTime ? 'keep' : clear}
               onChange={(event) => {
@@ -151,18 +168,22 @@ export function StatusDialog({
               className={`${FIELD} mt-1`}
             >
               {current?.until ? (
-                <option value="keep">As set ({untilLine(current.until, new Date())})</option>
+                <option value="keep">
+                  {t('myStatus.asSet', {
+                    until: untilLine(current.until, new Date(), formatTagInUse(), locale),
+                  })}
+                </option>
               ) : null}
               {CLEAR_AFTER.map((choice) => (
                 <option key={choice.value} value={choice.value}>
-                  {choice.label}
+                  {t(`myStatus.after.${choice.value}`)}
                 </option>
               ))}
             </select>
           </label>
 
           <div>
-            <p className="text-[11px] font-medium text-faint">Ready-made</p>
+            <p className="text-[11px] font-medium text-faint">{t('myStatus.readyMade')}</p>
             <ul className="mt-1.5 space-y-0.5">
               {STATUS_PRESETS.map((preset) => (
                 <li key={preset.text}>
@@ -170,16 +191,16 @@ export function StatusDialog({
                     type="button"
                     onClick={() => {
                       setEmoji(preset.emoji);
-                      setText(preset.text);
+                      setText(presetText(preset.text));
                       setClear(preset.clear);
                       setKeepTime(false);
                     }}
                     className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                   >
                     <span aria-hidden="true">{preset.emoji}</span>
-                    <span className="text-content">{preset.text}</span>
+                    <span className="text-content">{presetText(preset.text)}</span>
                     <span className="ml-auto text-xs text-faint">
-                      {CLEAR_AFTER.find((choice) => choice.value === preset.clear)?.label}
+                      {t(`myStatus.after.${preset.clear}`)}
                     </span>
                   </button>
                 </li>
@@ -188,7 +209,7 @@ export function StatusDialog({
           </div>
 
           <p className="min-h-4 text-xs text-danger-soft" aria-live="polite">
-            {failed ? `Not saved: ${(failed as Error).message}` : null}
+            {failed ? t('myStatus.notSaved', { reason: (failed as Error).message }) : null}
           </p>
         </div>
 
@@ -200,7 +221,7 @@ export function StatusDialog({
               disabled={remove.isPending}
               className="mr-auto rounded-md px-3 py-1.5 text-sm text-muted hover:text-content disabled:opacity-50"
             >
-              Clear status
+              {t('myStatus.clear')}
             </button>
           ) : null}
           <button
@@ -208,7 +229,7 @@ export function StatusDialog({
             disabled={empty || save.isPending}
             className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
           >
-            {save.isPending ? 'Saving…' : 'Save status'}
+            {save.isPending ? t('myStatus.saving') : t('myStatus.save')}
           </button>
         </div>
       </form>

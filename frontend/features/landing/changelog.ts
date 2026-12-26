@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The top bar and chat speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the bar across the top of every workspace page and the chat beside the board now read in Spanish, down to each message’s menu.',
+    summary:
+      'Two more parts of the workspace moved into the message files. In the top bar that is the search box with its results and recent searches, the command palette’s key, Focus, New, Set status with the dialog it opens and its ready-made statuses, and the link to your account. In the chat it is the room tabs and the list of rooms on the Chat page, New room and All rooms, who is here, Hide chat, Mute, Insights and the pins, the empty room, the message box with Photo, Camera, Replies, a poll, Remind me if no one answers and Also send to, Send later, Undo, replies, reactions, read receipts, the typing line and every entry in a message’s menu, with Today and Yesterday over each day’s messages. Room names and topics stay as people wrote them, and English reads word for word as before.',
+    checked:
+      'The tests for the room tabs, the room menu, the read receipts, the typing line, Send later, Also send to, the status line and the message menu tip gained Spanish cases, a new test keeps the English in the message files the same as the shared contracts’ words, and the message file test checks every new key has its Spanish. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Documents, initiatives and Triage speak Spanish',
     brief:
       'With Spanish chosen under Account, a document’s page, the Initiatives pages and a board’s Triage page now read in Spanish, and so do the words of every delete confirmation.',

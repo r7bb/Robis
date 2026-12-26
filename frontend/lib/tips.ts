@@ -1,3 +1,6 @@
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
+
 /**
  * One-time tips: shown until used or put away, then never again on this
  * device. Kept in the browser only (a per-device nicety, nothing personal);
@@ -28,8 +31,6 @@ export function markTipSeen(name: TipName): void {
 }
 
 /** How a message's menu is opened, said for the pointer in hand. */
-export function messageMenuTip(touch: boolean): string {
-  return touch
-    ? 'Press and hold a message for its actions.'
-    : 'Right-click a message, or press Shift-F10, for its actions.';
+export function messageMenuTip(touch: boolean, locale: Locale = 'en'): string {
+  return translate(locale, touch ? 'chat.tip.touch' : 'chat.tip.pointer');
 }

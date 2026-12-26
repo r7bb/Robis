@@ -9,7 +9,8 @@ import { NUDGE_GUIDES, type NudgeKind } from '@robis/shared';
  *
  * The action is one of: a field already on the page to move to (`focus`,
  * a selector by accessible name, so it follows the field rather than an id
- * someone has to remember to keep), or a page to go to (`href`). A view
+ * someone has to remember to keep; the message box, whose name follows the
+ * language, by what it writes to), or a page to go to (`href`). A view
  * whose filling button already sits beside it has no action of its own.
  */
 
@@ -67,7 +68,7 @@ export const EMPTY_VIEWS: Record<EmptyViewKey, EmptyViewCopy> = {
   messages: {
     title: 'No messages yet',
     body: 'Conversation about the work goes here, beside the board it is about. Only members of this workspace can read it.',
-    action: { label: 'Write the first', focus: 'textarea[aria-label^="Message #"]' },
+    action: { label: 'Write the first', focus: 'textarea[data-message-box^="#"]' },
   },
   meetings: {
     title: 'Nothing scheduled',

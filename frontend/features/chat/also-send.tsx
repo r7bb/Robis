@@ -3,6 +3,7 @@
 import { MegaphoneSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { BROADCAST_ROOMS_MAX } from '@robis/shared/limits';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import {
   ALSO_TO_MAX,
   type AlsoSendPicks,
@@ -42,6 +43,7 @@ export function useAlsoSend({
   disabled: boolean;
 }) {
   const [picks, setPicks] = useState<AlsoSendPicks>({ from: null, picked: [] });
+  const { t, locale } = useT();
   const broadcast = useBroadcastMessage(workspaceId);
   const rooms = useChannels(workspaceId).data?.channels ?? [];
   // What the last message sent to several rooms reached, said once.
@@ -53,7 +55,7 @@ export function useAlsoSend({
     const timer = window.setTimeout(() => setSent(null), SENT_NOTE_MS);
     return () => window.clearTimeout(timer);
   }, [sent]);
-  const state = alsoSendState(picks, { here: here ?? '', rooms, replying, pollOpen });
+  const state = alsoSendState(picks, { here: here ?? '', rooms, replying, pollOpen }, locale);
   const offer = otherRooms(rooms, here ?? '');
 
   // Counted from the rooms still there, so one deleted meanwhile frees its place.
@@ -77,7 +79,10 @@ export function useAlsoSend({
       {
         onSuccess: (answer) => {
           setPicks({ from: here, picked: [] });
-          setSent({ from: here, line: `Sent to ${roomList(names)}.` });
+          setSent({
+            from: here,
+            line: t('chat.also.sentTo', { rooms: roomList(names, 'and', locale) }),
+          });
           const mine = answer.messages.find((message) => message.channelId === here);
           if (mine) after.here(mine.id);
         },
@@ -126,11 +131,12 @@ function AlsoToBar({
   sentTo: string | null;
   onRemove: (id: string) => void;
 }): ReactNode {
+  const { t } = useT();
   return (
     <>
       {picked.length > 0 ? (
         <div data-also-to className="mb-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-          <span>Also to</span>
+          <span>{t('chat.also.to')}</span>
           {picked.map((room) => (
             <span
               key={room.id}
@@ -140,8 +146,8 @@ function AlsoToBar({
               <button
                 type="button"
                 onClick={() => onRemove(room.id)}
-                aria-label={`Do not send to #${room.name}`}
-                title={`Do not send to #${room.name}`}
+                aria-label={t('chat.also.notTo', { name: room.name })}
+                title={t('chat.also.notTo', { name: room.name })}
                 className="inline-flex size-5 items-center justify-center rounded text-faint transition-colors [@media(pointer:coarse)]:size-7 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 <XIcon size={12} aria-hidden="true" />
@@ -181,6 +187,7 @@ function AlsoSendButton({
   const panelId = useId();
   const wrap = useRef<HTMLDivElement>(null);
   const toggleButton = useRef<HTMLButtonElement>(null);
+  const { t } = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -215,12 +222,12 @@ function AlsoSendButton({
         disabled={disabled}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        title="Also send to other rooms"
+        title={t('chat.also.button')}
         onClick={() => (open ? close() : setOpen(true))}
         className={`${ICON} ${picked.length > 0 ? 'text-accent-soft' : 'text-faint'}`}
       >
         <MegaphoneSimpleIcon size={16} aria-hidden="true" />
-        <span className="sr-only">Also send to</span>
+        <span className="sr-only">{t('chat.also.title')}</span>
       </button>
       {open ? (
         // biome-ignore lint/a11y/noStaticElementInteractions: Escape from any field inside closes it.
@@ -232,7 +239,7 @@ function AlsoSendButton({
         >
           <fieldset className="m-0 min-w-0 border-0 p-0">
             <legend className="px-2.5 pb-1 pt-0.5 text-xs font-medium text-muted">
-              Also send to
+              {t('chat.also.title')}
             </legend>
             {rooms.length >= FIND_FROM ? (
               <input
@@ -241,13 +248,13 @@ function AlsoSendButton({
                 type="search"
                 name="also-send-find"
                 autoComplete="off"
-                aria-label="Find a room"
-                placeholder="Find a room…"
+                aria-label={t('chat.findRoom')}
+                placeholder={t('chat.findRoomMore')}
                 className="mb-1 w-full rounded-md border border-line bg-surface px-2.5 py-1 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
               />
             ) : null}
             {shown.length === 0 ? (
-              <p className="px-2.5 py-1.5 text-sm text-muted">No room by that name.</p>
+              <p className="px-2.5 py-1.5 text-sm text-muted">{t('chat.also.noRoom')}</p>
             ) : (
               <ul className="max-h-60 overflow-y-auto overscroll-contain">
                 {shown.map((room) => {
@@ -278,8 +285,7 @@ function AlsoSendButton({
             )}
           </fieldset>
           <p className="mt-1 border-t border-line px-2.5 pt-1.5 text-[11px] leading-snug text-faint">
-            Up to {BROADCAST_ROOMS_MAX} rooms in all, this one included. Words only: pictures,
-            polls, replies and Send later stay in this room.
+            {t('chat.also.note', { max: BROADCAST_ROOMS_MAX })}
           </p>
         </div>
       ) : null}

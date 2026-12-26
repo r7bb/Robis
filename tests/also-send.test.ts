@@ -92,6 +92,16 @@ describe('what the box sends to', () => {
     );
     expect(nothingPicked.note).toBeNull();
   });
+
+  test('the note in Spanish', () => {
+    const at = { here: 'g', rooms, replying: true, pollOpen: false };
+    expect(alsoSendState(base, at, 'es').note).toBe(
+      'Una respuesta va solo a esta sala, no a #ops o #design.',
+    );
+    expect(alsoSendState(base, { ...at, replying: false, pollOpen: true }, 'es').note).toBe(
+      'Una encuesta va solo a esta sala, no a #ops o #design.',
+    );
+  });
 });
 
 describe('room lists in words', () => {
@@ -103,5 +113,10 @@ describe('room lists in words', () => {
     expect(roomList(['ops', 'design'], 'or')).toBe('#ops or #design');
     // A room whose name is not known yet is left out, never shown as a bare '#'.
     expect(roomList(['', 'ops', 'design'])).toBe('#ops and #design');
+  });
+
+  test('in Spanish, joined by y and o', () => {
+    expect(roomList(['general', 'ops', 'design'], 'and', 'es')).toBe('#general, #ops y #design');
+    expect(roomList(['ops', 'design'], 'or', 'es')).toBe('#ops o #design');
   });
 });

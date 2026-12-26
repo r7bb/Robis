@@ -29,4 +29,19 @@ describe('status lines', () => {
     expect(statusLine({ emoji: '', text: 'Back at 3', until: null }, now)).toBe('Back at 3');
     expect(statusLine({ emoji: '🎧', text: '', until: null }, now)).toBe('🎧');
   });
+
+  test('until when, in Spanish', () => {
+    expect(untilLine(at(2026, 11, 9, 15, 30), now, 'es-ES', 'es')).toBe('hasta las 15:30');
+    expect(untilLine(at(2026, 11, 10, 0, 0), now, 'es-ES', 'es')).toBe('hasta esta noche');
+    expect(untilLine(at(2026, 11, 10, 9, 0), now, 'es-ES', 'es')).toBe('hasta mañana a las 09:00');
+    expect(untilLine(at(2026, 11, 14, 0, 0), now, 'es-ES', 'es')).toMatch(/^hasta el lun/);
+    expect(
+      statusLine(
+        { emoji: '🗓️', text: 'En una reunión', until: at(2026, 11, 9, 15, 30) },
+        now,
+        'es-ES',
+        'es',
+      ),
+    ).toBe('🗓️ En una reunión, hasta las 15:30');
+  });
 });

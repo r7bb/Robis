@@ -21,6 +21,11 @@ export function formatLocale(): Locale {
   return activeLocale;
 }
 
+/** The tag dates are written in ("es-MX"), for a helper that takes one to format with. */
+export function formatTagInUse(): string {
+  return activeTag;
+}
+
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 const numberFormats = new Map<string, Intl.NumberFormat>();
 

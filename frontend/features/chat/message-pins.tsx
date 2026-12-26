@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatExact } from '../../lib/time.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { reveal } from '../../lib/use-scroll-to-hash.ts';
@@ -30,6 +31,7 @@ function usePins(workspaceId: string, channelId: string | null) {
 export function PinButton({ workspaceId, message }: { workspaceId: string; message: ChatMessage }) {
   const queryClient = useQueryClient();
   const pinned = message.pinnedAt !== null;
+  const { t } = useT();
   const toggle = useMutation({
     mutationFn: () =>
       call(contracts[pinned ? 'messages.unpin' : 'messages.pin'], {
@@ -48,16 +50,20 @@ export function PinButton({ workspaceId, message }: { workspaceId: string; messa
         toggle.error ? 'text-danger-soft' : 'text-faint'
       }`}
     >
-      {pinned ? 'Unpin' : 'Pin'}
+      {pinned ? t('chat.unpin') : t('chat.pin')}
     </button>
   );
 }
 
 /** "Pinned" beside a message's words, with when as its tooltip. */
 export function PinnedMark({ at }: { at: string }) {
+  const { t } = useT();
   return (
-    <span className="ml-1.5 text-[10px] text-accent-soft" title={`Pinned ${formatExact(at)}`}>
-      Pinned
+    <span
+      className="ml-1.5 text-[10px] text-accent-soft"
+      title={t('chat.pinnedAt', { when: formatExact(at) })}
+    >
+      {t('chat.pinned')}
     </span>
   );
 }
@@ -75,6 +81,7 @@ export function PinnedList({
 }) {
   const pins = usePins(workspaceId, channelId);
   const [open, setOpen] = useState(false);
+  const { t } = useT();
   // The pin chosen, gone to once the list has closed and handed focus back.
   const [goTo, setGoTo] = useState<string | null>(null);
   useEffect(() => {
@@ -92,7 +99,7 @@ export function PinnedList({
         onClick={() => setOpen(true)}
         className="shrink-0 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Pinned {count}
+        {t('chat.pinnedCount', { count })}
       </button>
       {open && pins.data ? (
         <PinsDialog pins={pins.data.pins} onChoose={setGoTo} onClose={() => setOpen(false)} />
@@ -111,14 +118,16 @@ export function PinsDialog({
   pins,
   onChoose,
   onClose,
-  title = 'Pinned in this room',
+  title,
 }: {
   pins: readonly Pin[];
   onChoose: (id: string) => void;
   onClose: () => void;
+  /** The heading; a room's pins by default. */
   title?: string;
 }) {
   const { leave, dialogProps } = useModalDialog(onClose);
+  const { t } = useT();
   const titleId = useId();
   function go(id: string) {
     onChoose(id);
@@ -132,14 +141,14 @@ export function PinsDialog({
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
         <h2 id={titleId} className="text-sm font-semibold">
-          {title}
+          {title ?? t('chat.pinnedHere')}
         </h2>
         <button
           type="button"
           onClick={leave}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Close
+          {t('chat.close')}
         </button>
       </div>
       <ul className="divide-y divide-line">
@@ -152,11 +161,11 @@ export function PinsDialog({
             >
               <span className="block text-xs text-faint">
                 <span className="font-medium text-content">{pin.authorName}</span>
-                {pin.pinnedByName ? ` · pinned by ${pin.pinnedByName}` : null}
+                {pin.pinnedByName ? ` · ${t('chat.pinnedBy', { name: pin.pinnedByName })}` : null}
               </span>
               {pin.replyTo ? <ReplyQuoteLine quote={pin.replyTo} /> : null}
               <span className="mt-0.5 line-clamp-3 block whitespace-pre-wrap break-words text-sm text-muted">
-                {pin.body || 'A picture'}
+                {pin.body || t('chat.aPicture')}
               </span>
             </button>
           </li>

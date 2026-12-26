@@ -3,6 +3,7 @@
 import { BellSlashIcon, PushPinSimpleIcon } from '@phosphor-icons/react';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { ActionMenu, type MenuPoint } from '../../components/action-menu.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { formatDaySeparator, formatTime, isSameDay } from '../../lib/time.ts';
@@ -51,11 +52,12 @@ export function RoomRail({
   linkOf: (channelId: string) => string;
 }) {
   const { pinned, toggle } = usePinnedRooms(workspaceId);
+  const { t, locale } = useT();
   const list = useRef<HTMLUListElement>(null);
   const [menu, setMenu] = useState<{ at: MenuPoint; id: string } | null>(null);
   const drafts = useKeptDraftBoxes(rooms.map((room) => chatDraftBox(room.id)));
   const [find, setFind] = useState('');
-  const all = tabOrder(roomTabs(rooms, unread, muted, openId, pinned), pinned);
+  const all = tabOrder(roomTabs(rooms, unread, muted, openId, pinned, locale), pinned);
   const tabs = roomsMatching(all, find);
   const rowsShown = () => [
     ...(list.current?.querySelectorAll<HTMLElement>('[data-room-row]') ?? []),
@@ -66,7 +68,7 @@ export function RoomRail({
   };
   const menuTab = tabs.find((tab) => tab.id === menu?.id);
   const choices = menuTab
-    ? tabMenuChoices(menuTab, { onSelect, onMarkRead, onMute, onPin: toggle, linkOf })
+    ? tabMenuChoices(menuTab, { onSelect, onMarkRead, onMute, onPin: toggle, linkOf }, locale)
     : [];
 
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, tab: RoomTab) => {
@@ -85,11 +87,11 @@ export function RoomRail({
 
   return (
     <nav
-      aria-label="Rooms"
+      aria-label={t('chat.rooms')}
       className="hidden w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex xl:w-72"
     >
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line pl-4 pr-2">
-        <h2 className="text-sm font-semibold text-content">Rooms</h2>
+        <h2 className="text-sm font-semibold text-content">{t('chat.rooms')}</h2>
         {canCreate ? (
           <NewRoom creating={creating} createError={createError} onCreate={onCreate} />
         ) : null}
@@ -107,7 +109,9 @@ export function RoomRail({
       ) : null}
       <ul ref={list} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-2">
         {tabs.length === 0 ? (
-          <li className="px-2 py-3 text-xs text-muted">No room matches “{find.trim()}”.</li>
+          <li className="px-2 py-3 text-xs text-muted">
+            {t('chat.noRoomMatches', { query: find.trim() })}
+          </li>
         ) : null}
         {tabs.map((tab) => (
           <li key={tab.id}>
@@ -127,7 +131,7 @@ export function RoomRail({
       <ActionMenu
         at={menu?.at ?? null}
         actions={choices}
-        label="Room actions"
+        label={t('chat.roomActions')}
         onClose={() => setMenu(null)}
       />
     </nav>
@@ -150,6 +154,7 @@ function FindRoom({
   onDown: () => void;
   onEnter: () => void;
 }) {
+  const { t } = useT();
   return (
     <div className="shrink-0 px-2 pt-2">
       <input
@@ -168,8 +173,8 @@ function FindRoom({
             onChange('');
           }
         }}
-        aria-label="Find a room"
-        placeholder="Find a room"
+        aria-label={t('chat.findRoom')}
+        placeholder={t('chat.findRoom')}
         autoComplete="off"
         spellCheck={false}
         className="h-9 w-full rounded-lg border border-line bg-raised px-3 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
@@ -217,8 +222,9 @@ function SecondLine({
   topic: string | null;
 }) {
   const myId = useMyId();
-  if (drafted) return <span className="font-medium text-accent-soft">Draft</span>;
-  return <>{last ? previewOf(last, myId) : (topic ?? 'No messages yet')}</>;
+  const { t, locale } = useT();
+  if (drafted) return <span className="font-medium text-accent-soft">{t('chat.fact.draft')}</span>;
+  return <>{last ? previewOf(last, myId, locale) : (topic ?? t('chat.noMessages'))}</>;
 }
 
 /** One room in the list: its mark, name and newest message, and on the right when and how many wait. */
@@ -243,13 +249,14 @@ function RailRow({
   const latest = useLatestMessage(workspaceId, tab.id);
   const last = latest.data?.messages[0] ?? null;
   const look = rowLook(tab);
+  const { t } = useT();
   return (
     <button
       type="button"
       data-room-row={tab.id}
       tabIndex={stop ? 0 : -1}
       aria-current={tab.here ? 'true' : undefined}
-      aria-label={drafted ? `${tab.label}, draft` : tab.label}
+      aria-label={drafted ? `${tab.label}, ${t('chat.tab.draft')}` : tab.label}
       onClick={onPick}
       onContextMenu={(event) => {
         if (event.shiftKey) return;

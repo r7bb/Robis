@@ -100,6 +100,12 @@ describe('receipts', () => {
     expect(readByLine(['Ben', 'Cai', 'Dev'])).toBe('Read by 3');
   });
 
+  test('"Read by" in Spanish', () => {
+    expect(readByLine(['Ben'], 'es')).toBe('Leído por Ben');
+    expect(readByLine(['Ben', 'Cai'], 'es')).toBe('Leído por Ben y Cai');
+    expect(readByLine(['Ben', 'Cai', 'Dev'], 'es')).toBe('Leído por 3');
+  });
+
   test('the receipt goes under your newest message, a picture included', () => {
     const list = [message('1', 'me', at(0)), message('2', 'ben', at(1)), message('3', 'me', at(2))];
     expect(newestOwnId(list, 'me')).toBe('3');

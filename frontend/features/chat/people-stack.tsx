@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { AgentBadge } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 
 /** How many faces show before the rest are a count. */
@@ -29,6 +30,7 @@ export function PeopleStack({
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const listId = useId();
+  const { t, plural } = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -67,7 +69,7 @@ export function PeopleStack({
         type="button"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={`${members.length} ${members.length === 1 ? 'person' : 'people'}, ${here.length} here now`}
+        aria-label={plural('chat.people', members.length, { here: here.length })}
         onClick={() => setOpen((was) => !was)}
         className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
@@ -110,7 +112,7 @@ export function PeopleStack({
                   </span>
                   <span className={`min-w-0 truncate ${online ? 'text-content' : 'text-muted'}`}>
                     {member.name}
-                    <span className="sr-only">{online ? ', here now' : ''}</span>
+                    <span className="sr-only">{online ? `, ${t('chat.hereNow')}` : ''}</span>
                   </span>
                   <span className="shrink-0">
                     <StatusEmoji status={member.status} />
@@ -125,7 +127,7 @@ export function PeopleStack({
             onClick={() => setOpen(false)}
             className="mt-1.5 block rounded-md border-t border-line px-2 pt-2 pb-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Invitations, roles and agents
+            {t('chat.peopleLink')}
           </Link>
         </div>
       )}

@@ -3,6 +3,7 @@
 import { MESSAGE_REACTIONS, type MessageReaction } from '@robis/shared';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { actionsIn, type MenuAction } from '../../lib/proxy-actions.ts';
 import { markTipSeen, messageMenuTip, TIP_SEEN_EVENT, tipSeen } from '../../lib/tips.ts';
 import { MESSAGE_REACTION_FACES } from './chat-place.ts';
@@ -54,6 +55,7 @@ export function MessageMenu({
   onReact?: (messageId: string, reaction: MessageReaction, on: boolean) => void;
 }) {
   const [open, setOpen] = useState<Open | null>(null);
+  const { t } = useT();
   const showing = useRef<Open | null>(null);
   showing.current = open;
   // Kept the same between renders, so the column's listeners are set once.
@@ -76,7 +78,7 @@ export function MessageMenu({
     <ActionMenu
       at={open && message ? open.at : null}
       actions={open?.actions ?? []}
-      label="Message actions"
+      label={t('chat.messageActions')}
       onClose={onClose}
       header={
         onReact && message ? (
@@ -103,13 +105,14 @@ export function MessageMenu({
  */
 export function MenuTip() {
   const [text, setText] = useState<string | null>(null);
+  const { t, locale } = useT();
   useEffect(() => {
     if (tipSeen('message-menu')) return;
-    setText(messageMenuTip(window.matchMedia?.('(pointer: coarse)').matches ?? false));
+    setText(messageMenuTip(window.matchMedia?.('(pointer: coarse)').matches ?? false, locale));
     const seen = () => setText(null);
     window.addEventListener(TIP_SEEN_EVENT, seen);
     return () => window.removeEventListener(TIP_SEEN_EVENT, seen);
-  }, []);
+  }, [locale]);
   if (!text) return null;
   return (
     // From the same left edge as the messages above it and the box below.
@@ -124,7 +127,7 @@ export function MenuTip() {
         // A finger's height on a phone, without making the strip taller.
         className="-my-3.5 inline-flex min-h-11 shrink-0 items-center rounded px-1.5 text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
       >
-        Got it
+        {t('chat.gotIt')}
       </button>
     </p>
   );
@@ -140,20 +143,22 @@ function QuickReactions({
   onReact: (reaction: MessageReaction, on: boolean) => void;
   onDone: () => void;
 }) {
+  const { t } = useT();
   const mine = new Set((message.reactions ?? []).filter((r) => r.mine).map((r) => r.reaction));
   return (
     <div className="mb-1 flex items-center gap-0.5 border-b border-line px-0.5 pb-1">
       {MESSAGE_REACTIONS.map((reaction) => {
         const face = MESSAGE_REACTION_FACES[reaction];
         const on = mine.has(reaction);
+        const name = t(`chat.reaction.${reaction}`);
         return (
           <button
             key={reaction}
             type="button"
             role="menuitemcheckbox"
             aria-checked={on}
-            aria-label={face.name}
-            title={face.name}
+            aria-label={name}
+            title={name}
             tabIndex={-1}
             onClick={() => {
               onReact(reaction, !on);
