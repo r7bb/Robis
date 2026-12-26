@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Site',
+    title: 'The footer knows when you are signed in',
+    brief:
+      'Signed in, the footer on the public pages offers Open your workspaces instead of Try it without an account and Sign in.',
+    summary:
+      'The footer offered a sandbox and a sign-in to everyone, including people already signed in, who would only have been taken away from their own work. It now asks the same yes-or-no question the front page already asks, from the same cache, so one answer serves both.',
+    checked:
+      'A new test checks the links a visitor and a signed-in reader are each offered, and that the rest of the footer is the same for both. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Product',
     title: 'See which customers asked for an issue',
     brief:

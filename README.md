@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The footer knows when you are signed in.** Signed in, the footer on the
+  public pages offers Open your workspaces instead of Try it without an
+  account and Sign in.
 - **See which customers asked for an issue.** An issue now has a Requested
   by list under Related to. Type a customer’s name, and a short note of what
   they said if you like, to record that they asked for it. A board card says
@@ -277,10 +280,6 @@ no write lost and nothing done twice.
   snooze and Remind me boxes read in Spanish and understand times typed in
   it: “mañana a las 15:00”, “viernes”, “en 3 días”, “pasado mañana” or “la
   semana que viene”, with or without accents. English times work as before.
-- **The sandbox banner follows the chosen language.** With Spanish chosen in
-  a sandbox, the banner across the top reads in Spanish too: that you are
-  trying Robis, when it is removed, and Create an account, End it now and
-  the question before it ends.
 
 <!-- latest:end -->
 

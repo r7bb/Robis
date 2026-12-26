@@ -1,6 +1,11 @@
+'use client';
+
+import { contracts } from '@robis/shared';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Logo } from '../../components/brand/logo.tsx';
-import { REPO } from './repo.ts';
+import { call } from '../../lib/api.ts';
+import { footerGroups } from './footer-links.ts';
 
 /**
  * A grouped footer, drawn once for the whole public site (`site-frame.tsx`).
@@ -15,43 +20,6 @@ import { REPO } from './repo.ts';
  * `window.opener` and can navigate it somewhere else.
  */
 
-type Entry = { label: string; href: string; external?: boolean };
-
-const GROUPS: { title: string; links: Entry[] }[] = [
-  {
-    title: 'Product',
-    links: [
-      { label: 'Overview', href: '/' },
-      { label: 'How it works', href: '/how-it-works' },
-      { label: 'What’s new', href: '/whats-new' },
-      { label: 'Download the app', href: '/download' },
-      { label: 'Try it without an account', href: '/try' },
-      { label: 'Status', href: '/status' },
-      { label: 'Sign in', href: '/login' },
-    ],
-  },
-  {
-    title: 'Source',
-    links: [
-      { label: 'Repository', href: REPO, external: true },
-      {
-        label: 'Architecture notes',
-        href: `${REPO}/blob/main/docs/ARCHITECTURE.md`,
-        external: true,
-      },
-      { label: 'Roadmap', href: `${REPO}/blob/main/docs/ROADMAP.md`, external: true },
-    ],
-  },
-  {
-    title: 'Built with',
-    links: [
-      { label: 'Bun', href: 'https://bun.sh', external: true },
-      { label: 'Postgres', href: 'https://www.postgresql.org', external: true },
-      { label: 'Yjs', href: 'https://yjs.dev', external: true },
-    ],
-  },
-];
-
 /*
  * `py-3` gives each link a finger-sized target; the list below has no gap
  * of its own, so the padding is the spacing and the footer barely grows.
@@ -60,6 +28,13 @@ const LINK =
   'inline-block rounded py-3 text-sm text-faint transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 export function SiteFooter() {
+  // The same question the landing asks, from the same cache: signed in or not.
+  const { data } = useQuery({
+    queryKey: ['session'],
+    queryFn: () => call(contracts['auth.session']),
+    retry: false,
+  });
+  const groups = footerGroups(data?.signedIn === true);
   return (
     // The page's own 1400px frame, so the footer's edges line up with every
     // chapter above it rather than sitting on a narrower column of its own.
@@ -74,7 +49,7 @@ export function SiteFooter() {
             </p>
           </div>
 
-          {GROUPS.map((group) => (
+          {groups.map((group) => (
             <nav key={group.title} aria-label={group.title}>
               <h2 className="text-sm font-semibold text-content">{group.title}</h2>
 
