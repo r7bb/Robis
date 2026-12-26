@@ -5,16 +5,18 @@
  * reduced or the screen is small, it is a plain dark section with the two
  * halves of the sentence and every question showing.
  *
- * With motion, the questions play in by themselves once they are on
- * screen, one after another, and then a lime glow runs across them once,
- * question by question, like a clip (`usePlayOnce`). With room too, the
- * section is two screens tall and its stage pins: the sheet comes up over
- * the hero with the first half of the sentence, the first scroll starts
- * the clip, scrolling on brings in the end of the sentence, the questions
- * blur away, and a lime circle opens from
- * the middle as a hole in the dark, the lime chapter showing through it
- * with its heading rising (`answers.css`). The section's own timeline
- * drives the scroll part.
+ * With motion it plays like a clip once it is on screen, by time, not by
+ * scroll (`usePlayOnce`): the questions drop in one after another and then
+ * a lime glow runs across them once. With room too, the sentence plays as
+ * part of the clip: its first half as the sheet comes up, its end once the
+ * questions have landed. The section is a screen and a half tall and its
+ * stage pins; a short scroll on blurs the questions away and opens a lime
+ * circle from the middle as a hole in the dark, the lime chapter showing
+ * through it with its heading rising (`answers.css`). The section's own
+ * timeline drives that part.
+ *
+ * With a mouse or a pen, a question lights up and leans toward the pointer
+ * and can be dragged anywhere (`useBubbles` sets the offsets used here).
  */
 
 /*
@@ -32,7 +34,7 @@
 /*
  * The marker the clip waits for (`usePlayOnce`): a line a little way into
  * the section, so the questions play when they come into view. Pinned, it
- * sits just past the first screen, so it is the first scroll that starts it.
+ * sits a third of a screen in, so the clip starts as the sheet comes up.
  */
 [data-pulled-cue] {
   position: absolute;
@@ -120,8 +122,24 @@
   margin-inline: auto;
 }
 
+/*
+ * Where a question has been dragged to (`--dx`, `--dy`) plus how far it
+ * leans toward the pointer (`--mx`, `--my`). `transform` adds to the
+ * `translate` the drop-in animates, so the two never fight.
+ */
 [data-question] {
   display: flex;
+  transform: translate(
+    calc(var(--dx, 0px) + var(--mx, 0px)),
+    calc(var(--dy, 0px) + var(--my, 0px))
+  );
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Held: it follows the pointer exactly and sits above the others. */
+[data-question][data-dragging] {
+  z-index: 1;
+  transition: none;
 }
 
 [data-question-pill] {
@@ -134,6 +152,41 @@
   letter-spacing: -0.015em;
   rotate: var(--tilt);
   box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.7);
+  user-select: none;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    rotate 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Under a mouse or a pen, or held, a question lights up in lime. */
+@media (hover: hover) and (pointer: fine) {
+  [data-question-pill]:hover,
+  [data-question][data-dragging] [data-question-pill] {
+    background: rgb(200 242 74);
+    box-shadow:
+      0 0 0 6px rgb(200 242 74 / 0.22),
+      0 0 48px 8px rgb(200 242 74 / 0.45);
+  }
+}
+
+/* And with motion it straightens, grows a little and can be picked up. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-question-pill] {
+    cursor: grab;
+  }
+
+  [data-question-pill]:hover {
+    rotate: 0deg;
+    scale: 1.08;
+  }
+
+  [data-question][data-dragging] [data-question-pill] {
+    cursor: grabbing;
+    rotate: 0deg;
+    scale: 1.12;
+  }
 }
 
 /* How far the dark stage's closing hole has opened (see the ending below). */
@@ -143,24 +196,29 @@
   initial-value: 0px;
 }
 
-/* Played in by time, not by scroll: one after another, a beat apart. */
+/*
+ * Played in by time, not by scroll: one after another, a beat apart, all
+ * landed a little after two seconds.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  [data-questions]:not([data-playing]) [data-question] {
+  [data-pulled-body]:not([data-playing]) [data-question] {
     opacity: 0;
   }
 
-  [data-questions][data-playing] [data-question] {
-    animation: pulled-drop 720ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    animation-delay: calc(var(--q) * 120ms);
+  [data-pulled-body][data-playing] [data-question] {
+    animation: pulled-drop 680ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(400ms + var(--q) * 110ms);
   }
 
   /*
-   * Once they have all landed, a glow runs across them by itself, one lit
-   * at a time, the way a clip plays. Once only, never round and round.
+   * Once they have all landed and the sentence is whole, a glow runs across
+   * them by itself, one lit at a time, the way a clip plays. Once only,
+   * never round and round, and with no fill, so hovering one afterwards
+   * lights it as usual.
    */
-  [data-questions][data-playing] [data-question-pill] {
-    animation: question-glow 760ms ease-in-out both;
-    animation-delay: calc(1900ms + var(--q) * 320ms);
+  [data-pulled-body][data-playing] [data-question-pill] {
+    animation: question-glow 600ms ease-in-out;
+    animation-delay: calc(2500ms + var(--q) * 190ms);
   }
 }
 
@@ -172,14 +230,19 @@
      * show and be used once the stage has gone.
      */
     [data-pulled] {
-      height: 200svh;
+      height: 150svh;
       view-timeline: --pulled block;
       background: none;
       pointer-events: none;
     }
 
     [data-pulled-cue] {
-      top: calc(100svh + 6svh);
+      top: 30svh;
+    }
+
+    /* The questions take the pointer even though the section lets it through. */
+    [data-question] {
+      pointer-events: auto;
     }
 
     /* Sized by the screen's height too, so all of it fits a short laptop. */
@@ -210,31 +273,46 @@
 
     [data-pulled-first] {
       grid-area: first;
-      animation:
-        pulled-rise linear both,
-        pulled-leave linear forwards;
-      animation-timeline: --pulled, --pulled;
-      animation-range:
-        entry 40% entry 100%,
-        contain 74% contain 82%;
     }
 
     [data-questions] {
       grid-area: questions;
       animation: pulled-scatter linear both;
       animation-timeline: --pulled;
-      animation-range: contain 68% contain 80%;
+      animation-range: contain 16% contain 32%;
     }
 
     [data-pulled-last] {
       grid-area: last;
+    }
+
+    /*
+     * The sentence is part of the clip: both halves wait for it, the first
+     * rises with the questions and the end once they have all landed. Each
+     * rises by time and steps back by scroll, before the hole opens.
+     */
+    [data-pulled-body]:not([data-playing]) :is([data-pulled-first], [data-pulled-last]) {
+      opacity: 0;
+    }
+
+    [data-pulled-body][data-playing] [data-pulled-first] {
       animation:
-        pulled-rise linear both,
+        pulled-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both,
         pulled-leave linear forwards;
-      animation-timeline: --pulled, --pulled;
+      animation-timeline: auto, --pulled;
       animation-range:
-        contain 30% contain 44%,
-        contain 74% contain 82%;
+        normal,
+        contain 18% contain 32%;
+    }
+
+    [data-pulled-body][data-playing] [data-pulled-last] {
+      animation:
+        pulled-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 2000ms both,
+        pulled-leave linear forwards;
+      animation-timeline: auto, --pulled;
+      animation-range:
+        normal,
+        contain 18% contain 32%;
     }
 
     [data-blob] {
@@ -260,8 +338,8 @@
         pulled-hole cubic-bezier(0.45, 0, 0.6, 0.7) both;
       animation-timeline: --pulled, --pulled;
       animation-range:
-        contain 0% contain 2%,
-        contain 78% contain 98%;
+        contain 0% contain 3%,
+        contain 30% contain 96%;
     }
   }
 }
@@ -312,11 +390,13 @@
   }
 }
 
+/* Hidden at the end too, so the faded questions never catch the pointer. */
 @keyframes pulled-scatter {
   to {
     opacity: 0;
     filter: blur(12px);
     scale: 1.08;
+    visibility: hidden;
   }
 }
 

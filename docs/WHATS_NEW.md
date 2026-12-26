@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The dark chapter plays by itself, and its questions can be played with**
+  (2026-12-26). On the home page, the dark part with the questions now plays
+  like a short clip as it arrives, with less scrolling, and the questions
+  light up, lean toward the mouse and can be dragged around.
 - **Just now follows the chosen language** (2026-12-26). The short time
   beside messages, comments and inbox entries said “just now” in English
   even with Spanish chosen. It now says “ahora mismo”.

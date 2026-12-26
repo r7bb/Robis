@@ -3,16 +3,20 @@
 import { type CSSProperties, type RefObject, useRef } from 'react';
 import './pulled.css';
 import { QUESTIONS } from './story-copy.ts';
+import { useBubbles } from './use-bubbles.ts';
 import { usePlayOnce } from './use-scroll.ts';
 
 /**
- * The dark chapter: the page goes dark as it arrives with the first half of
- * the sentence. The first scroll starts a clip: the questions a team asks
- * all day drop in by themselves, one after another, and a lime glow runs
- * across them once, each lifting as it is lit. Scrolling on brings in the
- * end of the sentence, and then a circle opens from the middle onto the
- * lime chapter, which shows through it. The cue is the marker the first
- * scroll reaches (`pulled.css` places it).
+ * The dark chapter: the page goes dark as it arrives, and then it plays like
+ * a clip, by time rather than by scroll: the first half of the sentence, the
+ * questions a team asks all day dropping in one after another, the end of
+ * the sentence once they have landed, and a lime glow running across them
+ * once. With room, a short scroll on opens a circle from the middle onto
+ * the lime chapter, which shows through it. The cue is the marker that
+ * starts the clip (`pulled.css` places it).
+ *
+ * The questions are toys too, for a mouse or a pen: one lights up and leans
+ * toward the pointer, and any can be dragged somewhere else (`useBubbles`).
  *
  * The heading is one sentence for assistive technology; on screen its two
  * halves sit at opposite corners with the questions between them. Without
@@ -21,7 +25,9 @@ import { usePlayOnce } from './use-scroll.ts';
  */
 export function Pulled({ stageRef }: { stageRef?: RefObject<HTMLDivElement | null> }) {
   const cue = useRef<HTMLSpanElement>(null);
-  const questions = usePlayOnce<HTMLUListElement>(cue);
+  const body = usePlayOnce<HTMLDivElement>(cue);
+  const questions = useRef<HTMLUListElement>(null);
+  useBubbles(questions);
   return (
     <section data-pulled="" aria-labelledby="pulled-title">
       <span ref={cue} data-pulled-cue="" aria-hidden="true" />
@@ -37,7 +43,7 @@ export function Pulled({ stageRef }: { stageRef?: RefObject<HTMLDivElement | nul
           So much of the day goes on finding things out, instead of on the work that matters.
         </h2>
 
-        <div data-pulled-body="">
+        <div ref={body} data-pulled-body="">
           <p data-pulled-first="" aria-hidden="true">
             So much of the day goes on finding things out
           </p>

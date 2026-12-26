@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The dark chapter plays by itself, and its questions can be played
+  with.** On the home page, the dark part with the questions now plays like
+  a short clip as it arrives, with less scrolling, and the questions light
+  up, lean toward the mouse and can be dragged around.
 - **Just now follows the chosen language.** The short time beside messages,
   comments and inbox entries said “just now” in English even with Spanish
   chosen. It now says “ahora mismo”.
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
   hundreds of entries. Entries off the screen are now left undrawn until you
   near them, and the month headings no longer blur what passes under them,
   so the page scrolls as smoothly as the rest of the site.
-- **Edit home follows the chosen language.** With Spanish chosen, Edit home
-  (each card’s name and what it shows, the switches and arrows, Reset to
-  default, Cancel and Done, the preview, and what a screen reader hears as
-  cards move) now reads in Spanish.
 
 <!-- latest:end -->
 

@@ -83,21 +83,22 @@
   @supports (animation-timeline: view()) {
     /* Tucked up under the dark chapter's last screen, ready to show through its hole. */
     /*
-     * It starts 18svh higher than the dark chapter's last screen, so it
-     * already fills the view when the hole opens (78% of that chapter's
-     * 100svh of scroll), and the padding keeps its heading where it was.
+     * It starts 19svh into the dark chapter (150svh tall, 50svh of pinned
+     * scroll), just under the view when the hole opens at 30% of that
+     * scroll, so it already fills the circle; the padding puts its heading
+     * a fifth of the way down the screen once the hole has opened.
      */
     [data-answers] {
       z-index: 0;
-      margin-top: -118svh;
-      padding-top: 40svh;
+      margin-top: -131svh;
+      padding-top: 53svh;
     }
 
     /* The heading rises inside the circle as it opens. */
     [data-answers-lead] {
       animation: answers-lead linear both;
       animation-timeline: --pulled;
-      animation-range: contain 80% contain 96%;
+      animation-range: contain 34% contain 92%;
     }
 
     /* The questions and the card come up as the page scrolls on. */

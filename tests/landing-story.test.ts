@@ -240,7 +240,7 @@ describe('the answers on the card', () => {
       '@media (prefers-reduced-motion: no-preference) and (min-width: 64rem)',
     );
     expect(gate).toBeGreaterThan(-1);
-    expect(answers.indexOf('margin-top: -118svh')).toBeGreaterThan(gate);
+    expect(answers.indexOf('margin-top: -131svh')).toBeGreaterThan(gate);
     expect(answers).toMatch(
       /\[data-answers-lead\] \{\s*animation: answers-lead linear both;\s*animation-timeline: --pulled;/,
     );
@@ -347,7 +347,7 @@ describe('the questions chapter, played like a clip', () => {
   test('the questions play in by time once on screen, not by scroll', () => {
     expect(readFileSync(join(LANDING, 'pulled.tsx'), 'utf8')).toContain('usePlayOnce');
     expect(style).toMatch(
-      /\[data-questions\]\[data-playing\] \[data-question\] \{\s*animation: pulled-drop \d+ms/,
+      /\[data-pulled-body\]\[data-playing\] \[data-question\] \{\s*animation: pulled-drop \d+ms/,
     );
     expect(style).not.toMatch(
       /\[data-question\] \{\s*animation: pulled-drop cubic-bezier[^}]*animation-timeline/,
@@ -357,26 +357,33 @@ describe('the questions chapter, played like a clip', () => {
   test('the glow plays across the questions by itself, like a clip, not by scroll', () => {
     expect(style).toContain('@keyframes question-glow');
     expect(style).toMatch(
-      /\[data-questions\]\[data-playing\] \[data-question-pill\] \{\s*animation: question-glow \d+ms[^}]*animation-delay: calc\(\d+ms \+ var\(--q\) \* \d+ms\)/,
+      /\[data-pulled-body\]\[data-playing\] \[data-question-pill\] \{\s*animation: question-glow \d+ms[^}]*animation-delay: calc\(\d+ms \+ var\(--q\) \* \d+ms\)/,
     );
     expect(style).not.toMatch(/\[data-question-pill\] \{[^}]*animation-timeline/);
   });
 
   test('it plays once, never round and round', () => {
-    const glow = style.slice(style.indexOf('[data-questions][data-playing] [data-question-pill]'));
+    const glow = style.slice(
+      style.indexOf('[data-pulled-body][data-playing] [data-question-pill]'),
+    );
     expect(glow.slice(0, glow.indexOf('}'))).not.toContain('infinite');
   });
 
-  test('the first half of the sentence is there as the sheet arrives', () => {
-    const first = style.slice(style.indexOf('[data-pulled-first] {\n      grid-area: first;'));
-    expect(first.slice(0, first.indexOf('}'))).toMatch(/animation-range:\s*entry \d+% entry 100%,/);
+  test('the first half of the sentence plays in with the clip, by time, not by scroll', () => {
+    const first = style.slice(
+      style.indexOf('[data-pulled-body][data-playing] [data-pulled-first] {'),
+    );
+    const block = first.slice(0, first.indexOf('}'));
+    expect(block).toMatch(/pulled-rise \d+ms/);
+    expect(block).toMatch(/animation-timeline: auto, --pulled;/);
   });
 
-  test('the first scroll starts the clip: the questions wait for a cue just past the first screen', () => {
+  test('the clip starts as the sheet comes up: the cue sits a third of a screen in', () => {
     const view = readFileSync(join(LANDING, 'pulled.tsx'), 'utf8');
-    expect(view).toContain('usePlayOnce<HTMLUListElement>(cue)');
+    expect(view).toContain('usePlayOnce<HTMLDivElement>(cue)');
     expect(view).toMatch(/<span ref=\{cue\} data-pulled-cue="" aria-hidden="true" \/>/);
-    expect(style).toMatch(/\[data-pulled-cue\] \{\s*top: calc\(100svh \+ \d+svh\);/);
+    const top = style.match(/\[data-pulled-cue\] \{\s*top: (\d+)svh;/);
+    expect(Number(top?.[1])).toBeLessThanOrEqual(50);
   });
 
   test('a cue already scrolled past still plays the clip', () => {
@@ -384,21 +391,43 @@ describe('the questions chapter, played like a clip', () => {
     expect(hook).toContain('entry.boundingClientRect.bottom < 0');
   });
 
-  test('scrolling on, after the clip has started, brings in the end of the sentence', () => {
-    const last = style.slice(style.indexOf('[data-pulled-last] {\n      grid-area: last;'));
-    const range = last.slice(0, last.indexOf('}')).match(/contain (\d+)% contain (\d+)%/);
-    expect(range).not.toBeNull();
-    expect(Number(range?.[1])).toBeGreaterThan(6);
-    expect(Number(range?.[1])).toBeLessThanOrEqual(45);
+  test('the end of the sentence comes in once the questions have landed, not by scroll', () => {
+    const last = style.slice(
+      style.indexOf('[data-pulled-body][data-playing] [data-pulled-last] {'),
+    );
+    const block = last.slice(0, last.indexOf('}'));
+    const wait = Number(block.match(/pulled-rise \d+ms cubic-bezier\([^)]*\) (\d+)ms both/)?.[1]);
+    const drop = style.match(
+      /\[data-question\] \{\s*animation: pulled-drop (\d+)ms[^;]*;\s*animation-delay: calc\((\d+)ms \+ var\(--q\) \* (\d+)ms\)/,
+    );
+    const landed = Number(drop?.[2]) + 9 * Number(drop?.[3]) + Number(drop?.[1]);
+    expect(wait).toBeGreaterThan(landed * 0.9);
+    expect(wait).toBeLessThan(landed + 600);
+    expect(block).toMatch(/animation-timeline: auto, --pulled;/);
   });
 
   test('the sentence is sized by the screen height too, so it fits a short laptop', () => {
     expect(style).toContain('font-size: clamp(2rem, min(4.6vw, 7.5svh), 4.25rem);');
   });
 
-  test('the dark chapter is two screens of scroll, not three', () => {
-    expect(style).toContain('height: 200svh;');
-    expect(style).not.toContain('height: 300svh;');
+  test('the dark chapter is a short scroll: a screen and a half, not two', () => {
+    expect(style).toContain('height: 150svh;');
+    expect(style).not.toContain('height: 200svh;');
+  });
+
+  test('the questions can be played with: lit and leaning on hover, dragged by mouse or pen', () => {
+    const view = readFileSync(join(LANDING, 'pulled.tsx'), 'utf8');
+    expect(view).toContain('useBubbles(questions)');
+    const hook = readFileSync(join(LANDING, 'use-bubbles.ts'), 'utf8');
+    // A finger scrolls the page; it never picks a question up.
+    expect(hook).toContain("event.pointerType === 'touch'");
+    expect(hook).toContain('setPointerCapture');
+    expect(hook).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
+    expect(style).toMatch(
+      /@media \(hover: hover\) and \(pointer: fine\) \{\s*\[data-question-pill\]:hover/,
+    );
+    // The pinned section lets the pointer through; the questions take it back.
+    expect(style).toMatch(/\[data-question\] \{\s*pointer-events: auto;/);
   });
 });
 
