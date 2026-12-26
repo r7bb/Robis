@@ -43,6 +43,8 @@ const project = z.object({
   cycleTimeZone: z.string().default('UTC'),
   /** After how many days untouched an issue waiting in To do is cancelled; null for never. */
   autoCloseAfterDays: z.number().int().nullable().default(null),
+  /** Whether auto-close takes issues already untouched that long, not only from when it was turned on. */
+  autoCloseOlderToo: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -74,6 +76,7 @@ export const projectContracts = {
             cycleAutoRollover: true,
             cycleTimeZone: true,
             autoCloseAfterDays: true,
+            autoCloseOlderToo: true,
             createdAt: true,
           })
           .extend({

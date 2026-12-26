@@ -208,6 +208,34 @@ describe('the hourly job', () => {
     expect(await statusOf(old.id)).toBe('TODO');
   });
 
+  test('asked to include older ones, an issue already that old closes at the next look', async () => {
+    const { owner, ws, project, settings, file } = await board();
+    const old = await file('An idea from last year');
+    const fresh = await file('Filed today');
+    const { ownerDb, db } = await getHarness();
+    await ownerDb
+      .update(issues)
+      .set({ updatedAt: daysAgo(400) })
+      .where(eq(issues.id, old.id));
+    await settings(owner, { autoCloseAfterDays: 30, autoCloseOlderToo: true });
+    const listed = (await request(`${ws}/projects`, { actor: owner })).json().projects as {
+      id: string;
+      autoCloseOlderToo: boolean;
+    }[];
+    expect(listed.find((p) => p.id === project.id)?.autoCloseOlderToo).toBe(true);
+    expect(await runAutoClose(db)).toBe(1);
+    expect(await statusOf(old.id)).toBe('CANCELED');
+    expect(await statusOf(fresh.id)).toBe('TODO');
+
+    // Asked not to any more, it counts from now again.
+    await settings(owner, { autoCloseOlderToo: false });
+    const after = (await request(`${ws}/projects`, { actor: owner })).json().projects as {
+      id: string;
+      autoCloseOlderToo: boolean;
+    }[];
+    expect(after.find((p) => p.id === project.id)?.autoCloseOlderToo).toBe(false);
+  });
+
   test('off, nothing closes', async () => {
     const { project, file } = await board();
     const old = await file('An old idea');

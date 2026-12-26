@@ -88,13 +88,27 @@ export function closesAsUntouched(
  * When auto-close counts from, as a change to the board leaves it: now
  * when the change turns it on, cleared when it turns it off, else as it
  * was (a change of the number of days keeps the day it was turned on).
+ * Asked to take older issues too, it counts from the start of time; asked
+ * not to, from now.
  */
 export function autoCloseSinceFor(
   before: number | null,
   after: number | null | undefined,
   now: Date,
+  olderToo?: boolean,
 ): { autoCloseSince?: Date | null } {
   if (after === null) return { autoCloseSince: null };
+  const on = after !== undefined || before !== null;
+  // Asked outright: from the start of time, or from now.
+  if (on && olderToo !== undefined) return { autoCloseSince: olderToo ? AUTO_CLOSE_ANY_AGE : now };
   if (after !== undefined && before === null) return { autoCloseSince: now };
   return {};
+}
+
+/** Counting from here, every issue untouched long enough is taken, however old. */
+export const AUTO_CLOSE_ANY_AGE = new Date(0);
+
+/** Whether the board's auto-close takes older issues too: it counts from the start of time. */
+export function autoCloseTakesOlder(since: Date | null): boolean {
+  return since !== null && since.getTime() <= AUTO_CLOSE_ANY_AGE.getTime();
 }

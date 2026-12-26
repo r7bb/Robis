@@ -263,6 +263,11 @@ export const updateProjectSchema = z
      * this many days (one of `AUTO_CLOSE_DAYS`); null turns it off.
      */
     autoCloseAfterDays: z.literal([...AUTO_CLOSE_DAYS]).nullable(),
+    /**
+     * Whether auto-close also takes issues already untouched that long
+     * (true), or counts only from now (false). Only read while it is on.
+     */
+    autoCloseOlderToo: z.boolean(),
   })
   .partial();
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;

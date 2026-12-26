@@ -25,12 +25,15 @@ export function AutoClosePanel({
   workspaceId,
   projectId,
   afterDays,
+  olderToo,
   allowed,
 }: {
   workspaceId: string;
   projectId: string;
   /** As the workspace's list has it: null for never; undefined while that loads. */
   afterDays: number | null | undefined;
+  /** Whether it takes issues already untouched that long, not only from when it was turned on. */
+  olderToo: boolean;
   /** Whether this person may change the board's settings. */
   allowed: boolean;
 }) {
@@ -46,10 +49,19 @@ export function AutoClosePanel({
       }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] }),
   });
+  const older = useMutation({
+    mutationFn: (autoCloseOlderToo: boolean) =>
+      call(contracts['projects.update'], {
+        params: { workspaceId, projectId },
+        body: { autoCloseOlderToo },
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] }),
+  });
   if (!allowed || afterDays === undefined) return null;
 
   // What was asked for while it saves, then what the board says.
   const shown = save.isPending ? save.variables : afterDays;
+  const takesOlder = older.isPending ? older.variables : olderToo;
   return (
     <>
       <button
@@ -87,15 +99,35 @@ export function AutoClosePanel({
               ))}
             </select>
           </div>
+          {shown !== null ? (
+            <label className="flex items-start gap-2 text-sm text-content">
+              <input
+                type="checkbox"
+                data-auto-close-older
+                checked={takesOlder}
+                disabled={older.isPending || save.isPending}
+                onChange={(event) => older.mutate(event.target.checked)}
+                className="mt-0.5 accent-accent"
+              />
+              <span>
+                {t('autoClose.olderToo')}
+                <span className="block text-xs text-faint">
+                  {takesOlder ? t('autoClose.olderTooOn') : t('autoClose.olderTooOff')}
+                </span>
+              </span>
+            </label>
+          ) : null}
           <p id={`${fieldId}-explain`} className="text-xs text-faint">
             {t('autoClose.explain')}
           </p>
           <p aria-live="polite" className="text-xs text-faint">
-            {save.isSuccess && !save.isPending ? t('autoClose.saved') : ''}
+            {(save.isSuccess && !save.isPending) || (older.isSuccess && !older.isPending)
+              ? t('autoClose.saved')
+              : ''}
           </p>
-          {save.isError ? (
+          {save.isError || older.isError ? (
             <p role="alert" className="text-xs text-danger-soft">
-              {(save.error as Error).message}
+              {((save.error ?? older.error) as Error).message}
             </p>
           ) : null}
         </ToolDialog>

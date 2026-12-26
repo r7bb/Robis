@@ -2806,7 +2806,7 @@ One project.
 
 Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), or have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on).
 
-- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`
+- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`, `autoCloseOlderToo`
 - Answers: 200
 - Name: `projects.update`
 

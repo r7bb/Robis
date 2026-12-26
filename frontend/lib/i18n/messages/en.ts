@@ -2156,11 +2156,15 @@ export const en = {
     'Once all its sub-issues are done or cancelled, at least one done, the parent moves to Done by itself. Reopening a sub-issue leaves the parent as it is.',
   'autoClose.button': 'Close old issues',
   'autoClose.explain':
-    'Robis moves an issue to Cancelled once it has waited in To do that long with no changes and no comments. Issues in a current or coming cycle, issues with open sub-issues and issues in triage are left alone. The days count from when you turn this on, and a closed issue can be moved back like any other.',
+    'Robis moves an issue to Cancelled once it has waited in To do that long with no changes and no comments. Issues in a current or coming cycle, issues with open sub-issues and issues in triage are left alone. Unless you include older ones, the days count from when you turn this on, and a closed issue can be moved back like any other.',
   'autoClose.label': 'Close issues left untouched in To do',
   'autoClose.never': 'Never',
   'autoClose.after': 'After {days} days',
   'autoClose.saved': 'Saved',
+  'autoClose.olderToo': 'Include issues already untouched that long',
+  'autoClose.olderTooOn': 'Old issues close too, a hundred an hour, from the next hour.',
+  'autoClose.olderTooOff':
+    'Only counts from the day this was turned on, so nothing old closes at once.',
   'autoCycles.button': 'Automatic cycles',
   'autoCycles.explain':
     'Robis keeps the current cycle and the ones ahead planned, each the same length, counting from the day you choose. Cycles you plan by hand stay as they are.',

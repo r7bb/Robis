@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  AUTO_CLOSE_ANY_AGE,
   AUTO_CLOSE_DAYS,
   AUTO_CLOSE_REASON,
   type AutoCloseCandidate,
   type AutoCloseSetting,
   autoCloseSinceFor,
+  autoCloseTakesOlder,
   closesAsUntouched,
   cycleNotOver,
   type ServerEvent,
@@ -192,5 +194,34 @@ describe('what people read', () => {
     };
     expect(concernsBoard(event, 'p')).toBe(true);
     expect(concernsBoard(event, 'q')).toBe(false);
+  });
+});
+
+describe('taking older issues too', () => {
+  const NOW_OLDER = new Date('2027-03-01T12:00:00Z');
+
+  test('asked to, it counts from the start of time; asked not to, from now', () => {
+    expect(autoCloseSinceFor(90, undefined, NOW_OLDER, true)).toEqual({
+      autoCloseSince: AUTO_CLOSE_ANY_AGE,
+    });
+    expect(autoCloseSinceFor(90, undefined, NOW_OLDER, false)).toEqual({
+      autoCloseSince: NOW_OLDER,
+    });
+    expect(autoCloseSinceFor(null, 30, NOW_OLDER, true)).toEqual({
+      autoCloseSince: AUTO_CLOSE_ANY_AGE,
+    });
+  });
+
+  test('off stays off, whatever is asked of older ones', () => {
+    expect(autoCloseSinceFor(90, null, NOW_OLDER, true)).toEqual({ autoCloseSince: null });
+    expect(autoCloseSinceFor(null, undefined, NOW_OLDER, true)).toEqual({});
+  });
+
+  test('from the start of time, an issue already that old is past the cut at once', () => {
+    const setting = { afterDays: 90, since: AUTO_CLOSE_ANY_AGE };
+    expect(untouchedBefore(setting, NOW_OLDER)?.toISOString()).toBe('2026-12-01T12:00:00.000Z');
+    expect(autoCloseTakesOlder(AUTO_CLOSE_ANY_AGE)).toBe(true);
+    expect(autoCloseTakesOlder(NOW_OLDER)).toBe(false);
+    expect(autoCloseTakesOlder(null)).toBe(false);
   });
 });

@@ -58,6 +58,7 @@ export function BoardToolbar({
         triagePending: number;
         closeParentWhenDone: boolean;
         autoCloseAfterDays: number | null;
+        autoCloseOlderToo: boolean;
       } & AutoCycleSettings)
     | undefined;
   role: Role | undefined;
@@ -119,6 +120,7 @@ export function BoardToolbar({
           workspaceId={workspaceId}
           projectId={projectId}
           afterDays={project?.autoCloseAfterDays}
+          olderToo={project?.autoCloseOlderToo ?? false}
           allowed={may(role, 'setBoardRules')}
         />
         <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={boardName} />

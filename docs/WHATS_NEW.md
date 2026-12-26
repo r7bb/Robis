@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Close old issues, including ones already old** (2026-12-26). Close old
+  issues on a board can now also take issues that were already untouched
+  that long, rather than only counting from the day it was turned on.
 - **Bring a deleted issue back from the note** (2026-12-26). Deleting an
   issue now leaves a small note at the bottom of the screen saying it went
   to the Trash, with Restore to bring it straight back and a link to the

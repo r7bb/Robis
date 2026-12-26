@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Close old issues, including ones already old',
+    brief:
+      'Close old issues on a board can now also take issues that were already untouched that long, rather than only counting from the day it was turned on.',
+    summary:
+      'In a board’s Close old issues, once a number of days is chosen, a box offers to include issues already untouched that long. Ticked, those close too, a hundred an hour per board from the next hour, each through the usual status change so it can be moved back. Unticked, the days count from that moment again, so nothing old closes at once. Issues in a current or coming cycle, with open sub-issues or in triage are still left alone. In English and Spanish.',
+    checked:
+      'New tests check, without a database, when the count starts with and without older issues, that turning it off clears it whatever is asked, and that an issue 400 days old is past the cut at once. A new database test, run in CI, turns it on with older issues included and checks an issue untouched for 400 days is cancelled at the next look while one filed today stays, and that the board then says so. Lint, typecheck, knip, the docs link check and the tests that need no database pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Bring a deleted issue back from the note',
     brief:
       'Deleting an issue now leaves a small note at the bottom of the screen saying it went to the Trash, with Restore to bring it straight back and a link to the Trash.',

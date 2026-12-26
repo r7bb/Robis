@@ -16,6 +16,7 @@ import {
 } from '@robis/database';
 import {
   autoCloseSinceFor,
+  autoCloseTakesOlder,
   type CreateProjectInput,
   contracts,
   deriveProjectKey,
@@ -64,8 +65,9 @@ async function changesFor(
   input: UpdateProjectInput,
   now: Date,
 ) {
+  const { autoCloseOlderToo, ...columns } = input;
   return {
-    ...input,
+    ...columns,
     ...(input.triageRota
       ? {
           triageRota: await rotaOf(db, workspaceId, input.triageRota),
@@ -74,7 +76,12 @@ async function changesFor(
         }
       : {}),
     ...(touchesCycles(input) ? await cycleSettingsFor(db, before, input, now) : {}),
-    ...autoCloseSinceFor(before.autoCloseAfterDays, input.autoCloseAfterDays, now),
+    ...autoCloseSinceFor(
+      before.autoCloseAfterDays,
+      input.autoCloseAfterDays,
+      now,
+      autoCloseOlderToo,
+    ),
   };
 }
 
@@ -124,7 +131,7 @@ export async function loadProject(db: Executor, workspaceId: string, projectId: 
     .limit(1);
 
   if (!project) throw ApiError.notFound('Project not found');
-  return project;
+  return { ...project, autoCloseOlderToo: autoCloseTakesOlder(project.autoCloseSince) };
 }
 
 async function availableKey(db: Executor, workspaceId: string, base: string): Promise<string> {
@@ -340,6 +347,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           cycleAutoRollover: projects.cycleAutoRollover,
           cycleTimeZone: projects.cycleTimeZone,
           autoCloseAfterDays: projects.autoCloseAfterDays,
+          autoCloseSince: projects.autoCloseSince,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,
@@ -350,7 +358,12 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
         .where(eq(projects.workspaceId, workspaceId))
         .orderBy(projects.createdAt);
 
-      return { projects: rows };
+      return {
+        projects: rows.map(({ autoCloseSince, ...row }) => ({
+          ...row,
+          autoCloseOlderToo: autoCloseTakesOlder(autoCloseSince),
+        })),
+      };
     },
   );
 
@@ -490,7 +503,9 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
       } catch (error) {
         request.log.warn({ err: error, projectId }, 'triage off: board events not sent');
       }
-      return { project: updated };
+      return {
+        project: { ...updated, autoCloseOlderToo: autoCloseTakesOlder(updated.autoCloseSince) },
+      };
     },
   );
 

@@ -2178,11 +2178,16 @@ export const es: Record<MessageKey, string> = {
     'Cuando todas sus subtareas están hechas o canceladas, con al menos una hecha, la tarea principal pasa a Hecho por sí sola. Reabrir una subtarea no reabre la principal.',
   'autoClose.button': 'Cerrar tareas olvidadas',
   'autoClose.explain':
-    'Robis pasa una tarea a Cancelada cuando lleva ese tiempo en Por hacer sin cambios ni comentarios. Las tareas de un ciclo en curso o próximo, las que tienen subtareas abiertas y las que esperan en triaje no se tocan. Los días se cuentan desde que lo activas, y una tarea cerrada se puede devolver como cualquier otra.',
+    'Robis pasa una tarea a Cancelada cuando lleva ese tiempo en Por hacer sin cambios ni comentarios. Las tareas de un ciclo en curso o próximo, las que tienen subtareas abiertas y las que esperan en triaje no se tocan. Salvo que incluyas las antiguas, los días se cuentan desde que lo activas, y una tarea cerrada se puede devolver como cualquier otra.',
   'autoClose.label': 'Cerrar las tareas que nadie toca en Por hacer',
   'autoClose.never': 'Nunca',
   'autoClose.after': 'A los {days} días',
   'autoClose.saved': 'Guardado',
+  'autoClose.olderToo': 'Incluir las tareas que ya llevan ese tiempo sin cambios',
+  'autoClose.olderTooOn':
+    'También se cierran las antiguas, cien por hora, a partir de la próxima hora.',
+  'autoClose.olderTooOff':
+    'Solo cuenta desde el día en que se activó, así que nada antiguo se cierra de golpe.',
   'autoCycles.button': 'Ciclos automáticos',
   'autoCycles.explain':
     'Robis mantiene planificados el ciclo actual y los siguientes, todos de la misma duración, a partir del día que elijas. Los ciclos que planificas a mano se quedan como están.',
