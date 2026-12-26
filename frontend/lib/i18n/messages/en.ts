@@ -28,6 +28,18 @@ export const en = {
   'tabs.sections': 'Sections',
   'tabs.waiting': '{count} waiting',
   'tabs.newPosts': 'new posts',
+  'tabOrder.lead':
+    'The order of the tabs along the foot of the screen on a phone, and of the screens a swipe moves between. Kept on this device.',
+  'tabOrder.earlier': 'Move {tab} earlier',
+  'tabOrder.later': 'Move {tab} later',
+  'tabOrder.moved': '{tab} is now {place}.',
+  'tabOrder.place.1': 'first',
+  'tabOrder.place.2': 'second',
+  'tabOrder.place.3': 'third',
+  'tabOrder.place.4': 'fourth',
+  'tabOrder.place.5': 'fifth',
+  'tabOrder.usual': 'Usual order',
+  'tabOrder.reset': 'The tabs are back in their usual order.',
 
   // The account page's language picker.
   'account.language': 'Language',

@@ -15,12 +15,12 @@ import {
   type AppTab,
   badgeText,
   chatWaiting,
+  TAB_NAMES,
   tabAt,
   tabHref,
   tabTap,
 } from '../../lib/app-tabs.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useTabOrder } from '../../lib/tab-order.ts';
 import { useFeedNews } from '../../lib/use-feed-news.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
@@ -42,13 +42,13 @@ import { noteTabMove } from './use-tab-swipe.ts';
 const TAB =
   'relative z-10 flex select-none [-webkit-touch-callout:none] min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
-/** Each tab's mark, and its name in the reader's language, as the sidebar names the same places. */
-const FACES: Record<AppTab, { icon: Icon; label: MessageKey }> = {
-  feed: { icon: NewspaperIcon, label: 'nav.feed' },
-  boards: { icon: KanbanIcon, label: 'nav.boards' },
-  chat: { icon: ChatsCircleIcon, label: 'nav.chat' },
-  inbox: { icon: TrayIcon, label: 'nav.inbox' },
-  search: { icon: MagnifyingGlassIcon, label: 'nav.search' },
+/** Each tab's mark; its name, in the reader's language, is `TAB_NAMES`. */
+const ICONS: Record<AppTab, Icon> = {
+  feed: NewspaperIcon,
+  boards: KanbanIcon,
+  chat: ChatsCircleIcon,
+  inbox: TrayIcon,
+  search: MagnifyingGlassIcon,
 };
 
 function Face({
@@ -63,7 +63,7 @@ function Face({
   /** Something new, without a count: the feed's posts since you last caught up. */
   dot?: boolean;
 }) {
-  const { icon: Glyph, label } = FACES[tab];
+  const Glyph = ICONS[tab];
   const { t } = useT();
   return (
     <>
@@ -79,7 +79,7 @@ function Face({
           <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full bg-accent ring-2 ring-raised" />
         ) : null}
       </span>
-      <span>{t(label)}</span>
+      <span>{t(TAB_NAMES[tab])}</span>
       {badge ? <span className="sr-only">, {t('tabs.waiting', { count: badge })}</span> : null}
       {!badge && dot ? <span className="sr-only">, {t('tabs.newPosts')}</span> : null}
     </>

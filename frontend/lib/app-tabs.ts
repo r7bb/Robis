@@ -4,17 +4,22 @@
  * numbers on the badges.
  */
 
+import type { MessageKey } from './i18n/messages/en.ts';
+
 /** The screens, in the order they sit side by side. */
 export const APP_TABS = ['feed', 'boards', 'chat', 'inbox', 'search'] as const;
 export type AppTab = (typeof APP_TABS)[number];
 
-/** Each screen's name, on its tab and wherever the tabs are listed. */
-export const TAB_NAMES: Record<AppTab, string> = {
-  feed: 'Feed',
-  boards: 'Boards',
-  chat: 'Chat',
-  inbox: 'Inbox',
-  search: 'Search',
+/**
+ * Each screen's name, on its tab and wherever the tabs are listed, as a
+ * message key: the reader's language names it, as the sidebar does.
+ */
+export const TAB_NAMES: Record<AppTab, MessageKey> = {
+  feed: 'nav.feed',
+  boards: 'nav.boards',
+  chat: 'nav.chat',
+  inbox: 'nav.inbox',
+  search: 'nav.search',
 };
 
 /** The most a badge spells out; past it, "99+". */

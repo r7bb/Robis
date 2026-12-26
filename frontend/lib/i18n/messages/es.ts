@@ -26,6 +26,18 @@ export const es: Record<MessageKey, string> = {
   'tabs.sections': 'Secciones',
   'tabs.waiting': '{count} pendientes',
   'tabs.newPosts': 'publicaciones nuevas',
+  'tabOrder.lead':
+    'El orden de las pestañas al pie de la pantalla en un teléfono, y de las pantallas entre las que se pasa deslizando. Se guarda en este dispositivo.',
+  'tabOrder.earlier': 'Subir {tab}',
+  'tabOrder.later': 'Bajar {tab}',
+  'tabOrder.moved': '{tab} ocupa ahora el {place} lugar.',
+  'tabOrder.place.1': 'primer',
+  'tabOrder.place.2': 'segundo',
+  'tabOrder.place.3': 'tercer',
+  'tabOrder.place.4': 'cuarto',
+  'tabOrder.place.5': 'quinto',
+  'tabOrder.usual': 'Orden habitual',
+  'tabOrder.reset': 'Las pestañas vuelven a su orden habitual.',
 
   'account.language': 'Idioma',
   'account.languageLead':
