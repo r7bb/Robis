@@ -50,7 +50,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'With Spanish chosen, Home’s greeting (Buenos días), the line under it about who is here and what waits on you, the switch between Today and Workspaces, and the Needs you and Mentions cards now read in Spanish.',
     summary:
-      'Account, Language sets the words Robis uses. The top of Home now takes its words from the message files in English and Spanish: the greeting for the time of day, the sentence under it (who is here now, how many issues wait on you and how many are open across your workspaces, with its live counts), and the switch between Today and Workspaces with the name read aloud. Below it, the Needs you card (its headings, its count and what it says when nothing waits), the Mentions card with who mentioned you where, Show more and the empty Home follow too; other cards follow screen by screen. English reads exactly as before.',
+      'Account, Language sets the words Robis uses. The top of Home now takes its words from the message files in English and Spanish: the greeting for the time of day, the sentence under it (who is here now, how many issues wait on you and how many are open across your workspaces, with its live counts), and the switch between Today and Workspaces with the name read aloud. Below it, the Needs you card (its headings, its count, what it says when nothing waits, and each question asked of you with when it is due), the Mentions card with who mentioned you where, Show more and the empty Home follow too; other cards follow screen by screen. English reads exactly as before.',
     checked:
       'The greeting test now checks Spanish too. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
   },

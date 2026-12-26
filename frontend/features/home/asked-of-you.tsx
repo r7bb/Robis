@@ -4,6 +4,7 @@ import { ArrowBendUpLeftIcon, CheckIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { messageHref } from '../../lib/links.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import { askDueWords, needsYouAsks } from '../asks/ask-model.ts';
@@ -101,8 +102,10 @@ function AskRow({
   accent: string | undefined;
   onAnswered: () => void;
 }) {
-  const due = ask.dueOn ? askDueWords(ask.dueOn, localToday()) : null;
-  const asker = ask.askedByName ?? 'Someone';
+  const { t, locale } = useT();
+  const due = ask.dueOn ? askDueWords(ask.dueOn, localToday(), locale) : null;
+  const asker = ask.askedByName ?? t('note.someone');
+  const what = ask.excerpt || t('home.aPicture');
   return (
     <div className="group flex items-start gap-3 rounded-lg px-3 py-3 transition-colors duration-200 hover:bg-content/5 focus-within:bg-content/5">
       <span
@@ -114,12 +117,10 @@ function AskRow({
         href={messageHref(ask.workspaceId, ask.channelId, ask.messageId)}
         className="min-w-0 flex-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
-        <span className="line-clamp-2 text-[15px] leading-snug text-content">
-          {ask.excerpt || 'A picture'}
-        </span>
+        <span className="line-clamp-2 text-[15px] leading-snug text-content">{what}</span>
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           <span>
-            {asker} asked in <span className="text-faint">#{ask.channelName}</span>
+            {asker} {t('home.askedIn')} <span className="text-faint">#{ask.channelName}</span>
           </span>
           <span className="truncate text-faint">{ask.workspaceName}</span>
           {due ? (
@@ -136,7 +137,7 @@ function AskRow({
           {ask.replied ? (
             <span className="inline-flex items-center gap-1 text-accent-soft">
               <ArrowBendUpLeftIcon aria-hidden="true" className="h-3 w-3" />
-              You replied
+              {t('home.youReplied')}
             </span>
           ) : null}
         </span>
@@ -144,13 +145,13 @@ function AskRow({
       <button
         type="button"
         onClick={onAnswered}
-        aria-label={`Mark answered: ${ask.excerpt || 'a picture'}`}
-        title="Mark answered"
+        aria-label={t('home.markAnsweredOf', { what })}
+        title={t('home.markAnswered')}
         // A finger's width and height on a phone; a small pill beside the words on a laptop.
         className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors hover:border-accent/60 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50 sm:h-8 sm:w-auto sm:grid-flow-col sm:gap-1 sm:px-2.5 sm:text-xs"
       >
         <CheckIcon aria-hidden="true" weight="bold" className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-        <span className="hidden sm:inline">Mark answered</span>
+        <span className="hidden sm:inline">{t('home.markAnswered')}</span>
       </button>
     </div>
   );

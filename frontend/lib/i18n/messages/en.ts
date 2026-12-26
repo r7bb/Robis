@@ -523,6 +523,15 @@ export const en = {
   'home.saveFailed': 'Your home could not be saved. Try again.',
   'home.noCards': 'Your home has no cards.',
   'home.chooseSome': 'Choose some',
+  'askDue.overdue': 'overdue',
+  'askDue.today': 'due today',
+  'askDue.tomorrow': 'due tomorrow',
+  'askDue.on': 'due {day}',
+  'home.aPicture': 'A picture',
+  'home.askedIn': 'asked in',
+  'home.youReplied': 'You replied',
+  'home.markAnswered': 'Mark answered',
+  'home.markAnsweredOf': 'Mark answered: {what}',
 };
 
 export type MessageKey = keyof typeof en;

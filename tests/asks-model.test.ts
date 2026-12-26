@@ -132,6 +132,8 @@ describe('the mark beside the message', () => {
     expect(askDueWords('2026-12-17', today).text).toBe('due Thu');
     expect(askDueWords('2027-01-03', today).text).toBe('due 3 Jan');
     expect(askDueWords('2026-12-12', today)).toEqual({ text: 'overdue', late: true });
+    expect(askDueWords('2026-12-14', today, 'es')).toEqual({ text: 'vence hoy', late: false });
+    expect(askDueWords('2026-12-12', today, 'es')).toEqual({ text: 'vencida', late: true });
   });
 
   test('offers the reader what they may do: answer, resolve or reopen, or nothing', () => {

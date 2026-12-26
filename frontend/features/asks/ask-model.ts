@@ -6,6 +6,9 @@ import {
   resolveMentions,
 } from '@robis/shared';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * Asks from chat as people read them: the small mark beside the message,
@@ -43,14 +46,23 @@ function dayWord(day: string, options: Intl.DateTimeFormatOptions): string {
  * tomorrow", the weekday within the week ("due Fri"), a date further off
  * ("due 3 Jan"), and "overdue" once the day has passed.
  */
-export function askDueWords(dueOn: string, today: string): { text: string; late: boolean } {
+export function askDueWords(
+  dueOn: string,
+  today: string,
+  locale: Locale = 'en',
+): { text: string; late: boolean } {
   const days = daysBetween(today, dueOn);
-  if (days < 0) return { text: 'overdue', late: true };
-  if (days === 0) return { text: 'due today', late: false };
-  if (days === 1) return { text: 'due tomorrow', late: false };
-  if (days <= WEEKDAY_WITHIN)
-    return { text: `due ${dayWord(dueOn, { weekday: 'short' })}`, late: false };
-  return { text: `due ${dayWord(dueOn, { day: 'numeric', month: 'short' })}`, late: false };
+  const say = (key: MessageKey, day?: string) => translate(locale, key, day ? { day } : undefined);
+  if (days < 0) return { text: say('askDue.overdue'), late: true };
+  if (days === 0) return { text: say('askDue.today'), late: false };
+  if (days === 1) return { text: say('askDue.tomorrow'), late: false };
+  if (days <= WEEKDAY_WITHIN) {
+    return { text: say('askDue.on', dayWord(dueOn, { weekday: 'short' })), late: false };
+  }
+  return {
+    text: say('askDue.on', dayWord(dueOn, { day: 'numeric', month: 'short' })),
+    late: false,
+  };
 }
 
 /** A person as a mark names them: "you" for the reader, otherwise their first name. */

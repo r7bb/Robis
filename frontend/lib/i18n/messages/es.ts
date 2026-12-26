@@ -522,4 +522,13 @@ export const es: Record<MessageKey, string> = {
   'home.saveFailed': 'No se pudo guardar tu inicio. Inténtalo de nuevo.',
   'home.noCards': 'Tu inicio no tiene tarjetas.',
   'home.chooseSome': 'Elige algunas',
+  'askDue.overdue': 'vencida',
+  'askDue.today': 'vence hoy',
+  'askDue.tomorrow': 'vence mañana',
+  'askDue.on': 'vence el {day}',
+  'home.aPicture': 'Una imagen',
+  'home.askedIn': 'preguntó en',
+  'home.youReplied': 'Respondiste',
+  'home.markAnswered': 'Marcar como respondida',
+  'home.markAnsweredOf': 'Marcar como respondida: {what}',
 };
