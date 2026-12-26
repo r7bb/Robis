@@ -380,7 +380,7 @@ describe('the Insights page', () => {
       '3 of 8 done · 4 days left · 1 added mid-cycle · 2 carried over',
     );
     expect(cycleLine(cycle, '2026-12-26', 'es')).toBe(
-      '3 de 8 hechas · quedan 4 días · 1 añadidas a mitad de ciclo · 2 arrastradas de otros ciclos',
+      '3 de 8 hechas · quedan 4 días · 1 añadida a mitad de ciclo · 2 arrastradas de otros ciclos',
     );
     expect(cycleLine({ ...cycle, carried: 1 }, '2026-12-26', 'es')).toEndWith(
       ' · 1 arrastrada de otro ciclo',
