@@ -67,6 +67,8 @@ export type ServerEvent =
   /** A board's cycles changed by Robis itself (automatic cycles): made, or work moved on. */
   | { type: 'cycle.changed'; workspaceId: string; projectId: string; actorId: string | null }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }
+  /** A comment on a document added, changed or deleted. Ids only. */
+  | { type: 'document.commented'; workspaceId: string; documentId: string; actorId: string }
   /*
    * Chat carries no body on the wire.
    *

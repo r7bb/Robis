@@ -4,6 +4,7 @@ import {
   channels,
   comments,
   type Database,
+  documentComments,
   documents,
   type Executor,
   issueLabels,
@@ -144,6 +145,10 @@ async function collect(db: Executor, workspaceId: string) {
       await db.select().from(comments).where(eq(comments.workspaceId, workspaceId))
     ).map((c) => without(c, 'searchVector')),
     'documents.jsonl': docs,
+    'document-comments.jsonl': await db
+      .select()
+      .from(documentComments)
+      .where(eq(documentComments.workspaceId, workspaceId)),
     'channels.jsonl': await db.select().from(channels).where(eq(channels.workspaceId, workspaceId)),
     'messages.jsonl': messageRows.map((m) => ({
       ...without(m, 'searchVector', 'imageKey'),
@@ -206,8 +211,8 @@ const README = `A Robis workspace export.
 
 manifest.json says what is here and how many of each. Every other .jsonl
 file holds one JSON object per line, one file per kind: projects, issues,
-comments, documents (with their text), channels, messages, meetings and
-the rest. Ids connect them: an issue's projectId is a project's id.
+comments, documents (with their text), comments on documents, channels,
+messages, meetings and the rest. Ids connect them: an issue's projectId is a project's id.
 Attached images and chat pictures are under files/, named by the id of
 the row that points at them.
 

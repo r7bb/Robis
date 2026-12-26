@@ -542,7 +542,14 @@ function selectedOnIssue(box: HTMLElement | null): string {
   return inside(selection.anchorNode) && inside(selection.focusNode) ? selection.toString() : '';
 }
 
-function Mentions({ text, mentions }: { text: string; mentions: readonly CommentMention[] }) {
+/** A comment's words with its `@handles` marked: on an issue, and on a document. */
+export function Mentions({
+  text,
+  mentions,
+}: {
+  text: string;
+  mentions: readonly CommentMention[];
+}) {
   const { t } = useT();
   const byHandle = new Map(mentions.map((mention) => [mention.handle, mention]));
   const nowHandle = (name: string) => t('comment.nowHandle', { name });

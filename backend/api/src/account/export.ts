@@ -4,6 +4,8 @@ import {
   boardWatchers,
   calendarFeeds,
   channels,
+  documents,
+  documentWatchers,
   type Executor,
   favourites,
   messages,
@@ -250,7 +252,7 @@ async function pollsOf(db: Executor, userId: string) {
 }
 
 async function settingsOf(db: Executor, userId: string) {
-  const [settings, replies, watches, reminders, [feed], kept] = await Promise.all([
+  const [settings, replies, watches, follows, reminders, [feed], kept] = await Promise.all([
     db
       .select({
         kind: notificationSettings.kind,
@@ -277,6 +279,13 @@ async function settingsOf(db: Executor, userId: string) {
       .innerJoin(workspaces, eq(workspaces.id, boardWatchers.workspaceId))
       .where(eq(boardWatchers.userId, userId))
       .limit(LIST_MAX),
+    db
+      .select({ workspace: workspaces.name, document: documents.title })
+      .from(documentWatchers)
+      .innerJoin(documents, eq(documents.id, documentWatchers.documentId))
+      .innerJoin(workspaces, eq(workspaces.id, documentWatchers.workspaceId))
+      .where(eq(documentWatchers.userId, userId))
+      .limit(LIST_MAX),
     answerRemindersOf(db, userId),
     db
       .select({ createdAt: calendarFeeds.createdAt, dueIssues: calendarFeeds.dueIssues })
@@ -301,6 +310,7 @@ async function settingsOf(db: Executor, userId: string) {
     notificationSettings: settings,
     savedReplies: replies,
     boardWatches: watches,
+    documentFollows: follows,
     favourites: kept,
     answerReminders: reminders,
     calendarFeed: feed ?? null,

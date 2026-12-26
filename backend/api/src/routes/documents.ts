@@ -2,6 +2,7 @@ import {
   type Database,
   documents,
   documentText,
+  documentWatchers,
   loadDocument,
   publishEvent,
   recordAudit,
@@ -82,6 +83,13 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
             createdBy: user.id,
           })
           .returning();
+        // Whoever starts a document follows it, to hear of the comments on it.
+        if (user.kind !== 'agent') {
+          await tx
+            .insert(documentWatchers)
+            .values({ documentId: row!.id, userId: user.id, workspaceId })
+            .onConflictDoNothing();
+        }
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,

@@ -45,6 +45,12 @@ describe('a copy of your account', () => {
       method: 'PUT',
       actor: ana,
     });
+    // Starting a document follows it.
+    await request(`/workspaces/${workspace.id}/documents`, {
+      method: 'POST',
+      actor: ana,
+      payload: { title: 'Roadmap' },
+    });
     await request(`/workspaces/${workspace.id}/favourites/project/${board.id}`, {
       method: 'PUT',
       actor: ana,
@@ -111,6 +117,7 @@ describe('a copy of your account', () => {
     expect(events.at(-1)).toBe('auth.account_exported');
     expect(body.trailComplete).toBe(true);
     expect(body.boardWatches).toEqual([{ workspace: 'Studio', board: 'Site' }]);
+    expect(body.documentFollows).toEqual([{ workspace: 'Studio', document: 'Roadmap' }]);
     expect(body.favourites).toEqual([
       expect.objectContaining({ workspace: 'Studio', kind: 'project', targetId: board.id }),
     ]);

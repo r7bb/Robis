@@ -225,6 +225,7 @@ authorisation path.
 | Binary updates stored as `bytea` | `backend/database/src/schema.ts` |
 | Append-only update log with compaction | `backend/database/src/documents.ts` |
 | Live cursors and presence | `backend/realtime/src/presence.ts` |
+| Comments at the foot of a document, with @mentions, edited by their author and removed by them or an admin, live for whoever has it open; Follow tells you of each new comment, and whoever starts a document or comments on it follows already | `backend/api/src/routes/document-comments.ts`, `backend/worker/src/notify-document-comment.ts`, `frontend/features/documents/document-comments.tsx`, `frontend/features/documents/follow-document.tsx` |
 
 ## Meetings
 

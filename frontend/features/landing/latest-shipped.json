@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Comment on documents, and follow them",
+    "brief": "Every document now has a thread of comments at its foot, with @mentions, and a Follow button in its header to hear of each new comment; whoever starts a document or comments on it follows already.",
+    "slug": "comment-on-documents-and-follow-them"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Automatic cycles",
     "brief": "A board can now plan its own cycles: choose how many weeks each lasts, the day the first starts, any rest between them and how many to keep ahead, and Robis keeps them planned and moves unfinished work on when one ends.",
     "slug": "automatic-cycles"
@@ -12,12 +19,5 @@
     "title": "Insights break down by label, priority, person or board",
     "brief": "Insights has a new Break it down section: pick open issues, issues finished or the median cycle time, split it by label, priority, person or board, and see a ranked list of bars with every value written beside its bar.",
     "slug": "insights-break-down-by-label-priority-person-or-board"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "The Done column keeps to the last two weeks",
-    "brief": "A long Done column now shows the issues finished in the last two weeks, with the older ones a click away under Show 23 older; nothing is archived, and the count still says all of them.",
-    "slug": "the-done-column-keeps-to-the-last-two-weeks"
   }
 ]

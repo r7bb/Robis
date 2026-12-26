@@ -103,6 +103,8 @@ const TABLES = [
   'github_links',
   'notifications',
   'document_updates',
+  'document_comments',
+  'document_watchers',
   'documents',
   'mutations',
   'comment_mentions',

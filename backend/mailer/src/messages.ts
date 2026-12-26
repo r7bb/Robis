@@ -607,6 +607,11 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
       title: titled(p, 'line.aWatchedBoard'),
       said: said(p.c.issueTitle),
     }),
+  document_comment: (p) =>
+    say(p, 'line.documentComment', {
+      title: titled(p, 'line.aFollowedDocument'),
+      said: said(p.c.excerpt),
+    }),
   issue_unblocked: (p) => say(p, 'line.issueUnblocked', { said: said(p.c.issueTitle) }),
   release_due: (p) =>
     say(p, 'line.releaseDue', { title: titled(p, 'line.aRelease'), said: said(p.c.body) }),

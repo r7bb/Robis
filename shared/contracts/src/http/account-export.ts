@@ -91,6 +91,8 @@ const accountCopy = z.object({
   ),
   savedReplies: z.array(z.object({ title: z.string(), body: z.string(), createdAt: timestamp })),
   boardWatches: z.array(z.object({ workspace: z.string(), board: z.string() })),
+  /** Documents you follow, to hear of their comments. */
+  documentFollows: z.array(z.object({ workspace: z.string(), document: z.string() })),
   /** Boards, documents and saved views you keep as favourites: where, which kind and id, and your order. */
   favourites: z.array(
     z.object({

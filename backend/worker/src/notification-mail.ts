@@ -77,6 +77,18 @@ function feedLinkOf(
   return null;
 }
 
+/** An issue or a document, at the comment on it the notice is about when there is one. */
+function commentedLinkOf(base: string, id: (key: string) => string | null): string | null {
+  const commentId = id('commentId');
+  const issueId = id('issueId');
+  if (issueId) return `${base}/issues/${issueId}${commentId ? `#comment-${commentId}` : ''}`;
+  const documentId = id('documentId');
+  if (documentId) {
+    return `${base}/documents/${documentId}${commentId ? `#doc-comment-${commentId}` : ''}`;
+  }
+  return null;
+}
+
 /** A place in a workspace a notification names by id: an issue, a message, a thread, a cycle, a release. */
 function placeLinkOf(base: string, payload: Record<string, unknown>): string | null {
   const id = (key: string) => (typeof payload[key] === 'string' ? (payload[key] as string) : null);
@@ -87,10 +99,8 @@ function placeLinkOf(base: string, payload: Record<string, unknown>): string | n
     const at = id('messageId');
     return `${base}/direct?c=${encodeURIComponent(conversationId)}${at ? `#message-${at}` : ''}`;
   }
-  const issueId = id('issueId');
-  // A comment on it: the issue, at the comment.
-  const commentId = id('commentId');
-  if (issueId) return `${base}/issues/${issueId}${commentId ? `#comment-${commentId}` : ''}`;
+  const commented = commentedLinkOf(base, id);
+  if (commented) return commented;
   const channelId = id('channelId');
   const messageId = id('messageId');
   // As the app's own link to a message (lib/links.ts): its room, scrolled to it.

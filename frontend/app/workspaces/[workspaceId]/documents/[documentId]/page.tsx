@@ -1,16 +1,18 @@
 'use client';
 
-import { can, contracts, diffEdit } from '@robis/shared';
+import { can, contracts, diffEdit, type Permission, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
+import { DocumentComments } from '../../../../../features/documents/document-comments.tsx';
 import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
 import { DocumentOutline } from '../../../../../features/documents/document-outline.tsx';
 import { DocumentPages } from '../../../../../features/documents/document-pages.tsx';
 import { DocumentTrail } from '../../../../../features/documents/document-trail.tsx';
 import { documentFileName } from '../../../../../features/documents/download-name.ts';
+import { FollowDocument } from '../../../../../features/documents/follow-document.tsx';
 import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
 import { MoveDocument } from '../../../../../features/documents/move-document.tsx';
 import { textStats } from '../../../../../features/documents/text-stats.ts';
@@ -23,6 +25,18 @@ import { saveFile } from '../../../../../lib/save-file.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
 import { useDocument } from '../../../../../lib/use-document.ts';
 import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
+
+/** What this person may do with the document and its comments; nothing while their role is unknown. */
+function rightsOf(role: Role | undefined) {
+  const may = (permission: Permission) => role !== undefined && can(role, permission);
+  return {
+    canDelete: may('project:delete'),
+    canMove: may('project:update'),
+    canCreate: may('project:create'),
+    canComment: may('comment:create'),
+    canRemoveAnyComment: may('comment:delete_any'),
+  };
+}
 
 function DocumentView() {
   const { workspaceId, documentId } = useParams<{ workspaceId: string; documentId: string }>();
@@ -51,10 +65,9 @@ function DocumentView() {
     },
   });
 
-  const role = workspace.data?.workspace.role;
-  const canDelete = role !== undefined && can(role, 'project:delete');
-  const canMove = role !== undefined && can(role, 'project:update');
-  const canCreate = role !== undefined && can(role, 'project:create');
+  const { canDelete, canMove, canCreate, canComment, canRemoveAnyComment } = rightsOf(
+    workspace.data?.workspace.role,
+  );
 
   if (meta.isError) return <ErrorState message={(meta.error as Error).message} />;
 
@@ -77,6 +90,7 @@ function DocumentView() {
         </h1>
 
         <div className="flex shrink-0 items-start gap-3">
+          <FollowDocument workspaceId={workspaceId} documentId={documentId} />
           <FavouriteToggle workspaceId={workspaceId} kind="document" targetId={documentId} />
           {canMove && meta.data ? (
             <MoveDocument
@@ -111,6 +125,16 @@ function DocumentView() {
 
       {meta.isPending ? null : (
         <DocumentPages workspaceId={workspaceId} documentId={documentId} canCreate={canCreate} />
+      )}
+
+      {meta.isPending ? null : (
+        <DocumentComments
+          key={documentId}
+          workspaceId={workspaceId}
+          documentId={documentId}
+          canComment={canComment}
+          canRemoveAny={canRemoveAnyComment}
+        />
       )}
     </main>
   );

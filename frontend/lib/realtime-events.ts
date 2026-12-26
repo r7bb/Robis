@@ -105,6 +105,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
       ];
     case 'document.created':
       return [['documents', event.workspaceId]];
+    case 'document.commented':
+      // An open document's thread reads itself again; ids only, as for an issue's.
+      return [['document-comments', event.workspaceId, event.documentId]];
     case 'label.changed':
       // Every board's dots and chips, the picker and the Labels page read them.
       return [['labels', event.workspaceId]];

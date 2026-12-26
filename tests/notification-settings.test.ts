@@ -45,6 +45,7 @@ const KINDS = [
   'issue_unblocked',
   'issue_blocked',
   'board_issue',
+  'document_comment',
   'ask',
   'direct_message',
   'proposal',

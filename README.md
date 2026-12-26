@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Comment on documents, and follow them.** Every document now has a thread
+  of comments at its foot, with @mentions, and a Follow button in its header
+  to hear of each new comment; whoever starts a document or comments on it
+  follows already.
 - **Automatic cycles.** A board can now plan its own cycles: choose how many
   weeks each lasts, the day the first starts, any rest between them and how
   many to keep ahead, and Robis keeps them planned and moves unfinished work
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   a new Break it down section: pick open issues, issues finished or the
   median cycle time, split it by label, priority, person or board, and see a
   ranked list of bars with every value written beside its bar.
-- **The Done column keeps to the last two weeks.** A long Done column now
-  shows the issues finished in the last two weeks, with the older ones a
-  click away under Show 23 older; nothing is archived, and the count still
-  says all of them.
 
 <!-- latest:end -->
 

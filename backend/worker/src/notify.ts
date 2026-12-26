@@ -12,6 +12,7 @@ import {
   NO_ANSWER_JOB,
   NOTIFY_ASSIGNMENT_JOB,
   NOTIFY_BOARD_ISSUE_JOB,
+  NOTIFY_DOCUMENT_COMMENT_JOB,
   NOTIFY_ISSUE_BLOCKED_JOB,
   NOTIFY_ISSUE_UNBLOCKED_JOB,
   NOTIFY_MEETING_JOB,
@@ -22,16 +23,17 @@ import {
   notify,
   projects,
   users,
-  workspaceMembers,
 } from '@robis/database';
-import { and, eq, inArray, ne } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { notifyBoardIssue } from './notify-board-issue.ts';
+import { notifyDocumentComment } from './notify-document-comment.ts';
 import { notifyIssueBlocked } from './notify-issue-blocked.ts';
 import { notifyIssueUnblocked } from './notify-issue-unblocked.ts';
 import { notifyNoAnswer } from './notify-no-answer.ts';
 import { notifySpaceDuplicate } from './notify-space-duplicate.ts';
 import { notifySpace } from './notify-spaces.ts';
 import { notifyTriageArrival, notifyTriageOutcome } from './notify-triage.ts';
+import { peopleIn } from './people-in.ts';
 import type { Handlers } from './runner.ts';
 
 /**
@@ -43,23 +45,6 @@ import type { Handlers } from './runner.ts';
  */
 
 type MentionPayload = { commentId: string };
-
-/** Of these users, the people (not agents) still in the workspace. */
-async function peopleIn(db: Database, workspaceId: string, userIds: readonly string[]) {
-  if (userIds.length === 0) return [];
-  const rows = await db
-    .select({ id: users.id })
-    .from(workspaceMembers)
-    .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(
-      and(
-        eq(workspaceMembers.workspaceId, workspaceId),
-        inArray(workspaceMembers.userId, [...new Set(userIds)]),
-        eq(users.kind, 'human'),
-      ),
-    );
-  return rows.map((row) => row.id);
-}
 
 /** An issue as a notification names it: its key and title. */
 async function issueLabel(db: Database, issueId: string) {
@@ -262,6 +247,7 @@ export const notifyHandlers: Handlers = {
   [NOTIFY_SPACE_DUPLICATE_JOB]: notifySpaceDuplicate,
   [NOTIFY_ISSUE_BLOCKED_JOB]: notifyIssueBlocked,
   [NOTIFY_BOARD_ISSUE_JOB]: notifyBoardIssue,
+  [NOTIFY_DOCUMENT_COMMENT_JOB]: notifyDocumentComment,
   [NOTIFY_ISSUE_UNBLOCKED_JOB]: notifyIssueUnblocked,
   [NOTIFY_TRIAGE_OUTCOME_JOB]: notifyTriageOutcome,
   [NOTIFY_TRIAGE_ARRIVAL_JOB]: notifyTriageArrival,

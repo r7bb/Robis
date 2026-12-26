@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Comment on documents, and follow them',
+    brief:
+      'Every document now has a thread of comments at its foot, with @mentions, and a Follow button in its header to hear of each new comment; whoever starts a document or comments on it follows already.',
+    summary:
+      'Under a document, after its pages, Comments lists what people said about it, oldest first, each with its author, its time as a link to itself, and (edited) once its author has changed it. The box below suggests teammates as you type @ and emoji as you type a colon, sends with Ctrl or Cmd and Enter, and Up in an empty box edits your last comment, as on an issue. The rules are an issue’s comments’ rules: whoever may read the document reads its comments; members and guests may comment; only a comment’s author may change its words; its author may delete it, and an admin may remove anyone’s. Follow, in the document’s header beside Favourite, tells you of each new comment; whoever starts a document follows it, and so does anyone who comments, and Following undoes it. Followers hear through the inbox, the day’s email and their devices, as they choose under Notifications, where Comments on documents you follow is a kind of its own; nobody hears of their own comment, someone @mentioned hears once as a mention, and an edit tells only whoever it newly mentions. A link from the inbox or an email opens the document at the comment. Open document pages show a new comment, an edit or a removal at once. The trail records which document was commented on, never the words, and a removal by an admin as moderation. A workspace’s export holds its documents’ comments; your account copy lists the documents you follow; leaving a workspace stops your follows there, and deleting your account keeps your comments under Deleted user, as on an issue, and drops your follows. Documents already started are followed by whoever started them. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, that a comment on a document makes only that document’s thread stale and reaches whoever shows the workspace, how the inbox says it in English and Spanish and with no title, that a mention in one names the document, where the inbox entry and the email lead, the digest line in both languages, and how the trail reads a comment, an edit, a deletion and a moderation. A new database test checks adding, listing, editing and deleting your own, empty and too long refused, mentions resolved, the trail naming the document and never the words, that nobody may edit another’s comment and only an admin may remove it (recorded as moderation), that a guest may comment and follow, that another workspace gets 404 for the document and the comment, that starting a document follows it, that followers hear of a new comment and the author does not, that a mention reaches someone who does not follow, that an edit tells nobody twice, that unfollowing stops the notices and a kind turned off is respected, and that a deleted account’s comments stay under Deleted user while its follows go; it runs in CI. The account copy test now checks the documents you follow. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Comments on documents',
+      where: 'A document: Comments at its foot, and Follow in its header',
+      layers: [
+        'Screen: the Comments thread under a document and the Follow button beside Favourite',
+        'API: GET and POST /workspaces/:workspaceId/documents/:documentId/comments, PATCH and DELETE /workspaces/:workspaceId/document-comments/:commentId, and GET, PUT and DELETE /workspaces/:workspaceId/documents/:documentId/follow; a worker job tells followers and whoever is mentioned',
+        'Database: migration 0187 adds document_comments and document_watchers, and the new notification kind',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Automatic cycles',
     brief:
       'A board can now plan its own cycles: choose how many weeks each lasts, the day the first starts, any rest between them and how many to keep ahead, and Robis keeps them planned and moves unfinished work on when one ends.',

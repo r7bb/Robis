@@ -455,6 +455,7 @@ export const en = {
   'note.repliedIn': 'replied in',
   'note.aThread': 'a thread',
   'note.draftedUpdate': 'drafted the weekly update for',
+  'note.aDocument': 'a document',
   'note.aBoard': 'a board',
   'note.askedIn': 'asked you in',
   'note.storyReply': 'replied to your story',
@@ -854,6 +855,12 @@ export const en = {
   'doc.othersHere.one': '{count} other here',
   'doc.othersHere.other': '{count} others here',
   'doc.editingNow': 'Editing now: {names}',
+  'doc.follow': 'Follow',
+  'doc.following': 'Following',
+  'doc.followTitle': 'Follow: hear of every new comment on this document',
+  'doc.followingTitle': 'Following: you hear of every new comment on this document',
+  'doc.comments.empty': 'No comments yet. Questions and decisions about this document go here.',
+  'doc.comments.placeholder': 'Comment on this document. Use @name to notify someone.',
   'doc.thisDocument': 'this document',
   'doc.deleteCascade':
     'The document and its entire edit history are removed, for everyone currently editing it too. Pages inside it are kept and move up to the top level.',
@@ -3313,6 +3320,9 @@ export const en = {
   'notify.kind.board_issue': 'New on boards you watch',
   'notify.when.board_issue':
     'Someone else filed an issue straight onto a board you watch, or accepted one onto it from triage.',
+  'notify.kind.document_comment': 'Comments on documents you follow',
+  'notify.when.document_comment':
+    'Someone else commented on a document you follow: one you started, commented on or chose to follow.',
   'notify.kind.issue_unblocked': 'No longer blocked',
   'notify.when.issue_unblocked':
     'An issue given to you was waiting on others, and the last of them is done or cancelled.',
@@ -4172,6 +4182,7 @@ export const en = {
   'audit.document.created': 'created the document',
   'audit.document.updated': 'renamed a document to {to}',
   'audit.document.deleted': 'deleted the document',
+  'audit.document.commented': 'commented on a document',
   'audit.document.moved': 'moved the document',
   'audit.document.movedInside': '{what} inside {to}',
   'audit.document.movedTop': '{what} to the top level',

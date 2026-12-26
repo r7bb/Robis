@@ -455,6 +455,7 @@ export const es: Record<MessageKey, string> = {
   'note.repliedIn': 'respondió en',
   'note.aThread': 'un hilo',
   'note.draftedUpdate': 'redactó la actualización semanal de',
+  'note.aDocument': 'un documento',
   'note.aBoard': 'un tablero',
   'note.askedIn': 'te preguntó en',
   'note.storyReply': 'respondió a tu historia',
@@ -856,6 +857,13 @@ export const es: Record<MessageKey, string> = {
   'doc.othersHere.one': '{count} persona más aquí',
   'doc.othersHere.other': '{count} personas más aquí',
   'doc.editingNow': 'Editando ahora: {names}',
+  'doc.follow': 'Seguir',
+  'doc.following': 'Siguiendo',
+  'doc.followTitle': 'Seguir: enterarte de cada comentario nuevo en este documento',
+  'doc.followingTitle': 'Siguiendo: te enteras de cada comentario nuevo en este documento',
+  'doc.comments.empty':
+    'Aún no hay comentarios. Las preguntas y decisiones sobre este documento van aquí.',
+  'doc.comments.placeholder': 'Comenta este documento. Usa @nombre para avisar a alguien.',
   'doc.thisDocument': 'este documento',
   'doc.deleteCascade':
     'Se borran el documento y todo su historial de cambios, también para quien lo esté editando ahora. Las páginas que contiene se mantienen y suben al nivel superior.',
@@ -3335,6 +3343,9 @@ export const es: Record<MessageKey, string> = {
   'notify.kind.board_issue': 'Nuevas en tableros que vigilas',
   'notify.when.board_issue':
     'Otra persona creó una tarea directamente en un tablero que vigilas, o aceptó una en él desde el triaje.',
+  'notify.kind.document_comment': 'Comentarios en documentos que sigues',
+  'notify.when.document_comment':
+    'Otra persona comentó en un documento que sigues: uno que empezaste, comentaste o decidiste seguir.',
   'notify.kind.issue_unblocked': 'Ya no bloqueadas',
   'notify.when.issue_unblocked':
     'Una tarea asignada a ti esperaba a otras, y la última ya está hecha o cancelada.',
@@ -4204,6 +4215,7 @@ export const es: Record<MessageKey, string> = {
   'audit.document.created': 'creó el documento',
   'audit.document.updated': 'cambió el nombre de un documento a {to}',
   'audit.document.deleted': 'borró el documento',
+  'audit.document.commented': 'comentó un documento',
   'audit.document.moved': 'movió el documento',
   'audit.document.movedInside': '{what} dentro de {to}',
   'audit.document.movedTop': '{what} al nivel superior',

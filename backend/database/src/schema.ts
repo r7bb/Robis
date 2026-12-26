@@ -2549,6 +2549,66 @@ export const documents = pgTable(
 );
 
 /**
+ * A comment on a document: a thread at its foot, as an issue has, never
+ * anchored inside the text (the text is plain and shared live). Kept and
+ * deleted as an issue's comments are: its author may change its words, an
+ * admin may remove it, and it stays under "Deleted user" when its author
+ * leaves Robis. Goes with its document by cascade.
+ */
+export const documentComments = pgTable(
+  'document_comments',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    body: text('body').notNull(),
+    /** Null until its author changes its words, so "(edited)" is a fact about the row. */
+    editedAt: timestamp('edited_at', { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('document_comments_document_created_idx').on(t.documentId, t.createdAt),
+    index('document_comments_workspace_idx').on(t.workspaceId),
+    // As long as a comment on an issue may be (COMMENT_MAX_LENGTH).
+    check('document_comments_body_length', sql`char_length(${t.body}) between 1 and 10000`),
+  ],
+);
+
+/**
+ * Someone following a document: told of each new comment on it. Whoever
+ * starts a document follows it, and whoever comments follows from then on;
+ * either may stop. Theirs alone; goes with the document by cascade, and
+ * with the account when it is deleted.
+ */
+export const documentWatchers = pgTable(
+  'document_watchers',
+  {
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.documentId, t.userId] }),
+    index('document_watchers_user_idx').on(t.userId),
+  ],
+);
+
+/**
  * Append-only log of CRDT updates.
  *
  * Writing a new full snapshot on every keystroke would rewrite the entire
@@ -2829,7 +2889,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],

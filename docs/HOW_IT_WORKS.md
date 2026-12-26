@@ -36,6 +36,8 @@ said, and the entry is marked read.
 **Documents that merge.** Two people can type in the same paragraph. Yjs CRDTs
 over a WebSocket gateway, so edits converge without a lock and without losing a
 keystroke.
+A thread of comments sits at the foot of each document, and Follow tells you of
+each new one; whoever starts a document or comments on it follows already.
 
 ![Two people editing one document](../imgs/08-document-collab.webp)
 

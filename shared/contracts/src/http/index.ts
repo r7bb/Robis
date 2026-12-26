@@ -21,6 +21,7 @@ import { customerContracts } from './customers.ts';
 import { cycleContracts } from './cycles.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
+import { documentCommentContracts } from './document-comments.ts';
 import { documentContracts } from './documents.ts';
 import { emailChangeContracts } from './email-change.ts';
 import { exportContracts } from './exports.ts';
@@ -303,6 +304,7 @@ export const contracts = {
   ...customerContracts,
   ...initiativeContracts,
   ...documentContracts,
+  ...documentCommentContracts,
   ...channelContracts,
   ...scheduledMessageContracts,
   ...answerReminderContracts,

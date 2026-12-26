@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-487 routes.
+494 routes.
 
 ## activity
 
@@ -1215,6 +1215,23 @@ Keep direct messages here for a number of days (1 to 3650), or until their autho
 - Answers: 200
 - Name: `workspaces.setDirectRetention`
 
+## document-comments
+
+### `DELETE /workspaces/{workspaceId}/document-comments/{commentId}`
+
+Delete your own comment on a document, or as an admin, anyone's.
+
+- Answers: 204
+- Name: `documentComments.delete`
+
+### `PATCH /workspaces/{workspaceId}/document-comments/{commentId}`
+
+Change the words of your own comment on a document; it is marked as edited. Anyone it newly @mentions is told; only its author may, admins included.
+
+- Body: `body` (required)
+- Answers: 200
+- Name: `documentComments.update`
+
 ## documents
 
 ### `GET /workspaces/{workspaceId}/documents`
@@ -1253,6 +1270,42 @@ Rename a document.
 - Body: `title`
 - Answers: 200
 - Name: `documents.update`
+
+### `GET /workspaces/{workspaceId}/documents/{documentId}/comments`
+
+A document's comments, oldest first.
+
+- Answers: 200
+- Name: `documentComments.list`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/comments`
+
+Comment on a document; you follow it from then on. Its followers and anyone it @mentions are told.
+
+- Body: `body` (required)
+- Answers: 201
+- Name: `documentComments.create`
+
+### `DELETE /workspaces/{workspaceId}/documents/{documentId}/follow`
+
+Stop following a document.
+
+- Answers: 200
+- Name: `documents.unfollow`
+
+### `GET /workspaces/{workspaceId}/documents/{documentId}/follow`
+
+Whether you follow this document: told of each new comment on it.
+
+- Answers: 200
+- Name: `documents.following`
+
+### `PUT /workspaces/{workspaceId}/documents/{documentId}/follow`
+
+Follow a document: be told of each new comment on it.
+
+- Answers: 200
+- Name: `documents.follow`
 
 ### `PUT /workspaces/{workspaceId}/documents/{documentId}/parent`
 

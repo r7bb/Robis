@@ -47,6 +47,8 @@ type Item = {
     dueOn?: string;
     /** The day a cycle ends (YYYY-MM-DD), for a cycle_ending note. */
     endsOn?: string;
+    /** A document, for a comment on it (or a mention in one). */
+    documentId?: string;
     /** A post on the feed (a mention in it, or in a comment on it). */
     postId?: string;
     /** A direct conversation of the reader's: its page, never its words. */
@@ -269,6 +271,13 @@ export function describeNotification(
         subject: payload.issueKey ?? null,
         body: payload.excerpt,
       };
+    case 'document_comment':
+      return {
+        actor,
+        did: say('note.commentedOn'),
+        subject: payload.title ?? say('note.aDocument'),
+        body: payload.excerpt,
+      };
     case 'meeting':
       return {
         actor,
@@ -359,6 +368,13 @@ function issuePlace(ws: string, payload: Item['payload']): string | null {
   return `${ws}/issues/${payload.issueId}${comment}`;
 }
 
+/** A document, at a comment on it when the entry is about one. */
+function documentPlace(ws: string, payload: Item['payload']): string | null {
+  if (!payload.documentId) return null;
+  const comment = payload.commentId ? `#doc-comment-${payload.commentId}` : '';
+  return `${ws}/documents/${payload.documentId}${comment}`;
+}
+
 /** A thread in a space, at a reply in it when the entry is about one. */
 function threadPlace(ws: string, payload: Item['payload']): string | null {
   if (!payload.threadId) return null;
@@ -389,6 +405,7 @@ export function notificationHref(item: Item): string {
       ? `${ws}/projects/${payload.projectId}`
       : null,
     issuePlace(ws, payload),
+    documentPlace(ws, payload),
     payload.channelId && payload.messageId
       ? messageHref(workspaceId, payload.channelId, payload.messageId)
       : null,

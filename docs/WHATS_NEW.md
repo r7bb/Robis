@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Comment on documents, and follow them** (2026-12-26). Every document now
+  has a thread of comments at its foot, with @mentions, and a Follow button
+  in its header to hear of each new comment; whoever starts a document or
+  comments on it follows already.
 - **Automatic cycles** (2026-12-26). A board can now plan its own cycles:
   choose how many weeks each lasts, the day the first starts, any rest
   between them and how many to keep ahead, and Robis keeps them planned and

@@ -309,6 +309,9 @@ export const WORKER_GRANTS: TableGrants = {
   issue_watchers: ['select'],
   // Whoever watches a board hears of each issue arriving on it.
   board_watchers: ['select'],
+  // Whoever follows a document hears of its comments.
+  document_comments: ['select'],
+  document_watchers: ['select'],
   // Read by the nudge scan: who has started a document yet.
   documents: ['select'],
   // Delete: read notifications past their retention (stage 3, item 30).
