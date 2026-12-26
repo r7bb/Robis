@@ -14,6 +14,7 @@ import { documentFileName } from '../../../../../features/documents/download-nam
 import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
 import { MoveDocument } from '../../../../../features/documents/move-document.tsx';
 import { textStats } from '../../../../../features/documents/text-stats.ts';
+import { FavouriteToggle } from '../../../../../features/favourites/favourite-toggle.tsx';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../lib/api.ts';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
@@ -76,6 +77,7 @@ function DocumentView() {
         </h1>
 
         <div className="flex shrink-0 items-start gap-3">
+          <FavouriteToggle workspaceId={workspaceId} kind="document" targetId={documentId} />
           {canMove && meta.data ? (
             <MoveDocument
               workspaceId={workspaceId}

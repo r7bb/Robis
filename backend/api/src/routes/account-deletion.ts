@@ -10,6 +10,7 @@ import {
   enqueue,
   eraseDirect,
   erasureRequests,
+  favourites,
   issueStars,
   issueWatchers,
   meetingAttendees,
@@ -107,8 +108,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   await queuePostPhotoPurge(tx, and(eq(posts.authorId, userId), isNotNull(posts.photoKey))!);
   await tx.delete(posts).where(and(eq(posts.authorId, userId), eq(posts.kind, 'photo')));
   await tx.delete(postReactions).where(eq(postReactions.userId, userId));
-  // Their stars are theirs alone, and go.
+  // Their stars and favourites are theirs alone, and go.
   await tx.delete(issueStars).where(eq(issueStars.userId, userId));
+  await tx.delete(favourites).where(eq(favourites.userId, userId));
   await tx.delete(issueWatchers).where(eq(issueWatchers.userId, userId));
   await tx.delete(boardWatchers).where(eq(boardWatchers.userId, userId));
   await tx.delete(spaceThreadFollows).where(eq(spaceThreadFollows.userId, userId));

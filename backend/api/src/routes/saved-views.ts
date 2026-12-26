@@ -65,7 +65,7 @@ type Row = { filter: string; layout: string | null } & Record<string, unknown>;
  * A stored filter read back. One that no longer parses (from a later schema,
  * say) shows as "everything" rather than failing the whole list.
  */
-function readFilter(raw: string): BoardFilter {
+export function readFilter(raw: string): BoardFilter {
   try {
     const parsed = boardFilterSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : {};
@@ -85,7 +85,7 @@ const canonical = (filter: BoardFilter) =>
   JSON.stringify(Object.fromEntries(FILTER_FIELDS.map((field) => [field, filter[field]])));
 
 /** A stored layout read back; none, or one that no longer parses, is the plain board. */
-function readLayout(raw: string | null): BoardLayout {
+export function readLayout(raw: string | null): BoardLayout {
   if (!raw) return {};
   try {
     const parsed = boardLayoutSchema.safeParse(JSON.parse(raw));

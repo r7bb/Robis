@@ -24,6 +24,7 @@ import { discussionContracts } from './discussion.ts';
 import { documentContracts } from './documents.ts';
 import { emailChangeContracts } from './email-change.ts';
 import { exportContracts } from './exports.ts';
+import { favouriteContracts } from './favourites.ts';
 import { feedContracts } from './feed.ts';
 import { feedHighlightContracts } from './feed-highlights.ts';
 import { feedbackContracts } from './feedback.ts';
@@ -128,6 +129,7 @@ export {
   EXPORT_STATUSES,
   EXPORTS_SHOWN,
 } from './exports.ts';
+export { FAVOURITE_KINDS, FAVOURITES_MAX, type FavouriteKind } from './favourites.ts';
 export {
   CELEBRATION_KINDS,
   type CelebrationKind,
@@ -306,6 +308,7 @@ export const contracts = {
   ...chatReadContracts,
   ...directContracts,
   ...starContracts,
+  ...favouriteContracts,
   ...boardWatchContracts,
   ...issueHistoryContracts,
   ...meetingContracts,

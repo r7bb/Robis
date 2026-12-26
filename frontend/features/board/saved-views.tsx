@@ -13,6 +13,7 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { call } from '../../lib/api.ts';
 import { isFiltered, sameFilter } from '../../lib/board-filter.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
 import { FIELD_CLASS, SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
 import { useSavedViews } from './use-saved-views.ts';
 
@@ -102,6 +103,9 @@ export function SavedViews({
           ))}
         </select>
       )}
+      {current ? (
+        <FavouriteToggle workspaceId={workspaceId} kind="view" targetId={current.id} />
+      ) : null}
       {action}
       {remove.error && (
         <p role="alert" className="basis-full text-xs text-danger-soft">

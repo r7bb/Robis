@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Favourite boards, documents and saved views',
+    brief:
+      'Boards, documents and saved views can be kept as favourites, in a Favourites list of your own in the sidebar, beside the issues you starred.',
+    summary:
+      'A Favourite button sits beside a board’s name, in a document’s header and beside the saved view in use. Pressing it puts the thing in a Favourites section at the top of the sidebar, last in your order; pressing it again takes it out. Each row opens its board, its document, or its board filtered and laid out as the view was kept, and moves a place up or down with the arrows beside it. Favourites are yours alone: nobody else sees them, nothing is announced, and nothing goes in the audit trail, as with starred issues. Up to 50 are kept in a workspace. One whose board, document or view is deleted, or is not this workspace’s, drops out of the list and stops counting. Starred issues stay as they were, in their own section below. Your favourites come with the copy of your account and go when the account is deleted. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, where each kind of favourite opens (a saved view with its filter and layout in the address), moving one up and down and past either end, and telling whether a thing is a favourite by kind and id. A new database test checks adding, listing in order, taking out and reordering, that keeping one twice is once, the cap of 50, that another person’s favourites are not listed, that a deleted document, board or view drops out and stops counting, that a document from another workspace is never listed, that another workspace’s board, document or view is not found, and that a deleted account takes its favourites; the account copy test now checks favourites are in it; both run in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Favourites',
+      where:
+        'The sidebar’s Favourites section, and the Favourite button on a board, a document and a saved view',
+      layers: [
+        'Screen: the Favourite button on a board, a document and the saved view in use, and the sidebar’s Favourites list with move up and down',
+        'API: GET /workspaces/:workspaceId/favourites, PUT and DELETE /workspaces/:workspaceId/favourites/:kind/:targetId, PUT /workspaces/:workspaceId/favourites/order',
+        'Database: a new favourites table (migration 0185)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Mark any issue as a duplicate',
     brief:
       'Any issue can be marked a duplicate of another from its own page, not only in triage: it closes, and the customers who asked for it and the people watching it go to the original.',

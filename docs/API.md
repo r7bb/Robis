@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-482 routes.
+486 routes.
 
 ## activity
 
@@ -1305,6 +1305,37 @@ A download address for a ready export: it works once, for 5 minutes, and only si
 
 - Answers: 200
 - Name: `exports.link`
+
+## favourites
+
+### `GET /workspaces/{workspaceId}/favourites`
+
+The boards, documents and saved views you keep as favourites here, in your order. Nobody else sees them.
+
+- Answers: 200
+- Name: `favourites.list`
+
+### `DELETE /workspaces/{workspaceId}/favourites/{kind}/{targetId}`
+
+Take a board, document or saved view out of your favourites.
+
+- Answers: 204
+- Name: `favourites.remove`
+
+### `PUT /workspaces/{workspaceId}/favourites/{kind}/{targetId}`
+
+Keep a board, document or saved view as a favourite, last in your order; keeping it twice is once. At most 50 here.
+
+- Answers: 204
+- Name: `favourites.add`
+
+### `PUT /workspaces/{workspaceId}/favourites/order`
+
+Put your favourites in a new order: every one of them, each once, first to last.
+
+- Body: `favouriteIds` (required)
+- Answers: 200
+- Name: `favourites.reorder`
 
 ## feed
 

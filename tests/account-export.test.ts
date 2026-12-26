@@ -45,6 +45,10 @@ describe('a copy of your account', () => {
       method: 'PUT',
       actor: ana,
     });
+    await request(`/workspaces/${workspace.id}/favourites/project/${board.id}`, {
+      method: 'PUT',
+      actor: ana,
+    });
     const made = await request('/me/tokens', {
       method: 'POST',
       actor: ana,
@@ -107,6 +111,9 @@ describe('a copy of your account', () => {
     expect(events.at(-1)).toBe('auth.account_exported');
     expect(body.trailComplete).toBe(true);
     expect(body.boardWatches).toEqual([{ workspace: 'Studio', board: 'Site' }]);
+    expect(body.favourites).toEqual([
+      expect.objectContaining({ workspace: 'Studio', kind: 'project', targetId: board.id }),
+    ]);
     // Where and when, never which message nor its words.
     expect(body.answerReminders).toEqual([
       {

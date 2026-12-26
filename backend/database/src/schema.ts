@@ -1,5 +1,6 @@
 import {
   DOCUMENT_KINDS,
+  FAVOURITE_KINDS,
   INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
@@ -3760,6 +3761,36 @@ export const savedViews = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('saved_views_project_name_key').on(t.projectId, sql`lower(${t.name})`)],
+);
+
+/**
+ * A board, document or saved view one person keeps within reach in their
+ * sidebar, in an order of their own. Theirs alone. The target is any of
+ * three tables, so it has no foreign key: one whose target is gone (or in
+ * another workspace) is left out when read, and cleared the next time its
+ * person adds or reorders.
+ */
+export const favourites = pgTable(
+  'favourites',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: FAVOURITE_KINDS }).notNull(),
+    targetId: uuid('target_id').notNull(),
+    /** Its place in its person's order, lowest first. */
+    position: integer('position').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('favourites_user_kind_target_key').on(t.userId, t.kind, t.targetId),
+    index('favourites_user_workspace_idx').on(t.userId, t.workspaceId, t.position),
+    check('favourites_kind_known', sql`${t.kind} in ('project', 'document', 'view')`),
+  ],
 );
 
 export type User = typeof users.$inferSelect;

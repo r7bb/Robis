@@ -97,6 +97,7 @@ const TABLES = [
   'initiative_projects',
   'initiatives',
   'milestones',
+  'favourites',
   'customer_requests',
   'customers',
   'github_links',

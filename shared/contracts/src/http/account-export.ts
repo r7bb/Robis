@@ -3,6 +3,7 @@ import { ANSWER_REMINDER_PLACES } from '../answer-reminders.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
+import { FAVOURITE_KINDS } from './favourites.ts';
 
 const when = timestamp.nullable();
 
@@ -90,6 +91,16 @@ const accountCopy = z.object({
   ),
   savedReplies: z.array(z.object({ title: z.string(), body: z.string(), createdAt: timestamp })),
   boardWatches: z.array(z.object({ workspace: z.string(), board: z.string() })),
+  /** Boards, documents and saved views you keep as favourites: where, which kind and id, and your order. */
+  favourites: z.array(
+    z.object({
+      workspace: z.string(),
+      kind: z.enum(FAVOURITE_KINDS),
+      targetId: uuid,
+      position: z.number().int(),
+      createdAt: timestamp,
+    }),
+  ),
   /** Remind me if no one answers, still waiting: where and when, never which message. */
   answerReminders: z.array(
     z.object({

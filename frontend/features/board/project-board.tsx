@@ -61,6 +61,7 @@ import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
+import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { milestoneName } from '../milestones/milestone-model.ts';
 import { MilestonesLine } from '../milestones/milestones-line.tsx';
@@ -389,6 +390,7 @@ export function ProjectBoard({
           <h1 className="min-w-0 truncate text-lg font-medium tracking-tight text-content">
             {projectName}
           </h1>
+          <FavouriteToggle workspaceId={workspaceId} kind="project" targetId={projectId} />
         </span>
         <BoardAbout
           workspaceId={workspaceId}

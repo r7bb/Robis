@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Favourite boards, documents and saved views** (2026-12-26). Boards,
+  documents and saved views can be kept as favourites, in a Favourites list
+  of your own in the sidebar, beside the issues you starred.
 - **Mark any issue as a duplicate** (2026-12-26). Any issue can be marked a
   duplicate of another from its own page, not only in triage: it closes, and
   the customers who asked for it and the people watching it go to the

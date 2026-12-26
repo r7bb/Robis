@@ -5,6 +5,7 @@ import {
   calendarFeeds,
   channels,
   type Executor,
+  favourites,
   messages,
   notificationSettings,
   passkeys,
@@ -249,7 +250,7 @@ async function pollsOf(db: Executor, userId: string) {
 }
 
 async function settingsOf(db: Executor, userId: string) {
-  const [settings, replies, watches, reminders, [feed]] = await Promise.all([
+  const [settings, replies, watches, reminders, [feed], kept] = await Promise.all([
     db
       .select({
         kind: notificationSettings.kind,
@@ -282,11 +283,25 @@ async function settingsOf(db: Executor, userId: string) {
       .from(calendarFeeds)
       .where(eq(calendarFeeds.userId, userId))
       .limit(1),
+    db
+      .select({
+        workspace: workspaces.name,
+        kind: favourites.kind,
+        targetId: favourites.targetId,
+        position: favourites.position,
+        createdAt: favourites.createdAt,
+      })
+      .from(favourites)
+      .innerJoin(workspaces, eq(workspaces.id, favourites.workspaceId))
+      .where(eq(favourites.userId, userId))
+      .orderBy(asc(workspaces.name), asc(favourites.position))
+      .limit(LIST_MAX),
   ]);
   return {
     notificationSettings: settings,
     savedReplies: replies,
     boardWatches: watches,
+    favourites: kept,
     answerReminders: reminders,
     calendarFeed: feed ?? null,
   };

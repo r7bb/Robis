@@ -73,6 +73,7 @@ import { documentVersionRoutes } from './routes/document-versions.ts';
 import { documentRoutes } from './routes/documents.ts';
 import { emailChangeRoutes } from './routes/email-change.ts';
 import { exportRoutes } from './routes/exports.ts';
+import { favouriteRoutes } from './routes/favourites.ts';
 import { feedRoutes } from './routes/feed.ts';
 import { feedHighlightRoutes } from './routes/feed-highlights.ts';
 import { feedbackRoutes } from './routes/feedback.ts';
@@ -469,6 +470,7 @@ export function buildApp({
   app.register(directArchiveRoutes, { db });
   app.register(commentReactionRoutes, { db });
   app.register(starRoutes, { db });
+  app.register(favouriteRoutes, { db });
   app.register(boardWatchRoutes, { db });
   app.register(issueHistoryRoutes, { db });
   app.register(issueDuplicateRoutes, { db });
