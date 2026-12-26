@@ -217,7 +217,7 @@ function FileFromTemplate({
  * Remove, asked twice: the template goes for everyone. The question says so
  * aloud, focus goes to Keep, and Keep or Escape leaves it as it was.
  */
-function RemoveTemplate({
+export function RemoveTemplate({
   name,
   busy,
   onRemove,

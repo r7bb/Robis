@@ -22,6 +22,7 @@ import { cycleContracts } from './cycles.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
 import { documentCommentContracts } from './document-comments.ts';
+import { documentTemplateContracts } from './document-templates.ts';
 import { documentContracts } from './documents.ts';
 import { emailChangeContracts } from './email-change.ts';
 import { exportContracts } from './exports.ts';
@@ -124,6 +125,7 @@ export {
   DIRECT_STARTS_PER_DAY,
 } from './direct.ts';
 export { DISCUSSION_LIMIT, DISCUSSION_PREVIEW_CHARS } from './discussion.ts';
+export { DOCUMENT_TEMPLATE_TEXT_MAX, DOCUMENT_TEMPLATES_MAX } from './document-templates.ts';
 export {
   EXPORT_KEEP_DAYS,
   EXPORT_LINK_MINUTES,
@@ -304,6 +306,7 @@ export const contracts = {
   ...customerContracts,
   ...initiativeContracts,
   ...documentContracts,
+  ...documentTemplateContracts,
   ...documentCommentContracts,
   ...channelContracts,
   ...scheduledMessageContracts,

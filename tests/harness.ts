@@ -105,6 +105,7 @@ const TABLES = [
   'document_updates',
   'document_comments',
   'document_watchers',
+  'document_templates',
   'documents',
   'mutations',
   'comment_mentions',

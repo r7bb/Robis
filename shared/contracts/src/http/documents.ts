@@ -11,14 +11,14 @@ import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
 /** The id stays a plain string: one that is not a document is a 404, not a 400. */
-const documentParams = workspaceParams.extend({ documentId: z.string() });
+export const documentParams = workspaceParams.extend({ documentId: z.string() });
 
 /**
  * A document as the API lists it. Never its stored editing state or its
  * search copy: the content travels over the live gateway, and as text on
  * `documents.get`.
  */
-const document = z.object({
+export const documentShape = z.object({
   id: uuid,
   title: z.string(),
   /** Words, or a whiteboard of shapes. */
@@ -36,7 +36,7 @@ export const documentContracts = {
     path: '/workspaces/:workspaceId/documents',
     summary: "A workspace's documents, most recently changed first.",
     params: workspaceParams,
-    response: z.object({ documents: z.array(document) }),
+    response: z.object({ documents: z.array(documentShape) }),
   }),
   'documents.create': contract({
     method: 'POST',
@@ -46,14 +46,14 @@ export const documentContracts = {
     params: workspaceParams,
     body: createDocumentSchema,
     status: 201,
-    response: z.object({ document }),
+    response: z.object({ document: documentShape }),
   }),
   'documents.get': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/documents/:documentId',
     summary: 'One document, with its text as it stands.',
     params: documentParams,
-    response: z.object({ document: document.extend({ text: z.string() }) }),
+    response: z.object({ document: documentShape.extend({ text: z.string() }) }),
   }),
   'documents.update': contract({
     method: 'PATCH',
@@ -61,7 +61,7 @@ export const documentContracts = {
     summary: 'Rename a document.',
     params: documentParams,
     body: updateDocumentSchema,
-    response: z.object({ document }),
+    response: z.object({ document: documentShape }),
   }),
   'documents.move': contract({
     method: 'PUT',
@@ -69,7 +69,7 @@ export const documentContracts = {
     summary: `Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most ${DOCUMENT_DEPTH_MAX} levels deep counting the pages it brings.`,
     params: documentParams,
     body: moveDocumentSchema,
-    response: z.object({ document }),
+    response: z.object({ document: documentShape }),
   }),
   'documents.delete': contract({
     method: 'DELETE',

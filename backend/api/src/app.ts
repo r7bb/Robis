@@ -70,6 +70,7 @@ import { cycleRoutes } from './routes/cycles.ts';
 import { currentCycleRoutes } from './routes/cycles-current.ts';
 import { discussionRoutes } from './routes/discussion.ts';
 import { documentCommentRoutes } from './routes/document-comments.ts';
+import { documentTemplateRoutes } from './routes/document-templates.ts';
 import { documentVersionRoutes } from './routes/document-versions.ts';
 import { documentRoutes } from './routes/documents.ts';
 import { emailChangeRoutes } from './routes/email-change.ts';
@@ -449,6 +450,7 @@ export function buildApp({
   app.register(commentRoutes, { db });
   app.register(commentPinRoutes, { db });
   app.register(documentRoutes, { db });
+  app.register(documentTemplateRoutes, { db });
   app.register(documentVersionRoutes, { db });
   app.register(channelRoutes, { db });
   app.register(messageBroadcastRoutes, { db });

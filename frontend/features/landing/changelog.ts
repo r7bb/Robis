@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Document templates',
+    brief:
+      'Keep the words a document starts with as a template: write one, or save a doc as one, and New doc offers Blank or any of the workspace’s templates.',
+    summary:
+      'Under New doc in the sidebar, Start from offers Blank or one of the workspace’s document templates, and a doc made from one opens with its words already in it, titled as you typed. In a text document’s header, Save as template keeps its words as they read now, under a name and a line on what it is for; the server reads them from the document itself, and the document stays as it is. Templates, beside it, lists the workspace’s document templates: start a doc from one, write a new one, and change or remove one you made (an admin may change or remove any). As with issue templates, guests see them but do not make or use them, and a workspace keeps up to 50. Templates are for text documents: a whiteboard is shapes, not words, and starts blank. Changing a template leaves the documents already made from it as they are. The trail records each template made, saved from a document, changed or removed, by name, and which template a document was made from. There are no built-in templates, as there are none for issues; each workspace writes its own, in its own language. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, who may change a template, the name offered when saving a document as one, what the API takes, and how the trail reads in English and Spanish. A new database test checks making, listing, changing and removing a template, that a document made from one opens with its words and is searchable at once, titled as the template unless told and inside another if asked, that saving a document keeps its words as they read now including edits made after it was started, that a whiteboard is refused, that a guest reads but neither makes, saves nor uses one, that a member changes only their own while an admin changes any, the cap of 50, that another workspace gets 404 for the template and the document, and what the trail records; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Document templates',
+      where:
+        'Sidebar: New doc, Start from; a text document: Save as template and Templates in its header',
+      layers: [
+        'Screen: Start from under New doc, Save as template and the Templates panel in a document’s header',
+        'API: GET and POST /workspaces/:workspaceId/document-templates, PATCH and DELETE /workspaces/:workspaceId/document-templates/:templateId, POST /workspaces/:workspaceId/document-templates/:templateId/documents, and POST /workspaces/:workspaceId/documents/:documentId/template',
+        'Database: migration 0188 adds document_templates',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Comment on documents, and follow them',
     brief:
       'Every document now has a thread of comments at its foot, with @mentions, and a Follow button in its header to hear of each new comment; whoever starts a document or comments on it follows already.',

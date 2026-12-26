@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Document templates** (2026-12-26). Keep the words a document starts with
+  as a template: write one, or save a doc as one, and New doc offers Blank
+  or any of the workspace’s templates.
 - **Comment on documents, and follow them** (2026-12-26). Every document now
   has a thread of comments at its foot, with @mentions, and a Follow button
   in its header to hear of each new comment; whoever starts a document or

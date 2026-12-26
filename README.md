@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Document templates.** Keep the words a document starts with as a
+  template: write one, or save a doc as one, and New doc offers Blank or any
+  of the workspace’s templates.
 - **Comment on documents, and follow them.** Every document now has a thread
   of comments at its foot, with @mentions, and a Follow button in its header
   to hear of each new comment; whoever starts a document or comments on it
@@ -276,10 +279,6 @@ no write lost and nothing done twice.
   weeks each lasts, the day the first starts, any rest between them and how
   many to keep ahead, and Robis keeps them planned and moves unfinished work
   on when one ends.
-- **Insights break down by label, priority, person or board.** Insights has
-  a new Break it down section: pick open issues, issues finished or the
-  median cycle time, split it by label, priority, person or board, and see a
-  ranked list of bars with every value written beside its bar.
 
 <!-- latest:end -->
 

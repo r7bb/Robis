@@ -6,6 +6,8 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
+import { DocTemplatesPanel } from '../../../../../features/doc-templates/doc-templates-panel.tsx';
+import { SaveDocAsTemplate } from '../../../../../features/doc-templates/save-doc-as-template.tsx';
 import { DocumentComments } from '../../../../../features/documents/document-comments.tsx';
 import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
 import { DocumentOutline } from '../../../../../features/documents/document-outline.tsx';
@@ -99,6 +101,13 @@ function DocumentView() {
               parentId={meta.data.document.parentId}
             />
           ) : null}
+          {canCreate && meta.data ? (
+            <TemplateTools
+              workspaceId={workspaceId}
+              document={meta.data.document}
+              role={workspace.data?.workspace.role}
+            />
+          ) : null}
           <DeleteButton
             allowed={canDelete}
             kind="document"
@@ -137,6 +146,30 @@ function DocumentView() {
         />
       )}
     </main>
+  );
+}
+
+/** Save as template, on a text document, and the workspace's document templates. */
+function TemplateTools({
+  workspaceId,
+  document,
+  role,
+}: {
+  workspaceId: string;
+  document: { id: string; title: string; kind: string };
+  role: Role | undefined;
+}) {
+  return (
+    <div data-print-hide="" className="flex items-center">
+      {document.kind === 'text' ? (
+        <SaveDocAsTemplate
+          workspaceId={workspaceId}
+          documentId={document.id}
+          title={document.title}
+        />
+      ) : null}
+      <DocTemplatesPanel workspaceId={workspaceId} role={role} />
+    </div>
   );
 }
 

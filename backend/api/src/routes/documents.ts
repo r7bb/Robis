@@ -1,4 +1,5 @@
 import {
+  type AuditActor,
   type Database,
   documents,
   documentText,
@@ -6,8 +7,10 @@ import {
   loadDocument,
   publishEvent,
   recordAudit,
+  type Tx,
+  textSnapshot,
 } from '@robis/database';
-import { contracts, isUuid } from '@robis/shared';
+import { type CreateDocumentInput, contracts, isUuid } from '@robis/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -67,49 +70,18 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
 
-      const document = await db.transaction(async (tx) => {
-        const parentId = input.parentId ?? null;
-        if (parentId) {
-          await assertDocumentParentAllowed(tx, { workspaceId, documentId: null, parentId });
-        }
-        const [row] = await tx
-          .insert(documents)
-          .values({
-            workspaceId,
-            projectId: input.projectId ?? null,
-            parentId,
-            title: input.title,
-            kind: input.kind ?? 'text',
-            createdBy: user.id,
-          })
-          .returning();
-        // Whoever starts a document follows it, to hear of the comments on it.
-        if (user.kind !== 'agent') {
-          await tx
-            .insert(documentWatchers)
-            .values({ documentId: row!.id, userId: user.id, workspaceId })
-            .onConflictDoNothing();
-        }
-
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'document',
-          entityId: row!.id,
-          eventType: 'document.created',
-          payload: { title: row!.title, ...(parentId ? { parentId } : {}) },
-        });
-
-        return row;
-      });
+      const document = await db.transaction((tx) =>
+        startDocument(tx, auditActor(request), { user, workspaceId, input }),
+      );
 
       await publishEvent(db, {
         type: 'document.created',
         workspaceId,
-        documentId: document!.id,
+        documentId: document.id,
         actorId: user.id,
       });
 
-      return { document: document! };
+      return { document };
     },
   );
 
@@ -260,4 +232,77 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
     if (!document) throw ApiError.notFound('Document not found');
     return document;
   }
+}
+
+/**
+ * Start a document, in the transaction given: inside its parent if one is
+ * given (checked as a move would be), followed by whoever started it, and
+ * written to the audit trail. With `text`, it starts with those words in
+ * it, as the editor keeps them, and searchable at once. The caller tells
+ * the workspace once the transaction is done.
+ */
+export async function startDocument(
+  tx: Tx,
+  actor: AuditActor,
+  {
+    user,
+    workspaceId,
+    input,
+    text,
+    templateId,
+  }: {
+    user: { id: string; kind: string };
+    workspaceId: string;
+    input: CreateDocumentInput;
+    /** The words it starts with, for a document made from a template. */
+    text?: string;
+    /** The template it was made from, for the audit trail. */
+    templateId?: string;
+  },
+) {
+  const parentId = input.parentId ?? null;
+  if (parentId) {
+    await assertDocumentParentAllowed(tx, { workspaceId, documentId: null, parentId });
+  }
+  const [row] = await tx
+    .insert(documents)
+    .values({
+      workspaceId,
+      projectId: input.projectId ?? null,
+      parentId,
+      title: input.title,
+      kind: input.kind ?? 'text',
+      createdBy: user.id,
+      ...(text ? { snapshot: textSnapshot(text), searchText: text } : {}),
+    })
+    .returning({
+      id: documents.id,
+      title: documents.title,
+      kind: documents.kind,
+      projectId: documents.projectId,
+      parentId: documents.parentId,
+      createdAt: documents.createdAt,
+      updatedAt: documents.updatedAt,
+    });
+  // Whoever starts a document follows it, to hear of the comments on it.
+  if (user.kind !== 'agent') {
+    await tx
+      .insert(documentWatchers)
+      .values({ documentId: row!.id, userId: user.id, workspaceId })
+      .onConflictDoNothing();
+  }
+
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'document',
+    entityId: row!.id,
+    eventType: 'document.created',
+    payload: {
+      title: row!.title,
+      ...(parentId ? { parentId } : {}),
+      ...(templateId ? { templateId } : {}),
+    },
+  });
+
+  return row!;
 }

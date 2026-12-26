@@ -31,6 +31,8 @@ import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useWatchedBoards } from '../board/use-watched-boards.ts';
 import { waitingCount } from '../direct/direct-model.ts';
 import { useConversations } from '../direct/use-direct.ts';
+import { DocTemplateChoice } from '../doc-templates/doc-template-choice.tsx';
+import { useDocTemplates, useStartFromTemplate } from '../doc-templates/use-doc-templates.ts';
 import { documentsQuery } from '../documents/documents-query.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
 import { DocumentKindChoice } from './document-kind-choice.tsx';
@@ -263,7 +265,14 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   const queryClient = useQueryClient();
   const router = useRouter();
   const documents = useQuery(documentsQuery(workspaceId));
+  const mayAdd = role !== undefined && can(role, 'project:create');
   const [kind, setKind] = useState<DocumentKind>('text');
+  // A template's words are text: a whiteboard starts blank.
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  // Asked for once New doc is first opened, not on every page.
+  const [adding, setAdding] = useState(false);
+  const templates = useDocTemplates(workspaceId, mayAdd && adding).data?.templates ?? [];
+  const fromTemplate = useStartFromTemplate(workspaceId);
   const create = useMutation({
     mutationFn: (title: string) =>
       call(contracts['documents.create'], { params: { workspaceId }, body: { title, kind } }),
@@ -272,6 +281,7 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
       router.push(documentHref(workspaceId, document.id));
     },
   });
+  const pending = create.isPending || fromTemplate.isPending;
   const rows = documents.data?.documents ?? [];
   // Pages sit under the page they are inside, a step in for each level.
   const placed = documentTree(rows);
@@ -283,11 +293,31 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
       title={t('nav.docs')}
       addLabel={t('sidebar.newDoc')}
       // Documents follow the project permission, as the API does.
-      canAdd={role !== undefined && can(role, 'project:create')}
-      pending={create.isPending}
-      onAdd={(title) => create.mutateAsync(title)}
-      onOpen={() => setKind('text')}
-      extra={<DocumentKindChoice value={kind} onChange={setKind} disabled={create.isPending} />}
+      canAdd={mayAdd}
+      pending={pending}
+      onAdd={(title) =>
+        kind === 'text' && templateId
+          ? fromTemplate.mutateAsync({ templateId, title })
+          : create.mutateAsync(title)
+      }
+      onOpen={() => {
+        setKind('text');
+        setTemplateId(null);
+        setAdding(true);
+      }}
+      extra={
+        <>
+          <DocumentKindChoice value={kind} onChange={setKind} disabled={pending} />
+          {kind === 'text' ? (
+            <DocTemplateChoice
+              templates={templates}
+              value={templateId}
+              onChange={setTemplateId}
+              disabled={pending}
+            />
+          ) : null}
+        </>
+      }
     >
       <ul className="space-y-px">
         {placed.map(({ document, depth }) => {
@@ -315,12 +345,7 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
         })}
       </ul>
       {documents.isSuccess && rows.length === 0 ? (
-        <EmptyView
-          view="docs"
-          workspaceId={workspaceId}
-          canFill={role !== undefined && can(role, 'project:create')}
-          compact
-        />
+        <EmptyView view="docs" workspaceId={workspaceId} canFill={mayAdd} compact />
       ) : null}
     </AddableSection>
   );

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-494 routes.
+500 routes.
 
 ## activity
 
@@ -1232,6 +1232,46 @@ Change the words of your own comment on a document; it is marked as edited. Anyo
 - Answers: 200
 - Name: `documentComments.update`
 
+## document-templates
+
+### `GET /workspaces/{workspaceId}/document-templates`
+
+The workspace’s document templates, by name.
+
+- Answers: 200
+- Name: `documentTemplates.list`
+
+### `POST /workspaces/{workspaceId}/document-templates`
+
+Keep a template: a name, a line on what it is for, and the text to start from.
+
+- Body: `name` (required), `description`, `content`
+- Answers: 201
+- Name: `documentTemplates.create`
+
+### `DELETE /workspaces/{workspaceId}/document-templates/{templateId}`
+
+Remove a template; documents made from it stay as they are.
+
+- Answers: 204
+- Name: `documentTemplates.remove`
+
+### `PATCH /workspaces/{workspaceId}/document-templates/{templateId}`
+
+Change a template’s name, line or text; documents already made from it stay as they are.
+
+- Body: `name`, `description`, `content`
+- Answers: 200
+- Name: `documentTemplates.update`
+
+### `POST /workspaces/{workspaceId}/document-templates/{templateId}/documents`
+
+Start a text document from a template, with its words already in it: titled as the template unless a title is given, and inside another document if a parent is given.
+
+- Body: `title`, `parentId`
+- Answers: 201
+- Name: `documentTemplates.start`
+
 ## documents
 
 ### `GET /workspaces/{workspaceId}/documents`
@@ -1314,6 +1354,14 @@ Put a document inside another one in the workspace, or back at the top level wit
 - Body: `parentId` (required)
 - Answers: 200
 - Name: `documents.move`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/template`
+
+Keep a text document’s words as they read now as a template, under a name.
+
+- Body: `name` (required), `description`
+- Answers: 201
+- Name: `documentTemplates.save`
 
 ### `GET /workspaces/{workspaceId}/documents/{documentId}/versions`
 

@@ -1316,6 +1316,29 @@ export const issueTemplates = pgTable(
 );
 
 /**
+ * A document template: the words a new text document starts with, kept for
+ * the workspace under a name. Plain text, as the document itself reads; the
+ * API writes it into the new document's first state, so the editor opens
+ * on it like any other text. Whiteboards are shapes, not text, and have none.
+ */
+export const documentTemplates = pgTable(
+  'document_templates',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    content: text('content').notNull().default(''),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('document_templates_workspace_idx').on(t.workspaceId, t.name)],
+);
+
+/**
  * Time spent on an issue, as the person who spent it logged it: how long,
  * on which day, and a short note. Seen by the workspace, as the issue is;
  * removed by whoever logged it or an admin.
