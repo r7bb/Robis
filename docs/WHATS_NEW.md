@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Edit home follows the chosen language** (2026-12-26). With Spanish
+  chosen, Edit home (each card’s name and what it shows, the switches and
+  arrows, Reset to default, Cancel and Done, the preview, and what a screen
+  reader hears as cards move) now reads in Spanish.
 - **Your day on Home follows the chosen language** (2026-12-26). With
   Spanish chosen, the Your day card on Home (the plan for the rest of today,
   with meetings at their times and focus blocks for your issues between

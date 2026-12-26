@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Edit home follows the chosen language',
+    brief:
+      'With Spanish chosen, Edit home (each card’s name and what it shows, the switches and arrows, Reset to default, Cancel and Done, the preview, and what a screen reader hears as cards move) now reads in Spanish.',
+    summary:
+      'Edit home lets you choose Home’s cards and their order. Its words now come from the message files in English and Spanish: the heading and the line under it, each card by its own title with a line on what it shows, Hidden from your home, the arrows’ names, Reset to default, Cancel, Saving and Done, the wide screen preview, and the lines a screen reader hears as a card moves, shows or hides. Card names come from the same keys as the cards’ titles, so the editor and Home always agree. English reads exactly as before.',
+    checked:
+      'The message test checks every new key has a Spanish value. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Your day on Home follows the chosen language',
     brief:
       'With Spanish chosen, the Your day card on Home (the plan for the rest of today, with meetings at their times and focus blocks for your issues between them) now reads in Spanish.',

@@ -1,14 +1,19 @@
 import type { HomeWidget } from '@robis/shared';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import type { Tint } from '../../lib/tints.ts';
 
-/** What each card is called, and in a line what it shows, as Edit home lists them. */
-export const WIDGET_NAMES: Record<HomeWidget, { name: string; about: string }> = {
-  'catch-up': { name: 'Catch me up', about: 'What changed since you last looked' },
-  assigned: { name: 'Needs you', about: 'What was asked of you, then your open issues, due first' },
-  'your-day': { name: 'Your day', about: 'Meetings and focus time until six' },
-  mentions: { name: 'Mentions', about: 'Where someone wrote your @username' },
-  meetings: { name: 'Meetings today', about: 'Every meeting today, with a way in' },
-  boards: { name: 'Yours by board', about: 'How many of your issues each board holds' },
+/**
+ * What each card is called, and in a line what it shows, as Edit home lists
+ * them: message keys, so both follow the chosen language. Each name is the
+ * card's own title.
+ */
+export const WIDGET_NAMES: Record<HomeWidget, { name: MessageKey; about: MessageKey }> = {
+  'catch-up': { name: 'catchUp.title', about: 'widget.catchUp.about' },
+  assigned: { name: 'home.needsYou', about: 'widget.assigned.about' },
+  'your-day': { name: 'day.title', about: 'widget.yourDay.about' },
+  mentions: { name: 'home.mentions', about: 'widget.mentions.about' },
+  meetings: { name: 'meetings.title', about: 'widget.meetings.about' },
+  boards: { name: 'home.yoursByBoard', about: 'widget.boards.about' },
 };
 
 /**

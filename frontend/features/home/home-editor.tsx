@@ -20,11 +20,11 @@ import {
 import { type DragEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { Switch } from '../../components/ui/switch.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { TINT_CLASSES } from '../../lib/tints.ts';
 import { columnsOf, WIDGET_NAMES, WIDGET_TINTS } from './home-widgets.ts';
 
 type Step = -1 | 1;
-const stepName = (step: Step) => (step === -1 ? 'up' : 'down');
 
 /**
  * Edit home: each card in order, shown or hidden with a switch, moved with
@@ -47,6 +47,7 @@ export function HomeEditor({
 }) {
   const [draft, setDraft] = useState<HomeLayout>(initial);
   const [dragging, setDragging] = useState<HomeWidget | null>(null);
+  const { t } = useT();
   const [said, setSaid] = useState('');
   const [refocus, setRefocus] = useState<{ id: HomeWidget; step: Step } | null>(null);
   const arrows = useRef(new Map<string, HTMLButtonElement | null>());
@@ -65,18 +66,22 @@ export function HomeEditor({
   }, [refocus, draft]);
 
   const place = (layout: HomeLayout, id: HomeWidget) =>
-    `${WIDGET_NAMES[id].name}, ${layout.findIndex((entry) => entry.id === id) + 1} of ${layout.length}`;
+    t('editor.place', {
+      name: t(WIDGET_NAMES[id].name),
+      at: layout.findIndex((entry) => entry.id === id) + 1,
+      of: layout.length,
+    });
 
   function move(id: HomeWidget, step: Step) {
     const next = moveWidget(draft, id, step);
     setDraft(next);
-    setSaid(`Moved ${stepName(step)}: ${place(next, id)}`);
+    setSaid(t(step === -1 ? 'editor.movedUp' : 'editor.movedDown', { place: place(next, id) }));
     setRefocus({ id, step });
   }
 
   function show(id: HomeWidget, shown: boolean) {
     setDraft(showWidget(draft, id, shown));
-    setSaid(`${WIDGET_NAMES[id].name} ${shown ? 'shown' : 'hidden'}`);
+    setSaid(t(shown ? 'editor.shown' : 'editor.hiddenSaid', { name: t(WIDGET_NAMES[id].name) }));
   }
 
   function dragOver(event: DragEvent, over: HomeWidget) {
@@ -94,7 +99,7 @@ export function HomeEditor({
   }
 
   function dragEnd() {
-    if (dragging) setSaid(`Moved: ${place(draft, dragging)}`);
+    if (dragging) setSaid(t('editor.moved', { place: place(draft, dragging) }));
     setDragging(null);
   }
 
@@ -117,11 +122,9 @@ export function HomeEditor({
           tabIndex={-1}
           className="text-sm font-medium text-content focus:outline-none"
         >
-          Edit home
+          {t('editor.title')}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Choose the cards you want and their order. Your home looks the same on every device.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('editor.intro')}</p>
 
         <ol className="-mx-2 mt-4 space-y-1">
           {draft.map((entry, index) => (
@@ -158,15 +161,15 @@ export function HomeEditor({
             disabled={saving || isDefaultHomeLayout(draft)}
             onClick={() => {
               setDraft(defaultHomeLayout());
-              setSaid('Back to the usual home: every card, in the usual order');
+              setSaid(t('editor.resetSaid'));
             }}
           >
             <ArrowCounterClockwiseIcon aria-hidden="true" className="h-4 w-4" />
-            Reset to default
+            {t('editor.reset')}
           </Button>
           <span className="ml-auto flex gap-2">
             <Button className="min-h-11 sm:min-h-0" disabled={saving} onClick={onCancel}>
-              Cancel
+              {t('editor.cancel')}
             </Button>
             <Button
               variant="primary"
@@ -174,7 +177,7 @@ export function HomeEditor({
               disabled={saving}
               onClick={() => onDone(draft)}
             >
-              {saving ? 'Saving' : 'Done'}
+              {t(saving ? 'editor.saving' : 'editor.done')}
             </Button>
           </span>
         </div>
@@ -209,7 +212,9 @@ function EditorRow({
   onDragEnd: () => void;
 }) {
   const { id, shown } = entry;
-  const { name, about } = WIDGET_NAMES[id];
+  const { t } = useT();
+  const name = t(WIDGET_NAMES[id].name);
+  const about = t(WIDGET_NAMES[id].about);
   const nameId = `home-editor-${id}`;
   return (
     <li
@@ -239,7 +244,7 @@ function EditorRow({
           {name}
         </span>
         <span className="line-clamp-2 block text-xs text-faint sm:truncate">
-          {shown ? about : 'Hidden from your home'}
+          {shown ? about : t('editor.hidden')}
         </span>
       </span>
       <Switch checked={shown} onChange={(next) => onShow(id, next)} labelledBy={nameId} />
@@ -253,7 +258,7 @@ function EditorRow({
                 arrows.set(`${id}:${step}`, element);
               }}
               type="button"
-              aria-label={`Move ${name} ${stepName(step)}`}
+              aria-label={t(step === -1 ? 'editor.moveUp' : 'editor.moveDown', { name })}
               disabled={step === -1 ? first : last}
               onClick={() => onMove(id, step)}
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-30 disabled:hover:bg-transparent sm:h-8 sm:w-8"
@@ -269,15 +274,16 @@ function EditorRow({
 
 /** A small picture of the home as arranged: the columns a wide screen shows. */
 function Preview({ layout }: { layout: HomeLayout }) {
+  const { t } = useT();
   const columns = columnsOf(shownWidgets(layout));
   return (
     <aside
-      aria-label="Preview"
+      aria-label={t('editor.preview')}
       className="hidden rounded-xl border border-line/60 bg-raised/60 p-4 lg:block"
     >
-      <p className="text-xs font-medium text-muted">On a wide screen</p>
+      <p className="text-xs font-medium text-muted">{t('editor.wide')}</p>
       {columns.length === 0 ? (
-        <p className="mt-3 text-sm text-faint">No cards shown. Your home will be empty.</p>
+        <p className="mt-3 text-sm text-faint">{t('editor.empty')}</p>
       ) : (
         <div className="mt-3 flex gap-2">
           {columns.map((column) => (
@@ -288,7 +294,7 @@ function Preview({ layout }: { layout: HomeLayout }) {
                   // In the card's own tint, as its title band is on the home.
                   className={`home-expand flex min-h-14 flex-1 items-start rounded-lg p-2 text-[11px] font-medium leading-tight ${TINT_CLASSES[WIDGET_TINTS[id]].block} ${TINT_CLASSES[WIDGET_TINTS[id]].ink}`}
                 >
-                  {WIDGET_NAMES[id].name}
+                  {t(WIDGET_NAMES[id].name)}
                 </span>
               ))}
             </div>

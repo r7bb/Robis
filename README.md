@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Edit home follows the chosen language.** With Spanish chosen, Edit home
+  (each card’s name and what it shows, the switches and arrows, Reset to
+  default, Cancel and Done, the preview, and what a screen reader hears as
+  cards move) now reads in Spanish.
 - **Your day on Home follows the chosen language.** With Spanish chosen, the
   Your day card on Home (the plan for the rest of today, with meetings at
   their times and focus blocks for your issues between them) now reads in
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   Spanish chosen, the river of activity on Home (its tooltip, busiest day,
   legend, range switch and the summary a screen reader hears) and the
   sparkline on each workspace tile now read in Spanish.
-- **Home’s live line follows the chosen language.** With Spanish chosen, the
-  line under the greeting on Home that shows the latest change across your
-  workspaces (who opened, updated or commented on what, and where), its
-  Earlier list and whether it is connected now read in Spanish.
 
 <!-- latest:end -->
 
