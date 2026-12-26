@@ -32,6 +32,7 @@ export function loggableUrl(url: string): string {
       .replace(/^\/public\/release-notes\/[^/?#]+/, '/public/release-notes/[token]')
       .replace(/^\/public\/changelog\/[^/?#]+/, '/public/changelog/[token]')
       .replace(/^\/public\/request-forms\/[^/?#]+/, '/public/request-forms/[token]')
+      .replace(/^\/public\/documents\/[^/?#]+/, '/public/documents/[token]')
       .replace(/(\/exports\/[^/?#]+\/download\/)[^/?#]+/, '$1[token]')
       // A download of someone's direct messages is a link like an export's;
       // what they searched their direct messages for is their words.

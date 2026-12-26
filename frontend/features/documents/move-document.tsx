@@ -1,6 +1,6 @@
 'use client';
 
-import { canMoveInside, contracts, documentTree } from '@robis/shared';
+import { canMoveInside, contracts, documentTree, draftNestingAllowed } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { InlineError } from '../../components/ui/primitives.tsx';
@@ -31,8 +31,13 @@ export function MoveDocument({
   const documents = useQuery(documentsQuery(workspaceId));
   const label = useId();
   const all = documents.data?.documents ?? [];
+  const self = all.find((document) => document.id === documentId);
+  // Only a draft goes inside a draft, as the server has it.
   const places = documentTree(all).filter(
-    ({ document }) => document.id === parentId || canMoveInside(all, documentId, document.id),
+    ({ document }) =>
+      document.id === parentId ||
+      (canMoveInside(all, documentId, document.id) &&
+        draftNestingAllowed({ draft: self?.draft ?? false }, document)),
   );
 
   const move = useMutation({

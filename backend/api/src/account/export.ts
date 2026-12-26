@@ -6,9 +6,11 @@ import {
   channels,
   dashboards,
   documents,
+  documentText,
   documentWatchers,
   type Executor,
   favourites,
+  loadDocument,
   messages,
   notificationSettings,
   passkeys,
@@ -32,7 +34,8 @@ import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
  * the account holder. Each read names its columns, so nothing secret can come along by
  * accident: no password hash, token or session hash, sealed two-factor
  * secret, recovery code, passkey key or calendar link. What the person wrote
- * inside a workspace belongs to that workspace and leaves in its export.
+ * inside a workspace belongs to that workspace and leaves in its export,
+ * apart from their drafts, which are theirs alone.
  */
 
 /** The trail's newest entries kept in a copy; far beyond any real account. */
@@ -363,18 +366,44 @@ async function trailOf(db: Executor, userId: string) {
   return { trail, trailComplete: complete };
 }
 
+/**
+ * Drafts you started and have not published, with their words as they
+ * read now: yours alone, so here rather than in any workspace's export.
+ */
+async function draftsOf(db: Executor, userId: string) {
+  const rows = await db
+    .select({
+      id: documents.id,
+      workspace: workspaces.name,
+      title: documents.title,
+      createdAt: documents.createdAt,
+      updatedAt: documents.updatedAt,
+    })
+    .from(documents)
+    .innerJoin(workspaces, eq(workspaces.id, documents.workspaceId))
+    .where(and(eq(documents.createdBy, userId), eq(documents.draft, true)))
+    .orderBy(asc(workspaces.name), asc(documents.createdAt))
+    .limit(LIST_MAX);
+  const drafts = [];
+  for (const { id, ...row } of rows) {
+    drafts.push({ ...row, text: documentText(await loadDocument(db, id)) });
+  }
+  return drafts;
+}
+
 /** Everything above, for one account; null if it is gone. */
 export async function accountCopy(db: Executor, userId: string, now: Date = new Date()) {
   const account = await accountOf(db, userId);
   if (!account) return null;
   const joined = await workspacesOf(db, userId);
   const names = new Map(joined.map((w) => [w.id, w.name]));
-  const [tokens, open, security, settings, made, polls, trail] = await Promise.all([
+  const [tokens, open, security, settings, made, drafts, polls, trail] = await Promise.all([
     tokensOf(db, userId, names),
     sessionsOf(db, userId, now),
     securityOf(db, userId),
     settingsOf(db, userId),
     dashboardsOf(db, userId),
+    draftsOf(db, userId),
     pollsOf(db, userId),
     trailOf(db, userId),
   ]);
@@ -389,6 +418,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     ...security,
     ...settings,
     dashboards: made,
+    drafts,
     ...polls,
     ...trail,
   };

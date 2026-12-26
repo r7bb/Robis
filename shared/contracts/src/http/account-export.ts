@@ -94,6 +94,20 @@ const accountCopy = z.object({
   boardWatches: z.array(z.object({ workspace: z.string(), board: z.string() })),
   /** Documents you follow, to hear of their comments. */
   documentFollows: z.array(z.object({ workspace: z.string(), document: z.string() })),
+  /**
+   * Your drafts ("Only me" documents not yet published): yours alone, so
+   * here and never in a workspace's export. Published documents belong to
+   * their workspace and leave in its export.
+   */
+  drafts: z.array(
+    z.object({
+      workspace: z.string(),
+      title: z.string(),
+      text: z.string(),
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    }),
+  ),
   /** Boards, documents and saved views you keep as favourites: where, which kind and id, and your order. */
   favourites: z.array(
     z.object({

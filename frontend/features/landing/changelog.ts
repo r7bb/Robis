@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Share a doc by link, and keep drafts to yourself',
+    brief:
+      'Let anyone with a link read a document, without an account, and start a document as Only me so nobody else sees it until you publish it.',
+    summary:
+      'Share, at the top of a text document, has one switch: Anyone with the link can read. On, it shows the link to copy, whether the page names the workspace (off unless you turn it on) and Make a new link, which stops the old one at once; off ends the link at once. Whoever may edit documents can share one, once their email address is confirmed; a guest or an agent cannot. The page at the link shows the title, the text as it reads now and when it last changed, read only, with no comments, no people and nothing in the text made into a link, and a small Made with Robis at its foot. Search engines are asked not to index it, nothing keeps a copy on the way, and one network can read only so many pages a minute. The document says Shared by link, and the People page lists every shared document for admins, who can turn any off. New doc in the sidebar now asks who sees it: Workspace, or Only me. A draft is listed, opened, searched, followed and read back in its history by its writer alone; nobody else can reach it, admins and owners included, and it takes no comments until it is published. Publish to workspace on the draft shows it to everyone; a page started inside a draft is a draft too, and one published from inside a draft moves to the top level. A draft is never shared by link. The trail says a draft was started, renamed, moved or deleted without naming it, and names it once published. Your drafts are in your own account copy and never in the workspace export, and they are deleted when you leave the workspace or delete your account. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the shape of a link’s address, which documents can go on a link, where a page may sit as far as drafts go, where a published draft goes, and that a link’s address stays out of the logs. A new database test checks sharing, the page’s words and headers, that the workspace’s name shows only when chosen, that turning a link off or making a new one ends the old address at once, that a wrong or malformed address reads the same not found, that drafts and whiteboards are refused, that guests and unconfirmed addresses cannot share, the admins’ list, the trail, and that another workspace cannot reach a link. Another checks that a draft is hidden from other members, admins and guests in the list, on opening, in search, history, comments and following, that only its writer may change or publish it, the rules for pages inside drafts, that the trail never names a draft, the account copy, and that leaving or deleting the account deletes drafts. Both run in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Share by link and drafts',
+      where:
+        'A document’s Share; New doc in the sidebar: Only me; the People page: Documents shared by link',
+      layers: [
+        'Screen: Share on a text document, the Shared by link mark, the draft note with Publish to workspace, Only me under New doc, the admins’ list, and the read-only page at /d/<link>',
+        'API: GET, PUT and DELETE /workspaces/:workspaceId/documents/:documentId/link, POST its /renew, GET /workspaces/:workspaceId/document-links, POST /workspaces/:workspaceId/documents/:documentId/publish, GET /public/documents/:token; draft on documents.create',
+        'Database: document_links, and documents.draft',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Bring issues straight from Linear or Jira',
     brief:
       'Import issues now takes a Linear team or a Jira Cloud project directly: paste a key or token, see what it reaches, and bring up to 5000 issues with their comments, labels, assignees, sub-issues and links.',

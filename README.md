@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Share a doc by link, and keep drafts to yourself.** Let anyone with a
+  link read a document, without an account, and start a document as Only me
+  so nobody else sees it until you publish it.
 - **Bring issues straight from Linear or Jira.** Import issues now takes a
   Linear team or a Jira Cloud project directly: paste a key or token, see
   what it reaches, and bring up to 5000 issues with their comments, labels,
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
 - **Boards can have their own statuses.** A board can now add statuses of
   its own inside the usual five, such as In design inside In progress or
   Won’t fix inside Cancelled, each with its own column.
-- **Dashboards that keep the insights you check most.** Pin the Insights
-  views you look at every day onto a dashboard of your own, in your own
-  order, and keep it to yourself or share it with the workspace.
 
 <!-- latest:end -->
 

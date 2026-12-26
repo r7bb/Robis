@@ -4,7 +4,12 @@ import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { RateLimits } from '../app.ts';
 import { serve } from '../contract.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 
 /** Long enough for any real search; a query still running then is stopped. */
@@ -42,7 +47,10 @@ export async function searchRoutes(
       // rather than left holding a connection.
       const results = await db.transaction(async (tx) => {
         await tx.execute(sql.raw(`set local statement_timeout = '${SEARCH_TIMEOUT}'`));
-        return searchWorkspace(tx, workspaceId, (q ?? '').slice(0, 200), { type, limit });
+        return searchWorkspace(tx, workspaceId, currentUser(request).id, (q ?? '').slice(0, 200), {
+          type,
+          limit,
+        });
       });
 
       return { query: q ?? '', results };

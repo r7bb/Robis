@@ -108,6 +108,7 @@ const TABLES = [
   'document_comments',
   'document_watchers',
   'document_templates',
+  'document_links',
   'documents',
   'mutations',
   'comment_mentions',

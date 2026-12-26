@@ -35,7 +35,7 @@ import { DocTemplateChoice } from '../doc-templates/doc-template-choice.tsx';
 import { useDocTemplates, useStartFromTemplate } from '../doc-templates/use-doc-templates.ts';
 import { documentsQuery } from '../documents/documents-query.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
-import { DocumentKindChoice } from './document-kind-choice.tsx';
+import { DocumentKindChoice, DraftChoice } from './document-kind-choice.tsx';
 import { FavouritesSection } from './favourites-section.tsx';
 import { HereStack } from './here-stack.tsx';
 import { StarredIssues } from './starred-issues.tsx';
@@ -267,6 +267,8 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   const documents = useQuery(documentsQuery(workspaceId));
   const mayAdd = role !== undefined && can(role, 'project:create');
   const [kind, setKind] = useState<DocumentKind>('text');
+  // "Only me": a draft, seen by its writer alone until they publish it.
+  const [draft, setDraft] = useState(false);
   // A template's words are text: a whiteboard starts blank.
   const [templateId, setTemplateId] = useState<string | null>(null);
   // Asked for once New doc is first opened, not on every page.
@@ -275,7 +277,10 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   const fromTemplate = useStartFromTemplate(workspaceId);
   const create = useMutation({
     mutationFn: (title: string) =>
-      call(contracts['documents.create'], { params: { workspaceId }, body: { title, kind } }),
+      call(contracts['documents.create'], {
+        params: { workspaceId },
+        body: { title, kind, ...(draft ? { draft } : {}) },
+      }),
     onSuccess: async ({ document }) => {
       await queryClient.invalidateQueries({ queryKey: ['documents', workspaceId] });
       router.push(documentHref(workspaceId, document.id));
@@ -297,11 +302,12 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
       pending={pending}
       onAdd={(title) =>
         kind === 'text' && templateId
-          ? fromTemplate.mutateAsync({ templateId, title })
+          ? fromTemplate.mutateAsync({ templateId, title, draft })
           : create.mutateAsync(title)
       }
       onOpen={() => {
         setKind('text');
+        setDraft(false);
         setTemplateId(null);
         setAdding(true);
       }}
@@ -316,6 +322,7 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
               disabled={pending}
             />
           ) : null}
+          <DraftChoice value={draft} onChange={setDraft} disabled={pending} />
         </>
       }
     >
@@ -333,6 +340,9 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
                 }
               >
                 <span className="min-w-0 flex-1 truncate">{document.title}</span>
+                {document.draft ? (
+                  <span className="shrink-0 text-[11px] text-faint">{t('sidebar.draftMark')}</span>
+                ) : null}
                 {document.kind === 'whiteboard' ? (
                   <span className="shrink-0 text-[11px] text-faint">
                     {t('sidebar.whiteboardMark')}

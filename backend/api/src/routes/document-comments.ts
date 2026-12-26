@@ -3,6 +3,7 @@ import {
   documentCommentMentions,
   documentComments,
   documents,
+  documentVisibleTo,
   documentWatchers,
   enqueue,
   forgetCommentNotifications,
@@ -75,13 +76,22 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     windowMs: 60_000,
   });
 
-  /** The document, in this workspace, or a 404: another workspace's is not found. */
-  async function documentIn(workspaceId: string, documentId: string) {
+  /**
+   * The document, in this workspace and seen by the caller, or a 404:
+   * another workspace's is not found, nor someone else's draft.
+   */
+  async function documentIn(request: FastifyRequest, documentId: string) {
     if (!isUuid(documentId)) throw ApiError.notFound('Document not found');
     const [document] = await db
-      .select({ id: documents.id })
+      .select({ id: documents.id, draft: documents.draft })
       .from(documents)
-      .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)))
+      .where(
+        and(
+          eq(documents.id, documentId),
+          eq(documents.workspaceId, currentMembership(request).workspaceId),
+          documentVisibleTo(currentUser(request).id),
+        ),
+      )
       .limit(1);
     if (!document) throw ApiError.notFound('Document not found');
     return document;
@@ -127,7 +137,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request, { params: { documentId } }) => {
       const { workspaceId } = currentMembership(request);
-      const document = await documentIn(workspaceId, documentId);
+      const document = await documentIn(request, documentId);
 
       const rows = await db
         .select({
@@ -163,7 +173,15 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
       const { workspaceId } = currentMembership(request);
       // In this workspace before writing: the foreign key alone would accept
       // a document belonging to another tenant.
-      const document = await documentIn(workspaceId, documentId);
+      const document = await documentIn(request, documentId);
+      // A draft has one reader: comments are for talking with the others,
+      // and a mention would tell someone of a page they cannot open.
+      if (document.draft) {
+        throw ApiError.conflict(
+          'Publish this draft to the workspace before anyone comments on it',
+          'draft_no_comments',
+        );
+      }
 
       // Through the ledger when the caller sends a key, so a retried comment
       // is posted once, as on an issue.
@@ -304,8 +322,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     contracts['documents.following'],
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request, { params: { documentId } }) => {
-      const { workspaceId } = currentMembership(request);
-      const document = await documentIn(workspaceId, documentId);
+      const document = await documentIn(request, documentId);
       return following(currentUser(request).id, document.id);
     },
   );
@@ -317,7 +334,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     async (request, { params: { documentId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
-      const document = await documentIn(workspaceId, documentId);
+      const document = await documentIn(request, documentId);
       await db
         .insert(documentWatchers)
         .values({ documentId: document.id, userId, workspaceId })
@@ -331,9 +348,8 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     contracts['documents.unfollow'],
     { preHandler: [requireAuth, requireMembership(db, 'project:read'), followLimit] },
     async (request, { params: { documentId } }) => {
-      const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
-      const document = await documentIn(workspaceId, documentId);
+      const document = await documentIn(request, documentId);
       await db
         .delete(documentWatchers)
         .where(

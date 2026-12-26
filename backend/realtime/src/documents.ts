@@ -1,6 +1,7 @@
 import {
   type Database,
   documents,
+  documentVisibleTo,
   FOREIGN_KEY_VIOLATION,
   loadDocument,
   pgErrorCode,
@@ -262,16 +263,26 @@ export class DocumentRooms {
   }
 }
 
-/** Confirm a document exists in a workspace the caller belongs to. */
+/**
+ * Confirm a document exists in a workspace the caller belongs to, and is
+ * one they may see: someone else's draft is not there for them to join.
+ */
 export async function documentInWorkspace(
   db: Database,
   documentId: string,
   workspaceId: string,
+  userId: string,
 ): Promise<boolean> {
   const [row] = await db
     .select({ id: documents.id })
     .from(documents)
-    .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(documents.id, documentId),
+        eq(documents.workspaceId, workspaceId),
+        documentVisibleTo(userId),
+      ),
+    )
     .limit(1);
 
   return Boolean(row);

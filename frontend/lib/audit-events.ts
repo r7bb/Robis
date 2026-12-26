@@ -581,6 +581,23 @@ const PHRASES: Record<string, Phrase> = {
     say(l, 'audit.document.updated', { to: text(p, 'to') ?? say(l, 'audit.somethingNew') }),
   'document.deleted': naming('audit.document.deleted', 'title'),
   'document.moved': documentMoved,
+  'document.published': naming('audit.document.published', 'title'),
+  'document.link_shared': naming('audit.document.link_shared', 'title'),
+  'document.link_changed': (p, l) =>
+    named(
+      l,
+      p.showWorkspace === true
+        ? 'audit.document.link_names_workspace'
+        : 'audit.document.link_hides_workspace',
+      text(p, 'title'),
+    ),
+  'document.link_renewed': naming('audit.document.link_renewed', 'title'),
+  'document.link_revoked': naming('audit.document.link_revoked', 'title'),
+  // A draft's entries never name it: only its writer could read it then.
+  'draft.created': fixed('audit.draft.created'),
+  'draft.updated': fixed('audit.draft.updated'),
+  'draft.moved': fixed('audit.draft.moved'),
+  'draft.deleted': fixed('audit.draft.deleted'),
   'document.commented': fixed('audit.document.commented'),
   'document.comment_edited': fixed('audit.comment.edited'),
   'document.comment_deleted': (p, l) => removal(p, l, 'comment'),

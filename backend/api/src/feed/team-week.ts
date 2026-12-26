@@ -49,7 +49,7 @@ export async function teamWeekRoutes(app: FastifyInstance, opts: { db: Database 
           (select count(*)::int from meetings where workspace_id = ${workspaceId}
              and canceled_at is null and starts_at < now() and last_starts_at >= ${from}) as meetings_held,
           (select count(*)::int from documents where workspace_id = ${workspaceId}
-             and updated_at >= ${from}) as documents_changed,
+             and draft = false and updated_at >= ${from}) as documents_changed,
           (select count(*)::int from messages where workspace_id = ${workspaceId}
              and created_at >= ${from}) as messages
       `);

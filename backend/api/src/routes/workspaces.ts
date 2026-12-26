@@ -335,9 +335,14 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
         .from(auditEvents)
         .leftJoin(users, eq(users.id, auditEvents.actorId))
         // The trail's own housekeeping (who read it, checked it, when it was
-        // first signed) is for the Security view, not every member's feed.
+        // first signed) is for the Security view, not every member's feed;
+        // so is a draft's coming and going, which is its writer's business.
         .where(
-          and(eq(auditEvents.workspaceId, workspaceId), notLike(auditEvents.eventType, 'audit.%')),
+          and(
+            eq(auditEvents.workspaceId, workspaceId),
+            notLike(auditEvents.eventType, 'audit.%'),
+            notLike(auditEvents.eventType, 'draft.%'),
+          ),
         )
         .orderBy(desc(auditEvents.seq))
         .limit(100);

@@ -2701,6 +2701,14 @@ export const documents = pgTable(
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
+    /**
+     * Kept to its writer (`created_by`) until they publish it: every read
+     * path (list, open, search, the live gateway, history, comments,
+     * exports) leaves it out for anyone else, admins included. Only ever
+     * goes from true to false. A draft's pages are drafts too, and a draft
+     * is never shared by link.
+     */
+    draft: boolean('draft').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     searchVector: tsvector('search_vector').generatedAlwaysAs(
@@ -2712,9 +2720,42 @@ export const documents = pgTable(
     index('documents_project_idx').on(t.projectId),
     index('documents_parent_idx').on(t.parentId),
     index('documents_search_idx').using('gin', t.searchVector),
+    // A person's drafts, found when they leave a workspace or Robis.
+    index('documents_drafts_idx').on(t.createdBy).where(sql`${t.draft}`),
     // The kinds the app knows (DOCUMENT_KINDS); anything else written past it is refused.
     check('documents_kind', sql`${t.kind} in ('text', 'whiteboard')`),
     check('documents_parent_not_self', sql`${t.parentId} <> ${t.id}`),
+  ],
+);
+
+/**
+ * A document anyone with its address can read, without an account: its
+ * current text, read only, at `/d/<token>`. At most one link per document;
+ * the address holds 256 random bits, kept as it is so its editors can copy
+ * it again (it is a capability, like a release page's). "Make a new link"
+ * replaces the token, so the old address stops at once; turning sharing
+ * off deletes the row. Never for a draft or a whiteboard (the API checks).
+ */
+export const documentLinks = pgTable(
+  'document_links',
+  {
+    documentId: uuid('document_id')
+      .primaryKey()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    token: text('token').notNull(),
+    /** Whether the page names the workspace; off unless an editor turns it on. */
+    showWorkspace: boolean('show_workspace').notNull().default(false),
+    /** Who made the link (or its latest address); emptied when their account goes. */
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('document_links_token_key').on(t.token),
+    index('document_links_workspace_idx').on(t.workspaceId),
+    check('document_links_token_shape', sql`${t.token} ~ '^[A-Za-z0-9_-]{43}$'`),
   ],
 );
 

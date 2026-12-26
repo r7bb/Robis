@@ -1,5 +1,5 @@
-import { documents, holdLock, type Tx } from '@robis/database';
-import { DOCUMENT_DEPTH_MAX } from '@robis/shared';
+import { documents, documentVisibleTo, holdLock, type Tx } from '@robis/database';
+import { DOCUMENT_DEPTH_MAX, draftNestingAllowed } from '@robis/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -8,7 +8,9 @@ import { ApiError } from '../errors.ts';
  * workspace, never inside itself or one of its own pages, and at most
  * DOCUMENT_DEPTH_MAX levels deep counting the pages it brings with it.
  * Every change of parent takes the workspace's document-tree lock first,
- * so two moves at once cannot make a loop that neither would alone.
+ * so two moves at once cannot make a loop that neither would alone. The
+ * parent must be one the person can see, and a page inside a draft is a
+ * draft too.
  */
 
 type ParentCheck = {
@@ -16,6 +18,10 @@ type ParentCheck = {
   /** Null while the document is still being made: it has no pages yet. */
   documentId: string | null;
   parentId: string;
+  /** Who is placing it: someone else's draft is no parent for them. */
+  viewerId: string;
+  /** Whether the document being placed is a draft. */
+  draft: boolean;
 };
 
 /**
@@ -25,18 +31,30 @@ type ParentCheck = {
  * the audit trail.
  */
 export async function assertDocumentParentAllowed(tx: Tx, check: ParentCheck): Promise<string> {
-  const { workspaceId, documentId, parentId } = check;
+  const { workspaceId, documentId, parentId, viewerId, draft } = check;
   await holdLock(tx, `doc-tree:${workspaceId}`);
   if (parentId === documentId) {
     throw ApiError.badRequest('A document cannot sit inside itself', 'parent_self');
   }
 
   const [parent] = await tx
-    .select({ title: documents.title })
+    .select({ title: documents.title, draft: documents.draft })
     .from(documents)
-    .where(and(eq(documents.id, parentId), eq(documents.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(documents.id, parentId),
+        eq(documents.workspaceId, workspaceId),
+        documentVisibleTo(viewerId),
+      ),
+    )
     .for('share');
   if (!parent) throw ApiError.badRequest('The parent is not a document here', 'bad_parent');
+  if (!draftNestingAllowed({ draft }, parent)) {
+    throw ApiError.badRequest(
+      'Only a draft goes inside a draft: publish that one first',
+      'parent_is_draft',
+    );
+  }
 
   const up = await walkUp(tx, check);
   if (up.cycle) {

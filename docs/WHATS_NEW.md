@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Share a doc by link, and keep drafts to yourself** (2026-12-26). Let
+  anyone with a link read a document, without an account, and start a
+  document as Only me so nobody else sees it until you publish it.
 - **Bring issues straight from Linear or Jira** (2026-12-26). Import issues
   now takes a Linear team or a Jira Cloud project directly: paste a key or
   token, see what it reaches, and bring up to 5000 issues with their

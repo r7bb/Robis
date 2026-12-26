@@ -102,7 +102,11 @@ async function collect(db: Executor, workspaceId: string) {
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
     .where(eq(workspaceMembers.workspaceId, workspaceId));
 
-  const docRows = await db.select().from(documents).where(eq(documents.workspaceId, workspaceId));
+  // Drafts are their writers' alone: they leave in each writer's account copy, never here.
+  const docRows = await db
+    .select()
+    .from(documents)
+    .where(and(eq(documents.workspaceId, workspaceId), eq(documents.draft, false)));
   const docs = [];
   for (const doc of docRows) {
     const text = (await loadDocument(db, doc.id)).getText('content').toString();

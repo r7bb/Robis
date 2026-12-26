@@ -108,6 +108,8 @@ function typedPrefix(query: string): { head: string; prefix: string | null } {
 export async function searchWorkspace(
   db: Executor,
   workspaceId: string,
+  /** Who is searching: their own drafts are found, nobody else's. */
+  viewerId: string,
   query: string,
   { limit = 20, type }: { limit?: number; type?: SearchKind } = {},
 ): Promise<SearchHit[]> {
@@ -168,6 +170,7 @@ export async function searchWorkspace(
            null, d.project_id::text, null, null
       from documents d, q
      where d.workspace_id = ${workspaceId} and d.search_vector @@ q.query
+       and (d.draft = false or d.created_by = ${viewerId})
        and (q.only is null or q.only = 'document')
 
     union all

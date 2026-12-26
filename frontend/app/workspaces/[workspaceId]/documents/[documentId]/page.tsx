@@ -14,9 +14,11 @@ import { DocumentOutline } from '../../../../../features/documents/document-outl
 import { DocumentPages } from '../../../../../features/documents/document-pages.tsx';
 import { DocumentTrail } from '../../../../../features/documents/document-trail.tsx';
 import { documentFileName } from '../../../../../features/documents/download-name.ts';
+import { DraftBanner } from '../../../../../features/documents/draft-banner.tsx';
 import { FollowDocument } from '../../../../../features/documents/follow-document.tsx';
 import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
 import { MoveDocument } from '../../../../../features/documents/move-document.tsx';
+import { ShareLink } from '../../../../../features/documents/share-link.tsx';
 import { textStats } from '../../../../../features/documents/text-stats.ts';
 import { FavouriteToggle } from '../../../../../features/favourites/favourite-toggle.tsx';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
@@ -73,7 +75,10 @@ function DocumentView() {
 
   if (meta.isError) return <ErrorState message={(meta.error as Error).message} />;
 
-  const isBoard = meta.data?.document.kind === 'whiteboard';
+  const { isBoard, isDraft, sharedByLink, canShare, showComments } = shownFor(
+    meta.data?.document,
+    canMove,
+  );
 
   return (
     <main
@@ -87,11 +92,15 @@ function DocumentView() {
       />
 
       <header className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight text-content">
-          {meta.data?.document.title ?? '…'}
-        </h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="text-balance text-2xl font-semibold tracking-tight text-content">
+            {meta.data?.document.title ?? '…'}
+          </h1>
+          <DocumentMarks sharedByLink={sharedByLink} draft={isDraft} />
+        </div>
 
         <div className="flex shrink-0 items-start gap-3">
+          <ShareLink allowed={canShare} workspaceId={workspaceId} documentId={documentId} />
           <FollowDocument workspaceId={workspaceId} documentId={documentId} />
           <FavouriteToggle workspaceId={workspaceId} kind="document" targetId={documentId} />
           {canMove && meta.data ? (
@@ -118,6 +127,13 @@ function DocumentView() {
         </div>
       </header>
 
+      <DraftBanner
+        draft={isDraft}
+        workspaceId={workspaceId}
+        documentId={documentId}
+        canPublish={canMove}
+      />
+
       {/* Which kind it is decides what opens: one live connection, never two. */}
       {meta.isPending ? null : isBoard ? (
         // Keyed, so moving to another document starts afresh rather than
@@ -136,7 +152,7 @@ function DocumentView() {
         <DocumentPages workspaceId={workspaceId} documentId={documentId} canCreate={canCreate} />
       )}
 
-      {meta.isPending ? null : (
+      {showComments ? (
         <DocumentComments
           key={documentId}
           workspaceId={workspaceId}
@@ -144,8 +160,40 @@ function DocumentView() {
           canComment={canComment}
           canRemoveAny={canRemoveAnyComment}
         />
-      )}
+      ) : null}
     </main>
+  );
+}
+
+/** What the page shows, from what the document is and what this person may do. */
+function shownFor(
+  document: { kind: string; draft: boolean; sharedByLink: boolean } | undefined,
+  canMove: boolean,
+) {
+  const isBoard = document?.kind === 'whiteboard';
+  const isDraft = document?.draft ?? false;
+  return {
+    isBoard,
+    isDraft,
+    sharedByLink: document?.sharedByLink ?? false,
+    // Shared outside by link: a text document, published, by one who may edit it.
+    canShare: canMove && document !== undefined && !isBoard && !isDraft,
+    // A draft has one reader: comments wait until it is published.
+    showComments: document !== undefined && !isDraft,
+  };
+}
+
+const MARK =
+  'shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[11px] font-medium text-muted';
+
+/** Beside the title: Shared by link, or Only me for a draft. */
+function DocumentMarks({ sharedByLink, draft }: { sharedByLink: boolean; draft: boolean }) {
+  const { t } = useT();
+  return (
+    <>
+      {sharedByLink ? <span className={MARK}>{t('docLink.chip')}</span> : null}
+      {draft ? <span className={MARK}>{t('draft.chip')}</span> : null}
+    </>
   );
 }
 

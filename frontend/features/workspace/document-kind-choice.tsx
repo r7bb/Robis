@@ -38,3 +38,40 @@ export function DocumentKindChoice({
     </fieldset>
   );
 }
+
+/**
+ * "Only me": the document starts as a draft, which nobody else sees, not
+ * even an admin, until its writer publishes it to the workspace.
+ */
+export function DraftChoice({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: boolean;
+  onChange: (draft: boolean) => void;
+  disabled: boolean;
+}) {
+  const { t } = useT();
+  return (
+    <fieldset disabled={disabled} className="px-0.5 disabled:opacity-60">
+      <legend className="sr-only">{t('sidebar.docAudience')}</legend>
+      <div className="flex flex-wrap gap-1">
+        {([false, true] as const).map((onlyMe) => (
+          <label key={String(onlyMe)} className={PILL}>
+            <input
+              type="radio"
+              name="document-audience"
+              value={onlyMe ? 'me' : 'workspace'}
+              checked={value === onlyMe}
+              onChange={() => onChange(onlyMe)}
+              className="sr-only"
+            />
+            {onlyMe ? t('sidebar.docOnlyMe') : t('sidebar.docEveryone')}
+          </label>
+        ))}
+      </div>
+      {value ? <p className="mt-1 text-[11px] text-faint">{t('sidebar.docOnlyMeHint')}</p> : null}
+    </fieldset>
+  );
+}

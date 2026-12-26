@@ -29,6 +29,8 @@ export function DocumentPages({
   const documents = useQuery(documentsQuery(workspaceId));
   const all = documents.data?.documents ?? [];
   const pages = childrenOf(all, documentId);
+  // A page inside a draft is a draft too, the writer's alone until published.
+  const insideDraft = all.find((document) => document.id === documentId)?.draft ?? false;
   const roomInside = documents.isSuccess && canStartInside(all, documentId);
   const [adding, setAdding] = useState(false);
   const heading = useId();
@@ -50,6 +52,7 @@ export function DocumentPages({
         <NewPageForm
           workspaceId={workspaceId}
           parentId={documentId}
+          draft={insideDraft}
           onClose={() => setAdding(false)}
         />
       ) : null}
@@ -63,6 +66,9 @@ export function DocumentPages({
                 className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
               >
                 <span className="min-w-0 truncate">{page.title}</span>
+                {page.draft ? (
+                  <span className="shrink-0 text-xs text-faint">{t('doc.draftMark')}</span>
+                ) : null}
                 {page.kind === 'whiteboard' ? (
                   <span className="shrink-0 text-xs text-faint">{t('doc.whiteboard')}</span>
                 ) : null}
@@ -85,10 +91,13 @@ export function DocumentPages({
 function NewPageForm({
   workspaceId,
   parentId,
+  draft,
   onClose,
 }: {
   workspaceId: string;
   parentId: string;
+  /** Started inside a draft: a draft too. */
+  draft: boolean;
   onClose: () => void;
 }) {
   const { t } = useT();
@@ -100,7 +109,7 @@ function NewPageForm({
     mutationFn: (name: string) =>
       call(contracts['documents.create'], {
         params: { workspaceId },
-        body: { title: name, parentId },
+        body: { title: name, parentId, ...(draft ? { draft } : {}) },
       }),
     onSuccess: async ({ document }) => {
       await queryClient.invalidateQueries({ queryKey: ['documents', workspaceId] });

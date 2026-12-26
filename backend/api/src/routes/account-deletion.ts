@@ -8,11 +8,13 @@ import {
   type Database,
   dashboards,
   deleteStories,
+  documentLinks,
   documentWatchers,
   enqueue,
   eraseDirect,
   erasureRequests,
   favourites,
+  forgetDrafts,
   issueStars,
   issueWatchers,
   meetingAttendees,
@@ -124,6 +126,13 @@ async function emptyAccount(tx: Tx, userId: string) {
     .delete(dashboards)
     .where(and(eq(dashboards.ownerId, userId), eq(dashboards.shared, false)));
   await tx.update(dashboards).set({ ownerId: null }).where(eq(dashboards.ownerId, userId));
+  // Their drafts go: nobody else ever read them. The links they made to
+  // share documents keep working for the workspace, no longer saying who.
+  await forgetDrafts(tx, userId, null);
+  await tx
+    .update(documentLinks)
+    .set({ createdBy: null })
+    .where(eq(documentLinks.createdBy, userId));
   await tx.delete(issueWatchers).where(eq(issueWatchers.userId, userId));
   await tx.delete(boardWatchers).where(eq(boardWatchers.userId, userId));
   await tx.delete(documentWatchers).where(eq(documentWatchers.userId, userId));

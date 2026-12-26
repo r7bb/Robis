@@ -450,7 +450,7 @@ describe('search respects the tenant boundary', () => {
     expect(trespass.statusCode).toBe(404);
 
     // The underlying query is scoped too, not just the route.
-    expect(await searchWorkspace(db, alpha.id, 'merger')).toEqual([]);
+    expect(await searchWorkspace(db, alpha.id, alice.id, 'merger')).toEqual([]);
   });
 
   test('searching requires a session', async () => {

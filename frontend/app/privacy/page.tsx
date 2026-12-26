@@ -85,6 +85,16 @@ export default function PrivacyPage() {
         files.
       </p>
       <p>
+        A document you start as &ldquo;Only me&rdquo; is a draft: nobody else in the workspace can
+        find or open it, admins included, until you publish it. Drafts leave in your own account
+        copy, not in the workspace’s export, and are deleted when you leave the workspace or delete
+        your account. Someone who may edit a published document can share it by link: anyone who has
+        that link can read the document, without an account, until the link is turned off or
+        replaced. The page shows the title, the text and when it last changed, and the workspace’s
+        name only if they choose; never comments or who wrote it. The network a page is read from is
+        counted for about a minute to limit how often one network can read, and is not kept.
+      </p>
+      <p>
         Photos you share (on issues, in chat, as stories, on your profile and on the feed) are
         stored without their location or camera details and shown only to members of that workspace.
         Stories go after 24 hours. When you delete your account, your stories, profile covers, photo

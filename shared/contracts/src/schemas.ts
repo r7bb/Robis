@@ -446,6 +446,8 @@ export const createDocumentSchema = z.object({
   kind: z.enum(DOCUMENT_KINDS).optional(),
   /** Optional: the document to start this one inside, as a page inside a page. */
   parentId: uuid.nullable().optional(),
+  /** "Only me": a draft, seen by its writer alone until they publish it. */
+  draft: z.boolean().optional(),
 });
 export type CreateDocumentInput = z.infer<typeof createDocumentSchema>;
 

@@ -32,10 +32,11 @@ const TOKEN_PAGES = [
   '/release-notes',
   '/changelog',
   '/r',
+  '/d',
 ];
 
 /** Pages whose address is a secret someone shared on purpose: never for search engines. */
-const UNLISTED_PAGES = ['/release-notes/:path*', '/changelog/:path*', '/r/:path*'];
+const UNLISTED_PAGES = ['/release-notes/:path*', '/changelog/:path*', '/r/:path*', '/d/:path*'];
 
 const config: NextConfig = {
   /*
@@ -140,6 +141,9 @@ const config: NextConfig = {
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       })),
+      // A shared document is one reader's copy: no shared cache keeps it, so
+      // turning the link off ends it at once.
+      { source: '/d/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
     ];
   },
 };

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-521 routes.
+528 routes.
 
 ## activity
 
@@ -1271,6 +1271,15 @@ Change the words of your own comment on a document; it is marked as edited. Anyo
 - Answers: 200
 - Name: `documentComments.update`
 
+## document-links
+
+### `GET /workspaces/{workspaceId}/document-links`
+
+Every document in the workspace anyone with a link can read, newest link first, for admins to check and turn off.
+
+- Answers: 200
+- Name: `documents.links`
+
 ## document-templates
 
 ### `GET /workspaces/{workspaceId}/document-templates`
@@ -1307,7 +1316,7 @@ Change a template’s name, line or text; documents already made from it stay as
 
 Start a text document from a template, with its words already in it: titled as the template unless a title is given, and inside another document if a parent is given.
 
-- Body: `title`, `parentId`
+- Body: `title`, `parentId`, `draft`
 - Answers: 201
 - Name: `documentTemplates.start`
 
@@ -1324,7 +1333,7 @@ A workspace's documents, most recently changed first.
 
 Start a document, in the workspace or under one of its projects, and inside another document if a parent is given.
 
-- Body: `title` (required), `projectId`, `kind`, `parentId`
+- Body: `title` (required), `projectId`, `kind`, `parentId`, `draft`
 - Answers: 201
 - Name: `documents.create`
 
@@ -1386,6 +1395,35 @@ Follow a document: be told of each new comment on it.
 - Answers: 200
 - Name: `documents.follow`
 
+### `DELETE /workspaces/{workspaceId}/documents/{documentId}/link`
+
+Stop sharing a document by link: its address answers not found at once.
+
+- Answers: 204
+- Name: `documents.unshare`
+
+### `GET /workspaces/{workspaceId}/documents/{documentId}/link`
+
+Whether anyone with a link can read this document, and its address. For those who may edit documents.
+
+- Answers: 200
+- Name: `documents.link`
+
+### `PUT /workspaces/{workspaceId}/documents/{documentId}/link`
+
+Let anyone with the link read this document, read only, or change whether its page names the workspace. Already on, the address stays. Never for a draft or a whiteboard.
+
+- Body: `showWorkspace`
+- Answers: 200
+- Name: `documents.share`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/link/renew`
+
+Make a new link for a document already shared: the old address stops working at once.
+
+- Answers: 200
+- Name: `documents.renewLink`
+
 ### `PUT /workspaces/{workspaceId}/documents/{documentId}/parent`
 
 Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most 5 levels deep counting the pages it brings.
@@ -1393,6 +1431,13 @@ Put a document inside another one in the workspace, or back at the top level wit
 - Body: `parentId` (required)
 - Answers: 200
 - Name: `documents.move`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/publish`
+
+Publish a draft to the workspace: everyone who can read documents sees it from now on. Its writer only; once published it stays published. A draft inside another draft moves to the top level.
+
+- Answers: 200
+- Name: `documents.publish`
 
 ### `POST /workspaces/{workspaceId}/documents/{documentId}/template`
 
@@ -3206,6 +3251,13 @@ A workspace’s public changelog, for anyone with the address: each published re
 
 - Answers: 200
 - Name: `releaseNotes.changelog`
+
+### `GET /public/documents/{token}`
+
+A document shared by link, for anyone with the address: its title, its text as it reads now, when it last changed, and the workspace’s name if its editors chose to show it. Nothing else. Not found for any address that is not a live link.
+
+- Answers: 200
+- Name: `publicDocuments.read`
 
 ### `POST /public/invite-requests`
 

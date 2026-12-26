@@ -28,10 +28,19 @@ export function useStartFromTemplate(workspaceId: string) {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useMutation({
-    mutationFn: ({ templateId, title }: { templateId: string; title?: string }) =>
+    mutationFn: ({
+      templateId,
+      title,
+      draft,
+    }: {
+      templateId: string;
+      title?: string;
+      /** "Only me": a draft, the writer's alone until published. */
+      draft?: boolean;
+    }) =>
       call(contracts['documentTemplates.start'], {
         params: { workspaceId, templateId },
-        body: title ? { title } : {},
+        body: { ...(title ? { title } : {}), ...(draft ? { draft } : {}) },
       }),
     onSuccess: async ({ document }) => {
       await queryClient.invalidateQueries({ queryKey: ['documents', workspaceId] });

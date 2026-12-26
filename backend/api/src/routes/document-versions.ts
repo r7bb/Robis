@@ -3,15 +3,21 @@ import {
   documents,
   documentText,
   documentVersions,
+  documentVisibleTo,
   loadDocument,
   recordVersion,
 } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import { and, desc, eq, sql } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 
 /** How much of a version the list shows. */
@@ -29,12 +35,19 @@ export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Da
   const { db } = opts;
   const keepLimit = rateLimit({ name: 'document-keep', limit: KEEPS_PER_MINUTE, windowMs: 60_000 });
 
-  async function assertDocument(workspaceId: string, documentId: string) {
+  /** The document, in the caller's workspace and seen by them (someone else's draft is not), or a 404. */
+  async function assertDocument(request: FastifyRequest, documentId: string) {
     if (!isUuid(documentId)) throw ApiError.notFound('Document not found');
     const [row] = await db
       .select({ id: documents.id })
       .from(documents)
-      .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(documents.id, documentId),
+          eq(documents.workspaceId, currentMembership(request).workspaceId),
+          documentVisibleTo(currentUser(request).id),
+        ),
+      );
     if (!row) throw ApiError.notFound('Document not found');
   }
 
@@ -43,7 +56,7 @@ export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Da
     contracts['documents.versions'],
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request, { params: { documentId } }) => {
-      await assertDocument(currentMembership(request).workspaceId, documentId);
+      await assertDocument(request, documentId);
       const rows = await db
         .select({
           id: documentVersions.id,
@@ -63,7 +76,7 @@ export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Da
     contracts['documents.keepVersion'],
     { preHandler: [requireAuth, requireMembership(db, 'project:read'), keepLimit] },
     async (request, { params: { documentId } }) => {
-      await assertDocument(currentMembership(request).workspaceId, documentId);
+      await assertDocument(request, documentId);
       // As the server holds it now: what everyone sees, not what one tab says.
       const text = documentText(await loadDocument(db, documentId));
       const kept = await recordVersion(db, documentId, text, new Date(), { whatever: true });
@@ -76,7 +89,7 @@ export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Da
     contracts['documents.version'],
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request, { params: { documentId, versionId } }) => {
-      await assertDocument(currentMembership(request).workspaceId, documentId);
+      await assertDocument(request, documentId);
       if (!isUuid(versionId)) throw ApiError.notFound('Version not found');
       const [version] = await db
         .select({

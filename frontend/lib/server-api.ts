@@ -1,4 +1,4 @@
-import { contracts, PUBLIC_PAGE_TOKEN } from '@robis/shared';
+import { contracts, isDocumentLinkToken, PUBLIC_PAGE_TOKEN } from '@robis/shared';
 
 /**
  * The API as the web app's own server reaches it, for the few pages rendered
@@ -107,6 +107,48 @@ export async function publicRequestForm(token: string): Promise<PublicRequestFor
   if (!parsed.success) {
     console.error('request form: the API answered in an unexpected shape');
     throw new Error('The form could not be read just now');
+  }
+  return parsed.data;
+}
+
+const documentSchema = contracts['publicDocuments.read'].response;
+export type PublicDocument = ReturnType<typeof documentSchema.parse>;
+
+/**
+ * A document shared by link, or null for an address that is not a live
+ * link; see above. The API counts reads per network, so the reader's
+ * address is passed on as the edge proxy gave it (`X-Forwarded-For`,
+ * unchanged): the API trusts this server as one hop, as it trusts the
+ * proxy, and so reads the same address it would from the reader directly.
+ */
+export async function publicDocument(
+  token: string,
+  forwardedFor: string | null,
+): Promise<PublicDocument | null> {
+  if (!isDocumentLinkToken(token)) return null;
+  const base = apiBase();
+  if (!base) {
+    console.error('shared document: API_INTERNAL_URL is not set, so no page can be read');
+    throw new Error('Shared documents are not set up on this server');
+  }
+  const response = await fetch(`${base}/public/documents/${token}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: {
+      accept: 'application/json',
+      ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}),
+    },
+  });
+  if (response.status === 404) return null;
+  if (response.status === 429) throw new Error('Too many pages read from here just now');
+  if (!response.ok) {
+    console.warn(`shared document: the API answered ${response.status}`);
+    throw new Error('The document could not be read just now');
+  }
+  const parsed = documentSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error('shared document: the API answered in an unexpected shape');
+    throw new Error('The document could not be read just now');
   }
   return parsed.data;
 }

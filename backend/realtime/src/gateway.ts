@@ -829,7 +829,10 @@ export async function createGateway(options: GatewayOptions) {
       return send(socket, { type: 'error', message: 'Subscribe to a workspace first' });
     }
 
-    if (!isUuid(documentId) || !(await documentInWorkspace(db, documentId, workspaceId))) {
+    if (
+      !isUuid(documentId) ||
+      !(await documentInWorkspace(db, documentId, workspaceId, socket.data.userId))
+    ) {
       return send(socket, { type: 'error', message: 'Document not found' });
     }
 

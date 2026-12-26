@@ -3,6 +3,7 @@ import {
   documents,
   documentTemplates,
   documentText,
+  documentVisibleTo,
   loadDocument,
   publishEvent,
   recordAudit,
@@ -146,7 +147,13 @@ export async function documentTemplateRoutes(app: FastifyInstance, opts: { db: D
       const [document] = await db
         .select({ id: documents.id, kind: documents.kind })
         .from(documents)
-        .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)));
+        .where(
+          and(
+            eq(documents.id, documentId),
+            eq(documents.workspaceId, workspaceId),
+            documentVisibleTo(currentUser(request).id),
+          ),
+        );
       if (!document) throw ApiError.notFound('Document not found');
       if (document.kind !== 'text') {
         throw ApiError.badRequest('Only a text document is kept as a template', 'not_text');
@@ -246,17 +253,21 @@ export async function documentTemplateRoutes(app: FastifyInstance, opts: { db: D
               title: body.title ?? template.name,
               kind: 'text',
               parentId: body.parentId ?? null,
+              draft: body.draft ?? false,
             },
             text: template.content,
             templateId: template.id,
           }),
         );
-        await publishEvent(db, {
-          type: 'document.created',
-          workspaceId,
-          documentId: document.id,
-          actorId: user.id,
-        });
+        // A draft is nobody else's business until it is published.
+        if (!document.draft) {
+          await publishEvent(db, {
+            type: 'document.created',
+            workspaceId,
+            documentId: document.id,
+            actorId: user.id,
+          });
+        }
         return { document };
       });
     },

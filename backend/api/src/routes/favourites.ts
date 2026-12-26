@@ -1,6 +1,7 @@
 import {
   type Database,
   documents,
+  documentVisibleTo,
   type Executor,
   favourites,
   holdLock,
@@ -71,8 +72,7 @@ const lockKey = (userId: string, workspaceId: string) => `favourites:${userId}:$
 /** The target, if it is in this workspace and this person may read it; a 404 otherwise. */
 async function assertTarget(
   db: Executor,
-  workspaceId: string,
-  role: Role,
+  { workspaceId, role, userId }: { workspaceId: string; role: Role; userId: string },
   kind: FavouriteKind,
   targetId: string,
 ) {
@@ -84,7 +84,14 @@ async function assertTarget(
     ? await db
         .select({ id: table.id })
         .from(table)
-        .where(and(eq(table.id, targetId), eq(table.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(table.id, targetId),
+            eq(table.workspaceId, workspaceId),
+            // Someone else's draft is not there for them to keep.
+            kind === 'document' ? documentVisibleTo(userId) : undefined,
+          ),
+        )
         .limit(1)
     : [];
   if (!row) throw ApiError.notFound(NOT_FOUND[kind]);
@@ -140,7 +147,11 @@ async function favouritesOf(
       .from(favourites)
       .innerJoin(
         documents,
-        and(eq(documents.id, favourites.targetId), eq(documents.workspaceId, workspaceId)),
+        and(
+          eq(documents.id, favourites.targetId),
+          eq(documents.workspaceId, workspaceId),
+          documentVisibleTo(userId),
+        ),
       )
       .where(mine('document')),
     can(role, 'issue:read')
@@ -202,7 +213,7 @@ export async function favouriteRoutes(app: FastifyInstance, opts: { db: Database
     async (request, { params: { kind, targetId } }) => {
       const { workspaceId, role } = currentMembership(request);
       const userId = currentUser(request).id;
-      await assertTarget(db, workspaceId, role, kind, targetId);
+      await assertTarget(db, { workspaceId, role, userId }, kind, targetId);
       await db.transaction(async (tx) => {
         // One change at a time per person here, so two adds at once cannot
         // both pass the cap or take the same place.

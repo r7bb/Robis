@@ -16,6 +16,7 @@ export * from './automation.ts';
 export * from './direct.ts';
 export * from './discussion.ts';
 export * from './document-comments.ts';
+export * from './document-drafts.ts';
 export * from './documents.ts';
 export * from './erasure.ts';
 export * from './errors.ts';

@@ -3,6 +3,7 @@ import {
   clearMembershipMedia,
   type Database,
   type Executor,
+  forgetDrafts,
   leaveAllConversations,
   publishEvent,
   recordAudit,
@@ -238,6 +239,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await leaveAllConversations(tx, workspaceId, userId);
         await forgetWatches(tx, workspaceId, userId);
         await forgetDashboards(tx, workspaceId, userId);
+        await forgetDrafts(tx, userId, workspaceId);
         await forgetTokenWorkspace(tx, userId, workspaceId);
         const removed = await tx
           .delete(workspaceMembers)
@@ -306,6 +308,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await leaveAllConversations(tx, workspaceId, actor.id);
         await forgetWatches(tx, workspaceId, actor.id);
         await forgetDashboards(tx, workspaceId, actor.id);
+        await forgetDrafts(tx, actor.id, workspaceId);
         await forgetTokenWorkspace(tx, actor.id, workspaceId);
         const left = await tx
           .delete(workspaceMembers)

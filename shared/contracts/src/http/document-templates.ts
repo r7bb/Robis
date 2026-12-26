@@ -100,6 +100,8 @@ export const documentTemplateContracts = {
     body: z.object({
       title: z.string().trim().min(1).max(200).optional(),
       parentId: uuid.nullable().optional(),
+      /** "Only me": a draft, seen by its writer alone until they publish it. */
+      draft: z.boolean().optional(),
     }),
     status: 201,
     response: z.object({ document: documentShape }),

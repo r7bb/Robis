@@ -26,8 +26,19 @@ export const documentShape = z.object({
   projectId: uuid.nullable(),
   /** The document this one sits inside, or null at the top level. */
   parentId: uuid.nullable(),
+  /** "Only me": listed for its writer alone, until they publish it. */
+  draft: z.boolean().default(false),
   createdAt: timestamp,
   updatedAt: timestamp,
+});
+
+/** A document's link, as its editors see it: the page's path holds the secret. */
+const documentLink = z.object({
+  /** `/d/<token>`, on the web app's own address. */
+  path: z.string(),
+  /** Whether the page names the workspace. */
+  showWorkspace: z.boolean(),
+  createdAt: timestamp,
 });
 
 export const documentContracts = {
@@ -53,7 +64,89 @@ export const documentContracts = {
     path: '/workspaces/:workspaceId/documents/:documentId',
     summary: 'One document, with its text as it stands.',
     params: documentParams,
-    response: z.object({ document: documentShape.extend({ text: z.string() }) }),
+    response: z.object({
+      document: documentShape.extend({
+        text: z.string(),
+        /** Anyone with its link can read it, outside the workspace too. */
+        sharedByLink: z.boolean().default(false),
+      }),
+    }),
+  }),
+  'documents.publish': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/documents/:documentId/publish',
+    summary:
+      'Publish a draft to the workspace: everyone who can read documents sees it from now on. Its writer only; once published it stays published. A draft inside another draft moves to the top level.',
+    params: documentParams,
+    body: z.object({}),
+    response: z.object({ document: documentShape }),
+  }),
+  'documents.link': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/documents/:documentId/link',
+    summary:
+      'Whether anyone with a link can read this document, and its address. For those who may edit documents.',
+    params: documentParams,
+    response: z.object({ link: documentLink.nullable() }),
+  }),
+  'documents.share': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/documents/:documentId/link',
+    summary:
+      'Let anyone with the link read this document, read only, or change whether its page names the workspace. Already on, the address stays. Never for a draft or a whiteboard.',
+    params: documentParams,
+    body: z.object({ showWorkspace: z.boolean().optional() }),
+    response: z.object({ link: documentLink }),
+  }),
+  'documents.renewLink': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/documents/:documentId/link/renew',
+    summary:
+      'Make a new link for a document already shared: the old address stops working at once.',
+    params: documentParams,
+    body: z.object({}),
+    response: z.object({ link: documentLink }),
+  }),
+  'documents.unshare': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/documents/:documentId/link',
+    summary: 'Stop sharing a document by link: its address answers not found at once.',
+    params: documentParams,
+    status: 204,
+    response: null,
+  }),
+  'documents.links': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/document-links',
+    summary:
+      'Every document in the workspace anyone with a link can read, newest link first, for admins to check and turn off.',
+    params: workspaceParams,
+    response: z.object({
+      links: z.array(
+        z.object({
+          documentId: uuid,
+          title: z.string(),
+          path: z.string(),
+          showWorkspace: z.boolean(),
+          createdAt: timestamp,
+          /** Who made it, while their account is there. */
+          createdBy: z.string().nullable(),
+        }),
+      ),
+    }),
+  }),
+  'publicDocuments.read': contract({
+    method: 'GET',
+    path: '/public/documents/:token',
+    summary:
+      'A document shared by link, for anyone with the address: its title, its text as it reads now, when it last changed, and the workspace’s name if its editors chose to show it. Nothing else. Not found for any address that is not a live link.',
+    params: z.object({ token: z.string() }),
+    response: z.object({
+      title: z.string(),
+      text: z.string(),
+      updatedAt: timestamp,
+      workspaceName: z.string().nullable(),
+    }),
   }),
   'documents.update': contract({
     method: 'PATCH',
