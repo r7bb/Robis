@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The sandbox banner follows the chosen language.** With Spanish chosen in
+  a sandbox, the banner across the top reads in Spanish too: that you are
+  trying Robis, when it is removed, and Create an account, End it now and
+  the question before it ends.
 - **Resolve targets for each priority.** Admins can now say how long open
   issues of each priority may take, such as urgent within 4 hours and high
   within a day, under Workspace settings on the People page. A card close to
@@ -278,10 +282,6 @@ no write lost and nothing done twice.
   Blocked by. Type another issue’s key, like WEB-12, to link the two when
   they touch the same thing but neither waits on the other. The link shows
   on both issues, and either side can remove it.
-- **Due days and statuses follow the chosen language everywhere.** With
-  Spanish chosen, “Due in 2 days”, “Overdue by 3 days” and the status beside
-  an issue, such as “In progress”, read in Spanish on Home, on board cards
-  and everywhere else they show. So do Edit home, Account and Sign out.
 
 <!-- latest:end -->
 

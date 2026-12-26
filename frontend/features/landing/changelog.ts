@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The sandbox banner follows the chosen language',
+    brief:
+      'With Spanish chosen in a sandbox, the banner across the top reads in Spanish too: that you are trying Robis, when it is removed, and Create an account, End it now and the question before it ends.',
+    summary:
+      'The banner was one of the last parts of a sandbox still in English with Spanish chosen. Its note, the time it ends (“hoy a las 14:05”, “mañana a las 09:30”, “en unos minutos”), the buttons and the question before ending it now come from the same messages as the rest of the app. English reads exactly as before.',
+    checked:
+      'The banner tests read the note and each kind of end time in Spanish, and the English words the sandbox journey looks for are unchanged. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Resolve targets for each priority',
     brief:
       'Admins can now say how long open issues of each priority may take, such as urgent within 4 hours and high within a day, under Workspace settings on the People page. A card close to its target says “Target in 3h” in amber, one past it says “Past target” in red, and the issue page says when it should be resolved by. Whoever has the issue hears once when it passes its target.',

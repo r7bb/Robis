@@ -6,10 +6,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { noteSandbox } from './sandbox-cookie.ts';
 import { useSandboxLikely } from './sandbox-hint.tsx';
-import { endsAt, SANDBOX_NOTE } from './sandbox-model.ts';
+import { endsAt } from './sandbox-model.ts';
 
 /** How often the time left is read again, so "in a few minutes" arrives on its own. */
 const TICK_MS = 60_000;
@@ -31,6 +32,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
   const [ending, setEnding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const likely = useSandboxLikely();
+  const { t } = useT();
 
   // The safer choice is the one put under the keyboard when asked.
   const keep = useRef<HTMLButtonElement>(null);
@@ -68,7 +70,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
       router.replace('/');
       queryClient.clear();
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Could not end it just now');
+      setError(cause instanceof ApiError ? cause.message : t('sandbox.couldNotEnd'));
       setEnding(false);
     }
   }
@@ -83,9 +85,9 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
       </span>
       {confirming ? (
         <span className="flex items-center gap-1">
-          <span className="text-content">Remove everything now?</span>
+          <span className="text-content">{t('sandbox.removeNow')}</span>
           <button type="button" className={BUTTON} disabled={ending} onClick={end}>
-            {ending ? 'Removing…' : 'Yes, end it'}
+            {ending ? t('sandbox.removing') : t('sandbox.yesEnd')}
           </button>
           <button
             type="button"
@@ -94,16 +96,16 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
             onClick={() => setConfirming(false)}
             ref={keep}
           >
-            Keep it
+            {t('sandbox.keep')}
           </button>
         </span>
       ) : (
         <span className="flex items-center gap-1">
           <Link href="/login?mode=register" className={BUTTON}>
-            Create an account
+            {t('sandbox.createAccount')}
           </Link>
           <button type="button" className={BUTTON} onClick={() => setConfirming(true)}>
-            End it now
+            {t('sandbox.endNow')}
           </button>
         </span>
       )}
@@ -118,6 +120,7 @@ export function SandboxBanner({ until }: { until: string | Date | null | undefin
 
 /** The banner's room, the same shape and unseen, while who you are loads. */
 function BannerRoom() {
+  const { t } = useT();
   return (
     <section
       aria-hidden="true"
@@ -127,8 +130,8 @@ function BannerRoom() {
         <Note /> at 00:00 tomorrow.
       </span>
       <span className="flex items-center gap-1">
-        <span className={BUTTON}>Create an account</span>
-        <span className={BUTTON}>End it now</span>
+        <span className={BUTTON}>{t('sandbox.createAccount')}</span>
+        <span className={BUTTON}>{t('sandbox.endNow')}</span>
       </span>
     </section>
   );
@@ -136,10 +139,11 @@ function BannerRoom() {
 
 /** The words before the time: fewer on a phone. */
 function Note() {
+  const { t } = useT();
   return (
     <>
-      <span className="sm:hidden">{SANDBOX_NOTE.short}</span>
-      <span className="hidden sm:inline">{SANDBOX_NOTE.full}</span>
+      <span className="sm:hidden">{t('sandbox.noteShort')}</span>
+      <span className="hidden sm:inline">{t('sandbox.noteFull')}</span>
     </>
   );
 }

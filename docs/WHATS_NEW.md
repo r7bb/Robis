@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The sandbox banner follows the chosen language** (2026-12-26). With
+  Spanish chosen in a sandbox, the banner across the top reads in Spanish
+  too: that you are trying Robis, when it is removed, and Create an account,
+  End it now and the question before it ends.
 - **Resolve targets for each priority** (2026-12-26). Admins can now say how
   long open issues of each priority may take, such as urgent within 4 hours
   and high within a day, under Workspace settings on the People page. A card
