@@ -90,3 +90,25 @@ describe('a link to one post', () => {
     expect(holdsPost(items, '00000000-0000-4000-8000-000000000000')).toBe(false);
   });
 });
+
+describe('who reacted, in another language', () => {
+  const names = new Map([
+    ['sam', 'Sam'],
+    ['kim', 'Kim'],
+  ]);
+  const spanish = {
+    you: 'tú',
+    someone: 'alguien',
+    and: 'y',
+    others: (count: number) => (count === 1 ? 'otra persona' : `${count} personas más`),
+  };
+
+  test('joins the names with the chosen language’s words', () => {
+    expect(reactedBy(['sam', 'me'], 'me', names, spanish)).toBe('tú y Sam');
+    expect(reactedBy(['sam', 'kim', 'me'], 'me', names, spanish)).toBe('tú, Sam y otra persona');
+    expect(reactedBy(['sam', 'kim', 'x', 'me'], 'me', names, spanish)).toBe(
+      'tú, Sam y 2 personas más',
+    );
+    expect(reactedBy(['x'], 'me', names, spanish)).toBe('alguien');
+  });
+});

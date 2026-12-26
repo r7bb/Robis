@@ -4,16 +4,23 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 import { call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { feedKey, type Post } from './feed-model.ts';
 
 type Poll = NonNullable<Post['poll']>;
 
-/** "Sam, Alex and 3 others": who chose an answer, for its tooltip. */
-function whoChose(voters: readonly string[], people: ReadonlyMap<string, Member>): string {
-  const names = voters.slice(0, 3).map((id) => people.get(id)?.name ?? 'someone');
+/** "Sam, Alex, Kim and 3 more": who chose an answer, for its tooltip. */
+function whoChose(
+  voters: readonly string[],
+  people: ReadonlyMap<string, Member>,
+  t: ReturnType<typeof useT>['t'],
+): string {
+  const names = voters.slice(0, 3).map((id) => people.get(id)?.name ?? t('reacted.someone'));
   const rest = voters.length - names.length;
-  return rest > 0 ? `${names.join(', ')} and ${rest} more` : names.join(', ');
+  return rest > 0
+    ? t('poll.more', { names: names.join(', '), count: String(rest) })
+    : names.join(', ');
 }
 
 /**
@@ -37,6 +44,7 @@ export function PollView({
   mine: boolean;
   people: ReadonlyMap<string, Member>;
 }) {
+  const { t, plural } = useT();
   const queryClient = useQueryClient();
   const myVote = poll.options.find((option) => me !== null && option.voters.includes(me))?.id;
   const total = poll.options.reduce((sum, option) => sum + option.voters.length, 0);
@@ -52,7 +60,7 @@ export function PollView({
   return (
     <div className="space-y-2 px-4 pt-3">
       <fieldset className="space-y-1.5">
-        <legend className="sr-only">Vote</legend>
+        <legend className="sr-only">{t('poll.vote')}</legend>
         {poll.options.map((option) => {
           const chosen = option.id === myVote;
           const share = total === 0 ? 0 : option.voters.length / total;
@@ -63,7 +71,7 @@ export function PollView({
               type="button"
               aria-pressed={chosen}
               disabled={vote.isPending}
-              title={option.voters.length > 0 ? whoChose(option.voters, people) : undefined}
+              title={option.voters.length > 0 ? whoChose(option.voters, people, t) : undefined}
               onClick={(event) => {
                 if (chosen) return;
                 popOnPress(event);
@@ -88,7 +96,8 @@ export function PollView({
               </span>
               {showing ? (
                 <span className="relative font-mono text-xs tabular-nums text-muted">
-                  {percent}%<span className="sr-only">, {option.voters.length} votes</span>
+                  {percent}%
+                  <span className="sr-only">, {plural('poll.votes', option.voters.length)}</span>
                 </span>
               ) : null}
             </button>
@@ -96,7 +105,7 @@ export function PollView({
         })}
       </fieldset>
       <p className="flex items-center gap-2 text-xs text-faint">
-        {total === 1 ? '1 vote' : `${total} votes`}
+        {plural('poll.votes', total)}
         {myVote ? (
           <button
             type="button"
@@ -104,10 +113,10 @@ export function PollView({
             disabled={vote.isPending}
             className="text-muted underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Take back my vote
+            {t('poll.takeBack')}
           </button>
         ) : showing ? null : (
-          <span>Vote to see the results</span>
+          <span>{t('poll.voteToSee')}</span>
         )}
       </p>
     </div>

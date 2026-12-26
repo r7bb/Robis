@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Reactions, polls and the empty Following tab follow the chosen
+  language.** With Spanish chosen, the reactions under a post (Celebrate,
+  Helpful and the rest), who gave them, a poll’s votes and the empty
+  Following tab were still in English. They now read in Spanish, with one or
+  many said by number.
 - **Posts on the Feed and their comments follow the chosen language.** With
   Spanish chosen, each post on the Feed still said Save, Comment and Delete
   in English, and the comment box asked you to Write a comment. Each post
@@ -278,10 +283,6 @@ no write lost and nothing done twice.
   button in the post box, the Your day card and the weekly check-in in
   English. They now read in Spanish, and the count of what else is due says
   one or many as it should.
-- **Trying Robis on a phone, the tabs can be put in your order.** The order
-  of the five tabs along the foot of a phone is set under Account, Phone
-  tabs. Someone trying Robis for a day could not see it, though it is kept
-  on the phone, not the account. It is now offered there too.
 
 <!-- latest:end -->
 

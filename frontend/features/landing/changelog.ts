@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Reactions, polls and the empty Following tab follow the chosen language',
+    brief:
+      'With Spanish chosen, the reactions under a post (Celebrate, Helpful and the rest), who gave them, a poll’s votes and the empty Following tab were still in English. They now read in Spanish, with one or many said by number.',
+    summary:
+      'Account, Language sets the words Robis uses. Under each post sit five reactions, each naming who gave it when you hover or listen with a screen reader (you first, then up to two names, then how many others), and a post may carry a poll with its count of votes. These now read from the message files in English and Spanish, and the list of who reacted is joined with the chosen language’s words. The Following tab, when empty, explains itself and offers people to follow in Spanish too. English reads exactly as before.',
+    checked:
+      'A new test joins who reacted with Spanish words (tú y Sam, tú, Sam y otra persona) next to the English ones. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass. Checked on robis.me in Spanish after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Posts on the Feed and their comments follow the chosen language',
     brief:
       'With Spanish chosen, each post on the Feed still said Save, Comment and Delete in English, and the comment box asked you to Write a comment. Each post and its comments now read in Spanish, and the comment count says one or many as it should.',

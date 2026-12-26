@@ -69,6 +69,22 @@ export function splitAtSeen(
   return { fresh: items.filter(isFresh), earlier: items.filter((item) => !isFresh(item)) };
 }
 
+/** The words a reaction's names are joined with, in the chosen language. */
+export type ReactedWords = {
+  you: string;
+  someone: string;
+  and: string;
+  /** "one other", "3 others". */
+  others: (count: number) => string;
+};
+
+const ENGLISH_WORDS: ReactedWords = {
+  you: 'you',
+  someone: 'someone',
+  and: 'and',
+  others: (count) => (count === 1 ? 'one other' : `${count} others`),
+};
+
 /**
  * Faces for a reaction, and what to say about them: you first if you
  * reacted, then up to two more by name; never a bare count of everyone.
@@ -77,13 +93,16 @@ export function reactedBy(
   ids: readonly string[],
   me: string | null,
   names: ReadonlyMap<string, string>,
+  words: ReactedWords = ENGLISH_WORDS,
 ): string {
   if (ids.length === 0) return '';
   const ordered = me && ids.includes(me) ? [me, ...ids.filter((id) => id !== me)] : [...ids];
-  const named = ordered.slice(0, 2).map((id) => (id === me ? 'you' : (names.get(id) ?? 'someone')));
+  const named = ordered
+    .slice(0, 2)
+    .map((id) => (id === me ? words.you : (names.get(id) ?? words.someone)));
   const others = ordered.length - named.length;
-  if (others === 0) return named.join(' and ');
-  return `${named.join(', ')} and ${others === 1 ? 'one other' : `${others} others`}`;
+  if (others === 0) return named.join(` ${words.and} `);
+  return `${named.join(', ')} ${words.and} ${words.others(others)}`;
 }
 
 /** The post a link names (`#post-<id>`, from Copy link or an email), or null. */

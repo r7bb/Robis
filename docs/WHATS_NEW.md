@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Reactions, polls and the empty Following tab follow the chosen
+  language** (2026-12-26). With Spanish chosen, the reactions under a post
+  (Celebrate, Helpful and the rest), who gave them, a poll’s votes and the
+  empty Following tab were still in English. They now read in Spanish, with
+  one or many said by number.
 - **Posts on the Feed and their comments follow the chosen language**
   (2026-12-26). With Spanish chosen, each post on the Feed still said Save,
   Comment and Delete in English, and the comment box asked you to Write a

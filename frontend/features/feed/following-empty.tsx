@@ -2,6 +2,7 @@
 
 import { Avatar } from '../../components/ui/avatar.tsx';
 import type { Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { FollowButton } from './follow-button.tsx';
 
 /** Teammates suggested on an empty Following tab. */
@@ -22,18 +23,14 @@ export function FollowingEmpty({
   members: readonly Member[];
   followingAnyone: boolean;
 }) {
+  const { t } = useT();
   const others = members.filter((m) => m.userId !== me).slice(0, SUGGESTED);
   return (
     <div className="rounded-xl border border-line/60 bg-raised/60 px-5 py-6 shadow-card">
       <p className="text-sm font-medium text-content">
-        {followingAnyone
-          ? 'Nothing new from the people you follow'
-          : 'Follow people to see only their posts'}
+        {followingAnyone ? t('following.nothingNew') : t('following.start')}
       </p>
-      <p className="mt-1 max-w-[52ch] text-sm text-muted">
-        Following keeps this tab to the people whose work you want in front of you. Everyone still
-        has the whole workspace.
-      </p>
+      <p className="mt-1 max-w-[52ch] text-sm text-muted">{t('following.lead')}</p>
       {others.length > 0 ? (
         <ul className="mt-4 divide-y divide-line">
           {others.map((member) => (
