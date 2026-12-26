@@ -8,8 +8,8 @@ what each layer does. Back to the [README](../README.md).
 
 - **Home greets you in the chosen language** (2026-12-26). With Spanish
   chosen, Home’s greeting (Buenos días), the line under it about who is here
-  and what waits on you, and the switch between Today and Workspaces now
-  read in Spanish.
+  and what waits on you, the switch between Today and Workspaces, and the
+  Needs you and Mentions cards now read in Spanish.
 - **Each Inbox entry says who did what in the chosen language**
   (2026-12-26). With Spanish chosen, an Inbox entry’s line (Ana te asignó
   REL-4, Vence hoy:, El ciclo termina mañana) and the words under it now

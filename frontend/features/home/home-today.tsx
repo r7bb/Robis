@@ -3,6 +3,7 @@
 import { SlidersHorizontalIcon } from '@phosphor-icons/react';
 import { type HomeLayout, type HomeWidget, shownWidgets } from '@robis/shared';
 import { type CSSProperties, Fragment, type ReactNode, type Ref } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { HomeEditor } from './home-editor.tsx';
 import { columnsOf, columnWidths } from './home-widgets.ts';
 import { useSaveHomeLayout } from './use-home-layout.ts';
@@ -42,13 +43,14 @@ export function HomeToday({
   onEditingChange: (editing: boolean) => void;
 }) {
   const save = useSaveHomeLayout();
+  const { t } = useT();
 
   if (layout && editing) {
     return (
       <HomeEditor
         initial={layout}
         saving={save.isPending}
-        error={save.isError ? 'Your home could not be saved. Try again.' : null}
+        error={save.isError ? t('home.saveFailed') : null}
         onCancel={() => {
           save.reset();
           onEditingChange(false);
@@ -68,14 +70,14 @@ export function HomeToday({
   if (columns.length === 0) {
     return (
       <div className="mx-auto max-w-md py-10 text-center">
-        <p className="text-sm text-muted">Your home has no cards.</p>
+        <p className="text-sm text-muted">{t('home.noCards')}</p>
         <button
           type="button"
           onClick={() => onEditingChange(true)}
           className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-accent-soft transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1.5"
         >
           <SlidersHorizontalIcon aria-hidden="true" className="h-4 w-4" />
-          Choose some
+          {t('home.chooseSome')}
         </button>
         {after}
       </div>

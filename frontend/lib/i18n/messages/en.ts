@@ -503,6 +503,26 @@ export const en = {
   'home.section.today': 'Today',
   'home.section.workspaces': 'Workspaces',
   'home.sections': 'Home',
+  'home.needsYou': 'Needs you',
+  'home.waiting': '{count} waiting',
+  'home.changesToApprove': 'Changes to approve',
+  'home.askedOfYou': 'Asked of you',
+  'home.assignedToYou': 'Assigned to you',
+  'home.nothingWaiting':
+    'Nothing is waiting on you. Issues assigned to you, questions asked of you in chat and changes an agent asks you to approve show up here, what is due first.',
+  'home.dueSoonest': 'The {shown} due soonest; {more} more are on your boards.',
+  'home.mentions': 'Mentions',
+  'home.unreadCount': '{count} unread',
+  'home.mentionsFailed': 'Your mentions could not be loaded.',
+  'home.noMentions': 'No mentions. When someone writes your @username, it shows here.',
+  'home.in': 'in',
+  'home.anIssue': 'an issue',
+  'home.commaUnread': ', unread',
+  'home.showFewer': 'Show fewer',
+  'home.showMore': 'Show {count} more',
+  'home.saveFailed': 'Your home could not be saved. Try again.',
+  'home.noCards': 'Your home has no cards.',
+  'home.chooseSome': 'Choose some',
 };
 
 export type MessageKey = keyof typeof en;

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 
 /**
@@ -65,6 +66,7 @@ export function MoreToggle({
   more: number;
   onToggle: () => void;
 }) {
+  const { t } = useT();
   return (
     <button
       type="button"
@@ -73,7 +75,7 @@ export function MoreToggle({
       // Its words on the card's edge; a finger's height on a phone.
       className="-ml-3 mt-1 inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1.5"
     >
-      {open ? 'Show fewer' : `Show ${more} more`}
+      {open ? t('home.showFewer') : t('home.showMore', { count: more })}
     </button>
   );
 }

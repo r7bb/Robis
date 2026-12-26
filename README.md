@@ -270,7 +270,8 @@ no write lost and nothing done twice.
 
 - **Home greets you in the chosen language.** With Spanish chosen, Home’s
   greeting (Buenos días), the line under it about who is here and what waits
-  on you, and the switch between Today and Workspaces now read in Spanish.
+  on you, the switch between Today and Workspaces, and the Needs you and
+  Mentions cards now read in Spanish.
 - **Each Inbox entry says who did what in the chosen language.** With
   Spanish chosen, an Inbox entry’s line (Ana te asignó REL-4, Vence hoy:, El
   ciclo termina mañana) and the words under it now read in Spanish, in the

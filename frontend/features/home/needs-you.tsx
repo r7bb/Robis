@@ -10,6 +10,7 @@ import { DueChip } from '../../components/ui/due-chip.tsx';
 import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { stuckMark } from '../../lib/time-in-status.ts';
 import { dueWhileAwayParts, movesToBack } from '../../lib/time-off.ts';
 import { TIME_OFF_KEY } from '../account/time-off-setting.tsx';
@@ -60,17 +61,22 @@ export function NeedsYou({
   const changes = proposed.data?.proposals ?? NO_CHANGES;
   const waiting = total + asks.filter((ask) => ask.state === 'open').length + changes.length;
   const above = asks.length > 0 || changes.length > 0;
+  const { t } = useT();
   return (
     <HomeCard
       id="home-needs-you"
       tint={WIDGET_TINTS.assigned}
-      title="Needs you"
-      aside={waiting > 0 ? <span className="text-xs tabular-nums">{waiting} waiting</span> : null}
+      title={t('home.needsYou')}
+      aside={
+        waiting > 0 ? (
+          <span className="text-xs tabular-nums">{t('home.waiting', { count: waiting })}</span>
+        ) : null
+      }
     >
       {changes.length > 0 ? (
         <section aria-labelledby="home-changes-to-approve" className="mb-4">
           <h3 id="home-changes-to-approve" className="mb-1 text-xs font-medium text-muted">
-            Changes to approve
+            {t('home.changesToApprove')}
           </h3>
           <ChangesToApprove proposals={changes} accentBy={accentBy} />
         </section>
@@ -78,13 +84,13 @@ export function NeedsYou({
       {asks.length > 0 ? (
         <section aria-labelledby="home-asked-of-you" className="mb-4">
           <h3 id="home-asked-of-you" className="mb-1 text-xs font-medium text-muted">
-            Asked of you
+            {t('home.askedOfYou')}
           </h3>
           <AskedOfYou asks={asks} accentBy={accentBy} />
         </section>
       ) : null}
       {above && (loading || issues.length > 0) ? (
-        <h3 className="mb-1 text-xs font-medium text-muted">Assigned to you</h3>
+        <h3 className="mb-1 text-xs font-medium text-muted">{t('home.assignedToYou')}</h3>
       ) : null}
       {loading ? (
         <div aria-hidden="true" className="space-y-2">
@@ -94,10 +100,7 @@ export function NeedsYou({
         </div>
       ) : issues.length === 0 ? (
         above ? null : (
-          <p className="text-sm leading-relaxed text-faint">
-            Nothing is waiting on you. Issues assigned to you, questions asked of you in chat and
-            changes an agent asks you to approve show up here, what is due first.
-          </p>
+          <p className="text-sm leading-relaxed text-faint">{t('home.nothingWaiting')}</p>
         )
       ) : (
         <AssignedList issues={issues} total={total} accentBy={accentBy} />
@@ -141,6 +144,7 @@ function AssignedList({
   accentBy: ReadonlyMap<string, string>;
 }) {
   const [all, setAll] = useState(false);
+  const { t } = useT();
   const shown = all ? issues : issues.slice(0, SHOWN);
   return (
     <>
@@ -154,7 +158,7 @@ function AssignedList({
       </ul>
       {all && total > issues.length ? (
         <p className="mt-2 text-xs text-faint">
-          The {issues.length} due soonest; {total - issues.length} more are on your boards.
+          {t('home.dueSoonest', { shown: issues.length, more: total - issues.length })}
         </p>
       ) : null}
       {issues.length > SHOWN ? (

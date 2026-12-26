@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { describeNotification, notificationHref } from '../../lib/notification-text.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
@@ -19,6 +20,7 @@ const SHOWN = 6;
  */
 export function MentionsCard() {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const inbox = useInbox();
   const markRead = useMutation({
     mutationFn: (id: string) =>
@@ -32,17 +34,19 @@ export function MentionsCard() {
     <HomeCard
       id="home-mentions"
       tint={WIDGET_TINTS.mentions}
-      title="Mentions"
-      aside={unread > 0 ? <span className="text-xs">{unread} unread</span> : null}
+      title={t('home.mentions')}
+      aside={
+        unread > 0 ? (
+          <span className="text-xs">{t('home.unreadCount', { count: unread })}</span>
+        ) : null
+      }
     >
       {inbox.isPending ? (
         <CardLoading />
       ) : inbox.isError ? (
-        <p className="text-sm text-faint">Your mentions could not be loaded.</p>
+        <p className="text-sm text-faint">{t('home.mentionsFailed')}</p>
       ) : mentions.length === 0 ? (
-        <p className="text-sm text-faint">
-          No mentions. When someone writes your @username, it shows here.
-        </p>
+        <p className="text-sm text-faint">{t('home.noMentions')}</p>
       ) : (
         // Rows reach out by their own padding, so their words share the card's edge.
         <ul className="-mx-3 space-y-1">
@@ -65,7 +69,8 @@ type Mention = NonNullable<ReturnType<typeof useInbox>['data']>['notifications']
 
 /** One mention: who, on what, when, and the start of what they wrote. */
 function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
-  const text = describeNotification(item);
+  const { t, locale } = useT();
+  const text = describeNotification(item, undefined, undefined, locale);
   return (
     <li>
       <Link
@@ -81,9 +86,9 @@ function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
             />
           )}
           <span className="min-w-0 truncate text-muted">
-            <span className="text-content">{text.actor}</span> in{' '}
-            <span className="font-mono text-xs">{text.subject ?? 'an issue'}</span>
-            <span className="sr-only">{item.readAt ? '' : ', unread'}</span>
+            <span className="text-content">{text.actor}</span> {t('home.in')}{' '}
+            <span className="font-mono text-xs">{text.subject ?? t('home.anIssue')}</span>
+            <span className="sr-only">{item.readAt ? '' : t('home.commaUnread')}</span>
           </span>
           <span className="ml-auto shrink-0 text-xs text-faint">
             {formatRelative(new Date(item.createdAt))}
