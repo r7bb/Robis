@@ -1,12 +1,14 @@
 'use client';
 
 import { CardsThreeIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { useT } from '../lib/i18n/locale-context.tsx';
 
 /**
  * On the Inbox page, over the list: the way into catching up one card at a
  * time (catch-up-deck.tsx), with how many cards there are to go through.
  */
 export function CatchUpStart({ count, onStart }: { count: number; onStart: () => void }) {
+  const { t, plural } = useT();
   return (
     <div className="px-4 pb-3 sm:px-0">
       <button
@@ -21,10 +23,8 @@ export function CatchUpStart({ count, onStart }: { count: number; onStart: () =>
           weight="duotone"
         />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-content">Catch up one at a time</span>
-          <span className="block text-xs text-muted">
-            {count === 1 ? '1 unread card' : `${count} unread cards`}
-          </span>
+          <span className="block text-sm font-medium text-content">{t('deck.start')}</span>
+          <span className="block text-xs text-muted">{plural('deck.unreadCards', count)}</span>
         </span>
         <CaretRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-faint" />
       </button>

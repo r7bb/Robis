@@ -40,6 +40,8 @@ import {
 } from '../lib/catch-up-deck.ts';
 import { type CardPose, type DeckGesture, flingPose } from '../lib/deck-swipe.ts';
 import { localToday } from '../lib/due-date.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../lib/i18n/messages/en.ts';
 import { useDeckDrag } from '../lib/use-deck-drag.ts';
 import { useDeckSending } from '../lib/use-deck-sending.ts';
 import { useDeckSwipe } from '../lib/use-deck-swipe.ts';
@@ -54,10 +56,10 @@ type Card = CatchUpCard<NotificationItem>;
 const REST: CardPose = { x: 0, y: 0, turn: 0 };
 
 /** What the screen reader hears before the new position, after each move. */
-const SAID: Record<DeckAction | 'undo', string> = {
-  done: 'Marked done. ',
-  snooze: 'Snoozed till tomorrow. ',
-  undo: 'Put back. ',
+const SAID: Record<DeckAction | 'undo', MessageKey> = {
+  done: 'deck.said.done',
+  snooze: 'deck.said.snooze',
+  undo: 'deck.said.undo',
 };
 
 const ACTION =
@@ -111,6 +113,7 @@ function poseVars(name: 'fling' | 'back', pose: CardPose): CSSProperties {
  */
 export function CatchUpDeck({ view, onClose }: { view: InboxView; onClose: () => void }) {
   const router = useRouter();
+  const { t, locale } = useT();
   const reduced = useReducedMotion();
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
@@ -151,7 +154,7 @@ export function CatchUpDeck({ view, onClose }: { view: InboxView; onClose: () =>
       if (!result.move) return;
       sendMove(result.settle);
       setDeck(result.deck);
-      setSaid(SAID[action]);
+      setSaid(`${t(SAID[action])} `);
       setReturning(null);
       const card = byId.get(result.move.card);
       // With less motion asked for, the next card is simply there.
@@ -160,17 +163,17 @@ export function CatchUpDeck({ view, onClose }: { view: InboxView; onClose: () =>
         setFlying({ card, from, to: flingPose(action, sizeOf(stage)), key: flights.current });
       }
     },
-    [byId, present, reduced, sendMove, setDeck],
+    [byId, present, reduced, sendMove, setDeck, t],
   );
 
   const undo = useCallback(() => {
     const { deck: back, back: move } = undoLast(deckNow.current);
     if (!move) return;
     setDeck(back);
-    setSaid(SAID.undo);
+    setSaid(`${t(SAID.undo)} `);
     setFlying(null);
     if (!reduced) setReturning({ card: move.card, from: flingPose(move.action, sizeOf(stage)) });
-  }, [reduced, setDeck]);
+  }, [reduced, setDeck, t]);
 
   /** What is held is sent: on the way out, or as a card is opened. */
   const settle = useCallback(() => {
@@ -243,18 +246,18 @@ export function CatchUpDeck({ view, onClose }: { view: InboxView; onClose: () =>
         <header className="flex min-h-12 items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-content">
-              Catch up
+              {t('deck.title')}
             </h2>
             <p aria-live="polite" aria-atomic="true" className="text-xs tabular-nums text-muted">
               <span className="sr-only">{said}</span>
-              {position ? positionLine(position) : 'All caught up'}
+              {position ? positionLine(position, locale) : t('deck.allCaughtUp')}
             </p>
           </div>
           <button
             type="button"
             onClick={leave}
-            aria-label="Close"
-            title="Close (Esc)"
+            aria-label={t('deck.close')}
+            title={t('deck.closeKey')}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             <XIcon aria-hidden="true" className="h-5 w-5" weight="bold" />
@@ -395,37 +398,38 @@ function DeckActions({
   onAct: (action: DeckAction) => void;
   onOpen: () => void;
 }) {
+  const { t } = useT();
   return (
     <div className="grid grid-cols-3 gap-2">
       <button
         type="button"
         onClick={() => onAct('snooze')}
         aria-keyshortcuts="ArrowLeft H"
-        title="Snooze till tomorrow (Left or H)"
+        title={t('deck.snoozeKey')}
         className={QUIET_ACTION}
       >
         <ClockIcon aria-hidden="true" className="h-5 w-5" weight="bold" />
-        Snooze
+        {t('entry.snooze')}
       </button>
       <button
         type="button"
         onClick={onOpen}
         aria-keyshortcuts="Enter"
-        title="Open (Enter)"
+        title={t('deck.openKey')}
         className={QUIET_ACTION}
       >
         <ArrowUpRightIcon aria-hidden="true" className="h-5 w-5" weight="bold" />
-        Open
+        {t('deck.open')}
       </button>
       <button
         type="button"
         onClick={() => onAct('done')}
         aria-keyshortcuts="ArrowRight E"
-        title="Done (Right or E)"
+        title={t('deck.doneKey')}
         className={`${ACTION} bg-accent text-accent-contrast hover:bg-accent-hover`}
       >
         <CheckIcon aria-hidden="true" className="h-5 w-5" weight="bold" />
-        Done
+        {t('entry.done')}
       </button>
     </div>
   );
@@ -443,19 +447,20 @@ function DeckFooter({
   onUndo: () => void;
   anyLeft: boolean;
 }) {
+  const { t } = useT();
   return (
     <div className="mt-2 min-h-11">
       {lastMove ? (
         <div className="flex min-h-11 items-center justify-center gap-2 text-xs text-muted">
-          <span>{lastMove === 'done' ? 'Marked done' : 'Snoozed till tomorrow'}</span>
+          <span>{t(lastMove === 'done' ? 'deck.said.done' : 'deck.said.snooze')}</span>
           <button
             type="button"
             onClick={onUndo}
             aria-keyshortcuts="Z"
-            title="Undo (Z)"
+            title={t('deck.undoKey')}
             className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-accent-soft transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:min-h-8"
           >
-            Undo
+            {t('inbox.undo')}
           </button>
         </div>
       ) : anyLeft ? (
@@ -463,15 +468,13 @@ function DeckFooter({
           aria-hidden="true"
           className="flex min-h-11 items-center justify-center text-[11px] text-faint"
         >
-          <span className="md:hidden">Swipe right for done, left to snooze, up to open</span>
-          <span className="hidden md:inline">
-            → or E done · ← or H snoozes · Enter opens · Z undoes · Esc closes
-          </span>
+          <span className="md:hidden">{t('deck.swipes')}</span>
+          <span className="hidden md:inline">{t('deck.keys')}</span>
         </p>
       ) : null}
       {failed ? (
         <p role="alert" className="text-center text-xs text-danger-soft">
-          Something could not be saved, so it is still in your inbox as it was.
+          {t('deck.failed')}
         </p>
       ) : null}
     </div>
@@ -480,20 +483,19 @@ function DeckFooter({
 
 /** The end of the deck: nothing unread left, and the way back. */
 function DeckEnd({ onBack }: { onBack: () => void }) {
+  const { t } = useT();
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
       <CheckCircleIcon aria-hidden="true" className="h-10 w-10 text-accent-soft" weight="duotone" />
-      <h3 className="mt-4 text-lg font-semibold text-content">All caught up</h3>
-      <p className="mt-1 max-w-xs text-sm text-muted">
-        That is everything unread. What you snoozed comes back when its time comes.
-      </p>
+      <h3 className="mt-4 text-lg font-semibold text-content">{t('deck.allCaughtUp')}</h3>
+      <p className="mt-1 max-w-xs text-sm text-muted">{t('deck.endLine')}</p>
       <button
         type="button"
         data-deck-end
         onClick={onBack}
         className="mt-6 inline-flex min-h-11 items-center rounded-lg border border-line bg-raised px-4 text-sm font-medium text-content transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Back to the inbox
+        {t('deck.back')}
       </button>
     </div>
   );

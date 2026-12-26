@@ -136,6 +136,7 @@ describe('going through the deck', () => {
     expect(peekCard(deck, ALL)).toBe('b');
     expect(deckPosition(deck, ALL)).toEqual({ at: 1, of: 3 });
     expect(positionLine({ at: 3, of: 12 })).toBe('3 of 12');
+    expect(positionLine({ at: 3, of: 12 }, 'es')).toBe('3 de 12');
   });
 
   test('acting on the top card moves on, and holds that move for Undo', () => {

@@ -21,12 +21,17 @@ const MARK =
  * side the card is leaving from, so it stays in sight as the card goes.
  */
 function GoingMark() {
+  const { t } = useT();
   return (
     <span aria-hidden="true">
-      <span className={`${MARK} left-4 group-data-[going=done]/deck:inline`}>Done</span>
-      <span className={`${MARK} right-4 group-data-[going=snooze]/deck:inline`}>Snooze</span>
+      <span className={`${MARK} left-4 group-data-[going=done]/deck:inline`}>
+        {t('entry.done')}
+      </span>
+      <span className={`${MARK} right-4 group-data-[going=snooze]/deck:inline`}>
+        {t('entry.snooze')}
+      </span>
       <span className={`${MARK} left-1/2 -translate-x-1/2 group-data-[going=open]/deck:inline`}>
-        Open
+        {t('deck.open')}
       </span>
     </span>
   );

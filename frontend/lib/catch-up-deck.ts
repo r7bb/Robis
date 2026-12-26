@@ -8,6 +8,8 @@
  */
 
 import { localToday } from './due-date.ts';
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 import { groupInbox, splitInbox } from './inbox-tabs.ts';
 import { isSnoozeKey, isUndoKey } from './list-keys.ts';
 import type { Rankable } from './priority-inbox.ts';
@@ -156,8 +158,11 @@ export function deckPosition(
   return { at: deck.moves.length + 1, of: deck.moves.length + left };
 }
 
-export function positionLine({ at, of }: { at: number; of: number }): string {
-  return `${at} of ${of}`;
+export function positionLine(
+  { at, of }: { at: number; of: number },
+  locale: Locale = 'en',
+): string {
+  return translate(locale, 'deck.position', { at, of });
 }
 
 /**
