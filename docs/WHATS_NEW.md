@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A public feedback page where people post and vote on ideas**
+  (2026-12-26). A board can have a public feedback page: people without an
+  account read the ideas you choose to show, vote for them and post their
+  own, and each new idea waits in triage. A small What’s new widget puts
+  your latest public release notes on your own website.
 - **Signals: see which customer problems keep coming up** (2026-12-26). A
   new Signals page groups customer requests by what they are about, with how
   many requests and customers each theme has, the latest one and whether it

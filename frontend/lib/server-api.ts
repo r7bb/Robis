@@ -153,6 +153,35 @@ export async function publicDocument(
   return parsed.data;
 }
 
+const ideasSchema = contracts['ideas.public'].response;
+export type PublicIdeas = ReturnType<typeof ideasSchema.parse>;
+
+/** A board's feedback page, or null for an address that is not a page that is on; see above. */
+export async function publicIdeas(token: string): Promise<PublicIdeas | null> {
+  if (!TOKEN_SHAPE.test(token)) return null;
+  const base = apiBase();
+  if (!base) {
+    console.error('feedback page: API_INTERNAL_URL is not set, so no page can be read');
+    throw new Error('Feedback pages are not set up on this server');
+  }
+  const response = await fetch(`${base}/public/feedback/${token}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: { accept: 'application/json' },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    console.warn(`feedback page: the API answered ${response.status}`);
+    throw new Error('The page could not be read just now');
+  }
+  const parsed = ideasSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error('feedback page: the API answered in an unexpected shape');
+    throw new Error('The page could not be read just now');
+  }
+  return parsed.data;
+}
+
 const statusSchema = contracts['status.get'].response;
 export type PublicStatus = ReturnType<typeof statusSchema.parse>;
 

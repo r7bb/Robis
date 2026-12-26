@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES, USER_KINDS } from '../domain.ts';
+import { IDEA_STATES } from '../ideas.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -32,6 +33,11 @@ const triageItem = z.object({
   createdBy: z.object({ id: uuid, name: z.string(), kind: z.enum(USER_KINDS) }),
   /** Sent by someone without an account through the project's request form. */
   fromRequestForm: z.boolean().default(false),
+  /** Posted on the board's feedback page: its votes, and whether the page shows it. */
+  idea: z
+    .object({ votes: z.number().int(), state: z.enum(IDEA_STATES) })
+    .nullable()
+    .default(null),
 });
 export type TriageItem = z.infer<typeof triageItem>;
 

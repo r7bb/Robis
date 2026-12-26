@@ -2,7 +2,12 @@ import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import { localEndpoints } from './lib/build-guard.ts';
 import { deploymentIdOf } from './lib/build-version.ts';
-import { staticSecurityHeaders } from './lib/security-headers.ts';
+import {
+  EMBEDDABLE_SOURCE,
+  embeddableSecurityHeaders,
+  NOT_EMBEDDABLE_SOURCE,
+  staticSecurityHeaders,
+} from './lib/security-headers.ts';
 
 const production = process.env.NODE_ENV === 'production';
 
@@ -33,10 +38,17 @@ const TOKEN_PAGES = [
   '/changelog',
   '/r',
   '/d',
+  '/f',
 ];
 
 /** Pages whose address is a secret someone shared on purpose: never for search engines. */
-const UNLISTED_PAGES = ['/release-notes/:path*', '/changelog/:path*', '/r/:path*', '/d/:path*'];
+const UNLISTED_PAGES = [
+  '/release-notes/:path*',
+  '/changelog/:path*',
+  '/r/:path*',
+  '/d/:path*',
+  '/f/:path*',
+];
 
 const config: NextConfig = {
   /*
@@ -128,10 +140,16 @@ const config: NextConfig = {
     // The bare path and anything under it, so a future sub-route keeps the
     // same protection. Query strings are covered either way. Listed after
     // the site-wide rule, so their Referrer-Policy is the one that wins.
+    // Every page refuses to be framed, but the What’s new widget, which
+    // other sites embed (see lib/security-headers.ts).
     return [
       {
-        source: '/:path*',
+        source: NOT_EMBEDDABLE_SOURCE,
         headers: staticSecurityHeaders(process.env.NODE_ENV === 'production'),
+      },
+      {
+        source: EMBEDDABLE_SOURCE,
+        headers: embeddableSecurityHeaders(process.env.NODE_ENV === 'production'),
       },
       ...TOKEN_PAGES.flatMap((path) => [
         { source: path, headers: tokenPage },

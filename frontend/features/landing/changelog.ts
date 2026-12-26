@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A public feedback page where people post and vote on ideas',
+    brief:
+      'A board can have a public feedback page: people without an account read the ideas you choose to show, vote for them and post their own, and each new idea waits in triage. A small What’s new widget puts your latest public release notes on your own website.',
+    summary:
+      'Feedback page, in a board’s actions, is off until a workspace admin turns it on; it then has a link to share, which a new link replaces. Anyone with the link sees the board’s ideas that the team chose to show, the most votes first, and can vote once per browser or take the vote back, and post an idea with a title, details and, if they like, an email address to hear about it. A new idea becomes an issue waiting in the board’s triage, marked with its votes there, and is never shown on the page until someone who decides triage shows it. From the same panel they can hide an idea again, change the words the page shows, link it to any issue by its key, and delete it. Once its issue is done, or the issue it was marked a copy of is, the page says Shipped. The page shows plain text only and refuses web and email addresses. Scripts are turned away by a hidden field and by timing, and posts and votes are limited per network and per page. A vote keeps only a salted hash of a random code kept in the browser, and networks are counted under a hash, never stored. The email address stays with the idea: only admins see it, it is in the workspace export, and an admin can remove an address from every idea when someone asks. The panel also gives admins a What’s new widget to paste into their own site once the workspace’s changelog is public: a small frame listing the latest releases, opening the full changelog in a new tab, with no scripts, no cookies and no tracking. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the shipped rule (with copies), the public order, issue keys, the idea description, the browser’s voting token and its remembered votes, the form’s checks and failure messages, the voter hash, the widget’s HTML (escaping, links, options, the snippet), its one minute memory, the widget’s own security headers and that every other page still refuses to be framed. A new database test checks that a new idea waits in triage and stays off the page until shown, that addresses are refused on the page, one vote per browser and taking it back, votes only on shown ideas, linking and Shipped, removing an address, that guests and other workspaces are kept out, and the not found for any address that is not a page that is on; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Feedback page and What’s new widget',
+      where:
+        'A board’s actions: Feedback page; the public page at /f/<link>; the widget at /changelog/<link>/widget',
+      layers: [
+        'Screen: the Feedback page panel (switch, link, widget code, ideas to review); the public page; the triage badge with votes',
+        'API: /workspaces/:workspaceId/projects/:projectId/feedback-page (and /enable, /disable, /rotate), /feedback-ideas and /feedback-ideas/:ideaId, /workspaces/:workspaceId/feedback-emails/forget, and the public /public/feedback/:token, /ideas and /ideas/:ideaId/vote',
+        'Database: idea_pages, ideas and idea_votes',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Signals: see which customer problems keep coming up',
     brief:
       'A new Signals page groups customer requests by what they are about, with how many requests and customers each theme has, the latest one and whether it is coming up more, and makes one issue of a theme or adds it to one you have.',

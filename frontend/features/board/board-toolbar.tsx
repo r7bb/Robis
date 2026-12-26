@@ -9,6 +9,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { importHref, planHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
 import { type AutoCycleSettings, AutoCyclesPanel } from '../cycles/auto-cycles-panel.tsx';
+import { IdeasPanel } from '../ideas/ideas-panel.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
 import { ApprovalPanel } from './approval-panel.tsx';
@@ -157,6 +158,12 @@ export function BoardToolbar({
           projectId={projectId}
           scale={project?.estimateScale}
           allowed={may(role, 'setBoardRules')}
+        />
+        <IdeasPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          role={role}
+          triageOn={project?.triageEnabled}
         />
         <ExportTime workspaceId={workspaceId} projectId={projectId} boardName={boardName} />
         <SaveBoardTemplate

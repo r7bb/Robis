@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A public feedback page where people post and vote on ideas.** A board
+  can have a public feedback page: people without an account read the ideas
+  you choose to show, vote for them and post their own, and each new idea
+  waits in triage. A small What’s new widget puts your latest public release
+  notes on your own website.
 - **Signals: see which customer problems keep coming up.** A new Signals
   page groups customer requests by what they are about, with how many
   requests and customers each theme has, the latest one and whether it is
@@ -275,9 +280,6 @@ no write lost and nothing done twice.
 - **Plan when you will work on each issue.** Plan my week shows your open
   issues beside your week: drag one onto a time to plan it, move and stretch
   the blocks, and start a timer from one. Only you see your plan.
-- **See how issues block each other as a graph.** A board can now be shown
-  as a graph: its issues as cards, with arrows from the issue waited on to
-  the one waiting, so you can see what holds up what at a glance.
 
 <!-- latest:end -->
 

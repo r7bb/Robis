@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-548 routes.
+559 routes.
 
 ## activity
 
@@ -1596,6 +1596,16 @@ The team’s last seven days across the workspace: issues finished and opened, q
 - Answers: 200
 - Name: `feed.week`
 
+## feedback-emails
+
+### `POST /workspaces/{workspaceId}/feedback-emails/forget`
+
+Remove an email address from every idea in the workspace that has it, for someone who asks: the ideas stay, without it. Says how many had it.
+
+- Body: `email` (required)
+- Answers: 200
+- Name: `ideas.forgetEmail`
+
 ## fields
 
 ### `DELETE /workspaces/{workspaceId}/fields/{fieldId}`
@@ -3006,6 +3016,56 @@ Remove the link between this board and another, whichever of the two waits on th
 - Answers: 200
 - Name: `boardDependencies.remove`
 
+### `GET /workspaces/{workspaceId}/projects/{projectId}/feedback-ideas`
+
+The ideas sent through a board's feedback page, newest first, with their votes and the issue each is linked to. The address someone left is shown to the workspace's admins only.
+
+- Answers: 200
+- Name: `ideas.ideas`
+
+### `DELETE /workspaces/{workspaceId}/projects/{projectId}/feedback-ideas/{ideaId}`
+
+Delete an idea for good, with its votes and the address left with it. The issue it filed stays.
+
+- Answers: 204
+- Name: `ideas.deleteIdea`
+
+### `PATCH /workspaces/{workspaceId}/projects/{projectId}/feedback-ideas/{ideaId}`
+
+Show an idea on the public page or hide it, change the words the page shows, or link it to an issue by its key (null unlinks). Shown only as plain text, without web or mail addresses; once its issue is done, the page says it has shipped.
+
+- Body: `state`, `title`, `details`, `issueKey`
+- Answers: 200
+- Name: `ideas.updateIdea`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/feedback-page`
+
+A board's public feedback page, for its admins: whether it is on and its address, or null before it was first turned on; and the address of the workspace's What’s new widget, or null while its public changelog is off. While the board's triage is off or it is archived, the page is closed whatever this says.
+
+- Answers: 200
+- Name: `ideas.page`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/feedback-page/disable`
+
+Turn the feedback page off: its address answers not found until it is on again.
+
+- Answers: 200
+- Name: `ideas.disable`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/feedback-page/enable`
+
+Turn the feedback page on. The first time makes its address; after that, the address it had works again.
+
+- Answers: 200
+- Name: `ideas.enable`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/feedback-page/rotate`
+
+Give the feedback page a new address. The old one stops working at once.
+
+- Answers: 200
+- Name: `ideas.rotate`
+
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/fields`
 
 A board’s own fields in their order, each with how many of its issues have a value for it.
@@ -3356,6 +3416,29 @@ A document shared by link, for anyone with the address: its title, its text as i
 
 - Answers: 200
 - Name: `publicDocuments.read`
+
+### `GET /public/feedback/{token}`
+
+A feedback page, for anyone with its address: the names of its board and workspace, and the ideas its team chose to show with their votes, nothing more. Not found for any address that is not a page that is on.
+
+- Answers: 200
+- Name: `ideas.public`
+
+### `POST /public/feedback/{token}/ideas`
+
+Post an idea, without an account: it waits in the board's triage and is not shown on the page until a member shows it. Always 201 with the same answer once accepted, even for one taken for a script's, which is not kept. 404 for any address that is not a page that is on; 429 past the limits.
+
+- Body: `title` (required), `details`, `email`, `website`, `startedAt` (required)
+- Answers: 201
+- Name: `ideas.post`
+
+### `POST /public/feedback/{token}/ideas/{ideaId}/vote`
+
+Vote for an idea on the page, or take the vote back. One vote per browser: the page's random token is kept only as a salted hash. Says the idea's votes now and whether this browser's is among them.
+
+- Body: `voter` (required), `vote` (required)
+- Answers: 200
+- Name: `ideas.vote`
 
 ### `POST /public/invite-requests`
 

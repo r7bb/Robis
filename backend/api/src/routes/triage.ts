@@ -1,6 +1,8 @@
 import {
   type Database,
   enqueue,
+  ideas,
+  ideaVotes,
   issues,
   NOTIFY_TRIAGE_OUTCOME_JOB,
   projects,
@@ -125,6 +127,32 @@ const LEAVES_TRIAGE = { triageEnteredAt: null, triageSnoozedUntil: null } as con
 const snoozedNow = (now: Date) =>
   and(isNotNull(issues.triageSnoozedUntil), gt(issues.triageSnoozedUntil, now)) as SQL;
 
+/**
+ * The ideas from a board's feedback page behind these issues, by issue:
+ * the votes each has and whether the page shows it. Within the workspace.
+ */
+async function ideasFiled(db: Database, workspaceId: string, issueIds: readonly string[]) {
+  const found = new Map<string, { votes: number; state: (typeof ideas.$inferSelect)['state'] }>();
+  if (issueIds.length === 0) return found;
+  const rows = await db
+    .select({
+      issueId: ideas.issueId,
+      state: ideas.state,
+      votes:
+        sql<number>`(select count(*) from ${ideaVotes} where ${ideaVotes}.idea_id = ${ideas}.id)`.mapWith(
+          Number,
+        ),
+    })
+    .from(ideas)
+    .where(and(eq(ideas.workspaceId, workspaceId), inArray(ideas.issueId, [...issueIds])));
+  for (const row of rows) {
+    if (row.issueId && !found.has(row.issueId)) {
+      found.set(row.issueId, { votes: row.votes, state: row.state });
+    }
+  }
+  return found;
+}
+
 /** The triage inbox (see `triage-rules.ts` for what goes there) and its decisions. */
 export async function triageRoutes(
   app: FastifyInstance,
@@ -240,6 +268,11 @@ export async function triageRoutes(
         .where(and(waiting, snoozedNow(now)));
 
       const watcher = await triageWatcher(db, workspaceId, project, now.toISOString().slice(0, 10));
+      const ideaOf = await ideasFiled(
+        db,
+        workspaceId,
+        rows.map((row) => row.id),
+      );
       return {
         watcher,
         items: rows.map(
@@ -249,6 +282,7 @@ export async function triageRoutes(
             triageEnteredAt: row.triageEnteredAt!,
             createdBy: { id: creatorId, name: creatorName, kind: creatorKind },
             fromRequestForm: requestFormId !== null,
+            idea: ideaOf.get(row.id) ?? null,
           }),
         ),
         snoozed: snoozed?.n ?? 0,

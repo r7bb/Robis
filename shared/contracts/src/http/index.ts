@@ -39,6 +39,7 @@ import { forecastContracts } from './forecasts.ts';
 import { githubContracts } from './github.ts';
 import { hillChartContracts } from './hill-charts.ts';
 import { homeLayoutContracts } from './home-layout.ts';
+import { ideaContracts } from './ideas.ts';
 import { importContracts } from './imports.ts';
 import { initiativeContracts } from './initiatives.ts';
 import { insightContracts } from './insights.ts';
@@ -174,6 +175,7 @@ export {
   type ForecastState,
 } from './forecasts.ts';
 export { PULL_REQUEST_STATES } from './github.ts';
+export type { MemberIdea } from './ideas.ts';
 export {
   IMPORT_CSV_MAX_BYTES,
   IMPORT_PROBLEMS_SHOWN,
@@ -369,6 +371,7 @@ export const contracts = {
   ...forecastContracts,
   ...triageContracts,
   ...requestFormContracts,
+  ...ideaContracts,
   ...timeEntryContracts,
   ...timeBlockContracts,
   ...timeOffContracts,

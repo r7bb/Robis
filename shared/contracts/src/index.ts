@@ -37,6 +37,7 @@ export * from './hidden-marks.ts';
 export * from './hill-chart.ts';
 export * from './home-layout.ts';
 export * from './http/index.ts';
+export * from './ideas.ts';
 export * from './images.ts';
 export * from './initiative-rollup.ts';
 export * from './issue-graph.ts';

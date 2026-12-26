@@ -60,7 +60,8 @@
     "./signals-cluster": "./src/signals/cluster.ts",
     "./suggestions": "./src/suggestions.ts",
     "./tracing": "./src/plugins/tracing.ts",
-    "./sync-lag": "./src/plugins/sync-lag.ts"
+    "./sync-lag": "./src/plugins/sync-lag.ts",
+    "./idea-votes": "./src/ideas/voter.ts"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "2.11.1",

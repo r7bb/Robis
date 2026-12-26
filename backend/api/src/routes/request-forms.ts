@@ -73,7 +73,7 @@ const CHANGES_PER_HOUR = 30;
 const SEND_BODY_LIMIT_BYTES = 32 * 1024;
 
 /** What a public answer carries: never cached, never passed on, never indexed. */
-const PUBLIC_HEADERS = {
+export const PUBLIC_HEADERS = {
   'cache-control': 'no-store',
   'referrer-policy': 'no-referrer',
   'x-robots-tag': 'noindex, nofollow',
@@ -111,7 +111,9 @@ function formText(body: { title?: string | undefined; intro?: string | undefined
 }
 
 /** A request's start time and hidden field, read before the body is checked. */
-function sentFields(request: FastifyRequest): { website?: string; startedAt: number } | null {
+export function sentFields(
+  request: FastifyRequest,
+): { website?: string; startedAt: number } | null {
   const body = request.body as { website?: unknown; startedAt?: unknown } | undefined;
   if (typeof body?.startedAt !== 'number') return null;
   return {
@@ -156,7 +158,7 @@ const FILING_ROLES = ROLES.filter((role) => can(role, 'issue:create'));
  * still a member who may file issues, else the workspace's longest-standing
  * owner.
  */
-async function filerOf(tx: Tx, form: { workspaceId: string; createdBy: string | null }) {
+export async function filerOf(tx: Tx, form: { workspaceId: string; createdBy: string | null }) {
   const asOwner = eq(workspaceMembers.role, 'OWNER');
   const creatorFirst = form.createdBy
     ? [desc(sql`${workspaceMembers.userId} = ${form.createdBy}`)]
@@ -185,7 +187,7 @@ async function filerOf(tx: Tx, form: { workspaceId: string; createdBy: string | 
 }
 
 /** Nobody in the workspace sends a request: Robis files it for them. */
-const formActor = (request: FastifyRequest): AuditActor => ({
+export const formActor = (request: FastifyRequest): AuditActor => ({
   id: null,
   kind: 'system',
   requestId: request.id,

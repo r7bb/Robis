@@ -489,7 +489,7 @@ function TriageDetail({
   item: TriageItem;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
-  const { t, locale } = useT();
+  const { t, plural, locale } = useT();
   return (
     <>
       <p className="font-mono text-xs text-faint">{item.key}</p>
@@ -502,7 +502,11 @@ function TriageDetail({
         {item.title}
       </h2>
       <p className="mt-1 text-xs text-muted">
-        {item.fromRequestForm ? (
+        {item.idea ? (
+          <span className="mr-1 rounded bg-accent-soft/15 px-1 text-content">
+            {plural('triage.fromIdeas', item.idea.votes)}
+          </span>
+        ) : item.fromRequestForm ? (
           <span className="mr-1 rounded bg-accent-soft/15 px-1 text-content">
             {t('triage.fromForm')}
           </span>

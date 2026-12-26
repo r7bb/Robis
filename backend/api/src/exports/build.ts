@@ -11,6 +11,8 @@ import {
   documents,
   type Executor,
   issueFieldValues,
+  ideas,
+  ideaVotes,
   issueLabels,
   issues,
   labels,
@@ -39,7 +41,10 @@ import { and, eq, sql } from 'drizzle-orm';
  * once to an admin), and members' email addresses (the export names people
  * by name and username; an address is personal data the importer does not
  * need). Stories expire within a day and the audit trail has its own
- * export, so neither is here.
+ * export, so neither is here. Ideas from a feedback page keep the address
+ * their sender left, as a request form's stays in its issue's description:
+ * it is the workspace's to answer, and leaves with the workspace's data.
+ * Votes are counted, never listed, and a page's address and salt stay out.
  */
 
 const EXPORT_FORMAT = 'robis-export';
@@ -219,6 +224,25 @@ async function collect(db: Executor, workspaceId: string) {
       .select()
       .from(spaceReplies)
       .where(eq(spaceReplies.workspaceId, workspaceId)),
+    'ideas.jsonl': await db
+      .select({
+        id: ideas.id,
+        projectId: ideas.projectId,
+        title: ideas.title,
+        details: ideas.details,
+        email: ideas.email,
+        state: ideas.state,
+        issueId: ideas.issueId,
+        votes:
+          sql<number>`(select count(*) from ${ideaVotes} where ${ideaVotes}.idea_id = ${ideas}.id)`.mapWith(
+            Number,
+          ),
+        reviewedBy: ideas.reviewedBy,
+        reviewedAt: ideas.reviewedAt,
+        createdAt: ideas.createdAt,
+      })
+      .from(ideas)
+      .where(eq(ideas.workspaceId, workspaceId)),
   };
   return { workspace, rows, files };
 }
@@ -260,6 +284,8 @@ Attached images and chat pictures are under files/, named by the id of
 the row that points at them.
 
 Members are named by name and username; email addresses are not included.
+Ideas from a board's feedback page keep the email address their sender
+left for updates, if any, and their number of votes.
 Webhook rules keep only the origin of their address, and never their secret.
 Meeting join links are included as members see them in the app.
 `;

@@ -63,6 +63,25 @@ export default function PrivacyPage() {
         review.
       </p>
       <p>
+        A board can also have a feedback page that anyone with its link can read. Someone without an
+        account can post an idea there (a title, details if they write any, and an email address if
+        they want to hear about it) and vote for the ideas the team chose to show. A new idea
+        becomes an issue waiting in that board’s triage and is not shown on the page until a member
+        of the workspace shows it. The email address is kept with the idea only: the workspace’s
+        admins see it, it is never shown on the page, and it is not written into the issue, a log or
+        the audit trail. It is included in the export a workspace admin downloads. An admin can
+        remove an address from every idea in the workspace, or delete an idea with its votes and
+        address, when someone asks. To count one vote per browser, the page keeps a random code in
+        that browser’s storage; Robis keeps only a scrambled form of it (a salted hash), never the
+        code, a name or a network address. The network an idea or vote comes from is counted for a
+        few minutes, under a hash, to limit how many one network can send.
+      </p>
+      <p>
+        A workspace that publishes its changelog can show its latest releases on its own website
+        through a small What’s new widget. The widget sets no cookies, runs no scripts and keeps
+        nothing about the people who see it.
+      </p>
+      <p>
         A workspace admin can invite someone by email address before that person has an account. The
         address is kept with the invitation, and the invitation is emailed to it. When the
         invitation is accepted, declined, withdrawn or lapses, it is deleted with its address; the

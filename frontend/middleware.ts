@@ -1,6 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { API_URL } from './lib/endpoints.ts';
-import { contentSecurityPolicy, originOf } from './lib/security-headers.ts';
+import {
+  contentSecurityPolicy,
+  embeddableContentSecurityPolicy,
+  isEmbeddablePath,
+  originOf,
+} from './lib/security-headers.ts';
 
 const API_ORIGIN = originOf(API_URL);
 // Relative addresses are the app's own origin, which 'self' already covers
@@ -14,6 +19,12 @@ const REALTIME_ORIGIN = originOf(process.env.NEXT_PUBLIC_REALTIME_URL ?? '');
  * not change per response and are set in `next.config.ts`.
  */
 export function middleware(request: NextRequest) {
+  // The widget other sites frame runs no scripts: no nonce, its own policy.
+  if (isEmbeddablePath(request.nextUrl.pathname)) {
+    const response = NextResponse.next();
+    response.headers.set('Content-Security-Policy', embeddableContentSecurityPolicy());
+    return response;
+  }
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
   const policy = contentSecurityPolicy({
     nonce,

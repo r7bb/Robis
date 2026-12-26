@@ -6,6 +6,7 @@ import {
   FAVOURITE_KINDS,
   type FieldOption,
   type FieldValue,
+  IDEA_STATES,
   INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
@@ -1011,6 +1012,107 @@ export const requestForms = pgTable(
     check('request_forms_title_length', sql`char_length(${t.title}) between 1 and 80`),
     check('request_forms_intro_length', sql`char_length(${t.intro}) <= 500`),
   ],
+);
+
+/**
+ * A board's public feedback page: anyone with its address reads the ideas
+ * the team chose to show, posts one and votes. At most one per board, off
+ * until a workspace admin turns it on. The address holds 256 random bits,
+ * replaced on "New link"; turned off, the row stays and its address answers
+ * not found. `vote_salt` is mixed into every voter's hash and never leaves
+ * the API.
+ */
+export const ideaPages = pgTable(
+  'idea_pages',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    /** The secret in the page's address: 32 random bytes, base64url. */
+    token: text('token').notNull(),
+    /** 32 random bytes, base64url: a voter's hash cannot be worked out without it. */
+    voteSalt: text('vote_salt').notNull(),
+    enabled: boolean('enabled').notNull().default(false),
+    /** Who first turned it on: ideas are filed in triage as theirs while they are a member. */
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('idea_pages_project_key').on(t.projectId),
+    uniqueIndex('idea_pages_token_key').on(t.token),
+    index('idea_pages_workspace_idx').on(t.workspaceId),
+  ],
+);
+
+/**
+ * An idea someone without an account posted on a board's feedback page. It
+ * files an issue in the board's triage and waits, unreviewed, until a member
+ * shows it on the page (public) or keeps it off (hidden). `email` is theirs,
+ * left for updates: personal data, shown to the workspace's admins only,
+ * removed with "forget this address" or with the idea.
+ *
+ * `issue_id` is the issue it is linked to: the one it filed, or one a member
+ * chose. Deliberately no foreign key: an issue moved to the Trash comes back
+ * with the same id, and the link with it. Every read joins it within the
+ * idea's own workspace, so an issue gone for good is simply not found.
+ */
+export const ideas = pgTable(
+  'ideas',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    /** Plain text, as written (or as a member changed it before showing it). */
+    details: text('details').notNull().default(''),
+    email: text('email'),
+    state: text('state', { enum: IDEA_STATES }).notNull().default('unreviewed'),
+    issueId: uuid('issue_id'),
+    reviewedBy: uuid('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('ideas_project_idx').on(t.projectId, t.state, t.createdAt),
+    index('ideas_issue_idx').on(t.issueId).where(sql`${t.issueId} is not null`),
+    index('ideas_workspace_email_idx')
+      .on(t.workspaceId, sql`lower(${t.email})`)
+      .where(sql`${t.email} is not null`),
+    check('ideas_state_known', sql`${t.state} in ('unreviewed', 'public', 'hidden')`),
+    // IDEA_TITLE_MAX, IDEA_DETAILS_MAX and REQUEST_EMAIL_MAX, as the contracts hold them.
+    check('ideas_title_length', sql`char_length(${t.title}) between 1 and 120`),
+    check('ideas_details_length', sql`char_length(${t.details}) <= 2000`),
+    check('ideas_email_length', sql`char_length(${t.email}) <= 254`),
+  ],
+);
+
+/**
+ * One browser's vote for an idea: a salted hash of the random token that
+ * browser keeps, never the token, an address or anything about the person.
+ * The hash takes in the idea too, so one browser's votes on two ideas
+ * cannot be matched to each other.
+ */
+export const ideaVotes = pgTable(
+  'idea_votes',
+  {
+    ideaId: uuid('idea_id')
+      .notNull()
+      .references(() => ideas.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    voterHash: text('voter_hash').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.ideaId, t.voterHash] })],
 );
 
 /**

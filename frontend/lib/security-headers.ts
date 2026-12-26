@@ -103,6 +103,47 @@ export function staticSecurityHeaders(production: boolean): { key: string; value
   ];
 }
 
+/**
+ * The one kind of page another site may frame: a workspace's What’s new
+ * widget, `/changelog/<token>/widget`. It is plain HTML with no scripts,
+ * cookies or pictures, so the policy for it allows nothing but its own
+ * inline styles, and any site may show it.
+ */
+const EMBEDDABLE_PAGE = /^\/changelog\/[A-Za-z0-9_-]{43}\/widget$/;
+
+/** Every path but the widget's, as Next's `headers()` matches a source. */
+export const NOT_EMBEDDABLE_SOURCE = '/:path((?!changelog/[^/]+/widget$).*)';
+/** The widget's path, as Next's `headers()` matches a source. */
+export const EMBEDDABLE_SOURCE = '/changelog/:token/widget';
+
+/** Whether a page may be framed by other sites. */
+export function isEmbeddablePath(pathname: string): boolean {
+  return EMBEDDABLE_PAGE.test(pathname);
+}
+
+/** The widget's policy: no scripts, no requests, its own styles, framed by anyone. */
+export function embeddableContentSecurityPolicy(): string {
+  return [
+    "default-src 'none'",
+    "style-src 'unsafe-inline'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    'frame-ancestors *',
+  ].join('; ');
+}
+
+/**
+ * The fixed headers for the widget: those of every page, less the refusal
+ * to be framed, and with its document free to load inside another site.
+ */
+export function embeddableSecurityHeaders(production: boolean): { key: string; value: string }[] {
+  return staticSecurityHeaders(production)
+    .filter((header) => header.key !== 'X-Frame-Options')
+    .map((header) =>
+      header.key === 'Cross-Origin-Resource-Policy' ? { ...header, value: 'cross-origin' } : header,
+    );
+}
+
 /** The origin of a URL, or null if it is not one. `ws:` stays `ws:`. */
 export function originOf(url: string): string | null {
   try {
