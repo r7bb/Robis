@@ -1588,7 +1588,7 @@ export const en = {
   'newBoard.starters.other': '{description} {count} starter issues.',
   'newBoard.savedIssues.one': '{count} issue to start with',
   'newBoard.savedIssues.other': '{count} issues to start with',
-  'newBoard.triageOn': 'triage on',
+  'newBoard.triageOn': 'Triage on',
   'newBoard.templateGone': 'That template has gone.',
   'newBoard.removeTemplate': 'Remove template',
   'newBoard.removeForGood': 'Remove for good?',

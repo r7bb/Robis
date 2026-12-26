@@ -1596,7 +1596,7 @@ export const es: Record<MessageKey, string> = {
   'newBoard.starters.other': '{description} {count} tareas para empezar.',
   'newBoard.savedIssues.one': '{count} tarea para empezar',
   'newBoard.savedIssues.other': '{count} tareas para empezar',
-  'newBoard.triageOn': 'con triaje',
+  'newBoard.triageOn': 'Con triaje',
   'newBoard.templateGone': 'Esa plantilla ya no existe.',
   'newBoard.removeTemplate': 'Quitar plantilla',
   'newBoard.removeForGood': '¿Quitarla para siempre?',

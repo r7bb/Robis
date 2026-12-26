@@ -156,13 +156,13 @@ describe('a new board’s choices', () => {
       triageEnabled,
     });
     expect(boardStartLine('saved:t1', saved(1, true))).toBe(
-      'For launches. 1 issue to start with. triage on.',
+      'For launches. 1 issue to start with. Triage on.',
     );
     expect(boardStartLine('saved:t1', saved(2, false))).toBe(
       'For launches. 2 issues to start with.',
     );
     expect(boardStartLine('saved:t1', saved(1, true), 'es')).toBe(
-      'For launches. 1 tarea para empezar. con triaje.',
+      'For launches. 1 tarea para empezar. Con triaje.',
     );
     expect(
       boardStartLine('saved:t1', { description: null, issueCount: 2, triageEnabled: false }, 'es'),
