@@ -138,7 +138,19 @@ const accountCopy = z.object({
       createdAt: timestamp,
     }),
   ),
-  calendarFeed: z.object({ createdAt: timestamp, dueIssues: z.boolean() }).nullable(),
+  calendarFeed: z
+    .object({ createdAt: timestamp, dueIssues: z.boolean(), plannedTime: z.boolean() })
+    .nullable(),
+  /** Time you planned on issues (Plan my week): where, which issue, and when. */
+  timeBlocks: z.array(
+    z.object({
+      workspace: z.string(),
+      issue: z.string(),
+      startsAt: timestamp,
+      endsAt: timestamp,
+      createdAt: timestamp,
+    }),
+  ),
   /** Polls you started in chat rooms: where and when, never the question or its answers. */
   roomPolls: z.array(
     z.object({

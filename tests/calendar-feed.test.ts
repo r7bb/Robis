@@ -174,7 +174,7 @@ describe('the feed over HTTP', () => {
     expect((await request('/me/calendar-feed')).statusCode).toBe(401);
     await makeFeed(ben);
     const status = (await request('/me/calendar-feed', { actor: ben })).json();
-    expect(Object.keys(status.feed).sort()).toEqual(['createdAt', 'dueIssues']);
+    expect(Object.keys(status.feed).sort()).toEqual(['createdAt', 'dueIssues', 'plannedTime']);
   });
 });
 

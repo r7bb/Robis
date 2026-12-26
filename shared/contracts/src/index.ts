@@ -74,6 +74,7 @@ export * from './status.ts';
 export * from './stuck.ts';
 export * from './text.ts';
 export * from './themes.ts';
+export * from './time-blocks.ts';
 export * from './triage-rota.ts';
 export * from './user-status.ts';
 export * from './usernames.ts';

@@ -5,6 +5,7 @@ import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { dueEvent, myDueIssues } from '../calendar/due-issues.ts';
 import { calendarFile, type FeedEvent } from '../calendar/ics.ts';
+import { myPlannedTime, plannedEvent } from '../calendar/planned-time.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { myOccurrences, type Occurrence } from '../meetings/mine.ts';
@@ -22,6 +23,8 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * name. That is the point of it, and why it can be revoked at any moment.
  * If they turn it on, also the keys, titles and due days of their open
  * issues; off by default, so an older address never shows more than it did.
+ * Likewise, if they turn it on, the time they planned on issues (Plan my
+ * week): each block at its time, titled with the issue's key and title.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -52,7 +55,21 @@ function feedEvent(occurrence: Occurrence, webOrigin: string): FeedEvent {
   };
 }
 
-type FeedOwner = { id: string; hasTwoFactor: boolean; dueIssues: boolean };
+type FeedOwner = {
+  id: string;
+  hasTwoFactor: boolean;
+  dueIssues: boolean;
+  /** Whether the feed carries the time they planned; off when not said. */
+  plannedTime?: boolean;
+};
+
+/** The feed's name, for what it carries. */
+function feedName(owner: FeedOwner): string {
+  if (owner.dueIssues && owner.plannedTime) return 'Robis meetings, due issues and planned time';
+  if (owner.dueIssues) return 'Robis meetings and due issues';
+  if (owner.plannedTime) return 'Robis meetings and planned time';
+  return 'Robis meetings';
+}
 
 /** A UTC instant's date, YYYY-MM-DD. */
 const dayOf = (instant: Date) => instant.toISOString().slice(0, 10);
@@ -71,13 +88,15 @@ export async function feedText(
 ): Promise<string> {
   const from = new Date(now.getTime() - FEED_PAST_DAYS * DAY_MS);
   const to = new Date(now.getTime() + FEED_AHEAD_DAYS * DAY_MS);
-  const [occurrences, due] = await Promise.all([
+  const [occurrences, due, planned] = await Promise.all([
     myOccurrences(db, owner, { from, to, includeCanceled: true }),
     owner.dueIssues ? myDueIssues(db, owner, { from: dayOf(from), to: dayOf(to) }) : [],
+    owner.plannedTime ? myPlannedTime(db, owner, { from, to }) : [],
   ]);
-  return calendarFile(owner.dueIssues ? 'Robis meetings and due issues' : 'Robis meetings', [
+  return calendarFile(feedName(owner), [
     ...occurrences.map((occurrence) => feedEvent(occurrence, webOrigin)),
     ...due.map((issue) => dueEvent(issue, webOrigin)),
+    ...planned.map((block) => plannedEvent(block, webOrigin)),
   ]);
 }
 
@@ -87,6 +106,7 @@ async function feedOwner(db: Database, token: string): Promise<FeedOwner | null>
     .select({
       userId: calendarFeeds.userId,
       dueIssues: calendarFeeds.dueIssues,
+      plannedTime: calendarFeeds.plannedTime,
       confirmedAt: twoFactor.confirmedAt,
     })
     .from(calendarFeeds)
@@ -99,7 +119,12 @@ async function feedOwner(db: Database, token: string): Promise<FeedOwner | null>
     .where(eq(calendarFeeds.tokenHash, hashSessionToken(token)))
     .limit(1);
   return row
-    ? { id: row.userId, hasTwoFactor: row.confirmedAt !== null, dueIssues: row.dueIssues }
+    ? {
+        id: row.userId,
+        hasTwoFactor: row.confirmedAt !== null,
+        dueIssues: row.dueIssues,
+        plannedTime: row.plannedTime,
+      }
     : null;
 }
 
@@ -108,7 +133,11 @@ export async function calendarRoutes(
   opts: { db: Database; webOrigin: string },
 ) {
   const { db, webOrigin } = opts;
-  const shown = { createdAt: calendarFeeds.createdAt, dueIssues: calendarFeeds.dueIssues };
+  const shown = {
+    createdAt: calendarFeeds.createdAt,
+    dueIssues: calendarFeeds.dueIssues,
+    plannedTime: calendarFeeds.plannedTime,
+  };
 
   serve(app, contracts['calendar.feed'], { preHandler: [requireAuth] }, async (request) => {
     const [feed] = await db
@@ -145,7 +174,10 @@ export async function calendarRoutes(
     async (request, { body }) => {
       const [feed] = await db
         .update(calendarFeeds)
-        .set({ dueIssues: body.dueIssues })
+        .set({
+          ...(body.dueIssues === undefined ? {} : { dueIssues: body.dueIssues }),
+          ...(body.plannedTime === undefined ? {} : { plannedTime: body.plannedTime }),
+        })
         .where(eq(calendarFeeds.userId, currentUser(request).id))
         .returning(shown);
       if (!feed) throw ApiError.notFound('You have no calendar feed');

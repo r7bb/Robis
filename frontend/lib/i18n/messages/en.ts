@@ -14,6 +14,7 @@ export const en = {
   'nav.spaces': 'Spaces',
   'nav.meetings': 'Meetings',
   'nav.calendar': 'Calendar',
+  'nav.plan': 'Plan my week',
   'nav.activity': 'Activity',
   'nav.saved': 'Saved',
   'nav.initiatives': 'Initiatives',
@@ -3420,7 +3421,7 @@ export const en = {
 
   // The calendar feed, on the account page.
   'calFeed.lead':
-    'Subscribe to your meetings from any calendar app, at their own local times. The address is private: anyone with it can see your meetings’ titles, times, agendas and join links, and the issues due to you if you add them, so treat it like a password. It keeps working when you sign out elsewhere or change your password, and it shows meetings from workspaces that ask for two-factor sign-in too, so turn it off here if it might have got out.',
+    'Subscribe to your meetings from any calendar app, at their own local times. The address is private: anyone with it can see your meetings’ titles, times, agendas and join links, and the issues due to you and the time you planned if you add them, so treat it like a password. It keeps working when you sign out elsewhere or change your password, and it shows meetings from workspaces that ask for two-factor sign-in too, so turn it off here if it might have got out.',
   'calFeed.dueTitle': 'Add issues due to you',
   'calFeed.dueBody':
     'Each open issue assigned to you shows as an all-day event on its due day, with its key and title. Done and cancelled issues drop off at the next refresh.',
@@ -3434,6 +3435,59 @@ export const en = {
   'calFeed.turnOff': 'Turn it off',
   'calFeed.make': 'Make my feed address',
   'calFeed.failed': 'That did not work. Try again in a moment.',
+
+  // Plan my week: time blocks on your own issues.
+  'myPlan.title': 'Plan my week',
+  'myPlan.lead':
+    'Decide when you will work on each of your issues: drag one onto a time, or press Plan. Only you can see your plan.',
+  'myPlan.weekLabel': 'Your week',
+  'myPlan.yourIssues': 'Your open issues',
+  'myPlan.loading': 'Loading…',
+  'myPlan.loadFailed': 'Could not load this. Try again in a moment.',
+  'myPlan.noIssues':
+    'Nothing is assigned to you here yet. Issues assigned to you show up here to plan.',
+  'myPlan.plannedThisWeek': '{time} planned this week',
+  'myPlan.plan': 'Plan',
+  'myPlan.planIssue': 'Plan {key}',
+  'myPlan.save': 'Save',
+  'myPlan.cancel': 'Cancel',
+  'myPlan.pickHeading': 'When to work on {key} {title}',
+  'myPlan.pickDay': 'Day',
+  'myPlan.pickStart': 'Start',
+  'myPlan.pickLength': 'How long',
+  'myPlan.blockTimes': '{start} to {end}',
+  'myPlan.startTimer': 'Start timer',
+  'myPlan.changeTime': 'Change time…',
+  'myPlan.openIssue': 'Open issue',
+  'myPlan.remove': 'Remove',
+  'myPlan.dayOff': 'Day off',
+  'myPlan.away': 'You are away',
+  'myPlan.previousWeek': 'Previous week',
+  'myPlan.thisWeek': 'This week',
+  'myPlan.nextWeek': 'Next week',
+  'myPlan.hours': 'Hours',
+  'myPlan.hoursFrom': 'Hours shown from',
+  'myPlan.hoursTo': 'Hours shown until',
+  'myPlan.to': 'to',
+  'myPlan.midnight': 'Midnight',
+  'myPlan.keysHint':
+    'On a block: arrow keys move it, Shift and arrows change its length, Delete removes it.',
+  'myPlan.empty': 'Nothing planned this week yet.',
+  'myPlan.timerOn': 'Timer running on {key}: {time}',
+  'myPlan.timerStop': 'Stop and log',
+  'myPlan.timerDiscard': 'Discard',
+  'myPlan.timerFailed': 'The time was not logged. Try again in a moment.',
+  'myPlan.timerLogged': 'Logged {time} on {key}.',
+  'myPlan.feedHint':
+    'Want your plan in your calendar app? Turn on planned time in your calendar feed.',
+  'myPlan.feedLink': 'Calendar feed settings',
+  'myPlan.problem.overlap': 'That time already has a block. Pick a free time.',
+  'myPlan.problem.weekFull': 'This week has as many blocks as it can hold. Remove one first.',
+  'myPlan.problem.gone': 'That block or issue is no longer there.',
+  'myPlan.problem.failed': 'That did not work. Try again in a moment.',
+  'calFeed.plannedTitle': 'Add the time you planned',
+  'calFeed.plannedBody':
+    'Each block from Plan my week shows at its time, with the issue’s key and title. Moving or removing a block moves or removes it at the next refresh.',
   // The account page: its sections, profile, password and sessions.
   'account.workspaces': 'Workspaces',
   'account.title': 'Account',
@@ -3794,7 +3848,7 @@ export const en = {
   'localTime.show': 'Show my local time ({zone})',
   'localTime.stop': 'Stop showing it',
   'accountCopy.lead':
-    'One JSON file with the details Robis keeps on your account: your details and settings, the workspaces you are in and your profile in each, where you are signed in, your tokens and passkeys by name, your saved replies and your sign-in history. It never holds a password, token or key. Your pictures, notifications, and the issues, comments and messages you wrote are not in it: what you wrote belongs to its workspace, and an owner or admin can export it.',
+    'One JSON file with the details Robis keeps on your account: your details and settings, the workspaces you are in and your profile in each, where you are signed in, your tokens and passkeys by name, your saved replies, the time you planned on issues and your sign-in history. It never holds a password, token or key. Your pictures, notifications, and the issues, comments and messages you wrote are not in it: what you wrote belongs to its workspace, and an owner or admin can export it.',
   'accountCopy.form': 'Download a copy of your account',
   'accountCopy.gathering': 'Gathering…',
   'accountCopy.download': 'Download a copy',

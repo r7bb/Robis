@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Plan when you will work on each issue',
+    brief:
+      'Plan my week shows your open issues beside your week: drag one onto a time to plan it, move and stretch the blocks, and start a timer from one. Only you see your plan.',
+    summary:
+      'Plan my week, in the sidebar, lists the open issues assigned to you beside a week from Monday to Sunday, 08:00 to 19:00 unless you pick other hours. Drag an issue onto a time to plan an hour on it, on quarter hours; drag a block to move it, to another day too, and drag its lower edge to make it longer or shorter, up to twelve hours. Plan, on each issue, picks a day, a start and a length without dragging, and a block’s menu changes its time, opens the issue, removes it or starts a timer. From the keyboard, the arrow keys move a block a quarter hour, Shift and the arrows change its length, and Delete removes it. Blocks never overlap, a week holds up to 100, and each issue says how much of the week is planned for it. Workspace days off and the days you are away are greyed. A timer started from a block keeps running across a reload, and Stop and log logs its minutes on the issue for today, the same entry Time spent makes. Your calendar feed can carry your blocks at their times, titled with the issue’s key and title, once you turn that on in Account. Only you can read your plan: other members, admins included, cannot, and nothing about it goes in the workspace’s trail or export. It is in the copy of your account, and it goes when the issue is deleted, when you leave or are removed from the workspace, and when you delete your account. On a phone, one day at a time with a row of days to switch. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, quarter hours and snapping, what a block may be, overlaps, the weekly count from Monday, the hours a day shows across a clock change, where a drop, a move, a resize and the arrow keys put a block, the picker’s choices, greyed days, the hours and timer kept on the device, and the minutes a timer logs. A new database test checks a block made, listed, moved and removed by its owner, that another member and an admin neither read nor touch it, the 400s for quarter hours, order and length, overlaps, the weekly most, the database’s own checks, leaving, being removed, deleting the issue and deleting the account, the account copy, and the calendar feed before and after it is turned on; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Plan my week',
+      where: 'Sidebar: Plan my week',
+      layers: [
+        'Screen: your issues beside a week grid; drag, move, resize and remove blocks; Plan picks a time from the keyboard; a timer from a block; one day at a time on a phone',
+        'API: GET and POST /workspaces/:workspaceId/time-blocks, PATCH and DELETE /workspaces/:workspaceId/time-blocks/:blockId; PATCH /me/calendar-feed takes plannedTime',
+        'Database: time_blocks, with its order and twelve-hour checks; calendar_feeds.planned_time',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'See how issues block each other as a graph',
     brief:
       'A board can now be shown as a graph: its issues as cards, with arrows from the issue waited on to the one waiting, so you can see what holds up what at a glance.',

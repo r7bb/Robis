@@ -12,6 +12,7 @@ export const es: Record<MessageKey, string> = {
   'nav.spaces': 'Espacios',
   'nav.meetings': 'Reuniones',
   'nav.calendar': 'Calendario',
+  'nav.plan': 'Planificar mi semana',
   'nav.activity': 'Actividad',
   'nav.saved': 'Guardados',
   'nav.initiatives': 'Iniciativas',
@@ -3446,7 +3447,7 @@ export const es: Record<MessageKey, string> = {
   'workload.heavy': 'muy por encima de la carga habitual del equipo',
 
   'calFeed.lead':
-    'Suscríbete a tus reuniones desde cualquier app de calendario, a su hora local. La dirección es privada: quien la tenga puede ver los títulos, horas, órdenes del día y enlaces de tus reuniones, y las tareas que vencen a tu cargo si las añades, así que trátala como una contraseña. Sigue funcionando aunque cierres sesión en otro sitio o cambies la contraseña, y también muestra reuniones de espacios de trabajo que piden verificación en dos pasos, así que desactívala aquí si crees que se ha filtrado.',
+    'Suscríbete a tus reuniones desde cualquier app de calendario, a su hora local. La dirección es privada: quien la tenga puede ver los títulos, horas, órdenes del día y enlaces de tus reuniones, y las tareas que vencen a tu cargo y el tiempo que planificaste si los añades, así que trátala como una contraseña. Sigue funcionando aunque cierres sesión en otro sitio o cambies la contraseña, y también muestra reuniones de espacios de trabajo que piden verificación en dos pasos, así que desactívala aquí si crees que se ha filtrado.',
   'calFeed.dueTitle': 'Añadir las tareas que vencen a tu cargo',
   'calFeed.dueBody':
     'Cada tarea abierta asignada a ti aparece como un evento de todo el día en su fecha de entrega, con su clave y su título. Las hechas y las canceladas desaparecen en la siguiente actualización.',
@@ -3460,6 +3461,60 @@ export const es: Record<MessageKey, string> = {
   'calFeed.turnOff': 'Desactivarla',
   'calFeed.make': 'Crear mi dirección de calendario',
   'calFeed.failed': 'No funcionó. Inténtalo de nuevo en un momento.',
+
+  // Plan my week: time blocks on your own issues.
+  'myPlan.title': 'Planificar mi semana',
+  'myPlan.lead':
+    'Decide cuándo vas a trabajar en cada una de tus tareas: arrastra una a una hora o pulsa Planificar. Solo tú ves tu plan.',
+  'myPlan.weekLabel': 'Tu semana',
+  'myPlan.yourIssues': 'Tus tareas abiertas',
+  'myPlan.loading': 'Cargando…',
+  'myPlan.loadFailed': 'No se pudo cargar. Inténtalo de nuevo en un momento.',
+  'myPlan.noIssues':
+    'Todavía no tienes nada asignado aquí. Las tareas que se te asignen aparecerán aquí para planificarlas.',
+  'myPlan.plannedThisWeek': '{time} planificado esta semana',
+  'myPlan.plan': 'Planificar',
+  'myPlan.planIssue': 'Planificar {key}',
+  'myPlan.save': 'Guardar',
+  'myPlan.cancel': 'Cancelar',
+  'myPlan.pickHeading': 'Cuándo trabajar en {key} {title}',
+  'myPlan.pickDay': 'Día',
+  'myPlan.pickStart': 'Empieza',
+  'myPlan.pickLength': 'Cuánto dura',
+  'myPlan.blockTimes': 'de {start} a {end}',
+  'myPlan.startTimer': 'Iniciar el cronómetro',
+  'myPlan.changeTime': 'Cambiar la hora…',
+  'myPlan.openIssue': 'Abrir la tarea',
+  'myPlan.remove': 'Quitar',
+  'myPlan.dayOff': 'Día libre',
+  'myPlan.away': 'Estás fuera',
+  'myPlan.previousWeek': 'Semana anterior',
+  'myPlan.thisWeek': 'Esta semana',
+  'myPlan.nextWeek': 'Semana siguiente',
+  'myPlan.hours': 'Horas',
+  'myPlan.hoursFrom': 'Horas visibles desde',
+  'myPlan.hoursTo': 'Horas visibles hasta',
+  'myPlan.to': 'a',
+  'myPlan.midnight': 'Medianoche',
+  'myPlan.keysHint':
+    'En un bloque: las flechas lo mueven, Mayús y las flechas cambian lo que dura, Suprimir lo quita.',
+  'myPlan.empty': 'Todavía no hay nada planificado esta semana.',
+  'myPlan.timerOn': 'Cronómetro en marcha en {key}: {time}',
+  'myPlan.timerStop': 'Parar y registrar',
+  'myPlan.timerDiscard': 'Descartar',
+  'myPlan.timerFailed': 'No se registró el tiempo. Inténtalo de nuevo en un momento.',
+  'myPlan.timerLogged': 'Registrado {time} en {key}.',
+  'myPlan.feedHint':
+    '¿Quieres tu plan en tu app de calendario? Activa el tiempo planificado en tu calendario.',
+  'myPlan.feedLink': 'Ajustes del calendario',
+  'myPlan.problem.overlap': 'Esa hora ya tiene un bloque. Elige una hora libre.',
+  'myPlan.problem.weekFull':
+    'Esta semana ya tiene todos los bloques que admite. Quita uno primero.',
+  'myPlan.problem.gone': 'Ese bloque o esa tarea ya no está.',
+  'myPlan.problem.failed': 'No funcionó. Inténtalo de nuevo en un momento.',
+  'calFeed.plannedTitle': 'Añadir el tiempo que planificaste',
+  'calFeed.plannedBody':
+    'Cada bloque de Planificar mi semana aparece a su hora, con la clave y el título de la tarea. Si mueves o quitas un bloque, se mueve o desaparece en la siguiente actualización.',
   // The account page: its sections, profile, password and sessions.
   'account.workspaces': 'Espacios de trabajo',
   'account.title': 'Cuenta',
@@ -3826,7 +3881,7 @@ export const es: Record<MessageKey, string> = {
   'localTime.show': 'Mostrar mi hora local ({zone})',
   'localTime.stop': 'Dejar de mostrarla',
   'accountCopy.lead':
-    'Un archivo JSON con lo que Robis guarda de tu cuenta: tus datos y ajustes, los espacios de trabajo en los que estás y tu perfil en cada uno, dónde tienes la sesión iniciada, tus tokens y llaves de acceso por nombre, tus respuestas guardadas y tu historial de inicios de sesión. Nunca contiene una contraseña, un token ni una clave. No incluye tus imágenes, notificaciones ni las tareas, comentarios y mensajes que escribiste: lo que escribiste pertenece a su espacio de trabajo, y un propietario o administrador puede exportarlo.',
+    'Un archivo JSON con lo que Robis guarda de tu cuenta: tus datos y ajustes, los espacios de trabajo en los que estás y tu perfil en cada uno, dónde tienes la sesión iniciada, tus tokens y llaves de acceso por nombre, tus respuestas guardadas, el tiempo que planificaste en tareas y tu historial de inicios de sesión. Nunca contiene una contraseña, un token ni una clave. No incluye tus imágenes, notificaciones ni las tareas, comentarios y mensajes que escribiste: lo que escribiste pertenece a su espacio de trabajo, y un propietario o administrador puede exportarlo.',
   'accountCopy.form': 'Descargar una copia de tu cuenta',
   'accountCopy.gathering': 'Reuniendo…',
   'accountCopy.download': 'Descargar una copia',

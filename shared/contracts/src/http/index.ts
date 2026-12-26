@@ -80,6 +80,7 @@ import { spaceContracts } from './spaces.ts';
 import { starContracts } from './stars.ts';
 import { statusContracts } from './status.ts';
 import { storyContracts } from './stories.ts';
+import { timeBlockContracts } from './time-blocks.ts';
 import { timeEntryContracts } from './time-entries.ts';
 import { timeOffContracts } from './time-off.ts';
 import { todayContracts } from './today.ts';
@@ -361,6 +362,7 @@ export const contracts = {
   ...triageContracts,
   ...requestFormContracts,
   ...timeEntryContracts,
+  ...timeBlockContracts,
   ...timeOffContracts,
   ...notificationSettingContracts,
   ...unsubscribeContracts,

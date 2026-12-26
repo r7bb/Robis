@@ -37,6 +37,7 @@ import {
   stories,
   storyReactions,
   type Tx,
+  timeBlocks,
   timeEntries,
   users,
   workspaceInvitations,
@@ -193,6 +194,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Time they logged stays as the workspace's record of the work, under
   // "Deleted user"; the notes on it are their own words and go.
   await tx.update(timeEntries).set({ note: null }).where(eq(timeEntries.userId, userId));
+  // The time they planned on issues was theirs alone, and goes.
+  await tx.delete(timeBlocks).where(eq(timeBlocks.userId, userId));
 
   const tag = userId.replace(/-/g, '');
   await tx

@@ -1541,6 +1541,41 @@ export const timeEntries = pgTable(
 );
 
 /**
+ * Time someone plans to spend on an issue: a block on their week, from one
+ * instant to another, on quarter hours, twelve hours at most. Theirs alone:
+ * no other member, admins included, reads them, and nothing about them goes
+ * in the workspace's trail. They go when the issue is deleted, when their
+ * person leaves the workspace, and when the account is deleted.
+ */
+export const timeBlocks = pgTable(
+  'time_blocks',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('time_blocks_person_idx').on(t.workspaceId, t.userId, t.startsAt),
+    // For the feed, across workspaces, and for the cascade when an issue goes.
+    index('time_blocks_user_idx').on(t.userId, t.startsAt),
+    index('time_blocks_issue_idx').on(t.issueId),
+    check('time_blocks_order', sql`${t.endsAt} > ${t.startsAt}`),
+    check('time_blocks_length_max', sql`${t.endsAt} - ${t.startsAt} <= interval '12 hours'`),
+  ],
+);
+
+/**
  * A board saved as a starting point: the open issues it had (title,
  * description, priority, labels) and whether it used triage, for the
  * workspace to make new boards from. A snapshot: later changes to the board
@@ -3736,6 +3771,11 @@ export const calendarFeeds = pgTable('calendar_feeds', {
    * shows, so an address made before it existed shows no more than it did.
    */
   dueIssues: boolean('due_issues').notNull().default(false),
+  /**
+   * Whether the feed also carries the time the person planned on their
+   * issues (time blocks). Off unless they turn it on, for the same reason.
+   */
+  plannedTime: boolean('planned_time').notNull().default(false),
   createdAt: createdAt(),
 });
 

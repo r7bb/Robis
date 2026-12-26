@@ -121,6 +121,15 @@ export default function PrivacyPage() {
         to members of that workspace, and is left out of the export a workspace admin downloads.
         They go when you leave the workspace or delete your account.
       </p>
+      <p>
+        If you plan time on issues in Plan my week, Robis keeps each block: which issue, when it
+        starts and ends, and when you made it. Only you can see your plan: other members, admins
+        included, cannot, and it is left out of the workspace’s audit trail and its export. It is in
+        the copy of your account you can download. Your blocks go when their issue is deleted, when
+        you leave the workspace or are removed from it, and when you delete your account. They show
+        in your calendar feed only if you turn that on. A timer started from a block is kept in your
+        browser until you stop it; stopping it logs the time on the issue, as any time logged is.
+      </p>
       <h2>Your account history</h2>
       <p>
         Robis records when your account is signed in to, a sign-in fails, you sign out, your

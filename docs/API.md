@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-541 routes.
+545 routes.
 
 ## activity
 
@@ -2272,9 +2272,9 @@ Whether you have a calendar feed, and since when; never its address.
 
 ### `PATCH /me/calendar-feed`
 
-Choose whether your calendar feed also carries your open issues, each on the day it is due.
+Choose whether your calendar feed also carries your open issues, each on the day it is due, and the time you planned on issues; either or both.
 
-- Body: `dueIssues` (required)
+- Body: `dueIssues`, `plannedTime`
 - Answers: 200
 - Name: `calendar.updateFeed`
 
@@ -3979,6 +3979,39 @@ Remove a time entry: whoever logged it, or an admin.
 
 - Answers: 204
 - Name: `time.remove`
+
+## time-blocks
+
+### `GET /workspaces/{workspaceId}/time-blocks`
+
+Your own time blocks here that touch a span of days (nine at most), earliest first, with each issue’s key, title and status.
+
+- Query: `from` (required), `to` (required)
+- Answers: 200
+- Name: `timeBlocks.list`
+
+### `POST /workspaces/{workspaceId}/time-blocks`
+
+Plan time on an issue: a block on quarter hours, twelve hours at most, not over another of yours.
+
+- Body: `startsAt` (required), `endsAt` (required), `issueId` (required)
+- Answers: 201
+- Name: `timeBlocks.create`
+
+### `DELETE /workspaces/{workspaceId}/time-blocks/{blockId}`
+
+Remove one of your time blocks.
+
+- Answers: 204
+- Name: `timeBlocks.remove`
+
+### `PATCH /workspaces/{workspaceId}/time-blocks/{blockId}`
+
+Move one of your time blocks, or change how long it is.
+
+- Body: `startsAt` (required), `endsAt` (required)
+- Answers: 200
+- Name: `timeBlocks.update`
 
 ## today
 

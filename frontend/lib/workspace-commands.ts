@@ -81,6 +81,11 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
     keywords: ['clients', 'requests', 'accounts', 'asked'],
   },
   { path: 'calendar', title: 'nav.calendar', keywords: ['dates', 'due', 'schedule'] },
+  {
+    path: 'plan',
+    title: 'nav.plan',
+    keywords: ['time blocking', 'plan my week', 'schedule', 'focus', 'timer'],
+  },
   { path: 'meetings', title: 'nav.meetings', keywords: ['call', 'agenda'] },
   { path: 'releases', title: 'nav.releases', keywords: ['ship', 'changelog', 'version'] },
   { path: 'spaces', title: 'nav.spaces', keywords: ['threads', 'discussion', 'forum'] },

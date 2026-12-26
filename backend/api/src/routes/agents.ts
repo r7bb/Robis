@@ -38,6 +38,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { forgetPlannedTime } from './time-blocks.ts';
 
 /**
  * Agents as teammates (B5): admins add an agent to a workspace with a role
@@ -455,6 +456,7 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
       // Its cover and any stories go with it (B2), before the row does.
       await clearMembershipMedia(tx, workspaceId, agent.id);
       await forgetWatches(tx, workspaceId, agent.id);
+      await forgetPlannedTime(tx, workspaceId, agent.id);
       await tx
         .delete(workspaceMembers)
         .where(

@@ -26,6 +26,7 @@ import {
 } from '../plugins/authz.ts';
 import { isAgentRole, stopTriaging } from './agents.ts';
 import { forgetDashboards } from './dashboards.ts';
+import { forgetPlannedTime } from './time-blocks.ts';
 import { timeOffFrom } from './time-off.ts';
 
 async function ownerCount(db: Executor, workspaceId: string): Promise<number> {
@@ -238,6 +239,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         // Their direct conversations end for them, and stay ended if they come back.
         await leaveAllConversations(tx, workspaceId, userId);
         await forgetWatches(tx, workspaceId, userId);
+        await forgetPlannedTime(tx, workspaceId, userId);
         await forgetDashboards(tx, workspaceId, userId);
         await forgetDrafts(tx, userId, workspaceId);
         await forgetTokenWorkspace(tx, userId, workspaceId);
@@ -307,6 +309,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await clearMembershipMedia(tx, workspaceId, actor.id);
         await leaveAllConversations(tx, workspaceId, actor.id);
         await forgetWatches(tx, workspaceId, actor.id);
+        await forgetPlannedTime(tx, workspaceId, actor.id);
         await forgetDashboards(tx, workspaceId, actor.id);
         await forgetDrafts(tx, actor.id, workspaceId);
         await forgetTokenWorkspace(tx, actor.id, workspaceId);

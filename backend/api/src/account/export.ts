@@ -10,6 +10,7 @@ import {
   documentWatchers,
   type Executor,
   favourites,
+  issues,
   loadDocument,
   messages,
   notificationSettings,
@@ -21,6 +22,7 @@ import {
   roomPollVotes,
   savedReplies,
   sessions,
+  timeBlocks,
   twoFactor,
   users,
   workspaceMembers,
@@ -42,6 +44,8 @@ import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 const TRAIL_MAX = 10_000;
 /** More than any account can hold of each list below; a bound all the same. */
 const LIST_MAX = 1_000;
+/** Time blocks: a few years of full weeks. */
+const TIME_BLOCKS_KEPT_MAX = 20_000;
 
 async function accountOf(db: Executor, userId: string) {
   const [row] = await db
@@ -256,6 +260,25 @@ async function pollsOf(db: Executor, userId: string) {
   return { roomPolls: started, roomPollVotes: voted };
 }
 
+/** Time you planned on issues (Plan my week), in every workspace, oldest first. */
+function timeBlocksOf(db: Executor, userId: string) {
+  return db
+    .select({
+      workspace: workspaces.name,
+      issue: sql<string>`${projects.key} || '-' || ${issues.number}`,
+      startsAt: timeBlocks.startsAt,
+      endsAt: timeBlocks.endsAt,
+      createdAt: timeBlocks.createdAt,
+    })
+    .from(timeBlocks)
+    .innerJoin(workspaces, eq(workspaces.id, timeBlocks.workspaceId))
+    .innerJoin(issues, eq(issues.id, timeBlocks.issueId))
+    .innerJoin(projects, eq(projects.id, issues.projectId))
+    .where(eq(timeBlocks.userId, userId))
+    .orderBy(asc(timeBlocks.startsAt))
+    .limit(TIME_BLOCKS_KEPT_MAX);
+}
+
 /** Dashboards you made, private and shared, with the views on each. */
 async function dashboardsOf(db: Executor, userId: string) {
   const rows = await db
@@ -312,7 +335,11 @@ async function settingsOf(db: Executor, userId: string) {
       .limit(LIST_MAX),
     answerRemindersOf(db, userId),
     db
-      .select({ createdAt: calendarFeeds.createdAt, dueIssues: calendarFeeds.dueIssues })
+      .select({
+        createdAt: calendarFeeds.createdAt,
+        dueIssues: calendarFeeds.dueIssues,
+        plannedTime: calendarFeeds.plannedTime,
+      })
       .from(calendarFeeds)
       .where(eq(calendarFeeds.userId, userId))
       .limit(1),
@@ -397,16 +424,19 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
   if (!account) return null;
   const joined = await workspacesOf(db, userId);
   const names = new Map(joined.map((w) => [w.id, w.name]));
-  const [tokens, open, security, settings, made, drafts, polls, trail] = await Promise.all([
-    tokensOf(db, userId, names),
-    sessionsOf(db, userId, now),
-    securityOf(db, userId),
-    settingsOf(db, userId),
-    dashboardsOf(db, userId),
-    draftsOf(db, userId),
-    pollsOf(db, userId),
-    trailOf(db, userId),
-  ]);
+  const [tokens, open, security, settings, made, drafts, polls, planned, trail] = await Promise.all(
+    [
+      tokensOf(db, userId, names),
+      sessionsOf(db, userId, now),
+      securityOf(db, userId),
+      settingsOf(db, userId),
+      dashboardsOf(db, userId),
+      draftsOf(db, userId),
+      pollsOf(db, userId),
+      timeBlocksOf(db, userId),
+      trailOf(db, userId),
+    ],
+  );
   return {
     format: 'robis-account' as const,
     version: 1 as const,
@@ -420,6 +450,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     dashboards: made,
     drafts,
     ...polls,
+    timeBlocks: planned,
     ...trail,
   };
 }

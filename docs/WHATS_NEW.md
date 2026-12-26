@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Plan when you will work on each issue** (2026-12-26). Plan my week shows
+  your open issues beside your week: drag one onto a time to plan it, move
+  and stretch the blocks, and start a timer from one. Only you see your
+  plan.
 - **See how issues block each other as a graph** (2026-12-26). A board can
   now be shown as a graph: its issues as cards, with arrows from the issue
   waited on to the one waiting, so you can see what holds up what at a

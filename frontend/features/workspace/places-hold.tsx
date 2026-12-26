@@ -20,6 +20,7 @@ const FEED_PLACES: readonly (readonly [string, MessageKey])[] = [
 
 const INBOX_PLACES: readonly (readonly [string, MessageKey])[] = [
   ['calendar', 'nav.calendar'],
+  ['plan', 'nav.plan'],
   ['meetings', 'nav.meetings'],
   ['activity', 'nav.activity'],
 ];

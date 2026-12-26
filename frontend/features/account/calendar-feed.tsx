@@ -12,7 +12,8 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
  * to, for your meetings in every workspace you are in. The address is
  * shown once, when it is made; making another replaces it, and turning it
  * off makes the old one stop working at once. It can also carry your open
- * issues on their due days, if you turn that on.
+ * issues on their due days, and the time you planned on issues, if you
+ * turn those on.
  */
 
 const FIELD =
@@ -26,27 +27,38 @@ const FEED_KEY = ['calendar-feed'] as const;
 
 const dateOf = (iso: string) => formatDate(iso);
 
+type FeedChoice = 'dueIssues' | 'plannedTime';
+
+const CHOICE_WORDS = {
+  dueIssues: { title: 'calFeed.dueTitle', body: 'calFeed.dueBody' },
+  plannedTime: { title: 'calFeed.plannedTitle', body: 'calFeed.plannedBody' },
+} as const;
+
 /**
- * Whether the feed also carries your open issues, each as an all-day event
- * on the day it is due. Off until turned on, since it widens what the
- * address shows; the answer replaces the cached status, so the box follows.
+ * Whether the feed also carries something more: your open issues, each as
+ * an all-day event on the day it is due, or the time you planned on issues
+ * (Plan my week). Off until turned on, since each widens what the address
+ * shows; the answer replaces the cached status, so the box follows.
  */
-function DueIssuesSwitch({ on }: { on: boolean }) {
+function FeedSwitch({ choice, on }: { choice: FeedChoice; on: boolean }) {
   const { t } = useT();
   const queryClient = useQueryClient();
   const set = useMutation({
-    mutationFn: (dueIssues: boolean) =>
-      call(contracts['calendar.updateFeed'], { body: { dueIssues } }),
+    mutationFn: (value: boolean) =>
+      call(contracts['calendar.updateFeed'], {
+        body: choice === 'dueIssues' ? { dueIssues: value } : { plannedTime: value },
+      }),
     onSuccess: (answer) => queryClient.setQueryData(FEED_KEY, answer),
   });
   const shownOn = set.isPending ? (set.variables ?? on) : on;
+  const words = CHOICE_WORDS[choice];
 
   return (
     <div className="rounded-lg border border-line/70 bg-surface px-4 py-3">
       <label className="flex items-start justify-between gap-4">
         <span>
-          <span className="block text-content">{t('calFeed.dueTitle')}</span>
-          <span className="block max-w-[60ch] text-xs text-faint">{t('calFeed.dueBody')}</span>
+          <span className="block text-content">{t(words.title)}</span>
+          <span className="block max-w-[60ch] text-xs text-faint">{t(words.body)}</span>
         </span>
         <input
           type="checkbox"
@@ -130,7 +142,8 @@ export function CalendarFeed() {
         </div>
       ) : null}
 
-      {feed ? <DueIssuesSwitch on={feed.dueIssues} /> : null}
+      {feed ? <FeedSwitch choice="dueIssues" on={feed.dueIssues} /> : null}
+      {feed ? <FeedSwitch choice="plannedTime" on={feed.plannedTime} /> : null}
 
       {status.isPending ? null : feed ? (
         <div className="flex flex-wrap items-center gap-2">

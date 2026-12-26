@@ -101,6 +101,7 @@ const TABLES = [
   'milestones',
   'dashboards',
   'favourites',
+  'time_blocks',
   'customer_requests',
   'customers',
   'github_links',

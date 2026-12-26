@@ -148,6 +148,7 @@ import { starRoutes } from './routes/stars.ts';
 import { statusRoutes } from './routes/status.ts';
 import { storyRoutes } from './routes/stories.ts';
 import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
+import { timeBlockRoutes } from './routes/time-blocks.ts';
 import { timeEntryRoutes } from './routes/time-entries.ts';
 import { timeOffRoutes } from './routes/time-off.ts';
 import { todayRoutes } from './routes/today.ts';
@@ -509,6 +510,7 @@ export function buildApp({
   app.register(boardWeekRoutes, { db });
   app.register(boardTemplateRoutes, { db });
   app.register(timeEntryRoutes, { db });
+  app.register(timeBlockRoutes, { db });
   app.register(triageInsightRoutes, { db });
   app.register(insightBreakdownRoutes, { db });
   app.register(projectUpdateRoutes, { db });
