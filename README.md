@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Trying Robis looks like signing in, and the intro wears the logo.** The
+  Try it page was the one way in left on a dark page of its own. It now sits
+  in the same frame as signing in and signing up, and the intro’s top bar
+  shows the same logo as the rest of the site.
 - **The public pages are one website: one header and footer that stay put.**
   Moving between Home, How it works, What’s new, Download, Status, Privacy
   and Terms now changes only the middle of the page. The header stays where
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
 - **How long until a meeting or a poll closes follows the chosen language.**
   The countdowns on the meetings list and on a poll in a room, such as “in 2
   hours” or “tomorrow”, now read in Spanish when Spanish is chosen.
-- **The dark chapter plays by itself, and its questions can be played
-  with.** On the home page, the dark part with the questions now plays like
-  a short clip as it arrives, with less scrolling, and the questions light
-  up, lean toward the mouse and can be dragged around.
 
 <!-- latest:end -->
 

@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
-import { AuthButton, AuthError, AuthLink, AuthShell } from '../../components/auth-shell.tsx';
+import { AuthButton, AuthError, AuthLink } from '../../components/auth-shell.tsx';
+import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { type Carried, carriedDestination, carriedNote, readCarried } from './carried.ts';
@@ -66,19 +67,20 @@ export function TryForm() {
 
   if (offered.data && !offered.data.sandbox) {
     return (
-      <AuthShell subtitle="Try Robis without an account.">
+      <FrontDoor door="try" subtitle="Try Robis without an account.">
         <p className="mt-6 text-sm text-muted">
           Trying Robis without an account is not offered on this server.
         </p>
         <p className="mt-4 text-sm">
           <AuthLink href="/login">Sign in or create an account</AuthLink>
         </p>
-      </AuthShell>
+      </FrontDoor>
     );
   }
 
   return (
-    <AuthShell
+    <FrontDoor
+      door="try"
       subtitle="Try Robis without an account."
       footer={
         <>
@@ -131,7 +133,7 @@ export function TryForm() {
           {starting ? 'Setting it up…' : 'Start trying'}
         </AuthButton>
       </form>
-    </AuthShell>
+    </FrontDoor>
   );
 }
 

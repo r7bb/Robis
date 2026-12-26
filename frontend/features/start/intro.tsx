@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Logo } from '../../components/brand/logo.tsx';
 import {
   clampSlide,
   type ScrollRoom,
@@ -250,12 +251,13 @@ export function Intro() {
       </div>
 
       <header className="relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between px-[clamp(1rem,3vw,2.5rem)] pt-5">
+        {/* The same mark and name as the rest of the site, going home. */}
         <Link
           href="/"
           translate="no"
-          className="text-lg font-semibold tracking-[-0.03em] text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80"
+          className="rounded text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Robis
+          <Logo />
         </Link>
         <Link
           href={SIGN_UP_HREF}

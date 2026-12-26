@@ -1,7 +1,7 @@
 /**
  * The front door: the pages a person passes through to get into Robis
- * (signing in, signing up, a forgotten password, confirming an address,
- * the first picture). Each has a quiet panel beside its form, and each
+ * (signing in, signing up, trying it without an account, a forgotten
+ * password, confirming an address, the first picture). Each has a quiet panel beside its form, and each
  * panel says one plain, true thing about the step it sits beside.
  *
  * Kept as data, apart from the markup, so tests can read every line: no
@@ -12,6 +12,7 @@
 export type Door =
   | 'signin'
   | 'signup'
+  | 'try'
   | 'forgot'
   | 'reset'
   | 'verify'
@@ -43,6 +44,11 @@ export const DOORS: Readonly<Record<Door, DoorLook>> = {
     line: 'One account for every workspace you are invited to.',
     centre: { x: 18, y: 18 },
     spacing: 11,
+  },
+  try: {
+    line: 'A workspace of your own with work already in it, for a day.',
+    centre: { x: 40, y: 22 },
+    spacing: 10,
   },
   forgot: {
     line: 'A link by email, then a password of your own.',

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Trying Robis looks like signing in, and the intro wears the logo**
+  (2026-12-26). The Try it page was the one way in left on a dark page of
+  its own. It now sits in the same frame as signing in and signing up, and
+  the intro’s top bar shows the same logo as the rest of the site.
 - **The public pages are one website: one header and footer that stay put**
   (2026-12-26). Moving between Home, How it works, What’s new, Download,
   Status, Privacy and Terms now changes only the middle of the page. The

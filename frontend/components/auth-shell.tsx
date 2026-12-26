@@ -1,62 +1,12 @@
 'use client';
 
-import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
-import { Logo } from './brand/logo.tsx';
 
-/**
- * A single centred column for a signed-out step: the product name, a line of
- * orientation, then a short form. Trying Robis (/try) uses it; the account
- * pages (signing in, signing up, passwords, addresses) have the front door
- * (components/front-door) instead, and share the fields and buttons below.
- *
- * Centred on purpose. The anti-centre bias that applies to a marketing hero
- * does not apply here: a credential form is a single focused task, and
- * off-centre composition on a trust surface reads as a mistake rather than as
- * a decision.
- *
- * The mark at the top is the same as on the public pages, in the same
- * Geist, and goes home: someone who landed here from a link can get back
- * to what Robis is without editing the address.
- *
- * `min-h-[100dvh]` rather than `min-h-screen`: on iOS Safari `100vh` counts
- * the area behind the address bar, so a centred column visibly jumps when the
- * bar collapses.
+/*
+ * The pieces every signed-out form shares: the field, the button, the
+ * announced error, the notice and the link. The frame they sit in is the
+ * front door (components/front-door).
  */
-export function AuthShell({
-  title,
-  subtitle,
-  children,
-  footer,
-}: {
-  /** The step's own heading; left out where the subtitle says it all (signing in). */
-  title?: string;
-  subtitle: string;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-}) {
-  return (
-    <main className={`grid min-h-[100dvh] place-items-center px-4 py-10 ${GeistSans.className}`}>
-      <div className="w-full max-w-sm">
-        <h1>
-          <Link
-            href="/"
-            className="inline-flex rounded text-content transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-          >
-            <Logo />
-          </Link>
-        </h1>
-        <p className="mt-4 text-sm text-muted">{subtitle}</p>
-
-        {title ? <h2 className="mt-8 text-sm font-medium text-content">{title}</h2> : null}
-
-        {children}
-
-        {footer && <div className="mt-6 text-sm text-muted">{footer}</div>}
-      </div>
-    </main>
-  );
-}
 
 /**
  * A labelled field.

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Site',
+    title: 'Trying Robis looks like signing in, and the intro wears the logo',
+    brief:
+      'The Try it page was the one way in left on a dark page of its own. It now sits in the same frame as signing in and signing up, and the intro’s top bar shows the same logo as the rest of the site.',
+    summary:
+      'Going from the site to Try it used to flip the page to dark and drop the panel every other way in has. Try it now uses the same frame as signing in and signing up: the form on paper, the logo going home, and a quiet panel beside it that says what you get, a workspace of your own with work already in it, for a day. The intro at /start showed the name as plain text; it now shows the logo, mark and name, like every other page. What Try it asks and does is unchanged.',
+    checked:
+      'The front-door tests check the new panel line like the others (one plain sentence, its own words, no promises). Lint, typecheck, knip and the tests that need no database pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Site',
     title: 'The public pages are one website: one header and footer that stay put',
     brief:
       'Moving between Home, How it works, What’s new, Download, Status, Privacy and Terms now changes only the middle of the page. The header stays where it is with the new page lit, and the footer links every page.',

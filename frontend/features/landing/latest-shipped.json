@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Site",
+    "title": "Trying Robis looks like signing in, and the intro wears the logo",
+    "brief": "The Try it page was the one way in left on a dark page of its own. It now sits in the same frame as signing in and signing up, and the intro’s top bar shows the same logo as the rest of the site.",
+    "slug": "trying-robis-looks-like-signing-in-and-the-intro-wears-the-logo"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Site",
     "title": "The public pages are one website: one header and footer that stay put",
     "brief": "Moving between Home, How it works, What’s new, Download, Status, Privacy and Terms now changes only the middle of the page. The header stays where it is with the new page lit, and the footer links every page.",
     "slug": "the-public-pages-are-one-website-one-header-and-footer-that-stay-put"
@@ -12,12 +19,5 @@
     "title": "How long until a meeting or a poll closes follows the chosen language",
     "brief": "The countdowns on the meetings list and on a poll in a room, such as “in 2 hours” or “tomorrow”, now read in Spanish when Spanish is chosen.",
     "slug": "how-long-until-a-meeting-or-a-poll-closes-follows-the-chosen-language"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Site",
-    "title": "The dark chapter plays by itself, and its questions can be played with",
-    "brief": "On the home page, the dark part with the questions now plays like a short clip as it arrives, with less scrolling, and the questions light up, lean toward the mouse and can be dragged around.",
-    "slug": "the-dark-chapter-plays-by-itself-and-its-questions-can-be-played-with"
   }
 ]
