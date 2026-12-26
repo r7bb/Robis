@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Choosing a picture speaks Spanish',
+    brief:
+      'With Spanish chosen, picking your profile picture on the account page and in the welcome step reads in Spanish: uploading, the camera, the patterns by their colour and editing the picture.',
+    summary:
+      'The picture chooser was the last English on the account page. Its three ways to add a picture, Choose a photo with the note on pasting a screenshot, the line under the picture, Edit this picture, Use this picture in the editor, and the notes when a picture cannot be saved or opened now follow the chosen language. Each pattern is named by its colour in Spanish too, so a screen reader hears Usar el motivo cielo. English reads word for word as before.',
+    checked:
+      'A new test checks each moved line reads in English exactly as it did, says something of its own in Spanish, and is gone from the component, and that every pattern colour has a name in both languages. The message file test checks the new keys match in both languages. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Automations, Releases and Spaces speak Spanish',
     brief:
       'With Spanish chosen under Account, the Automations page, the Releases page and every space and thread now read in Spanish.',

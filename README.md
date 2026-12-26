@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Choosing a picture speaks Spanish.** With Spanish chosen, picking your
+  profile picture on the account page and in the welcome step reads in
+  Spanish: uploading, the camera, the patterns by their colour and editing
+  the picture.
 - **Automations, Releases and Spaces speak Spanish.** With Spanish chosen
   under Account, the Automations page, the Releases page and every space and
   thread now read in Spanish.
 - **Spanish counts agree with one or many.** In Spanish, a count of one now
   reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the
   plural. A few English lines read better at one too.
-- **Security, Activity and Insights speak Spanish.** With Spanish chosen
-  under Account, the security page, the Activity page, each line of activity
-  on a profile and the Insights page now read in Spanish.
 
 <!-- latest:end -->
 

@@ -69,7 +69,7 @@ change, username, password, two-factor, passkeys, sessions, API tokens,
 sign-in history, notifications and the boards you watch, push, quiet
 hours, the weekly summary, local time, status, saved replies, time off,
 the calendar feed, a copy of your account, invite requests and deleting
-the account), Approve and Decline on an agent's proposal and how a decided
+the account, and choosing a picture there and in the welcome step), Approve and Decline on an agent's proposal and how a decided
 one reads, the whole Insights page (cycle time and throughput with how
 they are worked out, cycles running now, triage, Workload and system
 health), the Activity page, every line of activity there, on a profile and

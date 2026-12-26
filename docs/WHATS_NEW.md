@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Choosing a picture speaks Spanish** (2026-12-26). With Spanish chosen,
+  picking your profile picture on the account page and in the welcome step
+  reads in Spanish: uploading, the camera, the patterns by their colour and
+  editing the picture.
 - **Automations, Releases and Spaces speak Spanish** (2026-12-26). With
   Spanish chosen under Account, the Automations page, the Releases page and
   every space and thread now read in Spanish.

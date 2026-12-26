@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { Avatar, initialsOf, initialsTone, LETTERS } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Me } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { tintOf } from '../../lib/tints.ts';
 import { PhotoEditor } from '../photo-editor/photo-editor.tsx';
@@ -23,11 +24,7 @@ import { preparePhoto } from './prepare-photo.ts';
 
 type Mode = 'upload' | 'camera' | 'pattern';
 
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'upload', label: 'Upload a photo' },
-  { id: 'camera', label: 'Take one now' },
-  { id: 'pattern', label: 'Pick a pattern' },
-];
+const MODES: readonly Mode[] = ['upload', 'camera', 'pattern'];
 
 /**
  * Patterns to offer: one in each tint of the colour family. The first is
@@ -41,7 +38,7 @@ function seedsFor(user: Me['user'] | undefined): string[] {
   return patternSeeds(own, `orb-${Math.random().toString(36).slice(2, 10)}`);
 }
 
-async function uploadPhoto(source: Blob): Promise<AvatarRef> {
+async function uploadPhoto(source: Blob, failed: string): Promise<AvatarRef> {
   const body = await preparePhoto(source);
   const response = await fetch(`${BASE_URL}/auth/me/avatar`, {
     method: 'PUT',
@@ -51,11 +48,7 @@ async function uploadPhoto(source: Blob): Promise<AvatarRef> {
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      payload?.error ?? 'unknown',
-      payload?.message ?? 'That picture could not be saved',
-    );
+    throw new ApiError(response.status, payload?.error ?? 'unknown', payload?.message ?? failed);
   }
   return payload.avatar as AvatarRef;
 }
@@ -84,6 +77,7 @@ export function AvatarPicker({
   align = 'center',
   patternsOnly = false,
 }: Props) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
   const tabsId = useId();
@@ -120,13 +114,13 @@ export function AvatarPicker({
         await queryClient.invalidateQueries({ queryKey: ['members'] });
         return true;
       } catch (cause) {
-        setError(cause instanceof ApiError ? cause.message : 'That picture could not be saved');
+        setError(cause instanceof ApiError ? cause.message : t('avatar.saveFailed'));
         return false;
       } finally {
         setBusy(false);
       }
     },
-    [queryClient],
+    [queryClient, t],
   );
 
   // A photo is edited (cropped, a look, adjusted) before it is saved.
@@ -136,7 +130,7 @@ export function AvatarPicker({
   };
   // The editor closes only once the picture is saved, so a failed save keeps the edit.
   const saveEdited = async (edited: Blob) => {
-    if (await save(() => uploadPhoto(edited))) setEditing(null);
+    if (await save(() => uploadPhoto(edited, t('avatar.saveFailed')))) setEditing(null);
   };
   // The picture already saved, opened in the editor to change its crop or look.
   const editCurrent = async () => {
@@ -146,7 +140,7 @@ export function AvatarPicker({
       if (!response.ok) throw new Error('not found');
       setEditing(await response.blob());
     } catch {
-      setError('That picture could not be opened to edit. Upload it again instead.');
+      setError(t('avatar.openFailed'));
     }
   };
   const choosePattern = (seed: string) =>
@@ -184,7 +178,7 @@ export function AvatarPicker({
             aspect={1}
             round
             output={{ width: 1024, height: 1024 }}
-            doneLabel="Use this picture"
+            doneLabel={t('avatar.useThis')}
             busy={busy}
             onDone={(edited) => void saveEdited(edited)}
             onCancel={() => setEditing(null)}
@@ -195,34 +189,30 @@ export function AvatarPicker({
       <div
         hidden={editing !== null || patternsOnly}
         role="tablist"
-        aria-label="How to add a picture"
+        aria-label={t('avatar.howToAdd')}
         className="segmented mt-6 grid grid-cols-3 [&[hidden]]:hidden gap-1 rounded-full border border-line bg-raised p-1"
-        style={segmentedStyle(
-          MODES.length,
-          MODES.findIndex((option) => option.id === mode),
-          {
-            radius: '9999px',
-            pill: 'surface',
-          },
-        )}
+        style={segmentedStyle(MODES.length, MODES.indexOf(mode), {
+          radius: '9999px',
+          pill: 'surface',
+        })}
       >
         {MODES.map((option) => (
           <button
-            key={option.id}
+            key={option}
             type="button"
             role="tab"
-            id={`${tabsId}-${option.id}`}
-            aria-selected={mode === option.id}
+            id={`${tabsId}-${option}`}
+            aria-selected={mode === option}
             aria-controls={`${tabsId}-panel`}
             onClick={() => {
-              setMode(option.id);
+              setMode(option);
               setError(null);
             }}
             className={`rounded-full px-2 py-2 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:text-sm ${
-              mode === option.id ? 'text-content' : 'text-muted hover:text-content'
+              mode === option ? 'text-content' : 'text-muted hover:text-content'
             }`}
           >
-            {option.label}
+            {t(`avatar.mode.${option}`)}
           </button>
         ))}
       </div>
@@ -243,7 +233,7 @@ export function AvatarPicker({
               type="file"
               accept="image/*"
               // Opened by the button below; named for anyone who reaches it.
-              aria-label="Choose a photo"
+              aria-label={t('avatar.choosePhoto')}
               className="sr-only"
               tabIndex={-1}
               onChange={(event) => {
@@ -258,11 +248,9 @@ export function AvatarPicker({
               disabled={busy}
               className="rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-accent-contrast transition-[background-color,transform] duration-200 hover:bg-accent-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
             >
-              Choose a photo
+              {t('avatar.choosePhoto')}
             </button>
-            <p className="text-xs leading-relaxed text-faint">
-              Or paste a screenshot here. Location and other details stored in the file are removed.
-            </p>
+            <p className="text-xs leading-relaxed text-faint">{t('avatar.pasteHint')}</p>
           </div>
         ) : null}
 
@@ -305,6 +293,7 @@ function Preview({
   busy: boolean;
   onEdit: (() => void) | undefined;
 }) {
+  const { t } = useT();
   const start = align === 'start';
   return (
     <div className={start ? 'flex items-center gap-5' : 'flex flex-col items-center'}>
@@ -319,7 +308,11 @@ function Preview({
       </div>
       <div className={start ? 'flex flex-col items-start' : 'flex flex-col items-center'}>
         <p aria-live="polite" className={`h-5 text-xs text-faint ${start ? '' : 'mt-3'}`}>
-          {busy ? 'Saving…' : chosen ? `This is you, @${user?.username}.` : 'No picture yet.'}
+          {busy
+            ? t('avatar.saving')
+            : chosen
+              ? t('avatar.thisIsYou', { username: user?.username ?? '' })
+              : t('avatar.none')}
         </p>
         {onEdit ? (
           <button
@@ -328,7 +321,7 @@ function Preview({
             disabled={busy}
             className="mt-1 text-xs text-accent-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
           >
-            Edit this picture
+            {t('avatar.edit')}
           </button>
         ) : null}
       </div>
@@ -357,6 +350,7 @@ function PatternGrid({
   compact: boolean;
   onPick: (seed: string) => void;
 }) {
+  const { t } = useT();
   return (
     <div>
       <ul className={compact ? 'grid max-w-sm grid-cols-6 gap-2' : 'grid grid-cols-3 gap-3'}>
@@ -366,7 +360,7 @@ function PatternGrid({
             <li key={seed}>
               <button
                 type="button"
-                aria-label={`Use the ${tintOf(seed)} pattern`}
+                aria-label={t('avatar.usePattern', { tint: t(`tint.${tintOf(seed)}`) })}
                 data-pattern
                 aria-pressed={selected}
                 onClick={() => onPick(seed)}
