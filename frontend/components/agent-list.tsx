@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { call } from '../lib/api.ts';
 import { formatDate } from '../lib/i18n/format.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { roleLabel } from '../lib/role-label.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
@@ -29,6 +30,7 @@ type Issued = { agentName: string; label: string; secret: string };
  * who is not an admin; this panel only appears for those who may use it.
  */
 export function AgentList({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const key = ['agents', workspaceId] as const;
   const [name, setName] = useState('');
@@ -134,17 +136,14 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
   return (
     <section aria-labelledby={`agents-heading-${workspaceId}`}>
       <h2 id={`agents-heading-${workspaceId}`} className="text-sm font-semibold text-content">
-        Agents
+        {t('agents.title')}
       </h2>
-      <p className="mt-1 max-w-prose text-sm text-muted">
-        Programs that work here through the MCP server, as a member or a guest. What they do is
-        recorded as an agent’s, and a person stays responsible for every issue.
-      </p>
+      <p className="mt-1 max-w-prose text-sm text-muted">{t('agents.lead')}</p>
       <Link
         href={`/workspaces/${workspaceId}/agents`}
         className="mt-1 inline-block text-sm text-accent-soft hover:underline"
       >
-        See what they did
+        {t('agents.seeWhat')}
       </Link>
 
       {/* Top to bottom: name and role, what it does, then the button. */}
@@ -157,25 +156,28 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
             name="agent-name"
             autoComplete="off"
             maxLength={60}
-            placeholder="Name, e.g. Triage bot…"
-            aria-label="Agent name"
+            placeholder={t('agents.namePlaceholder')}
+            aria-label={t('agents.name')}
+            data-agent-name
             className="min-w-48 flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           />
           <select
             value={role}
             onChange={(event) => setRole(event.target.value as AgentRole)}
-            aria-label="Role for the agent"
+            aria-label={t('agents.role')}
             className="rounded-md border border-line bg-raised px-2 py-2 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           >
             {AGENT_ROLES.map((candidate) => (
               <option key={candidate} value={candidate}>
-                {roleLabel(candidate)}
+                {roleLabel(candidate, locale)}
               </option>
             ))}
           </select>
         </div>
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-xs font-medium text-muted">What it does</legend>
+          <legend className="mb-1.5 text-xs font-medium text-muted">
+            {t('agents.whatItDoes')}
+          </legend>
           <label className="flex items-center gap-2 text-sm text-muted">
             <input
               type="checkbox"
@@ -183,12 +185,12 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
               onChange={(event) => setTriage(event.target.checked)}
               className="accent-[rgb(var(--accent))]"
             />
-            Triages new issues
+            {t('agents.triages')}
           </label>
           {triage && (
             <label
               className="ml-6 flex items-center gap-2 text-sm text-muted"
-              title="Each new issue’s title and description are sent to a third-party language model"
+              title={t('agents.summaryTitle')}
             >
               <input
                 type="checkbox"
@@ -196,7 +198,7 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                 onChange={(event) => setSummaries(event.target.checked)}
                 className="accent-[rgb(var(--accent))]"
               />
-              Add a one-line summary (sends issue text to a third party)
+              {t('agents.summary')}
             </label>
           )}
           <label className="flex items-center gap-2 text-sm text-muted">
@@ -206,11 +208,11 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
               onChange={(event) => setShots(event.target.checked)}
               className="accent-[rgb(var(--accent))]"
             />
-            Posts Different shots (an idea a day to try)
+            {t('agents.shots')}
           </label>
           <label
             className="flex items-center gap-2 text-sm text-muted"
-            title="Fetches openly licensed pictures from NASA, Wikimedia Commons and Openverse; sends nothing from this workspace"
+            title={t('agents.picturesTitle')}
           >
             <input
               type="checkbox"
@@ -218,7 +220,7 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
               onChange={(event) => setPictures(event.target.checked)}
               className="accent-[rgb(var(--accent))]"
             />
-            Posts a picture a day to the feed (openly licensed, credited)
+            {t('agents.pictures')}
           </label>
         </fieldset>
         <button
@@ -226,7 +228,7 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
           disabled={create.isPending || !name.trim()}
           className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
         >
-          {create.isPending ? 'Adding…' : 'Add agent'}
+          {create.isPending ? t('agents.adding') : t('agents.add')}
         </button>
       </form>
 
@@ -242,7 +244,7 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
           className="mt-3 rounded-lg border border-accent/40 bg-accent/10 p-4 text-sm"
         >
           <p className="text-content">
-            {issued.label} for {issued.agentName}. Copy it now: it is not shown again.
+            {t('agents.issued', { label: issued.label, name: issued.agentName })}
           </p>
           <code
             translate="no"
@@ -256,14 +258,14 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
               onClick={copy}
               className="rounded-md border border-line px-3 py-1.5 text-xs text-content transition hover:bg-surface active:scale-[0.98]"
             >
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? t('agents.copied') : t('agents.copy')}
             </button>
             <button
               type="button"
               onClick={() => setIssued(null)}
               className="rounded-md px-3 py-1.5 text-xs text-muted transition hover:text-content"
             >
-              Done
+              {t('agents.done')}
             </button>
           </div>
         </div>
@@ -294,7 +296,7 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                           }}
                         >
                           <input
-                            aria-label={`New name for ${agent.name}`}
+                            aria-label={t('agents.newName', { name: agent.name })}
                             value={renaming.name}
                             maxLength={60}
                             onChange={(event) =>
@@ -308,31 +310,32 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                             disabled={rename.isPending}
                             className="text-xs text-accent-soft hover:underline"
                           >
-                            Save
+                            {t('agents.save')}
                           </button>
                         </form>
                       ) : (
                         <span className="text-sm text-content">{agent.name}</span>
                       )}
                       <AgentBadge />
-                      <RoleBadge role={agent.role} />
+                      <RoleBadge role={agent.role} locale={locale} />
                     </span>
                     {agent.triage && (
                       <span className="block text-xs text-muted">
-                        Triages new issues{agent.summaries ? ', with a one-line summary' : ''}
+                        {agent.summaries ? t('agents.triagesWithSummary') : t('agents.triages')}
                       </span>
                     )}
                     {agent.workflow && (
                       <span className="block text-xs text-muted">
-                        Runs the workflow “{WORKFLOW_CATALOGUE[agent.workflow].name}”, with a token
-                        made for each run
+                        {t('agents.runsWorkflow', {
+                          name: WORKFLOW_CATALOGUE[agent.workflow].name,
+                        })}
                       </span>
                     )}
                     {agent.shots && (
-                      <span className="block text-xs text-muted">Posts Different shots</span>
+                      <span className="block text-xs text-muted">{t('agents.postsShots')}</span>
                     )}
                     {agent.pictures && (
-                      <span className="block text-xs text-muted">Posts a picture a day</span>
+                      <span className="block text-xs text-muted">{t('agents.postsPictures')}</span>
                     )}
                   </span>
                 </span>
@@ -340,10 +343,10 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                   <button
                     type="button"
                     onClick={() => setRenaming({ id: agent.id, name: agent.name })}
-                    aria-label={`Rename ${agent.name}`}
+                    aria-label={t('agents.renameLabel', { name: agent.name })}
                     className="rounded-md px-2 py-1 text-xs text-muted transition hover:text-content"
                   >
-                    Rename
+                    {t('agents.rename')}
                   </button>
                   {agent.workflow ? null : (
                     <button
@@ -352,13 +355,13 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                       disabled={issue.isPending}
                       className="rounded-md border border-line px-3 py-1 text-xs text-content transition hover:bg-surface active:scale-[0.98] disabled:opacity-50"
                     >
-                      New token
+                      {t('agents.newToken')}
                     </button>
                   )}
                   <DeleteButton
                     kind="agent"
                     name={agent.name}
-                    cascade="Its tokens stop working at once and it leaves the workspace. What it wrote stays."
+                    cascade={t('agents.cascade')}
                     onConfirm={() => remove.mutateAsync(agent.id)}
                     className="-my-1"
                   />
@@ -370,9 +373,10 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                   <li key={token.id} className="flex items-center justify-between gap-3">
                     <span>
                       {token.label}
+                      {' · '}
                       {token.lastUsedAt
-                        ? ` · last used ${formatDate(token.lastUsedAt)}`
-                        : ' · not used yet'}
+                        ? t('agents.lastUsed', { date: formatDate(token.lastUsedAt) })
+                        : t('agents.notUsed')}
                     </span>
                     {confirming === token.id ? (
                       <span className="flex items-center gap-3">
@@ -382,24 +386,27 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
                           disabled={revoke.isPending}
                           className="font-medium text-danger-soft transition hover:underline disabled:opacity-50"
                         >
-                          {revoke.isPending ? 'Revoking…' : 'Revoke for good'}
+                          {revoke.isPending ? t('agents.revoking') : t('agents.revokeForGood')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirming(null)}
                           className="text-muted transition hover:text-content"
                         >
-                          Keep
+                          {t('agents.keep')}
                         </button>
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setConfirming(token.id)}
-                        aria-label={`Revoke ${token.label} of ${agent.name}`}
+                        aria-label={t('agents.revokeLabel', {
+                          label: token.label,
+                          name: agent.name,
+                        })}
                         className="text-danger-soft transition hover:underline"
                       >
-                        Revoke
+                        {t('agents.revoke')}
                       </button>
                     )}
                   </li>

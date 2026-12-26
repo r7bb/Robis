@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The account page and profiles speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the whole account page, a person’s profile, the agents and workspace settings on the People page, and Approve and Decline on an agent’s proposal now read in Spanish.',
+    summary:
+      'Every section of the account page follows the chosen language, with its Jump to list: your profile, email change and username, password, two-factor sign-in, passkeys, active sessions, API tokens, the sign-in history, notifications and the boards you watch, push and quiet hours, the weekly summary, local time, status, saved replies, a copy of your account, invite requests and deleting your account. A person’s profile does too, with its about lines, intro, year of activity and the editor, as do your invitations. On the People page, the agents and the workspace’s settings for two-factor, assist, stories and direct messages follow, with the reports and blocked people, and role names everywhere a badge shows them. Approve and Decline on an agent’s proposal, and how a decided one reads, follow as well. The agent name field is now found by what it is rather than its label. The security page and each line of activity on a profile stay in English for now, and English reads word for word as before.',
+    checked:
+      'The token, notification, retention, profile date and link helpers now take the language, and a new test checks the Spanish beside the unchanged English, that every account section’s title in the message files matches the list the palette uses, and that the username hint matches the server’s. The account sections test now reads each section by its id, and the agent form test looks for its message keys. The selector test checks the agent name field is no longer found by its words. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The Feed and Home speak Spanish',
     brief:
       'With Spanish chosen under Account, the last English on the Feed and on Home now reads in Spanish: the end of the new posts, the Saved tab, pictures from rooms, Follow and Mute, the poll’s answers and the workspace tiles.',

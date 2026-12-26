@@ -1,4 +1,6 @@
 import { LinkedText, WebLink } from '../../components/linked-text.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { introBlocks } from './intro-blocks.ts';
 import { joinedLabel, linkShown, type ProfileData, saysNothingAbout } from './profile-model.ts';
 
@@ -23,7 +25,8 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
  * Their bio, then where they work, study and are and their website, as a
  * GitHub profile shows them under the name. Nothing when none is set.
  */
-export function AboutLine({ person }: { person: Person }) {
+export function AboutLine({ person, locale = 'en' }: { person: Person; locale?: Locale }) {
+  const say = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   return (
     <div className="mt-3 space-y-2">
       {person.bio ? (
@@ -33,17 +36,17 @@ export function AboutLine({ person }: { person: Person }) {
       ) : null}
       {/* When they joined is always known, so the row of facts is always there. */}
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        {person.company ? <Fact label="Works at">{person.company}</Fact> : null}
-        {person.school ? <Fact label="School">{person.school}</Fact> : null}
-        {person.location ? <Fact label="Based in">{person.location}</Fact> : null}
+        {person.company ? <Fact label={say('profile.worksAt')}>{person.company}</Fact> : null}
+        {person.school ? <Fact label={say('profile.school')}>{person.school}</Fact> : null}
+        {person.location ? <Fact label={say('profile.basedIn')}>{person.location}</Fact> : null}
         {person.website ? (
-          <Fact label="Website">
+          <Fact label={say('profile.website')}>
             <WebLink href={person.website} text={websiteLabel(person.website)} />
           </Fact>
         ) : null}
-        <Fact label="Joined">{joinedLabel(person.joinedAt)}</Fact>
+        <Fact label={say('profile.joined')}>{joinedLabel(person.joinedAt, locale)}</Fact>
         {person.links.map((href) => {
-          const shown = linkShown(href);
+          const shown = linkShown(href, locale);
           return (
             <Fact key={href} label={shown.site}>
               <WebLink href={href} text={shown.text} />
@@ -114,12 +117,12 @@ export function IntroBody({ text, className = '' }: { text: string; className?: 
  * lists and paragraphs from the plain text they wrote, web addresses as
  * links, nothing else read as markup. Nothing when they wrote none.
  */
-export function IntroCard({ person }: { person: Person }) {
+export function IntroCard({ person, locale = 'en' }: { person: Person; locale?: Locale }) {
   if (!person.intro) return null;
   return (
     <section aria-labelledby="profile-intro" className="mt-8 px-4">
       <h2 id="profile-intro" className="text-sm font-semibold text-content">
-        Intro
+        {translate(locale, 'profile.intro')}
       </h2>
       <IntroBody text={person.intro} className="mt-3" />
     </section>
@@ -131,24 +134,31 @@ export function IntroCard({ person }: { person: Person }) {
  * bio and an intro, as GitHub offers a README. Yours alone to see; gone
  * once either is written.
  */
-export function IntroPrompt({ person, onEdit }: { person: Person; onEdit: () => void }) {
+export function IntroPrompt({
+  person,
+  onEdit,
+  locale = 'en',
+}: {
+  person: Person;
+  onEdit: () => void;
+  locale?: Locale;
+}) {
   if (!saysNothingAbout(person)) return null;
   return (
     <section className="mt-8 px-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/25 bg-accent/[0.06] px-5 py-4">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-content">Tell your team who you are</p>
-          <p className="mt-0.5 text-sm text-muted">
-            A line about you, where you work or study, and an intro like a README. Only this
-            workspace sees it.
+          <p className="text-sm font-semibold text-content">
+            {translate(locale, 'profile.promptTitle')}
           </p>
+          <p className="mt-0.5 text-sm text-muted">{translate(locale, 'profile.promptBody')}</p>
         </div>
         <button
           type="button"
           onClick={onEdit}
           className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Add an intro
+          {translate(locale, 'profile.addIntro')}
         </button>
       </div>
     </section>

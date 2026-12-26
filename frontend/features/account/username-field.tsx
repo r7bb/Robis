@@ -1,15 +1,12 @@
 'use client';
 
-import {
-  contracts,
-  type ResponseOf,
-  USERNAME_HINT,
-  USERNAME_MAX_LENGTH,
-  usernameProblem,
-} from '@robis/shared';
+import { contracts, type ResponseOf, USERNAME_MAX_LENGTH, usernameProblem } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import type { Vars } from '../../lib/i18n/translate.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 
 /** Long enough that a typist is not checked mid-word. */
@@ -17,16 +14,22 @@ const CHECK_DELAY_MS = 350;
 
 type Availability = ResponseOf<(typeof contracts)['auth.usernameAvailable']>;
 
-const REASONS: Record<string, string> = {
-  length: 'Use 3 to 30 characters.',
-  characters: USERNAME_HINT,
-  reserved: 'That name is reserved.',
-  taken: 'Someone already has that one, or one that reads the same.',
-  held: 'Someone let that one go recently. It is held for them for 90 days.',
+type Translate = (key: MessageKey, vars?: Vars) => string;
+
+/** Why a name cannot be had; the characters one says the rule, as USERNAME_HINT does. */
+const REASONS: Record<string, MessageKey> = {
+  length: 'username.length',
+  characters: 'username.hint',
+  reserved: 'username.reserved',
+  taken: 'username.taken',
+  held: 'username.held',
 };
+
+const reason = (t: Translate, key: string, otherwise: MessageKey) => t(REASONS[key] ?? otherwise);
 
 /** What to say under the field, from what is known so far. */
 function messageFor(
+  t: Translate,
   candidate: string,
   localProblem: string | null,
   current: string | undefined,
@@ -34,14 +37,14 @@ function messageFor(
   answer: Availability | undefined,
   failed: boolean,
 ): string {
-  if (!candidate) return 'This is how people mention you: @name.';
-  if (localProblem) return REASONS[localProblem] ?? USERNAME_HINT;
-  if (candidate === current) return 'This is your username.';
+  if (!candidate) return t('username.mention');
+  if (localProblem) return reason(t, localProblem, 'username.hint');
+  if (candidate === current) return t('username.yours');
   // The check is a convenience; the server decides at submit either way.
-  if (failed && !waiting) return 'Couldn’t check just now. We’ll confirm when you save.';
-  if (waiting || !answer) return 'Checking…';
-  if (answer.available) return `@${candidate} is yours if you want it.`;
-  return REASONS[answer.reason ?? 'taken'] ?? 'Someone already has that one.';
+  if (failed && !waiting) return t('username.checkFailed');
+  if (waiting || !answer) return t('username.checking');
+  if (answer.available) return t('username.available', { name: candidate });
+  return reason(t, answer.reason ?? 'taken', 'username.takenShort');
 }
 
 /**
@@ -62,6 +65,7 @@ export function UsernameField({
   /** The name already held, which counts as available. */
   current?: string;
 }) {
+  const { t } = useT();
   const id = useId();
   const hintId = `${id}-hint`;
   const candidate = value.trim().toLowerCase();
@@ -77,13 +81,21 @@ export function UsernameField({
   });
 
   const waiting = settled !== candidate || check.isFetching;
-  const message = messageFor(candidate, localProblem, current, waiting, check.data, check.isError);
+  const message = messageFor(
+    t,
+    candidate,
+    localProblem,
+    current,
+    waiting,
+    check.data,
+    check.isError,
+  );
   const bad =
     Boolean(localProblem) || (candidate !== current && !waiting && check.data?.available === false);
 
   return (
     <label className="block" htmlFor={id}>
-      <span className="mb-1 block text-xs font-medium text-muted">Username</span>
+      <span className="mb-1 block text-xs font-medium text-muted">{t('username.label')}</span>
       <span className="flex items-center rounded-md border border-line bg-surface focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/60">
         <span aria-hidden="true" className="pl-3 text-sm text-faint">
           @

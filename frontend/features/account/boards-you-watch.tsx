@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
 import { BOARD_WATCHES_KEY } from '../../lib/watched-boards.ts';
 import { useBoardWatches } from '../board/use-watched-boards.ts';
@@ -14,6 +15,7 @@ import { useBoardWatches } from '../board/use-watched-boards.ts';
  */
 
 export function BoardsYouWatch() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const list = useBoardWatches();
   const stop = useMutation({
@@ -33,7 +35,7 @@ export function BoardsYouWatch() {
   if (list.isError) {
     return (
       <p role="alert" className="text-sm text-danger-soft">
-        The boards you watch could not be loaded. {(list.error as Error).message}
+        {t('watching.loadFailed', { reason: (list.error as Error).message })}
       </p>
     );
   }
@@ -41,11 +43,9 @@ export function BoardsYouWatch() {
 
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-medium text-content">Boards you watch</h3>
+      <h3 className="text-sm font-medium text-content">{t('watching.title')}</h3>
       {boards.length === 0 ? (
-        <p className="text-sm text-muted">
-          You watch no boards. Choose Watch on a board to hear of each new issue on it.
-        </p>
+        <p className="text-sm text-muted">{t('watching.none')}</p>
       ) : (
         <ul className="divide-y divide-line/60 overflow-hidden rounded-lg border border-line/70 bg-surface text-sm">
           {boards.map((board) => (
@@ -56,7 +56,7 @@ export function BoardsYouWatch() {
               >
                 {board.name}
                 <span className="ml-2 text-xs text-faint">
-                  {board.key} in {board.workspaceName}
+                  {t('watching.where', { key: board.key, workspace: board.workspaceName })}
                 </span>
               </Link>
               <button
@@ -65,10 +65,10 @@ export function BoardsYouWatch() {
                 onClick={() =>
                   stop.mutate({ workspaceId: board.workspaceId, projectId: board.projectId })
                 }
-                aria-label={`Stop watching ${board.name}`}
+                aria-label={t('watching.stopLabel', { board: board.name })}
                 className="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs text-muted hover:text-content disabled:opacity-50"
               >
-                Stop watching
+                {t('watching.stop')}
               </button>
             </li>
           ))}

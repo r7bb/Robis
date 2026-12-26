@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, type Me, type MyInvitation } from '../lib/api.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { RoleBadge } from './ui/primitives.tsx';
 
 /** Invitations arrive from other people, with no event to key off. */
@@ -22,6 +23,7 @@ const POLL_MS = 30_000;
  */
 export function MyInvitations({ me, focusAfter }: { me: Me | undefined; focusAfter: string }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const key = ['my-invitations'] as const;
   const [said, setSaid] = useState('');
 
@@ -40,8 +42,8 @@ export function MyInvitations({ me, focusAfter }: { me: Me | undefined; focusAft
     onSuccess: (_, { invitation, verb }) => {
       setSaid(
         verb === 'accept'
-          ? `Joined ${invitation.workspace.name}.`
-          : `Declined the invitation to ${invitation.workspace.name}.`,
+          ? t('myInvites.joined', { name: invitation.workspace.name })
+          : t('myInvites.declined', { name: invitation.workspace.name }),
       );
       document.getElementById(focusAfter)?.focus();
     },
@@ -70,29 +72,29 @@ export function MyInvitations({ me, focusAfter }: { me: Me | undefined; focusAft
 
       {invitations.isError && (
         <p role="alert" className="mt-6 text-sm text-danger-soft">
-          Invitations could not be loaded. {(invitations.error as Error).message}
+          {t('myInvites.loadFailed', { error: (invitations.error as Error).message })}
         </p>
       )}
 
       {pending.length > 0 && (
         <section aria-labelledby="my-invitations" className="mt-8">
           <h2 id="my-invitations" className="text-sm font-semibold text-content">
-            Invitations
+            {t('myInvites.title')}
           </h2>
 
           {!verified && (
             <p id="confirm-to-join" className="mt-2 text-sm text-muted">
-              Confirm your email address to join.{' '}
+              {t('myInvites.confirm')}{' '}
               <button
                 type="button"
                 onClick={() => resend.mutate()}
                 disabled={resend.isPending}
                 className="text-accent-soft underline underline-offset-4 transition-colors hover:text-content disabled:opacity-60"
               >
-                Send the link again
+                {t('myInvites.resend')}
               </button>
               <span role="status" className="ml-2 text-faint">
-                {resend.isSuccess ? 'Sent. Check your inbox.' : ''}
+                {resend.isSuccess ? t('myInvites.sent') : ''}
                 {resend.isError ? (resend.error as Error).message : ''}
               </span>
             </p>
@@ -107,19 +109,21 @@ export function MyInvitations({ me, focusAfter }: { me: Me | undefined; focusAft
                 <span className="text-sm text-content">
                   <span className="font-medium">{invitation.workspace.name}</span>
                   {invitation.invitedBy && (
-                    <span className="ml-2 text-xs text-faint">from @{invitation.invitedBy}</span>
+                    <span className="ml-2 text-xs text-faint">
+                      {t('myInvites.from', { username: invitation.invitedBy })}
+                    </span>
                   )}
                 </span>
                 <span className="flex items-center gap-2">
-                  <RoleBadge role={invitation.role} />
+                  <RoleBadge role={invitation.role} locale={locale} />
                   <button
                     type="button"
                     onClick={() => answer.mutate({ invitation, verb: 'decline' })}
                     disabled={answer.isPending}
-                    aria-label={`Decline the invitation to ${invitation.workspace.name}`}
+                    aria-label={t('myInvites.declineLabel', { name: invitation.workspace.name })}
                     className="rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
                   >
-                    Decline
+                    {t('myInvites.decline')}
                   </button>
                   <button
                     type="button"
@@ -131,10 +135,10 @@ export function MyInvitations({ me, focusAfter }: { me: Me | undefined; focusAft
                     // reachable, and says why it does nothing.
                     aria-disabled={!verified}
                     aria-describedby={verified ? undefined : 'confirm-to-join'}
-                    aria-label={`Join ${invitation.workspace.name}`}
+                    aria-label={t('myInvites.joinLabel', { name: invitation.workspace.name })}
                     className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                   >
-                    Join
+                    {t('myInvites.join')}
                   </button>
                 </span>
               </li>

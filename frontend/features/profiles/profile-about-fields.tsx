@@ -9,6 +9,7 @@ import {
   PROFILE_WEBSITE_MAX_LENGTH,
 } from '@robis/shared';
 import { useId, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { IntroBody } from './profile-about.tsx';
 import type { ProfileData } from './profile-model.ts';
 
@@ -44,6 +45,7 @@ const LABEL = 'mb-1 block text-xs font-medium text-muted';
 /** One line of the profile: a label, a field, a hint as its placeholder. */
 function Line({
   label,
+  name,
   value,
   max,
   placeholder,
@@ -53,6 +55,8 @@ function Line({
   onChange,
 }: {
   label: string;
+  /** The input's name, the same in every language. */
+  name: string;
   value: string;
   max: number;
   placeholder: string;
@@ -69,7 +73,7 @@ function Line({
       </label>
       <input
         id={id}
-        name={label.toLowerCase()}
+        name={name}
         autoComplete={autoComplete}
         inputMode={inputMode}
         spellCheck={inputMode === 'url' ? false : undefined}
@@ -97,6 +101,7 @@ export function AboutFields({
   /** The field style the rest of the editor uses. */
   field: string;
 }) {
+  const { t } = useT();
   const introId = useId();
   // The intro as it will read, before it is saved, as GitHub previews a README.
   const [previewing, setPreviewing] = useState(false);
@@ -107,56 +112,62 @@ export function AboutFields({
   return (
     <div className="space-y-4">
       <Line
-        label="Bio"
+        label={t('profile.bio')}
+        name="bio"
         value={about.bio}
         max={PROFILE_BIO_MAX_LENGTH}
-        placeholder="A line about you…"
+        placeholder={t('profile.bioPlaceholder')}
         autoComplete="off"
         field={field}
         onChange={set('bio')}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Line
-          label="Pronouns"
+          label={t('profile.pronouns')}
+          name="pronouns"
           value={about.pronouns}
           max={PROFILE_PRONOUNS_MAX_LENGTH}
-          placeholder="she/her, they/them…"
+          placeholder={t('profile.pronounsPlaceholder')}
           autoComplete="off"
           field={field}
           onChange={set('pronouns')}
         />
         <Line
-          label="Work"
+          label={t('profile.work')}
+          name="work"
           value={about.company}
           max={PROFILE_PLACE_MAX_LENGTH}
-          placeholder="Where you work…"
+          placeholder={t('profile.workPlaceholder')}
           autoComplete="organization"
           field={field}
           onChange={set('company')}
         />
         <Line
-          label="School"
+          label={t('profile.school')}
+          name="school"
           value={about.school}
           max={PROFILE_PLACE_MAX_LENGTH}
-          placeholder="Where you study or studied…"
+          placeholder={t('profile.schoolPlaceholder')}
           autoComplete="off"
           field={field}
           onChange={set('school')}
         />
         <Line
-          label="Location"
+          label={t('profile.location')}
+          name="location"
           value={about.location}
           max={PROFILE_PLACE_MAX_LENGTH}
-          placeholder="Your city, or remote…"
+          placeholder={t('profile.locationPlaceholder')}
           autoComplete="off"
           field={field}
           onChange={set('location')}
         />
         <Line
-          label="Website"
+          label={t('profile.website')}
+          name="website"
           value={about.website}
           max={PROFILE_WEBSITE_MAX_LENGTH}
-          placeholder="example.com…"
+          placeholder={t('profile.websitePlaceholder')}
           autoComplete="url"
           inputMode="url"
           field={field}
@@ -164,14 +175,14 @@ export function AboutFields({
         />
       </div>
       <fieldset>
-        <legend className={LABEL}>Links</legend>
+        <legend className={LABEL}>{t('profile.links')}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {about.links.map((link, at) => (
             <input
               // biome-ignore lint/suspicious/noArrayIndexKey: four fixed boxes, in place
               key={at}
               name={`link-${at + 1}`}
-              aria-label={`Link ${at + 1}`}
+              aria-label={t('profile.linkN', { n: at + 1 })}
               autoComplete="url"
               inputMode="url"
               spellCheck={false}
@@ -179,7 +190,11 @@ export function AboutFields({
               value={link}
               maxLength={PROFILE_WEBSITE_MAX_LENGTH}
               placeholder={
-                at === 0 ? 'github.com/you…' : at === 1 ? 'linkedin.com/in/you…' : 'Another link…'
+                at === 0
+                  ? t('profile.linkGithub')
+                  : at === 1
+                    ? t('profile.linkLinkedin')
+                    : t('profile.linkOther')
               }
               onChange={(event) => setLink(at)(event.target.value)}
             />
@@ -189,7 +204,7 @@ export function AboutFields({
       <div>
         <div className="mb-1 flex items-center justify-between gap-2">
           <label htmlFor={introId} className="block text-xs font-medium text-muted">
-            Intro
+            {t('profile.intro')}
           </label>
           <WriteOrPreview previewing={previewing} onChange={setPreviewing} />
         </div>
@@ -198,7 +213,7 @@ export function AboutFields({
             <IntroBody text={about.intro} />
           ) : (
             <p className="rounded-md border border-line px-3 py-6 text-center text-sm text-faint">
-              Nothing to preview yet.
+              {t('profile.nothingToPreview')}
             </p>
           )
         ) : (
@@ -209,16 +224,11 @@ export function AboutFields({
             className={`${field} min-h-32 resize-y`}
             value={about.intro}
             maxLength={PROFILE_INTRO_MAX_LENGTH}
-            placeholder={
-              '# Hi, I am…\n\nWhat you do, what you like working on, how to reach you.\n- one thing\n- another'
-            }
+            placeholder={t('profile.introPlaceholder')}
             onChange={(event) => set('intro')(event.target.value)}
           />
         )}
-        <p className="mt-1 text-xs text-faint">
-          Like a README: # for a heading, - for a list, a blank line between paragraphs. Web
-          addresses become links.
-        </p>
+        <p className="mt-1 text-xs text-faint">{t('profile.introHint')}</p>
       </div>
     </div>
   );
@@ -232,6 +242,7 @@ function WriteOrPreview({
   previewing: boolean;
   onChange: (previewing: boolean) => void;
 }) {
+  const { t } = useT();
   const button = (on: boolean) =>
     `rounded px-2 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
       on ? 'bg-raised text-content shadow-card' : 'text-muted hover:text-content'
@@ -244,7 +255,7 @@ function WriteOrPreview({
         className={button(!previewing)}
         onClick={() => onChange(false)}
       >
-        Write
+        {t('profile.write')}
       </button>
       <button
         type="button"
@@ -252,7 +263,7 @@ function WriteOrPreview({
         className={button(previewing)}
         onClick={() => onChange(true)}
       >
-        Preview
+        {t('profile.preview')}
       </button>
     </span>
   );

@@ -3,9 +3,11 @@
 import { contracts, type InviteRequest } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ago } from '../../lib/time.ts';
 
 const KEY = ['invite-requests'] as const;
+/** In English: the mail goes to someone whose language is not known. */
 const SUBJECT = 'Your invite code for Robis';
 
 /**
@@ -15,6 +17,7 @@ const SUBJECT = 'Your invite code for Robis';
  * a request off the list once it is answered or turned down.
  */
 export function InviteRequests() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const list = useQuery({
     queryKey: KEY,
@@ -34,15 +37,11 @@ export function InviteRequests() {
 
   return (
     <section id="invite-requests" className="mt-8 scroll-mt-6 sm:mt-10">
-      <h2 className="mb-2.5 text-sm font-semibold text-content">Invite requests</h2>
+      <h2 className="mb-2.5 text-sm font-semibold text-content">{t('inviteRequests.title')}</h2>
       <div className="rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5">
-        <p className="text-sm text-muted">
-          People who asked for a code on the sign-up page. Only the people who run this server see
-          this. The addresses are not confirmed, so anyone could have typed one: write only to
-          people you mean to invite. A request clears itself after 90 days.
-        </p>
+        <p className="text-sm text-muted">{t('inviteRequests.lead')}</p>
         {requests.length === 0 ? (
-          <p className="mt-3 text-sm text-faint">No one is waiting.</p>
+          <p className="mt-3 text-sm text-faint">{t('inviteRequests.none')}</p>
         ) : (
           <ul className="mt-3 divide-y divide-line/60">
             {requests.map((request) => (
@@ -57,7 +56,7 @@ export function InviteRequests() {
         )}
         {remove.isError && (
           <p role="alert" className="mt-2 text-sm text-danger-soft">
-            That request could not be removed. Try again.
+            {t('inviteRequests.removeFailed')}
           </p>
         )}
       </div>
@@ -74,6 +73,7 @@ function RequestRow({
   removing: boolean;
   onRemove: () => void;
 }) {
+  const { t } = useT();
   const mailto = `mailto:${encodeURIComponent(request.email)}?subject=${encodeURIComponent(SUBJECT)}`;
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2.5">
@@ -86,16 +86,16 @@ function RequestRow({
       </div>
       <div className="flex shrink-0 items-center gap-3 text-sm">
         <a href={mailto} className="text-content underline underline-offset-2">
-          Write back
+          {t('inviteRequests.writeBack')}
         </a>
         <button
           type="button"
           onClick={onRemove}
           disabled={removing}
-          aria-label={`Remove the request from ${request.email}`}
+          aria-label={t('inviteRequests.removeLabel', { email: request.email })}
           className="text-muted underline-offset-2 hover:text-content hover:underline disabled:opacity-50"
         >
-          {removing ? 'Removing…' : 'Remove'}
+          {removing ? t('inviteRequests.removing') : t('inviteRequests.remove')}
         </button>
       </div>
     </li>

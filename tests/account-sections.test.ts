@@ -21,7 +21,7 @@ const deleting = read('frontend/features/account/delete-account.tsx');
 /** The ids the full account page gives its sections (not the sandbox's). */
 function idsOnPage(): string[] {
   const full = page.slice(page.indexOf('function FullAccount'));
-  const ids = [...full.matchAll(/<Section title="[^"]+" id="([^"]+)"/g)].map((m) => m[1]!);
+  const ids = [...full.matchAll(/<Section id="([^"]+)"/g)].map((m) => m[1]!);
   return [...new Set(ids)];
 }
 
@@ -37,8 +37,9 @@ describe('the account sections', () => {
   test('every section of the page is listed', () => {
     const listed = new Set(ACCOUNT_SECTIONS.map((section) => section.id));
     expect(idsOnPage().filter((id) => !listed.has(id))).toEqual([]);
-    // No section of the page is left without an id to jump to.
-    expect(page.match(/<Section title="[^"]+">/g) ?? []).toEqual([]);
+    // No section of the page is left without an id to jump to (its title comes from it).
+    expect(page.match(/<Section(?![^>]*\bid=")[\s>][^>]*>/g) ?? []).toEqual([]);
+    expect(idsOnPage().length).toBeGreaterThan(10);
   });
 
   test('the page shows them in the order listed', () => {

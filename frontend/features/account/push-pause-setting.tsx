@@ -1,9 +1,18 @@
 'use client';
 
-import { contracts, PAUSE_CHOICES, PUSH_PAUSE_MAX_DAYS, pauseUntil } from '@robis/shared';
+import {
+  contracts,
+  PAUSE_CHOICES,
+  type PauseFor,
+  PUSH_PAUSE_MAX_DAYS,
+  pauseUntil,
+} from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { formatTagInUse } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { backMorning, shortDay } from '../../lib/time-off.ts';
 import { untilLine } from '../status/status-line.ts';
 import { TIME_OFF_KEY } from './time-off-setting.tsx';
@@ -11,6 +20,13 @@ import { TIME_OFF_KEY } from './time-off-setting.tsx';
 /** The pause's cache key, shared with the mark beside the bell. */
 export const PUSH_PAUSE_KEY = ['push-pause'] as const;
 const KEY = PUSH_PAUSE_KEY;
+
+/** Each pause offered, in words: the hours as a status clears after them. */
+const CHOICE_WORDS: Record<PauseFor, MessageKey> = {
+  '1h': 'myStatus.after.1h',
+  '4h': 'myStatus.after.4h',
+  morning: 'push.pause.morning',
+};
 
 const CHOICE =
   'rounded-md border border-line px-2.5 py-1 text-xs text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
@@ -20,6 +36,7 @@ const CHOICE =
  * until morning, ending by itself. The inbox fills as ever meanwhile.
  */
 export function PushPauseSetting() {
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: KEY, queryFn: () => call(contracts['pushPause.get']) });
   const timeOff = useQuery({
@@ -46,7 +63,7 @@ export function PushPauseSetting() {
       {until ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm text-content" role="status">
-            Pushes paused {untilLine(until, new Date())}
+            {t('push.paused', { until: untilLine(until, new Date(), formatTagInUse(), locale) })}
           </p>
           <button
             type="button"
@@ -54,12 +71,12 @@ export function PushPauseSetting() {
             disabled={resume.isPending}
             className={CHOICE}
           >
-            Resume now
+            {t('push.resume')}
           </button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-muted">Pause pushes for now:</p>
+          <p className="text-sm text-muted">{t('push.pauseFor')}</p>
           {PAUSE_CHOICES.map((choice) => (
             <button
               key={choice.value}
@@ -68,7 +85,7 @@ export function PushPauseSetting() {
               disabled={pause.isPending}
               className={CHOICE}
             >
-              {choice.label}
+              {t(CHOICE_WORDS[choice.value])}
             </button>
           ))}
           {back ? (
@@ -78,13 +95,15 @@ export function PushPauseSetting() {
               disabled={pause.isPending}
               className={CHOICE}
             >
-              Until I am back ({shortDay(back.day)})
+              {t('push.untilBack', { day: shortDay(back.day, locale) })}
             </button>
           ) : null}
         </div>
       )}
       {failed ? (
-        <p className="text-xs text-danger-soft">Not changed: {(failed as Error).message}</p>
+        <p className="text-xs text-danger-soft">
+          {t('push.notChanged', { reason: (failed as Error).message })}
+        </p>
       ) : null}
     </div>
   );

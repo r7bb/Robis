@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { directKeys } from './direct-model.ts';
 import { DirectRetention } from './direct-retention.tsx';
@@ -15,6 +16,7 @@ import { DirectRetention } from './direct-retention.tsx';
  * conversation reads it in the app, the owner included.
  */
 export function DirectPolicy({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const workspace = useQuery({
     ...workspaceQuery(workspaceId),
@@ -40,12 +42,10 @@ export function DirectPolicy({ workspaceId }: { workspaceId: string }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="direct-policy" className="text-sm font-medium text-content">
-            Direct messages
+            {t('nav.direct')}
           </h2>
           <p className="mt-1 max-w-[60ch] text-sm text-muted">
-            {enabled
-              ? 'On: members can write to one another privately. Only the people in a conversation read it here; admins and owners cannot, and it is left out of exports. Someone in it can report a message to the admins.'
-              : 'Off. Turn it on to let members write to one another privately. Admins and owners will not be able to read those conversations, so leave it off if your team needs every conversation on record.'}
+            {enabled ? t('policy.directOn') : t('policy.directOff')}
           </p>
         </div>
         <Switch
@@ -63,7 +63,7 @@ export function DirectPolicy({ workspaceId }: { workspaceId: string }) {
       <div aria-live="polite">
         {set.error ? (
           <p className="mt-3 text-sm text-danger-soft">
-            {set.error instanceof ApiError ? set.error.message : 'That did not change.'}
+            {set.error instanceof ApiError ? set.error.message : t('people.notChanged')}
           </p>
         ) : null}
       </div>

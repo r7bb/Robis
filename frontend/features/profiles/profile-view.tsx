@@ -7,6 +7,9 @@ import { useEffect, useState } from 'react';
 import { Avatar, orbStyle } from '../../components/ui/avatar.tsx';
 import { AgentBadge, ErrorState, RoleBadge } from '../../components/ui/primitives.tsx';
 import { BASE_URL, call } from '../../lib/api.ts';
+import { formatTagInUse } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
 import { channelHref, issueHref } from '../../lib/links.ts';
 import { localTimeLine } from '../../lib/local-time.ts';
 import { meQuery } from '../../lib/me-query.ts';
@@ -34,6 +37,7 @@ import { useEditKey } from './use-edit-key.ts';
  */
 
 export function ProfileView({ workspaceId, userId }: { workspaceId: string; userId: string }) {
+  const { t, locale } = useT();
   const profile = useQuery({
     queryKey: profileKey(workspaceId, userId),
     queryFn: () => call(contracts['profiles.get'], { params: { workspaceId, userId } }),
@@ -73,7 +77,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
               onClick={() => setEditing(true)}
               className="mb-1 rounded-md border border-line bg-raised px-3 py-1.5 text-sm font-medium text-content shadow-card transition-[border-color,transform] hover:border-muted/50 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Edit profile
+              {t('profile.edit')}
             </button>
           </div>
         ) : null}
@@ -98,21 +102,23 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
       </div>
 
       <header className="mt-3 px-4">
-        <NameLine person={person} />
+        <NameLine person={person} locale={locale} />
         <p className="mt-0.5 text-sm text-faint">
           @{person.username}
           {person.title ? <span className="text-muted"> · {person.title}</span> : null}
         </p>
-        <AboutLine person={person} />
+        <AboutLine person={person} locale={locale} />
         {person.status ? (
           <p className="mt-2 text-sm text-muted" data-status>
-            {statusLine(person.status, new Date())}
+            {statusLine(person.status, new Date(), formatTagInUse(), locale)}
           </p>
         ) : null}
-        {person.localTimeZone ? <LocalTime zone={person.localTimeZone} /> : null}
+        {person.localTimeZone ? <LocalTime zone={person.localTimeZone} locale={locale} /> : null}
         {person.workingOn ? (
           <p className="mt-3 inline-flex max-w-full items-baseline gap-2 rounded-full border border-line/70 bg-raised px-3 py-1 text-sm shadow-card">
-            <span className="shrink-0 text-xs font-medium text-faint">Working on</span>
+            <span className="shrink-0 text-xs font-medium text-faint">
+              {t('profile.workingOn')}
+            </span>
             <span className="min-w-0 break-words text-content">{person.workingOn}</span>
           </p>
         ) : null}
@@ -128,8 +134,10 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
         </div>
       ) : null}
 
-      <IntroCard person={person} />
-      {mine && !editing ? <IntroPrompt person={person} onEdit={() => setEditing(true)} /> : null}
+      <IntroCard person={person} locale={locale} />
+      {mine && !editing ? (
+        <IntroPrompt person={person} onEdit={() => setEditing(true)} locale={locale} />
+      ) : null}
       <HighlightsRow workspaceId={workspaceId} userId={userId} />
       <ActivityGrid workspaceId={workspaceId} userId={userId} onOpen={setOpenDay} />
       {openDay ? (
@@ -150,7 +158,7 @@ export function ProfileView({ workspaceId, userId }: { workspaceId: string; user
 }
 
 /** Their name, their pronouns when they gave them, and what they are here. */
-function NameLine({ person }: { person: ProfileData['profile'] }) {
+function NameLine({ person, locale }: { person: ProfileData['profile']; locale: Locale }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <h1 className="text-balance text-2xl font-semibold tracking-tight text-content">
@@ -158,7 +166,7 @@ function NameLine({ person }: { person: ProfileData['profile'] }) {
       </h1>
       {person.pronouns ? <span className="text-sm text-faint">{person.pronouns}</span> : null}
       {person.kind === 'agent' ? <AgentBadge /> : null}
-      <RoleBadge role={person.role.toLowerCase()} />
+      <RoleBadge role={person.role} locale={locale} />
     </div>
   );
 }
@@ -188,14 +196,15 @@ function Cover({ person }: { person: ProfileData['profile'] }) {
 }
 
 function Activity({ events, mine }: { events: ProfileData['activity']; mine: boolean }) {
+  const { t } = useT();
   return (
     <section aria-labelledby="profile-activity">
       <h2 id="profile-activity" className="text-sm font-semibold text-content">
-        Recent activity
+        {t('profile.recent')}
       </h2>
       {events.length === 0 ? (
         <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
-          {mine ? 'What you do here shows up here.' : 'Nothing here yet.'}
+          {mine ? t('profile.mineEmpty') : t('profile.empty')}
         </p>
       ) : (
         <ActivityList events={events} />
@@ -213,16 +222,15 @@ function Shared({
   images: ProfileData['shared'];
   mine: boolean;
 }) {
+  const { t } = useT();
   return (
     <section aria-labelledby="profile-shared">
       <h2 id="profile-shared" className="text-sm font-semibold text-content">
-        Shared
+        {t('profile.shared')}
       </h2>
       {images.length === 0 ? (
         <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
-          {mine
-            ? 'Images you add to issues or post in chat gather here. Paste a screenshot into either to start.'
-            : 'No images shared yet.'}
+          {mine ? t('profile.sharedMine') : t('profile.sharedNone')}
         </p>
       ) : (
         <ul className="mt-3 grid grid-cols-3 gap-2">
@@ -239,7 +247,9 @@ function Shared({
                 {/* biome-ignore lint/performance/noImgElement: members-only bytes with the session cookie */}
                 <img
                   src={`${BASE_URL}${image.url}`}
-                  alt={`${image.issueId ? 'Added to an issue' : 'Posted in chat'} ${ago(image.createdAt)}`}
+                  alt={t(image.issueId ? 'profile.imageIssue' : 'profile.imageChat', {
+                    when: ago(image.createdAt),
+                  })}
                   width={image.width}
                   height={image.height}
                   loading="lazy"
@@ -269,7 +279,7 @@ function ProfileSkeleton() {
 }
 
 /** What time it is for them, kept current while the page is open. */
-function LocalTime({ zone }: { zone: string }) {
+function LocalTime({ zone, locale }: { zone: string; locale: Locale }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const tick = setInterval(() => setNow(new Date()), MINUTE_MS);
@@ -278,7 +288,7 @@ function LocalTime({ zone }: { zone: string }) {
   return (
     <p className="mt-1 text-xs text-muted" title={zone}>
       <time dateTime={now.toISOString()} suppressHydrationWarning>
-        {localTimeLine(zone, now)}
+        {localTimeLine(zone, now, undefined, locale)}
       </time>
     </p>
   );

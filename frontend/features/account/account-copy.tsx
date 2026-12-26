@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { saveFile } from '../../lib/save-file.ts';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
 
@@ -18,10 +19,11 @@ const FIELD =
 const BUTTON =
   'rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition hover:bg-accent-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'That did not work. Try again.';
+const messageOf = (error: unknown, otherwise: string) =>
+  error instanceof ApiError ? error.message : otherwise;
 
 export function AccountCopy() {
+  const { t } = useT();
   const client = useQueryClient();
   const [password, setPassword] = useState('');
   const [saved, setSaved] = useState(false);
@@ -46,16 +48,10 @@ export function AccountCopy() {
 
   return (
     <div className="space-y-4">
-      <p className="max-w-prose text-sm text-muted">
-        One JSON file with the details Robis keeps on your account: your details and settings, the
-        workspaces you are in and your profile in each, where you are signed in, your tokens and
-        passkeys by name, your saved replies and your sign-in history. It never holds a password,
-        token or key. Your pictures, notifications, and the issues, comments and messages you wrote
-        are not in it: what you wrote belongs to its workspace, and an owner or admin can export it.
-      </p>
-      <form onSubmit={submit} className="space-y-3" aria-label="Download a copy of your account">
+      <p className="max-w-prose text-sm text-muted">{t('accountCopy.lead')}</p>
+      <form onSubmit={submit} className="space-y-3" aria-label={t('accountCopy.form')}>
         <label className="block max-w-sm text-xs text-faint">
-          Your password, to confirm
+          {t('delete.password')}
           <input
             className={`${FIELD} mt-1`}
             type="password"
@@ -66,16 +62,16 @@ export function AccountCopy() {
           />
         </label>
         <button type="submit" className={BUTTON} disabled={download.isPending || !password}>
-          {download.isPending ? 'Gathering…' : 'Download a copy'}
+          {download.isPending ? t('accountCopy.gathering') : t('accountCopy.download')}
         </button>
       </form>
       {download.error ? (
         <p role="alert" className="text-sm text-danger-soft">
-          {messageOf(download.error)}
+          {messageOf(download.error, t('accountCopy.failed'))}
         </p>
       ) : null}
       <p role="status" className={saved ? 'text-sm text-muted' : 'sr-only'}>
-        {saved ? 'Saved to your downloads. Keep it somewhere private.' : ''}
+        {saved ? t('accountCopy.saved') : ''}
       </p>
     </div>
   );

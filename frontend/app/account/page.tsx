@@ -28,8 +28,12 @@ import { WeeklySummarySetting } from '../../features/account/weekly-summary.tsx'
 import { SavedRepliesSetting } from '../../features/replies/saved-replies-setting.tsx';
 import { StatusSetting } from '../../features/status/status-setting.tsx';
 import { AvatarPicker } from '../../features/welcome/avatar-picker.tsx';
+import { sectionTitleKey } from '../../lib/account-sections.ts';
 import { ApiError, call, type Me } from '../../lib/api.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import type { Vars } from '../../lib/i18n/translate.ts';
 import { meQuery } from '../../lib/me-query.ts';
 import { lastTheme, useApplyTheme } from '../../lib/theme.ts';
 
@@ -48,6 +52,7 @@ import { lastTheme, useApplyTheme } from '../../lib/theme.ts';
 export default function AccountPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useT();
 
   useApplyTheme(lastTheme());
 
@@ -70,15 +75,17 @@ export default function AccountPage() {
           href="/workspaces"
           className="rounded transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Workspaces
+          {t('account.workspaces')}
         </Link>
         <span aria-hidden="true" className="mx-2 text-line">
           /
         </span>
-        <span className="text-muted">Account</span>
+        <span className="text-muted">{t('account.title')}</span>
       </nav>
 
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-content">Account</h1>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-content">
+        {t('account.title')}
+      </h1>
 
       {me.data.user.sandboxUntil ? (
         <SandboxAccount user={me.data.user} />
@@ -95,29 +102,27 @@ export default function AccountPage() {
  * offered only to be refused.
  */
 function SandboxAccount({ user }: { user: Me['user'] }) {
+  const { t } = useT();
   return (
     <>
-      <p className="mt-4 max-w-prose text-sm text-muted">
-        This is a sandbox for trying Robis. Its name, sign-in and most settings need an account of
-        your own; the rest is here to try.
-      </p>
-      <Section title="Profile picture" id="picture">
+      <p className="mt-4 max-w-prose text-sm text-muted">{t('account.sandboxLead')}</p>
+      <Section id="picture">
         <div className="max-w-md">
           <AvatarPicker user={user} align="start" patternsOnly />
         </div>
       </Section>
-      <Section title="Local time" id="local-time">
+      <Section id="local-time">
         <LocalTimeSetting />
       </Section>
-      <Section title="Language" id="language">
+      <Section id="language">
         <LanguagePicker />
       </Section>
       {/* Kept on the device, not the account, so a visitor on a phone can set it too. */}
-      <Section title="Phone tabs" id="phone-tabs">
+      <Section id="phone-tabs">
         <TabOrderSetting />
       </Section>
       {/* Seen only in the sandbox's own workspace, so it is here to try. */}
-      <Section title="Time off" id="time-off">
+      <Section id="time-off">
         <TimeOffSetting />
       </Section>
     </>
@@ -131,62 +136,62 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
     <>
       <JumpToSetting />
       <ProfileSection user={user} onSaved={onSaved} />
-      <Section title="Profile picture" id="picture">
+      <Section id="picture">
         <div className="max-w-md">
           <AvatarPicker user={user} align="start" />
         </div>
       </Section>
-      <Section title="Status" id="status">
+      <Section id="status">
         <StatusSetting />
       </Section>
-      <Section title="Saved replies" id="saved-replies">
+      <Section id="saved-replies">
         <SavedRepliesSetting />
       </Section>
-      <Section title="Local time" id="local-time">
+      <Section id="local-time">
         <LocalTimeSetting />
       </Section>
-      <Section title="Language" id="language">
+      <Section id="language">
         <LanguagePicker />
       </Section>
-      <Section title="Phone tabs" id="phone-tabs">
+      <Section id="phone-tabs">
         <TabOrderSetting />
       </Section>
-      <Section title="Time off" id="time-off">
+      <Section id="time-off">
         <TimeOffSetting />
       </Section>
       <PasswordSection />
-      <Section title="Two-factor sign-in" id="two-factor">
+      <Section id="two-factor">
         <TwoFactorSettings />
       </Section>
-      <Section title="Passkeys" id="passkeys">
+      <Section id="passkeys">
         <PasskeySettings />
       </Section>
       <SessionsSection />
-      <Section title="API tokens" id="tokens">
+      <Section id="tokens">
         <ApiTokens />
       </Section>
-      <Section title="Sign-in history" id="history">
+      <Section id="history">
         <AccountActivity />
       </Section>
-      <Section title="Notifications" id="notifications">
+      <Section id="notifications">
         <div className="space-y-6">
           <NotificationSettings />
           <BoardsYouWatch />
         </div>
       </Section>
-      <Section title="Quiet hours" id="quiet-hours">
+      <Section id="quiet-hours">
         <div className="space-y-4">
           <PushPauseSetting />
           <QuietHoursSetting />
         </div>
       </Section>
-      <Section title="Weekly summary" id="weekly-summary">
+      <Section id="weekly-summary">
         <WeeklySummarySetting />
       </Section>
-      <Section title="Calendar feed" id="calendar">
+      <Section id="calendar">
         <CalendarFeed />
       </Section>
-      <Section title="A copy of your account" id="copy">
+      <Section id="copy">
         <AccountCopy />
       </Section>
       <InviteRequests />
@@ -196,6 +201,7 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
 }
 
 function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => void }) {
+  const { t } = useT();
   const [name, setName] = useState(user.name);
   const [username, setUsername] = useState(user.username);
   const [saved, setSaved] = useState(false);
@@ -220,7 +226,7 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
     name.trim() === '' || (name.trim() === user.name && nextUsername === user.username);
 
   return (
-    <Section title="Profile" id="profile">
+    <Section id="profile">
       <div className="mb-4">
         <EmailField
           email={user.email}
@@ -236,7 +242,7 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
         }}
         className="space-y-4"
       >
-        <Labelled label="Display name">
+        <Labelled label={t('account.displayName')}>
           {(id) => (
             <input
               id={id}
@@ -262,9 +268,9 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
 
         <Row>
           <button type="submit" disabled={unchanged || save.isPending} className={PRIMARY}>
-            Save
+            {t('account.save')}
           </button>
-          {saved && !save.isPending && <Note>Saved.</Note>}
+          {saved && !save.isPending && <Note>{t('account.saved')}</Note>}
           <Failure error={save.error} />
         </Row>
       </form>
@@ -280,6 +286,7 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
  * consequences of ignoring it.
  */
 function VerificationStatus({ verified }: { verified: boolean }) {
+  const { t } = useT();
   const [sent, setSent] = useState(false);
 
   const resend = useMutation({
@@ -288,15 +295,15 @@ function VerificationStatus({ verified }: { verified: boolean }) {
   });
 
   if (verified) {
-    return <p className="mt-2 text-xs text-muted">This address is verified.</p>;
+    return <p className="mt-2 text-xs text-muted">{t('account.verified')}</p>;
   }
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      <p className="text-xs text-faint">Not verified yet.</p>
+      <p className="text-xs text-faint">{t('account.notVerified')}</p>
 
       {sent ? (
-        <span className="text-xs text-muted">Link sent. Check your email.</span>
+        <span className="text-xs text-muted">{t('account.linkSent')}</span>
       ) : (
         <button
           type="button"
@@ -304,7 +311,7 @@ function VerificationStatus({ verified }: { verified: boolean }) {
           disabled={resend.isPending}
           className="rounded text-xs text-accent-soft underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
-          {resend.isPending ? 'Sending…' : 'Send a verification link'}
+          {resend.isPending ? t('account.sending') : t('account.sendLink')}
         </button>
       )}
 
@@ -314,6 +321,7 @@ function VerificationStatus({ verified }: { verified: boolean }) {
 }
 
 function PasswordSection() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -340,7 +348,7 @@ function PasswordSection() {
   const ready = current.length > 0 && next.length >= 12 && next === confirm;
 
   return (
-    <Section title="Password" id="password">
+    <Section id="password">
       <form
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
@@ -348,7 +356,7 @@ function PasswordSection() {
         }}
         className="space-y-4"
       >
-        <Labelled label="Current password">
+        <Labelled label={t('account.currentPassword')}>
           {(id) => (
             <PasswordInput
               id={id}
@@ -359,16 +367,16 @@ function PasswordSection() {
           )}
         </Labelled>
 
-        <Labelled label="New password">
+        <Labelled label={t('account.newPassword')}>
           {(id) => (
             <>
               <PasswordInput id={id} value={next} onChange={setNext} autoComplete="new-password" />
-              <p className="mt-1 text-xs text-faint">At least 12 characters.</p>
+              <p className="mt-1 text-xs text-faint">{t('pwStep.hint', { count: '12' })}</p>
             </>
           )}
         </Labelled>
 
-        <Labelled label="Confirm new password">
+        <Labelled label={t('account.confirmPassword')}>
           {(id) => (
             <>
               <PasswordInput
@@ -377,18 +385,16 @@ function PasswordSection() {
                 onChange={setConfirm}
                 autoComplete="new-password"
               />
-              {mismatch && <p className="mt-1 text-xs text-danger-soft">Passwords do not match.</p>}
+              {mismatch && <p className="mt-1 text-xs text-danger-soft">{t('account.mismatch')}</p>}
             </>
           )}
         </Labelled>
 
         <Row>
           <button type="submit" disabled={!ready || change.isPending} className={PRIMARY}>
-            Change password
+            {t('account.changePassword')}
           </button>
-          {done && !change.isPending && (
-            <Note>Password changed. Every other session was signed out.</Note>
-          )}
+          {done && !change.isPending && <Note>{t('account.passwordChanged')}</Note>}
           <Failure error={change.error} />
         </Row>
       </form>
@@ -397,6 +403,7 @@ function PasswordSection() {
 }
 
 function SessionsSection() {
+  const { t, plural } = useT();
   const queryClient = useQueryClient();
 
   const sessions = useQuery({
@@ -429,37 +436,37 @@ function SessionsSection() {
   const others = rows.filter((row) => !row.current).length;
 
   return (
-    <Section title="Active sessions" id="sessions">
-      <p className="mb-3 text-sm text-faint">
-        Every browser signed in to this account. Sessions are held server-side, so signing one out
-        takes effect immediately rather than waiting for a token to expire.
-      </p>
+    <Section id="sessions">
+      <p className="mb-3 text-sm text-faint">{t('account.sessionsLead')}</p>
 
       <ul className="divide-y divide-line/60 rounded-lg border border-line/70 bg-surface">
         {rows.map((session) => (
           <li key={session.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
             <span className="min-w-0">
               <span className="block truncate text-sm text-content">
-                {describeAgent(session.userAgent)}
+                {describeAgent(session.userAgent, t)}
               </span>
               <span className="text-xs tabular-nums text-faint">
-                Last used {formatDateTime(session.lastUsedAt)}
+                {t('account.lastUsed', { when: formatDateTime(session.lastUsedAt) })}
               </span>
             </span>
 
             {session.current ? (
               <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent-soft">
-                This device
+                {t('account.thisDevice')}
               </span>
             ) : (
               <button
                 type="button"
                 disabled={endOne.isPending}
                 onClick={() => endOne.mutate(session.id)}
-                aria-label={`Sign out ${describeAgent(session.userAgent)}, last used ${formatDateTime(session.lastUsedAt)}`}
+                aria-label={t('account.signOutLabel', {
+                  device: describeAgent(session.userAgent, t),
+                  when: formatDateTime(session.lastUsedAt),
+                })}
                 className="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-danger hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
               >
-                Sign out
+                {t('account.signOut')}
               </button>
             )}
           </li>
@@ -474,8 +481,8 @@ function SessionsSection() {
           className="rounded-md border border-line bg-surface px-4 py-2 text-sm text-muted transition-colors hover:border-danger hover:text-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 disabled:hover:border-line disabled:hover:text-muted"
         >
           {others === 0
-            ? 'No other sessions'
-            : `Sign out ${others} other ${others === 1 ? 'session' : 'sessions'}`}
+            ? t('account.noOthers')
+            : plural('account.signOutOthers', others, { count: String(others) })}
         </button>
         <Failure error={revoke.error ?? endOne.error} />
       </Row>
@@ -490,8 +497,8 @@ function SessionsSection() {
  * only question being answered here is "is that row me or not", which a family
  * name answers well enough.
  */
-function describeAgent(agent: string | null): string {
-  if (!agent) return 'Unknown device';
+function describeAgent(agent: string | null, t: Translate): string {
+  if (!agent) return t('account.unknownDevice');
 
   // Ordered, because these strings overlap by design: every Chrome agent also
   // claims Safari, and every Edge agent also claims Chrome. First match wins.
@@ -504,7 +511,7 @@ function describeAgent(agent: string | null): string {
       [/chrome|crios/i, 'Chrome'],
       [/firefox|fxios/i, 'Firefox'],
       [/safari/i, 'Safari'],
-    ]) ?? 'Browser';
+    ]) ?? t('account.browser');
 
   const platform = match([
     [/iphone|ipad/i, 'iOS'],
@@ -514,19 +521,22 @@ function describeAgent(agent: string | null): string {
     [/linux/i, 'Linux'],
   ]);
 
-  return platform ? `${browser} on ${platform}` : browser;
+  return platform ? t('account.browserOn', { browser, platform }) : browser;
 }
 
+type Translate = (key: MessageKey, vars?: Vars) => string;
+
+/** A section of the page, titled from the Jump to list's name for its id. */
 function Section({
-  title,
   id,
   children,
 }: {
-  title: string;
-  /** For a link straight to it, as the two-factor ones are. */
-  id?: string;
+  /** For a link straight to it, as the two-factor ones are; also names its title. */
+  id: string;
   children: React.ReactNode;
 }) {
+  const { t } = useT();
+  const title = t(sectionTitleKey(id));
   return (
     // A calm group: its name above, the settings on one raised panel.
     <section id={id} className="mt-8 scroll-mt-6 sm:mt-10">
@@ -574,13 +584,12 @@ function Note({ children }: { children: React.ReactNode }) {
 }
 
 function Failure({ error }: { error: unknown }) {
+  const { t } = useT();
   if (!error) return null;
 
   return (
     <span role="alert" className="text-sm text-danger-soft">
-      {error instanceof ApiError || error instanceof Error
-        ? error.message
-        : 'Robis could not finish that. Try again.'}
+      {error instanceof ApiError || error instanceof Error ? error.message : t('account.failed')}
     </span>
   );
 }

@@ -4,6 +4,8 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
+import { formatTagInUse } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { untilLine } from '../status/status-line.ts';
 import { PUSH_PAUSE_KEY } from './push-pause-setting.tsx';
 
@@ -16,6 +18,7 @@ const RECHECK_MS = 5 * 60 * 1000;
  * Nothing at all while they are not.
  */
 export function PushPausedMark() {
+  const { t, locale } = useT();
   const pause = useQuery({
     queryKey: PUSH_PAUSE_KEY,
     queryFn: () => call(contracts['pushPause.get']),
@@ -25,15 +28,15 @@ export function PushPausedMark() {
   const until = pause.data?.pausedUntil ?? null;
   if (!until || new Date(until).getTime() <= Date.now()) return null;
   // Named from its own word first, so what is seen and what is read agree.
-  const said = `Paused ${untilLine(until, new Date())}`;
+  const when = untilLine(until, new Date(), formatTagInUse(), locale);
   return (
     <Link
       href="/account#quiet-hours"
-      title={`Pushes paused ${untilLine(until, new Date())}`}
-      aria-label={`${said}. Change it`}
+      title={t('push.paused', { until: when })}
+      aria-label={t('push.pausedChange', { until: when })}
       className="hidden rounded-md px-1.5 py-1 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:inline-block"
     >
-      Paused
+      {t('push.pausedShort')}
     </Link>
   );
 }

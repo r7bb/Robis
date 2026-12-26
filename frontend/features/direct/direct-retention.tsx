@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { periodLabel } from './direct-model.ts';
 
 /** The periods an owner picks from; a period set some other way is shown as well. */
@@ -23,6 +24,7 @@ export function DirectRetention({
   disabled: boolean;
 }) {
   const id = useId();
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const set = useMutation({
     mutationFn: (next: number | null) =>
@@ -41,7 +43,7 @@ export function DirectRetention({
     <div className="mt-4 border-t border-line pt-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <label htmlFor={id} className="text-sm text-content">
-          Keep direct messages
+          {t('policy.keepLabel')}
         </label>
         <select
           id={id}
@@ -50,23 +52,23 @@ export function DirectRetention({
           onChange={(event) => set.mutate(event.target.value ? Number(event.target.value) : null)}
           className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content disabled:opacity-60 sm:w-56"
         >
-          <option value="">Until their authors delete them</option>
+          <option value="">{t('policy.keepForever')}</option>
           {periods.map((period) => (
             <option key={period} value={period}>
-              For {periodLabel(period)}
+              {t('policy.keepFor', { period: periodLabel(period, locale) })}
             </option>
           ))}
         </select>
       </div>
       <p className="mt-1.5 max-w-[60ch] text-xs text-faint">
         {days === null
-          ? 'Nothing is deleted on a schedule. People can still delete their own messages.'
-          : `Messages older than ${periodLabel(days)} are deleted within the hour, pictures included. Deleted messages cannot be brought back.`}
+          ? t('policy.keepNone')
+          : t('policy.keepOlder', { period: periodLabel(days, locale) })}
       </p>
       <div aria-live="polite">
         {set.error ? (
           <p className="mt-2 text-sm text-danger-soft">
-            {set.error instanceof ApiError ? set.error.message : 'That did not change.'}
+            {set.error instanceof ApiError ? set.error.message : t('people.notChanged')}
           </p>
         ) : null}
       </div>

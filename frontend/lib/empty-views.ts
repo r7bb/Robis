@@ -83,7 +83,7 @@ export const EMPTY_VIEWS: Record<EmptyViewKey, EmptyViewCopy> = {
   agents: {
     title: 'No agents yet',
     body: 'An agent is a member that works through the API with its own token, and every change it makes is recorded.',
-    action: { label: 'Add an agent', focus: 'input[aria-label="Agent name"]' },
+    action: { label: 'Add an agent', focus: 'input[data-agent-name]' },
   },
   rules: {
     title: 'No rules yet',

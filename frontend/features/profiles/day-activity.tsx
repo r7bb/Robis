@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { dayName } from './activity-grid-model.ts';
 import { ActivityList } from './activity-list.tsx';
 
@@ -22,6 +23,7 @@ export function DayActivity({
   day: string;
   onClose: () => void;
 }) {
+  const { t, locale } = useT();
   const tz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const shown = useQuery({
     queryKey: ['activity-on', workspaceId, userId, day, tz],
@@ -37,25 +39,25 @@ export function DayActivity({
     <section aria-labelledby="profile-day" className="mt-4 px-4" data-day-activity={day}>
       <div className="flex items-baseline justify-between gap-3">
         <h3 id="profile-day" className="text-sm font-semibold text-content">
-          On {dayName(day)}
+          {t('profile.dayHeading', { day: dayName(day, locale) })}
         </h3>
         <button
           type="button"
           onClick={onClose}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Close
+          {t('profile.close')}
         </button>
       </div>
       {shown.isPending ? (
-        <p className="mt-3 text-sm text-faint">Loading…</p>
+        <p className="mt-3 text-sm text-faint">{t('profile.loading')}</p>
       ) : shown.isError ? (
         <p role="alert" className="mt-3 text-sm text-danger-soft">
-          That day could not be loaded. Try again.
+          {t('profile.dayFailed')}
         </p>
       ) : events.length === 0 ? (
         <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-5 text-center text-sm text-faint shadow-card">
-          Nothing you can see on that day.
+          {t('profile.dayEmpty')}
         </p>
       ) : (
         <ActivityList events={events} />

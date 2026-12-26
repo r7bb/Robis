@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
 import { QrCode } from './qr-code.tsx';
 
@@ -22,21 +23,19 @@ const BUTTON =
 const QUIET_BUTTON =
   'rounded-md border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'That did not work. Try again.';
+const messageOf = (error: unknown, t: ReturnType<typeof useT>['t']) =>
+  error instanceof ApiError ? error.message : t('twoFactor.failed');
 
 /** The secret in groups of four, for typing into an app by hand. */
 const grouped = (secret: string) => secret.match(/.{1,4}/g)?.join(' ') ?? secret;
 
 /** Codes shown once, with a way to copy them and a nudge to keep them. */
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
+  const { t } = useT();
   const [copied, setCopied] = useState(false);
   return (
     <div className="space-y-3">
-      <p className="text-sm text-content">
-        Keep these recovery codes somewhere safe, apart from your phone. Each signs you in once if
-        the phone is lost. They are shown only now.
-      </p>
+      <p className="text-sm text-content">{t('twoFactor.keepCodes')}</p>
       <ol className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-md border border-line bg-surface p-3 font-mono text-sm text-content sm:grid-cols-2">
         {codes.map((code) => (
           <li key={code}>{code}</li>
@@ -55,10 +54,10 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
             }
           }}
         >
-          {copied ? 'Copied' : 'Copy them'}
+          {copied ? t('twoFactor.copied') : t('twoFactor.copyThem')}
         </button>
         <button type="button" className={BUTTON} onClick={onDone}>
-          I have kept them
+          {t('twoFactor.keptThem')}
         </button>
       </div>
     </div>
@@ -67,6 +66,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 
 /** Step one: the password; step two: scan and type the first code. */
 function TurnOn({ onCodes }: { onCodes: (codes: string[]) => void }) {
+  const { t } = useT();
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const setup = useMutation({
@@ -87,7 +87,7 @@ function TurnOn({ onCodes }: { onCodes: (codes: string[]) => void }) {
         }}
       >
         <label className="block text-sm text-muted" htmlFor="tf-password">
-          Your password, to start
+          {t('twoFactor.passwordToStart')}
         </label>
         <div className="flex gap-2">
           <input
@@ -99,12 +99,12 @@ function TurnOn({ onCodes }: { onCodes: (codes: string[]) => void }) {
             className={FIELD}
           />
           <button type="submit" className={BUTTON} disabled={!password || setup.isPending}>
-            Continue
+            {t('twoFactor.continue')}
           </button>
         </div>
         {setup.error ? (
           <p role="alert" className="text-sm text-danger-soft">
-            {messageOf(setup.error)}
+            {messageOf(setup.error, t)}
           </p>
         ) : null}
       </form>
@@ -119,18 +119,15 @@ function TurnOn({ onCodes }: { onCodes: (codes: string[]) => void }) {
         enable.mutate();
       }}
     >
-      <QrCode text={setup.data.uri} label="QR code to scan with an authenticator app" />
+      <QrCode text={setup.data.uri} label={t('twoFactor.qrLabel')} />
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-sm text-content">
-          Scan this with an authenticator app (1Password, Google Authenticator, Authy and others),
-          then type the six-digit code it shows.
-        </p>
+        <p className="text-sm text-content">{t('twoFactor.scan')}</p>
         <p className="text-xs text-faint">
-          Cannot scan? Type this key instead:{' '}
+          {t('twoFactor.cannotScan')}{' '}
           <span className="select-all font-mono text-muted">{grouped(setup.data.secret)}</span>
         </p>
         <label className="sr-only" htmlFor="tf-first-code">
-          The code the app shows
+          {t('twoFactor.firstCode')}
         </label>
         <div className="flex gap-2">
           <input
@@ -143,12 +140,12 @@ function TurnOn({ onCodes }: { onCodes: (codes: string[]) => void }) {
             className={`${FIELD} max-w-40 font-mono tracking-widest`}
           />
           <button type="submit" className={BUTTON} disabled={!code || enable.isPending}>
-            Turn on
+            {t('twoFactor.turnOn')}
           </button>
         </div>
         {enable.error ? (
           <p role="alert" className="text-sm text-danger-soft">
-            {messageOf(enable.error)}
+            {messageOf(enable.error, t)}
           </p>
         ) : null}
       </div>
@@ -168,6 +165,7 @@ function Confirmed({
   onCodes: (codes: string[]) => void;
   onDone: () => void;
 }) {
+  const { t } = useT();
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const run = useMutation({
@@ -194,16 +192,16 @@ function Confirmed({
       <div className="grid gap-2 sm:grid-cols-2">
         <input
           type="password"
-          aria-label="Your password"
-          placeholder="Your password"
+          aria-label={t('twoFactor.password')}
+          placeholder={t('twoFactor.password')}
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           className={FIELD}
         />
         <input
-          aria-label="A code from the app, or a recovery code"
-          placeholder="Code from the app, or a recovery code"
+          aria-label={t('twoFactor.codeLabel')}
+          placeholder={t('twoFactor.codePlaceholder')}
           autoComplete="one-time-code"
           value={code}
           onChange={(event) => setCode(event.target.value)}
@@ -215,7 +213,7 @@ function Confirmed({
       </button>
       {run.error ? (
         <p role="alert" className="text-sm text-danger-soft">
-          {messageOf(run.error)}
+          {messageOf(run.error, t)}
         </p>
       ) : null}
     </form>
@@ -223,6 +221,7 @@ function Confirmed({
 }
 
 export function TwoFactorSettings() {
+  const { t, plural } = useT();
   const queryClient = useQueryClient();
   const state = useQuery({
     queryKey: STATE_KEY,
@@ -243,25 +242,18 @@ export function TwoFactorSettings() {
   if (!state.data) return null;
   if (codes) return <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />;
   if (!state.data.available) {
-    return (
-      <p className="text-sm text-muted">
-        Two-factor sign-in is not set up on this server yet, so it cannot be turned on here.
-      </p>
-    );
+    return <p className="text-sm text-muted">{t('twoFactor.unavailable')}</p>;
   }
 
   if (!state.data.enabled) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-muted">
-          Off. With it on, signing in asks for a code from an app on your phone as well as your
-          password, so a password someone else learns is not enough.
-        </p>
+        <p className="text-sm text-muted">{t('twoFactor.offLead')}</p>
         {open === 'on' ? (
           <TurnOn onCodes={showCodes} />
         ) : (
           <button type="button" className={BUTTON} onClick={() => setOpen('on')}>
-            Turn on two-factor sign-in
+            {t('twoFactor.turnOnFull')}
           </button>
         )}
       </div>
@@ -272,9 +264,9 @@ export function TwoFactorSettings() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-content">
-        On. Signing in asks for a code from your authenticator app.{' '}
+        {t('twoFactor.onLead')}{' '}
         <span className={left <= 2 ? 'text-danger-soft' : 'text-muted'}>
-          {left} {left === 1 ? 'recovery code' : 'recovery codes'} left.
+          {plural('twoFactor.codesLeft', left)}
         </span>
       </p>
       <div className="flex flex-wrap gap-2">
@@ -284,7 +276,7 @@ export function TwoFactorSettings() {
           className={QUIET_BUTTON}
           onClick={() => setOpen(open === 'codes' ? null : 'codes')}
         >
-          New recovery codes
+          {t('twoFactor.newCodes')}
         </button>
         <button
           type="button"
@@ -292,14 +284,24 @@ export function TwoFactorSettings() {
           className={QUIET_BUTTON}
           onClick={() => setOpen(open === 'off' ? null : 'off')}
         >
-          Turn off
+          {t('twoFactor.turnOff')}
         </button>
       </div>
       {open === 'codes' ? (
-        <Confirmed action="codes" label="Make new codes" onCodes={showCodes} onDone={refresh} />
+        <Confirmed
+          action="codes"
+          label={t('twoFactor.makeCodes')}
+          onCodes={showCodes}
+          onDone={refresh}
+        />
       ) : null}
       {open === 'off' ? (
-        <Confirmed action="off" label="Turn off two-factor" onCodes={showCodes} onDone={refresh} />
+        <Confirmed
+          action="off"
+          label={t('twoFactor.turnOffFull')}
+          onCodes={showCodes}
+          onDone={refresh}
+        />
       ) : null}
     </div>
   );

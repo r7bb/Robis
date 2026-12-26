@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 
 /**
@@ -13,6 +14,7 @@ import { workspaceQuery } from '../../lib/workspace-query.ts';
  * on, a member without it is shown the way to turn it on and nothing else.
  */
 export function TwoFactorPolicy({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const workspace = useQuery({
     ...workspaceQuery(workspaceId),
@@ -37,12 +39,10 @@ export function TwoFactorPolicy({ workspaceId }: { workspaceId: string }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="two-factor-policy" className="text-sm font-medium text-content">
-            Require two-factor sign-in
+            {t('policy.twoFactorTitle')}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            {required
-              ? 'On: everyone signs in with a code from an app as well as their password. Anyone without it is asked to turn it on before they can open this workspace.'
-              : 'Off. When on, everyone here must sign in with a code from an authenticator app as well as their password.'}
+            {required ? t('policy.twoFactorOn') : t('policy.twoFactorOff')}
           </p>
         </div>
         <Switch
@@ -55,10 +55,10 @@ export function TwoFactorPolicy({ workspaceId }: { workspaceId: string }) {
       <div aria-live="polite">
         {set.error ? (
           <p className="mt-3 text-sm text-danger-soft">
-            {set.error instanceof ApiError ? set.error.message : 'That did not change.'}{' '}
+            {set.error instanceof ApiError ? set.error.message : t('people.notChanged')}{' '}
             {needsOwnFirst ? (
               <Link href="/account#two-factor" className="underline underline-offset-2">
-                Your account page
+                {t('policy.yourAccount')}
               </Link>
             ) : null}
           </p>

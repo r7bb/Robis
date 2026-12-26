@@ -1,4 +1,6 @@
 import { can, type contracts, type ResponseOf, type Role } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translatePlural } from '../../lib/i18n/translate.ts';
 
 /** Direct messages as the API's contracts describe them (`shared/contracts/src/http/direct.ts`). */
 
@@ -61,9 +63,9 @@ export function flattenDirect(pages: readonly DirectPage[] | undefined): DirectM
 }
 
 /** A retention period in days, as an owner reads it: whole years as years. */
-export function periodLabel(days: number): string {
-  if (days % 365 === 0) return days === 365 ? '1 year' : `${days / 365} years`;
-  return days === 1 ? '1 day' : `${days} days`;
+export function periodLabel(days: number, locale: Locale = 'en'): string {
+  if (days % 365 === 0) return translatePlural(locale, 'policy.years', days / 365);
+  return translatePlural(locale, 'policy.days', days);
 }
 
 /**

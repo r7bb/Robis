@@ -5,6 +5,7 @@ import { browserSupportsWebAuthn, startRegistration } from '@simplewebauthn/brow
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
 import { PasskeyRow } from './passkey-row.tsx';
 
@@ -21,16 +22,17 @@ const FIELD =
 const BUTTON =
   'rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition hover:bg-accent-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
 
-function messageOf(error: unknown): string {
+function messageOf(error: unknown, t: ReturnType<typeof useT>['t']): string {
   // The browser's own prompt, closed or timed out: nothing went wrong here.
   if (error instanceof Error && error.name === 'NotAllowedError') {
-    return 'The passkey was not made. Try again when your device is ready.';
+    return t('passkeys.notMade');
   }
-  return error instanceof ApiError ? error.message : 'That did not work. Try again.';
+  return error instanceof ApiError ? error.message : t('passkeys.failed');
 }
 
 /** A name, the password (and a code, with two-factor on), then the device's own prompt. */
 function AddPasskey({ onAdded }: { onAdded: () => void }) {
+  const { t } = useT();
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -66,18 +68,20 @@ function AddPasskey({ onAdded }: { onAdded: () => void }) {
     <form onSubmit={onSubmit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted">Name it</span>
+          <span className="mb-1 block text-xs font-medium text-muted">{t('passkeys.nameIt')}</span>
           <input
             className={FIELD}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="My laptop"
+            placeholder={t('passkeys.namePlaceholder')}
             maxLength={60}
             required
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted">Your password</span>
+          <span className="mb-1 block text-xs font-medium text-muted">
+            {t('passkeys.password')}
+          </span>
           <input
             className={FIELD}
             type="password"
@@ -90,9 +94,7 @@ function AddPasskey({ onAdded }: { onAdded: () => void }) {
       </div>
       {needsCode ? (
         <label className="block sm:w-1/2">
-          <span className="mb-1 block text-xs font-medium text-muted">
-            Code from your authenticator app
-          </span>
+          <span className="mb-1 block text-xs font-medium text-muted">{t('passkeys.code')}</span>
           <input
             className={FIELD}
             value={code}
@@ -104,20 +106,21 @@ function AddPasskey({ onAdded }: { onAdded: () => void }) {
         </label>
       ) : null}
       <div aria-live="polite">
-        {add.error ? <p className="text-sm text-danger-soft">{messageOf(add.error)}</p> : null}
+        {add.error ? <p className="text-sm text-danger-soft">{messageOf(add.error, t)}</p> : null}
       </div>
       <button
         type="submit"
         className={BUTTON}
         disabled={!name.trim() || !password || (needsCode && !code.trim()) || add.isPending}
       >
-        {add.isPending ? 'Waiting for your device…' : 'Add a passkey'}
+        {add.isPending ? t('passkeys.waiting') : t('passkeys.add')}
       </button>
     </form>
   );
 }
 
 export function PasskeySettings() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const [supported, setSupported] = useState<boolean | null>(null);
   useEffect(() => setSupported(browserSupportsWebAuthn()), []);
@@ -135,11 +138,7 @@ export function PasskeySettings() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">
-        Sign in with your phone, laptop or a security key instead of a password: it checks your
-        fingerprint, face or PIN, so signing in with it needs no code after it, and a fake site
-        cannot use it.
-      </p>
+      <p className="text-sm text-muted">{t('passkeys.lead')}</p>
       {passkeys.length > 0 ? (
         <ul className="divide-y divide-line/60 rounded-lg border border-line/70 bg-surface">
           {passkeys.map((passkey) => (
@@ -153,15 +152,15 @@ export function PasskeySettings() {
           ))}
         </ul>
       ) : list.isSuccess ? (
-        <p className="text-sm text-faint">No passkeys yet.</p>
+        <p className="text-sm text-faint">{t('passkeys.none')}</p>
       ) : null}
       <div aria-live="polite">
         {remove.error ? (
-          <p className="text-sm text-danger-soft">{messageOf(remove.error)}</p>
+          <p className="text-sm text-danger-soft">{messageOf(remove.error, t)}</p>
         ) : null}
       </div>
       {supported === false ? (
-        <p className="text-sm text-muted">This browser cannot make passkeys.</p>
+        <p className="text-sm text-muted">{t('passkeys.unsupported')}</p>
       ) : supported ? (
         <AddPasskey onAdded={refresh} />
       ) : null}

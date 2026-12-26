@@ -57,7 +57,7 @@ export function WorkspaceTile({
   signals: TileSignals;
   onDelete: (password: string) => Promise<void>;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [pulse, setPulse] = useState(0);
   const { presence, state } = useRealtime(
     live ? workspace.id : null,
@@ -100,7 +100,7 @@ export function WorkspaceTile({
         </Link>
         <span className="flex shrink-0 items-center gap-1.5">
           {workspace.demo ? <DemoBadge /> : null}
-          <RoleBadge role={workspace.role} />
+          <RoleBadge role={workspace.role} locale={locale} />
         </span>
       </div>
 

@@ -5,16 +5,18 @@ import { useQuery } from '@tanstack/react-query';
 import { type CSSProperties, useMemo, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { PluralKey } from '../../lib/i18n/translate.ts';
 import {
   activityLevels,
   type Cell,
   dayName,
   type GridSpot,
+  monthName,
   stepSpot,
   yearGrid,
 } from './activity-grid-model.ts';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SHADES = [
   'bg-content/[0.07]',
   'bg-accent/30',
@@ -42,6 +44,7 @@ export function ActivityGrid({
   /** A day chosen (clicked, tapped, or Enter on it): its activity is shown below. */
   onOpen: (day: string) => void;
 }) {
+  const { t, plural, locale } = useT();
   const tz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const today = localToday();
   const year = useQuery({
@@ -59,16 +62,20 @@ export function ActivityGrid({
 
   const label =
     grid.total === 0
-      ? 'Nothing here in the last year yet.'
-      : `${grid.total} ${grid.total === 1 ? 'thing' : 'things'} in the last year${
-          grid.longestRun > 1 ? ` · longest run ${grid.longestRun} days` : ''
-        }${grid.currentRun > 1 ? ` · ${grid.currentRun} days running now` : ''}`;
+      ? t('profile.yearNothing')
+      : [
+          plural('profile.yearThings', grid.total, { count: String(grid.total) }),
+          grid.longestRun > 1 ? t('profile.longestRun', { count: grid.longestRun }) : null,
+          grid.currentRun > 1 ? t('profile.runningNow', { count: grid.currentRun }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
 
   return (
     <section aria-labelledby="profile-year" className="mt-8 px-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="profile-year" className="text-sm font-semibold text-content">
-          The last year
+          {t('profile.year')}
         </h2>
         <p className="text-xs tabular-nums text-muted">{year.isPending ? ' ' : label}</p>
       </div>
@@ -77,7 +84,9 @@ export function ActivityGrid({
         role="group"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: one stop in the Tab order, then the arrow keys read the days one at a time, each said aloud below
         tabIndex={0}
-        aria-label={`${year.isPending ? 'Loading the last year' : label}. Arrow keys move through the days, Enter shows one.`}
+        aria-label={t('profile.yearLabel', {
+          label: year.isPending ? t('profile.yearLoading') : label,
+        })}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && cell && !cell.future) {
             event.preventDefault();
@@ -105,7 +114,7 @@ export function ActivityGrid({
               className="h-3 overflow-visible whitespace-nowrap text-[9px] leading-3 text-faint"
               style={{ gridColumn: column + 1, gridRow: 1 }}
             >
-              {showMonth ? MONTHS[Number(first.day.slice(5, 7)) - 1] : ''}
+              {showMonth ? monthName(Number(first.day.slice(5, 7)), locale) : ''}
             </span>
           );
         })}
@@ -145,20 +154,22 @@ export function ActivityGrid({
         <p aria-live="polite" className="min-h-4 text-muted">
           {cell && !cell.future ? (
             <>
-              <span className="font-medium text-content">{countWords(cell.count)}</span> on{' '}
-              {dayName(cell.day)}
+              <span className="font-medium text-content">
+                {cell.count === 0 ? t('profile.dayNothing') : plural(DAY_THINGS, cell.count)}
+              </span>{' '}
+              {t('profile.onDay', { day: dayName(cell.day, locale) })}
               {cell.count > 0 ? (
                 <button
                   type="button"
                   onClick={() => onOpen(cell.day)}
                   className="ml-2 rounded text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                 >
-                  Show them
+                  {t('profile.showThem')}
                 </button>
               ) : null}
             </>
           ) : (
-            <span className="text-faint">Point at a day to see it.</span>
+            <span className="text-faint">{t('profile.pointAt')}</span>
           )}
         </p>
         <Legend />
@@ -167,11 +178,8 @@ export function ActivityGrid({
   );
 }
 
-/** "Nothing", "1 thing", "3 things": a day's count in words. */
-function countWords(count: number): string {
-  if (count === 0) return 'Nothing';
-  return `${count} ${count === 1 ? 'thing' : 'things'}`;
-}
+/** "1 thing", "3 things": a day's count in words ("Nothing" when none). */
+const DAY_THINGS: PluralKey = 'profile.dayThings';
 
 /** Where the keys start from: today. */
 function endOf(weeks: readonly Cell[][]): GridSpot {
@@ -180,13 +188,14 @@ function endOf(weeks: readonly Cell[][]): GridSpot {
 
 /** What the shades mean, lightest to darkest. */
 function Legend() {
+  const { t } = useT();
   return (
     <p aria-hidden="true" className="flex items-center gap-1 text-[10px] text-faint">
-      Less
+      {t('profile.less')}
       {SHADES.map((shade) => (
         <span key={shade} className={`h-2.5 w-2.5 rounded-[2px] ${shade}`} />
       ))}
-      More
+      {t('profile.more')}
     </p>
   );
 }

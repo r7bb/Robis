@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { formatDate } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
 import { reachLine, untilLine } from './token-reach.ts';
 import { TokenWorkspaces, useMyWorkspaces } from './token-workspaces.tsx';
@@ -29,20 +30,29 @@ const dateOf = (iso: string) => formatDate(iso);
 
 /** When a token stops; within the week, in days and in a colour that stands out. */
 function UntilLine({ expiresAt }: { expiresAt: string | null }) {
-  const until = untilLine(expiresAt, dateOf);
+  const { locale } = useT();
+  const until = untilLine(expiresAt, dateOf, undefined, locale);
   return until.soon ? <span className="text-amber-300">{until.text}</span> : until.text;
 }
 
+type T = ReturnType<typeof useT>;
+
 /** " in Engineering, Design", or nothing while that is not known yet. */
-const reachOf = (ids: readonly string[] | null, names: ReadonlyMap<string, string> | null) => {
-  const line = reachLine(ids, names);
-  return line ? ` in ${line}` : '';
+const reachOf = (
+  ids: readonly string[] | null,
+  names: ReadonlyMap<string, string> | null,
+  { t, locale }: T,
+) => {
+  const line = reachLine(ids, names, locale);
+  return line ? ` ${t('tokens.in', { where: line })}` : '';
 };
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'That did not work. Try again.';
+const messageOf = (error: unknown, { t }: T) =>
+  error instanceof ApiError ? error.message : t('tokens.failed');
 
 export function ApiTokens() {
+  const words = useT();
+  const { t, plural } = words;
   const client = useQueryClient();
   const tokens = useQuery({ queryKey: KEY, queryFn: () => call(contracts['tokens.list']) });
   const [name, setName] = useState('');
@@ -88,14 +98,15 @@ export function ApiTokens() {
   };
   const rows = tokens.data?.tokens ?? [];
   const error = make.error ?? revoke.error;
+  // One sentence for translating, with the header's place kept in it.
+  const lead = t('tokens.lead').split('{header}');
 
   return (
     <div className="space-y-4">
       <p className="max-w-prose text-sm text-muted">
-        A token lets a script use the API as you, in your workspaces or only the ones you choose,
-        with your role. Send it as <code className="font-mono text-xs">Authorization: Bearer</code>.
-        It can only read unless you let it write, and it can never change these settings. Changing
-        your password or signing out everywhere revokes every token.
+        {lead[0]}
+        <code className="font-mono text-xs">Authorization: Bearer</code>
+        {lead[1]}
       </p>
 
       {rows.length > 0 ? (
@@ -108,34 +119,36 @@ export function ApiTokens() {
               <span className="text-sm text-content">
                 {token.name}
                 <span className="ml-2 text-xs text-faint">
-                  {token.scopes.includes('write') ? 'Reads and writes' : 'Reads only'}
-                  {reachOf(token.workspaceIds, names)} ·{' '}
-                  {token.lastUsedAt ? `used ${dateOf(token.lastUsedAt)}` : 'never used'} ·{' '}
-                  <UntilLine expiresAt={token.expiresAt} />
+                  {token.scopes.includes('write') ? t('tokens.readsWrites') : t('tokens.readsOnly')}
+                  {reachOf(token.workspaceIds, names, words)} ·{' '}
+                  {token.lastUsedAt
+                    ? t('tokens.used', { date: dateOf(token.lastUsedAt) })
+                    : t('tokens.neverUsed')}{' '}
+                  · <UntilLine expiresAt={token.expiresAt} />
                 </span>
               </span>
               <button
                 type="button"
                 className={QUIET_BUTTON}
-                aria-label={`Revoke the token ${token.name}`}
+                aria-label={t('tokens.revokeLabel', { name: token.name })}
                 disabled={revoke.isPending}
                 onClick={() => revoke.mutate(token.id)}
               >
-                Revoke
+                {t('tokens.revoke')}
               </button>
             </li>
           ))}
         </ul>
       ) : null}
 
-      <form onSubmit={submit} className="space-y-3" aria-label="Make a token">
+      <form onSubmit={submit} className="space-y-3" aria-label={t('tokens.make')}>
         <label className="block text-xs text-faint">
-          What it is for
+          {t('tokens.what')}
           <input
             className={`${FIELD} mt-1`}
             required
             maxLength={60}
-            placeholder="Nightly report"
+            placeholder={t('tokens.whatPlaceholder')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -143,10 +156,10 @@ export function ApiTokens() {
         <div className="flex flex-wrap items-center gap-4 text-sm text-content">
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={write} onChange={(e) => setWrite(e.target.checked)} />
-            Let it write
+            {t('tokens.write')}
           </label>
           <label className="flex items-center gap-2 text-muted">
-            Lasts
+            {t('tokens.lasts')}
             <select
               className="rounded-md border border-line bg-surface px-2 py-1 text-sm text-content"
               value={lifetime ?? 'never'}
@@ -158,16 +171,16 @@ export function ApiTokens() {
             >
               {TOKEN_LIFETIMES.map((days) => (
                 <option key={days} value={days}>
-                  {days} days
+                  {plural('tokens.days', days)}
                 </option>
               ))}
-              <option value="never">Until revoked</option>
+              <option value="never">{t('tokens.untilRevoked')}</option>
             </select>
           </label>
         </div>
         <TokenWorkspaces value={reach} onChange={setReach} />
         <label className="block text-xs text-faint">
-          Your password, to confirm
+          {t('tokens.password')}
           <input
             className={`${FIELD} mt-1`}
             type="password"
@@ -182,21 +195,19 @@ export function ApiTokens() {
           className={BUTTON}
           disabled={make.isPending || !name.trim() || !password || reach?.length === 0}
         >
-          {make.isPending ? 'Making…' : 'Make a token'}
+          {make.isPending ? t('tokens.making') : t('tokens.make')}
         </button>
       </form>
 
       {error ? (
         <p role="alert" className="text-sm text-danger-soft">
-          {messageOf(error)}
+          {messageOf(error, words)}
         </p>
       ) : null}
       <div role="status" className={shown ? 'rounded-md border border-line p-3' : 'sr-only'}>
         {shown ? (
           <>
-            <p className="text-xs text-muted">
-              The token, shown this once. Keep it somewhere safe; anyone holding it acts as you.
-            </p>
+            <p className="text-xs text-muted">{t('tokens.shownOnce')}</p>
             <code className="mt-1 block break-all font-mono text-xs text-content">{shown}</code>
             <button
               type="button"
@@ -208,7 +219,7 @@ export function ApiTokens() {
                 )
               }
             >
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? t('tokens.copied') : t('tokens.copy')}
             </button>
           </>
         ) : null}

@@ -1,3 +1,6 @@
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { PROFILE_DATE_TAG } from './profile-model.ts';
+
 /**
  * A profile's year of work as a grid: 53 weeks of 7 days, Monday first,
  * ending with this week, each day with how much was done, and the year's
@@ -114,11 +117,25 @@ export function stepSpot(weeks: readonly Cell[][], at: GridSpot, key: string): G
 }
 
 /** "Mon 1 Dec": a day of the year as people say it. */
-export function dayName(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+export function dayName(day: string, locale: Locale = 'en'): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(PROFILE_DATE_TAG[locale], {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
   });
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * A month's short name over the grid, 1 for January: English as it always
+ * read ("Sep", not "Sept"), any other language as its own calendar says it.
+ */
+export function monthName(month: number, locale: Locale = 'en'): string {
+  if (locale === 'en') return MONTHS[month - 1] ?? '';
+  return new Intl.DateTimeFormat(PROFILE_DATE_TAG[locale], {
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(Date.UTC(2026, month - 1, 15));
 }

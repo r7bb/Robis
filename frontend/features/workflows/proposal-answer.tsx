@@ -5,6 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import type { Vars } from '../../lib/i18n/translate.ts';
 import { PROPOSALS_MINE_KEY } from './use-proposals-mine.ts';
 
 /**
@@ -16,19 +19,23 @@ import { PROPOSALS_MINE_KEY } from './use-proposals-mine.ts';
 const FIELD =
   'min-w-0 flex-1 rounded-md border border-line bg-surface px-2.5 py-1 text-xs text-content placeholder:text-faint focus:border-accent-soft focus:outline-none';
 
-const ENDED: Record<Exclude<Proposal['status'], 'pending'>, string> = {
-  approved: 'Approved',
-  declined: 'Declined',
-  expired: 'Lapsed after seven days; nothing changed',
-};
+type Translate = (key: MessageKey, vars?: Vars) => string;
 
 /** How a decided proposal reads: "Approved by Sam", "Declined by Mia: not a bug". */
-function endedLine(proposal: Proposal): string {
+function endedLine(proposal: Proposal, t: Translate): string {
   if (proposal.status === 'pending') return '';
-  const by =
-    proposal.decidedByName && proposal.status !== 'expired' ? ` by ${proposal.decidedByName}` : '';
+  if (proposal.status === 'expired') return t('proposal.expired');
+  const name = proposal.decidedByName;
+  const head =
+    proposal.status === 'approved'
+      ? name
+        ? t('proposal.approvedBy', { name })
+        : t('proposal.approved')
+      : name
+        ? t('proposal.declinedBy', { name })
+        : t('proposal.declined');
   const why = proposal.status === 'declined' && proposal.reason ? `: ${proposal.reason}` : '';
-  return `${ENDED[proposal.status]}${by}${why}`;
+  return `${head}${why}`;
 }
 
 /** Approve and Decline for one proposal the reader may answer. */
@@ -41,6 +48,7 @@ export function ProposalDecision({
   proposal: Proposal;
   onAnswered?: (answered: Proposal) => void;
 }) {
+  const { t } = useT();
   const client = useQueryClient();
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
@@ -80,7 +88,7 @@ export function ProposalDecision({
       {declining ? (
         <form onSubmit={submitDecline} className="flex flex-wrap items-center gap-1.5">
           <label htmlFor={`why-${proposal.id}`} className="sr-only">
-            Why not (optional)
+            {t('proposal.whyLabel')}
           </label>
           <input
             id={`why-${proposal.id}`}
@@ -89,23 +97,23 @@ export function ProposalDecision({
             value={reason}
             maxLength={PROPOSAL_REASON_MAX}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="Why not? (optional)"
+            placeholder={t('proposal.whyPlaceholder')}
             className={FIELD}
           />
           <Button type="submit" size="sm" disabled={busy}>
-            Decline
+            {t('proposal.decline')}
           </Button>
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDeclining(false)}>
-            Cancel
+            {t('proposal.cancel')}
           </Button>
         </form>
       ) : (
         <div className="flex flex-wrap items-center gap-1.5">
           <Button size="sm" variant="primary" disabled={busy} onClick={() => approve.mutate()}>
-            {approve.isPending ? 'Approving…' : 'Approve'}
+            {approve.isPending ? t('proposal.approving') : t('proposal.approve')}
           </Button>
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDeclining(true)}>
-            Decline
+            {t('proposal.decline')}
           </Button>
         </div>
       )}
@@ -127,6 +135,7 @@ export function ProposalAnswer({
   proposalId: string;
   onAnswered: () => void;
 }) {
+  const { t } = useT();
   const found = useQuery({
     queryKey: ['proposal', workspaceId, proposalId],
     queryFn: () => call(contracts['proposals.get'], { params: { workspaceId, proposalId } }),
@@ -142,8 +151,10 @@ export function ProposalAnswer({
       ) : (
         <p className="text-[11px] text-muted">
           {proposal.status === 'pending'
-            ? `Waiting for ${proposal.approverName ?? 'someone who edits issues'}`
-            : endedLine(proposal)}
+            ? t('proposal.waitingFor', {
+                name: proposal.approverName ?? t('proposal.someoneWhoEdits'),
+              })
+            : endedLine(proposal, t)}
         </p>
       )}
     </div>

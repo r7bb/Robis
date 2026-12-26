@@ -5,6 +5,7 @@ import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call, type Me } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { getSyncEngine } from '../../lib/sync.ts';
 
 type Choice = { action: 'transfer'; to: string } | { action: 'delete' };
@@ -16,6 +17,7 @@ type Choice = { action: 'transfer'; to: string } | { action: 'delete' };
  * is kept, under "Deleted user"; your personal details are removed.
  */
 export function DeleteAccount({ me }: { me: Me }) {
+  const { t } = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -42,7 +44,7 @@ export function DeleteAccount({ me }: { me: Me }) {
     setError('');
     const undecided = owned.filter((w) => !choices[w.id]);
     if (undecided.length > 0) {
-      setError(`Choose what happens to ${undecided.map((w) => w.name).join(', ')} first.`);
+      setError(t('deleteAccount.chooseFirst', { names: undecided.map((w) => w.name).join(', ') }));
       return;
     }
     setPending(true);
@@ -57,9 +59,7 @@ export function DeleteAccount({ me }: { me: Me }) {
       router.replace('/');
       queryClient.clear();
     } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : 'Robis could not finish that. Try again.',
-      );
+      setError(caught instanceof ApiError ? caught.message : t('deleteAccount.failed'));
       setPending(false);
     }
   }
@@ -71,18 +71,15 @@ export function DeleteAccount({ me }: { me: Me }) {
         className="mt-12 rounded-xl border border-danger/40 bg-danger/5 p-4 sm:p-5"
       >
         <h2 id="delete-account" className="text-base font-semibold text-content">
-          Delete your account
+          {t('deleteAccount.title')}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Your details are removed for good. What you wrote in shared workspaces stays, under
-          &ldquo;Deleted user&rdquo;.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('deleteAccount.lead')}</p>
         <button
           type="button"
           onClick={() => setOpen(true)}
           className="mt-4 rounded-md border border-danger/60 px-3 py-1.5 text-sm text-danger-soft transition-colors hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/60 motion-safe:active:scale-[0.98]"
         >
-          Delete account…
+          {t('deleteAccount.open')}
         </button>
       </section>
     );
@@ -94,7 +91,7 @@ export function DeleteAccount({ me }: { me: Me }) {
       className="mt-12 rounded-xl border border-danger/40 bg-danger/5 p-4 sm:p-5"
     >
       <h2 id="delete-account" className="text-base font-semibold text-content">
-        Delete your account
+        {t('deleteAccount.title')}
       </h2>
       <form onSubmit={submit} className="mt-4 space-y-5">
         {owned.map((workspace, index) => {
@@ -117,16 +114,18 @@ export function DeleteAccount({ me }: { me: Me }) {
                   checked={choice?.action === 'transfer'}
                   onChange={() => others[0] && set({ action: 'transfer', to: others[0].userId })}
                 />
-                Hand it to
+                {t('deleteAccount.handTo')}
                 <select
-                  aria-label={`New owner of ${workspace.name}`}
+                  aria-label={t('deleteAccount.newOwner', { workspace: workspace.name })}
                   disabled={others.length === 0}
                   value={choice?.action === 'transfer' ? choice.to : ''}
                   onChange={(e) => set({ action: 'transfer', to: e.target.value })}
                   className="rounded-md border border-line bg-surface px-2 py-1 text-sm text-content"
                 >
                   <option value="" disabled>
-                    {others.length === 0 ? 'no other members' : 'choose a member'}
+                    {others.length === 0
+                      ? t('deleteAccount.noOthers')
+                      : t('deleteAccount.chooseMember')}
                   </option>
                   {others.map((m) => (
                     <option key={m.userId} value={m.userId}>
@@ -142,14 +141,14 @@ export function DeleteAccount({ me }: { me: Me }) {
                   checked={choice?.action === 'delete'}
                   onChange={() => set({ action: 'delete' })}
                 />
-                Delete it, with everything in it, for everyone
+                {t('deleteAccount.deleteIt')}
               </label>
             </fieldset>
           );
         })}
 
         <label className="block text-sm text-muted">
-          Your password
+          {t('deleteAccount.password')}
           <input
             type="password"
             name="password"
@@ -173,14 +172,14 @@ export function DeleteAccount({ me }: { me: Me }) {
             disabled={pending}
             className="rounded-md bg-danger px-4 py-2 text-sm font-medium text-danger-contrast hover:bg-danger-hover disabled:opacity-50"
           >
-            {pending ? 'Deleting…' : 'Delete my account'}
+            {pending ? t('deleteAccount.deleting') : t('deleteAccount.confirm')}
           </button>
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="rounded-md px-3 py-2 text-sm text-muted hover:text-content"
           >
-            Keep it
+            {t('deleteAccount.keep')}
           </button>
         </div>
       </form>

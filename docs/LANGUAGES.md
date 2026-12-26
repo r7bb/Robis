@@ -60,9 +60,19 @@ follow-ups, scheduling a meeting, importing an .ics file and what the
 import says it did, apart from the server's reasons for leaving an event
 out), the People page (the members with their roles and local time,
 inviting, the invitations waiting for an answer, finding someone, the
-empty list, and the workspace's days off and resolve targets), your time
-off and calendar feed on the account page, Workload on the Insights page,
-the names of the roles there (`lib/role-label.ts`, given the language), the
+empty list, the agents, and the workspace's settings: two-factor, assist,
+stories, direct messages with their reports and blocked people, days off,
+resolve targets and exports), a person's profile (its about lines, intro,
+year of activity, a day's activity and the editor), your invitations, the
+account page (its Jump to list and every section heading; profile, email
+change, username, password, two-factor, passkeys, sessions, API tokens,
+sign-in history, notifications and the boards you watch, push, quiet
+hours, the weekly summary, local time, status, saved replies, time off,
+the calendar feed, a copy of your account, invite requests and deleting
+the account), Approve and Decline on an agent's proposal and how a decided
+one reads, Workload on the Insights page,
+the names of the roles wherever a badge or picker shows them
+(`lib/role-label.ts`, given the language), the
 sidebar's Theme, the names of the statuses and priorities, which every
 screen takes from `lib/status-names.ts` and `lib/priority-names.ts`, the
 words of the confirmation before anything is deleted (the note on what
@@ -71,14 +81,16 @@ message files. The board's Timeline, Templates, Repeats and Save as
 template panels, a cycle's Details (its chart and forecast), the weekly
 draft of an update, a card's away and stuck marks, an issue's keys in the
 ? list, its palette commands, the proposals a workflow makes on it and
-the label colours' names on the labels page, the agents and the other
-workspace settings on the People page, the account page's section
-headings and the calendar's keys in the ? list still say English, as does the answer to a workflow's proposal under its inbox entry and in Changes to approve on Home. The public request form
-itself stays in English. Code that looks for something on the page never
+the label colours' names on the labels page, the security page (apart
+from its role names), each line of activity on a profile and the
+security trail (`lib/audit-events.ts`), the unsubscribe page and the
+calendar's keys in the ? list still say English. The public request form
+itself stays in English, as do messages the server sends back and the
+command palette's names for the account page's sections. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
 an issue's comment box by `data-comment-box`, the People page's invite
-field by `data-invite-field`. Other screens still hold their English in place;
+field by `data-invite-field` and the agent name field by `data-agent-name`. Other screens still hold their English in place;
 each moves the same way, a key at a time, and a screen half moved still
 reads, since a missing translation falls back to English. The `languages`
 journey (`scripts/journeys/languages.ts`) picks Spanish on the account page

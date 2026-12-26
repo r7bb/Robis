@@ -4,6 +4,7 @@ import { contracts, PROFILE_TITLE_MAX_LENGTH, WORKING_ON_MAX_LENGTH } from '@rob
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { sendImage } from '../../lib/upload.ts';
 import { uploadable } from '../issues/attachments.tsx';
 import { AboutFields, aboutOf } from './profile-about-fields.tsx';
@@ -34,6 +35,7 @@ export function ProfileEditor({
   person: ProfileData['profile'];
   onDone: () => void;
 }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const titleId = useId();
   const workingId = useId();
@@ -92,7 +94,7 @@ export function ProfileEditor({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={titleId} className="mb-1 block text-xs font-medium text-muted">
-            What you do here
+            {t('profile.titleLabel')}
           </label>
           <input
             id={titleId}
@@ -102,12 +104,12 @@ export function ProfileEditor({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={PROFILE_TITLE_MAX_LENGTH}
-            placeholder="Design lead…"
+            placeholder={t('profile.titlePlaceholder')}
           />
         </div>
         <div>
           <label htmlFor={workingId} className="mb-1 block text-xs font-medium text-muted">
-            Working on
+            {t('profile.workingOn')}
           </label>
           <input
             id={workingId}
@@ -117,7 +119,7 @@ export function ProfileEditor({
             value={workingOn}
             onChange={(e) => setWorkingOn(e.target.value)}
             maxLength={WORKING_ON_MAX_LENGTH}
-            placeholder="The new onboarding…"
+            placeholder={t('profile.workingPlaceholder')}
           />
         </div>
       </div>
@@ -133,16 +135,13 @@ export function ProfileEditor({
           className="mt-0.5 h-4 w-4 shrink-0 rounded border-line bg-surface accent-[rgb(var(--accent))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         />
         <label htmlFor={celebrateId} className="text-sm leading-snug text-content">
-          Celebrate me on the Feed
-          <span className="block text-xs text-faint">
-            Milestones like your 10th issue done, a year with the team, or a welcome when you join.
-            Off, and the Feed never celebrates you here; nobody else sees which you chose.
-          </span>
+          {t('profile.celebrate')}
+          <span className="block text-xs text-faint">{t('profile.celebrateHint')}</span>
         </label>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-medium text-muted">Cover</span>
+        <span className="mr-1 text-xs font-medium text-muted">{t('profile.cover')}</span>
         <input
           ref={coverInput}
           type="file"
@@ -164,7 +163,11 @@ export function ProfileEditor({
           disabled={cover.isPending}
           onClick={() => coverInput.current?.click()}
         >
-          {cover.isPending ? 'Uploading…' : person.cover ? 'Change cover' : 'Add a cover'}
+          {cover.isPending
+            ? t('profile.uploading')
+            : person.cover
+              ? t('profile.changeCover')
+              : t('profile.addCover')}
         </button>
         {person.cover ? (
           <button
@@ -176,7 +179,7 @@ export function ProfileEditor({
               removeCover.mutate();
             }}
           >
-            Remove cover
+            {t('profile.removeCover')}
           </button>
         ) : null}
       </div>
@@ -184,21 +187,21 @@ export function ProfileEditor({
       <div aria-live="polite">
         {error ? (
           <p className="text-sm text-danger-soft">
-            {error instanceof ApiError ? error.message : 'That did not save. Try again.'}
+            {error instanceof ApiError ? error.message : t('profile.notSaved')}
           </p>
         ) : null}
       </div>
 
       <div className="flex justify-end gap-2">
         <button type="button" className={QUIET} onClick={onDone}>
-          Cancel
+          {t('profile.cancel')}
         </button>
         <button
           type="submit"
           disabled={save.isPending}
           className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
-          {save.isPending ? 'Saving…' : 'Save'}
+          {save.isPending ? t('profile.saving') : t('profile.save')}
         </button>
       </div>
     </form>

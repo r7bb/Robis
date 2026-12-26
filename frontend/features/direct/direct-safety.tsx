@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatExact } from '../../lib/time.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { DirectDialog } from './direct-dialog.tsx';
@@ -36,6 +37,7 @@ export function ReportDialog({
   before: readonly DirectMessage[];
   onClose: () => void;
 }) {
+  const { t } = useT();
   const report = useReportDirect(workspaceId);
   const [ticked, setTicked] = useState<readonly string[]>([]);
   const [note, setNote] = useState('');
@@ -45,32 +47,31 @@ export function ReportDialog({
     setTicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
 
   return (
-    <DirectDialog title={`Report ${message.authorName}’s message`} onClose={onClose}>
+    <DirectDialog
+      title={t('directSafety.reportTitle', { name: message.authorName })}
+      onClose={onClose}
+    >
       {(leave) =>
         report.isSuccess ? (
           <>
             <p role="status" className="text-sm text-muted">
-              Sent to the workspace&rsquo;s admins. They read only what you sent.
+              {t('directSafety.sent')}
             </p>
             <div className="mt-4 flex justify-end">
               <Button size="sm" onClick={leave}>
-                Done
+                {t('directSafety.done')}
               </Button>
             </div>
           </>
         ) : (
           <>
-            <p className="text-sm leading-relaxed text-muted">
-              A copy of this message goes to the workspace&rsquo;s admins, with any just before it
-              you tick. They see your name and theirs, and nothing else of this conversation.
-              Pictures are not sent.
-            </p>
+            <p className="text-sm leading-relaxed text-muted">{t('directSafety.explain')}</p>
             <blockquote className="mt-3 rounded-md border-l-2 border-danger/60 bg-surface px-3 py-2 text-sm text-content">
-              {message.body || 'A picture'}
+              {message.body || t('directSafety.picture')}
             </blockquote>
             {choices.length > 0 ? (
               <fieldset className="mt-3">
-                <legend className="text-xs text-faint">Send these along too</legend>
+                <legend className="text-xs text-faint">{t('directSafety.alsoSend')}</legend>
                 <ul className="mt-1 space-y-1">
                   {choices.map((m) => (
                     <li key={m.id}>
@@ -83,7 +84,9 @@ export function ReportDialog({
                         />
                         <span className="min-w-0">
                           <span className="font-medium text-content">{m.authorName}</span>{' '}
-                          <span className="line-clamp-2 break-words">{m.body || 'A picture'}</span>
+                          <span className="line-clamp-2 break-words">
+                            {m.body || t('directSafety.picture')}
+                          </span>
                         </span>
                       </label>
                     </li>
@@ -92,7 +95,7 @@ export function ReportDialog({
               </fieldset>
             ) : null}
             <label htmlFor={noteId} className="mt-3 block text-xs text-faint">
-              Anything the admins should know (optional)
+              {t('directSafety.note')}
             </label>
             <textarea
               id={noteId}
@@ -107,12 +110,12 @@ export function ReportDialog({
               <p role="alert" className="mt-2 text-sm text-danger-soft">
                 {report.error instanceof ApiError
                   ? report.error.message
-                  : 'That did not send. Try again.'}
+                  : t('directSafety.notSent')}
               </p>
             ) : null}
             <div className="mt-4 flex justify-end gap-2">
               <Button size="sm" variant="ghost" onClick={leave}>
-                Cancel
+                {t('directSafety.cancel')}
               </Button>
               <Button
                 size="sm"
@@ -122,7 +125,7 @@ export function ReportDialog({
                   report.mutate({ messageId: message.id, includeIds: [...ticked], note })
                 }
               >
-                Send report
+                {t('directSafety.send')}
               </Button>
             </div>
           </>
@@ -134,6 +137,7 @@ export function ReportDialog({
 
 /** At the foot of the list: who you blocked, each a press from unblocked. Nothing when nobody. */
 export function BlockedList({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const blocks = useBlocks(workspaceId);
   const unblock = useBlock(workspaceId);
   const list = blocks.data?.blocks ?? [];
@@ -141,7 +145,7 @@ export function BlockedList({ workspaceId }: { workspaceId: string }) {
   return (
     <details className="border-t border-line px-4 py-2 text-xs text-faint">
       <summary className="cursor-pointer rounded py-1 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
-        Blocked ({list.length})
+        {t('directSafety.blocked', { count: list.length })}
       </summary>
       <ul className="mt-1 space-y-1">
         {list.map((person) => (
@@ -153,7 +157,7 @@ export function BlockedList({ workspaceId }: { workspaceId: string }) {
               onClick={() => unblock.mutate({ userId: person.userId, blocked: false })}
               className="rounded px-1.5 py-0.5 text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
             >
-              Unblock
+              {t('directSafety.unblock')}
             </button>
           </li>
         ))}
@@ -167,6 +171,7 @@ export function BlockedList({ workspaceId }: { workspaceId: string }) {
  * participant chose to show is all there is to read here.
  */
 export function DirectReports({ workspaceId }: { workspaceId: string }) {
+  const { t, plural } = useT();
   const workspace = useQuery({
     ...workspaceQuery(workspaceId),
   });
@@ -182,23 +187,21 @@ export function DirectReports({ workspaceId }: { workspaceId: string }) {
       className="rounded-xl border border-line/70 bg-raised p-4 shadow-card"
     >
       <h2 id="direct-reports" className="text-sm font-medium text-content">
-        Reports of direct messages{open > 0 ? ` (${open} open)` : ''}
+        {open > 0 ? plural('directSafety.reportsOpen', open) : t('directSafety.reports')}
       </h2>
-      <p className="mt-1 max-w-[60ch] text-sm text-muted">
-        When someone reports a message, a copy of it shows here, with any messages before it they
-        chose to send. Nothing else of their conversations reaches admins.
-      </p>
+      <p className="mt-1 max-w-[60ch] text-sm text-muted">{t('directSafety.reportsLead')}</p>
       {reports.isSuccess && list.length === 0 ? (
-        <p className="mt-3 text-sm text-faint">No reports.</p>
+        <p className="mt-3 text-sm text-faint">{t('directSafety.none')}</p>
       ) : null}
       <ul className="mt-3 space-y-3">
         {list.map((report) => (
           <li key={report.id} className="rounded-lg border border-line/60 bg-surface p-3">
             <p className="text-xs text-faint">
               <span className="font-medium text-content">
-                {report.reporterName ?? 'A deleted account'}
+                {report.reporterName ?? t('directSafety.deletedAccount')}
               </span>{' '}
-              reported <span className="font-medium text-content">{report.reportedName}</span>
+              {t('directSafety.reportedWord')}{' '}
+              <span className="font-medium text-content">{report.reportedName}</span>
               <span aria-hidden="true"> · </span>
               <time dateTime={report.createdAt}>{formatExact(report.createdAt)}</time>
             </p>
@@ -210,20 +213,24 @@ export function DirectReports({ workspaceId }: { workspaceId: string }) {
                 >
                   <span className="font-medium">{m.authorName}</span>{' '}
                   <span className="whitespace-pre-wrap break-words">
-                    {m.body || (m.picture ? 'A picture (not copied)' : '')}
+                    {m.body || (m.picture ? t('directSafety.pictureNotCopied') : '')}
                   </span>
                 </li>
               ))}
             </ol>
             {report.note ? (
               <p className="mt-2 text-sm text-muted">
-                <span className="text-faint">Their note: </span>
+                <span className="text-faint">{t('directSafety.theirNote')} </span>
                 {report.note}
               </p>
             ) : null}
             <div className="mt-2 flex items-center justify-end gap-2 text-xs text-faint">
               {report.resolvedAt ? (
-                <span>Resolved{report.resolvedByName ? ` by ${report.resolvedByName}` : ''}</span>
+                <span>
+                  {report.resolvedByName
+                    ? t('directSafety.resolvedBy', { name: report.resolvedByName })
+                    : t('directSafety.resolved')}
+                </span>
               ) : (
                 <Button
                   size="sm"
@@ -231,7 +238,7 @@ export function DirectReports({ workspaceId }: { workspaceId: string }) {
                   disabled={resolve.isPending}
                   onClick={() => resolve.mutate(report.id)}
                 >
-                  Mark resolved
+                  {t('directSafety.markResolved')}
                 </Button>
               )}
             </div>

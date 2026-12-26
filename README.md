@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The account page and profiles speak Spanish.** With Spanish chosen under
+  Account, the whole account page, a person’s profile, the agents and
+  workspace settings on the People page, and Approve and Decline on an
+  agent’s proposal now read in Spanish.
 - **The Feed and Home speak Spanish.** With Spanish chosen under Account,
   the last English on the Feed and on Home now reads in Spanish: the end of
   the new posts, the Saved tab, pictures from rooms, Follow and Mute, the
@@ -276,9 +280,6 @@ no write lost and nothing done twice.
   under Account, the Meetings page, the People page, Workload, your time off
   and your calendar feed now read in Spanish, beside the calendar that
   already did.
-- **The inbox, Search and Saved speak Spanish.** With Spanish chosen under
-  Account, answering from the inbox, the Catch up cards, the Search page and
-  the Saved page now read in Spanish.
 
 <!-- latest:end -->
 

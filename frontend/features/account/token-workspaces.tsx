@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Where a new token may reach: every workspace you are in (null), or only
@@ -26,6 +27,7 @@ export function TokenWorkspaces({
   value: readonly string[] | null;
   onChange: (next: string[] | null) => void;
 }) {
+  const { t } = useT();
   const workspaces = useMyWorkspaces();
   const list = workspaces.data?.workspaces ?? [];
   // With one workspace there is nothing to choose between.
@@ -38,15 +40,15 @@ export function TokenWorkspaces({
 
   return (
     <fieldset className="space-y-2 text-sm text-content">
-      <legend className="text-xs text-faint">Where it reaches</legend>
+      <legend className="text-xs text-faint">{t('tokens.reaches')}</legend>
       <div className="flex flex-wrap gap-4">
         <label className="flex items-center gap-2">
           <input type="radio" name="token-reach" checked={!some} onChange={() => onChange(null)} />
-          Every workspace you are in
+          {t('tokens.reachesEvery')}
         </label>
         <label className="flex items-center gap-2">
           <input type="radio" name="token-reach" checked={some} onChange={() => onChange([])} />
-          Only some
+          {t('tokens.reachesSome')}
         </label>
       </div>
       {some ? (

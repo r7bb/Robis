@@ -7,6 +7,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { type AuditEvent, call } from '../../lib/api.ts';
 import { describeEvent } from '../../lib/audit-events.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { roleLabel } from '../../lib/role-label.ts';
 import { saveFile } from '../../lib/save-file.ts';
 import { ago } from '../../lib/time.ts';
@@ -83,6 +84,7 @@ async function exportTrail(workspaceId: string, filters: Filters) {
 }
 
 function EventRow({ event }: { event: AuditEvent }) {
+  const { locale } = useT();
   return (
     <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-4 py-3 text-sm sm:grid-cols-[3.5rem_minmax(0,1fr)_auto]">
       <span className="font-mono text-xs tabular-nums text-faint">#{event.seq}</span>
@@ -91,7 +93,7 @@ function EventRow({ event }: { event: AuditEvent }) {
         <span className="font-medium text-content">{event.actorName ?? 'Someone'}</span>
         {event.actor.kind !== 'human' ? (
           <span className="ml-1.5 rounded bg-raised px-1 py-0.5 text-[10px] text-faint">
-            {roleLabel(event.actor.kind)}
+            {roleLabel(event.actor.kind, locale)}
           </span>
         ) : null}{' '}
         <span className="text-muted">

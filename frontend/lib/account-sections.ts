@@ -3,7 +3,12 @@
  * the groups the page's Jump to list shows. One list for that list and for
  * the command palette, so a setting found one way is found the other.
  * `tests/account-sections.test.ts` checks each id is on the page, in order.
+ * The titles here are English, as the palette is; the page and its Jump to
+ * list say them in the reader's language through `account.section.<id>`
+ * and `account.group.<id>`, which a test holds to the same English.
  */
+
+import type { MessageKey } from './i18n/messages/en.ts';
 
 type AccountSection = {
   id: string;
@@ -13,10 +18,11 @@ type AccountSection = {
   keywords: readonly string[];
 };
 
-type AccountGroup = { name: string; sections: readonly AccountSection[] };
+type AccountGroup = { id: string; name: string; sections: readonly AccountSection[] };
 
 export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
   {
+    id: 'you',
     name: 'You',
     sections: [
       {
@@ -43,6 +49,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
     ],
   },
   {
+    id: 'signIn',
     name: 'Sign-in',
     sections: [
       { id: 'password', title: 'Password', keywords: ['change password'] },
@@ -58,6 +65,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
     ],
   },
   {
+    id: 'notifications',
     name: 'Notifications',
     sections: [
       { id: 'notifications', title: 'Notifications', keywords: ['email', 'push', 'watch'] },
@@ -72,6 +80,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
     ],
   },
   {
+    id: 'data',
     name: 'Your data',
     sections: [
       {
@@ -84,6 +93,16 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
     ],
   },
 ];
+
+/** A section's title in the message files, by its id. */
+export function sectionTitleKey(id: string): MessageKey {
+  return `account.section.${id}` as MessageKey;
+}
+
+/** A group's name in the message files, by its id. */
+export function groupNameKey(id: string): MessageKey {
+  return `account.group.${id}` as MessageKey;
+}
 
 export const ACCOUNT_SECTIONS: readonly AccountSection[] = ACCOUNT_GROUPS.flatMap(
   (group) => group.sections,

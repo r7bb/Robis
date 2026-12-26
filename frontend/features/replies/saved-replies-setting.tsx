@@ -10,6 +10,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { SAVED_REPLIES_KEY, useSavedReplies } from './use-saved-replies.ts';
 
 const FIELD =
@@ -31,6 +32,7 @@ function ReplyForm({
   onSubmit: (fields: { title: string; body: string }) => void;
   onCancel?: () => void;
 }) {
+  const { t } = useT();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [body, setBody] = useState(initial?.body ?? '');
   function submit(event: FormEvent) {
@@ -40,26 +42,26 @@ function ReplyForm({
   return (
     <form onSubmit={submit} className="space-y-2">
       <label className="block text-xs text-faint">
-        Name
+        {t('savedReplies.name')}
         <input
           name="reply-title"
           autoComplete="off"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           maxLength={SAVED_REPLY_TITLE_MAX}
-          placeholder="Thanks, fixed…"
+          placeholder={t('savedReplies.namePlaceholder')}
           className={`${FIELD} mt-1`}
         />
       </label>
       <label className="block text-xs text-faint">
-        Words
+        {t('savedReplies.words')}
         <textarea
           name="reply-words"
           value={body}
           onChange={(event) => setBody(event.target.value)}
           maxLength={SAVED_REPLY_BODY_MAX}
           rows={3}
-          placeholder="Thanks for reporting this; it is fixed in the next release…"
+          placeholder={t('savedReplies.wordsPlaceholder')}
           className={`${FIELD} mt-1 resize-y`}
         />
       </label>
@@ -69,7 +71,7 @@ function ReplyForm({
           disabled={saving || !title.trim() || !body.trim()}
           className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          {saving ? 'Saving…' : submitLabel}
+          {saving ? t('savedReplies.saving') : submitLabel}
         </button>
         {onCancel ? (
           <button
@@ -77,7 +79,7 @@ function ReplyForm({
             onClick={onCancel}
             className="rounded-md px-3 py-1.5 text-sm text-muted hover:text-content"
           >
-            Cancel
+            {t('savedReplies.cancel')}
           </button>
         ) : null}
       </div>
@@ -90,6 +92,7 @@ function ReplyForm({
  * to drop into a comment or a chat message from Replies beside the box.
  */
 export function SavedRepliesSetting() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const replies = useSavedReplies();
   const [editing, setEditing] = useState<string | null>(null);
@@ -125,10 +128,7 @@ export function SavedRepliesSetting() {
   const failed = create.error ?? update.error ?? remove.error;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">
-        Words you write again and again, kept under a name. Replies, beside a comment box or the
-        chat’s message box, puts one in. Only you see them.
-      </p>
+      <p className="text-sm text-muted">{t('savedReplies.lead')}</p>
       {list.length > 0 ? (
         <ul className="divide-y divide-line rounded-lg border border-line">
           {list.map((reply) => (
@@ -137,7 +137,7 @@ export function SavedRepliesSetting() {
                 <ReplyForm
                   initial={reply}
                   saving={update.isPending}
-                  submitLabel="Save changes"
+                  submitLabel={t('savedReplies.saveChanges')}
                   onSubmit={(fields) => update.mutate({ id: reply.id, ...fields })}
                   onCancel={() => setEditing(null)}
                 />
@@ -154,7 +154,7 @@ export function SavedRepliesSetting() {
                     onClick={() => setEditing(reply.id)}
                     className="shrink-0 rounded px-2 py-1 text-xs text-muted hover:text-content"
                   >
-                    Edit
+                    {t('savedReplies.edit')}
                   </button>
                   {/* Words they wrote: asked first, as any delete is. */}
                   <DeleteButton
@@ -172,7 +172,7 @@ export function SavedRepliesSetting() {
       {adding ? (
         <ReplyForm
           saving={create.isPending}
-          submitLabel="Keep this reply"
+          submitLabel={t('savedReplies.keep')}
           onSubmit={(fields) => create.mutate(fields)}
           onCancel={() => setAdding(false)}
         />
@@ -182,11 +182,13 @@ export function SavedRepliesSetting() {
           onClick={() => setAdding(true)}
           className="rounded-md border border-line px-3 py-1.5 text-sm text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Add a saved reply
+          {t('savedReplies.add')}
         </button>
       ) : null}
       {failed ? (
-        <p className="text-xs text-danger-soft">Not saved: {(failed as Error).message}</p>
+        <p className="text-xs text-danger-soft">
+          {t('savedReplies.notSaved', { reason: (failed as Error).message })}
+        </p>
       ) : null}
     </div>
   );

@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useEffect, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { applicationServerKey } from '../../lib/push-key.ts';
 
 /**
@@ -49,6 +50,7 @@ async function currentSubscription(): Promise<PushSubscription | null> {
 }
 
 export function PushDevice({ publicKey }: { publicKey: string }) {
+  const { t } = useT();
   const [state, setState] = useState<State>('checking');
   const [error, setError] = useState<string | null>(null);
 
@@ -69,7 +71,7 @@ export function PushDevice({ publicKey }: { publicKey: string }) {
       if (permission === 'denied') return setState('blocked');
       if (permission !== 'granted') {
         // The prompt was closed without an answer: nothing is blocked yet.
-        setError('Allow notifications when the browser asks, to turn this on.');
+        setError(t('push.askAllow'));
         return setState('off');
       }
       const registration = await navigator.serviceWorker.ready;
@@ -80,7 +82,7 @@ export function PushDevice({ publicKey }: { publicKey: string }) {
       await call(contracts['pushSubscriptions.add'], { body: { endpoint: subscription.endpoint } });
       setState('on');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Push could not be turned on.');
+      setError(cause instanceof Error ? cause.message : t('push.onFailed'));
       setState('off');
     }
   }
@@ -98,19 +100,17 @@ export function PushDevice({ publicKey }: { publicKey: string }) {
       }
       setState('off');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Push could not be turned off.');
+      setError(cause instanceof Error ? cause.message : t('push.offFailed'));
       setState('on');
     }
   }
 
   const note: Record<State, string> = {
     checking: '',
-    unsupported:
-      'This browser does not take pushes. On an iPhone or iPad, add Robis to your Home Screen first.',
-    blocked:
-      'Notifications are blocked for this site; allow them in the browser’s settings to turn this on.',
-    off: 'Off on this device.',
-    on: 'On for this device. A push only says something is new; open Robis to see what.',
+    unsupported: t('push.unsupported'),
+    blocked: t('push.blocked'),
+    off: t('push.off'),
+    on: t('push.on'),
     busy: '',
   };
 
@@ -127,10 +127,10 @@ export function PushDevice({ publicKey }: { publicKey: string }) {
           className="rounded-md border border-line px-3 py-1.5 text-sm text-content transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
           {state === 'on'
-            ? 'Turn off on this device'
+            ? t('push.turnOff')
             : state === 'busy'
-              ? 'One moment…'
-              : 'Turn on for this device'}
+              ? t('push.busy')
+              : t('push.turnOn')}
         </button>
       )}
     </div>

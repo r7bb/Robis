@@ -13,17 +13,17 @@ describe('the add agent form', () => {
   test('stacks name and role, then the choices, then the button', () => {
     expect(list).toContain('<form onSubmit={onCreate} className="mt-3 space-y-3">');
     expect(list).toContain('<fieldset className="flex flex-col gap-1.5">');
-    expect(list).toContain('What it does</legend>');
+    expect(list).toMatch(/\{t\('agents\.whatItDoes'\)\}\s*<\/legend>/);
   });
 
   test('the button comes after the choices', () => {
-    expect(list.indexOf('What it does</legend>')).toBeLessThan(list.indexOf("'Add agent'"));
-    expect(list.indexOf('</fieldset>')).toBeLessThan(list.indexOf("'Add agent'"));
+    expect(list.indexOf("t('agents.whatItDoes')")).toBeLessThan(list.indexOf("t('agents.add')"));
+    expect(list.indexOf('</fieldset>')).toBeLessThan(list.indexOf("t('agents.add')"));
   });
 
   test('the summary choice sits under triage, which it belongs to', () => {
     expect(list).toMatch(
-      /className="ml-6 flex items-center gap-2 text-sm text-muted"\s+title="Each new issue/,
+      /className="ml-6 flex items-center gap-2 text-sm text-muted"\s+title=\{t\('agents\.summaryTitle'\)\}/,
     );
   });
 });

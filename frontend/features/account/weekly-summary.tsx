@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 
 /**
@@ -11,6 +12,7 @@ import { meQuery } from '../../lib/me-query.ts';
  * gets it, so the switch says so while yours is not.
  */
 export function WeeklySummarySetting() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const me = useQuery(meQuery());
   const on = me.data?.user.weeklySummary ?? false;
@@ -24,11 +26,8 @@ export function WeeklySummarySetting() {
     <div className="rounded-lg border border-line/70 bg-surface px-4 py-3 text-sm">
       <label className="flex items-start justify-between gap-4">
         <span>
-          <span className="block text-content">Email me a summary on Mondays</span>
-          <span className="block max-w-[60ch] text-xs text-faint">
-            What you finished in the last week, what is due in the coming one or overdue, and any
-            board whose triage is yours that week. Nothing to say, no email.
-          </span>
+          <span className="block text-content">{t('weekly.title')}</span>
+          <span className="block max-w-[60ch] text-xs text-faint">{t('weekly.body')}</span>
         </span>
         <input
           type="checkbox"
@@ -43,13 +42,15 @@ export function WeeklySummarySetting() {
       </label>
       <p className="mt-2 min-h-5 text-xs text-faint" aria-live="polite">
         {set.isError ? (
-          <span className="text-danger-soft">Not saved: {(set.error as Error).message}</span>
+          <span className="text-danger-soft">
+            {t('weekly.notSaved', { reason: (set.error as Error).message })}
+          </span>
         ) : on && me.data && !me.data.user.emailVerified ? (
-          'On, but it waits until you confirm your email address.'
+          t('weekly.waits')
         ) : on ? (
-          `On: it comes to ${me.data?.user.email ?? 'your address'} on Monday mornings (UTC).`
+          t('weekly.on', { address: me.data?.user.email ?? t('weekly.yourAddress') })
         ) : (
-          'Off.'
+          t('weekly.off')
         )}
       </p>
     </div>

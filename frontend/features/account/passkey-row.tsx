@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { formatDate } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * One passkey on the account page: its name and dates, with Rename (in
@@ -31,6 +32,7 @@ export function PasskeyRow({
   onRemove: () => void;
   onRenamed: () => void;
 }) {
+  const { t } = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const rename = useMutation({
     mutationFn: (name: string) =>
@@ -55,7 +57,7 @@ export function PasskeyRow({
         <form onSubmit={submit} className="flex items-center gap-2">
           <input
             className={FIELD}
-            aria-label={`New name for ${passkey.name}`}
+            aria-label={t('passkeys.newName', { name: passkey.name })}
             value={draft}
             maxLength={NAME_MAX}
             // biome-ignore lint/a11y/noAutofocus: opened by asking to rename it
@@ -70,15 +72,15 @@ export function PasskeyRow({
             className={QUIET_BUTTON}
             disabled={!draft.trim() || rename.isPending}
           >
-            Save
+            {t('passkeys.save')}
           </button>
           <button type="button" className={QUIET_BUTTON} onClick={() => setDraft(null)}>
-            Cancel
+            {t('passkeys.cancel')}
           </button>
         </form>
         {rename.error ? (
           <p role="alert" className="mt-1.5 text-xs text-danger-soft">
-            {rename.error instanceof ApiError ? rename.error.message : 'That did not work.'}
+            {rename.error instanceof ApiError ? rename.error.message : t('passkeys.renameFailed')}
           </p>
         ) : null}
       </li>
@@ -90,8 +92,12 @@ export function PasskeyRow({
       <div className="min-w-0">
         <p className="truncate text-sm text-content">{passkey.name}</p>
         <p className="text-xs text-faint">
-          Added {formatDate(passkey.createdAt)}
-          {passkey.lastUsedAt ? `, last used ${formatDate(passkey.lastUsedAt)}` : ', not used yet'}
+          {passkey.lastUsedAt
+            ? t('passkeys.addedUsed', {
+                date: formatDate(passkey.createdAt),
+                used: formatDate(passkey.lastUsedAt),
+              })
+            : t('passkeys.addedUnused', { date: formatDate(passkey.createdAt) })}
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
@@ -102,18 +108,18 @@ export function PasskeyRow({
             rename.reset();
             setDraft(passkey.name);
           }}
-          aria-label={`Rename ${passkey.name}`}
+          aria-label={t('passkeys.renameLabel', { name: passkey.name })}
         >
-          Rename
+          {t('passkeys.rename')}
         </button>
         <button
           type="button"
           className={QUIET_BUTTON}
           disabled={removing}
           onClick={onRemove}
-          aria-label={`Remove ${passkey.name}`}
+          aria-label={t('passkeys.removeLabel', { name: passkey.name })}
         >
-          Remove
+          {t('passkeys.remove')}
         </button>
       </div>
     </li>

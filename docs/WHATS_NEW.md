@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The account page and profiles speak Spanish** (2026-12-26). With Spanish
+  chosen under Account, the whole account page, a person’s profile, the
+  agents and workspace settings on the People page, and Approve and Decline
+  on an agent’s proposal now read in Spanish.
 - **The Feed and Home speak Spanish** (2026-12-26). With Spanish chosen
   under Account, the last English on the Feed and on Home now reads in
   Spanish: the end of the new posts, the Saved tab, pictures from rooms,

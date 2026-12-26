@@ -6,6 +6,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { fileSize } from '../../lib/file-size.ts';
 import { formatDateTime } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Export the workspace (C6), for admins: ask, wait while a job builds the
@@ -17,16 +18,17 @@ import { formatDateTime } from '../../lib/i18n/format.ts';
 const BUILDING_POLL_MS = 3_000;
 
 const STATUS_TEXT = {
-  pending: 'Being built',
-  ready: 'Ready to download, once',
-  failed: 'Failed',
-  downloaded: 'Downloaded',
-  expired: 'Expired, file removed',
+  pending: 'exports.status.pending',
+  ready: 'exports.status.ready',
+  failed: 'exports.status.failed',
+  downloaded: 'exports.status.downloaded',
+  expired: 'exports.status.expired',
 } as const;
 
 const when = (iso: string) => formatDateTime(iso);
 
 export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const client = useQueryClient();
   const key = ['exports', workspaceId];
   const list = useQuery({
@@ -57,13 +59,10 @@ export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
   return (
     <section id="exports" aria-labelledby="exports-heading" className="scroll-mt-6">
       <h2 id="exports-heading" className="text-sm font-medium text-faint">
-        Export
+        {t('exports.title')}
       </h2>
       <p className="mt-1 max-w-prose text-sm text-muted">
-        Everything this workspace holds, as JSON lines with its images, in one zip. It is built in
-        the background and kept for {EXPORT_KEEP_DAYS} days; the download works once, from a link
-        that lasts {EXPORT_LINK_MINUTES} minutes. Members appear by name and username; email
-        addresses and webhook secrets are left out.
+        {t('exports.lead', { days: EXPORT_KEEP_DAYS, minutes: EXPORT_LINK_MINUTES })}
       </p>
       <Button
         variant="secondary"
@@ -71,12 +70,12 @@ export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
         disabled={building || ask.isPending}
         onClick={() => ask.mutate()}
       >
-        {building ? 'Building the export…' : 'Export everything'}
+        {building ? t('exports.building') : t('exports.start')}
       </Button>
       {error ? (
         <div className="mt-2">
           <InlineError>
-            {error instanceof ApiError ? error.message : 'That did not work. Try again.'}
+            {error instanceof ApiError ? error.message : t('exports.failed')}
           </InlineError>
         </div>
       ) : null}
@@ -90,7 +89,7 @@ export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
               <span className="text-content">
                 {when(row.createdAt)}
                 <span className="ml-2 text-xs text-faint">
-                  {STATUS_TEXT[row.status]}
+                  {t(STATUS_TEXT[row.status])}
                   {row.bytes !== null ? ` · ${fileSize(row.bytes)}` : ''}
                   {row.error ? ` · ${row.error}` : ''}
                 </span>
@@ -102,7 +101,7 @@ export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
                   disabled={download.isPending}
                   onClick={() => download.mutate(row.id)}
                 >
-                  Download
+                  {t('exports.download')}
                 </Button>
               ) : null}
             </li>

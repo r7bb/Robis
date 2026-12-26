@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
 
 /**
@@ -19,8 +20,8 @@ const BUTTON =
 const QUIET =
   'rounded text-xs text-accent-soft underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50';
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'That did not work. Try again.';
+const messageOf = (error: unknown, otherwise: string) =>
+  error instanceof ApiError ? error.message : otherwise;
 
 type Props = {
   email: string;
@@ -31,13 +32,14 @@ type Props = {
 };
 
 export function EmailField({ email, pendingEmail, status, onChanged }: Props) {
+  const { t } = useT();
   const id = useId();
   const [open, setOpen] = useState(false);
 
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm text-muted">
-        Email
+        {t('emailChange.email')}
       </label>
       {/* Read-only rather than absent: people look here to check which
           account they are signed in as. */}
@@ -60,7 +62,7 @@ export function EmailField({ email, pendingEmail, status, onChanged }: Props) {
         />
       ) : (
         <button type="button" className={`${QUIET} mt-1`} onClick={() => setOpen(true)}>
-          Change email address
+          {t('emailChange.change')}
         </button>
       )}
     </div>
@@ -68,6 +70,7 @@ export function EmailField({ email, pendingEmail, status, onChanged }: Props) {
 }
 
 function ChangeForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+  const { t } = useT();
   const client = useQueryClient();
   const [address, setAddress] = useState('');
   const [password, setPassword] = useState('');
@@ -89,11 +92,11 @@ function ChangeForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
   return (
     <form
       onSubmit={submit}
-      aria-label="Change email address"
+      aria-label={t('emailChange.change')}
       className="mt-2 max-w-sm space-y-3 rounded-md border border-line p-3"
     >
       <label className="block text-xs text-faint">
-        New email address
+        {t('emailChange.newAddress')}
         <input
           className={`${FIELD} mt-1`}
           type="email"
@@ -106,7 +109,7 @@ function ChangeForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
         />
       </label>
       <label className="block text-xs text-faint">
-        Your password, to confirm
+        {t('delete.password')}
         <input
           className={`${FIELD} mt-1`}
           type="password"
@@ -116,21 +119,18 @@ function ChangeForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
           onChange={(e) => setPassword(e.target.value)}
         />
       </label>
-      <p className="text-xs text-faint">
-        We send a link to the new address, and tell this one. You sign in with this address until
-        the link is opened.
-      </p>
+      <p className="text-xs text-faint">{t('emailChange.note')}</p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className={BUTTON} disabled={ask.isPending || !address || !password}>
-          {ask.isPending ? 'Sending…' : 'Send the link'}
+          {ask.isPending ? t('emailChange.sending') : t('emailChange.send')}
         </button>
         <button type="button" className={QUIET} onClick={onCancel}>
-          Cancel
+          {t('emailChange.cancel')}
         </button>
       </div>
       {ask.error ? (
         <p role="alert" className="text-sm text-danger-soft">
-          {messageOf(ask.error)}
+          {messageOf(ask.error, t('emailChange.failed'))}
         </p>
       ) : null}
     </form>
@@ -138,6 +138,9 @@ function ChangeForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
 }
 
 function PendingChange({ address, onStopped }: { address: string; onStopped: () => void }) {
+  const { t } = useT();
+  // The address drawn in its own colour, wherever the language puts it.
+  const [before, after] = t('emailChange.moving').split('{address}');
   const client = useQueryClient();
   const stop = useMutation({
     mutationFn: () => call(contracts['auth.cancelEmailChange']),
@@ -150,8 +153,9 @@ function PendingChange({ address, onStopped }: { address: string; onStopped: () 
   return (
     <div role="status" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
       <span>
-        Moving to <span className="text-content">{address}</span>: open the link we sent there to
-        finish.
+        {before}
+        <span className="text-content">{address}</span>
+        {after}
       </span>
       <button
         type="button"
@@ -159,11 +163,11 @@ function PendingChange({ address, onStopped }: { address: string; onStopped: () 
         disabled={stop.isPending}
         onClick={() => stop.mutate()}
       >
-        {stop.isPending ? 'Stopping…' : 'Stop the change'}
+        {stop.isPending ? t('emailChange.stopping') : t('emailChange.stop')}
       </button>
       {stop.error ? (
         <span role="alert" className="text-danger-soft">
-          {messageOf(stop.error)}
+          {messageOf(stop.error, t('emailChange.failed'))}
         </span>
       ) : null}
     </div>

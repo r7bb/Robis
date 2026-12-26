@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 const KEY = ['quiet-hours'] as const;
 
@@ -16,6 +17,7 @@ const FIELD =
  * you have set it; only pushes are held back.
  */
 export function QuietHoursSetting() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: KEY, queryFn: () => call(contracts['quietHours.get']) });
   const [from, setFrom] = useState('22:00');
@@ -52,12 +54,16 @@ export function QuietHoursSetting() {
     <form onSubmit={submit} className="space-y-3">
       <p className="text-sm text-muted">
         {set
-          ? `Nothing pings your phone from ${set.from} to ${set.until} (${set.zone.replace(/_/g, ' ')}). Notifications still wait in your inbox.`
-          : 'Pushes can reach your phone at any time. Choose quiet hours, and they wait until morning in your inbox instead.'}
+          ? t('quiet.on', {
+              from: set.from,
+              until: set.until,
+              zone: set.zone.replace(/_/g, ' '),
+            })
+          : t('quiet.off')}
       </p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="block text-xs text-faint">
-          From
+          {t('quiet.from')}
           <input
             type="time"
             value={from}
@@ -66,7 +72,7 @@ export function QuietHoursSetting() {
           />
         </label>
         <label className="block text-xs text-faint">
-          Until
+          {t('quiet.until')}
           <input
             type="time"
             value={until}
@@ -79,7 +85,7 @@ export function QuietHoursSetting() {
           disabled={save.isPending || from === until}
           className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          {save.isPending ? 'Saving…' : set ? 'Save quiet hours' : 'Turn on quiet hours'}
+          {save.isPending ? t('quiet.saving') : set ? t('quiet.save') : t('quiet.turnOn')}
         </button>
         {set ? (
           <button
@@ -88,13 +94,15 @@ export function QuietHoursSetting() {
             disabled={clear.isPending}
             className="rounded-md px-3 py-1.5 text-sm text-muted hover:text-content disabled:opacity-50"
           >
-            Turn off
+            {t('quiet.turnOff')}
           </button>
         ) : null}
       </div>
       <p className="min-h-5 text-xs text-faint" aria-live="polite">
         {failed ? (
-          <span className="text-danger-soft">Not saved: {(failed as Error).message}</span>
+          <span className="text-danger-soft">
+            {t('quiet.notSaved', { reason: (failed as Error).message })}
+          </span>
         ) : null}
       </p>
     </form>

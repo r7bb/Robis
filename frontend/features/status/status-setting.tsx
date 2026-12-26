@@ -2,12 +2,15 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { formatTagInUse } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 import { StatusDialog } from './status-dialog.tsx';
 import { statusLine } from './status-line.ts';
 
 /** Your status on the account page: what teammates see now, and a way to change it. */
 export function StatusSetting() {
+  const { t, locale } = useT();
   const me = useQuery({
     ...meQuery(),
     retry: false,
@@ -21,15 +24,17 @@ export function StatusSetting() {
     <div className="space-y-3">
       <p className="text-sm text-muted">
         {status
-          ? `Teammates see “${statusLine(status, new Date())}” beside your name.`
-          : 'Let teammates know you are in a meeting, out sick or away, beside your name in chat and on your profile.'}
+          ? t('statusSetting.seen', {
+              status: statusLine(status, new Date(), formatTagInUse(), locale),
+            })
+          : t('statusSetting.none')}
       </p>
       <button
         type="button"
         onClick={() => setOpen(true)}
         className="rounded-md border border-line px-3 py-1.5 text-sm text-content transition-colors hover:border-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        {status ? 'Change status' : 'Set a status'}
+        {status ? t('statusSetting.change') : t('myStatus.setA')}
       </button>
       {open ? <StatusDialog current={status} onClose={() => setOpen(false)} /> : null}
     </div>
