@@ -1,13 +1,15 @@
 import { type IssuePriority, type TargetMark, targetSpan } from '@robis/shared';
 import { dateFormat } from './i18n/format.ts';
 
-const WHEN = dateFormat({
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  hour: 'numeric',
-  minute: '2-digit',
-});
+/** Made when asked, so it follows the language chosen since the page loaded. */
+const whenOf = (by: Date) =>
+  dateFormat({
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(by);
 
 const PRIORITY_WORDS: Record<IssuePriority, string> = {
   URGENT: 'urgent',
@@ -35,7 +37,7 @@ export function targetChip(
   priority: IssuePriority,
   now: Date = new Date(),
 ): { text: string; title: string } {
-  const when = WHEN.format(mark.by);
+  const when = whenOf(mark.by);
   const rule = `${PRIORITY_WORDS[priority]} issues here are resolved within ${targetSpan(mark.hours)}`;
   if (mark.state === 'past') {
     return { text: 'Past target', title: `Past its target of ${when}: ${rule}` };
@@ -48,7 +50,7 @@ export function targetChip(
 
 /** The target on the issue page: "Resolve by Fri 9 Jan, 14:00", or how long past it is. */
 export function targetLine(by: Date, now: Date = new Date()): string {
-  const when = WHEN.format(by);
+  const when = whenOf(by);
   const over = now.getTime() - by.getTime();
   if (over <= 0) return `Resolve by ${when}`;
   if (over < HOUR_MS) return `Past its target of ${when}, just now`;

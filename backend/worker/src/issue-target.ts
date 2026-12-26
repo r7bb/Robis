@@ -28,6 +28,8 @@ type Past = {
  * are left out. One that fails is logged and the rest still go.
  */
 export async function runIssueTargetScan(db: Database, now: Date = new Date()) {
+  // As text: the driver sends a timestamp parameter as it is given, unconverted.
+  const at = now.toISOString();
   const rows = await db.execute<Past>(sql`
     select i.id, i.workspace_id, i.title, i.assignee_id,
            p.key || '-' || i.number as key,
@@ -41,7 +43,7 @@ export async function runIssueTargetScan(db: Database, now: Date = new Date()) {
        and i.status not in ${closedStatusList}
        and (w.resolve_targets ->> i.priority::text) is not null
        and i.priority_since + make_interval(hours => (w.resolve_targets ->> i.priority::text)::int)
-           between ${now}::timestamptz - make_interval(hours => ${sql.raw(String(NEWS_FOR_HOURS))}) and ${now}::timestamptz
+           between ${at}::timestamptz - make_interval(hours => ${sql.raw(String(NEWS_FOR_HOURS))}) and ${at}::timestamptz
   `);
 
   for (const issue of rows) {
