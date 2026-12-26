@@ -17,11 +17,13 @@ export const NOTIFICATION_KIND_NAMES = Object.fromEntries(
   NOTIFICATION_KINDS.map((kind) => [kind, notificationKindWords(kind)]),
 ) as Record<NotificationKind, KindWords>;
 
-/** What an unsubscribe link can stop: each notification kind, and the Monday summary. */
-export const UNSUBSCRIBE_KIND_NAMES: Record<UnsubscribeKind, KindWords> = {
-  ...NOTIFICATION_KIND_NAMES,
-  weekly_summary: {
-    name: 'Weekly summary',
-    when: 'On Mondays: what you finished, what is due, and any week of yours on triage.',
-  },
-};
+/** What an unsubscribe link can stop: a notification kind, or the Monday summary. */
+export function unsubscribeKindWords(kind: UnsubscribeKind, locale: Locale = 'en'): KindWords {
+  if (kind === 'weekly_summary') {
+    return {
+      name: translate(locale, 'unsubscribe.weeklyName'),
+      when: translate(locale, 'unsubscribe.weeklyWhen'),
+    };
+  }
+  return notificationKindWords(kind, locale);
+}

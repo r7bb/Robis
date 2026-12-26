@@ -12,6 +12,7 @@ import {
 } from '../../components/auth-shell.tsx';
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Ask for a reset link.
@@ -25,6 +26,7 @@ import { ApiError, call } from '../../lib/api.ts';
  * for a response that cannot confirm either way.
  */
 export default function ForgotPasswordPage() {
+  const { t } = useT();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,32 +43,32 @@ export default function ForgotPasswordPage() {
     } catch (cause) {
       // Only a transport or rate-limit failure reaches here; the endpoint
       // itself does not fail on an unknown address.
-      setError(
-        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
-      );
+      setError(cause instanceof ApiError ? cause.message : t('auth.failed'));
     } finally {
       setSubmitting(false);
     }
   }
 
   if (sent) {
+    // The address drawn in its own colour, wherever the language puts it.
+    const [before, after] = t('forgot.sent', { minutes: PASSWORD_RESET_TTL_MINUTES }).split(
+      '{address}',
+    );
     return (
       <FrontDoor
         door="forgot"
-        title="Check your email"
-        subtitle="We’ll email you a link."
-        footer={<AuthLink href="/login">Back to sign in</AuthLink>}
+        title={t('forgot.checkEmail')}
+        subtitle={t('forgot.subtitle')}
+        footer={<AuthLink href="/login">{t('auth.backToSignIn')}</AuthLink>}
       >
         <div className="mt-3 space-y-3">
           <AuthNotice>
-            If <span className="text-content">{email}</span> has a Robis account, a reset link is on
-            its way. The link works once and expires in {PASSWORD_RESET_TTL_MINUTES} minutes.
+            {before}
+            <span className="text-content">{email}</span>
+            {after}
           </AuthNotice>
 
-          <p className="text-xs text-faint">
-            Nothing arrived? Check the spam folder, then try again with the address you signed up
-            with.
-          </p>
+          <p className="text-xs text-faint">{t('forgot.nothing')}</p>
         </div>
       </FrontDoor>
     );
@@ -75,26 +77,26 @@ export default function ForgotPasswordPage() {
   return (
     <FrontDoor
       door="forgot"
-      title="Reset your password"
-      subtitle="We’ll email you a link."
-      footer={<AuthLink href="/login">Back to sign in</AuthLink>}
+      title={t('forgot.title')}
+      subtitle={t('forgot.subtitle')}
+      footer={<AuthLink href="/login">{t('auth.backToSignIn')}</AuthLink>}
     >
       <form onSubmit={onSubmit} className="mt-3 space-y-3">
         <AuthField
           id="forgot-email"
-          label="Email"
+          label={t('auth.email')}
           type="email"
           value={email}
           onChange={setEmail}
           autoComplete="email"
           required
-          hint="We’ll send a link to this address if it has an account."
+          hint={t('forgot.hint')}
         />
 
         {error && <AuthError message={error} />}
 
         <AuthButton disabled={submitting || email.trim() === ''}>
-          {submitting ? 'Sending…' : 'Send reset link'}
+          {submitting ? t('forgot.sending') : t('forgot.send')}
         </AuthButton>
       </form>
     </FrontDoor>

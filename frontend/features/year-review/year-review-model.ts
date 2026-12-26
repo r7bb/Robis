@@ -1,3 +1,6 @@
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { type ActivityDay, longestRunOf } from '../profiles/activity-grid-model.ts';
 
 /**
@@ -34,30 +37,23 @@ export type YearStats = {
 
 export type Slide = 'intro' | 'days' | 'issues' | 'words' | 'rhythm' | 'summary' | 'quiet';
 
-export const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-] as const;
+/**
+ * The tag a year's dates and numbers are written in: English as it always
+ * read (day before month, whatever the browser's region), Spanish as Spain
+ * and Latin America both read it.
+ */
+const YEAR_TAG: Record<Locale, string> = { en: 'en-GB', es: 'es' };
 
-export const WEEKDAY_NAMES = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-] as const;
+/** Monday first, as a plural: "Tuesdays", "los martes". */
+const WEEKDAYS_KEYS: readonly MessageKey[] = [
+  'yearReview.weekday.mon',
+  'yearReview.weekday.tue',
+  'yearReview.weekday.wed',
+  'yearReview.weekday.thu',
+  'yearReview.weekday.fri',
+  'yearReview.weekday.sat',
+  'yearReview.weekday.sun',
+];
 
 /** The index of the largest count, the earliest on a tie; null when all are none. */
 function busiestOf(counts: readonly number[]): number | null {
@@ -112,27 +108,49 @@ export function slidesFor(counts: YearCounts, stats: YearStats): Slide[] {
   return slides;
 }
 
-/** A few words for the year, from its shape: the first that fits. */
-export function yearTitle(stats: YearStats, counts: YearCounts): string {
-  if (stats.longestRun >= 30) return 'A month without missing a day';
-  if (stats.activeDays >= 150) return 'Here most days';
-  if (stats.longestRun >= 7) return 'A week at a time, and then some';
-  if (counts.finished >= 50) return 'A year of getting things done';
-  if (counts.messages + counts.comments >= 200) return 'The one who kept everyone talking';
-  if (stats.activeDays > 0) return 'Every day you were here counted';
-  return 'A quiet year here';
+/** The key of a few words for the year, from its shape: the first that fits. */
+function yearTitleKey(stats: YearStats, counts: YearCounts): MessageKey {
+  if (stats.longestRun >= 30) return 'yearTitle.month';
+  if (stats.activeDays >= 150) return 'yearTitle.mostDays';
+  if (stats.longestRun >= 7) return 'yearTitle.week';
+  if (counts.finished >= 50) return 'yearTitle.done';
+  if (counts.messages + counts.comments >= 200) return 'yearTitle.talking';
+  if (stats.activeDays > 0) return 'yearTitle.counted';
+  return 'yearTitle.quiet';
 }
 
-/** "Tuesday 4 March", for a plain date. */
-export function longDay(day: string): string {
-  const date = new Date(`${day}T12:00:00Z`);
-  const weekday = WEEKDAY_NAMES[(date.getUTCDay() + 6) % 7];
-  return `${weekday} ${date.getUTCDate()} ${MONTH_NAMES[date.getUTCMonth()]}`;
+/** A few words for the year, in the reader's language. */
+export function yearTitle(stats: YearStats, counts: YearCounts, locale: Locale = 'en'): string {
+  return translate(locale, yearTitleKey(stats, counts));
 }
 
-/** "1 thing", "2 things". */
-export function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString('en-GB')} ${count === 1 ? one : many}`;
+/** "Tuesday 4 March", "martes, 4 de marzo", for a plain date. */
+export function longDay(day: string, locale: Locale = 'en'): string {
+  return new Intl.DateTimeFormat(YEAR_TAG[locale], {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T12:00:00Z`));
+}
+
+/** A month by its place, January first, as a heading starts it: "March", "Marzo". */
+export function monthName(month: number, locale: Locale = 'en'): string {
+  const name = new Intl.DateTimeFormat(YEAR_TAG[locale], { month: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2026, month, 15)),
+  );
+  return name.charAt(0).toLocaleUpperCase(YEAR_TAG[locale]) + name.slice(1);
+}
+
+/** "And Tuesdays were your day.", for a weekday by its place, Monday first. */
+export function weekdayLine(weekday: number, locale: Locale = 'en'): string {
+  const days = translate(locale, WEEKDAYS_KEYS[weekday] ?? 'yearReview.weekday.mon');
+  return translate(locale, 'yearReview.weekdayLine', { days });
+}
+
+/** A count as the year's picture writes it: "1,234" in English, "1234" or "12.345" in Spanish. */
+export function yearNumber(count: number, locale: Locale = 'en'): string {
+  return new Intl.NumberFormat(YEAR_TAG[locale]).format(count);
 }
 
 /**

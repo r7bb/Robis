@@ -102,7 +102,15 @@ badge or picker shows them (`lib/role-label.ts`, given the language), the
 sidebar's Theme, the names of the statuses and priorities, which every
 screen takes from `lib/status-names.ts` and `lib/priority-names.ts`, the
 words of the confirmation before anything is deleted (the note on what
-goes with it follows its own screen), the board's Timeline (its count,
+goes with it follows its own screen), the pages around signing in (signing
+in with a password, a passkey or a code, asking for an invite code, signing
+up with its age and terms question, whose links still go to the same terms
+and privacy pages, a forgotten or reset password, confirming an address,
+the consent steps, the unsubscribe page and the line on every front door
+page's panel), the welcome step and the first run, the whole year in
+review (its slides, its summary and the picture it saves, by
+`features/year-review/year-review-model.ts` and `year-picture.ts`, given
+the language), the board's Timeline (its count,
 grouping, rows and the issues with no date), the Templates and Repeats
 panels and Save as template on an issue and a board (a repeat's schedule
 by `features/board/repeat-words.ts`, given the language, its days named by
@@ -113,8 +121,7 @@ of an update (`weekly-draft-words.ts`), a card's away and stuck marks
 (`cardAwayLine` and `stuckMark`, given the language), the changes a
 workflow proposes on an issue with how long each waits
 (`proposal-lapse.ts`), the label colours' names on the labels page and
-the language picker are in the message files. The unsubscribe page still
-says English. A repeat kept on another clock names that clock's city as
+the language picker are in the message files. A repeat kept on another clock names that clock's city as
 the zone database writes it (London, New York), in English. A line of activity keeps
 names, keys, titles and a workflow's own name as they were written, and
 the security page shows why a check failed or where the chain broke as the
@@ -122,8 +129,15 @@ server says it, in English. The public request form itself stays in
 English, as do messages the server sends back. In the command palette,
 a request Sapha reads (move REL-4 to done) is read in English and the
 line it says back is English, and the quick look on an issue names who
-has it, or that nobody does, in English; the year in review itself, past
-its card, still says English. On the Automations page a
+has it, or that nobody does, in English. Before anyone signs in there is
+no account to ask, so the pages around signing in follow the browser's
+language (a choice made earlier in the same browser still wins) and offer
+no picker of their own; their first paint, like every page's, is English
+until the browser is read. Their tab titles, set on the server, stay
+English, as do the theme names, the templates' names and descriptions, the
+suggested first project's name and its starter issues on the first run,
+and the forms on the change email, not me and try pages (their panel line
+follows the language). On the Automations page a
 workflow's name, its sentence and why it paused come from the server as
 written, and GitHub's own names for its settings (Settings, Webhooks,
 Payload URL, Pull requests) stay as GitHub shows them. Why

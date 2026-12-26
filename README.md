@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Signing in, signing up and the welcome steps speak Spanish.** With
+  Spanish chosen, or before signing in with a browser set to Spanish, the
+  pages for signing in and signing up, the welcome steps and the full year
+  in review now read in Spanish.
 - **The board’s timeline, templates and cycle details speak Spanish.** With
   Spanish chosen under Account, the board’s Timeline, Templates and Repeats,
   a cycle’s chart and forecast, the weekly draft and a card’s marks now read
@@ -275,10 +279,6 @@ no write lost and nothing done twice.
 - **The palette, shortcuts, notifications and stories speak Spanish.** With
   Spanish chosen under Account, the command palette, the keyboard shortcuts,
   the card over a name, stories and the photo editor now read in Spanish.
-- **Choosing a picture speaks Spanish.** With Spanish chosen, picking your
-  profile picture on the account page and in the welcome step reads in
-  Spanish: uploading, the camera, the patterns by their colour and editing
-  the picture.
 
 <!-- latest:end -->
 

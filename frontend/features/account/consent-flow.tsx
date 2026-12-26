@@ -7,7 +7,9 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { AuthButton, AuthError, AuthNotice } from '../../components/auth-shell.tsx';
 import { FrontDoor, FrontDoorBlank } from '../../components/front-door/front-door.tsx';
+import { agreeWords } from '../../lib/agree-words.ts';
 import { ApiError, call, type Me } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 import { PasswordStep } from './password-step.tsx';
 import { UsernameField } from './username-field.tsx';
@@ -26,6 +28,8 @@ import { UsernameField } from './username-field.tsx';
 const LINK = 'whitespace-nowrap text-content underline underline-offset-2';
 
 function TermsStep({ me, onDone }: { me: Me; onDone: () => void }) {
+  const { t, locale } = useT();
+  const words = agreeWords(MINIMUM_AGE, locale);
   const [confirmed, setConfirmed] = useState(false);
   const agree = useMutation({
     mutationFn: () =>
@@ -44,9 +48,7 @@ function TermsStep({ me, onDone }: { me: Me; onDone: () => void }) {
   return (
     <form onSubmit={onSubmit} className="mt-3 space-y-4">
       <AuthNotice>
-        {before
-          ? `The terms changed since you agreed to them on ${before}. Read them again, and agree to go on.`
-          : 'Robis now keeps a record of what each account agreed to. Agree to the current terms to go on.'}
+        {before ? t('consent.changed', { version: before }) : t('consent.recorded')}
       </AuthNotice>
       <label className="flex items-start gap-2 text-sm text-muted">
         <input
@@ -57,24 +59,25 @@ function TermsStep({ me, onDone }: { me: Me; onDone: () => void }) {
           className="mt-0.5 h-4 w-4 accent-[var(--accent,currentColor)]"
         />
         <span>
-          I am at least {MINIMUM_AGE}, and I agree to the{' '}
+          {words.before}
           <Link href="/terms" className={LINK}>
-            terms
-          </Link>{' '}
-          and the{' '}
-          <Link href="/privacy" className={LINK}>
-            privacy notice
+            {words.terms}
           </Link>
-          .
+          {words.between}
+          <Link href="/privacy" className={LINK}>
+            {words.privacy}
+          </Link>
+          {words.after}
         </span>
       </label>
-      {agree.isError && <AuthError message={messageOf(agree.error)} />}
-      <AuthButton disabled={!confirmed || agree.isPending}>Agree and continue</AuthButton>
+      {agree.isError && <AuthError message={messageOf(agree.error, t('auth.failed'))} />}
+      <AuthButton disabled={!confirmed || agree.isPending}>{t('consent.agree')}</AuthButton>
     </form>
   );
 }
 
 function UsernameStep({ me, onDone }: { me: Me; onDone: () => void }) {
+  const { t } = useT();
   const [changing, setChanging] = useState(false);
   const [username, setUsername] = useState(me.user.username);
 
@@ -97,35 +100,34 @@ function UsernameStep({ me, onDone }: { me: Me; onDone: () => void }) {
 
   return (
     <form onSubmit={onSubmit} className="mt-3 space-y-4">
-      <AuthNotice>
-        Robis gave this account the username @{me.user.username}. It is how teammates mention you.
-        Keep it, or choose your own.
-      </AuthNotice>
+      <AuthNotice>{t('consent.usernameGiven', { username: me.user.username })}</AuthNotice>
       {changing ? (
         <UsernameField value={username} onChange={setUsername} current={me.user.username} />
       ) : null}
-      {error && <AuthError message={messageOf(error)} />}
+      {error && <AuthError message={messageOf(error, t('auth.failed'))} />}
       <AuthButton disabled={keep.isPending || change.isPending}>
-        {changing ? 'Save username' : `Keep @${me.user.username}`}
+        {changing ? t('consent.saveUsername') : t('consent.keep', { username: me.user.username })}
       </AuthButton>
       <button
         type="button"
         onClick={() => setChanging((now) => !now)}
         className="w-full text-sm text-muted underline-offset-4 transition-colors hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
-        {changing ? 'Keep the one I have' : 'Choose a different one'}
+        {changing ? t('consent.keepMine') : t('consent.chooseOther')}
       </button>
     </form>
   );
 }
 
-function messageOf(error: unknown): string {
-  return error instanceof ApiError ? error.message : 'Robis could not finish that. Try again.';
+/** The server's own reason, or the words for when there is none. */
+function messageOf(error: unknown, otherwise: string): string {
+  return error instanceof ApiError ? error.message : otherwise;
 }
 
 export function ConsentFlow({ next }: { next: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useT();
   const me = useQuery({
     ...meQuery(),
     retry: false,
@@ -146,18 +148,26 @@ export function ConsentFlow({ next }: { next: string }) {
 
   if (!me.data.user.passwordChosen) {
     return (
-      <FrontDoor door="consent" title="Your password" subtitle="Your own, before anything else.">
+      <FrontDoor
+        door="consent"
+        title={t('consent.passwordTitle')}
+        subtitle={t('consent.passwordSubtitle')}
+      >
         <PasswordStep username={me.data.user.email} onDone={refresh} />
       </FrontDoor>
     );
   }
 
   return me.data.user.consent.needed ? (
-    <FrontDoor door="consent" title="The terms" subtitle="Before you go on.">
+    <FrontDoor door="consent" title={t('consent.termsTitle')} subtitle={t('consent.termsSubtitle')}>
       <TermsStep me={me.data} onDone={refresh} />
     </FrontDoor>
   ) : (
-    <FrontDoor door="consent" title="Your username" subtitle="One question, asked once.">
+    <FrontDoor
+      door="consent"
+      title={t('consent.usernameTitle')}
+      subtitle={t('consent.usernameSubtitle')}
+    >
       <UsernameStep me={me.data} onDone={refresh} />
     </FrontDoor>
   );

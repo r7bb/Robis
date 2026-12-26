@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FrontDoorFrame } from '../../components/front-door/front-door.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 import { AvatarPicker } from './avatar-picker.tsx';
 
@@ -17,6 +18,7 @@ import { AvatarPicker } from './avatar-picker.tsx';
  */
 export function WelcomeFlow({ next }: { next: string }) {
   const router = useRouter();
+  const { t } = useT();
   const me = useQuery({
     ...meQuery(),
     retry: false,
@@ -39,15 +41,14 @@ export function WelcomeFlow({ next }: { next: string }) {
     <FrontDoorFrame door="welcome" wide>
       <section className="w-full py-4 lg:my-auto">
         <p className="text-sm font-medium text-accent-soft">
-          Welcome{user ? `, ${user.name.split(' ')[0]}` : ''}
+          {user
+            ? t('welcome.helloName', { name: user.name.split(' ')[0] ?? '' })
+            : t('welcome.hello')}
         </p>
         <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight text-content">
-          Put a face to your name.
+          {t('welcome.title')}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          Your teammates see this beside everything you post. Choose one to start; you can change it
-          any time in Account.
-        </p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{t('welcome.lead')}</p>
 
         <div className="mt-8">
           <AvatarPicker user={user} onBusyChange={setBusy} />
@@ -59,7 +60,7 @@ export function WelcomeFlow({ next }: { next: string }) {
           disabled={chosen === null || busy}
           className="mt-6 w-full rounded-full bg-content px-4 py-3 text-sm font-semibold text-surface transition-[opacity,transform] duration-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-30"
         >
-          Continue
+          {t('welcome.continue')}
         </button>
       </section>
     </FrontDoorFrame>

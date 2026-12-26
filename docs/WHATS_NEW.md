@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Signing in, signing up and the welcome steps speak Spanish**
+  (2026-12-26). With Spanish chosen, or before signing in with a browser set
+  to Spanish, the pages for signing in and signing up, the welcome steps and
+  the full year in review now read in Spanish.
 - **The board’s timeline, templates and cycle details speak Spanish**
   (2026-12-26). With Spanish chosen under Account, the board’s Timeline,
   Templates and Repeats, a cycle’s chart and forecast, the weekly draft and

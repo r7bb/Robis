@@ -1,13 +1,15 @@
 'use client';
 
 import { type ReactNode, useEffect, useState } from 'react';
+import { formatNumber } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
 import {
   longDay,
-  MONTH_NAMES,
-  plural,
+  monthName,
   type Slide,
-  WEEKDAY_NAMES,
+  weekdayLine,
   type YearCounts,
   type YearStats,
 } from './year-review-model.ts';
@@ -56,9 +58,9 @@ export function CountUp({ value }: { value: number }) {
   return (
     <>
       <span aria-hidden="true" className="tabular-nums">
-        {shown.toLocaleString('en-GB')}
+        {formatNumber(shown)}
       </span>
-      <span className="sr-only">{value.toLocaleString('en-GB')}</span>
+      <span className="sr-only">{formatNumber(value)}</span>
     </>
   );
 }
@@ -92,31 +94,35 @@ function Line({ children, delay = 160 }: { children: ReactNode; delay?: number }
 type Props = { counts: YearCounts; stats: YearStats; title: string; place: string };
 
 function Intro({ counts, title, place }: Props) {
+  const { t } = useT();
   return (
     <>
-      <Eyebrow>Your year in review</Eyebrow>
+      <Eyebrow>{t('yearReview.title')}</Eyebrow>
       <h2 className="year-rise mt-4 text-[clamp(4rem,20vw,7.5rem)] font-semibold leading-none tracking-tighter [animation-delay:80ms]">
         {counts.year}
       </h2>
-      <Line>{`${title}, in ${place}.`}</Line>
+      <Line>{t('yearReview.introLine', { title, place })}</Line>
       <Line delay={260}>
-        <span className="text-sm text-white/50">Tap, or press the right arrow, to go on.</span>
+        <span className="text-sm text-white/50">{t('yearReview.tapHint')}</span>
       </Line>
     </>
   );
 }
 
 function Days({ stats }: Props) {
+  const { t, plural, locale } = useT();
   return (
     <>
-      <Eyebrow>Days you showed up</Eyebrow>
-      <Big value={stats.activeDays} unit={stats.activeDays === 1 ? 'day' : 'days'} />
+      <Eyebrow>{t('yearReview.daysEyebrow')}</Eyebrow>
+      <Big value={stats.activeDays} unit={plural('yearReview.dayUnit', stats.activeDays)} />
       {stats.longestRun > 1 ? (
-        <Line>{`Your longest run was ${plural(stats.longestRun, 'day')} in a row.`}</Line>
+        <Line>{plural('yearReview.longestRun', stats.longestRun)}</Line>
       ) : null}
       {stats.busiestDay ? (
         <Line delay={260}>
-          {`Your busiest was ${longDay(stats.busiestDay.day)}, with ${plural(stats.busiestDay.count, 'thing')} done.`}
+          {plural('yearReview.busiest', stats.busiestDay.count, {
+            day: longDay(stats.busiestDay.day, locale),
+          })}
         </Line>
       ) : null}
     </>
@@ -124,12 +130,13 @@ function Days({ stats }: Props) {
 }
 
 function Issues({ counts }: Props) {
+  const { t, plural } = useT();
   const most = Math.max(1, ...counts.projects.map((p) => p.finished));
   return (
     <>
-      <Eyebrow>Work you finished</Eyebrow>
-      <Big value={counts.finished} unit={counts.finished === 1 ? 'issue done' : 'issues done'} />
-      {counts.opened > 0 ? <Line>{`And ${plural(counts.opened, 'issue')} you filed.`}</Line> : null}
+      <Eyebrow>{t('yearReview.issuesEyebrow')}</Eyebrow>
+      <Big value={counts.finished} unit={plural('yearReview.issuesDone', counts.finished)} />
+      {counts.opened > 0 ? <Line>{plural('yearReview.filed', counts.opened)}</Line> : null}
       {counts.projects.length > 0 ? (
         <ul className="year-rise mt-8 w-full max-w-sm space-y-3 [animation-delay:260ms]">
           {counts.projects.map((project) => (
@@ -153,52 +160,57 @@ function Issues({ counts }: Props) {
 }
 
 function Words({ counts }: Props) {
-  const tiles = [
-    { label: 'messages', value: counts.messages },
-    { label: 'comments', value: counts.comments },
-    { label: 'documents started', value: counts.documents },
-    { label: 'posts', value: counts.posts },
-  ].filter((tile) => tile.value > 0);
+  const { t } = useT();
+  const tiles: { label: MessageKey; value: number }[] = [
+    { label: 'yearReview.words.messages', value: counts.messages },
+    { label: 'yearReview.words.comments', value: counts.comments },
+    { label: 'yearReview.words.documents', value: counts.documents },
+    { label: 'yearReview.words.posts', value: counts.posts },
+  ];
   return (
     <>
-      <Eyebrow>What you had to say</Eyebrow>
+      <Eyebrow>{t('yearReview.wordsEyebrow')}</Eyebrow>
       <ul className="mt-6 grid w-full max-w-sm grid-cols-2 gap-3">
-        {tiles.map((tile, place) => (
-          <li
-            key={tile.label}
-            className="year-rise rounded-2xl border border-white/10 bg-white/[0.06] p-4"
-            style={{ animationDelay: `${80 + place * 90}ms` }}
-          >
-            <span className="block text-4xl font-semibold tracking-tight">
-              <CountUp value={tile.value} />
-            </span>
-            <span className="mt-1 block text-sm text-white/65">{tile.label}</span>
-          </li>
-        ))}
+        {tiles
+          .filter((tile) => tile.value > 0)
+          .map((tile, place) => (
+            <li
+              key={tile.label}
+              className="year-rise rounded-2xl border border-white/10 bg-white/[0.06] p-4"
+              style={{ animationDelay: `${80 + place * 90}ms` }}
+            >
+              <span className="block text-4xl font-semibold tracking-tight">
+                <CountUp value={tile.value} />
+              </span>
+              <span className="mt-1 block text-sm text-white/65">{t(tile.label)}</span>
+            </li>
+          ))}
       </ul>
     </>
   );
 }
 
 function Rhythm({ stats }: Props) {
+  const { t, locale } = useT();
   const most = Math.max(1, ...stats.months);
   const month = stats.busiestMonth;
   const weekday = stats.busiestWeekday;
   return (
     <>
-      <Eyebrow>Your rhythm</Eyebrow>
+      <Eyebrow>{t('yearReview.rhythmEyebrow')}</Eyebrow>
       {month !== null ? (
         <h2 className="year-rise mt-4 text-5xl font-semibold tracking-tight [animation-delay:80ms]">
-          {MONTH_NAMES[month]}
+          {monthName(month, locale)}
         </h2>
       ) : null}
-      <Line>was your busiest month.</Line>
+      <Line>{t('yearReview.busiestMonth')}</Line>
       <div
         className="year-rise mt-8 flex h-32 w-full max-w-sm items-end gap-1.5 [animation-delay:220ms]"
         aria-hidden="true"
       >
         {stats.months.map((count, index) => (
-          <div key={MONTH_NAMES[index]} className="flex h-full flex-1 flex-col justify-end gap-1">
+          // biome-ignore lint/suspicious/noArrayIndexKey: twelve months in a fixed order
+          <div key={index} className="flex h-full flex-1 flex-col justify-end gap-1">
             <div
               className={`year-bar-up rounded-t-[4px] ${index === month ? 'bg-white' : 'bg-white/30'}`}
               style={{
@@ -207,26 +219,25 @@ function Rhythm({ stats }: Props) {
               }}
             />
             <span className="text-center text-[10px] text-white/50">
-              {MONTH_NAMES[index]?.charAt(0)}
+              {monthName(index, locale).charAt(0)}
             </span>
           </div>
         ))}
       </div>
-      {weekday !== null ? (
-        <Line delay={420}>{`And ${WEEKDAY_NAMES[weekday]}s were your day.`}</Line>
-      ) : null}
+      {weekday !== null ? <Line delay={420}>{weekdayLine(weekday, locale)}</Line> : null}
     </>
   );
 }
 
 function Quiet({ counts, place }: Props) {
+  const { t } = useT();
   return (
     <>
       <Eyebrow>{String(counts.year)}</Eyebrow>
       <h2 className="year-rise mt-4 text-5xl font-semibold tracking-tight [animation-delay:80ms]">
-        A quiet year
+        {t('yearReview.quietTitle')}
       </h2>
-      <Line>{`Nothing of yours in ${place} this year yet. One issue, one message, and next year’s review starts writing itself.`}</Line>
+      <Line>{t('yearReview.quietLine', { place })}</Line>
     </>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from '../../components/auth-shell.tsx';
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { doorTitle } from '../../lib/tab-title.ts';
 import { AskInvite } from './ask-invite.tsx';
@@ -35,6 +36,7 @@ export type Mode = 'login' | 'register';
 export function LoginForm({ initialMode }: { initialMode: Mode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useT();
 
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
@@ -85,11 +87,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
       }
       await withPassword();
     } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : 'Could not reach Robis. Check your connection and try again.',
-      );
+      setError(cause instanceof ApiError ? cause.message : t('login.unreachable'));
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +96,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
   // The password was right and a code is owed: that is all the page asks.
   if (challenge) {
     return (
-      <FrontDoor door="signin" subtitle="One more step to sign in.">
+      <FrontDoor door="signin" subtitle={t('login.oneMoreStep')}>
         <CodeStep
           challenge={challenge}
           onSignedIn={enter}
@@ -114,7 +112,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
   return (
     <FrontDoor
       door="signin"
-      subtitle={mode === 'login' ? 'Sign in to your workspace.' : 'Create an account.'}
+      subtitle={mode === 'login' ? t('login.subtitle') : t('login.registerSubtitle')}
     >
       {mode === 'register' && sentTo ? (
         <SentPanel to={sentTo} onAgain={() => setSentTo(null)} />
@@ -122,7 +120,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
         <form onSubmit={onSubmit} className="mt-6 space-y-3">
           <AuthField
             id={`${ids}-email`}
-            label="Email"
+            label={t('auth.email')}
             type="email"
             value={email}
             onChange={setEmail}
@@ -140,7 +138,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
           {mode === 'login' && (
             <AuthField
               id={`${ids}-password`}
-              label="Password"
+              label={t('auth.password')}
               type="password"
               value={password}
               onChange={setPassword}
@@ -152,7 +150,11 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
           {error && <AuthError message={error} />}
 
           <AuthButton disabled={submitting}>
-            {submitting ? 'Working…' : mode === 'login' ? 'Sign in' : 'Send me a link'}
+            {submitting
+              ? t('auth.working')
+              : mode === 'login'
+                ? t('auth.signIn')
+                : t('login.sendLink')}
           </AuthButton>
         </form>
       )}
@@ -163,7 +165,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
 
       {mode === 'login' && (
         <p className="mt-4 text-sm">
-          <AuthLink href="/forgot-password">Forgot your password?</AuthLink>
+          <AuthLink href="/forgot-password">{t('login.forgot')}</AuthLink>
         </p>
       )}
 
@@ -179,7 +181,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
         }}
         className={`mt-4 text-sm ${AUTH_LINK}`}
       >
-        {mode === 'login' ? 'Need an account?' : 'Already have an account?'}
+        {mode === 'login' ? t('login.needAccount') : t('login.haveAccount')}
       </button>
 
       <TryFirst shown={sandbox} />
@@ -217,15 +219,16 @@ function InviteCodeField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useT();
   if (!shown) return null;
   return (
     <AuthField
       id={id}
-      label="Invite code"
+      label={t('login.inviteCode')}
       value={value}
       onChange={onChange}
       autoComplete="off"
-      hint="Robis is invite only for now. A code, or an invitation from a workspace to this address, lets you in."
+      hint={t('login.inviteHint')}
     />
   );
 }
@@ -245,25 +248,28 @@ function useSignupMode(registering: boolean) {
 
 /** The way in without an account, while the server offers sandboxes. */
 function TryFirst({ shown }: { shown: boolean }) {
+  const { t } = useT();
   if (!shown) return null;
+  // One sentence for translating, with the link's place kept in it.
+  const [before, after] = t('login.tryFirst').split('{link}');
   return (
     <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
-      No account yet? <AuthLink href="/try">Try Robis first</AuthLink>, no sign-up needed.
+      {before}
+      <AuthLink href="/try">{t('login.tryFirstLink')}</AuthLink>
+      {after}
     </p>
   );
 }
 
 /** After an address is given for a new account: where the link went, and a way back. */
 function SentPanel({ to, onAgain }: { to: string; onAgain: () => void }) {
+  const { t } = useT();
   return (
     <div role="status" className="mt-6 rounded-md border border-line bg-raised px-4 py-3">
-      <p className="text-sm font-medium text-content">Check your inbox</p>
-      <p className="mt-1 text-sm text-muted">
-        If {to} can be used for a new account, a link to finish signing up is on its way. It works
-        once, for 24 hours. Nothing arrived? Check spam, or send it again.
-      </p>
+      <p className="text-sm font-medium text-content">{t('login.sentTitle')}</p>
+      <p className="mt-1 text-sm text-muted">{t('login.sentBody', { address: to })}</p>
       <button type="button" onClick={onAgain} className={`mt-2 py-1 text-sm ${AUTH_LINK}`}>
-        Use a different address
+        {t('login.otherAddress')}
       </button>
     </div>
   );

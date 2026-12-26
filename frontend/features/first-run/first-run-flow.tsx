@@ -14,6 +14,8 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { MyInvitations } from '../../components/my-invitations.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { boardHref } from '../../lib/links.ts';
 import { meQuery } from '../../lib/me-query.ts';
 import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
@@ -37,17 +39,19 @@ const QUIET =
   'rounded-md border border-line px-3 py-2 text-sm text-muted hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 const STEPS: Step[] = ['workspace', 'team', 'project'];
-const TITLES: Record<Step, string> = {
-  workspace: 'Name your workspace',
-  team: 'Its look, and a teammate',
-  project: 'Start a first project',
+const TITLES: Record<Step, MessageKey> = {
+  workspace: 'firstRun.title.workspace',
+  team: 'firstRun.title.team',
+  project: 'firstRun.title.project',
 };
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'That did not work. Try again.';
+/** The server's own reason, or the words for when there is none. */
+const messageOf = (error: unknown, otherwise: string) =>
+  error instanceof ApiError ? error.message : otherwise;
 
 export function FirstRunFlow() {
   const router = useRouter();
+  const { t } = useT();
   const me = useQuery(meQuery());
   // A picture first, as everywhere else in the app.
   useRequireAvatar(me.data);
@@ -68,7 +72,7 @@ export function FirstRunFlow() {
     try {
       await task();
     } catch (cause) {
-      setError(messageOf(cause));
+      setError(messageOf(cause, t('firstRun.failed')));
     } finally {
       setBusy(false);
     }
@@ -124,44 +128,41 @@ export function FirstRunFlow() {
   return (
     <main className="mx-auto grid min-h-[100dvh] w-full max-w-lg content-center px-4 py-10">
       <p className="text-xs text-faint">
-        Step {STEPS.indexOf(step) + 1} of {STEPS.length}
+        {t('firstRun.step', { step: STEPS.indexOf(step) + 1, count: STEPS.length })}
       </p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-content">{TITLES[step]}</h1>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-content">{t(TITLES[step])}</h1>
 
       {step === 'workspace' ? (
         <>
           <form onSubmit={createWorkspace} className="mt-5 space-y-3">
             <label htmlFor="first-workspace" className="block text-xs text-muted">
-              A workspace is where a team keeps its boards, documents and chat.
+              {t('firstRun.workspaceLead')}
             </label>
             <input
               id="first-workspace"
               className={FIELD}
               required
               maxLength={80}
-              placeholder="Design team"
+              placeholder={t('firstRun.workspacePlaceholder')}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <button type="submit" className={PRIMARY} disabled={busy}>
-              Create workspace
+              {t('firstRun.createWorkspace')}
             </button>
           </form>
           <div className="mt-6">
             <MyInvitations me={me.data} focusAfter="first-workspace" />
           </div>
           <div className="mt-8 border-t border-line pt-5">
-            <p className="text-xs text-muted">
-              Or look around first: a demo workspace with a board, a document, a channel and a
-              meeting already in it, to change and throw away.
-            </p>
+            <p className="text-xs text-muted">{t('firstRun.demoLead')}</p>
             <button
               type="button"
               className={`${QUIET} mt-3`}
               disabled={busy}
               onClick={() => void openDemo()}
             >
-              Look around a demo workspace
+              {t('firstRun.openDemo')}
             </button>
           </div>
         </>
@@ -195,24 +196,26 @@ export function FirstRunFlow() {
         <div className="mt-5 space-y-3">
           <form onSubmit={invite} className="flex gap-2">
             <label htmlFor="first-invite" className="sr-only">
-              Their username
+              {t('firstRun.theirUsername')}
             </label>
             <input
               id="first-invite"
               className={FIELD}
-              placeholder="@username"
+              placeholder={t('firstRun.usernamePlaceholder')}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
             <button type="submit" className={QUIET} disabled={busy || !username.trim()}>
-              Invite
+              {t('firstRun.invite')}
             </button>
           </form>
           {invited.length > 0 ? (
-            <p className="text-xs text-muted">Invited: {invited.join(', ')}</p>
+            <p className="text-xs text-muted">
+              {t('firstRun.invited', { names: invited.join(', ') })}
+            </p>
           ) : null}
           <button type="button" className={PRIMARY} onClick={() => setStep('project')}>
-            Continue
+            {t('firstRun.continue')}
           </button>
         </div>
       ) : null}
@@ -220,7 +223,7 @@ export function FirstRunFlow() {
       {step === 'project' ? (
         <form onSubmit={createProject} className="mt-5 space-y-4">
           <label htmlFor="first-project" className="block text-xs text-muted">
-            Its name
+            {t('firstRun.projectName')}
           </label>
           <input
             id="first-project"
@@ -231,7 +234,7 @@ export function FirstRunFlow() {
             onChange={(e) => setProjectName(e.target.value)}
           />
           <fieldset className="space-y-2">
-            <legend className="text-xs text-muted">Start it with</legend>
+            <legend className="text-xs text-muted">{t('firstRun.startWith')}</legend>
             {[...PROJECT_TEMPLATES, 'blank' as const].map((id) => (
               <label
                 key={id}
@@ -246,18 +249,18 @@ export function FirstRunFlow() {
                   className="mt-1"
                 />
                 <span>
-                  {id === 'blank' ? 'Nothing yet' : TEMPLATE_DETAILS[id].label}
+                  {id === 'blank' ? t('firstRun.blank') : TEMPLATE_DETAILS[id].label}
                   <span className="block text-xs text-muted">
                     {id === 'blank'
-                      ? 'An empty board.'
-                      : `${TEMPLATE_DETAILS[id].description} Five starter issues.`}
+                      ? t('firstRun.blankLead')
+                      : t('firstRun.starters', { description: TEMPLATE_DETAILS[id].description })}
                   </span>
                 </span>
               </label>
             ))}
           </fieldset>
           <button type="submit" className={PRIMARY} disabled={busy}>
-            Create the project
+            {t('firstRun.createProject')}
           </button>
         </form>
       ) : null}

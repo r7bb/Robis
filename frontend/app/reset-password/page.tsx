@@ -14,6 +14,7 @@ import {
 } from '../../components/auth-shell.tsx';
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Choose a new password, having arrived from a mailed link.
@@ -32,8 +33,9 @@ export default function ResetPasswordPage() {
 
 /** Matches the real form's shape, so the swap is not a visible jump. */
 function ResetFallback() {
+  const { t } = useT();
   return (
-    <FrontDoor door="reset" title="Choose a new password" subtitle="Reset your password.">
+    <FrontDoor door="reset" title={t('reset.choose')} subtitle={t('reset.subtitle')}>
       <div className="mt-3 space-y-3" aria-hidden>
         <div className="h-[58px] animate-pulse rounded-md bg-raised motion-reduce:animate-none" />
         <div className="h-[58px] animate-pulse rounded-md bg-raised motion-reduce:animate-none" />
@@ -54,6 +56,7 @@ function ResetForm() {
    * perfectly good link that it was incomplete.
    */
   const token = useSearchParams().get('token') ?? '';
+  const { t } = useT();
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -88,9 +91,7 @@ function ResetForm() {
         window.history.replaceState(null, '', window.location.pathname);
       }
     } catch (cause) {
-      setError(
-        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
-      );
+      setError(cause instanceof ApiError ? cause.message : t('auth.failed'));
     } finally {
       setSubmitting(false);
     }
@@ -102,15 +103,12 @@ function ResetForm() {
     return (
       <FrontDoor
         door="reset"
-        title="That link is incomplete"
-        subtitle="Reset your password."
-        footer={<AuthLink href="/forgot-password">Request a new link</AuthLink>}
+        title={t('reset.incomplete')}
+        subtitle={t('reset.subtitle')}
+        footer={<AuthLink href="/forgot-password">{t('reset.requestNew')}</AuthLink>}
       >
         <div className="mt-3">
-          <AuthNotice>
-            The address is missing its token. Mail clients sometimes cut long links in half, so
-            copying the whole thing into the address bar can help.
-          </AuthNotice>
+          <AuthNotice>{t('reset.cutLinks')}</AuthNotice>
         </div>
       </FrontDoor>
     );
@@ -118,17 +116,15 @@ function ResetForm() {
 
   if (done) {
     return (
-      <FrontDoor door="reset" title="Password changed" subtitle="Reset your password.">
+      <FrontDoor door="reset" title={t('reset.changed')} subtitle={t('reset.subtitle')}>
         <div className="mt-3 space-y-4">
-          <AuthNotice>
-            Every device signed in to this account has been signed out, including this one.
-          </AuthNotice>
+          <AuthNotice>{t('reset.signedOut')}</AuthNotice>
 
           <Link
             href="/login"
             className="block w-full rounded-md bg-accent px-3 py-2 text-center text-sm font-medium text-accent-contrast transition hover:bg-accent-hover active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
           >
-            Sign in
+            {t('auth.signIn')}
           </Link>
         </div>
       </FrontDoor>
@@ -138,38 +134,38 @@ function ResetForm() {
   return (
     <FrontDoor
       door="reset"
-      title="Choose a new password"
-      subtitle="Reset your password."
-      footer={<AuthLink href="/login">Back to sign in</AuthLink>}
+      title={t('reset.choose')}
+      subtitle={t('reset.subtitle')}
+      footer={<AuthLink href="/login">{t('auth.backToSignIn')}</AuthLink>}
     >
       <form onSubmit={onSubmit} className="mt-3 space-y-3">
         <AuthField
           id="reset-password"
-          label="New password"
+          label={t('reset.new')}
           type="password"
           value={password}
           onChange={setPassword}
           autoComplete="new-password"
           required
-          hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
-          error={tooShort ? `Use at least ${PASSWORD_MIN_LENGTH} characters.` : undefined}
+          hint={t('pwStep.hint', { count: PASSWORD_MIN_LENGTH })}
+          error={tooShort ? t('reset.tooShort', { count: PASSWORD_MIN_LENGTH }) : undefined}
         />
 
         <AuthField
           id="reset-confirm"
-          label="Confirm new password"
+          label={t('reset.confirm')}
           type="password"
           value={confirm}
           onChange={setConfirm}
           autoComplete="new-password"
           required
-          error={mismatch ? 'Passwords do not match.' : undefined}
+          error={mismatch ? t('reset.mismatch') : undefined}
         />
 
         {error && <AuthError message={error} />}
 
         <AuthButton disabled={!ready || submitting}>
-          {submitting ? 'Saving…' : 'Set new password'}
+          {submitting ? t('reset.saving') : t('reset.set')}
         </AuthButton>
       </form>
     </FrontDoor>

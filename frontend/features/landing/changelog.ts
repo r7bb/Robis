@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Signing in, signing up and the welcome steps speak Spanish',
+    brief:
+      'With Spanish chosen, or before signing in with a browser set to Spanish, the pages for signing in and signing up, the welcome steps and the full year in review now read in Spanish.',
+    summary:
+      'Signing in with a password, a passkey or a code, asking for an invite code, signing up, a forgotten or reset password and confirming an address follow the chosen language, as do the steps that ask for a password, the terms or a username, the unsubscribe page, choosing a picture on the welcome step and making a first workspace. Before anyone signs in there is no account to ask, so these pages follow the browser’s language, or a choice made earlier in the same browser. The age and terms question asks the same thing in both languages, and its links go to the same terms and privacy pages. The year in review’s slides, summary and saved picture follow too, with days, months and counts said the Spanish way. Messages from the server and the tab’s title stay in English. English reads word for word as before.',
+    checked:
+      'A new test checks the moved English word for word, that each line says something of its own in Spanish and is gone from its screen, the sentences built around a link or an address in both languages, and the year in review’s days, months, weekdays and counts at one and at two. The front door test now checks each panel line in both languages. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The board’s timeline, templates and cycle details speak Spanish',
     brief:
       'With Spanish chosen under Account, the board’s Timeline, Templates and Repeats, a cycle’s chart and forecast, the weekly draft and a card’s marks now read in Spanish.',

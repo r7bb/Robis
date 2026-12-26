@@ -8,7 +8,9 @@ import { type FormEvent, useId, useState } from 'react';
 import { AuthButton, AuthField } from '../../components/auth-shell.tsx';
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { UsernameField } from '../../features/account/username-field.tsx';
+import { agreeWords } from '../../lib/agree-words.ts';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { getSyncEngine } from '../../lib/sync.ts';
 
 /**
@@ -27,6 +29,8 @@ export function SignupForm({ token }: { token: string | null }) {
   const [error, setError] = useState<{ message: string; linkGone: boolean } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const ids = useId();
+  const { t, locale } = useT();
+  const agree = agreeWords(MINIMUM_AGE, locale);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -53,8 +57,7 @@ export function SignupForm({ token }: { token: string | null }) {
       router.replace('/first-run');
     } catch (cause) {
       setError({
-        message:
-          cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.',
+        message: cause instanceof ApiError ? cause.message : t('auth.failed'),
         linkGone: cause instanceof ApiError && cause.code === 'signup_link_invalid',
       });
     } finally {
@@ -63,15 +66,15 @@ export function SignupForm({ token }: { token: string | null }) {
   }
 
   return (
-    <FrontDoor door="signup" subtitle="Finish creating your account.">
+    <FrontDoor door="signup" subtitle={t('signup.subtitle')}>
       {!token ? (
         <p role="alert" className="mt-6 text-sm text-muted">
-          This page needs the link from your sign-up email.{' '}
+          {t('signup.needsLink')}{' '}
           <Link
             href="/login?mode=register"
             className="whitespace-nowrap text-content underline underline-offset-2"
           >
-            Start again
+            {t('auth.startAgain')}
           </Link>
           .
         </p>
@@ -79,7 +82,7 @@ export function SignupForm({ token }: { token: string | null }) {
         <form onSubmit={onSubmit} className="mt-6 space-y-3">
           <AuthField
             id={`${ids}-name`}
-            label="Name"
+            label={t('signup.name')}
             value={name}
             onChange={setName}
             autoComplete="name"
@@ -88,7 +91,7 @@ export function SignupForm({ token }: { token: string | null }) {
           <UsernameField value={username} onChange={setUsername} />
           <AuthField
             id={`${ids}-password`}
-            label="Password"
+            label={t('auth.password')}
             type="password"
             value={password}
             onChange={setPassword}
@@ -106,15 +109,15 @@ export function SignupForm({ token }: { token: string | null }) {
             <span>
               {/* Spaces inside the words, not whitespace-only text between
                   the links, which some name readers drop ("thetermsand"). */}
-              {`I am at least ${MINIMUM_AGE}, and I agree to the `}
+              {agree.before}
               <Link href="/terms" className="text-content underline underline-offset-2">
-                terms
+                {agree.terms}
               </Link>
-              {' and the '}
+              {agree.between}
               <Link href="/privacy" className="text-content underline underline-offset-2">
-                privacy notice
+                {agree.privacy}
               </Link>
-              .
+              {agree.after}
             </span>
           </label>
 
@@ -125,7 +128,7 @@ export function SignupForm({ token }: { token: string | null }) {
                 <>
                   {' '}
                   <Link href="/login?mode=register" className="underline underline-offset-2">
-                    Send a new link
+                    {t('signup.newLink')}
                   </Link>
                 </>
               )}
@@ -133,7 +136,7 @@ export function SignupForm({ token }: { token: string | null }) {
           )}
 
           <AuthButton disabled={submitting}>
-            {submitting ? 'Working…' : 'Create account'}
+            {submitting ? t('auth.working') : t('signup.create')}
           </AuthButton>
         </form>
       )}

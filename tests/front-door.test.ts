@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOORS, ringOpacity, ringRadii } from '@robis/web/components/front-door/doors.ts';
+import { en } from '@robis/web/lib/i18n/messages/en.ts';
+import { es } from '@robis/web/lib/i18n/messages/es.ts';
 
 const GLOBALS = readFileSync(join(import.meta.dir, '../frontend/app/globals.css'), 'utf8');
 const FRONT_DOOR = readFileSync(
@@ -70,8 +72,11 @@ describe('the edge of a field', () => {
 /** The en and em dash, written as escapes so this file holds neither. */
 const DASHES = /[\u2013\u2014]|--/;
 
-describe('the panel lines', () => {
-  const lines = Object.values(DOORS).map((door) => door.line);
+describe.each([
+  ['English', en],
+  ['Spanish', es],
+])('the panel lines in %s', (_, messages) => {
+  const lines = Object.values(DOORS).map((door) => messages[door.line]);
 
   test('every page says something of its own', () => {
     expect(new Set(lines).size).toBe(lines.length);
@@ -87,7 +92,9 @@ describe('the panel lines', () => {
 
   test('none promises what software cannot', () => {
     for (const line of lines) {
-      expect(line, line).not.toMatch(/secure|safe|guarantee|compliant|certified|never lose/i);
+      expect(line, line).not.toMatch(
+        /secure|safe|guarantee|compliant|certified|never lose|segur|garantiz|certificad/i,
+      );
     }
   });
 });

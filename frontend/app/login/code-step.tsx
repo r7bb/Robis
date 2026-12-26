@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * The second step of signing in (C4): the password was right and the
@@ -18,6 +19,7 @@ export function CodeStep({
   onSignedIn: (userId: string) => Promise<void>;
   onRestart: (why: string | null) => void;
 }) {
+  const { t } = useT();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -32,8 +34,7 @@ export function CodeStep({
       });
       await onSignedIn(signedIn.user.id);
     } catch (cause) {
-      const message =
-        cause instanceof ApiError ? cause.message : 'Robis could not finish that. Try again.';
+      const message = cause instanceof ApiError ? cause.message : t('auth.failed');
       if (cause instanceof ApiError && cause.status === 401 && cause.code !== 'bad_code') {
         onRestart(message);
         return;
@@ -46,11 +47,9 @@ export function CodeStep({
 
   return (
     <form onSubmit={submit} className="mt-6 space-y-3">
-      <p className="text-sm text-muted">
-        Type the six-digit code from your authenticator app, or one of your recovery codes.
-      </p>
+      <p className="text-sm text-muted">{t('codeStep.lead')}</p>
       <label className="block text-sm text-muted" htmlFor="login-code">
-        Code
+        {t('codeStep.label')}
       </label>
       <input
         id="login-code"
@@ -72,14 +71,14 @@ export function CodeStep({
         disabled={submitting || !code.trim()}
         className="w-full rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-contrast transition hover:bg-accent-hover disabled:opacity-50"
       >
-        {submitting ? 'Checking…' : 'Sign in'}
+        {submitting ? t('codeStep.checking') : t('auth.signIn')}
       </button>
       <button
         type="button"
         onClick={() => onRestart(null)}
         className="text-sm text-muted underline-offset-4 hover:text-content hover:underline"
       >
-        Start again
+        {t('auth.startAgain')}
       </button>
     </form>
   );

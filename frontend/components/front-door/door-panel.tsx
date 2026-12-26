@@ -1,3 +1,4 @@
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { DOORS, type Door, ringOpacity, ringRadii } from './doors.ts';
 
 /**
@@ -13,6 +14,7 @@ import { DOORS, type Door, ringOpacity, ringRadii } from './doors.ts';
  * fills the right half and stays put while the form scrolls.
  */
 export function DoorPanel({ door }: { door: Door }) {
+  const { t } = useT();
   const look = DOORS[door];
   const radii = ringRadii(look);
 
@@ -54,7 +56,7 @@ export function DoorPanel({ door }: { door: Door }) {
         </svg>
 
         <p className="max-w-[22ch] text-balance text-2xl font-semibold leading-tight tracking-tight text-content sm:text-3xl lg:text-4xl">
-          {look.line}
+          {t(look.line)}
         </p>
       </div>
     </div>
