@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { DOCUMENT_KINDS } from '../domain.ts';
-import { createDocumentSchema, updateDocumentSchema, uuid } from '../schemas.ts';
+import { DOCUMENT_DEPTH_MAX } from '../limits.ts';
+import {
+  createDocumentSchema,
+  moveDocumentSchema,
+  updateDocumentSchema,
+  uuid,
+} from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -18,6 +24,8 @@ const document = z.object({
   /** Words, or a whiteboard of shapes. */
   kind: z.enum(DOCUMENT_KINDS).default('text'),
   projectId: uuid.nullable(),
+  /** The document this one sits inside, or null at the top level. */
+  parentId: uuid.nullable(),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -33,7 +41,8 @@ export const documentContracts = {
   'documents.create': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/documents',
-    summary: 'Start a document, in the workspace or under one of its projects.',
+    summary:
+      'Start a document, in the workspace or under one of its projects, and inside another document if a parent is given.',
     params: workspaceParams,
     body: createDocumentSchema,
     status: 201,
@@ -54,10 +63,19 @@ export const documentContracts = {
     body: updateDocumentSchema,
     response: z.object({ document }),
   }),
+  'documents.move': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/documents/:documentId/parent',
+    summary: `Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most ${DOCUMENT_DEPTH_MAX} levels deep counting the pages it brings.`,
+    params: documentParams,
+    body: moveDocumentSchema,
+    response: z.object({ document }),
+  }),
   'documents.delete': contract({
     method: 'DELETE',
     path: '/workspaces/:workspaceId/documents/:documentId',
-    summary: 'Delete a document and its history.',
+    summary:
+      'Delete a document and its history. The pages inside it are kept, moved up to the top level.',
     params: documentParams,
     status: 204,
     response: null,

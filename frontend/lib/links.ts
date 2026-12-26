@@ -84,6 +84,11 @@ export function issueHref(workspaceId: string, issueId: string): string {
   return `/workspaces/${workspaceId}/issues/${issueId}`;
 }
 
+/** A document's own page, words or whiteboard. */
+export function documentHref(workspaceId: string, documentId: string): string {
+  return `/workspaces/${workspaceId}/documents/${documentId}`;
+}
+
 export function spacesHref(workspaceId: string): string {
   return `/workspaces/${workspaceId}/spaces`;
 }

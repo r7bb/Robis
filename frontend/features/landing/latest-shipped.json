@@ -9,6 +9,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Documents can sit inside other documents",
+    "brief": "A document can now hold pages, like chapters in a handbook. Each document lists its Pages inside with a New page inside button, the trail above the title shows the pages it sits in, and Move to… puts it inside another document or back at the top level. The Docs list in the side bar shows each page a step in under the one it sits in.",
+    "slug": "documents-can-sit-inside-other-documents"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "See which customers asked for an issue",
     "brief": "An issue now has a Requested by list under Related to. Type a customer’s name, and a short note of what they said if you like, to record that they asked for it. A board card says how many customers asked, such as “3 customers”, so the most wanted work is easy to spot.",
     "slug": "see-which-customers-asked-for-an-issue"

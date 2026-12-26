@@ -1,16 +1,18 @@
 'use client';
 
 import { can, contracts, diffEdit } from '@robis/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
 import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
 import { DocumentOutline } from '../../../../../features/documents/document-outline.tsx';
+import { DocumentPages } from '../../../../../features/documents/document-pages.tsx';
+import { DocumentTrail } from '../../../../../features/documents/document-trail.tsx';
 import { documentFileName } from '../../../../../features/documents/download-name.ts';
 import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
+import { MoveDocument } from '../../../../../features/documents/move-document.tsx';
 import { textStats } from '../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../lib/api.ts';
@@ -23,6 +25,7 @@ import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 function DocumentView() {
   const { workspaceId, documentId } = useParams<{ workspaceId: string; documentId: string }>();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const meta = useQuery({
     queryKey: ['document', workspaceId, documentId],
@@ -38,11 +41,17 @@ function DocumentView() {
 
   const remove = useMutation({
     mutationFn: () => call(contracts['documents.delete'], { params: { workspaceId, documentId } }),
-    onSuccess: () => router.replace(`/workspaces/${workspaceId}`),
+    onSuccess: async () => {
+      // Its pages are now at the top level: the rail shows them there.
+      await queryClient.invalidateQueries({ queryKey: ['documents', workspaceId] });
+      router.replace(`/workspaces/${workspaceId}`);
+    },
   });
 
   const role = workspace.data?.workspace.role;
   const canDelete = role !== undefined && can(role, 'project:delete');
+  const canMove = role !== undefined && can(role, 'project:update');
+  const canCreate = role !== undefined && can(role, 'project:create');
 
   if (meta.isError) return <ErrorState message={(meta.error as Error).message} />;
 
@@ -52,34 +61,34 @@ function DocumentView() {
     <main
       className={`mx-auto px-4 sm:px-6 ${isBoard ? 'max-w-[1400px] py-6 sm:py-8' : 'max-w-3xl pb-16 pt-8 sm:pt-12'}`}
     >
-      <nav className="flex min-w-0 flex-wrap items-center text-sm text-faint">
-        <Link href="/workspaces" className={CRUMB}>
-          Workspaces
-        </Link>
-        <span aria-hidden="true" className="mx-2 text-line">
-          /
-        </span>
-        <Link href={`/workspaces/${workspaceId}`} className={CRUMB}>
-          {workspace.data?.workspace.name ?? '…'}
-        </Link>
-        <span aria-hidden="true" className="mx-2 text-line">
-          /
-        </span>
-        <span className="text-muted">{meta.data?.document.title ?? 'Document'}</span>
-      </nav>
+      <DocumentTrail
+        workspaceId={workspaceId}
+        workspaceName={workspace.data?.workspace.name}
+        documentId={documentId}
+        title={meta.data?.document.title}
+      />
 
-      <header className="mt-5 flex items-center justify-between gap-4">
+      <header className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="text-balance text-2xl font-semibold tracking-tight text-content">
           {meta.data?.document.title ?? '…'}
         </h1>
 
-        <DeleteButton
-          allowed={canDelete}
-          kind="document"
-          name={meta.data?.document.title ?? 'this document'}
-          cascade="The document and its entire edit history are removed, for everyone currently editing it too."
-          onConfirm={() => remove.mutateAsync()}
-        />
+        <div className="flex shrink-0 items-start gap-3">
+          {canMove && meta.data ? (
+            <MoveDocument
+              workspaceId={workspaceId}
+              documentId={documentId}
+              parentId={meta.data.document.parentId}
+            />
+          ) : null}
+          <DeleteButton
+            allowed={canDelete}
+            kind="document"
+            name={meta.data?.document.title ?? 'this document'}
+            cascade="The document and its entire edit history are removed, for everyone currently editing it too. Pages inside it are kept and move up to the top level."
+            onConfirm={() => remove.mutateAsync()}
+          />
+        </div>
       </header>
 
       {/* Which kind it is decides what opens: one live connection, never two. */}
@@ -94,6 +103,10 @@ function DocumentView() {
           documentId={documentId}
           title={meta.data?.document.title ?? null}
         />
+      )}
+
+      {meta.isPending ? null : (
+        <DocumentPages workspaceId={workspaceId} documentId={documentId} canCreate={canCreate} />
       )}
     </main>
   );
@@ -233,10 +246,6 @@ function TextBody({
     </>
   );
 }
-
-/** A step back in the trail above the title. */
-const CRUMB =
-  'rounded transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 /** `useSearchParams` needs a boundary so the route can still be prerendered. */
 export default function DocumentPage() {

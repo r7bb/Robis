@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-458 routes.
+459 routes.
 
 ## activity
 
@@ -1211,15 +1211,15 @@ A workspace's documents, most recently changed first.
 
 ### `POST /workspaces/{workspaceId}/documents`
 
-Start a document, in the workspace or under one of its projects.
+Start a document, in the workspace or under one of its projects, and inside another document if a parent is given.
 
-- Body: `title` (required), `projectId`, `kind`
+- Body: `title` (required), `projectId`, `kind`, `parentId`
 - Answers: 201
 - Name: `documents.create`
 
 ### `DELETE /workspaces/{workspaceId}/documents/{documentId}`
 
-Delete a document and its history.
+Delete a document and its history. The pages inside it are kept, moved up to the top level.
 
 - Answers: 204
 - Name: `documents.delete`
@@ -1238,6 +1238,14 @@ Rename a document.
 - Body: `title`
 - Answers: 200
 - Name: `documents.update`
+
+### `PUT /workspaces/{workspaceId}/documents/{documentId}/parent`
+
+Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most 5 levels deep counting the pages it brings.
+
+- Body: `parentId` (required)
+- Answers: 200
+- Name: `documents.move`
 
 ### `GET /workspaces/{workspaceId}/documents/{documentId}/versions`
 

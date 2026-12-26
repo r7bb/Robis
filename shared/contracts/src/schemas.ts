@@ -379,8 +379,13 @@ export const createDocumentSchema = z.object({
   projectId: uuid.nullable().optional(),
   /** Words (the default) or a whiteboard. */
   kind: z.enum(DOCUMENT_KINDS).optional(),
+  /** Optional: the document to start this one inside, as a page inside a page. */
+  parentId: uuid.nullable().optional(),
 });
 export type CreateDocumentInput = z.infer<typeof createDocumentSchema>;
+
+/** Move a document inside another one, or to the top level with null. */
+export const moveDocumentSchema = z.object({ parentId: uuid.nullable() });
 
 export const updateDocumentSchema = z
   .object({ title: z.string().trim().min(1).max(200) })

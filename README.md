@@ -271,15 +271,17 @@ no write lost and nothing done twice.
 - **The footer knows when you are signed in.** Signed in, the footer on the
   public pages offers Open your workspaces instead of Try it without an
   account and Sign in.
+- **Documents can sit inside other documents.** A document can now hold
+  pages, like chapters in a handbook. Each document lists its Pages inside
+  with a New page inside button, the trail above the title shows the pages
+  it sits in, and Move to… puts it inside another document or back at the
+  top level. The Docs list in the side bar shows each page a step in under
+  the one it sits in.
 - **See which customers asked for an issue.** An issue now has a Requested
   by list under Related to. Type a customer’s name, and a short note of what
   they said if you like, to record that they asked for it. A board card says
   how many customers asked, such as “3 customers”, so the most wanted work
   is easy to spot.
-- **Snooze and reminders understand Spanish.** With Spanish chosen, the
-  snooze and Remind me boxes read in Spanish and understand times typed in
-  it: “mañana a las 15:00”, “viernes”, “en 3 días”, “pasado mañana” or “la
-  semana que viene”, with or without accents. English times work as before.
 
 <!-- latest:end -->
 

@@ -5,6 +5,7 @@ import {
   can,
   contracts,
   type DocumentKind,
+  documentTree,
   type Role,
   type ThemeId,
   UNREAD_SHOWN_MAX,
@@ -20,7 +21,7 @@ import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { boardHref } from '../../lib/links.ts';
+import { boardHref, documentHref } from '../../lib/links.ts';
 import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
@@ -30,6 +31,7 @@ import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useWatchedBoards } from '../board/use-watched-boards.ts';
 import { waitingCount } from '../direct/direct-model.ts';
 import { useConversations } from '../direct/use-direct.ts';
+import { documentsQuery } from '../documents/documents-query.ts';
 import { BoardStartChoice } from './board-start-choice.tsx';
 import { DocumentKindChoice } from './document-kind-choice.tsx';
 import { HereStack } from './here-stack.tsx';
@@ -44,6 +46,8 @@ import { StarredIssues } from './starred-issues.tsx';
 
 const ROW =
   'flex h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+/** How far a page sits in from the page it is inside, in the docs list. */
+const DOC_INDENT_REM = 0.75;
 // The page you are on is marked by weight and a faint wash, not the accent,
 // which is kept for what asks for action.
 const rowTone = (active: boolean) =>
@@ -256,20 +260,19 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const documents = useQuery({
-    queryKey: ['documents', workspaceId],
-    queryFn: () => call(contracts['documents.list'], { params: { workspaceId } }),
-  });
+  const documents = useQuery(documentsQuery(workspaceId));
   const [kind, setKind] = useState<DocumentKind>('text');
   const create = useMutation({
     mutationFn: (title: string) =>
       call(contracts['documents.create'], { params: { workspaceId }, body: { title, kind } }),
     onSuccess: async ({ document }) => {
       await queryClient.invalidateQueries({ queryKey: ['documents', workspaceId] });
-      router.push(`/workspaces/${workspaceId}/documents/${document.id}`);
+      router.push(documentHref(workspaceId, document.id));
     },
   });
   const rows = documents.data?.documents ?? [];
+  // Pages sit under the page they are inside, a step in for each level.
+  const placed = documentTree(rows);
   const { t } = useT();
   const me = useMyId();
 
@@ -285,14 +288,17 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
       extra={<DocumentKindChoice value={kind} onChange={setKind} disabled={create.isPending} />}
     >
       <ul className="space-y-px">
-        {rows.map((document) => {
-          const href = `/workspaces/${workspaceId}/documents/${document.id}`;
+        {placed.map(({ document, depth }) => {
+          const href = documentHref(workspaceId, document.id);
           return (
             <li key={document.id}>
               <Link
                 href={href}
                 aria-current={pathname === href ? 'page' : undefined}
                 className={`${ROW} ${rowTone(pathname === href)}`}
+                style={
+                  depth > 0 ? { paddingLeft: `${0.5 + depth * DOC_INDENT_REM}rem` } : undefined
+                }
               >
                 <span className="min-w-0 flex-1 truncate">{document.title}</span>
                 {document.kind === 'whiteboard' ? (

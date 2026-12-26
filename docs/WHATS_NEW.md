@@ -9,6 +9,12 @@ what each layer does. Back to the [README](../README.md).
 - **The footer knows when you are signed in** (2026-12-26). Signed in, the
   footer on the public pages offers Open your workspaces instead of Try it
   without an account and Sign in.
+- **Documents can sit inside other documents** (2026-12-26). A document can
+  now hold pages, like chapters in a handbook. Each document lists its Pages
+  inside with a New page inside button, the trail above the title shows the
+  pages it sits in, and Move to… puts it inside another document or back at
+  the top level. The Docs list in the side bar shows each page a step in
+  under the one it sits in.
 - **See which customers asked for an issue** (2026-12-26). An issue now has
   a Requested by list under Related to. Type a customer’s name, and a short
   note of what they said if you like, to record that they asked for it. A

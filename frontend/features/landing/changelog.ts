@@ -57,6 +57,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Documents can sit inside other documents',
+    brief:
+      'A document can now hold pages, like chapters in a handbook. Each document lists its Pages inside with a New page inside button, the trail above the title shows the pages it sits in, and Move to… puts it inside another document or back at the top level. The Docs list in the side bar shows each page a step in under the one it sits in.',
+    summary:
+      'Workspaces with many documents had them all in one flat list. Now a document can sit inside another, up to five levels deep. The trail above a title links back to each page it sits in. Under the text, Pages inside lists the pages in this one, and New page inside starts one there and opens it. Move to… beside Delete offers the top level and every document it could go into: never itself or one of its own pages, and never anywhere that would make it, with the pages inside it, more than five levels deep. Deleting a document keeps the pages inside it and moves them up to the top level. Guests can see where a document sits but not move it. Moving a document shows in the workspace’s activity.',
+    checked:
+      'New API tests, which run in CI with the database, cover starting a page inside another, moving one in and back out, refusing a document inside itself, inside one of its own pages or inside one from another workspace, refusing anything past five levels counting the pages a move brings, deleting a parent lifting its pages to the top level, and a guest who may look but not move. New tests cover the trail, the pages inside, the reading order in the side bar, and which moves are offered. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'See which customers asked for an issue',
     brief:
       'An issue now has a Requested by list under Related to. Type a customer’s name, and a short note of what they said if you like, to record that they asked for it. A board card says how many customers asked, such as “3 customers”, so the most wanted work is easy to spot.',

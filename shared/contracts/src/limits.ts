@@ -136,6 +136,13 @@ export const THREAD_BODY_MAX_LENGTH = 5000;
 export const SPACE_REPLY_MAX_LENGTH = 3000;
 /** How deep replies nest before a reply answers its parent's level instead. */
 export const SPACE_REPLY_DEPTH_MAX = 6;
+
+/**
+ * How many levels documents nest, pages inside pages: a top-level document
+ * is level one. Deep enough for a handbook's chapters and their sections,
+ * shallow enough that the trail above the title still fits on a line.
+ */
+export const DOCUMENT_DEPTH_MAX = 5;
 /** Replies a thread holds, all read with it at once. */
 export const SPACE_REPLIES_SHOWN_MAX = 500;
 

@@ -13,6 +13,7 @@ export * from './checklist.ts';
 export * from './consent.ts';
 export * from './demo.ts';
 export * from './demo-workspace.ts';
+export * from './document-tree.ts';
 export * from './domain.ts';
 export * from './due-filter.ts';
 export * from './durations.ts';

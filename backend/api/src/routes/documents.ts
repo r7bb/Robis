@@ -18,10 +18,11 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { assertDocumentParentAllowed } from './document-tree.ts';
 
 /**
- * REST surface for documents: create, list, rename, delete, and a read-only
- * plain-text view.
+ * REST surface for documents: create, list, rename, move inside another,
+ * delete, and a read-only plain-text view.
  *
  * The *content* deliberately does not go through here. Editing happens over the
  * WebSocket gateway, because a CRDT needs incremental updates against a live
@@ -45,6 +46,7 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           title: documents.title,
           kind: documents.kind,
           projectId: documents.projectId,
+          parentId: documents.parentId,
           createdAt: documents.createdAt,
           updatedAt: documents.updatedAt,
         })
@@ -65,11 +67,16 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       const { workspaceId } = currentMembership(request);
 
       const document = await db.transaction(async (tx) => {
+        const parentId = input.parentId ?? null;
+        if (parentId) {
+          await assertDocumentParentAllowed(tx, { workspaceId, documentId: null, parentId });
+        }
         const [row] = await tx
           .insert(documents)
           .values({
             workspaceId,
             projectId: input.projectId ?? null,
+            parentId,
             title: input.title,
             kind: input.kind ?? 'text',
             createdBy: user.id,
@@ -81,7 +88,7 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           entityType: 'document',
           entityId: row!.id,
           eventType: 'document.created',
-          payload: { title: row!.title },
+          payload: { title: row!.title, ...(parentId ? { parentId } : {}) },
         });
 
         return row;
@@ -155,6 +162,45 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
 
   serve(
     app,
+    contracts['documents.move'],
+    { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
+    async (request, { params: { documentId }, body: { parentId } }) => {
+      const { workspaceId } = currentMembership(request);
+
+      const before = await loadMeta(workspaceId, documentId);
+      if (before.parentId === parentId) return { document: before };
+
+      const moved = await db.transaction(async (tx) => {
+        const parentTitle = parentId
+          ? await assertDocumentParentAllowed(tx, { workspaceId, documentId, parentId })
+          : null;
+
+        // Where it sits, not what it says: the time it last changed stays put.
+        const [row] = await tx
+          .update(documents)
+          .set({ parentId })
+          .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)))
+          .returning();
+
+        if (!row) throw ApiError.notFound('Document not found');
+
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'document',
+          entityId: documentId,
+          eventType: 'document.moved',
+          payload: { title: row.title, parentId, to: parentTitle },
+        });
+
+        return row;
+      });
+
+      return { document: moved };
+    },
+  );
+
+  serve(
+    app,
     contracts['documents.delete'],
     { preHandler: [requireAuth, requireMembership(db, 'project:delete')] },
     async (request, { params: { documentId } }) => {
@@ -162,7 +208,8 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
 
       const document = await loadMeta(workspaceId, documentId);
 
-      // The update log goes with it via ON DELETE CASCADE.
+      // The update log goes with it via ON DELETE CASCADE; the pages inside
+      // it stay, lifted to the top level by ON DELETE SET NULL.
       await db.transaction(async (tx) => {
         const deleted = await tx
           .delete(documents)
@@ -194,6 +241,7 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
         title: documents.title,
         kind: documents.kind,
         projectId: documents.projectId,
+        parentId: documents.parentId,
         createdAt: documents.createdAt,
         updatedAt: documents.updatedAt,
       })

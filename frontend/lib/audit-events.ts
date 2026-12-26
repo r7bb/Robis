@@ -349,6 +349,12 @@ const PHRASES: Record<string, (payload: Payload) => string> = {
   'document.created': (p) => named('created the document', text(p, 'title')),
   'document.updated': (p) => `renamed a document to ${text(p, 'to') ?? 'something new'}`,
   'document.deleted': (p) => named('deleted the document', text(p, 'title')),
+  'document.moved': (p) => {
+    const what = named('moved the document', text(p, 'title'));
+    const to = text(p, 'to');
+    if (to) return `${what} inside ${to}`;
+    return p.parentId === null ? `${what} to the top level` : what;
+  },
   'channel.created': (p) => channel(p, 'created'),
   'channel.updated': (p) => channel(p, 'edited'),
   'channel.deleted': (p) => channel(p, 'deleted'),

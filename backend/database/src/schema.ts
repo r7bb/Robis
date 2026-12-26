@@ -2311,6 +2311,15 @@ export const documents = pgTable(
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     /** Optional: a document can belong to the workspace rather than a project. */
     projectId: uuid('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    /**
+     * The document this one sits inside, like a page inside a page; null at
+     * the top level. Same workspace, never itself or its own descendant, at
+     * most DOCUMENT_DEPTH_MAX deep: the API checks all three. Deleting a
+     * parent lifts its pages to the top level rather than taking them with it.
+     */
+    parentId: uuid('parent_id').references((): AnyPgColumn => documents.id, {
+      onDelete: 'set null',
+    }),
     title: text('title').notNull(),
     /** Words, or a whiteboard of shapes; both live in the same CRDT. */
     kind: text('kind', { enum: DOCUMENT_KINDS }).notNull().default('text'),
@@ -2338,9 +2347,11 @@ export const documents = pgTable(
   (t) => [
     index('documents_workspace_idx').on(t.workspaceId),
     index('documents_project_idx').on(t.projectId),
+    index('documents_parent_idx').on(t.parentId),
     index('documents_search_idx').using('gin', t.searchVector),
     // The kinds the app knows (DOCUMENT_KINDS); anything else written past it is refused.
     check('documents_kind', sql`${t.kind} in ('text', 'whiteboard')`),
+    check('documents_parent_not_self', sql`${t.parentId} <> ${t.id}`),
   ],
 );
 
