@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CYCLES_AHEAD_DEFAULT } from '../auto-cycles.ts';
 import { createProjectSchema, updateProjectSchema, uuid, wipLimitsSchema } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -28,6 +29,18 @@ const project = z.object({
   wipLimits: wipLimitsSchema.default({}),
   /** Whether a parent moves to done by itself once every sub-issue is done or cancelled. */
   closeParentWhenDone: z.boolean().default(false),
+  /** Automatic cycles: each this many weeks long, or null when the board plans its own. */
+  cycleWeeks: z.number().int().nullable().default(null),
+  /** Days of rest between one automatic cycle and the next. */
+  cycleCooldownDays: z.number().int().default(0),
+  /** The first automatic cycle's first day. */
+  cycleStartsOn: z.string().nullable().default(null),
+  /** How many automatic cycles are kept planned beyond the current one. */
+  cyclesAhead: z.number().int().default(CYCLES_AHEAD_DEFAULT),
+  /** Whether an ended cycle's unfinished issues move on to the next by themselves. */
+  cycleAutoRollover: z.boolean().default(true),
+  /** Whose calendar the automatic cycles' days are on. */
+  cycleTimeZone: z.string().default('UTC'),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -52,6 +65,12 @@ export const projectContracts = {
             triageRota: true,
             wipLimits: true,
             closeParentWhenDone: true,
+            cycleWeeks: true,
+            cycleCooldownDays: true,
+            cycleStartsOn: true,
+            cyclesAhead: true,
+            cycleAutoRollover: true,
+            cycleTimeZone: true,
             createdAt: true,
           })
           .extend({
@@ -82,7 +101,7 @@ export const projectContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/projects/:projectId',
     summary:
-      'Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, or have a parent close once every sub-issue is done.',
+      'Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, or turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once).',
     params: projectParams,
     body: updateProjectSchema,
     response: z.object({ project }),

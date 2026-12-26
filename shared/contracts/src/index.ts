@@ -4,6 +4,7 @@ import './no-eval.ts';
 export * from './admission.ts';
 export * from './answer-reminders.ts';
 export * from './asks.ts';
+export * from './auto-cycles.ts';
 export * from './automation-match.ts';
 export * from './avatars.ts';
 export * from './board-layout.ts';

@@ -29,6 +29,7 @@
     "./duplicate-rules": "./src/issues/duplicate-rules.ts",
     "./message-replies": "./src/routes/message-replies.ts",
     "./repeats-run": "./src/repeats/run.ts",
+    "./auto-cycles": "./src/cycles/auto.ts",
     "./update-drafts-model": "./src/update-drafts/model.ts",
     "./update-drafts-weekly": "./src/update-drafts/weekly.ts",
     "./update-drafts-workflow": "./src/update-drafts/workflow.ts",

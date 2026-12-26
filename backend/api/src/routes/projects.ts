@@ -22,10 +22,17 @@ import {
   type IssuePriority,
   isUuid,
   TEMPLATE_DETAILS,
+  type UpdateProjectInput,
 } from '@robis/shared';
 import { and, count, eq, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
+import {
+  cycleSettingsFor,
+  cyclesMadeOnSave,
+  tellBoardOfCycles,
+  touchesCycles,
+} from '../cycles/auto-settings.ts';
 import { ApiError } from '../errors.ts';
 import {
   auditActor,
@@ -44,6 +51,30 @@ const RELEASED_EVENTS_MAX = 20;
 
 /** New boards a person may make in a minute, templates' issues and all. */
 const BOARDS_PER_MINUTE = 20;
+
+/**
+ * A change to a board as it is saved: a triage rota checked and started
+ * this week, and automatic cycles given their zone and first day.
+ */
+async function changesFor(
+  db: Executor,
+  workspaceId: string,
+  before: typeof projects.$inferSelect,
+  input: UpdateProjectInput,
+  now: Date,
+) {
+  return {
+    ...input,
+    ...(input.triageRota
+      ? {
+          triageRota: await rotaOf(db, workspaceId, input.triageRota),
+          // A new rota starts with its first person this week.
+          triageRotaFrom: now.toISOString().slice(0, 10),
+        }
+      : {}),
+    ...(touchesCycles(input) ? await cycleSettingsFor(db, before, input, now) : {}),
+  };
+}
 
 /**
  * Load a project, scoped to the workspace from the path.
@@ -300,6 +331,12 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           triageRota: projects.triageRota,
           wipLimits: projects.wipLimits,
           closeParentWhenDone: projects.closeParentWhenDone,
+          cycleWeeks: projects.cycleWeeks,
+          cycleCooldownDays: projects.cycleCooldownDays,
+          cycleStartsOn: projects.cycleStartsOn,
+          cyclesAhead: projects.cyclesAhead,
+          cycleAutoRollover: projects.cycleAutoRollover,
+          cycleTimeZone: projects.cycleTimeZone,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,
@@ -372,16 +409,10 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
       }
 
       const before = await loadProject(db, workspaceId, projectId);
-      const changes = input.triageRota
-        ? {
-            ...input,
-            triageRota: await rotaOf(db, workspaceId, input.triageRota),
-            // A new rota starts with its first person this week.
-            triageRotaFrom: new Date().toISOString().slice(0, 10),
-          }
-        : input;
+      const now = new Date();
+      const changes = await changesFor(db, workspaceId, before, input, now);
 
-      const { updated, released } = await db.transaction(async (tx) => {
+      const { updated, released, cyclesMade } = await db.transaction(async (tx) => {
         const [row] = await tx
           .update(projects)
           .set({ ...changes, updatedAt: new Date() })
@@ -410,6 +441,8 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
                 .returning({ id: issues.id })
             : [];
 
+        const made = await cyclesMadeOnSave(tx, request.id, input, row, now);
+
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'project',
@@ -422,11 +455,20 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
             name: row.name,
             fields: Object.keys(input),
             ...(freed.length > 0 ? { leftTriage: freed.length } : {}),
+            ...(made > 0 ? { cyclesMade: made } : {}),
           },
         });
 
-        return { updated: row, released: freed };
+        return { updated: row, released: freed, cyclesMade: made };
       });
+
+      if (cyclesMade > 0) {
+        await tellBoardOfCycles(db, request.log, {
+          workspaceId,
+          projectId,
+          actorId: currentUser(request).id,
+        });
+      }
 
       // Each one freed is new on every open board. Any one of these events
       // re-reads the board's list, so past a handful the rest add nothing

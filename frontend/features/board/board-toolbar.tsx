@@ -8,6 +8,7 @@ import { Kbd } from '../../components/ui/kbd.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { importHref, planHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
+import { type AutoCycleSettings, AutoCyclesPanel } from '../cycles/auto-cycles-panel.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
 import { TOOL_BUTTON } from './board-classes.ts';
@@ -51,7 +52,11 @@ export function BoardToolbar({
   projectId: string;
   /** As the workspace's list has it; undefined while that loads. */
   project:
-    | { triageEnabled: boolean; triagePending: number; closeParentWhenDone: boolean }
+    | ({
+        triageEnabled: boolean;
+        triagePending: number;
+        closeParentWhenDone: boolean;
+      } & AutoCycleSettings)
     | undefined;
   role: Role | undefined;
   boardName: string;
@@ -118,6 +123,12 @@ export function BoardToolbar({
         <PlainAction allowed={canEdit} onPress={onPlanCycle}>
           {t('board.planCycle')}
         </PlainAction>
+        <AutoCyclesPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          settings={project}
+          allowed={may(role, 'setBoardRules')}
+        />
         <PlainAction allowed={canEdit} onPress={onOpenMilestones}>
           {t('board.milestones')}
         </PlainAction>

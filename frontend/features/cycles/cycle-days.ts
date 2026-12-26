@@ -23,17 +23,8 @@ export function daysLeftLine(today: string, endsOn: string, locale: Locale = 'en
   return translatePlural(locale, 'cycle.daysLeft', left);
 }
 
-/**
- * The first day from `today` no cycle covers: today, or the day after the
- * last cycle planned that has not ended, so a new one never overlaps.
- */
-export function firstFreeDay(cycles: readonly { endsOn: string }[], today: string): string {
-  const last = cycles.reduce(
-    (latest, cycle) => (cycle.endsOn > latest ? cycle.endsOn : latest),
-    '',
-  );
-  return last >= today ? addDays(last, 1) : today;
-}
+/** Kept with automatic cycles, which start from it too. */
+export { firstFreeDay } from '@robis/shared';
 
 /** " · 3 added mid-cycle", or nothing when no work was added after its first day. */
 export function addedLine(added: number, locale: Locale = 'en'): string {

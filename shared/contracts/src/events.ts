@@ -64,6 +64,8 @@ export type ServerEvent =
    * (a deletion clears it from its issues). Ids only.
    */
   | { type: 'milestone.changed'; workspaceId: string; projectId: string; actorId: string }
+  /** A board's cycles changed by Robis itself (automatic cycles): made, or work moved on. */
+  | { type: 'cycle.changed'; workspaceId: string; projectId: string; actorId: string | null }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }
   /*
    * Chat carries no body on the wire.

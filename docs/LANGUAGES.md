@@ -68,7 +68,9 @@ time, the column headings with their options, limits and folding, each
 card with its chips, the empty board, adding between cards, the menus a
 held or right-clicked card opens, the undo note, the bar for picked
 cards, the table with its columns, groups and sorting, the shortcuts, the
-sync line, the cycle line with planning a cycle, the milestones line
+sync line, the cycle line with planning a cycle, the Automatic cycles
+panel (an automatic cycle is named Ciclo when whoever made the board
+reads Robis in Spanish, Cycle otherwise), the milestones line
 with adding, editing, ordering and deleting one and each card's
 milestone (`features/milestones/milestone-model.ts`, given the language,
 says how far along one is and what its day says), the line of project

@@ -1,4 +1,5 @@
 import {
+  AUTO_CYCLES_JOB,
   auditKeyringFromEnv,
   configureAuditKeys,
   createDatabase,
@@ -17,6 +18,7 @@ import { startTracingFromEnv } from '@robis/telemetry';
 import { setLogService } from '@robis/telemetry/log';
 import { buildApp, rateStoreFromEnv } from './app.ts';
 import { startApiRunner, startAutomationRunner } from './automation/runner.ts';
+import { autoCyclesHandler, scheduleAutoCycles } from './cycles/auto.ts';
 import { loadEnv } from './env.ts';
 import { runExportJob } from './exports/job.ts';
 import { serveMetrics } from './metrics.ts';
@@ -81,6 +83,12 @@ const stopRepeats = startApiRunner(db, app.log, 'repeats', {
   [REPEATS_JOB]: repeatsHandler(db, app.log),
 });
 
+// Automatic cycles are made, and ended ones' work moved on, here too.
+await scheduleAutoCycles(db);
+const stopAutoCycles = startApiRunner(db, app.log, 'auto-cycles', {
+  [AUTO_CYCLES_JOB]: autoCyclesHandler(db, app.log),
+});
+
 // Weekly status drafts are written here, on Monday mornings, never posted.
 await scheduleUpdateDrafts(db);
 const stopUpdateDrafts = startApiRunner(db, app.log, 'update-drafts', {
@@ -109,6 +117,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopAutomation();
     await stopExports();
     await stopRepeats();
+    await stopAutoCycles();
     await stopUpdateDrafts();
     await stopWeeklyUpdates();
     await stopSandboxes();

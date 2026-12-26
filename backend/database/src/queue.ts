@@ -333,6 +333,13 @@ export async function queueStats(
 export const REPEATS_JOB = 'repeats.run';
 
 /**
+ * Automatic cycles: the look that makes each board's missing cycles and
+ * moves an ended one's unfinished issues on. It runs in the API, which moves
+ * issues and signs the trail, never in the worker.
+ */
+export const AUTO_CYCLES_JOB = 'cycles.auto';
+
+/**
  * Weekly status drafts: the Monday look that writes each busy board's week
  * out as a draft to approve. It runs in the API, which writes the drafts and
  * signs the trail, never in the worker.

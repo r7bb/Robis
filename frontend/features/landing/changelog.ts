@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Automatic cycles',
+    brief:
+      'A board can now plan its own cycles: choose how many weeks each lasts, the day the first starts, any rest between them and how many to keep ahead, and Robis keeps them planned and moves unfinished work on when one ends.',
+    summary:
+      'Among a board’s actions, beside Plan a cycle, Automatic cycles opens a small panel for whoever may change the board: each cycle lasts one to eight weeks, the first starts on a day you choose (the first day no cycle covers, if you leave it), with none to fourteen days of rest between cycles, and one to six cycles kept planned ahead of the current one. Saving with it on plans the current cycle and those ahead at once, so they show on the board straight away. From then on Robis looks every hour and makes the next cycle as each one ends, on the calendar of the person who turned it on. A cycle is never made on top of one already there: a cycle planned by hand keeps its days, and that slot is left to it. New cycles are named on from the board’s count, Cycle 4 after three, in the language of whoever made the board. With moving work on left on, once a cycle ends its unfinished issues move to the next cycle, exactly as the manual Move them to does, each recorded as Robis’s own edit; an issue put back into an older cycle is left where it was put. Turning it off stops new cycles and leaves those already made. Each cycle made is in the board’s history as made by Robis, and the change of settings as the person’s. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, each cycle’s days with and without rest, that the current cycle (or, during a rest, the next) and the asked number ahead are made, that planning again makes nothing, that a slot shared with a cycle planned by hand is left to it, the names in sequence and in Spanish, where an ended cycle’s work goes, the settings’ ranges, and that open boards refresh their cycles. A new database test checks that turning it on plans the current cycle and those ahead at once as Robis’s own, that a first day left out falls after a hand-planned cycle, that the hourly job run twice makes nothing new and makes one more once a cycle ends, that an ended cycle’s open issues move on and finished ones stay, that with moving work on off they stay, that off makes nothing, that bad settings get 400 and a guest 403; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Automatic cycles',
+      where: 'A board: Automatic cycles, among its actions beside Plan a cycle',
+      layers: [
+        'Screen: the Automatic cycles panel (length, first day, rest, how many ahead, move unfinished work on)',
+        'API: cycleWeeks, cycleCooldownDays, cycleStartsOn, cyclesAhead, cycleAutoRollover and cycleTimeZone on PATCH /workspaces/:workspaceId/projects/:projectId and in the project answers; an hourly job in the API makes the cycles and moves work on',
+        'Database: migration 0186 adds the schedule to projects',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Insights break down by label, priority, person or board',
     brief:
       'Insights has a new Break it down section: pick open issues, issues finished or the median cycle time, split it by label, priority, person or board, and see a ranked list of bars with every value written beside its bar.',

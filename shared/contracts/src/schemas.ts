@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { canonicalZone, MEETING_REPEAT_MAX } from './calendar.ts';
+import {
+  CYCLE_COOLDOWN_MAX,
+  CYCLE_WEEKS_MAX,
+  CYCLE_WEEKS_MIN,
+  CYCLES_AHEAD_MAX,
+  CYCLES_AHEAD_MIN,
+} from './auto-cycles.ts';
+import { canonicalZone, isTimeZone, MEETING_REPEAT_MAX } from './calendar.ts';
 import { signupTermsVersion } from './consent.ts';
 import { DOCUMENT_KINDS, ISSUE_PRIORITIES, ISSUE_STATUSES } from './domain.ts';
 import { DUE_FILTERS } from './due-filter.ts';
@@ -238,8 +245,21 @@ export const updateProjectSchema = z
     wipLimits: wipLimitsSchema,
     /** Move a parent to done once every sub-issue is done or cancelled, at least one done. */
     closeParentWhenDone: z.boolean(),
+    /** Automatic cycles, each this many weeks long; null turns them off. */
+    cycleWeeks: z.number().int().min(CYCLE_WEEKS_MIN).max(CYCLE_WEEKS_MAX).nullable(),
+    /** Days of rest between one automatic cycle and the next. */
+    cycleCooldownDays: z.number().int().min(0).max(CYCLE_COOLDOWN_MAX),
+    /** The first automatic cycle's first day; the first day no cycle covers if not given. */
+    cycleStartsOn: z.iso.date(),
+    /** How many automatic cycles to keep planned beyond the current one. */
+    cyclesAhead: z.number().int().min(CYCLES_AHEAD_MIN).max(CYCLES_AHEAD_MAX),
+    /** Move an ended cycle's unfinished issues on to the next one. */
+    cycleAutoRollover: z.boolean(),
+    /** Whose calendar the automatic cycles' days are on: an IANA zone. */
+    cycleTimeZone: z.string().max(64).refine(isTimeZone, 'Choose a named time zone'),
   })
   .partial();
+export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 
 const DUE_YEAR_MIN = 2000;
 const DUE_YEAR_MAX = 2999;

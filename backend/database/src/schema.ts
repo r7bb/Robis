@@ -836,6 +836,20 @@ export const projects = pgTable(
      * Off by default; a sub-issue reopened never reopens its parent.
      */
     closeParentWhenDone: boolean('close_parent_when_done').notNull().default(false),
+    /**
+     * Automatic cycles (`auto-cycles.ts`): each this many weeks long, null
+     * for none. Robis keeps the current cycle and `cyclesAhead` more planned,
+     * the first starting on `cycleStartsOn` and each after the one before
+     * plus `cycleCooldownDays` of rest, on the calendar of `cycleTimeZone`.
+     */
+    cycleWeeks: smallint('cycle_weeks'),
+    cycleCooldownDays: smallint('cycle_cooldown_days').notNull().default(0),
+    cycleStartsOn: date('cycle_starts_on', { mode: 'string' }),
+    cyclesAhead: smallint('cycles_ahead').notNull().default(2),
+    /** Whether an automatic cycle's unfinished issues move on to the next once it ends. */
+    cycleAutoRollover: boolean('cycle_auto_rollover').notNull().default(true),
+    /** The zone whose calendar the automatic cycles' days are on. */
+    cycleTimeZone: text('cycle_time_zone').notNull().default('UTC'),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -845,6 +859,14 @@ export const projects = pgTable(
   (t) => [
     uniqueIndex('projects_workspace_key_key').on(t.workspaceId, t.key),
     index('projects_workspace_id_idx').on(t.workspaceId),
+    check('projects_cycle_weeks_range', sql`${t.cycleWeeks} between 1 and 8`),
+    check('projects_cycle_cooldown_range', sql`${t.cycleCooldownDays} between 0 and 14`),
+    check('projects_cycles_ahead_range', sql`${t.cyclesAhead} between 1 and 6`),
+    // Automatic cycles count from a first day, so one is never on without it.
+    check(
+      'projects_cycle_starts_set',
+      sql`${t.cycleWeeks} is null or ${t.cycleStartsOn} is not null`,
+    ),
   ],
 );
 

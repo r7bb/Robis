@@ -111,6 +111,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'milestone.changed':
       // The board's milestones line, its cards' marks and the issue's picker.
       return [['milestones', event.workspaceId, event.projectId]];
+    case 'cycle.changed':
+      // Robis made the board's cycles or moved work on: its cycle line and cards.
+      return [
+        ['cycles', event.workspaceId, event.projectId],
+        ['issues', event.workspaceId, event.projectId],
+      ];
     case 'feed.changed':
       return [['feed', event.workspaceId]];
     case 'celebration.changed':
@@ -149,6 +155,8 @@ export function concernsBoard(event: ServerEvent, projectId: string): boolean {
   if (event.type === 'label.changed') return true;
   // A milestone deleted takes itself off its issues; rare too, so a pull.
   if (event.type === 'milestone.changed') return event.projectId === projectId;
+  // Automatic cycles made or work moved on: its cards may sit in another cycle.
+  if (event.type === 'cycle.changed') return event.projectId === projectId;
   return (
     (event.type === 'issue.created' ||
       event.type === 'issue.updated' ||

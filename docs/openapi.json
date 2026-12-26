@@ -1690,6 +1690,46 @@
                             "default": false,
                             "type": "boolean"
                           },
+                          "cycleWeeks": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "cycleCooldownDays": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "cycleStartsOn": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "cyclesAhead": {
+                            "default": 2,
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "cycleAutoRollover": {
+                            "default": true,
+                            "type": "boolean"
+                          },
+                          "cycleTimeZone": {
+                            "default": "UTC",
+                            "type": "string"
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -1725,6 +1765,12 @@
                           "triageRota",
                           "wipLimits",
                           "closeParentWhenDone",
+                          "cycleWeeks",
+                          "cycleCooldownDays",
+                          "cycleStartsOn",
+                          "cyclesAhead",
+                          "cycleAutoRollover",
+                          "cycleTimeZone",
                           "createdAt",
                           "openIssues",
                           "triagePending"
@@ -1882,6 +1928,46 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "cycleWeeks": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cycleCooldownDays": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "cycleStartsOn": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "cyclesAhead": {
+                          "default": 2,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "cycleAutoRollover": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "cycleTimeZone": {
+                          "default": "UTC",
+                          "type": "string"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1926,6 +2012,12 @@
                         "triageRotaFrom",
                         "wipLimits",
                         "closeParentWhenDone",
+                        "cycleWeeks",
+                        "cycleCooldownDays",
+                        "cycleStartsOn",
+                        "cyclesAhead",
+                        "cycleAutoRollover",
+                        "cycleTimeZone",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -2048,6 +2140,46 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "cycleWeeks": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cycleCooldownDays": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "cycleStartsOn": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "cyclesAhead": {
+                          "default": 2,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "cycleAutoRollover": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "cycleTimeZone": {
+                          "default": "UTC",
+                          "type": "string"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2092,6 +2224,12 @@
                         "triageRotaFrom",
                         "wipLimits",
                         "closeParentWhenDone",
+                        "cycleWeeks",
+                        "cycleCooldownDays",
+                        "cycleStartsOn",
+                        "cyclesAhead",
+                        "cycleAutoRollover",
+                        "cycleTimeZone",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -2111,7 +2249,7 @@
       },
       "patch": {
         "operationId": "projects.update",
-        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, or have a parent close once every sub-issue is done.",
+        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, or turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -2191,6 +2329,40 @@
                   },
                   "closeParentWhenDone": {
                     "type": "boolean"
+                  },
+                  "cycleWeeks": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cycleCooldownDays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 14
+                  },
+                  "cycleStartsOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "cyclesAhead": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "cycleAutoRollover": {
+                    "type": "boolean"
+                  },
+                  "cycleTimeZone": {
+                    "type": "string",
+                    "maxLength": 64
                   }
                 }
               }
@@ -2277,6 +2449,46 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "cycleWeeks": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cycleCooldownDays": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "cycleStartsOn": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "cyclesAhead": {
+                          "default": 2,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "cycleAutoRollover": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "cycleTimeZone": {
+                          "default": "UTC",
+                          "type": "string"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -2321,6 +2533,12 @@
                         "triageRotaFrom",
                         "wipLimits",
                         "closeParentWhenDone",
+                        "cycleWeeks",
+                        "cycleCooldownDays",
+                        "cycleStartsOn",
+                        "cyclesAhead",
+                        "cycleAutoRollover",
+                        "cycleTimeZone",
                         "createdBy",
                         "createdAt",
                         "updatedAt"

@@ -1303,6 +1303,13 @@
       "when": 1798303877238,
       "tag": "0185_favourites",
       "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1798304648395,
+      "tag": "0186_auto_cycles",
+      "breakpoints": true
     }
   ]
 }

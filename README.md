@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Automatic cycles.** A board can now plan its own cycles: choose how many
+  weeks each lasts, the day the first starts, any rest between them and how
+  many to keep ahead, and Robis keeps them planned and moves unfinished work
+  on when one ends.
 - **Insights break down by label, priority, person or board.** Insights has
   a new Break it down section: pick open issues, issues finished or the
   median cycle time, split it by label, priority, person or board, and see a
@@ -276,9 +280,6 @@ no write lost and nothing done twice.
   shows the issues finished in the last two weeks, with the older ones a
   click away under Show 23 older; nothing is archived, and the count still
   says all of them.
-- **Favourite boards, documents and saved views.** Boards, documents and
-  saved views can be kept as favourites, in a Favourites list of your own in
-  the sidebar, beside the issues you starred.
 
 <!-- latest:end -->
 
