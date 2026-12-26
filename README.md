@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Snooze and reminders understand Spanish.** With Spanish chosen, the
+  snooze and Remind me boxes read in Spanish and understand times typed in
+  it: “mañana a las 15:00”, “viernes”, “en 3 días”, “pasado mañana” or “la
+  semana que viene”, with or without accents. English times work as before.
 - **The sandbox banner follows the chosen language.** With Spanish chosen in
   a sandbox, the banner across the top reads in Spanish too: that you are
   trying Robis, when it is removed, and Create an account, End it now and
@@ -278,10 +282,6 @@ no write lost and nothing done twice.
   its target says “Target in 3h” in amber, one past it says “Past target” in
   red, and the issue page says when it should be resolved by. Whoever has
   the issue hears once when it passes its target.
-- **Link issues as related.** An issue now has a Related to list under
-  Blocked by. Type another issue’s key, like WEB-12, to link the two when
-  they touch the same thing but neither waits on the other. The link shows
-  on both issues, and either side can remove it.
 
 <!-- latest:end -->
 

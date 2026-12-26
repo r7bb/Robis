@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Snooze and reminders understand Spanish',
+    brief:
+      'With Spanish chosen, the snooze and Remind me boxes read in Spanish and understand times typed in it: “mañana a las 15:00”, “viernes”, “en 3 días”, “pasado mañana” or “la semana que viene”, with or without accents. English times work as before.',
+    summary:
+      'The box under Snooze and Remind me lets you type when, and it only understood English, so with Spanish chosen it asked for “friday 3pm”. It now reads Spanish too: spans (“en 20 minutos”, “en una hora”), days (“hoy”, “mañana”, “pasado mañana”, “esta noche”, “más tarde”), weekdays in full or short (“miércoles”, “vie”), clock times such as “15:00”, “16h” or “3 de la tarde”, and “la semana que viene”. As before, it reads the time back before anything is set, and anything past or not understood sets nothing. English is read first, so English times read exactly as they did. The three quick choices, the hint and the read-back are in Spanish too.',
+    checked:
+      'New tests read each kind of Spanish time against a fixed clock, and check that unknown words and times already gone set nothing. The English tests are unchanged and pass. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The sandbox banner follows the chosen language',
     brief:
       'With Spanish chosen in a sandbox, the banner across the top reads in Spanish too: that you are trying Robis, when it is removed, and Create an account, End it now and the question before it ends.',

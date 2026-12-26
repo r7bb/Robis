@@ -131,19 +131,92 @@ export function isWithinSnooze(when: Date, now: Date = new Date()): boolean {
   return ahead > 0 && ahead <= SNOOZE_MAX_DAYS * 1440 * MINUTE;
 }
 
-/** What `text` means as a moment after `now`, or null. */
+/** One reading of words already in English: a span, a weekday, or day words. */
+function readEnglish(words: string, now: Date): Date | null {
+  return span(words, now) ?? weekday(words, now) ?? dayWords(words, now);
+}
+
+/**
+ * Spanish phrases as the English readings above take them, longest first so
+ * "pasado mañana" is not read as "mañana". Typed with or without accents.
+ */
+const SPANISH_PHRASES: readonly (readonly [RegExp, string])[] = [
+  [/\bde la manana\b/g, 'am'],
+  [/\bde la (tarde|noche)\b/g, 'pm'],
+  [/\bpasado manana\b/g, 'in 2 days at'],
+  [/\b(la )?(semana que viene|proxima semana)\b/g, 'next week'],
+  [/\besta noche\b/g, 'tonight'],
+  [/\b(mas tarde|luego)\b/g, 'later'],
+  [/\bmanana\b/g, 'tomorrow'],
+  [/\bhoy\b/g, 'today'],
+  [/\bmediodia\b/g, 'noon'],
+  [/\bmedianoche\b/g, 'midnight'],
+  [/\ba las?\b/g, ''],
+  [/\ba (?=\d|noon|midnight)/g, ''],
+  // "15h" is a time; "en 2h" is a span, left for the units below.
+  [/(?<!^en )\b(\d{1,2})h\b/g, '$1'],
+  [/\bp\.? ?m\.?/g, 'pm'],
+  [/\ba\.? ?m\.?/g, 'am'],
+  [/^en\b/, 'in'],
+  [/\bun[ao]?\b/g, 'a'],
+  [/\bminutos?\b/g, 'minutes'],
+  [/\bhoras?\b/g, 'hours'],
+  [/\bdias?\b/g, 'days'],
+  [/\bsemanas?\b/g, 'weeks'],
+  [/\blun(es)?\b/g, 'monday'],
+  [/\bmar(tes)?\b/g, 'tuesday'],
+  [/\bmie(rcoles)?\b/g, 'wednesday'],
+  [/\bjue(ves)?\b/g, 'thursday'],
+  [/\bvie(rnes)?\b/g, 'friday'],
+  [/\bsab(ado)?\b/g, 'saturday'],
+  [/\bdom(ingo)?\b/g, 'sunday'],
+];
+
+/** Spanish words in the English the readings know; accents dropped first. */
+function fromSpanish(words: string): string {
+  const plain = words.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return SPANISH_PHRASES.reduce((text, [from, to]) => text.replace(from, to), plain)
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** "In 2 days at" and a time, or the morning: the day after tomorrow, as Spanish says it. */
+function dayAfterTomorrow(words: string, now: Date): Date | null {
+  const match = /^in 2 days at\s*(.*)$/.exec(words);
+  if (!match) return null;
+  const time = timeOrMorning(match[1]!.trim());
+  return time ? onDay(now, 2, time) : null;
+}
+
+/**
+ * What `text` means as a moment after `now`, or null. English is read
+ * first, so it reads as it always has; Spanish is read only when English
+ * makes nothing of it ("mañana 9am", "viernes a las 15:00", "en 3 días").
+ */
 export function parseWhen(text: string, now: Date = new Date()): Date | null {
   const words = text.trim().toLowerCase().replace(/\s+/g, ' ');
   if (!words) return null;
-  const when = span(words, now) ?? weekday(words, now) ?? dayWords(words, now);
+  const english = readEnglish(words, now);
+  const spanish = english ? null : fromSpanish(words);
+  const when =
+    english ?? (spanish ? (dayAfterTomorrow(spanish, now) ?? readEnglish(spanish, now)) : null);
   return when && isWithinSnooze(when, now) ? when : null;
 }
 
-/** The choices offered before anything is typed. */
-export const SNOOZE_PRESETS: readonly { label: string; at: (now: Date) => Date }[] = [
-  { label: 'Later today', at: (now) => new Date(now.getTime() + LATER_HOURS * 60 * MINUTE) },
-  { label: 'Tomorrow', at: (now) => onDay(now, 1, { hour: MORNING, minute: 0 }) },
+/** The choices offered before anything is typed; `key` names each for its words in a language. */
+export const SNOOZE_PRESETS: readonly {
+  key: 'later' | 'tomorrow' | 'nextWeek';
+  label: string;
+  at: (now: Date) => Date;
+}[] = [
   {
+    key: 'later',
+    label: 'Later today',
+    at: (now) => new Date(now.getTime() + LATER_HOURS * 60 * MINUTE),
+  },
+  { key: 'tomorrow', label: 'Tomorrow', at: (now) => onDay(now, 1, { hour: MORNING, minute: 0 }) },
+  {
+    key: 'nextWeek',
     label: 'Next week',
     at: (now) => onDay(now, (8 - now.getDay()) % 7 || 7, { hour: MORNING, minute: 0 }),
   },

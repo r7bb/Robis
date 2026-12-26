@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Snooze and reminders understand Spanish** (2026-12-26). With Spanish
+  chosen, the snooze and Remind me boxes read in Spanish and understand
+  times typed in it: “mañana a las 15:00”, “viernes”, “en 3 días”, “pasado
+  mañana” or “la semana que viene”, with or without accents. English times
+  work as before.
 - **The sandbox banner follows the chosen language** (2026-12-26). With
   Spanish chosen in a sandbox, the banner across the top reads in Spanish
   too: that you are trying Robis, when it is removed, and Create an account,

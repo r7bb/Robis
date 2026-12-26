@@ -71,3 +71,47 @@ describe('plain words for a time', () => {
     expect(SNOOZE_PRESETS.every((preset) => preset.at(late).getTime() > late.getTime())).toBe(true);
   });
 });
+
+describe('the same, typed in Spanish', () => {
+  test('a span ahead', () => {
+    expect(parseWhen('en 20 minutos', NOW)).toEqual(new Date(NOW.getTime() + 20 * 60_000));
+    expect(parseWhen('en una hora', NOW)).toEqual(new Date(NOW.getTime() + 3_600_000));
+    expect(parseWhen('en 2h', NOW)).toEqual(new Date(NOW.getTime() + 2 * 3_600_000));
+    expect(parseWhen('en 3 días', NOW)).toEqual(at(27, 10, 15));
+    expect(parseWhen('en una semana', NOW)).toEqual(at(1 + 30, 10, 15));
+  });
+
+  test('tomorrow, the day after, today and tonight', () => {
+    expect(parseWhen('mañana', NOW)).toEqual(at(25, 9));
+    expect(parseWhen('manana a las 15:00', NOW)).toEqual(at(25, 15));
+    expect(parseWhen('Mañana 3 de la tarde', NOW)).toEqual(at(25, 15));
+    expect(parseWhen('mañana 8 de la mañana', NOW)).toEqual(at(25, 8));
+    expect(parseWhen('pasado mañana', NOW)).toEqual(at(26, 9));
+    expect(parseWhen('pasado mañana a las 17:30', NOW)).toEqual(at(26, 17, 30));
+    expect(parseWhen('hoy a las 16h', NOW)).toEqual(at(24, 16));
+    expect(parseWhen('esta noche', NOW)).toEqual(at(24, 19));
+    expect(parseWhen('más tarde', NOW)).toEqual(new Date(NOW.getTime() + 3 * 3_600_000));
+  });
+
+  test('a weekday, and next week', () => {
+    // NOW is a Tuesday: Friday is the 27th, the next Tuesday the 1st.
+    expect(parseWhen('viernes', NOW)).toEqual(at(27, 9));
+    expect(parseWhen('vie 15:00', NOW)).toEqual(at(27, 15));
+    expect(parseWhen('miércoles a las 10', NOW)).toEqual(at(25, 10));
+    expect(parseWhen('sábado', NOW)).toEqual(at(28, 9));
+    expect(parseWhen('martes', NOW)).toEqual(at(31, 9));
+    expect(parseWhen('la semana que viene', NOW)).toEqual(at(30, 9));
+    expect(parseWhen('próxima semana', NOW)).toEqual(at(30, 9));
+    expect(parseWhen('a mediodía', NOW)).toEqual(at(24, 12));
+  });
+
+  test('nothing for words it does not know, or a time already gone', () => {
+    expect(parseWhen('algún día', NOW)).toBe(null);
+    expect(parseWhen('hoy a las 8', NOW)).toBe(null);
+    expect(parseWhen('en 200 días', NOW)).toBe(null);
+  });
+});
+
+test('each choice offered has a key for its words', () => {
+  expect(SNOOZE_PRESETS.map((preset) => preset.key)).toEqual(['later', 'tomorrow', 'nextWeek']);
+});

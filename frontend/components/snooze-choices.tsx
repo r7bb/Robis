@@ -3,6 +3,7 @@
 import { parseWhen, SNOOZE_PRESETS } from '@robis/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { dateFormat } from '../lib/i18n/format.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 
 /** "Fri 27 Nov, 09:00", in the reader's own words for dates. */
 export function formatWhen(when: Date | string): string {
@@ -24,17 +25,18 @@ export function SnoozeChoices({
   onChoose,
   onCancel,
   pending,
-  action = 'Snooze',
+  action,
   framed = true,
 }: {
   onChoose: (until: Date) => void;
   onCancel: () => void;
   pending: boolean;
-  /** What the button says: Snooze in the inbox, Remind me elsewhere. */
+  /** What the button says: Snooze in the inbox when left out, Remind me elsewhere. */
   action?: string;
   /** With its own band, as under an inbox entry; bare inside a popover. */
   framed?: boolean;
 }) {
+  const { t } = useT();
   const [typed, setTyped] = useState('');
   const fieldId = useId();
   const now = new Date();
@@ -55,21 +57,21 @@ export function SnoozeChoices({
           const at = preset.at(now);
           return (
             <button
-              key={preset.label}
+              key={preset.key}
               type="button"
               disabled={pending}
               onClick={() => onChoose(at)}
               title={formatWhen(at)}
               className="rounded-md border border-line px-2 py-1 text-xs text-muted transition-colors hover:border-accent/60 hover:text-content disabled:opacity-50"
             >
-              {preset.label}
+              {t(`snooze.${preset.key}`)}
             </button>
           );
         })}
       </div>
       <form onSubmit={submit} className="flex items-center gap-2">
         <label htmlFor={fieldId} className="sr-only">
-          Or type when
+          {t('snooze.typeLabel')}
         </label>
         <input
           id={fieldId}
@@ -82,7 +84,7 @@ export function SnoozeChoices({
               onCancel();
             }
           }}
-          placeholder="Or type: friday 3pm"
+          placeholder={t('snooze.placeholder')}
           autoComplete="off"
           maxLength={40}
           aria-describedby={`${fieldId}-reads`}
@@ -93,14 +95,14 @@ export function SnoozeChoices({
           disabled={!parsed || pending}
           className="rounded-md bg-accent px-2 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          {action}
+          {action ?? t('entry.snooze')}
         </button>
       </form>
       <p id={`${fieldId}-reads`} aria-live="polite" className="text-[11px] text-faint">
         {typed.trim()
           ? parsed
-            ? `${action === 'Snooze' ? 'Back' : 'At'} ${formatWhen(parsed)}`
-            : 'Not a time ahead yet. Try “tomorrow 9am” or “in 3 days”.'
+            ? t(action ? 'snooze.at' : 'snooze.back', { when: formatWhen(parsed) })
+            : t('snooze.notYet')
           : ''}
       </p>
     </div>
