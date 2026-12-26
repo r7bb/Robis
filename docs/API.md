@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-480 routes.
+482 routes.
 
 ## activity
 
@@ -1713,6 +1713,21 @@ File a copy of an issue on its board, as new work: its title marked a copy, its 
 - Answers: 201
 - Name: `issues.duplicate`
 
+### `DELETE /workspaces/{workspaceId}/issues/{issueId}/duplicate-of`
+
+Say an issue is not a duplicate after all: the mark is cleared, and a duplicate still cancelled goes back to the status it had before it was marked. Customer requests and watchers stay on the original.
+
+- Answers: 200
+- Name: `issues.unmarkDuplicate`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/duplicate-of`
+
+Mark an issue a duplicate of another in the workspace and close it as Cancelled; its customer requests and watchers go to the original. Never itself, never one waiting in triage, and never one that is already, through any chain, a duplicate of this issue.
+
+- Body: `duplicateOfId` (required)
+- Answers: 200
+- Name: `issues.markDuplicate`
+
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/history`
 
 An issue's latest 50 changes, newest first, for anyone who can read it: who made each, and what it changed, never what was written.
@@ -2657,7 +2672,7 @@ Rename a project, change its description, archive it, turn its triage inbox on o
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/asked-for`
 
-How many times each issue on a board was asked for again: issues from any board's triage marked a copy of it. Only issues with one or more.
+How many times each issue on a board was asked for again: issues from any board marked a copy of it, in triage or from their own page. Only issues with one or more.
 
 - Answers: 200
 - Name: `triage.askedFor`

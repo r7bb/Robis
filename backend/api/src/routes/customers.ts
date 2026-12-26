@@ -35,8 +35,11 @@ const UNIQUE_VIOLATION = '23505';
 /** A customer as the API answers with it. */
 const CUSTOMER_ROW = { id: customers.id, name: customers.name, createdAt: customers.createdAt };
 
-/** Changes to one workspace's customers and their requests, one at a time. */
-const lockKey = (workspaceId: string) => `customers:${workspaceId}`;
+/**
+ * Changes to one workspace's customers and their requests, one at a time;
+ * marking an issue a duplicate, which moves its requests, takes it too.
+ */
+export const customersLockKey = (workspaceId: string) => `customers:${workspaceId}`;
 
 /** A name another customer has, in any case, as the conflict the client shows. */
 function nameTaken(error: unknown): never {
@@ -280,7 +283,7 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
       if (!isUuid(customerId)) throw ApiError.notFound('Customer not found');
       const customer = await db
         .transaction(async (tx) => {
-          await holdLock(tx, lockKey(workspaceId));
+          await holdLock(tx, customersLockKey(workspaceId));
           const mine = and(eq(customers.id, customerId), eq(customers.workspaceId, workspaceId));
           const [before] = await tx.select({ name: customers.name }).from(customers).where(mine);
           if (!before) throw ApiError.notFound('Customer not found');
@@ -314,7 +317,7 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
       // Read before the delete takes the links with it.
       const affected = await issuesOf(workspaceId, customerId);
       await db.transaction(async (tx) => {
-        await holdLock(tx, lockKey(workspaceId));
+        await holdLock(tx, customersLockKey(workspaceId));
         const [gone] = await tx
           .delete(customers)
           .where(and(eq(customers.id, customerId), eq(customers.workspaceId, workspaceId)))
@@ -353,7 +356,7 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
       await db.transaction(async (tx) => {
         // One change at a time per workspace, so two made at once cannot
         // both pass the counts, nor both make the same customer.
-        await holdLock(tx, lockKey(workspaceId));
+        await holdLock(tx, customersLockKey(workspaceId));
         const customer = await findOrMakeCustomer(tx, request, workspaceId, name);
         const added = await linkCustomer(tx, request, {
           workspaceId,

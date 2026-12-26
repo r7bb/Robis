@@ -641,6 +641,7 @@ export async function issueRoutes(
         workspaceId,
         issueId,
         parentId: issue.parentId,
+        duplicateOfId: issue.duplicateOfId,
         projectKey: project.key,
       });
       const history = await statusHistory(db, issue);

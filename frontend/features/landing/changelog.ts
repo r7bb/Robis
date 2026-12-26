@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Mark any issue as a duplicate',
+    brief:
+      'Any issue can be marked a duplicate of another from its own page, not only in triage: it closes, and the customers who asked for it and the people watching it go to the original.',
+    summary:
+      'Mark as duplicate… sits among an issue’s actions for whoever may change the board’s issues. It opens the same picker triage uses: the duplicate finder’s matches first, or a key or a few words to search the workspace, the original on any board. Choosing one closes the issue as Cancelled, with the move in its history like any other, moves its customer requests to the original (a customer the original already lists keeps the original’s note, and the one on the duplicate stays where it is, as do any past the original’s limit) and has everyone watching the duplicate watch the original too. The duplicate’s page then says Duplicate of with the original’s key and title, linked, and Undo, which clears the mark and, if the issue is still cancelled, puts it back in the status it had; what moved to the original stays there. The original lists its duplicates as before, now counting those marked from their own page too. An issue is never marked a duplicate of itself, nor of one that is already, through any chain, a duplicate of it, nor of an issue waiting in triage; another workspace’s issue is not found. Each mark and undo is in the audit trail and the history of both issues, in English and Spanish, and reaches everyone with either board open at once. Nothing new is stored: the mark uses the duplicate column triage already kept.',
+    checked:
+      'A new test checks, without a database, which customer requests move (those the original lacks, in order, up to its limit), where an undone duplicate goes back to, reading the status it had from its trail entry, and each history line in English and Spanish. A new database test checks marking closes the issue as Cancelled and shows on both pages and trails, that customer requests and watchers move to an original on another board without a customer twice, refusing the issue itself and a loop through a chain, that another workspace’s issue is not found either way round, that a guest may not mark or undo, and that undo puts the issue back as it stood or leaves one cancelled before the mark cancelled; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Mark as duplicate',
+      where:
+        'An issue: Mark as duplicate… among its actions, and the Duplicate of note on a duplicate',
+      layers: [
+        'Screen: Mark as duplicate… opening the duplicate picker under the issue’s actions, and the Duplicate of note with the original linked and Undo',
+        'API: POST and DELETE /workspaces/:workspaceId/issues/:issueId/duplicate-of, and duplicateOf on GET /issues/:issueId',
+        'Database: no change; issues.duplicate_of_id, customer_requests and issue_watchers as they were',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A Customers page, and boards filter by customer',
     brief:
       'A new Customers page lists who asked for what, most open requests first, and opens each to the issues they asked for; a board can show only one customer’s issues or put the most requested first.',

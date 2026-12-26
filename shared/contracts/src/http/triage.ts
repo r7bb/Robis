@@ -125,7 +125,7 @@ export const triageContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/projects/:projectId/asked-for',
     summary:
-      "How many times each issue on a board was asked for again: issues from any board's triage marked a copy of it. Only issues with one or more.",
+      'How many times each issue on a board was asked for again: issues from any board marked a copy of it, in triage or from their own page. Only issues with one or more.',
     params: projectParams,
     response: z.object({
       counts: z.array(z.object({ issueId: uuid, count: z.number().int().positive() })),

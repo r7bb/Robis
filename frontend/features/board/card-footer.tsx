@@ -82,7 +82,7 @@ export function CardFooter({
   waitingOn?: readonly string[];
   /** The keys of open issues waiting on it. */
   holdingUp?: readonly string[];
-  /** Issues from triage marked a copy of this one. */
+  /** Issues marked a copy of this one, in triage or from their own page. */
   askedFor: number;
   /** How many of its sub-issues on this board are done, of how many; none without any. */
   progress?: Progress;

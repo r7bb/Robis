@@ -54,7 +54,7 @@ const issue = z.object({
   carriedOver: z.number().int().nonnegative().default(0),
   /** When it arrived in its project's triage inbox; null once decided, or never there. */
   triageEnteredAt: timestamp.nullable().default(null),
-  /** Declined from triage as a copy of this issue, or null. */
+  /** Marked a copy of this issue, in triage or from its own page, or null. */
   duplicateOfId: uuid.nullable().default(null),
   /** Why it was declined from triage, or null. */
   triageDeclinedReason: z.string().nullable().default(null),
@@ -215,8 +215,10 @@ export const issueContracts = {
         labelIds: z.array(uuid),
         parent: relative.nullable(),
         children: z.array(subIssue),
-        /** Issues declined from triage as copies of this one: others asking for it too. */
+        /** Issues marked copies of this one, in triage or from their own page: others asking for it too. */
         copies: z.array(relative).default([]),
+        /** The issue this one was marked a copy of, from any board, or null. */
+        duplicateOf: relative.nullable().default(null),
         /** When it moved to its status: its last move, or when it was filed if it never moved. */
         statusSince: timestamp,
         /** Time spent in each status before its last move, in board order; the stretch it is in now is not counted. */

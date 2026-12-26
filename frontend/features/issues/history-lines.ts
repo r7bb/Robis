@@ -77,6 +77,15 @@ export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string 
       return translate(locale, 'history.editedComment');
     case 'comment.deleted':
       return translate(locale, 'history.deletedComment');
+    case 'issue.marked_duplicate':
+    case 'issue.triage_duplicate':
+      return translate(locale, 'history.markedDuplicate');
+    case 'issue.unmarked_duplicate':
+      return translate(locale, 'history.unmarkedDuplicate');
+    case 'issue.duplicate_added':
+      return translate(locale, 'history.duplicateAdded');
+    case 'issue.duplicate_removed':
+      return translate(locale, 'history.duplicateRemoved');
     default:
       return translate(locale, 'history.changedIssue');
   }

@@ -86,24 +86,43 @@ type Relative = {
   status: (typeof issues.$inferSelect)['status'];
 };
 
+/** A copy or original as read, with its own board's key. */
+type Copy = {
+  id: string;
+  number: number;
+  title: string;
+  status: Relative['status'];
+  projectKey: string;
+};
+
 /** A sub-issue also says when it is due and who has it. */
 type SubIssue = Relative & { dueOn: string | null; assigneeId: string | null };
 
-/** An issue's parent and sub-issues, keyed with its project's key. */
+/**
+ * An issue's parent and sub-issues, keyed with its project's key; the
+ * issues marked copies of it; and the one it was marked a copy of.
+ */
 export async function loadRelatives(
   db: Executor,
   {
     workspaceId,
     issueId,
     parentId,
+    duplicateOfId,
     projectKey,
   }: {
     workspaceId: string;
     issueId: string;
     parentId: string | null;
+    duplicateOfId: string | null;
     projectKey: string;
   },
-): Promise<{ parent: Relative | null; children: SubIssue[]; copies: Relative[] }> {
+): Promise<{
+  parent: Relative | null;
+  children: SubIssue[];
+  copies: Relative[];
+  duplicateOf: Relative | null;
+}> {
   const columns = {
     id: issues.id,
     number: issues.number,
@@ -142,8 +161,8 @@ export async function loadRelatives(
     .orderBy(asc(issues.number))
     .limit(CHILDREN_SHOWN);
 
-  // Issues declined from triage as copies of this one, from any board: each
-  // is someone else asking for the same thing.
+  // Issues marked copies of this one, in triage or from their own page, from
+  // any board: each is someone else asking for the same thing.
   const copies = await db
     .select({ ...columns, projectKey: projects.key })
     .from(issues)
@@ -152,6 +171,21 @@ export async function loadRelatives(
     .orderBy(asc(issues.createdAt))
     .limit(CHILDREN_SHOWN);
 
+  // The one it copies, which may be on another board, so keyed with that board's key.
+  const [original] = duplicateOfId
+    ? await db
+        .select({ ...columns, projectKey: projects.key })
+        .from(issues)
+        .innerJoin(projects, eq(projects.id, issues.projectId))
+        .where(and(eq(issues.id, duplicateOfId), eq(issues.workspaceId, workspaceId)))
+    : [];
+  const keyed = ({ projectKey: key, ...row }: Copy): Relative => ({
+    id: row.id,
+    key: `${key}-${row.number}`,
+    title: row.title,
+    status: row.status,
+  });
+
   return {
     parent: parent ? withKey(parent) : null,
     children: children.map((row) => ({
@@ -159,11 +193,7 @@ export async function loadRelatives(
       dueOn: row.dueOn,
       assigneeId: row.assigneeId,
     })),
-    copies: copies.map(({ projectKey: key, ...row }) => ({
-      id: row.id,
-      key: `${key}-${row.number}`,
-      title: row.title,
-      status: row.status,
-    })),
+    copies: copies.map(keyed),
+    duplicateOf: original ? keyed(original) : null,
   };
 }

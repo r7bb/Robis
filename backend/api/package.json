@@ -26,6 +26,7 @@
     "./feed-week": "./src/feed/week.ts",
     "./workload": "./src/routes/workload.ts",
     "./status-stretches": "./src/issues/status-stretches.ts",
+    "./duplicate-rules": "./src/issues/duplicate-rules.ts",
     "./message-replies": "./src/routes/message-replies.ts",
     "./repeats-run": "./src/repeats/run.ts",
     "./update-drafts-model": "./src/update-drafts/model.ts",

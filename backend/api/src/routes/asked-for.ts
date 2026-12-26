@@ -9,8 +9,8 @@ import { currentMembership, requireAuth, requireMembership } from '../plugins/au
 const copy = alias(issues, 'copy');
 
 /**
- * How often each issue on a board was asked for again: the issues, filed
- * into any board's triage, that were marked a copy of it. The board shows
+ * How often each issue on a board was asked for again: the issues, from
+ * any board, marked a copy of it, in triage or from their own page. The board shows
  * the count on the card, so the work people keep asking for stands out.
  */
 export async function askedForRoutes(app: FastifyInstance, opts: { db: Database }) {

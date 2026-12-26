@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Mark any issue as a duplicate",
+    "brief": "Any issue can be marked a duplicate of another from its own page, not only in triage: it closes, and the customers who asked for it and the people watching it go to the original.",
+    "slug": "mark-any-issue-as-a-duplicate"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "A Customers page, and boards filter by customer",
     "brief": "A new Customers page lists who asked for what, most open requests first, and opens each to the issues they asked for; a board can show only one customer’s issues or put the most requested first.",
     "slug": "a-customers-page-and-boards-filter-by-customer"
@@ -12,12 +19,5 @@
     "title": "A parent closes when its sub-issues are done",
     "brief": "A board can close a parent issue by itself once every one of its sub-issues is done or cancelled, and the grandparent after it.",
     "slug": "a-parent-closes-when-its-sub-issues-are-done"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Milestones on a board",
-    "brief": "A board can name the points its work is heading for, such as Beta or Launch, each with a day; issues go under one, and the board shows how far along each is.",
-    "slug": "milestones-on-a-board"
   }
 ]

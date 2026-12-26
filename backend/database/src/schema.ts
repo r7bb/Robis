@@ -1025,7 +1025,10 @@ export const issues = pgTable(
     triageEnteredAt: timestamp('triage_entered_at', { withTimezone: true }),
     /** Out of the inbox's view until then, still undecided. */
     triageSnoozedUntil: timestamp('triage_snoozed_until', { withTimezone: true }),
-    /** Declined from triage as a copy of this one; removing that one clears it. */
+    /**
+     * Marked a copy of this one, in triage or from its own page (closed as
+     * Cancelled either way); removing that one clears it.
+     */
     duplicateOfId: uuid('duplicate_of_id').references((): AnyPgColumn => issues.id, {
       onDelete: 'set null',
     }),
@@ -1092,7 +1095,7 @@ export const issues = pgTable(
     index('issues_project_triage_idx')
       .on(t.projectId, t.triageEnteredAt)
       .where(sql`${t.triageEnteredAt} is not null`),
-    // Copies marked in triage, found by the issue they copy: its page, and
+    // Copies, marked in triage or from their own page, found by the issue they copy: its page, and
     // the board's "asked for" counts.
     index('issues_duplicate_of_idx').on(t.duplicateOfId).where(sql`${t.duplicateOfId} is not null`),
     // A request form's hourly cap: what it sent in the last hour.

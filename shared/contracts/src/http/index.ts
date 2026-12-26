@@ -35,6 +35,7 @@ import { initiativeContracts } from './initiatives.ts';
 import { insightContracts } from './insights.ts';
 import { inviteRequestContracts } from './invite-requests.ts';
 import { issueBlockContracts } from './issue-blocks.ts';
+import { issueDuplicateContracts } from './issue-duplicates.ts';
 import { issueHistoryContracts } from './issue-history.ts';
 import { issueRelationContracts } from './issue-relations.ts';
 import { issueTemplateContracts } from './issue-templates.ts';
@@ -288,6 +289,7 @@ export const contracts = {
   ...bulkIssueContracts,
   ...issueBlockContracts,
   ...issueRelationContracts,
+  ...issueDuplicateContracts,
   ...customerContracts,
   ...initiativeContracts,
   ...documentContracts,

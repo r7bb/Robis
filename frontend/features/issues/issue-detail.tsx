@@ -35,6 +35,7 @@ import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
 import { IssueProperties } from './issue-properties.tsx';
 import { SubIssues } from './issue-tree.tsx';
+import { DuplicateNotes, MarkDuplicateAction, useMarkDuplicate } from './mark-duplicate.tsx';
 import { PropertiesFold } from './properties-fold.tsx';
 import { FOLD_PROPERTIES_BELOW } from './properties-summary.ts';
 import { PullRequests } from './pull-requests.tsx';
@@ -107,6 +108,7 @@ export function IssueDetail({
   const { t, locale } = useT();
   const [title, setTitle] = useState<string | null>(null);
   const [room, size] = useBoxSize<HTMLDivElement>();
+  const marking = useMarkDuplicate(issueId);
   const width = size?.width ?? 0;
   const look = width >= WIDE_FROM ? WIDE : STACKED;
 
@@ -179,6 +181,7 @@ export function IssueDetail({
                 title={data.title}
               />
               <DuplicateIssue workspaceId={workspaceId} issueId={issueId} allowed={canEdit} />
+              <MarkDuplicateAction marking={marking} issue={data} canEdit={canEdit} />
               <CopyBranch issueKey={data.key} title={data.title} />
               <CopyMarkdown
                 workspaceId={workspaceId}
@@ -203,6 +206,16 @@ export function IssueDetail({
         </OverflowBar>
         {closer}
       </div>
+
+      {data ? (
+        <DuplicateNotes
+          workspaceId={workspaceId}
+          issueId={issueId}
+          issue={data}
+          canEdit={canEdit}
+          marking={marking}
+        />
+      ) : null}
 
       {data?.triageEnteredAt ? (
         <WaitingInTriage workspaceId={workspaceId} projectId={data.projectId} />
@@ -559,8 +572,9 @@ function editUnlessSelecting(onEdit: () => void) {
 }
 
 /**
- * How many others asked for this, by the copies triage folded into it: a
- * plain measure of demand, each copy linked to who asked and how.
+ * How many others asked for this, by the copies marked as its duplicates,
+ * in triage or from their own page: a plain measure of demand, each copy
+ * linked to who asked and how.
  */
 function AlsoAskedFor({
   workspaceId,

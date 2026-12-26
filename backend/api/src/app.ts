@@ -88,6 +88,7 @@ import { invitationRoutes } from './routes/invitations.ts';
 import { inviteRequestRoutes } from './routes/invite-requests.ts';
 import { issueBlockRoutes } from './routes/issue-blocks.ts';
 import { issueDuplicateRoutes } from './routes/issue-duplicate.ts';
+import { issueDuplicateOfRoutes } from './routes/issue-duplicate-of.ts';
 import { issueHistoryRoutes } from './routes/issue-history.ts';
 import { issueRelationRoutes } from './routes/issue-relations.ts';
 import { issueTemplateRoutes } from './routes/issue-templates.ts';
@@ -471,6 +472,7 @@ export function buildApp({
   app.register(boardWatchRoutes, { db });
   app.register(issueHistoryRoutes, { db });
   app.register(issueDuplicateRoutes, { db });
+  app.register(issueDuplicateOfRoutes, { db });
   app.register(cycleRoutes, { db });
   app.register(milestoneRoutes, { db });
   app.register(currentCycleRoutes, { db });

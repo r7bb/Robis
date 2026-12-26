@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mark any issue as a duplicate** (2026-12-26). Any issue can be marked a
+  duplicate of another from its own page, not only in triage: it closes, and
+  the customers who asked for it and the people watching it go to the
+  original.
 - **A Customers page, and boards filter by customer** (2026-12-26). A new
   Customers page lists who asked for what, most open requests first, and
   opens each to the issues they asked for; a board can show only one
