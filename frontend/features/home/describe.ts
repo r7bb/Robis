@@ -1,5 +1,6 @@
 import type { PresenceUser, ServerEvent } from '@robis/shared';
 import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 
 /**
@@ -12,23 +13,25 @@ export type FeedItem = {
   id: string;
   workspaceId: string;
   workspaceName: string;
-  text: string;
+  /** What happened, worded when shown so it follows the chosen language. */
+  kind: ServerEvent['type'];
+  actorName: string | null;
   href: string;
   /** When it arrived, as epoch milliseconds. */
   at: number;
 };
 
 /** What each kind of event says, after the actor's name. */
-const VERBS: Partial<Record<ServerEvent['type'], string>> = {
-  'issue.created': 'opened an issue',
-  'issue.updated': 'updated an issue',
-  'issue.deleted': 'removed an issue',
-  'comment.created': 'commented on an issue',
-  'project.created': 'started a project',
-  'project.deleted': 'removed a project',
-  'document.created': 'started a document',
-  'member.changed': 'changed who is on the team',
-  'meeting.changed': 'changed a meeting',
+const VERBS: Partial<Record<ServerEvent['type'], MessageKey>> = {
+  'issue.created': 'live.issue.created',
+  'issue.updated': 'live.issue.updated',
+  'issue.deleted': 'live.issue.deleted',
+  'comment.created': 'live.comment.created',
+  'project.created': 'live.project.created',
+  'project.deleted': 'live.project.deleted',
+  'document.created': 'live.document.created',
+  'member.changed': 'live.member.changed',
+  'meeting.changed': 'live.meeting.changed',
 };
 
 /**
@@ -36,10 +39,19 @@ const VERBS: Partial<Record<ServerEvent['type'], string>> = {
  * messages (a channel can be private, and the overview leaves them out for
  * the same reason) and changes too small to be news, like attachments.
  */
-export function describeEvent(event: ServerEvent, actorName: string | null): string | null {
+export function describeEvent(
+  event: ServerEvent | Pick<ServerEvent, 'type'>,
+  actorName: string | null,
+  locale: Locale = 'en',
+): string | null {
   const verb = VERBS[event.type];
   if (!verb) return null;
-  return `${actorName ?? 'A teammate'} ${verb}`;
+  return `${actorName ?? translate(locale, 'live.teammate')} ${translate(locale, verb)}`;
+}
+
+/** A feed line's words, in the chosen language. */
+export function feedLineText(item: FeedItem, locale: Locale = 'en'): string {
+  return describeEvent({ type: item.kind }, item.actorName, locale) ?? '';
 }
 
 let sequence = 0;
@@ -49,14 +61,14 @@ export function feedItemFrom(
   event: ServerEvent,
   context: { actorName: string | null; workspaceName: string; at: number },
 ): FeedItem | null {
-  const text = describeEvent(event, context.actorName);
-  if (!text) return null;
+  if (!VERBS[event.type]) return null;
   const issueId = 'issueId' in event ? event.issueId : null;
   return {
     id: `${context.at}-${++sequence}`,
     workspaceId: event.workspaceId,
     workspaceName: context.workspaceName,
-    text,
+    kind: event.type,
+    actorName: context.actorName,
     href: issueId
       ? `/workspaces/${event.workspaceId}/issues/${issueId}`
       : `/workspaces/${event.workspaceId}`,

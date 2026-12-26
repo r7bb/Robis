@@ -41,14 +41,14 @@ function seedFeed(overview: Overview, workspaceNames: ReadonlyMap<string, string
         issueId: w.latest.issueId,
         actorId: '',
       } as ServerEvent;
-      const text = describeEvent(event, w.latest.actorName);
-      if (!text) return [];
+      if (!describeEvent(event, w.latest.actorName)) return [];
       return [
         {
           id: `seed-${w.id}`,
           workspaceId: w.id,
           workspaceName: workspaceNames.get(w.id) ?? 'a workspace',
-          text,
+          kind: event.type,
+          actorName: w.latest.actorName,
           href: `/workspaces/${w.id}/issues/${w.latest.issueId}`,
           at,
         },

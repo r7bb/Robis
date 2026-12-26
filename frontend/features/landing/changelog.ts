@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Home’s live line follows the chosen language',
+    brief:
+      'With Spanish chosen, the line under the greeting on Home that shows the latest change across your workspaces (who opened, updated or commented on what, and where), its Earlier list and whether it is connected now read in Spanish.',
+    summary:
+      'The line under Home’s greeting shows the newest change across your workspaces as it happens, with the ones before it under Earlier. Its words now come from the message files in English and Spanish: what each change was, the teammate it falls back to when a name is not known, where it happened, Earlier, Connected, Connecting and Reconnecting, and what it says before anything has happened. Each line is now worded when it is shown rather than when it arrives, so lines already on the strip follow a change of language too. English reads exactly as before.',
+    checked:
+      'New tests check a change said in Spanish, with and without a name, and that a line made in English reads in Spanish once Spanish is chosen. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Catch me up and Meetings today follow the chosen language',
     brief:
       'With Spanish chosen, the Catch me up card on Home (how long ago it reaches back, its groups, who filed, moved or finished each issue and the column it went to, new comments, mentions and rooms with messages waiting) and the Meetings today card (how many are left, under way until when, in how many minutes, Join) now read in Spanish.',

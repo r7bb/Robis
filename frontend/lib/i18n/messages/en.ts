@@ -602,6 +602,23 @@ export const en = {
   'meetings.inMinutes': 'In {count} min',
   'meetings.minutes': '{count} min',
   'meetings.join': 'Join',
+  'live.issue.created': 'opened an issue',
+  'live.issue.updated': 'updated an issue',
+  'live.issue.deleted': 'removed an issue',
+  'live.comment.created': 'commented on an issue',
+  'live.project.created': 'started a project',
+  'live.project.deleted': 'removed a project',
+  'live.document.created': 'started a document',
+  'live.member.changed': 'changed who is on the team',
+  'live.meeting.changed': 'changed a meeting',
+  'live.teammate': 'A teammate',
+  'live.in': 'in',
+  'live.label': 'Latest across your workspaces',
+  'live.connected': 'Connected',
+  'live.reconnecting': 'Reconnecting',
+  'live.connecting': 'Connecting',
+  'live.quiet': 'Quiet so far. Changes from your teammates show here as they happen.',
+  'live.earlier': 'Earlier ({count})',
 };
 
 export type MessageKey = keyof typeof en;

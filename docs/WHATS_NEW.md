@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Home’s live line follows the chosen language** (2026-12-26). With
+  Spanish chosen, the line under the greeting on Home that shows the latest
+  change across your workspaces (who opened, updated or commented on what,
+  and where), its Earlier list and whether it is connected now read in
+  Spanish.
 - **Catch me up and Meetings today follow the chosen language**
   (2026-12-26). With Spanish chosen, the Catch me up card on Home (how long
   ago it reaches back, its groups, who filed, moved or finished each issue

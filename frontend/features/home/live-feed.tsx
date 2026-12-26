@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatRelative } from '../../lib/time.ts';
 import { usePanelPlace } from '../../lib/use-panel-place.ts';
-import type { FeedItem } from './describe.ts';
+import { type FeedItem, feedLineText } from './describe.ts';
 
 /** How often the "2m" labels move on, so a quiet strip does not go stale. */
 const TICK_MS = 30_000;
@@ -15,6 +16,7 @@ const EARLIER_WIDTH = 512;
 
 /** One event: its workspace's colour, what happened and where, and when. */
 function FeedLine({ item, accentBy }: { item: FeedItem; accentBy: ReadonlyMap<string, string> }) {
+  const { t, locale } = useT();
   return (
     <Link
       href={item.href}
@@ -30,7 +32,8 @@ function FeedLine({ item, accentBy }: { item: FeedItem; accentBy: ReadonlyMap<st
         }
       />
       <span className="min-w-0 truncate text-muted">
-        <span className="text-content">{item.text}</span> in {item.workspaceName}
+        <span className="text-content">{feedLineText(item, locale)}</span> {t('live.in')}{' '}
+        {item.workspaceName}
       </span>
       <time
         aria-hidden="true"
@@ -51,6 +54,7 @@ function Earlier({
   items: readonly FeedItem[];
   accentBy: ReadonlyMap<string, string>;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -93,7 +97,7 @@ function Earlier({
         onClick={() => setOpen((was) => !was)}
         className="rounded-full px-2 py-0.5 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Earlier ({items.length})
+        {t('live.earlier', { count: items.length })}
       </button>
       {open ? (
         <ol
@@ -133,6 +137,7 @@ export function LiveStrip({
   /** Before the first connection it is connecting, not reconnecting. */
   everConnected: boolean;
 }) {
+  const { t } = useT();
   const [, setNow] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), TICK_MS);
@@ -142,7 +147,7 @@ export function LiveStrip({
 
   return (
     <section
-      aria-label="Latest across your workspaces"
+      aria-label={t('live.label')}
       className="flex min-w-0 items-center gap-3 rounded-full border border-line bg-raised/80 px-4 py-1.5 text-sm"
     >
       <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
@@ -152,16 +157,16 @@ export function LiveStrip({
         />
         {/* On a phone the dot says it, so the latest event has the room. */}
         <span className="sr-only sm:not-sr-only">
-          {connected ? 'Connected' : everConnected ? 'Reconnecting' : 'Connecting'}
+          {t(
+            connected ? 'live.connected' : everConnected ? 'live.reconnecting' : 'live.connecting',
+          )}
         </span>
       </span>
       <div role="log" aria-relevant="additions" className="min-w-0 flex-1">
         {latest ? (
           <FeedLine key={latest.id} item={latest} accentBy={accentBy} />
         ) : (
-          <p className="truncate text-faint">
-            Quiet so far. Changes from your teammates show here as they happen.
-          </p>
+          <p className="truncate text-faint">{t('live.quiet')}</p>
         )}
       </div>
       <Earlier items={earlier.slice(0, EARLIER_SHOWN)} accentBy={accentBy} />

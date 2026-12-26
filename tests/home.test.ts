@@ -3,6 +3,7 @@ import type { ServerEvent } from '@robis/shared';
 import {
   describeEvent,
   feedItemFrom,
+  feedLineText,
   greetingFor,
   othersHere,
 } from '@robis/web/features/home/describe.ts';
@@ -33,6 +34,11 @@ describe('a live event in the feed', () => {
     expect(describeEvent(issueCreated, null)).toBe('A teammate opened an issue');
   });
 
+  test('says it in Spanish when Spanish is chosen', () => {
+    expect(describeEvent(issueCreated, 'Mia', 'es')).toBe('Mia abrió una tarea');
+    expect(describeEvent(issueCreated, null, 'es')).toBe('Alguien del equipo abrió una tarea');
+  });
+
   test('leaves out messages, which may be in a private channel, and noise', () => {
     const message = {
       type: 'message.created',
@@ -57,10 +63,12 @@ describe('a live event in the feed', () => {
       at: 1,
     });
     expect(item).toMatchObject({
-      text: 'Mia opened an issue',
       workspaceName: 'Engineering',
       href: `/workspaces/${WS}/issues/${ISSUE}`,
     });
+    // Worded when shown, so a line already on the strip follows a change of language.
+    expect(item && feedLineText(item)).toBe('Mia opened an issue');
+    expect(item && feedLineText(item, 'es')).toBe('Mia abrió una tarea');
     const project = feedItemFrom(
       { type: 'project.created', workspaceId: WS, projectId: 'p', actorId: 'mia' },
       { actorName: 'Mia', workspaceName: 'Engineering', at: 2 },

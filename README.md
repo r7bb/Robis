@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Home’s live line follows the chosen language.** With Spanish chosen, the
+  line under the greeting on Home that shows the latest change across your
+  workspaces (who opened, updated or commented on what, and where), its
+  Earlier list and whether it is connected now read in Spanish.
 - **Catch me up and Meetings today follow the chosen language.** With
   Spanish chosen, the Catch me up card on Home (how long ago it reaches
   back, its groups, who filed, moved or finished each issue and the column
@@ -278,11 +282,6 @@ no write lost and nothing done twice.
   chosen, the note on Home that lists issues due on a day you are away, its
   Move to when I am back button, what it says after the move, the days it
   names and its Undo now read in Spanish.
-- **Empty cards no longer show the chat pattern through them.** The card
-  that says a place is empty, such as a channel with no messages yet, is now
-  solid, so the pattern behind chat no longer shows through its words. The
-  check-in note under the Feed post box no longer leaves one word alone on
-  its last line.
 
 <!-- latest:end -->
 
