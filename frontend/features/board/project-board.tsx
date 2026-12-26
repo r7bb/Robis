@@ -69,6 +69,7 @@ import { useMilestoneNames } from '../milestones/use-milestones.ts';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
 import { composingTitle } from '../sandbox/carried-issue.ts';
 import { TwoWindowsPrompt } from '../sandbox/two-windows-prompt.tsx';
+import { noteTrashed } from '../trash/trashed-store.ts';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
 import { useTriageOpener } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
@@ -208,6 +209,16 @@ export function ProjectBoard({
   const drag = useBoardDrag(onShow, columns, board.updateIssue);
   // One offer to undo, for a move or a new priority, whichever came last.
   const undo = useBoardUndo(drag, shown, board.updateIssue);
+  // One note at the foot at a time: the Trash's replaces the move's.
+  const trashed = (issues: readonly { id: string; key: string }[]) => {
+    undo.dismiss();
+    noteTrashed(workspaceId, issues);
+  };
+  // A card the server never had is gone for good; one it had waits in the Trash.
+  const deleteCard = (issue: { id: string; key: string; pending: boolean }) =>
+    board.deleteIssue(issue.id).then(() => {
+      if (!issue.pending) trashed([issue]);
+    });
   // Cards glide to where they now belong when the board redraws.
   const boardRoot = useRef<HTMLDivElement>(null);
   // The row of columns, which a phone scrolls sideways (column-jump.tsx).
@@ -535,6 +546,7 @@ export function ProjectBoard({
           canDelete={canDelete}
           labels={labels.data?.labels ?? []}
           copyText={selectedAsLines(onShow.filter((i) => selection.has(i.id)))}
+          onTrashed={(ids) => trashed(onShow.filter((issue) => ids.includes(issue.id)))}
           onDone={() => {
             selection.clear();
             selectToggle.current?.focus();
@@ -642,7 +654,7 @@ export function ProjectBoard({
                                 lifted={drag.lifted?.id === issue.id}
                                 onMoveKey={(event) => moveByKey(event, issue)}
                                 onMoveBlur={() => drag.putBack(issue)}
-                                onDelete={() => board.deleteIssue(issue.id)}
+                                onDelete={() => deleteCard(issue)}
                                 selecting={selection.on}
                                 selected={selection.has(issue.id)}
                                 onSelect={() => selection.toggle(issue.id)}

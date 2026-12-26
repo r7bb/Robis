@@ -33,6 +33,7 @@ export function BulkBar({
   labels,
   copyText,
   onDone,
+  onTrashed,
 }: {
   workspaceId: string;
   issueIds: readonly string[];
@@ -42,6 +43,8 @@ export function BulkBar({
   /** The picked cards as lines to paste (key and title); copying needs no connection. */
   copyText: string;
   onDone: () => void;
+  /** The picked issues the server moved to the Trash, so a note can offer them back. */
+  onTrashed: (issueIds: readonly string[]) => void;
 }) {
   const copied = useCopy();
   const { t, plural, locale } = useT();
@@ -142,7 +145,9 @@ export function BulkBar({
             name={plural('bulk.issues', issueIds.length)}
             outcome={t('bulk.outcome')}
             cascade={t('bulk.cascade')}
-            onConfirm={() => apply.mutateAsync({ kind: 'delete' }).then(() => undefined)}
+            onConfirm={() =>
+              apply.mutateAsync({ kind: 'delete' }).then(({ changed }) => onTrashed(changed))
+            }
           />
         )}
       </div>

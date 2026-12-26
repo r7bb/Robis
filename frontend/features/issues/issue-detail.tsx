@@ -21,6 +21,7 @@ import { useBoxSize } from '../../lib/use-box-size.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useCommands } from '../command/command-provider.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
+import { noteTrashed } from '../trash/trashed-store.ts';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { BlockedBy } from './blocked-by.tsx';
@@ -142,6 +143,9 @@ export function IssueDetail({
     mutationFn: () => call(contracts['issues.delete'], { params: { workspaceId, issueId } }),
     onSuccess: () => {
       forgetVisit(workspaceId, issueId);
+      // Said at the foot of whatever page comes next, with a way back.
+      const key = issue.data?.issue.key;
+      if (key) noteTrashed(workspaceId, [{ id: issueId, key }]);
       // The view is about to 404, so leave before invalidating.
       onDeleted(issue.data?.issue.projectId ?? null);
       queryClient.invalidateQueries({ queryKey: ['issue', workspaceId] });

@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Bring a deleted issue back from the note.** Deleting an issue now leaves
+  a small note at the bottom of the screen saying it went to the Trash, with
+  Restore to bring it straight back and a link to the Trash.
 - **A Trash for deleted issues.** A deleted issue now waits in the Trash for
   30 days, with its comments, labels and files, so it can be brought back to
   its board; after that it is gone for good.
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
   has touched in a long while: choose 30, 60, 90 or 180 days, and Robis
   moves what has waited that long in To do to Cancelled, saying why in its
   history.
-- **Document templates.** Keep the words a document starts with as a
-  template: write one, or save a doc as one, and New doc offers Blank or any
-  of the workspace’s templates.
 
 <!-- latest:end -->
 

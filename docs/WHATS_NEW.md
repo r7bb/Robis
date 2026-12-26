@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Bring a deleted issue back from the note** (2026-12-26). Deleting an
+  issue now leaves a small note at the bottom of the screen saying it went
+  to the Trash, with Restore to bring it straight back and a link to the
+  Trash.
 - **A Trash for deleted issues** (2026-12-26). A deleted issue now waits in
   the Trash for 30 days, with its comments, labels and files, so it can be
   brought back to its board; after that it is gone for good.

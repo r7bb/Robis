@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Bring a deleted issue back from the note',
+    brief:
+      'Deleting an issue now leaves a small note at the bottom of the screen saying it went to the Trash, with Restore to bring it straight back and a link to the Trash.',
+    summary:
+      'Right after an issue is deleted, from its page, its card or several picked on a board, a note at the bottom says “WR-12 moved to the Trash” (or how many went) with Restore, Open Trash and a button to close it. Restore brings them back to their boards and the note says “Back on the board”; any that cannot come back are counted, and the Trash says why. The note follows you from the issue page to the board, sits above the bottom bar on a phone, and goes after about 10 seconds, but not while a pointer or focus is on it; Escape closes it. A new delete replaces it rather than stacking a second, and it never takes focus. A card made offline and deleted before it was sent never reached the Trash, so it gets no note. Screen readers hear it politely, and it slides in only when motion is allowed. In English and Spanish.',
+    checked:
+      'A new test checks, without a browser, that one note shows at a time and a new delete replaces it, that a timer for an old note leaves a newer one alone, what the note says for one issue and for several, that its words are there in English and Spanish, and which cached boards and pages a restore refreshes. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A Trash for deleted issues',
     brief:
       'A deleted issue now waits in the Trash for 30 days, with its comments, labels and files, so it can be brought back to its board; after that it is gone for good.',
