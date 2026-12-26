@@ -1,5 +1,6 @@
 import { generateSessionToken, hashPassword } from '@robis/auth';
 import {
+  attachments,
   authTokens,
   boardWatchers,
   calendarFeeds,
@@ -23,6 +24,7 @@ import {
   notifications,
   postReactions,
   posts,
+  queueAttachmentPurge,
   queueCoverPurge,
   queuePostPhotoPurge,
   removeWorkspace,
@@ -42,7 +44,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { contracts } from '@robis/shared';
-import { and, eq, isNotNull, ne, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, like, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
@@ -121,6 +123,14 @@ async function emptyAccount(tx: Tx, userId: string) {
   await queuePostPhotoPurge(tx, and(eq(posts.authorId, userId), isNotNull(posts.photoKey))!);
   await tx.delete(posts).where(and(eq(posts.authorId, userId), eq(posts.kind, 'photo')));
   await tx.delete(postReactions).where(eq(postReactions.userId, userId));
+  // Their voice notes go, files and all: a recording is their voice. The
+  // words typed out from one stay, as the rest of their comments do.
+  const theirVoice = and(
+    eq(attachments.uploaderId, userId),
+    like(attachments.contentType, 'audio/%'),
+  )!;
+  await queueAttachmentPurge(tx, theirVoice);
+  await tx.delete(attachments).where(theirVoice);
   // Their stars and favourites are theirs alone, and go.
   await tx.delete(issueStars).where(eq(issueStars.userId, userId));
   await tx.delete(favourites).where(eq(favourites.userId, userId));

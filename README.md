@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Voice notes on comments, with the words typed out.** A comment can now
+  be a voice note: record up to five minutes, listen back, and where the
+  browser can type out speech, the words become the comment’s text.
 - **Automations can run on a schedule, from a webhook, and with branches.**
   An automation can now run every day, weekday or week at a time, or every
   few hours, or when another tool posts to its own webhook address, and a
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
 - **Boards can have their own fields.** A board can now keep fields of its
   own on every issue, such as a customer tier, a sprint goal, a reviewer or
   a link to a design.
-- **A board can ask for approval before work counts as done.** An admin can
-  set a board to ask for approval: work moved to Done waits in In review
-  until an approver approves it or sends it back with a reason.
 
 <!-- latest:end -->
 

@@ -85,10 +85,12 @@ export function staticSecurityHeaders(production: boolean): { key: string; value
     // nor hold a handle on it.
     { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+    // The camera and the microphone (for voice notes) on this origin only,
+    // and still only once the person allows them; nothing else powerful.
     {
       key: 'Permissions-Policy',
       value:
-        'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), display-capture=(), browsing-topics=()',
+        'camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), display-capture=(), browsing-topics=()',
     },
     ...(production
       ? [

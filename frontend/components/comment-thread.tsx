@@ -1,6 +1,6 @@
 'use client';
 
-import { COMMENT_MAX_LENGTH, contracts, splitMentions } from '@robis/shared';
+import { COMMENT_MAX_LENGTH, contracts, isAudioType, splitMentions } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ClipboardEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Summarise } from '../features/assist/summarise.tsx';
@@ -14,6 +14,15 @@ import { useOnIssueKey } from '../features/issues/use-issue-keys.ts';
 import { ReplyPicker } from '../features/replies/reply-picker.tsx';
 import { usePutReply } from '../features/replies/use-put-reply.ts';
 import { StatusEmoji } from '../features/status/status-emoji.tsx';
+import {
+  speechLang,
+  useVoiceRecorder,
+  type VoiceDraft,
+  type VoiceRecorder,
+} from '../features/voice/use-voice-recorder.ts';
+import { commentWords, secondsFromName, voiceNoteName } from '../features/voice/voice-note.ts';
+import { VoicePlayer } from '../features/voice/voice-player.tsx';
+import { VoiceButton, VoicePanel } from '../features/voice/voice-recorder.tsx';
 import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
 import { fileBadge } from '../lib/attachable.ts';
 import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
@@ -105,6 +114,8 @@ export function CommentThread({
   const [editing, setEditing] = useState<string | null>(null);
   // Images pasted into the comment box, attached once the comment exists.
   const [drafts, setDrafts] = useState<File[]>([]);
+  // A voice note, its words typed out in the language the page is in.
+  const voice = useVoiceRecorder(speechLang(locale));
 
   const avatars = useMemberAvatars();
   const statuses = useMemberStatuses();
@@ -144,15 +155,17 @@ export function CommentThread({
   const [posted, setPosted] = useState<string | null>(null);
 
   const post = useMutation({
-    mutationFn: async (text: string) => {
+    mutationFn: async (typed: string) => {
+      const note = voice.draft;
       // Words alone are queued like a board write, so they are kept with no
-      // network and sent once it is back (C8). Pictures need the comment's
-      // id to attach to, so a comment with pictures still goes straight.
-      if (drafts.length === 0 && !posted) {
-        await offline.queue(text);
+      // network and sent once it is back (C8). Pictures and voice notes need
+      // the comment's id to attach to, so a comment with them still goes straight.
+      if (drafts.length === 0 && !note && !posted) {
+        await offline.queue(typed);
         setBody('');
         return;
       }
+      const text = wordsToPost(typed, voice, t('voice.note'));
       let commentId = posted;
       if (!commentId) {
         const created = await call(contracts['comments.create'], {
@@ -187,6 +200,11 @@ export function CommentThread({
         setDrafts((current) => current.filter((draft) => draft !== file));
         queryClient.invalidateQueries({ queryKey: attachmentsKey });
       }
+      if (note) {
+        await attachVoice(commentId, note);
+        voice.discard();
+        queryClient.invalidateQueries({ queryKey: attachmentsKey });
+      }
     },
     onSuccess: () => {
       setPosted(null);
@@ -194,6 +212,26 @@ export function CommentThread({
       queryClient.invalidateQueries({ queryKey: attachmentsKey });
     },
   });
+
+  /** Send a voice note to its comment, under a name that says how long it is. */
+  async function attachVoice(commentId: string, note: VoiceDraft) {
+    const name = voiceNoteName(note.seconds, note.type);
+    const response = await fetch(
+      `${BASE_URL}/workspaces/${workspaceId}/issues/${issueId}/attachments?commentId=${commentId}&name=${encodeURIComponent(name)}`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': note.type },
+        body: note.blob,
+      },
+    );
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      throw new Error(
+        t('voice.failedUpload', { reason: String(payload?.message ?? response.status) }),
+      );
+    }
+  }
 
   function onPasteImage(event: ClipboardEvent<HTMLTextAreaElement>) {
     const images = [...event.clipboardData.items]
@@ -220,13 +258,13 @@ export function CommentThread({
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const text = body.trim();
     // After a partial failure the words are already posted; only images remain.
-    if (text || posted) post.mutate(text);
+    if (canSend(body, posted, voice)) post.mutate(body.trim());
   }
 
   const items = comments.data?.comments ?? [];
   const pinned = items.find((comment) => comment.pinnedAt);
+  const submitLabel = t(submitKey(posted, voice));
 
   return (
     <section className="mt-8 sm:mt-12">
@@ -341,6 +379,12 @@ export function CommentThread({
               </span>
             </div>
 
+            {/* A voice note comes first; its words, typed out, read under it. */}
+            <CommentVoice
+              items={(attachments.data?.attachments ?? []).filter(
+                (a) => a.commentId === comment.id,
+              )}
+            />
             {editing === comment.id ? (
               <InlineEdit
                 initial={comment.body}
@@ -493,10 +537,12 @@ export function CommentThread({
               onRemove={(index) => setDrafts((current) => current.filter((_, i) => i !== index))}
             />
           ) : null}
+          <VoicePanel voice={voice} />
 
           <div className="mt-2 flex items-center justify-between gap-2">
             <span className="flex min-w-0 items-center gap-2 text-xs text-faint">
               <ReplyPicker onPick={putReply} />
+              <VoiceButton voice={voice} />
               <span className="min-w-0">
                 {t('comment.hintMention')} <Kbd>{mod}</Kbd> <Kbd>Enter</Kbd> {t('comment.hintSend')}
               </span>
@@ -504,10 +550,10 @@ export function CommentThread({
 
             <button
               type="submit"
-              disabled={post.isPending || (!body.trim() && !posted)}
+              disabled={post.isPending || !canSend(body, posted, voice)}
               className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
             >
-              {posted ? t('comment.retryImages') : t('comment.submit')}
+              {submitLabel}
             </button>
           </div>
         </form>
@@ -588,8 +634,9 @@ function CommentImages({ items }: { items: Attachment[] }) {
   if (items.length === 0) return null;
   const images = items.filter((item) => item.name === null);
   // A PDF or text file on a comment (one added through the API) downloads like one on the issue.
+  // A voice note has its own player (`CommentVoice`).
   const files = items.flatMap((item) =>
-    item.name === null
+    item.name === null || isAudioType(item.contentType)
       ? []
       : [
           {
@@ -628,6 +675,43 @@ function CommentImages({ items }: { items: Attachment[] }) {
       ) : null}
       <AttachmentFiles rows={files} />
     </>
+  );
+}
+
+/** Whether the box has something to send: words, a voice note, or files still to attach. */
+function canSend(body: string, posted: string | null, voice: VoiceRecorder): boolean {
+  if (voice.busy) return false;
+  return body.trim().length > 0 || posted !== null || voice.draft !== null;
+}
+
+/** What the send button says: Comment, or what is left to retry after the words went. */
+function submitKey(posted: string | null, voice: VoiceRecorder) {
+  if (!posted) return 'comment.submit' as const;
+  return voice.draft ? ('voice.retry' as const) : ('comment.retryImages' as const);
+}
+
+/** A voice note's words are the comment, after anything typed in the box. */
+function wordsToPost(typed: string, voice: VoiceRecorder, fallback: string): string {
+  return voice.draft ? commentWords(typed, voice.words, fallback) : typed;
+}
+
+/** A comment's voice notes, each with a player; the comment's words are what was said. */
+function CommentVoice({ items }: { items: Attachment[] }) {
+  const { t } = useT();
+  const notes = items.filter((item) => isAudioType(item.contentType));
+  if (notes.length === 0) return null;
+  return (
+    <ul className="mt-3 space-y-2">
+      {notes.map((item) => (
+        <li key={item.id}>
+          <VoicePlayer
+            source={{ url: item.url }}
+            seconds={secondsFromName(item.name)}
+            label={t('voice.note')}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }
 

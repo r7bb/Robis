@@ -34,6 +34,7 @@ import {
   type RestoreFacts,
   SNAPSHOT_LISTS,
   type SnapshotRow,
+  snapshotFileBytes,
   snapshotFileKeys,
   snapshotReferences,
 } from '@robis/shared';
@@ -496,7 +497,9 @@ export async function scheduleTrashPurge(db: Database) {
 
 /**
  * Take one person's own marks out of the Trash when their account goes,
- * as they are taken out of the live tables (`forgetPersonInSnapshot`).
+ * as they are taken out of the live tables (`forgetPersonInSnapshot`). The
+ * files of the voice notes it takes out are queued for removal in the same
+ * transaction, since no snapshot points at them any more.
  */
 export async function forgetInTrash(tx: Executor, userId: string) {
   const rows = await tx
@@ -505,9 +508,15 @@ export async function forgetInTrash(tx: Executor, userId: string) {
     .where(sql`${trashedIssues.snapshot}::text like ${`%${userId}%`}`)
     .for('update');
   for (const row of rows) {
+    const forgotten = forgetPersonInSnapshot(row.snapshot, userId);
+    const kept = new Set(snapshotFileKeys(forgotten));
+    await queueKeysPurge(
+      tx,
+      snapshotFileKeys(row.snapshot).filter((key) => !kept.has(key)),
+    );
     await tx
       .update(trashedIssues)
-      .set({ snapshot: forgetPersonInSnapshot(row.snapshot, userId) })
+      .set({ snapshot: forgotten, fileBytes: snapshotFileBytes(forgotten) })
       .where(eq(trashedIssues.issueId, row.issueId));
   }
 }

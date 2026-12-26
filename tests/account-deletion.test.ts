@@ -226,6 +226,53 @@ describe('deleting your account', () => {
     expect(left).toEqual([]);
   });
 
+  test('takes your voice notes with you, files and all; your pictures and the words stay', async () => {
+    const owner = await createActor('Owner');
+    const actor = await createActor('Leaving');
+    const workspace = await createWorkspace(owner);
+    await addMember(owner, workspace.id, actor, 'MEMBER');
+    const project = await createProject(owner, workspace.id);
+    const issue = (
+      await request(`/workspaces/${workspace.id}/projects/${project.id}/issues`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title: 'Talked about' },
+      })
+    ).json().issue as { id: string };
+    const { db, ownerDb } = await getHarness();
+    const file = (uploaderId: string, key: string, contentType: string) => ({
+      workspaceId: workspace.id,
+      issueId: issue.id,
+      storageKey: `test/${workspace.id}/${key}`,
+      contentType,
+      bytes: 10,
+      uploaderId,
+      ...(contentType.startsWith('image/') ? { width: 1, height: 1 } : { name: `${key}` }),
+    });
+    await db
+      .insert(attachments)
+      .values([
+        file(actor.id, 'mine.webm', 'audio/webm'),
+        file(actor.id, 'mine.png', 'image/png'),
+        file(owner.id, 'theirs.m4a', 'audio/mp4'),
+      ]);
+
+    await deleteAccount(actor, { password: ACTOR_PASSWORD, workspaces: [] });
+    const left = await ownerDb
+      .select({ key: attachments.storageKey })
+      .from(attachments)
+      .where(eq(attachments.issueId, issue.id));
+    expect(left.map((row) => row.key).sort()).toEqual([
+      `test/${workspace.id}/mine.png`,
+      `test/${workspace.id}/theirs.m4a`,
+    ]);
+    const purges = JSON.stringify(
+      await ownerDb.select().from(jobs).where(eq(jobs.kind, 'storage.purge')),
+    );
+    expect(purges).toContain(`test/${workspace.id}/mine.webm`);
+    expect(purges).not.toContain('theirs.m4a');
+  });
+
   test('takes your votes in room polls; a poll you started stays, as your messages do', async () => {
     const owner = await createActor('Owner');
     const actor = await createActor('Leaving');

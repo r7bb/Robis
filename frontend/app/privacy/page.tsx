@@ -105,6 +105,16 @@ export default function PrivacyPage() {
         Whether that is the right line is for review.
       </p>
       <p>
+        A voice note you record on a comment is kept as it was recorded and shown only to members of
+        that workspace, with the comment. Where your browser can type out speech, the words it typed
+        out are the comment’s text; some browsers (Chrome among them) send the sound to their
+        maker’s servers to do that, which Robis does not control. The microphone is asked for only
+        when you press record. A voice note goes with its comment, its issue or its workspace, is in
+        the export a workspace admin downloads, and goes when you delete your account; the words of
+        the comment stay under &ldquo;Deleted user&rdquo;, as other comments do. Whether that is the
+        right line is for review.
+      </p>
+      <p>
         Your profile in a workspace can say, if you choose to fill them in, what you do there, what
         you are working on, a line about you, your pronouns, where you work, your school, where you
         are based, a website, up to four links and a longer intro. Each is optional, is shown only

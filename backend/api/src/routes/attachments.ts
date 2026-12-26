@@ -8,7 +8,7 @@ import {
   queueAttachmentPurge,
   recordAudit,
 } from '@robis/database';
-import { can, contracts, isUuid, sniffPdf } from '@robis/shared';
+import { can, contracts, isUuid, sniffAudio, sniffPdf } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, asc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -20,6 +20,12 @@ import {
   assertRoomFor,
   IMAGE_CSP,
 } from '../media/admit-upload.ts';
+import {
+  AUDIO_UPLOAD_TYPES,
+  audioName,
+  toAudioFile,
+  UnreadableAudioError,
+} from '../media/audio-file.ts';
 import { discardUpload } from '../media/discard-upload.ts';
 import { MAX_UPLOAD_BYTES, toAttachment, UnreadableImageError } from '../media/images.ts';
 import { downloadDisposition, pdfName, toPdf, UnreadablePdfError } from '../media/pdf.ts';
@@ -73,8 +79,13 @@ type Stored = {
 };
 
 /** What an upload is, by its first bytes, then its type and name. */
-function kindOf(body: Uint8Array, declared: string, name?: string): 'pdf' | 'text' | 'image' {
+function kindOf(
+  body: Uint8Array,
+  declared: string,
+  name?: string,
+): 'pdf' | 'audio' | 'text' | 'image' {
   if (sniffPdf(body) || declared.startsWith('application/pdf')) return 'pdf';
+  if (sniffAudio(body) || declared.startsWith('audio/')) return 'audio';
   if (!declared.startsWith('image/') && textKind(declared, name ?? '')) return 'text';
   return 'image';
 }
@@ -86,6 +97,10 @@ async function storedAs(body: Uint8Array, declared: string, name?: string): Prom
     const pdf = await toPdf(body, declared);
     return { ...pdf, width: null, height: null, name: pdfName(name) };
   }
+  if (kind === 'audio') {
+    const audio = await toAudioFile(body, name);
+    return { ...audio, width: null, height: null, name: audioName(name, audio.contentType) };
+  }
   if (kind === 'text') {
     const text = await toTextFile(body, declared, name);
     return { ...text, width: null, height: null, name: textName(name, text.contentType) };
@@ -96,7 +111,8 @@ async function storedAs(body: Uint8Array, declared: string, name?: string): Prom
 
 /**
  * Turn an upload into what is stored: a PDF (by its first bytes, whatever
- * it was labelled) is rewritten without its metadata, a text file is kept
+ * it was labelled) is rewritten without its metadata, a voice note is kept
+ * as it came once its bytes are shown to be sound, a text file is kept
  * as it came once it is shown to be text, anything else goes through the
  * image path. Any kind of unreadable file is a 400.
  */
@@ -107,7 +123,11 @@ async function toStored(body: Uint8Array, declared: string, name?: string): Prom
     if (error instanceof UnreadableImageError) {
       throw ApiError.badRequest(error.message, 'unreadable_image');
     }
-    if (error instanceof UnreadablePdfError || error instanceof UnreadableTextError) {
+    if (
+      error instanceof UnreadablePdfError ||
+      error instanceof UnreadableTextError ||
+      error instanceof UnreadableAudioError
+    ) {
       throw ApiError.badRequest(error.message, 'unreadable_file');
     }
     throw error;
@@ -130,11 +150,11 @@ export async function attachmentRoutes(
   const { db, storage } = opts;
 
   acceptImageBodies(app);
-  // PDFs and text files too, here only: a profile picture or a story stays an image.
+  // PDFs, text files and voice notes too, here only: a profile picture or a story stays an image.
   // Plain text has a parser of Fastify's own, for words; here it is taken as it came.
   app.removeContentTypeParser('text/plain');
   app.addContentTypeParser(
-    ['application/pdf', ...TEXT_TYPES],
+    ['application/pdf', ...TEXT_TYPES, ...AUDIO_UPLOAD_TYPES],
     { parseAs: 'buffer', bodyLimit: MAX_UPLOAD_BYTES },
     (_request, body, done) => done(null, body),
   );
@@ -214,7 +234,7 @@ export async function attachmentRoutes(
         throw new ApiError(
           415,
           'unsupported_media_type',
-          'Upload a JPEG, PNG, WebP or AVIF image, a PDF, or a .txt, .log, .csv or .md file',
+          'Upload a JPEG, PNG, WebP or AVIF image, a PDF, a .txt, .log, .csv or .md file, or a voice note',
         );
       }
 

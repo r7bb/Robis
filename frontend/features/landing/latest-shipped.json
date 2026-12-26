@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Voice notes on comments, with the words typed out",
+    "brief": "A comment can now be a voice note: record up to five minutes, listen back, and where the browser can type out speech, the words become the comment’s text.",
+    "slug": "voice-notes-on-comments-with-the-words-typed-out"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Automations can run on a schedule, from a webhook, and with branches",
     "brief": "An automation can now run every day, weekday or week at a time, or every few hours, or when another tool posts to its own webhook address, and a rule can say if this, else if that, otherwise something else.",
     "slug": "automations-can-run-on-a-schedule-from-a-webhook-and-with-branches"
@@ -12,12 +19,5 @@
     "title": "Boards can have their own fields",
     "brief": "A board can now keep fields of its own on every issue, such as a customer tier, a sprint goal, a reviewer or a link to a design.",
     "slug": "boards-can-have-their-own-fields"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "A board can ask for approval before work counts as done",
-    "brief": "An admin can set a board to ask for approval: work moved to Done waits in In review until an approver approves it or sends it back with a reason.",
-    "slug": "a-board-can-ask-for-approval-before-work-counts-as-done"
   }
 ]

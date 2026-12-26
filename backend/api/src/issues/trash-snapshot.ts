@@ -25,6 +25,7 @@ import {
   SNAPSHOT_LISTS,
   type SnapshotList,
   type SnapshotRow,
+  snapshotFileBytes,
   TRASH_KEEP_DAYS,
 } from '@robis/shared';
 import { getTableColumns, type SQL, sql } from 'drizzle-orm';
@@ -144,10 +145,7 @@ export async function moveToTrash(
     deletedBy: actor.id,
     deletedAt: now,
     purgeAfter: new Date(now.getTime() + TRASH_KEEP_DAYS * DAY_MS),
-    fileBytes: snapshot.attachments.reduce(
-      (sum, file) => sum + (typeof file.bytes === 'number' ? file.bytes : 0),
-      0,
-    ),
+    fileBytes: snapshotFileBytes(snapshot),
     snapshot,
   });
   return true;

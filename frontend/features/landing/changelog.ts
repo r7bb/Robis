@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Voice notes on comments, with the words typed out',
+    brief:
+      'A comment can now be a voice note: record up to five minutes, listen back, and where the browser can type out speech, the words become the comment’s text.',
+    summary:
+      'A microphone button sits beside the comment box on an issue. The browser asks for the microphone only when it is pressed, and if that is refused it says how to allow it. While recording it shows the time and a level meter, and stops on its own at five minutes. Afterwards the recording can be played back, recorded again or thrown away before sending. Where the browser can type out speech (Chrome, Edge and Safari), the words appear as it listens and land in a box to check and correct; the comment is posted with those words as its text and the recording attached. Where it cannot, it says so and a note can be typed instead. The note under the recorder says the browser may process speech online: Chrome sends the sound to its maker’s servers to type it out. In the thread a voice note has its own player with play and pause, a slider to move through it, 1×, 1.5× and 2× speeds and the time, all usable from the keyboard, with the words under it. Recordings are WebM, or MP4 on Safari, up to 8 MB, and the API takes one only when its first bytes show it is sound. A voice note goes with its comment, issue or workspace, is in the workspace export, and goes when its maker deletes their account, from the Trash too. The site’s Permissions-Policy now lets this site, and only this site, ask for the microphone. In English and Spanish.',
+    checked:
+      'A new test checks, without a database or browser, the formats recorded in, the five-minute and size limits, how the time reads, the file’s name and the length read back from it, the speeds, the level meter, the comment’s words and their length, and which first bytes the API takes as sound; the Trash test checks that a deleted account takes its voice notes out of a deleted issue; the security header test checks the microphone is allowed for this site only. New database tests check a voice note attached to your own comment and served with nosniff, one refused that is not sound or not on your comment, and that deleting your account removes your voice notes and queues their files; they run in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. Recording, speech and playback in real browsers were not checked here.',
+    feature: {
+      name: 'Voice notes',
+      where: 'An issue’s comment box: the microphone button',
+      layers: [
+        'Screen: a microphone button, a recorder with time, level, listen back, record again and discard, the words to check, and a player on each voice note',
+        'API: POST /workspaces/:workspaceId/issues/:issueId/attachments now takes audio/webm, audio/mp4 and audio/ogg, checked by their first bytes',
+        'Database: nothing new; a voice note is an attachment on its comment',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Automations can run on a schedule, from a webhook, and with branches',
     brief:
       'An automation can now run every day, weekday or week at a time, or every few hours, or when another tool posts to its own webhook address, and a rule can say if this, else if that, otherwise something else.',

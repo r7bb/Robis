@@ -47,6 +47,7 @@
     "./pdf": "./src/media/pdf.ts",
     "./pdf-clean": "./src/media/pdf-clean.ts",
     "./text-file": "./src/media/text-file.ts",
+    "./audio-file": "./src/media/audio-file.ts",
     "./forecast": "./src/insights/forecast.ts",
     "./insights-breakdown": "./src/insights/breakdown.ts",
     "./insights-flow": "./src/insights/flow.ts",

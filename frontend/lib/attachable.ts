@@ -51,9 +51,12 @@ export function textTypeOf(type: string, name: string): string | null {
   return Object.keys(TEXT_EXTENSIONS).find((t) => TEXT_EXTENSIONS[t]!.includes(extension)) ?? null;
 }
 
-/** The short word a named file shows by its kind: PDF, TXT, CSV or MD. */
+/** The short word a named file shows by its kind: PDF, TXT, CSV, MD, or a voice note's WEBM, M4A or OGG. */
 export function fileBadge(contentType: string): string {
   if (contentType === 'application/pdf') return 'PDF';
+  if (contentType === 'audio/webm') return 'WEBM';
+  if (contentType === 'audio/mp4') return 'M4A';
+  if (contentType === 'audio/ogg') return 'OGG';
   if (contentType === 'text/csv') return 'CSV';
   if (contentType === 'text/markdown') return 'MD';
   return 'TXT';

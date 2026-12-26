@@ -63,6 +63,9 @@ const EXTENSIONS: Record<string, string> = {
   'text/plain': 'txt',
   'text/csv': 'csv',
   'text/markdown': 'md',
+  'audio/webm': 'webm',
+  'audio/mp4': 'm4a',
+  'audio/ogg': 'ogg',
 };
 const extensionOf = (contentType: string) => EXTENSIONS[contentType] ?? 'bin';
 

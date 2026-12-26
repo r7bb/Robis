@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Voice notes on comments, with the words typed out** (2026-12-26). A
+  comment can now be a voice note: record up to five minutes, listen back,
+  and where the browser can type out speech, the words become the comment’s
+  text.
 - **Automations can run on a schedule, from a webhook, and with branches**
   (2026-12-26). An automation can now run every day, weekday or week at a
   time, or every few hours, or when another tool posts to its own webhook

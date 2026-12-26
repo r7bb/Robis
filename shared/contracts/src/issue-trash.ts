@@ -333,14 +333,18 @@ export function snapshotFileKeys(snapshot: IssueSnapshot): string[] {
 /**
  * A snapshot with one person's own marks taken out, as deleting their
  * account takes them out of the live tables: their watches, stars and
- * reactions go, the notes on time they logged, and any person field
- * naming them. Their comments stay,
- * as they do on issues not in the Trash.
+ * reactions go, the notes on time they logged, any person field naming
+ * them, and the voice notes they recorded (a recording is their voice).
+ * Their comments stay, as they do on issues not in the Trash; the files
+ * of what goes are for the caller to remove (see `snapshotFileKeys`).
  */
 export function forgetPersonInSnapshot(snapshot: IssueSnapshot, userId: string): IssueSnapshot {
   const notTheirs = (row: SnapshotRow) => str(row, 'user_id') !== userId;
+  const notTheirVoice = (row: SnapshotRow) =>
+    str(row, 'uploader_id') !== userId || !(str(row, 'content_type') ?? '').startsWith('audio/');
   return {
     ...snapshot,
+    attachments: snapshot.attachments.filter(notTheirVoice),
     watchers: snapshot.watchers.filter(notTheirs),
     stars: snapshot.stars.filter(notTheirs),
     commentReactions: snapshot.commentReactions.filter(notTheirs),
@@ -348,6 +352,14 @@ export function forgetPersonInSnapshot(snapshot: IssueSnapshot, userId: string):
     // A person field naming them is cleared, as on live issues.
     fieldValues: (snapshot.fieldValues ?? []).filter((v) => v.value !== userId),
   };
+}
+
+/** Bytes the files a snapshot keeps take, as the Trash counts them against storage. */
+export function snapshotFileBytes(snapshot: IssueSnapshot): number {
+  return snapshot.attachments.reduce(
+    (sum, file) => sum + (typeof file.bytes === 'number' ? file.bytes : 0),
+    0,
+  );
 }
 
 /** Whole days left before an item is gone for good, never below zero. */

@@ -819,7 +819,8 @@ tracker (MediaPipe, served from this site, `frontend/lib/face/tracker.ts`);
 that allows no `eval`, and with connections held to this origin the
 tracker cannot send its own usage logging anywhere. The fixed headers
 (HSTS in production, `nosniff`, cross-origin isolation, a
-Permissions-Policy allowing only the camera, for this origin) are set in
+Permissions-Policy allowing only the camera and the microphone, for this
+origin, the microphone for voice notes) are set in
 `next.config.ts`; both read `frontend/lib/security-headers.ts`. HSTS covers this host only, without
 `includeSubDomains`, because nothing here knows every subdomain of the
 deployed domain serves HTTPS. The API sends its own: `nosniff`, HSTS in

@@ -5,6 +5,7 @@ export * from './admission.ts';
 export * from './answer-reminders.ts';
 export * from './approval.ts';
 export * from './asks.ts';
+export * from './audio.ts';
 export * from './auto-close.ts';
 export * from './auto-cycles.ts';
 export * from './automation-match.ts';

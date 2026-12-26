@@ -63,5 +63,8 @@ describe('text files', () => {
     expect(fileBadge('text/csv')).toBe('CSV');
     expect(fileBadge('text/markdown')).toBe('MD');
     expect(fileBadge('text/plain')).toBe('TXT');
+    expect(fileBadge('audio/webm')).toBe('WEBM');
+    expect(fileBadge('audio/mp4')).toBe('M4A');
+    expect(fileBadge('audio/ogg')).toBe('OGG');
   });
 });

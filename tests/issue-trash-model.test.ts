@@ -5,6 +5,7 @@ import {
   type IssueSnapshot,
   planRestore,
   type RestoreFacts,
+  snapshotFileBytes,
   snapshotFileKeys,
   snapshotReferences,
   TRASH_KEEP_DAYS,
@@ -220,6 +221,22 @@ describe('the Trash over time', () => {
     expect(forgotten.timeEntries.find((t) => t.user_id === BOB)?.note).toBeNull();
     expect(forgotten.timeEntries.find((t) => t.user_id === ADA)?.note).toBe('Paired');
     expect(forgotten.comments).toHaveLength(2);
+  });
+
+  test('a deleted account takes its voice notes out; its pictures and others’ notes stay', () => {
+    const base = snapshot();
+    const withVoice: IssueSnapshot = {
+      ...base,
+      attachments: [
+        ...base.attachments,
+        { id: 'v1', uploader_id: BOB, storage_key: 'k/v1', content_type: 'audio/webm', bytes: 40 },
+        { id: 'v2', uploader_id: ADA, storage_key: 'k/v2', content_type: 'audio/mp4', bytes: 2 },
+      ],
+    };
+    const forgotten = forgetPersonInSnapshot(withVoice, BOB);
+    expect(snapshotFileKeys(forgotten)).toEqual(['k/1', 'k/2', 'k/v2']);
+    expect(snapshotFileBytes(withVoice)).toBe(42);
+    expect(snapshotFileBytes(forgotten)).toBe(2);
   });
 
   test('days left count down to none, never below', () => {
