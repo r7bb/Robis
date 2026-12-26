@@ -75,7 +75,7 @@ async function assertNoLoop(tx: Tx, workspaceId: string, issueId: string, origin
       union all
       select i.id, i.duplicate_of_id, chain.depth + 1
         from issues i join chain on i.id = chain.next
-       where chain.depth < ${CHAIN_MAX}
+       where chain.depth < ${CHAIN_MAX} and i.workspace_id = ${workspaceId}
     )
     select exists (select 1 from chain where id = ${issueId}::uuid) as loops,
            exists (select 1 from chain where next is null) as ends
@@ -99,7 +99,7 @@ async function moveRequests(tx: Tx, workspaceId: string, fromId: string, toId: s
   const there = await tx
     .select({ customerId: customerRequests.customerId })
     .from(customerRequests)
-    .where(eq(customerRequests.issueId, toId));
+    .where(and(eq(customerRequests.issueId, toId), eq(customerRequests.workspaceId, workspaceId)));
   const moving = requestsToMove(
     asked.map((row) => row.customerId),
     there.map((row) => row.customerId),
@@ -110,7 +110,13 @@ async function moveRequests(tx: Tx, workspaceId: string, fromId: string, toId: s
   const moved = await tx
     .update(customerRequests)
     .set({ issueId: toId })
-    .where(and(eq(customerRequests.issueId, fromId), inArray(customerRequests.customerId, moving)))
+    .where(
+      and(
+        eq(customerRequests.issueId, fromId),
+        eq(customerRequests.workspaceId, workspaceId),
+        inArray(customerRequests.customerId, moving),
+      ),
+    )
     .returning({ customerId: customerRequests.customerId });
   return moved.length;
 }
@@ -148,6 +154,12 @@ async function heldIssue(tx: Tx, workspaceId: string, issueId: string) {
 const IN_TRIAGE = () =>
   ApiError.conflict('That issue is waiting in triage: decide it there', 'in_triage');
 
+const ORIGINAL_IN_TRIAGE = () =>
+  ApiError.badRequest(
+    'That issue is still waiting in triage: decide it first',
+    'duplicate_in_triage',
+  );
+
 /**
  * Mark an issue a duplicate, in one transaction: the mark, its customer
  * requests and watchers to the original, then the move to Cancelled
@@ -157,21 +169,36 @@ async function mark(tx: Tx, request: FastifyRequest, issue: Keyed, original: Key
   const { workspaceId } = currentMembership(request);
   await holdLock(tx, lockKey(workspaceId));
   await holdLock(tx, customersLockKey(workspaceId));
+  // Both rows in id order, as any writer holding several issues takes them,
+  // so two changes touching the same pair cannot each wait on the other.
+  await tx
+    .select({ id: issues.id })
+    .from(issues)
+    .where(and(inArray(issues.id, [issue.id, original.id]), eq(issues.workspaceId, workspaceId)))
+    .orderBy(asc(issues.id))
+    .for('update');
   const held = await heldIssue(tx, workspaceId, issue.id);
   if (held.triageEnteredAt) throw IN_TRIAGE();
-  // Held, so it cannot be removed between the check and the save.
+  // Marked already: undo first, so Undo still knows the status it had.
+  if (held.duplicateOfId) {
+    throw ApiError.conflict(
+      'That issue is already a duplicate: undo that first',
+      'already_duplicate',
+    );
+  }
+  // Held, so it cannot be removed or sent to triage between the check and the save.
   const [still] = await tx
-    .select({ status: issues.status })
+    .select({ status: issues.status, triageEnteredAt: issues.triageEnteredAt })
     .from(issues)
-    .where(and(eq(issues.id, original.id), eq(issues.workspaceId, workspaceId)))
-    .for('share');
+    .where(and(eq(issues.id, original.id), eq(issues.workspaceId, workspaceId)));
   if (!still) throw ApiError.notFound('Issue not found');
+  if (still.triageEnteredAt) throw ORIGINAL_IN_TRIAGE();
   await assertNoLoop(tx, workspaceId, issue.id, original.id);
 
   await tx
     .update(issues)
     .set({ duplicateOfId: original.id, updatedAt: new Date() })
-    .where(eq(issues.id, issue.id));
+    .where(and(eq(issues.id, issue.id), eq(issues.workspaceId, workspaceId)));
   const requestsMoved = await moveRequests(tx, workspaceId, issue.id, original.id);
   const watchersAdded = await copyWatchers(tx, workspaceId, issue.id, original.id);
 
@@ -321,12 +348,7 @@ export async function issueDuplicateOfRoutes(app: FastifyInstance, opts: { db: D
       }
       const original = await keyedIssue(db, workspaceId, body.duplicateOfId);
       if (issue.triageEnteredAt) throw IN_TRIAGE();
-      if (original.triageEnteredAt) {
-        throw ApiError.badRequest(
-          'That issue is still waiting in triage: decide it first',
-          'duplicate_in_triage',
-        );
-      }
+      if (original.triageEnteredAt) throw ORIGINAL_IN_TRIAGE();
       return withIdempotency(db, request, reply, 200, async () => {
         const marked = await db.transaction((tx) => mark(tx, request, issue, original));
         await told(request, [issue, original]);

@@ -361,7 +361,7 @@ export async function triageRoutes(
           const [still] = await tx
             .select({ id: issues.id })
             .from(issues)
-            .where(eq(issues.id, original.id))
+            .where(and(eq(issues.id, original.id), eq(issues.workspaceId, workspaceId)))
             .for('share');
           if (!still) {
             throw ApiError.badRequest('That issue is not one of this workspace’s', 'bad_duplicate');
@@ -374,7 +374,7 @@ export async function triageRoutes(
               duplicateOfId: original.id,
               updatedAt: new Date(),
             })
-            .where(eq(issues.id, issue.id));
+            .where(and(eq(issues.id, issue.id), eq(issues.workspaceId, workspaceId)));
           await queueUnblocked(tx, auditActor(request), issue.id);
           await closeFinishedParents(tx, auditActor(request), { workspaceId, issueId: issue.id });
           return { eventType: 'issue.triage_duplicate', payload: { of: original.key } };

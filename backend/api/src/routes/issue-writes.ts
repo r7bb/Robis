@@ -22,7 +22,7 @@ import type { UpdateIssueInput } from '@robis/shared';
 import { isClosed } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
-import { closeFinishedParents } from '../issues/close-parent.ts';
+import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
 
 /**
  * The writes an issue goes through, shared by the single-issue routes and
@@ -189,12 +189,18 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       assigneeId: issues.assigneeId,
       releaseId: issues.releaseId,
       triageEnteredAt: issues.triageEnteredAt,
+      parentId: issues.parentId,
     })
     .from(issues)
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
     .for('update');
 
   if (!current) throw ApiError.notFound('Issue not found');
+  // Finishing a sub-issue may close its parent: hold the parent now, before
+  // the audit lock below, in the same order as a change made to the parent.
+  if (current.parentId && input.status && !isClosed(current.status) && isClosed(input.status)) {
+    await holdParent(tx, workspaceId, current.parentId);
+  }
   assertNotPlanningTriage(current.triageEnteredAt, input);
   if (input.releaseId !== undefined && input.releaseId !== current.releaseId) {
     await assertReleaseMove(tx, workspaceId, current.releaseId, input.releaseId);

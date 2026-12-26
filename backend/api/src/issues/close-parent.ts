@@ -36,6 +36,18 @@ type Closable = {
   status: string;
 };
 
+/**
+ * Hold a parent row before the audit lock, so finishing its last sub-issue
+ * takes locks in the same order as any change made to the parent itself.
+ */
+export async function holdParent(tx: Tx, workspaceId: string, parentId: string) {
+  await tx
+    .select({ id: issues.id })
+    .from(issues)
+    .where(and(eq(issues.id, parentId), eq(issues.workspaceId, workspaceId)))
+    .for('update');
+}
+
 /** The parent of this issue, held for the change, if its board closes parents and it is open. */
 async function openParentOf(tx: Tx, workspaceId: string, issueId: string) {
   const [child] = await tx

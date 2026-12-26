@@ -214,6 +214,11 @@ describe('mark as duplicate', () => {
       payload: { status: 'IN_REVIEW' },
     });
     expect((await mark(owner, ws, copy.id, original.id)).statusCode).toBe(200);
+    // Marked again, to another: refused, so Undo still knows it was In review.
+    const other = await file('Other');
+    const again = await mark(owner, ws, copy.id, other.id);
+    expect(again.statusCode).toBe(409);
+    expect(again.json().error).toBe('already_duplicate');
 
     const undone = await unmark(owner, ws, copy.id);
 
