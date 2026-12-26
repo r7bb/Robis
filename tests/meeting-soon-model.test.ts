@@ -275,6 +275,12 @@ describe('in Priority', () => {
     expect(priorityGlance([soon], TODAY, Date.parse('2026-12-23T16:00:00Z'))).toBe(null);
   });
 
+  test('the glance reads in Spanish with Spanish chosen', () => {
+    expect(priorityGlance([soon], TODAY, Date.parse('2026-12-23T13:55:00Z'), 'es')).toBe(
+      '1 reunión a punto de empezar',
+    );
+  });
+
   test('called off or moved since, it leaves Priority and the glance', () => {
     const now = Date.parse('2026-12-23T13:55:00Z');
     for (const overtaken of ['canceled', 'moved'] as const) {

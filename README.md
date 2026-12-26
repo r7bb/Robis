@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The Inbox follows the chosen language.** With Spanish chosen, the
+  Inbox’s tabs (Priority, Other, Later), its empty states, the line saying
+  what comes first, Mark all read, Undo and the keys under the list now read
+  in Spanish.
 - **No invite code? Ask for one.** While Robis is invite only, the sign-up
   page lets someone without a code ask for one, with their address and a
   line about themselves. The people who run the server see the requests on
@@ -276,12 +280,6 @@ no write lost and nothing done twice.
   tab opens a menu of places beside it. Its headings and words (Recent
   searches, New search, Boards and the names read aloud) were in English
   with Spanish chosen. They now read in Spanish.
-- **On a phone, Robis moves like an app: a bar that tightens, titles that
-  fold up and a swipe back from anywhere.** The tab bar tightens to its
-  marks as you read down and opens out as you head back up. A held tab’s
-  menu grows out of it, and Feed and Inbox now have one too. The menu pushes
-  the screen aside, a screen’s title folds into the top bar, Search’s box
-  sits by your thumb, and a swipe right from anywhere on a screen goes back.
 
 <!-- latest:end -->
 

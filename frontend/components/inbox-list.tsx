@@ -6,10 +6,13 @@ import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from
 import { useMinute } from '../features/home/use-today-meetings.ts';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import type { Locale } from '../lib/i18n/locales.ts';
+import type { MessageKey } from '../lib/i18n/messages/en.ts';
 import { mayReplyTo, type ReplyTarget, replyTargetOf } from '../lib/inbox-reply.ts';
 import {
   groupInbox,
-  INBOX_TAB_NAMES,
+  INBOX_TAB_KEYS,
   INBOX_TABS,
   type InboxTab,
   isInboxClear,
@@ -25,11 +28,10 @@ import { useSwipeTriage } from '../lib/use-swipe-triage.ts';
 import { InboxClear } from './inbox-clear.tsx';
 import { InboxEntry } from './inbox-entry.tsx';
 
-const EMPTY_LINES: Record<InboxTab, string> = {
-  priority:
-    'Nothing needs you right now. Mentions, work given to you, and anything due or waiting on you lands here, most pressing first.',
-  other: 'Nothing else yet. Comments on your issues, replies in spaces and suggestions land here.',
-  later: 'Nothing snoozed. Snooze an entry to have it come back when it suits you.',
+const EMPTY_LINES: Record<InboxTab, MessageKey> = {
+  priority: 'inbox.empty.priority',
+  other: 'inbox.empty.other',
+  later: 'inbox.empty.later',
 };
 
 /** Where the list is drawn: in the bell's panel, or as a page of its own. */
@@ -109,6 +111,7 @@ export function InboxList({
   onEntryOpen?: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const { tab, setTab, done, held } = view;
   const look = LOOK[layout];
@@ -143,7 +146,7 @@ export function InboxList({
     other: unreadEntries(split.other.items),
     later: unreadEntries(split.later.items),
   };
-  const glance = tab === 'priority' ? priorityGlance(items, today, now) : null;
+  const glance = tab === 'priority' ? priorityGlance(items, today, now, locale) : null;
   const markDone = (group: Group) => done.done(idsOf(group));
   const roles = useWorkspaceRoles();
   // A folded group is read as one: every comment in it.
@@ -171,7 +174,7 @@ export function InboxList({
         {heading}
         {(view.unread ?? 0) > 0 && (
           <button type="button" onClick={() => markAllRead.mutate()} className={look.markAll}>
-            Mark all read
+            {t('inbox.markAllRead')}
           </button>
         )}
       </div>
@@ -182,18 +185,21 @@ export function InboxList({
 
         {glance ? (
           <p className="flex items-center gap-1.5 border-b border-line bg-surface/60 px-4 py-2 text-xs text-muted">
-            <span className="font-medium text-content">First:</span> {glance}
+            <span className="font-medium text-content">{t('inbox.first')}</span> {glance}
           </p>
         ) : null}
 
         {isInboxClear(tab, items.length, view.inbox.data !== undefined) ? (
-          <InboxClear line={EMPTY_LINES.priority} elsewhere={elsewhereFrom(tabUnread, setTab)} />
+          <InboxClear
+            line={t(EMPTY_LINES.priority)}
+            elsewhere={elsewhereFrom(tabUnread, setTab, locale, t)}
+          />
         ) : items.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-faint">{EMPTY_LINES[tab]}</p>
+          <p className="px-4 py-6 text-center text-sm text-faint">{t(EMPTY_LINES[tab])}</p>
         ) : (
           <ul
             ref={listRef}
-            aria-label="Notifications: up and down to move, R to reply, E for done, H to snooze, Z to undo"
+            aria-label={t('inbox.listLabel')}
             onKeyDown={(event) => onListKey(event, groups, markDone, done.undo)}
             className={look.list}
           >
@@ -243,33 +249,32 @@ function InboxFooter({
   failed: boolean;
   onUndo: () => void;
 }) {
+  const { t, plural } = useT();
   return (
     <>
       <div role="status" aria-live="polite">
         {held > 0 ? (
           <div className="flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 text-xs text-content">
-            <span>{held === 1 ? 'Marked done' : `${held} marked done`}</span>
+            <span>{plural('inbox.done', held)}</span>
             <button
               type="button"
               onClick={onUndo}
               className="rounded-md px-2 py-1 font-medium text-accent-soft transition-colors hover:bg-raised"
             >
-              Undo
+              {t('inbox.undo')}
             </button>
           </div>
         ) : null}
       </div>
       {failed ? (
         <p role="alert" className="border-t border-line px-4 py-2 text-xs text-danger-soft">
-          That could not be marked done, so it is back in the list.
+          {t('inbox.doneFailed')}
         </p>
       ) : null}
       {listed && held === 0 ? (
         <p aria-hidden="true" className="border-t border-line px-4 py-1.5 text-[10px] text-faint">
-          <span className="md:hidden">Swipe right for done, left to snooze</span>
-          <span className="hidden md:inline">
-            ↑ ↓ to move · Enter opens · R replies · E done · H snoozes · Z undoes
-          </span>
+          <span className="md:hidden">{t('inbox.swipes')}</span>
+          <span className="hidden md:inline">{t('inbox.keys')}</span>
         </p>
       ) : null}
     </>
@@ -364,11 +369,12 @@ function InboxTabs({
   /** Taller tabs, for a finger, on the page. */
   roomy: boolean;
 }) {
+  const { t } = useT();
   const size = roomy ? TAB_SIZE.roomy : TAB_SIZE.snug;
   return (
     <div
       role="tablist"
-      aria-label="Notifications"
+      aria-label={t('inbox.tabs')}
       className="flex gap-1 border-b border-line px-3 pt-2"
       onKeyDown={(event) => onTabKey(event, current, onChoose)}
     >
@@ -390,7 +396,7 @@ function InboxTabs({
                 : 'border-transparent text-faint hover:text-muted'
             }`}
           >
-            {INBOX_TAB_NAMES[tab]}
+            {t(INBOX_TAB_KEYS[tab])}
             {unread > 0 ? <span className="ml-1.5 text-faint">{unread}</span> : null}
           </button>
         );
@@ -429,12 +435,17 @@ function onTabKey(
 }
 
 /** The clear Priority tab's pointer to unread entries in Other, if any. */
-function elsewhereFrom(unread: Record<InboxTab, number>, onChoose: (tab: InboxTab) => void) {
-  const waiting = waitingElsewhere(unread);
+function elsewhereFrom(
+  unread: Record<InboxTab, number>,
+  onChoose: (tab: InboxTab) => void,
+  locale: Locale,
+  t: (key: MessageKey) => string,
+) {
+  const waiting = waitingElsewhere(unread, locale);
   if (!waiting) return null;
   return {
     line: waiting.line,
-    name: INBOX_TAB_NAMES[waiting.tab],
+    name: t(INBOX_TAB_KEYS[waiting.tab]),
     onOpen: () => onChoose(waiting.tab),
   };
 }

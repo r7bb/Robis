@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Inbox follows the chosen language** (2026-12-26). With Spanish
+  chosen, the Inbox’s tabs (Priority, Other, Later), its empty states, the
+  line saying what comes first, Mark all read, Undo and the keys under the
+  list now read in Spanish.
 - **No invite code? Ask for one** (2026-12-26). While Robis is invite only,
   the sign-up page lets someone without a code ask for one, with their
   address and a line about themselves. The people who run the server see the

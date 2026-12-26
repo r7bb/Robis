@@ -6,6 +6,9 @@
  * alone; the bell reads it.
  */
 
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate, translatePlural } from './i18n/translate.ts';
 import { relativeDay } from './notification-text.ts';
 
 /** Why an entry is in Priority, most pressing first: the order ranks them. */
@@ -321,15 +324,16 @@ export function priorityGlance(
   items: readonly Rankable[],
   today: string,
   now: number = Date.now(),
+  locale: Locale = 'en',
 ): string | null {
   const counts = glanceCounts(items, today, now);
-  const meetings = (n: number) => `${n} ${n === 1 ? 'meeting' : 'meetings'}`;
+  const say = (key: MessageKey, count: number) => translate(locale, key, { count });
   const parts = [
-    counts.on > 0 ? `${meetings(counts.on)} on now` : null,
-    counts.soon > 0 ? `${meetings(counts.soon)} starting soon` : null,
-    counts.overdue > 0 ? `${counts.overdue} overdue` : null,
-    counts.due_today > 0 ? `${counts.due_today} due today` : null,
-    counts.blocking > 0 ? `${counts.blocking} holding others up` : null,
+    counts.on > 0 ? translatePlural(locale, 'inbox.glance.on', counts.on) : null,
+    counts.soon > 0 ? translatePlural(locale, 'inbox.glance.soon', counts.soon) : null,
+    counts.overdue > 0 ? say('inbox.glance.overdue', counts.overdue) : null,
+    counts.due_today > 0 ? say('inbox.glance.dueToday', counts.due_today) : null,
+    counts.blocking > 0 ? say('inbox.glance.blocking', counts.blocking) : null,
   ].filter((part): part is string => part !== null);
   return parts.length > 0 ? parts.join(', ') : null;
 }

@@ -318,6 +318,35 @@ export const en = {
   'spaces.archived': 'Archived ({count})',
   'spaces.waiting.one': '{count} question waiting for an answer',
   'spaces.waiting.other': '{count} questions waiting for an answer',
+  'inbox.tab.priority': 'Priority',
+  'inbox.tab.other': 'Other',
+  'inbox.tab.later': 'Later',
+  'inbox.tabs': 'Notifications',
+  'inbox.empty.priority':
+    'Nothing needs you right now. Mentions, work given to you, and anything due or waiting on you lands here, most pressing first.',
+  'inbox.empty.other':
+    'Nothing else yet. Comments on your issues, replies in spaces and suggestions land here.',
+  'inbox.empty.later': 'Nothing snoozed. Snooze an entry to have it come back when it suits you.',
+  'inbox.markAllRead': 'Mark all read',
+  'inbox.first': 'First:',
+  'inbox.listLabel':
+    'Notifications: up and down to move, R to reply, E for done, H to snooze, Z to undo',
+  'inbox.done.one': 'Marked done',
+  'inbox.done.other': '{count} marked done',
+  'inbox.undo': 'Undo',
+  'inbox.doneFailed': 'That could not be marked done, so it is back in the list.',
+  'inbox.swipes': 'Swipe right for done, left to snooze',
+  'inbox.keys': '↑ ↓ to move · Enter opens · R replies · E done · H snoozes · Z undoes',
+  'inbox.clear': 'You’re clear',
+  'inbox.open': 'Open {name}',
+  'inbox.unreadIn': '{count} unread in {name}.',
+  'inbox.glance.on.one': '{count} meeting on now',
+  'inbox.glance.on.other': '{count} meetings on now',
+  'inbox.glance.soon.one': '{count} meeting starting soon',
+  'inbox.glance.soon.other': '{count} meetings starting soon',
+  'inbox.glance.overdue': '{count} overdue',
+  'inbox.glance.dueToday': '{count} due today',
+  'inbox.glance.blocking': '{count} holding others up',
 };
 
 export type MessageKey = keyof typeof en;

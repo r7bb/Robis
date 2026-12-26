@@ -232,6 +232,12 @@ describe('a clear Priority tab, with something waiting in Other', () => {
     expect(waitingElsewhere({ priority: 0, other: 3, later: 2 })?.line).toBe('3 unread in Other.');
   });
 
+  test('says it in Spanish with Spanish chosen', () => {
+    expect(waitingElsewhere({ priority: 0, other: 2, later: 0 }, 'es')?.line).toBe(
+      '2 sin leer en Otras.',
+    );
+  });
+
   test('says nothing when Other is read, whatever is snoozed for later', () => {
     expect(waitingElsewhere({ priority: 0, other: 0, later: 4 })).toBeNull();
   });

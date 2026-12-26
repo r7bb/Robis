@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The Inbox follows the chosen language',
+    brief:
+      'With Spanish chosen, the Inbox’s tabs (Priority, Other, Later), its empty states, the line saying what comes first, Mark all read, Undo and the keys under the list now read in Spanish.',
+    summary:
+      'Account, Language sets the words Robis uses. The Inbox, in the bell’s panel and as a page, now takes its words from the message files in English and Spanish: the three tabs and their names read aloud, what each says when empty, You’re clear with its pointer to unread entries elsewhere, the first-up line (meetings on now or starting soon, overdue, due today, holding others up), Mark all read, the Undo bar and the keys and swipes it lists. The entries themselves and why each is in Priority follow later. English reads exactly as before.',
+    checked:
+      'New tests check the pointer to Other and the first-up line in Spanish; the existing ones still read the English. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'No invite code? Ask for one',
     brief:
       'While Robis is invite only, the sign-up page lets someone without a code ask for one, with their address and a line about themselves. The people who run the server see the requests on Account and write back with a code.',

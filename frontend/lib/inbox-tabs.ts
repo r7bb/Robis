@@ -9,15 +9,19 @@
  */
 
 import { localToday } from './due-date.ts';
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate } from './i18n/translate.ts';
 import { PRIORITY_KINDS, type Rankable, rankPriority, whyPriority } from './priority-inbox.ts';
 
 export const INBOX_TABS = ['priority', 'other', 'later'] as const;
 export type InboxTab = (typeof INBOX_TABS)[number];
 
-export const INBOX_TAB_NAMES: Record<InboxTab, string> = {
-  priority: 'Priority',
-  other: 'Other',
-  later: 'Later',
+/** Each tab's name, from the message files. */
+export const INBOX_TAB_KEYS: Record<InboxTab, MessageKey> = {
+  priority: 'inbox.tab.priority',
+  other: 'inbox.tab.other',
+  later: 'inbox.tab.later',
 };
 
 /** The tab a kind can reach: Priority only for kinds that can ask something of you. */
@@ -146,7 +150,9 @@ export function isInboxClear(tab: InboxTab, shown: number, loaded: boolean): boo
  */
 export function waitingElsewhere(
   unread: Record<InboxTab, number>,
+  locale: Locale = 'en',
 ): { tab: InboxTab; line: string } | null {
   if (unread.other === 0) return null;
-  return { tab: 'other', line: `${unread.other} unread in ${INBOX_TAB_NAMES.other}.` };
+  const name = translate(locale, INBOX_TAB_KEYS.other);
+  return { tab: 'other', line: translate(locale, 'inbox.unreadIn', { count: unread.other, name }) };
 }
