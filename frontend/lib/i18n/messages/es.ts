@@ -444,4 +444,13 @@ export const es: Record<MessageKey, string> = {
   'entry.invitedTo': 'te invitó a',
   'entry.invitationBody': 'Acéptala o recházala en tu página de espacios de trabajo.',
   'entry.exportBody': 'Descárgala una vez, desde la página Personas.',
+  'entry.moreComments.one': 'y {count} comentario más',
+  'entry.moreComments.other': 'y {count} comentarios más',
+  'entry.back': 'Vuelve {when}',
+  'entry.done': 'Hecho',
+  'entry.bringBack': 'Traer de vuelta',
+  'entry.snooze': 'Posponer',
+  'entry.snoozeKey': 'Posponer (H)',
+  'entry.markDone': 'Marcar como hecha',
+  'entry.doneKey': 'Hecho (E)',
 };

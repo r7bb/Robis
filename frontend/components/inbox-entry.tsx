@@ -194,15 +194,16 @@ export function bodyFor(
 
 /** Under an entry's words: how many comments fold under it, and when one snoozed is back. */
 function EntryNotes({ more, backAt }: { more: number; backAt: string | null }) {
+  const { t, plural } = useT();
   return (
     <>
       {more > 0 ? (
-        <p className="mt-1 text-[11px] text-muted">
-          and {more} more {more === 1 ? 'comment' : 'comments'} on it
-        </p>
+        <p className="mt-1 text-[11px] text-muted">{plural('entry.moreComments', more)}</p>
       ) : null}
       {backAt ? (
-        <p className="mt-1 text-[11px] text-accent-soft">Back {formatWhen(backAt)}</p>
+        <p className="mt-1 text-[11px] text-accent-soft">
+          {t('entry.back', { when: formatWhen(backAt) })}
+        </p>
       ) : null}
     </>
   );
@@ -210,6 +211,7 @@ function EntryNotes({ more, backAt }: { more: number; backAt: string | null }) {
 
 /** Under an entry, shown as a finger moves it: what letting go there does. */
 function SwipeUnderlay({ snoozeWord }: { snoozeWord: string }) {
+  const { t } = useT();
   return (
     <div
       aria-hidden="true"
@@ -217,7 +219,7 @@ function SwipeUnderlay({ snoozeWord }: { snoozeWord: string }) {
     >
       <span className="flex items-center gap-1.5 transition-colors group-data-[swipe=done]/row:text-accent-soft">
         <CheckIcon className="h-4 w-4" weight="bold" />
-        Done
+        {t('entry.done')}
       </span>
       <span className="flex items-center gap-1.5 transition-colors group-data-[swipe=snooze]/row:text-accent-soft">
         {snoozeWord}
@@ -395,7 +397,7 @@ export function InboxEntry({
   onReplied?: () => void;
 }) {
   const queryClient = useQueryClient();
-  const { locale } = useT();
+  const { t, locale } = useT();
   const [choosing, setChoosing] = useState(false);
   const reply = useEntryReply(replyTarget, onReplied);
   const waiting = isWaiting(item.snoozedUntil, Date.now());
@@ -417,7 +419,7 @@ export function InboxEntry({
 
   return (
     <li data-inbox-row data-entry-id={item.id} className="group/row relative overflow-hidden">
-      <SwipeUnderlay snoozeWord={waiting ? 'Bring back' : 'Snooze'} />
+      <SwipeUnderlay snoozeWord={t(waiting ? 'entry.bringBack' : 'entry.snooze')} />
       <div
         data-swipe-face
         className="relative flex items-start bg-raised transition-colors hover:bg-surface touch-pan-y"
@@ -448,15 +450,15 @@ export function InboxEntry({
             onClick={() => (waiting ? snooze.mutate(null) : setChoosing((open) => !open))}
             aria-expanded={waiting ? undefined : choosing}
             disabled={snooze.isPending}
-            title={waiting ? undefined : 'Snooze (H)'}
+            title={waiting ? undefined : t('entry.snoozeKey')}
             className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content disabled:opacity-50 md:h-7 md:min-w-0 md:px-1.5"
           >
             {waiting ? (
-              'Bring back'
+              t('entry.bringBack')
             ) : (
               <>
                 <ClockIcon aria-hidden="true" className="h-3.5 w-3.5" />
-                <span className="sr-only md:not-sr-only">Snooze</span>
+                <span className="sr-only md:not-sr-only">{t('entry.snooze')}</span>
               </>
             )}
           </button>
@@ -466,8 +468,8 @@ export function InboxEntry({
           <button
             type="button"
             onClick={onDone}
-            aria-label="Mark done"
-            title="Done (E)"
+            aria-label={t('entry.markDone')}
+            title={t('entry.doneKey')}
             className="inline-flex h-11 w-11 items-center justify-center rounded-md text-faint transition-colors hover:bg-accent/10 hover:text-content md:h-7 md:w-7"
           >
             <CheckIcon aria-hidden="true" className="h-4 w-4" weight="bold" />

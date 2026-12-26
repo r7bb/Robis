@@ -445,6 +445,15 @@ export const en = {
   'entry.invitedTo': 'invited you to',
   'entry.invitationBody': 'Accept or decline it on your workspaces page.',
   'entry.exportBody': 'Download it once, from the People page.',
+  'entry.moreComments.one': 'and {count} more comment on it',
+  'entry.moreComments.other': 'and {count} more comments on it',
+  'entry.back': 'Back {when}',
+  'entry.done': 'Done',
+  'entry.bringBack': 'Bring back',
+  'entry.snooze': 'Snooze',
+  'entry.snoozeKey': 'Snooze (H)',
+  'entry.markDone': 'Mark done',
+  'entry.doneKey': 'Done (E)',
 };
 
 export type MessageKey = keyof typeof en;
