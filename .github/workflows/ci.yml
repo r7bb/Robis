@@ -23,6 +23,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # The whole job takes about 20 minutes; a hang fails here instead of at
+    # the six hour default, with room for a slow runner on top.
+    timeout-minutes: 45
 
     # A service container rather than the npm-packaged Postgres used locally:
     # CI already has a container runtime, so there is no reason to reach for the
