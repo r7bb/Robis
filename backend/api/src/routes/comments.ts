@@ -40,7 +40,7 @@ export type CommentMention = { handle: string; userId: string; username: string 
  * members, and keep it beside the comment. Inside the comment's own
  * transaction, so the two can never disagree about what was said when.
  */
-async function recordMentions(
+export async function recordMentions(
   tx: Tx,
   workspaceId: string,
   commentId: string,

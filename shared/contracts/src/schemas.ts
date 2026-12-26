@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { APPROVERS_MAX } from './approval.ts';
 import { AUTO_CLOSE_DAYS } from './auto-close.ts';
 import {
   CYCLE_COOLDOWN_MAX,
@@ -274,6 +275,10 @@ export const updateProjectSchema = z
      * every issue's minutes and points as they are; the board shows its own.
      */
     estimateScale: z.enum(ESTIMATE_SCALES),
+    /** Have work moved to Done wait in In review for an approver first. */
+    requireApproval: z.boolean(),
+    /** Who approves the board's work, each once; [] for any admin. */
+    approverIds: z.array(uuid).max(APPROVERS_MAX),
   })
   .partial();
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
@@ -415,6 +420,8 @@ export const boardFilterSchema = z.object({
   due: z.enum(DUE_FILTERS).optional(),
   /** By estimate: with one, without one, or over it (more logged than estimated). */
   estimate: z.enum(ESTIMATE_FILTERS).optional(),
+  /** Only work moved to Done on a board that asks for approval, waiting for an approver. */
+  awaiting: z.enum(['yes']).optional(),
 });
 export type BoardFilter = z.infer<typeof boardFilterSchema>;
 

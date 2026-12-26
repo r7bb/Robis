@@ -51,6 +51,8 @@ class FakeTransport implements SyncTransport {
   descriptions: (string | undefined)[] = [];
   /** The server sends the next new issue to its board's triage, off the board. */
   triageNext = false;
+  /** The board asks for approval: a move to Done comes back In review, waiting. */
+  asksApproval = false;
   private nextNumber = 1;
 
   async createIssue(
@@ -130,7 +132,19 @@ class FakeTransport implements SyncTransport {
     const current = this.serverIssues.get(issueId);
     if (!current) throw new SyncError('Issue not found', 404);
 
-    const issue = { ...current, ...body, updatedAt: new Date(tick()).toISOString() };
+    const waits = this.asksApproval && body.status === 'DONE' && current.status !== 'DONE';
+    const issue = {
+      ...current,
+      ...body,
+      ...(waits
+        ? {
+            status: 'IN_REVIEW' as const,
+            stateId: null,
+            approvalAskedAt: new Date(clock).toISOString(),
+          }
+        : {}),
+      updatedAt: new Date(tick()).toISOString(),
+    };
     this.serverIssues.set(issueId, issue);
     return answer(issue);
   }
@@ -514,6 +528,27 @@ describe('a board’s own statuses', () => {
     expect(spec?.stateId).toBe(SPEC);
     const renamed = await engine.updateIssue(WORKSPACE, created.id, { title: 'Spec it well' });
     expect(renamed?.stateId).toBe(SPEC);
+  });
+});
+
+describe('a board that asks for approval', () => {
+  test('a move to Done comes back In review, waiting, and is kept as a success', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, { title: 'Ship it' });
+    await engine.flush();
+    transport.asksApproval = true;
+
+    const moved = await engine.updateIssue(WORKSPACE, created.id, { status: 'DONE' });
+    expect(moved).toMatchObject({ status: 'DONE', pending: true });
+    const result = await engine.flush();
+    expect(result).toMatchObject({ flushed: 1, failed: 0, discarded: 0, refused: [] });
+
+    const [kept] = await engine.localIssues(PROJECT);
+    expect(kept).toMatchObject({ status: 'IN_REVIEW', stateId: null, pending: false });
+    expect(kept?.approvalAskedAt).toBeTruthy();
+    // Not done on this device either: no finish time from the move made here.
+    expect(kept?.completedAt ?? null).toBeNull();
+    // Nothing left queued to send again.
+    expect((await engine.flush()).flushed).toBe(0);
   });
 });
 

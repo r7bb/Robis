@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A board can ask for approval before work counts as done',
+    brief:
+      'An admin can set a board to ask for approval: work moved to Done waits in In review until an approver approves it or sends it back with a reason.',
+    summary:
+      'Approval, among a board’s actions, lets an admin turn on approval before done and choose who approves: named members, or with nobody named, any admin of the workspace. On such a board an issue moved to Done, however it got there (a drag, the issue page, a bulk change, a rule, an agent, the API or a change made offline), goes to In review instead with an Awaiting approval mark on its card, and its approvers are told in their inbox and by email if they want it. The issue page shows who moved it and when, with Approve, which moves it to Done, and Send back, which asks for a reason, posts it as a comment and moves the issue back to In progress. Whoever moved it to Done or has it cannot approve their own work unless they are the only approver. Moving it to Done again while it waits does not ask twice. The board’s filter has Awaiting approval, and the issue’s history and the workspace’s activity say who approved or sent back what. A member cannot switch approval off, and an offline move that comes back In review is kept as it is rather than shown as failed. Boards without the setting work as before. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, when a move asks for approval, who approves, that whoever did the work may approve only as the only approver, that only an admin sets approval up, the Awaiting approval filter, the inbox and email lines and the history lines; the sync test checks that a move to Done answered with In review is kept as a success. A new database test checks that a board without the setting moves to Done as before, that on a board with it a move to Done waits in In review and tells the admins but not the mover, once, that a bulk change waits too, that an admin approves it and the trail keeps it, that self-approval is refused unless the only approver, that send back needs a reason, posts it and moves the issue back, that a guest or a member cannot set approval and a guest cannot approve, and that another workspace’s issues and people are out of reach; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Approval before done',
+      where: 'A board’s actions: Approval; the issue page; the board filter',
+      layers: [
+        'Screen: the Approval panel, the Awaiting approval card mark and filter, Approve and Send back on the issue page',
+        'API: GET /workspaces/:workspaceId/issues/:issueId/approval, POST .../approval/approve and .../approval/send-back; requireApproval and approverIds on a board',
+        'Database: require_approval and approver_ids on projects, approval_asked_at and approval_asked_by on issues',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Hill charts for a board’s milestones',
     brief:
       'A board can now show its milestones as dots on a hill: uphill while the work is still being figured out, downhill once it is being made, with where each dot was a week ago.',

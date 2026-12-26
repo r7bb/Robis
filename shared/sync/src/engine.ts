@@ -58,6 +58,11 @@ export type LocalIssue = {
   statusSince?: string | null;
   /** When it was last moved to done, as the server last said, or from a move made here. */
   completedAt?: string | null;
+  /**
+   * When it was moved to Done on a board that asks for approval, and so
+   * waits in review for an approver, as the server last said.
+   */
+  approvalAskedAt?: string | Date | null;
   updatedAt: string | null;
   /** True while the row exists only locally or has unflushed edits. */
   pending: boolean;
@@ -755,6 +760,10 @@ export class SyncEngine {
    * (reassigned elsewhere meanwhile), the name is left empty until the next
    * reconcile brings it, rather than showing the previous person's. An
    * issue the server sent to triage leaves the board copy at once.
+   *
+   * The answer is the truth even where it differs from what was asked: a
+   * move to Done on a board that asks for approval comes back In review,
+   * waiting, and is kept as such, a success rather than a refusal.
    */
   private async storeAnswer(
     issue: IssueAnswer & { triageEnteredAt?: string | Date | null },

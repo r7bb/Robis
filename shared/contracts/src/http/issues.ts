@@ -62,6 +62,13 @@ const issue = z.object({
   duplicateOfId: uuid.nullable().default(null),
   /** Why it was declined from triage, or null. */
   triageDeclinedReason: z.string().nullable().default(null),
+  /**
+   * When it was moved to Done on a board that asks for approval, and went
+   * to In review to wait for an approver instead; null when not waiting.
+   */
+  approvalAskedAt: timestamp.nullable().default(null),
+  /** Who moved it to Done, while it waits for approval. */
+  approvalAskedBy: uuid.nullable().default(null),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -158,6 +165,7 @@ export const issueContracts = {
             milestoneId: true,
             releaseId: true,
             carriedOver: true,
+            approvalAskedAt: true,
             createdAt: true,
             updatedAt: true,
           })

@@ -193,6 +193,7 @@ const ABOUT_ISSUE: Readonly<Record<string, MessageKey>> = {
   issue_unblocked: 'note.unblocked',
   issue_blocked: 'note.blocked',
   board_issue: 'note.added',
+  approval_asked: 'note.asksApproval',
 };
 
 /** Kinds whose own words say what happened, rather than the issue's title. */

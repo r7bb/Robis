@@ -3,6 +3,7 @@ import { accountContracts } from './account.ts';
 import { accountExportContracts } from './account-export.ts';
 import { agentContracts } from './agents.ts';
 import { answerReminderContracts } from './answer-reminders.ts';
+import { approvalContracts } from './approvals.ts';
 import { askContracts } from './asks.ts';
 import { assistContracts } from './assist.ts';
 import { attachmentContracts } from './attachments.ts';
@@ -314,6 +315,7 @@ export const contracts = {
   ...initiativeContracts,
   ...boardDependencyContracts,
   ...hillChartContracts,
+  ...approvalContracts,
   ...documentContracts,
   ...documentTemplateContracts,
   ...documentCommentContracts,

@@ -247,6 +247,13 @@ function useFilterFields(
     value: r.id,
     label: r.name,
   }));
+  // Work waiting for an approver, on a board that asks for approval.
+  const projects = useQuery({
+    queryKey: ['projects', workspaceId],
+    queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
+  });
+  const asksApproval =
+    projects.data?.projects.find((project) => project.id === projectId)?.requireApproval ?? false;
   return [
     {
       field: 'status',
@@ -310,6 +317,16 @@ function useFilterFields(
       any: t('board.filter.anyWork'),
       options: worded(BLOCKED_OPTIONS, t),
     },
+    ...(asksApproval
+      ? ([
+          {
+            field: 'awaiting',
+            name: t('board.filter.awaiting'),
+            any: t('board.filter.anyWork'),
+            options: worded(AWAITING_OPTIONS, t),
+          },
+        ] as FilterChoice[])
+      : []),
     ...(cycleOptions.length > 0
       ? ([
           {
@@ -387,6 +404,11 @@ const ESTIMATE_OPTIONS: readonly KeyedOption[] = [
 
 /** Work a week or more in progress or in review: what has stalled. */
 const STUCK_OPTIONS: readonly KeyedOption[] = [{ value: 'yes', label: 'board.filter.stuckWeek' }];
+
+/** Moved to Done on a board that asks for approval, waiting for an approver. */
+const AWAITING_OPTIONS: readonly KeyedOption[] = [
+  { value: 'yes', label: 'board.filter.awaitingApproval' },
+];
 
 /** By what it waits on: held up by unfinished work, or by nothing. */
 const BLOCKED_OPTIONS: readonly KeyedOption[] = [

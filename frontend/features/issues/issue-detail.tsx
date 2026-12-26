@@ -7,6 +7,7 @@ import {
   columnKeyOf,
   contracts,
   type IssueStatus,
+  isAwaitingApproval,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -33,6 +34,7 @@ import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { noteTrashed } from '../trash/trashed-store.ts';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
 import { IssueAttachments } from './attachments.tsx';
+import { AwaitingApproval } from './awaiting-approval.tsx';
 import { BlockedBy } from './blocked-by.tsx';
 import { CopyBranch } from './copy-branch.tsx';
 import { CopyKey } from './copy-key.tsx';
@@ -236,6 +238,14 @@ export function IssueDetail({
       ) : null}
 
       <IssueProposals workspaceId={workspaceId} issueId={issueId} />
+
+      {data && isAwaitingApproval(data) ? (
+        <AwaitingApproval
+          workspaceId={workspaceId}
+          issueId={issueId}
+          askedAt={String(data.approvalAskedAt)}
+        />
+      ) : null}
 
       {data && (
         <div className={look.layout}>

@@ -17,9 +17,10 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import type { UpdateIssueInput } from '@robis/shared';
-import { isClosed } from '@robis/shared';
+import { APPROVAL_REASON, isClosed } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { tellApprovers, withApproval } from '../issues/approval.ts';
 import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
 import { moveToTrash } from '../issues/trash-snapshot.ts';
 import { heldState, stateNameOf } from './board-states.ts';
@@ -137,6 +138,11 @@ export type IssueUpdate = {
   previous: Record<string, unknown>;
   /** Why Robis made the change of its own (auto-close), kept on the audit event. */
   why?: Readonly<Record<string, string | number>>;
+  /**
+   * An approver's approval (the approve route alone): a move into Done on a
+   * board that asks for approval reaches Done rather than waiting in review.
+   */
+  approved?: boolean;
 };
 
 /**
@@ -251,6 +257,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       releaseId: issues.releaseId,
       triageEnteredAt: issues.triageEnteredAt,
       parentId: issues.parentId,
+      approvalAskedAt: issues.approvalAskedAt,
     })
     .from(issues)
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
@@ -258,7 +265,19 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
 
   if (!current) throw ApiError.notFound('Issue not found');
   assertNotPlanningTriage(current.triageEnteredAt, update.input);
-  const { input, moved } = await withState(tx, workspaceId, current, update.input);
+  const stated = await withState(tx, workspaceId, current, update.input);
+  // On a board that asks for approval, Done waits in review for an approver.
+  const approval = await withApproval(
+    tx,
+    actor,
+    workspaceId,
+    current,
+    stated.input,
+    update.approved ?? false,
+  );
+  const { input } = approval;
+  // Held in review, it leaves any status of the board's own for review's own.
+  const moved = approval.held ? (current.stateId ? { to: null } : null) : stated.moved;
   // Finishing a sub-issue may close its parent: hold the parent now, before
   // the audit lock below, in the same order as a change made to the parent.
   if (current.parentId && input.status && !isClosed(current.status) && isClosed(input.status)) {
@@ -273,6 +292,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
     .update(issues)
     .set({
       ...input,
+      ...approval.marks,
       ...(update.delegateId ? { delegateId: update.delegateId } : {}),
       updatedAt: new Date(),
     })
@@ -290,11 +310,23 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       fields: Object.keys(input),
       ...(statusChanged ? { from: current.status, to: input.status } : {}),
       ...(await stateMoveFacts(tx, workspaceId, current, moved, statusChanged)),
+      ...(approval.held ? { reason: APPROVAL_REASON } : {}),
+      ...(update.approved ? { approved: true } : {}),
       ...update.why,
     },
   });
 
   if (!row) throw ApiError.notFound('Issue not found');
+  if (approval.asked && approval.marks.approvalAskedAt) {
+    await tellApprovers(tx, actor, {
+      workspaceId,
+      projectId: current.projectId,
+      issueId,
+      issueKey: update.issueKey,
+      title: update.title,
+      askedAt: approval.marks.approvalAskedAt,
+    });
+  }
   if (input.assigneeId !== current.assigneeId) {
     await queueAssignment(tx, actor, issueId, input.assigneeId);
   }

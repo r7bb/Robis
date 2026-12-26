@@ -4,6 +4,7 @@ import {
   type EstimateScale,
   type IssuePriority,
   type IssueStatus,
+  isAwaitingApproval,
   isStuck,
   matchesDue,
   matchesEstimate,
@@ -37,6 +38,7 @@ const URL_KEYS = {
   blocked: 'blocked',
   due: 'due',
   estimate: 'estimate',
+  awaiting: 'awaiting',
 } as const satisfies Record<keyof BoardFilter, string>;
 
 type Field = keyof typeof URL_KEYS;
@@ -106,6 +108,8 @@ type Card = {
   estimateScale?: EstimateScale;
   /** Held up by another issue not yet done or canceled; the board learns this apart. */
   blocked?: boolean;
+  /** When it was moved to Done on a board that asks for approval; absent for a card made offline. */
+  approvalAskedAt?: string | Date | null;
 };
 
 /** Each field's test of a card, for a filter that sets it, on the asker's day. */
@@ -128,6 +132,7 @@ const TESTS: {
   blocked: (card, value) => (value === 'yes') === Boolean(card.blocked),
   due: (card, value, today) =>
     matchesDue({ dueOn: card.dueOn ?? null, status: card.status }, value, today),
+  awaiting: (card) => isAwaitingApproval(card),
   estimate: (card, value) =>
     matchesEstimate(
       {

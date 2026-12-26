@@ -619,6 +619,7 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
   triage_arrival: (p) => say(p, 'line.triageArrival', { said: said(p.c.issueTitle) }),
   proposal: (p) => say(p, 'line.proposal', { said: said(p.c.body) }),
   review_chase: (p) => say(p, 'line.reviewChase', { said: said(p.c.body) }),
+  approval_asked: (p) => say(p, 'line.approvalAsked', { said: said(p.c.issueTitle) }),
   update_draft: (p) =>
     say(p, 'line.updateDraft', { title: titled(p, 'line.aBoard'), said: said(p.c.body) }),
 };

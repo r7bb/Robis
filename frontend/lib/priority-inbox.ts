@@ -55,6 +55,8 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'proposal',
   // A board's weekly update, drafted for you to post.
   'update_draft',
+  // Work moved to Done on a board that asks for approval, waiting for yours.
+  'approval_asked',
   // An issue of yours that waited on others and can start now.
   'issue_unblocked',
   // A message of yours nobody has answered, as you asked to hear.
@@ -221,6 +223,9 @@ function baseReason(
     case 'update_draft':
       // Nothing is posted until you post it.
       return ['your_call', 'why.toPost'];
+    case 'approval_asked':
+      // It does not count as done until you approve it or send it back.
+      return ['your_call', 'why.toApprove'];
     case 'invitation':
       return ['invited', 'why.invited'];
     case 'meeting':

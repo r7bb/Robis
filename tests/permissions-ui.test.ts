@@ -31,9 +31,12 @@ describe('may', () => {
     expect(may('GUEST', 'describeBoard')).toBe(false);
   });
 
-  test('a member does all of it', () => {
+  test('a member does all of it but set up approval, the check on their own work', () => {
+    const adminsOnly: Action[] = ['setApproval'];
     for (const action of Object.keys(ACTIONS) as Action[]) {
-      expect(may('MEMBER', action), action).toBe(true);
+      expect(may('MEMBER', action), action).toBe(!adminsOnly.includes(action));
     }
+    expect(may('ADMIN', 'setApproval')).toBe(true);
+    expect(may('OWNER', 'setApproval')).toBe(true);
   });
 });

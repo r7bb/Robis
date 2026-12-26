@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-530 routes.
+533 routes.
 
 ## activity
 
@@ -1848,6 +1848,28 @@ Change an issue: its title, description, status, priority, assignee, place on th
 - Answers: 200
 - Name: `issues.update`
 
+### `GET /workspaces/{workspaceId}/issues/{issueId}/approval`
+
+Whether an issue waits for approval, who moved it to Done, who may approve its board’s work, and whether the asker may approve it or send it back.
+
+- Answers: 200
+- Name: `approvals.get`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/approval/approve`
+
+Approve work waiting for approval: it moves to Done, recorded. Refused with 403 for someone who is not an approver, or who did the work while others may approve it.
+
+- Answers: 200
+- Name: `approvals.approve`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/approval/send-back`
+
+Send work waiting for approval back to In progress, with the reason posted as a comment. Any of its approvers may.
+
+- Body: `reason` (required)
+- Answers: 200
+- Name: `approvals.sendBack`
+
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/attachments`
 
 An issue's images and PDFs, its comments' included.
@@ -2890,7 +2912,7 @@ One project.
 
 Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on), or choose whether the board estimates in time, points or sizes (every issue keeps its minutes and points either way).
 
-- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`, `autoCloseOlderToo`, `estimateScale`
+- Body: `name`, `description`, `archived`, `triageEnabled`, `triageRota`, `wipLimits`, `closeParentWhenDone`, `cycleWeeks`, `cycleCooldownDays`, `cycleStartsOn`, `cyclesAhead`, `cycleAutoRollover`, `cycleTimeZone`, `autoCloseAfterDays`, `autoCloseOlderToo`, `estimateScale`, `requireApproval`, `approverIds`
 - Answers: 200
 - Name: `projects.update`
 
@@ -3028,7 +3050,7 @@ Import the issues of a Robis workspace export, with their labels and comments, i
 
 A page of a project's issues, newest first, with a cursor for the next.
 
-- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `customerId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `today`, `limit`, `cursor`
+- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `customerId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `awaiting`, `today`, `limit`, `cursor`
 - Answers: 200
 - Name: `issues.list`
 

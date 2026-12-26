@@ -8,7 +8,7 @@ import type {
   TargetMark,
   UserStatus,
 } from '@robis/shared';
-import { isClosed, targetMark } from '@robis/shared';
+import { isAwaitingApproval, isClosed, targetMark } from '@robis/shared';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelTag } from '../../components/ui/badges.tsx';
 import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
@@ -73,6 +73,8 @@ export function CardFooter({
     priority?: IssuePriority;
     /** When its priority was set, as the server last said; absent for a card made offline. */
     prioritySince?: string | Date | null;
+    /** When it was moved to Done on a board that asks for approval, as the server last said. */
+    approvalAskedAt?: string | Date | null;
   };
   labels: ReadonlyMap<string, { name: string; colour: string; description?: string | null }>;
   /** The name of the milestone it counts towards, once the board's are known; null for none. */
@@ -115,7 +117,9 @@ export function CardFooter({
   const stuck = stuckMark(issue.status, issue.statusSince, undefined, locale);
   const target = cardTarget(issue, targets, now);
   const holds = finished ? null : holdsUpChip(holdingUp, locale);
+  const awaiting = isAwaitingApproval(issue);
   const quiet = nothingToSay([
+    awaiting,
     milestone,
     holds,
     issue.dueOn,
@@ -138,6 +142,7 @@ export function CardFooter({
       {/* Each chip on one line; a narrow card wraps between them, not inside one. */}
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
         {shown.length > 0 ? <CardLabelTags labels={shown} /> : null}
+        <AwaitingMark on={awaiting} />
         <MilestoneMark name={milestone} />
         <ProgressChip progress={progress} said="board.subIssuesDone" />
         <DraftMark on={drafted} />
@@ -354,6 +359,21 @@ function DraftMark({ on }: { on: boolean }) {
   return (
     <span title={t('board.draftTitle')} className="text-[10px] text-accent-soft">
       {t('board.draft')}
+    </span>
+  );
+}
+
+/** Moved to Done on a board that asks for approval: it waits for an approver. */
+function AwaitingMark({ on }: { on: boolean }) {
+  const { t } = useT();
+  if (!on) return null;
+  return (
+    <span
+      title={t('board.awaitingTitle')}
+      className="rounded-full border border-accent/40 bg-accent/10 px-1.5 text-[10px] font-medium text-accent-soft"
+    >
+      <span aria-hidden="true">{t('board.awaiting')}</span>
+      <span className="sr-only">{t('board.awaitingTitle')}</span>
     </span>
   );
 }

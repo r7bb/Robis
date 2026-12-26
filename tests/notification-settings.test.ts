@@ -51,6 +51,7 @@ const KINDS = [
   'proposal',
   'review_chase',
   'update_draft',
+  'approval_asked',
 ];
 
 async function settingsOf(actor: Actor) {

@@ -878,6 +878,16 @@ export const projects = pgTable(
      * issue's minutes and points; the board shows, sums and sorts by its own.
      */
     estimateScale: text('estimate_scale').$type<EstimateScale>().notNull().default('time'),
+    /**
+     * Whether work needs approving before it counts as done (`approval.ts`):
+     * moved to Done, an issue waits in In review for an approver instead.
+     */
+    requireApproval: boolean('require_approval').notNull().default(false),
+    /**
+     * Who approves the board's work, by user id; none for any admin. Only
+     * those still here who are not guests count, as for the triage rota.
+     */
+    approverIds: uuid('approver_ids').array().notNull().default(sql`'{}'::uuid[]`),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -1138,6 +1148,16 @@ export const issues = pgTable(
     }),
     /** Why it was declined from triage, told to whoever filed it. */
     triageDeclinedReason: text('triage_declined_reason'),
+    /**
+     * When it was moved to Done on a board that asks for approval, and so
+     * went to In review to wait for an approver; null when not waiting.
+     * Cleared once it leaves In review, approved or not.
+     */
+    approvalAskedAt: timestamp('approval_asked_at', { withTimezone: true }),
+    /** Who moved it to Done, and so may not approve it themselves unless the only approver. */
+    approvalAskedBy: uuid('approval_asked_by').references(() => users.id, {
+      onDelete: 'set null',
+    }),
     /** Sent by someone without an account through this project's request form; null otherwise. */
     requestFormId: uuid('request_form_id').references(() => requestForms.id, {
       onDelete: 'set null',
@@ -3132,7 +3152,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],

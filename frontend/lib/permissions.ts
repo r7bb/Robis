@@ -1,4 +1,4 @@
-import { can, type Permission, type Role } from '@robis/shared';
+import { APPROVAL_SETTING_PERMISSION, can, type Permission, type Role } from '@robis/shared';
 
 /**
  * What each action on screen needs (C2), as the API's own permission.
@@ -26,6 +26,8 @@ export const ACTIONS = {
   describeBoard: 'project:update',
   /** Set how a board's issues behave: close a parent once every sub-issue is done, its own statuses. */
   setBoardRules: 'project:update',
+  /** Ask for approval before work counts as done, and choose who approves: an admin's. */
+  setApproval: APPROVAL_SETTING_PERMISSION,
   /** Have a board wait on another board, or stop it waiting. */
   linkBoards: 'project:update',
   /** Accept or decline what waits in a board's triage. */

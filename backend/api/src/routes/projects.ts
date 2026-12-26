@@ -23,6 +23,7 @@ import {
   ISSUE_PRIORITIES,
   type IssuePriority,
   isUuid,
+  setsApproval,
   TEMPLATE_DETAILS,
   type UpdateProjectInput,
 } from '@robis/shared';
@@ -44,6 +45,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { ableApprover } from '../workflows/approvers.ts';
 import { fileIssue } from './issues.ts';
 import { labelsStillHere, replaceLabels } from './labels.ts';
 import { decidesTriage } from './triage-rules.ts';
@@ -74,6 +76,9 @@ async function changesFor(
           // A new rota starts with its first person this week.
           triageRotaFrom: now.toISOString().slice(0, 10),
         }
+      : {}),
+    ...(input.approverIds
+      ? { approverIds: await approversGiven(db, workspaceId, input.approverIds) }
       : {}),
     ...(touchesCycles(input) ? await cycleSettingsFor(db, before, input, now) : {}),
     ...autoCloseSinceFor(
@@ -116,6 +121,22 @@ async function rotaOf(db: Executor, workspaceId: string, rota: readonly string[]
     throw ApiError.badRequest(
       'Only members of this workspace who can decide triage can watch it',
       'bad_rota',
+    );
+  }
+  return wanted;
+}
+
+/**
+ * A board's approvers as given, each person once, in order: only people in
+ * the workspace who are not guests may approve; anyone else is refused.
+ */
+async function approversGiven(db: Executor, workspaceId: string, given: readonly string[]) {
+  const wanted = [...new Set(given.map((id) => id.toLowerCase()))];
+  const able = await Promise.all(wanted.map((id) => ableApprover(db, workspaceId, id)));
+  if (able.some((person) => person === null)) {
+    throw ApiError.badRequest(
+      'Only a member of this workspace who is not a guest may approve',
+      'bad_approver',
     );
   }
   return wanted;
@@ -348,6 +369,8 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           cycleTimeZone: projects.cycleTimeZone,
           autoCloseAfterDays: projects.autoCloseAfterDays,
           autoCloseSince: projects.autoCloseSince,
+          requireApproval: projects.requireApproval,
+          approverIds: projects.approverIds,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,
@@ -422,6 +445,14 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
         !decidesTriage(currentUser(request))
       ) {
         throw ApiError.forbidden('A person sets up triage');
+      }
+      // Approval is the check on everyone's work, so an admin sets it, never
+      // the member whose work it checks, nor an agent.
+      if (
+        (input.requireApproval !== undefined || input.approverIds !== undefined) &&
+        !setsApproval(currentMembership(request).role, currentUser(request).kind)
+      ) {
+        throw new ApiError(403, 'approval_admins_only', 'An admin sets up approval');
       }
 
       const before = await loadProject(db, workspaceId, projectId);

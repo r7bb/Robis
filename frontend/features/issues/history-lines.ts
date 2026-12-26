@@ -1,4 +1,9 @@
-import { AUTO_CLOSE_REASON, ISSUE_STATUSES, type IssueStatus } from '@robis/shared';
+import {
+  APPROVAL_REASON,
+  AUTO_CLOSE_REASON,
+  ISSUE_STATUSES,
+  type IssueStatus,
+} from '@robis/shared';
 import { FOLD_GAP_MS } from '../../lib/activity-folds.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
@@ -88,6 +93,7 @@ export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string 
       if (event.reason === AUTO_CLOSE_REASON && event.afterDays) {
         return translate(locale, 'history.closedUntouched', { days: event.afterDays });
       }
+      if (event.reason === APPROVAL_REASON) return translate(locale, 'history.awaitingApproval');
       return isStatus(event.from) && isStatus(event.to)
         ? translate(locale, 'history.movedFromTo', {
             from: statusLabel(event.from, locale),
@@ -111,6 +117,10 @@ export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string 
       return translate(locale, 'history.duplicateAdded');
     case 'issue.duplicate_removed':
       return translate(locale, 'history.duplicateRemoved');
+    case 'issue.approved':
+      return translate(locale, 'history.approved');
+    case 'issue.sent_back':
+      return translate(locale, 'history.sentBack');
     default:
       return translate(locale, 'history.changedIssue');
   }

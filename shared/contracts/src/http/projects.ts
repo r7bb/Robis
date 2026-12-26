@@ -48,6 +48,10 @@ const project = z.object({
   autoCloseOlderToo: z.boolean().default(false),
   /** How the board estimates its issues: in time, points or sizes. */
   estimateScale: z.enum(ESTIMATE_SCALES).default('time'),
+  /** Whether work moved to Done waits in In review for an approver first. */
+  requireApproval: z.boolean().default(false),
+  /** Who approves its work, by user id; none for any admin. */
+  approverIds: z.array(uuid).default([]),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -81,6 +85,8 @@ export const projectContracts = {
             autoCloseAfterDays: true,
             autoCloseOlderToo: true,
             estimateScale: true,
+            requireApproval: true,
+            approverIds: true,
             createdAt: true,
           })
           .extend({

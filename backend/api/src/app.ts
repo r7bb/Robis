@@ -42,6 +42,7 @@ import { accountExportRoutes } from './routes/account-export.ts';
 import { agentUndoRoutes } from './routes/agent-undo.ts';
 import { agentRoutes } from './routes/agents.ts';
 import { answerReminderRoutes } from './routes/answer-reminders.ts';
+import { approvalRoutes } from './routes/approvals.ts';
 import { askedForRoutes } from './routes/asked-for.ts';
 import { askRoutes } from './routes/asks.ts';
 import { assistRoutes } from './routes/assist.ts';
@@ -518,6 +519,7 @@ export function buildApp({
   app.register(initiativeRoutes, { db });
   app.register(boardDependencyRoutes, { db });
   app.register(hillChartRoutes, { db });
+  app.register(approvalRoutes, { db });
   app.register(waitingDueRoutes, { db });
   app.register(timeOffRoutes, { db });
   app.register(reminderRoutes, { db });

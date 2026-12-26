@@ -516,6 +516,8 @@ const PHRASES: Record<string, Phrase> = {
   'issue.updated': (p, l) => say(l, 'audit.issue.updated', { issue: issueKey(p, l) }),
   'issue.deleted': (p, l) => issue(p, l, 'audit.issue.deleted'),
   'issue.restored': (p, l) => issue(p, l, 'audit.issue.restored'),
+  'issue.approved': (p, l) => say(l, 'audit.issue.approved', { issue: issueKey(p, l) }),
+  'issue.sent_back': (p, l) => say(l, 'audit.issue.sent_back', { issue: issueKey(p, l) }),
   'issue.purged': (p, l) => issue(p, l, 'audit.issue.purged'),
   'trash.emptied': (p, l) =>
     typeof p.count === 'number'

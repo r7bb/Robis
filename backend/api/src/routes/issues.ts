@@ -23,6 +23,7 @@ import {
   workspaces,
 } from '@robis/database';
 import {
+  AWAITING_STATUS,
   type BoardFilter,
   CLOSED_STATUSES,
   type CreateIssueInput,
@@ -398,6 +399,10 @@ function listFilters(
   if (query.blocked) filters.push(blockedCondition(query.blocked));
   if (query.due) filters.push(dueCondition(query.due, today));
   if (query.estimate) filters.push(estimateCondition(query.estimate, scale));
+  // Waiting for an approver: asked, and still in review.
+  if (query.awaiting) {
+    filters.push(isNotNull(issues.approvalAskedAt), eq(issues.status, AWAITING_STATUS));
+  }
   if (query.labelId) filters.push(labelCondition(db, workspaceId, query.labelId));
   if (query.customerId) filters.push(customerCondition(db, workspaceId, query.customerId));
   return filters;
@@ -557,6 +562,7 @@ export async function issueRoutes(
           milestoneId: issues.milestoneId,
           releaseId: issues.releaseId,
           carriedOver: issues.carriedOver,
+          approvalAskedAt: issues.approvalAskedAt,
           assigneeName: users.name,
           createdAt: issues.createdAt,
           updatedAt: issues.updatedAt,
