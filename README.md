@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The board’s timeline, templates and cycle details speak Spanish.** With
+  Spanish chosen under Account, the board’s Timeline, Templates and Repeats,
+  a cycle’s chart and forecast, the weekly draft and a card’s marks now read
+  in Spanish.
 - **The palette, shortcuts, notifications and stories speak Spanish.** With
   Spanish chosen under Account, the command palette, the keyboard shortcuts,
   the card over a name, stories and the photo editor now read in Spanish.
@@ -275,9 +279,6 @@ no write lost and nothing done twice.
   profile picture on the account page and in the welcome step reads in
   Spanish: uploading, the camera, the patterns by their colour and editing
   the picture.
-- **Automations, Releases and Spaces speak Spanish.** With Spanish chosen
-  under Account, the Automations page, the Releases page and every space and
-  thread now read in Spanish.
 
 <!-- latest:end -->
 

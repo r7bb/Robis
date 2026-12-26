@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
-import { burnUpLine, cycleLength, scopeGrew } from './burn-up-model.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { burnUpDay, burnUpLine, cycleLength, scopeGrew } from './burn-up-model.ts';
 import { addDays } from './cycle-days.ts';
 
 const WIDTH = 320;
@@ -26,6 +27,7 @@ const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
  */
 export function BurnUpChart({ workspaceId, cycleId }: { workspaceId: string; cycleId: string }) {
   const [hovered, setHovered] = useState<number | null>(null);
+  const { t, plural, locale } = useT();
   const burn = useQuery({
     queryKey: ['cycle-burnup', workspaceId, cycleId],
     queryFn: () =>
@@ -45,7 +47,7 @@ export function BurnUpChart({ workspaceId, cycleId }: { workspaceId: string; cyc
   const plannedOn = (i: number) => scope[i] ?? planned;
   const x = (i: number) => ((i + 1) / days) * WIDTH;
   const y = (n: number) => HEAD + (1 - n / top) * (HEIGHT - HEAD);
-  const line = burnUpLine(done, planned, days);
+  const line = burnUpLine(done, planned, days, locale);
   const shown = hovered ?? done.length - 1;
 
   return (
@@ -128,18 +130,24 @@ export function BurnUpChart({ workspaceId, cycleId }: { workspaceId: string; cyc
         <span>
           {hovered === null
             ? line
-            : `${dayLine(addDays(startsOn, hovered))}: ${done[hovered]} of ${plannedOn(hovered)} done`}
+            : `${dayLine(addDays(startsOn, hovered))}: ${plural(
+                'cycle.doneOf',
+                plannedOn(hovered),
+                {
+                  done: done[hovered] ?? 0,
+                  total: plannedOn(hovered),
+                },
+              )}`}
         </span>
         <span aria-hidden="true">
-          Dashed: an even pace{growing ? ' · Grey steps: planned by then' : ''}
+          {t('burnUp.dashed')}
+          {growing ? t('burnUp.steps') : ''}
         </span>
       </figcaption>
       <ul className="sr-only">
         {done.map((n, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a day's position is its identity
-          <li key={i}>
-            {dayLine(addDays(startsOn, i))}: {n} done of {plannedOn(i)} planned
-          </li>
+          <li key={i}>{burnUpDay(dayLine(addDays(startsOn, i)), n, plannedOn(i), locale)}</li>
         ))}
       </ul>
     </figure>

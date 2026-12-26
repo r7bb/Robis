@@ -1,10 +1,12 @@
 'use client';
 
-import { contracts, type Proposal } from '@robis/shared';
+import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { AgentBadge } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ProposalDecision } from './proposal-answer.tsx';
+import { lapsesLine } from './proposal-lapse.ts';
 
 /**
  * On an issue: changes an agent proposed that still wait for a person. The
@@ -12,28 +14,19 @@ import { ProposalDecision } from './proposal-answer.tsx';
  * and the answer buttons for whoever may give one. Nothing shows when
  * nothing waits.
  */
-
-const DAY_MS = 86_400_000;
-
-/** "Lapses today", "Lapses in 3 days". */
-function lapses(expiresAt: Proposal['expiresAt']): string {
-  const days = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / DAY_MS);
-  if (days <= 1) return 'Lapses within a day';
-  return `Lapses in ${days} days`;
-}
-
 export function IssueProposals({ workspaceId, issueId }: { workspaceId: string; issueId: string }) {
   const proposals = useQuery({
     queryKey: ['proposals', workspaceId, issueId],
     queryFn: () => call(contracts['proposals.forIssue'], { params: { workspaceId, issueId } }),
   });
   const waiting = proposals.data?.proposals ?? [];
+  const { t, locale } = useT();
   if (waiting.length === 0) return null;
 
   return (
     <section aria-labelledby="proposed-heading" className="mt-4 space-y-2">
       <h2 id="proposed-heading" className="sr-only">
-        Proposed changes
+        {t('proposal.heading')}
       </h2>
       {waiting.map((proposal) => (
         <article
@@ -43,15 +36,15 @@ export function IssueProposals({ workspaceId, issueId }: { workspaceId: string; 
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-sm font-medium text-content">{proposal.agentName}</span>
             <AgentBadge />
-            <span className="text-sm text-muted">proposes</span>
+            <span className="text-sm text-muted">{t('proposal.proposes')}</span>
           </div>
           <p className="mt-1 text-pretty text-sm text-content">{proposal.summary}</p>
           <p className="mt-0.5 text-[11px] text-faint">
             {proposal.approverName
-              ? `For ${proposal.approverName} to answer`
-              : 'For anyone who edits issues'}
+              ? t('proposal.forName', { name: proposal.approverName })
+              : t('proposal.forAnyone')}
             {' · '}
-            {lapses(proposal.expiresAt)}
+            {lapsesLine(proposal.expiresAt, Date.now(), locale)}
           </p>
           {proposal.canDecide ? (
             <div className="mt-2">

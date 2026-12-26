@@ -4,6 +4,7 @@ import { BOARD_TEMPLATE_ISSUES_MAX, contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
 import { ToolDialog } from './tool-dialog.tsx';
 
@@ -31,6 +32,7 @@ export function SaveBoardTemplate({
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const { t, plural } = useT();
   const save = useMutation({
     mutationFn: () =>
       call(contracts['boardTemplates.save'], {
@@ -62,23 +64,23 @@ export function SaveBoardTemplate({
         }}
         className={TOOL_BUTTON}
       >
-        Save as template
+        {t('templates.saveAs')}
       </button>
       {open ? (
-        <ToolDialog title="Save as template" onClose={() => setOpen(false)}>
+        <ToolDialog title={t('templates.saveAs')} onClose={() => setOpen(false)}>
           {save.isSuccess ? (
             <p role="status" className="text-xs text-muted">
-              Saved as {save.data.template.name}, with {save.data.template.issueCount}{' '}
-              {save.data.template.issueCount === 1 ? 'issue' : 'issues'}. New board offers it now.
+              {plural('templates.board.saved', save.data.template.issueCount, {
+                name: save.data.template.name,
+              })}
             </p>
           ) : (
             <form onSubmit={submit} className="space-y-2">
               <p className="text-xs text-faint">
-                Its open issues (up to {BOARD_TEMPLATE_ISSUES_MAX}) and whether it uses triage, for
-                new boards to start from. This board stays as it is.
+                {t('templates.board.intro', { max: BOARD_TEMPLATE_ISSUES_MAX })}
               </p>
               <label className="block space-y-1 text-xs text-muted">
-                <span>Name</span>
+                <span>{t('templates.board.name')}</span>
                 <input
                   value={name}
                   onChange={(event) => setName(event.target.value)}
@@ -87,7 +89,7 @@ export function SaveBoardTemplate({
                 />
               </label>
               <label className="block space-y-1 text-xs text-muted">
-                <span>What it is for (optional)</span>
+                <span>{t('templates.board.what')}</span>
                 <input
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
@@ -105,7 +107,7 @@ export function SaveBoardTemplate({
                 disabled={save.isPending}
                 className={`rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${SOLID_DISABLED}`}
               >
-                {save.isPending ? 'Saving…' : 'Save template'}
+                {save.isPending ? t('templates.board.saving') : t('templates.board.save')}
               </button>
             </form>
           )}

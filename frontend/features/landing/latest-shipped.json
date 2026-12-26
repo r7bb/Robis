@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "The board’s timeline, templates and cycle details speak Spanish",
+    "brief": "With Spanish chosen under Account, the board’s Timeline, Templates and Repeats, a cycle’s chart and forecast, the weekly draft and a card’s marks now read in Spanish.",
+    "slug": "the-boards-timeline-templates-and-cycle-details-speak-spanish"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "The palette, shortcuts, notifications and stories speak Spanish",
     "brief": "With Spanish chosen under Account, the command palette, the keyboard shortcuts, the card over a name, stories and the photo editor now read in Spanish.",
     "slug": "the-palette-shortcuts-notifications-and-stories-speak-spanish"
@@ -12,12 +19,5 @@
     "title": "Choosing a picture speaks Spanish",
     "brief": "With Spanish chosen, picking your profile picture on the account page and in the welcome step reads in Spanish: uploading, the camera, the patterns by their colour and editing the picture.",
     "slug": "choosing-a-picture-speaks-spanish"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Automations, Releases and Spaces speak Spanish",
-    "brief": "With Spanish chosen under Account, the Automations page, the Releases page and every space and thread now read in Spanish.",
-    "slug": "automations-releases-and-spaces-speak-spanish"
   }
 ]

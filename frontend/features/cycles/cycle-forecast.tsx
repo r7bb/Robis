@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { basisLine, cycleChanceLine, methodLines } from '../forecast/forecast-model.ts';
 import { useForecast } from '../forecast/use-forecast.ts';
 
@@ -23,6 +24,7 @@ export function CycleForecast({
   const forecast = useForecast(workspaceId, 'cycle', cycleId, open);
   const [explaining, setExplaining] = useState(false);
   const panelId = useId();
+  const { t, locale } = useT();
 
   // A line's room kept while it is worked out, so the buttons below stay put.
   // A line's room kept while it is worked out, so the buttons below stay put;
@@ -31,9 +33,12 @@ export function CycleForecast({
     return forecast.isPending ? <div aria-hidden="true" className="mt-1.5 h-4" /> : null;
   }
   const f = forecast.data;
-  const line = cycleChanceLine(f);
+  const line = cycleChanceLine(f, locale);
   if (!line) return null;
-  const why = f.state === 'forecast' ? [basisLine(f), ...methodLines(f, 'cycle')] : [basisLine(f)];
+  const why =
+    f.state === 'forecast'
+      ? [basisLine(f, locale), ...methodLines(f, 'cycle', locale)]
+      : [basisLine(f, locale)];
 
   return (
     <div className="mt-1.5 text-xs">
@@ -46,7 +51,7 @@ export function CycleForecast({
           onClick={() => setExplaining((was) => !was)}
           className="whitespace-nowrap rounded-sm text-faint underline underline-offset-4 decoration-line hover:text-content hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          How is this worked out?
+          {t('forecast.how')}
         </button>
       </p>
       <div

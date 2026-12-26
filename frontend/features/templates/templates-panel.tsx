@@ -4,6 +4,8 @@ import { can, contracts, type Role } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { priorityLabel } from '../../lib/priority-names.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
 import { ToolDialog } from '../board/tool-dialog.tsx';
@@ -31,6 +33,7 @@ export function TemplatesPanel({
   const templates = useTemplates(workspaceId, allowed);
   const [chosen, setChosen] = useState<IssueTemplate | null>(null);
   const list = templates.data?.templates ?? [];
+  const { t } = useT();
   if (!allowed) return null;
 
   return (
@@ -44,10 +47,11 @@ export function TemplatesPanel({
         }}
         className={TOOL_BUTTON}
       >
-        Templates{list.length > 0 ? ` · ${list.length}` : ''}
+        {t('templates.button')}
+        {list.length > 0 ? ` · ${list.length}` : ''}
       </button>
       {open ? (
-        <ToolDialog title="Templates" onClose={() => setOpen(false)}>
+        <ToolDialog title={t('templates.button')} onClose={() => setOpen(false)}>
           {chosen ? (
             <FileFromTemplate
               workspaceId={workspaceId}
@@ -87,18 +91,13 @@ function TemplateList({
     onSuccess: () => queryClient.invalidateQueries({ queryKey: templatesKey(workspaceId) }),
   });
   const admin = Boolean(role) && can(role!, 'project:delete');
+  const { t } = useT();
   if (list.length === 0) {
-    return (
-      <p className="text-xs text-faint">
-        No templates yet. Open an issue that is a good starting point and choose Save as template.
-      </p>
-    );
+    return <p className="text-xs text-faint">{t('templates.none')}</p>;
   }
   return (
     <>
-      <p className="text-xs text-faint">
-        File an issue here from one of the workspace’s templates.
-      </p>
+      <p className="text-xs text-faint">{t('templates.intro')}</p>
       <ul className="divide-y divide-line">
         {list.map((template) => (
           <li key={template.id} className="flex items-center gap-2 py-1.5">
@@ -144,6 +143,7 @@ function FileFromTemplate({
 }) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(startingTitle(template.title));
+  const { t, plural, locale } = useT();
   const file = useMutation({
     mutationFn: () =>
       call(contracts['issueTemplates.file'], {
@@ -162,21 +162,26 @@ function FileFromTemplate({
   }
 
   return (
-    <form onSubmit={submit} aria-label={`File from ${template.name}`} className="space-y-2">
+    <form
+      onSubmit={submit}
+      aria-label={t('templates.fileFrom', { name: template.name })}
+      className="space-y-2"
+    >
       <p className="text-xs text-faint">
-        From <span className="text-content">{template.name}</span>
-        {template.priority !== 'NONE' ? `, ${template.priority.toLowerCase()} priority` : ''}
-        {template.labelIds.length > 0
-          ? `, ${template.labelIds.length} ${template.labelIds.length === 1 ? 'label' : 'labels'}`
+        {t('templates.from')} <span className="text-content">{template.name}</span>
+        {template.priority !== 'NONE'
+          ? t('templates.priority', {
+              priority: priorityLabel(template.priority, locale).toLowerCase(),
+            })
           : ''}
-        .
+        {template.labelIds.length > 0 ? plural('templates.labels', template.labelIds.length) : ''}.
       </p>
       <input
         // biome-ignore lint/a11y/noAutofocus: the title is the one thing to finish here
         autoFocus
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        aria-label="Title"
+        aria-label={t('table.col.title')}
         name="issue-title"
         autoComplete="off"
         maxLength={200}
@@ -194,14 +199,14 @@ function FileFromTemplate({
           </p>
         ) : null}
         <button type="button" onClick={onBack} className="text-xs text-faint hover:text-content">
-          Back
+          {t('templates.back')}
         </button>
         <button
           type="submit"
           disabled={!title.trim() || file.isPending}
           className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          File it
+          {t('templates.fileIt')}
         </button>
       </div>
     </form>
@@ -223,6 +228,7 @@ function RemoveTemplate({
 }) {
   const [asking, setAsking] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
+  const { t } = useT();
   useEffect(() => {
     if (asking) keep.current?.focus();
   }, [asking]);
@@ -237,18 +243,18 @@ function RemoveTemplate({
     return (
       <button
         type="button"
-        aria-label={`Remove the template ${name}`}
+        aria-label={t('templates.removeLabel', { name })}
         onClick={() => setAsking(true)}
         className="shrink-0 rounded px-1.5 text-xs text-faint hover:text-danger-soft focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
       >
-        Remove
+        {t('templates.remove')}
       </button>
     );
   }
   return (
     <span className="flex shrink-0 items-center gap-1.5">
       <span aria-live="polite" className="text-[11px] text-muted">
-        Remove {name} for everyone?
+        {t('templates.removeAsk', { name })}
       </span>
       <button
         ref={keep}
@@ -257,7 +263,7 @@ function RemoveTemplate({
         onKeyDown={onEscape}
         className="rounded px-1.5 text-xs text-faint hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
       >
-        Keep
+        {t('templates.keep')}
       </button>
       <button
         type="button"
@@ -269,7 +275,7 @@ function RemoveTemplate({
         }}
         className="rounded px-1.5 text-xs font-medium text-danger-soft focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft disabled:opacity-50"
       >
-        Remove
+        {t('templates.remove')}
       </button>
     </span>
   );

@@ -102,10 +102,11 @@ export function cardAwayLine(
   issue: { assigneeId?: string | null; assigneeName?: string | null; dueOn?: string | null },
   timeOff: ReadonlyMap<string, readonly string[]> | undefined,
   finished: boolean,
+  locale: Locale = 'en',
 ): string | null {
   if (finished || !issue.assigneeId || !issue.assigneeName) return null;
   const assignee = { name: issue.assigneeName, timeOff: timeOff?.get(issue.assigneeId) };
-  return awayOnDueLine(assignee, issue.dueOn ?? null);
+  return awayOnDueLine(assignee, issue.dueOn ?? null, locale);
 }
 
 /**

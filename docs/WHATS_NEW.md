@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The board’s timeline, templates and cycle details speak Spanish**
+  (2026-12-26). With Spanish chosen under Account, the board’s Timeline,
+  Templates and Repeats, a cycle’s chart and forecast, the weekly draft and
+  a card’s marks now read in Spanish.
 - **The palette, shortcuts, notifications and stories speak Spanish**
   (2026-12-26). With Spanish chosen under Account, the command palette, the
   keyboard shortcuts, the card over a name, stories and the photo editor now

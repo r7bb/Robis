@@ -13,6 +13,7 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { Button, ErrorState, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { findLabels, type LabelOrder } from '../../lib/label-filter.ts';
 import { labelCascade, labelUse } from '../../lib/label-title.ts';
 import { LabelIssues } from './label-issues.tsx';
@@ -248,6 +249,7 @@ function LabelForm({
   const [name, setName] = useState(label?.name ?? '');
   const [colour, setColour] = useState<LabelColour>(label?.colour ?? 'sky');
   const [description, setDescription] = useState(label?.description ?? '');
+  const { t } = useT();
   const save = useMutation({
     mutationFn: () => {
       const body = { name: name.trim(), colour, description };
@@ -286,7 +288,7 @@ function LabelForm({
       >
         {LABEL_COLOURS.map((c) => (
           <option key={c} value={c}>
-            {c}
+            {t(`labels.colour.${c}`)}
           </option>
         ))}
       </select>

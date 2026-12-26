@@ -213,6 +213,7 @@ function IssueStuck({
   status: AssignedIssue['status'];
   since: AssignedIssue['statusSince'];
 }) {
-  const stuck = stuckMark(status, since);
+  const { locale } = useT();
+  const stuck = stuckMark(status, since, undefined, locale);
   return stuck ? <StuckChip stuck={stuck} /> : null;
 }

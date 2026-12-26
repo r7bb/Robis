@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The board’s timeline, templates and cycle details speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the board’s Timeline, Templates and Repeats, a cycle’s chart and forecast, the weekly draft and a card’s marks now read in Spanish.',
+    summary:
+      'The board’s Timeline names its count, its grouping, its rows and the issues with no date in the chosen language. Templates and Repeats follow, as does Save as template on an issue and on a board; a repeat’s schedule says its day and hour the Spanish way, every Monday as cada lunes and the 22nd of the month as el día 22. Under a running cycle, Details says the chart in a sentence with the decimal mark of the language, and the forecast of finishing its open issues now follows the language as a release’s already did. The weekly draft of an update, the away and stuck marks on a card, the changes a workflow proposes on an issue with how long each waits, and the label colours on the labels page follow too. Counts agree with one or many in both languages, so a cycle one day long now says 1 day in English as well. English otherwise reads word for word as before.',
+    checked:
+      'A new test checks the moved English word for word, the Spanish of each changed helper, and counts at one and at two. Before the change, the English of every changed helper was written out over many inputs and compared after it: all matched but the one day cycle. The existing forecast, burn-up, stuck mark and time away tests pass unchanged. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The palette, shortcuts, notifications and stories speak Spanish',
     brief:
       'With Spanish chosen under Account, the command palette, the keyboard shortcuts, the card over a name, stories and the photo editor now read in Spanish.',

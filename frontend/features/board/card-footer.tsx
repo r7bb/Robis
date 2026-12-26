@@ -105,7 +105,7 @@ export function CardFooter({
   const comments = issue.commentCount ?? 0;
   const customers = customerChip(issue.customerCount ?? 0, locale);
   const checklist = cardChecklist(issue);
-  const stuck = stuckMark(issue.status, issue.statusSince);
+  const stuck = stuckMark(issue.status, issue.statusSince, undefined, locale);
   const target = cardTarget(issue, targets, now);
   const holds = finished ? null : holdsUpChip(holdingUp, locale);
   const quiet = nothingToSay([
@@ -146,7 +146,7 @@ export function CardFooter({
           comments={comments}
           stuck={stuck}
           target={target ? { mark: target, priority: issue.priority ?? 'NONE' } : null}
-          away={cardAwayLine(issue, timeOff, finished)}
+          away={cardAwayLine(issue, timeOff, finished, locale)}
         />
       </span>
       <Assignee

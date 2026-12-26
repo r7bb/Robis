@@ -8,6 +8,7 @@ import { type CSSProperties, type MouseEvent, type ReactNode, useEffect } from '
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { StatusBadge, statusDot, statusLabel } from '../../components/ui/badges.tsx';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import type { Cycle } from '../cycles/use-cycles.ts';
 import {
@@ -75,6 +76,7 @@ export function BoardTimeline({
   avatars: ReadonlyMap<string, AvatarRef>;
 }) {
   const [scroller, size] = useBoxSize<HTMLElement>();
+  const { t, plural } = useT();
   // At least as wide as its box: the weeks run on to the right edge.
   const span = widenSpan(laidOut, Math.ceil((size?.width ?? 0) / DAY_PX));
   const todayAt = dayOffset(span, today);
@@ -89,12 +91,10 @@ export function BoardTimeline({
     <section className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-xs text-faint">
-          {dated === 0
-            ? 'Nothing here has a due day yet.'
-            : `${dated} ${dated === 1 ? 'issue' : 'issues'} by due day, week by week.`}
+          {dated === 0 ? t('timeline.empty') : plural('timeline.count', dated)}
         </p>
         <label className="flex items-center gap-2 text-sm text-muted sm:text-xs">
-          <span>Group by</span>
+          <span>{t('table.groupBy')}</span>
           <select
             value={group}
             onChange={(event) => onGroup(event.target.value as TimelineGroup)}
@@ -102,7 +102,7 @@ export function BoardTimeline({
           >
             {TIMELINE_GROUPS.map((option) => (
               <option key={option} value={option}>
-                {GROUP_NAMES[option]}
+                {t(GROUP_NAMES[option])}
               </option>
             ))}
           </select>
@@ -113,7 +113,7 @@ export function BoardTimeline({
         ref={scroller}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls sideways is reached by keyboard to scroll it
         tabIndex={0}
-        aria-label="Timeline of due days, by week"
+        aria-label={t('timeline.label')}
         className="mt-3 overflow-x-auto overscroll-x-contain rounded-xl border border-line/70 bg-raised/60 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <div className="relative pb-3" style={{ width: span.days * DAY_PX }}>
@@ -182,6 +182,7 @@ function WeekHeader({
   todayAt: number;
 }) {
   const bands = cycleBands(cycles, span);
+  const { t } = useT();
   return (
     <div className="relative border-b border-line/60">
       <div className="relative h-8">
@@ -202,7 +203,7 @@ function WeekHeader({
             className="absolute top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-contrast"
             style={{ left: (todayAt + 0.5) * DAY_PX }}
           >
-            Today
+            {t('time.today')}
           </span>
         ) : null}
       </div>
@@ -258,16 +259,17 @@ function RowName({
   row: TimelineRow<LocalIssue>;
   avatars: ReadonlyMap<string, AvatarRef>;
 }) {
+  const { t, locale } = useT();
   if (row.status) {
     return (
       <span className="flex items-center gap-2 font-medium text-content">
         <span className={`h-2 w-2 rounded-full ${statusDot(row.status)}`} aria-hidden="true" />
-        {statusLabel(row.status)}
+        {statusLabel(row.status, locale)}
       </span>
     );
   }
-  if (row.id === NO_ONE) return <span className="font-medium text-muted">No one</span>;
-  const name = row.name ?? 'Someone';
+  if (row.id === NO_ONE) return <span className="font-medium text-muted">{t('table.noOne')}</span>;
+  const name = row.name ?? t('table.someone');
   return (
     <span className="flex items-center gap-2 font-medium text-content">
       <Avatar name={name} seed={row.id} avatar={avatars.get(row.id) ?? null} size="sm" />
@@ -280,6 +282,7 @@ function RowName({
 function Pill({ item, workspaceId, peeked, onOpen }: Peeking & { item: Placed<LocalIssue> }) {
   const { issue, outside } = item;
   const due = issue.dueOn as string;
+  const { t, locale } = useT();
   const Edge = outside === 'before' ? CaretLeftIcon : outside === 'after' ? CaretRightIcon : null;
   const body: ReactNode = (
     <>
@@ -297,7 +300,12 @@ function Pill({ item, workspaceId, peeked, onOpen }: Peeking & { item: Placed<Lo
   const style: CSSProperties = { width: PILL_PX };
   const className =
     'flex h-7 items-center gap-1.5 rounded-md border border-line bg-surface pr-2 text-xs shadow-sm outline-none transition-colors duration-[var(--micro)] hover:border-accent/50 focus-visible:ring-2 focus-visible:ring-accent-soft aria-[current=true]:border-accent/70';
-  const title = `${issue.key} ${issue.title}, due ${dueLabel(due)}, ${statusLabel(issue.status)}`;
+  const title = t('timeline.pill', {
+    key: issue.key,
+    title: issue.title,
+    day: dueLabel(due),
+    status: statusLabel(issue.status, locale),
+  });
   if (issue.pending) {
     return (
       <span data-card={issue.id} tabIndex={-1} title={title} className={className} style={style}>
@@ -329,11 +337,12 @@ function Undated({
   peeked,
   onOpen,
 }: Peeking & { issues: readonly LocalIssue[]; avatars: ReadonlyMap<string, AvatarRef> }) {
+  const { t } = useT();
   if (issues.length === 0) return null;
   return (
     <section className="mt-6" aria-labelledby="timeline-no-date">
       <h2 id="timeline-no-date" className="flex items-center gap-2 text-sm font-semibold">
-        No date
+        {t('timeline.noDate')}
         <span className="text-xs font-normal tabular-nums text-faint">{issues.length}</span>
       </h2>
       <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -352,7 +361,7 @@ function Undated({
                     avatar={issue.assigneeId ? (avatars.get(issue.assigneeId) ?? null) : null}
                     size="sm"
                   />
-                  <span className="sr-only">Assigned to {name}</span>
+                  <span className="sr-only">{t('board.assignedTo', { name })}</span>
                 </span>
               ) : null}
             </>

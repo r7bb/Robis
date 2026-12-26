@@ -102,13 +102,20 @@ badge or picker shows them (`lib/role-label.ts`, given the language), the
 sidebar's Theme, the names of the statuses and priorities, which every
 screen takes from `lib/status-names.ts` and `lib/priority-names.ts`, the
 words of the confirmation before anything is deleted (the note on what
-goes with it follows its own screen) and the language picker are in the
-message files. The board's Timeline, Templates, Repeats and Save as
-template panels, a cycle's Details (its chart and forecast), the weekly
-draft of an update, a card's away and stuck marks, the proposals a
-workflow makes on an issue and
-the label colours' names on the labels page and the unsubscribe page
-still say English. A line of activity keeps
+goes with it follows its own screen), the board's Timeline (its count,
+grouping, rows and the issues with no date), the Templates and Repeats
+panels and Save as template on an issue and a board (a repeat's schedule
+by `features/board/repeat-words.ts`, given the language, its days named by
+the browser and its day of the month counted as the language counts it),
+a cycle's Details (its chart in a sentence by `burn-up-model.ts` and its
+forecast by `cycleChanceLine`, both given the language), the weekly draft
+of an update (`weekly-draft-words.ts`), a card's away and stuck marks
+(`cardAwayLine` and `stuckMark`, given the language), the changes a
+workflow proposes on an issue with how long each waits
+(`proposal-lapse.ts`), the label colours' names on the labels page and
+the language picker are in the message files. The unsubscribe page still
+says English. A repeat kept on another clock names that clock's city as
+the zone database writes it (London, New York), in English. A line of activity keeps
 names, keys, titles and a workflow's own name as they were written, and
 the security page shows why a check failed or where the chain broke as the
 server says it, in English. The public request form itself stays in
@@ -119,8 +126,7 @@ has it, or that nobody does, in English; the year in review itself, past
 its card, still says English. On the Automations page a
 workflow's name, its sentence and why it paused come from the server as
 written, and GitHub's own names for its settings (Settings, Webhooks,
-Payload URL, Pull requests) stay as GitHub shows them; a cycle's forecast
-still reads in English though a release's follows the language, and why
+Payload URL, Pull requests) stay as GitHub shows them. Why
 a release's public words are refused (a title missing, a web address)
 comes in English. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue

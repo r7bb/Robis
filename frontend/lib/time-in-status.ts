@@ -1,4 +1,4 @@
-import { daysSince, type IssueStatus, isStuck } from '@robis/shared';
+import { daysSince, type IssueStatus, isStuck, STUCK_STATUSES } from '@robis/shared';
 import type { Locale } from './i18n/locales.ts';
 import { translate, translatePlural } from './i18n/translate.ts';
 
@@ -37,11 +37,10 @@ export function spanInWords(ms: number, locale: Locale = 'en'): string {
 /** The mark on a card stuck a while: short on the card, whole when read aloud. */
 export type StuckMark = { text: string; title: string };
 
-/** How each column where work can stall reads in a sentence. */
-const IN_A_SENTENCE: Readonly<Record<string, string>> = {
-  IN_PROGRESS: 'In progress',
-  IN_REVIEW: 'In review',
-};
+/** A column where work can stall, each said in a sentence of its own. */
+type Stall = (typeof STUCK_STATUSES)[number];
+const isStall = (status: IssueStatus): status is Stall =>
+  (STUCK_STATUSES as readonly IssueStatus[]).includes(status);
 
 /**
  * The quiet mark on a card that has sat a week or more in progress or in
@@ -54,10 +53,11 @@ export function stuckMark(
   status: IssueStatus,
   since: string | Date | null | undefined,
   now: Date = new Date(),
+  locale: Locale = 'en',
 ): StuckMark | null {
-  if (!since || !isStuck({ status, statusSince: since }, now)) return null;
+  if (!since || !isStall(status) || !isStuck({ status, statusSince: since }, now)) return null;
   return {
-    text: `${daysSince(since, now)}d here`,
-    title: `${IN_A_SENTENCE[status]} for ${timeInStatus(since, now)}`,
+    text: translate(locale, 'stuck.text', { count: String(daysSince(since, now)) }),
+    title: translate(locale, `stuck.${status}`, { span: timeInStatus(since, now, locale) }),
   };
 }

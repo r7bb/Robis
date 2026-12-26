@@ -27,9 +27,6 @@ const HOURS_UNTIL = 2 * DAY;
 /** Below ten days a tenth of a day still means something. */
 const TENTHS_UNTIL = 10 * DAY;
 
-/** An English count with its noun, kept for the forecast, which still speaks English only. */
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 /**
  * A figure as the cards print it: plain in English, as it always was, and
  * with the locale's own decimal mark elsewhere ("2,5 días"), never grouped.

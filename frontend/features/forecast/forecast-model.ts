@@ -2,7 +2,6 @@ import type { contracts, ResponseOf } from '@robis/shared';
 import { dayLine } from '../../lib/i18n/format.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate, translatePlural } from '../../lib/i18n/translate.ts';
-import { plural } from '../insights/flow-model.ts';
 
 /**
  * A forecast as the release page and the cycle bar word it: pure, so every
@@ -64,18 +63,24 @@ export function releaseChanceLine(forecast: Forecast, locale: Locale = 'en'): st
 }
 
 /** A cycle's line: the chance its open issues are done by its last day. */
-export function cycleChanceLine(forecast: Forecast): string | null {
-  const open = plural(forecast.remaining, 'open issue');
+export function cycleChanceLine(forecast: Forecast, locale: Locale = 'en'): string | null {
+  const count = forecast.remaining;
   if (forecast.state === 'too_little_history') {
-    return `Too little history to forecast its ${open} yet.`;
+    return translatePlural(locale, 'forecast.cycle.tooLittle', count);
   }
   if (forecast.chance === null || forecast.by === null) return null;
-  const line = `${chanceWords(forecast.chance)} of finishing its ${open} by ${forecastDay(forecast.by, forecast.today)}`;
+  const vars = {
+    chance: chanceWords(forecast.chance, locale),
+    day: forecastDay(forecast.by, forecast.today),
+  };
   // Short of even odds, when it is likely done is the more useful half.
   if (forecast.chance < LIKELY_SHARE && forecast.likelyOn !== null) {
-    return `${line}; likely by ${forecastDay(forecast.likelyOn, forecast.today)}.`;
+    return translatePlural(locale, 'forecast.cycle.chanceLikely', count, {
+      ...vars,
+      likely: forecastDay(forecast.likelyOn, forecast.today),
+    });
   }
-  return `${line}.`;
+  return translatePlural(locale, 'forecast.cycle.chance', count, vars);
 }
 
 /** The boards counted, as a reader would list them. */

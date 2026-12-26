@@ -13,42 +13,29 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { noPriorityLabel, priorityLabel } from '../../lib/priority-names.ts';
 import { SOLID_DISABLED, TOOL_BUTTON } from './board-classes.ts';
+import {
+  atHour,
+  cadenceName,
+  monthDayName,
+  scheduleLine,
+  weekdayName,
+  zoneNote,
+} from './repeat-words.ts';
 import { ToolDialog } from './tool-dialog.tsx';
 
 type Repeat = ResponseOf<(typeof contracts)['repeats.list']>['repeats'][number];
 
-const CADENCE_NAMES: Record<RepeatCadence, string> = {
-  daily: 'Every day',
-  weekdays: 'Every weekday',
-  weekly: 'Every week',
-  monthly: 'Every month',
-};
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FIELD =
   'rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
-/** "Every week on Monday at 09:00". */
-function scheduleLine(repeat: Pick<Repeat, 'cadence' | 'weekday' | 'monthDay' | 'hour'>): string {
-  const at = `at ${String(repeat.hour).padStart(2, '0')}:00`;
-  if (repeat.cadence === 'weekly' && repeat.weekday !== null) {
-    return `Every ${WEEKDAYS[repeat.weekday]} ${at}`;
-  }
-  if (repeat.cadence === 'monthly' && repeat.monthDay !== null) {
-    return `Every month on the ${repeat.monthDay}${ordinal(repeat.monthDay)} ${at}`;
-  }
-  return `${CADENCE_NAMES[repeat.cadence]} ${at}`;
-}
+/** Sunday to Saturday, as a repeat numbers the days of the week. */
+const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6];
 
 /** The viewer's own zone, which needs no naming. */
 const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-/** ", London time", when the repeat keeps a clock other than the viewer's. */
-function zoneNote(zone: string): string {
-  if (zone === HERE) return '';
-  const city = zone.split('/').at(-1)?.replaceAll('_', ' ') ?? zone;
-  return `, ${city} time`;
-}
 
 /** When it is next filed, read on the repeat's own clock, as its hour is. */
 function onItsClock(repeat: Pick<Repeat, 'nextRunAt' | 'timeZone'>): string {
@@ -60,11 +47,6 @@ function onItsClock(repeat: Pick<Repeat, 'nextRunAt' | 'timeZone'>): string {
     minute: '2-digit',
     timeZone: repeat.timeZone,
   }).format(new Date(repeat.nextRunAt));
-}
-
-function ordinal(n: number): string {
-  if (n % 100 >= 11 && n % 100 <= 13) return 'th';
-  return ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th';
 }
 
 /**
@@ -89,6 +71,7 @@ export function RepeatsPanel({
     enabled: allowed,
   });
   const list = repeats.data?.repeats ?? [];
+  const { t } = useT();
   if (!allowed) return null;
 
   return (
@@ -99,17 +82,16 @@ export function RepeatsPanel({
         onClick={() => setOpen(true)}
         className={TOOL_BUTTON}
       >
-        Repeats{list.length > 0 ? ` · ${list.length}` : ''}
+        {t('repeats.button')}
+        {list.length > 0 ? ` · ${list.length}` : ''}
       </button>
       {open ? (
         <ToolDialog
-          title="Repeats"
+          title={t('repeats.button')}
           onClose={() => setOpen(false)}
           width="w-[min(36rem,calc(100%-2rem))]"
         >
-          <p className="text-xs text-faint">
-            Issues filed here on a schedule, at the hour on your own clock.
-          </p>
+          <p className="text-xs text-faint">{t('repeats.intro')}</p>
           {list.length > 0 ? (
             <ul className="divide-y divide-line">
               {list.map((repeat) => (
@@ -155,6 +137,7 @@ function RepeatRow({
     onSuccess: refresh,
   });
   const failed = (pause.error ?? remove.error) as Error | null;
+  const { t, locale } = useT();
 
   return (
     <li className="py-2">
@@ -167,7 +150,7 @@ function RepeatRow({
             onClick={() => pause.mutate(!repeat.paused)}
             className="rounded px-1.5 py-0.5 text-[11px] text-muted hover:text-content disabled:opacity-50"
           >
-            {repeat.paused ? 'Resume' : 'Pause'}
+            {repeat.paused ? t('repeats.resume') : t('repeats.pause')}
           </button>
           <button
             type="button"
@@ -175,15 +158,19 @@ function RepeatRow({
             onClick={() => remove.mutate()}
             className="rounded px-1.5 py-0.5 text-[11px] text-faint hover:text-danger-soft disabled:opacity-50"
           >
-            Remove
+            {t('repeats.remove')}
           </button>
         </span>
       </div>
       <p className="text-[11px] text-faint">
-        {scheduleLine(repeat)}
-        {zoneNote(repeat.timeZone)} · {repeat.paused ? 'paused' : `next ${onItsClock(repeat)}`}
-        {' · set up by '}
-        {repeat.createdByName}
+        {t('repeats.meta', {
+          schedule: scheduleLine(repeat, locale),
+          zone: zoneNote(repeat.timeZone, HERE, locale),
+          state: repeat.paused
+            ? t('repeats.paused')
+            : t('repeats.next', { when: onItsClock(repeat) }),
+          name: repeat.createdByName,
+        })}
       </p>
       {failed ? (
         <p role="alert" className="text-xs text-danger-soft">
@@ -202,6 +189,7 @@ function NewRepeat({ workspaceId, projectId }: { workspaceId: string; projectId:
   const [monthDay, setMonthDay] = useState(1);
   const [hour, setHour] = useState(9);
   const [priority, setPriority] = useState<IssuePriority>('NONE');
+  const { t, locale } = useT();
   const create = useMutation({
     mutationFn: () =>
       call(contracts['repeats.create'], {
@@ -230,78 +218,83 @@ function NewRepeat({ workspaceId, projectId }: { workspaceId: string; projectId:
   }
 
   return (
-    <form onSubmit={submit} aria-label="New repeat" className="space-y-2 border-t border-line pt-3">
+    <form
+      onSubmit={submit}
+      aria-label={t('repeats.new')}
+      className="space-y-2 border-t border-line pt-3"
+    >
       <input
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder="What to file, like: Weekly release check"
-        aria-label="Title"
+        placeholder={t('repeats.placeholder')}
+        aria-label={t('table.col.title')}
         maxLength={200}
         className={`${FIELD} w-full text-sm`}
       />
       <div className="flex flex-wrap items-center gap-2">
         <select
-          aria-label="How often"
+          aria-label={t('repeats.howOften')}
           value={cadence}
           onChange={(event) => setCadence(event.target.value as RepeatCadence)}
           className={FIELD}
         >
           {REPEAT_CADENCES.map((value) => (
             <option key={value} value={value}>
-              {CADENCE_NAMES[value]}
+              {cadenceName(value, locale)}
             </option>
           ))}
         </select>
         {cadence === 'weekly' ? (
           <select
-            aria-label="Day"
+            aria-label={t('repeats.day')}
             value={weekday}
             onChange={(event) => setWeekday(Number(event.target.value))}
             className={FIELD}
           >
-            {WEEKDAYS.map((name, index) => (
-              <option key={name} value={index}>
-                on {name}
+            {WEEKDAY_INDEXES.map((index) => (
+              <option key={index} value={index}>
+                {t('repeats.onWeekday', { weekday: weekdayName(index, locale) })}
               </option>
             ))}
           </select>
         ) : null}
         {cadence === 'monthly' ? (
           <select
-            aria-label="Date"
+            aria-label={t('repeats.date')}
             value={monthDay}
             onChange={(event) => setMonthDay(Number(event.target.value))}
             className={FIELD}
           >
             {Array.from({ length: REPEAT_MONTH_DAY_MAX }, (_, index) => index + 1).map((day) => (
               <option key={day} value={day}>
-                on the {day}
-                {ordinal(day)}
+                {t('repeats.onDay', { day: monthDayName(day, locale) })}
               </option>
             ))}
           </select>
         ) : null}
         <select
-          aria-label="Hour"
+          aria-label={t('repeats.hour')}
           value={hour}
           onChange={(event) => setHour(Number(event.target.value))}
           className={FIELD}
         >
           {Array.from({ length: 24 }, (_, h) => h).map((h) => (
             <option key={h} value={h}>
-              at {String(h).padStart(2, '0')}:00
+              {atHour(h, locale)}
             </option>
           ))}
         </select>
         <select
-          aria-label="Priority"
+          aria-label={t('table.col.priority')}
           value={priority}
           onChange={(event) => setPriority(event.target.value as IssuePriority)}
           className={FIELD}
         >
           {ISSUE_PRIORITIES.map((value) => (
             <option key={value} value={value}>
-              {value === 'NONE' ? 'No priority' : value.toLowerCase()}
+              {value === 'NONE'
+                ? noPriorityLabel(locale)
+                : priorityLabel(value, locale).toLowerCase()}
             </option>
           ))}
         </select>
@@ -310,7 +303,7 @@ function NewRepeat({ workspaceId, projectId }: { workspaceId: string; projectId:
           disabled={!title.trim() || create.isPending}
           className={`ml-auto rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover ${SOLID_DISABLED}`}
         >
-          Add repeat
+          {t('repeats.add')}
         </button>
       </div>
       {create.isError ? (

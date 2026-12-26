@@ -1,5 +1,6 @@
 import { ISSUE_STATUSES, type IssueStatus, type TIMELINE_GROUPS } from '@robis/shared';
 import { addDays, daysBetween } from '../../lib/due-date.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 
 /**
  * The timeline view's layout: the weeks it spans, where each issue's due
@@ -11,9 +12,10 @@ import { addDays, daysBetween } from '../../lib/due-date.ts';
 
 export type TimelineGroup = (typeof TIMELINE_GROUPS)[number];
 
-export const GROUP_NAMES: Record<TimelineGroup, string> = {
-  assignee: 'Assignee',
-  status: 'Status',
+/** Each grouping by the name the table's columns give it, in the chosen language. */
+export const GROUP_NAMES: Record<TimelineGroup, MessageKey> = {
+  assignee: 'table.col.assignee',
+  status: 'table.col.status',
 };
 
 /** How wide a day is drawn, in pixels; a week is seven of them. */

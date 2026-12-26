@@ -4,6 +4,7 @@ import { contracts, type IssuePriority } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { templatesKey } from './use-templates.ts';
 
 /**
@@ -26,6 +27,7 @@ export function SaveAsTemplate({
   const queryClient = useQueryClient();
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState('');
+  const { t } = useT();
   const save = useMutation({
     mutationFn: () =>
       call(contracts['issueTemplates.create'], {
@@ -60,11 +62,11 @@ export function SaveAsTemplate({
           }}
           className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content"
         >
-          Save as template
+          {t('templates.saveAs')}
         </button>
         {save.isSuccess ? (
           <span role="status" className="text-xs text-faint">
-            Saved as {save.data.template.name}.
+            {t('templates.savedAs', { name: save.data.template.name })}
           </span>
         ) : null}
       </div>
@@ -73,7 +75,7 @@ export function SaveAsTemplate({
   return (
     <form
       onSubmit={submit}
-      aria-label="Save as template"
+      aria-label={t('templates.saveAs')}
       className="flex flex-wrap items-center gap-2"
     >
       <input
@@ -81,7 +83,7 @@ export function SaveAsTemplate({
         autoFocus
         value={name}
         onChange={(event) => setName(event.target.value)}
-        aria-label="Template name"
+        aria-label={t('templates.name')}
         name="template-name"
         autoComplete="off"
         maxLength={60}
@@ -92,14 +94,14 @@ export function SaveAsTemplate({
         disabled={!name.trim() || save.isPending}
         className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
       >
-        Save
+        {t('templates.save')}
       </button>
       <button
         type="button"
         onClick={() => setNaming(false)}
         className="text-xs text-faint hover:text-content"
       >
-        Cancel
+        {t('templates.cancel')}
       </button>
       {save.isError ? (
         <p role="alert" className="basis-full text-xs text-danger-soft">
