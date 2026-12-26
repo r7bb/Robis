@@ -15,6 +15,7 @@ import {
   workspaces,
 } from '@robis/database';
 import {
+  can,
   cleanPublicText,
   contracts,
   looksAutomated,
@@ -23,10 +24,11 @@ import {
   REQUEST_FORM_DEFAULT_TITLE,
   REQUEST_FORM_INTRO_MAX,
   REQUEST_FORM_TITLE_MAX,
+  ROLES,
   requestDescription,
   requestFormPath,
 } from '@robis/shared';
-import { and, asc, count, desc, eq, gt, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -146,9 +148,13 @@ async function liveForm(db: Database, token: string) {
   return row ?? null;
 }
 
+/** Roles that may file an issue, so a request is never shown as a guest's. */
+const FILING_ROLES = ROLES.filter((role) => can(role, 'issue:create'));
+
 /**
  * Who a request is filed as: whoever turned the form on, while they are
- * still a member, else the workspace's longest-standing owner.
+ * still a member who may file issues, else the workspace's longest-standing
+ * owner.
  */
 async function filerOf(tx: Tx, form: { workspaceId: string; createdBy: string | null }) {
   const asOwner = eq(workspaceMembers.role, 'OWNER');
@@ -162,7 +168,15 @@ async function filerOf(tx: Tx, form: { workspaceId: string; createdBy: string | 
     .where(
       and(
         eq(workspaceMembers.workspaceId, form.workspaceId),
-        form.createdBy ? or(eq(workspaceMembers.userId, form.createdBy), asOwner) : asOwner,
+        form.createdBy
+          ? or(
+              and(
+                eq(workspaceMembers.userId, form.createdBy),
+                inArray(workspaceMembers.role, FILING_ROLES),
+              ),
+              asOwner,
+            )
+          : asOwner,
       ),
     )
     .orderBy(...creatorFirst, asc(workspaceMembers.createdAt))
@@ -231,6 +245,8 @@ export async function requestFormRoutes(app: FastifyInstance, opts: { db: Databa
     contracts['requestForms.get'],
     { preHandler: admin },
     async (request, { params: { projectId } }) => {
+      // The link is a secret: shown to people, never to an agent's token.
+      assertPerson(request);
       const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
       const row = await formRow(project.id);
       return { form: row ? shown(row) : null };
@@ -258,13 +274,10 @@ export async function requestFormRoutes(app: FastifyInstance, opts: { db: Databa
             createdBy: currentUser(request).id,
           })
           // On again: the address it had works again, and requests are
-          // filed as whoever first turned it on, or this admin if they left.
+          // filed as the admin who turned it on this time.
           .onConflictDoUpdate({
             target: requestForms.projectId,
-            set: {
-              enabled: true,
-              createdBy: sql`coalesce(${requestForms.createdBy}, excluded.created_by)`,
-            },
+            set: { enabled: true, createdBy: currentUser(request).id },
           })
           .returning();
         await audit(tx, request, project, { eventType: 'request_form.enabled' });

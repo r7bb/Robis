@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { auditEvents, issues, requestForms } from '@robis/database';
+import { auditEvents, issues, requestForms, workspaceMembers } from '@robis/database';
 import { REQUEST_FORM_FOOTER } from '@robis/shared';
 import { and, eq, isNotNull } from 'drizzle-orm';
 import {
@@ -224,6 +224,31 @@ describe('sending a request', () => {
     expect(inbox.json().items).toEqual([
       expect.objectContaining({ title: 'Export my invoices', fromRequestForm: true }),
     ]);
+  });
+
+  test('filed as the admin who last turned it on, or the owner once they may not file issues', async () => {
+    const { owner, workspace, base } = await board();
+    const admin = await createActor('Admin');
+    await addMember(owner, workspace.id, admin, 'ADMIN');
+    await enabled(owner, base);
+    expect((await change(owner, base, 'disable')).statusCode).toBe(200);
+    const form = await enabled(admin, base);
+
+    await send(tokenOf(form), { title: 'First', website: '', startedAt: longAgo() });
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(workspaceMembers)
+      .set({ role: 'GUEST' })
+      .where(
+        and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, admin.id)),
+      );
+    await send(tokenOf(form), { title: 'Second', website: '', startedAt: longAgo() });
+
+    const filed = await fromForm();
+    expect(Object.fromEntries(filed.map((issue) => [issue.title, issue.createdBy]))).toEqual({
+      First: admin.id,
+      Second: owner.id,
+    });
   });
 
   test('the hidden field filled, or sent too soon, is answered the same and nothing is kept', async () => {
