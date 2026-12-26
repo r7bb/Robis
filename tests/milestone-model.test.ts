@@ -142,7 +142,7 @@ describe('the contracts', () => {
   test('a name is trimmed, kept to its length, and never blank or only hidden marks', () => {
     expect(create.parse({ name: '  Beta ' })).toEqual({ name: 'Beta' });
     expect(create.safeParse({ name: '   ' }).success).toBe(false);
-    expect(create.safeParse({ name: '​​' }).success).toBe(false);
+    expect(create.safeParse({ name: '\u200B\u200B' }).success).toBe(false);
     expect(create.safeParse({ name: 'x'.repeat(MILESTONE_NAME_MAX + 1) }).success).toBe(false);
     expect(create.safeParse({ name: 'x'.repeat(MILESTONE_NAME_MAX) }).success).toBe(true);
   });
