@@ -309,3 +309,22 @@ describe('the glance above the list', () => {
     expect(priorityGlance([], TODAY)).toBe(null);
   });
 });
+
+describe('why an entry is in Priority, in Spanish', () => {
+  test('reads in Spanish, others waiting and the issue’s priority included', () => {
+    const item = {
+      id: 'a',
+      kind: 'issue_due',
+      readAt: null,
+      createdAt: '2026-12-20T09:00:00Z',
+      payload: { dueOn: '2026-12-23' },
+      issue: { open: true, blocking: 2, priority: 'URGENT' },
+    };
+    expect(whyPriority(item, '2026-12-23', Date.parse('2026-12-23T09:00:00Z'), 'es')?.label).toBe(
+      'Vence hoy, frena 2 tareas, urgente',
+    );
+    expect(whyPriority(item, '2026-12-23', Date.parse('2026-12-23T09:00:00Z'))?.label).toBe(
+      'Due today, holding up 2 issues, urgent',
+    );
+  });
+});

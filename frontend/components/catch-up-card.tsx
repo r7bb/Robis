@@ -2,6 +2,7 @@
 
 import type { NotificationItem } from '../lib/api.ts';
 import { type CatchUpCard, cardPlace } from '../lib/catch-up-deck.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { whyPriority } from '../lib/priority-inbox.ts';
 import { ago, formatExact } from '../lib/time.ts';
 import { bodyFor, headlineFor } from './inbox-entry.tsx';
@@ -46,8 +47,9 @@ export function CatchUpCardFace({
   today: string;
   now: number;
 }) {
+  const { locale } = useT();
   const { item, more } = card;
-  const why = whyPriority(item, today, now);
+  const why = whyPriority(item, today, now, locale);
   const body = bodyFor(item, why !== null);
   const place = cardPlace(item);
   // A place named as the words already say it would only be said twice.

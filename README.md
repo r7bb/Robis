@@ -270,8 +270,8 @@ no write lost and nothing done twice.
 
 - **The Inbox follows the chosen language.** With Spanish chosen, the
   Inbox’s tabs (Priority, Other, Later), its empty states, the line saying
-  what comes first, Mark all read, Undo and the keys under the list now read
-  in Spanish.
+  what comes first, why each entry is in Priority, Mark all read, Undo and
+  the keys under the list now read in Spanish.
 - **No invite code? Ask for one.** While Robis is invite only, the sign-up
   page lets someone without a code ask for one, with their address and a
   line about themselves. The people who run the server see the requests on

@@ -123,34 +123,34 @@ function heldUp(item: Rankable): number {
 }
 
 const ISSUE_DUE_SAYS = {
-  past: ['overdue', 'Overdue'],
-  today: ['due_today', 'Due today'],
-  tomorrow: ['due_tomorrow', 'Due tomorrow'],
-  later: ['due_soon', 'Due soon'],
-} as const satisfies Record<string, readonly [PriorityReason, string]>;
+  past: ['overdue', 'why.overdue'],
+  today: ['due_today', 'why.dueToday'],
+  tomorrow: ['due_tomorrow', 'why.dueTomorrow'],
+  later: ['due_soon', 'why.dueSoon'],
+} as const satisfies Record<string, readonly [PriorityReason, MessageKey]>;
 
 const RELEASE_DUE_SAYS = {
-  past: ['overdue', 'Release overdue'],
-  today: ['due_today', 'Release due today'],
-  tomorrow: ['due_tomorrow', 'Release due tomorrow'],
-  later: ['due_soon', 'Release due soon'],
-} as const satisfies Record<string, readonly [PriorityReason, string]>;
+  past: ['overdue', 'why.releaseOverdue'],
+  today: ['due_today', 'why.releaseDueToday'],
+  tomorrow: ['due_tomorrow', 'why.releaseDueTomorrow'],
+  later: ['due_soon', 'why.releaseDueSoon'],
+} as const satisfies Record<string, readonly [PriorityReason, MessageKey]>;
 
 const CYCLE_ENDS_SAYS = {
-  today: ['due_today', 'Cycle ends today'],
-  tomorrow: ['due_tomorrow', 'Cycle ends tomorrow'],
-  later: ['due_soon', 'Cycle ends soon'],
-} as const satisfies Record<string, readonly [PriorityReason, string]>;
+  today: ['due_today', 'why.cycleToday'],
+  tomorrow: ['due_tomorrow', 'why.cycleTomorrow'],
+  later: ['due_soon', 'why.cycleSoon'],
+} as const satisfies Record<string, readonly [PriorityReason, MessageKey]>;
 
 /** An ask with a day: loud once that day has come, otherwise asked of you. */
 const ASK_DUE_SAYS = {
-  past: ['overdue', 'Ask overdue'],
-  today: ['due_today', 'Asked of you, due today'],
-} as const satisfies Record<string, readonly [PriorityReason, string]>;
+  past: ['overdue', 'why.askOverdue'],
+  today: ['due_today', 'why.askDueToday'],
+} as const satisfies Record<string, readonly [PriorityReason, MessageKey]>;
 
-const MEETING_SAYS: Record<string, string> = {
-  moved: 'Meeting moved',
-  canceled: 'Meeting called off',
+const MEETING_SAYS: Record<string, MessageKey> = {
+  moved: 'why.meetingMoved',
+  canceled: 'why.meetingCanceled',
 };
 
 /** The reasons that need someone today, worded loud. */
@@ -163,14 +163,14 @@ const NOW: ReadonlySet<PriorityReason> = new Set(['starting', 'due_today', 'bloc
 function meetingSoonReason(
   payload: Rankable['payload'],
   now: number,
-): readonly [PriorityReason, string] | null {
+): readonly [PriorityReason, MessageKey] | null {
   // Called off or moved since: nobody should head there now.
   if (payload.overtaken) return null;
   const start = Date.parse(payload.startsAt ?? '');
   if (Number.isNaN(start)) return null;
   const end = Date.parse(payload.endsAt ?? '');
   if (!Number.isNaN(end) && now >= end) return null;
-  return ['starting', now < start ? 'Starting soon' : 'On now'];
+  return ['starting', now < start ? 'why.startingSoon' : 'why.onNow'];
 }
 
 const toneOf = (reason: PriorityReason): PriorityTone => {
@@ -178,15 +178,12 @@ const toneOf = (reason: PriorityReason): PriorityTone => {
   return NOW.has(reason) ? 'now' : 'calm';
 };
 
-/** "1 issue" or "3 issues". */
-const issues = (count: number) => (count === 1 ? '1 issue' : `${count} issues`);
-
 /** The kind's own reason, before what its issue adds; null when it has none now. */
 function baseReason(
   item: Rankable,
   today: string,
   now: number,
-): readonly [PriorityReason, string] | null {
+): readonly [PriorityReason, MessageKey] | null {
   switch (item.kind) {
     case 'meeting_soon':
       return meetingSoonReason(item.payload, now);
@@ -200,65 +197,72 @@ function baseReason(
       return when === 'past' ? null : CYCLE_ENDS_SAYS[when];
     }
     case 'mention':
-      return ['mentioned', 'Mentioned you'];
+      return ['mentioned', 'why.mentioned'];
     case 'ask': {
       const when = item.payload.dueOn ? relativeDay(item.payload.dueOn, today) : 'later';
-      return when === 'past' || when === 'today' ? ASK_DUE_SAYS[when] : ['asked', 'Asked you'];
+      return when === 'past' || when === 'today' ? ASK_DUE_SAYS[when] : ['asked', 'why.asked'];
     }
     case 'assignment':
-      return ['assigned', 'Assigned to you'];
+      return ['assigned', 'why.assigned'];
     case 'issue_unblocked':
-      return ['ready', 'Ready to start'];
+      return ['ready', 'why.ready'];
     case 'triage_arrival':
       // Your week on a board's triage rota: the issue waits for you to decide.
-      return ['your_call', 'Waits for your call'];
+      return ['your_call', 'why.yourCall'];
     case 'proposal':
       // An agent's change waits for you to approve or decline it.
-      return ['your_call', 'Waits for your yes'];
+      return ['your_call', 'why.yourYes'];
     case 'update_draft':
       // Nothing is posted until you post it.
-      return ['your_call', 'Waits for you to post'];
+      return ['your_call', 'why.toPost'];
     case 'invitation':
-      return ['invited', 'Invited you'];
+      return ['invited', 'why.invited'];
     case 'meeting':
-      return ['meeting', MEETING_SAYS[item.payload.change ?? ''] ?? 'Meeting changed'];
+      return ['meeting', MEETING_SAYS[item.payload.change ?? ''] ?? 'why.meetingChanged'];
     case 'reminder':
     case 'no_answer':
-      return ['reminder', 'You asked to be reminded'];
+      return ['reminder', 'why.reminder'];
     default:
       return null;
   }
 }
 
 /** Urgent or high issues say so; others say nothing. */
-const PRIORITY_WORDS: Record<string, string> = { URGENT: 'urgent', HIGH: 'high priority' };
+const PRIORITY_WORDS: Record<string, MessageKey> = {
+  URGENT: 'why.urgent',
+  HIGH: 'why.highPriority',
+};
 
 /**
  * Why `item` is in Priority on `today` (YYYY-MM-DD, the reader's own day)
  * at `now`, or null when it is not: a quieter kind, a cycle already over,
  * a meeting already ended, or an issue of yours that is done or called
- * off since.
+ * off since. Worded in `locale`.
  */
 export function whyPriority(
   item: Rankable,
   today: string,
   now: number = Date.now(),
+  locale: Locale = 'en',
 ): PriorityWhy | null {
   if (!PRIORITY_KINDS.has(item.kind)) return null;
   const issue = item.issue ?? null;
   if (issue && !issue.open && SETTLED_WITH_ISSUE.has(item.kind)) return null;
   const base = baseReason(item, today, now);
   if (!base) return null;
-  const [own, ownLabel] = base;
+  const [own, ownKey] = base;
+  const ownLabel = translate(locale, ownKey);
   const blocking = heldUp(item);
   // Others waiting on your issue outrank anything calmer the entry says.
   const holdsUp = blocking > 0 && rankOf('blocking') < rankOf(own);
   const reason = holdsUp ? 'blocking' : own;
-  const words = [holdsUp ? `Holding up ${issues(blocking)}` : ownLabel];
-  if (holdsUp) words.push(ownLabel.toLowerCase());
-  else if (blocking > 0) words.push(`holding up ${issues(blocking)}`);
+  const words = [holdsUp ? translatePlural(locale, 'why.holdingUp', blocking) : ownLabel];
+  if (holdsUp) words.push(ownLabel.toLocaleLowerCase(locale));
+  else if (blocking > 0) {
+    words.push(translatePlural(locale, 'why.holdingUp', blocking).toLocaleLowerCase(locale));
+  }
   const said = issue ? PRIORITY_WORDS[issue.priority] : undefined;
-  if (said) words.push(said);
+  if (said) words.push(translate(locale, said));
   return { reason, label: words.join(', '), tone: toneOf(reason) };
 }
 
@@ -342,7 +346,8 @@ export function priorityGlance(
 function glanceCounts(items: readonly Rankable[], today: string, now: number) {
   const counts = { on: 0, soon: 0, overdue: 0, due_today: 0, blocking: 0 };
   for (const item of items) {
-    const why = whyPriority(item, today, now);
+    // English on purpose: the label is compared, not shown.
+    const why = whyPriority(item, today, now, 'en');
     if (!why) continue;
     if (why.reason === 'starting') counts[why.label === 'On now' ? 'on' : 'soon']++;
     else if (why.reason in counts) counts[why.reason as keyof typeof counts]++;

@@ -208,7 +208,7 @@ export function InboxList({
                 key={lead.id}
                 item={lead}
                 more={rest.length}
-                why={tab === 'priority' ? whyPriority(lead, today) : null}
+                why={tab === 'priority' ? whyPriority(lead, today, now, locale) : null}
                 replyTarget={replyTargetFor(lead, roles)}
                 onOpen={() => {
                   readAll([lead, ...rest]);
