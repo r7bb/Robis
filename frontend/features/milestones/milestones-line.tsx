@@ -183,6 +183,14 @@ function MilestoneRow({
   onRemoved: () => void;
 }) {
   const [editing, setEditing] = useState(false);
+  // Closing the form puts the keyboard back on the Edit button it came from.
+  const editButton = useRef<HTMLButtonElement>(null);
+  const backToEdit = useRef(false);
+  useEffect(() => {
+    if (editing || !backToEdit.current) return;
+    backToEdit.current = false;
+    editButton.current?.focus();
+  }, [editing]);
   const queryClient = useQueryClient();
   const { t } = useT();
   const key = milestonesKey(workspaceId, projectId);
@@ -220,7 +228,10 @@ function MilestoneRow({
           workspaceId={workspaceId}
           projectId={projectId}
           milestone={milestone}
-          onDone={() => setEditing(false)}
+          onDone={() => {
+            backToEdit.current = true;
+            setEditing(false);
+          }}
         />
       </li>
     );
@@ -256,6 +267,7 @@ function MilestoneRow({
               <span aria-hidden="true">↓</span>
             </button>
             <button
+              ref={editButton}
               type="button"
               aria-label={t('milestone.editLabel', { name: milestone.name })}
               onClick={() => setEditing(true)}
