@@ -24,6 +24,7 @@ import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import './home.css';
 import { forgetThisDevice } from '../../features/account/push-device.tsx';
 import { SandboxBanner } from '../../features/sandbox/sandbox-banner.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 
@@ -43,6 +44,7 @@ const NONE: WorkspaceSummary[] = [];
  */
 export default function WorkspacesPage() {
   const router = useRouter();
+  const { t } = useT();
   usePageTitle('Workspaces');
   const [section, setSection] = useHomeSection();
   const [editing, setEditing] = useState(false);
@@ -159,14 +161,14 @@ export default function WorkspacesPage() {
               href="/account"
               className="whitespace-nowrap text-sm text-muted hover:text-content"
             >
-              Account
+              {t('home.account')}
             </Link>
             <button
               type="button"
               onClick={() => signOut.mutate()}
               className="whitespace-nowrap text-sm text-muted hover:text-content"
             >
-              Sign out
+              {t('home.signOut')}
             </button>
           </>
         }

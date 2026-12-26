@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Due days and statuses follow the chosen language everywhere.** With
+  Spanish chosen, “Due in 2 days”, “Overdue by 3 days” and the status beside
+  an issue, such as “In progress”, read in Spanish on Home, on board cards
+  and everywhere else they show. So do Edit home, Account and Sign out.
 - **The site glides as it scrolls, and the questions come sooner.** On the
   public pages a turn of the wheel or a trackpad swipe now eases the page
   along instead of stepping it, and the opening on the home page takes about
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   Try it page was the one way in left on a dark page of its own. It now sits
   in the same frame as signing in and signing up, and the intro’s top bar
   shows the same logo as the rest of the site.
-- **The public pages are one website: one header and footer that stay put.**
-  Moving between Home, How it works, What’s new, Download, Status, Privacy
-  and Terms now changes only the middle of the page. The header stays where
-  it is with the new page lit, and the footer links every page.
 
 <!-- latest:end -->
 

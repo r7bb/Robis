@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Due days and statuses follow the chosen language everywhere**
+  (2026-12-26). With Spanish chosen, “Due in 2 days”, “Overdue by 3 days”
+  and the status beside an issue, such as “In progress”, read in Spanish on
+  Home, on board cards and everywhere else they show. So do Edit home,
+  Account and Sign out.
 - **The site glides as it scrolls, and the questions come sooner**
   (2026-12-26). On the public pages a turn of the wheel or a trackpad swipe
   now eases the page along instead of stepping it, and the opening on the

@@ -1,5 +1,6 @@
 import { isClosed } from '@robis/shared';
-import { dateFormat } from './i18n/format.ts';
+import { dateFormat, formatLocale } from './i18n/format.ts';
+import { translate, translatePlural } from './i18n/translate.ts';
 
 /**
  * How a due day reads (C1): relative while it is near, a date once it is
@@ -33,23 +34,25 @@ function shortDate(day: string): string {
 
 /**
  * The words for a due day, and how loudly to show them. Work that is done
- * or cancelled is never overdue: its date is shown, quietly.
+ * or cancelled is never overdue: its date is shown, quietly. In the chosen
+ * language, like the date itself.
  */
 export function describeDue(
   dueOn: string,
   today: string,
   finished = false,
 ): { text: string; tone: DueTone } {
-  if (finished) return { text: `Due ${shortDate(dueOn)}`, tone: 'done' };
+  const locale = formatLocale();
+  const on = () => translate(locale, 'due.on', { date: shortDate(dueOn) });
+  if (finished) return { text: on(), tone: 'done' };
   const days = daysBetween(today, dueOn);
-  if (days < 0) {
-    const late = -days;
-    return { text: `Overdue by ${late} ${late === 1 ? 'day' : 'days'}`, tone: 'overdue' };
+  if (days < 0) return { text: translatePlural(locale, 'due.overdue', -days), tone: 'overdue' };
+  if (days === 0) return { text: translate(locale, 'due.today'), tone: 'soon' };
+  if (days === 1) return { text: translate(locale, 'due.tomorrow'), tone: 'soon' };
+  if (days <= SOON_DAYS) {
+    return { text: translate(locale, 'due.inDays', { count: days }), tone: 'soon' };
   }
-  if (days === 0) return { text: 'Due today', tone: 'soon' };
-  if (days === 1) return { text: 'Due tomorrow', tone: 'soon' };
-  if (days <= SOON_DAYS) return { text: `Due in ${days} days`, tone: 'soon' };
-  return { text: `Due ${shortDate(dueOn)}`, tone: 'later' };
+  return { text: on(), tone: 'later' };
 }
 
 /** `day` moved on by `days`, both `YYYY-MM-DD`. */

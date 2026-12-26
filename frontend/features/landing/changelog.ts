@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Product',
+    title: 'Due days and statuses follow the chosen language everywhere',
+    brief:
+      'With Spanish chosen, “Due in 2 days”, “Overdue by 3 days” and the status beside an issue, such as “In progress”, read in Spanish on Home, on board cards and everywhere else they show. So do Edit home, Account and Sign out.',
+    summary:
+      'Checked live in a sandbox with Spanish chosen, Home was in Spanish apart from a few words: each issue’s due day, its status, and the Edit home, Account and Sign out buttons. The due day and the status come from two shared pieces, so translating them there changes every screen that shows them, Home, the board, the table and the rest: “Vence en 2 días”, “Con 3 días de retraso”, “Vence mañana”, “En curso”. English reads exactly as before.',
+    checked:
+      'A new test reads each kind of due day in Spanish and then in English again. The message tests and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Site',
     title: 'The site glides as it scrolls, and the questions come sooner',
     brief:

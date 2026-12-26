@@ -126,6 +126,7 @@ export function EditHomeButton({
   onClick: () => void;
   ref?: Ref<HTMLButtonElement>;
 }) {
+  const { t } = useT();
   return (
     <button
       ref={ref}
@@ -134,7 +135,7 @@ export function EditHomeButton({
       className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface/60 px-4 text-sm font-medium text-muted transition-colors hover:border-accent-soft hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-0 sm:py-1.5"
     >
       <SlidersHorizontalIcon aria-hidden="true" className="h-4 w-4" />
-      Edit home
+      {t('editor.title')}
     </button>
   );
 }

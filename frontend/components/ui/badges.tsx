@@ -1,6 +1,7 @@
 import type { IssuePriority, IssueStatus, ProjectHealthState } from '@robis/shared';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { labelTitle } from '../../lib/label-title.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { STATUS_NAMES, statusLabel as statusIn } from '../../lib/status-names.ts';
 
 /**
  * Colour that carries information.
@@ -62,11 +63,12 @@ export function PriorityBadge({ priority }: { priority: IssuePriority }) {
 
 export function StatusBadge({ status }: { status: IssueStatus }) {
   const style = STATUS_STYLES[status];
+  const { locale } = useT();
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium">
       <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-      <span className={style.text}>{STATUS_NAMES[status]}</span>
+      <span className={style.text}>{statusIn(status, locale)}</span>
     </span>
   );
 }
