@@ -1,6 +1,5 @@
 'use client';
 
-import { GeistSans } from 'geist/font/sans';
 import { CutTheWire } from '../../features/how-it-works/cut-the-wire.tsx';
 import {
   BuiltWith,
@@ -15,15 +14,14 @@ import { OnTheBoard, Opening } from '../../features/how-it-works/opening.tsx';
 import { Everything } from '../../features/landing/everything.tsx';
 import { Faq } from '../../features/landing/faq.tsx';
 import { ENGINEERING_FAQ } from '../../features/landing/faq-copy.ts';
-import { SiteFooter } from '../../features/landing/footer.tsx';
 import {
   LazyCatchTheDuplicate,
   LazyMakeARule,
   LazyPlanAProject,
   WhenNear,
 } from '../../features/landing/lazy.tsx';
-import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { Closing } from '../../features/landing/sections.tsx';
+import { useSiteFrame } from '../../features/landing/site-frame.tsx';
 import { useUnderHeader } from '../../features/landing/use-scroll.ts';
 
 /**
@@ -61,11 +59,11 @@ export default function HowItWorks() {
   // The header turns dark while a dark section is behind it, as on the landing.
   const [wireRef, underWire] = useUnderHeader<HTMLElement>();
   const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
+  useSiteFrame({ dark: underWire || underClosing });
 
   return (
-    <div data-paper="" className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
+    <>
       <div aria-hidden="true" data-hiw-progress="" />
-      <PublicHeader current="/how-it-works" dark={underWire || underClosing} />
 
       <main>
         <Opening />
@@ -131,8 +129,6 @@ export default function HowItWorks() {
           <Closing href="/start" label="Get started" sectionRef={closingRef} />
         </div>
       </main>
-
-      <SiteFooter />
-    </div>
+    </>
   );
 }

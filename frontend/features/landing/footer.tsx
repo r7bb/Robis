@@ -3,9 +3,9 @@ import { Logo } from '../../components/brand/logo.tsx';
 import { REPO } from './repo.ts';
 
 /**
- * A grouped footer, shared by the public pages.
+ * A grouped footer, drawn once for the whole public site (`site-frame.tsx`).
  *
- * Both pages previously ended in a single thin row of three links, which
+ * The pages once ended in a single thin row of three links, which
  * is where a site stops rather than where it ends. Grouping gives the
  * reader somewhere to go after the last section, and gives the honest
  * caveats a permanent home rather than burying them mid-page.
@@ -25,6 +25,7 @@ const GROUPS: { title: string; links: Entry[] }[] = [
       { label: 'How it works', href: '/how-it-works' },
       { label: 'What’s new', href: '/whats-new' },
       { label: 'Download the app', href: '/download' },
+      { label: 'Try it without an account', href: '/try' },
       { label: 'Status', href: '/status' },
       { label: 'Sign in', href: '/login' },
     ],
@@ -111,6 +112,14 @@ export function SiteFooter() {
           push. Nothing here is a security or compliance claim. Logos belong to their respective
           owners and are shown to say what Robis is built with.
         </p>
+        <nav aria-label="Legal" className="mt-2 flex gap-6">
+          <Link href="/privacy" className={LINK}>
+            Privacy notice
+          </Link>
+          <Link href="/terms" className={LINK}>
+            Terms
+          </Link>
+        </nav>
       </div>
     </footer>
   );

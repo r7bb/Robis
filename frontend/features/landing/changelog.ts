@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Site',
+    title: 'The public pages are one website: one header and footer that stay put',
+    brief:
+      'Moving between Home, How it works, What’s new, Download, Status, Privacy and Terms now changes only the middle of the page. The header stays where it is with the new page lit, and the footer links every page.',
+    summary:
+      'Each public page used to draw its own header and footer, so every move between them rebuilt the whole screen and the site felt like separate pages. Now the header and footer are drawn once around all of them. Going from one page to another, the header stays still, lights the link for the page you are on and still turns dark over a dark section; only the page’s own content fades in. The footer now also links Try it without an account, the privacy notice and the terms, so no page is a dead end.',
+    checked:
+      'New tests check which paths share the frame, that the link for the open page is lit, and that no page draws a second header or footer. The landing tests, lint, typecheck, knip and the tests that need no database pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Product',
     title: 'How long until a meeting or a poll closes follows the chosen language',
     brief:

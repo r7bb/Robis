@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The public pages are one website: one header and footer that stay put.**
+  Moving between Home, How it works, What’s new, Download, Status, Privacy
+  and Terms now changes only the middle of the page. The header stays where
+  it is with the new page lit, and the footer links every page.
 - **How long until a meeting or a poll closes follows the chosen language.**
   The countdowns on the meetings list and on a poll in a room, such as “in 2
   hours” or “tomorrow”, now read in Spanish when Spanish is chosen.
@@ -275,9 +279,6 @@ no write lost and nothing done twice.
   with.** On the home page, the dark part with the questions now plays like
   a short clip as it arrives, with less scrolling, and the questions light
   up, lean toward the mouse and can be dragged around.
-- **Just now follows the chosen language.** The short time beside messages,
-  comments and inbox entries said “just now” in English even with Spanish
-  chosen. It now says “ahora mismo”.
 
 <!-- latest:end -->
 

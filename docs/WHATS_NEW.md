@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The public pages are one website: one header and footer that stay put**
+  (2026-12-26). Moving between Home, How it works, What’s new, Download,
+  Status, Privacy and Terms now changes only the middle of the page. The
+  header stays where it is with the new page lit, and the footer links every
+  page.
 - **How long until a meeting or a poll closes follows the chosen language**
   (2026-12-26). The countdowns on the meetings list and on a poll in a room,
   such as “in 2 hours” or “tomorrow”, now read in Spanish when Spanish is

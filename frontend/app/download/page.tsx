@@ -1,11 +1,8 @@
-import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { HomeScreen } from '../../features/download/home-screen.tsx';
 import { EveryDevice, InstallPanel } from '../../features/download/install-panel.tsx';
 import { CHAPTER_BG, CHAPTER_FRAME } from '../../features/landing/chapter-frame.ts';
-import { SiteFooter } from '../../features/landing/footer.tsx';
-import { PublicHeader } from '../../features/landing/public-header.tsx';
 import '../../features/download/download.css';
 import { canonical } from '../../lib/seo.ts';
 
@@ -27,8 +24,7 @@ export const metadata: Metadata = {
  */
 export default function DownloadPage() {
   return (
-    <div data-paper="" className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
-      <PublicHeader current="/download" />
+    <>
       <main className={`relative overflow-hidden ${CHAPTER_BG}`}>
         <div aria-hidden="true" data-download-rings="" />
         <div
@@ -61,7 +57,6 @@ export default function DownloadPage() {
           <EveryDevice />
         </div>
       </main>
-      <SiteFooter />
-    </div>
+    </>
   );
 }

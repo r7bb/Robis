@@ -2,19 +2,16 @@
 
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
-import { GeistSans } from 'geist/font/sans';
-import type { CSSProperties } from 'react';
 import { call } from '../../lib/api.ts';
 import { Answers } from './answers.tsx';
 import { Faq } from './faq.tsx';
 import { FAQ } from './faq-copy.ts';
 import { Features } from './features.tsx';
-import { SiteFooter } from './footer.tsx';
 import { Hero } from './hero.tsx';
 import { useMotionPaused } from './landing-motion.ts';
-import { PublicHeader } from './public-header.tsx';
 import { Pulled } from './pulled.tsx';
 import { Closing } from './sections.tsx';
+import { useSiteFrame } from './site-frame.tsx';
 import { ThreeSteps } from './three-steps.tsx';
 import { useOnScreen, useUnderHeader } from './use-scroll.ts';
 
@@ -72,53 +69,41 @@ export function LandingPage() {
   const href = signedIn ? '/workspaces' : '/start';
   const label = signedIn ? 'Open your workspaces' : 'Get started';
 
+  // The site's shared header (`site-frame.tsx`) is told what this page
+  // knows, and the frame carries the page's marks, which the styles read:
+  // the name showing, the opening's endless drifts resting once it is
+  // scrolled past, and motion paused.
+  useSiteFrame(
+    { cta: { href, label }, ctaHidden, dark: underDusk || underPulled || underClosing },
+    {
+      'data-name-showing': nameShown ? '' : undefined,
+      'data-opening-gone': !inOpening && !nameShown ? '' : undefined,
+      'data-motion-paused': motionPaused ? '' : undefined,
+    },
+  );
+
   return (
-    // Geist on the public pages only. The signed-in app keeps the system
-    // font it was designed in.
-    <div
-      data-paper=""
-      data-landing=""
-      data-name-showing={nameShown ? '' : undefined}
-      // The opening's endless drifts rest once it is scrolled past.
-      data-opening-gone={!inOpening && !nameShown ? '' : undefined}
-      data-motion-paused={motionPaused ? '' : undefined}
-      // The header's logo takes its cue from the opening's timeline.
-      style={{ timelineScope: '--opening, --pulled' } as CSSProperties}
-      className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}
-    >
-      <PublicHeader
-        cta={{ href, label }}
-        ctaHidden={ctaHidden}
-        current="/"
-        overlay
-        dark={underDusk || underPulled || underClosing}
-        pauseMotion
+    <main>
+      <Hero
+        href={href}
+        label={label}
+        tryIt={!signedIn}
+        ctaRef={heroCtaRef}
+        openingRef={openingRef}
+        duskRef={duskRef}
+        nameRef={nameRef}
       />
-
-      <main>
-        <Hero
-          href={href}
-          label={label}
-          tryIt={!signedIn}
-          ctaRef={heroCtaRef}
-          openingRef={openingRef}
-          duskRef={duskRef}
-          nameRef={nameRef}
-        />
-        <Pulled stageRef={pulledRef} />
-        <Answers />
-        <Features />
-        <ThreeSteps />
-        <Faq
-          questions={FAQ}
-          id="questions"
-          title="Questions"
-          aside="Short answers, including the ones that are no."
-        />
-        <Closing href={href} label={label} sectionRef={closingRef} ctaRef={closingCtaRef} />
-      </main>
-
-      <SiteFooter />
-    </div>
+      <Pulled stageRef={pulledRef} />
+      <Answers />
+      <Features />
+      <ThreeSteps />
+      <Faq
+        questions={FAQ}
+        id="questions"
+        title="Questions"
+        aside="Short answers, including the ones that are no."
+      />
+      <Closing href={href} label={label} sectionRef={closingRef} ctaRef={closingCtaRef} />
+    </main>
   );
 }

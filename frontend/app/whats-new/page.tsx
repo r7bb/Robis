@@ -1,7 +1,4 @@
-import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
-import { SiteFooter } from '../../features/landing/footer.tsx';
-import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { WhatsNew } from '../../features/landing/whats-new.tsx';
 import { canonical } from '../../lib/seo.ts';
 import { WHATS_NEW_TITLE } from '../../lib/tab-title.ts';
@@ -25,14 +22,10 @@ export const metadata: Metadata = {
  */
 export default function WhatsNewPage() {
   return (
-    <div data-paper="" className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
-      <PublicHeader current="/whats-new" />
-
+    <>
       <main>
         <WhatsNew />
       </main>
-
-      <SiteFooter />
-    </div>
+    </>
   );
 }

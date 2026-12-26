@@ -140,7 +140,7 @@ describe('what the choice holds', () => {
   test('the page marks itself paused from the same choice', () => {
     const page = readFileSync(join(FRONTEND, 'features/landing/landing-page.tsx'), 'utf8');
     expect(page).toContain('useMotionPaused()');
-    expect(page).toContain('data-motion-paused=');
+    expect(page).toContain("'data-motion-paused':");
   });
 
   test('the control is a named toggle with room for a finger, gone under reduced motion', () => {

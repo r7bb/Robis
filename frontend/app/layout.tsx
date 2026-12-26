@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { ServiceWorker } from '../components/service-worker.tsx';
 import { UpdateReady } from '../components/update-ready.tsx';
+import { SiteFrame } from '../features/landing/site-frame.tsx';
 import { SITE_DESCRIPTION, SITE_NAME, searchVerification } from '../lib/seo.ts';
 import { siteOrigin } from '../lib/site-origin.ts';
 import { Providers } from './providers.tsx';
@@ -68,7 +69,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
        */}
       <body suppressHydrationWarning>
         <ServiceWorker />
-        <Providers>{children}</Providers>
+        <Providers>
+          {/* The public site's one header and footer, kept across its pages. */}
+          <SiteFrame>{children}</SiteFrame>
+        </Providers>
         <UpdateReady />
       </body>
     </html>

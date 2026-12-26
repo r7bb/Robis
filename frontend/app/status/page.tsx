@@ -1,8 +1,5 @@
-import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
 import { CHAPTER_BG, CHAPTER_FRAME } from '../../features/landing/chapter-frame.ts';
-import { SiteFooter } from '../../features/landing/footer.tsx';
-import { PublicHeader } from '../../features/landing/public-header.tsx';
 import { StatusBoard } from '../../features/status/status-board.tsx';
 import '../../features/status/status.css';
 import { canonical } from '../../lib/seo.ts';
@@ -24,8 +21,7 @@ export const metadata: Metadata = {
  */
 export default function StatusPage() {
   return (
-    <div data-paper="" className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}>
-      <PublicHeader />
+    <>
       <main className={`relative ${CHAPTER_BG}`}>
         <div aria-hidden="true" data-status-graticule="" />
         <div
@@ -46,7 +42,6 @@ export default function StatusPage() {
           </div>
         </div>
       </main>
-      <SiteFooter />
-    </div>
+    </>
   );
 }
