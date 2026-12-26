@@ -93,7 +93,13 @@ export const ACCOUNT_SECTIONS: readonly AccountSection[] = ACCOUNT_GROUPS.flatMa
  * The few a visitor's sandbox has on its account page; the rest need an
  * account of its own, so the palette does not offer them there.
  */
-const SANDBOX_IDS: ReadonlySet<string> = new Set(['picture', 'local-time', 'language', 'time-off']);
+const SANDBOX_IDS: ReadonlySet<string> = new Set([
+  'picture',
+  'local-time',
+  'language',
+  'phone-tabs',
+  'time-off',
+]);
 
 export const SANDBOX_ACCOUNT_SECTIONS: readonly AccountSection[] = ACCOUNT_SECTIONS.filter(
   (section) => SANDBOX_IDS.has(section.id),

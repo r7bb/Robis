@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Trying Robis on a phone, the tabs can be put in your order.** The order
+  of the five tabs along the foot of a phone is set under Account, Phone
+  tabs. Someone trying Robis for a day could not see it, though it is kept
+  on the phone, not the account. It is now offered there too.
 - **The top of the Feed speaks Spanish.** For someone reading Robis in
   Spanish, the Feed’s heading, its Following, Everyone and Saved tabs, and
   the box for a new post (Photo, Poll, Story, Post) now follow the language
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   Spanish saw the sidebar in Spanish on a computer, but the five tabs along
   the bottom of a phone stayed in English. They now follow the language
   chosen, as the sidebar does.
-- **An unsaved description asks before it is left behind.** Changing an
-  issue’s description and then closing the tab, reloading or following a
-  link used to drop the change without a word. Robis now asks first, as it
-  already did for a plan not yet on the board.
 
 <!-- latest:end -->
 

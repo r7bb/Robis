@@ -111,6 +111,10 @@ function SandboxAccount({ user }: { user: Me['user'] }) {
       <Section title="Language" id="language">
         <LanguagePicker />
       </Section>
+      {/* Kept on the device, not the account, so a visitor on a phone can set it too. */}
+      <Section title="Phone tabs" id="phone-tabs">
+        <TabOrderSetting />
+      </Section>
       {/* Seen only in the sandbox's own workspace, so it is here to try. */}
       <Section title="Time off" id="time-off">
         <TimeOffSetting />

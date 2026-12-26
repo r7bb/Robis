@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Trying Robis on a phone, the tabs can be put in your order",
+    "brief": "The order of the five tabs along the foot of a phone is set under Account, Phone tabs. Someone trying Robis for a day could not see it, though it is kept on the phone, not the account. It is now offered there too.",
+    "slug": "trying-robis-on-a-phone-the-tabs-can-be-put-in-your-order"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "The top of the Feed speaks Spanish",
     "brief": "For someone reading Robis in Spanish, the Feed’s heading, its Following, Everyone and Saved tabs, and the box for a new post (Photo, Poll, Story, Post) now follow the language chosen. The posts themselves stay in the words their authors wrote.",
     "slug": "the-top-of-the-feed-speaks-spanish"
@@ -12,12 +19,5 @@
     "title": "The phone’s tab bar speaks Spanish too",
     "brief": "Someone reading Robis in Spanish saw the sidebar in Spanish on a computer, but the five tabs along the bottom of a phone stayed in English. They now follow the language chosen, as the sidebar does.",
     "slug": "the-phones-tab-bar-speaks-spanish-too"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "An unsaved description asks before it is left behind",
-    "brief": "Changing an issue’s description and then closing the tab, reloading or following a link used to drop the change without a word. Robis now asks first, as it already did for a plan not yet on the board.",
-    "slug": "an-unsaved-description-asks-before-it-is-left-behind"
   }
 ]

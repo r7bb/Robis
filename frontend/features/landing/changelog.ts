@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Trying Robis on a phone, the tabs can be put in your order',
+    brief:
+      'The order of the five tabs along the foot of a phone is set under Account, Phone tabs. Someone trying Robis for a day could not see it, though it is kept on the phone, not the account. It is now offered there too.',
+    summary:
+      'Account, Phone tabs puts the phone’s five tabs (Feed, Boards, Chat, Inbox and Search) in the order you like, which is also the order a swipe moves between screens. It is kept on the device, not the account, yet a visitor trying Robis for a day saw only a picture, local time, language and time off on their account page. Phone tabs is now among them, after Language, and the palette offers it to a visitor as well.',
+    checked:
+      'The test that keeps a visitor’s sections and their page in step passes with the new one. Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The top of the Feed speaks Spanish',
     brief:
       'For someone reading Robis in Spanish, the Feed’s heading, its Following, Everyone and Saved tabs, and the box for a new post (Photo, Poll, Story, Post) now follow the language chosen. The posts themselves stay in the words their authors wrote.',

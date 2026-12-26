@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Trying Robis on a phone, the tabs can be put in your order**
+  (2026-12-26). The order of the five tabs along the foot of a phone is set
+  under Account, Phone tabs. Someone trying Robis for a day could not see
+  it, though it is kept on the phone, not the account. It is now offered
+  there too.
 - **The top of the Feed speaks Spanish** (2026-12-26). For someone reading
   Robis in Spanish, the Feed’s heading, its Following, Everyone and Saved
   tabs, and the box for a new post (Photo, Poll, Story, Post) now follow the
