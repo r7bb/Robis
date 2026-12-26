@@ -460,4 +460,8 @@ export const es: Record<MessageKey, string> = {
   'note.soon.in.other': 'empieza en {count} minutos',
   'note.soon.on': 'está en curso',
   'note.soon.ended': 'ha terminado',
+  'inbox.loadFailed': 'No se pudo cargar tu bandeja.',
+  'inbox.tryAgain': 'Reintentar',
+  'inbox.loading': 'Cargando tu bandeja…',
+  'inbox.unread': 'sin leer',
 };

@@ -461,6 +461,10 @@ export const en = {
   'note.soon.in.other': 'starts in {count} minutes',
   'note.soon.on': 'is on now',
   'note.soon.ended': 'has ended',
+  'inbox.loadFailed': 'Your inbox could not be loaded.',
+  'inbox.tryAgain': 'Try again',
+  'inbox.loading': 'Loading your inbox…',
+  'inbox.unread': 'unread',
 };
 
 export type MessageKey = keyof typeof en;

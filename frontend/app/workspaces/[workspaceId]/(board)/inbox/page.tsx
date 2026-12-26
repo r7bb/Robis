@@ -5,12 +5,18 @@ import { CatchUpDeck } from '../../../../../components/catch-up-deck.tsx';
 import { CatchUpStart } from '../../../../../components/catch-up-start.tsx';
 import { InboxList } from '../../../../../components/inbox-list.tsx';
 import { catchUpCards } from '../../../../../lib/catch-up-deck.ts';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { useInboxView } from '../../../../../lib/use-inbox-view.ts';
 
-const HEADING = (
-  <h1 className="text-balance text-xl font-semibold tracking-tight text-content">Inbox</h1>
-);
+function Heading() {
+  const { t } = useT();
+  return (
+    <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
+      {t('nav.inbox')}
+    </h1>
+  );
+}
 
 /**
  * The inbox as a page: on a phone it is the screen the Inbox tab opens,
@@ -21,7 +27,8 @@ const HEADING = (
  * it one card at a time (components/catch-up-deck.tsx).
  */
 export default function InboxPage() {
-  usePageTitle('Inbox');
+  const { t } = useT();
+  usePageTitle(t('nav.inbox'));
   const view = useInboxView(true);
   const [catchingUp, setCatchingUp] = useState(false);
   const unreadCards = catchUpCards(
@@ -34,7 +41,7 @@ export default function InboxPage() {
         <InboxList
           view={view}
           layout="page"
-          heading={HEADING}
+          heading={<Heading />}
           above={
             unreadCards > 0 || catchingUp ? (
               <CatchUpStart count={unreadCards} onStart={() => setCatchingUp(true)} />
@@ -51,23 +58,26 @@ export default function InboxPage() {
 
 /** Before the list has come: a quiet line while it loads, or a way to ask again. */
 function InboxWaiting({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  const { t } = useT();
   return (
     <div className="px-4 sm:px-0">
-      <div className="flex min-h-11 items-center pb-3">{HEADING}</div>
+      <div className="flex min-h-11 items-center pb-3">
+        <Heading />
+      </div>
       {failed ? (
         <div role="alert" className="rounded-lg border border-line bg-raised px-4 py-6 text-center">
-          <p className="text-sm text-muted">Your inbox could not be loaded.</p>
+          <p className="text-sm text-muted">{t('inbox.loadFailed')}</p>
           <button
             type="button"
             onClick={onRetry}
             className="mt-3 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-accent-soft transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:min-h-0 md:py-1.5"
           >
-            Try again
+            {t('inbox.tryAgain')}
           </button>
         </div>
       ) : (
         <p role="status" className="py-6 text-center text-sm text-faint">
-          Loading your inbox…
+          {t('inbox.loading')}
         </p>
       )}
     </div>

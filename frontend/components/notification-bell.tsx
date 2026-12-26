@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { useUnreadInTitle } from '../lib/unread-title.ts';
 import { useBumpOnRise } from '../lib/use-bump-on-rise.ts';
 import { useInboxView } from '../lib/use-inbox-view.ts';
@@ -45,6 +46,7 @@ export function NotificationBell() {
     };
   }, [open]);
 
+  const { t } = useT();
   const { unread } = view;
   const anyUnread = (unread ?? 0) > 0;
   // A small bump when the count goes up, never on load and never as it falls.
@@ -65,7 +67,7 @@ export function NotificationBell() {
         className="inbox-bell relative rounded-md px-2 py-1 text-sm text-muted hover:text-content"
       >
         {/* Named by its own words, the count read as "N unread" (C9). */}
-        Inbox
+        {t('nav.inbox')}
         {anyUnread && (
           <span
             data-bump={bump.on || undefined}
@@ -73,7 +75,7 @@ export function NotificationBell() {
             className="ml-1.5 inline-block text-xs tabular-nums text-muted"
           >
             {unread}
-            <span className="sr-only"> unread</span>
+            <span className="sr-only"> {t('inbox.unread')}</span>
           </span>
         )}
       </button>
@@ -89,7 +91,7 @@ export function NotificationBell() {
           <InboxList
             view={view}
             layout="panel"
-            heading={<span className="text-sm font-medium text-content">Notifications</span>}
+            heading={<span className="text-sm font-medium text-content">{t('inbox.tabs')}</span>}
             onEntryOpen={() => setOpen(false)}
           />
         </div>
