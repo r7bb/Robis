@@ -99,6 +99,10 @@ export function MilestonesLine({
                   canDelete={canDelete}
                   showingOnly={showingOnly === milestone.id}
                   onToggle={() => toggle(milestone.id)}
+                  onRemoved={() => {
+                    // The board was showing only this one: show everything again.
+                    if (showingOnly === milestone.id) onShowOnly(undefined);
+                  }}
                 />
               ))}
             </ol>
@@ -162,6 +166,7 @@ function MilestoneRow({
   canDelete,
   showingOnly,
   onToggle,
+  onRemoved,
 }: {
   workspaceId: string;
   projectId: string;
@@ -175,6 +180,7 @@ function MilestoneRow({
   canDelete: boolean;
   showingOnly: boolean;
   onToggle: () => void;
+  onRemoved: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const queryClient = useQueryClient();
@@ -196,6 +202,7 @@ function MilestoneRow({
         params: { workspaceId, milestoneId: milestone.id },
       }),
     onSuccess: async () => {
+      onRemoved();
       await queryClient.invalidateQueries({ queryKey: key });
       // Its issues are in no milestone now.
       await queryClient.invalidateQueries({ queryKey: ['issues', workspaceId, projectId] });

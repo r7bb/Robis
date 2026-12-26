@@ -284,6 +284,9 @@ export async function milestoneRoutes(app: FastifyInstance, opts: { db: Database
         throw ApiError.forbidden();
       }
       await db.transaction(async (tx) => {
+        // Taken in the same order as adding and reordering, so a reorder
+        // never runs half against a milestone being deleted.
+        await holdLock(tx, lockKey(row.projectId));
         // Its issues stay on the board, in no milestone (the reference clears).
         const [gone] = await tx
           .delete(milestones)

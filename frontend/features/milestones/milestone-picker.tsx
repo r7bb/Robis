@@ -20,6 +20,8 @@ export function MilestonePicker({
   const { t } = useT();
   const milestones = useMilestones(workspaceId, projectId);
   const list = milestones.data?.milestones ?? [];
+  // Still loading (or failed): say nothing rather than "no milestones".
+  if (!milestones.isSuccess) return null;
   if (list.length === 0) {
     return <p className="text-xs text-faint">{t('issue.noMilestones')}</p>;
   }
