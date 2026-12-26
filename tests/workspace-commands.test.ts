@@ -258,6 +258,7 @@ describe('pages', () => {
       'account:picture',
       'account:local-time',
       'account:language',
+      'account:phone-tabs',
       'account:time-off',
     ]);
   });

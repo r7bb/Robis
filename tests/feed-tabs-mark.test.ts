@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { en } from '@robis/web/lib/i18n/messages/en.ts';
 
 /**
  * The mark that says something on Everyone is waiting sits beside the word
@@ -17,6 +18,7 @@ describe('the waiting mark on the Everyone tab', () => {
   });
 
   test('is still hidden from readers, who hear it in words instead', () => {
-    expect(tabs).toContain('<span className="sr-only"> (something waiting)</span>');
+    expect(tabs).toContain(`<span className="sr-only"> {t('feed.tab.waiting')}</span>`);
+    expect(en['feed.tab.waiting']).toBe('(something waiting)');
   });
 });
