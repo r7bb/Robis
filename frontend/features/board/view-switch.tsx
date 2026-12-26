@@ -1,19 +1,29 @@
 'use client';
 
-import { ChartBarHorizontalIcon, KanbanIcon, TableIcon } from '@phosphor-icons/react';
+import {
+  ChartBarHorizontalIcon,
+  KanbanIcon,
+  TableIcon,
+  TreeStructureIcon,
+} from '@phosphor-icons/react';
 import { BOARD_VIEWS } from '@robis/shared';
 import { type KeyboardEvent, useRef } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { type BoardView, viewName } from './board-view.ts';
 
-/** The element the switch's tabs control: the board, the table or the timeline. */
+/** The element the switch's tabs control: the board, the table, the timeline or the graph. */
 export const VIEW_PANEL_ID = 'board-view-panel';
 
-const ICONS = { board: KanbanIcon, table: TableIcon, timeline: ChartBarHorizontalIcon } as const;
+const ICONS = {
+  board: KanbanIcon,
+  table: TableIcon,
+  timeline: ChartBarHorizontalIcon,
+  graph: TreeStructureIcon,
+} as const;
 
 /**
- * Board, Table or Timeline: one choice of three, its pill sliding to the
+ * Board, Table, Timeline or Graph: one choice of four, its pill sliding to the
  * one picked. On a phone each is its icon, the name read aloud; wider, the
  * name is written beside it. Arrow keys move between them, as tabs do.
  */
@@ -43,7 +53,7 @@ export function ViewSwitch({
       aria-label={t('board.showAs')}
       onKeyDown={keys}
       // A recessed track with the chosen view lifted out of it (docs/DESIGN.md).
-      className="segmented grid shrink-0 grid-cols-3 gap-1 rounded-lg border border-line/70 bg-surface p-1"
+      className="segmented grid shrink-0 grid-cols-4 gap-1 rounded-lg border border-line/70 bg-surface p-1"
       style={segmentedStyle(BOARD_VIEWS.length, BOARD_VIEWS.indexOf(view), {
         radius: '6px',
         pill: 'raised',

@@ -62,7 +62,7 @@ Insights, pins, the empty room, the message box with its tools, Send
 later, Also send to, Remind me if no one answers, replies, reactions, read
 receipts and each message's menu; room names and topics stay as written),
 Today and Yesterday over a day's messages, a board (its name line and
-description, Board, Table and Timeline, the new issue box, Mine, Filter
+description, Board, Table, Timeline and Graph, the new issue box, Mine, Filter
 and its panel, saved views, Order, its actions and More, Watch, Export
 time, the column headings with their options, limits and folding, each
 card with its chips, the empty board, adding between cards, the menus a

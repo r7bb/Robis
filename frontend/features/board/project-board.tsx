@@ -770,6 +770,7 @@ export function ProjectBoard({
         ) : (
           <OtherView
             workspaceId={workspaceId}
+            projectId={projectId}
             views={views}
             ready={!board.loading && board.issues.length > 0}
             cycles={cycles}

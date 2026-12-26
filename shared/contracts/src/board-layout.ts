@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 /**
- * How a board is laid out, beside what it shows: as columns, a table or a
- * timeline, and each one's own settings (the board's order, the table's
- * sort and grouping, the timeline's rows). It lives in the page's address,
+ * How a board is laid out, beside what it shows: as columns, a table, a
+ * timeline or a graph, and each one's own settings (the board's order, the
+ * table's sort and grouping, the timeline's rows). It lives in the page's address,
  * and a saved view keeps it with its filter, so a view opens as it was kept.
  */
 
-export const BOARD_VIEWS = ['board', 'table', 'timeline'] as const;
+export const BOARD_VIEWS = ['board', 'table', 'timeline', 'graph'] as const;
 export const BOARD_SORTS = [
   'manual',
   'priority',

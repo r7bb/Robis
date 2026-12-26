@@ -101,6 +101,7 @@ import { inviteRequestRoutes } from './routes/invite-requests.ts';
 import { issueBlockRoutes } from './routes/issue-blocks.ts';
 import { issueDuplicateRoutes } from './routes/issue-duplicate.ts';
 import { issueDuplicateOfRoutes } from './routes/issue-duplicate-of.ts';
+import { issueGraphRoutes } from './routes/issue-graph.ts';
 import { issueHistoryRoutes } from './routes/issue-history.ts';
 import { issueRelationRoutes } from './routes/issue-relations.ts';
 import { issueTemplateRoutes } from './routes/issue-templates.ts';
@@ -517,6 +518,7 @@ export function buildApp({
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });
   app.register(issueBlockRoutes, { db });
+  app.register(issueGraphRoutes, { db });
   app.register(issueRelationRoutes, { db });
   app.register(customerRoutes, { db });
   app.register(initiativeRoutes, { db });

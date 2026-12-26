@@ -1,5 +1,6 @@
 'use client';
 
+import { TreeStructureIcon } from '@phosphor-icons/react';
 import { contracts, isClosed, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -7,7 +8,7 @@ import { type FormEvent, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { issueHref } from '../../lib/links.ts';
+import { graphHref, issueHref } from '../../lib/links.ts';
 import { BLOCK_WAYS, type BlockWay, blockHint, blockLink } from './block-link.ts';
 import { dueAfterThis } from './due-risk.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
@@ -28,12 +29,15 @@ const dayName = (day: string) =>
 export function BlockedBy({
   workspaceId,
   issueId,
+  projectId,
   canEdit,
   dueOn = null,
   ownKey,
 }: {
   workspaceId: string;
   issueId: string;
+  /** Its board, whose graph Show in graph opens on it. */
+  projectId?: string;
   canEdit: boolean;
   /** This issue's own due day, to point out a blocker due after it. */
   dueOn?: string | null;
@@ -61,6 +65,7 @@ export function BlockedBy({
   const settle = () => {
     void queryClient.invalidateQueries({ queryKey: ['issue-blocks', workspaceId] });
     void queryClient.invalidateQueries({ queryKey: ['project-blocked', workspaceId] });
+    void queryClient.invalidateQueries({ queryKey: ['project-graph', workspaceId] });
   };
   const add = useMutation({
     mutationFn: async (issueKey: string) => {
@@ -186,6 +191,15 @@ export function BlockedBy({
         <p role="alert" className="text-xs text-danger-soft">
           {(add.error as Error).message}
         </p>
+      ) : null}
+      {projectId && (waitingOn.length > 0 || holdingUp.length > 0) ? (
+        <Link
+          href={graphHref(workspaceId, projectId, issueId)}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:min-h-7"
+        >
+          <TreeStructureIcon size={14} aria-hidden="true" />
+          {t('graph.showIn')}
+        </Link>
       ) : null}
     </div>
   );

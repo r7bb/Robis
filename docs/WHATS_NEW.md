@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **See how issues block each other as a graph** (2026-12-26). A board can
+  now be shown as a graph: its issues as cards, with arrows from the issue
+  waited on to the one waiting, so you can see what holds up what at a
+  glance.
 - **Voice notes on comments, with the words typed out** (2026-12-26). A
   comment can now be a voice note: record up to five minutes, listen back,
   and where the browser can type out speech, the words become the comment’s

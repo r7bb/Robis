@@ -7,13 +7,15 @@ import {
 } from '@robis/shared';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
+import { GRAPH_FOCUS_PARAM } from '../../lib/links.ts';
 
 /**
- * How a board is shown: as columns (the board), as a table of rows, or on a
- * timeline of weeks. Kept in the address as `view=`, beside the filter, so
- * a link opens the same view; the board, the default, leaves it out. Each
- * view's own settings (the table's sort, the timeline's grouping) ride in
- * the address too, and are dropped on leaving the view they belong to.
+ * How a board is shown: as columns (the board), as a table of rows, on a
+ * timeline of weeks, or as a graph of what waits on what. Kept in the
+ * address as `view=`, beside the filter, so a link opens the same view; the
+ * board, the default, leaves it out. Each view's own settings (the table's
+ * sort, the timeline's grouping, the graph's issue in focus) ride in the
+ * address too, and are dropped on leaving the view they belong to.
  */
 
 export type BoardView = (typeof BOARD_VIEWS)[number];
@@ -30,9 +32,10 @@ const OWN_KEYS: Record<BoardView, readonly string[]> = {
   board: [],
   table: ['by', 'dir', 'grouped'],
   timeline: ['group'],
+  graph: [GRAPH_FOCUS_PARAM],
 };
 const VIEW_KEY = 'view';
-const ALL_KEYS = [VIEW_KEY, ...OWN_KEYS.table, ...OWN_KEYS.timeline];
+const ALL_KEYS = [VIEW_KEY, ...OWN_KEYS.table, ...OWN_KEYS.timeline, ...OWN_KEYS.graph];
 
 /** The view the address asks for, or the board. */
 export function viewFromParams(params: Params): BoardView {

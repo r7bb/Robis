@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-540 routes.
+541 routes.
 
 ## activity
 
@@ -3028,6 +3028,13 @@ Put a board’s fields in a new order: every one of them, each once, first to la
 - Body: `fieldIds` (required)
 - Answers: 200
 - Name: `boardFields.reorder`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/graph`
+
+The issues on a board that wait on another or hold one up, the issues they are linked to on other boards, and each link, at most a few hundred issues.
+
+- Answers: 200
+- Name: `projects.graph`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/hill`
 

@@ -14,6 +14,8 @@ export const TITLE_PARAM = 'title';
 export const CHANNEL_PARAM = 'channel';
 /** On a board: the issue open in the peek over it. */
 export const PEEK_PARAM = 'issue';
+/** On a board's graph: the issue it opens centred on, with its chain lit. */
+export const GRAPH_FOCUS_PARAM = 'focus';
 /** On direct messages: the person New message opens with, picked. */
 export const DIRECT_WITH_PARAM = 'with';
 
@@ -67,6 +69,13 @@ export function personHref(workspaceId: string, userId: string): string {
 export function planHref(workspaceId: string, projectId: string, about = ''): string {
   const base = `/workspaces/${workspaceId}/projects/${projectId}/plan`;
   return about ? `${base}?${new URLSearchParams({ about })}` : base;
+}
+
+/** A board as a graph of what waits on what, centred on one issue when one is named. */
+export function graphHref(workspaceId: string, projectId: string, issueId?: string): string {
+  const params = new URLSearchParams({ view: 'graph' });
+  if (issueId) params.set(GRAPH_FOCUS_PARAM, issueId);
+  return `/workspaces/${workspaceId}/projects/${projectId}?${params}`;
 }
 
 /** A board's triage: what was filed and waits for a decision. */

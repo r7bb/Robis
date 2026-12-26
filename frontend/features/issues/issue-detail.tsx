@@ -322,6 +322,7 @@ export function IssueDetail({
               <BlockedBy
                 workspaceId={workspaceId}
                 issueId={issueId}
+                projectId={data.projectId}
                 canEdit={canEdit}
                 dueOn={data.dueOn}
                 ownKey={data.key}

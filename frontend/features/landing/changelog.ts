@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'See how issues block each other as a graph',
+    brief:
+      'A board can now be shown as a graph: its issues as cards, with arrows from the issue waited on to the one waiting, so you can see what holds up what at a glance.',
+    summary:
+      'Graph joins Board, Table and Timeline on every board. It draws each issue on the board that waits on another or holds one up, and the issues on other boards they are linked to (with a dashed edge), with an arrow from the issue waited on to the one waiting. What is waited on sits to the left, what waits to the right, laid out so as few arrows cross as it can manage. Finished issues are faded, and unfinished ones still waiting on unfinished work have a rose mark. Three switches above it: Unfinished only hides finished work; Focus fades everything that is not upstream or downstream of the issue you pick; Longest chain lights the longest run of unfinished issues each waiting on the one before, and says how many there are. Drag, the mouse wheel, a trackpad pinch or two fingers on a phone move and zoom it, and buttons zoom in, out and fit it to the screen. A click or a tap opens the issue in the peek, as on the board. With the keyboard, Tab goes through the cards in reading order, Enter opens one, the arrow keys follow the links (right to what it holds up, left to what it waits on, up and down within a column), and +, - and 0 zoom and fit. Show in graph, under Blocked by on an issue, opens its board’s graph centred on it with its chain in focus. A board with more than 300 linked issues shows its own unfinished work first and says how many it left out. Movement is instant when your device asks for less motion. In English and Spanish.',
+    checked:
+      'New tests check, without a database, the layout (columns by the longest chain of waiting, links that skip a column bending through it, fewer crossings after reordering, loops and issues linked to nothing handled, a chain of 3000 without running out of stack, and the same picture every time), upstream and downstream round a loop, the longest chain of unfinished work and its ties, which issues are blocked, where each arrow key goes, the cap on a big board, and zooming, fitting and keeping a card in view. A new database test checks the graph a board is sent, a board with no links, another workspace’s board not found, a stranger kept out and a guest allowed to look; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The screen itself was not opened in a browser for this change.',
+    feature: {
+      name: 'Issue graph',
+      where: 'A board’s views: Graph; an issue’s Blocked by: Show in graph',
+      layers: [
+        'Screen: the Graph view with its switches, zoom buttons and legend; Show in graph under Blocked by',
+        'API: GET /workspaces/:workspaceId/projects/:projectId/graph',
+        'Database: nothing new; it reads issue_blocks',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Voice notes on comments, with the words typed out',
     brief:
       'A comment can now be a voice note: record up to five minutes, listen back, and where the browser can type out speech, the words become the comment’s text.',

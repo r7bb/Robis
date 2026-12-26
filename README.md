@@ -208,8 +208,9 @@ on every screen.
 
 ## And the rest
 
-- **Plan:** the same board as a table or a timeline, saved views that keep
-  every filter and the layout, cycles that never overlap, releases,
+- **Plan:** the same board as a table, a timeline or a graph of what
+  waits on what, saved views that keep every filter and the layout,
+  cycles that never overlap, releases,
   sub-issues, issues that wait on others, workload and time off before
   you assign anything, and a drafted plan for a new project, reviewed
   before it is filed as issues.
@@ -268,6 +269,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See how issues block each other as a graph.** A board can now be shown
+  as a graph: its issues as cards, with arrows from the issue waited on to
+  the one waiting, so you can see what holds up what at a glance.
 - **Voice notes on comments, with the words typed out.** A comment can now
   be a voice note: record up to five minutes, listen back, and where the
   browser can type out speech, the words become the comment’s text.
@@ -275,9 +279,6 @@ no write lost and nothing done twice.
   An automation can now run every day, weekday or week at a time, or every
   few hours, or when another tool posts to its own webhook address, and a
   rule can say if this, else if that, otherwise something else.
-- **Boards can have their own fields.** A board can now keep fields of its
-  own on every issue, such as a customer tier, a sprint goal, a reviewer or
-  a link to a design.
 
 <!-- latest:end -->
 

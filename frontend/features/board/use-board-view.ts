@@ -4,6 +4,7 @@ import type { LocalIssue } from '@robis/sync';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { GRAPH_FOCUS_PARAM } from '../../lib/links.ts';
 import { useToday } from '../../lib/use-today.ts';
 import type { Cycle } from '../cycles/use-cycles.ts';
 import { type BoardView, switchView, viewFromParams, withParams } from './board-view.ts';
@@ -94,6 +95,8 @@ export function useBoardView(
   const order = (() => {
     if (view === 'board') return null;
     if (view === 'table') return rows.map((issue) => issue.id);
+    // The graph steps by its own keys, along the links (graph-paths.ts).
+    if (view === 'graph') return [];
     return [
       ...(timeline?.rows ?? []).flatMap((row) => row.placed.map((item) => item.issue.id)),
       ...(timeline?.undated ?? []).map((issue) => issue.id),
@@ -103,6 +106,8 @@ export function useBoardView(
   return {
     view,
     setView,
+    /** The issue the graph opened centred on, from the address; null for none. */
+    graphFocus: view === 'graph' ? params.get(GRAPH_FOCUS_PARAM) : null,
     tableSort,
     setTableSort,
     tableGroup,

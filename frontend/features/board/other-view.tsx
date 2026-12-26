@@ -4,6 +4,7 @@ import type { Avatar as AvatarRef, BoardFieldLike } from '@robis/shared';
 import type { LocalIssue } from '@robis/sync';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Cycle } from '../cycles/use-cycles.ts';
+import { IssueGraph } from '../graph/issue-graph.tsx';
 import { BoardTable } from './board-table.tsx';
 import { BoardTimeline } from './board-timeline.tsx';
 import { DoneFoldBelowTable } from './done-fold-button.tsx';
@@ -11,13 +12,16 @@ import type { useBoardView } from './use-board-view.ts';
 import type { DoneFoldState } from './use-done-fold.ts';
 
 /**
- * The board as a table or on a timeline, in place of its columns: the
- * same issues, as filtered, opened in the same peek. Nothing is drawn
- * until the board has been read from the device, and nothing when it is
- * empty, where the board's own empty view says so.
+ * The board as a table, on a timeline or as a graph, in place of its
+ * columns: the same issues, as filtered, opened in the same peek (the
+ * graph draws the board's linked issues whatever the filter, as a chain
+ * cut by a filter would mislead). Nothing is drawn until the board has
+ * been read from the device, and nothing when it is empty, where the
+ * board's own empty view says so.
  */
 export function OtherView({
   workspaceId,
+  projectId,
   views,
   ready,
   cycles,
@@ -34,6 +38,7 @@ export function OtherView({
   names,
 }: {
   workspaceId: string;
+  projectId: string;
   views: ReturnType<typeof useBoardView>;
   ready: boolean;
   cycles: readonly Cycle[];
@@ -53,6 +58,19 @@ export function OtherView({
   names: ReadonlyMap<string, string>;
 }) {
   if (!ready) return null;
+  if (views.view === 'graph') {
+    // Its own answer from the server: links reach issues on other boards.
+    // Keyed, so Show in graph on another issue starts again centred on it.
+    return (
+      <IssueGraph
+        key={views.graphFocus ?? ''}
+        workspaceId={workspaceId}
+        projectId={projectId}
+        focusId={views.graphFocus}
+        onOpen={onTitleClick}
+      />
+    );
+  }
   if (views.view === 'table') {
     return (
       <>
