@@ -64,6 +64,17 @@ The answer adds the threshold used and which model served (`minilm` or
 fitted once and kept (four at most); the visitor's title is encoded without
 being kept in the sentence model's cache, and is never logged.
 
+### Alike pairs, for Signals
+
+`POST /similar-pairs` takes a list of titles (at most 3,000) and answers
+which pairs are alike, by index, with the same representation and threshold
+as the finder above, keeping at most 200 alike others per title. The API's
+Signals page groups the titles of the issues customers asked for into
+themes from these pairs; with the service off it uses its own word overlap
+instead (`backend/api/src/signals/cluster.ts`). Nothing is fitted or kept
+but the sentence model's vectors of a workspace's own titles, and no title
+is logged.
+
 ### Where it falls down
 
 Those numbers are from the seeded corpus in this repository. They are an
@@ -617,8 +628,10 @@ robis_ml/
   planner/             project plans: catalogue, training, models, plan, schedule,
                        evaluate, routes (POST /plan)
   sample.py            POST /sample/similar: duplicates over a small sent corpus
+  pairs.py             POST /similar-pairs: alike pairs among sent titles (Signals)
   service.py           FastAPI: /health, and /workspaces/{id}/similar, /triage
-                       and /suggestions; includes POST /plan and /sample/similar
+                       and /suggestions; includes POST /plan, /sample/similar
+                       and /similar-pairs
   telemetry.py         JSON log lines and traces to an OTLP collector
   auth.py              shared bearer token
 tests/

@@ -63,6 +63,13 @@ export type SampleMatches = {
   sampleSize: number;
 };
 
+/** Which of a list of titles are alike, by index, with the bar they cleared (Signals). */
+export type AlikePairs = {
+  pairs: { a: number; b: number; score: number }[];
+  threshold: number;
+  model: 'embeddings' | 'words';
+};
+
 export type SuggestionClient = {
   /** Duplicates and a priority for one draft, in one call to the service. */
   suggest(
@@ -81,6 +88,12 @@ export type SuggestionClient = {
     corpus: readonly SampleIssue[],
     context?: CallContext,
   ): Promise<SampleMatches | null>;
+  /**
+   * Which of these titles are alike, for Signals. Null when the service is
+   * off, down, slow or answers with something unusable: the caller then
+   * compares the words itself.
+   */
+  pairs(texts: readonly string[], context?: CallContext): Promise<AlikePairs | null>;
 };
 
 /** How a call to the ML service ended, for its metric (A5). */
@@ -109,6 +122,9 @@ export const noSuggestions: SuggestionClient = {
   async sample() {
     return null;
   },
+  async pairs() {
+    return null;
+  },
 };
 
 /**
@@ -117,6 +133,14 @@ export const noSuggestions: SuggestionClient = {
  * first search after a restart fits the sample.
  */
 const SAMPLE_TIMEOUT_MS = 2000;
+
+/**
+ * How long Signals waits for alike pairs before comparing words itself:
+ * longer than a hint's, as a page is loading, and the first encoding of a
+ * few thousand titles after a restart takes a while; after that the
+ * service has their vectors and answers in a fraction of it.
+ */
+const PAIRS_TIMEOUT_MS = 4000;
 
 const SERVICE_MODELS = { minilm: 'embeddings', tfidf: 'words' } as const;
 
@@ -193,6 +217,29 @@ export function parseSample(
   return { similar: parse({ similar: ours }), threshold, model, sampleSize: body.corpus_size };
 }
 
+type PairsPayload = { pairs?: unknown; threshold?: unknown; model?: unknown };
+
+/**
+ * The service's alike pairs, checked field by field: each a pair of two
+ * different indices into the titles sent, lower first, scoring at least the
+ * threshold the service reported. Anything else is dropped, and an answer
+ * without a threshold or a known model is no answer.
+ */
+export function parsePairs(payload: unknown, size: number): AlikePairs | null {
+  if (typeof payload !== 'object' || payload === null) return null;
+  const body = payload as PairsPayload;
+  if (!isShare(body.threshold) || !Array.isArray(body.pairs)) return null;
+  const model = SERVICE_MODELS[body.model as keyof typeof SERVICE_MODELS];
+  if (!model) return null;
+  const threshold = body.threshold;
+  const pairs = body.pairs.flatMap((row: { a?: unknown; b?: unknown; score?: unknown }) => {
+    const { a, b, score } = row ?? {};
+    if (!isCount(a) || !isCount(b) || a >= b || b >= size) return [];
+    return isShare(score) && score >= threshold ? [{ a, b, score }] : [];
+  });
+  return { pairs, threshold, model };
+}
+
 type TriagePayload = {
   priority?: unknown;
   score?: unknown;
@@ -245,7 +292,7 @@ export function createSuggestionClient(
    */
   async function ask(
     path: string,
-    endpoint: 'suggestions' | 'sample',
+    endpoint: 'suggestions' | 'sample' | 'pairs',
     body: unknown,
     context: CallContext | undefined,
     timeoutMs: number,
@@ -313,6 +360,16 @@ export function createSuggestionClient(
         Math.max(config.timeoutMs, SAMPLE_TIMEOUT_MS),
       );
       return body === undefined ? null : parseSample(body, corpus);
+    },
+    async pairs(texts, context) {
+      const body = await ask(
+        '/similar-pairs',
+        'pairs',
+        { texts },
+        context,
+        Math.max(config.timeoutMs, PAIRS_TIMEOUT_MS),
+      );
+      return body === undefined ? null : parsePairs(body, texts.length);
     },
   };
 }

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Signals: see which customer problems keep coming up** (2026-12-26). A
+  new Signals page groups customer requests by what they are about, with how
+  many requests and customers each theme has, the latest one and whether it
+  is coming up more, and makes one issue of a theme or adds it to one you
+  have.
 - **Plan when you will work on each issue** (2026-12-26). Plan my week shows
   your open issues beside your week: drag one onto a time to plan it, move
   and stretch the blocks, and start a timer from one. Only you see your

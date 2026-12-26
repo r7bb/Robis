@@ -57,6 +57,7 @@
     "./rate-store": "./src/plugins/rate-store.ts",
     "./sign-in-waits": "./src/plugins/sign-in-waits.ts",
     "./planner": "./src/planner.ts",
+    "./signals-cluster": "./src/signals/cluster.ts",
     "./suggestions": "./src/suggestions.ts",
     "./tracing": "./src/plugins/tracing.ts",
     "./sync-lag": "./src/plugins/sync-lag.ts"

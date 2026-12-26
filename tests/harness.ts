@@ -16,6 +16,7 @@ import { loadEnv } from '@robis/api/env';
 import type { PlanAsk, PlanClient, PlanResult } from '@robis/api/planner';
 import { resetRateLimits } from '@robis/api/rate-limit';
 import type {
+  AlikePairs,
   SampleIssue,
   SampleMatches,
   SimilarIssue,
@@ -278,6 +279,25 @@ async function sampleStub(title: string, corpus: readonly SampleIssue[]) {
 }
 
 /**
+ * What the ML service "answers" for Signals' alike pairs, and the titles it
+ * was sent; null, the default, is a service that is off, so Signals
+ * compares words itself.
+ */
+export const pairsCalls: string[][] = [];
+let pairsAnswer: AlikePairs | null = null;
+
+/** Set what the next alike-pairs calls return, and forget earlier calls. */
+export function setPairs(answer: AlikePairs | null) {
+  pairsAnswer = answer;
+  pairsCalls.length = 0;
+}
+
+async function pairsStub(texts: readonly string[]) {
+  pairsCalls.push([...texts]);
+  return pairsAnswer;
+}
+
+/**
  * What the project planner "answers", and what it was asked. Like the
  * suggestion stub: the app is shared, so a test sets the answer and reads
  * the calls back, which is how "a non-member never reaches the planner" is
@@ -511,7 +531,7 @@ async function buildHarness(): Promise<Harness> {
     // A stub, never the real client: the suite must not depend on a Python
     // service being up, and must never reach the network. `suggestStub`
     // below lets one test decide what it answers.
-    suggestions: { suggest: suggestStub, sample: sampleStub },
+    suggestions: { suggest: suggestStub, sample: sampleStub, pairs: pairsStub },
     planner: planStub,
     // Uploads go to a throwaway directory, never into the repository.
     storage: localDiskStorage(MEDIA_ROOT),

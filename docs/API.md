@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-545 routes.
+548 routes.
 
 ## activity
 
@@ -3612,6 +3612,32 @@ Issues, documents, comments, chat, space threads and replies, and meetings match
 - Query: `q`, `type`, `limit`
 - Answers: 200
 - Name: `search.workspace`
+
+## signals
+
+### `GET /workspaces/{workspaceId}/signals`
+
+The workspace's customer requests grouped into themes, most asked for first, optionally only one board's: each with its requests, customers, newest request and whether it is rising.
+
+- Query: `projectId`
+- Answers: 200
+- Name: `signals.list`
+
+### `POST /workspaces/{workspaceId}/signals/issue`
+
+File one issue for a theme on a board, listing every customer who asked for any of the theme's issues and related to each of them.
+
+- Body: `projectId` (required), `title` (required), `issueIds` (required)
+- Answers: 201
+- Name: `signals.createIssue`
+
+### `POST /workspaces/{workspaceId}/signals/link`
+
+Gather a theme onto an issue already there: it lists every customer who asked for any of the theme's issues and is related to each of them.
+
+- Body: `issueId` (required), `issueIds` (required)
+- Answers: 200
+- Name: `signals.link`
 
 ## space-reactions
 

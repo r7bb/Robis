@@ -43,6 +43,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['milestones', event.workspaceId, event.projectId],
         // Customers' open counts and their requests' statuses (customer requests).
         ['customers', event.workspaceId],
+        // Signals group the requests by their issues' titles.
+        ['signals', event.workspaceId],
         ['cycle-burnup', event.workspaceId],
         ['cycles-current', event.workspaceId],
         ['workload', event.workspaceId],

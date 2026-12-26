@@ -1,7 +1,8 @@
 """HTTP surface for the models: duplicates, triage and project plans.
 
-The planner (`planner/routes.py`) and duplicates over a sent sample
-(`sample.py`) are routers of their own, included below.
+The planner (`planner/routes.py`), duplicates over a sent sample
+(`sample.py`) and alike pairs for Signals (`pairs.py`) are routers of their
+own, included below.
 
     uvicorn robis_ml.service:app --port 8000
 
@@ -42,6 +43,7 @@ from .model import (
     TriageModel,
     compose_text,
 )
+from .pairs import router as pairs_router
 from .planner.routes import router as planner_router
 from .sample import router as sample_router
 from .telemetry import json_logging, start_tracing, trace_requests
@@ -80,6 +82,7 @@ start_tracing()
 app.middleware("http")(trace_requests)
 app.include_router(planner_router)
 app.include_router(sample_router)
+app.include_router(pairs_router)
 
 
 @dataclass

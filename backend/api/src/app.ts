@@ -142,6 +142,7 @@ import { savedReplyRoutes } from './routes/saved-replies.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
 import { scheduledMessageRoutes } from './routes/scheduled-messages.ts';
 import { searchRoutes } from './routes/search.ts';
+import { signalRoutes } from './routes/signals.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
 import { starRoutes } from './routes/stars.ts';
@@ -523,6 +524,7 @@ export function buildApp({
   app.register(issueGraphRoutes, { db });
   app.register(issueRelationRoutes, { db });
   app.register(customerRoutes, { db });
+  app.register(signalRoutes, { db, suggestions: suggest });
   app.register(initiativeRoutes, { db });
   app.register(boardDependencyRoutes, { db });
   app.register(hillChartRoutes, { db });

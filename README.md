@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Signals: see which customer problems keep coming up.** A new Signals
+  page groups customer requests by what they are about, with how many
+  requests and customers each theme has, the latest one and whether it is
+  coming up more, and makes one issue of a theme or adds it to one you have.
 - **Plan when you will work on each issue.** Plan my week shows your open
   issues beside your week: drag one onto a time to plan it, move and stretch
   the blocks, and start a timer from one. Only you see your plan.
 - **See how issues block each other as a graph.** A board can now be shown
   as a graph: its issues as cards, with arrows from the issue waited on to
   the one waiting, so you can see what holds up what at a glance.
-- **Voice notes on comments, with the words typed out.** A comment can now
-  be a voice note: record up to five minutes, listen back, and where the
-  browser can type out speech, the words become the comment’s text.
 
 <!-- latest:end -->
 

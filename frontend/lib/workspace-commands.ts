@@ -80,6 +80,11 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
     title: 'nav.customers',
     keywords: ['clients', 'requests', 'accounts', 'asked'],
   },
+  {
+    path: 'signals',
+    title: 'nav.signals',
+    keywords: ['themes', 'feedback', 'requests', 'trends', 'patterns'],
+  },
   { path: 'calendar', title: 'nav.calendar', keywords: ['dates', 'due', 'schedule'] },
   {
     path: 'plan',

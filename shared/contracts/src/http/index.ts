@@ -76,6 +76,7 @@ import { saphaChatContracts } from './sapha-chat.ts';
 import { savedReplyContracts } from './saved-replies.ts';
 import { savedViewContracts } from './saved-views.ts';
 import { scheduledMessageContracts } from './scheduled-messages.ts';
+import { signalContracts } from './signals.ts';
 import { spaceContracts } from './spaces.ts';
 import { starContracts } from './stars.ts';
 import { statusContracts } from './status.ts';
@@ -259,6 +260,12 @@ export {
 } from './public-demos.ts';
 export { REMINDER_SUBJECTS } from './reminders.ts';
 export { SAVED_VIEWS_PER_PROJECT } from './saved-views.ts';
+export {
+  SIGNAL_THEME_ISSUES_MAX,
+  SIGNAL_THEME_NAMES_SHOWN,
+  SIGNALS_REQUESTS_MAX,
+  SIGNALS_THEMES_SHOWN,
+} from './signals.ts';
 export { STARS_MAX } from './stars.ts';
 export { TIME_ENTRIES_SHOWN, TIME_EXPORT_DAYS_MAX, TIME_EXPORT_MAX } from './time-entries.ts';
 export {
@@ -326,6 +333,7 @@ export const contracts = {
   ...issueRelationContracts,
   ...issueDuplicateContracts,
   ...customerContracts,
+  ...signalContracts,
   ...initiativeContracts,
   ...boardDependencyContracts,
   ...hillChartContracts,

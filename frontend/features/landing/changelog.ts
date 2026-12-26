@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Signals: see which customer problems keep coming up',
+    brief:
+      'A new Signals page groups customer requests by what they are about, with how many requests and customers each theme has, the latest one and whether it is coming up more, and makes one issue of a theme or adds it to one you have.',
+    summary:
+      'Signals, beside Customers, reads the requests your customers have made and puts together the ones about the same thing, using the titles of the issues they asked for. Each theme is named by its most typical title and shows how many requests and how many different customers it has, when the latest came in, and “Coming up more” when the last 14 days had more than the 14 before. A theme opens to who asked, its issues with their status, and two actions for whoever may: Make one issue files a new issue on a board you pick that lists every customer of the theme, keeping their notes, and links to each of its issues; Add to an issue does the same for an issue you already have, by its key. Nothing is moved or closed, and a customer listed again this way is counted once, so a theme does not look busier for it. The list can show one board’s requests. Titles are compared by the ML service where it runs (by meaning, titles at least 55% alike, or by its own word measure at 40%); without it the API compares the words the titles share, at 45%, chosen on the labelled duplicate sets the ML service is measured on. It reads the newest 3000 requests and says so when there are more. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the words compared, the pairs found and their threshold edges, the greedy groups (no chaining, ties, empty input, the same groups whatever the order), the name, the trend’s window edges, copies counted once, the checks on the ML service’s answer, three thousand titles in well under two seconds, and that the word threshold is still the best F1 on both labelled sets’ dev halves. A new database test checks grouping with the service off and on, one board alone, another workspace kept out, gathering onto an issue and onto a new one with notes, doing it again adding nothing, and a guest refused; it runs in CI. The ML service’s new route has its own tests, which pass. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Signals',
+      where: 'The sidebar: Signals, after Customers',
+      layers: [
+        'Screen: themes, most asked for first, with a board filter; each opens to who asked, its issues, Make one issue and Add to an issue',
+        'API: GET /workspaces/:workspaceId/signals, POST /signals/issue and /signals/link; the ML service’s POST /similar-pairs when it runs, word overlap otherwise',
+        'Database: nothing kept; a new index on customer requests by workspace and date',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Plan when you will work on each issue',
     brief:
       'Plan my week shows your open issues beside your week: drag one onto a time to plan it, move and stretch the blocks, and start a timer from one. Only you see your plan.',

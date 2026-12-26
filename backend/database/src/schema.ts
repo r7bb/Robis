@@ -1748,6 +1748,8 @@ export const customerRequests = pgTable(
   (t) => [
     primaryKey({ columns: [t.customerId, t.issueId] }),
     index('customer_requests_issue_idx').on(t.issueId),
+    // Signals reads a workspace's newest requests.
+    index('customer_requests_workspace_created_idx').on(t.workspaceId, t.createdAt),
   ],
 );
 
