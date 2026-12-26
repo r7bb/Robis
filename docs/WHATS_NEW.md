@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your day on Home follows the chosen language** (2026-12-26). With
+  Spanish chosen, the Your day card on Home (the plan for the rest of today,
+  with meetings at their times and focus blocks for your issues between
+  them) now reads in Spanish.
 - **Home’s activity river and sparklines follow the chosen language**
   (2026-12-26). With Spanish chosen, the river of activity on Home (its
   tooltip, busiest day, legend, range switch and the summary a screen reader

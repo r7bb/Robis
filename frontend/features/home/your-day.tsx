@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatClock } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { type DaySlot, planDay, todayAt } from './day-plan.ts';
 import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
@@ -36,6 +37,7 @@ export function YourDay({
   accentBy: ReadonlyMap<string, string>;
 }) {
   const now = useMinute();
+  const { t } = useT();
   const meetings = useTodayMeetings(now);
   const byId = new Map((meetings.data?.meetings ?? []).map((m) => [m.id, m]));
   const slots =
@@ -57,15 +59,13 @@ export function YourDay({
     <HomeCard
       id="home-your-day"
       tint={WIDGET_TINTS['your-day']}
-      title="Your day"
+      title={t('day.title')}
       aside={now ? <NextUp slots={slots} now={now} /> : null}
     >
       {!now || loading || meetings.isPending ? (
         <CardLoading />
       ) : meetings.isError ? (
-        <p className="text-sm text-faint">
-          Today’s meetings could not be loaded, so there is no plan yet.
-        </p>
+        <p className="text-sm text-faint">{t('day.loadFailed')}</p>
       ) : (
         <DayBody slots={slots} now={now} byId={byId} accentBy={accentBy} />
       )}
@@ -85,19 +85,12 @@ function DayBody({
   accentBy: ReadonlyMap<string, string>;
 }) {
   const [all, setAll] = useState(false);
+  const { t } = useT();
   if (now.getHours() >= END_HOUR) {
-    return (
-      <p className="text-sm leading-relaxed text-faint">
-        The working day is over. Tomorrow’s plan appears here in the morning.
-      </p>
-    );
+    return <p className="text-sm leading-relaxed text-faint">{t('day.over')}</p>;
   }
   if (slots.length === 0) {
-    return (
-      <p className="text-sm leading-relaxed text-faint">
-        No meetings and nothing assigned to you: the rest of the day is open.
-      </p>
-    );
+    return <p className="text-sm leading-relaxed text-faint">{t('day.open')}</p>;
   }
   const dayStart = todayAt(now, START_HOUR);
   const early = now < dayStart;
@@ -108,9 +101,11 @@ function DayBody({
   return (
     <>
       {early ? (
-        <p className="mb-3 text-sm text-muted">Your day starts at {formatClock(dayStart)}.</p>
+        <p className="mb-3 text-sm text-muted">
+          {t('day.startsAt', { time: formatClock(dayStart) })}
+        </p>
       ) : null}
-      <DayBar slots={slots} from={from} fromLabel={early ? formatClock(from) : 'Now'} />
+      <DayBar slots={slots} from={from} fromLabel={early ? formatClock(from) : t('day.now')} />
       <ol className="mt-4 space-y-1.5">
         {shown.map((slot, index) => (
           <li
@@ -121,7 +116,7 @@ function DayBody({
               <time dateTime={slot.start.toISOString()}>{formatClock(slot.start)}</time>
               {index === 0 ? (
                 <span className="mt-0.5 font-sans font-medium text-content">
-                  {slot.start <= now ? 'Now' : 'Next'}
+                  {t(slot.start <= now ? 'day.now' : 'day.next')}
                 </span>
               ) : null}
             </span>
@@ -140,9 +135,7 @@ function DayBody({
           onToggle={() => setAll((open) => !open)}
         />
       ) : null}
-      <p className="mt-3 text-xs text-faint">
-        Focus follows what is due first, with ten minutes’ break after each block.
-      </p>
+      <p className="mt-3 text-xs text-faint">{t('day.note')}</p>
     </>
   );
 }
@@ -160,6 +153,7 @@ function DayBar({
   from: Date;
   fromLabel: string;
 }) {
+  const { t, plural } = useT();
   const end = todayAt(from, END_HOUR);
   const span = end.getTime() - from.getTime();
   const meetings = slots.filter((s) => s.kind === 'meeting').length;
@@ -167,8 +161,11 @@ function DayBar({
   return (
     <div>
       <p className="sr-only">
-        {meetings} {meetings === 1 ? 'meeting' : 'meetings'} and {focus} focus{' '}
-        {focus === 1 ? 'block' : 'blocks'} before {formatClock(end)}.
+        {t('day.shape', {
+          meetings: plural('day.meetings', meetings),
+          focus: plural('day.focusBlocks', focus),
+          time: formatClock(end),
+        })}
       </p>
       <div aria-hidden="true" className="relative h-2 overflow-hidden rounded-full bg-surface">
         {slots.map((slot) => {
@@ -205,6 +202,7 @@ function FocusBlock({
   accent: string | undefined;
 }) {
   const { issue } = slot;
+  const { t } = useT();
   return (
     <Link
       href={`/workspaces/${issue.workspaceId}/issues/${issue.id}`}
@@ -213,7 +211,8 @@ function FocusBlock({
     >
       <span className="block truncate text-sm text-content">{issue.title}</span>
       <span className="mt-0.5 block truncate text-xs text-muted">
-        Focus, {minutesOf(slot)} min <span className="font-mono text-faint">{issue.key}</span>
+        {t('day.focusFor', { count: minutesOf(slot) })}{' '}
+        <span className="font-mono text-faint">{issue.key}</span>
       </span>
     </Link>
   );
@@ -228,6 +227,7 @@ function MeetingBlock({
   meeting: TodayMeeting | undefined;
   now: Date;
 }) {
+  const { t } = useT();
   const state = meeting
     ? meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now)
     : 'later';
@@ -241,7 +241,9 @@ function MeetingBlock({
           {slot.meeting.title}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted">
-          {state === 'now' ? 'Under way' : 'Meeting'}, until {formatClock(slot.end)}
+          {t(state === 'now' ? 'day.underWayUntil' : 'day.meetingUntil', {
+            time: formatClock(slot.end),
+          })}
           {meeting ? `, ${meeting.workspaceName}` : ''}
         </span>
       </Link>
@@ -252,7 +254,7 @@ function MeetingBlock({
           rel="noopener noreferrer"
           className="shrink-0 rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
-          Join
+          {t('meetings.join')}
         </a>
       ) : null}
     </div>
@@ -261,15 +263,19 @@ function MeetingBlock({
 
 /** One line beside the title: what is on now, or what comes next and when. */
 function NextUp({ slots, now }: { slots: readonly Slot[]; now: Date }) {
+  const { t } = useT();
   const meeting = slots.find((s) => s.kind === 'meeting');
   if (!meeting) return null;
   const on = meeting.start.getTime() <= now.getTime();
   const inMinutes = Math.round((meeting.start.getTime() - now.getTime()) / MINUTE);
+  const title = meeting.meeting.title;
   return (
     <span className="truncate text-xs">
       {on
-        ? `${meeting.meeting.title} until ${formatClock(meeting.end)}`
-        : `${meeting.meeting.title} ${inMinutes <= 60 ? `in ${inMinutes} min` : `at ${formatClock(meeting.start)}`}`}
+        ? t('day.nextUntil', { title, time: formatClock(meeting.end) })
+        : inMinutes <= 60
+          ? t('day.nextIn', { title, count: inMinutes })
+          : t('day.nextAt', { title, time: formatClock(meeting.start) })}
     </span>
   );
 }

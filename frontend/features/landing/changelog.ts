@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Your day on Home follows the chosen language',
+    brief:
+      'With Spanish chosen, the Your day card on Home (the plan for the rest of today, with meetings at their times and focus blocks for your issues between them) now reads in Spanish.',
+    summary:
+      'Your day lays out the rest of today: meetings at their times and the gaps given to the issues assigned to you, what is due first, with a break after each block. Its words now come from the message files in English and Spanish: the title, the next meeting beside it (until a time, in so many minutes, or at a time), Now and Next, each meeting and focus block, Join, the note on how focus is chosen, the summary a screen reader hears of the bar across the top, and what it says before the day starts, after it ends, when the day is open, or when meetings could not load. English reads exactly as before.',
+    checked:
+      'The message test checks every new key has a Spanish value. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Home’s activity river and sparklines follow the chosen language',
     brief:
       'With Spanish chosen, the river of activity on Home (its tooltip, busiest day, legend, range switch and the summary a screen reader hears) and the sparkline on each workspace tile now read in Spanish.',

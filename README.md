@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Your day on Home follows the chosen language.** With Spanish chosen, the
+  Your day card on Home (the plan for the rest of today, with meetings at
+  their times and focus blocks for your issues between them) now reads in
+  Spanish.
 - **Home’s activity river and sparklines follow the chosen language.** With
   Spanish chosen, the river of activity on Home (its tooltip, busiest day,
   legend, range switch and the summary a screen reader hears) and the
@@ -276,12 +280,6 @@ no write lost and nothing done twice.
   line under the greeting on Home that shows the latest change across your
   workspaces (who opened, updated or commented on what, and where), its
   Earlier list and whether it is connected now read in Spanish.
-- **Catch me up and Meetings today follow the chosen language.** With
-  Spanish chosen, the Catch me up card on Home (how long ago it reaches
-  back, its groups, who filed, moved or finished each issue and the column
-  it went to, new comments, mentions and rooms with messages waiting) and
-  the Meetings today card (how many are left, under way until when, in how
-  many minutes, Join) now read in Spanish.
 
 <!-- latest:end -->
 
