@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Link issues as related.** An issue now has a Related to list under
+  Blocked by. Type another issue’s key, like WEB-12, to link the two when
+  they touch the same thing but neither waits on the other. The link shows
+  on both issues, and either side can remove it.
 - **Due days and statuses follow the chosen language everywhere.** With
   Spanish chosen, “Due in 2 days”, “Overdue by 3 days” and the status beside
   an issue, such as “In progress”, read in Spanish on Home, on board cards
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   along instead of stepping it, and the opening on the home page takes about
   half the scrolling, so the questions arrive in two turns of the wheel
   rather than five.
-- **Trying Robis looks like signing in, and the intro wears the logo.** The
-  Try it page was the one way in left on a dark page of its own. It now sits
-  in the same frame as signing in and signing up, and the intro’s top bar
-  shows the same logo as the rest of the site.
 
 <!-- latest:end -->
 

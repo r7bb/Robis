@@ -87,6 +87,7 @@ import { inviteRequestRoutes } from './routes/invite-requests.ts';
 import { issueBlockRoutes } from './routes/issue-blocks.ts';
 import { issueDuplicateRoutes } from './routes/issue-duplicate.ts';
 import { issueHistoryRoutes } from './routes/issue-history.ts';
+import { issueRelationRoutes } from './routes/issue-relations.ts';
 import { issueTemplateRoutes } from './routes/issue-templates.ts';
 import { issueRoutes } from './routes/issues.ts';
 import { bulkIssueRoutes } from './routes/issues-bulk.ts';
@@ -486,6 +487,7 @@ export function buildApp({
   app.register(repeatRoutes, { db });
   app.register(workloadRoutes, { db });
   app.register(issueBlockRoutes, { db });
+  app.register(issueRelationRoutes, { db });
   app.register(waitingDueRoutes, { db });
   app.register(timeOffRoutes, { db });
   app.register(reminderRoutes, { db });

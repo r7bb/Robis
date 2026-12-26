@@ -36,6 +36,7 @@ import { SubIssues } from './issue-tree.tsx';
 import { PropertiesFold } from './properties-fold.tsx';
 import { FOLD_PROPERTIES_BELOW } from './properties-summary.ts';
 import { PullRequests } from './pull-requests.tsx';
+import { RelatedIssues } from './related-issues.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
@@ -274,6 +275,21 @@ export function IssueDetail({
                 issueId={issueId}
                 canEdit={canEdit}
                 dueOn={data.dueOn}
+                ownKey={data.key}
+              />
+            </section>
+
+            <section aria-labelledby={`issue-related-${issueId}`} className="mt-6">
+              <h2
+                id={`issue-related-${issueId}`}
+                className="mb-2 text-sm font-semibold text-content"
+              >
+                Related to
+              </h2>
+              <RelatedIssues
+                workspaceId={workspaceId}
+                issueId={issueId}
+                canEdit={canEdit}
                 ownKey={data.key}
               />
             </section>

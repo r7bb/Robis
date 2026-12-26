@@ -149,6 +149,8 @@ const WORK_PHRASES: Record<string, (payload: Payload) => string> = {
   'issue.labels_changed': labelsChanged,
   'issue.blocker_added': () => 'marked an issue as waiting on another',
   'issue.blocker_removed': () => 'said an issue no longer waits on another',
+  'issue.related_added': () => 'linked two issues as related',
+  'issue.related_removed': () => 'unlinked two related issues',
   'issue.time_logged': timeLogged,
   'issue.time_removed': timeRemoved,
   'issue.proposal_made': (p) => `suggested a change to ${text(p, 'key') ?? 'an issue'}`,

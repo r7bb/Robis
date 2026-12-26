@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Link issues as related',
+    brief:
+      'An issue now has a Related to list under Blocked by. Type another issue’s key, like WEB-12, to link the two when they touch the same thing but neither waits on the other. The link shows on both issues, and either side can remove it.',
+    summary:
+      'Blocked by already says when one issue waits on another, and a duplicate can be marked as a copy, but there was no plain way to say two issues belong together, such as a bug and the redesign that will touch the same screen. Related to fills that gap. The link has no direction, so it is kept once per pair, whichever side made it, and linking the same two issues again changes nothing. Both issues must be in the same workspace, an issue cannot be related to itself, and each issue holds up to 20 such links. Finished issues stay listed, struck through. Making or removing a link shows in the workspace’s activity.',
+    checked:
+      'New API tests cover both sides seeing the link, linking twice from either side, removing from the other side, an issue linked to itself, the limit of 20, a deleted issue leaving the list, an issue from another workspace, and a guest who may look but not link. They run in CI with the database. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Due days and statuses follow the chosen language everywhere',
     brief:
       'With Spanish chosen, “Due in 2 days”, “Overdue by 3 days” and the status beside an issue, such as “In progress”, read in Spanish on Home, on board cards and everywhere else they show. So do Edit home, Account and Sign out.',

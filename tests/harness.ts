@@ -93,6 +93,7 @@ const TABLES = [
   'workspace_webhooks',
   'personal_access_tokens',
   'issue_pull_requests',
+  'issue_relations',
   'github_links',
   'notifications',
   'document_updates',

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Link issues as related** (2026-12-26). An issue now has a Related to
+  list under Blocked by. Type another issue’s key, like WEB-12, to link the
+  two when they touch the same thing but neither waits on the other. The
+  link shows on both issues, and either side can remove it.
 - **Due days and statuses follow the chosen language everywhere**
   (2026-12-26). With Spanish chosen, “Due in 2 days”, “Overdue by 3 days”
   and the status beside an issue, such as “In progress”, read in Spanish on

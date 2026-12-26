@@ -1302,6 +1302,35 @@ export const issueBlocks = pgTable(
   ],
 );
 
+/**
+ * Two issues that bear on each other without either waiting: the same
+ * customer, the same part of the product, a question one answers for the
+ * other. Kept once per pair, the lower id first, so a link made from either
+ * side is the same link. Both in one workspace, never itself, and gone with
+ * either issue.
+ */
+export const issueRelations = pgTable(
+  'issue_relations',
+  {
+    lowId: uuid('low_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    highId: uuid('high_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.lowId, t.highId] }),
+    index('issue_relations_high_idx').on(t.highId),
+    check('issue_relations_ordered', sql`${t.lowId} < ${t.highId}`),
+  ],
+);
+
 export const comments = pgTable(
   'comments',
   {
