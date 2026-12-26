@@ -31,6 +31,7 @@ import { githubContracts } from './github.ts';
 import { homeLayoutContracts } from './home-layout.ts';
 import { importContracts } from './imports.ts';
 import { insightContracts } from './insights.ts';
+import { inviteRequestContracts } from './invite-requests.ts';
 import { issueBlockContracts } from './issue-blocks.ts';
 import { issueHistoryContracts } from './issue-history.ts';
 import { issueTemplateContracts } from './issue-templates.ts';
@@ -150,6 +151,7 @@ export {
   SUGGESTION_DAYS,
   TRIAGE_INSIGHT_DAYS,
 } from './insights.ts';
+export { INVITE_NOTE_MAX, type InviteRequest } from './invite-requests.ts';
 export { BLOCKERS_MAX, WAITING_SHIFT_MAX } from './issue-blocks.ts';
 export { HISTORY_SHOWN } from './issue-history.ts';
 export { ISSUE_TEMPLATES_MAX } from './issue-templates.ts';
@@ -322,6 +324,7 @@ export const contracts = {
   ...workflowContracts,
   ...planContracts,
   ...publicDemoContracts,
+  ...inviteRequestContracts,
 } as const satisfies Record<string, Contract>;
 
 export type ContractName = keyof typeof contracts;

@@ -83,6 +83,7 @@ import { importRoutes } from './routes/imports.ts';
 import { insightRoutes } from './routes/insights.ts';
 import { triageInsightRoutes } from './routes/insights-triage.ts';
 import { invitationRoutes } from './routes/invitations.ts';
+import { inviteRequestRoutes } from './routes/invite-requests.ts';
 import { issueBlockRoutes } from './routes/issue-blocks.ts';
 import { issueDuplicateRoutes } from './routes/issue-duplicate.ts';
 import { issueHistoryRoutes } from './routes/issue-history.ts';
@@ -509,7 +510,9 @@ export function buildApp({
   app.register(todayRoutes, { db });
   app.register(assistRoutes, { db, keyed: env.SUMMARY_API_KEY !== '' });
   app.register(saphaChatRoutes, { db, keyed: env.SUMMARY_API_KEY !== '' });
-  app.register(insightRoutes, { db, operators: operatorsFrom(env.HEALTH_OPERATORS) });
+  const operators = operatorsFrom(env.HEALTH_OPERATORS);
+  app.register(insightRoutes, { db, operators });
+  app.register(inviteRequestRoutes, { db, operators });
   app.register(calendarRoutes, { db, webOrigin: env.WEB_ORIGIN });
   app.register(calendarImportRoutes, { db });
   app.register(weekRoutes, { db });

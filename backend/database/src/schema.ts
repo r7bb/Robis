@@ -4105,3 +4105,28 @@ export const directDownloads = pgTable(
     index('direct_downloads_expires_idx').on(t.expiresAt),
   ],
 );
+
+/**
+ * Someone asking for an invite code from the sign-up page, while sign-up
+ * needs one. Only what the operator needs to decide and reply: the address
+ * to write to, and a line on who they are if they chose to give one. Kept
+ * until an operator removes it, and at most 90 days (each new request
+ * clears the older ones); one row per address, asked again or not.
+ */
+export const inviteRequests = pgTable(
+  'invite_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** Lower-cased and trimmed by the API before it is stored. */
+    email: text('email').notNull(),
+    /** What they said about themselves and their team, if anything. */
+    note: text('note'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('invite_requests_email_key').on(t.email),
+    index('invite_requests_created_idx').on(t.createdAt),
+    check('invite_requests_email_len', sql`char_length(${t.email}) between 3 and 254`),
+    check('invite_requests_note_len', sql`${t.note} is null or char_length(${t.note}) <= 280`),
+  ],
+);

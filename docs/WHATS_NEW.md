@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **No invite code? Ask for one** (2026-12-26). While Robis is invite only,
+  the sign-up page lets someone without a code ask for one, with their
+  address and a line about themselves. The people who run the server see the
+  requests on Account and write back with a code.
 - **A held tab’s menu follows the chosen language** (2026-12-26). On a
   phone, holding a tab opens a menu of places beside it. Its headings and
   words (Recent searches, New search, Boards and the names read aloud) were

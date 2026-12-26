@@ -12,6 +12,7 @@ import { BoardsYouWatch } from '../../features/account/boards-you-watch.tsx';
 import { CalendarFeed } from '../../features/account/calendar-feed.tsx';
 import { DeleteAccount } from '../../features/account/delete-account.tsx';
 import { EmailField } from '../../features/account/email-field.tsx';
+import { InviteRequests } from '../../features/account/invite-requests.tsx';
 import { JumpToSetting } from '../../features/account/jump-to-setting.tsx';
 import { LanguagePicker } from '../../features/account/language-picker.tsx';
 import { LocalTimeSetting } from '../../features/account/local-time.tsx';
@@ -188,6 +189,7 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       <Section title="A copy of your account" id="copy">
         <AccountCopy />
       </Section>
+      <InviteRequests />
       <DeleteAccount me={{ user }} />
     </>
   );

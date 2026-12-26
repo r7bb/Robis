@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'No invite code? Ask for one',
+    brief:
+      'While Robis is invite only, the sign-up page lets someone without a code ask for one, with their address and a line about themselves. The people who run the server see the requests on Account and write back with a code.',
+    summary:
+      'Signing up still takes an invite code for now. Under the sign-up form, Ask for one opens a short form: an email address and, if you like, a line about who you are or what your team would use Robis for. The answer is the same whether the address had asked before or not, so the form says nothing about who has asked. Asking again from the same address only updates the line. The people who run the server (the same verified addresses that see system health) find the requests on Account, under Invite requests, newest first, with a link to write back and a way to remove one once it is answered. A request clears itself after 90 days. One network may ask five times an hour, and a hidden field that only bots fill in drops their asks quietly. The privacy notice draft says what is kept and for how long.',
+    checked:
+      'New tests cover one row per address, the hidden field, what is turned away, the hourly limit, the 90-day clearing, and that only operators read or remove requests (with the database, in CI). Lint, typecheck, knip and the tests that need no database pass.',
+    feature: {
+      name: 'Ask for an invite code',
+      where:
+        'Sign-up page, Ask for one; Account, Invite requests for the people who run the server',
+      layers: [
+        'Screen: a folded form under sign-up, and a list on Account that shows only to operators',
+        'API: POST /public/invite-requests, the same 202 every time, limited per network and in all, bots dropped before the limits; GET and DELETE /invite-requests for operators only',
+        'Database: invite_requests, one row per address, at most 5000, cleared after 90 days',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A held tab’s menu follows the chosen language',
     brief:
       'On a phone, holding a tab opens a menu of places beside it. Its headings and words (Recent searches, New search, Boards and the names read aloud) were in English with Spanish chosen. They now read in Spanish.',

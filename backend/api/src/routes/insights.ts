@@ -6,7 +6,6 @@ import {
   queueStats,
   readInstrument,
   suggestionFeedback,
-  users,
 } from '@robis/database';
 import {
   contracts,
@@ -27,7 +26,7 @@ import {
   workStretches,
 } from '../insights/flow.ts';
 import { acceptanceOf, readingOf } from '../insights/health.ts';
-import { isOperator } from '../insights/operators.ts';
+import { runsTheServer } from '../insights/operators.ts';
 import type { StatusMove } from '../issues/status-stretches.ts';
 import {
   currentMembership,
@@ -172,16 +171,6 @@ async function serverHealth(db: Database, since: Date) {
     syncLag: readingOf(syncLag),
     fanOut: readingOf(fanOut),
   };
-}
-
-/** Whether this person runs the server: a configured, verified address. */
-async function runsTheServer(db: Database, operators: readonly string[], userId: string) {
-  if (operators.length === 0) return false;
-  const [row] = await db
-    .select({ email: users.email, verifiedAt: users.emailVerifiedAt })
-    .from(users)
-    .where(eq(users.id, userId));
-  return row?.verifiedAt != null && isOperator(operators, row.email);
 }
 
 /**

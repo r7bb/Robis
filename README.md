@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **No invite code? Ask for one.** While Robis is invite only, the sign-up
+  page lets someone without a code ask for one, with their address and a
+  line about themselves. The people who run the server see the requests on
+  Account and write back with a code.
 - **A held tab’s menu follows the chosen language.** On a phone, holding a
   tab opens a menu of places beside it. Its headings and words (Recent
   searches, New search, Boards and the names read aloud) were in English
@@ -278,11 +282,6 @@ no write lost and nothing done twice.
   menu grows out of it, and Feed and Inbox now have one too. The menu pushes
   the screen aside, a screen’s title folds into the top bar, Search’s box
   sits by your thumb, and a swipe right from anywhere on a screen goes back.
-- **Search engines get a clearer picture of the site.** The home page’s
-  title in a search result said only Robis. It now says what Robis is, each
-  public page names its one address, the home page tells search engines what
-  the site and app are, and Google’s and Bing’s ownership codes can be set
-  without a code change.
 
 <!-- latest:end -->
 

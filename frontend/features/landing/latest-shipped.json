@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "No invite code? Ask for one",
+    "brief": "While Robis is invite only, the sign-up page lets someone without a code ask for one, with their address and a line about themselves. The people who run the server see the requests on Account and write back with a code.",
+    "slug": "no-invite-code-ask-for-one"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "A held tab’s menu follows the chosen language",
     "brief": "On a phone, holding a tab opens a menu of places beside it. Its headings and words (Recent searches, New search, Boards and the names read aloud) were in English with Spanish chosen. They now read in Spanish.",
     "slug": "a-held-tabs-menu-follows-the-chosen-language"
@@ -12,12 +19,5 @@
     "title": "On a phone, Robis moves like an app: a bar that tightens, titles that fold up and a swipe back from anywhere",
     "brief": "The tab bar tightens to its marks as you read down and opens out as you head back up. A held tab’s menu grows out of it, and Feed and Inbox now have one too. The menu pushes the screen aside, a screen’s title folds into the top bar, Search’s box sits by your thumb, and a swipe right from anywhere on a screen goes back.",
     "slug": "on-a-phone-robis-moves-like-an-app-a-bar-that-tightens-titles-that-fold-up-and-a-swipe-back-from-anywhere"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Site",
-    "title": "Search engines get a clearer picture of the site",
-    "brief": "The home page’s title in a search result said only Robis. It now says what Robis is, each public page names its one address, the home page tells search engines what the site and app are, and Google’s and Bing’s ownership codes can be set without a code change.",
-    "slug": "search-engines-get-a-clearer-picture-of-the-site"
   }
 ]

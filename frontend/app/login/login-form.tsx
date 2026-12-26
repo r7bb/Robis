@@ -15,6 +15,7 @@ import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { doorTitle } from '../../lib/tab-title.ts';
+import { AskInvite } from './ask-invite.tsx';
 import { CodeStep } from './code-step.tsx';
 import { PasskeyButton } from './passkey-button.tsx';
 
@@ -155,6 +156,8 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
           </AuthButton>
         </form>
       )}
+
+      {mode === 'register' && !sentTo && <AskInvite shown={inviteOnly} email={email} />}
 
       {mode === 'login' && <PasskeyButton onSignedIn={enter} onError={setError} />}
 

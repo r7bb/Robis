@@ -21,6 +21,16 @@ export default function PrivacyPage() {
         its public key, the name you give it, and when it was added and last used; its private key
         stays on your device.
       </p>
+      <h2>Asking for an invite code</h2>
+      <p>
+        While signing up takes an invite code, the sign-up page lets you ask for one. It keeps the
+        email address you give, the line about yourself if you write one, and when you asked. Only
+        the people who run this server can see the list; they use it to write back to you with a
+        code. Asking again from the same address replaces your earlier line, so there is one request
+        per address. A request is deleted once it is answered or turned down, and after 90 days in
+        any case. Your network address is counted, briefly, to limit how often one network can ask;
+        it is not kept with the request.
+      </p>
       <h2>Trying it without an account</h2>
       <p>
         A sandbox asks for no email address, name or password. It keeps your answer to the age and

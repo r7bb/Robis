@@ -64,6 +64,11 @@ Everything is served from one address, through an edge proxy
   cover every workspace on the server. Empty, the default in production,
   shows them to nobody; workspace admins still see their own hint
   acceptance. The local stack names `@robis.test`, the demo domain.
+  The same people read the invite requests on Account, under Invite
+  requests: the addresses that asked for a code on the sign-up page while
+  `SIGNUP_INVITE_CODES` is set. Asking is limited to 5 an hour per network
+  and 100 an hour in all, with at most 5000 kept; a request clears itself
+  after 90 days.
 - **Traces** (A5): set `OTEL_EXPORTER_OTLP_ENDPOINT` on the API, worker,
   gateway and MCP server to an OpenTelemetry collector's OTLP/HTTP address
   (for example `http://collector:4318`; spans go to its `/v1/traces`).

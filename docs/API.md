@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-445 routes.
+448 routes.
 
 ## activity
 
@@ -1442,6 +1442,22 @@ Withdraw an invitation that has not been answered.
 - Answers: 204
 - Name: `invitations.withdraw`
 
+## invite-requests
+
+### `GET /invite-requests`
+
+The invite requests waiting, newest first, for the server’s operators only (HEALTH_OPERATORS); 403 for anyone else.
+
+- Answers: 200
+- Name: `invites.requests`
+
+### `DELETE /invite-requests/{requestId}`
+
+Remove an invite request once it is answered or turned down, for the server’s operators only.
+
+- Answers: 204
+- Name: `invites.removeRequest`
+
 ## issue-keys
 
 ### `GET /workspaces/{workspaceId}/issue-keys/{key}`
@@ -2698,6 +2714,14 @@ A workspace’s public changelog, for anyone with the address: each published re
 
 - Answers: 200
 - Name: `releaseNotes.changelog`
+
+### `POST /public/invite-requests`
+
+Ask for an invite code without an account: an address and, optionally, a line about yourself. Always 202 with the same answer, asked before or not.
+
+- Body: `email` (required), `note`, `website`
+- Answers: 202
+- Name: `invites.ask`
 
 ### `POST /public/plan`
 
