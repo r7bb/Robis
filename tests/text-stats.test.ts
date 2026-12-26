@@ -21,4 +21,13 @@ describe('how long it is, said in words', () => {
     expect(textStats('word '.repeat(230))).toBe('230 words · about 1 minute to read');
     expect(textStats('word '.repeat(1234))).toBe('1,234 words · about 5 minutes to read');
   });
+
+  test('in Spanish', () => {
+    expect(textStats('', 'es')).toBe('Todavía no hay palabras');
+    expect(textStats('Hola', 'es')).toBe('1 palabra · menos de un minuto de lectura');
+    expect(textStats('word '.repeat(230), 'es')).toBe(
+      '230 palabras · alrededor de 1 minuto de lectura',
+    );
+    expect(textStats('word '.repeat(460), 'es')).toBe('460 palabras · unos 2 minutos de lectura');
+  });
 });

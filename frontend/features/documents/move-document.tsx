@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentsQuery } from './documents-query.ts';
 
 /** Each level in, in the list of places: spaces that a select keeps. */
@@ -25,6 +26,7 @@ export function MoveDocument({
   documentId: string;
   parentId: string | null;
 }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const documents = useQuery(documentsQuery(workspaceId));
   const label = useId();
@@ -50,14 +52,14 @@ export function MoveDocument({
   const error = move.error
     ? move.error instanceof ApiError
       ? move.error.message
-      : 'It could not be moved. Try again.'
+      : t('doc.moveFailed')
     : null;
 
   return (
     <div data-print-hide="" className="flex flex-col items-end gap-1">
       <div className="flex items-center gap-2">
         <span id={label} className="text-xs text-faint">
-          Move to…
+          {t('doc.moveTo')}
         </span>
         <select
           aria-labelledby={label}
@@ -66,7 +68,7 @@ export function MoveDocument({
           onChange={(event) => move.mutate(event.target.value || null)}
           className="max-w-[12rem] rounded-md border border-line bg-surface px-2 py-1 text-xs text-content disabled:opacity-60"
         >
-          <option value="">Top level</option>
+          <option value="">{t('doc.topLevel')}</option>
           {places.map(({ document, depth }) => (
             <option key={document.id} value={document.id}>
               {`${INDENT.repeat(depth)}${document.title}`}

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Documents, initiatives and Triage speak Spanish** (2026-12-26). With
+  Spanish chosen under Account, a document’s page, the Initiatives pages and
+  a board’s Triage page now read in Spanish, and so do the words of every
+  delete confirmation.
 - **Initiatives group boards under one goal** (2026-12-26). A new
   Initiatives page in the side bar. Name a goal, add the boards that work
   towards it, and see how many of their issues are closed and how each board

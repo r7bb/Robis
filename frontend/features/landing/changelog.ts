@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Documents, initiatives and Triage speak Spanish',
+    brief:
+      'With Spanish chosen under Account, a document’s page, the Initiatives pages and a board’s Triage page now read in Spanish, and so do the words of every delete confirmation.',
+    summary:
+      'Three more screens moved into the message files. On a document’s page that is the trail above the title, Move to…, Pages inside and starting a page there, History with its versions, the contents, the live line and the word count with its reading time. On Initiatives it is every status, the progress line, how the boards say they are going, the day an initiative is aimed at, the empty states, the fields and the buttons. On Triage it is the count line, each decision and its small form, the common reasons to decline, the copy-of picker, the rota, the request form settings and turning triage on or off, as well as the Triage link on a board and a guest’s Suggest an issue box. The delete confirmation says its own words and the kind of thing in the chosen language wherever it opens. The public request form stays in English, and English reads word for word as before.',
+    checked:
+      'The tests for the initiative, triage and word-count words gained Spanish cases, and the message file test checks the Spanish file has every new key with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Initiatives group boards under one goal',
     brief:
       'A new Initiatives page in the side bar. Name a goal, add the boards that work towards it, and see how many of their issues are closed and how each board says it is going, all in one place.',

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
 import { documentsQuery } from './documents-query.ts';
 
@@ -24,6 +25,7 @@ export function DocumentPages({
   documentId: string;
   canCreate: boolean;
 }) {
+  const { t } = useT();
   const documents = useQuery(documentsQuery(workspaceId));
   const all = documents.data?.documents ?? [];
   const pages = childrenOf(all, documentId);
@@ -35,11 +37,11 @@ export function DocumentPages({
     <section aria-labelledby={heading} data-print-hide="" className="mt-10 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <h2 id={heading} className="text-sm font-medium text-muted">
-          Pages inside
+          {t('doc.pagesInside')}
         </h2>
         {canCreate && roomInside && !adding ? (
           <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
-            New page inside
+            {t('doc.newPageInside')}
           </Button>
         ) : null}
       </div>
@@ -62,20 +64,18 @@ export function DocumentPages({
               >
                 <span className="min-w-0 truncate">{page.title}</span>
                 {page.kind === 'whiteboard' ? (
-                  <span className="shrink-0 text-xs text-faint">board</span>
+                  <span className="shrink-0 text-xs text-faint">{t('doc.whiteboard')}</span>
                 ) : null}
               </Link>
             </li>
           ))}
         </ul>
       ) : documents.isSuccess ? (
-        <p className="text-xs text-faint">No pages inside this one yet.</p>
+        <p className="text-xs text-faint">{t('doc.noPagesInside')}</p>
       ) : null}
 
       {documents.isSuccess && !roomInside ? (
-        <p className="text-xs text-faint">
-          Pages go at most {DOCUMENT_DEPTH_MAX} levels deep, so this one can’t hold more.
-        </p>
+        <p className="text-xs text-faint">{t('doc.tooDeep', { count: DOCUMENT_DEPTH_MAX })}</p>
       ) : null}
     </section>
   );
@@ -91,6 +91,7 @@ function NewPageForm({
   parentId: string;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
@@ -118,7 +119,7 @@ function NewPageForm({
   const error = create.error
     ? create.error instanceof ApiError
       ? create.error.message
-      : 'That page could not be made. Try again.'
+      : t('doc.pageFailed')
     : null;
 
   return (
@@ -139,16 +140,16 @@ function NewPageForm({
           name="page-title"
           autoComplete="off"
           maxLength={200}
-          aria-label="New page title"
+          aria-label={t('doc.newPageTitle')}
           aria-invalid={error ? true : undefined}
-          placeholder="Page title, then Enter…"
+          placeholder={t('doc.newPagePlaceholder')}
           className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
         />
         <Button type="submit" size="sm" variant="primary" disabled={create.isPending}>
-          Start page
+          {t('doc.startPage')}
         </Button>
         <Button size="sm" variant="ghost" onClick={onClose}>
-          Cancel
+          {t('doc.cancel')}
         </Button>
       </div>
       {error ? <InlineError>{error}</InlineError> : null}

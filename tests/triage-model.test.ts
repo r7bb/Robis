@@ -109,4 +109,22 @@ describe('words', () => {
       'Could not look just now. Try a key or a few words.',
     );
   });
+
+  test('the same words in Spanish', () => {
+    expect(filedByLine({ name: 'Intake bot', kind: 'agent' }, 'es')).toBe(
+      'Creada por Intake bot, un agente',
+    );
+    expect(filedByLine({ name: 'Sam Lee', kind: 'human' }, 'es')).toBe('Creada por Sam Lee');
+    expect(waitingLine(0, 0, 0, 'es')).toBe('Nada pendiente');
+    expect(waitingLine(1, 0, 0, 'es')).toBe('1 pendiente');
+    expect(waitingLine(3, 1, 2, 'es')).toBe('3 pendientes, 2 fuera de plazo, 1 pospuesta');
+    expect(targetWords('URGENT', 'es')).toBe('el plazo es de 4 horas');
+    expect(targetWords('HIGH', 'es')).toBe('el plazo es de un día');
+    expect(targetWords('LOW', 'es')).toBe('el plazo es de 2 días');
+    expect(matchesLine('safari', true, 0, false, 'es')).toBe('Nada coincide con “safari”.');
+    expect(matchesLine('safari', true, 1, false, 'es')).toBe('1 coincide');
+    expect(matchesLine('', true, 2, false, 'es')).toBe(
+      'Posibles originales, las más parecidas primero',
+    );
+  });
 });

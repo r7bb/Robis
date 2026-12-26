@@ -16,6 +16,7 @@ import { MoveDocument } from '../../../../../features/documents/move-document.ts
 import { textStats } from '../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../lib/api.ts';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../../../lib/page-title.ts';
 import { saveFile } from '../../../../../lib/save-file.ts';
 import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
@@ -24,6 +25,7 @@ import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 
 function DocumentView() {
   const { workspaceId, documentId } = useParams<{ workspaceId: string; documentId: string }>();
+  const { t } = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -84,8 +86,8 @@ function DocumentView() {
           <DeleteButton
             allowed={canDelete}
             kind="document"
-            name={meta.data?.document.title ?? 'this document'}
-            cascade="The document and its entire edit history are removed, for everyone currently editing it too. Pages inside it are kept and move up to the top level."
+            name={meta.data?.document.title ?? t('doc.thisDocument')}
+            cascade={t('doc.deleteCascade')}
             onConfirm={() => remove.mutateAsync()}
           />
         </div>
@@ -122,6 +124,7 @@ function TextBody({
   documentId: string;
   title: string | null;
 }) {
+  const { t, locale } = useT();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const doc = useDocument(workspaceId, documentId);
   // Where the caret is, so the contents can mark the section being read.
@@ -189,7 +192,7 @@ function TextBody({
 
       {others.length > 0 && (
         <p className="mt-2 text-xs text-faint">
-          Editing now: {others.map((user) => user.name).join(', ')}
+          {t('doc.editingNow', { names: others.map((user) => user.name).join(', ') })}
         </p>
       )}
 
@@ -216,8 +219,8 @@ function TextBody({
         }}
         onBlur={() => doc.reportCursor(null)}
         spellCheck={false}
-        placeholder="Start typing. Open this page in another window to see edits merge."
-        aria-label="Document content"
+        placeholder={t('doc.placeholder')}
+        aria-label={t('doc.contentLabel')}
         className="mt-6 h-[28rem] w-full resize-none rounded-xl border border-line/70 bg-raised p-4 text-base leading-7 text-content shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-[36rem] sm:px-7 sm:py-6 sm:text-[15px]"
       />
 
@@ -226,7 +229,7 @@ function TextBody({
         className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint"
       >
         <span className="flex items-center gap-3 tabular-nums">
-          {textStats(doc.text)}
+          {textStats(doc.text, locale)}
           {doc.text ? (
             <button
               type="button"
@@ -235,13 +238,11 @@ function TextBody({
               }
               className="rounded text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Download .md
+              {t('doc.download')}
             </button>
           ) : null}
         </span>
-        <span>
-          Lines starting with # become the contents. Edits from everyone merge as you type.
-        </span>
+        <span>{t('doc.hint')}</span>
       </p>
     </>
   );
@@ -249,11 +250,12 @@ function TextBody({
 
 /** `useSearchParams` needs a boundary so the route can still be prerendered. */
 export default function DocumentPage() {
+  const { t } = useT();
   return (
     <Suspense
       fallback={
         <main className="mx-auto max-w-3xl px-4 pt-8 text-sm text-faint sm:px-6 sm:pt-12">
-          Loading…
+          {t('doc.loading')}
         </main>
       }
     >

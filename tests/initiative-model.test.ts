@@ -1,14 +1,17 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import {
   boardsToAdd,
   healthParts,
   healthSummary,
+  healthWords,
   isPastTarget,
   progressShare,
   progressWords,
   sortInitiatives,
+  statusWord,
   targetLine,
 } from '@robis/web/features/initiatives/initiative-model.ts';
+import { setFormatLocale } from '@robis/web/lib/i18n/format.ts';
 
 /**
  * How the initiative pages say an initiative: its progress in numbers and
@@ -22,6 +25,8 @@ const WORDS = {
   off_track: 'off track',
   none: 'with no recent update',
 } as const;
+
+afterEach(() => setFormatLocale('en', []));
 
 describe('progress', () => {
   test('a share of closed out of all, rounded down so it is never 100 too soon', () => {
@@ -37,6 +42,21 @@ describe('progress', () => {
     expect(progressWords(1, 1)).toBe('1 of 1 issue closed');
     expect(progressWords(0, 0)).toBe('No issues yet');
   });
+
+  test('in Spanish, with the same numbers', () => {
+    expect(progressWords(12, 30, 'es')).toBe('12 de 30 tareas cerradas');
+    expect(progressWords(1, 1, 'es')).toBe('1 de 1 tarea cerrada');
+    expect(progressWords(0, 0, 'es')).toBe('Todavía no hay tareas');
+  });
+});
+
+describe('where it stands', () => {
+  test('each status as a word, in either language', () => {
+    expect(statusWord('planned')).toBe('Planned');
+    expect(statusWord('dropped')).toBe('Dropped');
+    expect(statusWord('active', 'es')).toBe('Activa');
+    expect(statusWord('done', 'es')).toBe('Hecha');
+  });
 });
 
 describe('health', () => {
@@ -44,6 +64,14 @@ describe('health', () => {
     const counts = { on_track: 2, at_risk: 1, off_track: 0, none: 1 };
     expect(healthSummary(counts, WORDS)).toBe('2 on track, 1 at risk, 1 with no recent update');
     expect(healthParts(counts).map((part) => part.health)).toEqual(['on_track', 'at_risk', 'none']);
+  });
+
+  test('the words for each health, in English and Spanish', () => {
+    const counts = { on_track: 2, at_risk: 1, off_track: 1, none: 1 };
+    expect(healthWords()).toEqual({ ...WORDS });
+    expect(healthSummary(counts, healthWords('es'))).toBe(
+      '2 en marcha, 1 en riesgo, 1 desviado, 1 sin actualización reciente',
+    );
   });
 
   test('nothing to say for an initiative without boards', () => {
@@ -65,6 +93,17 @@ describe('the day it is aimed at', () => {
     expect(isPastTarget({ targetOn: '2026-12-20', status: 'done' }, today)).toBe(false);
     expect(isPastTarget({ targetOn: '2026-12-26', status: 'active' }, today)).toBe(false);
     expect(targetLine({ targetOn: '2026-12-20', status: 'active' }, today)).toMatch(/, now past$/);
+  });
+
+  test('in Spanish, the day in Spanish too', () => {
+    setFormatLocale('es', []);
+    expect(targetLine({ targetOn: null, status: 'active' }, today, 'es')).toBe('Sin día fijado');
+    expect(targetLine({ targetOn: '2027-01-05', status: 'active' }, today, 'es')).toMatch(
+      /^Prevista para el mar.* 5 ene/,
+    );
+    expect(targetLine({ targetOn: '2026-12-20', status: 'active' }, today, 'es')).toMatch(
+      /, ya pasado$/,
+    );
   });
 });
 

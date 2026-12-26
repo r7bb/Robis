@@ -5,20 +5,18 @@ import {
   type ProjectUpdateHealth,
 } from '@robis/shared';
 import { dayLine } from '../../lib/i18n/format.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 
 /**
  * Initiatives as the pages say them: how far along, how their boards are
- * going, when they are aimed at, and in what order. Pure, so it is tested
- * apart from the pages.
+ * going, when they are aimed at, and in what order, in the viewer's
+ * language. Pure, so it is tested apart from the pages.
  */
 
 /** Where an initiative stands, as a word. */
-export const STATUS_WORDS: Record<InitiativeStatus, string> = {
-  planned: 'Planned',
-  active: 'Active',
-  done: 'Done',
-  dropped: 'Dropped',
-};
+export const statusWord = (status: InitiativeStatus, locale: Locale = 'en') =>
+  translate(locale, `initiative.status.${status}`);
 
 /**
  * Closed out of all as a whole percent, rounded down so it never says 100
@@ -30,9 +28,9 @@ export function progressShare(closed: number, total: number): number {
 }
 
 /** "12 of 30 issues closed", "1 of 1 issue closed", or "No issues yet". */
-export function progressWords(closed: number, total: number): string {
-  if (total <= 0) return 'No issues yet';
-  return `${closed} of ${total} ${total === 1 ? 'issue' : 'issues'} closed`;
+export function progressWords(closed: number, total: number, locale: Locale = 'en'): string {
+  if (total <= 0) return translate(locale, 'initiative.noIssues');
+  return translatePlural(locale, 'initiative.closedOf', total, { closed });
 }
 
 /** The board healths in the order they are said, each with how many boards, leaving out none. */
@@ -42,6 +40,17 @@ export function healthParts(
   return [...PROJECT_UPDATE_HEALTH, 'none' as const]
     .map((health) => ({ health, count: counts[health] }))
     .filter((part) => part.count > 0);
+}
+
+/** What each board health is called in a tally: "on track", "with no recent update". */
+export function healthWords(locale: Locale = 'en'): Record<ProjectUpdateHealth | 'none', string> {
+  const lower = (text: string) => text.toLocaleLowerCase(locale);
+  return {
+    on_track: lower(translate(locale, 'update.on_track')),
+    at_risk: lower(translate(locale, 'update.at_risk')),
+    off_track: lower(translate(locale, 'update.off_track')),
+    none: translate(locale, 'initiative.noUpdate'),
+  };
 }
 
 /**
@@ -70,10 +79,11 @@ export function isPastTarget(
 export function targetLine(
   initiative: { targetOn: string | null; status: InitiativeStatus },
   today: string,
+  locale: Locale = 'en',
 ): string {
-  if (!initiative.targetOn) return 'No day set';
-  const aimed = `Aimed at ${dayLine(initiative.targetOn)}`;
-  return isPastTarget(initiative, today) ? `${aimed}, now past` : aimed;
+  if (!initiative.targetOn) return translate(locale, 'initiative.noDay');
+  const key = isPastTarget(initiative, today) ? 'initiative.aimedPast' : 'initiative.aimedAt';
+  return translate(locale, key, { day: dayLine(initiative.targetOn) });
 }
 
 /** Under way first, then to start, then reached, then let go. */

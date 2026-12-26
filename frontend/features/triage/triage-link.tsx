@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { triageHref } from '../../lib/links.ts';
 
 /**
@@ -24,6 +25,7 @@ export function TriageLink({
   /** Members read the inbox; a guest only suggests into it. */
   canRead: boolean;
 }) {
+  const { t } = useT();
   if (!canRead) return null;
   const pending = project?.triagePending ?? 0;
   if (!project?.triageEnabled && !canSwitch && pending === 0) return null;
@@ -32,11 +34,11 @@ export function TriageLink({
       href={triageHref(workspaceId, projectId)}
       className="flex items-center gap-1.5 min-h-6 rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
-      Triage
+      {t('triage.title')}
       {pending > 0 ? (
         <span className="rounded-full bg-accent/15 px-1.5 font-medium tabular-nums text-accent-soft">
           {pending}
-          <span className="sr-only"> waiting</span>
+          <span className="sr-only"> {t('triage.linkWaiting')}</span>
         </span>
       ) : null}
     </Link>

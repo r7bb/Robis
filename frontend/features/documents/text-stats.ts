@@ -1,6 +1,10 @@
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
+
 /**
  * How long a document is, in the words people use: its word count and
- * about how long it takes to read. No React here, so it is tested alone.
+ * about how long it takes to read, in the viewer's language. No React
+ * here, so it is tested alone.
  */
 
 /** Words a minute, for an estimate of reading time: a common silent-reading pace. */
@@ -12,11 +16,13 @@ export function wordCount(text: string): number {
 }
 
 /** "No words yet", "1 word", or "1,234 words · about 6 minutes to read". */
-export function textStats(text: string, locale = 'en-GB'): string {
+export function textStats(text: string, locale: Locale = 'en'): string {
   const words = wordCount(text);
-  if (words === 0) return 'No words yet';
-  const count = `${new Intl.NumberFormat(locale).format(words)} ${words === 1 ? 'word' : 'words'}`;
-  if (words < WORDS_PER_MINUTE) return `${count} · under a minute to read`;
+  if (words === 0) return translate(locale, 'doc.noWords');
+  // Read at call time, so a change of language changes how the count is grouped.
+  const numbers = (n: number) => new Intl.NumberFormat(locale).format(n);
+  const count = translatePlural(locale, 'doc.words', words, undefined, numbers);
+  if (words < WORDS_PER_MINUTE) return translate(locale, 'doc.underMinute', { words: count });
   const minutes = Math.round(words / WORDS_PER_MINUTE);
-  return `${count} · about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} to read`;
+  return translatePlural(locale, 'doc.minutes', minutes, { words: count }, numbers);
 }

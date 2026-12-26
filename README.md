@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Documents, initiatives and Triage speak Spanish.** With Spanish chosen
+  under Account, a document’s page, the Initiatives pages and a board’s
+  Triage page now read in Spanish, and so do the words of every delete
+  confirmation.
 - **Initiatives group boards under one goal.** A new Initiatives page in the
   side bar. Name a goal, add the boards that work towards it, and see how
   many of their issues are closed and how each board says it is going, all
@@ -277,9 +281,6 @@ no write lost and nothing done twice.
   Anyone with the link can send a title, some details and, if they like, an
   email to be answered at. Each request waits in Triage marked From the
   request form.
-- **The footer knows when you are signed in.** Signed in, the footer on the
-  public pages offers Open your workspaces instead of Try it without an
-  account and Sign in.
 
 <!-- latest:end -->
 

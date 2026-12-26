@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatDay, formatTime } from '../../lib/time.ts';
 
 /**
@@ -26,6 +27,7 @@ export function DocumentHistory({
   canRestore: boolean;
   onRestore: (text: string) => void;
 }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export function DocumentHistory({
         onClick={() => setOpen(true)}
         className="-ml-2 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        History
+        {t('doc.history')}
       </button>
     );
   }
@@ -68,12 +70,12 @@ export function DocumentHistory({
   const text = version.data?.version.text;
   return (
     <section
-      aria-label="History"
+      aria-label={t('doc.history')}
       className="mt-4 grid gap-4 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:grid-cols-[14rem_1fr]"
     >
       <div className="min-w-0">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-content">History</h2>
+          <h2 className="text-sm font-semibold text-content">{t('doc.history')}</h2>
           <button
             type="button"
             onClick={() => {
@@ -82,15 +84,12 @@ export function DocumentHistory({
             }}
             className="rounded text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Close
+            {t('doc.historyClose')}
           </button>
         </div>
-        {versions.isPending ? <p className="mt-2 text-xs text-faint">Loading…</p> : null}
+        {versions.isPending ? <p className="mt-2 text-xs text-faint">{t('doc.loading')}</p> : null}
         {!versions.isPending && list.length === 0 ? (
-          <p className="mt-2 text-xs text-faint">
-            Nothing kept yet. A version is kept as the document changes, at most one every ten
-            minutes.
-          </p>
+          <p className="mt-2 text-xs text-faint">{t('doc.historyNone')}</p>
         ) : null}
         <ul className="mt-2 max-h-72 space-y-0.5 overflow-y-auto">
           {list.map((item) => (
@@ -107,7 +106,7 @@ export function DocumentHistory({
                   {formatDay(item.createdAt)}, {formatTime(item.createdAt)}
                 </span>
                 <span className="block truncate text-[11px] text-faint">
-                  {item.preview || 'Empty'}
+                  {item.preview || t('doc.historyEmpty')}
                 </span>
               </button>
             </li>
@@ -139,26 +138,27 @@ function VersionView({
   canRestore: boolean;
   onRestore: (text: string) => void;
 }) {
-  if (!chosen) return <p className="text-xs text-faint">Choose a version to read it.</p>;
-  if (text === undefined) return <p className="text-xs text-faint">Loading…</p>;
+  const { t } = useT();
+  if (!chosen) return <p className="text-xs text-faint">{t('doc.historyChoose')}</p>;
+  if (text === undefined) return <p className="text-xs text-faint">{t('doc.loading')}</p>;
   return (
     <div className="min-w-0">
       <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line/70 bg-surface p-3 text-sm leading-relaxed text-muted">
-        {text || 'Empty'}
+        {text || t('doc.historyEmpty')}
       </pre>
       <div className="mt-2 flex items-center gap-2">
         {text === current ? (
-          <span className="text-xs text-faint">The document reads this way now.</span>
+          <span className="text-xs text-faint">{t('doc.historySame')}</span>
         ) : canRestore ? (
           <button
             type="button"
             onClick={() => onRestore(text)}
             className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]"
           >
-            Put this back
+            {t('doc.historyRestore')}
           </button>
         ) : (
-          <span className="text-xs text-faint">Reconnecting; put it back once connected.</span>
+          <span className="text-xs text-faint">{t('doc.historyReconnecting')}</span>
         )}
       </div>
     </div>

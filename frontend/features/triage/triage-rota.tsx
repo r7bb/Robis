@@ -4,6 +4,7 @@ import { contracts, TRIAGE_ROTA_MAX } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePeople } from '../../lib/use-people.ts';
 
 const SMALL =
@@ -27,6 +28,7 @@ export function TriageRota({
   watcher: { id: string; name: string } | null;
   canSet: boolean;
 }) {
+  const { t } = useT();
   const [editing, setEditing] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const close = () => {
@@ -35,10 +37,12 @@ export function TriageRota({
   };
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-      <span>{watcher ? `Watching this week: ${watcher.name}` : 'Nobody watches triage yet'}</span>
+      <span>
+        {watcher ? t('triage.watching', { name: watcher.name }) : t('triage.nobodyWatches')}
+      </span>
       {canSet && !editing ? (
         <button ref={opener} type="button" onClick={() => setEditing(true)} className={SMALL}>
-          {rota.length > 0 ? 'Change the rota' : 'Set up a rota'}
+          {rota.length > 0 ? t('triage.changeRota') : t('triage.setUpRota')}
         </button>
       ) : null}
       {editing ? (
@@ -59,6 +63,7 @@ function RotaForm({
   rota: readonly string[];
   onDone: () => void;
 }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const { list } = usePeople(workspaceId);
   // Only those who can decide triage: people, not guests.
@@ -100,10 +105,7 @@ function RotaForm({
       className="basis-full space-y-2 rounded-md border border-line bg-raised px-3 py-2"
     >
       <fieldset ref={box} className="space-y-1">
-        <legend className="mb-1 text-xs text-content">
-          Who watches triage, a week each in the order ticked. Saving starts it again this week,
-          with the first ticked
-        </legend>
+        <legend className="mb-1 text-xs text-content">{t('triage.rotaLegend')}</legend>
         {people.map((member) => {
           const turn = chosen.indexOf(member.userId);
           return (
@@ -118,7 +120,7 @@ function RotaForm({
               <span className="text-content">{member.name}</span>
               {turn >= 0 ? (
                 <span className="text-xs text-faint">
-                  {turn === 0 ? 'this week' : `week ${turn + 1}`}
+                  {turn === 0 ? t('triage.thisWeek') : t('triage.week', { count: turn + 1 })}
                 </span>
               ) : null}
             </label>
@@ -132,14 +134,18 @@ function RotaForm({
       ) : null}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onDone} className={SMALL}>
-          Not now
+          {t('triage.notNow')}
         </button>
         <button
           type="submit"
           disabled={save.isPending}
           className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
-          {save.isPending ? 'Saving…' : chosen.length === 0 ? 'Clear the rota' : 'Save the rota'}
+          {save.isPending
+            ? t('triage.saving')
+            : chosen.length === 0
+              ? t('triage.clearRota')
+              : t('triage.saveRota')}
         </button>
       </div>
     </form>

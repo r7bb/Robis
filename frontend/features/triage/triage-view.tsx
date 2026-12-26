@@ -6,6 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 import { formatWhen } from '../../components/snooze-choices.tsx';
 import { ApiError } from '../../lib/api.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { boardHref } from '../../lib/links.ts';
 import { formatRelative } from '../../lib/time.ts';
@@ -36,11 +40,11 @@ import {
 const STACKED = '(max-width: 1023px)';
 
 /** What the status line says once a decision is made. */
-const DONE_WORDS: Record<Decision['kind'], string> = {
-  accept: 'accepted onto the board',
-  decline: 'declined',
-  duplicate: 'marked a copy',
-  snooze: 'snoozed',
+const DONE_WORDS: Record<Decision['kind'], MessageKey> = {
+  accept: 'triage.didAccept',
+  decline: 'triage.didDecline',
+  duplicate: 'triage.didDuplicate',
+  snooze: 'triage.didSnooze',
 };
 
 /**
@@ -57,6 +61,7 @@ export function TriageView({
   projectId: string;
   role: Role | undefined;
 }) {
+  const { t, locale } = useT();
   const { project, loaded } = useTriageProject(workspaceId, projectId);
   const canDecide = Boolean(role) && can(role!, 'project:update');
   const [snoozedView, setSnoozedView] = useState(false);
@@ -96,10 +101,10 @@ export function TriageView({
       {
         onSuccess: () => {
           setAsking(null);
-          setSaid(`${key} ${DONE_WORDS[decision.kind]}.`);
+          setSaid(t(DONE_WORDS[decision.kind], { key }));
           detail.current?.focus();
         },
-        onError: (error) => setFailed(failureOf(error)),
+        onError: (error) => setFailed(failureOf(error, locale)),
       },
     );
   }
@@ -111,7 +116,14 @@ export function TriageView({
     onAsk,
   });
 
-  const closed = closedView({ loaded, project, workspaceId, projectId, canSwitch: canDecide });
+  const closed = closedView({
+    loaded,
+    project,
+    workspaceId,
+    projectId,
+    canSwitch: canDecide,
+    locale,
+  });
   if (closed) return closed;
 
   return (
@@ -119,7 +131,7 @@ export function TriageView({
       <InboxHeader
         workspaceId={workspaceId}
         projectId={projectId}
-        line={inboxLine(inbox.data, snoozedView)}
+        line={inboxLine(inbox.data, snoozedView, locale)}
         snoozedView={snoozedView}
         canSwitch={canDecide}
         waiting={project?.triagePending ?? 0}
@@ -228,14 +240,18 @@ function closedView({
   workspaceId,
   projectId,
   canSwitch,
+  locale,
 }: {
   loaded: boolean;
   project: { triageEnabled: boolean } | null;
   workspaceId: string;
   projectId: string;
   canSwitch: boolean;
+  locale: Locale;
 }) {
-  if (loaded && !project) return <p className="text-sm text-muted">That board is not here.</p>;
+  if (loaded && !project) {
+    return <p className="text-sm text-muted">{translate(locale, 'triage.noBoard')}</p>;
+  }
   if (project && !project.triageEnabled) {
     return <TriageOff workspaceId={workspaceId} projectId={projectId} canSwitch={canSwitch} />;
   }
@@ -243,11 +259,12 @@ function closedView({
 }
 
 function InboxFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useT();
   return (
     <p role="alert" className="flex flex-wrap items-center gap-3 text-sm text-danger-soft">
-      The inbox could not be read just now.
+      {t('triage.loadFailed')}
       <button type="button" onClick={onRetry} className={TRIAGE_STYLES.QUIET}>
-        Try again
+        {t('triage.tryAgain')}
       </button>
     </p>
   );
@@ -273,11 +290,8 @@ function OpenIssue({
   failed: string | null;
   decisions: React.ReactNode;
 }) {
-  let actions: React.ReactNode = (
-    <p className="text-sm text-muted">
-      Members who can change this board decide what happens to it.
-    </p>
-  );
+  const { t } = useT();
+  let actions: React.ReactNode = <p className="text-sm text-muted">{t('triage.membersDecide')}</p>;
   if (snoozedView) {
     actions = (
       <SnoozedFor workspaceId={workspaceId} projectId={projectId} item={item} canWake={canDecide} />
@@ -333,14 +347,15 @@ function useTriageKeys({
 function inboxLine(
   data: { items: TriageItem[]; snoozed: number } | undefined,
   snoozedView: boolean,
+  locale: Locale,
 ): string {
-  if (!data) return 'Loading…';
-  if (snoozedView) return `${data.items.length} snoozed`;
+  if (!data) return translate(locale, 'triage.loading');
+  if (snoozedView) return translatePlural(locale, 'triage.snoozed', data.items.length);
   const now = Date.now();
   const late = data.items.filter((item) =>
     waitedTooLong(item.triageEnteredAt, now, item.priority),
   ).length;
-  return waitingLine(data.items.length, data.snoozed, late);
+  return waitingLine(data.items.length, data.snoozed, late, locale);
 }
 
 function InboxHeader({
@@ -360,13 +375,14 @@ function InboxHeader({
   waiting: number;
   onFlip: () => void;
 }) {
+  const { t } = useT();
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <p className="text-sm text-muted" aria-live="polite">
         {line}
       </p>
       <button type="button" onClick={onFlip} className={SMALL}>
-        {snoozedView ? 'Back to waiting' : 'Show snoozed'}
+        {snoozedView ? t('triage.backToWaiting') : t('triage.showSnoozed')}
       </button>
       {canSwitch ? (
         <TriageSwitch workspaceId={workspaceId} projectId={projectId} on waiting={waiting} />
@@ -387,8 +403,9 @@ function InboxList({
   /** Up or down, while focus is on the list. */
   onArrow: (step: number) => void;
 }) {
+  const { t, locale } = useT();
   return (
-    <ol aria-label="Waiting in triage" className="space-y-1">
+    <ol aria-label={t('triage.listLabel')} className="space-y-1">
       {items.map((item, at) => (
         <li key={item.id}>
           <button
@@ -412,10 +429,10 @@ function InboxList({
               {item.key} · {formatRelative(item.triageEnteredAt)}
               {waitedTooLong(item.triageEnteredAt, Date.now(), item.priority) ? (
                 <span
-                  title={`Waiting longer than its priority allows: ${targetWords(item.priority)}`}
+                  title={t('triage.tooLong', { target: targetWords(item.priority, locale) })}
                   className="ml-1.5 rounded bg-amber-400/15 px-1 text-amber-300"
                 >
-                  past its target
+                  {t('triage.pastTarget')}
                 </span>
               ) : null}
             </span>
@@ -438,10 +455,13 @@ function SnoozedFor({
   item: TriageItem;
   canWake: boolean;
 }) {
+  const { t, locale } = useT();
   const wake = useWake(workspaceId, projectId);
   return (
     <p className="flex flex-wrap items-center gap-3 text-sm text-muted">
-      Back {item.snoozedUntil ? formatWhen(item.snoozedUntil) : 'soon'}.
+      {item.snoozedUntil
+        ? t('triage.backOn', { when: formatWhen(item.snoozedUntil) })
+        : t('triage.backSoon')}
       {canWake ? (
         <button
           type="button"
@@ -449,12 +469,12 @@ function SnoozedFor({
           onClick={() => wake.mutate(item.id)}
           className={TRIAGE_STYLES.QUIET}
         >
-          Show it now
+          {t('triage.showNow')}
         </button>
       ) : null}
       {wake.isError ? (
         <span role="alert" className="basis-full text-danger-soft">
-          {failureOf(wake.error)}
+          {failureOf(wake.error, locale)}
         </span>
       ) : null}
     </p>
@@ -469,6 +489,7 @@ function TriageDetail({
   item: TriageItem;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
+  const { t, locale } = useT();
   return (
     <>
       <p className="font-mono text-xs text-faint">{item.key}</p>
@@ -483,10 +504,10 @@ function TriageDetail({
       <p className="mt-1 text-xs text-muted">
         {item.fromRequestForm ? (
           <span className="mr-1 rounded bg-accent-soft/15 px-1 text-content">
-            From the request form
+            {t('triage.fromForm')}
           </span>
         ) : (
-          filedByLine(item.createdBy)
+          filedByLine(item.createdBy, locale)
         )}{' '}
         ·{' '}
         <time
@@ -495,14 +516,14 @@ function TriageDetail({
         >
           {formatRelative(item.triageEnteredAt)}
         </time>
-        {item.dueOn ? ` · due ${dayLine(item.dueOn)}` : ''}
+        {item.dueOn ? ` · ${t('triage.due', { day: dayLine(item.dueOn) })}` : ''}
       </p>
       {item.description ? (
         <p className="mt-3 max-w-[65ch] whitespace-pre-wrap break-words text-sm text-content">
           {item.description}
         </p>
       ) : (
-        <p className="mt-3 text-sm text-faint">No description.</p>
+        <p className="mt-3 text-sm text-faint">{t('triage.noDescription')}</p>
       )}
     </>
   );
@@ -517,20 +538,18 @@ function EmptyInbox({
   workspaceId: string;
   projectId: string;
 }) {
+  const { t } = useT();
   return (
     <div className="rounded-lg border border-dashed border-line px-4 py-8 text-center">
       <p className="text-sm text-content">
-        {snoozedView ? 'Nothing snoozed.' : 'Nothing waiting. All decided.'}
+        {snoozedView ? t('triage.nothingSnoozed') : t('triage.allDecided')}
       </p>
-      <p className="mx-auto mt-1 max-w-[50ch] text-xs text-muted">
-        Issues filed with a token, by an agent, or shared to Robis arrive here before they reach the
-        board.
-      </p>
+      <p className="mx-auto mt-1 max-w-[50ch] text-xs text-muted">{t('triage.arrive')}</p>
       <Link
         href={boardHref(workspaceId, projectId)}
         className="mt-3 inline-block rounded text-xs text-muted underline-offset-4 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
-        Back to the board
+        {t('triage.backToBoard')}
       </Link>
     </div>
   );
@@ -546,18 +565,14 @@ function TriageOff({
   projectId: string;
   canSwitch: boolean;
 }) {
+  const { t } = useT();
   return (
     <div className="max-w-[65ch] space-y-3 text-sm text-muted">
-      <p>
-        Triage is off for this board, so everything filed goes straight onto it. With triage on,
-        issues filed with a token, by an agent, or shared to Robis wait here first, and a member
-        accepts, declines, marks a copy or snoozes each one. Issues typed on the board, from
-        templates, repeats and imports still go straight onto it.
-      </p>
+      <p>{t('triage.offLead')}</p>
       {canSwitch ? (
         <TriageSwitch workspaceId={workspaceId} projectId={projectId} on={false} />
       ) : (
-        <p>Members who can change this board can turn it on.</p>
+        <p>{t('triage.othersTurnOn')}</p>
       )}
     </div>
   );
@@ -579,6 +594,7 @@ function TriageSwitch({
   /** How many wait now, to say what turning it off does. */
   waiting?: number;
 }) {
+  const { t, plural, locale } = useT();
   const flip = useTriageSwitch(workspaceId, projectId);
   const [asking, setAsking] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
@@ -587,7 +603,7 @@ function TriageSwitch({
   }, [asking]);
   const failure = flip.isError ? (
     <span role="alert" className="text-xs text-danger-soft">
-      {failureOf(flip.error)}
+      {failureOf(flip.error, locale)}
     </span>
   ) : null;
 
@@ -600,7 +616,7 @@ function TriageSwitch({
           onClick={() => flip.mutate(true)}
           className={TRIAGE_STYLES.PRIMARY}
         >
-          {flip.isPending ? 'Turning on…' : 'Turn triage on'}
+          {flip.isPending ? t('triage.turningOn') : t('triage.turnOn')}
         </button>
         {failure}
       </span>
@@ -610,7 +626,7 @@ function TriageSwitch({
     return (
       <span className="ml-auto flex items-center gap-3">
         <button type="button" onClick={() => setAsking(true)} className={SMALL}>
-          Turn triage off
+          {t('triage.turnOff')}
         </button>
         {failure}
       </span>
@@ -618,10 +634,12 @@ function TriageSwitch({
   }
   return (
     <fieldset className="ml-auto flex flex-wrap items-center gap-2">
-      <legend className="sr-only">Turn triage off</legend>
-      <span className="text-xs text-muted">{offLine(waiting)}</span>
+      <legend className="sr-only">{t('triage.turnOff')}</legend>
+      <span className="text-xs text-muted">
+        {waiting === 0 ? t('triage.offNew') : plural('triage.offWaiting', waiting)}
+      </span>
       <button ref={keep} type="button" onClick={() => setAsking(false)} className={SMALL}>
-        Keep it on
+        {t('triage.keepOn')}
       </button>
       <button
         type="button"
@@ -629,17 +647,10 @@ function TriageSwitch({
         onClick={() => flip.mutate(false, { onSettled: () => setAsking(false) })}
         className={`${SMALL} text-content`}
       >
-        Turn off
+        {t('triage.off')}
       </button>
     </fieldset>
   );
-}
-
-/** What turning triage off does to what waits. */
-function offLine(waiting: number): string {
-  if (waiting === 0) return 'New work will go straight onto the board.';
-  const them = waiting === 1 ? 'The 1 issue waiting goes' : `The ${waiting} issues waiting go`;
-  return `${them} onto the board now.`;
 }
 
 /** The page's small text buttons, tall enough to tap. */
@@ -647,10 +658,10 @@ const SMALL =
   'min-h-6 rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60';
 
 /** Someone else decided first, or the server refused: said plainly. */
-function failureOf(error: unknown): string {
+function failureOf(error: unknown, locale: Locale): string {
   if (error instanceof ApiError && error.code === 'not_in_triage') {
-    return 'Someone has already decided this one.';
+    return translate(locale, 'triage.alreadyDecided');
   }
   if (error instanceof ApiError) return error.message;
-  return 'Could not reach Robis. Check your connection and try again.';
+  return translate(locale, 'triage.unreachable');
 }

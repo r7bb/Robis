@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { formatNumber } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { reportHint } from '../issues/use-suggestions.ts';
 import { escapeTo, TRIAGE_STYLES } from './triage-decisions.tsx';
 import { matchesLine } from './triage-model.ts';
@@ -33,6 +34,7 @@ export function DuplicatePicker({
   onCancel: () => void;
   onPick: (duplicateOfId: string) => void;
 }) {
+  const { t, locale } = useT();
   const [typed, setTyped] = useState('');
   const [query, setQuery] = useState('');
   const field = useRef<HTMLInputElement>(null);
@@ -56,7 +58,7 @@ export function DuplicatePicker({
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="text-xs text-muted">
-        A copy of which issue? Type its key or a few of its words.
+        {t('triage.copyWhich')}
       </label>
       <input
         id={id}
@@ -83,7 +85,7 @@ export function DuplicatePicker({
         className={TRIAGE_STYLES.FIELD}
       />
       <p className="text-xs text-faint" aria-live="polite">
-        {matchesLine(query, matches.isSuccess, list.length, matches.isError)}
+        {matchesLine(query, matches.isSuccess, list.length, matches.isError, locale)}
       </p>
       {list.length > 0 ? (
         <ul className="grid gap-1">
@@ -104,7 +106,7 @@ export function DuplicatePicker({
                 <span className="min-w-0 flex-1 truncate text-content">{match.title}</span>
                 {match.score !== null ? (
                   <span className="shrink-0 text-xs tabular-nums text-muted">
-                    {formatNumber(match.score, ALIKE)} alike
+                    {t('triage.alike', { share: formatNumber(match.score, ALIKE) })}
                   </span>
                 ) : null}
               </button>
@@ -114,7 +116,7 @@ export function DuplicatePicker({
       ) : null}
       <span>
         <button type="button" onClick={onCancel} className={TRIAGE_STYLES.CANCEL}>
-          Not now
+          {t('triage.notNow')}
         </button>
       </span>
     </div>

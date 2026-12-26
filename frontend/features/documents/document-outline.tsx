@@ -1,6 +1,7 @@
 'use client';
 
 import { type RefObject, useMemo } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { currentHeading, outlineOf } from './outline.ts';
 
 /** Contents only once there is something to choose between. */
@@ -66,6 +67,7 @@ export function DocumentOutline({
   caret: number | null;
   box: RefObject<HTMLTextAreaElement | null>;
 }) {
+  const { t } = useT();
   const headings = useMemo(() => outlineOf(text), [text]);
   if (headings.length < FEWEST_HEADINGS) return null;
   const here = caret === null ? -1 : currentHeading(headings, caret);
@@ -80,10 +82,10 @@ export function DocumentOutline({
 
   return (
     <nav
-      aria-label="Contents"
+      aria-label={t('doc.contents')}
       className="mt-4 rounded-xl border border-line/60 bg-raised/60 px-3 py-2.5"
     >
-      <p className="px-1.5 text-[11px] font-medium text-faint">Contents</p>
+      <p className="px-1.5 text-[11px] font-medium text-faint">{t('doc.contents')}</p>
       <ol className="mt-1 space-y-px">
         {headings.map((heading, index) => (
           <li

@@ -9,6 +9,7 @@ import { type FormEvent, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { isPastTarget, sortInitiatives, targetLine } from './initiative-model.ts';
 import { HealthTally, ProgressLine, StatusBadge } from './initiative-parts.tsx';
 import {
@@ -18,7 +19,8 @@ import {
   useInitiatives,
 } from './use-initiatives.ts';
 
-const NAME_FIELD_LABEL = 'New initiative name';
+/** The name field, found by the empty state's button to put the caret in it. */
+const NAME_FIELD = 'initiative-name';
 
 /**
  * The workspace's initiatives: each a goal over several boards, with how
@@ -33,6 +35,7 @@ export function InitiativesView({
   workspaceId: string;
   role: Role | undefined;
 }) {
+  const { t } = useT();
   const initiatives = useInitiatives(workspaceId);
   const canEdit = Boolean(role) && can(role!, 'project:create');
   const list = sortInitiatives(initiatives.data?.initiatives ?? []);
@@ -43,7 +46,7 @@ export function InitiativesView({
       {canEdit ? <NewInitiative workspaceId={workspaceId} /> : null}
       {initiatives.isError ? (
         <p role="alert" className="text-sm text-danger-soft">
-          The initiatives did not load. Try again in a moment.
+          {t('initiative.listFailed')}
         </p>
       ) : null}
       {initiatives.isPending ? <LoadingRows /> : null}
@@ -70,8 +73,9 @@ function InitiativeRow({
   initiative: Initiative;
   today: string;
 }) {
+  const { t, plural, locale } = useT();
   const finished = initiative.status === 'done' || initiative.status === 'dropped';
-  const boards = `${initiative.projectCount} ${initiative.projectCount === 1 ? 'board' : 'boards'}`;
+  const boards = plural('initiative.boards', initiative.projectCount);
   return (
     <Link
       href={initiativeHref(workspaceId, initiative.id)}
@@ -85,10 +89,10 @@ function InitiativeRow({
             {initiative.name}
           </span>
           <span className="mt-0.5 block text-xs text-faint">
-            {initiative.ownerName ?? 'No owner'}
+            {initiative.ownerName ?? t('initiative.noOwner')}
             {' · '}
             <span className={isPastTarget(initiative, today) ? 'text-amber-300' : ''}>
-              {targetLine(initiative, today)}
+              {targetLine(initiative, today, locale)}
             </span>
             {' · '}
             {boards}
@@ -123,6 +127,7 @@ function LoadingRows() {
 
 /** What an initiative is for, and the way to start one for those who may. */
 function NoInitiatives({ canEdit }: { canEdit: boolean }) {
+  const { t } = useT();
   return (
     <div
       data-empty="initiatives"
@@ -134,22 +139,19 @@ function NoInitiatives({ canEdit }: { canEdit: boolean }) {
       >
         <TargetIcon size={20} weight="duotone" />
       </span>
-      <p className="text-balance text-sm font-semibold text-content">No initiatives yet</p>
+      <p className="text-balance text-sm font-semibold text-content">{t('initiative.none')}</p>
       <p className="mx-auto mt-1.5 max-w-[46ch] text-pretty text-sm leading-relaxed text-muted">
-        Group boards under a goal to see their progress together: how many of their issues are
-        closed, and how each board says it is going.
+        {t('initiative.noneLead')}
       </p>
       {canEdit ? (
         <div className="mt-4 sm:mt-5">
           <Button
             variant="primary"
             onClick={() =>
-              document
-                .querySelector<HTMLElement>(`input[aria-label="${NAME_FIELD_LABEL}"]`)
-                ?.focus()
+              document.querySelector<HTMLElement>(`input[name="${NAME_FIELD}"]`)?.focus()
             }
           >
-            Name the first goal
+            {t('initiative.nameFirst')}
           </Button>
         </div>
       ) : null}
@@ -159,6 +161,7 @@ function NoInitiatives({ canEdit }: { canEdit: boolean }) {
 
 /** Start an initiative by its name, then go to its page to add boards and the rest. */
 function NewInitiative({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const router = useRouter();
   const [name, setName] = useState('');
@@ -182,16 +185,16 @@ function NewInitiative({ workspaceId }: { workspaceId: string }) {
   return (
     <form
       onSubmit={submit}
-      aria-label="Start an initiative"
+      aria-label={t('initiative.startLabel')}
       className="flex flex-wrap items-center gap-2"
     >
       <input
         value={name}
         onChange={(event) => setName(event.target.value)}
-        aria-label={NAME_FIELD_LABEL}
-        name="initiative-name"
+        aria-label={t('initiative.newName')}
+        name={NAME_FIELD}
         autoComplete="off"
-        placeholder="A goal, such as Launch in Spain"
+        placeholder={t('initiative.newPlaceholder')}
         maxLength={INITIATIVE_NAME_MAX}
         className="h-9 min-w-0 flex-1 basis-56 rounded-md border border-line bg-surface px-2.5 text-base text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm"
       />
@@ -200,7 +203,7 @@ function NewInitiative({ workspaceId }: { workspaceId: string }) {
         disabled={!name.trim() || start.isPending}
         className="h-9 whitespace-nowrap rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
       >
-        {start.isPending ? 'Starting…' : 'Start initiative'}
+        {start.isPending ? t('initiative.starting') : t('initiative.start')}
       </button>
       {start.isError ? (
         <p role="alert" className="basis-full text-xs text-danger-soft">

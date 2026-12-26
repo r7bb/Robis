@@ -5,9 +5,10 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import {
   healthParts,
   healthSummary,
+  healthWords,
   progressShare,
   progressWords,
-  STATUS_WORDS,
+  statusWord,
 } from './initiative-model.ts';
 
 /**
@@ -34,6 +35,7 @@ export function ProgressLine({
   /** For an initiative that is finished or let go: the bar steps back. */
   muted?: boolean;
 }) {
+  const { locale } = useT();
   const share = progressShare(closed, total);
   return (
     <div>
@@ -44,7 +46,7 @@ export function ProgressLine({
         />
       </div>
       <p className="mt-1.5 text-xs tabular-nums text-muted">
-        {progressWords(closed, total)}
+        {progressWords(closed, total, locale)}
         {total > 0 ? <span className="text-faint"> · {share}%</span> : null}
       </p>
     </div>
@@ -54,20 +56,18 @@ export function ProgressLine({
 /** "2 on track, 1 at risk", each with a dot of its tone, or a quiet line when nothing is said. */
 export function HealthTally({
   counts,
-  empty = 'No boards yet',
+  empty,
 }: {
   counts: HealthCounts;
+  /** What to say when no board has said anything; "No boards yet" unless given. */
   empty?: string;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const parts = healthParts(counts);
-  if (parts.length === 0) return <p className="text-xs text-faint">{empty}</p>;
-  const words: Record<ProjectUpdateHealth | 'none', string> = {
-    on_track: t('update.on_track').toLowerCase(),
-    at_risk: t('update.at_risk').toLowerCase(),
-    off_track: t('update.off_track').toLowerCase(),
-    none: 'with no recent update',
-  };
+  if (parts.length === 0) {
+    return <p className="text-xs text-faint">{empty ?? t('initiative.noBoardsYet')}</p>;
+  }
+  const words = healthWords(locale);
   return (
     <ul
       title={healthSummary(counts, words)}
@@ -92,11 +92,12 @@ const STATUS_TONES: Record<InitiativeStatus, string> = {
 
 /** Planned, active, done or dropped, as a small word in a ring. */
 export function StatusBadge({ status }: { status: InitiativeStatus }) {
+  const { locale } = useT();
   return (
     <span
       className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${STATUS_TONES[status]}`}
     >
-      {STATUS_WORDS[status]}
+      {statusWord(status, locale)}
     </span>
   );
 }

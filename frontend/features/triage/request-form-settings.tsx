@@ -4,6 +4,9 @@ import { can, REQUEST_FORM_INTRO_MAX, REQUEST_FORM_TITLE_MAX, type Role } from '
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 import { type RequestFormState, useRequestForm, useRequestFormChange } from './use-request-form.ts';
 
 const SMALL =
@@ -33,15 +36,16 @@ export function RequestFormSettings({
 }
 
 function FormLine({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const state = useRequestForm(workspaceId, projectId);
   const form = state.data?.form ?? null;
   const on = form?.enabled === true;
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-      <span>{on ? 'Request form: on' : 'Request form: off'}</span>
+      <span>{on ? t('requestForm.on') : t('requestForm.off')}</span>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={SMALL}>
-        {open ? 'Close' : on ? 'Manage' : 'Set up'}
+        {open ? t('requestForm.close') : on ? t('requestForm.manage') : t('requestForm.setUp')}
       </button>
       {open && state.data ? (
         <FormPanel workspaceId={workspaceId} projectId={projectId} form={form} />
@@ -59,6 +63,7 @@ function FormPanel({
   projectId: string;
   form: RequestFormState;
 }) {
+  const { t, locale } = useT();
   const ids = useId();
   const change = useRequestFormChange(workspaceId, projectId);
   const on = form?.enabled === true;
@@ -70,12 +75,9 @@ function FormPanel({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 id={`${ids}-heading`} className="text-sm font-medium text-content">
-            Request form
+            {t('requestForm.title')}
           </h2>
-          <p className="mt-0.5 text-xs text-muted">
-            A page where people without an account can send this board a request. Each one waits
-            here in triage. Only people you share the link with can find it.
-          </p>
+          <p className="mt-0.5 text-xs text-muted">{t('requestForm.lead')}</p>
         </div>
         <Switch
           checked={on}
@@ -84,11 +86,7 @@ function FormPanel({
           onChange={(next) => change.mutate({ kind: next ? 'enable' : 'disable' })}
         />
       </div>
-      {form && !on ? (
-        <p className="text-xs text-muted">
-          Off. Its link shows a page that isn’t there. Turning it back on brings the same link back.
-        </p>
-      ) : null}
+      {form && !on ? <p className="text-xs text-muted">{t('requestForm.offNote')}</p> : null}
       {form && on ? (
         <>
           <LinkRow path={form.path} />
@@ -98,7 +96,7 @@ function FormPanel({
       ) : null}
       {change.isError ? (
         <p role="alert" className="text-xs text-danger-soft">
-          {failureOf(change.error)}
+          {failureOf(change.error, locale)}
         </p>
       ) : null}
     </section>
@@ -107,6 +105,7 @@ function FormPanel({
 
 /** The link to share, and a button that copies it. */
 function LinkRow({ path }: { path: string }) {
+  const { t } = useT();
   const ids = useId();
   const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
   // The origin is only known in the browser; the first paint shows the path.
@@ -116,7 +115,7 @@ function LinkRow({ path }: { path: string }) {
   return (
     <div>
       <label htmlFor={`${ids}-link`} className="mb-1 block text-xs text-muted">
-        Link to share
+        {t('requestForm.link')}
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -136,17 +135,17 @@ function LinkRow({ path }: { path: string }) {
             )
           }
         >
-          Copy link
+          {t('requestForm.copy')}
         </button>
         <a href={path} target="_blank" rel="noreferrer" className={SMALL}>
-          Open it
+          {t('requestForm.open')}
         </a>
       </div>
       <p role="status" className="mt-1 min-h-4 text-xs text-muted">
         {copied === 'yes'
-          ? 'Copied.'
+          ? t('requestForm.copied')
           : copied === 'no'
-            ? 'Couldn’t copy. Select the link and copy it yourself.'
+            ? t('requestForm.copyFailed')
             : ''}
       </p>
     </div>
@@ -161,6 +160,7 @@ function Wording({
   form: NonNullable<RequestFormState>;
   change: ReturnType<typeof useRequestFormChange>;
 }) {
+  const { t } = useT();
   const ids = useId();
   const [title, setTitle] = useState(form.title);
   const [intro, setIntro] = useState(form.intro);
@@ -187,7 +187,7 @@ function Wording({
     <form onSubmit={submit} className="space-y-2">
       <div>
         <label htmlFor={`${ids}-title`} className="mb-1 block text-xs text-muted">
-          Title
+          {t('requestForm.titleLabel')}
         </label>
         <input
           id={`${ids}-title`}
@@ -202,7 +202,7 @@ function Wording({
       </div>
       <div>
         <label htmlFor={`${ids}-intro`} className="mb-1 block text-xs text-muted">
-          A few words above the form (optional)
+          {t('requestForm.intro')}
         </label>
         <textarea
           id={`${ids}-intro`}
@@ -217,16 +217,15 @@ function Wording({
           className={`${INPUT} resize-y`}
         />
         <p id={`${ids}-intro-hint`} className="mt-1 text-xs text-faint">
-          Plain text. Web and email addresses aren’t allowed, so the page can’t be used to send
-          people elsewhere.
+          {t('requestForm.introHint')}
         </p>
       </div>
       <div className="flex items-center justify-end gap-3">
         <span role="status" className="text-xs text-muted">
-          {saved && !changed ? 'Saved.' : ''}
+          {saved && !changed ? t('requestForm.saved') : ''}
         </span>
         <button type="submit" disabled={!changed || change.isPending} className={PRIMARY}>
-          Save
+          {t('requestForm.save')}
         </button>
       </div>
     </form>
@@ -235,6 +234,7 @@ function Wording({
 
 /** A new link, asked twice: the old one stops working for everyone who has it. */
 function NewLink({ change }: { change: ReturnType<typeof useRequestFormChange> }) {
+  const { t } = useT();
   const [asking, setAsking] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -244,20 +244,17 @@ function NewLink({ change }: { change: ReturnType<typeof useRequestFormChange> }
     return (
       <div className="flex justify-end">
         <button type="button" onClick={() => setAsking(true)} className={SMALL}>
-          New link…
+          {t('requestForm.newLink')}
         </button>
       </div>
     );
   }
   return (
     <fieldset className="flex flex-wrap items-center justify-end gap-2">
-      <legend className="sr-only">Make a new link</legend>
-      <span className="text-xs text-muted">
-        Make a new link? The old one stops working at once, so anyone who has it can’t send requests
-        any more.
-      </span>
+      <legend className="sr-only">{t('requestForm.makeNewLegend')}</legend>
+      <span className="text-xs text-muted">{t('requestForm.newLinkAsk')}</span>
       <button ref={keep} type="button" onClick={() => setAsking(false)} className={SMALL}>
-        Keep this link
+        {t('requestForm.keep')}
       </button>
       <button
         type="button"
@@ -265,14 +262,14 @@ function NewLink({ change }: { change: ReturnType<typeof useRequestFormChange> }
         onClick={() => change.mutate({ kind: 'rotate' }, { onSettled: () => setAsking(false) })}
         className={PRIMARY}
       >
-        Make a new link
+        {t('requestForm.makeNew')}
       </button>
     </fieldset>
   );
 }
 
 /** The server's reason, or a plain one when it could not be reached. */
-function failureOf(error: unknown): string {
+function failureOf(error: unknown, locale: Locale): string {
   if (error instanceof ApiError) return error.message;
-  return 'Could not reach Robis. Check your connection and try again.';
+  return translate(locale, 'triage.unreachable');
 }

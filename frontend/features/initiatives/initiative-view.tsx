@@ -16,13 +16,14 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { pickerName } from '../../lib/time-off.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { VALUE_FIELD, VALUE_SELECT } from '../issues/property-look.ts';
 import { InitiativeBoards } from './initiative-boards.tsx';
 import { DescriptionField, EditableName } from './initiative-fields.tsx';
-import { isPastTarget, progressShare, STATUS_WORDS, targetLine } from './initiative-model.ts';
+import { isPastTarget, progressShare, statusWord, targetLine } from './initiative-model.ts';
 import { HealthTally, ProgressLine, StatusBadge } from './initiative-parts.tsx';
 import { type Initiative, initiativesKey, useInitiative } from './use-initiatives.ts';
 
@@ -49,6 +50,7 @@ export function InitiativeView({
   initiativeId: string;
   role: Role | undefined;
 }) {
+  const { t } = useT();
   const detail = useInitiative(workspaceId, initiativeId);
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -72,11 +74,12 @@ export function InitiativeView({
       await queryClient.invalidateQueries({ queryKey: initiativesKey(workspaceId) });
     },
   });
-  usePageTitle(detail.data?.initiative.name, 'Initiatives');
+  usePageTitle(detail.data?.initiative.name, t('nav.initiatives'));
 
   const back = (
     <Link href={listHref} className={BACK}>
-      <span aria-hidden="true">← </span>All initiatives
+      <span aria-hidden="true">← </span>
+      {t('initiative.all')}
     </Link>
   );
 
@@ -86,9 +89,7 @@ export function InitiativeView({
       <Frame>
         {back}
         <p role="alert" className="mt-6 text-sm text-muted">
-          {gone
-            ? 'This initiative is not here. It may have been deleted.'
-            : 'The initiative did not load. Try again in a moment.'}
+          {gone ? t('initiative.gone') : t('initiative.failed')}
         </p>
       </Frame>
     );
@@ -161,7 +162,7 @@ export function InitiativeView({
           <DeleteButton
             name={initiative.name}
             kind="initiative"
-            cascade="Its boards stay as they are; only this grouping of them goes."
+            cascade={t('initiative.deleteCascade')}
             onConfirm={async () => {
               await remove.mutateAsync();
             }}
@@ -179,21 +180,22 @@ function Frame({ children }: { children: ReactNode }) {
 
 /** How far along the boards are together, and how they say they are going. */
 function Together({ initiative }: { initiative: Initiative }) {
+  const { t, plural } = useT();
   const finished = initiative.status === 'done' || initiative.status === 'dropped';
   const boards = initiative.projectCount;
   return (
     <section
-      aria-label="Progress"
+      aria-label={t('initiative.progress')}
       className="mt-6 rounded-xl border border-line/70 bg-raised px-4 py-4 shadow-card sm:px-5"
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-2xl font-semibold tabular-nums tracking-tight text-content">
           {progressShare(initiative.issuesClosed, initiative.issuesTotal)}%
-          <span className="ml-2 text-xs font-normal tracking-normal text-muted">closed</span>
+          <span className="ml-2 text-xs font-normal tracking-normal text-muted">
+            {t('initiative.closed')}
+          </span>
         </p>
-        <p className="text-xs tabular-nums text-faint">
-          across {boards} {boards === 1 ? 'board' : 'boards'}
-        </p>
+        <p className="text-xs tabular-nums text-faint">{plural('initiative.across', boards)}</p>
       </div>
       <div className="mt-3">
         <ProgressLine
@@ -203,7 +205,7 @@ function Together({ initiative }: { initiative: Initiative }) {
         />
       </div>
       <div className="mt-2">
-        <HealthTally counts={initiative.health} empty="Add boards to see how they are going" />
+        <HealthTally counts={initiative.health} empty={t('initiative.addToSee')} />
       </div>
     </section>
   );
@@ -221,6 +223,7 @@ function Properties({
   canEdit: boolean;
   onPatch: (patch: Patch) => void;
 }) {
+  const { t, locale } = useT();
   const { list: members } = usePeople(workspaceId);
   const today = localToday();
   const [day, setDay] = useState<string | null>(null);
@@ -229,37 +232,39 @@ function Properties({
 
   return (
     <dl className="mt-6 grid gap-x-6 gap-y-1 sm:grid-cols-3">
-      <Property label="Status">
+      <Property label={t('initiative.status')}>
         {canEdit ? (
           <select
-            aria-label="Status"
+            aria-label={t('initiative.status')}
             value={initiative.status}
             onChange={(event) => onPatch({ status: event.target.value as InitiativeStatus })}
             className={VALUE_SELECT}
           >
             {INITIATIVE_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {STATUS_WORDS[status]}
+                {statusWord(status, locale)}
               </option>
             ))}
           </select>
         ) : (
-          <p className="text-sm text-content">{STATUS_WORDS[initiative.status]}</p>
+          <p className="text-sm text-content">{statusWord(initiative.status, locale)}</p>
         )}
       </Property>
-      <Property label="Owner">
+      <Property label={t('initiative.owner')}>
         {canEdit ? (
           <select
-            aria-label="Owner"
+            aria-label={t('initiative.owner')}
             value={initiative.ownerId ?? ''}
             onChange={(event) => onPatch({ ownerId: event.target.value || null })}
             className={VALUE_SELECT}
           >
-            <option value="">No owner</option>
+            <option value="">{t('initiative.noOwner')}</option>
             {initiative.ownerId &&
             !members.some((member) => member.userId === initiative.ownerId) ? (
               // Someone who has since left still shows as the owner until changed.
-              <option value={initiative.ownerId}>{initiative.ownerName ?? 'Former member'}</option>
+              <option value={initiative.ownerId}>
+                {initiative.ownerName ?? t('initiative.formerMember')}
+              </option>
             ) : null}
             {members
               .filter((member) => member.kind === 'human')
@@ -270,15 +275,15 @@ function Properties({
               ))}
           </select>
         ) : (
-          <p className="text-sm text-content">{initiative.ownerName ?? 'No owner'}</p>
+          <p className="text-sm text-content">{initiative.ownerName ?? t('initiative.noOwner')}</p>
         )}
       </Property>
-      <Property label="Target">
+      <Property label={t('initiative.target')}>
         {canEdit ? (
           <WordedDate
             value={shownDay}
-            words="Aim for a day"
-            aria-label="Target day"
+            words={t('initiative.aimFor')}
+            aria-label={t('initiative.targetDay')}
             onChange={(event) => {
               const next = event.target.value;
               setDay(next);
@@ -293,7 +298,7 @@ function Properties({
           />
         ) : (
           <p className={`text-sm ${past ? 'text-amber-300' : 'text-content'}`}>
-            {targetLine(initiative, today)}
+            {targetLine(initiative, today, locale)}
           </p>
         )}
       </Property>

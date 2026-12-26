@@ -4,6 +4,7 @@ import { ancestorTrail } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Fragment } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
 import { documentsQuery } from './documents-query.ts';
 
@@ -34,6 +35,7 @@ export function DocumentTrail({
   documentId: string;
   title: string | undefined;
 }) {
+  const { t } = useT();
   // The flat list the rail shows too: enough to say which pages this one sits in.
   const documents = useQuery(documentsQuery(workspaceId));
   const trail = ancestorTrail(documents.data?.documents ?? [], documentId);
@@ -41,7 +43,7 @@ export function DocumentTrail({
   return (
     <nav className="flex min-w-0 flex-wrap items-center text-sm text-faint">
       <Link href="/workspaces" className={CRUMB}>
-        Workspaces
+        {t('doc.workspaces')}
       </Link>
       <Slash />
       <Link href={`/workspaces/${workspaceId}`} className={CRUMB}>
@@ -59,7 +61,7 @@ export function DocumentTrail({
           <Slash />
         </Fragment>
       ))}
-      <span className="text-muted">{title ?? 'Document'}</span>
+      <span className="text-muted">{title ?? t('doc.document')}</span>
     </nav>
   );
 }

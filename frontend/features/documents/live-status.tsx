@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '../../lib/i18n/locale-context.tsx';
+
 /** Whether the live connection is up, and how many others are in the document with you. */
 export function LiveStatus({
   connected,
@@ -9,8 +11,16 @@ export function LiveStatus({
   connected: boolean;
   others: number;
   /** "editing" in a text document, "here" on a whiteboard. */
-  verb: string;
+  verb: 'editing' | 'here';
 }) {
+  const { t, plural } = useT();
+  let said = t('doc.connecting');
+  if (connected) {
+    said =
+      others > 0
+        ? plural(verb === 'editing' ? 'doc.othersEditing' : 'doc.othersHere', others)
+        : t('doc.connected');
+  }
   return (
     <span className="flex items-center gap-1.5 text-xs text-faint">
       <span
@@ -19,11 +29,7 @@ export function LiveStatus({
           ' ',
         )}
       />
-      {connected
-        ? others > 0
-          ? `${others} other${others === 1 ? '' : 's'} ${verb}`
-          : 'Connected'
-        : 'Connecting…'}
+      {said}
     </span>
   );
 }

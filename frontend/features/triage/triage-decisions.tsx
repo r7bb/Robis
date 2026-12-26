@@ -1,9 +1,15 @@
 'use client';
 
-import { ISSUE_PRIORITIES, TRIAGE_REASON_MAX, type TriageItem } from '@robis/shared';
+import {
+  ISSUE_PRIORITIES,
+  type IssuePriority,
+  TRIAGE_REASON_MAX,
+  type TriageItem,
+} from '@robis/shared';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { SnoozeChoices } from '../../components/snooze-choices.tsx';
-import { priorityLabel } from '../../components/ui/badges.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import type { Decision } from './use-triage.ts';
 
@@ -41,6 +47,7 @@ export function TriageDecisions({
   /** The copy-of picker, which needs the inbox's own search. */
   duplicatePicker: React.ReactNode;
 }) {
+  const { t } = useT();
   if (asking === 'accept') {
     return (
       <AcceptForm
@@ -67,14 +74,14 @@ export function TriageDecisions({
   }
   return (
     <fieldset className="flex flex-wrap gap-2">
-      <legend className="sr-only">Decide {item.key}</legend>
+      <legend className="sr-only">{t('triage.decide', { key: item.key })}</legend>
       <button
         type="button"
         aria-keyshortcuts="A"
         className={PRIMARY}
         onClick={() => onAsk('accept')}
       >
-        Accept <KeyHint letter="A" />
+        {t('triage.accept')} <KeyHint letter="A" />
       </button>
       <button
         type="button"
@@ -82,7 +89,7 @@ export function TriageDecisions({
         className={QUIET}
         onClick={() => onAsk('duplicate')}
       >
-        Copy of… <KeyHint letter="D" />
+        {t('triage.copyOf')} <KeyHint letter="D" />
       </button>
       <button
         type="button"
@@ -90,10 +97,10 @@ export function TriageDecisions({
         className={QUIET}
         onClick={() => onAsk('decline')}
       >
-        Decline <KeyHint letter="R" />
+        {t('triage.decline')} <KeyHint letter="R" />
       </button>
       <button type="button" aria-keyshortcuts="S" className={QUIET} onClick={() => onAsk('snooze')}>
-        Snooze <KeyHint letter="S" />
+        {t('triage.snooze')} <KeyHint letter="S" />
       </button>
     </fieldset>
   );
@@ -145,6 +152,7 @@ function AcceptForm({
   onCancel: () => void;
   onAccept: (priority: string, assigneeId: string | null) => void;
 }) {
+  const { t } = useT();
   const { list } = usePeople(workspaceId);
   const people = list.filter((member) => member.kind === 'human');
   const [priority, setPriority] = useState<string>(item.priority);
@@ -165,7 +173,7 @@ function AcceptForm({
       className="flex flex-wrap items-end gap-3"
     >
       <label htmlFor={`${ids}-priority`} className="grid gap-1 text-xs text-muted">
-        Priority
+        {t('triage.priority')}
         <select
           id={`${ids}-priority`}
           ref={first}
@@ -175,20 +183,20 @@ function AcceptForm({
         >
           {ISSUE_PRIORITIES.map((choice) => (
             <option key={choice} value={choice}>
-              {priorityLabel(choice)}
+              {t(PRIORITY_WORDS[choice])}
             </option>
           ))}
         </select>
       </label>
       <label htmlFor={`${ids}-assignee`} className="grid gap-1 text-xs text-muted">
-        Assignee
+        {t('triage.assignee')}
         <select
           id={`${ids}-assignee`}
           value={assigneeId}
           onChange={(event) => setAssigneeId(event.target.value)}
           className={FIELD}
         >
-          <option value="">Nobody yet</option>
+          <option value="">{t('triage.nobodyYet')}</option>
           {people.map((member) => (
             <option key={member.userId} value={member.userId}>
               {member.name}
@@ -198,10 +206,10 @@ function AcceptForm({
       </label>
       <span className="flex gap-2">
         <button type="submit" disabled={pending} className={PRIMARY}>
-          {pending ? 'Accepting…' : 'Accept onto the board'}
+          {pending ? t('triage.accepting') : t('triage.acceptOnto')}
         </button>
         <button type="button" onClick={onCancel} className={CANCEL}>
-          Not now
+          {t('triage.notNow')}
         </button>
       </span>
     </form>
@@ -212,13 +220,22 @@ function AcceptForm({
  * Reasons teams give most, a tap away and editable once picked: each is
  * written to be read by whoever filed the issue.
  */
-const DECLINE_REASONS = [
-  'Already planned: it is on the board.',
-  'Not something we will build.',
-  'Fixed already in the latest version.',
-  'Needs more detail: what happened, and the steps to see it?',
-  'Works as intended.',
-] as const;
+const DECLINE_REASONS: readonly MessageKey[] = [
+  'triage.reason.planned',
+  'triage.reason.wontBuild',
+  'triage.reason.fixed',
+  'triage.reason.detail',
+  'triage.reason.intended',
+];
+
+/** Each priority's name, as the board's badges say it. */
+const PRIORITY_WORDS: Record<IssuePriority, MessageKey> = {
+  NONE: 'priority.NONE',
+  LOW: 'priority.LOW',
+  MEDIUM: 'priority.MEDIUM',
+  HIGH: 'priority.HIGH',
+  URGENT: 'priority.URGENT',
+};
 
 /** Closed, with a sentence or two that whoever filed it will read. */
 function DeclineForm({
@@ -230,6 +247,7 @@ function DeclineForm({
   onCancel: () => void;
   onDecline: (reason: string) => void;
 }) {
+  const { t } = useT();
   const [reason, setReason] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
   const id = useId();
@@ -243,7 +261,7 @@ function DeclineForm({
   return (
     <form onSubmit={submit} onKeyDown={escapeTo(onCancel)} className="grid gap-2">
       <label htmlFor={id} className="text-xs text-muted">
-        Why not? Whoever filed it is told.
+        {t('triage.whyNot')}
       </label>
       <textarea
         id={id}
@@ -256,27 +274,27 @@ function DeclineForm({
         className={`${FIELD} resize-y`}
       />
       <fieldset className="flex flex-wrap gap-1.5">
-        <legend className="sr-only">Common reasons</legend>
-        {DECLINE_REASONS.map((said) => (
+        <legend className="sr-only">{t('triage.commonReasons')}</legend>
+        {DECLINE_REASONS.map((key) => (
           <button
-            key={said}
+            key={key}
             type="button"
             onClick={() => {
-              setReason(said);
+              setReason(t(key));
               field.current?.focus();
             }}
             className="min-h-6 rounded-full border border-line px-2 py-0.5 text-xs text-muted transition hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           >
-            {said}
+            {t(key)}
           </button>
         ))}
       </fieldset>
       <span className="flex items-center gap-2">
         <button type="submit" disabled={pending || !reason.trim()} className={PRIMARY}>
-          {pending ? 'Declining…' : 'Decline'}
+          {pending ? t('triage.declining') : t('triage.decline')}
         </button>
         <button type="button" onClick={onCancel} className={CANCEL}>
-          Not now
+          {t('triage.notNow')}
         </button>
         <span className="ml-auto text-xs tabular-nums text-faint">
           {reason.length}/{TRIAGE_REASON_MAX}

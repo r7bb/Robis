@@ -4,6 +4,7 @@ import { can, contracts, type Role } from '@robis/shared';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 const FIELD =
   'w-full rounded-md border border-line bg-raised px-3 py-2 text-sm text-content outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
@@ -24,6 +25,7 @@ export function SuggestIssue({
   role: Role | undefined;
   triageOn: boolean;
 }) {
+  const { t } = useT();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [sent, setSent] = useState<string | null>(null);
@@ -61,24 +63,22 @@ export function SuggestIssue({
       className="mt-6 space-y-2 rounded-lg border border-line px-4 py-3"
     >
       <h2 id={`${ids}-heading`} className="text-sm font-medium text-content">
-        Suggest an issue
+        {t('triage.suggest')}
       </h2>
-      <p className="text-xs text-muted">
-        It waits in this board’s triage until a member accepts or declines it, and you hear which.
-      </p>
+      <p className="text-xs text-muted">{t('triage.suggestLead')}</p>
       <label htmlFor={`${ids}-title`} className="sr-only">
-        Title
+        {t('triage.suggestTitle')}
       </label>
       <input
         id={`${ids}-title`}
         value={title}
         maxLength={200}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder="What should be looked at?"
+        placeholder={t('triage.suggestPlaceholder')}
         className={FIELD}
       />
       <label htmlFor={`${ids}-description`} className="sr-only">
-        Description
+        {t('triage.suggestDescription')}
       </label>
       <textarea
         id={`${ids}-description`}
@@ -86,7 +86,7 @@ export function SuggestIssue({
         value={description}
         maxLength={20_000}
         onChange={(event) => setDescription(event.target.value)}
-        placeholder="More detail, if it helps (optional)"
+        placeholder={t('triage.suggestMore')}
         className={`${FIELD} resize-y`}
       />
       <div className="flex flex-wrap items-center gap-3">
@@ -95,10 +95,10 @@ export function SuggestIssue({
           disabled={!title.trim() || suggest.isPending}
           className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
-          {suggest.isPending ? 'Sending…' : 'Send to triage'}
+          {suggest.isPending ? t('triage.sending') : t('triage.send')}
         </button>
         <p role="status" className="text-xs text-muted">
-          {sent ? `Sent: “${sent}”. A member will decide.` : ''}
+          {sent ? t('triage.sent', { title: sent }) : ''}
         </p>
       </div>
       {suggest.isError ? (

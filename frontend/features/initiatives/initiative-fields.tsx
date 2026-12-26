@@ -2,6 +2,7 @@
 
 import { INITIATIVE_DESCRIPTION_MAX, INITIATIVE_NAME_MAX } from '@robis/shared';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * An initiative's name and description, changed where they stand, as an
@@ -20,6 +21,7 @@ export function EditableName({
   canEdit: boolean;
   onSave: (name: string) => void;
 }) {
+  const { t } = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const settled = useRef(false);
 
@@ -33,7 +35,7 @@ export function EditableName({
               settled.current = false;
               setDraft(name);
             }}
-            title="Rename the initiative"
+            title={t('initiative.rename')}
             className="-mx-1 w-[calc(100%+0.5rem)] cursor-text break-words rounded-md px-1 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             {name}
@@ -70,7 +72,7 @@ export function EditableName({
           settled.current = true;
           setDraft(null);
         }}
-        aria-label="Initiative name"
+        aria-label={t('initiative.nameLabel')}
         className="-mx-1 w-[calc(100%+0.5rem)] rounded-md border border-line bg-raised px-1 text-xl font-semibold tracking-tight text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-2xl"
       />
     </form>
@@ -88,6 +90,7 @@ export function DescriptionField({
   /** Resolves once saved; rejects with what went wrong. */
   onSave: (description: string | null) => Promise<unknown>;
 }) {
+  const { t } = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -101,7 +104,7 @@ export function DescriptionField({
           onClick={() => setDraft('')}
           className="rounded text-sm text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Say what this goal is for…
+          {t('initiative.describe')}
         </button>
       );
     }
@@ -116,7 +119,7 @@ export function DescriptionField({
             onClick={() => setDraft(description)}
             className="mt-1 rounded text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Edit description
+            {t('initiative.editDescription')}
           </button>
         ) : null}
       </div>
@@ -131,7 +134,7 @@ export function DescriptionField({
       await onSave(draft.trim() || null);
       setDraft(null);
     } catch (error) {
-      setFailed((error as Error).message || 'That did not save. Try again.');
+      setFailed((error as Error).message || t('initiative.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -157,8 +160,8 @@ export function DescriptionField({
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
         rows={4}
-        aria-label="Initiative description"
-        placeholder="What reaching this goal means, and why it matters"
+        aria-label={t('initiative.descriptionLabel')}
+        placeholder={t('initiative.descriptionPlaceholder')}
         className="w-full resize-y rounded-md border border-line bg-surface px-2.5 py-2 text-base leading-relaxed text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm"
       />
       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
@@ -168,16 +171,16 @@ export function DescriptionField({
           disabled={saving}
           className="rounded-md bg-accent px-2.5 py-1 font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? t('initiative.saving') : t('initiative.save')}
         </button>
         <button
           type="button"
           onClick={() => setDraft(null)}
           className="rounded-md px-2 py-1 text-muted hover:text-content"
         >
-          Cancel
+          {t('initiative.cancel')}
         </button>
-        <span className="hidden text-faint sm:inline">Ctrl or ⌘ Enter to save, Esc to cancel</span>
+        <span className="hidden text-faint sm:inline">{t('initiative.saveKeys')}</span>
       </div>
       {failed ? (
         <p role="alert" className="mt-1 text-xs text-danger-soft">

@@ -1,6 +1,9 @@
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
+
 /**
  * The triage inbox's keys and words, kept apart from the page so they can be
- * tested without a browser.
+ * tested without a browser. Words come in the language asked for.
  */
 
 /** What a key does in the inbox. Letters the board leaves free. */
@@ -61,20 +64,33 @@ export function afterDecided(index: number, lengthAfter: number): number {
 }
 
 /** "Filed by Intake bot, an agent" or "Filed by Sam Lee". */
-export function filedByLine(createdBy: { name: string; kind: string }): string {
-  return createdBy.kind === 'agent'
-    ? `Filed by ${createdBy.name}, an agent`
-    : `Filed by ${createdBy.name}`;
+export function filedByLine(
+  createdBy: { name: string; kind: string },
+  locale: Locale = 'en',
+): string {
+  const key = createdBy.kind === 'agent' ? 'triage.filedByAgent' : 'triage.filedBy';
+  return translate(locale, key, { name: createdBy.name });
 }
 
 /** The header's count: "3 waiting", "Nothing waiting", with the snoozed ones after. */
-export function waitingLine(waiting: number, snoozed: number, overdue = 0): string {
-  const head = waiting === 0 ? 'Nothing waiting' : `${waiting} waiting`;
-  const late = overdue === 0 ? '' : `, ${overdue} past ${overdue === 1 ? 'its' : 'their'} target`;
-  return snoozed === 0 ? `${head}${late}` : `${head}${late}, ${snoozed} snoozed`;
+export function waitingLine(
+  waiting: number,
+  snoozed: number,
+  overdue = 0,
+  locale: Locale = 'en',
+): string {
+  const parts = [
+    waiting === 0
+      ? translate(locale, 'triage.nothingWaiting')
+      : translatePlural(locale, 'triage.waiting', waiting),
+  ];
+  if (overdue > 0) parts.push(translatePlural(locale, 'triage.late', overdue));
+  if (snoozed > 0) parts.push(translatePlural(locale, 'triage.snoozed', snoozed));
+  return parts.join(', ');
 }
 
 const HOUR_MS = 60 * 60 * 1000;
+const HOURS_A_DAY = 24;
 
 /**
  * How long each priority may wait for a decision: urgent work within four
@@ -98,21 +114,32 @@ export function waitedTooLong(enteredAt: string | Date, now: number, priority = 
 }
 
 /** "the target is 4 hours", said for the mark's tooltip. */
-export function targetWords(priority: string): string {
+export function targetWords(priority: string, locale: Locale = 'en'): string {
   const hours = triageTargetHours(priority);
-  if (hours < 24) return `the target is ${hours} hours`;
-  const days = hours / 24;
-  return `the target is ${days === 1 ? 'a day' : `${days} days`}`;
+  if (hours < HOURS_A_DAY) return translate(locale, 'triage.targetHours', { count: hours });
+  const days = hours / HOURS_A_DAY;
+  return days === 1
+    ? translate(locale, 'triage.targetDay')
+    : translate(locale, 'triage.targetDays', { count: days });
 }
 
 /** What the list under the field is: the model's suggestions, a search's results, or neither. */
-export function matchesLine(query: string, loaded: boolean, found: number, failed = false): string {
-  if (failed) return 'Could not look just now. Try a key or a few words.';
-  if (!loaded) return query ? 'Searching…' : 'Looking for likely originals…';
-  if (query) return found === 0 ? `Nothing matches “${query}”.` : `${found} matching`;
-  return found === 0
-    ? 'No likely originals found. Search by key or words.'
-    : 'Likely originals, most alike first';
+export function matchesLine(
+  query: string,
+  loaded: boolean,
+  found: number,
+  failed = false,
+  locale: Locale = 'en',
+): string {
+  const say = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+  if (failed) return say('triage.matchFailed');
+  if (!loaded) return say(query ? 'triage.searching' : 'triage.lookingLikely');
+  if (query) {
+    return found === 0
+      ? translate(locale, 'triage.nothingMatches', { query })
+      : translatePlural(locale, 'triage.matching', found);
+  }
+  return say(found === 0 ? 'triage.noLikely' : 'triage.likely');
 }
 
 /** What a key press does here: move by a step, ask for a decision, or nothing. */

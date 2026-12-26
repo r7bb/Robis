@@ -2,6 +2,8 @@
 
 import { type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../lib/i18n/messages/en.ts';
 import { useLeaving } from '../lib/use-leaving.ts';
 import { useOverlay } from '../lib/use-overlay.ts';
 
@@ -53,6 +55,29 @@ function TrashIcon() {
   );
 }
 
+/**
+ * Each kind of thing in the viewer's language. A kind not named here is
+ * said as the caller gave it, so a new one still reads, in English.
+ */
+const KIND_WORDS: Readonly<Record<string, MessageKey>> = {
+  agent: 'delete.kind.agent',
+  board: 'delete.kind.board',
+  comment: 'delete.kind.comment',
+  document: 'delete.kind.document',
+  initiative: 'delete.kind.initiative',
+  issue: 'delete.kind.issue',
+  label: 'delete.kind.label',
+  member: 'delete.kind.member',
+  message: 'delete.kind.message',
+  project: 'delete.kind.project',
+  release: 'delete.kind.release',
+  'saved reply': 'delete.kind.savedReply',
+  'saved view': 'delete.kind.savedView',
+  selection: 'delete.kind.selection',
+  webhook: 'delete.kind.webhook',
+  workspace: 'delete.kind.workspace',
+};
+
 export type DeleteButtonProps = {
   /** What is being deleted, e.g. "REL-12" or the workspace name. */
   name: string;
@@ -86,6 +111,9 @@ export function DeleteButton({
   className = '',
   menuLabel,
 }: DeleteButtonProps) {
+  const { t } = useT();
+  const kindKey = KIND_WORDS[kind];
+  const kindWord = kindKey ? t(kindKey) : kind;
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const passwordId = useId();
@@ -135,7 +163,7 @@ export function DeleteButton({
     } catch (cause) {
       // Staying open with the reason visible beats closing and leaving the row
       // on screen with no explanation.
-      setError(cause instanceof Error ? cause.message : 'Could not delete that.');
+      setError(cause instanceof Error ? cause.message : t('delete.failed'));
     } finally {
       setBusy(false);
     }
@@ -146,8 +174,8 @@ export function DeleteButton({
       <button
         ref={openerRef}
         type="button"
-        aria-label={`Delete ${kind} ${name}`}
-        title={`Delete ${kind}`}
+        aria-label={t('delete.label', { kind: kindWord, name })}
+        title={t('delete.title', { kind: kindWord })}
         data-menu-label={menuLabel}
         onClick={(event) => {
           // These often sit inside a link or a draggable card.
@@ -179,7 +207,7 @@ export function DeleteButton({
               is out of the tab order because Cancel already does this. */}
             <button
               type="button"
-              aria-label="Cancel deletion"
+              aria-label={t('delete.cancelDeletion')}
               tabIndex={-1}
               onClick={dismiss}
               className="absolute inset-0 h-full w-full cursor-default bg-black/60"
@@ -193,12 +221,11 @@ export function DeleteButton({
               className="modal-panel relative w-full max-w-sm rounded-2xl border border-line bg-raised p-5 shadow-dialog sm:p-6"
             >
               <h2 id={titleId} className="text-base font-semibold text-content">
-                Delete {kind}
+                {t('delete.title', { kind: kindWord })}
               </h2>
 
               <p className="mt-2 text-sm text-muted">
-                <span className="font-medium text-content">{name}</span> will be permanently
-                deleted. This cannot be undone.
+                <span className="font-medium text-content">{name}</span> {t('delete.permanent')}
               </p>
 
               {cascade && (
@@ -210,7 +237,7 @@ export function DeleteButton({
               {requiresPassword && (
                 <div className="mt-3">
                   <label htmlFor={passwordId} className="block text-xs text-muted">
-                    Your password, to confirm
+                    {t('delete.password')}
                   </label>
                   <input
                     id={passwordId}
@@ -243,7 +270,7 @@ export function DeleteButton({
                   disabled={busy}
                   className="rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-content shadow-card transition-colors hover:border-muted/50 disabled:opacity-50"
                 >
-                  Cancel
+                  {t('delete.cancel')}
                 </button>
 
                 <button
@@ -252,7 +279,7 @@ export function DeleteButton({
                   disabled={busy || (requiresPassword && !password)}
                   className="rounded-md bg-danger px-3 py-1.5 text-sm font-medium text-danger-contrast shadow-card transition-colors hover:bg-danger-hover disabled:opacity-50"
                 >
-                  {busy ? 'Deleting…' : 'Delete'}
+                  {busy ? t('delete.deleting') : t('delete.confirm')}
                 </button>
               </div>
             </div>
