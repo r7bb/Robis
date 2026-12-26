@@ -16,10 +16,18 @@ export function EditableName({
   name,
   canEdit,
   onSave,
+  renameLabel,
+  fieldLabel,
+  maxLength = INITIATIVE_NAME_MAX,
 }: {
   name: string;
   canEdit: boolean;
   onSave: (name: string) => void;
+  /** What the button says it does; renaming an initiative unless told. */
+  renameLabel?: string;
+  /** The field's name; an initiative's unless told. */
+  fieldLabel?: string;
+  maxLength?: number;
 }) {
   const { t } = useT();
   const [draft, setDraft] = useState<string | null>(null);
@@ -35,7 +43,7 @@ export function EditableName({
               settled.current = false;
               setDraft(name);
             }}
-            title={t('initiative.rename')}
+            title={renameLabel ?? t('initiative.rename')}
             className="-mx-1 w-[calc(100%+0.5rem)] cursor-text break-words rounded-md px-1 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             {name}
@@ -63,7 +71,7 @@ export function EditableName({
         // biome-ignore lint/a11y/noAutofocus: the field exists because the name was just pressed to rename it, so the caret belongs there.
         autoFocus
         value={draft}
-        maxLength={INITIATIVE_NAME_MAX}
+        maxLength={maxLength}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={save}
         onKeyDown={(event) => {
@@ -72,7 +80,7 @@ export function EditableName({
           settled.current = true;
           setDraft(null);
         }}
-        aria-label={t('initiative.nameLabel')}
+        aria-label={fieldLabel ?? t('initiative.nameLabel')}
         className="-mx-1 w-[calc(100%+0.5rem)] rounded-md border border-line bg-raised px-1 text-xl font-semibold tracking-tight text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-2xl"
       />
     </form>

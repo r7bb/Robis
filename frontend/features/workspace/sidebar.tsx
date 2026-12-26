@@ -404,6 +404,7 @@ function MoreLinks({ workspaceId }: { workspaceId: string }) {
       ['initiatives', 'nav.initiatives'],
       ['customers', 'nav.customers'],
       ['insights', 'nav.insights'],
+      ['dashboards', 'nav.dashboards'],
       ['releases', 'nav.releases'],
       ['automations', 'nav.automations'],
       ['people', 'nav.people'],

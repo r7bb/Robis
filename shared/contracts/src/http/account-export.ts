@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ANSWER_REMINDER_PLACES } from '../answer-reminders.ts';
+import { dashboardWidgetSchema } from '../dashboards.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
@@ -101,6 +102,17 @@ const accountCopy = z.object({
       targetId: uuid,
       position: z.number().int(),
       createdAt: timestamp,
+    }),
+  ),
+  /** Dashboards you made, yours alone or shared, with the views on each in order. */
+  dashboards: z.array(
+    z.object({
+      workspace: z.string(),
+      name: z.string(),
+      shared: z.boolean(),
+      widgets: z.array(dashboardWidgetSchema),
+      createdAt: timestamp,
+      updatedAt: timestamp,
     }),
   ),
   /** Remind me if no one answers, still waiting: where and when, never which message. */

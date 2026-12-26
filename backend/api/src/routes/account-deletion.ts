@@ -6,6 +6,7 @@ import {
   celebrationReactions,
   commentReactions,
   type Database,
+  dashboards,
   deleteStories,
   documentWatchers,
   enqueue,
@@ -118,6 +119,11 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Their stars and favourites are theirs alone, and go.
   await tx.delete(issueStars).where(eq(issueStars.userId, userId));
   await tx.delete(favourites).where(eq(favourites.userId, userId));
+  // Their own dashboards go; shared ones stay for the workspace, with no maker.
+  await tx
+    .delete(dashboards)
+    .where(and(eq(dashboards.ownerId, userId), eq(dashboards.shared, false)));
+  await tx.update(dashboards).set({ ownerId: null }).where(eq(dashboards.ownerId, userId));
   await tx.delete(issueWatchers).where(eq(issueWatchers.userId, userId));
   await tx.delete(boardWatchers).where(eq(boardWatchers.userId, userId));
   await tx.delete(documentWatchers).where(eq(documentWatchers.userId, userId));

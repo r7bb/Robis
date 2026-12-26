@@ -98,6 +98,7 @@ const TABLES = [
   'board_dependencies',
   'initiatives',
   'milestones',
+  'dashboards',
   'favourites',
   'customer_requests',
   'customers',

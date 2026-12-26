@@ -1,5 +1,6 @@
 import type {
   BreakdownMeasure,
+  BreakdownPeriod,
   BreakdownSlice,
   contracts,
   IssuePriority,
@@ -24,12 +25,19 @@ export const breakdownKey = (
   measure: BreakdownMeasure,
   slice: BreakdownSlice,
   period: string,
-) => ['insights-breakdown', workspaceId, measure, slice, period] as const;
+  projectId?: string,
+) => ['insights-breakdown', workspaceId, measure, slice, period, projectId ?? 'all'] as const;
 
 export const MEASURE_NAMES: Record<BreakdownMeasure, MessageKey> = {
   open: 'insights.breakdown.measure.open',
   done: 'insights.breakdown.measure.done',
   cycle: 'insights.breakdown.measure.cycle',
+};
+
+export const PERIOD_NAMES: Record<BreakdownPeriod, MessageKey> = {
+  '2w': 'insights.breakdown.period.2w',
+  '4w': 'insights.breakdown.period.4w',
+  '12w': 'insights.breakdown.period.12w',
 };
 
 export const SLICE_NAMES: Record<BreakdownSlice, MessageKey> = {

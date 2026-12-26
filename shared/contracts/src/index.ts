@@ -14,6 +14,7 @@ export * from './burn-up.ts';
 export * from './calendar.ts';
 export * from './checklist.ts';
 export * from './consent.ts';
+export * from './dashboards.ts';
 export * from './demo.ts';
 export * from './demo-workspace.ts';
 export * from './document-templates.ts';

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-507 routes.
+512 routes.
 
 ## activity
 
@@ -973,6 +973,45 @@ The cycles running today on the workspace’s boards, each with how its issues s
 - Query: `today`
 - Answers: 200
 - Name: `cycles.current`
+
+## dashboards
+
+### `GET /workspaces/{workspaceId}/dashboards`
+
+Your dashboards and those shared with the workspace, by name.
+
+- Answers: 200
+- Name: `dashboards.list`
+
+### `POST /workspaces/{workspaceId}/dashboards`
+
+Make a dashboard, kept for you unless shared, with the views to start with.
+
+- Body: `name` (required), `shared`, `widgets`
+- Answers: 201
+- Name: `dashboards.create`
+
+### `DELETE /workspaces/{workspaceId}/dashboards/{dashboardId}`
+
+Delete a dashboard; the views it showed stay on Insights.
+
+- Answers: 204
+- Name: `dashboards.delete`
+
+### `GET /workspaces/{workspaceId}/dashboards/{dashboardId}`
+
+One dashboard: yours, or one shared with the workspace.
+
+- Answers: 200
+- Name: `dashboards.get`
+
+### `PATCH /workspaces/{workspaceId}/dashboards/{dashboardId}`
+
+Rename a dashboard, share it or keep it to yourself, or change its views and their order.
+
+- Body: `name`, `shared`, `widgets`
+- Answers: 200
+- Name: `dashboards.update`
 
 ## days-off
 

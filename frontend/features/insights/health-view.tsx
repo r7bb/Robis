@@ -2,6 +2,7 @@
 
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
+import { type ReactNode, useId } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { acceptanceTile, healthKey, queueTile, readingTile, type Tile } from './health-model.ts';
@@ -15,8 +16,18 @@ const REFRESH_MS = 60_000;
  * now and a day of sync lag and live-update timings. All from instruments the
  * services keep as they work; below the minimum sample, counts in words.
  */
-export function HealthSection({ workspaceId }: { workspaceId: string }) {
+export function HealthSection({
+  workspaceId,
+  action,
+  className = 'mt-10',
+}: {
+  workspaceId: string;
+  /** Beside the heading, such as Add to dashboard. */
+  action?: ReactNode;
+  className?: string;
+}) {
   const { t, locale } = useT();
+  const headingId = useId();
   const health = useQuery({
     queryKey: healthKey(workspaceId),
     queryFn: () => call(contracts['insights.health'], { params: { workspaceId } }),
@@ -24,12 +35,15 @@ export function HealthSection({ workspaceId }: { workspaceId: string }) {
   });
 
   return (
-    <section aria-labelledby="health-heading" className="mt-10">
+    <section aria-labelledby={headingId} className={className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="health-heading" className="text-sm font-semibold text-content">
+        <h2 id={headingId} className="text-sm font-semibold text-content">
           {t('insights.health.heading')}
         </h2>
-        <p className="text-xs text-faint">{t('insights.health.source')}</p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs text-faint">{t('insights.health.source')}</p>
+          {action}
+        </div>
       </div>
       {health.isPending ? (
         <div

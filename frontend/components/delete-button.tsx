@@ -64,6 +64,7 @@ const KIND_WORDS: Readonly<Record<string, MessageKey>> = {
   agent: 'delete.kind.agent',
   board: 'delete.kind.board',
   comment: 'delete.kind.comment',
+  dashboard: 'delete.kind.dashboard',
   document: 'delete.kind.document',
   initiative: 'delete.kind.initiative',
   issue: 'delete.kind.issue',

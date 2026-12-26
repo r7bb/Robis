@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Dashboards that keep the insights you check most',
+    brief:
+      'Pin the Insights views you look at every day onto a dashboard of your own, in your own order, and keep it to yourself or share it with the workspace.',
+    summary:
+      'Dashboards, beside Insights in the sidebar, hold the views Insights already draws: cycle time and throughput, issues finished each week, cycles running now, workload, a breakdown, triage and system health. Each can keep to one board, and a breakdown keeps its measure, slice and period. Make one by naming it, or start with the usual few. In Edit, add a view, remove one, or move it up or down; each change is saved at once. On a wide screen the views sit two across, on a phone one under another. A dashboard is yours alone until you share it; a shared one is read by everyone in the workspace and changed only by you or an admin. Every view also has a pin on the Insights page that adds it, as shown, to a dashboard you choose or a new one. Anyone who may read Insights, guests included, keeps dashboards of their own, and triage and health show only to the roles that see them on Insights. A dashboard holds up to 20 views and a workspace up to 50 dashboards. Deleting your account deletes your private dashboards and leaves shared ones for the workspace with no maker; a copy of your account includes your dashboards, and the workspace export includes the shared ones. The trail names a shared dashboard and never a private one. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, which widgets and options are taken, how stored ones are read back, moving, removing and adding widgets within the cap, who sees and changes a dashboard, which views each role may pin, what the API takes, how a widget describes its board and breakdown in English and Spanish, and how the trail reads. A new database test checks making, listing, reading, changing and deleting dashboards, that a private one is a 404 to everyone else, an admin included, that only the maker or an admin changes a shared one, that a guest keeps their own, that widgets naming another workspace’s board are refused, both caps, that another workspace cannot reach one, what the trail keeps, and what a copy of the account and deleting it do; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Dashboards',
+      where: 'The sidebar: Dashboards, after Insights; the pin beside each view on Insights',
+      layers: [
+        'Screen: the Dashboards list (yours, then shared) and a dashboard page with its views in a grid, Edit to add, remove and move views, a rename in place and a share switch; Add to dashboard on each Insights view',
+        'API: GET, POST, PATCH and DELETE under /workspaces/:workspaceId/dashboards, each widget checked against a fixed catalogue of the Insights views; each view still reads its own Insights endpoint',
+        'Database: a new dashboards table (name, maker, shared, widgets as JSON)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Estimate in points or sizes',
     brief:
       'A board can now estimate its issues in points (1, 2, 3, 5, 8, 13) or sizes (XS to XL) as well as in time. Cards, sums and the estimate filter and order follow the board’s choice, and switching keeps every estimate already given.',

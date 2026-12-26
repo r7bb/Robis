@@ -3,7 +3,7 @@
 import { contracts, durationText } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -18,8 +18,21 @@ import { usePeople } from '../../lib/use-people.ts';
  * carrying well above the team's typical load. For sharing work out, not
  * for ranking people.
  */
-export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
+export function WorkloadSection({
+  workspaceId,
+  action,
+  whenEmpty = null,
+  className = 'mt-10',
+}: {
+  workspaceId: string;
+  /** Beside the heading, such as Add to dashboard. */
+  action?: ReactNode;
+  /** Shown while nobody has anything open; nothing at all on Insights. */
+  whenEmpty?: ReactNode;
+  className?: string;
+}) {
   const { t, plural } = useT();
+  const headingId = useId();
   const today = localToday();
   const [scope, setScope] = useState<Scope>('all');
   // Days away, from what each person gave on their account, beside their load.
@@ -40,18 +53,21 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
   });
   if (!load.data) return null;
   const { people, medianOpen } = load.data;
-  if (shown === 'all' && people.every((person) => person.open === 0)) return null;
+  if (shown === 'all' && people.every((person) => person.open === 0)) return whenEmpty;
   const most = Math.max(...people.map((person) => person.open), 1);
   // Estimates are spoken of only where the team uses them at all.
   const estimating = people.some((person) => person.estimatedMinutes > 0);
 
   return (
-    <section aria-labelledby="workload-heading" className="mt-10">
+    <section aria-labelledby={headingId} className={className}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="workload-heading" className="text-sm font-semibold text-content">
+        <h2 id={headingId} className="text-sm font-semibold text-content">
           {t('workload.title')}
         </h2>
-        {anyRunning ? <ScopeSwitch scope={shown} onChange={setScope} /> : null}
+        <div className="flex items-center gap-2">
+          {anyRunning ? <ScopeSwitch scope={shown} onChange={setScope} /> : null}
+          {action}
+        </div>
       </div>
       <p className="mt-1 text-xs text-faint">
         {t(shown === 'cycles' ? 'workload.leadCycles' : 'workload.leadAll', {

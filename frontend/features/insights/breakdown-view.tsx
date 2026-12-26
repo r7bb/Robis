@@ -5,6 +5,7 @@ import {
   BREAKDOWN_PERIODS,
   BREAKDOWN_SLICES,
   type BreakdownMeasure,
+  type BreakdownOptions,
   type BreakdownPeriod,
   type BreakdownSlice,
   contracts,
@@ -13,23 +14,17 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import {
   type Breakdown,
   barShare,
   breakdownKey,
   MEASURE_NAMES,
+  PERIOD_NAMES,
   rowName,
   rowNote,
   SLICE_NAMES,
   valueText,
 } from './breakdown-model.ts';
-
-const PERIOD_NAMES: Record<BreakdownPeriod, MessageKey> = {
-  '2w': 'insights.breakdown.period.2w',
-  '4w': 'insights.breakdown.period.4w',
-  '12w': 'insights.breakdown.period.12w',
-};
 
 /**
  * Break it down: one measure by one slice, as a ranked list of bars with
@@ -37,50 +32,69 @@ const PERIOD_NAMES: Record<BreakdownPeriod, MessageKey> = {
  * reader reads the name and value of each row; the bars are left out of it.
  * One series, so no legend: the caption says what is plotted.
  */
-export function BreakdownSection({ workspaceId }: { workspaceId: string }) {
+export function BreakdownSection({
+  workspaceId,
+  preset,
+  action,
+  className = 'mt-10',
+}: {
+  workspaceId: string;
+  /** Fixed choices, as a dashboard pins them: no pickers, and only the board named, if any. */
+  preset?: BreakdownOptions;
+  /** Beside the heading, given the choices made, such as Add to dashboard. */
+  action?: (options: BreakdownOptions) => ReactNode;
+  className?: string;
+}) {
   const { t } = useT();
-  const [measure, setMeasure] = useState<BreakdownMeasure>('open');
-  const [slice, setSlice] = useState<BreakdownSlice>('label');
-  const [period, setPeriod] = useState<BreakdownPeriod>('4w');
+  const headingId = useId();
+  const [measure, setMeasure] = useState<BreakdownMeasure>(preset?.measure ?? 'open');
+  const [slice, setSlice] = useState<BreakdownSlice>(preset?.slice ?? 'label');
+  const [period, setPeriod] = useState<BreakdownPeriod>(preset?.period ?? '4w');
+  const projectId = preset?.projectId;
   const breakdown = useQuery({
-    queryKey: breakdownKey(workspaceId, measure, slice, period),
+    queryKey: breakdownKey(workspaceId, measure, slice, period, projectId),
     queryFn: () =>
       call(contracts['insights.breakdown'], {
         params: { workspaceId },
-        query: { measure, slice, period },
+        query: { measure, slice, period, ...(projectId ? { projectId } : {}) },
       }),
     // The last answer stays up while the next is worked out, so the list does not jump.
     placeholderData: keepPreviousData,
   });
 
   return (
-    <section aria-labelledby="breakdown-heading" className="mt-10">
-      <h2 id="breakdown-heading" className="text-sm font-semibold text-content">
-        {t('insights.breakdown.heading')}
-      </h2>
-      <p className="mt-1 text-xs text-faint">{t('insights.breakdown.lead')}</p>
-      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
-        <Picker
-          label={t('insights.breakdown.measure')}
-          value={measure}
-          options={BREAKDOWN_MEASURES.map((value) => ({ value, name: t(MEASURE_NAMES[value]) }))}
-          onChange={setMeasure}
-          data={{ 'data-breakdown-measure': measure }}
-        />
-        <Picker
-          label={t('insights.breakdown.slice')}
-          value={slice}
-          options={BREAKDOWN_SLICES.map((value) => ({ value, name: t(SLICE_NAMES[value]) }))}
-          onChange={setSlice}
-          data={{ 'data-breakdown-slice': slice }}
-        />
-        <Picker
-          label={t('insights.breakdown.period')}
-          value={period}
-          options={BREAKDOWN_PERIODS.map((value) => ({ value, name: t(PERIOD_NAMES[value]) }))}
-          onChange={setPeriod}
-        />
+    <section aria-labelledby={headingId} className={className}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id={headingId} className="text-sm font-semibold text-content">
+          {t('insights.breakdown.heading')}
+        </h2>
+        {action?.({ measure, slice, period })}
       </div>
+      {preset ? null : <p className="mt-1 text-xs text-faint">{t('insights.breakdown.lead')}</p>}
+      {preset ? null : (
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
+          <Picker
+            label={t('insights.breakdown.measure')}
+            value={measure}
+            options={BREAKDOWN_MEASURES.map((value) => ({ value, name: t(MEASURE_NAMES[value]) }))}
+            onChange={setMeasure}
+            data={{ 'data-breakdown-measure': measure }}
+          />
+          <Picker
+            label={t('insights.breakdown.slice')}
+            value={slice}
+            options={BREAKDOWN_SLICES.map((value) => ({ value, name: t(SLICE_NAMES[value]) }))}
+            onChange={setSlice}
+            data={{ 'data-breakdown-slice': slice }}
+          />
+          <Picker
+            label={t('insights.breakdown.period')}
+            value={period}
+            options={BREAKDOWN_PERIODS.map((value) => ({ value, name: t(PERIOD_NAMES[value]) }))}
+            onChange={setPeriod}
+          />
+        </div>
+      )}
       <Notes measure={measure} slice={slice} minSample={breakdown.data?.minSample} />
       <div aria-busy={breakdown.isFetching} className="mt-3">
         {breakdown.data ? (
@@ -123,7 +137,8 @@ function Notes({
   );
 }
 
-function Picker<V extends string>({
+/** A labelled choice, as the breakdown and a dashboard's new view offer them. */
+export function Picker<V extends string>({
   label,
   value,
   options,

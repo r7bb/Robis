@@ -4,6 +4,7 @@ import {
   channels,
   comments,
   type Database,
+  dashboards,
   documentComments,
   documents,
   type Executor,
@@ -24,7 +25,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 
 /**
  * What a workspace export holds (C6), as JSON lines, one file per kind,
@@ -179,6 +180,11 @@ async function collect(db: Executor, workspaceId: string) {
       .select()
       .from(savedViews)
       .where(eq(savedViews.workspaceId, workspaceId)),
+    // Shared dashboards are the workspace's; a private one is its maker's, in their account copy.
+    'dashboards.jsonl': await db
+      .select()
+      .from(dashboards)
+      .where(and(eq(dashboards.workspaceId, workspaceId), eq(dashboards.shared, true))),
     'spaces.jsonl': await db.select().from(spaces).where(eq(spaces.workspaceId, workspaceId)),
     'space-threads.jsonl': await db
       .select()

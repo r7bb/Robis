@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Dashboards that keep the insights you check most** (2026-12-26). Pin the
+  Insights views you look at every day onto a dashboard of your own, in your
+  own order, and keep it to yourself or share it with the workspace.
 - **Estimate in points or sizes** (2026-12-26). A board can now estimate its
   issues in points (1, 2, 3, 5, 8, 13) or sizes (XS to XL) as well as in
   time. Cards, sums and the estimate filter and order follow the board’s

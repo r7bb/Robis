@@ -112,7 +112,10 @@ export default function PrivacyPage() {
         your local time in Account, your time zone is stored and shown to people in your workspaces;
         it is off until you turn it on, and turning it off clears it. Time you log on an issue (how
         long, the day and a note) is seen by the issue's workspace, and can be removed by you or an
-        admin; if you delete your account, it stays under "Deleted user" without its notes.
+        admin; if you delete your account, it stays under "Deleted user" without its notes. A
+        dashboard you make is seen only by you until you share it with the workspace. If you delete
+        your account, your private dashboards go with it and shared ones stay for the workspace
+        without your name; a copy of your account includes your dashboards.
       </p>
       <h2>Sent elsewhere</h2>
       <p>

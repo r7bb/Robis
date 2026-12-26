@@ -20,6 +20,7 @@ import { chatReadContracts } from './chat-reads.ts';
 import { type Contract, statusesOf } from './contract.ts';
 import { customerContracts } from './customers.ts';
 import { cycleContracts } from './cycles.ts';
+import { dashboardContracts } from './dashboards.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
 import { documentCommentContracts } from './document-comments.ts';
@@ -360,6 +361,7 @@ export const contracts = {
   ...assistContracts,
   ...saphaChatContracts,
   ...insightContracts,
+  ...dashboardContracts,
   ...calendarContracts,
   ...automationContracts,
   ...weekContracts,

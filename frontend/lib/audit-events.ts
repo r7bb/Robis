@@ -239,6 +239,20 @@ function renamed(p: Payload, locale: Locale, key: MessageKey): string {
   }).replace('  ', ' ');
 }
 
+/**
+ * A dashboard by name once it is shared; a private one is never named, as
+ * the trail keeps no name for it.
+ */
+function dashboardLine(
+  p: Payload,
+  locale: Locale,
+  change: 'created' | 'updated' | 'deleted',
+): string {
+  const name = text(p, 'name');
+  if (!name) return say(locale, `audit.dashboard.${change}Private` as const);
+  return named(locale, `audit.dashboard.${change}` as const, name);
+}
+
 /** A fixed line, the same whatever the payload says. */
 const fixed =
   (key: MessageKey): Phrase =>
@@ -322,6 +336,9 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'document_template.created': naming('audit.document_template.created'),
   'document_template.updated': naming('audit.document_template.updated'),
   'document_template.removed': naming('audit.document_template.removed'),
+  'dashboard.created': (p, l) => dashboardLine(p, l, 'created'),
+  'dashboard.updated': (p, l) => dashboardLine(p, l, 'updated'),
+  'dashboard.deleted': (p, l) => dashboardLine(p, l, 'deleted'),
   'saved_view.created': naming('audit.saved_view.created'),
   'saved_view.renamed': (p, l) => renamed(p, l, 'audit.saved_view.renamed'),
   'saved_view.deleted': naming('audit.saved_view.deleted'),

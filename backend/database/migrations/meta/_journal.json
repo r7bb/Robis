@@ -1352,6 +1352,13 @@
       "when": 1798323765441,
       "tag": "0192_estimate_scale",
       "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1798324242097,
+      "tag": "0193_dashboards",
+      "breakpoints": true
     }
   ]
 }

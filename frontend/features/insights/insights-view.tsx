@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { type ReactNode, useId } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { boardHref } from '../../lib/links.ts';
@@ -24,8 +25,19 @@ import { ThroughputBars } from './throughput-bars.tsx';
  * page opens and kept live by the board's own events. A project with too
  * few finished issues says so in counts rather than drawing a guess.
  */
-export function InsightsView({ workspaceId }: { workspaceId: string }) {
+export function InsightsView({
+  workspaceId,
+  projectId,
+  action,
+}: {
+  workspaceId: string;
+  /** Only this board's card, as a dashboard pins it; every active board when left out. */
+  projectId?: string;
+  /** Beside the heading, such as Add to dashboard. */
+  action?: ReactNode;
+}) {
   const { t } = useT();
+  const headingId = useId();
   const flow = useQuery({
     queryKey: flowKey(workspaceId),
     queryFn: () => call(contracts['insights.flow'], { params: { workspaceId } }),
@@ -39,19 +51,29 @@ export function InsightsView({ workspaceId }: { workspaceId: string }) {
       </p>
     );
   }
-  if (flow.data.projects.length === 0) {
-    return <p className="text-sm text-muted">{t('insights.flow.none')}</p>;
+  const shown = projectId
+    ? flow.data.projects.filter((project) => project.id === projectId)
+    : flow.data.projects;
+  if (shown.length === 0) {
+    return (
+      <p className="text-sm text-muted">
+        {t(projectId ? 'dashboards.boardGone' : 'insights.flow.none')}
+      </p>
+    );
   }
 
   return (
-    <section aria-labelledby="flow-heading">
+    <section aria-labelledby={headingId}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="flow-heading" className="text-sm font-semibold text-content">
+        <h2 id={headingId} className="text-sm font-semibold text-content">
           {t('insights.flow.heading')}
         </h2>
-        <p className="text-xs text-faint">
-          {t('insights.flow.window', { count: String(flow.data.weeks) })}
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs text-faint">
+            {t('insights.flow.window', { count: String(flow.data.weeks) })}
+          </p>
+          {action}
+        </div>
       </div>
       {flow.isError ? (
         <p role="status" className="mt-2 text-xs text-muted">
@@ -59,7 +81,7 @@ export function InsightsView({ workspaceId }: { workspaceId: string }) {
         </p>
       ) : null}
       <ul className="mt-3 space-y-2.5">
-        {flow.data.projects.map((project) => (
+        {shown.map((project) => (
           <li key={project.id}>
             <FlowCard workspaceId={workspaceId} project={project} flow={flow.data} />
           </li>

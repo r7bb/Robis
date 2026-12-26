@@ -69,6 +69,7 @@ import { customerRoutes } from './routes/customers.ts';
 import { cycleBurnUpRoutes } from './routes/cycle-burnup.ts';
 import { cycleRoutes } from './routes/cycles.ts';
 import { currentCycleRoutes } from './routes/cycles-current.ts';
+import { dashboardRoutes } from './routes/dashboards.ts';
 import { discussionRoutes } from './routes/discussion.ts';
 import { documentCommentRoutes } from './routes/document-comments.ts';
 import { documentTemplateRoutes } from './routes/document-templates.ts';
@@ -478,6 +479,7 @@ export function buildApp({
   app.register(starRoutes, { db });
   app.register(trashRoutes, { db });
   app.register(favouriteRoutes, { db });
+  app.register(dashboardRoutes, { db });
   app.register(boardWatchRoutes, { db });
   app.register(documentCommentRoutes, { db });
   app.register(issueHistoryRoutes, { db });

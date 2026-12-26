@@ -4,6 +4,7 @@ import {
   boardWatchers,
   calendarFeeds,
   channels,
+  dashboards,
   documents,
   documentWatchers,
   type Executor,
@@ -23,6 +24,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
+import { readDashboardWidgets } from '@robis/shared';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 
 /**
@@ -251,6 +253,25 @@ async function pollsOf(db: Executor, userId: string) {
   return { roomPolls: started, roomPollVotes: voted };
 }
 
+/** Dashboards you made, private and shared, with the views on each. */
+async function dashboardsOf(db: Executor, userId: string) {
+  const rows = await db
+    .select({
+      workspace: workspaces.name,
+      name: dashboards.name,
+      shared: dashboards.shared,
+      widgets: dashboards.widgets,
+      createdAt: dashboards.createdAt,
+      updatedAt: dashboards.updatedAt,
+    })
+    .from(dashboards)
+    .innerJoin(workspaces, eq(workspaces.id, dashboards.workspaceId))
+    .where(eq(dashboards.ownerId, userId))
+    .orderBy(asc(workspaces.name), asc(dashboards.createdAt))
+    .limit(LIST_MAX);
+  return rows.map((row) => ({ ...row, widgets: readDashboardWidgets(row.widgets) }));
+}
+
 async function settingsOf(db: Executor, userId: string) {
   const [settings, replies, watches, follows, reminders, [feed], kept] = await Promise.all([
     db
@@ -348,11 +369,12 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
   if (!account) return null;
   const joined = await workspacesOf(db, userId);
   const names = new Map(joined.map((w) => [w.id, w.name]));
-  const [tokens, open, security, settings, polls, trail] = await Promise.all([
+  const [tokens, open, security, settings, made, polls, trail] = await Promise.all([
     tokensOf(db, userId, names),
     sessionsOf(db, userId, now),
     securityOf(db, userId),
     settingsOf(db, userId),
+    dashboardsOf(db, userId),
     pollsOf(db, userId),
     trailOf(db, userId),
   ]);
@@ -366,6 +388,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     tokens,
     ...security,
     ...settings,
+    dashboards: made,
     ...polls,
     ...trail,
   };

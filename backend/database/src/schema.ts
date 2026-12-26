@@ -1,4 +1,5 @@
 import {
+  type DashboardWidget,
   DOCUMENT_KINDS,
   type EstimateScale,
   FAVOURITE_KINDS,
@@ -4002,6 +4003,38 @@ export const favourites = pgTable(
     uniqueIndex('favourites_user_kind_target_key').on(t.userId, t.kind, t.targetId),
     index('favourites_user_workspace_idx').on(t.userId, t.workspaceId, t.position),
     check('favourites_kind_known', sql`${t.kind} in ('project', 'document', 'view')`),
+  ],
+);
+
+/**
+ * A dashboard: Insights views someone pinned, in their order. Kept for
+ * whoever made it, or shared with the workspace. The widgets are the
+ * validated list (`dashboardWidgetSchema`), read back leniently. When the
+ * maker's account is deleted, their own dashboards go and shared ones stay
+ * with no maker.
+ */
+export const dashboards = pgTable(
+  'dashboards',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'set null' }),
+    shared: boolean('shared').notNull().default(false),
+    widgets: jsonb('widgets').$type<DashboardWidget[]>().notNull().default(sql`'[]'::jsonb`),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('dashboards_workspace_owner_idx').on(t.workspaceId, t.ownerId),
+    index('dashboards_owner_idx').on(t.ownerId),
+    check('dashboards_name_length', sql`char_length(${t.name}) between 1 and 60`),
+    check(
+      'dashboards_widgets_list',
+      sql`case when jsonb_typeof(${t.widgets}) = 'array' then jsonb_array_length(${t.widgets}) <= 20 else false end`,
+    ),
   ],
 );
 

@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { type ReactNode, useId } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -15,21 +16,42 @@ import { cycleLine, doneShare } from './cycles-now-model.ts';
  * what was carried on from earlier ones, each opening its board filtered to
  * that cycle. Nothing at all while no board has one running.
  */
-export function CyclesNowSection({ workspaceId }: { workspaceId: string }) {
+export function CyclesNowSection({
+  workspaceId,
+  projectId,
+  action,
+  whenEmpty = null,
+  className = 'mt-10',
+}: {
+  workspaceId: string;
+  /** Only this board's cycle; every board's when left out. */
+  projectId?: string;
+  /** Beside the heading, such as Add to dashboard. */
+  action?: ReactNode;
+  /** Shown while no cycle runs; nothing at all on Insights. */
+  whenEmpty?: ReactNode;
+  className?: string;
+}) {
   const { t, locale } = useT();
+  const headingId = useId();
   const today = localToday();
   const running = useQuery({
     queryKey: ['cycles-current', workspaceId, today],
     queryFn: () => call(contracts['cycles.current'], { params: { workspaceId }, query: { today } }),
   });
-  const cycles = running.data?.cycles ?? [];
-  if (cycles.length === 0) return null;
+  const cycles = (running.data?.cycles ?? []).filter(
+    (cycle) => !projectId || cycle.projectId === projectId,
+  );
+  if (cycles.length === 0) return running.data ? whenEmpty : null;
 
   return (
-    <section aria-labelledby="cycles-now-heading" className="mt-10">
-      <h2 id="cycles-now-heading" className="text-sm font-semibold text-content">
-        {t('insights.cycles.heading')}
-      </h2>
+    <section aria-labelledby={headingId} className={className}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id={headingId} className="text-sm font-semibold text-content">
+          {t('insights.cycles.heading')}
+        </h2>
+        {action}
+      </div>
       <p className="mt-1 text-xs text-faint">{t('insights.cycles.lead')}</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {cycles.map((cycle) => {

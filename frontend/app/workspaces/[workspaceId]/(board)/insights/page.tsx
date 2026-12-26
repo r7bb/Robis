@@ -1,6 +1,7 @@
 'use client';
 
-import { can } from '@robis/shared';
+import { can, type DashboardWidget } from '@robis/shared';
+import { AddToDashboard } from '../../../../../features/dashboards/add-to-dashboard.tsx';
 import { BreakdownSection } from '../../../../../features/insights/breakdown-view.tsx';
 import { CyclesNowSection } from '../../../../../features/insights/cycles-now-view.tsx';
 import { HealthSection } from '../../../../../features/insights/health-view.tsx';
@@ -14,16 +15,28 @@ import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 export default function InsightsPage() {
   const { workspaceId, role } = useWorkspaceRole();
   const { t } = useT();
+  // Each view can be pinned to a dashboard as it is shown now.
+  const pin = (widget: DashboardWidget) => (
+    <AddToDashboard workspaceId={workspaceId} widget={widget} />
+  );
   return (
     <PageFrame title={t('nav.insights')} lead={t('insights.lead')}>
-      <InsightsView workspaceId={workspaceId} />
-      <CyclesNowSection workspaceId={workspaceId} />
-      <WorkloadSection workspaceId={workspaceId} />
-      <BreakdownSection workspaceId={workspaceId} />
+      <InsightsView workspaceId={workspaceId} action={pin({ kind: 'flow', options: {} })} />
+      <CyclesNowSection workspaceId={workspaceId} action={pin({ kind: 'cycles', options: {} })} />
+      <WorkloadSection workspaceId={workspaceId} action={pin({ kind: 'workload', options: {} })} />
+      <BreakdownSection
+        workspaceId={workspaceId}
+        action={(options) => pin({ kind: 'breakdown', options })}
+      />
       {role && can(role, 'issue:create') ? (
-        <TriageInsightSection workspaceId={workspaceId} />
+        <TriageInsightSection
+          workspaceId={workspaceId}
+          action={pin({ kind: 'triage', options: {} })}
+        />
       ) : null}
-      {role && can(role, 'health:read') ? <HealthSection workspaceId={workspaceId} /> : null}
+      {role && can(role, 'health:read') ? (
+        <HealthSection workspaceId={workspaceId} action={pin({ kind: 'health', options: {} })} />
+      ) : null}
     </PageFrame>
   );
 }
