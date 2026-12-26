@@ -24,7 +24,8 @@ export const es: Record<MessageKey, string> = {
   'nav.inbox': 'Bandeja',
   'nav.search': 'Buscar',
   'tabs.sections': 'Secciones',
-  'tabs.waiting': '{count} pendientes',
+  'tabs.waiting.one': '{count} pendiente',
+  'tabs.waiting.other': '{count} pendientes',
   'tabs.newPosts': 'publicaciones nuevas',
   'tabOrder.lead':
     'El orden de las pestañas al pie de la pantalla en un teléfono, y de las pantallas entre las que se pasa deslizando. Se guarda en este dispositivo.',

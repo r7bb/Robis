@@ -64,7 +64,7 @@ function Face({
   dot?: boolean;
 }) {
   const Glyph = ICONS[tab];
-  const { t } = useT();
+  const { t, plural } = useT();
   return (
     <>
       <span className="relative">
@@ -80,7 +80,12 @@ function Face({
         ) : null}
       </span>
       <span>{t(TAB_NAMES[tab])}</span>
-      {badge ? <span className="sr-only">, {t('tabs.waiting', { count: badge })}</span> : null}
+      {badge ? (
+        <span className="sr-only">
+          , {/* The form follows the number; 99+ is said as written. */}
+          {plural('tabs.waiting', Number.parseInt(badge, 10), { count: badge })}
+        </span>
+      ) : null}
       {!badge && dot ? <span className="sr-only">, {t('tabs.newPosts')}</span> : null}
     </>
   );

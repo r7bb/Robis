@@ -26,7 +26,8 @@ export const en = {
   'nav.inbox': 'Inbox',
   'nav.search': 'Search',
   'tabs.sections': 'Sections',
-  'tabs.waiting': '{count} waiting',
+  'tabs.waiting.one': '{count} waiting',
+  'tabs.waiting.other': '{count} waiting',
   'tabs.newPosts': 'new posts',
   'tabOrder.lead':
     'The order of the tabs along the foot of the screen on a phone, and of the screens a swipe moves between. Kept on this device.',
