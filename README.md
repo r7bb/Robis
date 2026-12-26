@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **An unsaved description asks before it is left behind.** Changing an
+  issue’s description and then closing the tab, reloading or following a
+  link used to drop the change without a word. Robis now asks first, as it
+  already did for a plan not yet on the board.
 - **A phone’s keyboard suits issue keys, times and web addresses.** Three
   boxes now tell a phone what goes in them. An issue key like WR-12 types in
   capitals, a time like 1h 30m is left as typed, and a webhook’s address
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   on a phone a long one pushed the page off the side of the screen. It now
   wraps, and a dead link inside a workspace offers a way back to that
   workspace.
-- **An issue shows who else is here, not you.** At the top of an issue, the
-  faces of the people online used to include your own, so on your own it
-  read 1 online beside your face. It now shows the others only, and Just you
-  when nobody else is online.
 
 <!-- latest:end -->
 

@@ -44,6 +44,16 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-26',
+    area: 'Product',
+    title: 'An unsaved description asks before it is left behind',
+    brief:
+      'Changing an issue’s description and then closing the tab, reloading or following a link used to drop the change without a word. Robis now asks first, as it already did for a plan not yet on the board.',
+    summary:
+      'Comments, chat messages and posts keep their unsent words on the device, but an issue’s description is edited in place and saved with Save, so a change not yet saved lived only in the box. Closing the tab, reloading or following a link inside Robis threw it away. While the description has changes not yet saved, the browser now asks before the tab closes or reloads, and a link in the app asks Leave without saving the description? first. Cancel and Escape still drop the change on purpose. The same check now serves the project planner, which asked this way already.',
+    checked: 'Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
     date: '2026-12-25',
     area: 'Product',
     title: 'A phone’s keyboard suits issue keys, times and web addresses',

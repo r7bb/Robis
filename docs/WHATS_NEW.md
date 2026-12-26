@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An unsaved description asks before it is left behind** (2026-12-26).
+  Changing an issue’s description and then closing the tab, reloading or
+  following a link used to drop the change without a word. Robis now asks
+  first, as it already did for a plan not yet on the board.
 - **A phone’s keyboard suits issue keys, times and web addresses**
   (2026-12-25). Three boxes now tell a phone what goes in them. An issue key
   like WR-12 types in capitals, a time like 1h 30m is left as typed, and a

@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
+import { useLeaveWarning } from '../../lib/use-leave-warning.ts';
 import { ReplyPicker } from '../replies/reply-picker.tsx';
 import { usePutReply } from '../replies/use-put-reply.ts';
 
@@ -26,6 +27,8 @@ export function DescriptionEditor({
   const field = useRef<HTMLTextAreaElement>(null);
   const emoji = useEmojiSuggest({ field, value: draft, onChange });
   const putReply = usePutReply(field, draft, onChange);
+  // An edit not yet saved is asked about before a reload, a closed tab or a link takes it away.
+  useLeaveWarning(changed, 'Leave without saving the description?');
   return (
     <section className="mt-6">
       <h2 className="mb-2 text-xs font-semibold text-faint">Description</h2>
