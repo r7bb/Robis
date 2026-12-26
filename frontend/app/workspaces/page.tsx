@@ -45,7 +45,7 @@ const NONE: WorkspaceSummary[] = [];
 export default function WorkspacesPage() {
   const router = useRouter();
   const { t } = useT();
-  usePageTitle('Workspaces');
+  usePageTitle(t('home.section.workspaces'));
   const [section, setSection] = useHomeSection();
   const [editing, setEditing] = useState(false);
   const queryClient = useQueryClient();
@@ -184,13 +184,13 @@ export default function WorkspacesPage() {
 
         {overview.isError && (
           <p role="alert" className="mt-3 text-sm text-danger-soft">
-            The workspace summary did not load.{' '}
+            {t('home.summaryFailed')}{' '}
             <button
               type="button"
               onClick={() => overview.refetch()}
               className="underline underline-offset-2 hover:text-content"
             >
-              Try again
+              {t('home.tryAgain')}
             </button>
           </p>
         )}
@@ -213,7 +213,9 @@ export default function WorkspacesPage() {
 
         <HomePanel section="workspaces" shown={section === 'workspaces'} className="mt-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-xl font-semibold tracking-tight text-content">Your workspaces</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-content">
+              {t('home.yourWorkspaces')}
+            </h2>
             <NewWorkspace
               onCreate={(name) => createWorkspace.mutateAsync(name)}
               pending={createWorkspace.isPending}

@@ -52,6 +52,11 @@ const ICONS: Record<EmptyViewKey, Icon> = {
 const WORDS: Partial<
   Record<EmptyViewKey, { title: MessageKey; body: MessageKey; action?: MessageKey }>
 > = {
+  workspaces: {
+    title: 'home.noWorkspaces',
+    body: 'home.noWorkspacesBody',
+    action: 'home.setOneUp',
+  },
   messages: { title: 'chat.noMessages', body: 'chat.emptyBody', action: 'chat.writeFirst' },
   issues: { title: 'board.empty', body: 'board.emptyBody', action: 'board.addFirst' },
   comments: { title: 'comment.empty', body: 'comment.emptyBody', action: 'chat.writeFirst' },

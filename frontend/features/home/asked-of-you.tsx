@@ -28,6 +28,7 @@ export function AskedOfYou({
   /** Each workspace's accent, as `r g b`. */
   accentBy: ReadonlyMap<string, string>;
 }) {
+  const { t } = useT();
   // Closed here: fading (leaving), then gone (closed) until the list is read again.
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(NONE);
   const [closed, setClosed] = useState<ReadonlySet<string>>(NONE);
@@ -71,7 +72,7 @@ export function AskedOfYou({
     <>
       {answer.isError ? (
         <p role="alert" className="mb-2 text-xs text-danger-soft">
-          That ask could not be marked answered. Try again.
+          {t('home.askFailed')}
         </p>
       ) : null}
       <ul className="-mx-3 space-y-1">

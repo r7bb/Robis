@@ -133,7 +133,7 @@ export function PostComposer({
       setAnswers(null);
       await queryClient.invalidateQueries({ queryKey: feedKey(workspaceId) });
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'That did not post. Try again.');
+      setError(cause instanceof ApiError ? cause.message : t('composer.failed'));
     } finally {
       setBusy(false);
     }
@@ -145,7 +145,7 @@ export function PostComposer({
       className="relative rounded-xl border border-line/70 bg-raised p-4 shadow-card"
     >
       <label htmlFor={fieldId} className="sr-only">
-        Share something with the team
+        {t('composer.label')}
       </label>
       <textarea
         ref={field}
@@ -194,7 +194,7 @@ export function PostComposer({
             initial={editState ?? undefined}
             aspect={4 / 5}
             output={{ width: 1080, height: 1350 }}
-            doneLabel="Use this"
+            doneLabel={t('composer.useThis')}
             onDone={(edited, state) => {
               setPhoto(edited);
               setEditing(false);
@@ -300,11 +300,10 @@ function PollAnswers({
   answers: string[];
   onChange: (next: string[]) => void;
 }) {
+  const { t } = useT();
   return (
     <fieldset className="mt-3 space-y-1.5">
-      <legend className="mb-1.5 text-xs text-faint">
-        Ask your question above, then the answers people can choose.
-      </legend>
+      <legend className="mb-1.5 text-xs text-faint">{t('composer.pollHint')}</legend>
       {answers.map((answer, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: answers are positional while written
         <div key={index} className="flex gap-1.5">
@@ -314,18 +313,18 @@ function PollAnswers({
             onChange={(event) =>
               onChange(answers.map((old, at) => (at === index ? event.target.value : old)))
             }
-            placeholder={`Answer ${index + 1}`}
-            aria-label={`Answer ${index + 1}`}
+            placeholder={t('composer.answer', { number: index + 1 })}
+            aria-label={t('composer.answer', { number: index + 1 })}
             className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-content placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           />
           {answers.length > POLL_OPTIONS_MIN ? (
             <button
               type="button"
-              aria-label={`Remove answer ${index + 1}`}
+              aria-label={t('composer.removeAnswer', { number: index + 1 })}
               onClick={() => onChange(answers.filter((_, at) => at !== index))}
               className="rounded-md px-2 text-xs text-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
-              Remove
+              {t('composer.remove')}
             </button>
           ) : null}
         </div>
@@ -336,7 +335,7 @@ function PollAnswers({
           onClick={() => onChange([...answers, ''])}
           className="text-xs text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Add an answer
+          {t('composer.addAnswer')}
         </button>
       ) : null}
     </fieldset>

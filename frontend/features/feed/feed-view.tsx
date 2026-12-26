@@ -137,6 +137,7 @@ function FeedList({
   onCheckedIn: (checkedIn: boolean) => void;
 }) {
   const { role } = useWorkspaceRole();
+  const { t } = useT();
   const { following } = useFollows(workspaceId);
   const { feed, items, neverSeen, fresh, earlier, checkedIn } = useFeed(workspaceId, me, scope);
   const [showEarlier, setShowEarlier] = useState(false);
@@ -178,10 +179,8 @@ function FeedList({
         ) : null}
         {scope === 'saved' && items.length === 0 ? (
           <li className="rounded-xl border border-line/60 bg-raised/60 px-6 py-10 text-center shadow-card">
-            <p className="text-sm font-semibold text-content">Nothing saved yet</p>
-            <p className="mt-1 text-xs text-faint">
-              Press Save on a post to keep it here for later. Only you see what you save.
-            </p>
+            <p className="text-sm font-semibold text-content">{t('feed.savedEmpty')}</p>
+            <p className="mt-1 text-xs text-faint">{t('feed.savedEmptyHint')}</p>
           </li>
         ) : null}
         {fresh.map(card)}
@@ -203,7 +202,7 @@ function FeedList({
             }}
             className="rounded-full border border-line px-4 py-1.5 text-sm text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
           >
-            {feed.isFetchingNextPage ? 'Loading…' : 'Show earlier'}
+            {feed.isFetchingNextPage ? t('feed.loading') : t('feed.showEarlier')}
           </button>
         </div>
       ) : null}
@@ -340,6 +339,7 @@ function Highlights({
 
 /** The end of what is new: a place to stop, not a prompt to keep going. */
 function CaughtUp({ first }: { first: boolean }) {
+  const { t } = useT();
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-line/60 bg-raised/60 px-6 py-8 text-center shadow-card">
       <span
@@ -349,12 +349,10 @@ function CaughtUp({ first }: { first: boolean }) {
         ✓
       </span>
       <p className="text-sm font-medium text-content">
-        {first ? 'Nothing here yet' : 'You’re all caught up'}
+        {first ? t('feed.firstTitle') : t('feed.caughtUp')}
       </p>
       <p className="max-w-[40ch] text-xs text-faint">
-        {first
-          ? 'Share something above, or post a picture in a room: it shows here too.'
-          : 'That is everything new since you last looked. Back to the work.'}
+        {first ? t('feed.firstBody') : t('feed.caughtUpBody')}
       </p>
     </div>
   );
@@ -370,12 +368,13 @@ function PictureCard({
   picture: Extract<FeedItem, { kind: 'picture' }>['picture'];
   people: ReadonlyMap<string, Member>;
 }) {
+  const { t } = useT();
   const author = people.get(picture.authorId);
-  const name = author?.name ?? 'Someone';
+  const name = author?.name ?? t('post.someone');
   return (
     <article
       className="rounded-xl border border-line/70 bg-raised shadow-card"
-      aria-label={`Picture from ${name}`}
+      aria-label={t('feed.pictureFrom', { name })}
     >
       <header className="flex items-center gap-3 px-4 pt-4">
         <Avatar name={name} seed={picture.authorId} avatar={author?.avatar ?? null} size="md" />
@@ -386,21 +385,21 @@ function PictureCard({
           >
             {name}
           </span>{' '}
-          posted a picture in chat
+          {t('feed.postedPicture')}
           <span className="block text-xs text-faint">{ago(picture.createdAt)}</span>
         </p>
         <Link
           href={channelHref(workspaceId, picture.channelId)}
           className="rounded-full border border-line/80 px-2.5 py-1 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Open the room
+          {t('feed.openRoom')}
         </Link>
       </header>
       <div className="mt-3 bg-surface pb-px">
         {/* biome-ignore lint/performance/noImgElement: members-only bytes with the session cookie */}
         <img
           src={`${BASE_URL}${picture.url}`}
-          alt={`Shared by ${name}`}
+          alt={t('post.sharedBy', { name })}
           width={picture.width}
           height={picture.height}
           loading="lazy"

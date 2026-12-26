@@ -19,12 +19,15 @@ American reader still sees the month first.
   `en-GB`, and change to `format.ts` as they move.
 
 The sidebar, the phone's tab bar and its order under Account, the Feed's
-heading, tabs, post box and its Replies button, the Your day and
+heading, tabs, post box with its Replies button, poll answers and the
+note when a post fails, the card where the new posts end, Show earlier,
+the empty Saved tab, pictures from rooms, Follow and Mute, the Your day and
 check-in cards, each post with its comments, reactions and poll, the
 empty Following tab, the Projects, Here now, team’s week and well done
 cards beside it, new threads, Different shots and the list of people
 to mention with its away note, the menus a held tab opens, the Inbox's
-tabs, empty states, first-up line, keys, why an entry is in Priority and what each entry says, the box that answers an entry where it was said (its label, keys, Sent and why it failed), Join and Stop watching under an entry, Catch up with where each card is from, the Search page (its tabs, recent searches, the line on how searching works, each result's kind and the count of results), the Saved page (starred issues and saved messages), the top of Home with what is due while you are away, the live line and activity river, Your day, Catch me up and Meetings today, Edit home, the Account and Sign out links, the sandbox banner, snooze and Remind me (which also understand times typed in Spanish), how an issue's due day and status read wherever they are shown, the calendar, Spaces, a
+tabs, empty states, first-up line, keys, why an entry is in Priority and what each entry says, the box that answers an entry where it was said (its label, keys, Sent and why it failed), Join and Stop watching under an entry, Catch up with where each card is from, the Search page (its tabs, recent searches, the line on how searching works, each result's kind and the count of results), the Saved page (starred issues and saved messages), the top of Home with what is due while you are away, the live line and activity river, Your day, Catch me up and Meetings today, Edit home, the asks and changes
+waiting on you, Your workspaces with each tile and the empty list, the Account and Sign out links, the sandbox banner, snooze and Remind me (which also understand times typed in Spanish), how an issue's due day and status read wherever they are shown, the calendar, Spaces, a
 document's page (its trail, Move to…, Pages inside, history, contents,
 live line and word count), the Initiatives pages, a board's Triage page
 with its rota and request form settings, the Triage link and a guest's
@@ -70,7 +73,7 @@ draft of an update, a card's away and stuck marks, an issue's keys in the
 ? list, its palette commands, the proposals a workflow makes on it and
 the label colours' names on the labels page, the agents and the other
 workspace settings on the People page, the account page's section
-headings and the calendar's keys in the ? list still say English, as does the answer to a workflow's proposal under its inbox entry. The public request form
+headings and the calendar's keys in the ? list still say English, as does the answer to a workflow's proposal under its inbox entry and in Changes to approve on Home. The public request form
 itself stays in English. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,

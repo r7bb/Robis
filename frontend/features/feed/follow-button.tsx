@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { feedKey } from './feed-model.ts';
 
 /**
@@ -63,6 +64,7 @@ export function FollowButton({
   /** Show nothing once followed, where a "Following" would only be noise. */
   onlyToFollow?: boolean;
 }) {
+  const { t } = useT();
   const { following, ready } = useFollows(workspaceId);
   const toggle = useToggle(workspaceId, userId, 'follow');
   if (!ready) return null;
@@ -72,7 +74,7 @@ export function FollowButton({
     <button
       type="button"
       aria-pressed={on}
-      aria-label={on ? `Following ${name}` : `Follow ${name}`}
+      aria-label={on ? t('follow.followingName', { name }) : t('follow.followName', { name })}
       disabled={toggle.isPending}
       onClick={() => toggle.mutate(!on)}
       className={`${QUIET} ${size === 'md' ? 'px-3 py-1.5 text-sm' : ''} ${
@@ -81,7 +83,7 @@ export function FollowButton({
           : 'border-accent/40 bg-accent/10 font-medium text-accent-soft hover:bg-accent/20'
       }`}
     >
-      {on ? 'Following' : 'Follow'}
+      {on ? t('follow.following') : t('follow.follow')}
     </button>
   );
 }
@@ -95,6 +97,7 @@ export function MuteButton({
   userId: string;
   name: string;
 }) {
+  const { t } = useT();
   const { muted, ready } = useFollows(workspaceId);
   const toggle = useToggle(workspaceId, userId, 'mute');
   if (!ready) return null;
@@ -104,12 +107,12 @@ export function MuteButton({
       type="button"
       aria-pressed={on}
       // The visible word starts each name, so speech control finds it (WCAG 2.5.3).
-      aria-label={on ? `Muted: ${name}, press to show again` : `Mute ${name} on your feed`}
+      aria-label={on ? t('follow.mutedName', { name }) : t('follow.muteName', { name })}
       disabled={toggle.isPending}
       onClick={() => toggle.mutate(!on)}
       className={`${QUIET} px-3 py-1.5 text-sm border-line text-muted hover:text-content`}
     >
-      {on ? 'Muted' : 'Mute'}
+      {on ? t('follow.muted') : t('follow.mute')}
     </button>
   );
 }

@@ -57,6 +57,7 @@ export function WorkspaceTile({
   signals: TileSignals;
   onDelete: (password: string) => Promise<void>;
 }) {
+  const { t } = useT();
   const [pulse, setPulse] = useState(0);
   const { presence, state } = useRealtime(
     live ? workspace.id : null,
@@ -112,7 +113,7 @@ export function WorkspaceTile({
               <span className="text-faint">-</span>
             )}
           </div>
-          <div className="mt-1.5 text-xs text-muted">open issues</div>
+          <div className="mt-1.5 text-xs text-muted">{t('tile.openIssues')}</div>
         </div>
         <div className="relative z-10">
           <ActivitySpark days={overview?.activity ?? Array(14).fill(0)} />
@@ -128,7 +129,7 @@ export function WorkspaceTile({
           allowed={can(workspace.role, 'workspace:delete')}
           kind="workspace"
           name={workspace.name}
-          cascade="Every project, issue, document, comment and membership in this workspace is deleted. Other members lose access immediately."
+          cascade={t('tile.deleteCascade')}
           requiresPassword
           onConfirm={onDelete}
         />

@@ -14,7 +14,12 @@ describe('the Saved page with nothing saved', () => {
     expect(source).toContain("t('saved.empty')");
     expect(en['saved.empty']).toBe('No saved messages yet');
     expect(en['saved.messages']).toBe('Saved messages');
-    expect(Object.values(en)).not.toContain('Nothing saved yet');
+    // The Saved page's own words: the feed's Saved tab keeps its "Nothing saved yet".
+    const savedPage = Object.entries(en)
+      .filter(([key]) => key.startsWith('saved.'))
+      .map(([, words]) => words);
+    expect(savedPage).not.toContain('Nothing saved yet');
+    expect(source).not.toContain('Nothing saved yet');
   });
 
   test('says how to save a message and how to star an issue, in plain order', () => {

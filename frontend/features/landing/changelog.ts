@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The Feed and Home speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the last English on the Feed and on Home now reads in Spanish: the end of the new posts, the Saved tab, pictures from rooms, Follow and Mute, the poll’s answers and the workspace tiles.',
+    summary:
+      'Most of the Feed and Home already read in Spanish; what was left has moved into the message files. On the Feed that is the card where the new posts end and the one for a feed with nothing in it yet, Show earlier, the empty Saved tab, a picture posted in a room with Open the room, Follow and Mute with the names a screen reader hears, the post box’s own name and the note when a post fails, Use this under a photo, and a poll’s answers with Add an answer and Remove. On Home it is the Your workspaces heading, the note when the summary does not load with Try again, the empty list of workspaces with Set one up, open issues on each tile and what deleting a workspace takes with it, the note when an ask cannot be marked answered, and who proposed a change to approve. The Feed’s and Home’s browser tab titles follow too. English reads word for word as before.',
+    checked:
+      'A new test checks each moved line reads in English exactly as it did, says something of its own in Spanish, and is gone from the screens’ code, and that the empty list of workspaces still uses the guide’s words. The Saved page test now checks its own words only, since the Feed’s Saved tab keeps its Nothing saved yet. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Meetings, the calendar and People speak Spanish',
     brief:
       'With Spanish chosen under Account, the Meetings page, the People page, Workload, your time off and your calendar feed now read in Spanish, beside the calendar that already did.',

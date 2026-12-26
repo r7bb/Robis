@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 import { ProposalDecision } from '../workflows/proposal-answer.tsx';
 import type { WaitingProposal } from '../workflows/use-proposals-mine.ts';
@@ -18,6 +19,7 @@ export function ChangesToApprove({
   /** Each workspace's accent, as `r g b`. */
   accentBy: ReadonlyMap<string, string>;
 }) {
+  const { t } = useT();
   return (
     // Rows reach out by their own padding, so their words share the card's edge.
     <ul className="-mx-3 space-y-1">
@@ -43,7 +45,9 @@ export function ChangesToApprove({
                     {proposal.issueTitle}
                   </Link>
                   <span className="truncate">{proposal.workspaceName}</span>
-                  <span className="text-faint">from {proposal.agentName}</span>
+                  <span className="text-faint">
+                    {t('home.fromAgent', { name: proposal.agentName })}
+                  </span>
                 </p>
               </div>
               <ProposalDecision workspaceId={proposal.workspaceId} proposal={proposal} />
