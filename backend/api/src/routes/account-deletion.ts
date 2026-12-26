@@ -24,8 +24,8 @@ import {
   notifications,
   postReactions,
   posts,
-  queueAttachmentPurge,
   queueCoverPurge,
+  queueKeysPurge,
   queuePostPhotoPurge,
   removeWorkspace,
   roomPollVotes,
@@ -129,8 +129,15 @@ async function emptyAccount(tx: Tx, userId: string) {
     eq(attachments.uploaderId, userId),
     like(attachments.contentType, 'audio/%'),
   )!;
-  await queueAttachmentPurge(tx, theirVoice);
-  await tx.delete(attachments).where(theirVoice);
+  // The keys of the rows this delete removed, and only those, are queued.
+  const gone = await tx
+    .delete(attachments)
+    .where(theirVoice)
+    .returning({ key: attachments.storageKey });
+  await queueKeysPurge(
+    tx,
+    gone.map((row) => row.key),
+  );
   // Their stars and favourites are theirs alone, and go.
   await tx.delete(issueStars).where(eq(issueStars.userId, userId));
   await tx.delete(favourites).where(eq(favourites.userId, userId));
