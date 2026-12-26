@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { BASE_URL, call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { channelHref } from '../../lib/links.ts';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
@@ -222,15 +223,18 @@ export function FeedView({ workspaceId }: { workspaceId: string }) {
   const mayPost = role ? can(role, 'post:create') : false;
   const mayReadWork = role ? can(role, 'issue:read') : false;
   const shape = useStoriesShape(mayPost);
+  const { t } = useT();
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
-      <h1 className="text-balance text-xl font-semibold tracking-tight text-content">Feed</h1>
+      <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
+        {t('nav.feed')}
+      </h1>
       <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted">
-        What the team has been sharing.
+        {t('feed.lead')}
         {/* On a phone one line, not two: the caught-up card at the end of
             the new posts says where it ends. */}
-        <span className="hidden sm:inline"> It ends where you last caught up.</span>
+        <span className="hidden sm:inline"> {t('feed.leadMore')}</span>
       </p>
       <HereNow workspaceId={workspaceId} me={myId} people={people} />
       {shape === 'strip' || shape === 'hold' ? (

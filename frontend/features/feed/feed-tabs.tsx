@@ -1,6 +1,8 @@
 'use client';
 
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { linkedPostId } from './feed-model.ts';
 
@@ -15,10 +17,10 @@ import { linkedPostId } from './feed-model.ts';
 const FEED_TABS = ['following', 'everyone', 'saved'] as const;
 export type FeedTab = (typeof FEED_TABS)[number];
 
-const LABELS: Record<FeedTab, string> = {
-  following: 'Following',
-  everyone: 'Everyone',
-  saved: 'Saved',
+const LABELS: Record<FeedTab, MessageKey> = {
+  following: 'feed.tab.following',
+  everyone: 'feed.tab.everyone',
+  saved: 'feed.tab.saved',
 };
 
 const tabKey = (workspaceId: string) => `robis-feed-tab:${workspaceId}`;
@@ -61,6 +63,7 @@ export function FeedTabs({
   /** Something on Everyone is waiting for you, such as this week's check-in. */
   waiting: boolean;
 }) {
+  const { t } = useT();
   const buttons = useRef<Record<FeedTab, HTMLButtonElement | null>>({
     following: null,
     everyone: null,
@@ -80,7 +83,7 @@ export function FeedTabs({
   return (
     <div
       role="tablist"
-      aria-label="What the feed shows"
+      aria-label={t('feed.tabs')}
       onKeyDown={keys}
       className="segmented mt-6 grid grid-cols-3 gap-1 rounded-xl border border-line/70 bg-raised p-1 shadow-card"
       style={segmentedStyle(FEED_TABS.length, FEED_TABS.indexOf(tab), {
@@ -105,14 +108,14 @@ export function FeedTabs({
             tab === id ? 'font-medium text-content' : 'text-muted hover:text-content'
           }`}
         >
-          {LABELS[id]}
+          {t(LABELS[id])}
           {id === 'everyone' && waiting ? (
             <>
               <span
                 aria-hidden="true"
                 className="ml-1.5 inline-block size-1.5 shrink-0 rounded-full bg-accent align-middle"
               />
-              <span className="sr-only"> (something waiting)</span>
+              <span className="sr-only"> {t('feed.tab.waiting')}</span>
             </>
           ) : null}
         </button>

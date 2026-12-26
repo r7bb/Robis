@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The top of the Feed speaks Spanish.** For someone reading Robis in
+  Spanish, the Feed’s heading, its Following, Everyone and Saved tabs, and
+  the box for a new post (Photo, Poll, Story, Post) now follow the language
+  chosen. The posts themselves stay in the words their authors wrote.
 - **The phone’s tab bar speaks Spanish too.** Someone reading Robis in
   Spanish saw the sidebar in Spanish on a computer, but the five tabs along
   the bottom of a phone stayed in English. They now follow the language
@@ -276,10 +280,6 @@ no write lost and nothing done twice.
   issue’s description and then closing the tab, reloading or following a
   link used to drop the change without a word. Robis now asks first, as it
   already did for a plan not yet on the board.
-- **A phone’s keyboard suits issue keys, times and web addresses.** Three
-  boxes now tell a phone what goes in them. An issue key like WR-12 types in
-  capitals, a time like 1h 30m is left as typed, and a webhook’s address
-  gets the keyboard for addresses without a capital at the start.
 
 <!-- latest:end -->
 

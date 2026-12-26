@@ -18,8 +18,9 @@ American reader still sees the month first.
   moved still call `Intl` or `toLocaleString` themselves, most with a fixed
   `en-GB`, and change to `format.ts` as they move.
 
-The sidebar, the phone's tab bar, the calendar, Spaces and the language
-picker are in the message files. Other screens still hold their English in place;
+The sidebar, the phone's tab bar and its order under Account, the Feed's
+heading, tabs and post box, the calendar, Spaces and the language picker
+are in the message files. Other screens still hold their English in place;
 each moves the same way, a key at a time, and a screen half moved still
 reads, since a missing translation falls back to English. The `languages`
 journey (`scripts/journeys/languages.ts`) picks Spanish on the account page

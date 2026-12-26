@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The top of the Feed speaks Spanish** (2026-12-26). For someone reading
+  Robis in Spanish, the Feed’s heading, its Following, Everyone and Saved
+  tabs, and the box for a new post (Photo, Poll, Story, Post) now follow the
+  language chosen. The posts themselves stay in the words their authors
+  wrote.
 - **The phone’s tab bar speaks Spanish too** (2026-12-26). Someone reading
   Robis in Spanish saw the sidebar in Spanish on a computer, but the five
   tabs along the bottom of a phone stayed in English. They now follow the

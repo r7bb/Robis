@@ -12,6 +12,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { combineSuggest } from '../../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { isSubmitKey } from '../../lib/submit-key.ts';
 import { sendImage } from '../../lib/upload.ts';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
@@ -46,6 +47,7 @@ export function PostComposer({
   const queryClient = useQueryClient();
   const fieldId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const { t } = useT();
   const field = useRef<HTMLTextAreaElement>(null);
   const [body, setBody] = useState('');
   useKeptDraft(`post:${workspaceId}`, body, setBody);
@@ -181,7 +183,7 @@ export function PostComposer({
         }}
         maxLength={POST_MAX_LENGTH}
         rows={2}
-        placeholder="Share something with the team…"
+        placeholder={t('composer.placeholder')}
         className="w-full resize-none bg-transparent text-sm text-content placeholder:text-faint focus:outline-none"
       />
       {mention.menu}
@@ -206,7 +208,7 @@ export function PostComposer({
           {/* biome-ignore lint/performance/noImgElement: a local object URL, never fetched */}
           <img
             src={preview}
-            alt="Your photo, ready to post"
+            alt={t('composer.photoAlt')}
             width={320}
             height={240}
             className="max-h-60 w-auto rounded-lg border border-line object-contain"
@@ -216,7 +218,7 @@ export function PostComposer({
             onClick={() => setEditing(true)}
             className="absolute left-2 top-2 rounded-full border border-line bg-raised/90 px-2 py-0.5 text-xs text-content transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Edit
+            {t('composer.edit')}
           </button>
           <button
             type="button"
@@ -226,14 +228,14 @@ export function PostComposer({
             }}
             className="absolute right-2 top-2 rounded-full border border-line bg-raised/90 px-2 py-0.5 text-xs text-content transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Remove
+            {t('composer.remove')}
           </button>
         </div>
       ) : null}
       <input
         ref={fileInput}
         type="file"
-        aria-label="Choose pictures"
+        aria-label={t('composer.choosePictures')}
         accept="image/*"
         className="sr-only"
         tabIndex={-1}
@@ -248,7 +250,7 @@ export function PostComposer({
           sit its button on a text line, lower than Photo and Poll. */}
       <div className="mt-3 flex items-center gap-1.5 border-t border-line/60 pt-3 [&>div]:flex">
         <button type="button" onClick={() => fileInput.current?.click()} className={FRAMED}>
-          Photo
+          {t('composer.photo')}
         </button>
         <button
           type="button"
@@ -257,11 +259,16 @@ export function PostComposer({
           onClick={() => setAnswers((now) => (now ? null : ['', '']))}
           className={`${FRAMED} aria-pressed:border-accent-soft/60 aria-pressed:text-content`}
         >
-          Poll
+          {t('composer.poll')}
         </button>
         {onStory ? (
-          <button type="button" onClick={onStory} aria-label="Add a story" className={FRAMED}>
-            Story
+          <button
+            type="button"
+            onClick={onStory}
+            aria-label={t('composer.storyLabel')}
+            className={FRAMED}
+          >
+            {t('composer.story')}
           </button>
         ) : null}
         <ReplyPicker look="framed" onPick={putReply} />
@@ -278,7 +285,7 @@ export function PostComposer({
           }
           className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
-          {busy ? 'Posting…' : 'Post'}
+          {busy ? t('composer.posting') : t('composer.post')}
         </button>
       </div>
     </form>

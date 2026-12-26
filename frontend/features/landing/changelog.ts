@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The top of the Feed speaks Spanish',
+    brief:
+      'For someone reading Robis in Spanish, the Feed’s heading, its Following, Everyone and Saved tabs, and the box for a new post (Photo, Poll, Story, Post) now follow the language chosen. The posts themselves stay in the words their authors wrote.',
+    summary:
+      'The Feed is the first screen on a phone, and with the tab bar in Spanish its own top still read in English. Its heading and the line under it, the three tabs and what a screen reader hears with them, and the post box (its prompt, Photo, Poll, Story, Post and Posting, and Edit and Remove on a picture) now come from the message files, so a Spanish reader sees Novedades, Siguiendo, Todos, Guardados, Foto, Encuesta, Historia and Publicar. The cards below them move next. The Spanish was written during the build and has not yet been read by a native speaker.',
+    checked:
+      'The message tests check every new key has its Spanish with the same placeholders. Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The phone’s tab bar speaks Spanish too',
     brief:
       'Someone reading Robis in Spanish saw the sidebar in Spanish on a computer, but the five tabs along the bottom of a phone stayed in English. They now follow the language chosen, as the sidebar does.',
