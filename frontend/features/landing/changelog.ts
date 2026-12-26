@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Product',
+    title: 'Just now follows the chosen language',
+    brief:
+      'The short time beside messages, comments and inbox entries said “just now” in English even with Spanish chosen. It now says “ahora mismo”.',
+    summary:
+      'Beside a message, a comment or an inbox entry, Robis gives a short time: just now, then 4m, 3h, 2d, then a date. The dates were already in the chosen language; the words for the first minute were not. They now come from the message files like the rest, so with Spanish chosen a message sent a moment ago reads “ahora mismo”. English reads exactly as before.',
+    checked:
+      'A new test checks the short form in English, then in Spanish, then back. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Site',
     title: 'What’s new scrolls smoothly on a phone',
     brief:

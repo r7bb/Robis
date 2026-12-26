@@ -9,9 +9,16 @@ import { DEFAULT_LOCALE, formatTag, type Locale } from './locales.ts';
  */
 
 let activeTag = formatTag(DEFAULT_LOCALE, []);
+let activeLocale: Locale = DEFAULT_LOCALE;
 
 export function setFormatLocale(locale: Locale, browser: readonly string[]) {
   activeTag = formatTag(locale, browser);
+  activeLocale = locale;
+}
+
+/** The chosen language, for the few short words a formatter says itself ("just now"). */
+export function formatLocale(): Locale {
+  return activeLocale;
 }
 
 const dateFormats = new Map<string, Intl.DateTimeFormat>();

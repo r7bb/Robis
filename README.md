@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Just now follows the chosen language.** The short time beside messages,
+  comments and inbox entries said “just now” in English even with Spanish
+  chosen. It now says “ahora mismo”.
 - **What’s new scrolls smoothly on a phone.** The What’s new page holds
   hundreds of entries. Entries off the screen are now left undrawn until you
   near them, and the month headings no longer blur what passes under them,
@@ -276,10 +279,6 @@ no write lost and nothing done twice.
   (each card’s name and what it shows, the switches and arrows, Reset to
   default, Cancel and Done, the preview, and what a screen reader hears as
   cards move) now reads in Spanish.
-- **Your day on Home follows the chosen language.** With Spanish chosen, the
-  Your day card on Home (the plan for the rest of today, with meetings at
-  their times and focus blocks for your issues between them) now reads in
-  Spanish.
 
 <!-- latest:end -->
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { setFormatLocale } from '@robis/web/lib/i18n/format.ts';
-import { ago } from '@robis/web/lib/time.ts';
+import { ago, formatRelative } from '@robis/web/lib/time.ts';
 
 /**
  * How long ago, in words, for the Feed, Spaces and the security page: each
@@ -32,5 +32,16 @@ describe('how long ago', () => {
   test('a moment slightly ahead, from a clock out of step, is now', () => {
     setFormatLocale('en', ['en-GB']);
     expect(ago(new Date(NOW + 5000).toISOString(), NOW)).toBe('now');
+  });
+});
+
+describe('the short form beside a message', () => {
+  test('says just now in the chosen language, then counts', () => {
+    expect(formatRelative(before(20), NOW)).toBe('just now');
+    expect(formatRelative(before(4 * 60), NOW)).toBe('4m');
+    setFormatLocale('es', []);
+    expect(formatRelative(before(20), NOW)).toBe('ahora mismo');
+    setFormatLocale('en', []);
+    expect(formatRelative(before(20), NOW)).toBe('just now');
   });
 });

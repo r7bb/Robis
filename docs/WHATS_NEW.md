@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Just now follows the chosen language** (2026-12-26). The short time
+  beside messages, comments and inbox entries said “just now” in English
+  even with Spanish chosen. It now says “ahora mismo”.
 - **What’s new scrolls smoothly on a phone** (2026-12-26). The What’s new
   page holds hundreds of entries. Entries off the screen are now left
   undrawn until you near them, and the month headings no longer blur what

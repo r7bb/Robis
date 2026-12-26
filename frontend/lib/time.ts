@@ -8,7 +8,8 @@
  * "14:05" is a mismatch React will complain about, loudly and rightly.
  */
 
-import { dateFormat, formatRelativeTime } from './i18n/format.ts';
+import { dateFormat, formatLocale, formatRelativeTime } from './i18n/format.ts';
+import { translate } from './i18n/translate.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -52,7 +53,7 @@ export function formatRelative(value: string | Date, now: number = Date.now()): 
   // A clock skew between browser and server can put a just-written message
   // slightly in the future. "in -3 minutes" is nonsense; "just now" is true
   // enough.
-  if (elapsed < MINUTE) return 'just now';
+  if (elapsed < MINUTE) return translate(formatLocale(), 'time.justNow');
   if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)}m`;
   if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)}h`;
   if (elapsed < 7 * DAY) return `${Math.floor(elapsed / DAY)}d`;

@@ -682,6 +682,7 @@ export const en = {
   'editor.preview': 'Preview',
   'editor.wide': 'On a wide screen',
   'editor.empty': 'No cards shown. Your home will be empty.',
+  'time.justNow': 'just now',
 };
 
 export type MessageKey = keyof typeof en;

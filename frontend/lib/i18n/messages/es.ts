@@ -683,4 +683,5 @@ export const es: Record<MessageKey, string> = {
   'editor.preview': 'Vista previa',
   'editor.wide': 'En una pantalla ancha',
   'editor.empty': 'No se muestra ninguna tarjeta. Tu inicio quedará vacío.',
+  'time.justNow': 'ahora mismo',
 };
