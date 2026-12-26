@@ -224,4 +224,35 @@ describe('how long ago the window opens', () => {
     expect(sinceSaying(ago(24), NOW)).toBe('Since 1 day ago');
     expect(sinceSaying(ago(24 * 7), NOW)).toBe('Since 7 days ago');
   });
+
+  test('in Spanish too, with the language’s own plurals', () => {
+    expect(sinceSaying(NOW.toISOString(), NOW, 'es')).toBe('Desde hace un momento');
+    expect(sinceSaying(ago(1), NOW, 'es')).toBe('Desde hace 1 hora');
+    expect(sinceSaying(ago(24 * 7), NOW, 'es')).toBe('Desde hace 7 días');
+  });
+});
+
+describe('the card in Spanish', () => {
+  test('names the groups, the change, the status and the rooms in Spanish', () => {
+    const data: CatchUp = {
+      ...nothing,
+      issues: [
+        {
+          ...ws,
+          id: 'i1',
+          key: 'ENG-1',
+          title: 'A',
+          change: 'moved',
+          status: 'IN_REVIEW',
+          actorName: null,
+          at: ago(1),
+        },
+      ],
+      rooms: [{ ...ws, channelId: 'r2', name: 'ops', unread: 99 }],
+    };
+    const groups = catchUpGroups(data, [], new Map(), 'es');
+    expect(groups.map((group) => group.title)).toEqual(['Tareas', 'Chat']);
+    expect(groups[0]?.lines[0]?.detail).toBe('Alguien la movió a En revisión');
+    expect(groups[1]?.lines[0]?.detail).toBe('99+ mensajes esperando');
+  });
 });

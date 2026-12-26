@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Catch me up follows the chosen language** (2026-12-26). With Spanish
+  chosen, the Catch me up card on Home (how long ago it reaches back, its
+  groups, who filed, moved or finished each issue and the column it went to,
+  new comments, mentions and rooms with messages waiting) now reads in
+  Spanish.
 - **Due while you are away follows the chosen language** (2026-12-26). With
   Spanish chosen, the note on Home that lists issues due on a day you are
   away, its Move to when I am back button, what it says after the move, the

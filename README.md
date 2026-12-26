@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Catch me up follows the chosen language.** With Spanish chosen, the
+  Catch me up card on Home (how long ago it reaches back, its groups, who
+  filed, moved or finished each issue and the column it went to, new
+  comments, mentions and rooms with messages waiting) now reads in Spanish.
 - **Due while you are away follows the chosen language.** With Spanish
   chosen, the note on Home that lists issues due on a day you are away, its
   Move to when I am back button, what it says after the move, the days it
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   solid, so the pattern behind chat no longer shows through its words. The
   check-in note under the Feed post box no longer leaves one word alone on
   its last line.
-- **Home greets you in the chosen language.** With Spanish chosen, Home’s
-  greeting (Buenos días), the line under it about who is here and what waits
-  on you, the switch between Today and Workspaces, and the Needs you and
-  Mentions cards now read in Spanish.
 
 <!-- latest:end -->
 

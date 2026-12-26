@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Catch me up follows the chosen language',
+    brief:
+      'With Spanish chosen, the Catch me up card on Home (how long ago it reaches back, its groups, who filed, moved or finished each issue and the column it went to, new comments, mentions and rooms with messages waiting) now reads in Spanish.',
+    summary:
+      'Catch me up gathers what others did since you last looked, across every workspace you are in. Its words now come from the message files in English and Spanish: the title, Mark as seen, the line saying how long ago it reaches back (with each language’s own plurals), the group names, each issue line with the column name it moved to, the comment, mention and room lines, and what it says when nothing changed or the list could not load. Column names gained a Spanish form for this, ready for other screens. English reads exactly as before.',
+    checked:
+      'New tests check the reach-back line and a whole card in Spanish, including a room past the most it counts. The message test and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Due while you are away follows the chosen language',
     brief:
       'With Spanish chosen, the note on Home that lists issues due on a day you are away, its Move to when I am back button, what it says after the move, the days it names and its Undo now read in Spanish.',

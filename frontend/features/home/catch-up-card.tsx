@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { type CatchUpGroup, type CatchUpLine, catchUpGroups, sinceSaying } from './catch-up.ts';
 import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
@@ -27,15 +28,16 @@ export function CatchUpCard({
 }) {
   const { since, query, caughtUp } = useCatchUp(userId);
   const inbox = useInbox();
+  const { t, locale } = useT();
   const groups = query.data
-    ? catchUpGroups(query.data, inbox.data?.notifications ?? [], workspaceNames)
+    ? catchUpGroups(query.data, inbox.data?.notifications ?? [], workspaceNames, locale)
     : [];
 
   return (
     <HomeCard
       id="home-catch-up"
       tint={WIDGET_TINTS['catch-up']}
-      title="Catch me up"
+      title={t('catchUp.title')}
       aside={
         groups.length > 0 ? (
           <button
@@ -45,7 +47,7 @@ export function CatchUpCard({
             // finger's height on a phone without making the title row taller.
             className="-my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-xs font-medium underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current sm:my-0 sm:min-h-0 sm:py-1"
           >
-            Mark as seen
+            {t('catchUp.markSeen')}
           </button>
         ) : null
       }
@@ -54,22 +56,20 @@ export function CatchUpCard({
         <CardLoading />
       ) : query.isError ? (
         <p role="alert" className="text-sm text-faint">
-          What changed could not be loaded.{' '}
+          {t('catchUp.loadFailed')}{' '}
           <button
             type="button"
             onClick={() => query.refetch()}
             className="underline underline-offset-2 hover:text-content"
           >
-            Try again
+            {t('inbox.tryAgain')}
           </button>
         </p>
       ) : groups.length === 0 ? (
-        <p className="text-sm leading-relaxed text-faint">
-          You are up to date. Nothing has changed since you last looked.
-        </p>
+        <p className="text-sm leading-relaxed text-faint">{t('catchUp.upToDate')}</p>
       ) : (
         <>
-          <p className="text-xs text-faint">{sinceSaying(query.data.since, new Date())}</p>
+          <p className="text-xs text-faint">{sinceSaying(query.data.since, new Date(), locale)}</p>
           <div className="mt-2 space-y-4">
             {groups.map((group) => (
               <CatchUpSection key={group.id} group={group} />
