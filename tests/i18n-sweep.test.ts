@@ -464,7 +464,7 @@ describe('counts with their words', () => {
   });
 
   test('keep the English they always had', () => {
-    expect(translatePlural('en', 'whiteboard.shapes', 1)).toBe('1 shapes on the board.');
+    expect(translatePlural('en', 'whiteboard.shapes', 1)).toBe('1 shape on the board.');
     expect(translatePlural('en', 'whiteboard.shapes', 2)).toBe('2 shapes on the board.');
     expect(translatePlural('en', 'poll.peopleVoted', 1)).toBe('1 person voted');
     expect(translatePlural('en', 'poll.peopleVoted', 2)).toBe('2 people voted');

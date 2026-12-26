@@ -1625,7 +1625,7 @@ export const en = {
   'whiteboard.fit': 'Fit',
   'whiteboard.chosen': '{kind} chosen.',
   'whiteboard.chosenText': '{kind} chosen: {text}.',
-  'whiteboard.shapes.one': '{count} shapes on the board.',
+  'whiteboard.shapes.one': '{count} shape on the board.',
   'whiteboard.shapes.other': '{count} shapes on the board.',
   'whiteboard.label': 'Whiteboard',
   'whiteboard.hint':
