@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "The palette, shortcuts, notifications and stories speak Spanish",
+    "brief": "With Spanish chosen under Account, the command palette, the keyboard shortcuts, the card over a name, stories and the photo editor now read in Spanish.",
+    "slug": "the-palette-shortcuts-notifications-and-stories-speak-spanish"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Choosing a picture speaks Spanish",
     "brief": "With Spanish chosen, picking your profile picture on the account page and in the welcome step reads in Spanish: uploading, the camera, the patterns by their colour and editing the picture.",
     "slug": "choosing-a-picture-speaks-spanish"
@@ -12,12 +19,5 @@
     "title": "Automations, Releases and Spaces speak Spanish",
     "brief": "With Spanish chosen under Account, the Automations page, the Releases page and every space and thread now read in Spanish.",
     "slug": "automations-releases-and-spaces-speak-spanish"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Spanish counts agree with one or many",
-    "brief": "In Spanish, a count of one now reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the plural. A few English lines read better at one too.",
-    "slug": "spanish-counts-agree-with-one-or-many"
   }
 ]

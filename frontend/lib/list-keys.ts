@@ -5,6 +5,8 @@
  * so it is tested alone.
  */
 
+import { keyLines } from './key-lines.ts';
+
 const STEPS: Record<string, 1 | -1> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 };
 
 /**
@@ -45,12 +47,15 @@ export function isUndoKey(key: string): boolean {
   return key === 'z' || key === 'Z';
 }
 
-/** The inbox's keys as the ? list shows them on the Inbox page. */
-export const INBOX_SHORTCUTS: readonly { does: string; keys: readonly string[] }[] = [
-  { does: 'The entry below or above', keys: ['↓', '↑'] },
-  { does: 'Open the entry', keys: ['Enter'] },
-  { does: 'Reply where it was said, on a mention, comment or message', keys: ['R'] },
-  { does: 'Done', keys: ['E'] },
-  { does: 'Snooze, or bring back', keys: ['H'] },
-  { does: 'Undo done', keys: ['Z'] },
-];
+/** The inbox's keys as the ? list shows them on the Inbox page, in each language. */
+export const inboxShortcuts = keyLines([
+  { word: 'keys.inbox.step', keys: ['↓', '↑'] },
+  { word: 'keys.inbox.open', keys: ['Enter'] },
+  { word: 'keys.inbox.reply', keys: ['R'] },
+  { word: 'keys.inbox.done', keys: ['E'] },
+  { word: 'keys.inbox.snooze', keys: ['H'] },
+  { word: 'keys.inbox.undo', keys: ['Z'] },
+]);
+
+/** The same in English. */
+export const INBOX_SHORTCUTS = inboxShortcuts();

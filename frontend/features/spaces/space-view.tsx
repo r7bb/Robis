@@ -92,7 +92,7 @@ function ThreadRow({
       <div className="mt-3 flex items-center gap-2 text-xs text-faint">
         <Avatar name={name} seed={thread.authorId} avatar={author?.avatar ?? null} size="sm" />
         <span className="truncate">
-          <span title={personTitle(name, factsOf(author), new Date())}>{name}</span> ·{' '}
+          <span title={personTitle(name, factsOf(author), new Date(), locale)}>{name}</span> ·{' '}
           {ago(thread.createdAt)}
         </span>
         <span aria-hidden="true">·</span>

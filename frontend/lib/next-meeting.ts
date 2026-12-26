@@ -1,5 +1,7 @@
 /** The meeting worth a line in the top bar: one under way, or one starting within the hour. */
 
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
 import { meetingState } from './today.ts';
 
 const MINUTE = 60_000;
@@ -45,8 +47,10 @@ export function nextMeeting<M extends Meeting>(
 }
 
 /** How the top bar and the palette say when it is: "12 min left", "in 5 min". */
-export function whenOf(next: NextMeeting<Meeting>): string {
-  return next.state === 'now' ? `${next.minutesLeft} min left` : `in ${next.minutesAway} min`;
+export function whenOf(next: NextMeeting<Meeting>, locale: Locale = 'en'): string {
+  return next.state === 'now'
+    ? translate(locale, 'meeting.minLeft', { count: next.minutesLeft })
+    : translate(locale, 'meeting.inMin', { count: next.minutesAway });
 }
 
 /**
@@ -56,6 +60,7 @@ export function whenOf(next: NextMeeting<Meeting>): string {
 export function joinableMeeting<M extends Meeting & { joinUrl?: string | null }>(
   meetings: readonly M[],
   now: Date,
+  locale: Locale = 'en',
 ): { meeting: M & { joinUrl: string }; when: string } | null {
   const next = nextMeeting(meetings, now);
   if (!next) return null;
@@ -64,5 +69,5 @@ export function joinableMeeting<M extends Meeting & { joinUrl?: string | null }>
   if (!joinUrl) return null;
   if (meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now) === 'later')
     return null;
-  return { meeting: { ...meeting, joinUrl }, when: whenOf(next) };
+  return { meeting: { ...meeting, joinUrl }, when: whenOf(next, locale) };
 }

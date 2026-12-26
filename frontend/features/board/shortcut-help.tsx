@@ -4,9 +4,10 @@ import type { Role } from '@robis/shared';
 import { useId } from 'react';
 import { Kbd, useModKey } from '../../components/ui/kbd.tsx';
 import { type BoardKeyId, shortcutsFor } from '../../lib/board-keys.ts';
-import { GO_TO, type GoTo } from '../../lib/go-to-keys.ts';
+import { GO_TO, goToName } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { keyCap } from '../../lib/key-lines.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 
 /** What each key does, in the reader's language; the table keeps the English. */
@@ -31,36 +32,6 @@ const DOES: Record<BoardKeyId, MessageKey> = {
   escape: 'keys.does.escape',
 };
 
-/** Keycaps whose names a keyboard in another language prints differently. */
-const CAPS: Readonly<Record<string, MessageKey>> = {
-  Enter: 'keys.cap.Enter',
-  Shift: 'keys.cap.Shift',
-  Delete: 'keys.cap.Delete',
-};
-
-/** Each page as the sidebar names it; Home and your profile, which it does not list, by their own. */
-const PAGES: Readonly<Record<string, MessageKey>> = {
-  '': 'keys.home',
-  feed: 'nav.feed',
-  spaces: 'nav.spaces',
-  meetings: 'nav.meetings',
-  calendar: 'nav.calendar',
-  activity: 'nav.activity',
-  saved: 'nav.saved',
-  insights: 'nav.insights',
-  releases: 'nav.releases',
-  automations: 'nav.automations',
-  people: 'nav.people',
-  direct: 'nav.direct',
-  'people/@me': 'keys.profile',
-};
-
-/** A page's name in the reader's language, or as the table has it for one not listed here. */
-function pageName(target: GoTo, t: (key: MessageKey) => string): string {
-  const key = PAGES[target.path];
-  return key ? t(key) : target.name;
-}
-
 /**
  * The board's shortcuts (C2), on the question mark key. Lists only what this
  * role may do, from the same table the keys are read from, so the help
@@ -71,11 +42,8 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
   const titleId = useId();
   const mod = useModKey();
   const shortcuts = shortcutsFor(role);
-  const { t } = useT();
-  const cap = (key: string) => {
-    const word = CAPS[key];
-    return word ? t(word) : key;
-  };
+  const { t, locale } = useT();
+  const cap = (key: string) => keyCap(key, locale);
 
   return (
     <dialog
@@ -132,7 +100,7 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
           <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {GO_TO.map((target) => (
               <div key={target.key} className="flex items-start justify-between gap-3 text-sm">
-                <dt className="text-muted">{pageName(target, t)}</dt>
+                <dt className="text-muted">{goToName(target, locale)}</dt>
                 <dd className="flex shrink-0 items-center gap-1 text-[11px] text-faint">
                   <Kbd>G</Kbd>
                   {t('keys.then')}

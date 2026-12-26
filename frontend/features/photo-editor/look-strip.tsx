@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { LOOKS } from '../../lib/photo-edit/color.ts';
+import { lookName } from '../../lib/photo-edit/names.ts';
 import { drawEdit, type Edit } from '../../lib/photo-edit/render.ts';
 
 /** A look's thumbnail side, in pixels drawn (shown at half that). */
@@ -26,10 +28,11 @@ export function LookStrip({
   onChoose: (lookId: string) => void;
 }) {
   const thumbs = useThumbs(photo, edit, aspect);
+  const { t, locale } = useT();
   return (
     <div
       role="radiogroup"
-      aria-label="Looks"
+      aria-label={t('photo.tab.looks')}
       className="photo-strip -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,black_10px,black_calc(100%-24px),transparent)]"
     >
       {LOOKS.map((look, index) => {
@@ -73,7 +76,7 @@ export function LookStrip({
               ) : null}
             </span>
             <span className={`text-[11px] ${chosen ? 'text-content' : 'text-muted'}`}>
-              {look.name}
+              {lookName(look, locale)}
             </span>
           </button>
         );

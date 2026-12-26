@@ -1,6 +1,8 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { NEUTRAL } from '../../lib/photo-edit/color.ts';
 import { zoomTo } from '../../lib/photo-edit/crop.ts';
 import { changed, type Overlay } from '../../lib/photo-edit/overlays.ts';
@@ -14,7 +16,11 @@ import { usePhoto } from './use-photo.ts';
 
 type Tab = 'looks' | 'adjust' | 'text';
 
-const TAB_NAMES: Record<Tab, string> = { looks: 'Looks', adjust: 'Adjust', text: 'Text' };
+const TAB_NAMES: Record<Tab, MessageKey> = {
+  looks: 'photo.tab.looks',
+  adjust: 'photo.tab.adjust',
+  text: 'photo.tab.text',
+};
 
 /**
  * Edit a photo before it is used: move and zoom it in its frame, turn it,
@@ -46,18 +52,19 @@ export type EditorState = { edit: Edit; overlays: Overlay[] };
 
 export function PhotoEditor(props: EditorProps) {
   const decoded = usePhoto(props.source);
+  const { t } = useT();
   if (decoded.state === 'failed') {
     return (
       <div className="space-y-3 text-center">
         <p role="alert" className="text-sm text-danger-soft">
-          This browser could not open that picture. Try a JPEG or PNG.
+          {t('photo.openFailed')}
         </p>
         <button
           type="button"
           onClick={props.onCancel}
           className="text-sm text-muted hover:text-content"
         >
-          Choose another
+          {t('photo.chooseAnother')}
         </button>
       </div>
     );
@@ -98,6 +105,7 @@ function EditorBody({
   const [overlays, setOverlays] = useState<Overlay[]>(initial?.overlays ?? []);
   const [picked, setPicked] = useState<string | null>(null);
   const tabsId = useId();
+  const { t } = useT();
   const tabs: Tab[] = withText ? ['looks', 'adjust', 'text'] : ['looks', 'adjust'];
 
   async function finish() {
@@ -146,7 +154,7 @@ function EditorBody({
 
       <div className="flex items-center gap-3">
         <label className="flex flex-1 items-center gap-3 text-xs text-muted">
-          <span>Zoom</span>
+          <span>{t('photo.zoom')}</span>
           <input
             type="range"
             min={1}
@@ -170,7 +178,7 @@ function EditorBody({
           }
           className="rounded-lg border border-line px-3 py-1.5 text-xs text-content transition-[background-color,transform] hover:bg-surface active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Turn
+          {t('photo.turn')}
         </button>
       </div>
 
@@ -208,13 +216,13 @@ function EditorBody({
 
       {failed ? (
         <p role="alert" className="text-sm text-danger-soft">
-          The photo could not be saved. Try again.
+          {t('photo.saveFailed')}
         </p>
       ) : null}
 
       <div className="flex items-center gap-2">
         <button type="button" onClick={onCancel} className={quiet}>
-          Cancel
+          {t('photo.cancel')}
         </button>
         <button
           type="button"
@@ -226,7 +234,7 @@ function EditorBody({
           }}
           className={quiet}
         >
-          Start again
+          {t('photo.startAgain')}
         </button>
         <span className="flex-1" />
         <button
@@ -235,7 +243,7 @@ function EditorBody({
           disabled={saving || busy}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
         >
-          {saving || busy ? 'Saving…' : doneLabel}
+          {saving || busy ? t('photo.saving') : doneLabel}
         </button>
       </div>
     </div>
@@ -254,10 +262,11 @@ function EditTabs({
   baseId: string;
   onChange: (next: Tab) => void;
 }) {
+  const { t } = useT();
   return (
     <div
       role="tablist"
-      aria-label="Edit"
+      aria-label={t('photo.tabs')}
       className={`segmented grid gap-1 rounded-lg bg-surface p-1 ${tabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
       style={segmentedStyle(tabs.length, tabs.indexOf(tab))}
     >
@@ -283,7 +292,7 @@ function EditTabs({
             tab === name ? 'text-content' : 'text-muted hover:text-content'
           }`}
         >
-          {TAB_NAMES[name]}
+          {t(TAB_NAMES[name])}
         </button>
       ))}
     </div>

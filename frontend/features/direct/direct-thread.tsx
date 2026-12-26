@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { awayNotice } from '../../lib/time-off.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { useOnline } from '../../lib/use-online.ts';
@@ -205,10 +206,12 @@ function AwayInConversation({
   me: string | null;
 }) {
   const { people: members } = usePeople(workspaceId);
+  const { locale } = useT();
   const others = (details?.people ?? []).filter((person) => person.id !== me && !person.left);
   const away = awayNotice(
     others.map((person) => ({ name: person.name, timeOff: members.get(person.id)?.timeOff })),
     localToday(),
+    locale,
   );
   return away ? <p className="px-4 pt-2 text-xs text-muted">{away}</p> : null;
 }

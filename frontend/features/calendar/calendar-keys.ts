@@ -5,8 +5,11 @@
  * Command, Ctrl or Alt held, and never a held key repeating.
  */
 
-import { INBOX_SHORTCUTS } from '../../lib/list-keys.ts';
-import { ISSUE_PAGE_SHORTCUTS } from '../issues/issue-page-keys.ts';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
+import { type KeyLine, keyLines } from '../../lib/key-lines.ts';
+import { inboxShortcuts } from '../../lib/list-keys.ts';
+import { issuePageShortcuts } from '../issues/issue-page-keys.ts';
 
 export type CalendarAct = 'next' | 'previous' | 'today' | 'newMeeting';
 
@@ -27,31 +30,40 @@ const STEPS: Readonly<Record<string, CalendarAct>> = {
   m: 'newMeeting',
 };
 
-/** The week's keys as the ? list shows them. */
-export const CALENDAR_SHORTCUTS: readonly { does: string; keys: readonly string[] }[] = [
-  { does: 'The next week', keys: ['J'] },
-  { does: 'The week before', keys: ['K'] },
-  { does: 'Back to this week', keys: ['T'] },
-  { does: 'New meeting, if you may schedule', keys: ['M'] },
-  { does: 'From a meeting, the one above, below or on the day beside', keys: ['↑', '↓', '←', '→'] },
-];
+/** The week's keys as the ? list shows them, in each language. */
+const calendarShortcuts = keyLines([
+  { word: 'keys.calendar.next', keys: ['J'] },
+  { word: 'keys.calendar.previous', keys: ['K'] },
+  { word: 'keys.calendar.today', keys: ['T'] },
+  { word: 'keys.calendar.newMeeting', keys: ['M'] },
+  { word: 'keys.calendar.arrows', keys: ['↑', '↓', '←', '→'] },
+]);
+
+/** The same in English. */
+export const CALENDAR_SHORTCUTS = calendarShortcuts();
 
 /** A profile's key as the ? list shows it (use-edit-key.ts). */
-const PROFILE_SHORTCUTS: typeof CALENDAR_SHORTCUTS = [
-  { does: 'Edit your profile, on your own', keys: ['E'] },
-];
+const profileShortcuts = keyLines([{ word: 'keys.profileEdit', keys: ['E'] }]);
 
-/** The page's own keys for the ? list, by where you are: the calendar's, a profile's, an issue's, the inbox's, or none. */
+/**
+ * The page's own keys for the ? list, by where you are: the calendar's, a
+ * profile's, an issue's, the inbox's, or none; in the reader's language.
+ */
 export function pageShortcutsFor(
   pathname: string,
-): { title: string; shortcuts: typeof CALENDAR_SHORTCUTS } | undefined {
-  if (pathname.endsWith('/calendar'))
-    return { title: 'On the calendar', shortcuts: CALENDAR_SHORTCUTS };
-  if (/\/people\/[^/]+$/.test(pathname))
-    return { title: 'On a profile', shortcuts: PROFILE_SHORTCUTS };
-  if (/\/issues\/[^/]+$/.test(pathname))
-    return { title: 'On this issue', shortcuts: ISSUE_PAGE_SHORTCUTS };
-  if (pathname.endsWith('/inbox')) return { title: 'In the inbox', shortcuts: INBOX_SHORTCUTS };
+  locale: Locale = 'en',
+): { title: string; shortcuts: readonly KeyLine[] } | undefined {
+  const page = (
+    title: 'calendar' | 'profile' | 'issue' | 'inbox',
+    shortcuts: readonly KeyLine[],
+  ) => ({
+    title: translate(locale, `keys.page.${title}`),
+    shortcuts,
+  });
+  if (pathname.endsWith('/calendar')) return page('calendar', calendarShortcuts(locale));
+  if (/\/people\/[^/]+$/.test(pathname)) return page('profile', profileShortcuts(locale));
+  if (/\/issues\/[^/]+$/.test(pathname)) return page('issue', issuePageShortcuts(locale));
+  if (pathname.endsWith('/inbox')) return page('inbox', inboxShortcuts(locale));
   return undefined;
 }
 

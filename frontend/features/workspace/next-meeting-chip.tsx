@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { joinableMeeting, nextMeeting, whenOf } from '../../lib/next-meeting.ts';
 import { useMinute } from '../../lib/use-minute.ts';
 import { useTodayMeetings } from '../home/use-today-meetings.ts';
@@ -13,12 +14,13 @@ import { useTodayMeetings } from '../home/use-today-meetings.ts';
  */
 export function NextMeetingChip() {
   const now = useMinute();
+  const { t, locale } = useT();
   const meetings = useTodayMeetings(now);
   const next = now && meetings.data ? nextMeeting(meetings.data.meetings, now) : null;
   if (!now || !next) return null;
   const { meeting } = next;
   const joinable = joinableMeeting([meeting], now) !== null;
-  const when = whenOf(next);
+  const when = whenOf(next, locale);
   return (
     <span className="crumb-next ml-2 min-w-0 shrink items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 py-0.5 pl-2.5 pr-1 text-xs">
       <span
@@ -40,7 +42,7 @@ export function NextMeetingChip() {
           rel="noopener noreferrer"
           className="shrink-0 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Join
+          {t('meetings.join')}
         </a>
       ) : (
         <span className="w-1" aria-hidden="true" />

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ApiError, BASE_URL, call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { KeepButton } from './story-keep.tsx';
 import {
@@ -76,6 +77,7 @@ export function StoryViewer({
   /** Highlights, kept past their day: shown, but not replied to, reacted to or taken down. */
   archive?: boolean;
 }) {
+  const { t } = useT();
   // Every way out (Escape, a swipe down, past the last story) plays the
   // viewer's fade first.
   const { leave: onClose, dialogProps } = useModalDialog(closeNow);
@@ -196,7 +198,7 @@ export function StoryViewer({
       className="story-viewer m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white backdrop:bg-black/90 backdrop:backdrop-blur-sm"
     >
       <div className="relative mx-auto flex h-full w-full max-w-[min(100%,calc(100dvh*9/16))] flex-col sm:max-w-[calc(96dvh*9/16)] overflow-hidden bg-black sm:my-[2vh] sm:h-[96dvh] sm:rounded-2xl">
-        <StoryFrame story={story} by={people.get(authorId)?.name ?? 'someone'} />
+        <StoryFrame story={story} by={people.get(authorId)?.name ?? t('story.someoneLower')} />
 
         {/* Tap zones: back on the left third, on everywhere else. */}
         <button
@@ -248,7 +250,7 @@ export function StoryViewer({
           </div>
           <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={previous} className={CHROME}>
-              Back
+              {t('story.back')}
             </button>
             <div
               className={`relative z-30 min-w-0 flex-1 text-center ${archive ? 'invisible' : ''}`}
@@ -262,7 +264,7 @@ export function StoryViewer({
               />
             </div>
             <button type="button" onClick={next} className={CHROME}>
-              Next
+              {t('story.next')}
             </button>
           </div>
         </div>
@@ -342,9 +344,18 @@ function RemoveButton({
   storyId: string;
   onRemove: (storyId: string) => void;
 }) {
+  const { t } = useT();
   const [asked, setAsked] = useState<string | null>(null);
   const asking = asked === storyId;
-  const label = mine ? (asking ? 'Delete it?' : 'Delete') : asking ? 'Take it down?' : 'Take down';
+  const label = t(
+    mine
+      ? asking
+        ? 'story.deleteAsk'
+        : 'story.delete'
+      : asking
+        ? 'story.takeDownAsk'
+        : 'story.takeDown',
+  );
   return (
     <button
       type="button"
@@ -382,12 +393,13 @@ function ViewerHeader({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { t, locale } = useT();
   const remove = useMutation({
     mutationFn: (storyId: string) =>
       call(contracts['stories.delete'], { params: { workspaceId, storyId } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: storiesKey(workspaceId) }),
   });
-  const name = author?.name ?? 'Someone';
+  const name = author?.name ?? t('story.someone');
   const mayRemove = role !== undefined && can(role, mine ? 'story:delete_own' : 'story:delete_any');
 
   return (
@@ -396,9 +408,9 @@ function ViewerHeader({
         <Avatar name={name} seed={story.authorId} avatar={author?.avatar ?? null} size="md" />
         <div className="min-w-0 flex-1 leading-tight">
           <h2 id={titleId} className="truncate text-sm font-semibold">
-            {mine ? 'Your story' : name}
+            {mine ? t('story.yourStory') : name}
           </h2>
-          <p className="text-xs text-white/70">{ageOf(story.createdAt, Date.now())}</p>
+          <p className="text-xs text-white/70">{ageOf(story.createdAt, Date.now(), locale)}</p>
         </div>
         {mayRemove && !archive ? (
           <RemoveButton
@@ -410,12 +422,12 @@ function ViewerHeader({
         ) : null}
         {mine ? <KeepButton workspaceId={workspaceId} story={story} /> : null}
         <button type="button" onClick={onPause} className={CHROME}>
-          {paused ? 'Play' : 'Pause'}
+          {t(paused ? 'story.play' : 'story.pause')}
         </button>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close stories"
+          aria-label={t('story.close')}
           className={`${CHROME} grid h-8 w-8 place-items-center px-0 text-lg leading-none`}
         >
           <span aria-hidden="true">×</span>
@@ -424,7 +436,7 @@ function ViewerHeader({
       <div aria-live="polite">
         {remove.error ? (
           <p className="mt-2 text-xs text-red-200">
-            {remove.error instanceof ApiError ? remove.error.message : 'That did not work.'}
+            {remove.error instanceof ApiError ? remove.error.message : t('story.failed')}
           </p>
         ) : null}
       </div>
@@ -434,13 +446,14 @@ function ViewerHeader({
 
 /** The story itself: the photo, fitted, or the words on their colour. */
 function StoryFrame({ story, by }: { story: Story; by: string }) {
+  const { t } = useT();
   if (story.kind === 'photo' && story.url) {
     return (
       // A plain img: the bytes come with the session cookie, members only.
       // biome-ignore lint/performance/noImgElement: see above
       <img
         src={`${BASE_URL}${story.url}`}
-        alt={`Shared by ${by}`}
+        alt={t('story.sharedBy', { name: by })}
         width={story.width ?? undefined}
         height={story.height ?? undefined}
         decoding="async"
@@ -455,7 +468,7 @@ function StoryFrame({ story, by }: { story: Story; by: string }) {
     >
       <div className="flex flex-col items-center gap-6">
         {story.tryPath ? (
-          <p className="text-sm font-medium text-white/70">A different shot</p>
+          <p className="text-sm font-medium text-white/70">{t('story.differentShot')}</p>
         ) : null}
         <p className="max-w-[22ch] whitespace-pre-wrap break-words text-center text-2xl font-semibold leading-snug tracking-tight text-white [text-wrap:balance] sm:text-3xl">
           {story.body}

@@ -5,7 +5,11 @@ import {
   type IssueStatus,
   NO_ASSIGNEE,
 } from '@robis/shared';
-import type { Command } from './commands.ts';
+import { type Command, titled } from './commands.ts';
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate } from './i18n/translate.ts';
+import { STATUS_NAMES } from './status-names.ts';
 
 /**
  * The commands a page adds to the palette (C2) while it is on screen. Each
@@ -22,6 +26,7 @@ export function issueCommands({
   askSapha,
   copyLink,
   duplicate,
+  locale = 'en',
 }: {
   issueKey: string;
   status: IssueStatus;
@@ -33,15 +38,16 @@ export function issueCommands({
   copyLink?: () => void;
   /** Files a copy of this issue as new work. */
   duplicate?: () => void;
+  /** The reader's language for the titles. */
+  locale?: Locale;
 }): Command[] {
   const asking: Command[] = askSapha
     ? [
         {
           // No action: asking changes nothing, so anyone who can read the issue may.
           id: 'issue-ask-sapha',
-          title: `Ask Sapha about ${issueKey}`,
+          ...titled(locale, 'palette.askSaphaAbout', { key: issueKey }, ['assistant', issueKey]),
           group: 'Actions',
-          keywords: ['assistant', issueKey],
           run: askSapha,
         },
       ]
@@ -51,9 +57,13 @@ export function issueCommands({
         {
           // No action: a link shows only what its reader may already read.
           id: 'issue-copy-link',
-          title: `Copy link to ${issueKey}`,
+          ...titled(locale, 'palette.copyLink', { key: issueKey }, [
+            'share',
+            'url',
+            'address',
+            issueKey,
+          ]),
           group: 'Actions',
-          keywords: ['share', 'url', 'address', issueKey],
           run: copyLink,
         },
       ]
@@ -62,10 +72,9 @@ export function issueCommands({
     ? [
         {
           id: 'issue-duplicate',
-          title: `Duplicate ${issueKey}`,
+          ...titled(locale, 'palette.duplicate', { key: issueKey }, ['copy', 'clone', issueKey]),
           group: 'Actions',
           action: 'editIssue',
-          keywords: ['copy', 'clone', issueKey],
           run: duplicate,
         },
       ]
@@ -76,18 +85,25 @@ export function issueCommands({
     ...duplicating,
     {
       id: 'issue-status',
-      title: `Change status of ${issueKey}…`,
+      ...titled(locale, 'palette.statusOf', { key: issueKey }, ['status', 'move']),
       group: 'Actions',
       action: 'editIssue',
-      keywords: ['status', 'move'],
       hint: statusLabel(status),
       flatten: true,
       children: BOARD_COLUMNS.filter((next) => next !== status).map((next) => ({
         id: `issue-status:${next}`,
-        title: `Change status to ${statusLabel(next)}`,
+        title: translate(locale, 'palette.statusTo', { status: statusLabel(next) }),
+        // In another language the English title too, so "done" still finds Hecho.
+        keywords: [
+          ...(locale === 'en'
+            ? []
+            : [translate('en', 'palette.statusTo', { status: STATUS_NAMES[next] })]),
+          issueKey,
+          'mark',
+          'move',
+        ],
         group: 'Actions',
         action: 'editIssue',
-        keywords: [issueKey, 'mark', 'move'],
         hint: issueKey,
         run: () => setStatus(next),
       })),
@@ -105,11 +121,13 @@ export function issueLabelCommands({
   labels,
   current,
   setLabels,
+  locale = 'en',
 }: {
   issueKey: string;
   labels: readonly { id: string; name: string }[];
   current: readonly string[];
   setLabels: (labelIds: string[]) => void;
+  locale?: Locale;
 }): Command[] {
   const full = current.length >= ISSUE_LABELS_MAX;
   const children = labels.flatMap((label): Command[] => {
@@ -118,10 +136,13 @@ export function issueLabelCommands({
     return [
       {
         id: `issue-label:${label.id}`,
-        title: `${has ? 'Remove' : 'Add'} label ${label.name}`,
+        ...titled(locale, has ? 'palette.removeLabel' : 'palette.addLabel', { name: label.name }, [
+          issueKey,
+          'label',
+          'tag',
+        ]),
         group: 'Actions',
         action: 'editIssue',
-        keywords: [issueKey, 'label', 'tag'],
         hint: issueKey,
         run: () =>
           setLabels(has ? current.filter((id) => id !== label.id) : [...current, label.id]),
@@ -132,10 +153,9 @@ export function issueLabelCommands({
   return [
     {
       id: 'issue-labels',
-      title: `Labels of ${issueKey}…`,
+      ...titled(locale, 'palette.labelsOf', { key: issueKey }, ['label', 'labels', 'tag']),
       group: 'Actions',
       action: 'editIssue',
-      keywords: ['label', 'labels', 'tag'],
       hint: 'L',
       flatten: true,
       children,
@@ -144,34 +164,37 @@ export function issueLabelCommands({
 }
 
 /** Views a stand-up reaches for, one step from the palette instead of the filter menu. */
-const QUICK_VIEWS: readonly { id: string; title: string; keywords: string[]; view: BoardFilter }[] =
-  [
-    {
-      id: 'show-blocked',
-      title: 'Show blocked issues',
-      keywords: ['waiting', 'blocked by', 'held up', 'dependencies'],
-      view: { blocked: 'yes' },
-    },
-    {
-      id: 'show-stuck',
-      title: 'Show stuck work',
-      keywords: ['stalled', 'stale', 'slow', 'old'],
-      view: { stuck: 'yes' },
-    },
-    {
-      id: 'show-overdue',
-      title: 'Show overdue issues',
-      keywords: ['late', 'past due', 'deadline'],
-      view: { due: 'overdue' },
-    },
-  ];
+const QUICK_VIEWS: readonly {
+  id: string;
+  title: MessageKey;
+  keywords: string[];
+  view: BoardFilter;
+}[] = [
+  {
+    id: 'show-blocked',
+    title: 'palette.showBlocked',
+    keywords: ['waiting', 'blocked by', 'held up', 'dependencies'],
+    view: { blocked: 'yes' },
+  },
+  {
+    id: 'show-stuck',
+    title: 'palette.showStuck',
+    keywords: ['stalled', 'stale', 'slow', 'old'],
+    view: { stuck: 'yes' },
+  },
+  {
+    id: 'show-overdue',
+    title: 'palette.showOverdue',
+    keywords: ['late', 'past due', 'deadline'],
+    view: { due: 'overdue' },
+  },
+];
 
-function quickViewCommands(narrowTo: (view: BoardFilter) => void): Command[] {
+function quickViewCommands(narrowTo: (view: BoardFilter) => void, locale: Locale): Command[] {
   return QUICK_VIEWS.map(({ id, title, keywords, view }) => ({
     id,
-    title,
+    ...titled(locale, title, undefined, keywords),
     group: 'Actions' as const,
-    keywords,
     run: () => narrowTo(view),
   }));
 }
@@ -183,21 +206,26 @@ function quickViewCommands(narrowTo: (view: BoardFilter) => void): Command[] {
 export function savedViewCommands(
   views: readonly { id: string; name: string }[],
   open: (viewId: string) => void,
+  locale: Locale = 'en',
 ): Command[] {
   if (views.length === 0) return [];
   return [
     {
       id: 'saved-views',
-      title: 'Open a saved view…',
+      ...titled(locale, 'palette.openSavedView', undefined, [
+        'view',
+        'views',
+        'saved',
+        'filter',
+        'layout',
+      ]),
       group: 'Actions',
-      keywords: ['view', 'views', 'saved', 'filter', 'layout'],
       hint: 'V',
       flatten: true,
       children: views.map((view) => ({
         id: `saved-view:${view.id}`,
-        title: `Open view ${view.name}`,
+        ...titled(locale, 'palette.openView', { name: view.name }, ['saved view']),
         group: 'Actions' as const,
-        keywords: ['saved view'],
         run: () => open(view.id),
       })),
     },
@@ -219,6 +247,7 @@ export function boardCommands({
   narrowTo,
   watch,
   planProject,
+  locale = 'en',
 }: {
   projectName: string;
   compose: () => void;
@@ -239,31 +268,35 @@ export function boardCommands({
   watch?: { watching: boolean; toggle: () => void } | undefined;
   /** The board's project planner: tasks, who does each and what waits for what. */
   planProject?: () => void;
+  /** The reader's language for the titles. */
+  locale?: Locale;
 }): Command[] {
+  const name = { name: projectName };
   return [
     {
       id: 'new-issue',
-      title: `New issue in ${projectName}`,
+      ...titled(locale, 'palette.newIssueIn', name, ['create', 'add', 'file']),
       group: 'Actions',
       action: 'newIssue',
-      keywords: ['create', 'add', 'file'],
       hint: 'C',
       run: compose,
     },
     {
       id: 'select-issues',
-      title: selecting ? 'Stop selecting issues' : 'Select issues',
+      ...titled(locale, selecting ? 'palette.stopSelecting' : 'palette.select', undefined, [
+        'bulk',
+        'several',
+        'many',
+      ]),
       group: 'Actions',
       action: 'editIssue',
-      keywords: ['bulk', 'several', 'many'],
       hint: 'X',
       run: toggleSelecting,
     },
     {
       id: 'board-shortcuts',
-      title: 'Keyboard shortcuts',
+      ...titled(locale, 'keys.title', undefined, ['keys', 'help', 'hotkeys']),
       group: 'Actions',
-      keywords: ['keys', 'help', 'hotkeys'],
       hint: '?',
       run: showShortcuts,
     },
@@ -271,17 +304,16 @@ export function boardCommands({
       ? [
           {
             id: 'plan-project',
-            title: `Plan a project on ${projectName}`,
-            group: 'Actions' as const,
-            action: 'newIssue' as const,
-            keywords: [
+            ...titled(locale, 'palette.planProject', name, [
               'planner',
               'build an app',
               'tasks',
               'dependencies',
               'roadmap',
               'who does what',
-            ],
+            ]),
+            group: 'Actions' as const,
+            action: 'newIssue' as const,
             run: planProject,
           },
         ]
@@ -290,11 +322,15 @@ export function boardCommands({
       ? [
           {
             id: 'open-triage',
-            title: `Triage for ${projectName}`,
+            ...titled(locale, 'palette.triage', name, [
+              'inbox',
+              'waiting',
+              'decide',
+              'suggestions',
+            ]),
             group: 'Actions' as const,
             // Members read the inbox; a guest suggests into it from the board.
             action: 'newIssue' as const,
-            keywords: ['inbox', 'waiting', 'decide', 'suggestions'],
             run: openTriage,
           },
         ]
@@ -303,9 +339,8 @@ export function boardCommands({
       ? [
           {
             id: 'show-mine',
-            title: 'Show my issues',
+            ...titled(locale, 'palette.showMine', undefined, ['mine', 'assigned to me', 'my work']),
             group: 'Actions' as const,
-            keywords: ['mine', 'assigned to me', 'my work'],
             run: () => narrowToAssignee(me),
           },
         ]
@@ -314,9 +349,13 @@ export function boardCommands({
       ? [
           {
             id: 'show-unassigned',
-            title: 'Show issues nobody has taken',
+            ...titled(locale, 'palette.showUnassigned', undefined, [
+              'unassigned',
+              'no one',
+              'nobody',
+              'free',
+            ]),
             group: 'Actions' as const,
-            keywords: ['unassigned', 'no one', 'nobody', 'free'],
             run: () => narrowToAssignee(NO_ASSIGNEE),
           },
         ]
@@ -325,21 +364,25 @@ export function boardCommands({
       ? [
           {
             id: 'watch-board',
-            title: watch.watching ? `Stop watching ${projectName}` : `Watch ${projectName}`,
+            ...titled(locale, watch.watching ? 'palette.stopWatching' : 'palette.watch', name, [
+              'follow',
+              'subscribe',
+              'notify',
+              'new issues',
+              'unwatch',
+            ]),
             group: 'Actions' as const,
-            keywords: ['follow', 'subscribe', 'notify', 'new issues', 'unwatch'],
             run: watch.toggle,
           },
         ]
       : []),
-    ...(narrowTo ? quickViewCommands(narrowTo) : []),
+    ...(narrowTo ? quickViewCommands(narrowTo, locale) : []),
     ...(filtered
       ? [
           {
             id: 'clear-filters',
-            title: 'Clear filters',
+            ...titled(locale, 'palette.clearFilters', undefined, ['show all', 'reset']),
             group: 'Actions' as const,
-            keywords: ['show all', 'reset'],
             run: clearFilters,
           },
         ]

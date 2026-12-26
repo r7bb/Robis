@@ -1,6 +1,7 @@
 'use client';
 
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { panBy, zoomTo } from '../../lib/photo-edit/crop.ts';
 import { type Box, drawOverlays, hit, type Overlay } from '../../lib/photo-edit/overlays.ts';
 import { drawEdit, type Edit } from '../../lib/photo-edit/render.ts';
@@ -45,6 +46,7 @@ export function Preview({
   onMoveOverlay?: (id: string, dx: number, dy: number) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const { t } = useT();
   const boxes = useRef<Box[]>([]);
   const [moving, setMoving] = useState(false);
   const drag = useRef<Drag | null>(null);
@@ -146,7 +148,7 @@ export function Preview({
         ref={canvas}
         tabIndex={0}
         role="img"
-        aria-label="Your photo. Drag or use the arrow keys to move it, the wheel or + and - to zoom. Drag a word or sticker to place it."
+        aria-label={t('photo.previewLabel')}
         onKeyDown={(event) => {
           const act = keys[event.key];
           if (!act) return;

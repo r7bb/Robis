@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { personHref } from '../../lib/links.ts';
 import { meQuery } from '../../lib/me-query.ts';
 import { inReviewSeason, longEnoughForReview, reviewYear } from './year-review-model.ts';
@@ -35,6 +36,7 @@ function dismiss(year: number) {
  */
 export function YearReviewCard({ workspaceId, me }: { workspaceId: string; me: string | null }) {
   const [shown, setShown] = useState(false);
+  const { t } = useT();
   const year = reviewYear(new Date());
   const account = useQuery(meQuery()).data?.user;
   useEffect(() => {
@@ -55,18 +57,16 @@ export function YearReviewCard({ workspaceId, me }: { workspaceId: string; me: s
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="year-review-card" className="font-semibold text-content">
-            Your {year} in review is ready
+            {t('yearCard.ready', { year: String(year) })}
           </h2>
-          <p className="text-sm text-muted">
-            The days you showed up, what you finished and your busiest month.
-          </p>
+          <p className="text-sm text-muted">{t('yearCard.lead')}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href={`${personHref(workspaceId, me)}#year`}
             className="rounded-full bg-accent px-3.5 py-1.5 text-sm font-semibold text-accent-contrast transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft active:scale-[0.98]"
           >
-            See your year
+            {t('yearCard.see')}
           </Link>
           <button
             type="button"
@@ -76,7 +76,7 @@ export function YearReviewCard({ workspaceId, me }: { workspaceId: string; me: s
             }}
             className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
-            Not now
+            {t('yearCard.notNow')}
           </button>
         </div>
       </div>

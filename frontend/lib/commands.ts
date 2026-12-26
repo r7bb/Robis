@@ -1,5 +1,8 @@
 import type { Role } from '@robis/shared';
 import { fold } from './fold.ts';
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate, type Vars } from './i18n/translate.ts';
 import type { PeekTarget } from './palette-peek.ts';
 import { type Action, may } from './permissions.ts';
 import { nearWord } from './typo-match.ts';
@@ -30,6 +33,43 @@ const COMMAND_GROUPS = [
   'Or ask Sapha',
 ] as const;
 export type CommandGroup = (typeof COMMAND_GROUPS)[number];
+
+/** Each group's heading in the message files; the group itself is an id, never shown. */
+const GROUP_NAMES: Readonly<Record<CommandGroup, MessageKey>> = {
+  Sapha: 'palette.group.sapha',
+  Now: 'palette.group.now',
+  Recent: 'palette.group.recent',
+  Actions: 'palette.group.actions',
+  Boards: 'palette.group.boards',
+  Pages: 'palette.group.pages',
+  Issues: 'palette.group.issues',
+  Documents: 'palette.group.documents',
+  Channels: 'palette.group.channels',
+  People: 'palette.group.people',
+  Search: 'palette.group.search',
+  'Or ask Sapha': 'palette.group.orAskSapha',
+};
+
+/** A group's heading in the reader's language. */
+export function groupName(group: CommandGroup, locale: Locale = 'en'): string {
+  return translate(locale, GROUP_NAMES[group]);
+}
+
+/**
+ * A command's title in the reader's language, with its keywords. In a
+ * language other than English the English title is one more keyword, so
+ * a search finds the command by either name; in English nothing is added.
+ */
+export function titled(
+  locale: Locale,
+  key: MessageKey,
+  vars?: Vars,
+  keywords: readonly string[] = [],
+): { title: string; keywords?: readonly string[] } {
+  const title = translate(locale, key, vars);
+  const also = locale === 'en' ? keywords : [translate('en', key, vars), ...keywords];
+  return also.length > 0 ? { title, keywords: also } : { title };
+}
 
 export type Command = {
   id: string;

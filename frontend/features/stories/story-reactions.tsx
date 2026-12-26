@@ -3,17 +3,19 @@
 import { contracts, STORY_REACTIONS, type StoryReaction } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { type Story, storiesKey } from './story-model.ts';
 
 /** Each reaction's mark and name, drawn here; the API knows them by name. */
-const STORY_REACTION_FACES: Record<StoryReaction, { mark: string; name: string }> = {
-  love: { mark: '❤️', name: 'Love' },
-  fire: { mark: '🔥', name: 'Fire' },
-  laugh: { mark: '😂', name: 'Laugh' },
-  wow: { mark: '😮', name: 'Wow' },
-  clap: { mark: '👏', name: 'Clap' },
-  sad: { mark: '😢', name: 'Sad' },
+const STORY_REACTION_FACES: Record<StoryReaction, { mark: string; name: MessageKey }> = {
+  love: { mark: '❤️', name: 'story.reaction.love' },
+  fire: { mark: '🔥', name: 'story.reaction.fire' },
+  laugh: { mark: '😂', name: 'story.reaction.laugh' },
+  wow: { mark: '😮', name: 'story.reaction.wow' },
+  clap: { mark: '👏', name: 'story.reaction.clap' },
+  sad: { mark: '😢', name: 'story.reaction.sad' },
 };
 
 /** Names shown before "and N more". */
@@ -38,6 +40,7 @@ export function StoryReactions({
   people: ReadonlyMap<string, Member>;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const reactions = story.reactions ?? [];
   const current = reactions.find((r) => r.userId === me)?.reaction ?? null;
   const set = useMutation({
@@ -53,27 +56,27 @@ export function StoryReactions({
 
   if (mine) {
     if (reactions.length === 0) {
-      return <p className="text-xs text-white/60">No reactions yet</p>;
+      return <p className="text-xs text-white/60">{t('story.noReactions')}</p>;
     }
     const named = reactions
       .slice(0, NAMES_SHOWN)
       .map(
         (r) =>
-          `${STORY_REACTION_FACES[r.reaction].mark} ${people.get(r.userId)?.name ?? 'someone'}`,
+          `${STORY_REACTION_FACES[r.reaction].mark} ${people.get(r.userId)?.name ?? t('story.someoneLower')}`,
       )
       .join(' · ');
     const more = reactions.length - NAMES_SHOWN;
     return (
       <p className="truncate text-xs text-white/85" title={named}>
         {named}
-        {more > 0 ? ` and ${more} more` : ''}
+        {more > 0 ? t('story.andMore', { count: more }) : ''}
       </p>
     );
   }
 
   return (
     <fieldset className="relative z-30 flex gap-0.5">
-      <legend className="sr-only">React to this story</legend>
+      <legend className="sr-only">{t('story.react')}</legend>
       {STORY_REACTIONS.map((reaction) => {
         const chosen = current === reaction;
         return (
@@ -81,8 +84,8 @@ export function StoryReactions({
             key={reaction}
             type="button"
             aria-pressed={chosen}
-            aria-label={STORY_REACTION_FACES[reaction].name}
-            title={STORY_REACTION_FACES[reaction].name}
+            aria-label={t(STORY_REACTION_FACES[reaction].name)}
+            title={t(STORY_REACTION_FACES[reaction].name)}
             disabled={set.isPending}
             onClick={(event) => {
               if (!chosen) popOnPress(event);

@@ -290,11 +290,16 @@ export function ProjectBoard({
       narrowTo: (view) => setFilter({ ...filter, ...view }),
       watch: watch.command,
       planProject: () => router.push(planHref(workspaceId, projectId)),
+      locale,
     }).concat(
-      savedViewCommands(saved.views, (viewId) => {
-        const view = saved.views.find((v) => v.id === viewId);
-        if (view) pickView(view.filter, view.layout);
-      }),
+      savedViewCommands(
+        saved.views,
+        (viewId) => {
+          const view = saved.views.find((v) => v.id === viewId);
+          if (view) pickView(view.filter, view.layout);
+        },
+        locale,
+      ),
     ),
   );
 

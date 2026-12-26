@@ -2,7 +2,8 @@
 
 import { describeIntent, interpret, LOOKING_INTENTS, type SaphaIntent } from '@robis/shared';
 import { useRouter } from 'next/navigation';
-import type { Command } from '../../lib/commands.ts';
+import { type Command, titled } from '../../lib/commands.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { Action } from '../../lib/permissions.ts';
 import { searchHref } from '../../lib/search-links.ts';
 import { useAssist } from '../assist/use-assist.ts';
@@ -89,6 +90,7 @@ export function useSaphaCommand(
   answer: (question: Question) => void,
 ): Command[] {
   const router = useRouter();
+  const { t, locale } = useT();
   const { available } = useAssist(workspaceId);
   const intent = interpret(query);
   const typed = query.trim();
@@ -99,7 +101,7 @@ export function useSaphaCommand(
       return [
         {
           id: 'sapha-talk',
-          title: 'Talk to Sapha',
+          ...titled(locale, 'palette.talkSapha'),
           group: 'Sapha',
           hint: 'Ctrl J',
           keepOpen: true,
@@ -111,9 +113,9 @@ export function useSaphaCommand(
     return [
       {
         id: 'sapha-ask',
-        title: `Ask Sapha: “${typed}”`,
+        title: t('palette.askSapha', { words: typed }),
         group: 'Sapha',
-        hint: 'Looks it up and answers',
+        hint: t('palette.saphaLooksUp'),
         keepOpen: true,
         run: () => ask(typed),
       },
@@ -126,7 +128,7 @@ export function useSaphaCommand(
         id: 'sapha',
         title: describeIntent(intent),
         group: 'Sapha',
-        hint: 'Answers here',
+        hint: t('palette.saphaAnswersHere'),
         keepOpen: true,
         run: () => answer(question),
       },
@@ -138,7 +140,7 @@ export function useSaphaCommand(
       id: 'sapha',
       title: describeIntent(intent),
       group: 'Sapha',
-      hint: looking ? 'Go' : 'Asks first',
+      hint: looking ? t('palette.saphaGo') : t('palette.saphaAsksFirst'),
       action: actionFor(intent),
       keepOpen: !looking,
       run: looking

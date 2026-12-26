@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { focusCommand, isFocusKey } from '../../lib/focus-mode.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { busyElsewhere } from '../../lib/key-guard.ts';
 import { useCommands } from '../command/command-provider.tsx';
 
@@ -51,7 +52,8 @@ export function useFocusMode() {
     return () => window.removeEventListener('keydown', onKey);
   }, [toggle]);
 
-  useCommands([focusCommand(Boolean(on), toggle)]);
+  const { locale } = useT();
+  useCommands([focusCommand(Boolean(on), toggle, locale)]);
 
   return { on: Boolean(on), toggle, leave };
 }

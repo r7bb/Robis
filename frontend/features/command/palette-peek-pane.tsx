@@ -8,6 +8,8 @@ import { DUE_TONES } from '../../components/ui/due-chip.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import {
   caretAtEnd,
   firstLines,
@@ -19,6 +21,7 @@ import {
   personPeek,
 } from '../../lib/palette-peek.ts';
 import { factsOf } from '../../lib/person-title.ts';
+import { statusLabel } from '../../lib/status-names.ts';
 import { useDebounced } from '../../lib/use-debounced.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { HOVER_STALE_MS, issueCardFacts } from '../chat/issue-hover-card.ts';
@@ -96,13 +99,14 @@ export function PalettePeekPane({
   /** The highlighted row's title, to name the pane. */
   title: string | undefined;
 }) {
+  const { t } = useT();
   const shown = target ? `${target.kind}:${target.id}` : null;
   // Read only once the arrows rest, so holding one down does not ask for every row.
   const settled = useDebounced(shown, PEEK_SETTLE_MS) === shown;
   return (
     <section
       id={id}
-      aria-label={title ? `Quick look at ${title}` : 'Quick look'}
+      aria-label={title ? t('peek.labelAt', { title }) : t('peek.label')}
       className="palette-peek flex w-[22rem] shrink-0 flex-col border-l border-line"
     >
       <div className="max-h-[min(24rem,58vh)] min-h-[12rem] flex-1 overflow-y-auto overscroll-contain p-4 text-sm">
@@ -113,13 +117,11 @@ export function PalettePeekPane({
         ) : target?.kind === 'person' ? (
           <PersonLook workspaceId={workspaceId} userId={target.id} />
         ) : (
-          <p className="text-faint">
-            Nothing to look at here. Highlight an issue, a document or a person.
-          </p>
+          <p className="text-faint">{t('peek.nothing')}</p>
         )}
       </div>
       <p className="flex items-center gap-1 border-t border-line px-4 py-2 text-[11px] text-faint">
-        <Kbd>←</Kbd> to go back to the list
+        <Kbd>←</Kbd> {t('peek.back')}
       </p>
     </section>
   );
@@ -143,8 +145,9 @@ function IssueLook({
     retry: false,
   });
   const { people } = usePeople(workspaceId);
+  const { t, locale } = useT();
   const data = issue.data?.issue;
-  if (!data) return <Waiting failed={issue.isError} what="this issue" />;
+  if (!data) return <Waiting failed={issue.isError} failedWords="peek.failedIssue" />;
   const facts = issueCardFacts(
     data,
     data.assigneeId ? (people.get(data.assigneeId)?.name ?? null) : null,
@@ -157,22 +160,22 @@ function IssueLook({
       <p className="font-mono text-xs text-faint">{facts.key}</p>
       <h2 className="mt-1 text-base font-semibold leading-snug text-content">{facts.title}</h2>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-faint">Status</dt>
-        <dd>{facts.status}</dd>
-        <dt className="text-faint">Assignee</dt>
+        <dt className="text-faint">{t('issue.prop.status')}</dt>
+        <dd>{statusLabel(data.status, locale)}</dd>
+        <dt className="text-faint">{t('issue.prop.assignee')}</dt>
         <dd className="truncate">{facts.assignee}</dd>
-        <dt className="text-faint">Due</dt>
+        <dt className="text-faint">{t('issue.prop.due')}</dt>
         <dd>
           {facts.due ? (
             <span className={`inline-flex rounded font-medium ${DUE_TONES[facts.due.tone]}`}>
               {facts.due.text}
             </span>
           ) : (
-            <span className="text-faint">No due day</span>
+            <span className="text-faint">{t('issue.noDueDay')}</span>
           )}
         </dd>
       </dl>
-      <Lines lines={lines} empty="No description yet." />
+      <Lines lines={lines} empty={t('peek.noDescription')} />
     </>
   );
 }
@@ -194,16 +197,19 @@ function DocumentLook({
     staleTime: HOVER_STALE_MS,
     retry: false,
   });
+  const { t } = useT();
   const data = doc.data?.document;
-  if (!data) return <Waiting failed={doc.isError} what="this document" />;
+  if (!data) return <Waiting failed={doc.isError} failedWords="peek.failedDocument" />;
   return (
     <>
-      <p className="text-xs text-faint">{data.kind === 'whiteboard' ? 'Whiteboard' : 'Document'}</p>
+      <p className="text-xs text-faint">
+        {t(data.kind === 'whiteboard' ? 'peek.whiteboard' : 'peek.document')}
+      </p>
       <h2 className="mt-1 text-base font-semibold leading-snug text-content">{data.title}</h2>
       {data.kind === 'whiteboard' ? (
-        <p className="mt-3 text-faint">A drawing: open it to see the board.</p>
+        <p className="mt-3 text-faint">{t('peek.drawing')}</p>
       ) : (
-        <Lines lines={firstLines(data.text)} empty="Nothing written yet." />
+        <Lines lines={firstLines(data.text)} empty={t('peek.nothingWritten')} />
       )}
     </>
   );
@@ -212,9 +218,10 @@ function DocumentLook({
 function PersonLook({ workspaceId, userId }: { workspaceId: string; userId: string }) {
   // The palette has read the members already, so this is never a request of its own.
   const { people } = usePeople(workspaceId);
+  const { t, locale } = useT();
   const member = people.get(userId);
-  if (!member) return <p className="text-faint">This person is no longer listed here.</p>;
-  const look = personPeek(member.name, factsOf(member), new Date());
+  if (!member) return <p className="text-faint">{t('peek.gone')}</p>;
+  const look = personPeek(member.name, factsOf(member), new Date(), locale);
   return (
     <>
       <div className="flex items-center gap-3">
@@ -227,7 +234,7 @@ function PersonLook({ workspaceId, userId }: { workspaceId: string; userId: stri
       {look.bio ? <p className="mt-3 whitespace-pre-line text-muted">{look.bio}</p> : null}
       {look.localTime ? <p className="mt-3 text-xs text-faint">{look.localTime}</p> : null}
       {!look.bio && !look.title && !look.localTime ? (
-        <p className="mt-3 text-faint">Nothing on their profile yet.</p>
+        <p className="mt-3 text-faint">{t('peek.emptyProfile')}</p>
       ) : null}
     </>
   );
@@ -248,11 +255,12 @@ function Lines({ lines, empty }: { lines: readonly string[]; empty: string }) {
   );
 }
 
-function Waiting({ failed, what }: { failed: boolean; what: string }): ReactNode {
-  if (failed) return <p className="text-faint">Could not load {what}.</p>;
+function Waiting({ failed, failedWords }: { failed: boolean; failedWords: MessageKey }): ReactNode {
+  const { t } = useT();
+  if (failed) return <p className="text-faint">{t(failedWords)}</p>;
   return (
     <div className="space-y-2" aria-busy="true">
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{t('peek.loading')}</span>
       <p className="h-3 w-16 rounded bg-content/5 motion-safe:animate-pulse" />
       <p className="h-4 w-3/4 rounded bg-content/5 motion-safe:animate-pulse" />
       <p className="h-3 w-1/2 rounded bg-content/5 motion-safe:animate-pulse" />

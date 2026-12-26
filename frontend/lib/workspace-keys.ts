@@ -1,4 +1,7 @@
 import type { Role } from '@robis/shared';
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate } from './i18n/translate.ts';
 import { type Action, may } from './permissions.ts';
 
 /**
@@ -14,21 +17,28 @@ export type AnywhereShortcut = {
   action?: Action;
 };
 
-const ANYWHERE: readonly AnywhereShortcut[] = [
-  { does: 'The palette', keys: ['mod', 'K'] },
-  { does: 'Search', keys: ['/'] },
-  { does: 'New issue', keys: ['C'], action: 'newIssue' },
-  { does: 'Focus mode: hide the side panels', keys: ['\\'] },
-  { does: 'Open or close the chat', keys: ['Ctrl', '`'] },
-  { does: 'Chat room before or after this one', keys: ['Alt', '↑', '↓'] },
-  { does: 'Next chat room with messages waiting', keys: ['Alt', 'Shift', '↓'] },
-  { does: 'Mark every chat room read', keys: ['Shift', 'Esc'] },
-  { does: 'A chat message’s actions (or right-click it)', keys: ['Shift', 'F10'] },
-  { does: 'These shortcuts', keys: ['?'] },
+/** Each as written: what it does by its message key. */
+const ANYWHERE: readonly (Omit<AnywhereShortcut, 'does'> & { word: MessageKey })[] = [
+  { word: 'keys.any.palette', keys: ['mod', 'K'] },
+  { word: 'keys.any.search', keys: ['/'] },
+  { word: 'keys.does.compose', keys: ['C'], action: 'newIssue' },
+  { word: 'keys.any.focus', keys: ['\\'] },
+  { word: 'keys.any.chat', keys: ['Ctrl', '`'] },
+  { word: 'keys.any.room', keys: ['Alt', '↑', '↓'] },
+  { word: 'keys.any.nextUnread', keys: ['Alt', 'Shift', '↓'] },
+  { word: 'keys.any.markAllRead', keys: ['Shift', 'Esc'] },
+  { word: 'keys.any.messageActions', keys: ['Shift', 'F10'] },
+  { word: 'keys.does.help', keys: ['?'] },
 ];
 
-export function anywhereShortcuts(role: Role | undefined): AnywhereShortcut[] {
-  return ANYWHERE.filter((shortcut) => !shortcut.action || may(role, shortcut.action));
+/** What this role may do from any page, in the reader's language. */
+export function anywhereShortcuts(
+  role: Role | undefined,
+  locale: Locale = 'en',
+): AnywhereShortcut[] {
+  return ANYWHERE.filter((shortcut) => !shortcut.action || may(role, shortcut.action)).map(
+    ({ word, ...shortcut }) => ({ ...shortcut, does: translate(locale, word) }),
+  );
 }
 
 type KeyLike = {

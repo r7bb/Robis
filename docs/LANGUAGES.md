@@ -84,8 +84,20 @@ how much is done, shipping, renaming, its notes, its forecast and how that
 is worked out, the public changelog and a release's public page), a
 space's page and each thread (kinds, sorts, replies with the answer marked,
 following, pinning, editing and taking down, starting a thread, Asked
-before?, linked issues and marking a thread asked before),
-the Agent and Rule marks beside a name, the names of the roles wherever a
+before?, linked issues and marking a thread asked before), the command
+palette (its groups, field, keys and every command, the account page's
+sections among them, and its quick look; `lib/commands.ts`'s `titled`
+gives a command its title in the reader's language and, in any other
+language than English, its English title as one more keyword, so a search
+finds it by either name), the ? list on any page with each page's own keys
+(the calendar's, a profile's, an issue's and the inbox's, built once per
+language by `lib/key-lines.ts`) and the board's, G then a letter, the next
+meeting in the top bar, the card over a person's name (their local time
+and time away, `lib/person-title.ts`, given the language) and who is away
+over a conversation, the stories strip, viewer, replies, reactions and
+composer, the year in review's card in the feed and the photo editor's
+controls (its tabs, looks and sliders by `lib/photo-edit/names.ts`, words
+and stickers), the Agent and Rule marks beside a name, the names of the roles wherever a
 badge or picker shows them (`lib/role-label.ts`, given the language), the
 sidebar's Theme, the names of the statuses and priorities, which every
 screen takes from `lib/status-names.ts` and `lib/priority-names.ts`, the
@@ -93,22 +105,24 @@ words of the confirmation before anything is deleted (the note on what
 goes with it follows its own screen) and the language picker are in the
 message files. The board's Timeline, Templates, Repeats and Save as
 template panels, a cycle's Details (its chart and forecast), the weekly
-draft of an update, a card's away and stuck marks, an issue's keys in the
-? list, its palette commands, the proposals a workflow makes on it and
-the label colours' names on the labels page, the unsubscribe page and the
-calendar's keys in the ? list still say English. A line of activity keeps
+draft of an update, a card's away and stuck marks, the proposals a
+workflow makes on an issue and
+the label colours' names on the labels page and the unsubscribe page
+still say English. A line of activity keeps
 names, keys, titles and a workflow's own name as they were written, and
 the security page shows why a check failed or where the chain broke as the
 server says it, in English. The public request form itself stays in
-English, as do messages the server sends back and the command palette's
-names for the account page's sections. On the Automations page a
+English, as do messages the server sends back. In the command palette,
+a request Sapha reads (move REL-4 to done) is read in English and the
+line it says back is English, and the quick look on an issue names who
+has it, or that nobody does, in English; the year in review itself, past
+its card, still says English. On the Automations page a
 workflow's name, its sentence and why it paused come from the server as
 written, and GitHub's own names for its settings (Settings, Webhooks,
 Payload URL, Pull requests) stay as GitHub shows them; a cycle's forecast
 still reads in English though a release's follows the language, and why
 a release's public words are refused (a title missing, a web address)
-comes in English. The card over a person's name (their local time and
-time away) stays in English everywhere. Code that looks for something on the page never
+comes in English. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
 an issue's comment box by `data-comment-box`, the People page's invite

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The palette, shortcuts, notifications and stories speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the command palette, the keyboard shortcuts, the card over a name, stories and the photo editor now read in Spanish.',
+    summary:
+      'The command palette names its groups, its commands and its quick look in the reader’s language, and a search finds a command by its Spanish name or its English one, so “atajos” and “keyboard shortcuts” both open the shortcuts. The ? list on any page follows, with each page’s own keys on the calendar, a profile, an issue and the inbox, and the pages G then a letter goes to. Pointing at a person’s name says their local time and any time away in Spanish, as does the note over a conversation when someone in it is away. The stories strip, the viewer with its replies and reactions, the composer, the year in review’s card in the feed and the photo editor’s looks, sliders, words and stickers follow too, as does the next meeting in the top bar. Counts agree with one or many in both languages. A request Sapha reads in the palette is still read in English. English reads word for word as before.',
+    checked:
+      'A new test checks the moved English word for word, the Spanish of each changed helper, counts at one and at two, and that a palette search in Spanish finds a command by its Spanish name while its English name still finds it. The existing palette, shortcut, time away and story tests pass unchanged. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Choosing a picture speaks Spanish',
     brief:
       'With Spanish chosen, picking your profile picture on the account page and in the welcome step reads in Spanish: uploading, the camera, the patterns by their colour and editing the picture.',

@@ -77,7 +77,7 @@ function ThreadWords({
       <div className="mt-2 flex items-center gap-2 text-xs text-faint">
         <Avatar name={name} seed={thread.authorId} avatar={author?.avatar ?? null} size="sm" />
         <span>
-          <span title={personTitle(name, factsOf(author), new Date())}>{name}</span> ·{' '}
+          <span title={personTitle(name, factsOf(author), new Date(), locale)}>{name}</span> ·{' '}
           {ago(thread.createdAt)} · {repliesLine(thread.replyCount, locale)}
         </span>
         <EditedMark at={thread.editedAt} />

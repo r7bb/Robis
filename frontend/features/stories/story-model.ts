@@ -1,4 +1,7 @@
 import type { contracts, ResponseOf, STORY_TONES } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * Stories as the app holds them (B2): pure, so the order a viewer plays them
@@ -29,13 +32,18 @@ export const TONE_BACKGROUNDS: Record<StoryTone, string> = {
   ink: 'linear-gradient(150deg, #0a0a0a 0%, #27272a 60%, #3f3f46 100%)',
 };
 
-export const TONE_NAMES: Record<StoryTone, string> = {
-  dusk: 'Dusk',
-  sea: 'Sea',
-  forest: 'Forest',
-  ember: 'Ember',
-  ink: 'Ink',
+const TONE_NAMES: Record<StoryTone, MessageKey> = {
+  dusk: 'story.tone.dusk',
+  sea: 'story.tone.sea',
+  forest: 'story.tone.forest',
+  ember: 'story.tone.ember',
+  ink: 'story.tone.ink',
 };
+
+/** A colour's name, for a screen reader, in the reader's language. */
+export function toneName(tone: StoryTone, locale: Locale = 'en'): string {
+  return translate(locale, TONE_NAMES[tone]);
+}
 
 /** Each author's stories, oldest first, in the order the list gave them. */
 export function byAuthor(stories: readonly Story[]): Map<string, Story[]> {
@@ -78,11 +86,11 @@ export function startAt(stories: readonly Story[], seen: ReadonlySet<string>): n
 }
 
 /** "Just now", "12 min ago", "3 h ago": a story is never more than a day old. */
-export function ageOf(createdAt: string, now: number): string {
+export function ageOf(createdAt: string, now: number, locale: Locale = 'en'): string {
   const minutes = Math.max(0, Math.floor((now - Date.parse(createdAt)) / 60_000));
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  return `${Math.floor(minutes / 60)} h ago`;
+  if (minutes < 1) return translate(locale, 'story.justNow');
+  if (minutes < 60) return translate(locale, 'story.minAgo', { count: minutes });
+  return translate(locale, 'story.hoursAgo', { count: Math.floor(minutes / 60) });
 }
 
 /**

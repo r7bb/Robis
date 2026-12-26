@@ -281,6 +281,7 @@ export function CommentThread({
                     comment.authorName,
                     facts.get(comment.authorId) ?? {},
                     new Date(),
+                    locale,
                   )}
                 >
                   {comment.authorName}

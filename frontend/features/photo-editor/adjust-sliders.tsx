@@ -1,7 +1,9 @@
 'use client';
 
 import { useId } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ADJUSTMENTS, type Adjustments } from '../../lib/photo-edit/color.ts';
+import { adjustmentName } from '../../lib/photo-edit/names.ts';
 
 /** The five sliders, on top of whichever look is chosen; double-click one to put it back. */
 export function AdjustSliders({
@@ -12,12 +14,13 @@ export function AdjustSliders({
   onChange: (next: Adjustments) => void;
 }) {
   const baseId = useId();
+  const { locale } = useT();
   return (
     <div className="space-y-3">
-      {ADJUSTMENTS.map(({ id, name, min, max }) => (
+      {ADJUSTMENTS.map(({ id, min, max }) => (
         <div key={id} className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.25rem] items-center gap-3">
           <label htmlFor={`${baseId}-${id}`} className="text-xs text-muted">
-            {name}
+            {adjustmentName(id, locale)}
           </label>
           <input
             id={`${baseId}-${id}`}

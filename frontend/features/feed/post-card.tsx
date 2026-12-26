@@ -44,7 +44,7 @@ export function PostCard({
   me: string | null;
   role: Role | undefined;
 }) {
-  const { t, plural } = useT();
+  const { t, plural, locale } = useT();
   const author = people.get(post.authorId);
   const name = author?.name ?? t('post.someone');
   const [open, setOpen] = useState(false);
@@ -64,7 +64,7 @@ export function PostCard({
           <Link
             href={personHref(workspaceId, post.authorId)}
             // Who they are on a hover, as on a name in chat: what they do, their bio, their time.
-            title={personTitle(name, factsOf(author), new Date())}
+            title={personTitle(name, factsOf(author), new Date(), locale)}
             className="rounded text-sm font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             {name}
@@ -307,7 +307,7 @@ function Comments({
   me: string | null;
   role: Role | undefined;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const key = ['post-comments', workspaceId, post.id] as const;
   const list = useQuery({
@@ -362,7 +362,12 @@ function Comments({
                 <p className="text-xs">
                   <span
                     className="font-medium text-content"
-                    title={personTitle(by?.name ?? t('post.someone'), factsOf(by), new Date())}
+                    title={personTitle(
+                      by?.name ?? t('post.someone'),
+                      factsOf(by),
+                      new Date(),
+                      locale,
+                    )}
                   >
                     {by?.name ?? t('post.someone')}
                   </span>{' '}

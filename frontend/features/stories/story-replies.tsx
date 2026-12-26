@@ -4,6 +4,7 @@ import { contracts, STORY_REPLY_MAX_LENGTH } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError, call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { factsOf, personTitle } from '../../lib/person-title.ts';
 import { ago } from '../../lib/time.ts';
 import { type Story, storiesKey } from './story-model.ts';
@@ -41,6 +42,7 @@ function ReplyBox({
   onWriting: (writing: boolean) => void;
 }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [draft, setDraft] = useState('');
   const sent = story.replies?.length ?? 0;
   const send = useMutation({
@@ -68,8 +70,8 @@ function ReplyBox({
         onFocus={() => onWriting(true)}
         onBlur={() => onWriting(false)}
         maxLength={STORY_REPLY_MAX_LENGTH}
-        placeholder={sent > 0 ? 'Reply again…' : 'Reply, just to them…'}
-        aria-label="Reply to this story, seen only by its author"
+        placeholder={t(sent > 0 ? 'story.replyAgain' : 'story.replyPlaceholder')}
+        aria-label={t('story.replyLabel')}
         className="min-w-0 flex-1 rounded-full border border-white/25 bg-black/30 px-3.5 py-1.5 text-sm text-white placeholder:text-white/55 backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       />
       <button
@@ -77,17 +79,17 @@ function ReplyBox({
         disabled={!draft.trim() || send.isPending}
         className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-black transition-[opacity,transform] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-40"
       >
-        {send.isPending ? 'Sending…' : 'Send'}
+        {t(send.isPending ? 'story.sending' : 'story.send')}
       </button>
       <p aria-live="polite" className="sr-only">
-        {send.isSuccess ? 'Reply sent' : ''}
+        {send.isSuccess ? t('story.replySent') : ''}
       </p>
       {send.isError ? (
         <p role="alert" className="absolute -top-6 left-2 text-xs text-white">
-          {send.error instanceof ApiError ? send.error.message : 'That did not send. Try again.'}
+          {send.error instanceof ApiError ? send.error.message : t('story.sendFailed')}
         </p>
       ) : send.isSuccess && !draft ? (
-        <p className="absolute -top-6 left-2 text-xs text-white/80">Sent, just to them.</p>
+        <p className="absolute -top-6 left-2 text-xs text-white/80">{t('story.sentToThem')}</p>
       ) : null}
     </form>
   );
@@ -95,6 +97,7 @@ function ReplyBox({
 
 /** Your own story's replies: how many, opened into a list with who said what. */
 function RepliesToMe({ story, people }: { story: Story; people: ReadonlyMap<string, Member> }) {
+  const { t, plural, locale } = useT();
   const [open, setOpen] = useState(false);
   const replies = story.replies ?? [];
   if (replies.length === 0) return null;
@@ -106,7 +109,7 @@ function RepliesToMe({ story, people }: { story: Story; people: ReadonlyMap<stri
         onClick={() => setOpen((was) => !was)}
         className="rounded-full bg-black/30 px-3 py-1 text-xs text-white/90 backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >
-        {replies.length === 1 ? '1 reply' : `${replies.length} replies`}
+        {plural('story.replies', replies.length)}
       </button>
       {open ? (
         <ul className="mt-2 max-h-48 space-y-1.5 overflow-y-auto rounded-xl bg-black/55 p-3 text-left backdrop-blur-md">
@@ -115,12 +118,13 @@ function RepliesToMe({ story, people }: { story: Story; people: ReadonlyMap<stri
               <span
                 className="font-medium"
                 title={personTitle(
-                  people.get(reply.userId)?.name ?? 'Someone',
+                  people.get(reply.userId)?.name ?? t('story.someone'),
                   factsOf(people.get(reply.userId)),
                   new Date(),
+                  locale,
                 )}
               >
-                {people.get(reply.userId)?.name ?? 'Someone'}
+                {people.get(reply.userId)?.name ?? t('story.someone')}
               </span>
               <span className="text-white/60"> · {ago(reply.createdAt)}</span>
               <p className="break-words text-white/90">{reply.body}</p>

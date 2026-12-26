@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The palette, shortcuts, notifications and stories speak Spanish**
+  (2026-12-26). With Spanish chosen under Account, the command palette, the
+  keyboard shortcuts, the card over a name, stories and the photo editor now
+  read in Spanish.
 - **Choosing a picture speaks Spanish** (2026-12-26). With Spanish chosen,
   picking your profile picture on the account page and in the welcome step
   reads in Spanish: uploading, the camera, the patterns by their colour and

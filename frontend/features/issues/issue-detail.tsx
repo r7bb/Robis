@@ -16,7 +16,7 @@ import { issueCommands } from '../../lib/page-commands.ts';
 import { may } from '../../lib/permissions.ts';
 import { forgetVisit } from '../../lib/recent-issues.ts';
 import { remembered } from '../../lib/remembered.ts';
-import { STATUS_NAMES } from '../../lib/status-names.ts';
+import { statusLabel } from '../../lib/status-names.ts';
 import { useBoxSize } from '../../lib/use-box-size.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useCommands } from '../command/command-provider.tsx';
@@ -643,12 +643,14 @@ function useIssuePageCommands(
   const askAbout = useAskSaphaAbout(workspaceId);
   const askThis = askAbout && data ? () => askAbout(data.key) : undefined;
   const duplicate = useDuplicateIssue(workspaceId, issueId);
+  const { locale } = useT();
   useCommands(
     data
       ? issueCommands({
           issueKey: data.key,
           status: data.status,
-          statusLabel: (status) => STATUS_NAMES[status],
+          statusLabel: (status) => statusLabel(status, locale),
+          locale,
           setStatus,
           askSapha: askThis,
           copyLink: () => void copyIssueLink(workspaceId, issueId),

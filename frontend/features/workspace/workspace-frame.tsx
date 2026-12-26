@@ -15,7 +15,6 @@ import { remembered as keptRead } from '../../lib/remembered.ts';
 import { rememberTheme, useApplyTheme, useLastTheme } from '../../lib/theme.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
-import { pageShortcutsFor } from '../calendar/calendar-keys.ts';
 import { QuickCapture } from '../capture/quick-capture.tsx';
 import { useChannels } from '../chat/use-chat.ts';
 import { IssuePeek } from '../issues/issue-peek.tsx';
@@ -328,7 +327,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                     <IssuePeek />
                   </div>
                   <QuickCapture workspaceId={workspaceId} role={role} />
-                  <WorkspaceShortcuts role={role} page={pageShortcutsFor(pathname)} />
+                  <WorkspaceShortcuts role={role} pathname={pathname} />
 
                   {sheetChat && !focus.on ? (
                     <div data-print-hide="" className="contents">

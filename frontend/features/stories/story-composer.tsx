@@ -4,6 +4,7 @@ import { contracts, STORY_TEXT_MAX_LENGTH, STORY_TONES } from '@robis/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
@@ -11,7 +12,7 @@ import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import { uploadable } from '../issues/attachments.tsx';
 import { type EditorState, PhotoEditor } from '../photo-editor/photo-editor.tsx';
 import { CameraCapture } from '../welcome/camera-capture.tsx';
-import { type StoryTone, storiesKey, TONE_BACKGROUNDS, TONE_NAMES } from './story-model.ts';
+import { type StoryTone, storiesKey, TONE_BACKGROUNDS, toneName } from './story-model.ts';
 
 /**
  * Post a story (B2): a photo (chosen, taken with the camera, or pasted) or
@@ -32,6 +33,7 @@ export function StoryComposer({
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [mode, setMode] = useState<Mode>('photo');
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
@@ -64,7 +66,7 @@ export function StoryComposer({
     else if (await waiting()) {
       setStatus({
         kind: 'note',
-        text: 'Saved on this device. It posts on its own when you are back online.',
+        text: t('story.savedOffline'),
       });
     } else onClose();
   }
@@ -82,7 +84,7 @@ export function StoryComposer({
     } catch (cause) {
       setStatus({
         kind: 'error',
-        text: cause instanceof ApiError ? cause.message : 'That did not post. Try again.',
+        text: cause instanceof ApiError ? cause.message : t('story.postFailed'),
       });
     } finally {
       setBusy(false);
@@ -97,14 +99,14 @@ export function StoryComposer({
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
         <h2 id={titleId} className="text-sm font-semibold">
-          New story
+          {t('story.new')}
         </h2>
         <button
           type="button"
           onClick={leave}
           className="rounded px-1.5 py-0.5 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          Close
+          {t('story.closeButton')}
         </button>
       </div>
 
@@ -126,7 +128,7 @@ export function StoryComposer({
                 mode === kind ? 'text-content' : 'text-muted hover:text-content'
               }`}
             >
-              {kind === 'photo' ? 'Photo' : 'Words'}
+              {t(kind === 'photo' ? 'story.photo' : 'story.words')}
             </button>
           ))}
         </div>
@@ -147,9 +149,7 @@ export function StoryComposer({
             </p>
           ) : null}
         </div>
-        <p className="mt-4 text-xs text-faint">
-          Seen by this workspace for 24 hours, then gone. Photos are stored without their location.
-        </p>
+        <p className="mt-4 text-xs text-faint">{t('story.seenFor')}</p>
       </div>
     </dialog>
   );
@@ -158,6 +158,7 @@ export function StoryComposer({
 /** Choose, take or paste a photo; see it as it will show; post it. */
 function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => void }) {
   const coarse = useCoarsePointer();
+  const { t } = useT();
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   // The photo as chosen, kept so editing again starts from it, and as edited.
@@ -218,7 +219,7 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
         aspect={9 / 16}
         output={{ width: 1080, height: 1920 }}
         withText
-        doneLabel="Use this"
+        doneLabel={t('story.useThis')}
         onDone={(edited, state) => {
           setImage(edited);
           setEditing(false);
@@ -238,21 +239,21 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
         // biome-ignore lint/performance/noImgElement: a local object URL, never fetched
         <img
           src={preview}
-          alt="Your story, as it will show"
+          alt={t('story.preview')}
           width={270}
           height={480}
           className="mx-auto aspect-[9/16] h-[min(52dvh,26rem)] rounded-2xl bg-black object-contain"
         />
       ) : (
         <div className="grid aspect-[9/16] h-[min(40dvh,20rem)] mx-auto place-items-center rounded-2xl border border-dashed border-line px-6 text-center text-sm text-muted">
-          Choose a photo, take one, or paste a screenshot here.
+          {t('story.photoEmpty')}
         </div>
       )}
 
       <input
         ref={fileInput}
         type="file"
-        aria-label="Choose pictures"
+        aria-label={t('story.choosePictures')}
         accept="image/*"
         className="sr-only"
         tabIndex={-1}
@@ -261,7 +262,7 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
       <input
         ref={cameraInput}
         type="file"
-        aria-label="Take a photo"
+        aria-label={t('story.takePhoto')}
         accept="image/*"
         capture="environment"
         className="sr-only"
@@ -276,7 +277,7 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
           disabled={busy}
           onClick={() => fileInput.current?.click()}
         >
-          Choose a photo
+          {t('story.choosePhoto')}
         </button>
         <button
           type="button"
@@ -284,11 +285,11 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
           disabled={busy}
           onClick={() => (coarse ? cameraInput.current?.click() : setCamera((on) => !on))}
         >
-          {camera ? 'Put the camera away' : 'Take one'}
+          {t(camera ? 'story.cameraAway' : 'story.takeOne')}
         </button>
         {original && !camera ? (
           <button type="button" className={quiet} disabled={busy} onClick={() => setEditing(true)}>
-            Edit
+            {t('story.edit')}
           </button>
         ) : null}
         <span className="flex-1" />
@@ -298,7 +299,7 @@ function PhotoStep({ busy, onPost }: { busy: boolean; onPost: (image: Blob) => v
           onClick={() => image && onPost(image)}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
-          {busy ? 'Posting…' : 'Post'}
+          {t(busy ? 'story.posting' : 'story.post')}
         </button>
       </div>
     </div>
@@ -313,6 +314,7 @@ function TextStep({
   busy: boolean;
   onPost: (body: string, tone: StoryTone) => void;
 }) {
+  const { t, locale } = useT();
   const [body, setBody] = useState('');
   const [tone, setTone] = useState<StoryTone>('dusk');
   const fieldId = useId();
@@ -321,7 +323,7 @@ function TextStep({
   return (
     <div>
       <label htmlFor={fieldId} className="sr-only">
-        What is happening
+        {t('story.happening')}
       </label>
       <div
         className="grid aspect-[9/16] h-[min(40dvh,20rem)] mx-auto place-items-center rounded-2xl px-5"
@@ -335,13 +337,13 @@ function TextStep({
           rows={5}
           name="story"
           autoComplete="off"
-          placeholder="What is happening…"
+          placeholder={t('story.happeningPlaceholder')}
           className="w-full resize-none bg-transparent text-center text-xl font-semibold leading-snug text-white placeholder:text-white/60 focus:outline-none"
         />
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         <fieldset className="flex gap-2">
-          <legend className="sr-only">Colour</legend>
+          <legend className="sr-only">{t('story.colour')}</legend>
           {STORY_TONES.map((name) => (
             <label key={name} className="relative cursor-pointer">
               <input
@@ -352,7 +354,7 @@ function TextStep({
                 onChange={() => setTone(name)}
                 className="peer sr-only"
               />
-              <span className="sr-only">{TONE_NAMES[name]}</span>
+              <span className="sr-only">{toneName(name, locale)}</span>
               <span
                 aria-hidden="true"
                 style={{ backgroundImage: TONE_BACKGROUNDS[name] }}
@@ -374,7 +376,7 @@ function TextStep({
           onClick={() => onPost(words, tone)}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         >
-          {busy ? 'Posting…' : 'Post'}
+          {t(busy ? 'story.posting' : 'story.post')}
         </button>
       </div>
     </div>

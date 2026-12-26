@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueLabelCommands } from '../../lib/page-commands.ts';
 import { useCommands } from '../command/command-provider.tsx';
 
@@ -17,6 +18,7 @@ export function useIssueLabelCommands(
   issue: { key: string; labelIds: readonly string[] } | undefined,
 ) {
   const queryClient = useQueryClient();
+  const { locale } = useT();
   const labels = useQuery({
     queryKey: ['labels', workspaceId],
     queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
@@ -36,6 +38,7 @@ export function useIssueLabelCommands(
           labels: labels.data?.labels ?? [],
           current: issue.labelIds,
           setLabels: (labelIds) => set.mutate(labelIds),
+          locale,
         })
       : [],
   );

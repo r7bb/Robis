@@ -15,9 +15,11 @@ import {
   allowedCommands,
   arrangeCommands,
   type Command,
+  groupName,
   rankCommands,
   yieldAsk,
 } from '../../lib/commands.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOpenSapha } from '../sapha/panel/sapha-panel-provider.tsx';
 import { SaphaAnswer } from '../sapha/sapha-answer.tsx';
@@ -51,6 +53,7 @@ export function CommandPalette({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { t, plural } = useT();
   // Dismissed (Escape), it settles back up first; a chosen command closes
   // it at once, so whatever the command does is not kept waiting.
   const dismiss = useLeaving(dialogRef, onClose);
@@ -160,7 +163,7 @@ export function CommandPalette({
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Command palette"
+      aria-label={t('palette.label')}
       // Escape with focus off the field (it rarely is).
       onCancel={(event) => {
         event.preventDefault();
@@ -191,7 +194,7 @@ export function CommandPalette({
           aria-describedby={peek.hintId}
           aria-autocomplete="list"
           aria-activedescendant={items.length > 0 ? optionId(current) : undefined}
-          aria-label={parent ? parent.title : 'Search or run a command'}
+          aria-label={parent ? parent.title : t('palette.field')}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -200,9 +203,7 @@ export function CommandPalette({
           onKeyDown={onKeyDown}
           autoComplete="off"
           spellCheck={false}
-          placeholder={
-            parent ? 'Choose…' : 'Search, run a command, or ask Sapha: move REL-4 to done…'
-          }
+          placeholder={parent ? t('palette.choose') : t('palette.placeholder')}
           className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-[15px] text-content outline-none placeholder:text-faint"
         />
       </div>
@@ -244,12 +245,12 @@ export function CommandPalette({
 
       {/* Read as the field's description, so a screen reader knows the look is there; hidden from view and from browsing. */}
       <p id={peek.hintFor} hidden>
-        Right arrow looks at a highlighted issue, document or person; left arrow goes back.
+        {t('palette.lookHint')}
       </p>
 
       {/* Always mounted, so a change of count is announced. */}
       <p className="sr-only" aria-live="polite">
-        {searching ? 'Searching' : `${items.length} ${items.length === 1 ? 'result' : 'results'}`}
+        {searching ? t('palette.searching') : plural('palette.results', items.length)}
       </p>
 
       <PaletteKeys
@@ -280,26 +281,28 @@ function PaletteKeys({
   /** Whether Right arrow has something to look at. */
   offerLook: boolean;
 }) {
+  const { t } = useT();
   return (
     <footer
       className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-faint ${searching ? '' : '[@media(pointer:coarse)]:hidden'}`}
     >
       <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
         <Kbd>↑</Kbd>
-        <Kbd>↓</Kbd> to move
+        <Kbd>↓</Kbd> {t('palette.toMove')}
       </span>
       <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
-        <Kbd>↵</Kbd> to choose
+        <Kbd>↵</Kbd> {t('palette.toChoose')}
       </span>
       <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
-        <Kbd>Esc</Kbd> {looking ? 'to close the look' : nested ? 'to go back' : 'to close'}
+        <Kbd>Esc</Kbd>{' '}
+        {t(looking ? 'palette.toCloseLook' : nested ? 'palette.toGoBack' : 'palette.toClose')}
       </span>
       {offerLook ? (
         <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
-          <Kbd>→</Kbd> to look
+          <Kbd>→</Kbd> {t('palette.toLook')}
         </span>
       ) : null}
-      {searching && found && <span className="ml-auto">Searching…</span>}
+      {searching && found && <span className="ml-auto">{t('palette.searchingNow')}</span>}
     </footer>
   );
 }
@@ -408,6 +411,7 @@ function PaletteList({
   searching: boolean;
   query: string;
 }) {
+  const { t, locale } = useT();
   let index = -1;
   const none = sections.length === 0;
   return (
@@ -416,14 +420,19 @@ function PaletteList({
         ref={listRef}
         id={listId}
         role="listbox"
-        aria-label="Commands"
+        aria-label={t('palette.commands')}
         className="max-h-[min(24rem,58vh)] overflow-y-auto overscroll-contain p-2"
       >
         {sections.map((section) => (
           // biome-ignore lint/a11y/useSemanticElements: options in a listbox are grouped by role="group"; a fieldset groups form controls.
-          <div key={section.group} role="group" aria-label={section.group} className="pb-1">
+          <div
+            key={section.group}
+            role="group"
+            aria-label={groupName(section.group, locale)}
+            className="pb-1"
+          >
             <p aria-hidden="true" className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-faint">
-              {section.group}
+              {groupName(section.group, locale)}
             </p>
             {section.commands.map((command) => {
               index += 1;
@@ -446,7 +455,7 @@ function PaletteList({
       {/* Outside the listbox, which holds options and nothing else. */}
       {none ? (
         <p className="px-2.5 pb-8 pt-6 text-center text-sm text-faint">
-          {searching ? 'Searching…' : `Nothing matches “${query.trim()}”.`}
+          {searching ? t('palette.searchingNow') : t('palette.nothing', { query: query.trim() })}
         </p>
       ) : null}
     </>

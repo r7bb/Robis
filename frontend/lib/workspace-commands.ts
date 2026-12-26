@@ -1,7 +1,10 @@
 import type { SEARCH_KINDS } from '@robis/shared';
 import { reviewYear } from '../features/year-review/year-review-model.ts';
-import { ACCOUNT_SECTIONS, SANDBOX_ACCOUNT_SECTIONS } from './account-sections.ts';
-import type { Command } from './commands.ts';
+import { ACCOUNT_SECTIONS, SANDBOX_ACCOUNT_SECTIONS, sectionTitleKey } from './account-sections.ts';
+import { type Command, titled } from './commands.ts';
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate } from './i18n/translate.ts';
 import { boardHref, channelHref, directWithHref, personHref } from './links.ts';
 import type { RecentIssue } from './recent-issues.ts';
 import { hitHref, searchHref } from './search-links.ts';
@@ -53,69 +56,83 @@ export type WorkspaceSources = {
   /** A meeting under way or about to start that has a link (next-meeting.ts); none when null. */
   join?: { title: string; when: string; run: () => void } | null;
   go: (href: string) => void;
+  /** The reader's language for every title; English when left out. */
+  locale?: Locale;
 };
 
 /** The places in a workspace, by name, with the words people use for them. */
-const PAGES = [
-  { path: 'feed', title: 'Feed', keywords: ['posts', 'stories', 'home'] },
-  { path: 'chat', title: 'Chat', keywords: ['rooms', 'channels', 'messages', 'talk'] },
-  { path: 'insights', title: 'Insights', keywords: ['flow', 'health', 'charts', 'stats'] },
+const PAGES: readonly { path: string; title: MessageKey; keywords: readonly string[] }[] = [
+  { path: 'feed', title: 'nav.feed', keywords: ['posts', 'stories', 'home'] },
+  { path: 'chat', title: 'nav.chat', keywords: ['rooms', 'channels', 'messages', 'talk'] },
+  { path: 'insights', title: 'nav.insights', keywords: ['flow', 'health', 'charts', 'stats'] },
   {
     path: 'initiatives',
-    title: 'Initiatives',
+    title: 'nav.initiatives',
     keywords: ['goals', 'objectives', 'roadmap', 'progress'],
   },
-  { path: 'calendar', title: 'Calendar', keywords: ['dates', 'due', 'schedule'] },
-  { path: 'meetings', title: 'Meetings', keywords: ['call', 'agenda'] },
-  { path: 'releases', title: 'Releases', keywords: ['ship', 'changelog', 'version'] },
-  { path: 'spaces', title: 'Spaces', keywords: ['threads', 'discussion', 'forum'] },
-  { path: 'people', title: 'People', keywords: ['team', 'members', 'directory'] },
-  { path: 'activity', title: 'Activity', keywords: ['history', 'log', 'trail'] },
-  { path: 'saved', title: 'Saved messages', keywords: ['bookmarks', 'kept', 'later'] },
-  { path: 'automations', title: 'Automations', keywords: ['rules', 'when', 'auto', 'triggers'] },
-  { path: 'labels', title: 'Labels', keywords: ['tags', 'categories', 'describe'] },
-] as const;
+  { path: 'calendar', title: 'nav.calendar', keywords: ['dates', 'due', 'schedule'] },
+  { path: 'meetings', title: 'nav.meetings', keywords: ['call', 'agenda'] },
+  { path: 'releases', title: 'nav.releases', keywords: ['ship', 'changelog', 'version'] },
+  { path: 'spaces', title: 'nav.spaces', keywords: ['threads', 'discussion', 'forum'] },
+  { path: 'people', title: 'nav.people', keywords: ['team', 'members', 'directory'] },
+  { path: 'activity', title: 'nav.activity', keywords: ['history', 'log', 'trail'] },
+  { path: 'saved', title: 'palette.page.saved', keywords: ['bookmarks', 'kept', 'later'] },
+  {
+    path: 'automations',
+    title: 'nav.automations',
+    keywords: ['rules', 'when', 'auto', 'triggers'],
+  },
+  { path: 'labels', title: 'palette.page.labels', keywords: ['tags', 'categories', 'describe'] },
+];
 
 /** Offered only where the workspace has direct messages on. */
 const DIRECT_PAGE = {
   path: 'direct',
-  title: 'Direct messages',
+  title: 'nav.direct',
   keywords: ['dm', 'private', 'message', 'conversation'],
 } as const;
 
+/** What the palette offers a section as where its own name would not be found (account-sections.ts). */
+const ACCOUNT_COMMANDS: Readonly<Record<string, MessageKey>> = {
+  status: 'palette.account.status',
+  'quiet-hours': 'palette.account.quiet-hours',
+  copy: 'palette.account.copy',
+};
+
 /** Where to go: the workspace's pages, your own profile and year, and the status page. */
-function pageCommands(s: WorkspaceSources): Command[] {
+function pageCommands(s: WorkspaceSources, locale: Locale): Command[] {
   const pages = s.directMessages ? [...PAGES, DIRECT_PAGE] : PAGES;
   const places = pages.map<Command>((page) => ({
     id: `page:${page.path}`,
-    title: page.title,
+    ...titled(locale, page.title, undefined, [...page.keywords, 'go to']),
     group: 'Pages',
-    keywords: [...page.keywords, 'go to'],
     run: () => s.go(`/workspaces/${s.workspaceId}/${page.path}`),
   }));
   const mine: Command[] = s.meId
     ? [
         {
           id: 'page:profile',
-          title: 'Your profile',
+          ...titled(locale, 'keys.profile', undefined, ['me', 'account', 'edit profile']),
           group: 'Pages',
-          keywords: ['me', 'account', 'edit profile'],
           run: () => s.go(personHref(s.workspaceId, s.meId as string)),
         },
         {
           id: 'page:year',
-          title: 'Your year in review',
+          ...titled(locale, 'palette.year', undefined, [
+            'wrapped',
+            'recap',
+            'annual',
+            String(reviewYear(new Date())),
+          ]),
           group: 'Pages',
-          keywords: ['wrapped', 'recap', 'annual', String(reviewYear(new Date()))],
           run: () => s.go(`${personHref(s.workspaceId, s.meId as string)}#year`),
         },
       ]
     : [];
   const status: Command = {
     id: 'page:status',
-    title: 'Status page',
+    ...titled(locale, 'palette.statusPage', undefined, ['uptime', 'down', 'outage', 'working']),
     group: 'Pages',
-    keywords: ['uptime', 'down', 'outage', 'working'],
     hint: 'robis.me/status',
     run: () => s.go('/status'),
   };
@@ -124,10 +141,13 @@ function pageCommands(s: WorkspaceSources): Command[] {
   const account = (s.sandbox ? SANDBOX_ACCOUNT_SECTIONS : ACCOUNT_SECTIONS).map<Command>(
     (section) => ({
       id: `account:${section.id}`,
-      title: section.command ?? section.title,
+      ...titled(locale, ACCOUNT_COMMANDS[section.id] ?? sectionTitleKey(section.id), undefined, [
+        ...section.keywords,
+        'account',
+        'settings',
+      ]),
       group: 'Pages',
-      keywords: [...section.keywords, 'account', 'settings'],
-      hint: 'Account',
+      hint: translate(locale, 'account.title'),
       run: () => s.go(`/account#${section.id}`),
     }),
   );
@@ -137,17 +157,16 @@ function pageCommands(s: WorkspaceSources): Command[] {
 /** How many search results of each kind the palette lists. */
 export const HITS_PER_KIND = 5;
 
-function newIssueCommand(s: WorkspaceSources, open: readonly Project[]): Command[] {
+function newIssueCommand(s: WorkspaceSources, open: readonly Project[], locale: Locale): Command[] {
   if (s.pageFilesIssues || open.length === 0) return [];
   const { capture } = s;
   if (capture) {
     return [
       {
         id: 'new-issue',
-        title: 'New issue',
+        ...titled(locale, 'palette.newIssue', undefined, ['create', 'add', 'capture', 'file']),
         group: 'Actions',
         action: 'newIssue',
-        keywords: ['create', 'add', 'capture', 'file'],
         hint: 'C',
         run: () => capture(s.currentProjectId),
       },
@@ -160,7 +179,7 @@ function newIssueCommand(s: WorkspaceSources, open: readonly Project[]): Command
     return [
       {
         id: 'new-issue',
-        title: `New issue in ${only.name}`,
+        ...titled(locale, 'palette.newIssueIn', { name: only.name }),
         group: 'Actions',
         action: 'newIssue',
         run: file(only),
@@ -170,16 +189,15 @@ function newIssueCommand(s: WorkspaceSources, open: readonly Project[]): Command
   return [
     {
       id: 'new-issue',
-      title: 'New issue in…',
+      ...titled(locale, 'palette.newIssueInPick'),
       group: 'Actions',
       action: 'newIssue',
       flatten: true,
       children: open.map((project) => ({
         id: `new-issue:${project.id}`,
-        title: `New issue in ${project.name}`,
+        ...titled(locale, 'palette.newIssueIn', { name: project.name }, [project.key]),
         group: 'Actions',
         action: 'newIssue',
-        keywords: [project.key],
         run: file(project),
       })),
     },
@@ -190,14 +208,19 @@ function newIssueCommand(s: WorkspaceSources, open: readonly Project[]): Command
  * A person leads to the issues assigned to them: on the board on screen, or
  * the only board, or else a choice of boards.
  */
-function personCommand(s: WorkspaceSources, open: readonly Project[], person: Person): Command {
+function personCommand(
+  s: WorkspaceSources,
+  open: readonly Project[],
+  person: Person,
+  locale: Locale,
+): Command {
   const theirs = (project: Project) => () =>
     s.go(boardHref(s.workspaceId, project.id, { filter: { assigneeId: person.userId } }));
   const base = {
     id: `person:${person.userId}`,
     title: person.name,
     group: 'People' as const,
-    hint: person.kind === 'agent' ? 'Agent' : undefined,
+    hint: person.kind === 'agent' ? translate(locale, 'palette.agent') : undefined,
     keywords: ['assigned', 'issues'],
     peek: { kind: 'person' as const, id: person.userId },
   };
@@ -208,7 +231,7 @@ function personCommand(s: WorkspaceSources, open: readonly Project[], person: Pe
     ...base,
     children: open.map((project) => ({
       id: `person:${person.userId}:${project.id}`,
-      title: `${person.name}’s issues on ${project.name}`,
+      ...titled(locale, 'palette.theirIssues', { name: person.name, board: project.name }),
       group: 'Boards',
       run: theirs(project),
     })),
@@ -219,16 +242,20 @@ function personCommand(s: WorkspaceSources, open: readonly Project[], person: Pe
  * Message someone: New message with them picked, where direct messages are
  * on. Not yourself or an agent; hidden from a guest, who answers only.
  */
-function messageCommands(s: WorkspaceSources): Command[] {
+function messageCommands(s: WorkspaceSources, locale: Locale): Command[] {
   if (!s.directMessages) return [];
   return s.people
     .filter((person) => person.kind === 'human' && person.userId !== s.meId)
     .map((person) => ({
       id: `message:${person.userId}`,
-      title: `Message ${person.name}`,
+      ...titled(locale, 'palette.message', { name: person.name }, [
+        'dm',
+        'direct',
+        'chat',
+        'write to',
+      ]),
       group: 'People',
       action: 'startDirect',
-      keywords: ['dm', 'direct', 'chat', 'write to'],
       run: () => s.go(directWithHref(s.workspaceId, person.userId)),
     }));
 }
@@ -251,6 +278,7 @@ function hitCommands(s: WorkspaceSources): Command[] {
 
 /** Every command not tied to one page. Search results are listed as found. */
 export function workspaceCommands(s: WorkspaceSources): { local: Command[]; found: Command[] } {
+  const locale = s.locale ?? 'en';
   const open = s.projects.filter((project) => !project.archived);
   const local: Command[] = [
     // The palette's Join, as Notion Calendar has one for the next meeting.
@@ -258,9 +286,13 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
       ? [
           {
             id: 'join-meeting',
-            title: `Join ${s.join.title}`,
+            ...titled(locale, 'palette.join', { title: s.join.title }, [
+              'meeting',
+              'call',
+              'video',
+              'join',
+            ]),
             group: 'Now' as const,
-            keywords: ['meeting', 'call', 'video', 'join'],
             hint: s.join.when,
             run: s.join.run,
           },
@@ -274,15 +306,14 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
       peek: { kind: 'issue', id: issue.id },
       run: () => s.go(`/workspaces/${s.workspaceId}/issues/${issue.id}`),
     })),
-    ...newIssueCommand(s, open),
+    ...newIssueCommand(s, open, locale),
     ...(s.help
       ? [
           {
             id: 'shortcuts',
-            title: 'Keyboard shortcuts',
-            group: 'Actions' as const,
             // Not "keys": a board called Keys would find this before itself.
-            keywords: ['help', 'hotkey', 'cheat sheet'],
+            ...titled(locale, 'keys.title', undefined, ['help', 'hotkey', 'cheat sheet']),
+            group: 'Actions' as const,
             hint: '?',
             run: s.help,
           },
@@ -290,10 +321,9 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
       : []),
     ...open.map<Command>((project) => ({
       id: `board:${project.id}`,
-      title: `${project.name} board`,
+      ...titled(locale, 'palette.board', { name: project.name }, [project.key, 'go to']),
       group: 'Boards',
       action: 'openBoard',
-      keywords: [project.key, 'go to'],
       hint: project.key,
       run: () => s.go(boardHref(s.workspaceId, project.id)),
     })),
@@ -305,16 +335,16 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
       run: () => s.go(channelHref(s.workspaceId, channel.id)),
     })),
     // With no board there is nowhere to show a person's issues.
-    ...(open.length > 0 ? s.people.map((person) => personCommand(s, open, person)) : []),
-    ...messageCommands(s),
-    ...pageCommands(s),
+    ...(open.length > 0 ? s.people.map((person) => personCommand(s, open, person, locale)) : []),
+    ...messageCommands(s, locale),
+    ...pageCommands(s, locale),
   ];
   const found = s.query.trim()
     ? [
         ...hitCommands(s),
         {
           id: 'search-all',
-          title: `All results for “${s.query.trim()}”`,
+          title: translate(locale, 'palette.allResults', { query: s.query.trim() }),
           group: 'Search' as const,
           run: () => s.go(searchHref(s.workspaceId, s.query)),
         },

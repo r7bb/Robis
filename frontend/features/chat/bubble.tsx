@@ -239,12 +239,13 @@ export function AuthorLine({
   status: UserStatus | null;
   facts: PersonFacts;
 }) {
+  const { locale } = useT();
   return (
     <p className="flex items-baseline gap-1.5">
       <Link
         href={personHref(workspaceId, author.authorId)}
         // What they do, their bio and their local time on a hover, so a late message is seen as one.
-        title={personTitle(author.authorName, facts, new Date())}
+        title={personTitle(author.authorName, facts, new Date(), locale)}
         className={`rounded text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${memberNameClass(author.authorId, avatar)}`}
       >
         {author.authorName}

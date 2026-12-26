@@ -1,3 +1,4 @@
+import type { Locale } from './i18n/locales.ts';
 import { localTimeLine } from './local-time.ts';
 import type { PersonFacts } from './person-title.ts';
 
@@ -116,13 +117,18 @@ export type PersonPeek = {
 };
 
 /** What the pane says about a person, from their profile here. */
-export function personPeek(name: string, facts: PersonFacts, now: Date): PersonPeek {
+export function personPeek(
+  name: string,
+  facts: PersonFacts,
+  now: Date,
+  locale: Locale = 'en',
+): PersonPeek {
   const bio = facts.bio?.trim();
   const title = [facts.title?.trim(), facts.pronouns?.trim()].filter(Boolean).join(' · ');
   return {
     name,
     title: title || null,
     bio: bio || null,
-    localTime: facts.zone ? localTimeLine(facts.zone, now) : null,
+    localTime: facts.zone ? localTimeLine(facts.zone, now, undefined, locale) : null,
   };
 }

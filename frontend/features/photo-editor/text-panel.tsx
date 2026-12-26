@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import {
   changed,
   OVERLAY_COLOURS,
@@ -30,6 +31,7 @@ export function TextPanel({
 }) {
   const [draft, setDraft] = useState('');
   const sizeId = useId();
+  const { t } = useT();
   const chosen = overlays.find((overlay) => overlay.id === picked) ?? null;
 
   function add(overlay: Overlay) {
@@ -55,22 +57,22 @@ export function TextPanel({
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           maxLength={OVERLAY_TEXT_MAX}
-          placeholder="Write on the photo…"
-          aria-label="Words to put on the photo"
+          placeholder={t('photo.writePlaceholder')}
+          aria-label={t('photo.writeLabel')}
           className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-content placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         />
         <button type="submit" disabled={!draft.trim()} className={chip}>
-          Add
+          {t('photo.add')}
         </button>
       </form>
 
       <fieldset className="flex flex-wrap gap-1">
-        <legend className="sr-only">Stickers</legend>
+        <legend className="sr-only">{t('photo.stickers')}</legend>
         {STICKERS.map((mark) => (
           <button
             key={mark}
             type="button"
-            aria-label={`Add the sticker ${mark}`}
+            aria-label={t('photo.addSticker', { mark })}
             onClick={() => add(stickerOverlay(mark))}
             className="grid h-8 w-8 place-items-center rounded-lg text-lg transition-[background-color,transform] hover:bg-surface active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
@@ -87,7 +89,7 @@ export function TextPanel({
                 <button
                   key={colour}
                   type="button"
-                  aria-label={`Colour ${colour}`}
+                  aria-label={t('photo.colour', { colour })}
                   aria-pressed={chosen.colour === colour}
                   onClick={() => onChange(changed(overlays, chosen.id, { colour }))}
                   style={{ backgroundColor: colour }}
@@ -103,13 +105,13 @@ export function TextPanel({
                 onClick={() => onChange(changed(overlays, chosen.id, { boxed: !chosen.boxed }))}
                 className={chip}
               >
-                Box
+                {t('photo.box')}
               </button>
             </div>
           ) : null}
           <div className="flex items-center gap-3">
             <label htmlFor={sizeId} className="text-xs text-muted">
-              Size
+              {t('photo.size')}
             </label>
             <input
               id={sizeId}
@@ -131,12 +133,12 @@ export function TextPanel({
               }}
               className={chip}
             >
-              Take off
+              {t('photo.takeOff')}
             </button>
           </div>
         </div>
       ) : overlays.length > 0 ? (
-        <p className="text-[11px] text-faint">Tap one on the photo to change it, or drag it.</p>
+        <p className="text-[11px] text-faint">{t('photo.tapToChange')}</p>
       ) : null}
     </div>
   );

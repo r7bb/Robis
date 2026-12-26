@@ -368,7 +368,7 @@ function PictureCard({
   picture: Extract<FeedItem, { kind: 'picture' }>['picture'];
   people: ReadonlyMap<string, Member>;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const author = people.get(picture.authorId);
   const name = author?.name ?? t('post.someone');
   return (
@@ -381,7 +381,7 @@ function PictureCard({
         <p className="min-w-0 flex-1 text-sm leading-tight text-muted">
           <span
             className="font-medium text-content"
-            title={personTitle(name, factsOf(author), new Date())}
+            title={personTitle(name, factsOf(author), new Date(), locale)}
           >
             {name}
           </span>{' '}

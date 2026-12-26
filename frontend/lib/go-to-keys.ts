@@ -4,6 +4,10 @@
  * so a lone G typed by mistake does nothing for long. No React here.
  */
 
+import type { Locale } from './i18n/locales.ts';
+import type { MessageKey } from './i18n/messages/en.ts';
+import { translate } from './i18n/translate.ts';
+
 /** The path that stands for your own profile, filled in with who you are. */
 const YOUR_PROFILE = 'people/@me';
 
@@ -32,6 +36,29 @@ export const GO_TO: readonly GoTo[] = [
   { key: 'd', name: 'Direct messages', path: 'direct' },
   { key: 'y', name: 'Your profile', path: YOUR_PROFILE },
 ];
+
+/** Each page as the sidebar names it; Home and your profile, which it does not list, by their own. */
+const PAGE_NAMES: Readonly<Record<string, MessageKey>> = {
+  '': 'keys.home',
+  feed: 'nav.feed',
+  spaces: 'nav.spaces',
+  meetings: 'nav.meetings',
+  calendar: 'nav.calendar',
+  activity: 'nav.activity',
+  saved: 'nav.saved',
+  insights: 'nav.insights',
+  releases: 'nav.releases',
+  automations: 'nav.automations',
+  people: 'nav.people',
+  direct: 'nav.direct',
+  [YOUR_PROFILE]: 'keys.profile',
+};
+
+/** A page's name in the reader's language, or as the table has it for one not listed here. */
+export function goToName(target: GoTo, locale: Locale = 'en'): string {
+  const key = PAGE_NAMES[target.path];
+  return key ? translate(locale, key) : target.name;
+}
 
 /** How long after G the second key still counts. */
 export const GO_TO_WINDOW_MS = 1_500;

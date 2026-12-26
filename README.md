@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The palette, shortcuts, notifications and stories speak Spanish.** With
+  Spanish chosen under Account, the command palette, the keyboard shortcuts,
+  the card over a name, stories and the photo editor now read in Spanish.
 - **Choosing a picture speaks Spanish.** With Spanish chosen, picking your
   profile picture on the account page and in the welcome step reads in
   Spanish: uploading, the camera, the patterns by their colour and editing
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
 - **Automations, Releases and Spaces speak Spanish.** With Spanish chosen
   under Account, the Automations page, the Releases page and every space and
   thread now read in Spanish.
-- **Spanish counts agree with one or many.** In Spanish, a count of one now
-  reads in the singular: “1 vencida”, “1 seleccionada”, “Queda 1”, not the
-  plural. A few English lines read better at one too.
 
 <!-- latest:end -->
 

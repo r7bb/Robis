@@ -1,4 +1,5 @@
-import type { Command } from './commands.ts';
+import { type Command, titled } from './commands.ts';
+import type { Locale } from './i18n/locales.ts';
 
 /** Focus mode's key and palette entry, apart from the hook so they test without React. */
 
@@ -14,12 +15,17 @@ export function isFocusKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaK
 }
 
 /** The palette's entry for it, worded for the way it will go. */
-export function focusCommand(on: boolean, toggle: () => void): Command {
+export function focusCommand(on: boolean, toggle: () => void, locale: Locale = 'en'): Command {
   return {
     id: 'focus-mode',
-    title: on ? 'Leave focus mode' : 'Focus mode',
+    ...titled(locale, on ? 'palette.leaveFocus' : 'palette.focus', undefined, [
+      'focus',
+      'hide',
+      'sidebar',
+      'chat',
+      'zen',
+    ]),
     group: 'Actions',
-    keywords: ['focus', 'hide', 'sidebar', 'chat', 'zen'],
     hint: FOCUS_KEY,
     run: toggle,
   };

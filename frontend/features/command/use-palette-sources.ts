@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 import { joinableMeeting } from '../../lib/next-meeting.ts';
 import { recentIssues } from '../../lib/recent-issues.ts';
@@ -36,6 +37,7 @@ export function usePaletteSources(
   pageListsShortcuts = false,
 ): ReturnType<typeof workspaceCommands> & { searching: boolean } {
   const router = useRouter();
+  const { locale } = useT();
   const { projectId } = useParams<{ projectId?: string }>();
   const typed = useDebounced(query.trim(), SEARCH_DEBOUNCE_MS);
   // Read once each time the palette opens (it is drawn only while open), not per key.
@@ -75,7 +77,7 @@ export function usePaletteSources(
   // The same day's meetings as the top bar's Next up, so rarely a request.
   const now = useMinute();
   const today = useTodayMeetings(now);
-  const joinable = now && today.data ? joinableMeeting(today.data.meetings, now) : null;
+  const joinable = now && today.data ? joinableMeeting(today.data.meetings, now, locale) : null;
 
   const sources: WorkspaceSources = {
     workspaceId,
@@ -94,6 +96,7 @@ export function usePaletteSources(
     sandbox: Boolean(me.data?.user.sandboxUntil),
     directMessages: workspace.data?.workspace.directMessagesEnabled ?? false,
     go: (href) => router.push(href),
+    locale,
     capture: openCapture,
     ...(pageListsShortcuts ? {} : { help: openShortcuts }),
     recent,

@@ -131,16 +131,19 @@ export function pickerName(
 export function awayNotice(
   people: readonly { name: string; timeOff?: readonly string[] }[],
   today: string,
+  locale: Locale = 'en',
 ): string | null {
   const away = people.flatMap((person) => {
-    const line = awayLine(person.timeOff, today);
+    const line = awayLine(person.timeOff, today, locale);
     return line ? [{ name: person.name, line }] : [];
   });
   const [only] = away;
   if (!only) return null;
   const lower = (line: string) => `${line.charAt(0).toLowerCase()}${line.slice(1)}`;
-  if (away.length === 1) return `${only.name} is ${lower(only.line)}.`;
-  return `Away: ${away.map(({ name, line }) => `${name}, ${lower(line)}`).join('; ')}.`;
+  if (away.length === 1)
+    return translate(locale, 'away.noticeOne', { name: only.name, line: lower(only.line) });
+  const list = away.map(({ name, line }) => `${name}, ${lower(line)}`).join('; ');
+  return translate(locale, 'away.noticeMany', { list });
 }
 
 /** The hour pushes start again on the day back, on the device's clock, as "until morning". */

@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { popEnded, popOnPress } from '../../lib/press-pop.ts';
 import { highlightsKey, type Story, storiesKey } from './story-model.ts';
 
@@ -12,6 +13,7 @@ import { highlightsKey, type Story, storiesKey } from './story-model.ts';
  */
 export function KeepButton({ workspaceId, story }: { workspaceId: string; story: Story }) {
   const queryClient = useQueryClient();
+  const { t } = useT();
   const keep = useMutation({
     mutationFn: (on: boolean) =>
       call(contracts[on ? 'stories.highlight' : 'stories.unhighlight'], {
@@ -30,7 +32,7 @@ export function KeepButton({ workspaceId, story }: { workspaceId: string; story:
         type="button"
         aria-pressed={kept}
         disabled={keep.isPending}
-        title={kept ? 'On your profile past today' : 'Keep it on your profile past today'}
+        title={t(kept ? 'story.keptTitle' : 'story.keepTitle')}
         onClick={(event) => {
           if (!kept) popOnPress(event);
           keep.mutate(!kept);
@@ -40,14 +42,14 @@ export function KeepButton({ workspaceId, story }: { workspaceId: string; story:
           kept ? 'text-white' : 'text-white/85'
         }`}
       >
-        <span data-pop-target="">{kept ? 'Kept' : 'Keep'}</span>
+        <span data-pop-target="">{t(kept ? 'story.kept' : 'story.keep')}</span>
       </button>
       {keep.isError ? (
         <span
           role="alert"
           className="absolute right-0 top-full mt-1 w-56 rounded-md bg-black/70 px-2 py-1 text-xs text-white"
         >
-          {keep.error instanceof ApiError ? keep.error.message : 'That did not work. Try again.'}
+          {keep.error instanceof ApiError ? keep.error.message : t('story.failedTryAgain')}
         </span>
       ) : null}
     </span>

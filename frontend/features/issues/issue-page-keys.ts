@@ -1,5 +1,6 @@
 import type { IssuePriority } from '@robis/shared';
 import { priorityAfterP } from '../../lib/board-keys.ts';
+import { keyLines } from '../../lib/key-lines.ts';
 
 /**
  * Single keys on an issue's own page, as Linear and GitHub have them:
@@ -73,19 +74,22 @@ export function issueKeyAction(event: KeyLike): IssueKeyAction | null {
   }
 }
 
-/** The issue page's keys as the ? list shows them, from the same table as above. */
-export const ISSUE_PAGE_SHORTCUTS: readonly { does: string; keys: readonly string[] }[] = [
-  { does: 'Star or unstar it', keys: ['S'] },
-  { does: 'Watch it, or stop', keys: ['W'] },
-  { does: 'Give it to yourself, or take yourself off it', keys: ['I'] },
-  { does: 'Its priority: P, then 1 urgent, 2 high, 3 medium, 4 low, or 0 none', keys: ['P', '1'] },
-  { does: 'Its labels: pick them, Escape to close', keys: ['L'] },
-  { does: 'Copy its link', keys: ['Y'] },
-  { does: 'Copy its branch name', keys: ['Shift', 'Y'] },
-  { does: 'Comment, quoting any words you selected', keys: ['R'] },
-  { does: 'Edit its description', keys: ['E'] },
-  { does: 'Add an issue it waits on, or holds up', keys: ['B'] },
-];
+/** The issue page's keys as the ? list shows them, from the same table as above, in each language. */
+export const issuePageShortcuts = keyLines([
+  { word: 'keys.issue.star', keys: ['S'] },
+  { word: 'keys.issue.watch', keys: ['W'] },
+  { word: 'keys.does.assignMe', keys: ['I'] },
+  { word: 'keys.does.priority', keys: ['P', '1'] },
+  { word: 'keys.issue.labels', keys: ['L'] },
+  { word: 'keys.issue.copyLink', keys: ['Y'] },
+  { word: 'keys.issue.copyBranch', keys: ['Shift', 'Y'] },
+  { word: 'keys.issue.reply', keys: ['R'] },
+  { word: 'keys.issue.edit', keys: ['E'] },
+  { word: 'keys.issue.blockedBy', keys: ['B'] },
+]);
+
+/** The same in English. */
+export const ISSUE_PAGE_SHORTCUTS = issuePageShortcuts();
 
 /**
  * What a key does on an issue, given whether P was just pressed: a

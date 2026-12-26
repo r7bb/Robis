@@ -157,7 +157,7 @@ function useReplyActions(ctx: TreeContext) {
 }
 
 function ReplyHeader({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   if (node.deleted) return <p className="text-xs text-faint">{t('reply.takenDown')}</p>;
   const author = ctx.people.get(node.authorId);
   const name = author?.name ?? t('spaces.someone');
@@ -166,7 +166,7 @@ function ReplyHeader({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
       <Avatar name={name} seed={node.authorId} avatar={author?.avatar ?? null} size="sm" />
       <span
         className="font-medium text-content"
-        title={personTitle(name, factsOf(author), new Date())}
+        title={personTitle(name, factsOf(author), new Date(), locale)}
       >
         {name}
       </span>

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useStories } from './stories-context.tsx';
 
 /**
@@ -25,6 +26,7 @@ export function StoryRing({
   inline?: boolean;
 }) {
   const stories = useStories();
+  const { t } = useT();
   if (!stories?.enabled || !stories.grouped.has(userId)) return <>{children}</>;
   const unseen = stories.unseen(userId);
 
@@ -36,7 +38,7 @@ export function StoryRing({
         event.stopPropagation();
         stories.open(userId);
       }}
-      aria-label={`${label ?? `${name}'s story`}${unseen ? ', not seen yet' : ''}`}
+      aria-label={`${label ?? t('story.theirs', { name })}${unseen ? t('story.notSeen') : ''}`}
       className={`story-ring inline-flex h-fit shrink-0 self-start ${inline ? '-m-[3.5px]' : ''} rounded-full p-[2px] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
       data-unseen={unseen || undefined}
     >

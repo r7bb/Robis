@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { BASE_URL, call, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useWorkspaceRole } from '../workspace/page-frame.tsx';
 import { highlightsKey, type Story, TONE_BACKGROUNDS } from './story-model.ts';
@@ -19,6 +20,7 @@ const NO_SEEN: ReadonlySet<string> = new Set();
 export function HighlightsRow({ workspaceId, userId }: { workspaceId: string; userId: string }) {
   const { people } = usePeople(workspaceId);
   const me = useMyId();
+  const { t } = useT();
   const { role } = useWorkspaceRole();
   const [open, setOpen] = useState<string | null>(null);
   const kept = useQuery({
@@ -32,7 +34,7 @@ export function HighlightsRow({ workspaceId, userId }: { workspaceId: string; us
   return (
     <section aria-labelledby="profile-highlights" className="mt-8 px-4">
       <h2 id="profile-highlights" className="text-sm font-medium text-muted">
-        Highlights
+        {t('story.highlights')}
       </h2>
       <ul className="-mx-1 mt-3 flex gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:none]">
         {stories.map((story) => (
@@ -41,7 +43,9 @@ export function HighlightsRow({ workspaceId, userId }: { workspaceId: string; us
               type="button"
               onClick={() => setOpen(story.id)}
               aria-label={
-                story.kind === 'text' ? `Highlight: ${story.body ?? ''}` : 'Highlight: a photo'
+                story.kind === 'text'
+                  ? t('story.highlightWords', { words: story.body ?? '' })
+                  : t('story.highlightPhoto')
               }
               className="group block w-20 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
