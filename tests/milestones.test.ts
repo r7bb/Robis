@@ -167,7 +167,9 @@ describe('milestones', () => {
     const types = trail.map((row) => row.type);
     expect(types).toContain('milestone.created');
     expect(types).toContain('milestone.updated');
-    expect(trail.find((row) => row.type === 'milestone.updated')?.payload).toMatchObject({
+    expect(
+      JSON.parse(trail.find((row) => row.type === 'milestone.updated')?.payload ?? 'null'),
+    ).toMatchObject({
       name: 'Public beta',
       from: 'Beta',
     });
@@ -250,7 +252,9 @@ describe('milestones', () => {
       .select({ type: auditEvents.eventType, payload: auditEvents.payload })
       .from(auditEvents)
       .where(eq(auditEvents.workspaceId, workspace.id));
-    expect(trail.find((e) => e.type === 'milestone.deleted')?.payload).toMatchObject({
+    expect(
+      JSON.parse(trail.find((e) => e.type === 'milestone.deleted')?.payload ?? 'null'),
+    ).toMatchObject({
       name: 'Beta',
     });
     expect(
