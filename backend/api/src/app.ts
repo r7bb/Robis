@@ -84,6 +84,7 @@ import { homeLayoutRoutes } from './routes/home-layout.ts';
 import { importRoutes } from './routes/imports.ts';
 import { initiativeRoutes } from './routes/initiatives.ts';
 import { insightRoutes } from './routes/insights.ts';
+import { insightBreakdownRoutes } from './routes/insights-breakdown.ts';
 import { triageInsightRoutes } from './routes/insights-triage.ts';
 import { invitationRoutes } from './routes/invitations.ts';
 import { inviteRequestRoutes } from './routes/invite-requests.ts';
@@ -490,6 +491,7 @@ export function buildApp({
   app.register(boardTemplateRoutes, { db });
   app.register(timeEntryRoutes, { db });
   app.register(triageInsightRoutes, { db });
+  app.register(insightBreakdownRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(updateDraftRoutes, { db });
   app.register(proposalRoutes, { db });

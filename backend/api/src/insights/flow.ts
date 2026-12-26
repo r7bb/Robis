@@ -93,13 +93,27 @@ export type CycleTime = {
   p90Seconds: number;
 };
 
+/** One span's cycle time in seconds, or null when it has no recorded start. */
+export function cycleSeconds(span: IssueSpan): number | null {
+  if (span.startedAt === null) return null;
+  // Never below zero: a creation stamped by the database's clock and a
+  // move stamped by the API's can disagree by a moment.
+  return Math.max(0, (span.doneAt.getTime() - span.startedAt.getTime()) / 1000);
+}
+
+/** The middle of some values, in any order. */
+export function medianOf(values: readonly number[]): number {
+  return quantile(
+    [...values].sort((a, b) => a - b),
+    MEDIAN,
+  );
+}
+
 /** The spread of the timed spans, or null below the minimum sample. */
 export function cycleTimeOf(spans: readonly IssueSpan[]): CycleTime | null {
   const seconds = spans
-    .filter((span): span is { startedAt: Date; doneAt: Date } => span.startedAt !== null)
-    // Never below zero: a creation stamped by the database's clock and a
-    // move stamped by the API's can disagree by a moment.
-    .map((span) => Math.max(0, (span.doneAt.getTime() - span.startedAt.getTime()) / 1000))
+    .map(cycleSeconds)
+    .filter((value): value is number => value !== null)
     .sort((a, b) => a - b);
   if (seconds.length < INSIGHT_MIN_SAMPLE) return null;
   return {

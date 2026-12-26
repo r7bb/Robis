@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Insights break down by label, priority, person or board** (2026-12-26).
+  Insights has a new Break it down section: pick open issues, issues
+  finished or the median cycle time, split it by label, priority, person or
+  board, and see a ranked list of bars with every value written beside its
+  bar.
 - **The Done column keeps to the last two weeks** (2026-12-26). A long Done
   column now shows the issues finished in the last two weeks, with the older
   ones a click away under Show 23 older; nothing is archived, and the count

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Insights break down by label, priority, person or board',
+    brief:
+      'Insights has a new Break it down section: pick open issues, issues finished or the median cycle time, split it by label, priority, person or board, and see a ranked list of bars with every value written beside its bar.',
+    summary:
+      'On Insights, Break it down asks three things: what to count (open issues as they stand now, issues finished in the period, or the median cycle time of that finished work), what to split it by (label, priority, person or board) and the period (the last two, four or twelve weeks). The answer is a ranked list, largest first, each row with its name, a thin bar against the largest and its value in words; the issues with no label, no priority or nobody assigned have a row of their own, and past the top twenty the rest are added up as Other, each issue in it counted once. An issue with several labels counts once under each, and the page says so. Finished work and cycle time follow the same rules as the flow figures above: finished at the last move to done, started at the first move into work, and a row shows a median only once ten of its finished issues have a recorded start, its count otherwise. Under the bars it is a table, so a screen reader reads each row’s name and value; the pickers are labelled selects. Archived boards and issues waiting in triage are left out. Worked out when asked, nothing stored. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the ranking (largest first, ties by issues then name, the issues in no slice after named ones), that an issue with two labels counts under each and once in the total, that the issues in no slice are never folded into Other, that Other counts each issue once and takes its own median, and that a cycle-time row below ten timed issues has its count and no median. Another checks each row’s name, value and bar length in English and Spanish. A new database test checks open work by label (two labels counted under each, the unlabelled their own row, closed work left out), by person (names, the unassigned row), by priority and by board, one board only, finished work keeping to the period by its last move to done, cycle time counting only timed issues, another workspace’s issues never counted, and that a guest may read it, a stranger gets 404 and a bad ask 400; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Break it down',
+      where: 'Insights: Break it down, below Workload',
+      layers: [
+        'Screen: three labelled pickers (measure, slice, period) and a ranked bar list that is a table underneath',
+        'API: GET /workspaces/:workspaceId/insights/breakdown',
+        'Database: no change; issues, labels and the audit trail’s status changes as they are',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The Done column keeps to the last two weeks',
     brief:
       'A long Done column now shows the issues finished in the last two weeks, with the older ones a click away under Show 23 older; nothing is archived, and the count still says all of them.',

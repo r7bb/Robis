@@ -39,6 +39,7 @@
     "./pdf-clean": "./src/media/pdf-clean.ts",
     "./text-file": "./src/media/text-file.ts",
     "./forecast": "./src/insights/forecast.ts",
+    "./insights-breakdown": "./src/insights/breakdown.ts",
     "./insights-flow": "./src/insights/flow.ts",
     "./insights-health": "./src/insights/health.ts",
     "./metrics": "./src/metrics.ts",

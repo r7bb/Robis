@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Insights break down by label, priority, person or board",
+    "brief": "Insights has a new Break it down section: pick open issues, issues finished or the median cycle time, split it by label, priority, person or board, and see a ranked list of bars with every value written beside its bar.",
+    "slug": "insights-break-down-by-label-priority-person-or-board"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "The Done column keeps to the last two weeks",
     "brief": "A long Done column now shows the issues finished in the last two weeks, with the older ones a click away under Show 23 older; nothing is archived, and the count still says all of them.",
     "slug": "the-done-column-keeps-to-the-last-two-weeks"
@@ -12,12 +19,5 @@
     "title": "Favourite boards, documents and saved views",
     "brief": "Boards, documents and saved views can be kept as favourites, in a Favourites list of your own in the sidebar, beside the issues you starred.",
     "slug": "favourite-boards-documents-and-saved-views"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Mark any issue as a duplicate",
-    "brief": "Any issue can be marked a duplicate of another from its own page, not only in triage: it closes, and the customers who asked for it and the people watching it go to the original.",
-    "slug": "mark-any-issue-as-a-duplicate"
   }
 ]

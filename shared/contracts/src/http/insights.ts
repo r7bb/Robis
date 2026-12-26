@@ -111,6 +111,44 @@ const acceptance = z.object({
   rate: z.number().min(0).max(1).nullable(),
 });
 
+/**
+ * Break it down (Insights): one measure sliced by one dimension, as a
+ * ranked list. The measures: what is open now, what was finished in the
+ * period, and the median cycle time of that finished work, by the same rules
+ * as the flow figures. The slices: label, priority, person or board.
+ */
+export const BREAKDOWN_MEASURES = ['open', 'done', 'cycle'] as const;
+export type BreakdownMeasure = (typeof BREAKDOWN_MEASURES)[number];
+export const BREAKDOWN_SLICES = ['label', 'priority', 'assignee', 'board'] as const;
+export type BreakdownSlice = (typeof BREAKDOWN_SLICES)[number];
+/** How far back finished work is read, in weeks; open work is always as it stands now. */
+export const BREAKDOWN_PERIODS = ['2w', '4w', '12w'] as const;
+export type BreakdownPeriod = (typeof BREAKDOWN_PERIODS)[number];
+export const BREAKDOWN_PERIOD_WEEKS: Record<BreakdownPeriod, number> = {
+  '2w': 2,
+  '4w': 4,
+  '12w': 12,
+};
+/** At most this many slices are listed by name; the rest are added up as Other. */
+export const BREAKDOWN_TOP = 20;
+
+const breakdownRow = z.object({
+  /**
+   * `item`: one label, priority, person or board; `none`: the issues with
+   * no label, no priority or nobody assigned; `other`: every slice past
+   * the top ones, each issue in it counted once.
+   */
+  bucket: z.enum(['item', 'none', 'other']),
+  /** The label's, person's or board's id, or the priority; null for none and other. */
+  key: z.string().nullable(),
+  /** The label's, person's or board's name; null for a priority, none and other. */
+  name: z.string().nullable(),
+  /** Issues behind the row: for cycle time, those with a recorded start. */
+  issues: z.number().int().nonnegative(),
+  /** The count, or the median cycle time in seconds; null below the minimum sample. */
+  value: z.number().nonnegative().nullable(),
+});
+
 export const insightContracts = {
   'insights.flow': contract({
     method: 'GET',
@@ -182,6 +220,32 @@ export const insightContracts = {
           oldestWaitingHours: z.number().nonnegative().nullable(),
         }),
       ),
+    }),
+  }),
+  'insights.breakdown': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/insights/breakdown',
+    summary:
+      'One measure (open now, finished in the period, or median cycle time) by label, priority, person or board, largest first, the top twenty named and the rest as Other.',
+    params: workspaceParams,
+    query: z.object({
+      measure: z.enum(BREAKDOWN_MEASURES),
+      slice: z.enum(BREAKDOWN_SLICES),
+      period: z.enum(BREAKDOWN_PERIODS),
+      /** Only this board's issues. */
+      projectId: uuid.optional(),
+    }),
+    response: z.object({
+      measure: z.enum(BREAKDOWN_MEASURES),
+      slice: z.enum(BREAKDOWN_SLICES),
+      since: timestamp,
+      weeks: z.number().int().positive(),
+      minSample: z.literal(INSIGHT_MIN_SAMPLE),
+      /** Issues counted, each once, however many labels it has. */
+      total: z.number().int().nonnegative(),
+      /** How many slices were added up as Other. */
+      otherSlices: z.number().int().nonnegative(),
+      rows: z.array(breakdownRow).max(BREAKDOWN_TOP + 2),
     }),
   }),
 };

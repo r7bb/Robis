@@ -164,6 +164,14 @@ export {
   type InitiativeStatus,
 } from './initiatives.ts';
 export {
+  BREAKDOWN_MEASURES,
+  BREAKDOWN_PERIOD_WEEKS,
+  BREAKDOWN_PERIODS,
+  BREAKDOWN_SLICES,
+  BREAKDOWN_TOP,
+  type BreakdownMeasure,
+  type BreakdownPeriod,
+  type BreakdownSlice,
   HEALTH_HOURS,
   INSIGHT_MIN_SAMPLE,
   INSIGHT_WEEKS,

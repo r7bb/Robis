@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-486 routes.
+487 routes.
 
 ## activity
 
@@ -1507,6 +1507,14 @@ Take a board out of an initiative; the board stays as it is.
 - Name: `initiatives.removeProject`
 
 ## insights
+
+### `GET /workspaces/{workspaceId}/insights/breakdown`
+
+One measure (open now, finished in the period, or median cycle time) by label, priority, person or board, largest first, the top twenty named and the rest as Other.
+
+- Query: `measure` (required), `slice` (required), `period` (required), `projectId`
+- Answers: 200
+- Name: `insights.breakdown`
 
 ### `GET /workspaces/{workspaceId}/insights/flow`
 

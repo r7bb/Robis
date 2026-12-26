@@ -1,6 +1,7 @@
 'use client';
 
 import { can } from '@robis/shared';
+import { BreakdownSection } from '../../../../../features/insights/breakdown-view.tsx';
 import { CyclesNowSection } from '../../../../../features/insights/cycles-now-view.tsx';
 import { HealthSection } from '../../../../../features/insights/health-view.tsx';
 import { InsightsView } from '../../../../../features/insights/insights-view.tsx';
@@ -18,6 +19,7 @@ export default function InsightsPage() {
       <InsightsView workspaceId={workspaceId} />
       <CyclesNowSection workspaceId={workspaceId} />
       <WorkloadSection workspaceId={workspaceId} />
+      <BreakdownSection workspaceId={workspaceId} />
       {role && can(role, 'issue:create') ? (
         <TriageInsightSection workspaceId={workspaceId} />
       ) : null}

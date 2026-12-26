@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Insights break down by label, priority, person or board.** Insights has
+  a new Break it down section: pick open issues, issues finished or the
+  median cycle time, split it by label, priority, person or board, and see a
+  ranked list of bars with every value written beside its bar.
 - **The Done column keeps to the last two weeks.** A long Done column now
   shows the issues finished in the last two weeks, with the older ones a
   click away under Show 23 older; nothing is archived, and the count still
@@ -275,9 +279,6 @@ no write lost and nothing done twice.
 - **Favourite boards, documents and saved views.** Boards, documents and
   saved views can be kept as favourites, in a Favourites list of your own in
   the sidebar, beside the issues you starred.
-- **Mark any issue as a duplicate.** Any issue can be marked a duplicate of
-  another from its own page, not only in triage: it closes, and the
-  customers who asked for it and the people watching it go to the original.
 
 <!-- latest:end -->
 
