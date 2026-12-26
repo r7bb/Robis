@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Empty cards no longer show the chat pattern through them** (2026-12-26).
+  The card that says a place is empty, such as a channel with no messages
+  yet, is now solid, so the pattern behind chat no longer shows through its
+  words. The check-in note under the Feed post box no longer leaves one word
+  alone on its last line.
 - **Home greets you in the chosen language** (2026-12-26). With Spanish
   chosen, Home’s greeting (Buenos días), the line under it about who is here
   and what waits on you, the switch between Today and Workspaces, and the

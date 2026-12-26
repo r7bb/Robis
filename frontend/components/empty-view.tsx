@@ -120,10 +120,11 @@ export function EmptyView({
 
   const Mark = ICONS[view];
   // A phone keeps it all, with less room around it, as it sits mid-page.
+  // Solid, so a patterned background (chat) never shows through the words.
   return (
     <div
       data-empty={view}
-      className="rounded-xl border border-line/60 bg-raised/60 px-5 py-6 text-center sm:py-9 shadow-card sm:px-8"
+      className="rounded-xl border border-line/60 bg-raised px-5 py-6 text-center sm:py-9 shadow-card sm:px-8"
     >
       <span
         aria-hidden="true"

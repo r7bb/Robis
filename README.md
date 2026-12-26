@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Empty cards no longer show the chat pattern through them.** The card
+  that says a place is empty, such as a channel with no messages yet, is now
+  solid, so the pattern behind chat no longer shows through its words. The
+  check-in note under the Feed post box no longer leaves one word alone on
+  its last line.
 - **Home greets you in the chosen language.** With Spanish chosen, Home’s
   greeting (Buenos días), the line under it about who is here and what waits
   on you, the switch between Today and Workspaces, and the Needs you and
@@ -277,10 +282,6 @@ no write lost and nothing done twice.
   ciclo termina mañana) and the words under it now read in Spanish, in the
   Inbox and on the catch-up cards. Names, titles and what people wrote stay
   as written.
-- **The Inbox follows the chosen language.** With Spanish chosen, the
-  Inbox’s tabs (Priority, Other, Later), its empty states, the line saying
-  what comes first, why each entry is in Priority, Mark all read, Undo and
-  the keys under the list now read in Spanish.
 
 <!-- latest:end -->
 

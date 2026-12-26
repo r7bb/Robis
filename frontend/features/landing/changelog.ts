@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Empty cards no longer show the chat pattern through them',
+    brief:
+      'The card that says a place is empty, such as a channel with no messages yet, is now solid, so the pattern behind chat no longer shows through its words. The check-in note under the Feed post box no longer leaves one word alone on its last line.',
+    summary:
+      'A pass over the site on a phone sized screen with the processor slowed four times: the landing page, How it works, and in a demo workspace the board, Feed, Chat, Inbox and Search, scrolled top to bottom and switched between. Frames stayed at about 8 ms with nothing held up, so nothing there needed smoothing. Two things looked rough. The empty card was see-through, so in Chat the logo pattern ran behind its words; it is now solid everywhere it appears. The check-in note now balances its lines.',
+    checked:
+      'Measured on robis.me in a demo workspace with frame timings and long animation frame entries. Lint, typecheck and the tests that need no database pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Home greets you in the chosen language',
     brief:
       'With Spanish chosen, Home’s greeting (Buenos días), the line under it about who is here and what waits on you, the switch between Today and Workspaces, and the Needs you and Mentions cards now read in Spanish.',

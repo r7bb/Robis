@@ -84,7 +84,7 @@ export function CheckIn({ workspaceId }: { workspaceId: string }) {
         placeholder={t('checkIn.placeholder')}
         className="mt-2 w-full resize-none rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
       />
-      <p className="mt-1 text-xs text-faint">{t('checkIn.note')}</p>
+      <p className="mt-1 text-pretty text-xs text-faint">{t('checkIn.note')}</p>
       <div aria-live="polite">
         {share.error ? (
           <p className="mt-2 text-xs text-danger-soft">
