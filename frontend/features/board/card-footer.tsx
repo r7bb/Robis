@@ -22,6 +22,7 @@ import { carriedChip } from '../cycles/cycle-days.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
 import { blockedTitle, holdsUpChip } from './board-blocks.ts';
 import { cardChecklist } from './card-checklist.ts';
+import { customerChip } from './card-customers.ts';
 import { cardLabels } from './card-labels.ts';
 import type { Progress } from './sub-issue-progress.ts';
 
@@ -52,6 +53,8 @@ export function CardFooter({
     loggedMinutes?: number;
     /** How many comments it has, as the server last said; absent for a card made offline. */
     commentCount?: number;
+    /** How many customers asked for it, as the server last said; absent for a card made offline. */
+    customerCount?: number;
     status: IssueStatus;
     assigneeName?: string | null;
     assigneeId?: string | null;
@@ -95,6 +98,7 @@ export function CardFooter({
   const carried = carriedChip(issue.carriedOver ?? 0, finished);
   const time = estimateLine(issue.estimateMinutes, issue.loggedMinutes);
   const comments = issue.commentCount ?? 0;
+  const customers = customerChip(issue.customerCount ?? 0);
   const checklist = cardChecklist(issue);
   const stuck = stuckMark(issue.status, issue.statusSince);
   const target = targets
@@ -107,6 +111,7 @@ export function CardFooter({
     carried,
     time,
     askedFor,
+    customers,
     blocked,
     comments,
     progress,
@@ -134,6 +139,7 @@ export function CardFooter({
           waitingOn={waitingOn}
           holds={holds}
           askedFor={askedFor}
+          customers={customers}
           comments={comments}
           stuck={stuck}
           target={target ? { mark: target, priority: issue.priority ?? 'NONE' } : null}
@@ -165,7 +171,7 @@ function TimeChip({ time }: { time: EstimateLine }) {
   );
 }
 
-/** The small words on a card: when it is due, how long it has been carried, how often it was asked for, how much it is talked about, and whether it waits. */
+/** The small words on a card: when it is due, how long it has been carried, how often and by how many customers it was asked for, how much it is talked about, and whether it waits. */
 function CardChips({
   dueOn,
   time,
@@ -175,6 +181,7 @@ function CardChips({
   waitingOn,
   holds,
   askedFor,
+  customers,
   comments,
   stuck,
   target,
@@ -190,6 +197,8 @@ function CardChips({
   /** Others waiting on it, as its chip says. */
   holds: { text: string; title: string } | null;
   askedFor: number;
+  /** How many customers asked for it, in words; none without any. */
+  customers: { text: string; sentence: string } | null;
   /** How many comments it has. */
   comments: number;
   /** A week or more in progress or in review. */
@@ -213,6 +222,12 @@ function CardChips({
       {stuck ? <StuckChip stuck={stuck} /> : null}
       <CarriedChip carriedOver={carriedOver} finished={finished} />
       <AskedChip askedFor={askedFor} />
+      {customers ? (
+        <span title={customers.sentence} className="text-[10px] font-medium text-sky-200">
+          <span aria-hidden="true">{customers.text}</span>
+          <span className="sr-only">{customers.sentence}</span>
+        </span>
+      ) : null}
       <CommentChip comments={comments} />
       {blocked && !finished ? <BlockedChip title={blockedTitle(waitingOn)} /> : null}
       {holds ? (

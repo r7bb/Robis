@@ -1344,6 +1344,51 @@ export const issueRelations = pgTable(
   ],
 );
 
+/**
+ * The customers a workspace hears from, by business name only: no emails
+ * or contact details. A name is unique in a workspace whatever its case, so
+ * "Acme" typed twice is one customer.
+ */
+export const customers = pgTable(
+  'customers',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('customers_workspace_name_key').on(t.workspaceId, sql`lower(${t.name})`)],
+);
+
+/**
+ * Which customers asked for an issue, each with an optional short note of
+ * what they said. Gone with the customer or the issue.
+ */
+export const customerRequests = pgTable(
+  'customer_requests',
+  {
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    note: text('note'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.customerId, t.issueId] }),
+    index('customer_requests_issue_idx').on(t.issueId),
+  ],
+);
+
 export const comments = pgTable(
   'comments',
   {

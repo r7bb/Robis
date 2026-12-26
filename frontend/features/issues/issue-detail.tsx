@@ -26,6 +26,7 @@ import { BlockedBy } from './blocked-by.tsx';
 import { CopyBranch } from './copy-branch.tsx';
 import { CopyKey } from './copy-key.tsx';
 import { CopyMarkdown } from './copy-markdown.tsx';
+import { CustomerRequests } from './customer-requests.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
 import { DescriptionEditor } from './description-editor.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
@@ -292,6 +293,16 @@ export function IssueDetail({
                 canEdit={canEdit}
                 ownKey={data.key}
               />
+            </section>
+
+            <section aria-labelledby={`issue-customers-${issueId}`} className="mt-6">
+              <h2
+                id={`issue-customers-${issueId}`}
+                className="mb-2 text-sm font-semibold text-content"
+              >
+                Requested by
+              </h2>
+              <CustomerRequests workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
             </section>
 
             <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />

@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **See which customers asked for an issue.** An issue now has a Requested
+  by list under Related to. Type a customer’s name, and a short note of what
+  they said if you like, to record that they asked for it. A board card says
+  how many customers asked, such as “3 customers”, so the most wanted work
+  is easy to spot.
 - **Snooze and reminders understand Spanish.** With Spanish chosen, the
   snooze and Remind me boxes read in Spanish and understand times typed in
   it: “mañana a las 15:00”, “viernes”, “en 3 días”, “pasado mañana” or “la
@@ -276,12 +281,6 @@ no write lost and nothing done twice.
   a sandbox, the banner across the top reads in Spanish too: that you are
   trying Robis, when it is removed, and Create an account, End it now and
   the question before it ends.
-- **Resolve targets for each priority.** Admins can now say how long open
-  issues of each priority may take, such as urgent within 4 hours and high
-  within a day, under Workspace settings on the People page. A card close to
-  its target says “Target in 3h” in amber, one past it says “Past target” in
-  red, and the issue page says when it should be resolved by. Whoever has
-  the issue hears once when it passes its target.
 
 <!-- latest:end -->
 

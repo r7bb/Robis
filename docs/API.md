@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-452 routes.
+458 routes.
 
 ## activity
 
@@ -886,6 +886,30 @@ Add your reaction to a comment on an issue; adding it twice is one.
 - Answers: 200
 - Name: `comments.react`
 
+## customers
+
+### `GET /workspaces/{workspaceId}/customers`
+
+A workspace's customers, by name, each with how many open issues they asked for and how many in all.
+
+- Answers: 200
+- Name: `customers.list`
+
+### `DELETE /workspaces/{workspaceId}/customers/{customerId}`
+
+Delete a customer; it comes off every issue it asked for.
+
+- Answers: 204
+- Name: `customers.delete`
+
+### `PATCH /workspaces/{workspaceId}/customers/{customerId}`
+
+Rename a customer; names stay unique in the workspace, whatever their case.
+
+- Body: `name` (required)
+- Answers: 200
+- Name: `customers.rename`
+
 ## cycles
 
 ### `DELETE /workspaces/{workspaceId}/cycles/{cycleId}`
@@ -1575,6 +1599,28 @@ Comment on an issue; anyone it @mentions is told.
 - Body: `body` (required)
 - Answers: 201
 - Name: `comments.create`
+
+### `GET /workspaces/{workspaceId}/issues/{issueId}/customer-requests`
+
+The customers who asked for this issue, by name, each with its note.
+
+- Answers: 200
+- Name: `issues.customerRequests`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/customer-requests`
+
+Say a customer asked for this issue, by name: the customer is found whatever its case, or made. Adding the same customer again changes its note.
+
+- Body: `name` (required), `note`
+- Answers: 201
+- Name: `issues.addCustomerRequest`
+
+### `DELETE /workspaces/{workspaceId}/issues/{issueId}/customer-requests/{customerId}`
+
+Take a customer off this issue; the customer stays in the workspace.
+
+- Answers: 200
+- Name: `issues.removeCustomerRequest`
 
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/discussion`
 

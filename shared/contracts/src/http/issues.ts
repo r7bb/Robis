@@ -159,6 +159,8 @@ export const issueContracts = {
             loggedMinutes: z.number().int().default(0),
             /** How many comments it has, for the card. */
             commentCount: z.number().int().default(0),
+            /** How many customers asked for it, for the card. */
+            customerCount: z.number().int().default(0),
             /** Since when it has been in its status, for a card stuck there a while. */
             statusSince: timestamp,
             /** When its priority was set, for a card near or past its resolve target. */

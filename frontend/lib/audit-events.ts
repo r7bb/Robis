@@ -151,6 +151,16 @@ const WORK_PHRASES: Record<string, (payload: Payload) => string> = {
   'issue.blocker_removed': () => 'said an issue no longer waits on another',
   'issue.related_added': () => 'linked two issues as related',
   'issue.related_removed': () => 'unlinked two related issues',
+  'issue.customer_request_added': (p) =>
+    `noted that ${text(p, 'name') ?? 'a customer'} asked for an issue`,
+  'issue.customer_request_removed': (p) =>
+    `took ${text(p, 'name') ?? 'a customer'} off an issue they asked for`,
+  'customer.renamed': (p) => {
+    const name = text(p, 'name');
+    const from = text(p, 'from');
+    return name && from ? `renamed the customer ${from} to ${name}` : 'renamed a customer';
+  },
+  'customer.deleted': (p) => named('deleted the customer', text(p, 'name')),
   'issue.time_logged': timeLogged,
   'issue.time_removed': timeRemoved,
   'issue.proposal_made': (p) => `suggested a change to ${text(p, 'key') ?? 'an issue'}`,

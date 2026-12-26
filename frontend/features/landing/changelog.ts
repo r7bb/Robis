@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'See which customers asked for an issue',
+    brief:
+      'An issue now has a Requested by list under Related to. Type a customer’s name, and a short note of what they said if you like, to record that they asked for it. A board card says how many customers asked, such as “3 customers”, so the most wanted work is easy to spot.',
+    summary:
+      'Teams hear the same request from many customers, but there was nowhere to keep track of who asked. Each workspace now keeps a list of its customers by business name only, with no emails or contact details. Typing a name the workspace already has, in any mix of capitals, adds the same customer rather than a second one, and the box suggests the names already there. Adding a customer again changes its note. Each issue lists up to 50 customers and a workspace keeps up to 500. Guests can see who asked but not add anyone, and only admins can rename or delete a customer, which takes it off every issue. Adding or removing a customer shows in the workspace’s activity, without the note.',
+    checked:
+      'New API tests, which run in CI with the database, cover finding a customer whatever its case, a second add changing the note, the count on the board list, the note kept out of the activity, removing one, a deleted issue taking its requests with it, another workspace’s issue or customer, a guest who may look but not add, a member who may not rename or delete, an admin renaming and deleting, and both limits. A new test covers the words on the card. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Snooze and reminders understand Spanish',
     brief:
       'With Spanish chosen, the snooze and Remind me boxes read in Spanish and understand times typed in it: “mañana a las 15:00”, “viernes”, “en 3 días”, “pasado mañana” or “la semana que viene”, with or without accents. English times work as before.',

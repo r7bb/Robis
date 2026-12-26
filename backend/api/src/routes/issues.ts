@@ -1,6 +1,7 @@
 import {
   type AuditActor,
   comments,
+  customerRequests,
   type Database,
   decodeCursor,
   type Executor,
@@ -504,17 +505,19 @@ export async function issueRoutes(
           createdAt: issues.createdAt,
           updatedAt: issues.updatedAt,
           /*
-           * Each card's labels, time logged and comments, read with the row:
+           * Each card's labels, time logged, comments and customers, read with the row:
            * one round trip for the page rather than one for each, which
            * every open board pays again on each change it hears. Each is an
            * index lookup by issue (issue_labels' key, time_entries_issue_idx,
-           * comments_issue_id_idx), and an issue belongs to this workspace.
+           * comments_issue_id_idx, customer_requests_issue_idx), and an issue
+           * belongs to this workspace.
            */
           labelIds: sql<
             string[]
           >`coalesce((select array_agg(il.label_id) from ${issueLabels} il where il.issue_id = ${issues.id}), '{}')`,
           loggedMinutes: sql<number>`coalesce((select sum(te.minutes) from ${timeEntries} te where te.issue_id = ${issues.id}), 0)::int`,
           commentCount: sql<number>`(select count(*) from ${comments} c where c.issue_id = ${issues.id})::int`,
+          customerCount: sql<number>`(select count(*) from ${customerRequests} cr where cr.issue_id = ${issues.id})::int`,
           statusSince: statusSinceSql(),
           // Read to count its checklist for the card; the words stay here.
           description: issues.description,

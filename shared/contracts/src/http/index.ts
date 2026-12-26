@@ -17,6 +17,7 @@ import { catchUpContracts } from './catch-up.ts';
 import { channelContracts } from './channels.ts';
 import { chatReadContracts } from './chat-reads.ts';
 import { type Contract, statusesOf } from './contract.ts';
+import { customerContracts } from './customers.ts';
 import { cycleContracts } from './cycles.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
@@ -100,6 +101,12 @@ export { BOARD_TEMPLATE_ISSUES_MAX, BOARD_TEMPLATES_MAX } from './board-template
 export { CATCH_UP_DAYS_MAX } from './catch-up.ts';
 export { UNREAD_SHOWN_MAX } from './chat-reads.ts';
 export * from './contract.ts';
+export {
+  CUSTOMER_NAME_MAX,
+  CUSTOMER_NOTE_MAX,
+  CUSTOMERS_MAX,
+  CUSTOMERS_PER_ISSUE_MAX,
+} from './customers.ts';
 export { CYCLE_DAYS_MAX } from './cycles.ts';
 export {
   DIRECT_DOWNLOAD_MAX_MESSAGES,
@@ -268,6 +275,7 @@ export const contracts = {
   ...bulkIssueContracts,
   ...issueBlockContracts,
   ...issueRelationContracts,
+  ...customerContracts,
   ...documentContracts,
   ...channelContracts,
   ...scheduledMessageContracts,
