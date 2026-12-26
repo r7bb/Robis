@@ -5,6 +5,7 @@ import {
   documentText,
   documentWatchers,
   loadDocument,
+  projects,
   publishEvent,
   recordAudit,
   type Tx,
@@ -263,6 +264,15 @@ export async function startDocument(
   const parentId = input.parentId ?? null;
   if (parentId) {
     await assertDocumentParentAllowed(tx, { workspaceId, documentId: null, parentId });
+  }
+  // The foreign key alone would take any board, another workspace's too:
+  // a document only hangs off a board of its own workspace.
+  if (input.projectId) {
+    const [board] = await tx
+      .select({ id: projects.id })
+      .from(projects)
+      .where(and(eq(projects.id, input.projectId), eq(projects.workspaceId, workspaceId)));
+    if (!board) throw ApiError.notFound('Board not found');
   }
   const [row] = await tx
     .insert(documents)

@@ -5,6 +5,7 @@ import {
   addMember,
   closeHarness,
   createActor,
+  createProject,
   createWorkspace,
   request,
   resetDatabase,
@@ -113,6 +114,20 @@ describe('documents inside documents', () => {
     });
     expect(started.statusCode).toBe(400);
     expect(started.json<{ error: string }>().error).toBe('bad_parent');
+  });
+
+  test('never on a board from another workspace', async () => {
+    const mine = await space('Mine');
+    const theirs = await space('Theirs');
+    const board = await createProject(theirs.owner, theirs.workspace.id, 'Their board');
+
+    const started = await request(`${mine.ws}/documents`, {
+      method: 'POST',
+      actor: mine.owner,
+      payload: { title: 'Sneaky', projectId: board.id },
+    });
+    expect(started.statusCode).toBe(404);
+    expect(await listed(theirs.owner, theirs.ws)).toEqual([]);
   });
 
   test(`at most ${DOCUMENT_DEPTH_MAX} levels, counting the pages a move brings`, async () => {
