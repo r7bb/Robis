@@ -4,7 +4,6 @@ import {
   contracts,
   DEFAULT_THEME,
   PROJECT_TEMPLATES,
-  TEMPLATE_DETAILS,
   THEME_IDS,
   THEMES,
   type ThemeId,
@@ -18,7 +17,12 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { boardHref } from '../../lib/links.ts';
 import { meQuery } from '../../lib/me-query.ts';
-import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
+import {
+  type BoardStart,
+  newBoardBody,
+  templateDescription,
+  templateLabel,
+} from '../../lib/new-board.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 
 /**
@@ -51,7 +55,7 @@ const messageOf = (error: unknown, otherwise: string) =>
 
 export function FirstRunFlow() {
   const router = useRouter();
-  const { t } = useT();
+  const { t, locale } = useT();
   const me = useQuery(meQuery());
   // A picture first, as everywhere else in the app.
   useRequireAvatar(me.data);
@@ -184,7 +188,7 @@ export function FirstRunFlow() {
                     className="h-4 w-4 rounded-full"
                     style={{ background: THEMES[id].swatch }}
                   />
-                  {THEMES[id].label}
+                  {t(`theme.${id}`)}
                 </button>
               </li>
             ))}
@@ -249,11 +253,11 @@ export function FirstRunFlow() {
                   className="mt-1"
                 />
                 <span>
-                  {id === 'blank' ? t('firstRun.blank') : TEMPLATE_DETAILS[id].label}
+                  {id === 'blank' ? t('firstRun.blank') : templateLabel(id, locale)}
                   <span className="block text-xs text-muted">
                     {id === 'blank'
                       ? t('firstRun.blankLead')
-                      : t('firstRun.starters', { description: TEMPLATE_DETAILS[id].description })}
+                      : t('firstRun.starters', { description: templateDescription(id, locale) })}
                   </span>
                 </span>
               </label>

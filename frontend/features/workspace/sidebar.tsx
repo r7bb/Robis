@@ -83,6 +83,7 @@ function AddableSection({
   const [error, setError] = useState<string | null>(null);
   const plus = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const { t } = useT();
 
   function open() {
     onOpen?.();
@@ -107,7 +108,7 @@ function AddableSection({
       setAdding(false);
       setError(null);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'That could not be made. Try again.');
+      setError(cause instanceof ApiError ? cause.message : t('sidebar.addFailed'));
     }
   }
 
@@ -121,7 +122,7 @@ function AddableSection({
               type="button"
               onClick={() => (adding ? stop() : open())}
               aria-expanded={adding}
-              aria-label={adding ? 'Cancel' : addLabel}
+              aria-label={adding ? t('sidebar.cancelAdding') : addLabel}
               className="rounded px-1 text-sm leading-none text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
             >
               {adding ? '×' : '+'}
@@ -152,7 +153,7 @@ function AddableSection({
             autoComplete="off"
             aria-label={addLabel}
             aria-invalid={error ? true : undefined}
-            placeholder={`${addLabel}, then Enter…`}
+            placeholder={t('sidebar.thenEnter', { name: addLabel })}
             className="w-full rounded-md border border-line bg-surface px-2 py-1 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none"
           />
           {extra}
@@ -203,7 +204,7 @@ function Boards({
   return (
     <AddableSection
       title={t('nav.boards')}
-      addLabel="New board"
+      addLabel={t('newBoard.button')}
       canAdd={role !== undefined && can(role, 'project:create')}
       pending={create.isPending}
       onAdd={(name) => create.mutateAsync(name)}
@@ -279,7 +280,7 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   return (
     <AddableSection
       title={t('nav.docs')}
-      addLabel="New doc"
+      addLabel={t('sidebar.newDoc')}
       // Documents follow the project permission, as the API does.
       canAdd={role !== undefined && can(role, 'project:create')}
       pending={create.isPending}

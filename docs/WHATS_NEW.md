@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Making a board and the labels page speak Spanish** (2026-12-26). With
+  Spanish chosen under Account, making a new board, the built-in templates,
+  the theme names, the labels page and the camera for a picture now read in
+  Spanish.
 - **Signing in, signing up and the welcome steps speak Spanish**
   (2026-12-26). With Spanish chosen, or before signing in with a browser set
   to Spanish, the pages for signing in and signing up, the welcome steps and

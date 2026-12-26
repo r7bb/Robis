@@ -7,6 +7,8 @@ import { type FormEvent, useState } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { translatePlural } from '../../lib/i18n/translate.ts';
 import { boardHref } from '../../lib/links.ts';
 
 /**
@@ -18,15 +20,21 @@ import { boardHref } from '../../lib/links.ts';
 const INPUT =
   'min-w-0 flex-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-content placeholder:text-faint focus:border-accent-soft focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft';
 
-/** The create-one-thing form both panels put above their list. */
+/**
+ * The form that names a new board, above the list. Its field is found by
+ * `data-new-board` (the empty view's button moves to it), not by its
+ * label, which follows the language.
+ */
 function CreateForm({
   placeholder,
   label,
+  addLabel,
   pending,
   onSubmit,
 }: {
   placeholder: string;
   label: string;
+  addLabel: string;
   pending: boolean;
   onSubmit: (value: string) => void;
 }) {
@@ -49,11 +57,12 @@ function CreateForm({
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
         aria-label={label}
+        data-new-board
         className={INPUT}
       />
 
       <Button type="submit" variant="primary" size="sm" disabled={pending || !value.trim()}>
-        Add
+        {addLabel}
       </Button>
     </form>
   );
@@ -80,19 +89,21 @@ export function ProjectsPanel({ workspaceId, role }: { workspaceId: string; role
   });
 
   const rows = projects.data?.projects ?? [];
+  const { t, locale } = useT();
 
   return (
     <div className="space-y-3">
       {can(role, 'project:create') ? (
         <CreateForm
-          placeholder="New project"
-          label="New project name"
+          placeholder={t('newBoard.panelPlaceholder')}
+          label={t('newBoard.panelName')}
+          addLabel={t('newBoard.panelAdd')}
           pending={create.isPending}
           onSubmit={(name) => create.mutate(name)}
         />
       ) : null}
 
-      {projects.isError ? <InlineError>Could not load projects.</InlineError> : null}
+      {projects.isError ? <InlineError>{t('newBoard.panelFailed')}</InlineError> : null}
 
       {/* Shown only on a workspace with no boards, whose page says so above. */}
       {rows.length === 0 ? null : (
@@ -117,7 +128,7 @@ export function ProjectsPanel({ workspaceId, role }: { workspaceId: string; role
                 </span>
 
                 <span className="mt-0.5 block text-[11px] text-faint">
-                  {project.openIssues} open {project.openIssues === 1 ? 'issue' : 'issues'}
+                  {translatePlural(locale, 'newBoard.openIssues', project.openIssues)}
                 </span>
               </Link>
 
@@ -125,7 +136,7 @@ export function ProjectsPanel({ workspaceId, role }: { workspaceId: string; role
                 allowed={can(role, 'project:delete')}
                 kind="project"
                 name={project.name}
-                cascade="Every issue and comment in this project is deleted with it."
+                cascade={t('newBoard.cascade')}
                 onConfirm={() => remove.mutateAsync(project.id)}
                 className="mr-1.5 shrink-0"
               />

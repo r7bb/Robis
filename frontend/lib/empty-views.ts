@@ -10,9 +10,11 @@ import { NUDGE_GUIDES, type NudgeKind } from '@robis/shared';
  * The action is one of: a field already on the page to move to (`focus`,
  * a selector by accessible name, so it follows the field rather than an id
  * someone has to remember to keep; the message box, whose name follows the
- * language, by what it writes to; the board's new issue field, an
- * issue's comment box and the invite field, whose names follow the language too, by what they are), or a page to go to (`href`). A view
- * whose filling button already sits beside it has no action of its own.
+ * language, by what it writes to; the field that names the first board, the
+ * board's new issue field, an issue's comment box and the invite field,
+ * whose names follow the language too, by what they are), or a page to go
+ * to (`href`). A view whose filling button already sits beside it has no
+ * action of its own.
  */
 
 export const EMPTY_VIEW_KEYS = [
@@ -51,7 +53,7 @@ export const EMPTY_VIEWS: Record<EmptyViewKey, EmptyViewCopy> = {
   boards: {
     title: 'No boards yet',
     body: summaryOf('create_project'),
-    action: { label: 'Name the first board', focus: 'input[aria-label="New project name"]' },
+    action: { label: 'Name the first board', focus: 'input[data-new-board]' },
     guide: 'create_project',
   },
   issues: {

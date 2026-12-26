@@ -120,8 +120,18 @@ forecast by `cycleChanceLine`, both given the language), the weekly draft
 of an update (`weekly-draft-words.ts`), a card's away and stuck marks
 (`cardAwayLine` and `stuckMark`, given the language), the changes a
 workflow proposes on an issue with how long each waits
-(`proposal-lapse.ts`), the label colours' names on the labels page and
-the language picker are in the message files. A repeat kept on another clock names that clock's city as
+(`proposal-lapse.ts`), the whole labels page (finding, ordering, adding, editing and merging
+a label, how many issues have it and what deleting or merging takes
+with it, by `lib/label-title.ts`, given the language), making a board
+(the sidebar's New board and New doc with their choices, the line on
+what each start brings by `lib/new-board.ts`, given the language, and
+the form that names the first board in an empty workspace), the built-in
+templates' names and descriptions there and on the first run (message
+keys `template.<id>.label` and `.description`; the shared
+`TEMPLATE_DETAILS` keeps the English the server uses), the theme names
+on the first run and under Theme, the camera for a picture, a story or
+chat with its face filters, and the language picker are in the message
+files. A repeat kept on another clock names that clock's city as
 the zone database writes it (London, New York), in English. A line of activity keeps
 names, keys, titles and a workflow's own name as they were written, and
 the security page shows why a check failed or where the chain broke as the
@@ -134,8 +144,10 @@ no account to ask, so the pages around signing in follow the browser's
 language (a choice made earlier in the same browser still wins) and offer
 no picker of their own; their first paint, like every page's, is English
 until the browser is read. Their tab titles, set on the server, stay
-English, as do the theme names, the templates' names and descriptions, the
-suggested first project's name and its starter issues on the first run,
+English, as do the suggested first project's name on the first run, the
+starter issues a built-in template brings (made on the server from
+`TEMPLATE_DETAILS`, wherever the board is made), Sapha's line when it
+makes a board,
 and the forms on the change email, not me and try pages (their panel line
 follows the language). On the Automations page a
 workflow's name, its sentence and why it paused come from the server as
@@ -146,7 +158,8 @@ comes in English. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
 an issue's comment box by `data-comment-box`, the People page's invite
-field by `data-invite-field` and the agent name field by `data-agent-name`. Other screens still hold their English in place;
+field by `data-invite-field`, the agent name field by `data-agent-name`
+and the field that names the first board by `data-new-board`. Other screens still hold their English in place;
 each moves the same way, a key at a time, and a screen half moved still
 reads, since a missing translation falls back to English. The `languages`
 journey (`scripts/journeys/languages.ts`) picks Spanish on the account page

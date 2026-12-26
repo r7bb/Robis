@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Making a board and the labels page speak Spanish.** With Spanish chosen
+  under Account, making a new board, the built-in templates, the theme
+  names, the labels page and the camera for a picture now read in Spanish.
 - **Signing in, signing up and the welcome steps speak Spanish.** With
   Spanish chosen, or before signing in with a browser set to Spanish, the
   pages for signing in and signing up, the welcome steps and the full year
@@ -276,9 +279,6 @@ no write lost and nothing done twice.
   Spanish chosen under Account, the board’s Timeline, Templates and Repeats,
   a cycle’s chart and forecast, the weekly draft and a card’s marks now read
   in Spanish.
-- **The palette, shortcuts, notifications and stories speak Spanish.** With
-  Spanish chosen under Account, the command palette, the keyboard shortcuts,
-  the card over a name, stories and the photo editor now read in Spanish.
 
 <!-- latest:end -->
 

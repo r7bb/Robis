@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { FACE_FILTERS, type FaceFilterId } from '../../lib/face/stickers.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useFaceFilter } from './use-face-filter.ts';
 
 type CameraState = 'starting' | 'live' | 'denied' | 'unavailable';
@@ -40,6 +42,7 @@ export function CameraCapture({
   const [state, setState] = useState<CameraState>('starting');
   const [filter, setFilter] = useState<FaceFilterId>('none');
   const faces = useFaceFilter(video, overlay, filter, state === 'live');
+  const { t } = useT();
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -120,10 +123,10 @@ export function CameraCapture({
     return (
       <p className="rounded-lg border border-line bg-raised px-4 py-5 text-sm leading-relaxed text-muted">
         {state === 'denied'
-          ? 'Camera access was turned down. You can allow it in your browser settings, or upload a photo instead.'
+          ? t('camera.denied')
           : shape === 'circle'
-            ? 'No camera is available here. Upload a photo or pick a pattern instead.'
-            : 'No camera is available here. Choose a photo instead.'}
+            ? t('camera.noneForPicture')
+            : t('camera.none')}
       </p>
     );
   }
@@ -142,7 +145,7 @@ export function CameraCapture({
           autoPlay
           playsInline
           muted
-          aria-label="Camera preview"
+          aria-label={t('camera.preview')}
           className="h-full w-full -scale-x-100 object-cover"
         />
         {/* The face filter, drawn over the video at its own size and mirrored with it. */}
@@ -154,7 +157,7 @@ export function CameraCapture({
         />
         {state === 'starting' ? (
           <span className="absolute inset-0 grid place-items-center text-sm text-faint">
-            Starting the camera…
+            {t('camera.starting')}
           </span>
         ) : null}
       </div>
@@ -172,18 +175,18 @@ export function CameraCapture({
         disabled={state !== 'live' || busy}
         className="rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-accent-contrast transition-[background-color,transform] duration-200 hover:bg-accent-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
       >
-        {busy ? 'Saving…' : 'Take the picture'}
+        {busy ? t('camera.saving') : t('camera.take')}
       </button>
     </div>
   );
 }
 
-/** What a face filter is doing, for the line under the choices. */
-function filterNote(state: string, found: boolean): string {
-  if (state === 'loading') return 'Getting the face filters ready (about 18 MB, once)…';
-  if (state === 'failed') return 'Face filters do not work in this browser. The camera still does.';
-  if (state === 'on' && !found) return 'Looking for a face…';
-  return 'Runs on this device; the camera’s picture is not sent anywhere.';
+/** What a face filter is doing, for the line under the choices: its message key. */
+function filterNote(state: string, found: boolean): MessageKey {
+  if (state === 'loading') return 'camera.filterLoading';
+  if (state === 'failed') return 'camera.filterFailed';
+  if (state === 'on' && !found) return 'camera.lookingForFace';
+  return 'camera.onDevice';
 }
 
 /** The face filters to choose from, and how the chosen one is getting on. */
@@ -198,11 +201,12 @@ function FilterChoice({
   state: string;
   found: boolean;
 }) {
+  const { t } = useT();
   return (
     <div className="w-full">
       <div
         role="radiogroup"
-        aria-label="Face filter"
+        aria-label={t('camera.filters')}
         className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {FACE_FILTERS.map((option) => (
@@ -219,13 +223,13 @@ function FilterChoice({
                 : 'border-line text-muted hover:text-content'
             }`}
           >
-            {option.name}
+            {t(`camera.filter.${option.id}`)}
           </button>
         ))}
       </div>
       {filter !== 'none' ? (
         <p aria-live="polite" className="mt-1.5 text-center text-[11px] text-faint">
-          {filterNote(state, found)}
+          {t(filterNote(state, found))}
         </p>
       ) : null}
     </div>

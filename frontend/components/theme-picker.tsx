@@ -65,7 +65,7 @@ export function ThemePicker({
                 className="h-4 w-4 rounded-full ring-1 ring-black/20"
                 style={{ backgroundColor: theme.swatch }}
               />
-              {theme.label}
+              {t(`theme.${theme.id}`)}
             </button>
           );
         })}

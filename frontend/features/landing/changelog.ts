@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Making a board and the labels page speak Spanish',
+    brief:
+      'With Spanish chosen under Account, making a new board, the built-in templates, the theme names, the labels page and the camera for a picture now read in Spanish.',
+    summary:
+      'New board in the sidebar, its choices of how to start and the line under them follow the chosen language, as does the form that names the first board in an empty workspace. The built-in templates, Software, Event planning and Coursework, are named and described in Spanish there and on the first run, and the theme names follow on the first run and under Theme. The starter issues a template brings are made on the server and stay in English. The labels page follows too: finding and ordering labels, adding, editing and merging one, how many issues have it, and what deleting or merging takes with it. The camera for a picture, a story or chat says its notes, its button and its face filters in Spanish. Counts agree with one or many in both languages. English reads word for word as before.',
+    checked:
+      'A new test checks the moved English word for word, that each line says something of its own in Spanish, every template’s name and line in both languages, the theme and face filter names against the shared lists, and counts at one and at two. Before the change, the English of every changed helper was written out over many inputs and compared after it: all matched. The field the empty workspace’s button moves to is now found by what it is, not its label, and the selector test checks no field is found by translated words. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Signing in, signing up and the welcome steps speak Spanish',
     brief:
       'With Spanish chosen, or before signing in with a browser set to Spanish, the pages for signing in and signing up, the welcome steps and the full year in review now read in Spanish.',

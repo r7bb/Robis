@@ -33,17 +33,15 @@ export function LabelsView({ workspaceId, canEdit }: { workspaceId: string; canE
     queryKey: ['labels', workspaceId],
     queryFn: () => call(contracts['labels.list'], { params: { workspaceId } }),
   });
+  const { t } = useT();
   if (labels.error) return <ErrorState message={(labels.error as Error).message} />;
-  if (!labels.data) return <p className="text-sm text-muted">Loading labels…</p>;
+  if (!labels.data) return <p className="text-sm text-muted">{t('labels.loading')}</p>;
   return (
     <div className="space-y-4">
       {canEdit ? <NewLabel workspaceId={workspaceId} /> : null}
       {labels.data.labels.length === 0 ? (
         <p className="text-sm text-muted">
-          No labels yet.{' '}
-          {canEdit
-            ? 'Add one above, or from any issue under Labels.'
-            : 'Members add them, here or from any issue.'}
+          {t('labels.noneYet')} {canEdit ? t('labels.addHint') : t('labels.membersAdd')}
         </p>
       ) : (
         <LabelList workspaceId={workspaceId} labels={labels.data.labels} canEdit={canEdit} />
@@ -68,6 +66,7 @@ function LabelList({
   const [find, setFind] = useState('');
   const [order, setOrder] = useState<LabelOrder>('name');
   const shown = findLabels(labels, find, order);
+  const { t } = useT();
   return (
     <div className="space-y-3">
       {labels.length >= FIND_FROM ? (
@@ -76,25 +75,25 @@ function LabelList({
             type="search"
             value={find}
             onChange={(event) => setFind(event.target.value)}
-            placeholder="Find a label by name or what it is for…"
-            aria-label="Find a label"
+            placeholder={t('labels.findPlaceholder')}
+            aria-label={t('labels.find')}
             autoComplete="off"
             className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           />
           <select
             value={order}
             onChange={(event) => setOrder(event.target.value as LabelOrder)}
-            aria-label="Order labels"
+            aria-label={t('labels.order')}
             className={`${FIELD} text-muted`}
           >
-            <option value="name">By name</option>
-            <option value="use">Most used first</option>
+            <option value="name">{t('labels.byName')}</option>
+            <option value="use">{t('labels.mostUsed')}</option>
           </select>
         </div>
       ) : null}
       {shown.length === 0 ? (
         <p className="rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
-          No label matches that.
+          {t('labels.noMatch')}
         </p>
       ) : (
         <ul className="divide-y divide-line/60 rounded-xl border border-line/70 bg-raised shadow-card">
@@ -116,10 +115,11 @@ function LabelList({
 /** A new label: a button, then its name, colour and what it is for. */
 function NewLabel({ workspaceId }: { workspaceId: string }) {
   const [open, setOpen] = useState(false);
+  const { t } = useT();
   if (!open) {
     return (
       <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
-        New label
+        {t('labels.new')}
       </Button>
     );
   }
@@ -146,6 +146,7 @@ function LabelRow({
   const [editing, setEditing] = useState(false);
   const [merging, setMerging] = useState(false);
   const [showing, setShowing] = useState(false);
+  const { t, locale } = useT();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['labels', workspaceId] });
   const remove = useMutation({
     mutationFn: () =>
@@ -169,24 +170,24 @@ function LabelRow({
               />
             </span>
             <p className="mt-1 text-sm text-muted">
-              {label.description ?? <span className="text-faint">No description</span>}
+              {label.description ?? <span className="text-faint">{t('labels.noDescription')}</span>}
             </p>
           </div>
           {canEdit ? (
             <div className="flex shrink-0 items-center gap-1">
               <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-                Edit
+                {t('labels.editOne')}
               </Button>
               {others.length > 0 ? (
                 <Button size="sm" variant="ghost" onClick={() => setMerging(true)}>
-                  Merge
+                  {t('labels.merge')}
                 </Button>
               ) : null}
               <DeleteButton
                 allowed
                 kind="label"
                 name={label.name}
-                cascade={labelCascade(label.issues)}
+                cascade={labelCascade(label.issues, locale)}
                 onConfirm={() => remove.mutateAsync()}
               />
             </div>
@@ -221,7 +222,8 @@ function LabelUse({
   open: boolean;
   onToggle: () => void;
 }) {
-  const text = labelUse(issues);
+  const { locale } = useT();
+  const text = labelUse(issues, locale);
   if (issues === 0) return <span className="text-xs text-faint">{text}</span>;
   return (
     <button
@@ -276,14 +278,14 @@ function LabelForm({
         name="label-name"
         autoComplete="off"
         maxLength={40}
-        placeholder={label ? undefined : 'Name, e.g. Bug'}
-        aria-label="Label name"
+        placeholder={label ? undefined : t('labels.namePlaceholder')}
+        aria-label={t('labels.name')}
         className={FIELD}
       />
       <select
         value={colour}
         onChange={(event) => setColour(event.target.value as LabelColour)}
-        aria-label="Label colour"
+        aria-label={t('labels.colourField')}
         className={`${FIELD} text-muted`}
       >
         {LABEL_COLOURS.map((c) => (
@@ -298,16 +300,16 @@ function LabelForm({
         name="label-description"
         autoComplete="off"
         maxLength={LABEL_DESCRIPTION_MAX}
-        placeholder="What it is for, e.g. Something that worked and stopped…"
-        aria-label="What the label is for"
+        placeholder={t('labels.whatPlaceholder')}
+        aria-label={t('labels.what')}
         className={FIELD}
       />
       <div className="flex items-center gap-2 sm:col-span-3">
         <Button size="sm" variant="primary" type="submit" disabled={save.isPending || !name.trim()}>
-          {save.isPending ? 'Saving…' : label ? 'Save' : 'Add label'}
+          {save.isPending ? t('labels.saving') : label ? t('labels.save') : t('labels.add')}
         </Button>
         <Button size="sm" variant="ghost" onClick={onDone}>
-          Cancel
+          {t('labels.cancel')}
         </Button>
         {save.error ? <InlineError>{(save.error as Error).message}</InlineError> : null}
       </div>

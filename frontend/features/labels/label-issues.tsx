@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { StatusBadge } from '../../components/ui/badges.tsx';
 import { InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { moreIssues } from '../../lib/label-title.ts';
 
 /**
@@ -14,6 +15,7 @@ import { moreIssues } from '../../lib/label-title.ts';
  * weighed before it is merged, renamed or deleted.
  */
 export function LabelIssues({ workspaceId, labelId }: { workspaceId: string; labelId: string }) {
+  const { t, locale } = useT();
   // Under ['labels', workspace], so a label change refreshes it with the list.
   const list = useQuery({
     queryKey: ['labels', workspaceId, labelId, 'issues'],
@@ -28,10 +30,10 @@ export function LabelIssues({ workspaceId, labelId }: { workspaceId: string; lab
       </div>
     );
   }
-  if (list.isError) return <InlineError>Its issues could not be loaded. Try again.</InlineError>;
+  if (list.isError) return <InlineError>{t('labels.issuesFailed')}</InlineError>;
 
   const { issues, total } = list.data;
-  const more = moreIssues(total, issues.length);
+  const more = moreIssues(total, issues.length, locale);
   return (
     <div className="mt-2">
       <ul className="divide-y divide-line/50 rounded-lg border border-line/60">
