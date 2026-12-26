@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Meetings, the calendar and People speak Spanish** (2026-12-26). With
+  Spanish chosen under Account, the Meetings page, the People page,
+  Workload, your time off and your calendar feed now read in Spanish, beside
+  the calendar that already did.
 - **The inbox, Search and Saved speak Spanish** (2026-12-26). With Spanish
   chosen under Account, answering from the inbox, the Catch up cards, the
   Search page and the Saved page now read in Spanish.

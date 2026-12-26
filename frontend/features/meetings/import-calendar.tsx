@@ -3,6 +3,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { BASE_URL } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { importSummary, type ImportResult as Result } from './import-summary.ts';
 
 /**
@@ -11,6 +13,16 @@ import { importSummary, type ImportResult as Result } from './import-summary.ts'
  * times in the file are read in this browser's zone. What cannot be taken
  * (all-day events, repeats other than weekly) is listed with why.
  */
+
+/** A refusal in the reader's words, unless the server said why itself. */
+class ImportRefused extends Error {
+  constructor(
+    readonly words: MessageKey | null,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 /** The file is read as text and sent as it is, not as JSON. */
 async function upload(workspaceId: string, file: File): Promise<Result> {
@@ -26,16 +38,17 @@ async function upload(workspaceId: string, file: File): Promise<Result> {
   );
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(
-      response.status === 413
-        ? 'That file is larger than 256 KB.'
-        : (payload?.message ?? 'That file could not be imported.'),
-    );
+    if (response.status === 413) throw new ImportRefused('meeting.importTooLarge', '');
+    const said: unknown = payload?.message;
+    throw typeof said === 'string'
+      ? new ImportRefused(null, said)
+      : new ImportRefused('meeting.importFailed', '');
   }
   return payload as Result;
 }
 
 export function ImportCalendar({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -46,10 +59,16 @@ export function ImportCalendar({ workspaceId }: { workspaceId: string }) {
     setMessage(null);
     try {
       const result = await upload(workspaceId, file);
-      setMessage({ text: importSummary(result), failed: false });
+      setMessage({ text: importSummary(result, locale), failed: false });
       await queryClient.invalidateQueries({ queryKey: ['meetings', workspaceId] });
     } catch (error) {
-      setMessage({ text: error instanceof Error ? error.message : String(error), failed: true });
+      const text =
+        error instanceof ImportRefused && error.words
+          ? t(error.words)
+          : error instanceof Error
+            ? error.message
+            : String(error);
+      setMessage({ text, failed: true });
     } finally {
       setBusy(false);
     }
@@ -63,7 +82,7 @@ export function ImportCalendar({ workspaceId }: { workspaceId: string }) {
         onClick={() => input.current?.click()}
         className="w-full rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-muted shadow-card sm:w-auto transition-colors hover:border-muted/50 hover:text-content disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        {busy ? 'Importing…' : 'Import from an .ics file'}
+        {busy ? t('meeting.importing') : t('meeting.import')}
       </button>
       {message ? (
         <p

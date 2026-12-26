@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Meetings, the calendar and People speak Spanish',
+    brief:
+      'With Spanish chosen under Account, the Meetings page, the People page, Workload, your time off and your calendar feed now read in Spanish, beside the calendar that already did.',
+    summary:
+      'The Meetings page follows the chosen language: its Upcoming and Recent tabs, each meeting’s card with Join and your answer, its notes and follow-ups, scheduling a meeting with every field and length, importing an .ics file and what the import says it did. The People page does too: the members with their roles and local time, inviting someone, the invitations waiting for an answer, finding someone, the empty list, and the workspace’s days off and resolve targets. Workload on the Insights page, your time off and your calendar feed on the account page follow. The invite field is now found by what it is rather than its label, so Invite someone still reaches it in Spanish. The agents, the other workspace settings and the server’s reasons for leaving an imported event out stay in English for now, and English reads word for word as before.',
+    checked:
+      'The import summary, the names of the roles and a teammate’s local time now take the language, and a new test checks the Spanish beside the unchanged English. The tests that read the import button and the day off field now look for their message keys. The selector test checks the invite field is no longer found by its words. The message file test checks every new key has its Spanish with the same placeholders. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'The inbox, Search and Saved speak Spanish',
     brief:
       'With Spanish chosen under Account, answering from the inbox, the Catch up cards, the Search page and the Saved page now read in Spanish.',

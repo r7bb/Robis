@@ -4,6 +4,7 @@ import { contracts, TIME_OFF_MAX } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { DaysOffField } from '../work-days/days-off-field.tsx';
 
 /** Your own days away, shared with pausing pushes until you are back. */
@@ -26,6 +27,7 @@ function dayAwayLabel(day: string): string {
  * guests, see them on the calendar and beside your name; past days go.
  */
 export function TimeOffSetting() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: KEY, queryFn: () => call(contracts['timeOff.get']) });
   const save = useMutation({
@@ -41,28 +43,25 @@ export function TimeOffSetting() {
     return <div className="h-24 animate-pulse rounded-lg border border-line/70 bg-surface" />;
   }
   if (current.isError) {
-    return <p className="text-sm text-danger-soft">Your time off could not be loaded.</p>;
+    return <p className="text-sm text-danger-soft">{t('timeOff.loadFailed')}</p>;
   }
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">
-        Days you are away, such as a holiday. Members of your workspaces, not guests, see them on
-        the calendar and when they point at your name. Past days drop off by themselves.
-      </p>
+      <p className="text-sm text-muted">{t('timeOff.lead')}</p>
       <DaysOffField
         days={current.data.days}
         onChange={(days) => save.mutateAsync(days)}
         max={TIME_OFF_MAX}
-        legend="Time off"
+        legend={t('timeOff.legend')}
         quietLegend
-        hint="Pick a day and add it; take one out with its cross."
-        fullHint={`At most ${TIME_OFF_MAX} days. Take out past ones to add more.`}
+        hint={t('daysOff.hint')}
+        fullHint={t('timeOff.full', { count: TIME_OFF_MAX })}
         dayLabel={dayAwayLabel}
       />
       <div aria-live="polite">
         {save.error ? (
           <p className="text-sm text-danger-soft">
-            {save.error instanceof ApiError ? save.error.message : 'That did not save.'}
+            {save.error instanceof ApiError ? save.error.message : t('timeOff.notSaved')}
           </p>
         ) : null}
       </div>

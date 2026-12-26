@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, invitedLabel, type SentInvitation } from '../lib/api.ts';
+import { useT } from '../lib/i18n/locale-context.tsx';
 import { RoleBadge } from './ui/primitives.tsx';
 
 /**
@@ -21,6 +22,7 @@ export function SentInvitations({
   workspaceId: string;
   focusAfter: string;
 }) {
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const key = ['invitations', workspaceId] as const;
   const [said, setSaid] = useState('');
@@ -36,7 +38,7 @@ export function SentInvitations({
         params: { workspaceId, invitationId: invitation.id },
       }),
     onSuccess: (_, invitation) => {
-      setSaid(`Withdrew the invitation to ${invitedLabel(invitation)}.`);
+      setSaid(t('people.withdrew', { who: invitedLabel(invitation) }));
       document.getElementById(focusAfter)?.focus();
     },
     // Answered or withdrawn elsewhere in the meantime: drop it either way.
@@ -53,13 +55,13 @@ export function SentInvitations({
 
       {invitations.isError && (
         <p role="alert" className="mt-4 text-sm text-danger-soft">
-          Pending invitations could not be loaded. {(invitations.error as Error).message}
+          {t('people.invitesFailed')} {(invitations.error as Error).message}
         </p>
       )}
 
       {pending.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-xs font-medium text-muted">Waiting for an answer</h3>
+          <h3 className="text-xs font-medium text-muted">{t('people.waiting')}</h3>
           <ul className="mt-2 divide-y divide-line rounded-lg border border-dashed border-line">
             {pending.map((invitation) => (
               <li
@@ -73,15 +75,15 @@ export function SentInvitations({
                   ) : null}
                 </span>
                 <span className="flex items-center gap-3">
-                  <RoleBadge role={invitation.role} />
+                  <RoleBadge role={invitation.role} locale={locale} />
                   <button
                     type="button"
                     onClick={() => withdraw.mutate(invitation)}
                     disabled={withdraw.isPending}
-                    aria-label={`Withdraw the invitation to ${invitedLabel(invitation)}`}
+                    aria-label={t('people.withdrawLabel', { who: invitedLabel(invitation) })}
                     className="text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
                   >
-                    Withdraw
+                    {t('people.withdraw')}
                   </button>
                 </span>
               </li>

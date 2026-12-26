@@ -51,7 +51,15 @@ with its quick days and the offer to move what waits, estimate, cycle,
 release, parent and labels, how long it has been in its status, the
 resolve target, Blocked by, Related to, Requested by, sub-issues,
 attachments, time spent, pull requests, In chat, the history and the
-comments with their pin, edit and unsent marks), the
+comments with their pin, edit and unsent marks), the Meetings page (the
+list and its tabs, each meeting's card with Join, its answers, notes and
+follow-ups, scheduling a meeting, importing an .ics file and what the
+import says it did, apart from the server's reasons for leaving an event
+out), the People page (the members with their roles and local time,
+inviting, the invitations waiting for an answer, finding someone, the
+empty list, and the workspace's days off and resolve targets), your time
+off and calendar feed on the account page, Workload on the Insights page,
+the names of the roles there (`lib/role-label.ts`, given the language), the
 sidebar's Theme, the names of the statuses and priorities, which every
 screen takes from `lib/status-names.ts` and `lib/priority-names.ts`, the
 words of the confirmation before anything is deleted (the note on what
@@ -60,11 +68,14 @@ message files. The board's Timeline, Templates, Repeats and Save as
 template panels, a cycle's Details (its chart and forecast), the weekly
 draft of an update, a card's away and stuck marks, an issue's keys in the
 ? list, its palette commands, the proposals a workflow makes on it and
-the label colours' names on the labels page, still say English, as does the answer to a workflow's proposal under its inbox entry. The public request form
+the label colours' names on the labels page, the agents and the other
+workspace settings on the People page, the account page's section
+headings and the calendar's keys in the ? list still say English, as does the answer to a workflow's proposal under its inbox entry. The public request form
 itself stays in English. Code that looks for something on the page never
 goes by its words, which change with the language: the board's new issue
 field is found by `data-new-issue`, the delete button by `data-delete-kind`,
-an issue's comment box by `data-comment-box`. Other screens still hold their English in place;
+an issue's comment box by `data-comment-box`, the People page's invite
+field by `data-invite-field`. Other screens still hold their English in place;
 each moves the same way, a key at a time, and a screen half moved still
 reads, since a missing translation falls back to English. The `languages`
 journey (`scripts/journeys/languages.ts`) picks Spanish on the account page

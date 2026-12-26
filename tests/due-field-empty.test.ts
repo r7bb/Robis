@@ -43,7 +43,8 @@ describe('where it is used', () => {
 
   test('a day off to add says to pick one, lined up to its wider padding', () => {
     expect(daysOff).toContain('<WordedDate');
-    expect(daysOff).toContain('words="Pick a day"');
+    // In the reader's language: "Pick a day" in English.
+    expect(daysOff).toContain("words={t('daysOff.pickDay')}");
     expect(daysOff).toContain('inset="px-3"');
     expect(daysOff).not.toContain('type="date"');
   });

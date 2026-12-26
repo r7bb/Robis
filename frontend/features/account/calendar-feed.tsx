@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { formatDate } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 
 /**
  * Your calendar feed (B8): one private address a calendar app subscribes
@@ -31,6 +32,7 @@ const dateOf = (iso: string) => formatDate(iso);
  * address shows; the answer replaces the cached status, so the box follows.
  */
 function DueIssuesSwitch({ on }: { on: boolean }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const set = useMutation({
     mutationFn: (dueIssues: boolean) =>
@@ -43,11 +45,8 @@ function DueIssuesSwitch({ on }: { on: boolean }) {
     <div className="rounded-lg border border-line/70 bg-surface px-4 py-3">
       <label className="flex items-start justify-between gap-4">
         <span>
-          <span className="block text-content">Add issues due to you</span>
-          <span className="block max-w-[60ch] text-xs text-faint">
-            Each open issue assigned to you shows as an all-day event on its due day, with its key
-            and title. Done and cancelled issues drop off at the next refresh.
-          </span>
+          <span className="block text-content">{t('calFeed.dueTitle')}</span>
+          <span className="block max-w-[60ch] text-xs text-faint">{t('calFeed.dueBody')}</span>
         </span>
         <input
           type="checkbox"
@@ -62,7 +61,7 @@ function DueIssuesSwitch({ on }: { on: boolean }) {
       </label>
       {set.isError ? (
         <p role="alert" className="mt-2 text-xs text-danger-soft">
-          Not saved. Try again in a moment.
+          {t('calFeed.notSaved')}
         </p>
       ) : null}
     </div>
@@ -70,6 +69,7 @@ function DueIssuesSwitch({ on }: { on: boolean }) {
 }
 
 export function CalendarFeed() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const status = useQuery({
     queryKey: FEED_KEY,
@@ -107,18 +107,12 @@ export function CalendarFeed() {
 
   return (
     <div className="space-y-3 text-sm text-muted">
-      <p className="max-w-[65ch] leading-relaxed">
-        Subscribe to your meetings from any calendar app, at their own local times. The address is
-        private: anyone with it can see your meetings’ titles, times, agendas and join links, and
-        the issues due to you if you add them, so treat it like a password. It keeps working when
-        you sign out elsewhere or change your password, and it shows meetings from workspaces that
-        ask for two-factor sign-in too, so turn it off here if it might have got out.
-      </p>
+      <p className="max-w-[65ch] leading-relaxed">{t('calFeed.lead')}</p>
 
       {shown ? (
         <div className="space-y-2">
           <label className="block text-xs text-faint" htmlFor="calendar-feed-url">
-            Your feed address, shown this once
+            {t('calFeed.shownOnce')}
           </label>
           <div className="flex gap-2">
             <input
@@ -129,12 +123,10 @@ export function CalendarFeed() {
               onFocus={(event) => event.currentTarget.select()}
             />
             <button type="button" className={QUIET_BUTTON} onClick={() => void copy(shown)}>
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? t('calFeed.copied') : t('calFeed.copy')}
             </button>
           </div>
-          <p className="text-xs text-faint">
-            Paste it where your calendar app offers to subscribe by URL.
-          </p>
+          <p className="text-xs text-faint">{t('calFeed.paste')}</p>
         </div>
       ) : null}
 
@@ -142,14 +134,16 @@ export function CalendarFeed() {
 
       {status.isPending ? null : feed ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="mr-auto text-xs text-faint">On since {dateOf(String(feed.createdAt))}.</p>
+          <p className="mr-auto text-xs text-faint">
+            {t('calFeed.onSince', { date: dateOf(String(feed.createdAt)) })}
+          </p>
           <button
             type="button"
             className={QUIET_BUTTON}
             disabled={busy}
             onClick={() => make.mutate()}
           >
-            Make a new address
+            {t('calFeed.newAddress')}
           </button>
           <button
             type="button"
@@ -157,18 +151,18 @@ export function CalendarFeed() {
             disabled={busy}
             onClick={() => revoke.mutate()}
           >
-            Turn it off
+            {t('calFeed.turnOff')}
           </button>
         </div>
       ) : (
         <button type="button" className={BUTTON} disabled={busy} onClick={() => make.mutate()}>
-          Make my feed address
+          {t('calFeed.make')}
         </button>
       )}
 
       {make.isError || revoke.isError ? (
         <p role="alert" className="text-xs text-danger-soft">
-          That did not work. Try again in a moment.
+          {t('calFeed.failed')}
         </p>
       ) : null}
     </div>

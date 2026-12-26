@@ -1,3 +1,6 @@
+import type { Locale } from './i18n/locales.ts';
+import { translate } from './i18n/translate.ts';
+
 /**
  * A teammate's local time, from the zone they chose to share: "09:14 for
  * them", or "… tomorrow" / "… yesterday" when their day is not the viewer's.
@@ -10,7 +13,12 @@ const dayIn = (zone: string, at: Date) =>
     day: '2-digit',
   }).format(at);
 
-export function localTimeLine(zone: string, now: Date, viewerZone?: string): string {
+export function localTimeLine(
+  zone: string,
+  now: Date,
+  viewerZone?: string,
+  locale: Locale = 'en',
+): string {
   const time = new Intl.DateTimeFormat('en-GB', {
     timeZone: zone,
     hour: '2-digit',
@@ -19,6 +27,11 @@ export function localTimeLine(zone: string, now: Date, viewerZone?: string): str
   }).format(now);
   const mine = dayIn(viewerZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, now);
   const theirs = dayIn(zone, now);
-  const when = theirs > mine ? ' tomorrow' : theirs < mine ? ' yesterday' : '';
-  return `${time}${when} for them`;
+  const key =
+    theirs > mine
+      ? 'people.localTimeTomorrow'
+      : theirs < mine
+        ? 'people.localTimeYesterday'
+        : 'people.localTime';
+  return translate(locale, key, { time });
 }

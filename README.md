@@ -268,15 +268,16 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Meetings, the calendar and People speak Spanish.** With Spanish chosen
+  under Account, the Meetings page, the People page, Workload, your time off
+  and your calendar feed now read in Spanish, beside the calendar that
+  already did.
 - **The inbox, Search and Saved speak Spanish.** With Spanish chosen under
   Account, answering from the inbox, the Catch up cards, the Search page and
   the Saved page now read in Spanish.
 - **Issues speak Spanish.** With Spanish chosen under Account, an issue’s
   page and its peek over the board now read in Spanish: its properties,
   sections, comments and every action beside it.
-- **Boards speak Spanish.** With Spanish chosen under Account, a board now
-  reads in Spanish: its controls, columns, cards, table, shortcuts and every
-  menu a card opens.
 
 <!-- latest:end -->
 

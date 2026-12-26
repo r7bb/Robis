@@ -55,6 +55,8 @@ const WORDS: Partial<
   messages: { title: 'chat.noMessages', body: 'chat.emptyBody', action: 'chat.writeFirst' },
   issues: { title: 'board.empty', body: 'board.emptyBody', action: 'board.addFirst' },
   comments: { title: 'comment.empty', body: 'comment.emptyBody', action: 'chat.writeFirst' },
+  meetings: { title: 'meeting.empty', body: 'meeting.emptyBody' },
+  members: { title: 'people.alone', body: 'people.aloneBody', action: 'people.inviteSomeone' },
 };
 
 /** A view's copy in the reader's language, where its words have moved. */

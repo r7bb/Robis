@@ -4,6 +4,7 @@ import { contracts, WORKSPACE_DAYS_OFF_MAX } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError, call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { DaysOffField } from './days-off-field.tsx';
 import { useWorkspaceDaysOff, workspaceKey } from './use-days-off.ts';
 
@@ -24,6 +25,7 @@ function dayOffLabel(day: string): string {
  * with what it waits on steps over them.
  */
 export function WorkspaceDaysOff({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const days = useWorkspaceDaysOff(workspaceId);
   const set = useMutation({
@@ -41,25 +43,22 @@ export function WorkspaceDaysOff({ workspaceId }: { workspaceId: string }) {
       className="rounded-lg border border-line bg-raised p-4"
     >
       <h2 id="workspace-days-off" className="text-sm font-medium text-content">
-        Days off
+        {t('daysOff.legend')}
       </h2>
-      <p className="mt-1 mb-3 text-sm text-muted">
-        Public holidays and other days nobody here works. Plans skip them, as do due days moved
-        along with what they wait on.
-      </p>
+      <p className="mt-1 mb-3 text-sm text-muted">{t('daysOff.lead')}</p>
       <DaysOffField
         days={days}
         onChange={(next) => set.mutateAsync(next)}
         max={WORKSPACE_DAYS_OFF_MAX}
-        hint="Pick a day and add it; take one out with its cross."
-        fullHint={`At most ${WORKSPACE_DAYS_OFF_MAX} days off. Take out past ones to add more.`}
+        hint={t('daysOff.hint')}
+        fullHint={t('daysOff.full', { count: WORKSPACE_DAYS_OFF_MAX })}
         dayLabel={dayOffLabel}
         quietLegend
       />
       <div aria-live="polite">
         {set.error ? (
           <p className="mt-3 text-sm text-danger-soft">
-            {set.error instanceof ApiError ? set.error.message : 'That did not change.'}
+            {set.error instanceof ApiError ? set.error.message : t('people.notChanged')}
           </p>
         ) : null}
       </div>

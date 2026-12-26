@@ -31,7 +31,7 @@ describe('the Meetings page actions', () => {
 describe('the import button lines up with Schedule a meeting', () => {
   test('its hidden file input comes after it, so no gap is added above the button', () => {
     expect(importer.indexOf('type="file"')).toBeGreaterThan(
-      importer.indexOf('Import from an .ics file'),
+      importer.indexOf("t('meeting.import')"),
     );
   });
 });

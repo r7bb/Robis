@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { toLocalInputValue } from '../../lib/time.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import type { NewMeeting } from './types.ts';
@@ -31,11 +32,6 @@ function durationsWith(drawn: number | null): number[] {
   return [...all]
     .filter((minutes) => minutes >= MEETING_MIN_MINUTES && minutes <= MEETING_MAX_MINUTES)
     .sort((a, b) => a - b);
-}
-
-/** In minutes, as the usual lengths are, so a drawn 75 sits plainly between 60 and 90. */
-function durationName(minutes: number): string {
-  return `${minutes} minutes`;
 }
 
 const INPUT =
@@ -76,11 +72,14 @@ function Field({
   optional?: boolean;
   children: React.ReactNode;
 }) {
+  const { t } = useT();
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-xs font-medium text-muted">
         {label}
-        {optional ? <span className="ml-1 font-normal text-faint">optional</span> : null}
+        {optional ? (
+          <span className="ml-1 font-normal text-faint">{t('meeting.optional')}</span>
+        ) : null}
       </label>
       {children}
     </div>
@@ -110,6 +109,7 @@ export function ScheduleDialog({
   onCancel: () => void;
   onSubmit: (meeting: NewMeeting) => void;
 }) {
+  const { t } = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   // Escape and Cancel play the way out before the parent closes it.
   const leave = useLeaving(dialog, onCancel);
@@ -208,27 +208,27 @@ export function ScheduleDialog({
       <form onSubmit={submit} className="space-y-4 p-5 sm:p-6">
         <header>
           <h2 id={`${fieldId}-heading`} className="text-base font-semibold text-content">
-            Schedule a meeting
+            {t('meeting.schedule')}
           </h2>
           <p id={`${fieldId}-lead`} className="mt-0.5 text-xs text-faint">
-            Everyone in the workspace can see it. Invitees also get a yes/no.
+            {t('meeting.dialogLead')}
           </p>
         </header>
 
-        <Field id={`${fieldId}-title`} label="Title">
+        <Field id={`${fieldId}-title`} label={t('meeting.title')}>
           <input
             id={`${fieldId}-title`}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={200}
             required
-            placeholder="Sprint planning"
+            placeholder={t('meeting.titlePlaceholder')}
             className={INPUT}
           />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field id={`${fieldId}-start`} label="Starts">
+          <Field id={`${fieldId}-start`} label={t('meeting.starts')}>
             <input
               id={`${fieldId}-start`}
               type="datetime-local"
@@ -239,23 +239,24 @@ export function ScheduleDialog({
             />
           </Field>
 
-          <Field id={`${fieldId}-duration`} label="Duration">
+          <Field id={`${fieldId}-duration`} label={t('meeting.duration')}>
             <select
               id={`${fieldId}-duration`}
               value={durationMinutes}
               onChange={(event) => setDurationMinutes(Number(event.target.value))}
               className={INPUT}
             >
+              {/* In minutes, as the usual lengths are, so a drawn 75 sits plainly between 60 and 90. */}
               {durationsWith(initialMinutes).map((minutes) => (
                 <option key={minutes} value={minutes}>
-                  {durationName(minutes)}
+                  {t('meeting.minutes', { count: minutes })}
                 </option>
               ))}
             </select>
           </Field>
         </div>
 
-        <Field id={`${fieldId}-repeat`} label="Repeats">
+        <Field id={`${fieldId}-repeat`} label={t('meeting.repeats')}>
           <select
             id={`${fieldId}-repeat`}
             value={repeatCount ?? ''}
@@ -264,28 +265,28 @@ export function ScheduleDialog({
             }
             className={INPUT}
           >
-            <option value="">Does not repeat</option>
+            <option value="">{t('meeting.noRepeat')}</option>
             {REPEATS.map((weeks) => (
               <option key={weeks} value={weeks}>
-                Weekly, {weeks} times
+                {t('meeting.weeklyTimes', { count: weeks })}
               </option>
             ))}
           </select>
         </Field>
 
-        <Field id={`${fieldId}-agenda`} label="Agenda" optional>
+        <Field id={`${fieldId}-agenda`} label={t('meeting.agenda')} optional>
           <textarea
             id={`${fieldId}-agenda`}
             value={agenda}
             onChange={(event) => setAgenda(event.target.value)}
             rows={3}
             maxLength={5000}
-            placeholder="What are we deciding?"
+            placeholder={t('meeting.agendaPlaceholder')}
             className={`${INPUT} resize-none`}
           />
         </Field>
 
-        <Field id={`${fieldId}-link`} label="Join link" optional>
+        <Field id={`${fieldId}-link`} label={t('meeting.joinLink')} optional>
           <div className="flex gap-2">
             <input
               id={`${fieldId}-link`}
@@ -297,7 +298,7 @@ export function ScheduleDialog({
             />
 
             <Button size="sm" onClick={() => setJoinUrl(generateRoomUrl())}>
-              Generate
+              {t('meeting.generate')}
             </Button>
           </div>
 
@@ -307,15 +308,12 @@ export function ScheduleDialog({
            * public Jitsi instance; Robis does not run it, does not book it,
            * and cannot promise it will be there.
            */}
-          <p className="mt-1 text-[10px] text-faint">
-            Generate creates a random room on the public meet.jit.si service, which is operated by a
-            third party. Paste your own link to use something else.
-          </p>
+          <p className="mt-1 text-[10px] text-faint">{t('meeting.generateNote')}</p>
         </Field>
 
         {invitable.length > 0 ? (
           <fieldset className="space-y-1.5">
-            <legend className="text-xs font-medium text-muted">Invite</legend>
+            <legend className="text-xs font-medium text-muted">{t('meeting.invite')}</legend>
 
             <ul className="max-h-36 space-y-px overflow-y-auto rounded-lg border border-line/70 bg-surface p-1">
               {invitable.map((member) => (
@@ -340,11 +338,11 @@ export function ScheduleDialog({
 
         <footer className="flex justify-end gap-2 border-t border-line/60 pt-4">
           <Button variant="ghost" onClick={leave}>
-            Cancel
+            {t('meeting.cancel')}
           </Button>
 
           <Button type="submit" variant="primary" disabled={saving || !title.trim()}>
-            {saving ? 'Scheduling…' : 'Schedule'}
+            {saving ? t('meeting.scheduling') : t('meeting.scheduleButton')}
           </Button>
         </footer>
       </form>

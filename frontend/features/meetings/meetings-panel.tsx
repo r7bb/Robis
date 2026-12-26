@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { Button, InlineError, Pill } from '../../components/ui/primitives.tsx';
 import { ApiError, type Member } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { formatDay, formatTime, formatUntil } from '../../lib/time.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DraftAgenda } from '../assist/draft-agenda.tsx';
@@ -30,12 +32,13 @@ function ScopeTabs({
   scope: MeetingScope;
   onChange: (scope: MeetingScope) => void;
 }) {
+  const { t } = useT();
   return (
     <div className="flex gap-1 border-b border-line/70">
       {(
         [
-          ['upcoming', 'Upcoming'],
-          ['past', 'Recent'],
+          ['upcoming', 'meeting.upcoming'],
+          ['past', 'meeting.recent'],
         ] as const
       ).map(([value, label]) => (
         <button
@@ -49,17 +52,17 @@ function ScopeTabs({
               : 'border-transparent text-muted hover:text-content'
           }`}
         >
-          {label}
+          {t(label)}
         </button>
       ))}
     </div>
   );
 }
 
-const RESPONSES: { value: MeetingAnswer; label: string }[] = [
-  { value: 'yes', label: 'Yes' },
-  { value: 'maybe', label: 'Maybe' },
-  { value: 'no', label: 'No' },
+const RESPONSES: { value: MeetingAnswer; label: MessageKey }[] = [
+  { value: 'yes', label: 'calendar.peekYes' },
+  { value: 'maybe', label: 'calendar.peekMaybe' },
+  { value: 'no', label: 'calendar.peekNo' },
 ];
 
 function MeetingCard({
@@ -77,6 +80,7 @@ function MeetingCard({
   onRespond: (response: MeetingAnswer) => void;
   onCancel: () => void;
 }) {
+  const { t } = useT();
   const mine = responseOf(meeting, currentUserId);
   const accepted = countAccepted(meeting);
 
@@ -90,9 +94,12 @@ function MeetingCard({
       </div>
 
       <p className="mt-0.5 text-xs tabular-nums text-muted">
-        {formatDay(meeting.nextStartsAt)} at {formatTime(meeting.nextStartsAt)} ·{' '}
-        {meeting.durationMinutes} min
-        {meeting.repeatCount ? ` · weekly, ${meeting.repeatCount} times` : ''}
+        {t('meeting.when', {
+          day: formatDay(meeting.nextStartsAt),
+          time: formatTime(meeting.nextStartsAt),
+          minutes: meeting.durationMinutes,
+        })}
+        {meeting.repeatCount ? t('meeting.weekly', { count: meeting.repeatCount }) : ''}
       </p>
 
       {meeting.agenda ? (
@@ -105,7 +112,7 @@ function MeetingCard({
 
       <p className="mt-2 text-[11px] tabular-nums text-faint">
         {meeting.organizerName ? `${meeting.organizerName} · ` : ''}
-        {accepted} of {meeting.attendees.length} going
+        {t('meeting.going', { accepted, count: meeting.attendees.length })}
       </p>
       {canCancel && workspaceId ? (
         <DraftAgenda workspaceId={workspaceId} meetingId={meeting.id} />
@@ -126,7 +133,7 @@ function MeetingCard({
             rel="noopener noreferrer"
             className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft motion-safe:active:scale-[0.98]"
           >
-            Join
+            {t('calendar.peekJoin')}
           </a>
         ) : null}
 
@@ -134,7 +141,7 @@ function MeetingCard({
             element carries the grouping semantics without an ARIA attribute
             that has to be kept correct by hand. */}
         <fieldset className="flex gap-px rounded-md border border-line/70 bg-surface p-0.5">
-          <legend className="sr-only">Your response</legend>
+          <legend className="sr-only">{t('meeting.yourResponse')}</legend>
 
           {RESPONSES.map((option) => (
             <button
@@ -148,7 +155,7 @@ function MeetingCard({
                   : 'text-faint hover:text-content'
               }`}
             >
-              {option.label}
+              {t(option.label)}
             </button>
           ))}
         </fieldset>
@@ -159,7 +166,7 @@ function MeetingCard({
             onClick={onCancel}
             className="-mr-1.5 ml-auto rounded px-1.5 py-0.5 text-[11px] text-faint transition-colors hover:text-danger-soft"
           >
-            Cancel
+            {t('meeting.cancel')}
           </button>
         ) : null}
       </div>
@@ -180,6 +187,7 @@ export function MeetingsPanel({
   members: Member[];
   currentUserId: string | null;
 }) {
+  const { t } = useT();
   const [scheduling, setScheduling] = useState(false);
   // Upcoming, or what has been: where the notes of a meeting just held are.
   const [scope, setScope] = useState<MeetingScope>('upcoming');
@@ -203,7 +211,7 @@ export function MeetingsPanel({
             className="w-full sm:w-auto"
             onClick={() => setScheduling(true)}
           >
-            Schedule a meeting
+            {t('meeting.schedule')}
           </Button>
           <ImportCalendar workspaceId={workspaceId} />
         </div>
@@ -212,9 +220,9 @@ export function MeetingsPanel({
       <ScopeTabs scope={scope} onChange={setScope} />
 
       {upcoming.isError ? (
-        <InlineError>Could not load meetings.</InlineError>
+        <InlineError>{t('meeting.loadFailed')}</InlineError>
       ) : upcoming.isPending ? (
-        <p className="text-xs text-faint">Loading…</p>
+        <p className="text-xs text-faint">{t('meeting.loading')}</p>
       ) : meetings.length === 0 ? (
         <EmptyView view="meetings" workspaceId={workspaceId} />
       ) : (
@@ -247,7 +255,7 @@ export function MeetingsPanel({
           schedule.error instanceof ApiError
             ? schedule.error.message
             : schedule.error
-              ? 'Could not schedule that meeting.'
+              ? t('meeting.scheduleFailed')
               : null
         }
         onCancel={() => setScheduling(false)}

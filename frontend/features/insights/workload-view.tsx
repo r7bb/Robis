@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { personHref } from '../../lib/links.ts';
 import { awayDaysThisWeek } from '../../lib/time-off.ts';
 import { usePeople } from '../../lib/use-people.ts';
@@ -17,6 +19,7 @@ import { usePeople } from '../../lib/use-people.ts';
  * for ranking people.
  */
 export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
+  const { t, plural } = useT();
   const today = localToday();
   const [scope, setScope] = useState<Scope>('all');
   // Days away, from what each person gave on their account, beside their load.
@@ -46,15 +49,14 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
     <section aria-labelledby="workload-heading" className="mt-10">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="workload-heading" className="text-sm font-semibold text-content">
-          Workload
+          {t('workload.title')}
         </h2>
         {anyRunning ? <ScopeSwitch scope={shown} onChange={setScope} /> : null}
       </div>
       <p className="mt-1 text-xs text-faint">
-        {shown === 'cycles'
-          ? 'What each person has open in the cycles running now'
-          : 'Open issues each person has here'}
-        ; typically {formatCount(medianOpen)}. For sharing work out, not for ranking anyone.
+        {t(shown === 'cycles' ? 'workload.leadCycles' : 'workload.leadAll', {
+          count: oneDecimal(medianOpen),
+        })}
       </p>
       <ul className="mt-3 space-y-2">
         {people.map((person) => (
@@ -70,9 +72,15 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
                 {person.name}
               </Link>
               <span className="shrink-0 text-xs tabular-nums text-muted">
-                {person.open} open
-                {person.inProgress > 0 ? ` · ${person.inProgress} in progress` : ''}
-                {estimating ? estimatedText(person) : ''}
+                {[
+                  plural('workload.open', person.open),
+                  person.inProgress > 0
+                    ? t('workload.inProgress', { count: person.inProgress })
+                    : '',
+                  estimating ? estimatedText(person, t) : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </div>
             <div aria-hidden="true" className="mt-1.5 h-1.5 rounded-full bg-content/[0.07]">
@@ -94,16 +102,17 @@ export function WorkloadSection({ workspaceId }: { workspaceId: string }) {
 }
 
 type Scope = 'all' | 'cycles';
-const SCOPES: { value: Scope; label: string }[] = [
-  { value: 'all', label: 'Every open issue' },
-  { value: 'cycles', label: 'In running cycles' },
+const SCOPES: { value: Scope; label: MessageKey }[] = [
+  { value: 'all', label: 'workload.scopeAll' },
+  { value: 'cycles', label: 'workload.scopeCycles' },
 ];
 
 /** Every open issue, or only what is planned in the cycles running now. */
 function ScopeSwitch({ scope, onChange }: { scope: Scope; onChange: (scope: Scope) => void }) {
+  const { t } = useT();
   return (
     <fieldset className="flex rounded-md border border-line p-0.5 text-[11px]">
-      <legend className="sr-only">Count</legend>
+      <legend className="sr-only">{t('workload.count')}</legend>
       {SCOPES.map(({ value, label }) => (
         <button
           key={value}
@@ -116,22 +125,30 @@ function ScopeSwitch({ scope, onChange }: { scope: Scope; onChange: (scope: Scop
               : 'text-muted hover:text-content'
           }`}
         >
-          {label}
+          {t(label)}
         </button>
       ))}
     </fieldset>
   );
 }
 
-/** " · ~12h estimated, 3h logged", or nothing when none of it is estimated. */
-function estimatedText(person: { estimatedMinutes: number; loggedMinutes: number }): string {
+type Say = (key: MessageKey, vars?: Readonly<Record<string, string | number>>) => string;
+
+/** "~12h estimated, 3h logged", or nothing when none of it is estimated. */
+function estimatedText(
+  person: { estimatedMinutes: number; loggedMinutes: number },
+  t: Say,
+): string {
   if (person.estimatedMinutes === 0) return '';
-  const logged = person.loggedMinutes > 0 ? `, ${durationText(person.loggedMinutes)} logged` : '';
-  return ` · ~${durationText(person.estimatedMinutes)} estimated${logged}`;
+  const time = durationText(person.estimatedMinutes);
+  return person.loggedMinutes > 0
+    ? t('workload.estimatedLogged', { time, logged: durationText(person.loggedMinutes) })
+    : t('workload.estimated', { time });
 }
 
-function formatCount(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+/** A typical load to one decimal place at most: 2, or 2.5. */
+function oneDecimal(n: number): number {
+  return Math.round(n * 10) / 10;
 }
 
 /** What needs a look in someone's load, in words; nothing when nothing does. */
@@ -153,13 +170,14 @@ function Notes({
   /** Working days away in the seven from today, so a load is read against the time to do it. */
   awayDays: number;
 }) {
+  const { t, plural } = useT();
   const unestimated = estimating && person.open > 0 ? person.unestimated : 0;
   const said = [
-    person.overdue > 0 ? `${person.overdue} overdue` : '',
-    person.dueSoon > 0 ? `${person.dueSoon} due this week` : '',
-    person.urgent > 0 ? `${person.urgent} urgent` : '',
-    unestimated > 0 ? `${unestimated} without an estimate` : '',
-    awayDays > 0 ? `away ${awayDays} ${awayDays === 1 ? 'day' : 'days'} this week` : '',
+    person.overdue > 0 ? plural('workload.overdue', person.overdue) : '',
+    person.dueSoon > 0 ? plural('workload.dueSoon', person.dueSoon) : '',
+    person.urgent > 0 ? plural('workload.urgent', person.urgent) : '',
+    unestimated > 0 ? t('workload.unestimated', { count: unestimated }) : '',
+    awayDays > 0 ? plural('workload.away', awayDays) : '',
   ].filter(Boolean);
   if (said.length === 0 && !person.heavy) return null;
   return (
@@ -167,7 +185,8 @@ function Notes({
       {said.join(' · ')}
       {person.heavy ? (
         <span className="text-amber-300">
-          {said.length > 0 ? ' · ' : ''}well above the team’s typical load
+          {said.length > 0 ? ' · ' : ''}
+          {t('workload.heavy')}
         </span>
       ) : null}
     </p>

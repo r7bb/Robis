@@ -4,6 +4,7 @@ import { XIcon } from '@phosphor-icons/react';
 import { useId, useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { WordedDate } from '../../components/ui/worded-date.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { daysOffOf, usableStart } from '../../lib/work-days.ts';
 
 const FIELD =
@@ -22,7 +23,7 @@ export function DaysOffField({
   fullHint,
   dayLabel,
   quietLegend = false,
-  legend = 'Days off',
+  legend: named,
 }: {
   days: readonly string[];
   /** Saves the days; a rejection keeps the day typed in, to try again. */
@@ -36,9 +37,11 @@ export function DaysOffField({
   dayLabel: (day: string) => string;
   /** For screen readers only, where a heading above already names the days. */
   quietLegend?: boolean;
-  /** What the days are, named for the field and its list. */
+  /** What the days are, named for the field and its list; "Days off" unless given. */
   legend?: string;
 }) {
+  const { t } = useT();
+  const legend = named ?? t('daysOff.legend');
   const hintId = useId();
   const [day, setDay] = useState('');
   // One change at a time, without disabling anything: focus stays put.
@@ -76,8 +79,8 @@ export function DaysOffField({
           ref={input}
           box="w-full sm:max-w-[14rem]"
           inset="px-3"
-          words="Pick a day"
-          aria-label="Day to add"
+          words={t('daysOff.pickDay')}
+          aria-label={t('daysOff.dayToAdd')}
           aria-describedby={hintId}
           className={FIELD}
           value={day}
@@ -91,7 +94,7 @@ export function DaysOffField({
           }}
         />
         <Button onClick={add} disabled={!usableStart(day) || full}>
-          Add
+          {t('daysOff.add')}
         </Button>
       </div>
       {days.length ? (
@@ -102,7 +105,7 @@ export function DaysOffField({
                 <time dateTime={off}>{dayLabel(off)}</time>
                 <button
                   type="button"
-                  aria-label={`Take out ${dayLabel(off)}`}
+                  aria-label={t('daysOff.takeOut', { day: dayLabel(off) })}
                   onClick={() =>
                     void save(
                       days.filter((other) => other !== off),

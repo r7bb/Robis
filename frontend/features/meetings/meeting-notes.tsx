@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
 
 /**
@@ -27,6 +28,7 @@ export function MeetingNotes({
   workspaceId: string;
   meetingId: string;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const fieldId = useId();
   if (!open) {
@@ -36,7 +38,7 @@ export function MeetingNotes({
         onClick={() => setOpen(true)}
         className="-ml-2 mt-1 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
-        Notes
+        {t('meeting.notes')}
       </button>
     );
   }
@@ -79,6 +81,7 @@ function NotesEditor({
   fieldId: string;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const { notes, save, reload } = useNotes(workspaceId, meetingId);
   const [draft, setDraft] = useState<string | null>(null);
   const stored = notes.data?.notes ?? '';
@@ -90,19 +93,20 @@ function NotesEditor({
     if (save.isSuccess) setDraft(null);
   }, [save.isSuccess]);
 
-  if (notes.isPending) return <p className="mt-2 text-xs text-faint">Loading notes…</p>;
+  if (notes.isPending)
+    return <p className="mt-2 text-xs text-faint">{t('meeting.notesLoading')}</p>;
   if (notes.isError)
-    return <p className="mt-2 text-xs text-danger-soft">Could not load the notes.</p>;
+    return <p className="mt-2 text-xs text-danger-soft">{t('meeting.notesFailed')}</p>;
   const canEdit = notes.data.canEdit;
 
   return (
     <div className="mt-3 basis-full space-y-2 rounded-lg border border-line/70 bg-surface p-3">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={fieldId} className="text-xs font-medium text-muted">
-          Notes
+          {t('meeting.notes')}
         </label>
         <button type="button" onClick={onClose} className="text-xs text-faint hover:text-content">
-          Close
+          {t('meeting.close')}
         </button>
       </div>
       <textarea
@@ -111,16 +115,14 @@ function NotesEditor({
         readOnly={!canEdit}
         onChange={(event) => setDraft(event.target.value)}
         maxLength={MEETING_NOTES_MAX_LENGTH}
-        placeholder={
-          canEdit ? 'What was said and agreed. “- [ ] Send the budget” makes a follow-up.' : ''
-        }
+        placeholder={canEdit ? t('meeting.notesPlaceholder') : ''}
         className="min-h-28 w-full resize-y rounded-md border border-line bg-raised px-2.5 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
       />
       <SaveBar
         canEdit={canEdit}
         changed={changed}
         saving={save.isPending}
-        savedBy={notes.data.updatedAt ? (notes.data.updatedByName ?? 'someone') : null}
+        savedBy={notes.data.updatedAt ? (notes.data.updatedByName ?? t('meeting.someone')) : null}
         error={save.error as Error | null}
         onSave={() => save.mutate(text)}
         onReload={() => void reload()}
@@ -154,6 +156,7 @@ function SaveBar({
   onSave: () => void;
   onReload: () => void;
 }) {
+  const { t } = useT();
   const conflict = error instanceof ApiError && error.code === 'notes_changed';
   return (
     <>
@@ -165,19 +168,19 @@ function SaveBar({
             onClick={onSave}
             className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100"
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? t('meeting.saving') : t('meeting.save')}
           </button>
         ) : (
-          <span>Only people in this meeting write its notes.</span>
+          <span>{t('meeting.onlyAttendees')}</span>
         )}
-        {savedBy ? <span>Last saved by {savedBy}</span> : null}
+        {savedBy ? <span>{t('meeting.lastSaved', { name: savedBy })}</span> : null}
       </div>
       {error ? (
         <p role="alert" className="text-xs text-danger-soft">
           {error.message}{' '}
           {conflict ? (
             <button type="button" onClick={onReload} className="underline">
-              Load the newer notes
+              {t('meeting.loadNewer')}
             </button>
           ) : null}
         </p>
@@ -200,6 +203,7 @@ function FollowUps({
   canFile: boolean;
   onFiled: (marked: string) => void;
 }) {
+  const { t } = useT();
   const projects = useQuery({
     queryKey: ['projects', workspaceId],
     queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
@@ -222,10 +226,10 @@ function FollowUps({
   return (
     <section className="border-t border-line/60 pt-2">
       <div className="flex items-center justify-between gap-2">
-        <h5 className="text-xs font-medium text-muted">Follow-ups</h5>
+        <h5 className="text-xs font-medium text-muted">{t('meeting.followUps')}</h5>
         {canFile && boards.length > 1 ? (
           <select
-            aria-label="Board for new issues"
+            aria-label={t('meeting.boardForIssues')}
             value={boardId || boards[0]!.id}
             onChange={(event) => setBoardId(event.target.value)}
             className="rounded-md border border-line bg-raised px-1.5 py-0.5 text-xs text-content"
@@ -258,7 +262,7 @@ function FollowUps({
                 onClick={() => file.mutate(item)}
                 className="shrink-0 rounded px-1.5 py-0.5 text-[11px] text-muted transition-colors hover:bg-content/5 hover:text-content disabled:opacity-50"
               >
-                Make an issue
+                {t('meeting.makeIssue')}
               </button>
             ) : null}
           </li>

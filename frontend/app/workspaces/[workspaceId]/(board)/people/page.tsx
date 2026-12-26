@@ -12,17 +12,16 @@ import { WorkspaceDaysOff } from '../../../../../features/work-days/workspace-da
 import { ExportsPanel } from '../../../../../features/workspace/exports-panel.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
 import { TwoFactorPolicy } from '../../../../../features/workspace/two-factor-policy.tsx';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 
 /** Who is in the workspace, their roles, invitations, the agents, and the export. */
 export default function PeoplePage() {
   const { workspaceId, role } = useWorkspaceRole();
+  const { t } = useT();
   const may = (permission: Permission) => Boolean(role && can(role, permission));
 
   return (
-    <PageFrame
-      title="People"
-      lead="Members and their roles, invitations, and the agents an admin has added."
-    >
+    <PageFrame title={t('nav.people')} lead={t('people.lead')}>
       {/* People first: the page is named for them. */}
       <MemberList workspaceId={workspaceId} viewerRole={role} />
       {may('agent:manage') ? (
@@ -48,6 +47,7 @@ function WorkspaceSettings({
   workspaceId: string;
   may: (permission: Permission) => boolean;
 }) {
+  const { t } = useT();
   const settings = [
     may('workspace:update') ? <TwoFactorPolicy key="two-factor" workspaceId={workspaceId} /> : null,
     may('workspace:update') ? <AssistPolicy key="assist" workspaceId={workspaceId} /> : null,
@@ -63,7 +63,7 @@ function WorkspaceSettings({
   return (
     <section aria-labelledby="workspace-settings-heading" className="mt-12">
       <h2 id="workspace-settings-heading" className="text-sm font-semibold text-content">
-        Workspace settings
+        {t('people.settings')}
       </h2>
       <div className="mt-4 space-y-3">{settings}</div>
     </section>

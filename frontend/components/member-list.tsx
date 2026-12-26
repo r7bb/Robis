@@ -45,6 +45,7 @@ export function MemberList({
   workspaceId: string;
   viewerRole: Role | undefined;
 }) {
+  const { t, locale } = useT();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('MEMBER');
@@ -126,7 +127,7 @@ export function MemberList({
         tabIndex={-1}
         className="text-sm font-semibold text-content focus:outline-none"
       >
-        Members
+        {t('people.members')}
       </h2>
 
       {canManage && (
@@ -140,20 +141,22 @@ export function MemberList({
             type="text"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="@username or email"
-            aria-label="Invite by email or username"
+            placeholder={t('people.invitePlaceholder')}
+            aria-label={t('people.inviteLabel')}
+            // Found by the empty list's Invite someone, whatever the language.
+            data-invite-field
             className="min-w-56 flex-1 rounded-md border border-line bg-raised px-3 py-2 text-sm outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           />
 
           <select
             value={role}
             onChange={(event) => setRole(event.target.value as Role)}
-            aria-label="Role for the invited member"
+            aria-label={t('people.inviteRole')}
             className="rounded-md border border-line bg-raised px-2 py-2 text-sm text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
           >
             {grantable().map((candidate) => (
               <option key={candidate} value={candidate}>
-                {roleLabel(candidate)}
+                {roleLabel(candidate, locale)}
               </option>
             ))}
           </select>
@@ -163,7 +166,7 @@ export function MemberList({
             disabled={invite.isPending || !email.trim()}
             className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] hover:bg-accent-hover motion-safe:active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100"
           >
-            Invite
+            {t('people.invite')}
           </button>
         </form>
       )}
@@ -176,7 +179,7 @@ export function MemberList({
 
       {/* Mounted from the start, so a screen reader hears the change. */}
       <p role="status" className="mt-2 text-sm text-muted empty:hidden">
-        {invited && !error ? `Invited ${invited}. They join once they accept.` : ''}
+        {invited && !error ? t('people.invited', { who: invited }) : ''}
       </p>
 
       {all.length >= FIND_FROM ? (
@@ -184,15 +187,15 @@ export function MemberList({
           type="search"
           value={find}
           onChange={(event) => setFind(event.target.value)}
-          placeholder="Find someone by name, title or bio…"
-          aria-label="Find someone"
+          placeholder={t('people.findPlaceholder')}
+          aria-label={t('people.find')}
           autoComplete="off"
           className="mt-4 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
         />
       ) : null}
       {shown.length === 0 && all.length > 0 ? (
         <p className="mt-3 rounded-xl border border-line/70 bg-raised px-4 py-6 text-center text-sm text-faint shadow-card">
-          Nobody here matches that.
+          {t('people.noMatch')}
         </p>
       ) : null}
 
@@ -236,7 +239,7 @@ export function MemberList({
                       {shownEmail(member.email) ? ` · ${member.email}` : ''}
                       {member.localTimeZone ? (
                         <span title={member.localTimeZone} suppressHydrationWarning>
-                          {` · ${localTimeLine(member.localTimeZone, new Date())}`}
+                          {` · ${localTimeLine(member.localTimeZone, new Date(), undefined, locale)}`}
                         </span>
                       ) : null}
                     </span>
@@ -271,7 +274,7 @@ export function MemberList({
                         next: event.target.value as Role,
                       })
                     }
-                    aria-label={`Role for ${member.name}`}
+                    aria-label={t('people.roleFor', { name: member.name })}
                     className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-muted outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
                   >
                     {grantable()
@@ -279,19 +282,19 @@ export function MemberList({
                       .filter((candidate) => member.kind !== 'agent' || isAgentRole(candidate))
                       .map((candidate) => (
                         <option key={candidate} value={candidate}>
-                          {roleLabel(candidate)}
+                          {roleLabel(candidate, locale)}
                         </option>
                       ))}
                   </select>
                 ) : (
-                  <RoleBadge role={member.role} />
+                  <RoleBadge role={member.role} locale={locale} />
                 )}
 
                 <DeleteButton
                   allowed={editable}
                   kind="member"
                   name={member.name}
-                  cascade="They lose access to this workspace immediately. Their issues and comments stay."
+                  cascade={t('people.removeNote')}
                   onConfirm={() => remove.mutateAsync(member.userId)}
                   className="-my-1"
                 />

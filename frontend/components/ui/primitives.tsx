@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { Locale } from '../../lib/i18n/locales.ts';
 import { roleLabel } from '../../lib/role-label.ts';
 
 /**
@@ -92,10 +93,11 @@ export function Pill({
   );
 }
 
-export function RoleBadge({ role }: { role: string }) {
+/** `locale` from the caller's useT, since this file has no hooks; English without it. */
+export function RoleBadge({ role, locale = 'en' }: { role: string; locale?: Locale }) {
   return (
     <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-muted">
-      {roleLabel(role)}
+      {roleLabel(role, locale)}
     </span>
   );
 }
