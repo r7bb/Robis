@@ -16,6 +16,7 @@ export const en = {
   'nav.calendar': 'Calendar',
   'nav.activity': 'Activity',
   'nav.saved': 'Saved',
+  'nav.initiatives': 'Initiatives',
   'nav.insights': 'Insights',
   'nav.releases': 'Releases',
   'nav.automations': 'Automations',

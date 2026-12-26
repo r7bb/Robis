@@ -81,6 +81,7 @@ import { forecastRoutes } from './routes/forecasts.ts';
 import { githubRoutes } from './routes/github.ts';
 import { homeLayoutRoutes } from './routes/home-layout.ts';
 import { importRoutes } from './routes/imports.ts';
+import { initiativeRoutes } from './routes/initiatives.ts';
 import { insightRoutes } from './routes/insights.ts';
 import { triageInsightRoutes } from './routes/insights-triage.ts';
 import { invitationRoutes } from './routes/invitations.ts';
@@ -492,6 +493,7 @@ export function buildApp({
   app.register(issueBlockRoutes, { db });
   app.register(issueRelationRoutes, { db });
   app.register(customerRoutes, { db });
+  app.register(initiativeRoutes, { db });
   app.register(waitingDueRoutes, { db });
   app.register(timeOffRoutes, { db });
   app.register(reminderRoutes, { db });

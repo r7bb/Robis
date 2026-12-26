@@ -60,6 +60,11 @@ const PAGES = [
   { path: 'feed', title: 'Feed', keywords: ['posts', 'stories', 'home'] },
   { path: 'chat', title: 'Chat', keywords: ['rooms', 'channels', 'messages', 'talk'] },
   { path: 'insights', title: 'Insights', keywords: ['flow', 'health', 'charts', 'stats'] },
+  {
+    path: 'initiatives',
+    title: 'Initiatives',
+    keywords: ['goals', 'objectives', 'roadmap', 'progress'],
+  },
   { path: 'calendar', title: 'Calendar', keywords: ['dates', 'due', 'schedule'] },
   { path: 'meetings', title: 'Meetings', keywords: ['call', 'agenda'] },
   { path: 'releases', title: 'Releases', keywords: ['ship', 'changelog', 'version'] },

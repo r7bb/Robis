@@ -14,6 +14,7 @@ export const es: Record<MessageKey, string> = {
   'nav.calendar': 'Calendario',
   'nav.activity': 'Actividad',
   'nav.saved': 'Guardados',
+  'nav.initiatives': 'Iniciativas',
   'nav.insights': 'Análisis',
   'nav.releases': 'Versiones',
   'nav.automations': 'Automatizaciones',

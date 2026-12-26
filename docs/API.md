@@ -1406,6 +1406,60 @@ Connect to GitHub, or make a new secret: the secret for the repository webhook i
 - Answers: 201
 - Name: `github.connect`
 
+## initiatives
+
+### `GET /workspaces/{workspaceId}/initiatives`
+
+A workspace’s initiatives, by name, each with how many boards it groups, how many of their issues are closed out of all, and how many boards last said they were on track, at risk or off track.
+
+- Answers: 200
+- Name: `initiatives.list`
+
+### `POST /workspaces/{workspaceId}/initiatives`
+
+Start an initiative: a name and, if wanted, what it is for, who owns it, the day it is aimed at and where it stands (active unless told).
+
+- Body: `name` (required), `description`, `ownerId`, `targetOn`, `status`
+- Answers: 201
+- Name: `initiatives.create`
+
+### `DELETE /workspaces/{workspaceId}/initiatives/{initiativeId}`
+
+Delete an initiative; its boards stay as they are.
+
+- Answers: 204
+- Name: `initiatives.delete`
+
+### `GET /workspaces/{workspaceId}/initiatives/{initiativeId}`
+
+One initiative with its boards, each with its progress and latest health.
+
+- Answers: 200
+- Name: `initiatives.get`
+
+### `PATCH /workspaces/{workspaceId}/initiatives/{initiativeId}`
+
+Change an initiative’s name, description, owner, day or status.
+
+- Body: `name`, `description`, `ownerId`, `targetOn`, `status`
+- Answers: 200
+- Name: `initiatives.update`
+
+### `POST /workspaces/{workspaceId}/initiatives/{initiativeId}/projects`
+
+Put one of this workspace’s boards under an initiative. Adding one already there changes nothing.
+
+- Body: `projectId` (required)
+- Answers: 201
+- Name: `initiatives.addProject`
+
+### `DELETE /workspaces/{workspaceId}/initiatives/{initiativeId}/projects/{projectId}`
+
+Take a board out of an initiative; the board stays as it is.
+
+- Answers: 200
+- Name: `initiatives.removeProject`
+
 ## insights
 
 ### `GET /workspaces/{workspaceId}/insights/flow`

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Initiatives group boards under one goal',
+    brief:
+      'A new Initiatives page in the side bar. Name a goal, add the boards that work towards it, and see how many of their issues are closed and how each board says it is going, all in one place.',
+    summary:
+      'Bigger goals often take several boards, and there was no way to see them together. An initiative is a named goal with an owner, a day it is aimed at and a status: planned, active, done or dropped. Its page shows how many of its boards’ issues are closed out of all, as a thin bar with the numbers written beside it, and how the boards last said they were going, such as 2 on track, 1 at risk, from each board’s updates in the last thirty days. Each board is listed with its own progress and health and a link to it, and Add a board and Remove change which boards it groups. A board can sit under several initiatives. Members start and change initiatives; guests can look. A workspace keeps up to 100, each with up to 50 boards, and changes show in the workspace’s activity.',
+    checked:
+      'New API tests, which run in CI with the database, cover starting, changing and deleting an initiative, adding and removing a board, refusing a board from another workspace, the closed and total counts across two boards, a guest who may look but not change anything, and the limits. New tests cover adding up the numbers, the progress and health words, the order of the list and which boards are offered. The rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'People without an account can send a board a request',
     brief:
       'Admins can turn on a request form for a board from its Triage page and share the link. Anyone with the link can send a title, some details and, if they like, an email to be answered at. Each request waits in Triage marked From the request form.',

@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Initiatives group boards under one goal.** A new Initiatives page in the
+  side bar. Name a goal, add the boards that work towards it, and see how
+  many of their issues are closed and how each board says it is going, all
+  in one place.
 - **People without an account can send a board a request.** Admins can turn
   on a request form for a board from its Triage page and share the link.
   Anyone with the link can send a title, some details and, if they like, an
@@ -276,12 +280,6 @@ no write lost and nothing done twice.
 - **The footer knows when you are signed in.** Signed in, the footer on the
   public pages offers Open your workspaces instead of Try it without an
   account and Sign in.
-- **Documents can sit inside other documents.** A document can now hold
-  pages, like chapters in a handbook. Each document lists its Pages inside
-  with a New page inside button, the trail above the title shows the pages
-  it sits in, and Move to… puts it inside another document or back at the
-  top level. The Docs list in the side bar shows each page a step in under
-  the one it sits in.
 
 <!-- latest:end -->
 

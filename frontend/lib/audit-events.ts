@@ -119,6 +119,23 @@ function releaseUpdated(p: Payload): string {
   return Object.hasOwn(p, 'targetOn') ? 'moved the target day of a release' : 'edited a release';
 }
 
+/** "renamed the initiative A to B", "marked the initiative A done", or which was edited. */
+function initiativeUpdated(p: Payload): string {
+  const name = text(p, 'name');
+  const from = text(p, 'from');
+  if (name && from && from !== name) return `renamed the initiative ${from} to ${name}`;
+  const status = text(p, 'status');
+  if (name && status) return `marked the initiative ${name} ${label(status)}`;
+  return named('edited the initiative', name);
+}
+
+/** "added the board Web to the initiative Launch", or as much of it as is known. */
+function initiativeBoard(p: Payload, verb: 'added' | 'took', where: 'to' | 'out of'): string {
+  const board = text(p, 'projectName');
+  const name = text(p, 'name');
+  return `${verb} ${board ? `the board ${board}` : 'a board'} ${where} ${name ? `the initiative ${name}` : 'an initiative'}`;
+}
+
 function labelUpdated(p: Payload): string {
   const name = text(p, 'name');
   const from = text(p, 'from');
@@ -167,6 +184,11 @@ const WORK_PHRASES: Record<string, (payload: Payload) => string> = {
     return name && from ? `renamed the customer ${from} to ${name}` : 'renamed a customer';
   },
   'customer.deleted': (p) => named('deleted the customer', text(p, 'name')),
+  'initiative.created': (p) => named('started the initiative', text(p, 'name')),
+  'initiative.updated': initiativeUpdated,
+  'initiative.deleted': (p) => named('deleted the initiative', text(p, 'name')),
+  'initiative.project_added': (p) => initiativeBoard(p, 'added', 'to'),
+  'initiative.project_removed': (p) => initiativeBoard(p, 'took', 'out of'),
   'issue.time_logged': timeLogged,
   'issue.time_removed': timeRemoved,
   'issue.proposal_made': (p) => `suggested a change to ${text(p, 'key') ?? 'an issue'}`,

@@ -94,6 +94,8 @@ const TABLES = [
   'personal_access_tokens',
   'issue_pull_requests',
   'issue_relations',
+  'initiative_projects',
+  'initiatives',
   'customer_requests',
   'customers',
   'github_links',

@@ -31,6 +31,7 @@ import { forecastContracts } from './forecasts.ts';
 import { githubContracts } from './github.ts';
 import { homeLayoutContracts } from './home-layout.ts';
 import { importContracts } from './imports.ts';
+import { initiativeContracts } from './initiatives.ts';
 import { insightContracts } from './insights.ts';
 import { inviteRequestContracts } from './invite-requests.ts';
 import { issueBlockContracts } from './issue-blocks.ts';
@@ -149,6 +150,14 @@ export {
   IMPORT_PROBLEMS_SHOWN,
   IMPORT_ZIP_MAX_BYTES,
 } from './imports.ts';
+export {
+  INITIATIVE_DESCRIPTION_MAX,
+  INITIATIVE_NAME_MAX,
+  INITIATIVE_PROJECTS_MAX,
+  INITIATIVE_STATUSES,
+  INITIATIVES_MAX,
+  type InitiativeStatus,
+} from './initiatives.ts';
 export {
   HEALTH_HOURS,
   INSIGHT_MIN_SAMPLE,
@@ -277,6 +286,7 @@ export const contracts = {
   ...issueBlockContracts,
   ...issueRelationContracts,
   ...customerContracts,
+  ...initiativeContracts,
   ...documentContracts,
   ...channelContracts,
   ...scheduledMessageContracts,

@@ -24,6 +24,7 @@ export * from './hidden-marks.ts';
 export * from './home-layout.ts';
 export * from './http/index.ts';
 export * from './images.ts';
+export * from './initiative-rollup.ts';
 export * from './limits.ts';
 export * from './list-items.ts';
 export * from './meeting-soon.ts';

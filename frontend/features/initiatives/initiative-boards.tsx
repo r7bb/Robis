@@ -1,0 +1,221 @@
+'use client';
+
+import { contracts } from '@robis/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { type FormEvent, useState } from 'react';
+import { call } from '../../lib/api.ts';
+import { boardHref } from '../../lib/links.ts';
+import { UpdateHealth } from '../projects/update-health.tsx';
+import { boardsToAdd } from './initiative-model.ts';
+import { ProgressLine } from './initiative-parts.tsx';
+import { type InitiativeDetail, initiativesKey } from './use-initiatives.ts';
+
+type Board = InitiativeDetail['projects'][number];
+
+/**
+ * An initiative's boards, each with how far along it is and how it last
+ * said it was going, a link to the board, and for those who may, Remove;
+ * then a picker to add another of the workspace's boards.
+ */
+export function InitiativeBoards({
+  workspaceId,
+  initiativeId,
+  boards,
+  canEdit,
+}: {
+  workspaceId: string;
+  initiativeId: string;
+  boards: readonly Board[];
+  canEdit: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: initiativesKey(workspaceId) });
+  const remove = useMutation({
+    mutationFn: (projectId: string) =>
+      call(contracts['initiatives.removeProject'], {
+        params: { workspaceId, initiativeId, projectId },
+      }),
+    onSuccess: refresh,
+  });
+
+  return (
+    <section aria-labelledby="initiative-boards-heading" className="mt-10">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="initiative-boards-heading" className="text-sm font-semibold text-content">
+          Boards
+        </h2>
+        {boards.length > 0 ? (
+          <span className="text-xs tabular-nums text-faint">
+            {boards.length} {boards.length === 1 ? 'board' : 'boards'}
+          </span>
+        ) : null}
+      </div>
+      {boards.length === 0 ? (
+        <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-5 text-pretty text-sm leading-relaxed text-muted">
+          No boards in this initiative yet.{' '}
+          {canEdit
+            ? 'Add the boards that work towards it, and their progress adds up here.'
+            : 'Someone who can change boards adds them here.'}
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line/60 overflow-hidden rounded-xl border border-line/70 bg-raised shadow-card">
+          {boards.map((board) => (
+            <li key={board.id} className="px-4 py-3 sm:px-5">
+              <BoardRow
+                workspaceId={workspaceId}
+                board={board}
+                canEdit={canEdit}
+                removing={remove.isPending && remove.variables === board.id}
+                onRemove={() => remove.mutate(board.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {remove.isError ? (
+        <p role="alert" className="mt-2 text-xs text-danger-soft">
+          {(remove.error as Error).message}
+        </p>
+      ) : null}
+      {canEdit ? (
+        <AddBoard
+          workspaceId={workspaceId}
+          initiativeId={initiativeId}
+          boards={boards}
+          onAdded={refresh}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function BoardRow({
+  workspaceId,
+  board,
+  canEdit,
+  removing,
+  onRemove,
+}: {
+  workspaceId: string;
+  board: Board;
+  canEdit: boolean;
+  removing: boolean;
+  onRemove: () => void;
+}) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Link
+          href={boardHref(workspaceId, board.id)}
+          className="min-w-0 max-w-full truncate text-sm font-medium text-content hover:underline"
+        >
+          <span className="mr-1.5 font-mono text-xs font-normal text-faint">{board.key}</span>
+          {board.name}
+        </Link>
+        {board.archived ? <span className="text-[11px] text-faint">Archived</span> : null}
+        <span className="ml-auto flex shrink-0 items-center gap-3">
+          {board.health ? (
+            <UpdateHealth health={board.health} />
+          ) : (
+            <span className="text-[11px] text-faint">No recent update</span>
+          )}
+          {canEdit ? (
+            <button
+              type="button"
+              onClick={onRemove}
+              disabled={removing}
+              aria-label={`Remove ${board.name} from this initiative`}
+              className="rounded px-1 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
+            >
+              Remove
+            </button>
+          ) : null}
+        </span>
+      </div>
+      <div className="mt-2">
+        <ProgressLine closed={board.issuesClosed} total={board.issuesTotal} />
+      </div>
+    </div>
+  );
+}
+
+/** One of the workspace's other boards, picked and added. */
+function AddBoard({
+  workspaceId,
+  initiativeId,
+  boards,
+  onAdded,
+}: {
+  workspaceId: string;
+  initiativeId: string;
+  boards: readonly Board[];
+  onAdded: () => Promise<unknown>;
+}) {
+  const [picked, setPicked] = useState('');
+  const projects = useQuery({
+    queryKey: ['projects', workspaceId],
+    queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
+  });
+  const add = useMutation({
+    mutationFn: (projectId: string) =>
+      call(contracts['initiatives.addProject'], {
+        params: { workspaceId, initiativeId },
+        body: { projectId },
+      }),
+    onSuccess: async () => {
+      setPicked('');
+      await onAdded();
+    },
+  });
+  const choices = boardsToAdd(projects.data?.projects ?? [], boards);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (picked && !add.isPending) add.mutate(picked);
+  }
+
+  if (projects.isSuccess && choices.length === 0) {
+    return (
+      <p className="mt-3 text-xs text-faint">
+        {boards.length > 0
+          ? 'Every board in this workspace is in this initiative.'
+          : 'This workspace has no boards to add yet.'}
+      </p>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      aria-label="Add a board"
+      className="mt-3 flex flex-wrap items-center gap-2"
+    >
+      <select
+        value={picked}
+        onChange={(event) => setPicked(event.target.value)}
+        aria-label="Board to add"
+        className="h-9 min-w-0 flex-1 basis-56 rounded-md border border-line bg-surface px-2 text-base text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:flex-none sm:text-sm"
+      >
+        <option value="">Add a board…</option>
+        {choices.map((project) => (
+          <option key={project.id} value={project.id}>
+            {project.name}
+          </option>
+        ))}
+      </select>
+      <button
+        type="submit"
+        disabled={!picked || add.isPending}
+        className="h-9 whitespace-nowrap rounded-md border border-line px-3 text-sm font-medium text-content transition-colors hover:bg-content/5 disabled:opacity-50"
+      >
+        {add.isPending ? 'Adding…' : 'Add'}
+      </button>
+      {add.isError ? (
+        <p role="alert" className="basis-full text-xs text-danger-soft">
+          {(add.error as Error).message}
+        </p>
+      ) : null}
+    </form>
+  );
+}

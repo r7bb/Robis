@@ -1,5 +1,6 @@
 import {
   DOCUMENT_KINDS,
+  INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
   type IssueStatus,
@@ -1432,6 +1433,66 @@ export const customerRequests = pgTable(
   (t) => [
     primaryKey({ columns: [t.customerId, t.issueId] }),
     index('customer_requests_issue_idx').on(t.issueId),
+  ],
+);
+
+/**
+ * An initiative: a named goal that groups several of a workspace's boards,
+ * so their progress and health read together. It has an owner, a day it is
+ * aimed at and where it stands, each optional but the last; its numbers are
+ * worked out from its boards when read, never kept.
+ */
+export const initiatives = pgTable(
+  'initiatives',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    /** Plain text, as written. */
+    description: text('description'),
+    ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'set null' }),
+    targetOn: date('target_on', { mode: 'string' }),
+    status: text('status', { enum: INITIATIVE_STATUSES }).notNull().default('active'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('initiatives_workspace_idx').on(t.workspaceId),
+    check('initiatives_status_known', sql`${t.status} in ('planned', 'active', 'done', 'dropped')`),
+    check(
+      'initiatives_name_length',
+      // INITIATIVE_NAME_MAX and INITIATIVE_DESCRIPTION_MAX, as the contracts hold them.
+      sql`char_length(${t.name}) between 1 and 80`,
+    ),
+    check('initiatives_description_length', sql`char_length(${t.description}) <= 2000`),
+  ],
+);
+
+/**
+ * Which boards an initiative groups. A board may sit under several
+ * initiatives; the link goes with either.
+ */
+export const initiativeProjects = pgTable(
+  'initiative_projects',
+  {
+    initiativeId: uuid('initiative_id')
+      .notNull()
+      .references(() => initiatives.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.initiativeId, t.projectId] }),
+    index('initiative_projects_project_idx').on(t.projectId),
   ],
 );
 

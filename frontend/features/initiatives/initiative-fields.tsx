@@ -1,0 +1,176 @@
+'use client';
+
+import { INITIATIVE_DESCRIPTION_MAX, INITIATIVE_NAME_MAX } from '@robis/shared';
+import { type FormEvent, type KeyboardEvent, useState } from 'react';
+
+/**
+ * An initiative's name and description, changed where they stand, as an
+ * issue's are: the name is a heading holding a button, typed over and kept
+ * when the field is left; the description has Save and Cancel, since
+ * losing paragraphs to a stray click is a worse mistake than a line.
+ */
+
+/** The page's heading, a button inside it for those who may rename it. */
+export function EditableName({
+  name,
+  canEdit,
+  onSave,
+}: {
+  name: string;
+  canEdit: boolean;
+  onSave: (name: string) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  if (draft === null) {
+    return (
+      <h1 className="text-balance break-words text-xl font-semibold tracking-tight text-content sm:text-2xl">
+        {canEdit ? (
+          <button
+            type="button"
+            onClick={() => setDraft(name)}
+            title="Rename the initiative"
+            className="-mx-1 w-[calc(100%+0.5rem)] cursor-text break-words rounded-md px-1 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            {name}
+          </button>
+        ) : (
+          name
+        )}
+      </h1>
+    );
+  }
+
+  const save = (event: FormEvent) => {
+    event.preventDefault();
+    const next = draft.trim();
+    if (next && next !== name) onSave(next);
+    setDraft(null);
+  };
+
+  return (
+    <form onSubmit={save}>
+      <input
+        // biome-ignore lint/a11y/noAutofocus: the field exists because the name was just pressed to rename it, so the caret belongs there.
+        autoFocus
+        value={draft}
+        maxLength={INITIATIVE_NAME_MAX}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={save}
+        aria-label="Initiative name"
+        className="-mx-1 w-[calc(100%+0.5rem)] rounded-md border border-line bg-raised px-1 text-xl font-semibold tracking-tight text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-2xl"
+      />
+    </form>
+  );
+}
+
+/** What the initiative is for, as plain text with its line breaks kept. */
+export function DescriptionField({
+  description,
+  canEdit,
+  onSave,
+}: {
+  description: string | null;
+  canEdit: boolean;
+  /** Resolves once saved; rejects with what went wrong. */
+  onSave: (description: string | null) => Promise<unknown>;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  if (draft === null) {
+    if (!description && !canEdit) return null;
+    if (!description) {
+      return (
+        <button
+          type="button"
+          onClick={() => setDraft('')}
+          className="rounded text-sm text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          Say what this goal is for…
+        </button>
+      );
+    }
+    return (
+      <div className="group/description">
+        <p className="max-w-[65ch] whitespace-pre-wrap break-words text-pretty text-sm leading-relaxed text-muted">
+          {description}
+        </p>
+        {canEdit ? (
+          <button
+            type="button"
+            onClick={() => setDraft(description)}
+            className="mt-1 rounded text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          >
+            Edit description
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  async function save() {
+    if (draft === null || saving) return;
+    setSaving(true);
+    setFailed(null);
+    try {
+      await onSave(draft.trim() || null);
+      setDraft(null);
+    } catch (error) {
+      setFailed((error as Error).message || 'That did not save. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setDraft(null);
+    } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      void save();
+    }
+  }
+
+  return (
+    <div>
+      <textarea
+        // biome-ignore lint/a11y/noAutofocus: the field exists because Edit was just pressed, so the caret belongs there.
+        autoFocus
+        value={draft}
+        maxLength={INITIATIVE_DESCRIPTION_MAX}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={onKeyDown}
+        rows={4}
+        aria-label="Initiative description"
+        placeholder="What reaching this goal means, and why it matters"
+        className="w-full resize-y rounded-md border border-line bg-surface px-2.5 py-2 text-base leading-relaxed text-content outline-none placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-sm"
+      />
+      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={saving}
+          className="rounded-md bg-accent px-2.5 py-1 font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+        >
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setDraft(null)}
+          className="rounded-md px-2 py-1 text-muted hover:text-content"
+        >
+          Cancel
+        </button>
+        <span className="hidden text-faint sm:inline">Ctrl or ⌘ Enter to save, Esc to cancel</span>
+      </div>
+      {failed ? (
+        <p role="alert" className="mt-1 text-xs text-danger-soft">
+          {failed}
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Initiatives group boards under one goal** (2026-12-26). A new
+  Initiatives page in the side bar. Name a goal, add the boards that work
+  towards it, and see how many of their issues are closed and how each board
+  says it is going, all in one place.
 - **People without an account can send a board a request** (2026-12-26).
   Admins can turn on a request form for a board from its Triage page and
   share the link. Anyone with the link can send a title, some details and,
