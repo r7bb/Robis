@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The phone’s tab bar speaks Spanish too** (2026-12-26). Someone reading
+  Robis in Spanish saw the sidebar in Spanish on a computer, but the five
+  tabs along the bottom of a phone stayed in English. They now follow the
+  language chosen, as the sidebar does.
 - **An unsaved description asks before it is left behind** (2026-12-26).
   Changing an issue’s description and then closing the tab, reloading or
   following a link used to drop the change without a word. Robis now asks

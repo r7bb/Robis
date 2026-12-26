@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The phone’s tab bar speaks Spanish too.** Someone reading Robis in
+  Spanish saw the sidebar in Spanish on a computer, but the five tabs along
+  the bottom of a phone stayed in English. They now follow the language
+  chosen, as the sidebar does.
 - **An unsaved description asks before it is left behind.** Changing an
   issue’s description and then closing the tab, reloading or following a
   link used to drop the change without a word. Robis now asks first, as it
@@ -276,11 +280,6 @@ no write lost and nothing done twice.
   boxes now tell a phone what goes in them. An issue key like WR-12 types in
   capitals, a time like 1h 30m is left as typed, and a webhook’s address
   gets the keyboard for addresses without a capital at the start.
-- **A dead link fits a phone and leads back to its workspace.** The page for
-  an address with nothing at it showed the address on one unbroken line, so
-  on a phone a long one pushed the page off the side of the screen. It now
-  wraps, and a dead link inside a workspace offers a way back to that
-  workspace.
 
 <!-- latest:end -->
 

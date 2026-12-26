@@ -15,11 +15,12 @@ import {
   type AppTab,
   badgeText,
   chatWaiting,
-  TAB_NAMES,
   tabAt,
   tabHref,
   tabTap,
 } from '../../lib/app-tabs.ts';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useTabOrder } from '../../lib/tab-order.ts';
 import { useFeedNews } from '../../lib/use-feed-news.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
@@ -41,12 +42,13 @@ import { noteTabMove } from './use-tab-swipe.ts';
 const TAB =
   'relative z-10 flex select-none [-webkit-touch-callout:none] min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
-const FACES: Record<AppTab, { icon: Icon; label: string }> = {
-  feed: { icon: NewspaperIcon, label: TAB_NAMES.feed },
-  boards: { icon: KanbanIcon, label: TAB_NAMES.boards },
-  chat: { icon: ChatsCircleIcon, label: TAB_NAMES.chat },
-  inbox: { icon: TrayIcon, label: TAB_NAMES.inbox },
-  search: { icon: MagnifyingGlassIcon, label: TAB_NAMES.search },
+/** Each tab's mark, and its name in the reader's language, as the sidebar names the same places. */
+const FACES: Record<AppTab, { icon: Icon; label: MessageKey }> = {
+  feed: { icon: NewspaperIcon, label: 'nav.feed' },
+  boards: { icon: KanbanIcon, label: 'nav.boards' },
+  chat: { icon: ChatsCircleIcon, label: 'nav.chat' },
+  inbox: { icon: TrayIcon, label: 'nav.inbox' },
+  search: { icon: MagnifyingGlassIcon, label: 'nav.search' },
 };
 
 function Face({
@@ -62,6 +64,7 @@ function Face({
   dot?: boolean;
 }) {
   const { icon: Glyph, label } = FACES[tab];
+  const { t } = useT();
   return (
     <>
       <span className="relative">
@@ -76,9 +79,9 @@ function Face({
           <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full bg-accent ring-2 ring-raised" />
         ) : null}
       </span>
-      <span>{label}</span>
-      {badge ? <span className="sr-only">, {badge} waiting</span> : null}
-      {!badge && dot ? <span className="sr-only">, new posts</span> : null}
+      <span>{t(label)}</span>
+      {badge ? <span className="sr-only">, {t('tabs.waiting', { count: badge })}</span> : null}
+      {!badge && dot ? <span className="sr-only">, {t('tabs.newPosts')}</span> : null}
     </>
   );
 }
@@ -109,6 +112,7 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
   const boards = useBoardsHold(workspaceId);
   const rooms = useChatHold(workspaceId);
   const searches = useSearchHold(workspaceId);
+  const { t } = useT();
   const holds: Partial<Record<AppTab, typeof boards>> = { boards, chat: rooms, search: searches };
   const badges: Partial<Record<AppTab, string | null>> = {
     chat: badgeText(chatWaiting(unread)),
@@ -117,7 +121,7 @@ export function AppTabs({ workspaceId }: { workspaceId: string }) {
 
   return (
     <nav
-      aria-label="Sections"
+      aria-label={t('tabs.sections')}
       data-print-hide=""
       className="app-tabs shrink-0 bg-surface px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
     >

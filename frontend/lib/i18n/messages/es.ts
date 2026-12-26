@@ -21,6 +21,11 @@ export const es: Record<MessageKey, string> = {
   'nav.boards': 'Tableros',
   'nav.docs': 'Documentos',
   'nav.noBoards': 'Todavía no hay tableros.',
+  'nav.inbox': 'Bandeja',
+  'nav.search': 'Buscar',
+  'tabs.sections': 'Secciones',
+  'tabs.waiting': '{count} pendientes',
+  'tabs.newPosts': 'publicaciones nuevas',
 
   'account.language': 'Idioma',
   'account.languageLead':

@@ -23,6 +23,11 @@ export const en = {
   'nav.boards': 'Boards',
   'nav.docs': 'Docs',
   'nav.noBoards': 'No boards yet.',
+  'nav.inbox': 'Inbox',
+  'nav.search': 'Search',
+  'tabs.sections': 'Sections',
+  'tabs.waiting': '{count} waiting',
+  'tabs.newPosts': 'new posts',
 
   // The account page's language picker.
   'account.language': 'Language',

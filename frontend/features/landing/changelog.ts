@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'The phone’s tab bar speaks Spanish too',
+    brief:
+      'Someone reading Robis in Spanish saw the sidebar in Spanish on a computer, but the five tabs along the bottom of a phone stayed in English. They now follow the language chosen, as the sidebar does.',
+    summary:
+      'Robis can be read in English or Spanish, picked under Account or taken from the browser, and the sidebar that names each place had moved to the message files. The phone’s bar of five tabs (Feed, Boards, Chat, Inbox and Search) still carried its own English names, so a Spanish reader’s phone said Feed where the computer said Novedades. The tabs now take the same names as the sidebar, and what a screen reader hears with them (the bar’s name, how many wait, new posts) moves with them. The Spanish was written during the build and has not yet been read by a native speaker.',
+    checked:
+      'The message tests check every new key has its Spanish with the same placeholders. Lint, typecheck and knip pass. Checked on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'An unsaved description asks before it is left behind',
     brief:
       'Changing an issue’s description and then closing the tab, reloading or following a link used to drop the change without a word. Robis now asks first, as it already did for a plan not yet on the board.',
