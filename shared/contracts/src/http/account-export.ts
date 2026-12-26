@@ -36,6 +36,8 @@ const accountCopy = z.object({
       .nullable(),
     pushPausedUntil: when,
     weeklySummary: z.boolean(),
+    /** The language chosen for Robis; null to follow the browser. */
+    locale: z.string().nullable(),
     timeOff: z.array(z.string()),
     ageConfirmedAt: when,
     termsVersion: z.string().nullable(),

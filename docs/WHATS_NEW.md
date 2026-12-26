@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your language follows your account to every device** (2026-12-26). The
+  language you choose under Account is now kept on your account, so a phone
+  or another computer you sign in on speaks it too.
 - **Direct messages, polls and the last everyday screens speak Spanish**
   (2026-12-26). With Spanish chosen under Account, direct messages, polls in
   a room, quick capture, the whiteboard, the empty pages and the small words

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-473 routes.
+474 routes.
 
 ## activity
 
@@ -375,6 +375,14 @@ Share your time zone, so people in your workspaces see your local time, or stop 
 - Body: `timeZone` (required)
 - Answers: 200
 - Name: `auth.setLocalTime`
+
+### `PUT /auth/me/locale`
+
+Choose the language Robis speaks to you, on every device you sign in on, or follow each browser with null.
+
+- Body: `locale` (required)
+- Answers: 200
+- Name: `auth.setLocale`
 
 ### `DELETE /auth/me/status`
 

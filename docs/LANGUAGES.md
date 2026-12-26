@@ -6,6 +6,29 @@ languages that Robis has; otherwise English. Dates, times and numbers
 follow the browser's own regional form within that language, so an
 American reader still sees the month first.
 
+## Where the choice is kept
+
+On the account: `users.locale` (migration 0182), `en`, `es` or null for
+"As my browser", set with `PUT /auth/me/locale` and read back on
+`GET /auth/me`, so it follows the person to every device they sign in on.
+It is one more preference stored about the person; it leaves with a copy
+of their account and is emptied when the account is deleted. The browser
+keeps a copy in `localStorage` (`robis-locale`) for the pages before
+sign-in and for anyone signed out.
+
+`LocaleProvider` (`frontend/lib/i18n/locale-context.tsx`) takes, in order:
+the account's language when signed in and one is kept there, else this
+browser's stored choice, else the browser's languages, else English
+(`chosenLocale` and `resolveLocale` in `frontend/lib/i18n/locales.ts`).
+It only watches the `me` query, so a signed-out page asks the server
+nothing. When `me` arrives with a language other than the browser's copy,
+the browser takes it on (`adoptedLocale`); an account that keeps none never
+clears a browser's own choice. Choosing on the account page saves to both
+at once; if the account refuses, both are put back and the picker says so.
+A visitor's sandbox may choose too, like its local time. The list of
+languages lives in `shared/contracts/src/locales.ts`, used by the app, the
+contract and (by hand) the `users_locale_known` check.
+
 ## Where the words live
 
 - `frontend/lib/i18n/messages/en.ts`: every string that has moved, keyed
@@ -187,8 +210,10 @@ dates follow, and stay after a reload.
 
 ## Adding a language
 
-1. Add its code to `LOCALES` and its own name to `LOCALE_NAMES` in
-   `frontend/lib/i18n/locales.ts`, with a fallback region.
+1. Add its code to `LOCALES` in `shared/contracts/src/locales.ts`, widen
+   the `users_locale_known` check in the schema with a migration, and add
+   its own name to `LOCALE_NAMES` in `frontend/lib/i18n/locales.ts`, with a
+   fallback region.
 2. Copy `es.ts` to the new code and translate every value. The type
    refuses a file with a key missing. `tests/i18n.test.ts` names Spanish
    alone, so add the new file to its checks: they refuse a key missing or

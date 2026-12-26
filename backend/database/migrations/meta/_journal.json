@@ -1275,6 +1275,13 @@
       "when": 1798273902863,
       "tag": "0181_initiatives",
       "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1798296618741,
+      "tag": "0182_user_locale",
+      "breakpoints": true
     }
   ]
 }

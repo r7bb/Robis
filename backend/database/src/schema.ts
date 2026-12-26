@@ -157,6 +157,12 @@ export const users = pgTable(
      */
     weeklySummary: boolean('weekly_summary').notNull().default(false),
     /**
+     * The language the person chose for Robis (`LOCALES` in the contracts),
+     * so it follows them to every device; null (the default) follows each
+     * browser. Only ever set by the person.
+     */
+    locale: text('locale'),
+    /**
      * How the person arranged their home: the cards in order, each shown or
      * hidden (`HomeLayout` in the contracts). Null until they change it, so
      * the usual home, and any card added later, is what they see. Read
@@ -230,6 +236,8 @@ export const users = pgTable(
   (t) => [
     // The route caps the list too; this keeps any other writer within it.
     check('users_time_off_max', sql`cardinality(${t.timeOff}) <= 60`),
+    // The languages in LOCALES; widen this with that list.
+    check('users_locale_known', sql`${t.locale} in ('en', 'es')`),
     // For the hourly removal of sandboxes past their time.
     index('users_sandbox_until_idx').on(t.sandboxUntil).where(sql`sandbox_until is not null`),
     uniqueIndex('users_email_key').on(t.email),

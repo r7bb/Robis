@@ -5,10 +5,11 @@ import { LOCALE_NAMES, LOCALES, type Locale } from '../../lib/i18n/locales.ts';
 
 /**
  * Choosing the language (C9): one of the languages Robis has, or the
- * browser's. Kept in this browser; nothing about it is sent to the server.
+ * browser's. Kept on the account, so every device follows it, and in this
+ * browser for the pages before sign-in.
  */
 export function LanguagePicker() {
-  const { t, chosen, choose } = useT();
+  const { t, chosen, choose, saveFailed } = useT();
   return (
     <div>
       <p className="max-w-[60ch] text-sm text-muted">{t('account.languageLead')}</p>
@@ -27,6 +28,11 @@ export function LanguagePicker() {
           ))}
         </select>
       </label>
+      <div aria-live="polite">
+        {saveFailed ? (
+          <p className="mt-2 text-sm text-danger-soft">{t('account.languageNotSaved')}</p>
+        ) : null}
+      </div>
     </div>
   );
 }

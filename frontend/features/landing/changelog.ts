@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Your language follows your account to every device',
+    brief:
+      'The language you choose under Account is now kept on your account, so a phone or another computer you sign in on speaks it too.',
+    summary:
+      'Choosing English, Spanish or As my browser under Account, Language saves the choice to your account as well as to this browser. Signed in anywhere else, Robis takes it on and remembers it there too. If the choice cannot be saved, the picker puts it back and says so. Signed out, the pages before sign-in follow the browser, or a choice made earlier in the same browser, as before. It is one more preference kept about you: it is in the copy of your account you can download and is emptied if you delete the account. A visitor trying Robis may choose too.',
+    checked:
+      'A new test checks which language comes first, the account’s, then the browser’s choice, then its languages, then English, when a browser takes on the account’s choice and when it does not, and that the contract takes only English, Spanish or none. A new database test checks the language is none until chosen, set and read back, cleared, refused when it is not one Robis has, and only ever your own; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Direct messages, polls and the last everyday screens speak Spanish',
     brief:
       'With Spanish chosen under Account, direct messages, polls in a room, quick capture, the whiteboard, the empty pages and the small words around the sidebar now read in Spanish.',

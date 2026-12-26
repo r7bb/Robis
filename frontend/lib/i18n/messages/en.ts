@@ -244,6 +244,8 @@ export const en = {
   'account.languageLead':
     'Robis in your language, with dates, times and numbers written the way your browser writes them. Parts not yet translated stay in English.',
   'account.languageFollow': 'As my browser',
+  'account.languageNotSaved':
+    'Your language could not be kept on your account, so it is back as it was. Try again.',
 
   // The calendar.
   'calendar.title': 'Calendar',

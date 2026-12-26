@@ -37,6 +37,7 @@ import { describeBrowser } from '@robis/mailer';
 import {
   canonicalZone,
   contracts,
+  isLocale,
   liveStatus,
   MAX_USERNAME_HOLDS,
   TERMS_VERSION,
@@ -441,6 +442,7 @@ export async function authRoutes(
         passwordGivenAt: users.passwordGivenAt,
         localTimeZone: users.localTimeZone,
         weeklySummary: users.weeklySummary,
+        locale: users.locale,
         statusEmoji: users.statusEmoji,
         statusText: users.statusText,
         statusUntil: users.statusUntil,
@@ -474,6 +476,7 @@ export async function authRoutes(
         localTimeZone: row?.localTimeZone ?? null,
         status: row ? liveStatus(row, new Date()) : null,
         weeklySummary: row?.weeklySummary ?? false,
+        locale: isLocale(row?.locale) ? row?.locale : null,
         createdAt: row?.createdAt ?? null,
       },
     };
@@ -528,6 +531,30 @@ export async function authRoutes(
         .set({ weeklySummary: body.enabled, updatedAt: new Date() })
         .where(eq(users.id, user.id));
       return { weeklySummary: body.enabled };
+    },
+  );
+
+  /*
+   * The language Robis speaks to the person, kept on the account so every
+   * device they sign in on follows it. Theirs alone to set; null hands the
+   * choice back to each browser.
+   */
+  serve(
+    app,
+    contracts['auth.setLocale'],
+    {
+      preHandler: [
+        requireAuth,
+        rateLimit({ name: 'locale', limit: LOCAL_TIME_PER_MINUTE, windowMs: 60_000 }),
+      ],
+    },
+    async (request, { body }) => {
+      const user = currentUser(request);
+      await db
+        .update(users)
+        .set({ locale: body.locale, updatedAt: new Date() })
+        .where(eq(users.id, user.id));
+      return { locale: body.locale };
     },
   );
 

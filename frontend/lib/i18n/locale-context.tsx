@@ -1,5 +1,7 @@
 'use client';
 
+import { contracts } from '@robis/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createContext,
   type ReactNode,
@@ -9,16 +11,27 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { call, type Me } from '../api.ts';
+import { meQuery } from '../me-query.ts';
 import { formatNumber, setFormatLocale } from './format.ts';
-import { DEFAULT_LOCALE, isLocale, type Locale, resolveLocale } from './locales.ts';
+import {
+  adoptedLocale,
+  chosenLocale,
+  DEFAULT_LOCALE,
+  isLocale,
+  type Locale,
+  resolveLocale,
+} from './locales.ts';
 import type { MessageKey } from './messages/en.ts';
 import { type PluralKey, translate, translatePlural, type Vars } from './translate.ts';
 
 /**
- * The viewer's language for the whole app (C9). The choice is kept in this
- * browser, like the theme of the page around it, and the page's `lang`
- * follows it so a screen reader reads in the right voice. Until the browser
- * is read (the first render, and on the server), English.
+ * The viewer's language for the whole app (C9). Signed in, the choice is
+ * kept on the account, so it follows the person to every device; this
+ * browser keeps a copy too, for the pages before sign-in and for anyone
+ * signed out. The page's `lang` follows it so a screen reader reads in the
+ * right voice. Until the browser is read (the first render, and on the
+ * server), English.
  */
 
 const CHOICE_KEY = 'robis-locale';
@@ -28,6 +41,8 @@ type LocaleState = {
   /** The language chosen on the account page, or null to follow the browser. */
   chosen: Locale | null;
   choose: (locale: Locale | null) => void;
+  /** The last choice could not be kept on the account, so it was put back. */
+  saveFailed: boolean;
   t: (key: MessageKey, vars?: Vars) => string;
   plural: (key: PluralKey, count: number, vars?: Vars) => string;
 };
@@ -52,34 +67,87 @@ function writeChoice(locale: Locale | null) {
   }
 }
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [chosen, setChosen] = useState<Locale | null>(null);
-  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
+const withLocale = (me: Me | undefined, locale: Locale | null): Me | undefined =>
+  me ? { ...me, user: { ...me.user, locale } } : me;
 
-  const apply = useCallback((choice: Locale | null) => {
-    const browser = navigator.languages ?? [navigator.language];
-    const next = resolveLocale(choice, browser);
-    setFormatLocale(next, browser);
-    document.documentElement.lang = next;
-    setChosen(choice);
-    setLocale(next);
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  // Only watches: whoever is signed in is asked for by the screens that
+  // need them, so a signed-out page asks the server nothing for this.
+  const me = useQuery({ ...meQuery(), enabled: false });
+  const account = me.data?.user.locale;
+  const [stored, setStored] = useState<Locale | null>(null);
+  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  const keep = useCallback((choice: Locale | null) => {
+    writeChoice(choice);
+    setStored(choice);
   }, []);
 
-  useEffect(() => apply(readChoice()), [apply]);
+  useEffect(() => setStored(readChoice()), []);
+
+  // The account's choice, made on another device, is this browser's too.
+  useEffect(() => {
+    const adopted = adoptedLocale(account, stored);
+    if (adopted) keep(adopted);
+  }, [account, stored, keep]);
+
+  const chosen = chosenLocale(account, stored);
+
+  useEffect(() => {
+    const browser = navigator.languages ?? [navigator.language];
+    const next = resolveLocale(chosen, browser);
+    setFormatLocale(next, browser);
+    document.documentElement.lang = next;
+    setLocale(next);
+  }, [chosen]);
+
+  // Saved to the account as it is shown: put back, with a note, if refused.
+  const save = useMutation({
+    mutationFn: ({ choice }: { choice: Locale | null; storedBefore: Locale | null }) =>
+      call(contracts['auth.setLocale'], { body: { locale: choice } }),
+    onMutate: async ({ choice }) => {
+      // An answer already on its way must not put the old language back.
+      await queryClient.cancelQueries({ queryKey: ['me'] });
+      const before = queryClient.getQueryData<Me>(['me'])?.user.locale ?? null;
+      queryClient.setQueryData<Me>(['me'], (current) => withLocale(current, choice));
+      return { before };
+    },
+    onSuccess: () => setSaveFailed(false),
+    onError: (_error, { storedBefore }, context) => {
+      queryClient.setQueryData<Me>(['me'], (current) =>
+        withLocale(current, context?.before ?? null),
+      );
+      keep(storedBefore);
+      setSaveFailed(true);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
+  });
+  const signedIn = me.data !== undefined;
+  const { mutate } = save;
+
+  const choose = useCallback(
+    (choice: Locale | null) => {
+      const storedBefore = stored;
+      keep(choice);
+      // Signed out, the choice is this browser's alone, as before.
+      if (signedIn) mutate({ choice, storedBefore });
+    },
+    [keep, signedIn, mutate, stored],
+  );
 
   const value = useMemo<LocaleState>(
     () => ({
       locale,
       chosen,
-      choose: (choice) => {
-        writeChoice(choice);
-        apply(choice);
-      },
+      choose,
+      saveFailed,
       t: (key, vars) => translate(locale, key, vars, (n) => formatNumber(n)),
       plural: (key, count, vars) =>
         translatePlural(locale, key, count, vars, (n) => formatNumber(n)),
     }),
-    [locale, chosen, apply],
+    [locale, chosen, choose, saveFailed],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
@@ -93,6 +161,7 @@ export function useT(): LocaleState {
     locale: DEFAULT_LOCALE,
     chosen: null,
     choose: () => undefined,
+    saveFailed: false,
     t: (key, vars) => translate(DEFAULT_LOCALE, key, vars),
     plural: (key, count, vars) => translatePlural(DEFAULT_LOCALE, key, count, vars),
   };

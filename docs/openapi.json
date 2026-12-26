@@ -37908,6 +37908,21 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "locale": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "en",
+                                "es"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "consent": {
                           "type": "object",
                           "properties": {
@@ -38022,6 +38037,7 @@
                         "localTimeZone",
                         "status",
                         "weeklySummary",
+                        "locale",
                         "consent",
                         "usernameConfirmed",
                         "passwordChosen",
@@ -38447,6 +38463,76 @@
                   },
                   "required": [
                     "weeklySummary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me/locale": {
+      "put": {
+        "operationId": "auth.setLocale",
+        "summary": "Choose the language Robis speaks to you, on every device you sign in on, or follow each browser with null.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "locale": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "en",
+                          "es"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "locale"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "locale": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "locale"
                   ],
                   "additionalProperties": false
                 }
@@ -53870,6 +53956,12 @@
                         "weeklySummary": {
                           "type": "boolean"
                         },
+                        "locale": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "timeOff": {
                           "type": "array",
                           "items": {
@@ -53937,6 +54029,7 @@
                         "quietHours",
                         "pushPausedUntil",
                         "weeklySummary",
+                        "locale",
                         "timeOff",
                         "ageConfirmedAt",
                         "termsVersion",

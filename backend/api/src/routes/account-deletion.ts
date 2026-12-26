@@ -171,6 +171,7 @@ async function emptyAccount(tx: Tx, userId: string) {
       termsAcceptedAt: null,
       usernameConfirmedAt: null,
       homeLayout: null,
+      locale: null,
       timeOff: [],
       deletedAt: sql`now()`,
     })

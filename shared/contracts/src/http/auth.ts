@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { accountLocaleSchema } from '../locales.ts';
 import {
   changePasswordSchema,
   loginSchema,
@@ -29,6 +30,8 @@ const me = publicUser.extend({
   status: userStatus,
   /** Whether the Monday summary email is on; off until asked for. */
   weeklySummary: z.boolean().default(false),
+  /** The language chosen for Robis, on every device; null to follow the browser. */
+  locale: accountLocaleSchema.default(null),
   /**
    * Whether the current terms are agreed to. When `needed`, the app asks
    * before anything else and the server refuses workspace use.
@@ -155,6 +158,14 @@ export const authContracts = {
       'Turn the Monday summary email on or off: what you finished, what is due, and any triage week. Off until you choose it.',
     body: z.object({ enabled: z.boolean() }),
     response: z.object({ weeklySummary: z.boolean() }),
+  }),
+  'auth.setLocale': contract({
+    method: 'PUT',
+    path: '/auth/me/locale',
+    summary:
+      'Choose the language Robis speaks to you, on every device you sign in on, or follow each browser with null.',
+    body: z.object({ locale: accountLocaleSchema }),
+    response: z.object({ locale: accountLocaleSchema }),
   }),
   'auth.usernameAvailable': contract({
     method: 'GET',

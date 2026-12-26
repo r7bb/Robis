@@ -27,6 +27,7 @@ export * from './images.ts';
 export * from './initiative-rollup.ts';
 export * from './limits.ts';
 export * from './list-items.ts';
+export * from './locales.ts';
 export * from './meeting-soon.ts';
 export * from './mentions.ts';
 export * from './node-env.ts';

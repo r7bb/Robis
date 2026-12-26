@@ -242,6 +242,8 @@ export const es: Record<MessageKey, string> = {
   'account.languageLead':
     'Robis en tu idioma, con fechas, horas y números escritos como los escribe tu navegador. Lo que aún no está traducido sigue en inglés.',
   'account.languageFollow': 'Como mi navegador',
+  'account.languageNotSaved':
+    'No se pudo guardar el idioma en tu cuenta, así que vuelve a estar como antes. Inténtalo de nuevo.',
 
   'calendar.title': 'Calendario',
   'calendar.lead':

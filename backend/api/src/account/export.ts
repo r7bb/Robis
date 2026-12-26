@@ -55,6 +55,7 @@ async function accountOf(db: Executor, userId: string) {
       quietZone: users.quietZone,
       pushPausedUntil: users.pushPausedUntil,
       weeklySummary: users.weeklySummary,
+      locale: users.locale,
       timeOff: users.timeOff,
       ageConfirmedAt: users.ageConfirmedAt,
       termsVersion: users.termsVersion,
