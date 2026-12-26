@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-528 routes.
+530 routes.
 
 ## activity
 
@@ -2952,6 +2952,21 @@ Remove the link between this board and another, whichever of the two waits on th
 
 - Answers: 200
 - Name: `boardDependencies.remove`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/hill`
+
+The board’s hill: each milestone (or, with none, each open parent issue) with where it stands from 0 to 100, where it stood a week ago, and the latest moves.
+
+- Answers: 200
+- Name: `hillCharts.get`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/hill`
+
+Place one of the board’s milestones or open parent issues on its hill. Each move is kept; one to where it already stands changes nothing.
+
+- Body: `kind` (required), `subjectId` (required), `position` (required)
+- Answers: 201
+- Name: `hillCharts.move`
 
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/import/csv`
 

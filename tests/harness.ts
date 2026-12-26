@@ -96,6 +96,7 @@ const TABLES = [
   'issue_relations',
   'initiative_projects',
   'board_dependencies',
+  'hill_positions',
   'initiatives',
   'milestones',
   'dashboards',

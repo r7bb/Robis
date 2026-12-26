@@ -1,6 +1,7 @@
 import {
   type Database,
   type Executor,
+  hillPositions,
   holdLock,
   issues,
   milestones,
@@ -293,6 +294,16 @@ export async function milestoneRoutes(app: FastifyInstance, opts: { db: Database
           .where(and(eq(milestones.id, row.id), eq(milestones.workspaceId, workspaceId)))
           .returning({ id: milestones.id });
         if (!gone) throw ApiError.notFound('Milestone not found');
+        // Its dots on the board's hill go with it.
+        await tx
+          .delete(hillPositions)
+          .where(
+            and(
+              eq(hillPositions.workspaceId, workspaceId),
+              eq(hillPositions.subjectKind, 'milestone'),
+              eq(hillPositions.subjectId, row.id),
+            ),
+          );
         await recordAudit(tx, auditActor(request), {
           ...about(workspaceId, row.projectId),
           eventType: 'milestone.deleted',

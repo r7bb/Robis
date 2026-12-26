@@ -1322,6 +1322,38 @@ export const milestones = pgTable(
 );
 
 /**
+ * Hill charts: every move of a dot on a board's hill, kept as a snapshot,
+ * so the chart shows where each dot stood a week ago and who moved it. A
+ * dot is one of the board's milestones or one of its open parent issues
+ * (`subject_kind`); the API checks the subject is on the board, and reads
+ * only the subjects still there. 0 to 50 is figuring it out, 50 to 100
+ * making it happen.
+ */
+export const hillPositions = pgTable(
+  'hill_positions',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    subjectId: uuid('subject_id').notNull(),
+    subjectKind: text('subject_kind').notNull(),
+    position: smallint('position').notNull(),
+    movedBy: uuid('moved_by').references(() => users.id, { onDelete: 'set null' }),
+    movedAt: timestamp('moved_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('hill_positions_subject_idx').on(t.projectId, t.subjectId, t.movedAt),
+    index('hill_positions_workspace_idx').on(t.workspaceId),
+    check('hill_positions_kind', sql`${t.subjectKind} in ('milestone', 'issue')`),
+    check('hill_positions_range', sql`${t.position} between 0 and 100`),
+  ],
+);
+
+/**
  * A project update: a few words on how a board is going, and whether it
  * is on track, at risk or off track, in the team's own judgement beside
  * the health worked out from its issues.

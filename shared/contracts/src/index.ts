@@ -29,6 +29,7 @@ export * from './estimate-scale.ts';
 export * from './events.ts';
 export * from './follow-ups.ts';
 export * from './hidden-marks.ts';
+export * from './hill-chart.ts';
 export * from './home-layout.ts';
 export * from './http/index.ts';
 export * from './images.ts';

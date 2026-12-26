@@ -65,6 +65,8 @@ export type ServerEvent =
    * (a deletion clears it from its issues). Ids only.
    */
   | { type: 'milestone.changed'; workspaceId: string; projectId: string; actorId: string }
+  /** A dot moved on a board's hill chart. Ids only: the chart is read again. */
+  | { type: 'hill.changed'; workspaceId: string; projectId: string; actorId: string }
   /**
    * One board began or stopped waiting on another (board dependencies).
    * Ids only: each open board re-reads what it waits on and holds up.

@@ -53,6 +53,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['trash', event.workspaceId],
         // How far along a board waited on is, and whether it still holds anything up.
         ['board-dependencies', event.workspaceId],
+        // Which open parent issues stand on a board's hill, and their names.
+        ['hill', event.workspaceId, event.projectId],
       ];
     case 'project.created':
     case 'project.deleted':
@@ -118,8 +120,14 @@ export function staleKeys(event: ServerEvent): unknown[][] {
       // Every board's dots and chips, the picker and the Labels page read them.
       return [['labels', event.workspaceId]];
     case 'milestone.changed':
-      // The board's milestones line, its cards' marks and the issue's picker.
-      return [['milestones', event.workspaceId, event.projectId]];
+      // The board's milestones line, its cards' marks, the issue's picker and the hill.
+      return [
+        ['milestones', event.workspaceId, event.projectId],
+        ['hill', event.workspaceId, event.projectId],
+      ];
+    case 'hill.changed':
+      // A dot moved: the board's hill, its ghosts and its history.
+      return [['hill', event.workspaceId, event.projectId]];
     case 'dependency.changed':
       // What either board waits on or holds up, and the initiatives that mark waiting boards.
       return [

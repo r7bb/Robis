@@ -51,6 +51,7 @@ export function BoardToolbar({
   onOpenMilestones,
   onWriteUpdate,
   onOpenDependencies,
+  onOpenHill,
 }: {
   workspaceId: string;
   projectId: string;
@@ -80,6 +81,8 @@ export function BoardToolbar({
   onWriteUpdate: () => void;
   /** Opens the boards this one waits on and holds up, to add or remove them. */
   onOpenDependencies: () => void;
+  /** Opens the board's hill chart, above it, to read or move its dots. */
+  onOpenHill: () => void;
 }) {
   const { t } = useT();
   const canCreate = may(role, 'newIssue');
@@ -164,6 +167,9 @@ export function BoardToolbar({
         </PlainAction>
         <PlainAction allowed={may(role, 'linkBoards')} onPress={onOpenDependencies}>
           {t('board.dependencies')}
+        </PlainAction>
+        <PlainAction allowed={role !== undefined} onPress={onOpenHill}>
+          {t('board.hill')}
         </PlainAction>
         <ShortcutsButton onPress={onShowShortcuts} />
         <DeleteBoard workspaceId={workspaceId} projectId={projectId} name={boardName} role={role} />

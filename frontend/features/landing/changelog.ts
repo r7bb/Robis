@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Hill charts for a board’s milestones',
+    brief:
+      'A board can now show its milestones as dots on a hill: uphill while the work is still being figured out, downhill once it is being made, with where each dot was a week ago.',
+    summary:
+      'Hill, among a board’s actions, opens a hill chart above the board. Each of the board’s milestones is a numbered dot; a board with no milestones shows its open issues that have sub-issues instead. Anyone who may edit the board’s issues drags a dot along the hill, or moves it with the arrow keys by 5, Page Up and Page Down by 25, and Home or End to either end; a keyboard move is saved once the keys rest. The left half is Figuring it out and the right half Making it happen. Every move is kept, so a faint ring shows where a dot stood a week ago, the list under the chart says how far each one moved since last week, and the latest moves say who moved what and when. A dot not placed yet can be put on the hill from the list. Guests can see the hill but not move it. A new weekly update draft includes a short Hill line with where each dot stands. Deleting a milestone removes its moves. Open pages update at once, and the dots slide only for those who have not asked for less motion. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the hill’s curve and where a place is drawn, the place under a pointer, each key’s step and that dots stay between the ends, which side of the hill a place is on, how a dot moved since last week and when its ring shows, and what an open page reads again when a dot moves; the update draft test checks the Hill line. A new database test checks that a move is saved with who made it and listed newest first, that a move to where a dot stands keeps nothing, the week-ago place, that positions out of range or a milestone from another board or workspace are refused, that a guest can read but not move, that a board without milestones uses its open parent issues, and that deleting a milestone removes its moves; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Hill charts',
+      where: 'A board’s actions: Hill',
+      layers: [
+        'Screen: the hill chart panel above a board, with draggable dots, week-ago rings, the list of dots and the latest moves; a Hill line in new update drafts',
+        'API: GET and POST /workspaces/:workspaceId/projects/:projectId/hill',
+        'Database: a new hill_positions table, one row per move',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Share a doc by link, and keep drafts to yourself',
     brief:
       'Let anyone with a link read a document, without an account, and start a document as Only me so nobody else sees it until you publish it.',

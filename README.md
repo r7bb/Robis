@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Hill charts for a board’s milestones.** A board can now show its
+  milestones as dots on a hill: uphill while the work is still being figured
+  out, downhill once it is being made, with where each dot was a week ago.
 - **Share a doc by link, and keep drafts to yourself.** Let anyone with a
   link read a document, without an account, and start a document as Only me
   so nobody else sees it until you publish it.
@@ -275,9 +278,6 @@ no write lost and nothing done twice.
   Linear team or a Jira Cloud project directly: paste a key or token, see
   what it reaches, and bring up to 5000 issues with their comments, labels,
   assignees, sub-issues and links.
-- **Boards can have their own statuses.** A board can now add statuses of
-  its own inside the usual five, such as In design inside In progress or
-  Won’t fix inside Cancelled, each with its own column.
 
 <!-- latest:end -->
 

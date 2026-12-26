@@ -35,6 +35,7 @@ import { feedHighlightContracts } from './feed-highlights.ts';
 import { feedbackContracts } from './feedback.ts';
 import { forecastContracts } from './forecasts.ts';
 import { githubContracts } from './github.ts';
+import { hillChartContracts } from './hill-charts.ts';
 import { homeLayoutContracts } from './home-layout.ts';
 import { importContracts } from './imports.ts';
 import { initiativeContracts } from './initiatives.ts';
@@ -312,6 +313,7 @@ export const contracts = {
   ...customerContracts,
   ...initiativeContracts,
   ...boardDependencyContracts,
+  ...hillChartContracts,
   ...documentContracts,
   ...documentTemplateContracts,
   ...documentCommentContracts,

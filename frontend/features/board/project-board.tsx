@@ -67,6 +67,7 @@ import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
 import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
+import { HillChart } from '../hill/hill-chart.tsx';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { milestoneName } from '../milestones/milestone-model.ts';
 import { MilestonesLine } from '../milestones/milestones-line.tsx';
@@ -316,6 +317,7 @@ export function ProjectBoard({
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const [milestonesOpen, setMilestonesOpen] = useState(false);
   const [dependenciesOpen, setDependenciesOpen] = useState(false);
+  const [hillOpen, setHillOpen] = useState(false);
   // Folded by its options, focus goes to the strip that opens it again.
   const foldColumn = (key: string) => {
     fold.toggle(key);
@@ -499,6 +501,7 @@ export function ProjectBoard({
           onOpenMilestones={() => setMilestonesOpen(true)}
           onWriteUpdate={() => setUpdatesOpen(true)}
           onOpenDependencies={() => setDependenciesOpen(true)}
+          onOpenHill={() => setHillOpen(true)}
         />
       </div>
       <FilterSummary filter={filter} shown={shown.length} total={board.issues.length} />
@@ -531,6 +534,15 @@ export function ProjectBoard({
         canEdit={may(role, 'linkBoards')}
         open={dependenciesOpen}
         onOpenChange={setDependenciesOpen}
+      />
+
+      {/* The board's hill chart, when opened from Hill among its actions. */}
+      <HillChart
+        workspaceId={workspaceId}
+        projectId={projectId}
+        canEdit={canEdit}
+        open={hillOpen}
+        onOpenChange={setHillOpen}
       />
 
       {/* The latest word on how the board is going, when there is one. */}

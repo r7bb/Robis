@@ -143,6 +143,28 @@ describe('the draft', () => {
     expect(draftBody(all, '2026-12-14').length).toBeLessThanOrEqual(2000);
   });
 
+  test('the hill shows as one compact line, each dot by its side of the hill', () => {
+    const body = draftBody(
+      {
+        ...quiet,
+        hill: [
+          { name: 'Beta', position: 60 },
+          { name: 'Launch', position: 20 },
+        ],
+      },
+      '2026-12-14',
+    );
+    expect(body).toBe(
+      [
+        'The seven days to 14 Dec.',
+        'A quiet week: nothing shipped, started, slipped or blocked.',
+        'Hill: Beta, making it happen (60) · Launch, figuring it out (20).',
+      ].join('\n\n'),
+    );
+    // Nothing on the hill, no line.
+    expect(draftBody({ ...quiet, hill: [] }, '2026-12-14')).not.toContain('Hill:');
+  });
+
   test('days read the same wherever they are read', () => {
     expect(dayText('2026-12-14')).toBe('14 Dec');
     expect(dayText('2027-01-01')).toBe('1 Jan');

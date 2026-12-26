@@ -86,6 +86,7 @@ import { feedbackRoutes } from './routes/feedback.ts';
 import { followRoutes } from './routes/follows.ts';
 import { forecastRoutes } from './routes/forecasts.ts';
 import { githubRoutes } from './routes/github.ts';
+import { hillChartRoutes } from './routes/hill-charts.ts';
 import { homeLayoutRoutes } from './routes/home-layout.ts';
 import { importRoutes } from './routes/imports.ts';
 import { initiativeRoutes } from './routes/initiatives.ts';
@@ -516,6 +517,7 @@ export function buildApp({
   app.register(customerRoutes, { db });
   app.register(initiativeRoutes, { db });
   app.register(boardDependencyRoutes, { db });
+  app.register(hillChartRoutes, { db });
   app.register(waitingDueRoutes, { db });
   app.register(timeOffRoutes, { db });
   app.register(reminderRoutes, { db });

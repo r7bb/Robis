@@ -1,5 +1,6 @@
 import {
   durationText,
+  hillPhase,
   PROJECT_UPDATE_MAX_LENGTH,
   type ProjectUpdateHealth,
   type UpdateDraftCounts,
@@ -26,6 +27,8 @@ export type BoardWeekActivity = {
   cycle?: { name: string; done: number; planned: number; endsOn: string } | null;
   /** Releases due in the coming week with work still open on this board. */
   releasesDue?: readonly { name: string; targetOn: string; open: number }[];
+  /** Where the board's hill chart dots stand now, those placed, in the board's order. */
+  hill?: readonly { name: string; position: number }[];
 };
 export type UpdateDraft = {
   health: ProjectUpdateHealth;
@@ -153,6 +156,17 @@ function releasesLine(week: BoardWeekActivity): string[] {
   return [`Due: ${named.join(' · ')}.`];
 }
 
+/** "Hill: Beta, making it happen (60) · Launch, figuring it out (20).", or nothing. */
+function hillLine(week: BoardWeekActivity): string[] {
+  const dots = week.hill ?? [];
+  if (dots.length === 0) return [];
+  const named = dots.map(
+    (dot) =>
+      `${titled(dot.name)}, ${hillPhase(dot.position) === 'uphill' ? 'figuring it out' : 'making it happen'} (${dot.position})`,
+  );
+  return [`Hill: ${named.join(' · ')}.`];
+}
+
 /** The draft's text: the week, a line per kind of change, and what else happened. */
 export function draftBody(week: BoardWeekActivity, weekEndsOn: string): string {
   const lines = [
@@ -166,7 +180,7 @@ export function draftBody(week: BoardWeekActivity, weekEndsOn: string): string {
     ? lines.join('\n')
     : 'A quiet week: nothing shipped, started, slipped or blocked.';
   const also = alsoLine(week);
-  const ahead = [...cycleLine(week), ...releasesLine(week)];
+  const ahead = [...cycleLine(week), ...releasesLine(week), ...hillLine(week)];
   const body = [opening, middle, ...(ahead.length ? [ahead.join('\n')] : []), ...also].join('\n\n');
   return body.length > PROJECT_UPDATE_MAX_LENGTH
     ? `${body.slice(0, PROJECT_UPDATE_MAX_LENGTH - 1)}…`

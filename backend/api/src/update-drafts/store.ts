@@ -15,6 +15,7 @@ import { CLOSED_STATUSES } from '@robis/shared';
 import { and, asc, eq, gte, inArray, isNull, lte, notInArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { weeksOfBoards } from '../routes/board-week.ts';
+import { hillNow } from '../routes/hill-charts.ts';
 import { type BoardWeekActivity, draftOf } from './model.ts';
 
 /**
@@ -137,8 +138,10 @@ export async function boardActivity(
     runningCycles(db, workspaceId, options.today, options.projectId),
     releasesDueSoon(db, workspaceId, options.today, options.projectId),
   ]);
+  // Where each board's hill stands, for a compact line in its draft.
+  const hills = await Promise.all(weeks.map((week) => hillNow(db, workspaceId, week.projectId)));
   return new Map(
-    weeks.map((week) => {
+    weeks.map((week, at) => {
       const mine = started.filter((row) => row.projectId === week.projectId);
       const activity: BoardWeekActivity = {
         shipped: week.shipped,
@@ -154,6 +157,7 @@ export async function boardActivity(
         releasesDue: due
           .filter((release) => release.projectId === week.projectId)
           .map(({ projectId: _p, ...release }) => release),
+        hill: hills[at] ?? [],
       };
       return [week.projectId, activity];
     }),

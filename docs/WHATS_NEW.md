@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hill charts for a board’s milestones** (2026-12-26). A board can now
+  show its milestones as dots on a hill: uphill while the work is still
+  being figured out, downhill once it is being made, with where each dot was
+  a week ago.
 - **Share a doc by link, and keep drafts to yourself** (2026-12-26). Let
   anyone with a link read a document, without an account, and start a
   document as Only me so nobody else sees it until you publish it.

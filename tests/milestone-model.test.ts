@@ -215,8 +215,11 @@ describe('live', () => {
     actorId: 'u1',
   };
 
-  test('a milestone changed refreshes its board’s milestones, and pulls that board alone', () => {
-    expect(staleKeys(changed)).toEqual([['milestones', 'w1', 'p1']]);
+  test('a milestone changed refreshes its board’s milestones and hill, and pulls that board alone', () => {
+    expect(staleKeys(changed)).toEqual([
+      ['milestones', 'w1', 'p1'],
+      ['hill', 'w1', 'p1'],
+    ]);
     expect(concernsBoard(changed, 'p1')).toBe(true);
     expect(concernsBoard(changed, 'p2')).toBe(false);
     // An open issue may have just lost its milestone.
