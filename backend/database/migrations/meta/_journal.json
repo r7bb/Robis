@@ -1387,6 +1387,13 @@
       "when": 1798326997280,
       "tag": "0197_board_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1798327193968,
+      "tag": "0198_automation_triggers",
+      "breakpoints": true
     }
   ]
 }
