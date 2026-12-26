@@ -23,9 +23,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # The whole job takes about 20 minutes; a hang fails here instead of at
-    # the six hour default, with room for a slow runner on top.
-    timeout-minutes: 45
+    # The whole job takes 20 to 35 minutes as runners vary; a hang fails here
+    # instead of at the six hour default, with room for the Test step's own 40.
+    timeout-minutes: 60
 
     # A service container rather than the npm-packaged Postgres used locally:
     # CI already has a container runtime, so there is no reason to reach for the
@@ -133,9 +133,10 @@ jobs:
           echo "S3Mock did not start" && exit 1
 
       - name: Test
-        # Well past its usual 17 minutes, and inside the job's 45: a hang fails
-        # this step and keeps its log, where a cancelled job keeps none.
-        timeout-minutes: 30
+        # Runs take 15 to 27 minutes as runners vary, so 40 leaves room; a hang
+        # (one ran past 50) still fails this step and keeps its log, where a
+        # cancelled job keeps none.
+        timeout-minutes: 40
         run: bun test
         env:
           S3_ENDPOINT: http://localhost:9090
