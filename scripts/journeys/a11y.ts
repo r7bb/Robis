@@ -74,19 +74,19 @@ const click = (page: Page, text: string) =>
 /** The tile board's tiles as drawn now: which tile is in which lane. */
 const TILES = `JSON.stringify([...document.querySelectorAll('[data-board-tile]')].map((tile) => tile.dataset.id + ' ' + tile.dataset.lane))`;
 
-/** Bring the tile board on screen: it only moves while it can be seen. */
 /**
- * Bring the tile board into full view. On a wide screen it sits on the
- * opening's pinned stage, fully shown only once the scroll is past the
- * middle of the opening (`hero.css`), so scroll there; elsewhere the page
- * reads top to bottom and the board itself is scrolled to.
+ * Bring the tile board into full view: it only moves while it can be seen.
+ * On a wide screen it sits on the opening's pinned stage, whole once the
+ * promise has come up (78% of the way through the opening, `hero.css`), so
+ * scroll to 85%, before the stage is let go; elsewhere the page reads top
+ * to bottom and the board itself is scrolled to.
  */
 const TO_BOARD = `(() => {
   const stage = document.querySelector('[data-opening-stage]');
   const opening = document.querySelector('[data-opening]');
   if (stage && opening && getComputedStyle(stage).position === 'sticky') {
     const box = opening.getBoundingClientRect();
-    window.scrollTo(0, window.scrollY + box.top + 0.55 * (box.height - window.innerHeight));
+    window.scrollTo(0, window.scrollY + box.top + 0.85 * (box.height - window.innerHeight));
   } else {
     document.querySelector('[data-board]')?.scrollIntoView({ block: 'center' });
   }
