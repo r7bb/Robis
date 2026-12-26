@@ -273,6 +273,9 @@ describe('the public planner', () => {
  * app's log lines captured: what reaches the service, and that the
  * visitor's words appear in no log line whether it answers, fails or stalls.
  */
+/** Room for a test that starts the app and waits on a slow service. */
+const SLOW_TEST_MS = 20_000;
+
 describe('through the real clients', () => {
   const SECRET_TITLE = 'Zebra crossing quokka title';
   const SECRET_PLAN = 'Quokka marmalade planner words';
@@ -380,18 +383,24 @@ describe('through the real clients', () => {
   });
 
   for (const failing of ['error', 'slow'] as const) {
-    test(`a service that is ${failing === 'error' ? 'broken' : 'slow'} becomes a 503, and still no words are logged`, async () => {
-      mode = failing;
-      const { app, lines } = await appWithService();
-      const { similar, plan } = await both(app);
-      await app.close();
+    test(
+      `a service that is ${failing === 'error' ? 'broken' : 'slow'} becomes a 503, and still no words are logged`,
+      async () => {
+        mode = failing;
+        const { app, lines } = await appWithService();
+        const { similar, plan } = await both(app);
+        await app.close();
 
-      expect(similar.statusCode).toBe(failing === 'error' ? 503 : 200);
-      expect(plan.statusCode).toBe(503);
-      expect(plan.json().error).toBe('model_resting');
-      expect(lines.length).toBeGreaterThan(0);
-      expect(lines.join('\n')).not.toContain('Quokka');
-      expect(lines.join('\n')).not.toContain('Zebra');
-    });
+        expect(similar.statusCode).toBe(failing === 'error' ? 503 : 200);
+        expect(plan.statusCode).toBe(503);
+        expect(plan.json().error).toBe('model_resting');
+        expect(lines.length).toBeGreaterThan(0);
+        expect(lines.join('\n')).not.toContain('Quokka');
+        expect(lines.join('\n')).not.toContain('Zebra');
+        // Starting the app takes over three seconds on CI, and the slow service holds a
+        // second and a half on top: past the usual five, so it gets room of its own.
+      },
+      SLOW_TEST_MS,
+    );
   }
 });
