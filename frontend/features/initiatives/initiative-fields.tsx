@@ -1,7 +1,7 @@
 'use client';
 
 import { INITIATIVE_DESCRIPTION_MAX, INITIATIVE_NAME_MAX } from '@robis/shared';
-import { type FormEvent, type KeyboardEvent, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 
 /**
  * An initiative's name and description, changed where they stand, as an
@@ -21,6 +21,7 @@ export function EditableName({
   onSave: (name: string) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const settled = useRef(false);
 
   if (draft === null) {
     return (
@@ -28,7 +29,10 @@ export function EditableName({
         {canEdit ? (
           <button
             type="button"
-            onClick={() => setDraft(name)}
+            onClick={() => {
+              settled.current = false;
+              setDraft(name);
+            }}
             title="Rename the initiative"
             className="-mx-1 w-[calc(100%+0.5rem)] cursor-text break-words rounded-md px-1 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
@@ -43,6 +47,9 @@ export function EditableName({
 
   const save = (event: FormEvent) => {
     event.preventDefault();
+    // Escape, or a save already made: the blur as the field goes saves nothing.
+    if (settled.current) return;
+    settled.current = true;
     const next = draft.trim();
     if (next && next !== name) onSave(next);
     setDraft(null);
@@ -57,6 +64,12 @@ export function EditableName({
         maxLength={INITIATIVE_NAME_MAX}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={save}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          settled.current = true;
+          setDraft(null);
+        }}
         aria-label="Initiative name"
         className="-mx-1 w-[calc(100%+0.5rem)] rounded-md border border-line bg-raised px-1 text-xl font-semibold tracking-tight text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:text-2xl"
       />

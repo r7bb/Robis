@@ -123,8 +123,11 @@ function releaseUpdated(p: Payload): string {
 function initiativeUpdated(p: Payload): string {
   const name = text(p, 'name');
   const from = text(p, 'from');
-  if (name && from && from !== name) return `renamed the initiative ${from} to ${name}`;
   const status = text(p, 'status');
+  if (name && from && from !== name) {
+    const renamed = `renamed the initiative ${from} to ${name}`;
+    return status ? `${renamed} and marked it ${label(status)}` : renamed;
+  }
   if (name && status) return `marked the initiative ${name} ${label(status)}`;
   return named('edited the initiative', name);
 }

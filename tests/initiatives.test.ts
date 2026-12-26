@@ -1,5 +1,12 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { auditEvents, initiativeProjects, initiatives, projects } from '@robis/database';
+import {
+  auditEvents,
+  initiativeProjects,
+  initiatives,
+  issues,
+  projects,
+  projectUpdates,
+} from '@robis/database';
 import { INITIATIVE_PROJECTS_MAX, INITIATIVES_MAX } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import {
@@ -259,6 +266,27 @@ describe('initiatives', () => {
       method: 'POST',
       actor: owner,
       payload: { health: 'on_track', body: 'Back on course' },
+    });
+
+    // Waiting in triage is not yet on the board, and an update past thirty
+    // days says nothing about how a board is going now.
+    const { ownerDb } = await getHarness();
+    await ownerDb.insert(issues).values({
+      workspaceId: made.id,
+      projectId: web.id,
+      number: 900,
+      title: 'Still in triage',
+      position: 'z900',
+      triageEnteredAt: new Date(),
+      createdBy: owner.id,
+    });
+    await ownerDb.insert(projectUpdates).values({
+      workspaceId: made.id,
+      projectId: app.id,
+      authorId: owner.id,
+      health: 'off_track',
+      body: 'Long ago',
+      createdAt: new Date(Date.now() - 40 * 24 * 60 * 60 * 1000),
     });
 
     const { initiative } = (await start(owner, ws, { name: 'Launch' })).json<{

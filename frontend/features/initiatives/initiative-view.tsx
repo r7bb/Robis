@@ -66,6 +66,8 @@ export function InitiativeView({
     mutationFn: () =>
       call(contracts['initiatives.delete'], { params: { workspaceId, initiativeId } }),
     onSuccess: async () => {
+      // Dropped first, so the page does not ask again for what is gone.
+      queryClient.removeQueries({ queryKey: [...initiativesKey(workspaceId), initiativeId] });
       router.push(listHref);
       await queryClient.invalidateQueries({ queryKey: initiativesKey(workspaceId) });
     },
@@ -254,6 +256,11 @@ function Properties({
             className={VALUE_SELECT}
           >
             <option value="">No owner</option>
+            {initiative.ownerId &&
+            !members.some((member) => member.userId === initiative.ownerId) ? (
+              // Someone who has since left still shows as the owner until changed.
+              <option value={initiative.ownerId}>{initiative.ownerName ?? 'Former member'}</option>
+            ) : null}
             {members
               .filter((member) => member.kind === 'human')
               .map((member) => (

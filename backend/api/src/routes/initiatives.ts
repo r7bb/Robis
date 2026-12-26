@@ -121,6 +121,11 @@ async function standingsOf(
  * read once for all of them.
  */
 async function initiativesWithNumbers(db: Executor, workspaceId: string, onlyId?: string) {
+  return (await withStandings(db, workspaceId, onlyId)).initiatives;
+}
+
+/** As initiativesWithNumbers, with the boards' standings it read, for reuse. */
+async function withStandings(db: Executor, workspaceId: string, onlyId?: string) {
   const mine = eq(initiatives.workspaceId, workspaceId);
   const rows = await db
     .select(INITIATIVE_ROW)
@@ -128,7 +133,7 @@ async function initiativesWithNumbers(db: Executor, workspaceId: string, onlyId?
     .leftJoin(users, eq(users.id, initiatives.ownerId))
     .where(onlyId ? and(mine, eq(initiatives.id, onlyId)) : mine)
     .orderBy(sql`lower(${initiatives.name})`, asc(initiatives.id));
-  if (rows.length === 0) return [];
+  if (rows.length === 0) return { initiatives: [], standings: new Map() as Standings };
   const linkScope = eq(initiativeProjects.workspaceId, workspaceId);
   const links = await db
     .select({
@@ -145,12 +150,20 @@ async function initiativesWithNumbers(db: Executor, workspaceId: string, onlyId?
     links,
     standings,
   );
-  return rows.map((row) => ({ ...row, ...(rolled.get(row.id) ?? emptyRollUp()) }));
+  return {
+    initiatives: rows.map((row) => ({ ...row, ...(rolled.get(row.id) ?? emptyRollUp()) })),
+    standings,
+  };
 }
+
+type Standings = Awaited<ReturnType<typeof standingsOf>>;
 
 /** One initiative with its boards, each with its own numbers, by name. */
 async function initiativeDetail(db: Executor, workspaceId: string, initiativeId: string) {
-  const [initiative] = await initiativesWithNumbers(db, workspaceId, initiativeId);
+  const {
+    initiatives: [initiative],
+    standings,
+  } = await withStandings(db, workspaceId, initiativeId);
   if (!initiative) throw ApiError.notFound('Initiative not found');
   const boards = await db
     .select({
@@ -168,11 +181,6 @@ async function initiativeDetail(db: Executor, workspaceId: string, initiativeId:
       ),
     )
     .orderBy(sql`lower(${projects.name})`, asc(projects.id));
-  const standings = await standingsOf(
-    db,
-    workspaceId,
-    boards.map((board) => board.id),
-  );
   return {
     initiative,
     projects: boards.map((board) => {
@@ -211,7 +219,7 @@ async function checkOwner(db: Executor, workspaceId: string, ownerId: string | n
 async function initiativeIn(db: Executor, workspaceId: string, initiativeId: string) {
   if (!isUuid(initiativeId)) throw ApiError.notFound('Initiative not found');
   const [row] = await db
-    .select({ id: initiatives.id, name: initiatives.name })
+    .select({ id: initiatives.id, name: initiatives.name, status: initiatives.status })
     .from(initiatives)
     .where(and(eq(initiatives.id, initiativeId), eq(initiatives.workspaceId, workspaceId)));
   if (!row) throw ApiError.notFound('Initiative not found');
@@ -308,10 +316,13 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
       await checkOwner(db, workspaceId, body.ownerId);
       const fields = Object.keys(body).sort();
       await db.transaction(async (tx) => {
-        await tx
+        const [changed] = await tx
           .update(initiatives)
           .set({ ...body, updatedAt: new Date() })
-          .where(and(eq(initiatives.id, before.id), eq(initiatives.workspaceId, workspaceId)));
+          .where(and(eq(initiatives.id, before.id), eq(initiatives.workspaceId, workspaceId)))
+          .returning({ id: initiatives.id });
+        // Deleted by someone else in the moment between: nothing to record.
+        if (!changed) throw ApiError.notFound('Initiative not found');
         await recordAudit(tx, auditActor(request), {
           ...about(workspaceId, before.id),
           eventType: 'initiative.updated',
@@ -319,7 +330,9 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
           payload: {
             name: body.name ?? before.name,
             ...(body.name !== undefined && body.name !== before.name ? { from: before.name } : {}),
-            ...(body.status !== undefined ? { status: body.status } : {}),
+            ...(body.status !== undefined && body.status !== before.status
+              ? { status: body.status }
+              : {}),
             fields,
           },
         });
@@ -361,10 +374,11 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { initiativeId }, body: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
       const initiative = await initiativeIn(db, workspaceId, initiativeId);
-      // Scoped to this workspace: another's board is not found here.
-      const project = await loadProject(db, workspaceId, projectId);
       await db.transaction(async (tx) => {
         await holdLock(tx, lockKey(workspaceId));
+        // Scoped to this workspace, and read under the lock: another's board,
+        // or one deleted a moment ago, is not found here.
+        const project = await loadProject(tx, workspaceId, projectId);
         const pair = and(
           eq(initiativeProjects.initiativeId, initiative.id),
           eq(initiativeProjects.projectId, project.id),
