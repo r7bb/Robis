@@ -11,6 +11,7 @@ what each layer does. Back to the [README](../README.md).
   and high within a day, under Workspace settings on the People page. A card
   close to its target says “Target in 3h” in amber, one past it says “Past
   target” in red, and the issue page says when it should be resolved by.
+  Whoever has the issue hears once when it passes its target.
 - **Link issues as related** (2026-12-26). An issue now has a Related to
   list under Blocked by. Type another issue’s key, like WEB-12, to link the
   two when they touch the same thing but neither waits on the other. The

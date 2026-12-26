@@ -159,6 +159,14 @@ function robisSays(
       body: payload.issueTitle ?? payload.excerpt,
     };
   }
+  if (item.kind === 'issue_target') {
+    return {
+      actor: say('note.pastTarget'),
+      did: '',
+      subject: payload.issueKey ?? null,
+      body: payload.issueTitle ?? undefined,
+    };
+  }
   if (item.kind === 'issue_due') {
     return {
       actor: dueSaying(payload.dueOn, today, locale),

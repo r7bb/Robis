@@ -3,7 +3,7 @@
     "date": "2026-12-26",
     "area": "Product",
     "title": "Resolve targets for each priority",
-    "brief": "Admins can now say how long open issues of each priority may take, such as urgent within 4 hours and high within a day, under Workspace settings on the People page. A card close to its target says “Target in 3h” in amber, one past it says “Past target” in red, and the issue page says when it should be resolved by.",
+    "brief": "Admins can now say how long open issues of each priority may take, such as urgent within 4 hours and high within a day, under Workspace settings on the People page. A card close to its target says “Target in 3h” in amber, one past it says “Past target” in red, and the issue page says when it should be resolved by. Whoever has the issue hears once when it passes its target.",
     "slug": "resolve-targets-for-each-priority"
   },
   {

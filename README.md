@@ -272,7 +272,8 @@ no write lost and nothing done twice.
   issues of each priority may take, such as urgent within 4 hours and high
   within a day, under Workspace settings on the People page. A card close to
   its target says “Target in 3h” in amber, one past it says “Past target” in
-  red, and the issue page says when it should be resolved by.
+  red, and the issue page says when it should be resolved by. Whoever has
+  the issue hears once when it passes its target.
 - **Link issues as related.** An issue now has a Related to list under
   Blocked by. Type another issue’s key, like WEB-12, to link the two when
   they touch the same thing but neither waits on the other. The link shows

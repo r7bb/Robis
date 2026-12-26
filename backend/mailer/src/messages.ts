@@ -529,6 +529,8 @@ export function notificationLine(item: NotificationLine): string {
       return `${c.title || 'A cycle'} ends tomorrow${said(c.body)}`;
     case 'issue_due':
       return `${issue} is due tomorrow${said(c.issueTitle)}`;
+    case 'issue_target':
+      return `${issue} is past its target${said(c.issueTitle)}`;
     case 'issue_blocked':
       return `${c.actor} made ${issue} wait on another issue${said(c.issueTitle)}`;
     case 'board_issue':

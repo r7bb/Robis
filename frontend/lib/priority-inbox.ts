@@ -46,6 +46,8 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'cycle_ending',
   'release_due',
   'issue_due',
+  // An open issue of yours past the time its priority allows.
+  'issue_target',
   // A question or a request asked of you in chat.
   'ask',
   'triage_arrival',
@@ -100,6 +102,7 @@ export type Rankable = {
 const SETTLED_WITH_ISSUE: ReadonlySet<string> = new Set([
   'assignment',
   'issue_due',
+  'issue_target',
   'triage_arrival',
   'reminder',
   'issue_unblocked',
@@ -112,6 +115,7 @@ const SETTLED_WITH_ISSUE: ReadonlySet<string> = new Set([
 const HOLDS_UP_KINDS: ReadonlySet<string> = new Set([
   'assignment',
   'issue_due',
+  'issue_target',
   'reminder',
   'issue_unblocked',
 ]);
@@ -187,6 +191,8 @@ function baseReason(
   switch (item.kind) {
     case 'meeting_soon':
       return meetingSoonReason(item.payload, now);
+    case 'issue_target':
+      return ['overdue', 'why.pastTarget'];
     case 'issue_due':
       return ISSUE_DUE_SAYS[relativeDay(item.payload.dueOn, today)];
     case 'release_due':

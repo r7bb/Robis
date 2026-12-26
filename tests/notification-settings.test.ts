@@ -41,6 +41,7 @@ const KINDS = [
   'triage_arrival',
   'story_reply',
   'issue_due',
+  'issue_target',
   'issue_unblocked',
   'issue_blocked',
   'board_issue',
