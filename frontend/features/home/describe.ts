@@ -1,4 +1,6 @@
 import type { PresenceUser, ServerEvent } from '@robis/shared';
+import type { Locale } from '../../lib/i18n/locales.ts';
+import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * The signed-in home's plain logic, kept apart from React so it can be
@@ -81,10 +83,10 @@ export function othersHere(
 }
 
 /** Morning until noon, afternoon until six, evening otherwise. */
-export function greetingFor(hour: number): string {
-  if (hour >= 5 && hour < 12) return 'Good morning';
-  if (hour >= 12 && hour < 18) return 'Good afternoon';
-  return 'Good evening';
+export function greetingFor(hour: number, locale: Locale = 'en'): string {
+  if (hour >= 5 && hour < 12) return translate(locale, 'home.morning');
+  if (hour >= 12 && hour < 18) return translate(locale, 'home.afternoon');
+  return translate(locale, 'home.evening');
 }
 
 /** The latest live event, for the hero: `seq` goes up by one each time. */

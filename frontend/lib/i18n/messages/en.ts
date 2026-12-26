@@ -486,6 +486,23 @@ export const en = {
   'deck.failed': 'Something could not be saved, so it is still in your inbox as it was.',
   'deck.endLine': 'That is everything unread. What you snoozed comes back when its time comes.',
   'deck.back': 'Back to the inbox',
+  'home.morning': 'Good morning',
+  'home.afternoon': 'Good afternoon',
+  'home.evening': 'Good evening',
+  'home.welcomeBack': 'Welcome back',
+  'home.account': 'Account',
+  'home.waitOnYou.one': 'issue waits on you, and',
+  'home.waitOnYou.other': 'issues wait on you, and',
+  'home.openAcross': 'open across your workspaces.',
+  'home.connecting': 'Connecting to your workspaces',
+  'home.nobodyInFirstSix': 'Nobody else in your first six workspaces right now',
+  'home.justYou': 'Just you here right now',
+  'home.hereNow.one': 'person here now',
+  'home.hereNow.other': 'people here now',
+  'home.inFirstSix': 'in your first six workspaces',
+  'home.section.today': 'Today',
+  'home.section.workspaces': 'Workspaces',
+  'home.sections': 'Home',
 };
 
 export type MessageKey = keyof typeof en;

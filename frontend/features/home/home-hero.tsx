@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useSyncExternalStore } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ActivityRiver, type RiverSeries } from './activity-river.tsx';
 import { greetingFor, type SparkSignal } from './describe.ts';
 import { LiveNumber } from './live-number.tsx';
@@ -54,12 +55,13 @@ export function HomeHero({
   // In the browser's time zone, so never during the server render, which
   // would not match it.
   const hour = useHour();
-  const greeting = `${hour === null ? 'Welcome back' : greetingFor(hour)}${firstName ? `, ${firstName}` : ''}`;
+  const { t, plural, locale } = useT();
+  const greeting = `${hour === null ? t('home.welcomeBack') : greetingFor(hour, locale)}${firstName ? `, ${firstName}` : ''}`;
 
   return (
     <section className="bg-surface">
       <div className="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6">
-        <nav aria-label="Account" className="flex items-center justify-end gap-4">
+        <nav aria-label={t('home.account')} className="flex items-center justify-end gap-4">
           {actions}
         </nav>
 
@@ -78,11 +80,11 @@ export function HomeHero({
               <span className="text-content">
                 <Count value={waiting} />
               </span>{' '}
-              {waiting === 1 ? 'issue waits' : 'issues wait'} on you, and{' '}
+              {plural('home.waitOnYou', waiting ?? 0)}{' '}
               <span className="text-content">
                 <Count value={open} />
               </span>{' '}
-              open across your workspaces.
+              {t('home.openAcross')}
             </p>
             {sections ? <div className="mt-4">{sections}</div> : null}
           </div>
@@ -108,21 +110,16 @@ function WhoIsHere({
   partial: boolean;
   here: number;
 }) {
-  if (!connected) return <>Connecting to your workspaces</>;
-  if (here === 0) {
-    return (
-      <>
-        {partial ? 'Nobody else in your first six workspaces right now' : 'Just you here right now'}
-      </>
-    );
-  }
+  const { t, plural } = useT();
+  if (!connected) return <>{t('home.connecting')}</>;
+  if (here === 0) return <>{t(partial ? 'home.nobodyInFirstSix' : 'home.justYou')}</>;
   return (
     <>
       <span className="text-content">
         <LiveNumber value={here} />
       </span>{' '}
-      {here === 1 ? 'person' : 'people'} here now
-      {partial ? ' in your first six workspaces' : ''}
+      {plural('home.hereNow', here)}
+      {partial ? ` ${t('home.inFirstSix')}` : ''}
     </>
   );
 }

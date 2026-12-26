@@ -92,4 +92,6 @@ test('the greeting follows the time of day', () => {
   expect(greetingFor(14)).toBe('Good afternoon');
   expect(greetingFor(21)).toBe('Good evening');
   expect(greetingFor(2)).toBe('Good evening');
+  expect(greetingFor(8, 'es')).toBe('Buenos días');
+  expect(greetingFor(21, 'es')).toBe('Buenas noches');
 });

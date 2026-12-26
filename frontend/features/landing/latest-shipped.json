@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "Home greets you in the chosen language",
+    "brief": "With Spanish chosen, Home’s greeting (Buenos días), the line under it about who is here and what waits on you, and the switch between Today and Workspaces now read in Spanish.",
+    "slug": "home-greets-you-in-the-chosen-language"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Each Inbox entry says who did what in the chosen language",
     "brief": "With Spanish chosen, an Inbox entry’s line (Ana te asignó REL-4, Vence hoy:, El ciclo termina mañana) and the words under it now read in Spanish, in the Inbox and on the catch-up cards. Names, titles and what people wrote stay as written.",
     "slug": "each-inbox-entry-says-who-did-what-in-the-chosen-language"
@@ -12,12 +19,5 @@
     "title": "The Inbox follows the chosen language",
     "brief": "With Spanish chosen, the Inbox’s tabs (Priority, Other, Later), its empty states, the line saying what comes first, why each entry is in Priority, Mark all read, Undo and the keys under the list now read in Spanish.",
     "slug": "the-inbox-follows-the-chosen-language"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "No invite code? Ask for one",
-    "brief": "While Robis is invite only, the sign-up page lets someone without a code ask for one, with their address and a line about themselves. The people who run the server see the requests on Account and write back with a code.",
-    "slug": "no-invite-code-ask-for-one"
   }
 ]

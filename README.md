@@ -268,6 +268,9 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Home greets you in the chosen language.** With Spanish chosen, Home’s
+  greeting (Buenos días), the line under it about who is here and what waits
+  on you, and the switch between Today and Workspaces now read in Spanish.
 - **Each Inbox entry says who did what in the chosen language.** With
   Spanish chosen, an Inbox entry’s line (Ana te asignó REL-4, Vence hoy:, El
   ciclo termina mañana) and the words under it now read in Spanish, in the
@@ -277,10 +280,6 @@ no write lost and nothing done twice.
   Inbox’s tabs (Priority, Other, Later), its empty states, the line saying
   what comes first, why each entry is in Priority, Mark all read, Undo and
   the keys under the list now read in Spanish.
-- **No invite code? Ask for one.** While Robis is invite only, the sign-up
-  page lets someone without a code ask for one, with their address and a
-  line about themselves. The people who run the server see the requests on
-  Account and write back with a code.
 
 <!-- latest:end -->
 

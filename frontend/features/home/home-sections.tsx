@@ -1,6 +1,8 @@
 'use client';
 
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import {
   HOME_SECTIONS,
   type HomeSection,
@@ -9,7 +11,10 @@ import {
   stepSection,
 } from './home-section.ts';
 
-const NAMES: Record<HomeSection, string> = { today: 'Today', workspaces: 'Workspaces' };
+const NAMES: Record<HomeSection, MessageKey> = {
+  today: 'home.section.today',
+  workspaces: 'home.section.workspaces',
+};
 
 /** The id of a section's panel, for the tab that shows it. */
 const panelId = (section: HomeSection) => `home-panel-${section}`;
@@ -55,10 +60,11 @@ export function HomeSections({
     onChange(next);
     tabs.current[next]?.focus();
   }
+  const { t } = useT();
   return (
     <div
       role="tablist"
-      aria-label="Home"
+      aria-label={t('home.sections')}
       onKeyDown={onKeyDown}
       className="inline-flex rounded-full border border-line bg-surface/60 p-1"
     >
@@ -81,7 +87,7 @@ export function HomeSections({
               on ? 'bg-raised text-content shadow-sm' : 'text-muted hover:text-content'
             }`}
           >
-            {NAMES[name]}
+            {t(NAMES[name])}
             {name === 'workspaces' && workspaces !== null ? (
               <span className="ml-1.5 tabular-nums text-faint">{workspaces}</span>
             ) : null}
