@@ -17,6 +17,8 @@ export const DASHBOARD_NAME_MAX = 60;
 export const DASHBOARD_WIDGETS_MAX = 20;
 /** Dashboards a workspace keeps at most, everyone's together. */
 export const DASHBOARDS_MAX = 50;
+/** At most this many of a workspace's dashboards are one person's, so no one fills it alone. */
+export const DASHBOARDS_PER_PERSON_MAX = 20;
 
 /** Every view a dashboard can hold, in the order Insights shows them. */
 export const DASHBOARD_WIDGET_KINDS = [

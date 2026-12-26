@@ -11,6 +11,7 @@ import {
 import {
   contracts,
   DASHBOARDS_MAX,
+  DASHBOARDS_PER_PERSON_MAX,
   type DashboardWidget,
   isUuid,
   mayChangeDashboard,
@@ -241,6 +242,18 @@ export async function dashboardRoutes(app: FastifyInstance, opts: { db: Database
               'too_many_dashboards',
             );
           }
+          const [mine] = await tx
+            .select({ n: count() })
+            .from(dashboards)
+            .where(
+              and(eq(dashboards.workspaceId, workspaceId), eq(dashboards.ownerId, reader.userId)),
+            );
+          if ((mine?.n ?? 0) >= DASHBOARDS_PER_PERSON_MAX) {
+            throw ApiError.conflict(
+              `One person keeps up to ${DASHBOARDS_PER_PERSON_MAX} dashboards in a workspace; delete one first`,
+              'too_many_dashboards',
+            );
+          }
           const [made] = await tx
             .insert(dashboards)
             .values({
@@ -309,4 +322,18 @@ export async function dashboardRoutes(app: FastifyInstance, opts: { db: Database
       return undefined;
     },
   );
+}
+
+/**
+ * Someone leaving a workspace, or taken out of it, takes their private
+ * dashboards there with them: no one else could ever open them. Shared ones
+ * stay for the team, with no maker.
+ */
+export async function forgetDashboards(tx: Executor, workspaceId: string, userId: string) {
+  const mine = and(eq(dashboards.workspaceId, workspaceId), eq(dashboards.ownerId, userId));
+  await tx.delete(dashboards).where(and(mine, eq(dashboards.shared, false)));
+  await tx
+    .update(dashboards)
+    .set({ ownerId: null })
+    .where(and(mine, eq(dashboards.shared, true)));
 }

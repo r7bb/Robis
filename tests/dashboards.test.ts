@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { auditEvents, dashboards } from '@robis/database';
-import { DASHBOARD_WIDGETS_MAX, DASHBOARDS_MAX } from '@robis/shared';
+import { DASHBOARD_WIDGETS_MAX, DASHBOARDS_MAX, DASHBOARDS_PER_PERSON_MAX } from '@robis/shared';
 import { and, asc, eq } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
@@ -210,6 +210,38 @@ describe('dashboards', () => {
     const refused = await make(owner, { name: 'One more' });
     expect(refused.statusCode).toBe(409);
     expect(refused.json().error).toBe('too_many_dashboards');
+  });
+
+  test(`one person keeps up to ${DASHBOARDS_PER_PERSON_MAX}; someone else may still make theirs`, async () => {
+    const { owner, member, workspace, make } = await setUp();
+    const { ownerDb } = await getHarness();
+    await ownerDb.insert(dashboards).values(
+      Array.from({ length: DASHBOARDS_PER_PERSON_MAX }, (_, index) => ({
+        workspaceId: workspace.id,
+        name: `Mine ${index}`,
+        ownerId: owner.id,
+      })),
+    );
+    const refused = await make(owner, { name: 'One more of mine' });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('too_many_dashboards');
+    await made(await make(member, { name: 'Theirs' }));
+  });
+
+  test('leaving takes their private dashboards; shared ones stay with no maker', async () => {
+    const { owner, member, workspace, ws, make, list } = await setUp();
+    const own = await made(await make(member, { name: 'Just mine' }));
+    const team = await made(await make(member, { name: 'For the team', shared: true }));
+    const removed = await request(`${ws}/members/${member.id}`, { method: 'DELETE', actor: owner });
+    expect(removed.statusCode).toBe(204);
+    const { ownerDb } = await getHarness();
+    const left = await ownerDb
+      .select({ id: dashboards.id, ownerId: dashboards.ownerId })
+      .from(dashboards)
+      .where(eq(dashboards.workspaceId, workspace.id));
+    expect(left.map((d) => d.id)).not.toContain(own.id);
+    expect(left.find((d) => d.id === team.id)?.ownerId).toBeNull();
+    expect((await list(owner)).map((d) => d.id)).toContain(team.id);
   });
 
   test('another workspace’s dashboard is not found, and a made-up id neither', async () => {
