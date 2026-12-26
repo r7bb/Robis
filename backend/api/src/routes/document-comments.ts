@@ -5,6 +5,7 @@ import {
   documents,
   documentWatchers,
   enqueue,
+  forgetCommentNotifications,
   NOTIFY_DOCUMENT_COMMENT_JOB,
   publishEvent,
   recordAudit,
@@ -222,7 +223,12 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
           .update(documentComments)
           .set({ body: input.body, editedAt: new Date() })
           .where(
-            and(eq(documentComments.id, comment.id), eq(documentComments.workspaceId, workspaceId)),
+            and(
+              eq(documentComments.id, comment.id),
+              eq(documentComments.workspaceId, workspaceId),
+              // Only its author's words change, checked in the write itself.
+              eq(documentComments.authorId, user.id),
+            ),
           )
           .returning();
         if (!updated) throw ApiError.notFound('Comment not found');
@@ -272,6 +278,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
           .returning({ id: documentComments.id });
         // A concurrent delete got there first and recorded it.
         if (deleted.length === 0) throw ApiError.notFound('Comment not found');
+        await forgetCommentNotifications(tx, workspaceId, 'document_comment', comment.id);
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,

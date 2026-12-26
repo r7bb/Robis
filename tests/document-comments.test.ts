@@ -289,6 +289,14 @@ describe('following a document', () => {
     await runJobs();
     expect(await told(guest, 'mention')).toHaveLength(1);
     expect(await told(member, 'document_comment')).toHaveLength(1);
+
+    // Deleted, its words leave every inbox with it.
+    const gone = await request(
+      thread.replace(/documents\/[^/]+\/comments$/, `document-comments/${said.id}`),
+      { method: 'DELETE', actor: member },
+    );
+    expect(gone.statusCode).toBe(204);
+    expect(await told(owner, 'document_comment')).toEqual([]);
   });
 
   test('unfollowing stops the notices, and a muted kind is respected', async () => {

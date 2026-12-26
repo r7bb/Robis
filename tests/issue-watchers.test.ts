@@ -76,8 +76,13 @@ describe('watching an issue', () => {
     ).toEqual({ watching: true });
 
     await comment(guest, base, issue.id, 'Still stuck on floor 3');
-    await comment(guest, base, issue.id, 'And floor 4');
+    const second = await comment(guest, base, issue.id, 'And floor 4');
     expect(await toldOf(member)).toHaveLength(2);
+
+    // Deleted, its words leave the inbox with it.
+    const gone = await request(`${base}/comments/${second.id}`, { method: 'DELETE', actor: guest });
+    expect(gone.statusCode).toBe(204);
+    expect(await toldOf(member)).toHaveLength(1);
   });
 
   test('nobody hears of their own comment, and unwatching stops it', async () => {

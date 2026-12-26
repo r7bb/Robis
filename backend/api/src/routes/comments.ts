@@ -4,6 +4,7 @@ import {
   comments,
   type Database,
   enqueue,
+  forgetCommentNotifications,
   issues,
   issueWatchers,
   publishEvent,
@@ -344,6 +345,7 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
 
         // A concurrent delete got there first and recorded it.
         if (deleted.length === 0) throw ApiError.notFound('Comment not found');
+        await forgetCommentNotifications(tx, workspaceId, 'comment', commentId);
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,

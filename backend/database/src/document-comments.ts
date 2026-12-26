@@ -1,7 +1,7 @@
 import { parseMentions, resolveMentions } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { users, workspaceMembers } from './schema.ts';
+import { notifications, users, workspaceMembers } from './schema.ts';
 
 /**
  * Comments on documents, the parts both the API and the worker need: the
@@ -44,4 +44,28 @@ export async function documentCommentMentions(
       username: member.username,
     })),
   );
+}
+
+/**
+ * A deleted comment's notifications go with it: they carry the first words
+ * of the comment, so a comment taken down, by its author or by a moderator,
+ * must not live on in anyone's inbox or a digest not yet sent. Called in the
+ * transaction that deletes the comment. `entityType` is 'comment' for an
+ * issue's, 'document_comment' for a document's.
+ */
+export async function forgetCommentNotifications(
+  db: Executor,
+  workspaceId: string,
+  entityType: 'comment' | 'document_comment',
+  commentId: string,
+) {
+  await db
+    .delete(notifications)
+    .where(
+      and(
+        eq(notifications.workspaceId, workspaceId),
+        eq(notifications.entityType, entityType),
+        eq(notifications.entityId, commentId),
+      ),
+    );
 }
