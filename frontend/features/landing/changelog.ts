@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Product',
+    title: 'How long until a meeting or a poll closes follows the chosen language',
+    brief:
+      'The countdowns on the meetings list and on a poll in a room, such as “in 2 hours” or “tomorrow”, now read in Spanish when Spanish is chosen.',
+    summary:
+      'The meetings list shows how long until each meeting starts, and a poll in a room shows how long until it closes. Those words were always English. They now come from the message files, so with Spanish chosen they read “en 2 horas”, “mañana” or “en 3 días”. English reads exactly as before.',
+    checked:
+      'A new test checks every step of the countdown in English, then in Spanish. The message tests and the rest of the tests that need no database pass. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Site',
     title: 'The dark chapter plays by itself, and its questions can be played with',
     brief:

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **How long until a meeting or a poll closes follows the chosen language**
+  (2026-12-26). The countdowns on the meetings list and on a poll in a room,
+  such as “in 2 hours” or “tomorrow”, now read in Spanish when Spanish is
+  chosen.
 - **The dark chapter plays by itself, and its questions can be played with**
   (2026-12-26). On the home page, the dark part with the questions now plays
   like a short clip as it arrives, with less scrolling, and the questions

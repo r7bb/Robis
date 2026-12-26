@@ -683,6 +683,13 @@ export const en = {
   'editor.wide': 'On a wide screen',
   'editor.empty': 'No cards shown. Your home will be empty.',
   'time.justNow': 'just now',
+  'time.until.now': 'now',
+  'time.until.underMinute': 'in under a minute',
+  'time.until.minutes': 'in {count} min',
+  'time.until.hours.one': 'in 1 hour',
+  'time.until.hours.other': 'in {count} hours',
+  'time.until.tomorrow': 'tomorrow',
+  'time.until.days': 'in {count} days',
 };
 
 export type MessageKey = keyof typeof en;

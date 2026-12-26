@@ -9,7 +9,7 @@
  */
 
 import { dateFormat, formatLocale, formatRelativeTime } from './i18n/format.ts';
-import { translate } from './i18n/translate.ts';
+import { translate, translatePlural } from './i18n/translate.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -69,16 +69,20 @@ export function formatUntil(value: string | Date, now: number = Date.now()): str
   const start = new Date(value).getTime();
   const remaining = start - now;
 
-  if (remaining <= 0) return 'now';
-  if (remaining < MINUTE) return 'in under a minute';
-  if (remaining < HOUR) return `in ${Math.round(remaining / MINUTE)} min`;
+  const locale = formatLocale();
+  if (remaining <= 0) return translate(locale, 'time.until.now');
+  if (remaining < MINUTE) return translate(locale, 'time.until.underMinute');
+  if (remaining < HOUR) {
+    return translate(locale, 'time.until.minutes', { count: Math.round(remaining / MINUTE) });
+  }
   if (remaining < DAY) {
-    const hours = Math.round(remaining / HOUR);
-    return hours === 1 ? 'in 1 hour' : `in ${hours} hours`;
+    return translatePlural(locale, 'time.until.hours', Math.round(remaining / HOUR));
   }
 
   const days = Math.round(remaining / DAY);
-  return days === 1 ? 'tomorrow' : `in ${days} days`;
+  return days === 1
+    ? translate(locale, 'time.until.tomorrow')
+    : translate(locale, 'time.until.days', { count: days });
 }
 
 /** Whether two timestamps fall on the same calendar day, for date separators. */

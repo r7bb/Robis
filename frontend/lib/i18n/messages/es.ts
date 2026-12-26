@@ -684,4 +684,11 @@ export const es: Record<MessageKey, string> = {
   'editor.wide': 'En una pantalla ancha',
   'editor.empty': 'No se muestra ninguna tarjeta. Tu inicio quedará vacío.',
   'time.justNow': 'ahora mismo',
+  'time.until.now': 'ahora',
+  'time.until.underMinute': 'en menos de un minuto',
+  'time.until.minutes': 'en {count} min',
+  'time.until.hours.one': 'en 1 hora',
+  'time.until.hours.other': 'en {count} horas',
+  'time.until.tomorrow': 'mañana',
+  'time.until.days': 'en {count} días',
 };
