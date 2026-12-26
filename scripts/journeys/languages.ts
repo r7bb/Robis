@@ -50,6 +50,21 @@ export async function languagesJourney(checks: Checks, port: number) {
     await page.goto(`${WEB}/account`);
     await page.waitFor(`document.documentElement.lang === 'es'`, WAIT_MS);
     await pick(page, '');
+    // The choice is saved to the account in the background; a full reload
+    // straight after could cut that save off, so wait until the server has it.
+    await page.eval(`(() => {
+      window.__followsBrowser = undefined;
+      (async () => {
+        for (let tries = 0; tries < 50; tries++) {
+          const answer = await fetch('/api/auth/me', { credentials: 'include' });
+          const me = await answer.json();
+          if ((me.user?.locale ?? null) === null) { window.__followsBrowser = true; return; }
+          await new Promise((done) => setTimeout(done, 100));
+        }
+        window.__followsBrowser = false;
+      })();
+    })()`);
+    await page.waitFor(`window.__followsBrowser === true`, WAIT_MS);
     await page.goto(calendar);
     checks.check(
       'following the browser again brings English back',
