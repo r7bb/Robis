@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Inline, parseInline, plainText } from '@robis/web/features/documents/inline-marks.ts';
 import { type Block, blocksOf } from '@robis/web/features/documents/markdown-blocks.ts';
-import { isExternal, safeHref } from '@robis/web/features/documents/safe-href.ts';
+import { hiddenHost, isExternal, safeHref } from '@robis/web/features/documents/safe-href.ts';
 
 const PROJECTS = new Set(['RB', 'API']);
 
@@ -294,5 +294,83 @@ describe('the read-only renderer', () => {
   test('a ticked item reads as ticked to a screen reader', () => {
     expect(source).toContain('type="checkbox"');
     expect(source).toContain('checked={');
+  });
+});
+
+describe('lines written to slow the page down', () => {
+  /** Milliseconds `parseInline` takes on `line`, best of three. */
+  function timed(line: string): number {
+    let best = Number.POSITIVE_INFINITY;
+    for (let run = 0; run < 3; run += 1) {
+      const started = performance.now();
+      parseInline(line, PROJECTS);
+      best = Math.min(best, performance.now() - started);
+    }
+    return best;
+  }
+
+  const LONG = 200_000;
+
+  test('a line of open brackets is read in linear time', () => {
+    expect(timed('['.repeat(LONG))).toBeLessThan(250);
+  });
+
+  test('a line of unclosed marks is read in linear time', () => {
+    expect(timed('*a '.repeat(LONG / 3))).toBeLessThan(250);
+    expect(timed('_a '.repeat(LONG / 3))).toBeLessThan(250);
+  });
+
+  test('a line of h, or of half addresses, is read in linear time', () => {
+    expect(timed('h'.repeat(LONG))).toBeLessThan(250);
+    expect(timed(' http:/'.repeat(LONG / 7))).toBeLessThan(250);
+  });
+
+  test('a line full of issue keys is read in linear time', () => {
+    expect(timed('RB-1 '.repeat(LONG / 5))).toBeLessThan(250);
+  });
+
+  test('marks nested thousands deep do not overflow the stack', () => {
+    const deep = `${'*_'.repeat(20_000)}x${'_*'.repeat(20_000)}`;
+    const pieces = parseInline(deep, PROJECTS);
+    expect(plainText(pieces).includes('x')).toBe(true);
+    let depth = 0;
+    let level: readonly Inline[] = pieces;
+    for (;;) {
+      const nested = level.find((piece) => piece.kind === 'strong' || piece.kind === 'em');
+      if (!nested || !('children' in nested)) break;
+      depth += 1;
+      level = nested.children;
+    }
+    expect(depth).toBeLessThanOrEqual(8);
+  });
+
+  test('ordinary marks still read inside a very long line', () => {
+    const line = `${'word '.repeat(2_000)}**bold** and [a link](https://example.com)`;
+    const kinds = parseInline(line, PROJECTS).map((piece) => piece.kind);
+    expect(kinds).toContain('strong');
+    expect(kinds).toContain('link');
+  });
+});
+
+describe('a link whose words look like another address', () => {
+  test('names the real site when the words show a different one', () => {
+    expect(hiddenHost('https://bank.example', 'https://evil.example/login')).toBe('evil.example');
+    expect(hiddenHost('www.bank.example', 'https://evil.example')).toBe('evil.example');
+    expect(hiddenHost('bank.example/login', 'https://evil.example')).toBe('evil.example');
+  });
+
+  test('says nothing when the words are not an address, or show the same site', () => {
+    expect(hiddenHost('the design notes', 'https://evil.example')).toBeNull();
+    expect(hiddenHost('https://example.com/a', 'https://example.com/b')).toBeNull();
+    expect(hiddenHost('www.example.com', 'https://example.com')).toBeNull();
+    expect(hiddenHost('Read v1.2 notes', 'https://example.com')).toBeNull();
+    expect(hiddenHost('https://bank.example', '/workspaces/1')).toBeNull();
+  });
+});
+
+describe('an address that cannot be read', () => {
+  test('stays words instead of breaking the page', () => {
+    expect(() => safeHref('/%')).not.toThrow();
+    expect(() => safeHref(`/${'\\'.repeat(3)}`)).not.toThrow();
   });
 });

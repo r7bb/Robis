@@ -19,7 +19,11 @@ export function safeHref(url: string): string | null {
   if (cleaned.length === 0) return null;
   // A path inside Robis: one slash, never two (`//host` is another site).
   if (cleaned.startsWith('/') && !cleaned.startsWith('//') && !cleaned.startsWith('/\\')) {
-    return new URL(cleaned, BASE).origin === BASE ? cleaned : null;
+    try {
+      return new URL(cleaned, BASE).origin === BASE ? cleaned : null;
+    } catch {
+      return null;
+    }
   }
   if (cleaned.startsWith('#')) return cleaned;
   let parsed: URL;
@@ -35,3 +39,32 @@ export function safeHref(url: string): string | null {
 export function isExternal(href: string): boolean {
   return /^https?:/i.test(href);
 }
+
+/** Words that read as a web address: with a scheme, starting www., or a bare domain. */
+const LOOKS_LIKE_ADDRESS = /^(https?:\/\/|www\.|[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/|$))/i;
+
+/**
+ * The site a link really goes to, when its words show a different one:
+ * `[https://bank.example](https://evil.example)` gives `evil.example`, so
+ * the page can name it beside the words. Null when the words are not an
+ * address, or show the same site.
+ */
+export function hiddenHost(label: string, href: string): string | null {
+  const words = label.trim();
+  if (!isExternal(href) || /\s/.test(words) || !LOOKS_LIKE_ADDRESS.test(words)) return null;
+  const shown = hostOf(/^https?:\/\//i.test(words) ? words : `https://${words}`);
+  const real = hostOf(href);
+  if (shown === null || real === null) return null;
+  return sameSite(shown, real) ? null : real;
+}
+
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
+
+const sameSite = (one: string, two: string) =>
+  one.replace(/^www\./, '') === two.replace(/^www\./, '');

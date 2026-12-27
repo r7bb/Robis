@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { Inline } from './inline-marks.ts';
+import { type Inline, plainText } from './inline-marks.ts';
 import { type Block, blocksOf, type ListItem } from './markdown-blocks.ts';
-import { isExternal } from './safe-href.ts';
+import { hiddenHost, isExternal } from './safe-href.ts';
 
 /**
  * A document's text as it reads, for every place it is only read: a page
@@ -171,6 +171,7 @@ function InlineView({ piece, draw }: { piece: Inline; draw: Draw }) {
           label={inline(piece.children, draw)}
           url={piece.url}
           draw={draw}
+          words={plainText(piece.children)}
         />
       );
   }
@@ -182,11 +183,14 @@ function LinkTo({
   label,
   url,
   draw,
+  words,
 }: {
   href: string | null;
   label: ReactNode;
   url: string;
   draw: Draw;
+  /** The link's words as they read, to name the real site when they show another. */
+  words?: string;
 }) {
   if (href === null) return label;
   if (draw.links === 'inert') {
@@ -199,7 +203,8 @@ function LinkTo({
     );
   }
   const external = isExternal(href);
-  return (
+  const realSite = words === undefined ? null : hiddenHost(words, href);
+  const link = (
     <a
       href={href}
       className={LINK_CLASS}
@@ -207,5 +212,12 @@ function LinkTo({
     >
       {label}
     </a>
+  );
+  return realSite === null ? (
+    link
+  ) : (
+    <>
+      {link} <span className="text-muted">({realSite})</span>
+    </>
   );
 }
