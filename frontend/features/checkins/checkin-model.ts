@@ -2,6 +2,7 @@ import {
   CHECKIN_ANSWERS,
   CHECKIN_BLOCKED_MAX,
   CHECKIN_DID_MAX,
+  CHECKIN_EVERY_WEEKS_DEFAULT,
   CHECKIN_NOTE_MAX,
   type CheckinAnswer,
   type ContributionCategory,
@@ -19,6 +20,17 @@ export const checkinKeys = {
   pending: (roundId: string) => ['checkins', 'pending', roundId] as const,
   settings: (workspaceId: string) => ['checkins', workspaceId, 'settings'] as const,
 };
+
+/** A workspace's check in schedule, as its settings give and take it. */
+export type CheckinSettings = { everyWeeks: number | null; weekday: number; timeZone: string };
+
+/**
+ * The schedule turning check ins on sets: every few weeks, on the weekday
+ * kept, on the clock of the browser that turned them on.
+ */
+export function turnOnSettings(kept: CheckinSettings, zone: string): CheckinSettings {
+  return { everyWeeks: CHECKIN_EVERY_WEEKS_DEFAULT, weekday: kept.weekday, timeZone: zone };
+}
 
 /** The box a round's half-written answer is kept under, as other drafts are. */
 export function checkinDraftBox(roundId: string): string {

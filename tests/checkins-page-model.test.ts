@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { CHECKIN_EVERY_WEEKS_DEFAULT } from '@robis/shared';
 import {
   answerFromDraft,
   checkinDraftBox,
@@ -10,6 +11,7 @@ import {
   prefillLines,
   readDraft,
   teammatesFrom,
+  turnOnSettings,
   withRating,
 } from '@robis/web/features/checkins/checkin-model.ts';
 import { draftToKeep, draftToRestore } from '@robis/web/lib/kept-draft.ts';
@@ -123,5 +125,16 @@ describe('a count that moved', () => {
     expect(movedText(2)).toBe('+2');
     expect(movedText(-1)).toBe('−1');
     expect(movedText(0)).toBeNull();
+  });
+});
+
+describe('turning check ins on', () => {
+  test('every few weeks, on the weekday kept, on the clock of the browser that turned them on', () => {
+    const kept = { everyWeeks: null, weekday: 3, timeZone: 'UTC' };
+    expect(turnOnSettings(kept, 'America/New_York')).toEqual({
+      everyWeeks: CHECKIN_EVERY_WEEKS_DEFAULT,
+      weekday: 3,
+      timeZone: 'America/New_York',
+    });
   });
 });

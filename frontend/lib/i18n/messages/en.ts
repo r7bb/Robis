@@ -6657,6 +6657,10 @@ export const en = {
   'checkins.notAllowed': 'Check ins are for the people in the team. Guests do not take part.',
   'checkins.loadFailed': 'Check ins did not load. Try again in a moment.',
   'checkins.off': 'Check ins are off here. An admin can turn them on in Settings.',
+  'checkins.offForAdmin':
+    'Check ins are off here. Turn them on and a round opens every four weeks on this browser’s clock; change how often in Settings.',
+  'checkins.turnOn': 'Turn on check ins',
+  'checkins.turningOn': 'Turning on…',
   'checkins.noRound': 'No round is open right now.',
   'checkins.nextOn': 'The next one opens on {day}.',
   'checkins.open.title': 'This round',

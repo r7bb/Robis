@@ -1,9 +1,10 @@
 'use client';
 
-import { CHECKIN_OPEN_DAYS, mayAnswerCheckin, type Role, shiftDay } from '@robis/shared';
+import { CHECKIN_OPEN_DAYS, can, mayAnswerCheckin, type Role, shiftDay } from '@robis/shared';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { CheckinAnswerForm, dayWords } from './checkin-answer.tsx';
 import { CheckinResults } from './checkin-results.tsx';
+import { TurnOnCheckins } from './checkins-turn-on.tsx';
 import { useCheckinRound } from './use-checkins.ts';
 
 /** The last day a round takes answers, on the workspace's clock: its fifth. */
@@ -30,16 +31,12 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
         </p>
       ) : null}
       {data && !data.round ? (
-        <div className="rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5">
-          <p className="text-sm text-content">
-            {data.on ? t('checkins.noRound') : t('checkins.off')}
-          </p>
-          {data.on && data.nextOpensOn ? (
-            <p className="mt-1 text-sm text-muted">
-              {t('checkins.nextOn', { day: dayWords(data.nextOpensOn, locale) })}
-            </p>
-          ) : null}
-        </div>
+        <NoRound
+          workspaceId={workspaceId}
+          on={data.on}
+          nextOpensOn={data.nextOpensOn}
+          mayTurnOn={can(role, 'checkin:configure')}
+        />
       ) : null}
       {data?.round ? (
         <section aria-labelledby="checkin-round">
@@ -62,6 +59,44 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
         </section>
       ) : null}
       <CheckinResults workspaceId={workspaceId} />
+    </div>
+  );
+}
+
+/**
+ * No round open: when the next opens, or that check ins are off, with a
+ * button to turn them on for whoever may (an owner or admin).
+ */
+function NoRound({
+  workspaceId,
+  on,
+  nextOpensOn,
+  mayTurnOn,
+}: {
+  workspaceId: string;
+  on: boolean;
+  nextOpensOn: string | null;
+  mayTurnOn: boolean;
+}) {
+  const { t, locale } = useT();
+  if (!on) {
+    return (
+      <div className="rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5">
+        <p className="text-sm text-content">
+          {t(mayTurnOn ? 'checkins.offForAdmin' : 'checkins.off')}
+        </p>
+        {mayTurnOn ? <TurnOnCheckins workspaceId={workspaceId} /> : null}
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5">
+      <p className="text-sm text-content">{t('checkins.noRound')}</p>
+      {nextOpensOn ? (
+        <p className="mt-1 text-sm text-muted">
+          {t('checkins.nextOn', { day: dayWords(nextOpensOn, locale) })}
+        </p>
+      ) : null}
     </div>
   );
 }

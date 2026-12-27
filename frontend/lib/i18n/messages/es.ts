@@ -6735,6 +6735,10 @@ export const es: Record<MessageKey, string> = {
   'checkins.loadFailed': 'Las puestas en común no se cargaron. Inténtalo de nuevo en un momento.',
   'checkins.off':
     'Las puestas en común están desactivadas aquí. Un administrador puede activarlas en Ajustes.',
+  'checkins.offForAdmin':
+    'Las puestas en común están desactivadas aquí. Actívalas y se abrirá una ronda cada cuatro semanas con la hora de este navegador; cambia la frecuencia en Ajustes.',
+  'checkins.turnOn': 'Activar las puestas en común',
+  'checkins.turningOn': 'Activando…',
   'checkins.noRound': 'Ahora mismo no hay ninguna ronda abierta.',
   'checkins.nextOn': 'La próxima se abre el {day}.',
   'checkins.open.title': 'Esta ronda',

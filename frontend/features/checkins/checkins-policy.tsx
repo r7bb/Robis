@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  CHECKIN_EVERY_WEEKS_DEFAULT,
   CHECKIN_EVERY_WEEKS_MAX,
   CHECKIN_EVERY_WEEKS_MIN,
   contracts,
@@ -15,7 +14,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { weekdayName } from '../automations/rule-model.ts';
 import { dayWords } from './checkin-answer.tsx';
-import { checkinKeys } from './checkin-model.ts';
+import { type CheckinSettings, checkinKeys, turnOnSettings } from './checkin-model.ts';
 
 const SELECT =
   'w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-content disabled:opacity-60 sm:w-56';
@@ -28,11 +27,11 @@ const EVERY = Array.from(
 );
 
 /** This browser's time zone, the one a schedule is set on when turned on. */
-function browserZone(): string {
+export function browserZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
-type Settings = { everyWeeks: number | null; weekday: number; timeZone: string };
+type Settings = CheckinSettings;
 
 /**
  * An admin's settings for team check ins: off until turned on; then how
@@ -93,11 +92,9 @@ export function CheckinsPolicy({ workspaceId, role }: { workspaceId: string; rol
         <Switch
           checked={on}
           onChange={(next) =>
-            change(
-              next
-                ? { everyWeeks: CHECKIN_EVERY_WEEKS_DEFAULT, timeZone: zone }
-                : { everyWeeks: null },
-            )
+            next && current
+              ? set.mutate(turnOnSettings(current, zone))
+              : change({ everyWeeks: null })
           }
           disabled={!current || set.isPending}
           labelledBy="checkins-policy"
