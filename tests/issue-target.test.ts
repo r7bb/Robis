@@ -60,7 +60,13 @@ async function team(targets: Record<string, number> = { URGENT: 4, HIGH: 24 }) {
       .where(eq(issues.id, made.id));
     return made;
   };
-  return { ana, bo, workspace, ws, file };
+  const boardTargets = (resolveTargets: Record<string, number> | null) =>
+    request(`${ws}/projects/${web.id}`, {
+      method: 'PATCH',
+      actor: ana,
+      payload: { resolveTargets },
+    });
+  return { ana, bo, workspace, ws, file, boardTargets };
 }
 
 describe('past target', () => {
@@ -128,5 +134,39 @@ describe('past target', () => {
     expect(await targetNotices(bo)).toHaveLength(1);
     await scan(new Date(row!.since.getTime() + 25 * 60 * 60 * 1000));
     expect(await targetNotices(bo)).toHaveLength(2);
+  });
+
+  test('a board’s own target tells, though its workspace sets none', async () => {
+    const { bo, file, boardTargets } = await team({});
+    expect((await boardTargets({ LOW: 4 })).statusCode).toBe(200);
+    const late = await file({ priority: 'LOW', assigneeId: bo.id });
+    await scan();
+    await scan();
+    const notices = await targetNotices(bo);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]?.payload.issueId).toBe(late.id);
+  });
+
+  test('a board’s own targets replace the workspace’s: a priority it leaves out tells nobody', async () => {
+    const { bo, file, boardTargets } = await team({ URGENT: 4 });
+    await boardTargets({ HIGH: 24 });
+    await file({ priority: 'URGENT', assigneeId: bo.id });
+    await scan();
+    expect(await targetNotices(bo)).toEqual([]);
+
+    // Following the workspace again, its four hours hold once more.
+    await boardTargets(null);
+    await scan();
+    expect(await targetNotices(bo)).toHaveLength(1);
+  });
+
+  test('a board’s own target in a demo workspace tells nobody', async () => {
+    const { bo, workspace, file, boardTargets } = await team({});
+    await boardTargets({ URGENT: 4 });
+    await file({ priority: 'URGENT', assigneeId: bo.id });
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(workspaces).set({ demo: true }).where(eq(workspaces.id, workspace.id));
+    await scan();
+    expect(await targetNotices(bo)).toEqual([]);
   });
 });

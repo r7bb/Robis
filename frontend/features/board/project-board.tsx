@@ -155,7 +155,7 @@ export function ProjectBoard({
   const avatars = useMemberAvatars();
   const statuses = useMemberStatuses();
   const timeOff = useMemberTimeOff();
-  const resolveTargets = useResolveTargets(workspaceId);
+  const resolveTargets = useResolveTargets(workspaceId, projectId);
   // Marks near or past a target move on with the clock, only where there are targets.
   const minute = useMinute(Object.keys(resolveTargets).length > 0);
   const [title, setTitle] = useState('');

@@ -1,15 +1,11 @@
 'use client';
 
-import {
-  contracts,
-  RESOLVE_PRIORITIES,
-  RESOLVE_TARGET_CHOICES,
-  type ResolveTargets,
-} from '@robis/shared';
+import { contracts, RESOLVE_PRIORITIES, type ResolveTargets } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { priorityLabel } from '../../lib/priority-names.ts';
+import { targetChoices, withTarget } from '../../lib/target-choices.ts';
 import { spanWords } from '../../lib/target-words.ts';
 import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
 import { workspaceKey } from './use-days-off.ts';
@@ -17,7 +13,8 @@ import { workspaceKey } from './use-days-off.ts';
 /**
  * An admin's targets for how long open issues of each priority may take to
  * resolve. A card near its target says so in amber, one past it in red, and
- * the issue page says when it should be resolved by. None until set.
+ * the issue page says when it should be resolved by. None until set; a
+ * board may set its own instead (`ResponseTimesPanel`).
  */
 export function ResolveTargetsSetting({ workspaceId }: { workspaceId: string }) {
   const { t, locale } = useT();
@@ -33,8 +30,7 @@ export function ResolveTargetsSetting({ workspaceId }: { workspaceId: string }) 
   });
 
   function choose(priority: (typeof RESOLVE_PRIORITIES)[number], value: string) {
-    const { [priority]: _dropped, ...rest } = targets;
-    set.mutate(value ? { ...rest, [priority]: Number(value) } : rest);
+    set.mutate(withTarget(targets, priority, value ? Number(value) : null));
   }
 
   return (
@@ -49,11 +45,7 @@ export function ResolveTargetsSetting({ workspaceId }: { workspaceId: string }) 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {RESOLVE_PRIORITIES.map((priority) => {
           const current = targets[priority];
-          // A target set some other way than this list still shows as itself.
-          const choices: readonly number[] =
-            current && !(RESOLVE_TARGET_CHOICES as readonly number[]).includes(current)
-              ? [...RESOLVE_TARGET_CHOICES, current].sort((a, b) => a - b)
-              : RESOLVE_TARGET_CHOICES;
+          const choices = targetChoices(current);
           return (
             <label key={priority} className="flex items-center justify-between gap-3 text-sm">
               <span className="text-content">{priorityLabel(priority, locale)}</span>

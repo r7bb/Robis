@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A board can set its own response times** (2026-12-26). A board can now
+  set how long an open issue of each priority may stay open, instead of
+  using the workspace’s times. Cards, the issue page and the reminder to the
+  assignee follow the board’s own.
 - **A public feedback page where people post and vote on ideas**
   (2026-12-26). A board can have a public feedback page: people without an
   account read the ideas you choose to show, vote for them and post their

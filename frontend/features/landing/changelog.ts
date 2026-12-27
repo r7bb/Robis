@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A board can set its own response times',
+    brief:
+      'A board can now set how long an open issue of each priority may stay open, instead of using the workspace’s times. Cards, the issue page and the reminder to the assignee follow the board’s own.',
+    summary:
+      'Response times, in a board’s actions, offers two choices: use the workspace’s times, which every board does until changed, or set times for this board. Setting its own starts from the workspace’s, and each priority then has its own choice, from four hours to thirty days or no target, with the workspace’s time shown under it. A board’s own times replace the workspace’s entirely, so a priority it leaves with no target has none on that board. The amber and red marks on cards, the resolve by line under an issue’s priority and the hourly reminder to an issue’s assignee all use the board’s times when it has them, and the reminder now also comes on a board with times of its own in a workspace that sets none. Choosing the workspace’s times again goes back to following them. Whoever may change the board’s settings can change them, and the change is recorded with the board’s other changes. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, which times hold on a board, that its own replace the workspace’s entirely, what the board update takes, that a board follows the workspace unless it says otherwise, and the choices offered. New database tests check setting, reading and clearing a board’s times, that the workspace’s are left alone, the limits, the record of the change and who may make it, and that the reminder comes for a board’s own target in a workspace with none, follows the board’s times over the workspace’s, and stays quiet in a demo workspace; they run in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The panel was not checked in a browser here.',
+    feature: {
+      name: 'Board response times',
+      where: 'A board’s actions: Response times',
+      layers: [
+        'Screen: a Response times panel with the workspace’s times or the board’s own, a choice per priority and the workspace’s time as a hint',
+        'API: PATCH /workspaces/:workspaceId/projects/:projectId takes resolveTargets (null to follow the workspace); every board the API shows carries it',
+        'Database: projects.resolve_targets, a nullable jsonb; the hourly reminder uses the board’s times, else the workspace’s',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A public feedback page where people post and vote on ideas',
     brief:
       'A board can have a public feedback page: people without an account read the ideas you choose to show, vote for them and post their own, and each new idea waits in triage. A small What’s new widget puts your latest public release notes on your own website.',

@@ -1,6 +1,6 @@
 'use client';
 
-import type { Role } from '@robis/shared';
+import type { ResolveTargets, Role } from '@robis/shared';
 import Link from 'next/link';
 import type { RefObject } from 'react';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
@@ -21,6 +21,7 @@ import { EstimateScalePanel } from './estimate-scale-panel.tsx';
 import { ExportTime } from './export-time.tsx';
 import { FieldsPanel } from './fields-panel.tsx';
 import { RepeatsPanel } from './repeats-panel.tsx';
+import { ResponseTimesPanel } from './response-times-panel.tsx';
 import { SaveBoardTemplate } from './save-board-template.tsx';
 import { StatesPanel } from './states-panel.tsx';
 import { WatchBoard } from './watch-board.tsx';
@@ -67,6 +68,7 @@ export function BoardToolbar({
         autoCloseAfterDays: number | null;
         autoCloseOlderToo: boolean;
         estimateScale: string;
+        resolveTargets: ResolveTargets | null;
         requireApproval: boolean;
         approverIds: string[];
       } & AutoCycleSettings)
@@ -157,6 +159,12 @@ export function BoardToolbar({
           workspaceId={workspaceId}
           projectId={projectId}
           scale={project?.estimateScale}
+          allowed={may(role, 'setBoardRules')}
+        />
+        <ResponseTimesPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          targets={project?.resolveTargets}
           allowed={may(role, 'setBoardRules')}
         />
         <IdeasPanel

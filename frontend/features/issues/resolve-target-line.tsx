@@ -13,19 +13,25 @@ import { useMinute } from '../../lib/use-minute.ts';
 import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
 
 /**
- * Under an open issue's priority, when the workspace sets a target for it:
- * when it should be resolved by, or how far past that it is. Nothing once
- * it is done or canceled, or with no target for its priority.
+ * Under an open issue's priority, when its board (or else the workspace)
+ * sets a target for it: when it should be resolved by, or how far past
+ * that it is. Nothing once it is done or canceled, or with no target for
+ * its priority.
  */
 export function ResolveTargetLine({
   workspaceId,
   issue,
 }: {
   workspaceId: string;
-  issue: { status: IssueStatus; priority: IssuePriority; prioritySince?: string | null };
+  issue: {
+    projectId: string;
+    status: IssueStatus;
+    priority: IssuePriority;
+    prioritySince?: string | null;
+  };
 }) {
   const { t, locale } = useT();
-  const targets = useResolveTargets(workspaceId);
+  const targets = useResolveTargets(workspaceId, issue.projectId);
   const by = resolveBy(issue, targets);
   const hours = targetHours(targets, issue.priority);
   const now = useMinute(by !== null);

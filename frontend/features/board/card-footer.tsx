@@ -96,7 +96,7 @@ export function CardFooter({
   timeOff?: ReadonlyMap<string, readonly string[]>;
   /** A comment on it started here and not sent. */
   drafted?: boolean;
-  /** The workspace's resolve targets, to mark a card near or past its own. */
+  /** The resolve targets that hold on its board, to mark a card near or past its own. */
   targets?: ResolveTargets;
   /** The minute it is, for those marks; none yet on the first paint. */
   now?: Date | null;

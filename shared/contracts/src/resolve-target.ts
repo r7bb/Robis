@@ -3,7 +3,8 @@ import { CLOSED_STATUSES, type IssuePriority, type IssueStatus } from './domain.
 
 /**
  * Resolve targets: how long an issue of each priority may stay open, set
- * per workspace and off until an admin sets one. The clock starts when the
+ * per workspace and off until an admin sets one; a board may set its own
+ * instead (`targetsFor`). The clock starts when the
  * issue is filed or its priority last changed; done or canceled stops it.
  * One rule for the card's mark, the issue page and the worker's notice.
  */
@@ -33,6 +34,18 @@ export const resolveTargetsSchema = z.object({
 });
 
 export type ResolveTargets = z.infer<typeof resolveTargetsSchema>;
+
+/**
+ * The targets that hold on a board: its own when it sets any, which replace
+ * the workspace's entirely (a priority it leaves out has no target there),
+ * or the workspace's when it follows them (null).
+ */
+export function targetsFor(
+  workspaceTargets: ResolveTargets,
+  boardTargets: ResolveTargets | null | undefined,
+): ResolveTargets {
+  return boardTargets ?? workspaceTargets;
+}
 
 const HOUR_MS = 3_600_000;
 

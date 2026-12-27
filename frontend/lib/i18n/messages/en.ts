@@ -2537,6 +2537,18 @@ export const en = {
   'estimateScale.explain':
     'Choose how this board says how big each issue is. Switching keeps every estimate already given, so you can switch back at any time. Sizes add up as points: XS is 1, S is 2, M is 3, L is 5 and XL is 8. Workload, forecasts and the planner count hours, so they only use estimates in time.',
   'estimateScale.saved': 'Saved',
+  'responseTimes.button': 'Response times',
+  'responseTimes.lead':
+    'How long an open issue of each priority may take on this board, counted from when its priority was set. Cards show when one is close to its time or past it.',
+  'responseTimes.choose': 'Times for this board',
+  'responseTimes.follow': 'Use the workspace’s times',
+  'responseTimes.own': 'Set times for this board',
+  'responseTimes.ownExplain':
+    'These replace the workspace’s times on this board. A priority you leave with no target has none here, even if the workspace sets one.',
+  'responseTimes.workspaceTitle': 'The workspace’s times',
+  'responseTimes.workspaceHint': 'Workspace: {value}',
+  'responseTimes.workspaceNone': 'The workspace has no times set yet.',
+  'responseTimes.saved': 'Saved',
   'autoCycles.button': 'Automatic cycles',
   'autoCycles.explain':
     'Robis keeps the current cycle and the ones ahead planned, each the same length, counting from the day you choose. Cycles you plan by hand stay as they are.',

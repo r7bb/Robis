@@ -2566,6 +2566,18 @@ export const es: Record<MessageKey, string> = {
   'estimateScale.explain':
     'Elige cómo dice este tablero cuánto ocupa cada tarea. Al cambiar se guardan todas las estimaciones ya hechas, así que puedes volver atrás cuando quieras. Las tallas se suman como puntos: XS vale 1, S vale 2, M vale 3, L vale 5 y XL vale 8. La carga de trabajo, las previsiones y el planificador cuentan horas, así que solo usan las estimaciones en tiempo.',
   'estimateScale.saved': 'Guardado',
+  'responseTimes.button': 'Tiempos de respuesta',
+  'responseTimes.lead':
+    'Cuánto puede tardar en este tablero una tarea abierta de cada prioridad, contado desde que se fijó su prioridad. Las tarjetas avisan cuando una está cerca de su tiempo o lo ha pasado.',
+  'responseTimes.choose': 'Tiempos de este tablero',
+  'responseTimes.follow': 'Usar los tiempos del espacio de trabajo',
+  'responseTimes.own': 'Fijar tiempos para este tablero',
+  'responseTimes.ownExplain':
+    'Sustituyen a los del espacio de trabajo en este tablero. Una prioridad que dejes sin objetivo no tiene ninguno aquí, aunque el espacio de trabajo le fije uno.',
+  'responseTimes.workspaceTitle': 'Los tiempos del espacio de trabajo',
+  'responseTimes.workspaceHint': 'Espacio de trabajo: {value}',
+  'responseTimes.workspaceNone': 'El espacio de trabajo aún no tiene tiempos.',
+  'responseTimes.saved': 'Guardado',
   'autoCycles.button': 'Ciclos automáticos',
   'autoCycles.explain':
     'Robis mantiene planificados el ciclo actual y los siguientes, todos de la misma duración, a partir del día que elijas. Los ciclos que planificas a mano se quedan como están.',

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "A board can set its own response times",
+    "brief": "A board can now set how long an open issue of each priority may stay open, instead of using the workspace’s times. Cards, the issue page and the reminder to the assignee follow the board’s own.",
+    "slug": "a-board-can-set-its-own-response-times"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "A public feedback page where people post and vote on ideas",
     "brief": "A board can have a public feedback page: people without an account read the ideas you choose to show, vote for them and post their own, and each new idea waits in triage. A small What’s new widget puts your latest public release notes on your own website.",
     "slug": "a-public-feedback-page-where-people-post-and-vote-on-ideas"
@@ -12,12 +19,5 @@
     "title": "Signals: see which customer problems keep coming up",
     "brief": "A new Signals page groups customer requests by what they are about, with how many requests and customers each theme has, the latest one and whether it is coming up more, and makes one issue of a theme or adds it to one you have.",
     "slug": "signals-see-which-customer-problems-keep-coming-up"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Plan when you will work on each issue",
-    "brief": "Plan my week shows your open issues beside your week: drag one onto a time to plan it, move and stretch the blocks, and start a timer from one. Only you see your plan.",
-    "slug": "plan-when-you-will-work-on-each-issue"
   }
 ]

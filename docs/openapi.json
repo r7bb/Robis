@@ -1756,6 +1756,40 @@
                               "sizes"
                             ]
                           },
+                          "resolveTargets": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "URGENT": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2160
+                                  },
+                                  "HIGH": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2160
+                                  },
+                                  "MEDIUM": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2160
+                                  },
+                                  "LOW": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2160
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "requireApproval": {
                             "default": false,
                             "type": "boolean"
@@ -1813,6 +1847,7 @@
                           "autoCloseAfterDays",
                           "autoCloseOlderToo",
                           "estimateScale",
+                          "resolveTargets",
                           "requireApproval",
                           "approverIds",
                           "createdAt",
@@ -2038,6 +2073,40 @@
                             "sizes"
                           ]
                         },
+                        "resolveTargets": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "URGENT": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "HIGH": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "MEDIUM": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "LOW": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "requireApproval": {
                           "default": false,
                           "type": "boolean"
@@ -2104,6 +2173,7 @@
                         "autoCloseAfterDays",
                         "autoCloseOlderToo",
                         "estimateScale",
+                        "resolveTargets",
                         "requireApproval",
                         "approverIds",
                         "createdBy",
@@ -2294,6 +2364,40 @@
                             "sizes"
                           ]
                         },
+                        "resolveTargets": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "URGENT": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "HIGH": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "MEDIUM": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "LOW": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "requireApproval": {
                           "default": false,
                           "type": "boolean"
@@ -2360,6 +2464,7 @@
                         "autoCloseAfterDays",
                         "autoCloseOlderToo",
                         "estimateScale",
+                        "resolveTargets",
                         "requireApproval",
                         "approverIds",
                         "createdBy",
@@ -2381,7 +2486,7 @@
       },
       "patch": {
         "operationId": "projects.update",
-        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on), or choose whether the board estimates in time, points or sizes (every issue keeps its minutes and points either way).",
+        "summary": "Rename a project, change its description, archive it, turn its triage inbox on or off, set how many cards each column should hold, have a parent close once every sub-issue is done, turn automatic cycles on, off or to another schedule (turning them on plans the current cycle and those ahead at once), have issues left untouched in To do for 30, 60, 90 or 180 days cancelled by themselves (counted from when it is turned on), choose whether the board estimates in time, points or sizes (every issue keeps its minutes and points either way), or give the board its own response times per priority (null follows the workspace’s).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -2521,6 +2626,38 @@
                       "time",
                       "points",
                       "sizes"
+                    ]
+                  },
+                  "resolveTargets": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "URGENT": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2160
+                          },
+                          "HIGH": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2160
+                          },
+                          "MEDIUM": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2160
+                          },
+                          "LOW": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2160
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "requireApproval": {
@@ -2686,6 +2823,40 @@
                             "sizes"
                           ]
                         },
+                        "resolveTargets": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "URGENT": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "HIGH": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "MEDIUM": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                },
+                                "LOW": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 2160
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "requireApproval": {
                           "default": false,
                           "type": "boolean"
@@ -2752,6 +2923,7 @@
                         "autoCloseAfterDays",
                         "autoCloseOlderToo",
                         "estimateScale",
+                        "resolveTargets",
                         "requireApproval",
                         "approverIds",
                         "createdBy",

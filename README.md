@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A board can set its own response times.** A board can now set how long
+  an open issue of each priority may stay open, instead of using the
+  workspace’s times. Cards, the issue page and the reminder to the assignee
+  follow the board’s own.
 - **A public feedback page where people post and vote on ideas.** A board
   can have a public feedback page: people without an account read the ideas
   you choose to show, vote for them and post their own, and each new idea
@@ -277,9 +281,6 @@ no write lost and nothing done twice.
   page groups customer requests by what they are about, with how many
   requests and customers each theme has, the latest one and whether it is
   coming up more, and makes one issue of a theme or adds it to one you have.
-- **Plan when you will work on each issue.** Plan my week shows your open
-  issues beside your week: drag one onto a time to plan it, move and stretch
-  the blocks, and start a timer from one. Only you see your plan.
 
 <!-- latest:end -->
 

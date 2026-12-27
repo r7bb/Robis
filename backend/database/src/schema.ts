@@ -883,6 +883,12 @@ export const projects = pgTable(
      */
     estimateScale: text('estimate_scale').$type<EstimateScale>().notNull().default('time'),
     /**
+     * The board's own resolve targets (`resolve-target.ts`), hours per
+     * priority, replacing the workspace's entirely: a priority left out has
+     * none on this board. Null follows the workspace's `resolve_targets`.
+     */
+    resolveTargets: jsonb('resolve_targets').$type<ResolveTargets>(),
+    /**
      * Whether work needs approving before it counts as done (`approval.ts`):
      * moved to Done, an issue waits in In review for an approver instead.
      */

@@ -31,6 +31,7 @@ import {
 import { positionSchema } from './ordering.ts';
 import { PROJECT_TEMPLATES } from './project-templates.ts';
 import { ROLES } from './rbac.ts';
+import { resolveTargetsSchema } from './resolve-target.ts';
 import { THEME_IDS } from './themes.ts';
 import { TRIAGE_ROTA_MAX } from './triage-rota.ts';
 import { usernameSchema } from './usernames.ts';
@@ -276,6 +277,12 @@ export const updateProjectSchema = z
      * every issue's minutes and points as they are; the board shows its own.
      */
     estimateScale: z.enum(ESTIMATE_SCALES),
+    /**
+     * The board's own response times, hours per priority, replacing the
+     * workspace's entirely (a priority left out has none here); null
+     * follows the workspace's again.
+     */
+    resolveTargets: resolveTargetsSchema.nullable(),
     /** Have work moved to Done wait in In review for an approver first. */
     requireApproval: z.boolean(),
     /** Who approves the board's work, each once; [] for any admin. */
