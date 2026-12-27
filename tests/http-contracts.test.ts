@@ -113,7 +113,7 @@ describe('route contracts', () => {
     );
     for (const answer of [created.json().document, renamed.json().document]) {
       expect(Object.keys(answer).sort()).toEqual(
-        ['createdAt', 'id', 'kind', 'parentId', 'projectId', 'title', 'updatedAt'].sort(),
+        ['createdAt', 'draft', 'id', 'kind', 'parentId', 'projectId', 'title', 'updatedAt'].sort(),
       );
     }
   });

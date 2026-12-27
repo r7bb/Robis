@@ -196,8 +196,10 @@ describe('what a block may be', () => {
       startsAt: new Date(NINE),
       endsAt: new Date(end),
     });
-    await expect(db.insert(timeBlocks).values(row(NINE))).rejects.toThrow();
-    await expect(db.insert(timeBlocks).values(row(NINE + 13 * HOUR))).rejects.toThrow();
+    // A query is only a thenable: made a promise, so `rejects` can wait on it.
+    const insert = (end: number) => Promise.resolve(db.insert(timeBlocks).values(row(end)));
+    await expect(insert(NINE)).rejects.toThrow();
+    await expect(insert(NINE + 13 * HOUR)).rejects.toThrow();
   });
 
   test('one read covers nine days at most, and ends after it starts', async () => {

@@ -369,6 +369,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           cycleTimeZone: projects.cycleTimeZone,
           autoCloseAfterDays: projects.autoCloseAfterDays,
           autoCloseSince: projects.autoCloseSince,
+          estimateScale: projects.estimateScale,
           requireApproval: projects.requireApproval,
           approverIds: projects.approverIds,
           createdAt: projects.createdAt,

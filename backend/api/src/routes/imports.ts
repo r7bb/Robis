@@ -149,12 +149,18 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
     },
   );
 
+  // A tracker's routes count apart from files brought in: one does not use up the other.
+  const trackerGuards = [
+    requireAuth,
+    requireMembership(db, 'project:update'),
+    rateLimit({ name: 'issues-import-tracker', limit: IMPORTS_PER_MINUTE, windowMs: 60_000 }),
+  ];
   const remoteGuards = [
-    ...guards,
+    ...trackerGuards,
     perWorkspace('issues-import-remote', REMOTE_IMPORTS_PER_HOUR, 60 * 60_000),
   ];
   const lookGuards = [
-    ...guards,
+    ...trackerGuards,
     perWorkspace('issues-import-look', REMOTE_LOOKS_PER_TEN_MINUTES, 10 * 60_000),
   ];
 
