@@ -198,17 +198,18 @@ describe('a page under a private board’s document', () => {
     expect(await boardOf(older)).toBe(world.open.id);
     expect((await readAs(world, member, older)).statusCode).toBe(404);
 
-    // The pending backfill, for pages under a board that was private already.
+    // The migration's backfill, for pages under a board that was private already.
     const notes = await makeDocument(world, world.owner, {
       title: 'Hush notes',
       projectId: world.board.id,
     });
     const deep = await legacyPage(world, await legacyPage(world, notes.id, 'Mid'), 'Deep');
     const { ownerDb } = await getHarness();
-    const backfill = readFileSync(
-      new URL('../backend/database/pending/private-boards.sql', import.meta.url),
+    const migration = readFileSync(
+      new URL('../backend/database/migrations/0219_private_boards.sql', import.meta.url),
       'utf8',
     );
+    const backfill = migration.slice(migration.indexOf('with recursive up('));
     await ownerDb.execute(sql.raw(backfill));
     await ownerDb.execute(sql.raw(backfill));
     expect(await boardOf(deep)).toBe(world.board.id);
