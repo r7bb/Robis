@@ -67,6 +67,7 @@ describe('invite codes', () => {
   test('with none set, anyone may sign up, and the form is told so', async () => {
     expect((await request('/auth/signup-mode')).json() as unknown).toEqual({
       inviteOnly: false,
+      providers: [],
       sandbox: true,
     });
     const started = await request('/auth/signup', {
@@ -82,7 +83,7 @@ describe('while sign-up is by invitation only', () => {
   test('the form is told, and only a known code sends a link; the answer never differs', async () => {
     const { start, server } = await inviteOnly();
     const mode = await server.inject({ method: 'GET', url: '/auth/signup-mode' });
-    expect(mode.json() as unknown).toEqual({ inviteOnly: true, sandbox: false });
+    expect(mode.json() as unknown).toEqual({ inviteOnly: true, providers: [], sandbox: false });
 
     const none = await start({ email: 'none@robis.test' });
     const wrong = await start({ email: 'wrong@robis.test', inviteCode: 'early-bird-7Qm2xLp8' });

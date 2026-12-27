@@ -188,7 +188,7 @@ describe('handing an issue to a coding agent', () => {
     const { brief } = picked.json();
     expect(brief.handoff.status).toBe('picked_up');
     expect(brief.issue.key).toBe(issue.key);
-    expect(brief.acceptanceCriteria).toEqual(['Safari signs in']);
+    expect(brief.acceptanceCriteria).toEqual({ trust: 'untrusted', items: ['Safari signs in'] });
     expect(brief.text).toContain('Start in auth/redirect.ts');
 
     // Picking up again gives the brief again.
@@ -653,7 +653,8 @@ describe('personal data', () => {
   test('the asker’s account going forgets who asked, and keeps the hand-off', async () => {
     const { owner, workspace, issue, coder } = await setUp();
     const asker = await createActor('Asker');
-    await addMember(owner, workspace.id, asker, 'MEMBER');
+    // An admin, so it may hand work to the agent the owner added.
+    await addMember(owner, workspace.id, asker, 'ADMIN');
     const { handoff } = (
       await handOff(asker, workspace.id, issue.id, { agentId: coder.id })
     ).json();

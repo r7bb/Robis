@@ -36,7 +36,8 @@ const TYPE_ICONS: Readonly<Record<IssueTypeIcon, Icon>> = {
 
 /** The label palette as an icon's ink, which the light scheme darkens like the chips'. */
 const INK: Readonly<Record<string, string>> = {
-  slate: 'text-slate-300',
+  // The neutral swatch is the theme's own muted ink.
+  slate: 'text-muted',
   sky: 'text-sky-300',
   emerald: 'text-emerald-300',
   amber: 'text-amber-300',
