@@ -151,9 +151,11 @@ jobs:
       - name: Test
         # Half the files each; a whole run took 15 to 40 minutes as runners
         # vary, so 40 leaves room. A hang still fails this step and keeps its
-        # log, where a cancelled job keeps none.
+        # log, where a cancelled job keeps none. Each test and hook has 20
+        # seconds, not five: on a slow runner, a test that writes 50,000 rows or
+        # the first hook that builds the app came near five and sometimes passed it.
         timeout-minutes: 40
-        run: bun test --shard=${{ matrix.shard }}/2
+        run: bun test --timeout 20000 --shard=${{ matrix.shard }}/2
         env:
           S3_ENDPOINT: http://localhost:9090
           S3_BUCKET: robis-test
