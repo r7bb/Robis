@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { ACTIVE_FPS, AMBIENT_FPS, frameDue } from '@robis/web/lib/frame-budget.ts';
 
 /*
- * The /start threads draw at most 30 times a second
+ * The landing field and the /start threads draw at most 30 times a second
  * while nothing happens, and 60 while the pointer moves, instead of at the
  * screen's own rate: on a 120 Hz laptop that is a quarter of the drawing,
  * and the battery it would spend.

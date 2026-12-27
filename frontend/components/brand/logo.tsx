@@ -33,18 +33,23 @@ function LogoMark({ size, className = '' }: { size?: number; className?: string 
  * Mark plus wordmark, for the nav and the footer.
  *
  * Everything is measured in `em` from the font size `wordClassName` sets,
- * so a lockup at any size is an exact scale of any other.
+ * so a lockup at any size is an exact scale of any other. The landing's
+ * giant name relies on that to shrink into the header's logo seamlessly.
  */
 export function Logo({
   className = '',
   wordClassName = 'text-lg',
+  dock = false,
 }: {
   className?: string;
   /** The font size, which sizes everything else. */
   wordClassName?: string;
+  /** Marks the header's logo as the place the landing's name docks into. */
+  dock?: boolean;
 }) {
   return (
     <span
+      data-dock={dock ? '' : undefined}
       className={`inline-flex items-center gap-[0.45em] leading-none ${wordClassName} ${className}`}
     >
       <LogoMark className="h-[1.5em] w-[1.5em] shrink-0" />

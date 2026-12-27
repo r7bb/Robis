@@ -108,7 +108,16 @@ describe('the kept choice', () => {
 });
 
 describe('what the choice holds', () => {
+  const hero = read('hero.css');
   const features = read('features.css');
+
+  test('the opening drifts hold where they are', () => {
+    for (const part of ['[data-spark]', '[data-spark-shape]', '[data-piece-drift]']) {
+      expect(hero).toContain(`[data-landing][data-motion-paused] ${part}`);
+    }
+    const rule = hero.slice(hero.indexOf('[data-landing][data-motion-paused]'));
+    expect(rule.slice(0, rule.indexOf('}'))).toContain('animation-play-state: paused');
+  });
 
   test('the feature scenes rest in their final state, as under reduced motion', () => {
     const at = features.indexOf('[data-landing][data-motion-paused] [data-scene] *');
@@ -118,7 +127,7 @@ describe('what the choice holds', () => {
   });
 
   test('every part that moves on by a timer asks the one hook', () => {
-    for (const file of ['auto-advance.tsx', 'tile-board.tsx']) {
+    for (const file of ['auto-advance.tsx', 'tile-board.tsx', 'dot-field.tsx']) {
       expect(read(file)).toContain('useLandingMotion()');
     }
   });

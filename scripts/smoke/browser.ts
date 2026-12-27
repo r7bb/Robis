@@ -147,13 +147,18 @@ async function main() {
     checkHeaders('a missing page', await headersOf('/no-such-page'));
     await checkNonces();
 
-    // The landing once its cards have settled and been dragged about by
-    // nobody: whatever its scripts draw after loading, the policy still holds.
+    // The landing's WebGL field must still draw under the policy. Its own
+    // code links a program into the context; a context made here would have
+    // none, so this cannot pass on a page whose scripts did not run.
     await page.goto(`${WEB}/`);
-    await page.waitFor('document.readyState === "complete"', 10_000).catch(() => undefined);
-    await Bun.sleep(1500);
+    const PROGRAM_IN_USE = `(() => {
+      const gl = document.querySelector('canvas')?.getContext('webgl');
+      return !!gl && !gl.isContextLost() && gl.getParameter(gl.CURRENT_PROGRAM) !== null;
+    })()`;
+    await page.waitFor(PROGRAM_IN_USE, 10_000).catch(() => undefined);
+    check('/: the WebGL field is drawing', await page.eval<boolean>(PROGRAM_IN_USE));
     const landing = await page.eval<string[]>('window.__violations');
-    check('/: no violations once it settles', landing.length === 0, landing.join(' | '));
+    check('/: still no violations once it draws', landing.length === 0, landing.join(' | '));
 
     // The policy bites. Markup injected into the page as served, as a
     // stored cross-site script would be, must not run. (Script the page

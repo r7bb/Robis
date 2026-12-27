@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The landing opens on the black Robis screen again, and scrolls into the
+  task screen** (2026-12-27). The landing opens on the dark screen with the
+  Robis name and its loose coloured tiles again. Scrolling gathers the tiles
+  into the mark, sends the name up into the header and turns the page to
+  day, onto the headline, Try it first and the board of cards. The header’s
+  glass is lighter, so the page shows through it blurred.
 - **The database keeps each workspace’s rows apart, and background jobs read
   no document’s words** (2026-12-27). Wherever one thing in a workspace
   points at another, the database itself now refuses a pointer into another

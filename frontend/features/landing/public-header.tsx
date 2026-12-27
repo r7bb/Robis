@@ -7,8 +7,9 @@ import { TRY_IT, type WayIn } from './ways-in.ts';
 
 /**
  * The public pages' header: one floating pill with the mark and name, the
- * other pages, and the way in. The mark and name show at full strength at
- * every scroll position, on the paper and over the dark chapters.
+ * other pages, and the way in. On the landing page the logo waits while the
+ * opening's giant name holds the first screen, and takes over from it as
+ * the name docks (`hero.css`); everywhere else it shows at full strength.
  *
  * Frosted over whatever scrolls under it. On the landing page it turns
  * dark while the dark chapter is behind it (`dark`), so it never sits as a
@@ -64,10 +65,12 @@ export function PublicHeader({
   pauseMotion?: boolean;
 }) {
   const place = overlay ? 'fixed inset-x-0' : 'sticky';
+  // Light glass, so the page shows through it blurred; solid where the
+  // visitor asked for less transparency.
   // At night the focus ring turns the bright lime: the day's olive is too faint on dark glass.
   const glass = dark
-    ? 'border-[rgb(250_250_248/0.16)] bg-[rgb(20_20_20/0.84)] text-[rgb(250_250_248)] [--accent-soft:200_242_74]'
-    : 'border-content/15 bg-surface/75 text-content';
+    ? 'border-[rgb(250_250_248/0.16)] bg-[rgb(20_20_20/0.55)] [@media(prefers-reduced-transparency:reduce)]:bg-[rgb(20_20_20)] text-[rgb(250_250_248)] [--accent-soft:200_242_74]'
+    : 'border-content/15 bg-surface/55 text-content [@media(prefers-reduced-transparency:reduce)]:bg-surface';
   const quietLink = dark ? 'text-[rgb(250_250_248/0.86)]' : 'text-muted';
   const loudLink = dark ? 'text-[rgb(250_250_248)]' : 'text-content';
   const button = dark
@@ -80,13 +83,13 @@ export function PublicHeader({
         aria-label="Main"
         // The right edge hugs the round button; with the button tucked away
         // the last link keeps the same room as the logo on the left.
-        className={`mx-auto flex h-14 max-w-[1400px] items-center gap-6 rounded-full border pl-5 backdrop-blur-xl transition-[background-color,border-color,color,padding] duration-[var(--quick)] ease-[var(--ease)] ${ctaHidden ? 'pr-5' : 'pr-2'} ${glass}`}
+        className={`mx-auto flex h-14 max-w-[1400px] items-center gap-6 rounded-full border pl-5 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,color,padding] duration-[var(--quick)] ease-[var(--ease)] ${ctaHidden ? 'pr-5' : 'pr-2'} ${glass}`}
       >
         <Link
           href="/"
           className="rounded transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          <Logo wordClassName="text-lg" />
+          <Logo wordClassName="text-lg" dock />
         </Link>
 
         <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">

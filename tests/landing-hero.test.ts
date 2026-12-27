@@ -23,11 +23,12 @@ const LANDING = 'frontend/features/landing';
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
 /*
- * The landing's first screen (`hero.tsx`): the headline, the line under it
- * and both buttons in the first view, a board of small issue cards under
- * them, and the header's logo at full strength throughout. Whether they
- * really fit a 1440 by 900 laptop and a 390 by 844 phone is checked in a
- * browser; what decides it is held here.
+ * The landing's task screen (`hero.tsx`), the day half of the opening's
+ * stage: the headline, the line under it and both buttons, with a board of
+ * small issue cards under them. Whether they really fit a 1440 by 900
+ * laptop and a 390 by 844 phone once the night has passed is checked in a
+ * browser; what decides it is held here. The night itself is
+ * tests/landing-opening.test.ts.
  */
 
 /** WCAG relative luminance contrast of two sRGB colours. */
@@ -64,18 +65,23 @@ describe('the first screen', () => {
     expect(line.split(/\s+/).length).toBeLessThanOrEqual(20);
   });
 
-  test('is never held for extra scroll: no pinned stage and no endless motion', () => {
-    expect(css).not.toMatch(/position:\s*sticky/);
-    expect(css).not.toMatch(/\bheight:\s*\d+svh/);
-    expect(css).not.toContain('infinite');
+  test('comes after the black name screen, as the day half of the same stage', () => {
+    const night = hero.indexOf('<Opening');
+    const day = hero.indexOf('data-opening-hero');
+    expect(night).toBeGreaterThan(-1);
+    expect(day).toBeGreaterThan(night);
+    expect(hero.indexOf('<h1')).toBeGreaterThan(day);
   });
 
-  test('sinks under the dark chapter only with room, motion and scroll timelines', () => {
+  test('is pinned and played by the scroll only with room, motion and scroll timelines', () => {
     const gate = css.indexOf(
       '@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem)',
     );
     expect(gate).toBeGreaterThan(-1);
-    expect(css.indexOf('animation: hero-sink')).toBeGreaterThan(gate);
+    expect(css.indexOf('position: sticky')).toBeGreaterThan(gate);
+    expect(css.indexOf('animation: promise-in')).toBeGreaterThan(gate);
+    // Held for 70svh of scroll, not 130, so the questions are not far.
+    expect(css).toMatch(/\[data-opening\] \{\s*height: 170svh;/);
   });
 });
 
@@ -102,11 +108,11 @@ describe('the ways in', () => {
 });
 
 describe('the header’s logo', () => {
-  test('is never hidden or faded on the landing, at any scroll position', () => {
-    // No hook for a page to fade it through: the landing once hid it while
-    // a giant name held the first screen.
-    expect(read('frontend/components/brand/logo.tsx')).not.toContain('data-dock');
-    // Only a hover may dim it, as any link dims.
+  test('waits only while the giant name shows, and only on the landing', () => {
+    const css = read(`${LANDING}/hero.css`);
+    expect(css).toMatch(/\[data-landing\]\[data-name-showing\] \[data-dock\] \{\s*opacity: 0;/);
+    expect(css).not.toMatch(/^\[data-dock\]/m);
+    // Beyond that only a hover may dim it, as any link dims.
     const header = read(`${LANDING}/public-header.tsx`);
     const logo = header.slice(header.indexOf('<Link\n          href="/"'));
     expect(logo.slice(0, logo.indexOf('</Link>'))).not.toMatch(/(?<![:\w-])opacity-\d/);
@@ -223,5 +229,20 @@ describe('the mark', () => {
   test('the logo draws the same tiles', () => {
     expect(read('frontend/components/brand/logo.tsx')).toContain('MARK_TILES.map');
     expect(markPaths()).toContain(MARK_TILES[0]!.d);
+  });
+});
+
+describe('the header’s glass', () => {
+  const header = read(`${LANDING}/public-header.tsx`);
+
+  test('is see-through and blurred, by day and at night', () => {
+    expect(header).toContain('backdrop-blur-xl');
+    expect(header).toContain('bg-surface/55');
+    expect(header).toContain('bg-[rgb(20_20_20/0.55)]');
+  });
+
+  test('turns solid for those who ask for less transparency', () => {
+    expect(header).toContain('[@media(prefers-reduced-transparency:reduce)]:bg-surface');
+    expect(header).toContain('[@media(prefers-reduced-transparency:reduce)]:bg-[rgb(20_20_20)]');
   });
 });

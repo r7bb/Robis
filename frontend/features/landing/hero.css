@@ -1,5 +1,6 @@
 /*
- * The landing's light ground and its first screen (`hero.tsx`).
+ * The landing's light ground and its first screen (`hero.tsx`): the night
+ * of the name, then the day of the promise and the board of cards.
  */
 
 /* A dot grid on the paper: black dots, faint enough to sit behind words. */
@@ -15,36 +16,580 @@
 }
 
 /*
- * The first screen holds still at rest: the headline, the line under it and
- * both buttons are in the first view on a laptop and on a phone, with no
- * scroll needed to reach them.
+ * The opening (`hero.tsx`, `opening.tsx`): night, the name and its loose
+ * tiles; then day, and the promise.
  *
- * On a screen big enough, with motion and scroll timelines, the dark
- * chapter comes up over it as a sheet and the hero sinks back as it does:
- * it falls behind at half the scroll speed, shrinks a little and dims, so
- * the sheet reads as coming over the page rather than the page simply
- * scrolling on. Everywhere else it scrolls away as any section does.
+ * Resting styles first, for a phone, reduced motion or a browser without
+ * scroll timelines: a dark first screen with the mark assembling once,
+ * then the promise on paper below it.
+ */
+@property --drift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --out {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* How awake the name is to the pointer: gone as it travels to the header. */
+@property --awake {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --day {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+[data-opening-span],
+[data-opening-dusk] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  pointer-events: none;
+}
+
+/* Without the choreography: the header is dark over the dark first screen. */
+[data-opening-dusk] {
+  height: 100svh;
+}
+
+[data-opening-span] {
+  display: none;
+}
+
+[data-opening-stage] {
+  /* How tall the columns' band is where the stage is not pinned. */
+  --band: clamp(5rem, 16vw, 18rem);
+  position: relative;
+}
+
+/*
+ * Night, fading into the paper across the lower part of the columns' band,
+ * so they stand in the page below with no line at their feet.
+ */
+[data-opening-intro] {
+  position: relative;
+  background: linear-gradient(
+    to bottom,
+    rgb(14 14 16) calc(100% - var(--band) * 0.6),
+    rgb(var(--surface))
+  );
+  color: rgb(250 250 248);
+}
+
+[data-opening-hero] {
+  position: relative;
+}
+
+/*
+ * The edge of day as columns of tiles, standing on the line where the night
+ * screen meets the paper. The band grows with the width, so a cap, as wide
+ * as its column, always fits in the shortest column.
+ */
+[data-skyline] {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100svh - var(--band));
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 0.2rem;
+  height: var(--band);
+}
+
+/* Each column fills between nearly half the band and all of it. */
+[data-skyline-column] {
+  --lift: calc(0.5 + 0.5 * sin(var(--day) * var(--pace) * 6.2832 + var(--phase)));
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  height: calc(45% + var(--lift) * 55%);
+}
+
+[data-skyline-cap] {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+}
+
+[data-skyline-bar] {
+  flex: 1;
+  min-height: 0;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background: rgb(var(--surface));
+}
+
+/* Each column rises and falls at its own pace as the line scrolls past. */
+@keyframes skyline-sway {
+  from {
+    --day: 0;
+  }
+  to {
+    --day: 1;
+  }
+}
+
+/* The field covers the night screen, edge to edge. */
+[data-opening-wave] {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  z-index: 1;
+  mask-image: linear-gradient(to bottom, #000 66%, transparent 92%);
+}
+
+[data-opening-intro] > [data-dock-big] {
+  position: relative;
+  z-index: 2;
+}
+
+[data-opening-intro] > [data-sparks] {
+  z-index: 2;
+}
+
+/* One grid only: once the field draws, the CSS dots under it step aside. */
+[data-field-live] [data-opening-stage][data-dots] {
+  background-image: none;
+}
+
+[data-field-live] [data-opening-hero] {
+  background-image: radial-gradient(rgb(var(--content) / 0.13) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+[data-piece] {
+  transform-origin: var(--ox) var(--oy);
+}
+
+[data-spark] {
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  rotate: var(--turn);
+  /* `--out` runs from 0 to 1 as the scroll sends the small tiles away. */
+  transform: translate(calc(var(--ex) * var(--out)), calc(var(--ey) * var(--out)))
+    rotate(calc(var(--out) * 90deg));
+  opacity: calc(0.55 * (1 - var(--out) * var(--out)));
+}
+
+/* Where a small tile floats, nudged away by the pointer (`opening.tsx`). */
+[data-spark-at] {
+  translate: var(--px, 0px) var(--py, 0px);
+  transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * The name wakes under the pointer: a letter near it grows heavier and
+ * lifts a little, and settles again as the pointer moves on.
+ */
+[data-letter] {
+  --lift: calc(var(--near, 0) * var(--awake));
+  display: inline-block;
+  font-weight: calc(700 + var(--lift) * 200);
+  translate: 0 calc(var(--lift) * -0.06em);
+  transition:
+    font-weight 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Each small tile holds the mark's four shapes; one shows at a time. Still,
+ * it is its own shape. Moving, it wanders a loop and turns into the next
+ * shape (and colour) every quarter of `--mt`, popping out and back in.
+ */
+[data-spark-shape] {
+  opacity: 0;
+}
+
+[data-spark-shape]:first-child {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-spark] {
+    animation: spark-wander var(--wt) ease-in-out infinite;
+  }
+
+  [data-spark-shape] {
+    animation: spark-shape var(--mt) ease-in-out infinite;
+    animation-delay: calc(var(--mt) * var(--i) / 4 - var(--mt));
+  }
+}
+
+@keyframes spark-wander {
+  0%,
+  100% {
+    translate: -50% -50%;
+    rotate: var(--turn);
+  }
+  25% {
+    translate: calc(-50% + var(--wx)) calc(-50% - var(--wy));
+    rotate: calc(var(--turn) + 24deg);
+  }
+  50% {
+    translate: calc(-50% + var(--wx) * 0.3) calc(-50% + var(--wy) * 0.8);
+    rotate: calc(var(--turn) - 12deg);
+  }
+  75% {
+    translate: calc(-50% - var(--wx) * 0.8) calc(-50% - var(--wy) * 0.4);
+    rotate: calc(var(--turn) + 36deg);
+  }
+}
+
+@keyframes spark-shape {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -45deg;
+  }
+  6%,
+  21% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  27%,
+  100% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 45deg;
+  }
+}
+
+[data-landing] [data-dock] {
+  transition: opacity 300ms ease;
+}
+
+/* One name on screen: the header's logo waits while the giant one shows. */
+[data-landing][data-name-showing] [data-dock] {
+  opacity: 0;
+}
+
+/* Once, on arrival: the loose tiles fly in and lock into the mark. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-piece] {
+    animation: gather 1500ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
+  }
+}
+
+@keyframes gather {
+  from {
+    translate: var(--sx) var(--sy);
+    rotate: var(--sr);
+    scale: var(--ss);
+  }
+}
+
+/*
+ * On a screen big enough, the stage holds still while the page scrolls
+ * under it, and the scroll plays the change, backwards too:
+ *
+ *   0 to 15%    the loose tiles gather into the mark, their drift dying away
+ *   15 to 32%   the name travels up and shrinks onto the header's logo
+ *   32%         the header's own logo takes over, still at night
+ *   28 to 60%   day rises from the bottom as a row of columns, each capped
+ *               with a tile of the mark and rising and falling at its own
+ *               pace, the ground and the dots turning with it
+ *   55 to 78%   the promise comes up on paper, once the columns
+ *               have climbed past it
+ *
+ * The stage is held for 70svh of scroll, little more than half a screen
+ * past the moment the promise is whole, so the page moves on soon after
+ * (it held for 130svh, half of it standing still, and reaching the next
+ * chapter took five turns of the wheel). Then the stage is let go and
+ * sinks back as the dark chapter slides over.
  */
 @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 40rem) {
   @supports (animation-timeline: view()) {
-    [data-hero] {
-      overflow: clip;
-      view-timeline: --hero block;
+    [data-opening] {
+      height: 170svh;
+      view-timeline: --opening block;
     }
 
-    [data-hero-body] {
+    /* Just before the promise is whole (78% of the 70svh the stage is held for). */
+    [data-opening-span] {
+      display: block;
+      height: 48svh;
+    }
+
+    /* Day reaches the header at 60% of the 70svh the stage is held for. */
+    [data-opening-dusk] {
+      height: 40svh;
+    }
+
+    [data-opening-stage] {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+      display: grid;
       transform-origin: 50% 100%;
-      animation: hero-sink linear both;
-      animation-timeline: --hero;
-      animation-range: exit 0% exit 100%;
+      animation:
+        stage-dusk linear both,
+        stage-sink linear both;
+      animation-timeline: --opening, --opening;
+      animation-range:
+        contain 28% contain 60%,
+        exit 0% exit 100%;
+    }
+
+    /*
+     * The ground: day below the band, fading to night across its lower
+     * part, so the columns stand in the paper with no line at their feet.
+     * The band itself is the skyline's, and the field blends its dots
+     * across the same band (`horizonAt` in dot-field-model.ts).
+     */
+    [data-opening-stage],
+    [data-field-live] [data-opening-stage][data-dots] {
+      background-image: linear-gradient(
+        to top,
+        rgb(var(--surface)) calc((var(--day) * 1.3 - 0.3) * 100%),
+        rgb(14 14 16) calc((var(--day) * 1.3 - 0.12) * 100%)
+      );
+      background-size: auto;
+      background-position: 0 0;
+    }
+
+    /*
+     * The band day rises in, as tall as `HORIZON_SOFTNESS` of the stage:
+     * under the stage at the start, over it at the end. Under the dots and
+     * the words, over the ground.
+     */
+    [data-skyline] {
+      --soft: 0.3;
+      top: auto;
+      bottom: 0;
+      z-index: 0;
+      column-gap: 0.4rem;
+      height: calc(var(--soft) * 100svh);
+      translate: 0 calc((var(--soft) - var(--day) * (1 + var(--soft))) * 100svh);
+    }
+
+    /* Each column fills between a third of the band and all of it, at its own pace. */
+    [data-skyline-column] {
+      gap: 0.35rem;
+      height: calc(35% + var(--lift) * 65%);
+    }
+
+    [data-skyline-bar] {
+      border-radius: 0.6rem 0.6rem 0 0;
+    }
+
+    [data-opening-wave] {
+      inset: 0;
+      height: auto;
+      mask-image: none;
+    }
+
+    [data-opening-intro],
+    [data-opening-hero] {
+      grid-area: 1 / 1;
+    }
+
+    /* The stage carries the ground now, so both states share one. */
+    [data-opening-intro] {
+      background: none;
+      animation: opening-away linear both;
+      animation-timeline: --opening;
+      animation-range: contain 32% contain 33%;
+    }
+
+    [data-opening-hero],
+    [data-field-live] [data-opening-hero] {
+      background-image: none;
+      animation: promise-in linear both;
+      animation-timeline: --opening;
+      animation-range: contain 55% contain 78%;
+    }
+
+    /* Tabbed to before the scroll got there: shown at once. */
+    [data-opening-hero]:focus-within,
+    [data-field-live] [data-opening-hero]:focus-within {
+      animation: none;
+    }
+
+    [data-dock-big] {
+      transform-origin: 0 0;
+      animation: dock linear both;
+      animation-timeline: --opening;
+      animation-range: contain 15% contain 32%;
+    }
+
+    [data-piece] {
+      animation: scatter linear both;
+      animation-timeline: --opening;
+      animation-range: contain 0% contain 15%;
+    }
+
+    /* The small tiles leave as the four come home. */
+    [data-sparks] {
+      animation: sparks-out linear both;
+      animation-timeline: --opening;
+      animation-range: contain 0% contain 15%;
+    }
+
+    [data-piece-drift] {
+      translate: calc(var(--lean-x, 0) * var(--depth) * var(--drift) * -0.35em)
+        calc(var(--lean-y, 0) * var(--depth) * var(--drift) * -0.35em);
+      transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
+      animation: drift var(--wt) ease-in-out infinite;
+    }
+
+    [data-landing] [data-dock] {
+      animation: dock-arrive linear both;
+      animation-timeline: --opening;
+      animation-range: contain 32% contain 33%;
     }
   }
 }
 
-@keyframes hero-sink {
+/* Night to day, as how far day has risen up the stage. */
+@keyframes stage-dusk {
+  from {
+    --day: 0;
+  }
+  to {
+    --day: 1;
+  }
+}
+
+/* The loose tiles come home, and their drift dies away as they do. */
+@keyframes scatter {
+  from {
+    translate: var(--sx) var(--sy);
+    rotate: var(--sr);
+    scale: var(--ss);
+    --drift: 1;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+    --drift: 0;
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translate(
+        calc(var(--wx) * var(--drift) * 0.28em),
+        calc(var(--wy) * var(--drift) * 0.28em)
+      )
+      rotate(calc(var(--wr) * var(--drift) * 1deg));
+  }
+  70% {
+    transform: translate(
+        calc(var(--wy) * var(--drift) * -0.2em),
+        calc(var(--wx) * var(--drift) * 0.22em)
+      )
+      rotate(calc(var(--wr) * var(--drift) * -0.6deg));
+  }
+}
+
+@keyframes sparks-out {
+  to {
+    --out: 1;
+  }
+}
+
+@keyframes dock {
+  to {
+    translate: var(--dock-x, 0) var(--dock-y, 0);
+    scale: var(--dock-s, 1);
+    --awake: 0;
+  }
+}
+
+/* Hidden at the end, not just clear: nothing left there to read out. */
+@keyframes opening-away {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes dock-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * Out of the pointer's reach for the first stretch, so the buttons cannot
+ * be pressed while they are still too faint to see. Still read out and
+ * reachable by keyboard: a focused button brings the promise up at once.
+ */
+@keyframes promise-in {
+  from {
+    translate: 0 14vh;
+    opacity: 0;
+    pointer-events: none;
+  }
+  15% {
+    pointer-events: none;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/*
+ * As the dark chapter slides up over it, the stage sinks back: it falls
+ * behind at half the scroll speed, shrinks a little and dims, so the sheet
+ * reads as coming over the page rather than the page simply scrolling on.
+ */
+@keyframes stage-sink {
   to {
     translate: 0 45%;
     scale: 0.92;
     opacity: 0.3;
+  }
+}
+
+/*
+ * The endless drifts stop once nobody can see them, and hold where they are
+ * once the visitor presses Pause motion in the header (`landing-motion.ts`).
+ */
+[data-landing][data-opening-gone] [data-spark],
+[data-landing][data-opening-gone] [data-spark-shape],
+[data-landing][data-opening-gone] [data-piece-drift],
+[data-landing][data-motion-paused] [data-spark],
+[data-landing][data-motion-paused] [data-spark-shape],
+[data-landing][data-motion-paused] [data-piece-drift] {
+  animation-play-state: paused;
+}
+
+/*
+ * Where the stage is not pinned, the columns at the edge of the night take
+ * their own day from the scroll instead: each rises and falls at its own
+ * pace as the line goes by. Decoration only; nothing waits on it.
+ */
+@media (prefers-reduced-motion: no-preference) and ((width < 64rem) or (height < 40rem)) {
+  @supports (animation-timeline: view()) {
+    [data-skyline] {
+      animation: skyline-sway linear both;
+      animation-timeline: view();
+    }
   }
 }

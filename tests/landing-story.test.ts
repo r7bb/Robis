@@ -246,7 +246,7 @@ describe('the answers on the card', () => {
     );
     // On the site's shared frame, which holds the header as well as the page.
     expect(readFileSync(join(LANDING, 'site-frame.tsx'), 'utf8')).toContain(
-      "timelineScope: '--pulled'",
+      "timelineScope: '--opening, --pulled'",
     );
   });
 });

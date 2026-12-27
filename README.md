@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The landing opens on the black Robis screen again, and scrolls into the
+  task screen.** The landing opens on the dark screen with the Robis name
+  and its loose coloured tiles again. Scrolling gathers the tiles into the
+  mark, sends the name up into the header and turns the page to day, onto
+  the headline, Try it first and the board of cards. The header’s glass is
+  lighter, so the page shows through it blurred.
 - **The database keeps each workspace’s rows apart, and background jobs read
   no document’s words.** Wherever one thing in a workspace points at
   another, the database itself now refuses a pointer into another workspace,
@@ -173,11 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   see it and its issues. Admins see its name in Settings and can add
   themselves, which the board’s people see. Boards stay open to the whole
   workspace unless made private.
-- **The landing and How it works show decisions and course mode.** The
-  landing has a fifth tile, for a team working together for a course or a
-  project. How it works has a new section on decisions, contribution
-  records, check ins, the team charter and course mode: what each keeps, who
-  sees it, and what an instructor sees.
 
 <!-- latest:end -->
 

@@ -19,8 +19,11 @@ import { waysIn } from './ways-in.ts';
 /**
  * The landing page, one story in one scroll:
  *
- * 1. Paper: what Robis is in one line, the ways in, and a board of small
- *    issue cards moving across their lanes, all in the first view.
+ * 1. Night: the name alone, its mark in loose tiles, over dots with light
+ *    falling down them. On scroll the tiles gather, the name docks into the
+ *    header as its logo, the page turns to day and the task screen comes
+ *    up: what Robis is in one line, the ways in, and a board of small issue
+ *    cards moving across their lanes.
  * 2. The page goes dark and the questions a team asks all day pile up.
  * 3. A lime circle opens into the answer, with the real app behind tabs.
  * 4. What it does, card by card, each with a piece of the real app.
@@ -50,9 +53,17 @@ export function LandingPage() {
   const [pulledRef, underPulled] = useUnderHeader<HTMLDivElement>();
   const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
   // One way in on screen at a time: the header's button steps aside while
-  // the hero's or the closing band's own buttons are in view.
+  // the hero's or the closing band's own buttons are in view. Not during the
+  // opening, though, when the hero's buttons are on the stage but not shown.
+  const [openingRef, inOpening] = useUnderHeader<HTMLSpanElement>();
   const [heroCtaRef, heroCtaShown] = useOnScreen<HTMLDivElement>();
   const [closingCtaRef, closingCtaShown] = useOnScreen<HTMLDivElement>();
+  const ctaHidden = (heroCtaShown && !inOpening) || closingCtaShown;
+  // The page opens dark, so the header is dark over it until day comes.
+  const [duskRef, underDusk] = useUnderHeader<HTMLSpanElement>();
+  // One name on screen: the header's logo stays away while the giant one
+  // shows (on a wide screen the scroll hands one to the other instead).
+  const [nameRef, nameShown] = useOnScreen<HTMLSpanElement>();
 
   // Pause motion in the header holds what moves by itself (`landing-motion.ts`).
   const motionPaused = useMotionPaused();
@@ -61,20 +72,27 @@ export function LandingPage() {
   const ways = waysIn(data?.signedIn === true);
 
   // The site's shared header (`site-frame.tsx`) is told what this page
-  // knows, and the frame carries the page's mark for motion paused, which
-  // the styles read.
+  // knows, and the frame carries the page's marks, which the styles read:
+  // the name showing, the opening's endless drifts resting once it is
+  // scrolled past, and motion paused.
   useSiteFrame(
+    { cta: ways.main, ctaHidden, dark: underDusk || underPulled || underClosing },
     {
-      cta: ways.main,
-      ctaHidden: heroCtaShown || closingCtaShown,
-      dark: underPulled || underClosing,
+      'data-name-showing': nameShown ? '' : undefined,
+      'data-opening-gone': !inOpening && !nameShown ? '' : undefined,
+      'data-motion-paused': motionPaused ? '' : undefined,
     },
-    { 'data-motion-paused': motionPaused ? '' : undefined },
   );
 
   return (
     <main>
-      <Hero ways={ways} ctaRef={heroCtaRef} />
+      <Hero
+        ways={ways}
+        ctaRef={heroCtaRef}
+        openingRef={openingRef}
+        duskRef={duskRef}
+        nameRef={nameRef}
+      />
       <Pulled stageRef={pulledRef} />
       <Answers />
       <Features />

@@ -61,6 +61,17 @@ export function WhenNear({
   );
 }
 
+/**
+ * The landing's heavy piece, the WebGL dot field, in a chunk of its own
+ * fetched only when rendered. It does not render on the server and appears
+ * once its spot is near the viewport (`WhenNear`); until then the CSS dot
+ * grid it draws over shows instead. Under `prefers-reduced-motion` it draws
+ * one still frame.
+ */
+export const LazyField = dynamic(() => import('./dot-field.tsx').then((m) => m.DotField), {
+  ssr: false,
+});
+
 /** The rule toy on How it works (`make-a-rule.tsx`), fetched once its spot nears the screen. */
 export const LazyMakeARule = dynamic(() => import('./make-a-rule.tsx').then((m) => m.MakeARule), {
   ssr: false,

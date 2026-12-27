@@ -131,9 +131,8 @@ async function main() {
     // The landing hero.
     await page.goto(`${WEB}/`);
     await Bun.sleep(2500);
-    // From the first screen to where the dark chapter has come up over it.
     const travel = await page.eval<number>(
-      `(() => { const hero = document.querySelector('[data-hero]'); return hero ? hero.offsetHeight : innerHeight; })()`,
+      `(() => { const run = document.querySelector('[data-opening-stage]')?.parentElement; return run ? run.offsetHeight - innerHeight : innerHeight * 2; })()`,
     );
     const landing = await capture(page, LANDING_FRAMES, async (i) => {
       const step = Math.min(Math.max(i - LANDING_HOLD + 1, 0), LANDING_SCROLL) / LANDING_SCROLL;

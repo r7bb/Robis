@@ -283,11 +283,16 @@ not a dashed box.
 
 ## The public pages' first screen and ways in
 
-The landing's first view, at 1440 by 900 and at 390 by 844, holds the
-headline, the line under it and both buttons with no scroll, over a board
-of small made-up issue cards like the app's (`features/landing/hero.tsx`).
-Nothing pins it or holds the scroll there. The header's mark and name show
-at full strength at every scroll position; no page hides or fades them.
+The landing opens on the black name screen: the name alone, its mark in
+loose tiles, over dots with light falling down them. On a wide screen with
+motion the stage holds for 70svh of scroll while the tiles gather, the name
+docks into the header as its logo and day rises as a row of columns; then
+the task screen comes up on paper: the headline, the line under it and both
+buttons over a board of small made-up issue cards like the app's
+(`features/landing/hero.tsx`, `hero.css`). On a phone, under reduced motion
+or without scroll timelines, the two screens simply follow one another.
+The header's logo waits only while the giant name shows, so one name is on
+screen at a time; on every other page it shows at full strength.
 
 While signing up needs an invite code, trying Robis without an account is
 the main way in: Try it first is the filled button in the hero, the header

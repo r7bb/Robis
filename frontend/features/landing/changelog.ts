@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
+    area: 'Site',
+    title: 'The landing opens on the black Robis screen again, and scrolls into the task screen',
+    brief:
+      'The landing opens on the dark screen with the Robis name and its loose coloured tiles again. Scrolling gathers the tiles into the mark, sends the name up into the header and turns the page to day, onto the headline, Try it first and the board of cards. The header’s glass is lighter, so the page shows through it blurred.',
+    summary:
+      'Asked for back: the first page. The night screen returns as it was, the name alone with its mark in loose tiles over a field of dots with light falling down them, and the small tiles drifting on the right. On a laptop the stage holds for 70svh of scroll while the tiles gather, the name docks into the header as its logo and day rises as a row of columns capped with the mark’s tiles; then the task screen comes up on paper: “The task, the talk and the decision, on one card.”, the line under it, Try it first and Get started, and the board of example issue cards you can drag. On a phone, under reduced motion or in a browser without scroll timelines, the two screens simply follow one another down the page. The header’s logo waits only while the giant name shows, so one name is on screen at a time. The header itself is lighter glass, see-through and blurred by day and at night, and solid for anyone whose system asks for less transparency. The dot field draws at most 30 frames a second at rest and stops off screen, as before.',
+    checked:
+      'The tests for the opening and the skyline came back with it: one dot grid under the field, day rising across the same band the dots blend across, every part on the one scroll timeline, the promise out of the pointer’s reach until it can be seen and shown at once when tabbed to, the drifts resting once the opening is gone or motion is paused, the stage held for 70svh not 130. The hero tests now hold that the task screen is the day half of the same stage and pinned only with room, motion and scroll timelines, that the header’s logo waits only while the giant name shows, and that the header’s glass is see-through with a solid fallback. The browser smoke test again checks that the WebGL field draws under the content security policy. The site was served locally and opened in headless Chrome: at 1440 wide the night screen, the columns rising and the task screen with the board inside the view; at 390 by 844 the night screen then the task screen, with nothing scrolling sideways. Not checked on an iPhone or in Safari.',
+  },
+  {
+    date: '2026-12-27',
     area: 'Security',
     title:
       'The database keeps each workspace’s rows apart, and background jobs read no document’s words',
