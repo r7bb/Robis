@@ -147,6 +147,26 @@ describe('a deleted private board', () => {
     expectNoIssue(world, body, 'outsider trail after the key came back');
     expect(body).toContain('Open again');
   });
+
+  test('someone who leaves the workspace is no longer among those who were on it', async () => {
+    const world = await privateBoardWorld();
+    await deleteBoard(world);
+    const { insider } = world.insiders;
+    const { ownerDb } = await getHarness();
+    const membersOf = async () => {
+      const [row] = (await ownerDb.execute(
+        sql`select member_ids::text[] as ids from deleted_private_boards where project_id = ${world.board.id}`,
+      )) as unknown as { ids: string[] }[];
+      return row?.ids ?? [];
+    };
+    expect(await membersOf()).toContain(insider.id);
+
+    const left = await request(`${ws(world)}/members/me`, { method: 'DELETE', actor: insider });
+    expect(left.statusCode).toBeLessThan(300);
+    // Coming back is not being let back in to the deleted board's trail.
+    expect(await membersOf()).not.toContain(insider.id);
+    expect(await membersOf()).toContain(world.owner.id);
+  });
 });
 
 describe('a document on a private board', () => {

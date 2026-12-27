@@ -3,11 +3,12 @@ import {
   charterAgreements,
   courseConsents,
   decisionFollows,
+  deletedPrivateBoards,
   documentWatchers,
   type Executor,
   projectMembers,
 } from '@robis/database';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 
 /**
  * Someone who leaves a workspace, or is removed from it, stops watching its
@@ -39,4 +40,15 @@ export async function forgetWatches(tx: Executor, workspaceId: string, userId: s
   await tx
     .delete(projectMembers)
     .where(and(eq(projectMembers.workspaceId, workspaceId), eq(projectMembers.userId, userId)));
+  // And off the list of those who were on a private board since deleted,
+  // which keeps its trail and decisions: coming back does not bring it back.
+  await tx
+    .update(deletedPrivateBoards)
+    .set({ memberIds: sql`array_remove(${deletedPrivateBoards.memberIds}, ${userId}::uuid)` })
+    .where(
+      and(
+        eq(deletedPrivateBoards.workspaceId, workspaceId),
+        sql`${userId}::uuid = any(${deletedPrivateBoards.memberIds})`,
+      ),
+    );
 }
