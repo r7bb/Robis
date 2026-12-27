@@ -146,6 +146,114 @@ async function preflight() {
 // Scenes
 // ---------------------------------------------------------------------------
 
+/** Click the first element whose whole text is `label`, where a substring would also match others. */
+async function clickExact(page: Page, selector: string, label: string) {
+  const clicked = await page.eval<boolean>(`(() => {
+    const el = [...document.querySelectorAll(${JSON.stringify(selector)})]
+      .find((n) => n.textContent.trim().toLowerCase() === ${JSON.stringify(label.toLowerCase())});
+    if (!el) return false;
+    el.click();
+    return true;
+  })()`);
+  if (!clicked) throw new Error(`no ${selector} reading "${label}"`);
+  await Bun.sleep(450);
+}
+
+/** The workspace's own address, whichever page inside it is open. */
+function workspaceRoot(url: string): string {
+  const match = /^.*\/workspaces\/[^/?#]+/.exec(url);
+  if (!match) throw new Error(`not a workspace address: ${url}`);
+  return match[0];
+}
+
+/** Open the sidebar's Theme fold, so the picker is on screen. */
+async function openThemes(page: Page) {
+  await page.waitFor(
+    '[...document.querySelectorAll("summary")].some((n) => n.textContent.trim() === "Theme")',
+  );
+  await page.eval(
+    '[...document.querySelectorAll("summary")].find((n) => n.textContent.trim() === "Theme").closest("details").open = true',
+  );
+  await Bun.sleep(300);
+}
+
+/** The public landing page, signed out, as a first-time visitor sees it. */
+async function captureLanding(page: Page) {
+  await page.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
+  await page.goto(`${WEB}/`);
+  await page.waitForText('Try it first');
+  await Bun.sleep(1200);
+  await page.shot('00-landing.webp');
+  await page.send('Emulation.setEmulatedMedia', { features: [] });
+}
+
+/**
+ * A decision drawn from an issue, recorded and decided through the same API
+ * the page uses, then shown on its own page.
+ */
+async function captureDecision(page: Page, workspaceUrl: string, issueUrl: string) {
+  console.log('\nDecision');
+  const root = workspaceRoot(workspaceUrl);
+  const workspaceId = root.split('/').pop();
+  const issueId = /(?:issues\/|issue=)([0-9a-f-]{36})/.exec(issueUrl)?.[1];
+  if (!issueId) throw new Error(`no issue id in ${issueUrl}`);
+
+  await page.goto(root);
+  await page.waitFor('document.readyState === "complete"');
+  const decisionId = await page.eval<string>(`(async () => {
+    const base = '/api/workspaces/${workspaceId}/decisions';
+    const json = { 'content-type': 'application/json' };
+    const made = await fetch(base, {
+      method: 'POST', credentials: 'include', headers: json,
+      body: JSON.stringify({
+        title: 'Keep refresh tokens out of redirect URLs',
+        statement: 'Refresh tokens travel only in the HttpOnly cookie, never as a query parameter.',
+        rationale: 'Safari drops the parameter on redirect, and a token in a URL ends up in logs and history.',
+        confidence: 'high',
+        options: [
+          { label: 'Cookie only', chosen: true, reason: 'Works in every browser and never reaches a log.' },
+          { label: 'Query parameter with a short life', reason: 'Still lands in logs, and Safari still drops it.' },
+        ],
+        sources: [{ kind: 'issue', refId: '${issueId}' }],
+      }),
+    }).then((r) => r.json());
+    const id = made.decision?.id;
+    if (!id) return 'error: ' + JSON.stringify(made);
+    await fetch(base + '/' + id + '/decide', { method: 'POST', credentials: 'include' });
+    return id;
+  })()`);
+
+  if (decisionId.startsWith('error')) throw new Error(decisionId);
+  await page.goto(`${root}/decisions/${decisionId}`);
+  await page.waitForText('Cookie only');
+  await Bun.sleep(900);
+  await page.shot('36-decision.webp');
+}
+
+/** The board on a phone: the column with work in it, the one-row top bar and the tab bar. */
+async function capturePhoneBoard(page: Page, boardUrl: string) {
+  console.log('\nPhone');
+  const phone = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
+  await page.send('Emulation.setDeviceMetricsOverride', phone);
+  await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  try {
+    await page.goto(boardUrl);
+    await page.waitFor('document.querySelectorAll(\'a[href*="issue"]\').length > 0');
+    await Bun.sleep(1200);
+    await page.shot('37-phone-board.webp');
+  } finally {
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      width: WIDTH,
+      height: HEIGHT,
+      deviceScaleFactor: SCALE,
+      mobile: false,
+    });
+  }
+}
+
 async function signIn(page: Page) {
   await page.goto(`${WEB}/login`);
   await page.waitFor('document.querySelector(\'input[type="email"]\')');
@@ -164,10 +272,12 @@ async function openWorkspace(page: Page): Promise<string> {
   // The Engineering tile by name: the home also links to issues and other
   // workspaces, so "the first workspace link" is no longer it.
   await page.clickText('.home-tile a[href^="/workspaces/"]', 'Engineering');
-  // The shell's own furniture rather than a panel's contents: projects and
-  // documents now live behind tabs, so waiting on either would depend on
-  // which tab happens to open first.
-  await page.waitForText('channels');
+  // The shell's own furniture rather than a panel's contents: the sidebar's
+  // Boards heading is there whichever page the workspace opens on.
+  await page.waitFor('document.querySelector(\'nav[aria-label] a[href*="/projects/"]\')');
+  // The page inside the frame, not only the frame, before anyone photographs it.
+  await page.waitFor('(document.querySelector("main")?.innerText.trim().length ?? 0) > 40');
+  await Bun.sleep(600);
   return page.eval<string>('location.href');
 }
 
@@ -182,6 +292,7 @@ async function openBoard(page: Page, workspaceUrl: string, project: string): Pro
 
 async function captureBasics(page: Page) {
   console.log('\nBasics');
+  await captureLanding(page);
   await signIn(page);
   await page.shot('02-workspaces.webp');
 
@@ -202,7 +313,7 @@ async function captureRealtime(page: Page, boardUrl: string) {
   try {
     await other.waitFor('document.querySelector(\'input[placeholder="What needs doing?"]\')');
     await page.goto(boardUrl);
-    await page.waitForText('online');
+    await page.waitForText('synced');
 
     await other.fill('input[placeholder="What needs doing?"]', 'Ship the activity feed');
     await other.click('form button[type="submit"]');
@@ -255,7 +366,7 @@ async function captureOffline(page: Page, boardUrl: string) {
     await Bun.sleep(400);
   }
 
-  await page.waitForText('unsynced');
+  await page.waitForText('saved on this device');
   await page.shot('06-offline-unsynced.webp');
 
   // A cold reload with no network: the service worker serves the shell and the
@@ -292,7 +403,7 @@ async function captureIssue(page: Page, boardUrl: string) {
   );
   await page.shot('21-issue-description-editing.webp');
 
-  await page.clickText('button', 'Save');
+  await clickExact(page, 'button', 'Save');
   await Bun.sleep(900);
   await page.goto(issueUrl);
   await page.waitForText('never reaches the handler');
@@ -317,16 +428,14 @@ async function captureMention(page: Page, issueUrl: string) {
 
 async function captureDocuments(page: Page, workspaceUrl: string) {
   console.log('\nDocuments');
-  await page.goto(workspaceUrl);
-  await page.waitForText('channels');
+  await page.goto(workspaceRoot(workspaceUrl));
 
-  // Documents live behind a tab in the right rail now, so the panel has to
-  // be opened before its form exists.
-  await page.clickText('[role="tab"]', 'Docs');
-  await page.waitFor('document.querySelector(\'input[placeholder="New document"]\')');
-
-  await page.fill('input[placeholder="New document"]', 'Sync protocol notes');
-  await page.clickText('button', 'Add');
+  // A new document is named in the sidebar's Docs section, under its + button.
+  await page.waitFor('document.querySelector(\'button[aria-label="New doc"]\')');
+  await page.click('button[aria-label="New doc"]');
+  await page.waitFor('document.querySelector(\'input[aria-label="New doc"]\')');
+  await page.fill('input[aria-label="New doc"]', 'Sync protocol notes');
+  await page.eval('document.querySelector(\'input[aria-label="New doc"]\').form.requestSubmit()');
   await Bun.sleep(1200);
 
   await page.waitFor('document.querySelector(\'a[href*="/documents/"]\')');
@@ -349,7 +458,7 @@ async function captureDocuments(page: Page, workspaceUrl: string) {
     await page.fill(
       'textarea[aria-label="Document content"]',
       [
-        'Sync protocol',
+        '# Sync protocol',
         '',
         'Offline writes are queued in IndexedDB and flushed in order. The queue is',
         'durable, so closing the tab mid-edit loses nothing.',
@@ -361,7 +470,7 @@ async function captureDocuments(page: Page, workspaceUrl: string) {
     // The second window keeps what the first wrote and adds to it, which
     // is what the merge actually produces.
     const merged = [
-      'Sync protocol',
+      '# Sync protocol',
       '',
       'Offline writes are queued in IndexedDB and flushed in order. The queue is',
       'durable, so closing the tab mid-edit loses nothing.',
@@ -390,8 +499,8 @@ async function captureDocuments(page: Page, workspaceUrl: string) {
 
 async function captureThemes(page: Page, workspaceUrl: string, boardUrl: string) {
   console.log('\nThemes');
-  await page.goto(workspaceUrl);
-  await page.waitForText('theme');
+  await page.goto(workspaceRoot(workspaceUrl));
+  await openThemes(page);
   await page.shot('12-theme-midnight.webp');
 
   await page.clickText('button', 'Daylight');
@@ -405,8 +514,8 @@ async function captureThemes(page: Page, workspaceUrl: string, boardUrl: string)
   await page.shot('14-theme-forest-board.webp');
 
   // Back to the default, so every later screenshot is consistent.
-  await page.goto(workspaceUrl);
-  await page.waitForText('theme');
+  await page.goto(workspaceRoot(workspaceUrl));
+  await openThemes(page);
   await page.clickText('button', 'Midnight');
   await Bun.sleep(900);
 }
@@ -433,20 +542,18 @@ async function captureGuides(page: Page, workspaceId: string) {
  * mention. Mentions are covered by `mentions.test.ts` and `queue.test.ts`;
  * seeding with `--team` is what makes them visible in the UI.
  */
-async function captureInbox(page: Page) {
+async function captureInbox(page: Page, workspaceUrl: string) {
   console.log('\nInbox');
-  await page.goto(`${WEB}/workspaces`);
+  await page.goto(`${workspaceRoot(workspaceUrl)}/inbox`);
   await page.waitForText('inbox');
-  await page.clickText('button', 'Inbox');
   await Bun.sleep(900);
   await page.shot('11-notification-inbox.webp');
 }
 
 async function captureNudge(page: Page, workspaceUrl: string) {
   console.log('\nNudge');
-  await page.goto(workspaceUrl);
+  await page.goto(`${workspaceRoot(workspaceUrl)}/inbox`);
   await page.waitForText('inbox');
-  await page.clickText('button', 'Inbox');
   await Bun.sleep(900);
   await page.shot('17-nudge-inbox.webp');
 }
@@ -463,21 +570,20 @@ async function captureSearch(page: Page, workspaceUrl: string) {
 
 async function captureMembersAndActivity(page: Page, workspaceUrl: string) {
   console.log('\nMembers and activity');
-  await page.goto(workspaceUrl);
-  await page.waitForText('channels');
+  const root = workspaceRoot(workspaceUrl);
 
-  // Both are tabs in the right rail now, so each is one click rather than a
-  // scroll down a long page.
-  await page.clickText('[role="tab"]', 'Team');
-  await Bun.sleep(700);
+  // People sit in the workspace settings' reach, Activity inside Insights and
+  // the calendar inside Meetings: each is its own page.
+  await page.goto(`${root}/people`);
+  await Bun.sleep(1500);
   await page.shot('19-members.webp');
 
-  await page.clickText('[role="tab"]', 'Activity');
-  await Bun.sleep(900);
+  await page.goto(`${root}/insights/activity`);
+  await Bun.sleep(1500);
   await page.shot('20-activity-feed.webp');
 
-  await page.clickText('[role="tab"]', 'Meetings');
-  await Bun.sleep(900);
+  await page.goto(`${root}/meetings`);
+  await Bun.sleep(1500);
   await page.shot('28-meetings.webp');
 }
 
@@ -663,6 +769,8 @@ try {
   const issueUrl = await captureIssue(page, boardUrl);
   await captureMention(page, issueUrl);
   await drainJobs();
+  await captureDecision(page, workspaceUrl, issueUrl);
+  await capturePhoneBoard(page, boardUrl);
 
   await captureDocuments(page, workspaceUrl);
   await captureThemes(page, workspaceUrl, boardUrl);
@@ -672,7 +780,7 @@ try {
   // Nudges before either inbox shot, so both show real content rather than an
   // empty panel.
   await drainJobs({ nudge: true });
-  await captureInbox(page);
+  await captureInbox(page, workspaceUrl);
   await captureNudge(page, workspaceUrl);
   await captureRecovery(page);
   await captureVerifyEmail(page);
