@@ -129,7 +129,11 @@ describe('proposing and reading', () => {
   test('search finds a decision by its reasons', async () => {
     const { ana, ws } = await team();
     await proposed(ana, ws, ana.id);
-    await proposed(ana, ws, ana.id, { title: 'Use one database', statement: 'Postgres only' });
+    await proposed(ana, ws, ana.id, {
+      title: 'Use one database',
+      statement: 'Postgres only',
+      rationale: 'One thing to back up',
+    });
     const found = await request(`${ws}/decisions?q=${encodeURIComponent('planning')}`, {
       actor: ana,
     });

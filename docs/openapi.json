@@ -44786,7 +44786,9 @@
                                   "canceled",
                                   "accepted",
                                   "declined",
-                                  "duplicate"
+                                  "duplicate",
+                                  "superseded",
+                                  "reversed"
                                 ]
                               },
                               "threadId": {

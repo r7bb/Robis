@@ -27,7 +27,19 @@ const payload = z.looseObject({
   joinUrl: z.string().optional(),
   /** Set on a heads-up once its meeting is called off or moved, so it no longer counts down. */
   overtaken: z.enum(['canceled', 'moved']).optional(),
-  change: z.enum(['moved', 'changed', 'canceled', 'accepted', 'declined', 'duplicate']).optional(),
+  /** And a decision followed: superseded or reversed by a newer one. */
+  change: z
+    .enum([
+      'moved',
+      'changed',
+      'canceled',
+      'accepted',
+      'declined',
+      'duplicate',
+      'superseded',
+      'reversed',
+    ])
+    .optional(),
   /** Replies and answers in spaces (C3). */
   threadId: z.string().optional(),
   replyId: z.string().optional(),
