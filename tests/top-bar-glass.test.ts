@@ -157,6 +157,9 @@ const ABOVE_BAR: Record<string, string> = {
   'features/calendar/week-picker.tsx': 'the week picker, a pop-up',
   'features/chat/also-send.tsx': 'the also send to menu',
   'features/chat/message-menu.tsx': 'a notice floating over the foot of the chat, a toast',
+  'features/search/search-filter-help.tsx': 'the search filters list, a pop-up from the search box',
+  'features/search/use-filter-suggest.tsx':
+    'the search filter suggestions, a pop-up from the search box',
   'features/chat/people-stack.tsx': 'the people in a room, a pop-up',
   'features/chat/room-tab-tools.tsx': 'a room tab’s menu',
   'features/chat/scheduled.tsx': 'the scheduled messages menu',
