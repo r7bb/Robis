@@ -2,6 +2,13 @@
   {
     "date": "2026-12-27",
     "area": "Product",
+    "title": "The sidebar shows the everyday pages up front, and the top bar is frosted glass",
+    "brief": "Feed, Chat, Direct messages, Meetings and Spaces now sit at the top of the sidebar, always open, with their counts, so nothing everyday hides behind a folded heading. Plan and Know still fold below your boards and docs. The top bar is see-through glass that the page scrolls under, blurred.",
+    "slug": "the-sidebar-shows-the-everyday-pages-up-front-and-the-top-bar-is-frosted-glass"
+  },
+  {
+    "date": "2026-12-27",
+    "area": "Product",
     "title": "Mail stops going to an address that bounces or marks it as spam",
     "brief": "When the server’s operator turns it on, Robis listens to Brevo, its mail provider: an address whose mail bounces for good or is marked as spam is no longer mailed, and its owner can turn mail back on from Account.",
     "slug": "mail-stops-going-to-an-address-that-bounces-or-marks-it-as-spam"
@@ -12,12 +19,5 @@
     "title": "The landing opens on the black Robis screen again, and scrolls into the task screen",
     "brief": "The landing opens on the dark screen with the Robis name and its loose coloured tiles again. Scrolling gathers the tiles into the mark, sends the name up into the header and turns the page to day, onto the headline, Try it first and the board of cards. The header’s glass is lighter, so the page shows through it blurred.",
     "slug": "the-landing-opens-on-the-black-robis-screen-again-and-scrolls-into-the-task-screen"
-  },
-  {
-    "date": "2026-12-27",
-    "area": "Security",
-    "title": "The database keeps each workspace’s rows apart, and background jobs read no document’s words",
-    "brief": "Wherever one thing in a workspace points at another, the database itself now refuses a pointer into another workspace, and the background worker reads what a document is (its title, board and dates) but never what it says.",
-    "slug": "the-database-keeps-each-workspaces-rows-apart-and-background-jobs-read-no-documents-words"
   }
 ]

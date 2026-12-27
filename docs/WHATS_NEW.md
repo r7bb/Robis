@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The sidebar shows the everyday pages up front, and the top bar is
+  frosted glass** (2026-12-27). Feed, Chat, Direct messages, Meetings and
+  Spaces now sit at the top of the sidebar, always open, with their counts,
+  so nothing everyday hides behind a folded heading. Plan and Know still
+  fold below your boards and docs. The top bar is see-through glass that the
+  page scrolls under, blurred.
 - **Mail stops going to an address that bounces or marks it as spam**
   (2026-12-27). When the server’s operator turns it on, Robis listens to
   Brevo, its mail provider: an address whose mail bounces for good or is

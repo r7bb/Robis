@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title: 'The sidebar shows the everyday pages up front, and the top bar is frosted glass',
+    brief:
+      'Feed, Chat, Direct messages, Meetings and Spaces now sit at the top of the sidebar, always open, with their counts, so nothing everyday hides behind a folded heading. Plan and Know still fold below your boards and docs. The top bar is see-through glass that the page scrolls under, blurred.',
+    summary:
+      'The sidebar used to fold the pages people open all day under a Talk heading, so the Feed, Chat and Meetings were a click away every time. Now they head the rail with a small icon each, always open: Feed, with a dot when there are new posts; Chat and Direct messages, with how many are waiting; Meetings and Spaces. Your favourites, starred issues, boards and docs come next, and the rest (Plan, Know) folds below as before, remembered on every device. The inbox stays in the top bar, where its count already shows. The top bar inside a workspace is now frosted glass: the page scrolls up under it and shows through blurred, and an issue’s side panel sticks below it rather than under it. Where the browser cannot blur, or the system asks for less transparency, the bar is solid as before, and printing is unchanged.',
+    checked:
+      'Unit tests hold the order of the main pages, that only Direct messages hides where it is off, that no main page is also inside a folding group, that every label exists in English and Spanish, that the rows are a finger’s height on a phone, and that a sidebar state saved while Talk was a group still reads, and still saves from a page left open from before. Others hold the glass: translucent with a blur, solid without backdrop filters and under reduced transparency, the bar’s height measured into a variable the page column uses for its offset and scroll padding, no sticky part inside the page sticking under the bar, and the bar’s quiet words at a contrast that stays readable over the blurred page in every theme. Lint, typecheck, knip and the docs link check pass. The glass was looked at in headless Chrome on a static copy of the frame; the signed-in app is checked after the deploy.',
+  },
+  {
+    date: '2026-12-27',
+    area: 'Product',
     title: 'Mail stops going to an address that bounces or marks it as spam',
     brief:
       'When the server’s operator turns it on, Robis listens to Brevo, its mail provider: an address whose mail bounces for good or is marked as spam is no longer mailed, and its owner can turn mail back on from Account.',

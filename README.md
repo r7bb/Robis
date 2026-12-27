@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The sidebar shows the everyday pages up front, and the top bar is
+  frosted glass.** Feed, Chat, Direct messages, Meetings and Spaces now sit
+  at the top of the sidebar, always open, with their counts, so nothing
+  everyday hides behind a folded heading. Plan and Know still fold below
+  your boards and docs. The top bar is see-through glass that the page
+  scrolls under, blurred.
 - **Mail stops going to an address that bounces or marks it as spam.** When
   the server’s operator turns it on, Robis listens to Brevo, its mail
   provider: an address whose mail bounces for good or is marked as spam is
@@ -174,11 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   mark, sends the name up into the header and turns the page to day, onto
   the headline, Try it first and the board of cards. The header’s glass is
   lighter, so the page shows through it blurred.
-- **The database keeps each workspace’s rows apart, and background jobs read
-  no document’s words.** Wherever one thing in a workspace points at
-  another, the database itself now refuses a pointer into another workspace,
-  and the background worker reads what a document is (its title, board and
-  dates) but never what it says.
 
 <!-- latest:end -->
 
