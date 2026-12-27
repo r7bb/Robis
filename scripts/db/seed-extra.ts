@@ -1,9 +1,10 @@
 /**
- * Two more demo workspaces beside Engineering, so the signed-in home has a
+ * More demo workspaces beside Engineering, so the signed-in home has a
  * constellation rather than a single star: each in its own theme, with the
  * team in different roles, and issues spread over the last two weeks so
- * the activity sparklines have a shape. Used by `seed.ts`, on a fresh seed
- * and on `--if-missing`, which adds whichever of these is not there yet.
+ * the activity sparklines have a shape; and a course team's workspace
+ * (`seed-course.ts`). Used by `seed.ts`, on a fresh seed and on
+ * `--if-missing`, which adds whichever of these is not there yet.
  */
 
 import {
@@ -25,6 +26,7 @@ import {
   type ThemeId,
 } from '@robis/shared';
 import { eq } from 'drizzle-orm';
+import { COURSE_WORKSPACE } from './seed-course.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -36,12 +38,24 @@ type ExtraIssue = {
   daysAgo: number;
 };
 
-type ExtraWorkspace = {
+/** What `seedOne` made, for a workspace that adds more of its own. */
+export type SeededWorkspace = {
+  workspaceId: string;
+  projectId: string;
+  /** Its #general. */
+  channelId: string;
+  ownerId: string;
+  idByEmail: ReadonlyMap<string, string>;
+};
+
+export type ExtraWorkspace = {
   name: string;
   theme: ThemeId;
   /** By email; the owner first. Anyone not seeded is skipped. */
   roles: Record<string, Role>;
   project: { key: string; name: string; description: string; issues: ExtraIssue[] };
+  /** More of its own, in the same transaction, once the rest is made. */
+  fill?: (tx: Tx, made: SeededWorkspace) => Promise<void>;
 };
 
 export const EXTRA_WORKSPACES: readonly ExtraWorkspace[] = [
@@ -155,6 +169,7 @@ export const EXTRA_WORKSPACES: readonly ExtraWorkspace[] = [
       ],
     },
   },
+  COURSE_WORKSPACE,
 ];
 
 /** Slugs the seed owns, so a full re-seed can clear them first. */
@@ -176,12 +191,15 @@ async function seedOne(
     return userId ? [{ workspaceId: workspace!.id, userId, role }] : [];
   });
   await db.insert(workspaceMembers).values(members);
-  await db.insert(channels).values({
-    workspaceId: workspace!.id,
-    name: 'general',
-    topic: 'Anything that does not belong anywhere else.',
-    createdById: ownerId,
-  });
+  const [general] = await db
+    .insert(channels)
+    .values({
+      workspaceId: workspace!.id,
+      name: 'general',
+      topic: 'Anything that does not belong anywhere else.',
+      createdById: ownerId,
+    })
+    .returning({ id: channels.id });
 
   const [project] = await db
     .insert(projects)
@@ -243,6 +261,13 @@ async function seedOne(
   for (const entry of entries) {
     await recordAudit(db, actor, { ...entry, workspaceId: workspace!.id });
   }
+  await spec.fill?.(db, {
+    workspaceId: workspace!.id,
+    projectId: project!.id,
+    channelId: general!.id,
+    ownerId,
+    idByEmail,
+  });
   return created.length;
 }
 

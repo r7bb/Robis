@@ -111,6 +111,8 @@ services:
     volumes:
       - '../scripts/db/seed.ts:/app/backend/api/demo-seed.ts:ro'
       - '../scripts/db/seed-extra.ts:/app/backend/api/seed-extra.ts:ro'
+      - '../scripts/db/seed-course.ts:/app/backend/api/seed-course.ts:ro'
+      - '../scripts/db/seed-decisions.ts:/app/backend/api/seed-decisions.ts:ro'
     environment:
       <<: *app-env
       # As the owner, like the migrator: the seed clears its own rows first.

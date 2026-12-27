@@ -10,12 +10,18 @@
  *                                  account already exists (the stack runs
  *                                  this on every start; see compose.yaml)
  *
+ * Engineering has decisions (seed-decisions.ts), and beside it are the
+ * workspaces in seed-extra.ts, a course team's among them (seed-course.ts);
+ * both made through the API's own writes, so the decided decisions and the
+ * audit trail verify. The stack mounts each of these files beside the API.
+ *
  * The default is a single account. The `--team` roster exists because presence,
  * live collaboration and the role model are only observable with more than one
  * person -- there is nothing to see in a permission matrix when every session is
  * the same owner.
  */
 
+import { addDemoDecisions } from '@robis/api/demo-decisions';
 import { hashPassword } from '@robis/auth';
 import {
   channels,
@@ -32,6 +38,7 @@ import {
 } from '@robis/database';
 import {
   DEMO_PASSWORD,
+  dayIn,
   type IssuePriority,
   type IssueStatus,
   positionsInOrder,
@@ -41,6 +48,7 @@ import {
 } from '@robis/shared';
 import { loadConfig } from '@robis/shared/config';
 import { and, eq, inArray } from 'drizzle-orm';
+import { ENGINEERING_DECISIONS } from './seed-decisions.ts';
 import { EXTRA_SLUGS, seedExtraWorkspaces } from './seed-extra.ts';
 
 // Before anything else, and failing closed: see `loadConfig`.
@@ -325,6 +333,7 @@ try {
   );
 
   let issueCount = 0;
+  const projectIdByKey = new Map<string, string>();
 
   /** Collected as rows are created, inserted in one go below. */
   const trail: {
@@ -359,6 +368,7 @@ try {
         createdBy: ownerId,
       })
       .returning();
+    projectIdByKey.set(spec.key, project!.id);
 
     const seedPositions = positionsInOrder(spec.issues.length);
     const createdIssues = await db
@@ -515,6 +525,22 @@ try {
           response: (['yes', 'pending', 'maybe'] as const)[index % 3]!,
         })),
     ]),
+  );
+
+  // Through the API's own writes, so the decided ones verify (seed-decisions.ts).
+  await db.transaction((tx) =>
+    addDemoDecisions(
+      tx,
+      {
+        workspaceId: workspace!.id,
+        projectId: projectIdByKey.get('API') ?? null,
+        channelId: channelByName.get('offline-sync') ?? createdChannels[0]!.id,
+        decider: { id: ownerId, role: 'OWNER' },
+        messageAuthorId: personId('alex@robis.test'),
+        today: dayIn(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone),
+      },
+      ENGINEERING_DECISIONS,
+    ),
   );
 
   const extra = await seedExtraWorkspaces(db, ownerId, idByEmail);

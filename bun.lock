@@ -163,6 +163,7 @@
       "name": "@robis/scripts",
       "version": "0.0.0",
       "devDependencies": {
+        "@robis/api": "workspace:*",
         "@robis/auth": "workspace:*",
         "@robis/database": "workspace:*",
         "@robis/shared": "workspace:*",

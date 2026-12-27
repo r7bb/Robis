@@ -1,3 +1,6 @@
+// For `request.cookies`: typed here too, so a program that reaches this file
+// without the app (the demo seed, through the decision writes) still knows it.
+import type {} from '@fastify/cookie';
 import {
   type AuthenticatedUser,
   resolveAgentToken,
