@@ -1443,6 +1443,13 @@
       "when": 1798340987104,
       "tag": "0205_issue_types",
       "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1798341006891,
+      "tag": "0206_sign_in_links",
+      "breakpoints": true
     }
   ]
 }
