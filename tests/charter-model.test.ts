@@ -13,7 +13,11 @@ import {
   mayAgreeToCharter,
   NOTIFICATION_KINDS,
 } from '@robis/shared';
-import { charterTemplate, readCharter } from '@robis/web/features/charter/charter-model.ts';
+import {
+  charterTemplate,
+  readCharter,
+  titleNamesCharter,
+} from '@robis/web/features/charter/charter-model.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
 import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
 
@@ -132,6 +136,14 @@ describe('the ready made Team charter template', () => {
     expect(es.content).toContain('## Cuando alguien incumple un plazo');
   });
 
+  test('does not open with its name as a heading, which the title already shows', () => {
+    for (const locale of ['en', 'es'] as const) {
+      const { name, content } = charterTemplate(locale);
+      expect(content).not.toMatch(/^# /m);
+      expect(content).not.toContain(name);
+    }
+  });
+
   test('is plain words: no dashes, and curly apostrophes', () => {
     for (const locale of ['en', 'es'] as const) {
       const { name, description, content } = charterTemplate(locale);
@@ -139,6 +151,21 @@ describe('the ready made Team charter template', () => {
       expect(words).not.toMatch(/[–—]/);
       expect(words).not.toContain("'");
     }
+  });
+});
+
+describe('the Team charter mark beside the title', () => {
+  test('is left out when the title already names the charter, in either language', () => {
+    expect(titleNamesCharter('Team charter')).toBe(true);
+    expect(titleNamesCharter('  team Charter ')).toBe(true);
+    expect(titleNamesCharter('Carta del equipo')).toBe(true);
+  });
+
+  test('stays when the title says something else, or is not loaded yet', () => {
+    expect(titleNamesCharter('Ground rules')).toBe(false);
+    expect(titleNamesCharter('Team charter 2027')).toBe(false);
+    expect(titleNamesCharter('')).toBe(false);
+    expect(titleNamesCharter(undefined)).toBe(false);
   });
 });
 

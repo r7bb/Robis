@@ -1,5 +1,5 @@
 import { type CharterStanding, charterStanding } from '@robis/shared';
-import type { Locale } from '../../lib/i18n/locales.ts';
+import { LOCALES, type Locale } from '../../lib/i18n/locales.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 
@@ -62,9 +62,23 @@ const SECTIONS: readonly [MessageKey, MessageKey][] = [
 ];
 
 /**
+ * Whether a document's title already says it is the team charter, in any
+ * language Robis speaks, so the page does not name it a second time with
+ * a Team charter mark beside it. A charter titled anything else keeps the
+ * mark, as that is the only place the page says what it is.
+ */
+export function titleNamesCharter(title: string | undefined): boolean {
+  const said = title?.trim().toLocaleLowerCase();
+  if (!said) return false;
+  return LOCALES.some((locale) => translate(locale, 'charter.label').toLocaleLowerCase() === said);
+}
+
+/**
  * The Team charter template in the reader's language: a name, a line on
  * what it is for, and its text, headed the Markdown way so the document's
- * contents list finds each section.
+ * contents list finds each section. The text does not open with the name
+ * as a heading: a document made from it takes the name as its title,
+ * which the page already shows above the words.
  */
 export function charterTemplate(locale: Locale = 'en') {
   const say = (key: MessageKey) => translate(locale, key);
@@ -74,6 +88,6 @@ export function charterTemplate(locale: Locale = 'en') {
   return {
     name: say('charter.template.name'),
     description: say('charter.template.description'),
-    content: `# ${say('charter.template.name')}\n\n${say('charter.template.intro')}\n\n${sections}`,
+    content: `${say('charter.template.intro')}\n\n${sections}`,
   };
 }

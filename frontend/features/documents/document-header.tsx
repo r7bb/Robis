@@ -6,6 +6,7 @@ import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
 import { CharterChoice } from '../charter/charter-choice.tsx';
+import { titleNamesCharter } from '../charter/charter-model.ts';
 import { useCharter } from '../charter/use-charter.ts';
 import { DocTemplatesPanel } from '../doc-templates/doc-templates-panel.tsx';
 import { SaveDocAsTemplate } from '../doc-templates/save-doc-as-template.tsx';
@@ -37,7 +38,7 @@ const ROOMY_MORE =
 
 /**
  * A document's head: the pages it sits in, its title with its marks
- * (Shared by link, Only me, Team charter), and beside the title one More
+ * (Shared by link, Only me, Team charter unless the title says so), and beside the title one More
  * menu holding everything to do with it: share, follow, favourite,
  * comments, move, the team charter (admins), templates and delete. The actions stay mounted under More, so each
  * opens its own dialog as before (see `OverflowBar`).
@@ -79,7 +80,8 @@ export function DocumentHeader({
           </h1>
           {sharedByLink ? <span className={MARK}>{t('docLink.chip')}</span> : null}
           {draft ? <span className={MARK}>{t('draft.chip')}</span> : null}
-          {isCharter ? (
+          {/* A title that already reads Team charter needs no mark saying so again. */}
+          {isCharter && !titleNamesCharter(title) ? (
             <span data-charter-mark="" className={MARK}>
               {t('charter.label')}
             </span>
