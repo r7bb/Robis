@@ -14,7 +14,7 @@ import {
   nextOpeningDay,
   resultOf,
 } from '@robis/shared';
-import { and, desc, eq, gt, isNull, lte, ne, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 
 /**
  * Reads for team check ins, shared by the routes and the account copy.
@@ -99,9 +99,7 @@ export async function roundBefore(db: Executor, workspaceId: string, opensAt: Da
   const [round] = await db
     .select(roundColumns)
     .from(checkinRounds)
-    .where(
-      and(eq(checkinRounds.workspaceId, workspaceId), sql`${checkinRounds.opensAt} < ${opensAt}`),
-    )
+    .where(and(eq(checkinRounds.workspaceId, workspaceId), lt(checkinRounds.opensAt, opensAt)))
     .orderBy(desc(checkinRounds.opensAt))
     .limit(1);
   return round ?? null;

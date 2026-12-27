@@ -27,7 +27,7 @@ const payload = z.looseObject({
   joinUrl: z.string().optional(),
   /** Set on a heads-up once its meeting is called off or moved, so it no longer counts down. */
   overtaken: z.enum(['canceled', 'moved']).optional(),
-  /** And a decision followed: superseded or reversed by a newer one. */
+  /** A decision followed: superseded or reversed by a newer one; and the team charter, chosen or changed. */
   change: z
     .enum([
       'moved',
@@ -38,6 +38,7 @@ const payload = z.looseObject({
       'duplicate',
       'superseded',
       'reversed',
+      'chosen',
     ])
     .optional(),
   /** Replies and answers in spaces (C3). */
