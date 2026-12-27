@@ -294,7 +294,7 @@ function useStoriesShape(composer: boolean) {
 }
 
 /**
- * What is happening, above the posts on Everyone: this week's check-in, the
+ * What is happening, above the posts on Everyone: this week's Working on, the
  * day's Different shots, the week's celebrations and how the projects are
  * doing, each for those who may use it. What is due for you lives on Home,
  * not here: the Feed is the social side.

@@ -175,7 +175,7 @@ few words the workspace sees for 24 hours, shown as rings on people's
 pictures. Profiles: a cover, what each person does there and what they are
 working on, their recent work and what they have shared. A Feed of posts,
 pictures from rooms, three reactions shown as faces rather than totals, and
-an end: "You're all caught up", with a weekly check-in that asks what you
+an end: "You're all caught up", with a weekly Working on that asks what you
 are working on and puts the answer on your profile. Pictures pasted or
 taken straight into chat.
 And Different shots: an agent can post an idea a day to try, with a Try it

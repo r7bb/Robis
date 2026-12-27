@@ -49,6 +49,6 @@ export const SPACE_THREADS: readonly {
   {
     kind: 'discussion',
     title: 'Do we still need the Monday status meeting?',
-    body: 'Check-ins on the feed cover most of it now.',
+    body: 'The Working on posts on the feed cover most of it now.',
   },
 ];

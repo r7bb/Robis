@@ -26,7 +26,7 @@ export const CHAT: Readonly<Record<string, readonly string[]>> = {
     'The live updates are so quick I keep thinking I refreshed.',
     'Going to tidy the Backend board before standup.',
     'Raise your hand if you have read the new runbook. Just me?',
-    'Weekly check-in is up on the Feed, takes a minute.',
+    'This week’s Working on is up on the Feed, takes a minute.',
   ],
   'offline-sync': [
     'Replayed a queue of forty edits after a train tunnel. All landed once.',
@@ -62,7 +62,7 @@ export const AGENT_CHAT: readonly string[] = [
   'The oldest open issue on Web App is worth a look.',
   'All quiet on the queue. Every job ran on time today.',
   'Today’s Different shot is on the Feed, if anyone wants a five-minute break.',
-  'Reminder: the weekly check-in closes on Friday.',
+  'Reminder: say what you are working on this week, on the Feed.',
   'Three issues finished since yesterday. Nice going.',
 ];
 
@@ -152,7 +152,7 @@ export const ISSUE_TITLES: readonly string[] = [
   'Show the health tiles to operators on a phone',
   'Long issue titles wrap badly on the board',
   'Remember the last channel per workspace',
-  'Mark a check-in answer as private',
+  'Mark a Working on answer as private',
   'Export a project board as CSV',
 ];
 

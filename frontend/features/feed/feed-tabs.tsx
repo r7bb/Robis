@@ -9,7 +9,7 @@ import { linkedPostId } from './feed-model.ts';
 /**
  * The feed's two tabs: Following, only the people and spaces you follow,
  * quiet; Everyone, the whole workspace with all that is happening in it
- * (the check-in, the day's shots, celebrations, how the projects are doing)
+ * (Working on, the day's shots, celebrations, how the projects are doing)
  * above the posts, less anyone you muted. The tab you left on is remembered
  * in this browser.
  */
@@ -60,7 +60,7 @@ export function FeedTabs({
 }: {
   tab: FeedTab;
   onChange: (tab: FeedTab) => void;
-  /** Something on Everyone is waiting for you, such as this week's check-in. */
+  /** Something on Everyone is waiting for you, such as this week's Working on. */
   waiting: boolean;
 }) {
   const { t } = useT();
