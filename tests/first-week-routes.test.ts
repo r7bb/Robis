@@ -281,14 +281,14 @@ describe('the edges', () => {
     const headers = { authorization: `Bearer ${token.secret}` };
     const seen = await request(path(workspace.id), { headers });
     expect(seen.statusCode).toBe(200);
-    expect(seen.json()).toEqual({ shown: false, steps: [] });
+    expect(seen.json() as State).toEqual({ shown: false, steps: [] });
     const marked = await request(`${path(workspace.id)}/marks`, {
       method: 'POST',
       headers,
       payload: { mark: 'board' },
     });
     expect(marked.statusCode).toBe(200);
-    expect(marked.json()).toEqual({ shown: false, steps: [] });
+    expect(marked.json() as State).toEqual({ shown: false, steps: [] });
     const { ownerDb } = await getHarness();
     const [seat] = await ownerDb
       .select({ firstWeek: workspaceMembers.firstWeek })
