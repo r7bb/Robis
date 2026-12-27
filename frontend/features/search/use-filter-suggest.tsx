@@ -66,6 +66,8 @@ export function useFilterSuggest({
   const [index, setIndex] = useState(0);
   const found = word ? matchingChoices(choices[word.of], word.query) : [];
   const open = word !== null && found.length > 0;
+  // Kept on a choice that is there, though the list shrank while open.
+  const active = Math.min(index, Math.max(found.length - 1, 0));
 
   const track = useCallback(() => {
     const element = field.current;
@@ -92,12 +94,12 @@ export function useFilterSuggest({
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      setIndex((at) => (at + step + found.length) % found.length);
+      setIndex((active + step + found.length) % found.length);
       return true;
     }
     if (event.key === 'Enter' || event.key === 'Tab') {
       event.preventDefault();
-      choose(found[index] ?? found[0]!);
+      choose(found[active] ?? found[0]!);
       return true;
     }
     if (event.key === 'Escape') {
@@ -123,7 +125,7 @@ export function useFilterSuggest({
             key={choice.id}
             id={`${listId}-${at}`}
             role="option"
-            aria-selected={at === index}
+            aria-selected={at === active}
             tabIndex={-1}
             // Chosen on press, before the field loses focus to the click.
             onMouseDown={(event) => {
@@ -132,7 +134,7 @@ export function useFilterSuggest({
             }}
             onMouseEnter={() => setIndex(at)}
             className={`flex min-h-9 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm ${
-              at === index ? 'bg-surface text-content' : 'text-muted'
+              at === active ? 'bg-surface text-content' : 'text-muted'
             }`}
           >
             <span className="min-w-0 truncate text-content">{choice.label}</span>
@@ -155,7 +157,7 @@ export function useFilterSuggest({
       role: 'combobox',
       'aria-autocomplete': 'list',
       'aria-expanded': open,
-      ...(open ? { 'aria-controls': listId, 'aria-activedescendant': `${listId}-${index}` } : {}),
+      ...(open ? { 'aria-controls': listId, 'aria-activedescendant': `${listId}-${active}` } : {}),
     },
   };
 }

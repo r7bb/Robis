@@ -10,7 +10,7 @@ import { useT } from '../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../lib/i18n/messages/en.ts';
 import { useRecentSearches } from '../lib/recent-searches.ts';
 import { hitHref, searchHref } from '../lib/search-links.ts';
-import { useTimeZone } from '../lib/use-time-zone.ts';
+import { deviceTimeZone } from '../lib/use-time-zone.ts';
 import { Highlight } from './ui/highlight.tsx';
 
 /** Wait this long after typing stops before querying. */
@@ -68,15 +68,13 @@ export function SearchBox({
     };
   }, [open]);
 
-  // Filters typed here (during:today…) read days on this device's clock.
-  const timeZone = useTimeZone();
-
   const results = useQuery({
-    queryKey: ['search', workspaceId, query, timeZone],
+    queryKey: ['search', workspaceId, query],
     queryFn: () =>
       call(contracts['search.workspace'], {
         params: { workspaceId },
-        query: { q: query, timeZone },
+        // Filters typed here (during:today…) read days on this device's clock.
+        query: { q: query, timeZone: deviceTimeZone() },
       }),
     enabled: query.length > 0,
     // Results for a given query do not change often, and re-running a

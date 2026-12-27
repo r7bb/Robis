@@ -38,7 +38,7 @@ import { useRecentSearches } from '../../../../../lib/recent-searches.ts';
 import { edgeFade } from '../../../../../lib/scroll-edges.ts';
 import { hitHref, kindFromParam, searchHref } from '../../../../../lib/search-links.ts';
 import { useScrollEdges } from '../../../../../lib/use-scroll-edges.ts';
-import { useTimeZone } from '../../../../../lib/use-time-zone.ts';
+import { deviceTimeZone } from '../../../../../lib/use-time-zone.ts';
 import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 
 /**
@@ -111,8 +111,6 @@ function SearchResults() {
   const filters = useMemo(() => parseSearchQuery(input).filters, [input]);
   const choices = useFilterChoices(workspaceId);
   const suggest = useFilterSuggest({ field, value: input, onChange: setInput, choices });
-  // The days before:, after: and during: mean are this device's.
-  const timeZone = useTimeZone();
   // A search made here is offered again from the box at the top, as one made there is.
   const { recent, add: keepSearch, clear: clearRecent } = useRecentSearches(workspaceId);
   // Back and forward change the address; the field follows it.
@@ -133,11 +131,17 @@ function SearchResults() {
   });
 
   const results = useQuery({
-    queryKey: ['search-page', workspaceId, q, type, timeZone],
+    queryKey: ['search-page', workspaceId, q, type],
     queryFn: () =>
       call(contracts['search.workspace'], {
         params: { workspaceId },
-        query: { q, limit: SEARCH_LIMIT_MAX, timeZone, ...(type ? { type } : {}) },
+        // The days before:, after: and during: mean are this device's.
+        query: {
+          q,
+          limit: SEARCH_LIMIT_MAX,
+          timeZone: deviceTimeZone(),
+          ...(type ? { type } : {}),
+        },
       }),
     enabled: q.length > 0,
     staleTime: 30_000,

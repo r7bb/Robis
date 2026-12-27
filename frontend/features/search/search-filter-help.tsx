@@ -68,7 +68,7 @@ export function SearchFilterHelp({ onInsert }: { onInsert: (filter: string) => v
         ref={button}
         type="button"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((was) => !was)}
         className="inline-flex h-full min-h-9 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft aria-expanded:text-content"
       >
