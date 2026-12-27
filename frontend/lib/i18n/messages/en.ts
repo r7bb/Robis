@@ -6236,6 +6236,11 @@ export const en = {
     'Commands from there will be refused, and everyone’s link to their account there is forgotten. Board feeds stay until you remove them.',
   'chatBridge.linked.one': '{count} person has linked their account.',
   'chatBridge.linked.other': '{count} people have linked their accounts.',
+  'chatBridge.pinnedSlack': 'Answers only Slack team {team}, where its first command came from.',
+  'chatBridge.pinnedDiscord':
+    'Answers only Discord server {team}, where its first command came from.',
+  'chatBridge.notPinned':
+    'The first command sent sets the one Slack team or Discord server it answers. A new key starts over.',
   'chatBridge.feedsHeading': 'Board feeds',
   'chatBridge.feedsLead':
     'Each feed posts one board’s chosen news to one channel, with a link to the issue. A post holds no more than the first 200 characters of a description or comment.',
@@ -6297,10 +6302,16 @@ export const en = {
   'chatBridge.discord.7':
     'In Discord, each person types /robis link once and opens the link it gives them, to connect their Discord account to their Robis account.',
   'chatBridge.privacy':
-    'When someone links their account, Robis keeps their Slack or Discord user id beside their membership. It is in their account’s copy, and it is deleted when they unlink, leave this workspace or delete their account, or when you disconnect the app.',
+    'When someone links their account, Robis keeps their Slack or Discord user id beside their membership. It is in their account’s copy, and it is deleted when they unlink, leave this workspace or delete their account, or when you disconnect the app. Their name there is kept only while a link waits to be confirmed, ten minutes at most.',
   'chatLink.title': 'Link your chat account',
   'chatLink.lead':
-    'You typed /robis link in {app}. Linking lets you file issues from there with /robis new, as yourself. Only go on if you typed it yourself just now: whoever’s account it is will be able to file issues as you.',
+    'Linking lets you file issues from {app} with /robis new, as yourself. Whoever’s account it is will be able to file issues as you.',
+  'chatLink.askedBy': 'The {app} account {handle} asked to be linked to your Robis account.',
+  'chatLink.askedByUnnamed': 'A {app} account asked to be linked to your Robis account.',
+  'chatLink.warning':
+    'Only confirm a link you asked for yourself, just now, by typing /robis link in {app}. If someone sent you this link, close this page: confirming it would let them file issues as you.',
+  'chatLink.code': 'The code shown beside the link in {app}',
+  'chatLink.loading': 'Loading…',
   'chatLink.confirm': 'Link my {app} account',
   'chatLink.linking': 'Linking…',
   'chatLink.done': 'Done. Your {app} account is linked to you here. Go back and try /robis new.',
@@ -6312,7 +6323,7 @@ export const en = {
   'chatLink.none': 'No chat accounts are linked to you in this workspace.',
   'chatLink.unlink': 'Unlink {app}',
   'chatLink.keeps':
-    'Robis keeps your id in {app} beside your membership here, and nothing else from there. Unlink at any time; leaving the workspace or deleting your account forgets it too.',
+    'Robis keeps your id in {app} beside your membership here. Your name there is kept only while a link waits, ten minutes at most. Unlink at any time; leaving the workspace or deleting your account forgets it too.',
   'chatLink.anApp': 'Slack or Discord',
   'chatLink.back': 'Go to the workspace',
   'delete.kind.feed': 'feed',

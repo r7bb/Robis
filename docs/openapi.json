@@ -80560,6 +80560,12 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "teamId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -80580,6 +80586,7 @@
                           "defaultProjectId",
                           "inboundPath",
                           "linkedPeople",
+                          "teamId",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -80796,6 +80803,12 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
+                        "teamId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -80816,6 +80829,7 @@
                         "defaultProjectId",
                         "inboundPath",
                         "linkedPeople",
+                        "teamId",
                         "createdAt"
                       ],
                       "additionalProperties": false
@@ -80901,7 +80915,7 @@
                       "discord"
                     ]
                   },
-                  "url": {
+                  "webhookUrl": {
                     "type": "string",
                     "maxLength": 500
                   },
@@ -80924,7 +80938,7 @@
                 "required": [
                   "projectId",
                   "provider",
-                  "url",
+                  "webhookUrl",
                   "events"
                 ]
               }
@@ -81246,10 +81260,10 @@
         }
       }
     },
-    "/workspaces/{workspaceId}/chat/link": {
+    "/workspaces/{workspaceId}/chat/link/preview": {
       "post": {
-        "operationId": "chat.link.confirm",
-        "summary": "Link your Slack or Discord account to you here, from the link `/robis link` gave you: it works once, for ten minutes.",
+        "operationId": "chat.link.preview",
+        "summary": "Which app and which name there asked for a link with `/robis link`, before you confirm it. Spends nothing.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -81278,6 +81292,99 @@
                 },
                 "required": [
                   "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "slack",
+                        "discord"
+                      ]
+                    },
+                    "handle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "expiresAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "provider",
+                    "handle",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/chat/link": {
+      "post": {
+        "operationId": "chat.link.confirm",
+        "summary": "Link your Slack or Discord account to you here, from the link and code `/robis link` gave you: it works once, for ten minutes, and five wrong codes void it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "token",
+                  "code"
                 ],
                 "additionalProperties": false
               }

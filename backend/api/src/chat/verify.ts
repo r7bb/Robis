@@ -1,5 +1,5 @@
-import { createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
-import { CHAT_SIGNATURE_TOLERANCE_S } from '@robis/shared';
+import { createHash, createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
+import { CHAT_SIGNATURE_TOLERANCE_S, type ChatProvider } from '@robis/shared';
 
 /**
  * Whether a command really came from the workspace's own Slack or Discord
@@ -7,10 +7,29 @@ import { CHAT_SIGNATURE_TOLERANCE_S } from '@robis/shared';
  * this says otherwise: the signature is checked over the exact bytes sent,
  * in constant time, and a time more than five minutes from ours is refused,
  * so a request caught on the wire cannot be sent again later. (Within the
- * five minutes, the route refuses a signature it has already seen.)
+ * five minutes, the route refuses a request it has already seen.)
  */
 
 export type Verdict = 'ok' | 'bad signature' | 'stale';
+
+/**
+ * What a request is remembered by, to refuse it a second time: the app,
+ * the workspace, the signed time and the exact bytes, never the signature.
+ * A signature can be written more than one way (Discord's hexadecimal in
+ * capitals or not) and still check out, so keying on it would let the same
+ * request through twice.
+ */
+export function replayKey(
+  provider: ChatProvider,
+  workspaceId: string,
+  timestamp: string,
+  body: Buffer,
+): string {
+  return createHash('sha256')
+    .update(`${provider}\n${workspaceId}\n${timestamp}\n`)
+    .update(body)
+    .digest('base64url');
+}
 
 /** Slack's v0 signature: HMAC-SHA256 with the signing secret over "v0:<timestamp>:<body>". */
 export function slackSignature(secret: string, timestamp: string, body: Buffer | string): string {

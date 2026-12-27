@@ -1,8 +1,8 @@
 import { type ChatEvent, chatEventFor, chatEventsOf } from '@robis/shared';
-import { and, arrayOverlaps, eq } from 'drizzle-orm';
+import { and, arrayOverlaps, eq, lt } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { enqueue } from './queue.ts';
-import { chatFeeds, comments, issues } from './schema.ts';
+import { chatFeeds, chatLinkRequests, comments, issues } from './schema.ts';
 
 /**
  * Board news to Slack and Discord (`chat-bridge.ts`): an audited change a
@@ -88,4 +88,13 @@ export async function queueChatPosts(
     const job: ChatPostJob = { feedId: feed.id, eventId: event.id, kind };
     await enqueue(tx, CHAT_POST_JOB, job, { maxAttempts: CHAT_POST_ATTEMPTS });
   }
+}
+
+/**
+ * Links `/robis link` made that nobody confirmed in their ten minutes, and
+ * the Slack or Discord name kept beside each: gone within the hour, by the
+ * worker's sweep, rather than waiting for someone to ask for another link.
+ */
+export async function pruneExpiredChatLinks(db: Executor, now: Date = new Date()): Promise<void> {
+  await db.delete(chatLinkRequests).where(lt(chatLinkRequests.expiresAt, now));
 }

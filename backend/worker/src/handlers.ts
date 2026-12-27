@@ -18,6 +18,7 @@ import {
   pruneAutomationRuns,
   pruneEmailRecords,
   pruneExpiredAgentTokens,
+  pruneExpiredChatLinks,
   pruneIdempotencyLedger,
   pruneProviderCalls,
   pruneReadings,
@@ -91,6 +92,8 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await pruneAutomationRuns(db);
   // And workflows' count of language-model calls, after ninety days.
   await pruneProviderCalls(db);
+  // And links to Slack or Discord nobody confirmed, with the name kept beside each.
+  await pruneExpiredChatLinks(db);
 };
 
 /** Judge agents' changes that are seven days old: kept, edited or reverted (B6). */

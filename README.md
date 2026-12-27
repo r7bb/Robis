@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Linking Slack or Discord takes a code, and each app answers one team.**
+  A link from /robis link now needs the short code shown beside it, so a
+  link someone else sends you cannot tie their chat account to you, and each
+  app answers only the Slack team or Discord server it was first used from.
 - **Hand an issue to your own coding agent.** An issue can now be handed to
   a coding agent you run yourself: it picks the work up through Robis’s MCP
   server, reports progress as comments and finishes with a summary and its
@@ -276,11 +280,6 @@ no write lost and nothing done twice.
   people who run Robis turn them on, Continue with Google, GitHub or your
   company’s own sign-in sits on the sign-in and sign-up pages, and Account
   has a Sign-in methods section to link and unlink them.
-- **Feedback page votes need a pass from the page, and new ideas always
-  reach the team.** A vote on a feedback page now needs a pass the page
-  gives the browser, and each idea and page takes only so many new votes an
-  hour, so a script cannot stuff the count. The team’s list shows votes in
-  the last 24 hours and every new idea, newest first.
 
 <!-- latest:end -->
 

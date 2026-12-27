@@ -33,6 +33,26 @@ export type ChatEvent = (typeof CHAT_EVENTS)[number];
 export const CHAT_FEEDS_MAX = 20;
 /** How long a link made by `/robis link` works. */
 export const CHAT_LINK_TTL_MS = 10 * 60_000;
+/**
+ * The short code `/robis link` shows beside its link, which the person
+ * types on the page that confirms it: six characters with no 0 and O, or
+ * 1, I and L, to tell apart.
+ */
+export const CHAT_LINK_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CHAT_LINK_CODE_LENGTH = 6;
+/** Wrong codes a link takes before it is void. */
+export const CHAT_LINK_ATTEMPTS = 5;
+/** The longest Slack or Discord name kept beside a link while it waits. */
+export const CHAT_HANDLE_MAX = 80;
+
+/** A code as typed: capitals, with spaces and dashes left out. */
+export const normaliseChatLinkCode = (typed: string) => typed.toUpperCase().replace(/[\s-]/g, '');
+
+/** Whether a typed code has the code's shape, once normalised. */
+export function isChatLinkCode(code: string): boolean {
+  if (code.length !== CHAT_LINK_CODE_LENGTH) return false;
+  return [...code].every((char) => CHAT_LINK_CODE_ALPHABET.includes(char));
+}
 /** The most of a description or comment a post carries. */
 export const CHAT_EXCERPT_MAX = 200;
 /** How far a signed request's time may be from ours, either way. */
@@ -116,5 +136,16 @@ export const isChatVerifyKey = (provider: ChatProvider, key: string) =>
 export const slackEscape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Discord's markdown characters escaped, so a title cannot dress up a link or a heading. */
-export const discordEscape = (text: string) => text.replace(/[\\*_~`|>#[\]()]/g, '\\$&');
+/**
+ * Discord's markdown characters escaped, so a title cannot dress up a link
+ * or a heading, and its angle brackets too, so `<@id>`, `<#id>` and the
+ * like read as text rather than a mention of someone or somewhere.
+ */
+export const discordEscape = (text: string) => text.replace(/[\\*_~`|<>#[\]()]/g, '\\$&');
+
+/**
+ * An address someone wrote, broken with a zero-width space after its
+ * "://", so neither Slack nor Discord turns it into a link that looks as
+ * if Robis sent it. It reads the same; only Robis's own links stay whole.
+ */
+export const defangLinks = (text: string) => text.replace(/:\/\//g, '://\u200B');

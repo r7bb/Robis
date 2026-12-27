@@ -403,6 +403,9 @@ export const WORKER_GRANTS: TableGrants = {
   // A board's feed to Slack or Discord: read before each post, and how the
   // last one went written after it. The API makes them.
   chat_feeds: ['select', 'update (last_sent_at, last_error)'],
+  // A link `/robis link` made and nobody confirmed: swept once its ten
+  // minutes are up, and the Slack or Discord name kept beside it with it.
+  chat_link_requests: ['select', 'delete'],
   // A person's token that stops within the week: its owner is told once.
   // Never its hash, nor where it reaches; only the mark that they were told.
   personal_access_tokens: [

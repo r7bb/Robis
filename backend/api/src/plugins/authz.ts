@@ -63,6 +63,21 @@ export function assertHasAgreed(user: AuthenticatedUser) {
   if (!user.hasAgreed) refuseEntry('terms_required');
 }
 
+/** What decides whether someone may go in: who they are and what they have settled. */
+export type SettlingFacts = Pick<
+  AuthenticatedUser,
+  'kind' | 'hasAgreed' | 'hasAvatar' | 'hasTwoFactor'
+>;
+
+const refusalFor = (user: SettlingFacts, workspaceRequiresTwoFactor: boolean) =>
+  admissionRefusal({
+    agent: user.kind === 'agent',
+    agreedCurrentTerms: user.hasAgreed,
+    hasPicture: user.hasAvatar,
+    hasTwoFactor: user.hasTwoFactor,
+    workspaceRequiresTwoFactor,
+  });
+
 /**
  * The terms, then a picture, then two-factor sign-in where the workspace
  * requires it (C4), decided by the shared `admissionRefusal` the realtime
@@ -71,15 +86,29 @@ export function assertHasAgreed(user: AuthenticatedUser) {
  * settled in the first place. Agents act with tokens: they agree to nothing
  * and have no second step.
  */
-function assertAdmitted(user: AuthenticatedUser, workspaceRequiresTwoFactor: boolean) {
-  const code = admissionRefusal({
-    agent: user.kind === 'agent',
-    agreedCurrentTerms: user.hasAgreed,
-    hasPicture: user.hasAvatar,
-    hasTwoFactor: user.hasTwoFactor,
-    workspaceRequiresTwoFactor,
-  });
+function assertAdmitted(user: SettlingFacts, workspaceRequiresTwoFactor: boolean) {
+  const code = refusalFor(user, workspaceRequiresTwoFactor);
   if (code) refuseEntry(code);
+}
+
+/**
+ * What a member must still settle before acting in a workspace, or null:
+ * the terms, a picture, then two-factor sign-in where the workspace
+ * requires it. The one gate for every workspace route and for a command
+ * from Slack or Discord, which acts as the member it is linked to and so
+ * must pass the same. Whether the workspace requires two-factor is looked
+ * up only when it could be the answer, unless the caller already knows.
+ */
+export async function settledInRefusal(
+  db: Database,
+  user: SettlingFacts,
+  workspaceId: string,
+  knownRequireTwoFactor?: boolean,
+): Promise<AdmissionCode | null> {
+  const first = refusalFor(user, false);
+  if (first || user.kind === 'agent' || user.hasTwoFactor) return first;
+  const required = knownRequireTwoFactor ?? (await requiresTwoFactor(db, workspaceId));
+  return required ? refusalFor(user, true) : null;
 }
 
 /** A 403 in the words the realtime gateway uses for the same refusal. */
@@ -98,13 +127,14 @@ async function assertSettledIn(
   user: AuthenticatedUser,
   workspaceId: string,
 ) {
-  assertReady(user);
   const resolved = request.resolvedRole;
-  const required =
-    resolved?.workspaceId === workspaceId
-      ? resolved.requireTwoFactor
-      : await requiresTwoFactor(db, workspaceId);
-  if (required) assertAdmitted(user, true);
+  const code = await settledInRefusal(
+    db,
+    user,
+    workspaceId,
+    resolved?.workspaceId === workspaceId ? resolved.requireTwoFactor : undefined,
+  );
+  if (code) refuseEntry(code);
 }
 
 /** The terms and a picture: what a person settles before any workspace. */

@@ -5,11 +5,14 @@ import {
   chatIdentities,
   chatLinkRequests,
   type Database,
+  type Executor,
   holdLock,
+  pgErrorCode,
   recordAudit,
 } from '@robis/database';
 import {
   CHAT_FEEDS_MAX,
+  CHAT_LINK_ATTEMPTS,
   CHAT_PROVIDER_NAMES,
   type ChatEvent,
   type ChatProvider,
@@ -18,7 +21,8 @@ import {
   keyEnding,
 } from '@robis/shared';
 import { and, count, eq, gt } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { linkCodeMatches } from '../chat/link-code.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
@@ -36,14 +40,57 @@ import { loadProject } from './projects.ts';
  * its key and the board issues filed from it go on, disconnect it, and add,
  * change or remove a board's feed to a channel. A key or webhook address
  * goes in and only its last four characters ever come back. Every change is
- * in the audit trail, without the key or address. And for each member: confirm
- * the link `/robis link` made, see which apps they are linked to, and unlink.
+ * in the audit trail, without the key or address. And for each member: see
+ * who asked for the link `/robis link` made, confirm it with the code shown
+ * beside it, see which apps they are linked to, and unlink.
  */
 
 /** Settings changes a minute, per admin: far past anyone clicking. */
 const CHANGES_PER_MINUTE = 30;
 /** Links confirmed a minute, per person. */
 const CONFIRMS_PER_MINUTE = 10;
+/** Links looked at a minute, per person, before confirming. */
+const PREVIEWS_PER_MINUTE = 30;
+const UNIQUE_VIOLATION = '23505';
+
+const LINK_GONE =
+  'That link has expired or was already used. Type /robis link again for a new one.';
+
+/** How a confirm went, decided in its transaction and answered after it commits. */
+type ConfirmOutcome =
+  | { kind: 'linked'; provider: ChatProvider }
+  | { kind: 'wrong code'; left: number }
+  | { kind: 'void' }
+  | { kind: 'taken'; provider: ChatProvider };
+
+/** The key sent, if it differs from the one saved; null when none was sent or it is the same. */
+const changedKey = (sent: string | null, saved: string | undefined) =>
+  sent !== null && sent !== saved ? sent : null;
+
+/** Every link waiting for an app here: gone when the app's key changes or it is disconnected. */
+async function forgetWaitingLinks(tx: Executor, workspaceId: string, provider: ChatProvider) {
+  await tx
+    .delete(chatLinkRequests)
+    .where(
+      and(eq(chatLinkRequests.workspaceId, workspaceId), eq(chatLinkRequests.provider, provider)),
+    );
+}
+
+/** A waiting link by its token, in this workspace and in time; null if none. */
+async function waitingLink(tx: Executor, workspaceId: string, token: string, lock = false) {
+  const query = tx
+    .select()
+    .from(chatLinkRequests)
+    .where(
+      and(
+        eq(chatLinkRequests.linkHash, hashSessionToken(token)),
+        eq(chatLinkRequests.workspaceId, workspaceId),
+        gt(chatLinkRequests.expiresAt, new Date()),
+      ),
+    );
+  const [row] = lock ? await query.for('update') : await query;
+  return row ?? null;
+}
 
 const inboundPath = (provider: ChatProvider, workspaceId: string) =>
   `/api/chat/${provider}/${workspaceId}`;
@@ -89,6 +136,7 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
       defaultProjectId: row.defaultProjectId,
       inboundPath: inboundPath(provider, row.workspaceId),
       linkedPeople: await linkedCount(row.workspaceId, provider),
+      teamId: row.teamId,
       createdAt: row.createdAt,
     };
   }
@@ -134,15 +182,25 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
           'bad_key',
         );
       }
-      if (body.defaultProjectId) await loadProject(db, workspaceId, body.defaultProjectId);
+      if (body.defaultProjectId) {
+        const board = await loadProject(db, workspaceId, body.defaultProjectId);
+        if (board.archived) {
+          throw ApiError.badRequest(
+            `${board.name} is archived, so it takes no new issues. Choose an open board.`,
+            'board_archived',
+          );
+        }
+      }
       const saved = await db.transaction(async (tx) => {
         const [existing] = await tx
-          .select({ provider: chatBridges.provider })
+          .select({ verifyKey: chatBridges.verifyKey })
           .from(chatBridges)
-          .where(and(eq(chatBridges.workspaceId, workspaceId), eq(chatBridges.provider, provider)));
+          .where(and(eq(chatBridges.workspaceId, workspaceId), eq(chatBridges.provider, provider)))
+          .for('update');
         if (!existing && key === null) {
           throw ApiError.badRequest('Paste the app’s key to connect it', 'key_required');
         }
+        const newKey = changedKey(key, existing?.verifyKey);
         const [row] = await tx
           .insert(chatBridges)
           .values({
@@ -155,18 +213,25 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
           .onConflictDoUpdate({
             target: [chatBridges.workspaceId, chatBridges.provider],
             set: {
-              ...(key === null ? {} : { verifyKey: key }),
+              // A new key is a new app, perhaps in another team: it pins afresh.
+              ...(newKey === null ? {} : { verifyKey: newKey, teamId: null }),
               defaultProjectId: body.defaultProjectId,
               updatedAt: new Date(),
             },
           })
           .returning();
+        // Links asked for through the old app are not confirmed through the new one.
+        if (newKey !== null) await forgetWaitingLinks(tx, workspaceId, provider);
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'workspace',
           entityId: workspaceId,
           eventType: existing ? 'chat.updated' : 'chat.connected',
-          payload: { app: CHAT_PROVIDER_NAMES[provider], keyChanged: key !== null },
+          payload: {
+            app: CHAT_PROVIDER_NAMES[provider],
+            keyChanged: newKey !== null,
+            defaultProjectId: body.defaultProjectId,
+          },
         });
         return row!;
       });
@@ -194,14 +259,7 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
           .where(
             and(eq(chatIdentities.workspaceId, workspaceId), eq(chatIdentities.provider, provider)),
           );
-        await tx
-          .delete(chatLinkRequests)
-          .where(
-            and(
-              eq(chatLinkRequests.workspaceId, workspaceId),
-              eq(chatLinkRequests.provider, provider),
-            ),
-          );
+        await forgetWaitingLinks(tx, workspaceId, provider);
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'workspace',
@@ -240,7 +298,7 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
             workspaceId,
             projectId: project.id,
             provider: body.provider,
-            url: body.url,
+            url: body.webhookUrl,
             events: [...new Set(body.events)],
             createdBy: currentUser(request).id,
           })
@@ -322,6 +380,98 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
 
   serve(
     app,
+    contracts['chat.link.preview'],
+    {
+      preHandler: [
+        ...member,
+        rateLimit({ name: 'chat-link-preview', limit: PREVIEWS_PER_MINUTE, windowMs: 60_000 }),
+      ],
+    },
+    async (request, { body }) => {
+      const { workspaceId } = currentMembership(request);
+      const waiting = await waitingLink(db, workspaceId, body.token);
+      if (!waiting) throw ApiError.notFound(LINK_GONE);
+      return {
+        provider: waiting.provider as ChatProvider,
+        handle: waiting.handle,
+        expiresAt: waiting.expiresAt,
+      };
+    },
+  );
+
+  /**
+   * The link and its code, checked under a lock on the waiting link: a
+   * wrong code spends one of five tries (and is kept, as the transaction
+   * commits), the fifth voids the link, and the right one links the account
+   * unless it is already another member's.
+   */
+  async function confirmLink(
+    workspaceId: string,
+    request: FastifyRequest,
+    token: string,
+    code: string,
+  ): Promise<ConfirmOutcome> {
+    const user = currentUser(request);
+    return db.transaction(async (tx) => {
+      const waiting = await waitingLink(tx, workspaceId, token, true);
+      if (!waiting) throw ApiError.notFound(LINK_GONE);
+      if (!linkCodeMatches(token, code, waiting.codeHash)) {
+        const attempts = waiting.attempts + 1;
+        if (attempts >= CHAT_LINK_ATTEMPTS) {
+          await tx.delete(chatLinkRequests).where(eq(chatLinkRequests.id, waiting.id));
+          return { kind: 'void' };
+        }
+        await tx
+          .update(chatLinkRequests)
+          .set({ attempts })
+          .where(eq(chatLinkRequests.id, waiting.id));
+        return { kind: 'wrong code', left: CHAT_LINK_ATTEMPTS - attempts };
+      }
+      const provider = waiting.provider as ChatProvider;
+      const [holder] = await tx
+        .select({ userId: chatIdentities.userId })
+        .from(chatIdentities)
+        .where(
+          and(
+            eq(chatIdentities.workspaceId, workspaceId),
+            eq(chatIdentities.provider, provider),
+            eq(chatIdentities.externalId, waiting.externalId),
+          ),
+        );
+      // Never taken from another member without a word: they unlink first.
+      if (holder && holder.userId !== user.id) return { kind: 'taken', provider };
+      // Spent as it is used, so the same link cannot be confirmed twice.
+      await tx.delete(chatLinkRequests).where(eq(chatLinkRequests.id, waiting.id));
+      // One account there per member: their own older link gives way to this one.
+      await tx
+        .delete(chatIdentities)
+        .where(
+          and(
+            eq(chatIdentities.workspaceId, workspaceId),
+            eq(chatIdentities.provider, provider),
+            eq(chatIdentities.userId, user.id),
+          ),
+        );
+      await tx.insert(chatIdentities).values({
+        workspaceId,
+        provider,
+        externalId: waiting.externalId,
+        userId: user.id,
+      });
+      // Which app, never the id or name there: those are kept beside the link alone.
+      await recordAudit(tx, auditActor(request), {
+        workspaceId,
+        entityType: 'member',
+        entityId: user.id,
+        eventType: 'chat.member_linked',
+        payload: { app: CHAT_PROVIDER_NAMES[provider] },
+      });
+      return { kind: 'linked', provider };
+    });
+  }
+
+  serve(
+    app,
     contracts['chat.link.confirm'],
     {
       preHandler: [
@@ -331,65 +481,44 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
     },
     async (request, { body }) => {
       const { workspaceId } = currentMembership(request);
-      const user = currentUser(request);
-      if (user.kind !== 'human') {
+      if (currentUser(request).kind !== 'human') {
         throw ApiError.forbidden('Only a person links their own Slack or Discord account');
       }
-      const provider = await db.transaction(async (tx) => {
-        // Spent as it is read, so the same link cannot be confirmed twice.
-        const [spent] = await tx
-          .delete(chatLinkRequests)
-          .where(
-            and(
-              eq(chatLinkRequests.linkHash, hashSessionToken(body.token)),
-              eq(chatLinkRequests.workspaceId, workspaceId),
-              gt(chatLinkRequests.expiresAt, new Date()),
-            ),
-          )
-          .returning();
-        if (!spent) {
-          throw ApiError.notFound(
-            'That link has expired or was already used. Type /robis link again for a new one.',
+      let outcome: ConfirmOutcome;
+      try {
+        outcome = await confirmLink(workspaceId, request, body.token, body.code);
+      } catch (error) {
+        // Two confirms at once for the same account, or by the same member.
+        if (pgErrorCode(error) === UNIQUE_VIOLATION) {
+          throw ApiError.conflict(
+            'That account was linked a moment ago. Reload the page to see where.',
+            'chat_link_conflict',
           );
         }
-        const chosen = spent.provider as ChatProvider;
-        // One account there per member, and one member per account there: an
-        // older link on either side gives way to this one.
-        await tx
-          .delete(chatIdentities)
-          .where(
-            and(
-              eq(chatIdentities.workspaceId, workspaceId),
-              eq(chatIdentities.provider, chosen),
-              eq(chatIdentities.userId, user.id),
-            ),
+        throw error;
+      }
+      switch (outcome.kind) {
+        case 'linked':
+          return { provider: outcome.provider };
+        case 'wrong code':
+          throw ApiError.badRequest(
+            outcome.left === 1
+              ? 'That code does not match. One try left before the link stops working.'
+              : `That code does not match. ${outcome.left} tries left before the link stops working.`,
+            'chat_link_wrong_code',
           );
-        await tx
-          .delete(chatIdentities)
-          .where(
-            and(
-              eq(chatIdentities.workspaceId, workspaceId),
-              eq(chatIdentities.provider, chosen),
-              eq(chatIdentities.externalId, spent.externalId),
-            ),
+        case 'void':
+          throw new ApiError(
+            404,
+            'chat_link_void',
+            'That code did not match five times, so the link no longer works. Type /robis link again for a new one.',
           );
-        await tx.insert(chatIdentities).values({
-          workspaceId,
-          provider: chosen,
-          externalId: spent.externalId,
-          userId: user.id,
-        });
-        // Which app, never the id there: that is kept beside the link alone.
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'member',
-          entityId: user.id,
-          eventType: 'chat.member_linked',
-          payload: { app: CHAT_PROVIDER_NAMES[chosen] },
-        });
-        return chosen;
-      });
-      return { provider };
+        case 'taken':
+          throw ApiError.conflict(
+            `That ${CHAT_PROVIDER_NAMES[outcome.provider]} account is already linked to another member here. They can unlink it first.`,
+            'chat_account_linked_elsewhere',
+          );
+      }
     },
   );
 

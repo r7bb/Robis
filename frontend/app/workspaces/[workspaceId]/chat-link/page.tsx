@@ -1,12 +1,18 @@
 'use client';
 
-import { CHAT_PROVIDER_NAMES, CHAT_PROVIDERS, type ChatProvider, contracts } from '@robis/shared';
+import {
+  CHAT_LINK_CODE_LENGTH,
+  CHAT_PROVIDER_NAMES,
+  CHAT_PROVIDERS,
+  type ChatProvider,
+  contracts,
+} from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { type FormEvent, Suspense, useState } from 'react';
 import { Button, InlineError } from '../../../../components/ui/primitives.tsx';
-import { messageOf } from '../../../../features/automations/chat-ui.ts';
+import { FIELD, messageOf } from '../../../../features/automations/chat-ui.ts';
 import { ApiError, call } from '../../../../lib/api.ts';
 import { useT } from '../../../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../../../lib/me-query.ts';
@@ -14,9 +20,11 @@ import { usePageTitle } from '../../../../lib/page-title.ts';
 
 /**
  * Where `/robis link` in Slack or Discord sends someone: signed in, they
- * confirm with a button (not on arrival, so a link preview cannot spend
- * it), and their account there is linked to them in this workspace. Below,
- * the accounts already linked to them here, each one to unlink.
+ * see which app and which name there asked, then type the short code shown
+ * beside the link there and confirm (not on arrival, so a link preview
+ * cannot spend it). The code is what proves they asked themselves: a link
+ * passed on by someone else is no use without it. Below, the accounts
+ * already linked to them here, each one to unlink.
  */
 export default function ChatLinkPage() {
   return (
@@ -68,23 +76,89 @@ function Linked({ workspaceId }: { workspaceId: string }) {
   );
 }
 
+function Confirm({ workspaceId, token }: { workspaceId: string; token: string }) {
+  const { t } = useT();
+  const client = useQueryClient();
+  const [code, setCode] = useState('');
+  const asked = useQuery({
+    queryKey: ['chat-link-preview', workspaceId, token],
+    queryFn: () =>
+      call(contracts['chat.link.preview'], { params: { workspaceId }, body: { token } }),
+    retry: false,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const confirm = useMutation({
+    mutationFn: () =>
+      call(contracts['chat.link.confirm'], {
+        params: { workspaceId },
+        body: { token, code: code.trim() },
+      }),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['chat-link', workspaceId] }),
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    confirm.mutate();
+  };
+
+  if (asked.isPending) return <p className="text-sm text-muted">{t('chatLink.loading')}</p>;
+  if (asked.isError) {
+    return <InlineError>{messageOf(asked.error, t('chatLink.failed'))}</InlineError>;
+  }
+  const app = CHAT_PROVIDER_NAMES[asked.data.provider];
+  if (confirm.isSuccess) {
+    return (
+      <p role="status" className="text-sm text-content">
+        {t('chatLink.done', { app })}
+      </p>
+    );
+  }
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-sm text-content">
+        {asked.data.handle
+          ? t('chatLink.askedBy', { app, handle: asked.data.handle })
+          : t('chatLink.askedByUnnamed', { app })}
+      </p>
+      <p className="rounded-md border border-line bg-surface px-3 py-2 text-sm text-content">
+        {t('chatLink.warning', { app })}
+      </p>
+      <p className="text-sm text-muted">{t('chatLink.lead', { app })}</p>
+      <label className="block text-xs text-faint">
+        {t('chatLink.code', { app })}
+        <input
+          className={`${FIELD} mt-1 max-w-[12rem] font-mono tracking-widest`}
+          required
+          minLength={CHAT_LINK_CODE_LENGTH}
+          maxLength={20}
+          autoComplete="one-time-code"
+          autoCapitalize="characters"
+          autoCorrect="off"
+          spellCheck={false}
+          inputMode="text"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+        />
+      </label>
+      <Button type="submit" variant="primary" disabled={confirm.isPending || !code.trim()}>
+        {confirm.isPending ? t('chatLink.linking') : t('chatLink.confirm', { app })}
+      </Button>
+      {confirm.error ? (
+        <InlineError>{messageOf(confirm.error, t('chatLink.failed'))}</InlineError>
+      ) : null}
+    </form>
+  );
+}
+
 function ChatLink() {
   const { t } = useT();
   usePageTitle(t('chatLink.title'));
-  const client = useQueryClient();
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const search = useSearchParams();
   const token = search.get('token') ?? '';
   const from = search.get('from');
   const app = isProvider(from) ? CHAT_PROVIDER_NAMES[from] : t('chatLink.anApp');
   const me = useQuery({ ...meQuery(), retry: false });
-  const confirm = useMutation({
-    mutationFn: () =>
-      call(contracts['chat.link.confirm'], { params: { workspaceId }, body: { token } }),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['chat-link', workspaceId] }),
-  });
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
-  const linkedApp = confirm.data ? CHAT_PROVIDER_NAMES[confirm.data.provider] : app;
 
   return (
     <main className="mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-14">
@@ -102,24 +176,10 @@ function ChatLink() {
           </>
         ) : !token ? (
           <p className="text-sm text-muted">{t('chatLink.missing')}</p>
-        ) : confirm.isSuccess ? (
-          <p role="status" className="text-sm text-content">
-            {t('chatLink.done', { app: linkedApp })}
-          </p>
+        ) : me.data ? (
+          <Confirm workspaceId={workspaceId} token={token} />
         ) : (
-          <>
-            <p className="text-sm text-muted">{t('chatLink.lead', { app })}</p>
-            <Button
-              variant="primary"
-              disabled={confirm.isPending || !me.data}
-              onClick={() => confirm.mutate()}
-            >
-              {confirm.isPending ? t('chatLink.linking') : t('chatLink.confirm', { app })}
-            </Button>
-            {confirm.error ? (
-              <InlineError>{messageOf(confirm.error, t('chatLink.failed'))}</InlineError>
-            ) : null}
-          </>
+          <p className="text-sm text-muted">{t('chatLink.loading')}</p>
         )}
         <p className="text-xs leading-relaxed text-faint">{t('chatLink.keeps', { app })}</p>
       </div>

@@ -202,11 +202,14 @@ export default function PrivacyPage() {
         they do. Then, for the boards and kinds of news the admin chooses, a short post goes to the
         channel they chose: the issue’s key, title and link, who did it, its status, and at most the
         first 200 characters of a new issue’s description or a comment. Slack or Discord keeps that
-        post under their own terms, which Robis does not control. If you type /robis link there and
-        confirm it here, Robis keeps your user id in Slack or Discord beside your membership, so you
-        can file issues from there as yourself. It is in your account copy, and it goes when you
-        unlink, leave the workspace or delete your account, or when the admin disconnects that app.
-        Whether that is the right line is for review.
+        post under their own terms, which Robis does not control. If you type /robis link there,
+        Robis keeps your user id and your name there beside the link while it waits for you to
+        confirm it here, for ten minutes at most; your name there goes when the link is used, is
+        voided or runs out. Once you confirm it, Robis keeps your user id in Slack or Discord beside
+        your membership, so you can file issues from there as yourself. It is in your account copy,
+        and it goes when you unlink, leave the workspace or delete your account, or when the admin
+        disconnects that app. The workspace also keeps the id of the one Slack team or Discord
+        server its app answers. Whether that is the right line is for review.
       </p>
       <h2>Your account history</h2>
       <p>

@@ -20,7 +20,8 @@ import { type Board, FIELD, messageOf } from './chat-ui.ts';
 /**
  * Slack and Discord, for admins: connect each app with its key and choose
  * the board issues filed from it go on, then add board feeds to channels.
- * A saved key shows only its last four characters. The click-by-click
+ * A saved key shows only its last four characters, and each app shows the
+ * one Slack team or Discord server it answers once its first command came. The click-by-click
  * steps for making each app sit folded at the end.
  */
 
@@ -45,6 +46,26 @@ function CopyAddress({ address }: { address: string }) {
   );
 }
 
+/** A connected app: where its commands go, who has linked, and the one team it answers. */
+function Connected({ provider, bridge }: { provider: ChatProvider; bridge: Bridge }) {
+  const { t, plural } = useT();
+  const pinned = provider === 'slack' ? 'chatBridge.pinnedSlack' : 'chatBridge.pinnedDiscord';
+  return (
+    <div className="space-y-1.5">
+      <p className="text-xs text-muted">{t('chatBridge.commandsAddress')}</p>
+      <CopyAddress address={`${window.location.origin}${bridge.inboundPath}`} />
+      <p className="text-xs text-faint">
+        {plural('chatBridge.linked', bridge.linkedPeople, {
+          count: String(bridge.linkedPeople),
+        })}
+      </p>
+      <p className="text-xs text-faint">
+        {bridge.teamId ? t(pinned, { team: bridge.teamId }) : t('chatBridge.notPinned')}
+      </p>
+    </div>
+  );
+}
+
 function Connection({
   workspaceId,
   provider,
@@ -58,7 +79,7 @@ function Connection({
   boards: readonly Board[];
   onChange: () => void;
 }) {
-  const { t, plural } = useT();
+  const { t } = useT();
   const [key, setKey] = useState('');
   const [board, setBoard] = useState<string | null>(bridge?.defaultProjectId ?? null);
   const [saved, setSaved] = useState(false);
@@ -103,17 +124,7 @@ function Connection({
             : t('chatBridge.notConnected')}
         </p>
       </div>
-      {bridge ? (
-        <div className="space-y-1.5">
-          <p className="text-xs text-muted">{t('chatBridge.commandsAddress')}</p>
-          <CopyAddress address={`${window.location.origin}${bridge.inboundPath}`} />
-          <p className="text-xs text-faint">
-            {plural('chatBridge.linked', bridge.linkedPeople, {
-              count: String(bridge.linkedPeople),
-            })}
-          </p>
-        </div>
-      ) : null}
+      {bridge ? <Connected provider={provider} bridge={bridge} /> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs text-faint">
           {keyLabel}
@@ -143,11 +154,14 @@ function Connection({
             onChange={(e) => setBoard(e.target.value || null)}
           >
             <option value="">{t('chatBridge.noBoard')}</option>
-            {boards.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
+            {boards
+              // An archived board takes no new issues; the one saved stays shown so it can be changed.
+              .filter((b) => !b.archived || b.id === bridge?.defaultProjectId)
+              .map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
           </select>
         </label>
       </div>
@@ -195,7 +209,11 @@ export function ChatBridgePanel({ workspaceId }: { workspaceId: string }) {
     queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
   });
   const refresh = () => void client.invalidateQueries({ queryKey: key });
-  const boards: Board[] = (projects.data?.projects ?? []).map((p) => ({ id: p.id, name: p.name }));
+  const boards: Board[] = (projects.data?.projects ?? []).map((p) => ({
+    id: p.id,
+    name: p.name,
+    archived: p.archived,
+  }));
   const bridges = settings.data?.bridges ?? [];
 
   return (

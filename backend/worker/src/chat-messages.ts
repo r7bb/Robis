@@ -2,6 +2,7 @@ import {
   CHAT_EXCERPT_MAX,
   type ChatEvent,
   type ChatProvider,
+  defangLinks,
   discordEscape,
   slackEscape,
 } from '@robis/shared';
@@ -12,8 +13,10 @@ import {
  * text either shows where it cannot show the rest (a notification, say).
  * Everything that came from a person (a title, a name, a comment) is
  * escaped so it reads as text and can never mention a whole channel or
- * dress up a link; Discord is also told to ping nobody. A description or
- * comment is cut to its first two hundred characters.
+ * someone, or dress up a link, and any address in it is broken so neither
+ * app makes it a link (only the issue's own link is whole); Discord is also
+ * told to ping nobody. A description or comment is cut to its first two
+ * hundred characters.
  */
 
 export type ChatPostFacts = {
@@ -56,9 +59,13 @@ export function excerptOf(text: string | null | undefined, max = CHAT_EXCERPT_MA
   return `${folded.slice(0, max - 1).trimEnd()}…`;
 }
 
-/** The one line that says what happened, in plain words. */
+/** The one line that says what happened, in plain words, with any address in it broken. */
 export function headline(facts: ChatPostFacts): string {
   const who = facts.actor ?? 'Robis';
+  return defangLinks(spoken(facts, who));
+}
+
+function spoken(facts: ChatPostFacts, who: string): string {
   switch (facts.kind) {
     case 'issue_created':
       return `${who} filed ${facts.key}: ${facts.title}`;
@@ -73,6 +80,25 @@ export function headline(facts: ChatPostFacts): string {
   }
 }
 
+/** A description or comment as a post carries it: cut, and any address in it broken. */
+const snippetOf = (text: string | null | undefined) => {
+  const excerpt = excerptOf(text);
+  return excerpt ? defangLinks(excerpt) : null;
+};
+
+/**
+ * Text escaped for Discord and no longer than `max` once escaped: the
+ * words are cut before escaping, so a cut never splits an escape in two.
+ */
+function discordFitted(text: string, max: number): string {
+  const whole = discordEscape(text);
+  if (whole.length <= max) return whole;
+  const characters = [...text];
+  let end = Math.min(characters.length, max - 1);
+  while (end > 0 && discordEscape(`${characters.slice(0, end).join('')}…`).length > max) end--;
+  return discordEscape(`${characters.slice(0, end).join('').trimEnd()}…`);
+}
+
 /** The plain text either provider shows where it cannot show the rest. */
 export const plainText = (facts: ChatPostFacts) => `${headline(facts)} ${facts.url}`;
 
@@ -81,7 +107,7 @@ const slackLink = (url: string, label: string) =>
   `<${url.replace(/[<>|]/g, '')}|${slackEscape(label)}>`;
 
 export function slackMessage(facts: ChatPostFacts) {
-  const excerpt = excerptOf(facts.excerpt);
+  const excerpt = snippetOf(facts.excerpt);
   return {
     text: slackEscape(plainText(facts)),
     blocks: [
@@ -97,7 +123,7 @@ export function slackMessage(facts: ChatPostFacts) {
         elements: [
           {
             type: 'mrkdwn',
-            text: `${slackEscape(facts.board)} · ${slackLink(facts.url, `Open ${facts.key} in Robis`)}`,
+            text: `${slackEscape(defangLinks(facts.board))} · ${slackLink(facts.url, `Open ${facts.key} in Robis`)}`,
           },
         ],
       },
@@ -118,19 +144,17 @@ const DISCORD_COLOURS: Readonly<Record<ChatEvent, number>> = {
 const DISCORD_TITLE_MAX = 256;
 
 export function discordMessage(facts: ChatPostFacts) {
-  const excerpt = excerptOf(facts.excerpt);
-  const title = `${facts.key} ${facts.title}`;
+  const excerpt = snippetOf(facts.excerpt);
+  const title = defangLinks(`${facts.key} ${facts.title}`);
   return {
     content: discordEscape(headline(facts)),
     embeds: [
       {
-        title: discordEscape(
-          title.length > DISCORD_TITLE_MAX ? `${title.slice(0, DISCORD_TITLE_MAX - 1)}…` : title,
-        ),
+        title: discordFitted(title, DISCORD_TITLE_MAX),
         url: facts.url,
         ...(excerpt ? { description: discordEscape(excerpt) } : {}),
         color: DISCORD_COLOURS[facts.kind],
-        footer: { text: facts.board },
+        footer: { text: defangLinks(facts.board) },
         timestamp: facts.at.toISOString(),
       },
     ],

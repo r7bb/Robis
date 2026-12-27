@@ -6306,6 +6306,12 @@ export const es: Record<MessageKey, string> = {
     'Se rechazarán los comandos que lleguen de allí y se olvidará el vínculo de cada persona con su cuenta. Los canales de novedades se quedan hasta que los quites.',
   'chatBridge.linked.one': '{count} persona ha vinculado su cuenta.',
   'chatBridge.linked.other': '{count} personas han vinculado sus cuentas.',
+  'chatBridge.pinnedSlack':
+    'Solo responde al equipo de Slack {team}, desde el que llegó su primer comando.',
+  'chatBridge.pinnedDiscord':
+    'Solo responde al servidor de Discord {team}, desde el que llegó su primer comando.',
+  'chatBridge.notPinned':
+    'El primer comando que llegue fija el único equipo de Slack o servidor de Discord al que responde. Una clave nueva empieza de cero.',
   'chatBridge.feedsHeading': 'Novedades de tableros',
   'chatBridge.feedsLead':
     'Cada canal de novedades publica las novedades elegidas de un tablero en un canal, con un enlace a la incidencia. Una publicación no lleva más de los primeros 200 caracteres de una descripción o un comentario.',
@@ -6367,10 +6373,16 @@ export const es: Record<MessageKey, string> = {
   'chatBridge.discord.7':
     'En Discord, cada persona escribe /robis link una vez y abre el enlace que recibe, para unir su cuenta de Discord con su cuenta de Robis.',
   'chatBridge.privacy':
-    'Cuando alguien vincula su cuenta, Robis guarda su id de usuario de Slack o Discord junto a su pertenencia. Aparece en la copia de su cuenta y se borra cuando la desvincula, deja este espacio de trabajo o borra su cuenta, o cuando desconectas la app.',
+    'Cuando alguien vincula su cuenta, Robis guarda su id de usuario de Slack o Discord junto a su pertenencia. Aparece en la copia de su cuenta y se borra cuando la desvincula, deja este espacio de trabajo o borra su cuenta, o cuando desconectas la app. Su nombre allí solo se guarda mientras un enlace espera confirmación, diez minutos como mucho.',
   'chatLink.title': 'Vincula tu cuenta de chat',
   'chatLink.lead':
-    'Has escrito /robis link en {app}. Al vincularla podrás crear incidencias desde allí con /robis new, en tu nombre. Sigue solo si lo has escrito tú hace un momento: quien tenga esa cuenta podrá crear incidencias en tu nombre.',
+    'Al vincularla podrás crear incidencias desde {app} con /robis new, en tu nombre. Quien tenga esa cuenta podrá crear incidencias en tu nombre.',
+  'chatLink.askedBy': 'La cuenta de {app} {handle} ha pedido vincularse con tu cuenta de Robis.',
+  'chatLink.askedByUnnamed': 'Una cuenta de {app} ha pedido vincularse con tu cuenta de Robis.',
+  'chatLink.warning':
+    'Confirma solo un enlace que hayas pedido tú, hace un momento, escribiendo /robis link en {app}. Si alguien te ha enviado este enlace, cierra esta página: confirmarlo le dejaría crear incidencias en tu nombre.',
+  'chatLink.code': 'El código que aparece junto al enlace en {app}',
+  'chatLink.loading': 'Cargando…',
   'chatLink.confirm': 'Vincular mi cuenta de {app}',
   'chatLink.linking': 'Vinculando…',
   'chatLink.done':
@@ -6384,7 +6396,7 @@ export const es: Record<MessageKey, string> = {
   'chatLink.none': 'No tienes cuentas de chat vinculadas en este espacio de trabajo.',
   'chatLink.unlink': 'Desvincular {app}',
   'chatLink.keeps':
-    'Robis guarda tu id de {app} junto a tu pertenencia aquí, y nada más de allí. Desvincúlala cuando quieras; dejar el espacio de trabajo o borrar tu cuenta también lo olvida.',
+    'Robis guarda tu id de {app} junto a tu pertenencia aquí. Tu nombre allí solo se guarda mientras un enlace espera, diez minutos como mucho. Desvincúlala cuando quieras; dejar el espacio de trabajo o borrar tu cuenta también lo olvida.',
   'chatLink.anApp': 'Slack o Discord',
   'chatLink.back': 'Ir al espacio de trabajo',
   'delete.kind.feed': 'canal de novedades',

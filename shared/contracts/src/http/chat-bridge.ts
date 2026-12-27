@@ -34,6 +34,11 @@ const bridge = z.object({
   inboundPath: z.string(),
   /** How many people here have linked their account there. */
   linkedPeople: z.number().int(),
+  /**
+   * The Slack team or Discord server it answers, set by the first signed
+   * command; null until then, and again once the key changes.
+   */
+  teamId: z.string().nullable(),
   createdAt: timestamp,
 });
 
@@ -54,14 +59,18 @@ const newFeed = z
   .object({
     projectId: uuid,
     provider: z.enum(CHAT_PROVIDERS),
-    url: z.string().trim().max(500),
+    /** Named so the API's logs redact it wherever it sits: the address is the channel's secret. */
+    webhookUrl: z.string().trim().max(500),
     events,
   })
-  .refine((body) => isChatWebhookUrl(body.provider as ChatProvider, body.url), {
+  .refine((body) => isChatWebhookUrl(body.provider as ChatProvider, body.webhookUrl), {
     message:
       'Paste the webhook address Slack or Discord gave you: https://hooks.slack.com/services/… or https://discord.com/api/webhooks/…',
-    path: ['url'],
+    path: ['webhookUrl'],
   });
+
+/** The link `/robis link` gave, sent in a body so it never sits in a logged address. */
+const linkToken = z.string().min(1).max(200);
 
 export const chatBridgeContracts = {
   'chat.settings': contract({
@@ -125,13 +134,27 @@ export const chatBridgeContracts = {
     status: 204,
     response: null,
   }),
+  'chat.link.preview': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/chat/link/preview',
+    summary:
+      'Which app and which name there asked for a link with `/robis link`, before you confirm it. Spends nothing.',
+    params: workspaceParams,
+    body: z.object({ token: linkToken }).strict(),
+    response: z.object({
+      provider: z.enum(CHAT_PROVIDERS),
+      /** Their name in Slack or Discord as it was sent; null if none came. */
+      handle: z.string().nullable(),
+      expiresAt: timestamp,
+    }),
+  }),
   'chat.link.confirm': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/chat/link',
     summary:
-      'Link your Slack or Discord account to you here, from the link `/robis link` gave you: it works once, for ten minutes.',
+      'Link your Slack or Discord account to you here, from the link and code `/robis link` gave you: it works once, for ten minutes, and five wrong codes void it.',
     params: workspaceParams,
-    body: z.object({ token: z.string().min(1).max(200) }).strict(),
+    body: z.object({ token: linkToken, code: z.string().trim().min(1).max(20) }).strict(),
     response: z.object({ provider: z.enum(CHAT_PROVIDERS) }),
   }),
   'chat.link.forget': contract({

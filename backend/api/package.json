@@ -29,6 +29,7 @@
     "./handoff-brief": "./src/handoffs/brief.ts",
     "./chat-verify": "./src/chat/verify.ts",
     "./chat-commands": "./src/chat/commands.ts",
+    "./chat-link-code": "./src/chat/link-code.ts",
     "./avatars": "./src/routes/avatars.ts",
     "./client-network": "./src/plugins/client-network.ts",
     "./contract": "./src/contract.ts",

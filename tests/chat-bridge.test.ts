@@ -1,15 +1,28 @@
 import { describe, expect, test } from 'bun:test';
 import { createHmac, generateKeyPairSync, sign } from 'node:crypto';
 import { commandOf, discordRequestOf, slackRequestOf } from '@robis/api/chat-commands';
-import { isFresh, slackSignature, verifyDiscord, verifySlack } from '@robis/api/chat-verify';
+import { handleOf, linkCodeHash, linkCodeMatches, makeLinkCode } from '@robis/api/chat-link-code';
+import {
+  isFresh,
+  replayKey,
+  slackSignature,
+  verifyDiscord,
+  verifySlack,
+} from '@robis/api/chat-verify';
 import {
   CHAT_EXCERPT_MAX,
+  CHAT_LINK_CODE_ALPHABET,
+  CHAT_LINK_CODE_LENGTH,
   chatEventFor,
   chatEventsOf,
+  contracts,
+  defangLinks,
   discordEscape,
+  isChatLinkCode,
   isChatVerifyKey,
   isChatWebhookUrl,
   keyEnding,
+  normaliseChatLinkCode,
   slackEscape,
 } from '@robis/shared';
 import { API_LOG_FORMAT } from '@robis/telemetry/log';
@@ -35,7 +48,9 @@ const SECONDS = String(NOW / 1000);
 
 describe('a command from Slack', () => {
   const secret = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
-  const body = Buffer.from('team_id=T0001&user_id=U2147&command=%2Frobis&text=new+Fix+the+menu');
+  const body = Buffer.from(
+    'team_id=T0001&user_id=U2147&user_name=ada&command=%2Frobis&text=new+Fix+the+menu',
+  );
 
   test('is signed as Slack documents: v0, HMAC-SHA256 over "v0:<time>:<body>"', () => {
     const expected = `v0=${createHmac('sha256', secret).update(`v0:${SECONDS}:${body.toString()}`).digest('hex')}`;
@@ -78,11 +93,17 @@ describe('a command from Slack', () => {
     expect(isFresh('-1', NOW)).toBe(false);
   });
 
-  test('says who typed it, by team and user, and what they asked', () => {
+  test('says who typed it, by team and user, in which team, and what they asked', () => {
     expect(slackRequestOf(body)).toEqual({
       kind: 'command',
+      teamId: 'T0001',
       externalId: 'T0001:U2147',
+      handle: 'ada',
       command: { kind: 'new', title: 'Fix the menu' },
+    });
+    // No name sent is no name, never a guess.
+    expect(slackRequestOf(Buffer.from('team_id=T1&user_id=U2&text=link'))).toMatchObject({
+      handle: null,
     });
     expect(slackRequestOf(Buffer.from('ssl_check=1&token=x'))).toEqual({ kind: 'ssl_check' });
     // Ids of the wrong shape are nobody.
@@ -133,7 +154,10 @@ describe('a command from Discord', () => {
     expect(discordRequestOf({ type: 1 })).toEqual({ kind: 'ping' });
     const command = (
       options: unknown,
-      who: object = { member: { user: { id: '80351110224678912' } } },
+      who: object = {
+        guild_id: '613425648685547541',
+        member: { user: { id: '80351110224678912', username: 'ada' } },
+      },
     ) => discordRequestOf({ type: 2, data: { name: 'robis', options }, ...who });
     expect(
       command([
@@ -141,14 +165,22 @@ describe('a command from Discord', () => {
       ]),
     ).toEqual({
       kind: 'command',
+      teamId: '613425648685547541',
       externalId: '80351110224678912',
+      handle: 'ada',
       command: { kind: 'new', title: 'Fix it' },
     });
+    // A direct message names no server.
     expect(command([{ type: 1, name: 'link' }], { user: { id: '42' } })).toEqual({
       kind: 'command',
+      teamId: null,
       externalId: '42',
+      handle: null,
       command: { kind: 'link' },
     });
+    // A server id of the wrong shape is nobody's.
+    expect(command([{ type: 1, name: 'link' }], { guild_id: 'x', user: { id: '42' } })).toBeNull();
+    expect(command([{ type: 1, name: 'link' }], { guild_id: 7, user: { id: '42' } })).toBeNull();
     expect(command([{ type: 1, name: 'unlink' }])?.kind).toBe('command');
     expect(command([{ type: 1, name: 'dance' }])).toMatchObject({ command: { kind: 'help' } });
     // Someone else's command, no one, or nonsense: nothing.
@@ -156,6 +188,80 @@ describe('a command from Discord', () => {
     expect(command([], { user: { id: 'abc' } })).toBeNull();
     expect(discordRequestOf(null)).toBeNull();
     expect(discordRequestOf('ping')).toBeNull();
+  });
+});
+
+describe('a request seen before', () => {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const raw = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex');
+  const body = Buffer.from(JSON.stringify({ type: 2, data: { name: 'robis' } }));
+  const workspace = '0b8f5a52-6c1e-4f43-9d55-0c4a4a3f5d10';
+
+  test('is known by its app, workspace, time and bytes, however its signature is written', () => {
+    const signature = sign(null, Buffer.concat([Buffer.from(SECONDS), body]), privateKey).toString(
+      'hex',
+    );
+    // The same signature in capitals still checks out, so it cannot be the key.
+    const shouted = signature.toUpperCase();
+    expect(shouted).not.toBe(signature);
+    for (const written of [signature, shouted]) {
+      expect(
+        verifyDiscord({ publicKey: raw, timestamp: SECONDS, signature: written, body, now: NOW }),
+      ).toBe('ok');
+    }
+    const key = replayKey('discord', workspace, SECONDS, body);
+    expect(replayKey('discord', workspace, SECONDS, Buffer.from(body))).toBe(key);
+    // Anything signed that differs is another request.
+    expect(replayKey('slack', workspace, SECONDS, body)).not.toBe(key);
+    expect(replayKey('discord', workspace.replace('0b', '1b'), SECONDS, body)).not.toBe(key);
+    expect(replayKey('discord', workspace, String(Number(SECONDS) + 1), body)).not.toBe(key);
+    expect(replayKey('discord', workspace, SECONDS, Buffer.from(`${body} `))).not.toBe(key);
+  });
+});
+
+describe('the code /robis link shows', () => {
+  const token = 'tYpIcAl-256-bit-token_value';
+
+  test('is six characters none of which can be mistaken for another', () => {
+    for (const ambiguous of ['0', 'O', '1', 'I', 'L']) {
+      expect(CHAT_LINK_CODE_ALPHABET).not.toContain(ambiguous);
+    }
+    const codes = new Set(Array.from({ length: 200 }, makeLinkCode));
+    for (const code of codes) {
+      expect(code).toHaveLength(CHAT_LINK_CODE_LENGTH);
+      expect(isChatLinkCode(code)).toBe(true);
+    }
+    // Random: two hundred draws from 887 million all but never repeat.
+    expect(codes.size).toBeGreaterThan(195);
+  });
+
+  test('is typed loosely: any case, with spaces or a dash', () => {
+    expect(normaliseChatLinkCode(' k7m-q2p ')).toBe('K7MQ2P');
+    expect(isChatLinkCode('K7MQ2P')).toBe(true);
+    expect(isChatLinkCode('K7MQ2')).toBe(false);
+    expect(isChatLinkCode('K7MQ20')).toBe(false);
+  });
+
+  test('is kept only as a hash with its link, and must match both', () => {
+    const stored = linkCodeHash(token, 'K7MQ2P');
+    expect(stored).not.toContain('K7MQ2P');
+    expect(linkCodeMatches(token, 'K7MQ2P', stored)).toBe(true);
+    expect(linkCodeMatches(token, 'k7m q2p', stored)).toBe(true);
+    expect(linkCodeMatches(token, 'K7MQ2R', stored)).toBe(false);
+    expect(linkCodeMatches(`${token}x`, 'K7MQ2P', stored)).toBe(false);
+    // Nothing, or nonsense, never matches.
+    expect(linkCodeMatches(token, '', stored)).toBe(false);
+    expect(linkCodeMatches(token, '!K7MQ2P', stored)).toBe(false);
+    expect(linkCodeMatches(token, 'K7MQ2P', '')).toBe(false);
+  });
+
+  test('comes with the name that asked, cleaned and cut to 80 characters', () => {
+    expect(handleOf('  ada\u200B lovelace\n ')).toBe('ada lovelace');
+    expect(handleOf('x'.repeat(200))).toHaveLength(80);
+    expect([...(handleOf('😀'.repeat(100)) ?? '')]).toHaveLength(80);
+    expect(handleOf('\u0000\u202E')).toBeNull();
+    expect(handleOf(42)).toBeNull();
+    expect(handleOf(undefined)).toBeNull();
   });
 });
 
@@ -258,9 +364,26 @@ const FACTS: ChatPostFacts = {
   at: new Date('2026-12-26T10:00:00.000Z'),
 };
 
+describe('words a person wrote, in Slack or Discord', () => {
+  test('have every address broken, so neither app makes it a link', () => {
+    const said = defangLinks('See https://evil.example and http://x.test/a');
+    expect(said).toBe('See https://\u200Bevil.example and http://\u200Bx.test/a');
+    expect(said).not.toContain('https://evil');
+  });
+
+  test('cannot mention someone or somewhere in Discord', () => {
+    expect(discordEscape('Hi <@80351110224678912> in <#613425648685547541>')).toBe(
+      'Hi \\<@80351110224678912\\> in \\<\\#613425648685547541\\>',
+    );
+  });
+});
+
 describe('a post', () => {
   test('says what happened in plain words, with the issue’s link', () => {
-    expect(plainText(FACTS)).toBe(`Ada filed WEB-12: ${FACTS.title} ${FACTS.url}`);
+    expect(plainText(FACTS)).toBe(`Ada filed WEB-12: ${defangLinks(FACTS.title)} ${FACTS.url}`);
+    // The issue's own link stays whole; the one in the title does not.
+    expect(plainText(FACTS)).toEndWith(` ${FACTS.url}`);
+    expect(plainText(FACTS)).not.toContain('(https://evil.example)');
     expect(plainText({ ...FACTS, kind: 'status_changed', status: 'In review' })).toStartWith(
       'Ada moved WEB-12 to In review:',
     );
@@ -285,9 +408,13 @@ describe('a post', () => {
 
   test('in Slack is Block Kit, with everything a person wrote escaped', () => {
     const message = slackMessage(FACTS);
+    expect(
+      JSON.stringify(slackMessage({ ...FACTS, excerpt: 'Read https://evil.example' }).blocks[1]),
+    ).not.toContain('https://evil');
     expect(message.text).toBe(slackEscape(plainText(FACTS)));
     expect(message.text).not.toContain('<!channel>');
     expect(message.text).toContain('&lt;!channel&gt; &amp;');
+    expect(message.text).not.toContain('https://evil.example');
     expect(message.blocks.map((b) => b.type)).toEqual(['section', 'section', 'context']);
     expect(JSON.parse(JSON.stringify(message.blocks[1]))).toEqual({
       type: 'section',
@@ -304,14 +431,20 @@ describe('a post', () => {
     expect(message.allowed_mentions).toEqual({ parse: [] });
     const [embed] = message.embeds;
     expect(embed!.url).toBe(FACTS.url);
-    expect(embed!.title).toBe(discordEscape(`WEB-12 ${FACTS.title}`));
-    expect(embed!.title).toContain('\\[menu\\]\\(https://evil.example\\)');
+    expect(embed!.title).toBe(discordEscape(defangLinks(`WEB-12 ${FACTS.title}`)));
+    expect(embed!.title).toContain('\\[menu\\]\\(https://\u200Bevil.example\\)');
     expect(embed!.footer).toEqual({ text: 'Web App' });
     expect(embed!.timestamp).toBe('2026-12-26T10:00:00.000Z');
     expect(embed!.color).toBe(0x84cc16);
-    expect(message.content).toBe(discordEscape(`Ada finished WEB-12: ${FACTS.title}`));
+    expect(message.content).toBe(discordEscape(defangLinks(`Ada finished WEB-12: ${FACTS.title}`)));
     const long = discordMessage({ ...FACTS, title: 'x'.repeat(300) }).embeds[0]!.title;
     expect(long.length).toBeLessThanOrEqual(256);
+    // Escaping doubles a title of markdown, and it still fits, ending whole.
+    const marked = discordMessage({ ...FACTS, title: '*'.repeat(300) }).embeds[0]!.title;
+    expect(marked.length).toBeLessThanOrEqual(256);
+    expect(marked).toEndWith('\\*…');
+    const excerpt = discordMessage({ ...FACTS, excerpt: 'Read https://evil.example' }).embeds[0]!;
+    expect(excerpt.description).not.toContain('https://evil');
     expect(chatMessage('discord', FACTS)).toEqual(discordMessage(FACTS));
     expect(chatMessage('slack', FACTS)).toEqual(slackMessage(FACTS));
   });
@@ -343,5 +476,26 @@ describe('the logs', () => {
       expect(line).not.toContain(value);
     }
     expect(line).toContain('[redacted]');
+  });
+
+  test('never hold a feed’s address as it is sent: the field is one the logs redact', () => {
+    const contract = contracts['chat.feeds.create'];
+    const body = {
+      projectId: '0b8f5a52-6c1e-4f43-9d55-0c4a4a3f5d10',
+      provider: 'slack',
+      webhookUrl: 'https://hooks.slack.com/services/T000/B000/secretPart',
+      events: ['issue_created'],
+    };
+    expect(contract.body.safeParse(body).success).toBe(true);
+    // The old name is not taken, so nothing sends the address under a name the logs keep.
+    const { webhookUrl, ...rest } = body;
+    expect(contract.body.safeParse({ ...rest, url: webhookUrl }).success).toBe(false);
+
+    const lines: string[] = [];
+    const app = Fastify({
+      logger: { ...API_LOG_FORMAT, stream: { write: (line: string) => lines.push(line) } },
+    });
+    app.log.info({ body }, 'feed asked for');
+    expect(lines.join('')).not.toContain('secretPart');
   });
 });

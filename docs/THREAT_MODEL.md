@@ -1,10 +1,11 @@
 # Threat model: the newest surfaces
 
-Uploads, stories, agents, workspace exports, outbound calls, tokens, direct
-messages, visitor sandboxes and changes to how someone signs in: what
+Uploads, stories, agents, workspace exports, outbound calls, Slack and
+Discord, tokens, direct messages, visitor sandboxes and changes to how
+someone signs in: what
 someone might try, what stands in the way today, and what is left open.
 Written from the code (first on 2026-11-22, last checked against it on
-2026-12-23), not from a test by anyone outside the project, so it
+2026-12-26), not from a test by anyone outside the project, so it
 describes what is checked, not a guarantee. The checks themselves
 are in [SECURITY_CHECKS.md](SECURITY_CHECKS.md).
 
@@ -134,8 +135,37 @@ turned against the server's own network if its address came from a user.
 | The ML service | The operator | Inside the network, behind a service token | `backend/api/src/suggestions.ts` |
 | A language model | The operator, and only when a provider key is set and an admin turns the feature on for the workspace | Off by default. When on: the triage agent's one-line summary sends an issue's title and description; assistance sends what a person asked it to summarise or draft from (a comment thread, a channel, a meeting's issues, a chat message); Sapha sends the conversation and what its tools found; the weekly update's rewording sends the drafted text and is kept only if it names exactly the same issue keys. Workspace text goes as quoted data, never as instructions, and what comes back is checked by Robis and labelled as not checked by a person; only the triage summary is posted without a person pressing a button, as one plain line in the agent's comment. The background calls share one daily bound per workspace | `backend/worker/src/summary-provider.ts`, `provider-budget.ts`, `assist.ts`, `sapha-agent.ts` |
 
-**Left open.** GitHub's is the only inbound webhook; any other needs its
-own signature check and replay window before it is enabled.
+**Left open.** GitHub's, and Slack's and Discord's commands (below), are
+the only inbound webhooks; any other needs its own signature check and
+replay window before it is enabled.
+
+## Slack and Discord
+
+An admin connects the workspace's own Slack or Discord app with its key
+(Slack's signing secret, or Discord's public key) and chooses a board.
+Then `/robis new <title>` typed there files an issue as the member the
+person there linked themselves to, and a board's feed posts chosen news to
+a channel through the channel's incoming webhook.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A forged or replayed command | Believed only when signed by the workspace's own app over the exact bytes, within five minutes either way; a request already seen in the last eleven minutes is refused, known by its app, workspace, time and bytes rather than its signature, so the same signature written another way (Discord's hexadecimal in capitals) is still a replay; an unsigned request, a wrong signature, a stale one and a workspace not connected all get the same 401 | `backend/api/src/routes/chat-inbound.ts`, `backend/api/src/chat/verify.ts` |
+| The same app used from another Slack team or Discord server | The first signed command pins the bridge to its `team_id` or `guild_id`, shown in the admin's panel; a command from any other gets the same 401; a Discord direct message names no server and is told to use a channel; a new key clears the pin | same, `chat_bridges.team_id` |
+| Link confusion: someone in the team sends their own `/robis link` link to a member, who confirms it and so binds the sender's chat account to the member | The link alone confirms nothing: the reply there also shows a six-character code (no 0, O, 1, I or L) that the page asks for, and only a hash of the link and code together is kept, compared in constant time. A wrong code spends one of five tries, kept even though the request fails, and the fifth voids the link. The page shows which app and which name there asked, and says to confirm only a link you asked for yourself. Left open: a member who is talked into typing someone else's code as well | `backend/api/src/chat/link-code.ts`, `backend/api/src/routes/chat-bridge.ts`, `frontend/app/workspaces/[workspaceId]/chat-link/page.tsx` |
+| An account there silently moved from one member to another | Confirming a link for an account already linked to another member answers 409 `chat_account_linked_elsewhere` and changes nothing; two confirms at once that meet on the unique key answer 409 `chat_link_conflict`, never 500 | `backend/api/src/routes/chat-bridge.ts` |
+| A command acting for a member who has not settled in | `/robis new` runs the same gate as every workspace route (`settledInRefusal`: the current terms, a picture, and two-factor where the workspace requires it), then the member's role, then the board, which must be open; an archived board is refused when it is chosen and when a command arrives | `backend/api/src/plugins/authz.ts`, `backend/api/src/chat/answer.ts` |
+| Spam from a linked account | Ten issues a minute per member; five links per person there each ten minutes; 120 commands a minute per network, signed or not | `backend/api/src/chat/answer.ts`, `routes/chat-inbound.ts` |
+| A post turned into a phishing link or a mention | Everything a person wrote is escaped for each app (Slack's `&`, `<`, `>`; Discord's markdown and `<`, so `<@id>` and `<#id>` read as text), any address in it is broken with a zero-width space after its `://`, Discord is told to ping nobody, and Slack unfurls nothing; only the issue's own link is whole | `backend/worker/src/chat-messages.ts`, `shared/contracts/src/chat-bridge.ts` |
+| A feed posting somewhere else | Only Slack's `hooks.slack.com/services/…` or Discord's `discord.com/api/webhooks/…`, HTTPS on the default port, with no name, password, query or fragment | `shared/contracts/src/chat-bridge.ts` |
+| A key or webhook address leaking | Only its last four characters are ever shown again; never in the audit trail; the logs redact `verifyKey`, `webhookUrl` (the field a feed's address is sent in) and both signature headers | `backend/telemetry/src/log.ts` |
+| A waiting link, and the name kept beside it, outliving its use | Ten minutes and once; swept hourly by the worker, whose role may only read and delete those rows; a new key, or disconnecting, deletes every link waiting | `backend/database/src/chat-feeds.ts`, `backend/database/src/roles.ts` |
+
+**Known, kept as it is.** The app keys and webhook addresses are stored in
+plain text, as a GitHub connection's secret and a rule's or workspace
+webhook's secret are: the server needs Slack's signing secret itself to
+check each command, and a copy of the database would expose them. Sealing
+them with a key kept apart, as authenticator secrets are, is the way to
+close it.
 
 ## Tokens
 
@@ -153,6 +183,7 @@ own signature check and replay window before it is enabled.
 | Agent token | a hash, shown once | until revoked; the worker's run tokens five minutes | `backend/auth/src/agent-tokens.ts` |
 | Personal access token | a hash, shown once | until revoked, its optional expiry, a password change or a sign-out everywhere | `backend/auth/src/personal-tokens.ts` |
 | Calendar feed address | a hash, shown once; a new one replaces the old | until replaced or revoked; a deleted account's feed opens nothing | `backend/api/src/routes/calendar.ts` |
+| A link from `/robis link` in Slack or Discord, and its code | a hash of the link, and a hash of the link and code together; shown only to the person who asked, there | 10 minutes, once; five wrong codes void it | `backend/api/src/chat/link-code.ts` |
 | Audit signing keys | the operator's secret store, by key id | rotated by the operator | `backend/database/src/audit-keys.ts` |
 | Public release notes address, and a workspace's public changelog | in plain text, so the team can copy the link again; it opens only text an admin chose to publish | until taken down or turned off (the address goes with it); a new one each time it is published or turned on again | `backend/api/src/routes/release-publications.ts` |
 

@@ -67,7 +67,7 @@ function NewFeed({
     mutationFn: () =>
       call(contracts['chat.feeds.create'], {
         params: { workspaceId },
-        body: { projectId: board, provider, url: url.trim(), events },
+        body: { projectId: board, provider, webhookUrl: url.trim(), events },
       }),
     onSuccess: () => {
       setUrl('');

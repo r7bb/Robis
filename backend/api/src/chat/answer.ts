@@ -5,29 +5,36 @@ import {
   type Database,
   projects,
   publishEvent,
+  twoFactor,
   users,
   workspaceMembers,
 } from '@robis/database';
 import {
+  ADMISSION_REFUSALS,
   CHAT_LINK_TTL_MS,
   CHAT_PROVIDER_NAMES,
   type ChatProvider,
   can,
   createIssueSchema,
+  TERMS_VERSION,
 } from '@robis/shared';
-import { and, eq, lt } from 'drizzle-orm';
+import { and, eq, lt, sql } from 'drizzle-orm';
+import { settledInRefusal } from '../plugins/authz.ts';
 import { strike } from '../plugins/rate-limit.ts';
 import type { RateStore } from '../plugins/rate-store.ts';
 import { fileIssue } from '../routes/issues.ts';
 import { goesToTriage } from '../routes/triage-rules.ts';
 import type { ChatCommand } from './commands.ts';
+import { linkCodeHash, makeLinkCode } from './link-code.ts';
 
 /**
  * What Robis answers to a command from Slack or Discord, once its signature
- * is good. The answer is seen by the person who typed it alone. An issue is
- * filed only for someone linked to a member who may file issues here, on
- * the board the admin chose, through the same path as filing one in Robis,
- * and only so many a minute.
+ * is good and it came from the team or server the app is pinned to. The
+ * answer is seen by the person who typed it alone. An issue is filed only
+ * for someone linked to a member who may file issues here and has settled
+ * in as the app asks (the terms, a picture, two-factor where required), on
+ * the board the admin chose while it is open, through the same path as
+ * filing one in Robis, and only so many a minute.
  */
 
 /** Issues one person may file from chat in a minute. */
@@ -40,6 +47,8 @@ export type Asker = {
   provider: ChatProvider;
   /** Their id in Slack or Discord. */
   externalId: string;
+  /** Their name there, as sent: kept beside a link while it waits, to show who asked. */
+  handle: string | null;
   /** The board `/robis new` files on, if the admin chose one. */
   defaultProjectId: string | null;
 };
@@ -64,18 +73,25 @@ async function makeLink(deps: Deps, asker: Asker): Promise<Reply> {
     };
   }
   const token = generateSessionToken();
+  const code = makeLinkCode();
   await deps.db.transaction(async (tx) => {
     await tx.delete(chatLinkRequests).where(lt(chatLinkRequests.expiresAt, new Date()));
     await tx.insert(chatLinkRequests).values({
       workspaceId: asker.workspaceId,
       provider: asker.provider,
       externalId: asker.externalId,
+      handle: asker.handle,
       linkHash: hashSessionToken(token),
+      codeHash: linkCodeHash(token, code),
       expiresAt: new Date(Date.now() + CHAT_LINK_TTL_MS),
     });
   });
   return {
-    text: `Open this link in the next ten minutes and sign in to Robis to link your ${CHAT_PROVIDER_NAMES[asker.provider]} account. It works once, and only you can see it:`,
+    text: [
+      'Only you can see this. Open it yourself, signed in as you: never pass the link or code to anyone.',
+      `When it asks, type this code: ${code}`,
+      `Open this link in the next ten minutes and sign in to Robis to link your ${CHAT_PROVIDER_NAMES[asker.provider]} account:`,
+    ].join('\n'),
     link: `${deps.webOrigin}/workspaces/${asker.workspaceId}/chat-link?from=${asker.provider}&token=${token}`,
   };
 }
@@ -99,7 +115,10 @@ async function unlink(deps: Deps, asker: Asker): Promise<Reply> {
   };
 }
 
-/** The member someone there is linked to, with what they may do; null if not linked or gone. */
+/**
+ * The member someone there is linked to, with what they may do and what
+ * they have settled; null if not linked or gone.
+ */
 async function linkedMember(db: Database, asker: Asker) {
   const [row] = await db
     .select({
@@ -107,6 +126,10 @@ async function linkedMember(db: Database, asker: Asker) {
       role: workspaceMembers.role,
       kind: users.kind,
       deletedAt: users.deletedAt,
+      termsVersion: users.termsVersion,
+      avatarKind: users.avatarKind,
+      avatarRef: users.avatarRef,
+      hasTwoFactor: sql<boolean>`exists (select 1 from ${twoFactor} where ${twoFactor.userId} = ${users.id} and ${twoFactor.confirmedAt} is not null)`,
     })
     .from(chatIdentities)
     .innerJoin(
@@ -124,8 +147,36 @@ async function linkedMember(db: Database, asker: Asker) {
         eq(chatIdentities.externalId, asker.externalId),
       ),
     );
-  return row && !row.deletedAt ? row : null;
+  if (!row || row.deletedAt) return null;
+  return {
+    userId: row.userId,
+    role: row.role,
+    kind: row.kind,
+    hasAgreed: row.termsVersion === TERMS_VERSION,
+    // Both halves, as a session counts a picture.
+    hasAvatar: row.avatarKind !== null && row.avatarRef !== null,
+    hasTwoFactor: Boolean(row.hasTwoFactor),
+  };
 }
+
+/** The board `/robis new` files on: chosen, in this workspace, and open. */
+async function boardFor(db: Database, asker: Asker) {
+  if (!asker.defaultProjectId) return null;
+  const [project] = await db
+    .select({
+      id: projects.id,
+      name: projects.name,
+      triageEnabled: projects.triageEnabled,
+      archived: projects.archived,
+    })
+    .from(projects)
+    .where(
+      and(eq(projects.id, asker.defaultProjectId), eq(projects.workspaceId, asker.workspaceId)),
+    );
+  return project ?? null;
+}
+
+const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`);
 
 async function fileFromChat(deps: Deps, asker: Asker, title: string): Promise<Reply> {
   const parsed = createIssueSchema.safeParse({ title });
@@ -140,21 +191,24 @@ async function fileFromChat(deps: Deps, asker: Asker, title: string): Promise<Re
       text: 'Link your account to Robis first: type /robis link, then open the link it gives you.',
     };
   }
+  // The same gate as every workspace route: a command acts as the member.
+  const unsettled = await settledInRefusal(deps.db, member, asker.workspaceId);
+  if (unsettled) {
+    return { text: `Open Robis first. ${sentence(ADMISSION_REFUSALS[unsettled])}` };
+  }
   if (!can(member.role, 'issue:create')) {
     return {
       text: 'Your role in this Robis workspace cannot file issues. Ask an admin if you need to.',
     };
   }
-  const [project] = asker.defaultProjectId
-    ? await deps.db
-        .select({ id: projects.id, name: projects.name, triageEnabled: projects.triageEnabled })
-        .from(projects)
-        .where(
-          and(eq(projects.id, asker.defaultProjectId), eq(projects.workspaceId, asker.workspaceId)),
-        )
-    : [];
+  const project = await boardFor(deps.db, asker);
   if (!project) {
     return { text: 'An admin has not chosen a board for issues filed from here yet.' };
+  }
+  if (project.archived) {
+    return {
+      text: `${project.name} is archived, so it takes no new issues. Ask an admin to choose another board for issues filed from here.`,
+    };
   }
   if ((await strike(deps.rateStore, 'chat-file', member.userId, 60_000)) > FILES_PER_MINUTE) {
     return { text: 'That is a lot of issues in a minute. Wait a moment and try again.' };

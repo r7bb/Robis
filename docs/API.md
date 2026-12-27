@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-595 routes.
+596 routes.
 
 ## activity
 
@@ -972,7 +972,7 @@ Connect Slack or Discord with its app's signing secret or public key, or change 
 
 Post a board's chosen news to a Slack or Discord channel through the channel's incoming webhook. Admins only.
 
-- Body: `projectId` (required), `provider` (required), `url` (required), `events` (required)
+- Body: `projectId` (required), `provider` (required), `webhookUrl` (required), `events` (required)
 - Answers: 201
 - Name: `chat.feeds.create`
 
@@ -1000,9 +1000,9 @@ Which of Slack and Discord your account here is linked to.
 
 ### `POST /workspaces/{workspaceId}/chat/link`
 
-Link your Slack or Discord account to you here, from the link `/robis link` gave you: it works once, for ten minutes.
+Link your Slack or Discord account to you here, from the link and code `/robis link` gave you: it works once, for ten minutes, and five wrong codes void it.
 
-- Body: `token` (required)
+- Body: `token` (required), `code` (required)
 - Answers: 200
 - Name: `chat.link.confirm`
 
@@ -1012,6 +1012,14 @@ Unlink your own Slack or Discord account here.
 
 - Answers: 204
 - Name: `chat.link.forget`
+
+### `POST /workspaces/{workspaceId}/chat/link/preview`
+
+Which app and which name there asked for a link with `/robis link`, before you confirm it. Spends nothing.
+
+- Body: `token` (required)
+- Answers: 200
+- Name: `chat.link.preview`
 
 ## check-in
 

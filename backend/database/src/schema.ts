@@ -5086,6 +5086,13 @@ export const chatBridges = pgTable(
     defaultProjectId: uuid('default_project_id').references(() => projects.id, {
       onDelete: 'set null',
     }),
+    /**
+     * The one Slack team (`team_id`) or Discord server (`guild_id`) whose
+     * commands are answered: set by the first signed command, so an app
+     * shared with another team or server cannot speak for this workspace.
+     * Null until then, and again whenever the key changes.
+     */
+    teamId: text('team_id'),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -5093,6 +5100,7 @@ export const chatBridges = pgTable(
   (t) => [
     primaryKey({ columns: [t.workspaceId, t.provider] }),
     check('chat_bridges_provider', sql`${t.provider} in ('slack', 'discord')`),
+    check('chat_bridges_team_len', sql`char_length(${t.teamId}) between 1 and 32`),
   ],
 );
 
@@ -5161,8 +5169,12 @@ export const chatIdentities = pgTable(
 
 /**
  * A link `/robis link` made, waiting for the person to sign in and confirm
- * it: only its hash is kept, it works for ten minutes and once. Used or
- * expired, the row goes (expired ones whenever another link is made).
+ * it with the short code shown beside it: only hashes of the link and code
+ * are kept, it works for ten minutes and once, and five wrong codes void
+ * it. Their name in Slack or Discord is kept here alone, to show on the
+ * page that confirms it. Used, void or expired, the row goes (expired ones
+ * by the worker's hourly sweep, and whenever another link is made), and
+ * the name with it.
  */
 export const chatLinkRequests = pgTable(
   'chat_link_requests',
@@ -5173,7 +5185,13 @@ export const chatLinkRequests = pgTable(
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     provider: text('provider').notNull(),
     externalId: text('external_id').notNull(),
+    /** Their name in Slack (`user_name`) or Discord (`username`), as sent; null if none came. */
+    handle: text('handle'),
     linkHash: text('link_hash').notNull(),
+    /** The hash of the link and its code together, so the code alone says nothing. */
+    codeHash: text('code_hash').notNull(),
+    /** Wrong codes typed so far; the fifth voids the link. */
+    attempts: integer('attempts').notNull().default(0),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     createdAt: createdAt(),
   },
@@ -5182,6 +5200,8 @@ export const chatLinkRequests = pgTable(
     index('chat_link_requests_expires_idx').on(t.expiresAt),
     check('chat_link_requests_provider', sql`${t.provider} in ('slack', 'discord')`),
     check('chat_link_requests_external_len', sql`char_length(${t.externalId}) between 1 and 80`),
+    check('chat_link_requests_handle_len', sql`char_length(${t.handle}) between 1 and 80`),
+    check('chat_link_requests_attempts', sql`${t.attempts} between 0 and 5`),
   ],
 );
 

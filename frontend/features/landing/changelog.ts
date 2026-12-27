@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Security',
+    title: 'Linking Slack or Discord takes a code, and each app answers one team',
+    brief:
+      'A link from /robis link now needs the short code shown beside it, so a link someone else sends you cannot tie their chat account to you, and each app answers only the Slack team or Discord server it was first used from.',
+    summary:
+      'A review of the Slack and Discord bridge found that anyone in the chat team could send the link /robis link gave them to a member, who would confirm it and so let the sender file issues as them. Now the reply in Slack or Discord also shows a six-character code with no 0, O, 1, I or L in it, and the page that confirms the link asks for it. Only a hash of the link and code together is kept, compared in constant time; a wrong code spends one of five tries, and the fifth voids the link. The page shows which app and which name there asked, and says to confirm only a link you asked for yourself. Confirming no longer quietly moves an account linked to another member: it answers that the account is linked elsewhere, and two confirms at once answer the same way rather than failing. Each app is pinned to the Slack team or Discord server its first signed command came from, shown on the admin’s panel; any other is refused, a Discord direct message is asked to use a channel, and a new key clears the pin and every link waiting. A request is now known as seen before by its time and bytes rather than its signature, so the same signature written in capitals is still refused. /robis new asks the same of the member as Robis does (the current terms, a picture, two-factor where required) and refuses an archived board, which can no longer be chosen either. Addresses in titles and comments posted to Slack or Discord are broken so neither app makes them a link, and Discord’s <@ and <# forms read as text. The feed’s address is now sent as webhookUrl, a name the logs redact, links nobody confirmed are swept within the hour with the name kept beside them, and the audit trail says which board was chosen. In English and Spanish.',
+    checked:
+      'The test that needs no database now checks the code (its alphabet, shape, loose typing, the hash over link and code, and that a wrong one, another link’s or nonsense never matches), the name kept beside a link, the team or server read from each command, that a request is known by its bytes whatever case its signature is in, broken addresses, Discord mentions escaped, a Discord title of markdown still fitting, and that a feed’s address is sent under a name the logs redact. The database test now checks a link confirmed only with its code, five wrong codes voiding it, an account linked elsewhere refused with 409, two confirms at once linking once, the sweep, the team pin and a new key clearing it, an archived board refused, a member who has not agreed to the terms refused, and a replay with its signature in capitals; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Product',
     title: 'Hand an issue to your own coding agent',
     brief:

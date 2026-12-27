@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Linking Slack or Discord takes a code, and each app answers one team**
+  (2026-12-26). A link from /robis link now needs the short code shown
+  beside it, so a link someone else sends you cannot tie their chat account
+  to you, and each app answers only the Slack team or Discord server it was
+  first used from.
 - **Hand an issue to your own coding agent** (2026-12-26). An issue can now
   be handed to a coding agent you run yourself: it picks the work up through
   Robis’s MCP server, reports progress as comments and finishes with a
