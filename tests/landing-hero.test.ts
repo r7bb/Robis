@@ -11,12 +11,7 @@ import {
   stepBoard,
   TILE_COUNT,
 } from '@robis/web/features/landing/tile-board-model.ts';
-import {
-  OPEN_WORKSPACES,
-  SIGN_IN,
-  TRY_IT,
-  waysIn,
-} from '@robis/web/features/landing/ways-in.ts';
+import { OPEN_WORKSPACES, SIGN_IN, TRY_IT, waysIn } from '@robis/web/features/landing/ways-in.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const LANDING = 'frontend/features/landing';
