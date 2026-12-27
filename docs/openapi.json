@@ -79339,12 +79339,19 @@
                           },
                           "username": {
                             "type": "string"
+                          },
+                          "ownerName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "id",
                           "name",
-                          "username"
+                          "username",
+                          "ownerName"
                         ],
                         "additionalProperties": false
                       }
@@ -79363,7 +79370,7 @@
       },
       "post": {
         "operationId": "handoffs.create",
-        "summary": "Hand this issue to one of the workspace’s agents, with instructions if you like. The agent becomes its delegate. People only; one open hand-off per issue.",
+        "summary": "Hand this issue to one of the workspace’s agents, with instructions if you like. The agent becomes its delegate. People only, and only to an agent they added (admins: any); one open hand-off per issue, and none on an issue that is done or cancelled.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -79877,6 +79884,9 @@
                     "brief": {
                       "type": "object",
                       "properties": {
+                        "guard": {
+                          "type": "string"
+                        },
                         "handoff": {
                           "type": "object",
                           "properties": {
@@ -79981,6 +79991,10 @@
                             },
                             "path": {
                               "type": "string"
+                            },
+                            "trust": {
+                              "type": "string",
+                              "const": "untrusted"
                             }
                           },
                           "required": [
@@ -79991,15 +80005,30 @@
                             "status",
                             "priority",
                             "dueOn",
-                            "path"
+                            "path",
+                            "trust"
                           ],
                           "additionalProperties": false
                         },
                         "acceptanceCriteria": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
+                          "type": "object",
+                          "properties": {
+                            "trust": {
+                              "type": "string",
+                              "const": "untrusted"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "trust",
+                            "items"
+                          ],
+                          "additionalProperties": false
                         },
                         "comments": {
                           "type": "array",
@@ -80014,6 +80043,22 @@
                                 "enum": [
                                   "human",
                                   "agent"
+                                ]
+                              },
+                              "authorRole": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "OWNER",
+                                      "ADMIN",
+                                      "MEMBER",
+                                      "GUEST"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
                                 ]
                               },
                               "body": {
@@ -80031,13 +80076,19 @@
                                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                                   }
                                 ]
+                              },
+                              "trust": {
+                                "type": "string",
+                                "const": "untrusted"
                               }
                             },
                             "required": [
                               "authorName",
                               "authorKind",
+                              "authorRole",
                               "body",
-                              "createdAt"
+                              "createdAt",
+                              "trust"
                             ],
                             "additionalProperties": false
                           }
@@ -80072,13 +80123,18 @@
                                   "DONE",
                                   "CANCELED"
                                 ]
+                              },
+                              "trust": {
+                                "type": "string",
+                                "const": "untrusted"
                               }
                             },
                             "required": [
                               "kind",
                               "key",
                               "title",
-                              "status"
+                              "status",
+                              "trust"
                             ],
                             "additionalProperties": false
                           }
@@ -80110,6 +80166,10 @@
                                   "merged",
                                   "closed"
                                 ]
+                              },
+                              "trust": {
+                                "type": "string",
+                                "const": "untrusted"
                               }
                             },
                             "required": [
@@ -80117,7 +80177,8 @@
                               "number",
                               "title",
                               "url",
-                              "state"
+                              "state",
+                              "trust"
                             ],
                             "additionalProperties": false
                           }
@@ -80146,6 +80207,7 @@
                         }
                       },
                       "required": [
+                        "guard",
                         "handoff",
                         "issue",
                         "acceptanceCriteria",
@@ -80172,7 +80234,7 @@
     "/workspaces/{workspaceId}/agent/handoffs/{handoffId}/report": {
       "post": {
         "operationId": "handoffs.report",
-        "summary": "For an agent: a progress note on a hand-off it picked up, posted on the issue as its comment. Agents only.",
+        "summary": "For an agent: a progress note on a hand-off it picked up, posted on the issue as its comment. At most 200 a hand-off. Agents only.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -80243,7 +80305,7 @@
     "/workspaces/{workspaceId}/agent/handoffs/{handoffId}/finish": {
       "post": {
         "operationId": "handoffs.finish",
-        "summary": "For an agent: finish a hand-off with a summary, posted on the issue, and the pull request if there is one. A GitHub pull request shows on the issue as a linked one does. Agents only.",
+        "summary": "For an agent: finish a hand-off with a summary, posted on the issue, and its GitHub pull request if there is one. The pull request shows on the issue as a linked one does only when it is in a repository GitHub’s webhook has told this workspace about. Agents only.",
         "parameters": [
           {
             "name": "workspaceId",

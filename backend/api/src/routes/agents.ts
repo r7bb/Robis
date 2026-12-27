@@ -91,10 +91,11 @@ async function freeUsername(tx: Tx, name: string): Promise<string> {
  * A new agent member, in the caller's transaction: an account that can
  * never sign in, with a free username from its name, a generated picture,
  * and a membership with `role`. No token: the caller gives one, or not.
+ * `createdBy` is its owner, who may hand it work; none for a workflow's.
  */
 export async function addAgentMember(
   tx: Tx,
-  input: { workspaceId: string; name: string; role: AgentRole },
+  input: { workspaceId: string; name: string; role: AgentRole; createdBy?: string },
 ) {
   const id = randomUUID();
   const username = await freeUsername(tx, input.name);
@@ -112,6 +113,7 @@ export async function addAgentMember(
       avatarRef: id,
       avatarUpdatedAt: new Date(),
       usernameConfirmedAt: new Date(),
+      createdBy: input.createdBy ?? null,
     })
     .returning();
   const [membership] = await tx
@@ -293,6 +295,7 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
         workspaceId,
         name: input.name,
         role: input.role,
+        createdBy: actor.id,
       });
       const { id, username } = agent;
       const token = await issueAgentToken(tx, {

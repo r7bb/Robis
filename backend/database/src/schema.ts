@@ -249,12 +249,25 @@ export const users = pgTable(
      * `SANDBOX_REFUSED`).
      */
     sandboxUntil: timestamp('sandbox_until', { withTimezone: true }),
+    /**
+     * For an agent, the person who added it: its owner, who (with the
+     * workspace's admins) may hand it work. Null for every person, for a
+     * workflow's own agent, and once the owner's account is gone, when
+     * only admins may hand it work.
+     */
+    createdBy: uuid('created_by').references((): AnyPgColumn => users.id, {
+      onDelete: 'set null',
+    }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     // The route caps the list too; this keeps any other writer within it.
     check('users_time_off_max', sql`cardinality(${t.timeOff}) <= 60`),
+    // Only an agent has an owner.
+    check('users_created_by_agent', sql`${t.createdBy} is null or ${t.kind} = 'agent'`),
+    // The agents a person added, found when their account goes.
+    index('users_created_by_idx').on(t.createdBy).where(sql`created_by is not null`),
     // The languages in LOCALES; widen this with that list.
     check('users_locale_known', sql`${t.locale} in ('en', 'es')`),
     // For the hourly removal of sandboxes past their time.
@@ -5012,6 +5025,8 @@ export const agentHandoffs = pgTable(
     /** What the agent said it did, when it finished. */
     summary: text('summary'),
     pullRequestUrl: text('pull_request_url'),
+    /** Progress notes the agent posted on it, at most `HANDOFF_NOTES_MAX`. */
+    notes: integer('notes').notNull().default(0),
     createdAt: createdAt(),
     pickedUpAt: timestamp('picked_up_at', { withTimezone: true }),
     /** When it was finished or called off. */
@@ -5044,6 +5059,7 @@ export const agentHandoffs = pgTable(
       sql`${t.pullRequestUrl} is null or (${t.pullRequestUrl} like 'https://%' and char_length(${t.pullRequestUrl}) <= 500)`,
     ),
     check('agent_handoffs_branch_len', sql`char_length(${t.branch}) between 1 and 120`),
+    check('agent_handoffs_notes', sql`${t.notes} between 0 and 200`),
     // Finished or called off means a time it ended, and only then.
     check(
       'agent_handoffs_finished_whole',

@@ -18,7 +18,7 @@ import {
 } from '@robis/database';
 import type { UpdateIssueInput } from '@robis/shared';
 import { APPROVAL_REASON, isClosed } from '@robis/shared';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { tellApprovers, withApproval } from '../issues/approval.ts';
 import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
@@ -136,6 +136,12 @@ export type IssueUpdate = {
   input: UpdateIssueInput;
   /** The acting agent, or null for a person, who leaves the last agent named. */
   delegateId: string | null;
+  /**
+   * A hand-off naming its agent as the delegate (`to`), whoever acts, or
+   * letting it go (`release`): cleared only while it is still that agent,
+   * so one named since is left be.
+   */
+  handoffDelegate?: { to: string } | { release: string };
   /** Resolved now so the trail still names the issue after it is deleted. */
   issueKey: string;
   title: string;
@@ -273,6 +279,17 @@ async function typeChangeFacts(
  * done"); any other edit is `issue.updated` with the names of the fields
  * touched, not their new text, which the trail has no reason to copy.
  */
+/** The delegate a hand-off sets, or clears while it is still its agent. */
+function handoffDelegateChange(change: IssueUpdate['handoffDelegate']) {
+  if (!change) return {};
+  if ('to' in change) return { delegateId: change.to };
+  return {
+    delegateId: sql<
+      string | null
+    >`case when ${issues.delegateId} = ${change.release} then null else ${issues.delegateId} end`,
+  };
+}
+
 export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueUpdate) {
   const { workspaceId, issueId } = update;
   const [current] = await tx
@@ -324,6 +341,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       ...input,
       ...approval.marks,
       ...(update.delegateId ? { delegateId: update.delegateId } : {}),
+      ...handoffDelegateChange(update.handoffDelegate),
       updatedAt: new Date(),
     })
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))

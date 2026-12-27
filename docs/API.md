@@ -41,7 +41,7 @@ For an agent: the hand-offs to it here that are waiting or picked up, oldest fir
 
 ### `POST /workspaces/{workspaceId}/agent/handoffs/{handoffId}/finish`
 
-For an agent: finish a hand-off with a summary, posted on the issue, and the pull request if there is one. A GitHub pull request shows on the issue as a linked one does. Agents only.
+For an agent: finish a hand-off with a summary, posted on the issue, and its GitHub pull request if there is one. The pull request shows on the issue as a linked one does only when it is in a repository GitHub’s webhook has told this workspace about. Agents only.
 
 - Body: `summary` (required), `pullRequestUrl`
 - Answers: 200
@@ -56,7 +56,7 @@ For an agent: take a hand-off to it, and get the full brief. Asking again for on
 
 ### `POST /workspaces/{workspaceId}/agent/handoffs/{handoffId}/report`
 
-For an agent: a progress note on a hand-off it picked up, posted on the issue as its comment. Agents only.
+For an agent: a progress note on a hand-off it picked up, posted on the issue as its comment. At most 200 a hand-off. Agents only.
 
 - Body: `note` (required)
 - Answers: 201
@@ -2244,7 +2244,7 @@ The hand-offs of this issue to coding agents, newest first, and the agents it ma
 
 ### `POST /workspaces/{workspaceId}/issues/{issueId}/handoffs`
 
-Hand this issue to one of the workspace’s agents, with instructions if you like. The agent becomes its delegate. People only; one open hand-off per issue.
+Hand this issue to one of the workspace’s agents, with instructions if you like. The agent becomes its delegate. People only, and only to an agent they added (admins: any); one open hand-off per issue, and none on an issue that is done or cancelled.
 
 - Body: `agentId` (required), `instructions`
 - Answers: 201

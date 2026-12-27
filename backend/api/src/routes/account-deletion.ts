@@ -1,5 +1,6 @@
 import { generateSessionToken, hashPassword, removeAllSignInLinks } from '@robis/auth';
 import {
+  agentHandoffs,
   attachments,
   authTokens,
   boardWatchers,
@@ -197,6 +198,10 @@ async function emptyAccount(tx: Tx, userId: string) {
     .update(workspaceInvitations)
     .set({ invitedBy: null })
     .where(eq(workspaceInvitations.invitedBy, userId));
+  // Agents they added are no one's now, for admins alone to hand work to;
+  // their hand-offs stay, no longer saying who asked.
+  await tx.update(users).set({ createdBy: null }).where(eq(users.createdBy, userId));
+  await tx.update(agentHandoffs).set({ askedBy: null }).where(eq(agentHandoffs.askedBy, userId));
   await tx.delete(notifications).where(eq(notifications.userId, userId));
   await tx.delete(mutations).where(eq(mutations.userId, userId));
   await tx.delete(meetingAttendees).where(eq(meetingAttendees.userId, userId));

@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, type HandoffStatus } from '@robis/shared';
+import { contracts, githubPullRequest, type HandoffStatus } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AgentBadge, Button } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
@@ -76,7 +76,10 @@ export function HandoffStrip({
   });
   if (!latest || latest.status === 'cancelled') return null;
   const chip = CHIP[latest.status];
-  const pullRequest = latest.pullRequestUrl?.startsWith('https://') ? latest.pullRequestUrl : null;
+  // Only ever a GitHub pull request, in its one form, whatever was stored.
+  const pullRequest = latest.pullRequestUrl
+    ? (githubPullRequest(latest.pullRequestUrl)?.url ?? null)
+    : null;
 
   return (
     <section
@@ -129,7 +132,7 @@ export function HandoffStrip({
         <a
           href={pullRequest}
           target="_blank"
-          rel="noreferrer noopener"
+          rel="noopener noreferrer"
           className="mt-1.5 inline-block max-w-full truncate text-sm text-accent-soft underline-offset-2 hover:underline"
         >
           {t('handoff.pullRequest')}

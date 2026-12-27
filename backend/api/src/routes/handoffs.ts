@@ -3,24 +3,28 @@ import {
   agentHandoffs,
   type Database,
   issuePullRequests,
-  issues,
   pgErrorCode,
   publishEvent,
   recordAudit,
   type Tx,
 } from '@robis/database';
 import {
+  can,
   contracts,
   githubPullRequest,
+  HANDOFF_NOTES_MAX,
   HANDOFFS_LISTED,
   type HandoffStatus,
   handoffBranchName,
+  isClosed,
   isUuid,
+  mayHandTo,
 } from '@robis/shared';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { connectedRepository, NOT_FROM_GITHUB } from '../github/connected-repos.ts';
 import { buildBrief } from '../handoffs/brief.ts';
 import {
   briefFacts,
@@ -31,6 +35,7 @@ import {
   issueWithKey,
   refsOf,
   wireHandoff,
+  workspaceAgents,
 } from '../handoffs/facts.ts';
 import {
   auditActor,
@@ -42,6 +47,7 @@ import {
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { insertComment } from './comments.ts';
+import { applyIssueUpdate } from './issue-writes.ts';
 
 /**
  * Handing an issue to a coding agent. A person hands it to one of the
@@ -50,9 +56,10 @@ import { insertComment } from './comments.ts';
  * brief, reports progress as comments and finishes. Robis makes no model
  * call: the agent is the person's own, working through the MCP server.
  *
- * An agent never hands off, and a person never picks up. An agent reads
- * only hand-offs to itself: anyone else's, here or in another workspace, is
- * the same 404 as one that does not exist.
+ * An agent never hands off, and a person never picks up. A person hands
+ * work only to an agent they added, unless they are an admin. An agent
+ * reads only hand-offs to itself: anyone else's, here or in another
+ * workspace, is the same 404 as one that does not exist.
  */
 
 /** Hand-offs made or called off by one person in a minute. */
@@ -79,6 +86,29 @@ function assertAgent(user: AuthenticatedUser) {
 }
 
 const notFound = () => ApiError.notFound('Hand-off not found');
+
+/** The person asking, and whether they may hand work to any agent here. */
+function asker(request: FastifyRequest) {
+  return {
+    id: currentUser(request).id,
+    isAdmin: can(currentMembership(request).role, 'agent:manage'),
+  };
+}
+
+/** The agent asked for, if this person may hand it work; 400 for no agent, 403 for another's. */
+async function chosenAgent(db: Database, request: FastifyRequest, agentId: string) {
+  const agents = await workspaceAgents(db, currentMembership(request).workspaceId);
+  const agent = agents.find((one) => one.id === agentId);
+  if (!agent) throw ApiError.badRequest('Choose one of this workspace’s agents', 'not_an_agent');
+  if (!mayHandTo(agent, asker(request))) {
+    throw new ApiError(
+      403,
+      'not_your_agent',
+      'Only the person who added that agent, or an admin, may hand it work',
+    );
+  }
+  return agent;
+}
 
 /** A hand-off to the agent asking, in this workspace; anything else is not found. */
 async function ownHandoff(db: Database, request: FastifyRequest, handoffId: string) {
@@ -159,30 +189,73 @@ async function issueOf(db: Database, workspaceId: string, issueId: string) {
 
 /**
  * A GitHub pull request named at the finish, shown on the issue as one the
- * webhook linked would be. Its time is the earliest there is, so GitHub's
- * own first delivery about it replaces what is guessed here.
+ * webhook linked would be, but only when it is in a repository of the
+ * workspace's GitHub connection: anywhere else, it stays on the hand-off
+ * alone, so an agent cannot plant an open pull request from a repository
+ * nobody connected. Its time is the earliest there is, so GitHub's own
+ * first delivery about it replaces what is guessed here.
  */
 async function linkPullRequest(
   tx: Tx,
   workspaceId: string,
   issue: { id: string; title: string },
-  url: string,
+  pull: { repo: string; number: number },
 ) {
-  const pull = githubPullRequest(url);
-  if (!pull) return;
+  const repo = await connectedRepository(tx, workspaceId, pull.repo);
+  if (!repo) return;
   await tx
     .insert(issuePullRequests)
     .values({
       issueId: issue.id,
       workspaceId,
-      repo: pull.repo,
+      repo,
       number: pull.number,
       title: issue.title.slice(0, PULL_TITLE_MAX),
-      url,
+      url: `https://github.com/${repo}/pull/${pull.number}`,
       state: 'open',
-      githubUpdatedAt: new Date(0),
+      githubUpdatedAt: NOT_FROM_GITHUB,
     })
     .onConflictDoNothing();
+}
+
+/**
+ * The agent's hand-off held for this transaction, so a cancel or another
+ * call cannot move it underneath: it must still be picked up.
+ */
+async function holdPickedUp(tx: Tx, workspaceId: string, handoffId: string) {
+  const [held] = await tx
+    .select({ status: agentHandoffs.status, notes: agentHandoffs.notes })
+    .from(agentHandoffs)
+    .where(and(eq(agentHandoffs.id, handoffId), eq(agentHandoffs.workspaceId, workspaceId)))
+    .for('update');
+  if (held?.status === 'queued') throw notPickedUp();
+  if (held?.status !== 'picked_up') throw closed();
+  return held;
+}
+
+const notPickedUp = () =>
+  ApiError.conflict('Pick it up first, with handoff_pick_up', 'not_picked_up');
+
+/**
+ * The agent is the issue's delegate while it has the issue, set and let go
+ * through the issue's own write path; let go only while still this agent.
+ */
+async function moveDelegate(
+  tx: Tx,
+  request: FastifyRequest,
+  issue: { id: string; key: string; title: string },
+  change: { to: string } | { release: string },
+) {
+  await applyIssueUpdate(tx, auditActor(request), {
+    workspaceId: currentMembership(request).workspaceId,
+    issueId: issue.id,
+    input: {},
+    delegateId: null,
+    handoffDelegate: change,
+    issueKey: issue.key,
+    title: issue.title,
+    previous: {},
+  });
 }
 
 export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }) {
@@ -213,7 +286,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       await issueOf(db, workspaceId, params.issueId);
       const [rows, agents] = await Promise.all([
         handoffRows(db, workspaceId, eq(agentHandoffs.issueId, params.issueId)),
-        eligibleAgents(db, workspaceId),
+        eligibleAgents(db, workspaceId, asker(request)),
       ]);
       return { handoffs: rows.map(wireHandoff), agents };
     },
@@ -232,10 +305,10 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       if (issue.triageEnteredAt) {
         throw ApiError.conflict('That issue is waiting in triage: accept it first', 'in_triage');
       }
-      const agents = await eligibleAgents(db, workspaceId);
-      if (!agents.some((agent) => agent.id === body.agentId)) {
-        throw ApiError.badRequest('Choose one of this workspace’s agents', 'not_an_agent');
+      if (isClosed(issue.status)) {
+        throw ApiError.conflict('That issue is done or cancelled: reopen it first', 'issue_closed');
       }
+      await chosenAgent(db, request, body.agentId);
 
       const id = await db
         .transaction(async (tx) => {
@@ -251,10 +324,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
             })
             .returning({ id: agentHandoffs.id, agentId: agentHandoffs.agentId });
           // The agent is the issue's delegate from now on; the assignee stays a person.
-          await tx
-            .update(issues)
-            .set({ delegateId: body.agentId, updatedAt: new Date() })
-            .where(and(eq(issues.id, issue.id), eq(issues.workspaceId, workspaceId)));
+          await moveDelegate(tx, request, issue, { to: body.agentId });
           await recordMove(tx, request, 'handoff.created', issue, row!);
           return row!.id;
         })
@@ -292,6 +362,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
           finishedAt: now,
         });
         if (!moved) throw closed();
+        await moveDelegate(tx, request, issue, { release: row.agentId });
         await recordMove(tx, request, 'handoff.cancelled', issue, row);
       });
       await announce(db, request, issue);
@@ -343,7 +414,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
   serve(
     app,
     contracts['handoffs.pickUp'],
-    { preHandler: [requireAuth, requireMembership(db, 'issue:read'), agentWrites] },
+    { preHandler: [requireAuth, requireMembership(db, 'issue:update'), agentWrites] },
     async (request, { params }) => {
       const { workspaceId } = currentMembership(request);
       const row = await ownHandoff(db, request, params.handoffId);
@@ -377,20 +448,30 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
       const row = await ownHandoff(db, request, params.handoffId);
-      if (row.status === 'queued') {
-        throw ApiError.conflict('Pick it up first, with handoff_pick_up', 'not_picked_up');
-      }
+      if (row.status === 'queued') throw notPickedUp();
       if (row.status !== 'picked_up') throw closed();
       const issue = await issueOf(db, workspaceId, row.issueId);
       // Through the ledger when the agent sends a key: a retried note is posted once.
       return withIdempotency(db, request, reply, 201, async () => {
-        const comment = await db.transaction((tx) =>
-          insertComment(tx, auditActor(request), user, {
+        const comment = await db.transaction(async (tx) => {
+          // Read again under a lock: it may have been called off since.
+          const held = await holdPickedUp(tx, workspaceId, row.id);
+          if (held.notes >= HANDOFF_NOTES_MAX) {
+            throw ApiError.conflict(
+              `A hand-off takes at most ${HANDOFF_NOTES_MAX} notes: finish it, or ask a person on the issue`,
+              'too_many_notes',
+            );
+          }
+          await tx
+            .update(agentHandoffs)
+            .set({ notes: sql`${agentHandoffs.notes} + 1`, updatedAt: new Date() })
+            .where(and(eq(agentHandoffs.id, row.id), eq(agentHandoffs.workspaceId, workspaceId)));
+          return insertComment(tx, auditActor(request), user, {
             workspaceId,
             issueId: issue.id,
             body: body.note,
-          }),
-        );
+          });
+        });
         await publishEvent(db, {
           type: 'comment.created',
           workspaceId,
@@ -410,30 +491,30 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
       const row = await ownHandoff(db, request, params.handoffId);
-      if (row.status === 'queued') {
-        throw ApiError.conflict('Pick it up first, with handoff_pick_up', 'not_picked_up');
-      }
+      if (row.status === 'queued') throw notPickedUp();
       if (row.status !== 'picked_up') throw closed();
       const issue = await issueOf(db, workspaceId, row.issueId);
+      // Only ever kept in its one form, without a query or a fragment.
+      const pull = body.pullRequestUrl ? githubPullRequest(body.pullRequestUrl) : null;
       return withIdempotency(db, request, reply, 200, async () => {
         await db.transaction(async (tx) => {
+          // Read again under a lock: it may have been called off since.
+          await holdPickedUp(tx, workspaceId, row.id);
           const moved = await move(tx, workspaceId, row.id, ['picked_up'], {
             status: 'done',
             summary: body.summary,
-            pullRequestUrl: body.pullRequestUrl ?? null,
+            pullRequestUrl: pull?.url ?? null,
             finishedAt: new Date(),
           });
           if (!moved) throw closed();
-          const words = body.pullRequestUrl
-            ? `${body.summary}\n\nPull request: ${body.pullRequestUrl}`
-            : body.summary;
+          const words = pull ? `${body.summary}\n\nPull request: ${pull.url}` : body.summary;
           await insertComment(tx, auditActor(request), user, {
             workspaceId,
             issueId: issue.id,
             body: words,
           });
-          if (body.pullRequestUrl)
-            await linkPullRequest(tx, workspaceId, issue, body.pullRequestUrl);
+          if (pull) await linkPullRequest(tx, workspaceId, issue, pull);
+          await moveDelegate(tx, request, issue, { release: row.agentId });
           await recordMove(tx, request, 'handoff.finished', issue, row);
         });
         await publishEvent(db, {

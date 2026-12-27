@@ -278,7 +278,11 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
           {t('handoff.connect.title')}
         </summary>
         <div className="mt-2">
-          <ConnectAgentPanel workspaceId={workspaceId} token={issued?.secret ?? null} />
+          <ConnectAgentPanel
+            workspaceId={workspaceId}
+            token={issued?.secret ?? null}
+            onForgetToken={() => setIssued(null)}
+          />
         </div>
       </details>
 

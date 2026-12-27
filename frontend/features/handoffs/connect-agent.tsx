@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
 import { connectSnippets, mcpUrl, type SnippetKind } from './connect-snippets.ts';
@@ -44,23 +44,45 @@ function CopyBlock({ label, text }: { label: string; text: string }) {
 }
 
 /**
+ * Whoever holds a token just shown is told to forget it when the panel
+ * goes, so it is not kept in memory for longer than it is on screen. Only
+ * a token there at that moment counts: the panel's first mount, before
+ * any token, forgets nothing.
+ */
+function useForgetOnUnmount(token: string | null, onForget: (() => void) | undefined) {
+  const held = useRef({ token, onForget });
+  held.current = { token, onForget };
+  useEffect(
+    () => () => {
+      if (held.current.token) held.current.onForget?.();
+    },
+    [],
+  );
+}
+
+/**
  * Connect your coding agent: this workspace's MCP address, configuration
  * to paste in a few common shapes, and a prompt that sets the agent to
  * work through what was handed to it. With a token just made, it is filled
- * in; otherwise a placeholder stands where the person pastes their own.
+ * in, with a warning to keep it out of shared files and shell history;
+ * otherwise a placeholder stands where the person pastes their own.
  */
 export function ConnectAgentPanel({
   workspaceId,
   token = null,
+  onForgetToken,
 }: {
   workspaceId: string;
   /** A secret just issued, shown this once; null for the placeholder. */
   token?: string | null;
+  /** Called when the panel goes while showing a token, to clear it where it is held. */
+  onForgetToken?: () => void;
 }) {
   const { t } = useT();
   // The address is this site's own, read once mounted so the server render matches.
   const [origin, setOrigin] = useState('');
   useEffect(() => setOrigin(window.location.origin), []);
+  useForgetOnUnmount(token, onForgetToken);
   const url = mcpUrl(origin, workspaceId);
 
   return (
@@ -68,7 +90,12 @@ export function ConnectAgentPanel({
       <p className="text-pretty text-muted">{t('handoff.connect.lead')}</p>
       <CopyBlock label={t('handoff.connect.address')} text={url} />
       {token ? (
-        <p className="text-pretty text-xs text-amber-300">{t('handoff.connect.tokenOnce')}</p>
+        <div className="space-y-1">
+          <p className="text-pretty text-xs text-amber-300">{t('handoff.connect.tokenOnce')}</p>
+          <p role="note" className="text-pretty text-xs text-amber-300">
+            {t('handoff.connect.tokenWarning')}
+          </p>
+        </div>
       ) : (
         <p className="text-pretty text-xs text-muted">{t('handoff.connect.tokenWhere')}</p>
       )}

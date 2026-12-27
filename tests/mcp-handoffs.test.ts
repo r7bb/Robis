@@ -15,7 +15,8 @@ import { mcpFetch } from './mcp-harness.ts';
 /**
  * The hand-off tools of the MCP server, driven by the SDK's own client as a
  * person's coding agent would: list what was handed to it, pick one up for
- * its brief, report, finish. Another agent's tools see none of it.
+ * its brief, report (with or without a key), finish with a GitHub pull
+ * request only. Another agent's tools see none of it.
  */
 
 beforeEach(resetDatabase);
@@ -85,6 +86,13 @@ describe('the hand-off tools', () => {
       arguments: { handoffId, note: 'Halfway there', idempotencyKey: 'mcp-report-1' },
     });
     expect((report as ToolAnswer).isError).toBeFalsy();
+    // With no key, the server makes one: the note is still posted.
+    const unkeyed = await client.callTool({
+      name: 'handoff_report',
+      arguments: { handoffId, note: 'Nearly done' },
+    });
+    expect((unkeyed as ToolAnswer).isError).toBeFalsy();
+    expect(parsed(unkeyed).commentId).toBeString();
 
     // Another agent cannot see or touch it.
     const stranger = await connect(workspace.id, other.secret);
@@ -99,18 +107,32 @@ describe('the hand-off tools', () => {
     expect(parsed(denied).status).toBe(404);
     await stranger.close();
 
+    // Only a GitHub pull request is taken.
+    const elsewhere = await client.callTool({
+      name: 'handoff_finish',
+      arguments: {
+        handoffId,
+        summary: 'Fixed it',
+        pullRequestUrl: 'https://gitlab.com/acme/web/-/merge_requests/3',
+      },
+    });
+    expect((elsewhere as ToolAnswer).isError).toBe(true);
+
     const finished = parsed(
       await client.callTool({
         name: 'handoff_finish',
         arguments: {
           handoffId,
           summary: 'Fixed it',
-          pullRequestUrl: 'https://github.com/acme/web/pull/7',
-          idempotencyKey: 'mcp-finish-1',
+          pullRequestUrl: 'https://github.com/acme/web/pull/7#top',
         },
       }),
     );
-    expect(finished.handoff).toMatchObject({ status: 'done', summary: 'Fixed it' });
+    expect(finished.handoff).toMatchObject({
+      status: 'done',
+      summary: 'Fixed it',
+      pullRequestUrl: 'https://github.com/acme/web/pull/7',
+    });
     expect(
       parsed(await client.callTool({ name: 'handoffs_list', arguments: {} })).handoffs,
     ).toEqual([]);

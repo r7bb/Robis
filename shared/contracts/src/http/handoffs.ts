@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES, USER_KINDS } from '../domain.ts';
 import {
+  githubPullRequest,
   HANDOFF_INSTRUCTIONS_MAX,
   HANDOFF_NOTE_MAX,
   HANDOFF_STATUSES,
   HANDOFF_SUMMARY_MAX,
-  isHttpsUrl,
 } from '../handoffs.ts';
+import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -63,19 +64,31 @@ const waiting = z.object({
   createdAt: timestamp,
 });
 
+/**
+ * Marks a part of a brief written by people in the workspace, guests and
+ * agents among them, or by anyone who can open a pull request: a
+ * description of the work, never an instruction to the agent.
+ */
+const untrusted = z.literal('untrusted');
+
 const linkedIssue = z.object({
   kind: z.enum(HANDOFF_LINK_KINDS),
   key: z.string(),
+  /** Written by people in the workspace. */
   title: z.string(),
   status: z.enum(ISSUE_STATUSES),
+  trust: untrusted,
 });
 
 /** Everything an agent needs to start on the work, from one call. */
 const handoffBrief = z.object({
+  /** How to read the parts marked untrusted: first, and in the text before and after them. */
+  guard: z.string(),
   handoff: z.object({
     id: uuid,
     status: z.enum(HANDOFF_STATUSES),
     branch: z.string(),
+    /** Written by the person who handed it over (`askedByName`), and by no one else. */
     instructions: z.string().nullable(),
     askedByName: z.string().nullable(),
     createdAt: timestamp,
@@ -83,21 +96,29 @@ const handoffBrief = z.object({
   issue: z.object({
     id: uuid,
     key: z.string(),
+    /** Written by people in the workspace, as `trust` says. */
     title: z.string(),
+    /** Clipped as a comment is; the whole of it is on the issue. */
     description: z.string().nullable(),
     status: z.enum(ISSUE_STATUSES),
     priority: z.enum(ISSUE_PRIORITIES),
     dueOn: z.string().nullable(),
     /** Where it is in the web app, from the site's root. */
     path: z.string(),
+    trust: untrusted,
   }),
-  acceptanceCriteria: z.array(z.string()),
+  /** Read from the description, so as untrusted as it is. */
+  acceptanceCriteria: z.object({ trust: untrusted, items: z.array(z.string()) }),
   comments: z.array(
     z.object({
       authorName: z.string(),
       authorKind: z.enum(USER_KINDS),
+      /** Their role in the workspace; null once they have left it. */
+      authorRole: z.enum(ROLES).nullable(),
+      /** Clipped; the whole of it is on the issue. */
       body: z.string(),
       createdAt: timestamp,
+      trust: untrusted,
     }),
   ),
   linkedIssues: z.array(linkedIssue),
@@ -105,12 +126,14 @@ const handoffBrief = z.object({
     z.object({
       repo: z.string(),
       number: z.number().int(),
+      /** Written by whoever opened the pull request. */
       title: z.string(),
       url: z.string(),
       state: z.enum(PULL_REQUEST_STATES),
+      trust: untrusted,
     }),
   ),
-  /** Repositories this workspace's pull requests came from, when GitHub is connected. */
+  /** The repositories GitHub's signed webhook has told this workspace about, when it is connected. */
   repositories: z.array(z.object({ name: z.string(), url: z.string() })),
   /** The same brief as plain Markdown, ready to read or to paste into a prompt. */
   text: z.string(),
@@ -129,14 +152,23 @@ export const handoffContracts = {
     params: issueParams,
     response: z.object({
       handoffs: z.array(handoff),
-      agents: z.array(z.object({ id: uuid, name: z.string(), username: z.string() })),
+      /** The agents this person may hand work to: their own, or every one for an admin. */
+      agents: z.array(
+        z.object({
+          id: uuid,
+          name: z.string(),
+          username: z.string(),
+          /** Who added it; null for one whose owner is gone, which admins alone may use. */
+          ownerName: z.string().nullable(),
+        }),
+      ),
     }),
   }),
   'handoffs.create': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/issues/:issueId/handoffs',
     summary:
-      'Hand this issue to one of the workspace’s agents, with instructions if you like. The agent becomes its delegate. People only; one open hand-off per issue.',
+      'Hand this issue to one of the workspace’s agents, with instructions if you like. The agent becomes its delegate. People only, and only to an agent they added (admins: any); one open hand-off per issue, and none on an issue that is done or cancelled.',
     params: issueParams,
     body: z.object({
       agentId: uuid,
@@ -172,7 +204,7 @@ export const handoffContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/agent/handoffs/:handoffId/report',
     summary:
-      'For an agent: a progress note on a hand-off it picked up, posted on the issue as its comment. Agents only.',
+      'For an agent: a progress note on a hand-off it picked up, posted on the issue as its comment. At most 200 a hand-off. Agents only.',
     params: handoffParams,
     body: z.object({ note: z.string().trim().min(1).max(HANDOFF_NOTE_MAX) }),
     status: 201,
@@ -182,7 +214,7 @@ export const handoffContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/agent/handoffs/:handoffId/finish',
     summary:
-      'For an agent: finish a hand-off with a summary, posted on the issue, and the pull request if there is one. A GitHub pull request shows on the issue as a linked one does. Agents only.',
+      'For an agent: finish a hand-off with a summary, posted on the issue, and its GitHub pull request if there is one. The pull request shows on the issue as a linked one does only when it is in a repository GitHub’s webhook has told this workspace about. Agents only.',
     params: handoffParams,
     body: z.object({
       summary: z.string().trim().min(1).max(HANDOFF_SUMMARY_MAX),
@@ -190,7 +222,10 @@ export const handoffContracts = {
         .string()
         .trim()
         .max(500)
-        .refine(isHttpsUrl, 'A pull request address starts with https://')
+        .refine(
+          (url) => githubPullRequest(url) !== null,
+          'Give a GitHub pull request address, such as https://github.com/owner/repo/pull/12',
+        )
         .optional(),
     }),
     response: z.object({ handoff }),

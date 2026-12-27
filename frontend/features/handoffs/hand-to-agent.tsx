@@ -70,9 +70,22 @@ function AddAgent({
   );
 }
 
+type Translate = ReturnType<typeof useT>['t'];
+
+/** An agent in the picker: its name, handle and who added it (or that it is for admins alone). */
+function agentLabel(
+  t: Translate,
+  agent: { name: string; username: string; ownerName: string | null },
+): string {
+  const named = { name: agent.name, username: agent.username };
+  return agent.ownerName
+    ? t('handoff.agentOwned', { ...named, owner: agent.ownerName })
+    : t('handoff.agentNoOwner', named);
+}
+
 /**
- * The dialog: choose one of the workspace's agents (or, for an admin, add
- * one), add instructions if you like, and hand the issue over. Below it,
+ * The dialog: choose one of the agents you may hand work to (or, for an
+ * admin, add one), add instructions if you like, and hand the issue over. Below it,
  * how to connect your own coding agent, which then picks the work up.
  */
 function HandoffDialog({
@@ -140,7 +153,7 @@ function HandoffDialog({
             >
               {agents.map((agent) => (
                 <option key={agent.id} value={agent.id}>
-                  {agent.name} (@{agent.username})
+                  {agentLabel(t, agent)}
                 </option>
               ))}
             </select>
@@ -192,7 +205,11 @@ function HandoffDialog({
           {t('handoff.connect.title')}
         </summary>
         <div className="mt-2">
-          <ConnectAgentPanel workspaceId={workspaceId} token={secret} />
+          <ConnectAgentPanel
+            workspaceId={workspaceId}
+            token={secret}
+            onForgetToken={() => setSecret(null)}
+          />
         </div>
       </details>
     </ToolDialog>

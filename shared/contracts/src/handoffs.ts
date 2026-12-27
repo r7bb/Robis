@@ -101,25 +101,56 @@ function listUnderHeading(lines: string[]): string[] {
   return found;
 }
 
-const GITHUB_PULL =
-  /^https:\/\/github\.com\/([A-Za-z0-9_.-]{1,100})\/([A-Za-z0-9_.-]{1,100})\/pull\/(\d{1,9})\/?(?:[?#].*)?$/;
+/** A GitHub account or organisation: letters, digits and single dashes, at most 39. */
+const GITHUB_OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+/** A repository's name, as GitHub allows it, but never `.` or `..`. */
+const GITHUB_REPO = /^(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;
+/** The pull request's own path, or one of its tabs, with or without a closing slash. */
+const PULL_PATH = /^\/([^/]+)\/([^/]+)\/pull\/([1-9]\d{0,8})(?:\/(?:files|commits|checks))?\/?$/;
+
+export type GithubPullRequest = {
+  /** `owner/name`. */
+  repo: string;
+  number: number;
+  /** The address made again from those: `https://github.com/{owner}/{repo}/pull/{n}`. */
+  url: string;
+};
 
 /**
- * A GitHub pull request's address read into its repository and number, so
- * a finished hand-off's pull request shows on the issue as one GitHub's
- * webhook linked would. Null for anything else.
+ * A GitHub pull request's address read into its repository and number,
+ * and written again in one form, `https://github.com/{owner}/{repo}/pull/{n}`,
+ * without a query, a fragment, a port or anyone's name and password: what
+ * is shown and linked is only ever that. Null for anything else, so an
+ * agent can name only a GitHub pull request.
  */
-export function githubPullRequest(url: string): { repo: string; number: number } | null {
-  const match = GITHUB_PULL.exec(url.trim());
+export function githubPullRequest(address: string): GithubPullRequest | null {
+  let url: URL;
+  try {
+    url = new URL(address.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.hostname !== 'github.com') return null;
+  if (url.port !== '' || url.username !== '' || url.password !== '') return null;
+  const match = PULL_PATH.exec(url.pathname);
   if (!match) return null;
-  return { repo: `${match[1]}/${match[2]}`, number: Number(match[3]) };
+  const [, owner, name, number] = match;
+  if (!GITHUB_OWNER.test(owner!) || !GITHUB_REPO.test(name!)) return null;
+  const repo = `${owner}/${name}`;
+  return { repo, number: Number(number), url: `https://github.com/${repo}/pull/${number}` };
 }
 
-/** Whether a pull request address is one people may safely click: https only. */
-export function isHttpsUrl(url: string): boolean {
-  try {
-    return new URL(url).protocol === 'https:';
-  } catch {
-    return false;
-  }
+/** Progress notes one hand-off takes; past this the agent is told to finish or ask. */
+export const HANDOFF_NOTES_MAX = 200;
+
+/**
+ * Whether a person may hand work to an agent: the person who added it, or
+ * any of the workspace's admins. An agent whose owner is gone (or a
+ * workflow's own, which has none) is for admins alone.
+ */
+export function mayHandTo(
+  agent: { createdBy: string | null },
+  person: { id: string; isAdmin: boolean },
+): boolean {
+  return person.isAdmin || (agent.createdBy !== null && agent.createdBy === person.id);
 }

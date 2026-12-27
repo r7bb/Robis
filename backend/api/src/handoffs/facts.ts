@@ -2,7 +2,6 @@ import {
   agentHandoffs,
   comments,
   type Executor,
-  githubLinks,
   issueBlocks,
   issuePullRequests,
   issueRelations,
@@ -12,9 +11,15 @@ import {
   workflows,
   workspaceMembers,
 } from '@robis/database';
-import type { HANDOFF_LINK_KINDS, HandoffStatus, IssueStatus } from '@robis/shared';
-import { and, asc, desc, eq, inArray, isNotNull, max, notInArray, or, type SQL } from 'drizzle-orm';
+import {
+  type HANDOFF_LINK_KINDS,
+  type HandoffStatus,
+  type IssueStatus,
+  mayHandTo,
+} from '@robis/shared';
+import { and, asc, desc, eq, inArray, isNotNull, notInArray, or, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { connectedRepositories } from '../github/connected-repos.ts';
 import { BRIEF_COMMENTS_MAX, type BriefFacts } from './brief.ts';
 
 /**
@@ -30,6 +35,7 @@ const REPOSITORIES_MAX = 5;
 
 const asker = alias(users, 'asker');
 const agent = alias(users, 'agent');
+const owner = alias(users, 'owner');
 
 /** One hand-off as people see it, by id, in this workspace; null when it is not here. */
 export async function handoffById(db: Executor, workspaceId: string, handoffId: string) {
@@ -72,26 +78,48 @@ export function wireHandoff({ askedBy: _askedBy, ...row }: HandoffRow) {
 }
 
 /**
- * The agents here an issue may be handed to: agent members, less the ones a
- * workflow runs as, which act only with a token made for each run.
+ * The agents here an issue could be handed to, with who added each: agents
+ * with a member's role, less the ones a workflow runs as, which act only
+ * with a token made for each run.
  */
-export async function eligibleAgents(db: Executor, workspaceId: string) {
+export async function workspaceAgents(db: Executor, workspaceId: string) {
   const workflowAgents = db
     .select({ id: workflows.agentId })
     .from(workflows)
     .where(and(eq(workflows.workspaceId, workspaceId), isNotNull(workflows.agentId)));
   return db
-    .select({ id: users.id, name: users.name, username: users.username })
+    .select({
+      id: agent.id,
+      name: agent.name,
+      username: agent.username,
+      createdBy: agent.createdBy,
+      ownerName: owner.name,
+    })
     .from(workspaceMembers)
-    .innerJoin(users, eq(users.id, workspaceMembers.userId))
+    .innerJoin(agent, eq(agent.id, workspaceMembers.userId))
+    .leftJoin(owner, eq(owner.id, agent.createdBy))
     .where(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
-        eq(users.kind, 'agent'),
-        notInArray(users.id, workflowAgents),
+        eq(agent.kind, 'agent'),
+        // A guest agent may not change issues, so could never pick one up.
+        eq(workspaceMembers.role, 'MEMBER'),
+        notInArray(agent.id, workflowAgents),
       ),
     )
-    .orderBy(asc(users.name));
+    .orderBy(asc(agent.name));
+}
+
+/** The agents this person may hand work to: the ones they added, or all of them for an admin. */
+export async function eligibleAgents(
+  db: Executor,
+  workspaceId: string,
+  person: { id: string; isAdmin: boolean },
+) {
+  const agents = await workspaceAgents(db, workspaceId);
+  return agents
+    .filter((one) => mayHandTo(one, person))
+    .map(({ createdBy: _createdBy, ...one }) => one);
 }
 
 /** An issue in this workspace with its key; null when it is not here. */
@@ -193,23 +221,6 @@ async function linkedIssues(
   );
 }
 
-/** The repositories this workspace's pull requests came from, when it is connected to GitHub. */
-async function repositories(db: Executor, workspaceId: string): Promise<string[]> {
-  const [link] = await db
-    .select({ workspaceId: githubLinks.workspaceId })
-    .from(githubLinks)
-    .where(eq(githubLinks.workspaceId, workspaceId));
-  if (!link) return [];
-  const rows = await db
-    .select({ repo: issuePullRequests.repo, latest: max(issuePullRequests.updatedAt) })
-    .from(issuePullRequests)
-    .where(eq(issuePullRequests.workspaceId, workspaceId))
-    .groupBy(issuePullRequests.repo)
-    .orderBy(desc(max(issuePullRequests.updatedAt)))
-    .limit(REPOSITORIES_MAX);
-  return rows.map((row) => row.repo);
-}
-
 /** Everything a brief is built from, for a hand-off already known to be the agent's. */
 export async function briefFacts(
   db: Executor,
@@ -231,11 +242,19 @@ export async function briefFacts(
       .select({
         authorName: users.name,
         authorKind: users.kind,
+        authorRole: workspaceMembers.role,
         body: comments.body,
         createdAt: comments.createdAt,
       })
       .from(comments)
       .innerJoin(users, eq(users.id, comments.authorId))
+      .leftJoin(
+        workspaceMembers,
+        and(
+          eq(workspaceMembers.workspaceId, comments.workspaceId),
+          eq(workspaceMembers.userId, comments.authorId),
+        ),
+      )
       .where(and(eq(comments.workspaceId, workspaceId), eq(comments.issueId, issue.id)))
       .orderBy(desc(comments.createdAt))
       .limit(BRIEF_COMMENTS_MAX),
@@ -256,7 +275,7 @@ export async function briefFacts(
         ),
       )
       .orderBy(desc(issuePullRequests.updatedAt)),
-    repositories(db, workspaceId),
+    connectedRepositories(db, workspaceId, REPOSITORIES_MAX),
   ]);
   const { id, branch, status, instructions, askedByName, createdAt } = handoff;
   return {
