@@ -101,6 +101,18 @@ along the bar (Status: Done), each taken off with a tap. Right-click a card
 for its menu: open it, take it, copy its link, move it or give it another
 priority, with Undo for either.
 
+Press C on any page for quick capture and type the whole issue on one
+line: `Fix login fri @ana +Web #bug !high` is filed as "Fix login", due
+Friday, for Ana, on the Web board, labelled bug, at high priority. Days
+read in words (today, tomorrow, fri, next week, in 3 days, dec 30, 30/12,
+and in Spanish for those who read Robis in Spanish), and only at the end of
+the line, so "Release 2.0 friday notes" keeps its Friday. Each piece shows
+as a chip under the field as you type; tap its × and those words stay in
+the title. A name two people share asks which one, a name or label not
+found stays as words (no label is made), and a backslash keeps a sign as
+typed (`\#3`). The server checks the board, person and labels again as the
+issue is filed.
+
 ![The issue board](../frontend/public/shots/board.webp)
 
 <br>

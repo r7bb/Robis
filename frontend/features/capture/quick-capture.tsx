@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
-import { priorityLabel } from '../../components/ui/badges.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -15,13 +14,23 @@ import { may } from '../../lib/permissions.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { useModalDialog } from '../../lib/use-modal-dialog.ts';
 import {
-  CAPTURE_TITLE_MAX,
+  CAPTURE_LINE_MAX,
   type CaptureStart,
   isCaptureKey,
   onCaptureAsked,
-  readCapture,
   startingBoard,
 } from './capture.ts';
+import { CaptureHint, CapturePieces, captureSummary } from './capture-pieces.tsx';
+import {
+  type CaptureDecisions,
+  type CapturePiece,
+  type CaptureRead,
+  keepAsText,
+  NO_DECISIONS,
+  pickFor,
+  readCapture,
+} from './quick-add.ts';
+import { useCaptureContext } from './use-capture-context.ts';
 
 /** The board's own new issue field: where it is drawn, C is the board's. By what it is, in any language. */
 const BOARD_COMPOSE = 'input[data-new-issue]';
@@ -49,6 +58,19 @@ function remember(workspaceId: string, projectId: string) {
   }
 }
 
+/** What is filed: the title, each piece read from it, and the description carried in. */
+function issueFiled(read: CaptureRead, carried: CaptureStart | null) {
+  const { title, priority, assigneeId, dueOn, labelIds } = read;
+  return {
+    title,
+    ...(priority ? { priority } : {}),
+    ...(assigneeId ? { assigneeId } : {}),
+    ...(dueOn ? { dueOn } : {}),
+    ...(labelIds.length ? { labelIds } : {}),
+    ...(carried ? { description: carried.description } : {}),
+  };
+}
+
 const FIELD =
   'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
@@ -66,9 +88,10 @@ function CaptureSheet({
   onAdded: (added: Added) => void;
   onClose: () => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { leave, dialogProps } = useModalDialog(onClose);
   const titleId = useId();
+  const summaryId = useId();
   const field = useRef<HTMLInputElement>(null);
   const projects = useQuery({
     queryKey: ['projects', workspaceId],
@@ -78,8 +101,14 @@ function CaptureSheet({
   const [picked, setPicked] = useState<string | null>(null);
   // Read once, when the sheet opens: only a filed issue changes it.
   const [lastUsed] = useState(() => remembered(workspaceId));
-  const board = picked ?? startingBoard(boards, asked, lastUsed);
   const [title, setTitle] = useState(start?.title ?? '');
+  // Pieces put back into the title as words, and the one meant where a name matched several.
+  const [decisions, setDecisions] = useState<CaptureDecisions>(NO_DECISIONS);
+  const context = useCaptureContext(workspaceId, boards, locale);
+  const read = readCapture(title, context, decisions);
+  // A board typed as +Web wins over the one picked below; it is one of `boards`, so open and visible.
+  const board = read.projectId ?? picked ?? startingBoard(boards, asked, lastUsed);
+  const boardName = boards.find((b) => b.id === board)?.name ?? null;
   // Filed with the first issue only: an issue added after it starts from nothing.
   const [carried, setCarried] = useState(start);
   const [more, setMore] = useState(false);
@@ -90,30 +119,23 @@ function CaptureSheet({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const { title: text, priority } = readCapture(title);
+    const text = read.title;
     if (!text || !board || busy || done.current) return;
     setBusy(true);
     setError(null);
     try {
       const engine = getSyncEngine();
       // Through the offline queue: saved on the device now, sent when the network allows.
-      const issue = await engine.createIssue(workspaceId, board, {
-        title: text,
-        ...(priority ? { priority } : {}),
-        ...(carried ? { description: carried.description } : {}),
-      });
+      const issue = await engine.createIssue(workspaceId, board, issueFiled(read, carried));
       setCarried(null);
       remember(workspaceId, board);
       announceFiled(board);
       // Kept on the device if the network is not there: the board's own retry sends it.
       engine.flush().catch(() => undefined);
-      onAdded({
-        id: issue.id,
-        title: text,
-        board: boards.find((b) => b.id === board)?.name ?? 'the board',
-      });
+      onAdded({ id: issue.id, title: text, board: boardName ?? 'the board' });
       if (more) {
         setTitle('');
+        setDecisions(NO_DECISIONS);
         field.current?.focus();
       } else {
         done.current = true;
@@ -149,13 +171,25 @@ function CaptureSheet({
           ref={field}
           autoFocus
           aria-label={t('capture.titleLabel')}
+          aria-describedby={summaryId}
           placeholder={t('capture.placeholder')}
-          maxLength={CAPTURE_TITLE_MAX}
+          maxLength={CAPTURE_LINE_MAX}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           className={`${FIELD} text-base sm:text-sm`}
         />
-        <PriorityRead typed={title} />
+        <CaptureHint />
+        <CapturePieces
+          read={read}
+          now={context.now}
+          onKeepText={(piece) => setDecisions((now) => keepAsText(now, piece))}
+          onPick={(piece, id) => setDecisions((now) => pickFor(now, piece, id))}
+        />
+        <p id={summaryId} aria-live="polite" className="sr-only">
+          {boardName && read.pieces.length > 0
+            ? captureSummary(read, boardName, t, locale, context.now)
+            : ''}
+        </p>
         {carried ? (
           <p className="text-xs text-muted">{t('capture.linkBack', { from: carried.from })}</p>
         ) : null}
@@ -167,7 +201,12 @@ function CaptureSheet({
             <select
               className={`${FIELD} mt-1 text-base sm:text-sm`}
               value={board ?? ''}
-              onChange={(event) => setPicked(event.target.value)}
+              onChange={(event) => {
+                setPicked(event.target.value);
+                // Picked here, the board typed in the title goes back to being words.
+                const typed = read.pieces.find((p: CapturePiece) => p.kind === 'board');
+                if (typed) setDecisions((now) => keepAsText(now, typed));
+              }}
             >
               {boards.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -197,7 +236,7 @@ function CaptureSheet({
             </button>
             <button
               type="submit"
-              disabled={busy || !board || !readCapture(title).title}
+              disabled={busy || !board || !read.title}
               className="min-h-9 rounded-md bg-accent px-4 text-sm font-medium text-accent-contrast hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50"
             >
               {busy ? t('capture.adding') : t('capture.add')}
@@ -211,22 +250,6 @@ function CaptureSheet({
         ) : null}
       </form>
     </dialog>
-  );
-}
-
-/** The priority read from the title as typed, said back so it is plain before filing. */
-function PriorityRead({ typed }: { typed: string }) {
-  const { t, locale } = useT();
-  const { priority } = readCapture(typed);
-  return (
-    <p aria-live="polite" className="min-h-4 text-xs text-faint">
-      {priority ? (
-        <>
-          {t('capture.priority')}{' '}
-          <span className="font-medium text-content">{priorityLabel(priority, locale)}</span>
-        </>
-      ) : null}
-    </p>
   );
 }
 

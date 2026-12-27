@@ -3,12 +3,12 @@
  * The rules here are kept apart from the sheet so they can be tested alone.
  */
 
-import type { IssuePriority } from '@robis/shared';
-
 type Board = { id: string; archived: boolean };
 
 /** The longest title the API takes. */
 export const CAPTURE_TITLE_MAX = 200;
+/** The longest line the field takes: a full title, and room for its @, +, # and ! pieces. */
+export const CAPTURE_LINE_MAX = 400;
 
 /** What asks for the sheet: the palette, the top bar's New button, or the C key. */
 const ASKED = 'robis:capture';
@@ -88,31 +88,4 @@ export function isCaptureKey(event: KeyLike): boolean {
 /** A title fit to file: trimmed, and cut to what the API takes; empty means nothing to file. */
 export function captureTitle(typed: string): string {
   return typed.trim().slice(0, CAPTURE_TITLE_MAX);
-}
-
-/** The words that set a priority, each after a `!`, as typed in a title. */
-const PRIORITY_WORDS: Record<string, IssuePriority> = {
-  urgent: 'URGENT',
-  high: 'HIGH',
-  medium: 'MEDIUM',
-  med: 'MEDIUM',
-  low: 'LOW',
-};
-
-/** `!high` as a word of its own: not inside another word, not part of `hi!high`. */
-const PRIORITY_TOKEN = /(^|\s)!(urgent|high|medium|med|low)(?=\s|$)/gi;
-
-/**
- * What was typed in the sheet, read: the title, and a priority given as
- * `!urgent`, `!high`, `!medium` (or `!med`) or `!low` anywhere in it, taken
- * out of the title. The last one typed wins. Without one, null: the board's
- * default.
- */
-export function readCapture(typed: string): { title: string; priority: IssuePriority | null } {
-  let priority: IssuePriority | null = null;
-  const rest = typed.replace(PRIORITY_TOKEN, (_match, before: string, word: string) => {
-    priority = PRIORITY_WORDS[word.toLowerCase()] ?? priority;
-    return before;
-  });
-  return { title: captureTitle(rest.replace(/\s+/g, ' ')), priority };
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ISSUE_STATUSES, LABEL_COLOURS } from '../domain.ts';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
-import { uuid } from '../schemas.ts';
+import { ISSUE_LABELS_MAX, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -10,9 +10,6 @@ import { contract, timestamp } from './contract.ts';
  * palette. Ids in paths stay plain strings: one that is not a label here,
  * however malformed, is the same 404 as one that is gone.
  */
-
-/** The most labels one issue carries. */
-export const ISSUE_LABELS_MAX = 20;
 
 const label = z.object({
   id: uuid,

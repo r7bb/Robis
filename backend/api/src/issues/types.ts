@@ -195,17 +195,19 @@ export async function typeOnFiling(
   };
 }
 
-/** The type's template's labels on a new issue, recorded as any labels set. */
+/** Labels on a new issue (its type's template's, and any asked for), recorded as any labels set. */
 export async function labelFromType(
   tx: Tx,
   actor: AuditActor,
   at: { workspaceId: string; issueId: string },
   labelIds: readonly string[],
+  asked: readonly string[] = [],
 ) {
-  if (labelIds.length === 0) return;
+  const wanted = [...new Set([...labelIds, ...asked])];
+  if (wanted.length === 0) return;
   await replaceLabels(tx, actor, {
     workspaceId: at.workspaceId,
     issueId: at.issueId,
-    wanted: [...new Set(labelIds)].slice(0, ISSUE_LABELS_MAX),
+    wanted: wanted.slice(0, ISSUE_LABELS_MAX),
   });
 }

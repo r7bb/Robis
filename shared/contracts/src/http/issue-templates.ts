@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { ISSUE_PRIORITIES } from '../domain.ts';
-import { uuid } from '../schemas.ts';
+import { ISSUE_LABELS_MAX, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
-import { ISSUE_LABELS_MAX } from './labels.ts';
 
 /**
  * Issue templates: a starting point for a kind of issue (a title to finish,

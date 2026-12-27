@@ -10,6 +10,7 @@ import {
 import {
   type CheckinAnswerInput,
   carriesBlob,
+  type IssueCreateInput,
   MutationQueue,
   type QueuedMutation,
 } from './queue.ts';
@@ -123,15 +124,7 @@ export interface SyncTransport {
   createIssue(
     workspaceId: string,
     projectId: string,
-    body: {
-      id: string;
-      title: string;
-      description?: string;
-      status?: IssueStatus;
-      priority?: IssuePriority;
-      position?: string;
-      typeId?: string;
-    },
+    body: IssueCreateInput & { id: string },
     idempotencyKey: string,
     queuedForMs?: number,
   ): Promise<{ issue: IssueAnswer }>;
@@ -237,20 +230,41 @@ function isPermanent(error: unknown): boolean {
 
 /** What a refusal names as gone, and the part of an edit that named it. */
 const GONE_PARTS = { bad_state: 'stateId', bad_type: 'typeId' } as const;
+/** How many parts one send may shed before it is refused as it stands: type, labels, assignee. */
+const GONE_RETRIES_MAX = 3;
+
+/**
+ * What a new issue may lose and still be filed: a type, label or person
+ * gone (or no longer theirs to use) while it waited. The words matter more.
+ */
+const CREATE_GONE_PARTS: Record<string, Exclude<keyof IssueCreateInput, 'title'>> = {
+  bad_type: 'typeId',
+  bad_label: 'labelIds',
+  bad_assignee: 'assigneeId',
+  assignee_not_person: 'assigneeId',
+};
+
+/** A queued new issue less the part the server refused; null when it has none of it. */
+function createWithoutGone(
+  mutation: Extract<QueuedMutation, { kind: 'issue.create' }>,
+  code: string,
+): QueuedMutation | null {
+  const part = Object.hasOwn(CREATE_GONE_PARTS, code) ? CREATE_GONE_PARTS[code] : undefined;
+  if (!part || mutation.input[part] === undefined) return null;
+  const rest = Object.fromEntries(Object.entries(mutation.input).filter(([name]) => name !== part));
+  return { ...mutation, input: { ...rest, title: mutation.input.title } };
+}
 
 /**
  * The same issue edit less its board status or its type, when that was
- * what the server refused (deleted, archived, or not the board's since).
+ * what the server refused (deleted, archived, or not the board's since);
+ * a new issue less a type, labels or assignee it can no longer have.
  */
 export function withoutGoneState(mutation: QueuedMutation, error: unknown): QueuedMutation | null {
-  if (!(error instanceof SyncError) || !error.code || !Object.hasOwn(GONE_PARTS, error.code)) {
-    return null;
-  }
+  if (!(error instanceof SyncError) || !error.code) return null;
+  if (mutation.kind === 'issue.create') return createWithoutGone(mutation, error.code);
+  if (!Object.hasOwn(GONE_PARTS, error.code)) return null;
   const part = GONE_PARTS[error.code as keyof typeof GONE_PARTS];
-  if (mutation.kind === 'issue.create' && part === 'typeId' && mutation.input.typeId) {
-    const { typeId: _gone, ...rest } = mutation.input;
-    return { ...mutation, input: rest };
-  }
   if (mutation.kind !== 'issue.update' || !mutation.input[part]) return null;
   const { [part]: _gone, ...rest } = mutation.input;
   return { ...mutation, input: rest };
@@ -539,17 +553,7 @@ export class SyncEngine {
   async createIssue(
     workspaceId: string,
     projectId: string,
-    input: {
-      title: string;
-      description?: string;
-      status?: IssueStatus;
-      priority?: IssuePriority;
-      /** Its place on the board, when added in a gap between two cards. */
-      position?: string;
-      triage?: boolean;
-      /** Its type, one the board takes. */
-      typeId?: string;
-    },
+    input: IssueCreateInput,
   ): Promise<LocalIssue> {
     const id = this.newId();
 
@@ -562,8 +566,10 @@ export class SyncEngine {
       title: input.title,
       status: input.status ?? 'TODO',
       priority: input.priority ?? 'NONE',
-      assigneeId: null,
+      assigneeId: input.assigneeId ?? null,
       assigneeName: null,
+      ...(input.dueOn ? { dueOn: input.dueOn } : {}),
+      ...(input.labelIds?.length ? { labelIds: input.labelIds } : {}),
       projectId,
       // Added in a gap, it sits there at once; otherwise it has no key until it syncs.
       position: input.position ?? null,
@@ -749,15 +755,20 @@ export class SyncEngine {
    * Send it; if the only thing refused is a board status deleted meanwhile,
    * send the rest of the same edit without it, so a title or move made
    * offline alongside is not lost with it. The issue then sits in its
-   * category's own status.
+   * category's own status. A new issue may shed a type, labels and an
+   * assignee so, one refusal at a time.
    */
   private async applyKeepingTheRest(mutation: QueuedMutation): Promise<void> {
-    try {
-      await this.apply(mutation);
-    } catch (error) {
-      const rest = withoutGoneState(mutation, error);
-      if (!rest) throw error;
-      await this.apply(rest);
+    let sending = mutation;
+    for (let tries = 0; ; tries++) {
+      try {
+        await this.apply(sending);
+        return;
+      } catch (error) {
+        const rest = tries < GONE_RETRIES_MAX ? withoutGoneState(sending, error) : null;
+        if (!rest) throw error;
+        sending = rest;
+      }
     }
   }
 

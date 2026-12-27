@@ -342,7 +342,14 @@ export async function fileIssue(
       askedAt: filed.approvalAskedAt,
     });
   }
-  await labelFromType(tx, actor, { workspaceId, issueId: created!.id }, typed.labelIds);
+  // Its type's template's labels, and those asked for as it is filed (quick capture's #label).
+  await labelFromType(
+    tx,
+    actor,
+    { workspaceId, issueId: created!.id },
+    typed.labelIds,
+    asked.labelIds,
+  );
   await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id, bumped.triageEnabled);
   await queueArrival(tx, { issueId: created!.id, projectId, actorId: user.id, waits, quiet });
   await queueAssignment(tx, actor, created!.id, created!.assigneeId);

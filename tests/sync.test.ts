@@ -1383,3 +1383,48 @@ describe('a board status deleted while an edit waited', () => {
     expect(withoutGoneState(plain as never, new SyncError('gone', 400, 'bad_state'))).toBeNull();
   });
 });
+
+describe('a new issue filed with quick capture’s pieces', () => {
+  const ANA = '00000000-0000-4000-8000-00000000a0a0';
+  const BUG = '00000000-0000-4000-8000-00000000b0b0';
+  const waiting = {
+    kind: 'issue.create' as const,
+    id: 'i1',
+    workspaceId: 'w1',
+    projectId: 'p1',
+    input: { title: 'Fix login', assigneeId: ANA, dueOn: '2026-12-25', labelIds: [BUG] },
+    queuedAt: 0,
+    attempts: 0,
+  };
+
+  test('shows on the device at once with its assignee, due day and labels', async () => {
+    const created = await engine.createIssue(WORKSPACE, PROJECT, waiting.input);
+    expect(created).toMatchObject({ assigneeId: ANA, dueOn: '2026-12-25', labelIds: [BUG] });
+  });
+
+  test('a label gone meanwhile is dropped, and the issue is still filed', () => {
+    const rest = withoutGoneState(waiting, new SyncError('gone', 400, 'bad_label'));
+    expect(rest && 'input' in rest ? rest.input : null).toEqual({
+      title: 'Fix login',
+      assigneeId: ANA,
+      dueOn: '2026-12-25',
+    });
+  });
+
+  test('so is an assignee no longer in the workspace', () => {
+    for (const code of ['bad_assignee', 'assignee_not_person']) {
+      const rest = withoutGoneState(waiting, new SyncError('gone', 400, code));
+      expect(rest && 'input' in rest ? rest.input : null).toEqual({
+        title: 'Fix login',
+        dueOn: '2026-12-25',
+        labelIds: [BUG],
+      });
+    }
+  });
+
+  test('any other refusal, or one about a part it does not have, is left as it was', () => {
+    expect(withoutGoneState(waiting, new SyncError('no', 400, 'bad_request'))).toBeNull();
+    const plain = { ...waiting, input: { title: 'Only a title' } };
+    expect(withoutGoneState(plain, new SyncError('gone', 400, 'bad_label'))).toBeNull();
+  });
+});

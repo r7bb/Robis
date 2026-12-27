@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { IssuePriority, IssueStatus } from './domain.ts';
+import { dayOf } from './due-words.ts';
 import { CYCLE_DAYS_MAX } from './http/cycles.ts';
 import { PROJECT_TEMPLATES, type ProjectTemplate, TEMPLATE_DETAILS } from './project-templates.ts';
 import { parseWhen } from './when.ts';
@@ -130,12 +131,6 @@ function asTyped(request: string, piece: string): string {
 
 function statusOf(words: string): IssueStatus | null {
   return STATUS_WORDS.find(([pattern]) => pattern.test(words))?.[1] ?? null;
-}
-
-/** A local calendar day, as a due day is kept: "2026-11-27". */
-function dayOf(when: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`;
 }
 
 /** The words before a time, and the time: the shortest title whose rest reads as one. */

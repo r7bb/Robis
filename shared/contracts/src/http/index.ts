@@ -239,7 +239,7 @@ export {
   BULK_SKIP_REASONS,
   type BulkChange,
 } from './issues-bulk.ts';
-export { ISSUE_LABELS_MAX, LABEL_DESCRIPTION_MAX, LABEL_ISSUES_SHOWN } from './labels.ts';
+export { LABEL_DESCRIPTION_MAX, LABEL_ISSUES_SHOWN } from './labels.ts';
 export { MY_MEETINGS_LIMIT, MY_MEETINGS_MAX_HOURS } from './meetings.ts';
 export { MILESTONE_NAME_MAX, MILESTONES_PER_BOARD } from './milestones.ts';
 export {

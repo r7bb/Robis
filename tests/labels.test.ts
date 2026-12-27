@@ -138,3 +138,81 @@ describe('an issue’s labels', () => {
     expect(listed.issues[0].labelIds).toEqual([]);
   });
 });
+
+describe('labels asked for as an issue is filed (quick capture’s #label)', () => {
+  test('are set on it, listed with it, and audited', async () => {
+    const { owner, workspace, project, base, make } = await setUp();
+    const bug = (await make('Bug')).json().label;
+    const ui = (await make('UI', 'emerald')).json().label;
+    const filed = await request(`${base}/projects/${project.id}/issues`, {
+      method: 'POST',
+      actor: owner,
+      payload: { title: 'Fix login', labelIds: [bug.id, ui.id, bug.id] },
+    });
+    expect(filed.statusCode).toBe(201);
+    const id = filed.json().issue.id;
+
+    const one = (await request(`${base}/issues/${id}`, { actor: owner })).json();
+    expect(one.issue.labelIds.sort()).toEqual([bug.id, ui.id].sort());
+
+    const { ownerDb } = await getHarness();
+    const events = await ownerDb
+      .select({ payload: auditEvents.payload })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          eq(auditEvents.entityId, id),
+          eq(auditEvents.eventType, 'issue.labels_changed'),
+        ),
+      );
+    expect(events).toHaveLength(1);
+  });
+
+  test('another workspace’s label refuses the whole filing, and nothing is filed', async () => {
+    const { owner, project, base } = await setUp();
+    const other = await createActor('Other');
+    const elsewhere = await createWorkspace(other, 'Elsewhere');
+    const theirs = (
+      await request(`/workspaces/${elsewhere.id}/labels`, {
+        method: 'POST',
+        actor: other,
+        payload: { name: 'Theirs', colour: 'amber' },
+      })
+    ).json().label;
+    const filed = await request(`${base}/projects/${project.id}/issues`, {
+      method: 'POST',
+      actor: owner,
+      payload: { title: 'Sneaky', labelIds: [theirs.id] },
+    });
+    expect(filed.statusCode).toBe(400);
+    expect(filed.json().error).toBe('bad_label');
+
+    const listed = (
+      await request(`${base}/projects/${project.id}/issues`, { actor: owner })
+    ).json();
+    expect(listed.issues.map((i: { title: string }) => i.title)).not.toContain('Sneaky');
+  });
+
+  test('a guest’s suggestion is filed without them', async () => {
+    const { owner, workspace, project, base, make } = await setUp();
+    const bug = (await make('Bug')).json().label;
+    await request(`${base}/projects/${project.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageEnabled: true },
+    });
+    const guest = await createActor('Guest');
+    await addMember(owner, workspace.id, guest, 'GUEST');
+    const suggested = await request(`${base}/projects/${project.id}/issues`, {
+      method: 'POST',
+      actor: guest,
+      payload: { title: 'Please fix', labelIds: [bug.id] },
+    });
+    expect(suggested.statusCode).toBe(201);
+    const one = (
+      await request(`${base}/issues/${suggested.json().issue.id}`, { actor: owner })
+    ).json();
+    expect(one.issue.labelIds).toEqual([]);
+  });
+});

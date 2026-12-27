@@ -9,6 +9,23 @@ import { STORE_QUEUE, type StorageAdapter } from './storage.ts';
  * or a five-hour flight all leave the queue intact on disk.
  */
 
+/** What a new issue is filed with, as queued and as sent. */
+export type IssueCreateInput = {
+  title: string;
+  description?: string;
+  status?: IssueStatus;
+  priority?: IssuePriority;
+  /** Where on the board it goes, when added in a gap between cards. */
+  position?: string;
+  triage?: boolean;
+  /** Its type, one the board takes. */
+  typeId?: string;
+  /** Whose it is, the day it is due and its labels, as quick capture reads them from the title. */
+  assigneeId?: string;
+  dueOn?: string;
+  labelIds?: string[];
+};
+
 export type QueuedMutation =
   | {
       kind: 'issue.create';
@@ -16,17 +33,7 @@ export type QueuedMutation =
       id: string;
       workspaceId: string;
       projectId: string;
-      input: {
-        title: string;
-        description?: string;
-        status?: IssueStatus;
-        priority?: IssuePriority;
-        /** Where on the board it goes, when added in a gap between cards. */
-        position?: string;
-        triage?: boolean;
-        /** Its type, one the board takes. */
-        typeId?: string;
-      };
+      input: IssueCreateInput;
       queuedAt: number;
       attempts: number;
       lastError?: string;

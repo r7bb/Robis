@@ -294,6 +294,9 @@ export const updateProjectSchema = z
   .partial();
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 
+/** The most labels one issue carries. */
+export const ISSUE_LABELS_MAX = 20;
+
 const DUE_YEAR_MIN = 2000;
 const DUE_YEAR_MAX = 2999;
 
@@ -365,6 +368,11 @@ export const createIssueSchema = z.object({
    * required fields need.
    */
   fields: issueFieldsInput.optional(),
+  /**
+   * Labels set as it is filed, as quick capture's `#label` asks: each one of
+   * the workspace's, or the whole filing is refused (`bad_label`).
+   */
+  labelIds: z.array(uuid).max(ISSUE_LABELS_MAX).optional(),
 });
 export type CreateIssueInput = z.infer<typeof createIssueSchema>;
 

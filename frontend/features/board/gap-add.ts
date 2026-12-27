@@ -2,7 +2,7 @@ import type { IssuePriority, IssueStatus } from '@robis/shared';
 import { positionInGap } from '../../lib/board-order.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
-import { readCapture } from '../capture/capture.ts';
+import { readPriority } from '../capture/quick-add.ts';
 
 /**
  * Adding an issue in the gap between two cards (gap-list.tsx). Gap 0 is
@@ -124,7 +124,7 @@ export function gapIssueInput(
   column: readonly GapCard[],
   gap: number,
 ): { title: string; status: IssueStatus; position: string; priority?: IssuePriority } | null {
-  const { title, priority } = readCapture(typed);
+  const { title, priority } = readPriority(typed);
   if (!title) return null;
   return {
     title,
