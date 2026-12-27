@@ -1,15 +1,26 @@
 'use client';
 
-import { can, contracts, type Role } from '@robis/shared';
+import { can, contracts, durationText, type Role } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { useTimeZone } from '../../lib/use-time-zone.ts';
 import { CategoryCard } from './contribution-card.tsx';
 import { CheckRecord, DownloadRecord } from './contribution-file.tsx';
-import { GROUPS, PERIODS, type PeriodId, periodDates, utcToday } from './contribution-model.ts';
+import {
+  CATEGORY_TITLE,
+  categoryAnchor,
+  GROUPS,
+  PERIODS,
+  type PeriodId,
+  periodDates,
+  type RecordCategory,
+  stripFigure,
+  todayIn,
+} from './contribution-model.ts';
 
 const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
@@ -23,16 +34,18 @@ export function ContributionView({ workspaceId, role }: { workspaceId: string; r
   const me = useMyId();
   const [chosen, setChosen] = useState<string | null>(null);
   const [period, setPeriod] = useState<PeriodId>('30d');
-  const { from, to } = periodDates(period, utcToday());
+  // Days on the reader's own clock, as the rest of Robis counts them.
+  const timeZone = useTimeZone();
+  const { from, to } = periodDates(period, todayIn(timeZone));
   const subject = chosen ?? me;
   const team = can(role, 'contribution:read_team');
   const record = useQuery({
-    queryKey: ['contribution', workspaceId, subject, from, to],
+    queryKey: ['contribution', workspaceId, subject, from, to, timeZone],
     enabled: subject !== null,
     queryFn: () =>
       call(contracts['contribution.get'], {
         params: { workspaceId },
-        query: { user: subject ?? undefined, from, to },
+        query: { user: subject ?? undefined, from, to, timeZone },
       }),
   });
 
@@ -49,7 +62,6 @@ export function ContributionView({ workspaceId, role }: { workspaceId: string; r
         )}
         <PeriodSwitch value={period} onChange={setPeriod} />
       </div>
-      <p className="mt-3 text-xs text-faint">{t('contribution.tenRule')}</p>
       {record.isError ? (
         <p role="alert" className="mt-6 text-sm text-danger-soft">
           {t('contribution.loadFailed')}
@@ -57,6 +69,10 @@ export function ContributionView({ workspaceId, role }: { workspaceId: string; r
       ) : null}
       {record.data ? (
         <>
+          <CountStrip categories={record.data.categories} />
+          <p className="mt-3 max-w-[65ch] text-pretty text-xs leading-relaxed text-faint">
+            {t('contribution.tenRule', { zone: record.data.timeZone })}
+          </p>
           {GROUPS.map((group) => (
             <section key={group.title} className="mt-8">
               <h2 className="text-sm font-semibold text-content">{t(group.title)}</h2>
@@ -72,7 +88,7 @@ export function ContributionView({ workspaceId, role }: { workspaceId: string; r
           ))}
           <div className="mt-10 flex flex-wrap items-start gap-4 border-t border-line/60 pt-5">
             <DownloadRecord
-              asked={{ workspaceId, user: subject ?? undefined, from, to }}
+              asked={{ workspaceId, user: subject ?? undefined, from, to, timeZone }}
               name={record.data.user.name}
             />
             <CheckRecord workspaceId={workspaceId} />
@@ -83,6 +99,63 @@ export function ContributionView({ workspaceId, role }: { workspaceId: string; r
         </>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Every category's count on a line of its own, in the cards' order and
+ * their two groups, each a link down to its card: the figures first, the
+ * explanation after.
+ */
+function CountStrip({ categories }: { categories: readonly RecordCategory[] }) {
+  const { t } = useT();
+  return (
+    <nav
+      aria-label={t('contribution.strip')}
+      className="mt-4 grid divide-y divide-line/50 rounded-xl border border-line/70 bg-raised px-3 shadow-card sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0"
+    >
+      {GROUPS.map((group) => (
+        <ul key={group.title} className="divide-y divide-line/50">
+          {group.categories.map((name) => {
+            const entry = categories.find((found) => found.category === name);
+            return entry ? <StripLine key={name} entry={entry} /> : null;
+          })}
+        </ul>
+      ))}
+    </nav>
+  );
+}
+
+function StripLine({ entry }: { entry: RecordCategory }) {
+  const { t, plural } = useT();
+  const figure = stripFigure(entry);
+  const said = (() => {
+    switch (figure.kind) {
+      case 'count':
+        return String(figure.count);
+      case 'time':
+        return durationText(figure.minutes);
+      case 'events':
+        return plural('contribution.strip.events', figure.count);
+      case 'none':
+        return t('contribution.strip.none');
+    }
+  })();
+  const figured = figure.kind === 'count' || figure.kind === 'time';
+  return (
+    <li>
+      <a
+        href={`#${categoryAnchor(entry.category)}`}
+        className={`flex min-h-10 items-center justify-between gap-3 rounded text-sm hover:text-content ${RING}`}
+      >
+        <span className="truncate text-muted">{t(CATEGORY_TITLE[entry.category])}</span>
+        <span
+          className={`shrink-0 tabular-nums ${figured ? 'font-semibold text-content' : 'text-muted'}`}
+        >
+          {said}
+        </span>
+      </a>
+    </li>
   );
 }
 

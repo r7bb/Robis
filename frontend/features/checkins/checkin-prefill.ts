@@ -7,7 +7,8 @@ import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import type { PluralKey } from '../../lib/i18n/translate.ts';
-import { utcToday } from '../contribution/contribution-model.ts';
+import { useTimeZone } from '../../lib/use-time-zone.ts';
+import { todayIn } from '../contribution/contribution-model.ts';
 import { hoursOf, type PrefillLine, prefillLines } from './checkin-model.ts';
 
 /** How each line of a started answer opens, with its count. */
@@ -34,12 +35,16 @@ const MORE: MessageKey = 'checkins.line.more';
  */
 export function usePrefill(workspaceId: string, me: string | null, from: string, wanted: boolean) {
   const { t, plural } = useT();
-  const to = utcToday();
+  const timeZone = useTimeZone();
+  const to = todayIn(timeZone);
   const record = useQuery({
-    queryKey: ['contribution', workspaceId, me, from, to],
+    queryKey: ['contribution', workspaceId, me, from, to, timeZone],
     enabled: wanted && me !== null && from <= to,
     queryFn: () =>
-      call(contracts['contribution.get'], { params: { workspaceId }, query: { from, to } }),
+      call(contracts['contribution.get'], {
+        params: { workspaceId },
+        query: { from, to, timeZone },
+      }),
   });
   const lines = useMemo(
     () => (record.data ? prefillLines(record.data.categories) : []),

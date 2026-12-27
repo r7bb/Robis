@@ -15,7 +15,9 @@ import {
   CONTRIBUTION_PERIOD_DAYS_MAX,
   CONTRIBUTION_VERIFY_RANGE_MAX,
   can,
+  canonicalZone,
   contracts,
+  dayIn,
   mayReadContribution,
   periodBounds,
   periodDays,
@@ -63,16 +65,22 @@ const VERIFY_STATEMENT_TIMEOUT = '5s';
 /** Postgres's code for a statement stopped by `statement_timeout`. */
 const QUERY_CANCELED = '57014';
 
-type RecordQuery = { user?: string; from?: string; to?: string };
+type RecordQuery = { user?: string; from?: string; to?: string; timeZone?: string };
 
-/** Today, as a UTC day. */
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
+/** The zone asked for, as the runtime names it, or UTC; refused when it is not one. */
+function zoneOf(asked: string | undefined): string {
+  if (asked === undefined) return 'UTC';
+  const zone = canonicalZone(asked);
+  if (!zone) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
+  return zone;
 }
 
-/** The period asked for, or the last 30 days; refused when it runs backwards or too long. */
-export function periodOf(query: RecordQuery): { from: string; to: string } {
-  const to = query.to ?? today();
+/**
+ * The period asked for, or the last 30 days up to today on the clock of
+ * `zone`; refused when it runs backwards or too long.
+ */
+export function periodOf(query: RecordQuery, zone = 'UTC'): { from: string; to: string } {
+  const to = query.to ?? dayIn(new Date(), zone);
   const from = query.from ?? shiftDay(to, 1 - CONTRIBUTION_DEFAULT_DAYS);
   if (from > to) throw ApiError.badRequest('The period ends before it starts', 'bad_period');
   if (periodDays(from, to) > CONTRIBUTION_PERIOD_DAYS_MAX) {
@@ -101,8 +109,17 @@ async function askedOf(db: Database, request: FastifyRequest, query: RecordQuery
     .from(users)
     .where(eq(users.id, subjectId));
   if (!person) throw ApiError.notFound('Person not found');
-  const { from, to } = periodOf(query);
-  const asked: Asked = { workspaceId, subjectId, viewerId, from, to, ...periodBounds(from, to) };
+  const timeZone = zoneOf(query.timeZone);
+  const { from, to } = periodOf(query, timeZone);
+  const asked: Asked = {
+    workspaceId,
+    subjectId,
+    viewerId,
+    from,
+    to,
+    timeZone,
+    ...periodBounds(from, to, timeZone),
+  };
   return { asked, person };
 }
 
@@ -120,6 +137,7 @@ async function recordOf(db: Tx, asked: Asked, person: { id: string; name: string
     user: person,
     from: asked.from,
     to: asked.to,
+    timeZone: asked.timeZone,
     minCount: CONTRIBUTION_MIN_COUNT as typeof CONTRIBUTION_MIN_COUNT,
     categories: await contributionCategories(db, asked),
   };

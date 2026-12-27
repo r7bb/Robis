@@ -1,4 +1,5 @@
 import { shiftDay } from './auto-cycles.ts';
+import { instantOf } from './calendar.ts';
 import { can, type Role } from './rbac.ts';
 
 /**
@@ -92,15 +93,20 @@ export function tenRule<Item>(items: readonly Item[]): TenRuled<Item> {
   };
 }
 
+/** Midnight starting `day` (`YYYY-MM-DD`) on the clock of `zone`. */
+function midnightIn(day: string, zone: string): Date {
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  return instantOf({ year, month, day: date, hour: 0, minute: 0 }, zone);
+}
+
 /**
- * The instants a period of whole UTC days runs between: from the first
- * day's start up to, not including, the day after the last.
+ * The instants a period of whole days runs between, on the clock of
+ * `zone` (UTC if none): from the first day's midnight up to, not
+ * including, the midnight after the last. A day the clocks change on is
+ * 23 or 25 hours, as it was lived.
  */
-export function periodBounds(from: string, to: string): { start: Date; end: Date } {
-  return {
-    start: new Date(`${from}T00:00:00.000Z`),
-    end: new Date(`${shiftDay(to, 1)}T00:00:00.000Z`),
-  };
+export function periodBounds(from: string, to: string, zone = 'UTC'): { start: Date; end: Date } {
+  return { start: midnightIn(from, zone), end: midnightIn(shiftDay(to, 1), zone) };
 }
 
 /** Days in a period, both ends included. */

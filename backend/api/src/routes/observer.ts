@@ -143,6 +143,8 @@ export async function observerRoutes(app: FastifyInstance, { db }: { db: Databas
         viewerId: currentUser(request).id,
         from,
         to,
+        // An observer's counts are on whole UTC weeks, the same for everyone.
+        timeZone: 'UTC',
         ...periodBounds(from, to),
       };
       const categories = await inSnapshot(db, (tx) => contributionCategories(tx, asked));

@@ -6758,7 +6758,11 @@ export const en = {
   'contribution.period.90d': '90 days',
   'contribution.period.365d': '12 months',
   'contribution.tenRule':
-    'Below ten in a category, you see the events themselves rather than a number. Days are counted in UTC.',
+    'Below ten in a category, you see the events themselves rather than a number. Days run midnight to midnight in your time zone ({zone}).',
+  'contribution.strip': 'Every category in this period',
+  'contribution.strip.events.one': '{count} event',
+  'contribution.strip.events.other': '{count} events',
+  'contribution.strip.none': 'None',
   'contribution.group.work': 'The work',
   'contribution.group.glue': 'Keeping the team moving',
   'contribution.cat.finished': 'Issues finished',
@@ -6773,21 +6777,29 @@ export const en = {
   'contribution.cat.time': 'Time logged',
   'contribution.hint.finished': 'Moved to Done while it was theirs.',
   'contribution.hint.filed': 'Issues they filed.',
-  'contribution.hint.reviews':
-    'Comments, moves and approvals on someone else’s issue while it was in review.',
+  'contribution.hint.reviews': 'Comments, moves and approvals on others’ issues in review.',
   'contribution.hint.unblocked': 'Issues they finished that someone else was waiting on.',
-  'contribution.hint.documents':
-    'Documents they wrote in, and how much: characters put in and taken out, at most 20,000 each way for one edit. Edits from before Robis kept who wrote what are not counted.',
+  'contribution.hint.documents': 'Documents they wrote in, and how much.',
   'contribution.hint.decisions': 'Decisions they proposed or made.',
-  'contribution.hint.answers':
-    'Replies marked as the answer in Spaces, and asks in chat that were answered.',
-  'contribution.hint.meetings':
-    'Meetings they said yes to. Robis knows who said yes, not who went.',
+  'contribution.hint.answers': 'Questions they answered in Spaces and in chat.',
+  'contribution.hint.meetings': 'Meetings they said yes to.',
   'contribution.hint.meetingNotes': 'Meetings whose notes they wrote.',
   'contribution.hint.time': 'Time they logged on issues, as they logged it.',
-  'contribution.source.trail': 'From the audit trail: a file’s check covers these events.',
+  'contribution.more': 'About {category}',
+  'contribution.more.documents':
+    'Characters put in and taken out, at most 20,000 each way for one edit. Edits from before Robis kept who wrote what are not counted. Writing is kept by the day, so a document keeps to the same date in any time zone.',
+  'contribution.more.answers':
+    'Their replies marked as the answer to a question in Spaces, and asks put to them in chat that were answered.',
+  'contribution.more.meetings':
+    'Robis knows who said yes, not who went. A weekly meeting counts once.',
+  'contribution.more.time':
+    'Counted by the day each entry was logged for, so it keeps to the same date in any time zone.',
+  'contribution.badge.trail': 'Verifiable',
+  'contribution.badge.tables': 'Editable',
+  'contribution.source.trail':
+    'These come from the audit trail, so checking a downloaded record shows whether any of them changed since.',
   'contribution.source.tables':
-    'From records that can change later: a file’s check does not cover these.',
+    'These come from records that can change later, so checking a downloaded record says nothing about them.',
   'contribution.count.finished.one': '{count} issue finished',
   'contribution.count.finished.other': '{count} issues finished',
   'contribution.count.filed.one': '{count} issue filed',

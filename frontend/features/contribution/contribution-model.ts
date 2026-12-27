@@ -2,6 +2,7 @@ import {
   CONTRIBUTION_FROM_TRAIL,
   type ContributionCategory,
   type contracts,
+  dayIn,
   type ResponseOf,
   recordDigest,
 } from '@robis/shared';
@@ -24,16 +25,46 @@ export const PERIODS = [
 ] as const satisfies readonly { id: string; days: number; label: MessageKey }[];
 export type PeriodId = (typeof PERIODS)[number]['id'];
 
-/** The whole UTC days a period covers, ending on `today` (`YYYY-MM-DD`). */
+/** The whole days a period covers, ending on `today` (`YYYY-MM-DD`). */
 export function periodDates(id: PeriodId, today: string): { from: string; to: string } {
   const days = PERIODS.find((period) => period.id === id)?.days ?? 30;
   const start = new Date(Date.parse(`${today}T00:00:00Z`) - (days - 1) * 86_400_000);
   return { from: start.toISOString().slice(0, 10), to: today };
 }
 
-/** Today as a UTC day, which is how records count their days. */
+/** Today as a UTC day, for a page that counts on the UTC clock. */
 export function utcToday(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);
+}
+
+/** Today on the clock of `zone`, which is how a record counts its days. */
+export function todayIn(zone: string, now: Date = new Date()): string {
+  return dayIn(now, zone);
+}
+
+/** The id of a category's card, which the strip of counts links to. */
+export function categoryAnchor(category: ContributionCategory): string {
+  return `contribution-${category}`;
+}
+
+/**
+ * What the strip at the top says for a category: from ten up the figure
+ * (for time, the time logged); below ten, how many events the card lists,
+ * as the ten rule keeps a bare figure off the page; or none at all.
+ */
+export type StripFigure =
+  | { kind: 'count'; count: number }
+  | { kind: 'time'; minutes: number }
+  | { kind: 'events'; count: number }
+  | { kind: 'none' };
+
+export function stripFigure(entry: RecordCategory): StripFigure {
+  if (entry.count !== null) {
+    return entry.category === 'time' && entry.total
+      ? { kind: 'time', minutes: entry.total.minutes }
+      : { kind: 'count', count: entry.count };
+  }
+  return entry.items.length > 0 ? { kind: 'events', count: entry.items.length } : { kind: 'none' };
 }
 
 /**
@@ -75,6 +106,20 @@ export const CATEGORY_HINT: Record<ContributionCategory, MessageKey> = {
   time: 'contribution.hint.time',
 };
 
+/** The longer definition behind a card's info button, where there is more to say. */
+export const CATEGORY_MORE: Record<ContributionCategory, MessageKey | null> = {
+  finished: null,
+  filed: null,
+  reviews: null,
+  unblocked: null,
+  documents: 'contribution.more.documents',
+  decisions: null,
+  answers: 'contribution.more.answers',
+  meetings: 'contribution.more.meetings',
+  meetingNotes: null,
+  time: 'contribution.more.time',
+};
+
 /** The figure in words, from ten up: "12 issues finished", "said yes to 14 meetings". */
 export const CATEGORY_COUNT: Record<ContributionCategory, PluralKey> = {
   finished: 'contribution.count.finished',
@@ -97,6 +142,13 @@ export function sourceLabel(category: ContributionCategory): MessageKey {
   return CONTRIBUTION_FROM_TRAIL.includes(category)
     ? 'contribution.source.trail'
     : 'contribution.source.tables';
+}
+
+/** The same, as a word on a badge: verifiable from the trail, or editable. */
+export function sourceBadge(category: ContributionCategory): MessageKey {
+  return CONTRIBUTION_FROM_TRAIL.includes(category)
+    ? 'contribution.badge.trail'
+    : 'contribution.badge.tables';
 }
 
 const KIND: Readonly<Record<string, MessageKey>> = {

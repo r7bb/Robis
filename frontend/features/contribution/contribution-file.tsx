@@ -8,7 +8,14 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { saveFile } from '../../lib/save-file.ts';
 import { digestHolds, exportFileName, readRecordFile } from './contribution-model.ts';
 
-type Asked = { workspaceId: string; user: string | undefined; from: string; to: string };
+type Asked = {
+  workspaceId: string;
+  user: string | undefined;
+  from: string;
+  to: string;
+  /** The zone the page counted its days in, so the file holds the same record. */
+  timeZone: string;
+};
 
 /** Take the record away as a file that names the part of the audit trail it came from. */
 export function DownloadRecord({ asked, name }: { asked: Asked; name: string }) {
@@ -21,7 +28,7 @@ export function DownloadRecord({ asked, name }: { asked: Asked; name: string }) 
     try {
       const file = await call(contracts['contribution.export'], {
         params: { workspaceId: asked.workspaceId },
-        query: { user: asked.user, from: asked.from, to: asked.to },
+        query: { user: asked.user, from: asked.from, to: asked.to, timeZone: asked.timeZone },
       });
       saveFile(
         exportFileName(name, asked.from, asked.to),

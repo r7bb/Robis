@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { CONTRIBUTION_CATEGORIES, CONTRIBUTION_FROM_TRAIL, recordDigest } from '@robis/shared';
 import {
   CATEGORY_COUNT,
+  CATEGORY_MORE,
+  categoryAnchor,
   digestHolds,
   exportFileName,
   GROUPS,
@@ -10,7 +12,10 @@ import {
   periodDates,
   readRecordFile,
   refHref,
+  sourceBadge,
   sourceLabel,
+  stripFigure,
+  todayIn,
 } from '@robis/web/features/contribution/contribution-model.ts';
 import { translatePlural } from '@robis/web/lib/i18n/translate.ts';
 
@@ -28,10 +33,64 @@ describe('periods', () => {
   });
 });
 
+describe('today', () => {
+  test('is the day on the reader’s clock, not UTC’s', () => {
+    const lateInBoston = new Date('2026-12-10T03:00:00.000Z');
+    expect(todayIn('America/New_York', lateInBoston)).toBe('2026-12-09');
+    expect(todayIn('UTC', lateInBoston)).toBe('2026-12-10');
+    expect(todayIn('Asia/Tokyo', new Date('2026-12-09T16:00:00.000Z'))).toBe('2026-12-10');
+  });
+});
+
+describe('the strip of counts', () => {
+  const entry = (count: number | null, items: number, minutes = 0) => ({
+    category: 'filed' as const,
+    count,
+    items: Array.from({ length: items }, () => ({
+      at: '2026-12-01T00:00:00.000Z',
+      kind: null,
+      ref: { type: 'decision' as const, id: 'x', title: null },
+      written: null,
+      minutes: null,
+    })),
+    more: false,
+    partial: false,
+    total: minutes ? { inserted: 0, removed: 0, minutes } : null,
+  });
+
+  test('from ten up, the figure', () => {
+    expect(stripFigure(entry(12, 12))).toEqual({ kind: 'count', count: 12 });
+  });
+
+  test('below ten, the events, as the card lists them, never a bare figure', () => {
+    expect(stripFigure(entry(null, 3))).toEqual({ kind: 'events', count: 3 });
+    expect(stripFigure(entry(null, 0))).toEqual({ kind: 'none' });
+  });
+
+  test('time from ten up is the time logged, not the number of entries', () => {
+    expect(stripFigure({ ...entry(14, 14, 615), category: 'time' })).toEqual({
+      kind: 'time',
+      minutes: 615,
+    });
+  });
+
+  test('links to each card by its own anchor', () => {
+    const anchors = CONTRIBUTION_CATEGORIES.map(categoryAnchor);
+    expect(new Set(anchors).size).toBe(CONTRIBUTION_CATEGORIES.length);
+    expect(categoryAnchor('meetingNotes')).toBe('contribution-meetingNotes');
+  });
+});
+
 describe('categories', () => {
   test('every category is shown, once', () => {
     const shown = GROUPS.flatMap((group) => group.categories);
     expect([...shown].sort()).toEqual([...CONTRIBUTION_CATEGORIES].sort());
+  });
+
+  test('the longer definition, where there is one, sits behind the info button', () => {
+    expect(CATEGORY_MORE.documents).toBe('contribution.more.documents');
+    expect(CATEGORY_MORE.meetings).toBe('contribution.more.meetings');
+    expect(CATEGORY_MORE.filed).toBeNull();
   });
 
   test('meetings say who said yes, never who attended', () => {
@@ -129,6 +188,9 @@ describe('a downloaded record', () => {
           : 'contribution.source.tables',
       );
     }
+    expect(sourceBadge('finished')).toBe('contribution.badge.trail');
+    expect(sourceBadge('documents')).toBe('contribution.badge.tables');
+    expect(sourceBadge('time')).toBe('contribution.badge.tables');
     expect(sourceLabel('documents')).toBe('contribution.source.tables');
     expect(sourceLabel('time')).toBe('contribution.source.tables');
   });

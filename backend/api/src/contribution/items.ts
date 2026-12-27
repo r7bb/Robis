@@ -13,10 +13,12 @@ export type Asked = {
   subjectId: string;
   /** Who is reading it, for what they may see (someone's draft is theirs). */
   viewerId: string;
-  /** The first day and the last, UTC, as asked. */
+  /** The first day and the last, on the clock of `timeZone`, as asked. */
   from: string;
   to: string;
-  /** From the first day's start up to, not including, the day after the last. */
+  /** The IANA zone the days are counted in. */
+  timeZone: string;
+  /** From the first day's midnight up to, not including, the midnight after the last. */
   start: Date;
   end: Date;
 };

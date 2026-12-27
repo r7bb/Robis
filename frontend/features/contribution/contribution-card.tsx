@@ -1,18 +1,22 @@
 'use client';
 
-import { durationText } from '@robis/shared';
+import { InfoIcon } from '@phosphor-icons/react';
+import { CONTRIBUTION_FROM_TRAIL, durationText } from '@robis/shared';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import {
   CATEGORY_COUNT,
   CATEGORY_HINT,
+  CATEGORY_MORE,
   CATEGORY_TITLE,
+  categoryAnchor,
   itemDay,
   kindLabel,
   type RecordCategory,
   type RecordItem,
   refHref,
+  sourceBadge,
   sourceLabel,
 } from './contribution-model.ts';
 
@@ -37,16 +41,11 @@ export function CategoryCard({
   const counted = entry.count !== null;
   return (
     <section
+      id={categoryAnchor(entry.category)}
       aria-labelledby={headingId}
-      className="flex flex-col rounded-xl border border-line/70 bg-raised p-4 shadow-card"
+      className="flex scroll-mt-24 flex-col rounded-xl border border-line/70 bg-raised p-4 shadow-card"
     >
-      <h3 id={headingId} className="text-sm font-medium text-content">
-        {t(CATEGORY_TITLE[entry.category])}
-      </h3>
-      <p className="mt-0.5 text-pretty text-xs leading-relaxed text-faint">
-        {t(CATEGORY_HINT[entry.category])}
-      </p>
-      <p className="mt-1 text-[11px] text-faint">{t(sourceLabel(entry.category))}</p>
+      <CardHead entry={entry} headingId={headingId} />
       {entry.count !== null ? (
         <>
           <p className="mt-3 text-balance text-lg font-semibold tracking-tight text-content tabular-nums">
@@ -81,6 +80,66 @@ export function CategoryCard({
         <p className="mt-2 text-[11px] text-faint">{t('contribution.partial')}</p>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * A card's title with where its events come from as a badge, one plain
+ * line, and an info button that opens the longer definition and the full
+ * sentence behind the badge: by press, tap or keyboard, never by hover
+ * alone.
+ */
+function CardHead({ entry, headingId }: { entry: RecordCategory; headingId: string }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const sourceId = useId();
+  const title = t(CATEGORY_TITLE[entry.category]);
+  const more = CATEGORY_MORE[entry.category];
+  const verifiable = CONTRIBUTION_FROM_TRAIL.includes(entry.category);
+  return (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 id={headingId} className="text-sm font-medium text-content">
+            {title}
+          </h3>
+          <span
+            title={t(sourceLabel(entry.category))}
+            aria-describedby={sourceId}
+            className={`rounded-full border px-1.5 py-px text-[11px] font-medium leading-4 ${
+              verifiable ? 'border-accent/40 text-accent-soft' : 'border-line text-muted'
+            }`}
+          >
+            {t(sourceBadge(entry.category))}
+          </span>
+        </div>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={t('contribution.more', { category: title })}
+          onClick={() => setOpen((was) => !was)}
+          className={`-m-2.5 inline-flex h-11 w-11 shrink-0 items-center sm:-m-1.5 sm:h-8 sm:w-8 justify-center rounded-md text-faint transition-colors hover:text-content aria-expanded:text-content ${RING}`}
+        >
+          <InfoIcon aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </div>
+      <p className="mt-0.5 text-pretty text-xs leading-relaxed text-muted">
+        {t(CATEGORY_HINT[entry.category])}
+      </p>
+      <div
+        id={panelId}
+        hidden={!open}
+        className="mt-2 space-y-1 rounded-lg bg-surface px-3 py-2 text-pretty text-xs leading-relaxed text-muted"
+      >
+        {more ? <p>{t(more)}</p> : null}
+        <p id={sourceId}>
+          <span className="font-medium text-content">{t(sourceBadge(entry.category))}.</span>{' '}
+          {t(sourceLabel(entry.category))}
+        </p>
+      </div>
+    </>
   );
 }
 

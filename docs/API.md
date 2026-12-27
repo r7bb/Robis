@@ -1163,9 +1163,9 @@ Add your reaction to a comment on an issue; adding it twice is one.
 
 ### `GET /workspaces/{workspaceId}/contribution`
 
-One person's contribution record for a period (whole UTC days): counts per category with the events behind them, below ten events the list alone. Your own, or a teammate's with contribution:read_team. Worked out when asked, never stored.
+One person's contribution record for a period (whole days on the clock of timeZone, UTC if none): counts per category with the events behind them, below ten events the list alone. Your own, or a teammate's with contribution:read_team. Worked out when asked, never stored.
 
-- Query: `user`, `from`, `to`
+- Query: `user`, `from`, `to`, `timeZone`
 - Answers: 200
 - Name: `contribution.get`
 
@@ -1173,7 +1173,7 @@ One person's contribution record for a period (whole UTC days): counts per categ
 
 The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify, and a SHA-256 digest of the record to recompute. The check covers the categories in audit.covers (their events are audit events); the others come from tables that can change and are not covered. The digest is not a signature.
 
-- Query: `user`, `from`, `to`
+- Query: `user`, `from`, `to`, `timeZone`
 - Answers: 200
 - Name: `contribution.export`
 

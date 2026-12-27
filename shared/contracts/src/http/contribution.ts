@@ -19,10 +19,16 @@ const day = z.iso.date();
 /** Whose record and for which days; yours and the last 30 days if left out. */
 const recordQuery = z.object({
   user: uuid.optional(),
-  /** The first day, UTC. */
+  /** The first day, on the clock of `timeZone`. */
   from: day.optional(),
-  /** The last day, UTC, included. */
+  /** The last day, on the clock of `timeZone`, included. */
   to: day.optional(),
+  /**
+   * The IANA zone whose midnights the days run between: the reader's own,
+   * as the rest of Robis counts days. UTC if left out; 400 bad_time_zone
+   * for a zone the server does not know.
+   */
+  timeZone: z.string().max(64).optional(),
 });
 
 /** What an event is about, to open it. */
@@ -87,6 +93,11 @@ const record = z.object({
   user: z.object({ id: uuid, name: z.string() }),
   from: day,
   to: day,
+  /**
+   * The zone the days were counted in. Documents and time logged are kept
+   * by the date they fall on, so they keep to the same dates in any zone.
+   */
+  timeZone: z.string(),
   minCount: z.literal(CONTRIBUTION_MIN_COUNT),
   categories: z.array(category),
 });
@@ -105,7 +116,7 @@ export const contributionContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/contribution',
     summary:
-      "One person's contribution record for a period (whole UTC days): counts per category with the events behind them, below ten events the list alone. Your own, or a teammate's with contribution:read_team. Worked out when asked, never stored.",
+      "One person's contribution record for a period (whole days on the clock of timeZone, UTC if none): counts per category with the events behind them, below ten events the list alone. Your own, or a teammate's with contribution:read_team. Worked out when asked, never stored.",
     params: workspaceParams,
     query: recordQuery,
     response: record,

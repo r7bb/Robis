@@ -55,6 +55,7 @@ type ContributionRecord = {
   user: { id: string; name: string };
   from: string;
   to: string;
+  timeZone: string;
   categories: Category[];
 };
 
@@ -360,6 +361,49 @@ describe('the record, worked out by hand', () => {
       await tx.execute(sql`alter table audit_events enable trigger audit_events_append_only`);
     });
     expect(titles(await record(ada, ws), 'filed')).toEqual(['New']);
+  });
+
+  test('days are counted on the clock of the zone asked for, not UTC', async () => {
+    const { ada, ws, project } = await setUp();
+    const { ownerDb } = await getHarness();
+    // 03:00 UTC on the 10th is still the evening of the 9th in New York.
+    const late = await file(ada, ws, project.id, 'Late on the 9th', ada.id);
+    const noon = await file(ada, ws, project.id, 'Noon on the 10th', ada.id);
+    const when = new Map([
+      [late, new Date('2026-12-10T03:00:00.000Z')],
+      [noon, new Date('2026-12-10T12:00:00.000Z')],
+    ]);
+    await ownerDb.transaction(async (tx) => {
+      await tx.execute(sql`alter table audit_events disable trigger audit_events_append_only`);
+      for (const [issueId, at] of when) {
+        await tx
+          .update(auditEvents)
+          .set({ createdAt: at })
+          .where(
+            and(eq(auditEvents.entityId, issueId), eq(auditEvents.eventType, 'issue.created')),
+          );
+      }
+      await tx.execute(sql`alter table audit_events enable trigger audit_events_append_only`);
+    });
+    const tenth = { from: '2026-12-10', to: '2026-12-10' };
+    const ninth = { from: '2026-12-09', to: '2026-12-09' };
+    const boston = { timeZone: 'America/New_York' };
+
+    const utc = await record(ada, ws, tenth);
+    expect(utc.timeZone).toBe('UTC');
+    expect(titles(utc, 'filed')).toEqual(['Late on the 9th', 'Noon on the 10th']);
+    const there = await record(ada, ws, { ...tenth, ...boston });
+    expect(there.timeZone).toBe('America/New_York');
+    expect(titles(there, 'filed')).toEqual(['Noon on the 10th']);
+    expect(titles(await record(ada, ws, { ...ninth, ...boston }), 'filed')).toEqual([
+      'Late on the 9th',
+    ]);
+    // A zone the runtime does not know is refused, not read as UTC.
+    const bad = await request(
+      `${ws}/contribution?${new URLSearchParams({ ...tenth, timeZone: 'Mars/Olympus' })}`,
+      { actor: ada },
+    );
+    expect(bad.statusCode).toBe(400);
   });
 });
 

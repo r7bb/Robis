@@ -6840,7 +6840,11 @@ export const es: Record<MessageKey, string> = {
   'contribution.period.90d': '90 días',
   'contribution.period.365d': '12 meses',
   'contribution.tenRule':
-    'Con menos de diez en una categoría, ves los hechos en sí en lugar de un número. Los días se cuentan en UTC.',
+    'Con menos de diez en una categoría, ves los hechos en sí en lugar de un número. Los días van de medianoche a medianoche en tu zona horaria ({zone}).',
+  'contribution.strip': 'Todas las categorías de este periodo',
+  'contribution.strip.events.one': '{count} hecho',
+  'contribution.strip.events.other': '{count} hechos',
+  'contribution.strip.none': 'Ninguno',
   'contribution.group.work': 'El trabajo',
   'contribution.group.glue': 'Lo que mantiene al equipo en marcha',
   'contribution.cat.finished': 'Incidencias terminadas',
@@ -6856,21 +6860,29 @@ export const es: Record<MessageKey, string> = {
   'contribution.hint.finished': 'Pasadas a Hecho mientras eran suyas.',
   'contribution.hint.filed': 'Incidencias que creó.',
   'contribution.hint.reviews':
-    'Comentarios, cambios y aprobaciones en la incidencia de otra persona mientras estaba en revisión.',
+    'Comentarios, cambios y aprobaciones en incidencias de otras personas en revisión.',
   'contribution.hint.unblocked': 'Incidencias que terminó y que otra persona estaba esperando.',
-  'contribution.hint.documents':
-    'Documentos en los que escribió, y cuánto: caracteres añadidos y quitados, como mucho 20.000 en cada sentido por edición. Las ediciones de antes de que Robis guardara quién escribía qué no se cuentan.',
+  'contribution.hint.documents': 'Documentos en los que escribió, y cuánto.',
   'contribution.hint.decisions': 'Decisiones que propuso o tomó.',
-  'contribution.hint.answers':
-    'Respuestas marcadas como la solución en Espacios, y preguntas del chat que quedaron respondidas.',
-  'contribution.hint.meetings':
-    'Reuniones a las que dijo que sí. Robis sabe quién dijo que sí, no quién fue.',
+  'contribution.hint.answers': 'Preguntas que respondió en Espacios y en el chat.',
+  'contribution.hint.meetings': 'Reuniones a las que dijo que sí.',
   'contribution.hint.meetingNotes': 'Reuniones cuyas notas escribió.',
   'contribution.hint.time': 'Tiempo que registró en incidencias, tal como lo registró.',
+  'contribution.more': 'Sobre {category}',
+  'contribution.more.documents':
+    'Caracteres añadidos y quitados, como mucho 20.000 en cada sentido por edición. Las ediciones de antes de que Robis guardara quién escribía qué no se cuentan. La escritura se guarda por día, así que un documento queda en la misma fecha en cualquier zona horaria.',
+  'contribution.more.answers':
+    'Sus respuestas marcadas como la solución a una pregunta en Espacios, y preguntas que le hicieron en el chat y quedaron respondidas.',
+  'contribution.more.meetings':
+    'Robis sabe quién dijo que sí, no quién fue. Una reunión semanal cuenta una vez.',
+  'contribution.more.time':
+    'Se cuenta por el día para el que se registró cada entrada, así que queda en la misma fecha en cualquier zona horaria.',
+  'contribution.badge.trail': 'Verificable',
+  'contribution.badge.tables': 'Editable',
   'contribution.source.trail':
-    'Del registro de auditoría: la comprobación de un archivo cubre estos hechos.',
+    'Vienen del registro de auditoría, así que comprobar un registro descargado muestra si alguno cambió desde entonces.',
   'contribution.source.tables':
-    'De datos que pueden cambiar después: la comprobación de un archivo no los cubre.',
+    'Vienen de datos que pueden cambiar después, así que comprobar un registro descargado no dice nada sobre ellos.',
   'contribution.count.finished.one': '{count} incidencia terminada',
   'contribution.count.finished.other': '{count} incidencias terminadas',
   'contribution.count.filed.one': '{count} incidencia creada',

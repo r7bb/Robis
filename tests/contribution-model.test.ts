@@ -73,6 +73,23 @@ describe('the period', () => {
     expect(periodDays('2026-12-01', '2026-12-31')).toBe(31);
     expect(periodDays('2026-12-26', '2026-12-26')).toBe(1);
   });
+
+  test('runs midnight to midnight on the clock of the zone asked for', () => {
+    const { start, end } = periodBounds('2026-12-01', '2026-12-31', 'America/New_York');
+    expect(start.toISOString()).toBe('2026-12-01T05:00:00.000Z');
+    expect(end.toISOString()).toBe('2027-01-01T05:00:00.000Z');
+    // East of UTC the day starts the evening before, in UTC.
+    expect(periodBounds('2026-12-10', '2026-12-10', 'Asia/Tokyo').start.toISOString()).toBe(
+      '2026-12-09T15:00:00.000Z',
+    );
+  });
+
+  test('a day the clocks change on is the day as it was lived, 23 or 25 hours', () => {
+    const spring = periodBounds('2026-03-08', '2026-03-08', 'America/New_York');
+    expect(spring.start.toISOString()).toBe('2026-03-08T05:00:00.000Z');
+    expect(spring.end.toISOString()).toBe('2026-03-09T04:00:00.000Z');
+    expect(periodDays('2026-03-01', '2026-03-31')).toBe(31);
+  });
 });
 
 describe('the status an issue was in at a moment', () => {

@@ -16,7 +16,7 @@ import {
   timeEntries,
   writingInPeriod,
 } from '@robis/database';
-import { CONTRIBUTION_DECISION_ACTIONS } from '@robis/shared';
+import { CONTRIBUTION_DECISION_ACTIONS, periodBounds } from '@robis/shared';
 import { and, between, desc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import {
   type Asked,
@@ -41,20 +41,22 @@ function dayStart(day: string): Date {
 
 /**
  * Documents: those they wrote in during the period, with the characters
- * put in and taken out, and only documents the reader may see. Read in the
- * caller's repeatable read transaction; `partial` when more documents
- * waited to be replayed than one request does.
+ * put in and taken out, and only documents the reader may see. Writing is
+ * kept by the UTC day, so the period's dates are read as those days in
+ * any zone. Read in the caller's repeatable read transaction; `partial`
+ * when more documents waited to be replayed than one request does.
  */
 export async function documentsOf(
   tx: Tx,
   asked: Asked,
 ): Promise<{ items: Item[]; partial: boolean }> {
+  const days = periodBounds(asked.from, asked.to);
   const { writing, partial } = await writingInPeriod(tx, {
     workspaceId: asked.workspaceId,
     userId: asked.subjectId,
     viewerId: asked.viewerId,
-    from: asked.start,
-    to: asked.end,
+    from: days.start,
+    to: days.end,
   });
   if (writing.length === 0) return { items: [], partial };
   const titles = await tx
