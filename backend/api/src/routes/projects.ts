@@ -6,6 +6,8 @@ import {
   type Database,
   type Executor,
   issues,
+  projectMembers,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   queueAttachmentPurge,
@@ -91,13 +93,6 @@ async function changesFor(
 }
 
 /**
- * Load a project, scoped to the workspace from the path.
- *
- * The `workspaceId` predicate is the tenant boundary: without it, a member of
- * workspace A could read a project in workspace B by pasting its id into a URL
- * whose `:workspaceId` they legitimately belong to.
- */
-/**
  * A triage rota as given, each person once, in order: only people in the
  * workspace may be on it; anyone else (an agent, a stranger) is refused.
  */
@@ -142,13 +137,33 @@ async function approversGiven(db: Executor, workspaceId: string, given: readonly
   return wanted;
 }
 
-export async function loadProject(db: Executor, workspaceId: string, projectId: string) {
+/**
+ * Load a board, scoped to the workspace from the path and to who is asking.
+ *
+ * The `workspaceId` predicate is the tenant boundary: without it, a member of
+ * workspace A could read a project in workspace B by pasting its id into a URL
+ * whose `:workspaceId` they legitimately belong to. `viewerId` is the second
+ * one: a private board someone is not on is the same 404 as one that is not
+ * there (`board-access.ts`), whatever their role.
+ */
+export async function loadProject(
+  db: Executor,
+  workspaceId: string,
+  projectId: string,
+  viewerId: string,
+) {
   if (!isUuid(projectId)) throw ApiError.notFound('Project not found');
 
   const [project] = await db
     .select()
     .from(projects)
-    .where(and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(projects.id, projectId),
+        eq(projects.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
+      ),
+    )
     .limit(1);
 
   if (!project) throw ApiError.notFound('Project not found');
@@ -202,6 +217,7 @@ export async function insertProject(
       key,
       name: input.name,
       description: input.description ?? null,
+      private: input.private ?? false,
       createdBy: user.id,
       // Only a person sets up triage, here as on the board's own settings.
       ...(saved && decidesTriage(user) ? { triageEnabled: saved.triageEnabled } : {}),
@@ -213,6 +229,13 @@ export async function insertProject(
     throw ApiError.conflict(`Project key "${key}" is already used here`, 'key_taken');
   }
 
+  // A board made private starts with its maker on it, or nobody could read it.
+  if (created.private) {
+    await tx
+      .insert(projectMembers)
+      .values({ projectId: created.id, userId: user.id, workspaceId, addedBy: user.id });
+  }
+
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'project',
@@ -221,6 +244,7 @@ export async function insertProject(
     payload: {
       key: created.key,
       name: created.name,
+      ...(created.private ? { private: true } : {}),
       ...(input.template ? { template: input.template } : {}),
       ...(saved ? { boardTemplate: saved.name } : {}),
     },
@@ -319,6 +343,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
+      const viewerId = currentUser(request).id;
 
       // Open-issue counts come from one grouped subquery rather than a query
       // per project, so the list stays a single round trip as projects grow.
@@ -374,6 +399,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           requireApproval: projects.requireApproval,
           approverIds: projects.approverIds,
           typeIds: projects.typeIds,
+          private: projects.private,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,
@@ -381,7 +407,9 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
         .from(projects)
         .leftJoin(openCounts, eq(openCounts.projectId, projects.id))
         .leftJoin(triageCounts, eq(triageCounts.projectId, projects.id))
-        .where(eq(projects.workspaceId, workspaceId))
+        // A private board someone is not on is not listed, an admin's
+        // included: its name is in Settings > Private boards, nothing else.
+        .where(and(eq(projects.workspaceId, workspaceId), projectRowVisibleTo(viewerId)))
         .orderBy(projects.createdAt);
 
       return {
@@ -431,7 +459,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
 
-      return { project: await loadProject(db, workspaceId, projectId) };
+      return { project: await loadProject(db, workspaceId, projectId, currentUser(request).id) };
     },
   );
 
@@ -458,7 +486,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
         throw new ApiError(403, 'approval_admins_only', 'An admin sets up approval');
       }
 
-      const before = await loadProject(db, workspaceId, projectId);
+      const before = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const now = new Date();
       const changes = await changesFor(db, workspaceId, before, input, now);
 
@@ -551,7 +579,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
 
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, user.id);
 
       await db.transaction(async (tx) => {
         // Its issues cascade, and their attachments with them; the files do

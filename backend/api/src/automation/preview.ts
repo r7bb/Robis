@@ -1,5 +1,6 @@
 import {
   auditEvents,
+  boardVisibleTo,
   channels,
   type Database,
   documents,
@@ -7,6 +8,8 @@ import {
   issueLabels,
   issues,
   labels,
+  mayReadIssue,
+  projectRowVisibleTo,
   projects,
   triggerOf,
 } from '@robis/database';
@@ -115,7 +118,7 @@ async function firedSince(db: Database, workspaceId: string, trigger: EventTrigg
 }
 
 /** The issues still in the workspace, as a rule sees them, by id. */
-async function issuesByIds(db: Database, workspaceId: string, ids: string[]) {
+async function issuesByIds(db: Database, workspaceId: string, ids: string[], viewerId: string) {
   if (ids.length === 0) return new Map<string, Issue>();
   const rows = await db
     .select({
@@ -131,7 +134,14 @@ async function issuesByIds(db: Database, workspaceId: string, ids: string[]) {
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.workspaceId, workspaceId), inArray(issues.id, ids)));
+    .where(
+      and(
+        eq(issues.workspaceId, workspaceId),
+        inArray(issues.id, ids),
+        // An issue on a private board the reader is not on is not shown.
+        projectRowVisibleTo(viewerId),
+      ),
+    );
   // Only for the issues found above, so a label lookup never leaves the workspace.
   const found = rows.map((row) => row.id);
   const named =
@@ -155,12 +165,18 @@ async function issuesByIds(db: Database, workspaceId: string, ids: string[]) {
 }
 
 /** The documents still in the workspace, as a condition sees them, by id. */
-async function documentsByIds(db: Database, workspaceId: string, ids: string[]) {
+async function documentsByIds(db: Database, workspaceId: string, ids: string[], viewerId: string) {
   if (ids.length === 0) return new Map<string, RuleSubject>();
   const rows = await db
     .select({ id: documents.id, title: documents.title })
     .from(documents)
-    .where(and(eq(documents.workspaceId, workspaceId), inArray(documents.id, ids)));
+    .where(
+      and(
+        eq(documents.workspaceId, workspaceId),
+        inArray(documents.id, ids),
+        boardVisibleTo(viewerId, documents.projectId),
+      ),
+    );
   return new Map(
     rows.map((row) => [
       row.id,
@@ -201,14 +217,15 @@ async function previewEvents(
   workspaceId: string,
   rule: PreviewInput & { trigger: EventTrigger },
   now: Date,
+  viewerId: string,
 ) {
   const since = new Date(now.getTime() - AUTOMATION_PREVIEW_DAYS * DAY_MS);
   const { fired, partial } = await firedSince(db, workspaceId, rule.trigger, since);
   const ids = [...new Set(fired.map((f) => f.entityId))];
   const onDocuments = SOURCES[rule.trigger].entity === 'document';
   const byId = onDocuments
-    ? await documentsByIds(db, workspaceId, ids)
-    : await issuesByIds(db, workspaceId, ids);
+    ? await documentsByIds(db, workspaceId, ids, viewerId)
+    : await issuesByIds(db, workspaceId, ids, viewerId);
   let matched = 0;
   const shown = new Map<string, IssueRef>();
   for (const { entityId, payload } of fired) {
@@ -241,11 +258,17 @@ const step = (kind: string, fields: Partial<Step> = {}): Step => ({
   ...fields,
 });
 
-async function boardOk(db: Database, workspaceId: string, projectId: string) {
+async function boardOk(db: Database, workspaceId: string, projectId: string, viewerId: string) {
   const [board] = await db
     .select({ archived: projects.archived })
     .from(projects)
-    .where(and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId)));
+    .where(
+      and(
+        eq(projects.id, projectId),
+        eq(projects.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
+      ),
+    );
   return board !== undefined && !board.archived;
 }
 
@@ -255,21 +278,24 @@ async function dryStep(
   workspaceId: string,
   action: AutomationAction,
   payload: unknown,
+  viewerId: string,
 ): Promise<Step> {
   switch (action.kind) {
     case 'file_issue': {
-      const board = await boardOk(db, workspaceId, action.projectId);
+      const board = await boardOk(db, workspaceId, action.projectId, viewerId);
       const template = await templateOf(db, workspaceId, action.templateId).catch(() => null);
       const { title } = wordsToFile(payload, action, template);
       return step(action.kind, { ok: board && title !== null, text: title });
     }
     case 'comment_by_key': {
       const key = issueKeyAt(payload, action.keyPath);
-      const issue = key ? await issueByKey(db, workspaceId, key) : null;
+      const found = key ? await issueByKey(db, workspaceId, key) : null;
+      const issue =
+        found && (await mayReadIssue(db, workspaceId, found.id, viewerId)) ? found : null;
       return step(action.kind, { ok: issue !== null, text: key, issues: issue ? [issue] : [] });
     }
     case 'move_matching': {
-      if (!(await boardOk(db, workspaceId, action.projectId)))
+      if (!(await boardOk(db, workspaceId, action.projectId, viewerId)))
         return step(action.kind, { ok: false });
       const moving = await matchingOn(db, workspaceId, action);
       return step(action.kind, {
@@ -296,26 +322,40 @@ async function dryRun(
   workspaceId: string,
   actions: readonly AutomationAction[],
   payload: unknown,
+  viewerId: string,
 ) {
   const steps: Step[] = [];
-  for (const action of actions) steps.push(await dryStep(db, workspaceId, action, payload));
+  for (const action of actions) {
+    steps.push(await dryStep(db, workspaceId, action, payload, viewerId));
+  }
   return steps;
 }
 
 /** The next runs, and what the first would do now. */
-async function previewSchedule(db: Database, workspaceId: string, rule: PreviewInput, now: Date) {
+async function previewSchedule(
+  db: Database,
+  workspaceId: string,
+  rule: PreviewInput,
+  now: Date,
+  viewerId: string,
+) {
   if (!rule.schedule) return { ...empty(0), nextRuns: [] };
   const actions = rule.action ? [rule.action, ...rule.moreActions] : [];
   return {
     ...empty(0),
     nextRuns: nextSlots(rule.schedule, now, NEXT_RUNS_SHOWN),
     branch: actions.length > 0 ? 0 : null,
-    steps: await dryRun(db, workspaceId, actions, null),
+    steps: await dryRun(db, workspaceId, actions, null, viewerId),
   };
 }
 
 /** What a sample delivery would do. */
-async function previewSample(db: Database, workspaceId: string, rule: PreviewInput) {
+async function previewSample(
+  db: Database,
+  workspaceId: string,
+  rule: PreviewInput,
+  viewerId: string,
+) {
   if (rule.sample === undefined || !rule.action) return { ...empty(0), sampleOk: null };
   let payload: unknown;
   try {
@@ -328,7 +368,7 @@ async function previewSample(db: Database, workspaceId: string, rule: PreviewInp
     ...empty(0),
     sampleOk: true,
     branch: chosen?.branch ?? null,
-    steps: chosen ? await dryRun(db, workspaceId, chosen.actions, payload) : [],
+    steps: chosen ? await dryRun(db, workspaceId, chosen.actions, payload, viewerId) : [],
   };
 }
 
@@ -336,9 +376,10 @@ export async function previewRule(
   db: Database,
   workspaceId: string,
   rule: PreviewInput,
+  viewerId: string,
   now: Date = new Date(),
 ) {
-  if (rule.trigger === 'schedule') return previewSchedule(db, workspaceId, rule, now);
-  if (rule.trigger === 'webhook.received') return previewSample(db, workspaceId, rule);
-  return previewEvents(db, workspaceId, { ...rule, trigger: rule.trigger }, now);
+  if (rule.trigger === 'schedule') return previewSchedule(db, workspaceId, rule, now, viewerId);
+  if (rule.trigger === 'webhook.received') return previewSample(db, workspaceId, rule, viewerId);
+  return previewEvents(db, workspaceId, { ...rule, trigger: rule.trigger }, now, viewerId);
 }

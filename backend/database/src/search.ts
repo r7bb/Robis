@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { boardVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
 
 /**
@@ -108,7 +109,10 @@ function typedPrefix(query: string): { head: string; prefix: string | null } {
 export async function searchWorkspace(
   db: Executor,
   workspaceId: string,
-  /** Who is searching: their own drafts are found, nobody else's. */
+  /**
+   * Who is searching: their own drafts are found, nobody else's, and nothing
+   * on a private board they are not on (board-access.ts).
+   */
   viewerId: string,
   query: string,
   { limit = 20, type }: { limit?: number; type?: SearchKind } = {},
@@ -160,6 +164,7 @@ export async function searchWorkspace(
            null::text as thread_id
       from issues i, q
      where i.workspace_id = ${workspaceId} and i.search_vector @@ q.query
+       and ${boardVisibleTo(viewerId, sql`i.project_id`)}
        and (q.only is null or q.only = 'issue')
 
     union all
@@ -171,6 +176,7 @@ export async function searchWorkspace(
       from documents d, q
      where d.workspace_id = ${workspaceId} and d.search_vector @@ q.query
        and (d.draft = false or d.created_by = ${viewerId})
+       and ${boardVisibleTo(viewerId, sql`d.project_id`)}
        and (q.only is null or q.only = 'document')
 
     union all
@@ -184,6 +190,7 @@ export async function searchWorkspace(
       from comments c
       join issues i2 on i2.id = c.issue_id and i2.workspace_id = ${workspaceId}, q
      where c.workspace_id = ${workspaceId} and c.search_vector @@ q.query
+       and ${boardVisibleTo(viewerId, sql`i2.project_id`)}
        and (q.only is null or q.only = 'comment')
 
     union all

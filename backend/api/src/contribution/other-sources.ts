@@ -7,6 +7,7 @@ import {
   issues,
   meetingAttendees,
   meetings,
+  projectRowVisibleTo,
   projects,
   spaceReplies,
   spaceThreads,
@@ -218,6 +219,8 @@ export async function timeOf(db: Executor, asked: Asked): Promise<Item[]> {
         eq(timeEntries.workspaceId, asked.workspaceId),
         eq(timeEntries.userId, asked.subjectId),
         between(timeEntries.spentOn, asked.from, asked.to),
+        // Time on a private board the reader is not on is left out.
+        projectRowVisibleTo(asked.viewerId),
       ),
     );
   return rows.map(({ spentOn, minutes, id, key, title }) => ({

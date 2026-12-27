@@ -6,6 +6,7 @@ import {
   holdLock,
   issues,
   issueWatchers,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   recordAudit,
@@ -48,14 +49,29 @@ const KEYED = {
   projectKey: projects.key,
 };
 
-/** An issue of the workspace with its board's key; not found anywhere else. */
-async function keyedIssue(db: Executor, workspaceId: string, issueId: string) {
+/**
+ * An issue of the workspace with its board's key; not found anywhere else,
+ * nor on a private board the viewer is not on (null: Robis's own lookup of
+ * a mark already made).
+ */
+async function keyedIssue(
+  db: Executor,
+  workspaceId: string,
+  issueId: string,
+  viewerId: string | null,
+) {
   if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
   const [row] = await db
     .select(KEYED)
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        viewerId ? projectRowVisibleTo(viewerId) : undefined,
+      ),
+    )
     .limit(1);
   if (!row) throw ApiError.notFound('Issue not found');
   return { ...row, key: `${row.projectKey}-${row.number}` };
@@ -278,7 +294,7 @@ async function unmark(tx: Tx, request: FastifyRequest, issue: Keyed) {
   const held = await heldIssue(tx, workspaceId, issue.id);
   if (!held.duplicateOfId) return { status: held.status, original: null };
   const back = statusAfterUnmark(held.status, await statusWhenMarked(tx, workspaceId, issue.id));
-  const original = await keyedIssue(tx, workspaceId, held.duplicateOfId);
+  const original = await keyedIssue(tx, workspaceId, held.duplicateOfId, null);
 
   await tx
     .update(issues)
@@ -342,11 +358,12 @@ export async function issueDuplicateOfRoutes(app: FastifyInstance, opts: { db: D
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId }, body }, reply) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await keyedIssue(db, workspaceId, issueId);
+      const viewerId = currentUser(request).id;
+      const issue = await keyedIssue(db, workspaceId, issueId, viewerId);
       if (body.duplicateOfId.toLowerCase() === issue.id) {
         throw ApiError.badRequest('An issue is not a duplicate of itself', 'not_self');
       }
-      const original = await keyedIssue(db, workspaceId, body.duplicateOfId);
+      const original = await keyedIssue(db, workspaceId, body.duplicateOfId, viewerId);
       if (issue.triageEnteredAt) throw IN_TRIAGE();
       if (original.triageEnteredAt) throw ORIGINAL_IN_TRIAGE();
       return withIdempotency(db, request, reply, 200, async () => {
@@ -363,7 +380,7 @@ export async function issueDuplicateOfRoutes(app: FastifyInstance, opts: { db: D
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await keyedIssue(db, workspaceId, issueId);
+      const issue = await keyedIssue(db, workspaceId, issueId, currentUser(request).id);
       const { status, original } = await db.transaction((tx) => unmark(tx, request, issue));
       if (original) await told(request, [issue, original]);
       return { issue: { id: issue.id, status } };

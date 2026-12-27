@@ -14,6 +14,12 @@ describe('a new board', () => {
 
   test('a template is sent by its id', () => {
     expect(newBoardBody('Launch', 'event')).toEqual({ name: 'Launch', template: 'event' });
+    expect(newBoardBody('Launch', 'blank', true)).toEqual({ name: 'Launch', private: true });
+    expect(newBoardBody('Launch', 'event', true)).toEqual({
+      name: 'Launch',
+      template: 'event',
+      private: true,
+    });
   });
 
   test('every starting choice makes a body the API accepts', () => {

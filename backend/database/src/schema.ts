@@ -1091,6 +1091,13 @@ export const projects = pgTable(
      * Issues already on it keep a type taken off.
      */
     typeIds: uuid('issue_type_ids').array().notNull().default(sql`'{}'::uuid[]`),
+    /**
+     * A private board (`board-access.ts`): read only by the people in
+     * `project_members`, whatever their role. Owners and admins see that it
+     * exists, by name, and may add themselves, which the board's people see.
+     * Off by default, so a board is open to the workspace as it was.
+     */
+    private: boolean('private').notNull().default(false),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -1116,6 +1123,37 @@ export const projects = pgTable(
     ),
     // The scales ESTIMATE_SCALES offers.
     check('projects_estimate_scale', sql`${t.estimateScale} in ('time', 'points', 'sizes')`),
+  ],
+);
+
+/**
+ * Who is on a private board (`board-access.ts`): the only people who read
+ * it, agents included, and only while they are in the workspace (leaving
+ * takes them off). On a public board rows are kept but grant nothing more,
+ * so making it private again starts from the same people. Who added them
+ * and when, for the board's People list; goes with the board, the person
+ * or the workspace by cascade.
+ */
+export const projectMembers = pgTable(
+  'project_members',
+  {
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    addedBy: uuid('added_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.projectId, t.userId] }),
+    index('project_members_workspace_user_idx').on(t.workspaceId, t.userId),
+    index('project_members_user_idx').on(t.userId),
+    index('project_members_added_by_idx').on(t.addedBy),
   ],
 );
 

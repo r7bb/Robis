@@ -213,7 +213,12 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
     set: Partial<typeof ideaPages.$inferInsert>,
     change: { eventType: string },
   ) {
-    const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+    const project = await loadProject(
+      db,
+      currentMembership(request).workspaceId,
+      projectId,
+      currentUser(request).id,
+    );
     return db.transaction(async (tx) => {
       const [saved] = await tx
         .update(ideaPages)
@@ -239,7 +244,7 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
       // The link is a secret: shown to people, never to an agent's token.
       assertPerson(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const [row] = await db
         .select()
         .from(ideaPages)
@@ -265,7 +270,7 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
       assertPerson(request);
       await assertConfirmed(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       return db.transaction(async (tx) => {
         const [saved] = await tx
           .insert(ideaPages)
@@ -328,7 +333,7 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
     { preHandler: [requireAuth, requireMembership(db, 'issue:create')] },
     async (request, { params: { projectId }, query }) => {
       const { workspaceId, role } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const filters: SQL[] = [eq(ideas.projectId, project.id), eq(ideas.workspaceId, workspaceId)];
       // Keyset paging, as the issue list does: strictly after the cursor's
       // idea in (created_at, id), read back from that idea in this board, so
@@ -360,7 +365,7 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
     { preHandler: [requireAuth, requireMembership(db, 'project:update'), reviewLimit] },
     async (request, { params: { projectId, ideaId }, body }) => {
       const { workspaceId, role } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       if (!isUuid(ideaId)) throw ApiError.notFound('Idea not found');
       const mine = and(
         eq(ideas.id, ideaId),
@@ -396,7 +401,7 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
     { preHandler: [requireAuth, requireMembership(db, 'project:update'), reviewLimit] },
     async (request, { params: { projectId, ideaId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       if (!isUuid(ideaId)) throw ApiError.notFound('Idea not found');
       await db.transaction(async (tx) => {
         const gone = await tx

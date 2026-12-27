@@ -1,8 +1,11 @@
 import {
+  auditEntryVisibleTo,
   auditEvents,
+  boardVisibleTo,
   comments,
   type Database,
   issues,
+  issueVisibleTo,
   messages,
   posts,
   projects,
@@ -63,11 +66,16 @@ type Asker = { workspaceId: string; me: string; zone: string; year: number };
 /** Your counts for the year, side by side. */
 async function yearCounts(db: Database, { workspaceId, me, zone, year }: Asker) {
   const within = inYear(zone, year);
-  const mine = <T extends typeof comments | typeof messages | typeof posts>(table: T) =>
+  const mine = <T extends typeof comments | typeof messages | typeof posts>(table: T, also?: SQL) =>
     countWhere(
       db,
       table,
-      and(eq(table.workspaceId, workspaceId), eq(table.authorId, me), within(table.createdAt)),
+      and(
+        eq(table.workspaceId, workspaceId),
+        eq(table.authorId, me),
+        within(table.createdAt),
+        also,
+      ),
     );
   const [finished, projects, opened, documents, commentCount, messageCount, postCount] =
     await Promise.all([
@@ -75,7 +83,8 @@ async function yearCounts(db: Database, { workspaceId, me, zone, year }: Asker) 
       topProjects(db, workspaceId, me, within),
       countEvents(db, workspaceId, me, 'issue.created', within),
       countEvents(db, workspaceId, me, 'document.created', within),
-      mine(comments),
+      // Only on boards you may still read: a private board you came off counts for nothing here.
+      mine(comments, issueVisibleTo(me, comments.issueId)),
       mine(messages),
       mine(posts),
     ]);
@@ -97,6 +106,7 @@ function finishedBy(workspaceId: string, me: string, within: (column: PgColumn) 
     eq(issues.assigneeId, me),
     eq(issues.status, 'DONE'),
     within(issues.completedAt),
+    boardVisibleTo(me, issues.projectId),
   );
 }
 
@@ -149,6 +159,7 @@ async function countEvents(
         eq(auditEvents.actorId, me),
         eq(auditEvents.eventType, eventType),
         within(auditEvents.createdAt),
+        auditEntryVisibleTo(me),
       ),
     );
   return row?.count ?? 0;
@@ -197,6 +208,7 @@ function daysOf(
           inYear(zone, year)(auditEvents.createdAt),
           or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
           notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
+          auditEntryVisibleTo(me),
         ),
       )
       // By position, as the profile's grid does: the zone is a parameter.

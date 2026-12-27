@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Private boards.** A board can be private: only the people added to it
+  see it and its issues. Admins see its name in Settings and can add
+  themselves, which the board’s people see. Boards stay open to the whole
+  workspace unless made private.
 - **The landing and How it works show decisions and course mode.** The
   landing has a fifth tile, for a team working together for a course or a
   project. How it works has a new section on decisions, contribution
@@ -174,11 +178,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   lets them make a guest, such as the instructor, the observer, who reads
   counts only for members who said yes. Every look the observer takes shows
   in the team’s activity.
-- **A team charter everyone agrees to, and agrees to again when it
-  changes.** An admin can make a document the team charter. Everyone in the
-  team sees an I agree button on it, with who has agreed and who has not
-  yet. When its words change, earlier agreements stop counting and the team
-  is asked again.
 
 <!-- latest:end -->
 

@@ -1,4 +1,11 @@
-import { type Database, issues, meetingAttendees, meetings, projects } from '@robis/database';
+import {
+  type Database,
+  issues,
+  meetingAttendees,
+  meetings,
+  projectRowVisibleTo,
+  projects,
+} from '@robis/database';
 import { contracts, occurrencesBetween, WEEK_WINDOW_MAX_HOURS } from '@robis/shared';
 import { and, asc, between, eq, isNull, lt, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -113,6 +120,8 @@ export async function weekRoutes(app: FastifyInstance, opts: { db: Database }) {
               ne(issues.status, 'CANCELED'),
               // Not on anyone's week until triage has taken it.
               isNull(issues.triageEnteredAt),
+              // Nor from a private board the viewer is not on.
+              projectRowVisibleTo(currentUser(request).id),
             ),
           )
           .orderBy(asc(issues.dueOn), asc(issues.number))

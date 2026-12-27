@@ -313,6 +313,12 @@ const naming =
  */
 const WORK_PHRASES: Record<string, Phrase> = {
   'project.demo_filled': fixed('audit.project.demo_filled'),
+  // Who may read a board (private boards): the people stay unnamed in the sentence.
+  'project.made_private': fixed('audit.project.made_private'),
+  'project.made_public': fixed('audit.project.made_public'),
+  'project.person_added': fixed('audit.project.person_added'),
+  'project.person_removed': fixed('audit.project.person_removed'),
+  'project.admin_joined': fixed('audit.project.admin_joined'),
   'issue.labels_changed': labelsChanged,
   'issue.blocker_added': fixed('audit.issue.blocker_added'),
   'issue.blocker_removed': fixed('audit.issue.blocker_removed'),

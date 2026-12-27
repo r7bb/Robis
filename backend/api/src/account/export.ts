@@ -22,6 +22,8 @@ import {
   notificationSettings,
   passkeys,
   personalAccessTokens,
+  projectMembers,
+  projectRowVisibleTo,
   projects,
   roomPollOptions,
   roomPolls,
@@ -279,21 +281,24 @@ async function pollsOf(db: Executor, userId: string) {
 
 /** Time you planned on issues (Plan my week), in every workspace, oldest first. */
 function timeBlocksOf(db: Executor, userId: string) {
-  return db
-    .select({
-      workspace: workspaces.name,
-      issue: sql<string>`${projects.key} || '-' || ${issues.number}`,
-      startsAt: timeBlocks.startsAt,
-      endsAt: timeBlocks.endsAt,
-      createdAt: timeBlocks.createdAt,
-    })
-    .from(timeBlocks)
-    .innerJoin(workspaces, eq(workspaces.id, timeBlocks.workspaceId))
-    .innerJoin(issues, eq(issues.id, timeBlocks.issueId))
-    .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(eq(timeBlocks.userId, userId))
-    .orderBy(asc(timeBlocks.startsAt))
-    .limit(TIME_BLOCKS_KEPT_MAX);
+  return (
+    db
+      .select({
+        workspace: workspaces.name,
+        issue: sql<string>`${projects.key} || '-' || ${issues.number}`,
+        startsAt: timeBlocks.startsAt,
+        endsAt: timeBlocks.endsAt,
+        createdAt: timeBlocks.createdAt,
+      })
+      .from(timeBlocks)
+      .innerJoin(workspaces, eq(workspaces.id, timeBlocks.workspaceId))
+      .innerJoin(issues, eq(issues.id, timeBlocks.issueId))
+      .innerJoin(projects, eq(projects.id, issues.projectId))
+      // Not one on a private board you are no longer on: its key is not yours to keep.
+      .where(and(eq(timeBlocks.userId, userId), projectRowVisibleTo(userId)))
+      .orderBy(asc(timeBlocks.startsAt))
+      .limit(TIME_BLOCKS_KEPT_MAX)
+  );
 }
 
 /**
@@ -359,7 +364,7 @@ async function dashboardsOf(db: Executor, userId: string) {
 }
 
 async function settingsOf(db: Executor, userId: string) {
-  const [settings, replies, watches, follows, reminders, [feed], kept, decided, agreed] =
+  const [settings, replies, watches, follows, reminders, [feed], kept, decided, agreed, seats] =
     await Promise.all([
       db
         .select({
@@ -385,7 +390,7 @@ async function settingsOf(db: Executor, userId: string) {
         .from(boardWatchers)
         .innerJoin(projects, eq(projects.id, boardWatchers.projectId))
         .innerJoin(workspaces, eq(workspaces.id, boardWatchers.workspaceId))
-        .where(eq(boardWatchers.userId, userId))
+        .where(and(eq(boardWatchers.userId, userId), projectRowVisibleTo(userId)))
         .limit(LIST_MAX),
       db
         .select({ workspace: workspaces.name, document: documents.title })
@@ -442,11 +447,27 @@ async function settingsOf(db: Executor, userId: string) {
         .where(eq(charterAgreements.userId, userId))
         .orderBy(asc(workspaces.name), asc(charterAgreements.agreedAt))
         .limit(LIST_MAX),
+      // The boards you were added to, and when: yours to know, by name, as
+      // you read them already.
+      db
+        .select({
+          workspace: workspaces.name,
+          board: projects.name,
+          private: projects.private,
+          addedAt: projectMembers.createdAt,
+        })
+        .from(projectMembers)
+        .innerJoin(projects, eq(projects.id, projectMembers.projectId))
+        .innerJoin(workspaces, eq(workspaces.id, projectMembers.workspaceId))
+        .where(eq(projectMembers.userId, userId))
+        .orderBy(asc(workspaces.name), asc(projects.name))
+        .limit(LIST_MAX),
     ]);
   return {
     notificationSettings: settings,
     savedReplies: replies,
     boardWatches: watches,
+    boardSeats: seats,
     documentFollows: follows,
     decisionFollows: decided.map(({ number, ...row }) => ({ ...row, key: decisionKey(number) })),
     charterAgreements: agreed,

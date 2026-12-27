@@ -118,7 +118,12 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
     contracts['updateDrafts.current'],
     { preHandler: [...writers, readLimit] },
     async (request, { params: { projectId } }) => {
-      const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+      const project = await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        projectId,
+        currentUser(request).id,
+      );
       const [waiting] = await db
         .select({ id: projectUpdateDrafts.id })
         .from(projectUpdateDrafts)
@@ -139,7 +144,7 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
     { preHandler: [...writers, draftLimit] },
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       if (project.archived) throw ApiError.conflict('This board is archived');
       const now = new Date();
       const today = draftDay(body.today, now);
@@ -183,7 +188,12 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
           );
         }
         // Archived since the draft was written: nothing is posted to it.
-        const project = await loadProject(tx, workspaceId, draft.projectId);
+        const project = await loadProject(
+          tx,
+          workspaceId,
+          draft.projectId,
+          currentUser(request).id,
+        );
         if (project.archived) throw ApiError.conflict('This board is archived');
         const [made] = await tx
           .insert(projectUpdates)
@@ -227,6 +237,8 @@ export async function updateDraftRoutes(app: FastifyInstance, opts: { db: Databa
       const me = currentUser(request);
       await db.transaction(async (tx) => {
         const draft = await waitingDraft(tx, workspaceId, draftId);
+        // A draft on a private board the asker is not on is not there.
+        await loadProject(tx, workspaceId, draft.projectId, me.id);
         await tx
           .update(projectUpdateDrafts)
           .set({ status: 'discarded', decidedBy: me.id, decidedAt: new Date() })

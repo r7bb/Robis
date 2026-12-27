@@ -180,7 +180,7 @@ export async function hillChartRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       return hillOf(db, workspaceId, project.id);
     },
   );
@@ -191,7 +191,7 @@ export async function hillChartRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, limited, requireMembership(db, 'issue:update')] },
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const subjectId = body.subjectId.toLowerCase();
       const moved = await db.transaction(async (tx) => {
         await holdLock(tx, lockKey(project.id));

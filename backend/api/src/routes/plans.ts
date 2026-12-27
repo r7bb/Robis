@@ -4,6 +4,7 @@ import {
   issueBlocks,
   issues,
   pgErrorCode,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   recordAudit,
@@ -88,7 +89,7 @@ function orderOf(tasks: readonly PlanTask[]): string[] {
 }
 
 /** The board, locked for its issue tree, if it is in this workspace and open. */
-async function openBoard(tx: Tx, workspaceId: string, projectId: string) {
+async function openBoard(tx: Tx, workspaceId: string, projectId: string, viewerId: string) {
   const [board] = await tx
     .select({ id: projects.id })
     .from(projects)
@@ -97,6 +98,8 @@ async function openBoard(tx: Tx, workspaceId: string, projectId: string) {
         eq(projects.id, projectId),
         eq(projects.workspaceId, workspaceId),
         eq(projects.archived, false),
+        // A private board they are not on is not there to plan onto.
+        projectRowVisibleTo(viewerId),
       ),
     );
   if (!board) throw ApiError.notFound('Project not found');
@@ -280,7 +283,7 @@ export async function planRoutes(
 
       const { parent, filed, links } = await db
         .transaction(async (tx) => {
-          const board = await openBoard(tx, workspaceId, params.projectId);
+          const board = await openBoard(tx, workspaceId, params.projectId, user.id);
           await assertAllAssignable(tx, workspaceId, assignees);
           const made = await fileAll(tx, request, body, board.id, order);
           const links = await linkAll(tx, request, body.tasks, made.filed);

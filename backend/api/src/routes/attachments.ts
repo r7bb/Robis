@@ -4,6 +4,7 @@ import {
   comments,
   type Database,
   issues,
+  issueVisibleTo,
   publishEvent,
   queueAttachmentPurge,
   recordAudit,
@@ -126,24 +127,40 @@ export async function attachmentRoutes(
     }
   }
 
-  /** The issue, if it is in this workspace; 404 otherwise, never 403. */
-  async function issueIn(workspaceId: string, issueId: string) {
+  /**
+   * The issue, if it is in this workspace on a board the viewer may read;
+   * 404 otherwise, never 403.
+   */
+  async function issueIn(workspaceId: string, issueId: string, viewerId: string) {
     if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
     const [issue] = await db
       .select({ id: issues.id, projectId: issues.projectId })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(viewerId, issues.id),
+        ),
+      )
       .limit(1);
     if (!issue) throw ApiError.notFound('Issue not found');
     return issue;
   }
 
-  async function attachmentIn(workspaceId: string, attachmentId: string) {
+  async function attachmentIn(workspaceId: string, attachmentId: string, viewerId: string) {
     if (!isUuid(attachmentId)) throw ApiError.notFound('Attachment not found');
     const [row] = await db
       .select()
       .from(attachments)
-      .where(and(eq(attachments.id, attachmentId), eq(attachments.workspaceId, workspaceId)))
+      .where(
+        and(
+          eq(attachments.id, attachmentId),
+          eq(attachments.workspaceId, workspaceId),
+          // A file on a private board they are not on is not there.
+          issueVisibleTo(viewerId, attachments.issueId),
+        ),
+      )
       .limit(1);
     if (!row) throw ApiError.notFound('Attachment not found');
     return row;
@@ -164,7 +181,7 @@ export async function attachmentRoutes(
       // Image bytes, not JSON: the route's own parser hands them over as they came.
       const body = request.body;
 
-      const issue = await issueIn(workspaceId, issueId);
+      const issue = await issueIn(workspaceId, issueId, user.id);
 
       // A comment's attachment belongs to that comment's author: nobody can
       // add pictures to words someone else wrote.
@@ -251,7 +268,7 @@ export async function attachmentRoutes(
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
-      await issueIn(workspaceId, issueId);
+      await issueIn(workspaceId, issueId, currentUser(request).id);
 
       const rows = await db
         .select()
@@ -277,7 +294,7 @@ export async function attachmentRoutes(
     async (request, reply) => {
       const { workspaceId } = currentMembership(request);
       const { attachmentId } = request.params as { attachmentId: string };
-      const row = await attachmentIn(workspaceId, attachmentId);
+      const row = await attachmentIn(workspaceId, attachmentId, currentUser(request).id);
 
       const object = await storage.open(row.storageKey);
       if (!object) throw ApiError.notFound('Attachment not found');
@@ -313,7 +330,7 @@ export async function attachmentRoutes(
     async (request, { params: { attachmentId } }) => {
       const user = currentUser(request);
       const { workspaceId, role } = currentMembership(request);
-      const row = await attachmentIn(workspaceId, attachmentId);
+      const row = await attachmentIn(workspaceId, attachmentId, user.id);
 
       const own = row.uploaderId === user.id;
       const allowed = own ? can(role, 'attachment:delete_own') : can(role, 'attachment:delete_any');

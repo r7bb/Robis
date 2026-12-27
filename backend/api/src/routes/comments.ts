@@ -7,6 +7,7 @@ import {
   enqueue,
   forgetCommentNotifications,
   issues,
+  issueVisibleTo,
   issueWatchers,
   publishEvent,
   queueAttachmentPurge,
@@ -195,7 +196,14 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
         .from(comments)
         .innerJoin(users, eq(users.id, comments.authorId))
         .leftJoin(pinner, eq(pinner.id, comments.pinnedBy))
-        .where(and(eq(comments.issueId, issueId), eq(comments.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(comments.issueId, issueId),
+            eq(comments.workspaceId, workspaceId),
+            // On a private board they are not on: none, as for an issue not there.
+            issueVisibleTo(currentUser(request).id, comments.issueId),
+          ),
+        )
         .orderBy(asc(comments.createdAt));
 
       const ids = rows.map((row) => row.id);
@@ -228,7 +236,13 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
       const [issue] = await db
         .select({ id: issues.id })
         .from(issues)
-        .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(issues.id, issueId),
+            eq(issues.workspaceId, workspaceId),
+            issueVisibleTo(user.id, issues.id),
+          ),
+        )
         .limit(1);
 
       if (!issue) throw ApiError.notFound('Issue not found');
@@ -276,7 +290,13 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
       const [comment] = await db
         .select({ id: comments.id, authorId: comments.authorId, issueId: comments.issueId })
         .from(comments)
-        .where(and(eq(comments.id, commentId), eq(comments.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(comments.id, commentId),
+            eq(comments.workspaceId, workspaceId),
+            issueVisibleTo(user.id, comments.issueId),
+          ),
+        )
         .limit(1);
       if (!comment) throw ApiError.notFound('Comment not found');
       if (comment.authorId !== user.id) throw ApiError.forbidden();
@@ -345,7 +365,13 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
       const [comment] = await db
         .select({ id: comments.id, authorId: comments.authorId, issueId: comments.issueId })
         .from(comments)
-        .where(and(eq(comments.id, commentId), eq(comments.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(comments.id, commentId),
+            eq(comments.workspaceId, workspaceId),
+            issueVisibleTo(user.id, comments.issueId),
+          ),
+        )
         .limit(1);
 
       if (!comment) throw ApiError.notFound('Comment not found');

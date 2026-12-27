@@ -1,4 +1,4 @@
-import { auditEvents, type Database, issues, projects } from '@robis/database';
+import { auditEvents, type Database, issues, projectRowVisibleTo, projects } from '@robis/database';
 import { and, asc, eq, gte } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import type { StatusMove } from '../issues/status-stretches.ts';
@@ -41,6 +41,8 @@ type MoveRow = {
 export function finishedMoves(
   db: Database,
   workspaceId: string,
+  /** Who is asking: a private board they are not on is left out (board-access.ts). */
+  viewerId: string,
   since: Date,
   projectId?: string,
 ): Promise<MoveRow[]> {
@@ -70,6 +72,7 @@ export function finishedMoves(
         eq(issues.status, 'DONE'),
         gte(issues.completedAt, roughly),
         projectId === undefined ? undefined : eq(issues.projectId, projectId),
+        projectRowVisibleTo(viewerId),
       ),
     )
     .orderBy(asc(issues.id), asc(auditEvents.seq));

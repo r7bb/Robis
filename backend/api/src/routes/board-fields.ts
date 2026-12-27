@@ -190,14 +190,14 @@ export async function boardFieldRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       return { fields: await fieldsOf(db, workspaceId, project.id) };
     },
   );
 
   serve(app, contracts['boardFields.create'], manage, async (request, { params, body }) => {
     const { workspaceId } = currentMembership(request);
-    const project = await loadProject(db, workspaceId, params.projectId);
+    const project = await loadProject(db, workspaceId, params.projectId, currentUser(request).id);
     const options = choicesFor(body.kind, body.options, []) ?? [];
     const bounds = boundsFor(body.kind, body);
     const typeIds = (body.typeIds ?? []).map((typeId) => typeId.toLowerCase());
@@ -299,7 +299,7 @@ export async function boardFieldRoutes(app: FastifyInstance, opts: { db: Databas
 
   serve(app, contracts['boardFields.reorder'], manage, async (request, { params, body }) => {
     const { workspaceId } = currentMembership(request);
-    const project = await loadProject(db, workspaceId, params.projectId);
+    const project = await loadProject(db, workspaceId, params.projectId, currentUser(request).id);
     const wanted = body.fieldIds.map((id) => id.toLowerCase());
     await db.transaction(async (tx) => {
       await holdLock(tx, lockKey(project.id));

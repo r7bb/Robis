@@ -1,9 +1,14 @@
-import { auditEvents, type Database, issues, projects } from '@robis/database';
+import { auditEvents, type Database, issues, projectRowVisibleTo, projects } from '@robis/database';
 import { contracts, INSIGHT_MIN_SAMPLE, percentile, TRIAGE_INSIGHT_DAYS } from '@robis/shared';
 import { and, asc, count, eq, gte, inArray, isNotNull, min } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -78,7 +83,14 @@ export async function triageInsightRoutes(app: FastifyInstance, opts: { db: Data
         await db
           .select({ id: projects.id, name: projects.name, on: projects.triageEnabled })
           .from(projects)
-          .where(and(eq(projects.workspaceId, workspaceId), eq(projects.archived, false)))
+          .where(
+            and(
+              eq(projects.workspaceId, workspaceId),
+              eq(projects.archived, false),
+              // Only boards the reader may read: a private one is not named or counted.
+              projectRowVisibleTo(currentUser(request).id),
+            ),
+          )
           .orderBy(asc(projects.name))
       ).filter((board) => board.on || used.has(board.id));
 

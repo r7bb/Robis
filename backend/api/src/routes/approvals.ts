@@ -4,6 +4,7 @@ import {
   type Executor,
   enqueue,
   issues,
+  issueVisibleTo,
   issueWatchers,
   publishEvent,
   recordAudit,
@@ -34,8 +35,11 @@ const DECISIONS_PER_MINUTE = 60;
 
 const asker = alias(users, 'approval_asker');
 
-/** The issue as approval needs it, with who moved it to Done by name. */
-async function issueOf(db: Executor, workspaceId: string, issueId: string) {
+/**
+ * The issue as approval needs it, with who moved it to Done by name; not
+ * found on a private board the viewer is not on.
+ */
+async function issueOf(db: Executor, workspaceId: string, issueId: string, viewerId: string) {
   if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
   const [row] = await db
     .select({
@@ -51,7 +55,13 @@ async function issueOf(db: Executor, workspaceId: string, issueId: string) {
     })
     .from(issues)
     .leftJoin(asker, eq(asker.id, issues.approvalAskedBy))
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        issueVisibleTo(viewerId, issues.id),
+      ),
+    );
   if (!row) throw ApiError.notFound('Issue not found');
   return row;
 }
@@ -72,7 +82,7 @@ async function decisionOf(db: Executor, workspaceId: string, issue: Issue, userI
 
 /** The answer every approval route gives: where the issue stands now, for the asker. */
 async function approvalOf(db: Executor, workspaceId: string, issueId: string, userId: string) {
-  const issue = await issueOf(db, workspaceId, issueId);
+  const issue = await issueOf(db, workspaceId, issueId, userId);
   const awaiting = isAwaitingApproval(issue);
   return {
     status: issue.status,
@@ -88,14 +98,14 @@ async function approvalOf(db: Executor, workspaceId: string, issueId: string, us
  * hold, so two approvers deciding at once do not both act: the second
  * finds it no longer waiting.
  */
-async function heldWaiting(tx: Tx, workspaceId: string, issueId: string) {
+async function heldWaiting(tx: Tx, workspaceId: string, issueId: string, viewerId: string) {
   if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
   await tx
     .select({ id: issues.id })
     .from(issues)
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
     .for('update');
-  const issue = await issueOf(tx, workspaceId, issueId);
+  const issue = await issueOf(tx, workspaceId, issueId, viewerId);
   if (!isAwaitingApproval(issue)) {
     throw ApiError.conflict('That issue is not waiting for approval', 'not_awaiting');
   }
@@ -141,11 +151,11 @@ export async function approvalRoutes(app: FastifyInstance, opts: { db: Database 
     async (request, { params: { issueId } }) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
-      const issue = await issueOf(db, workspaceId, issueId);
-      const project = await loadProject(db, workspaceId, issue.projectId);
+      const issue = await issueOf(db, workspaceId, issueId, user.id);
+      const project = await loadProject(db, workspaceId, issue.projectId, currentUser(request).id);
       const key = `${project.key}-${issue.number}`;
       await db.transaction(async (tx) => {
-        const held = await heldWaiting(tx, workspaceId, issue.id);
+        const held = await heldWaiting(tx, workspaceId, issue.id, user.id);
         const { canApprove } = await decisionOf(tx, workspaceId, held, user.id);
         if (!canApprove) {
           throw new ApiError(
@@ -184,11 +194,11 @@ export async function approvalRoutes(app: FastifyInstance, opts: { db: Database 
     async (request, { params: { issueId }, body: { reason } }) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
-      const issue = await issueOf(db, workspaceId, issueId);
-      const project = await loadProject(db, workspaceId, issue.projectId);
+      const issue = await issueOf(db, workspaceId, issueId, user.id);
+      const project = await loadProject(db, workspaceId, issue.projectId, currentUser(request).id);
       const key = `${project.key}-${issue.number}`;
       await db.transaction(async (tx) => {
-        const held = await heldWaiting(tx, workspaceId, issue.id);
+        const held = await heldWaiting(tx, workspaceId, issue.id, user.id);
         const { canSendBack } = await decisionOf(tx, workspaceId, held, user.id);
         if (!canSendBack) {
           throw new ApiError(

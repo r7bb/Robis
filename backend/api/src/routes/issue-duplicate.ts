@@ -1,4 +1,4 @@
-import { type Database, issueLabels, issues, publishEvent } from '@robis/database';
+import { type Database, issueLabels, issues, issueVisibleTo, publishEvent } from '@robis/database';
 import { contracts, isEstimatePoints, isUuid } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -48,7 +48,13 @@ export async function issueDuplicateRoutes(app: FastifyInstance, opts: { db: Dat
       const [source] = await db
         .select()
         .from(issues)
-        .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(issues.id, issueId),
+            eq(issues.workspaceId, workspaceId),
+            issueVisibleTo(user.id, issues.id),
+          ),
+        )
         .limit(1);
       if (!source) throw ApiError.notFound('Issue not found');
 

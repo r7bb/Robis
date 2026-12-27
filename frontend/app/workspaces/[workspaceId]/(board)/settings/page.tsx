@@ -13,6 +13,7 @@ import { WorkspaceDaysOff } from '../../../../../features/work-days/workspace-da
 import { ExportsPanel } from '../../../../../features/workspace/exports-panel.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
 import { SettingsTabs } from '../../../../../features/workspace/page-tabs.tsx';
+import { PrivateBoardsAdmin } from '../../../../../features/workspace/private-boards-admin.tsx';
 import { TwoFactorPolicy } from '../../../../../features/workspace/two-factor-policy.tsx';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 
@@ -38,6 +39,10 @@ export default function WorkspaceSettingsPage() {
     : [];
   const settings = [
     ...forAdmins,
+    // By name only: an admin reads a private board only once on it.
+    may('project:privacy') ? (
+      <PrivateBoardsAdmin key="private-boards" workspaceId={workspaceId} />
+    ) : null,
     role && may('checkin:configure') ? (
       <CheckinsPolicy key="checkins" workspaceId={workspaceId} role={role} />
     ) : null,

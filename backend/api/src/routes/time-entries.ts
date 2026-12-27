@@ -1,6 +1,7 @@
 import {
   type Database,
   issues,
+  issueVisibleTo,
   pgErrorCode,
   projects,
   publishEvent,
@@ -43,14 +44,20 @@ const LOGS_PER_MINUTE = 20;
 export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
-  /** The issue, in this workspace, or not found. */
+  /** The issue, in this workspace on a board the asker may read, or not found. */
   async function issueHere(request: FastifyRequest, issueId: string) {
     const { workspaceId } = currentMembership(request);
     if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
     const [row] = await db
       .select({ id: issues.id })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(currentUser(request).id, issues.id),
+        ),
+      );
     if (!row) throw ApiError.notFound('Issue not found');
     return row.id;
   }
@@ -180,7 +187,7 @@ export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database
     },
     async (request, { params: { projectId }, query: { from, to } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       if (from > to) throw ApiError.badRequest('The first day comes after the last', 'bad_range');
       if (to > daysAfter(from, TIME_EXPORT_DAYS_MAX - 1)) {
         throw ApiError.badRequest(
@@ -225,7 +232,13 @@ export async function timeEntryRoutes(app: FastifyInstance, opts: { db: Database
       const [entry] = await db
         .select()
         .from(timeEntries)
-        .where(and(eq(timeEntries.id, entryId), eq(timeEntries.workspaceId, workspaceId)));
+        .where(
+          and(
+            eq(timeEntries.id, entryId),
+            eq(timeEntries.workspaceId, workspaceId),
+            issueVisibleTo(currentUser(request).id, timeEntries.issueId),
+          ),
+        );
       if (!entry) throw ApiError.notFound('Time entry not found');
       if (entry.userId !== currentUser(request).id && !can(role, 'project:delete')) {
         throw ApiError.forbidden();

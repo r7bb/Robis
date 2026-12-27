@@ -5,6 +5,7 @@ import {
   holdLock,
   issueRelations,
   issues,
+  issueVisibleTo,
   recordAudit,
   type Tx,
 } from '@robis/database';
@@ -188,7 +189,14 @@ export async function gatherTheme(tx: Tx, actor: AuditActor, gather: Gather): Pr
   const members = await tx
     .select({ id: issues.id, projectId: issues.projectId })
     .from(issues)
-    .where(and(inArray(issues.id, [...memberIds]), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        inArray(issues.id, [...memberIds]),
+        eq(issues.workspaceId, workspaceId),
+        // One on a private board the gatherer is not on is passed over, as one gone is.
+        issueVisibleTo(gather.userId, issues.id),
+      ),
+    )
     .orderBy(asc(issues.id));
   const ids = members.map((member) => member.id);
   const customersDone =

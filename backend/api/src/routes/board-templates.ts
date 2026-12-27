@@ -89,7 +89,7 @@ export async function boardTemplateRoutes(app: FastifyInstance, opts: { db: Data
     },
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       // Open work on the board itself, oldest first: not done or canceled,
       // and not still waiting in triage.
       const open = await db

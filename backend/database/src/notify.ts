@@ -8,6 +8,7 @@ import {
   UNMAILED_KINDS,
 } from '@robis/shared';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import { type BoardRef, boardRefKey, privateBoardsOf } from './board-access.ts';
 import { publishEvent } from './events.ts';
 import type { Executor } from './index.ts';
 import { queueNotificationMail } from './mail-jobs.ts';
@@ -220,6 +221,46 @@ async function holdingPushes(
   );
 }
 
+/** What a notice is about that can sit on a board: its subject, and the issue or board its payload names. */
+function boardRefsOf(item: NotificationInput): BoardRef[] {
+  const refs: BoardRef[] = [];
+  const { entityType, entityId, payload } = item;
+  if (
+    entityId &&
+    (entityType === 'issue' ||
+      entityType === 'comment' ||
+      entityType === 'project' ||
+      entityType === 'cycle')
+  ) {
+    refs.push({ kind: entityType, id: entityId });
+  }
+  if (typeof payload.issueId === 'string') refs.push({ kind: 'issue', id: payload.issueId });
+  if (typeof payload.projectId === 'string') {
+    refs.push({ kind: 'project', id: payload.projectId });
+  }
+  return refs;
+}
+
+/**
+ * Of these notices, the ones whose recipient may read what they are about:
+ * a notice about a private board (`board-access.ts`) goes to its people
+ * only, so nobody else is told of it in the app, by email or by push. A
+ * mention of someone not on the board makes nothing.
+ */
+async function forWhoMayRead(
+  db: Executor,
+  items: readonly NotificationInput[],
+): Promise<NotificationInput[]> {
+  const { boardOf, people } = await privateBoardsOf(db, items.flatMap(boardRefsOf));
+  if (boardOf.size === 0) return [...items];
+  return items.filter((item) =>
+    boardRefsOf(item).every((ref) => {
+      const board = boardOf.get(boardRefKey(ref));
+      return !board || (people.get(board)?.has(item.userId) ?? false);
+    }),
+  );
+}
+
 /**
  * Make the notifications that the recipients' settings allow, each at most
  * once (the dedupe key). Returns the ids of the rows made, with their
@@ -227,11 +268,13 @@ async function holdingPushes(
  */
 export async function notify(
   db: Executor,
-  items: readonly NotificationInput[],
+  given: readonly NotificationInput[],
 ): Promise<{ id: string; userId: string; channels: Channels }[]> {
+  if (given.length === 0) return [];
+  const kind = given[0]!.kind;
+  if (given.some((item) => item.kind !== kind)) throw new Error('notify: one kind at a time');
+  const items = await forWhoMayRead(db, given);
   if (items.length === 0) return [];
-  const kind = items[0]!.kind;
-  if (items.some((item) => item.kind !== kind)) throw new Error('notify: one kind at a time');
 
   const channels = isSetting(kind)
     ? await channelsFor(

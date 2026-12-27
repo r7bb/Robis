@@ -1,10 +1,12 @@
 import {
+  boardVisibleTo,
   closedStatusList,
   comments,
   cycles,
   type Database,
   issueBlocks,
   issues,
+  projectRowVisibleTo,
   projects,
   releases,
   users,
@@ -39,7 +41,8 @@ import { alias } from 'drizzle-orm/pg-core';
 
 /**
  * What Sapha may look at (the agent): each tool reads inside one workspace,
- * for one person who may read its issues, and says what it found in a few
+ * for one person who may read its issues (never a private board they are
+ * not on: `board-access.ts`), and says what it found in a few
  * plain lines. What it returns is data from the workspace, quoted to the
  * model as such; `propose` checks a change and keeps it for the person to
  * say yes to, and nothing here writes.
@@ -131,7 +134,11 @@ function listed(db: Database) {
 
 async function searchIssues(db: Database, scope: ToolScope, input: Input<'search_issues'>) {
   // Waiting in triage is not the board's work yet; the triage tool lists it.
-  const filters = [eq(issues.workspaceId, scope.workspaceId), isNull(issues.triageEnteredAt)];
+  const filters = [
+    eq(issues.workspaceId, scope.workspaceId),
+    isNull(issues.triageEnteredAt),
+    projectRowVisibleTo(scope.userId),
+  ];
   if (input.query) {
     filters.push(
       or(ilike(issues.title, like(input.query)), ilike(issues.description, like(input.query)))!,
@@ -175,6 +182,7 @@ async function getIssue(db: Database, scope: ToolScope, input: Input<'get_issue'
         eq(issues.workspaceId, scope.workspaceId),
         eq(sql`upper(${projects.key})`, key[1]!.toUpperCase()),
         eq(issues.number, Number(key[2])),
+        projectRowVisibleTo(scope.userId),
       ),
     );
   if (!found) return failed(`No issue ${input.key.toUpperCase()} in this workspace.`);
@@ -211,6 +219,7 @@ function blockersOf(db: Database, scope: ToolScope, issueId: string) {
       eq(issues.workspaceId, scope.workspaceId),
       inArray(issues.id, blocking),
       notInArray(issues.status, [...FINISHED]),
+      projectRowVisibleTo(scope.userId),
     ),
   );
 }
@@ -244,6 +253,7 @@ async function runningCycles(db: Database, scope: ToolScope, input: Input<'runni
       and(
         eq(cycles.workspaceId, scope.workspaceId),
         eq(projects.archived, false),
+        projectRowVisibleTo(scope.userId),
         lte(cycles.startsOn, today),
         gte(cycles.endsOn, today),
         input.board ? onBoard(input.board) : undefined,
@@ -274,7 +284,11 @@ async function releaseList(db: Database, scope: ToolScope) {
       done: sql<number>`(count(${issues.id}) filter (where ${issues.status} = 'DONE'))::int`,
     })
     .from(releases)
-    .leftJoin(issues, eq(issues.releaseId, releases.id))
+    // A release spans boards: only issues on boards the person may read count.
+    .leftJoin(
+      issues,
+      and(eq(issues.releaseId, releases.id), boardVisibleTo(scope.userId, issues.projectId)),
+    )
     .where(eq(releases.workspaceId, scope.workspaceId))
     .groupBy(releases.id)
     .orderBy(sql`${releases.shippedAt} is not null`, asc(releases.targetOn));
@@ -300,6 +314,7 @@ async function myWork(db: Database, scope: ToolScope) {
         eq(issues.workspaceId, scope.workspaceId),
         eq(issues.assigneeId, scope.userId),
         notInArray(issues.status, [...FINISHED]),
+        projectRowVisibleTo(scope.userId),
       ),
     )
     .orderBy(sql`${issues.dueOn} asc nulls last`, desc(issues.updatedAt))
@@ -318,6 +333,7 @@ async function triage(db: Database, scope: ToolScope, input: Input<'triage'>) {
         eq(issues.workspaceId, scope.workspaceId),
         sql`${issues.triageEnteredAt} is not null`,
         input.board ? onBoard(input.board) : undefined,
+        projectRowVisibleTo(scope.userId),
       ),
     )
     .orderBy(asc(issues.triageEnteredAt))

@@ -1,5 +1,5 @@
 import { issueAgentToken, revokeAgentToken } from '@robis/auth';
-import { type Database, workspaces } from '@robis/database';
+import { type Database, mayReadIssue, workspaces } from '@robis/database';
 import type { TriageJob } from '@robis/shared';
 import { log } from '@robis/telemetry/log';
 import { eq } from 'drizzle-orm';
@@ -198,6 +198,9 @@ export function triageHandler(options: TriageOptions): JobHandler {
     // The workspace stopped using one since the issue was filed.
     if (!triage) return;
     const { agentId } = triage;
+    // A private board's issue is the agent's only once it is on the board
+    // (board-access.ts); otherwise there is nothing for it to read.
+    if (!(await mayReadIssue(db, workspaceId, issueId, agentId))) return;
     // Issue text leaves Robis only where the workspace said it may.
     const summarize = triage.summaries ? summarizeBounded : null;
 

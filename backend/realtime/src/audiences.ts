@@ -3,11 +3,14 @@ import {
   type Database,
   directConversations,
   directParticipants,
+  issues,
+  projectMembers,
+  projects,
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import type { HuddlePlace } from '@robis/shared';
-import { and, eq, gte, isNull } from 'drizzle-orm';
+import { type HuddlePlace, isUuid, type ServerEvent } from '@robis/shared';
+import { and, eq, gte, inArray, isNull } from 'drizzle-orm';
 
 /**
  * Who a room or a direct conversation is for, as the gateway asks it before
@@ -89,4 +92,61 @@ export async function mayEnterHuddle(
     return who.readsChannels && (await roomInWorkspace(db, who.workspaceId, place.id));
   }
   return (await directAudience(db, who.workspaceId, place.id, who.userId)) !== null;
+}
+
+/** The boards an event is about, by id: none for one about no board. */
+function boardsOfEvent(event: ServerEvent): string[] {
+  if (event.type === 'dependency.changed') return [event.blockerId, event.blockedId];
+  return 'projectId' in event ? [event.projectId] : [];
+}
+
+/** The issue an event is about when it names no board: a comment or an image on it. */
+function issueOfEvent(event: ServerEvent): string | null {
+  return 'issueId' in event && !('projectId' in event) ? event.issueId : null;
+}
+
+/**
+ * Who may hear an event about a board (private boards, `board-access.ts`):
+ * null for anyone in the workspace (an event about no board, or about public
+ * ones), else the people who may read every board it names. A board or an
+ * issue gone by now hides nothing: nothing is left to read, and the event
+ * carries ids alone. Reads only which board an issue is on, which boards are
+ * private and who is on them, as the gateway's grants allow.
+ */
+export async function eventAudience(db: Database, event: ServerEvent): Promise<Set<string> | null> {
+  let boards = boardsOfEvent(event).filter(isUuid);
+  const issueId = issueOfEvent(event);
+  if (issueId !== null && isUuid(issueId)) {
+    const [issue] = await db
+      .select({ projectId: issues.projectId })
+      .from(issues)
+      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, event.workspaceId)))
+      .limit(1);
+    boards = issue ? [issue.projectId] : [];
+  }
+  if (boards.length === 0) return null;
+  const closed = await db
+    .select({ id: projects.id })
+    .from(projects)
+    .where(
+      and(
+        eq(projects.workspaceId, event.workspaceId),
+        inArray(projects.id, boards),
+        eq(projects.private, true),
+      ),
+    );
+  if (closed.length === 0) return null;
+  const seats = await db
+    .select({ projectId: projectMembers.projectId, userId: projectMembers.userId })
+    .from(projectMembers)
+    .where(
+      inArray(
+        projectMembers.projectId,
+        closed.map((board) => board.id),
+      ),
+    );
+  // Only those on every private board it names.
+  const counts = new Map<string, number>();
+  for (const seat of seats) counts.set(seat.userId, (counts.get(seat.userId) ?? 0) + 1);
+  return new Set([...counts].filter(([, n]) => n === closed.length).map(([userId]) => userId));
 }

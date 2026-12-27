@@ -1,6 +1,7 @@
 import {
   boardWatchers,
   type Database,
+  projectRowVisibleTo,
   projects,
   workspaceMembers,
   workspaces,
@@ -58,7 +59,7 @@ export async function boardWatchRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       return watching(currentUser(request).id, project.id);
     },
   );
@@ -70,7 +71,7 @@ export async function boardWatchRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       await db
         .insert(boardWatchers)
         .values({ userId, projectId: project.id, workspaceId })
@@ -112,7 +113,14 @@ export async function boardWatchRoutes(app: FastifyInstance, opts: { db: Databas
             eq(workspaceMembers.userId, userId),
           ),
         )
-        .where(and(eq(boardWatchers.userId, userId), eq(projects.archived, false)))
+        .where(
+          and(
+            eq(boardWatchers.userId, userId),
+            eq(projects.archived, false),
+            // A private board they have come off is not theirs to name.
+            projectRowVisibleTo(userId),
+          ),
+        )
         .orderBy(asc(workspaces.name), asc(projects.name))
         .limit(WATCHES_LISTED_MAX);
       return { boards };
@@ -126,7 +134,7 @@ export async function boardWatchRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       await db
         .delete(boardWatchers)
         .where(and(eq(boardWatchers.userId, userId), eq(boardWatchers.projectId, project.id)));

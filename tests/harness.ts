@@ -150,6 +150,7 @@ const TABLES = [
   'idea_pages',
   'request_forms',
   'board_email_inboxes',
+  'project_members',
   'projects',
   'workspace_invitations',
   'workspace_members',

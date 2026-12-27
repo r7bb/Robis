@@ -81,7 +81,11 @@ export async function workflowRoutes(
     contracts['workflows.approvers'],
     { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
     async (request) => ({
-      boards: await listApprovers(db, currentMembership(request).workspaceId),
+      boards: await listApprovers(
+        db,
+        currentMembership(request).workspaceId,
+        currentUser(request).id,
+      ),
     }),
   );
 

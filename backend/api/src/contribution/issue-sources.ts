@@ -1,4 +1,12 @@
-import { auditEvents, type Executor, issueBlocks, issues, projects } from '@robis/database';
+import {
+  auditEvents,
+  boardVisibleTo,
+  type Executor,
+  issueBlocks,
+  issues,
+  projectRowVisibleTo,
+  projects,
+} from '@robis/database';
 import { AWAITING_STATUS } from '@robis/shared';
 import { and, asc, desc, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -55,6 +63,8 @@ function issueEvents(
         eq(auditEvents.workspaceId, asked.workspaceId),
         eq(auditEvents.eventType, eventType),
         within(auditEvents.createdAt, asked),
+        // Only issues on boards the reader may read (board-access.ts).
+        projectRowVisibleTo(asked.viewerId),
         where,
       ),
     )
@@ -162,6 +172,7 @@ async function othersIssues(db: Executor, asked: Asked, ids: string[]) {
         eq(issues.workspaceId, asked.workspaceId),
         inArray(issues.id, ids),
         ne(issues.assigneeId, asked.subjectId),
+        projectRowVisibleTo(asked.viewerId),
       ),
     );
   return new Map(rows.map((row) => [row.id, row]));
@@ -221,6 +232,8 @@ export async function unblockedOf(
         eq(issueBlocks.workspaceId, asked.workspaceId),
         inArray(issueBlocks.blockerId, ids),
         sql`${waiting.assigneeId} is distinct from ${asked.subjectId}`,
+        // An issue waiting on a private board the reader is not on says nothing here.
+        boardVisibleTo(asked.viewerId, waiting.projectId),
       ),
     );
   const blockers = new Set(rows.map((row) => row.blockerId));

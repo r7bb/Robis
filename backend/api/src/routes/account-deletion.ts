@@ -31,6 +31,7 @@ import {
   notifications,
   postReactions,
   posts,
+  projectMembers,
   queueCoverPurge,
   queueKeysPurge,
   queuePostPhotoPurge,
@@ -174,6 +175,9 @@ async function emptyAccount(tx: Tx, userId: string) {
     .where(eq(documentLinks.createdBy, userId));
   await tx.delete(issueWatchers).where(eq(issueWatchers.userId, userId));
   await tx.delete(boardWatchers).where(eq(boardWatchers.userId, userId));
+  // Off every board they were on; the people they added stay, no longer saying by whom.
+  await tx.delete(projectMembers).where(eq(projectMembers.userId, userId));
+  await tx.update(projectMembers).set({ addedBy: null }).where(eq(projectMembers.addedBy, userId));
   await tx.delete(documentWatchers).where(eq(documentWatchers.userId, userId));
   await tx.delete(decisionFollows).where(eq(decisionFollows.userId, userId));
   // Their agreements to team charters go: each says what they agreed to.

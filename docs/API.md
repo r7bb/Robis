@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-634 routes.
+641 routes.
 
 ## activity
 
@@ -3445,6 +3445,22 @@ Post a photo to the feed; re-encoded and stripped of metadata, within the worksp
 - Answers: 201
 - Name: `posts.createPhoto`
 
+## private-boards
+
+### `GET /workspaces/{workspaceId}/private-boards`
+
+The workspace’s private boards, by name only, with how many people are on each and whether you are. Admins only; nothing on them is read here.
+
+- Answers: 200
+- Name: `privateBoards.list`
+
+### `POST /workspaces/{workspaceId}/private-boards/{projectId}/join`
+
+Add yourself to a private board, as an admin. Recorded, and shown to the board’s people.
+
+- Answers: 200
+- Name: `privateBoards.join`
+
 ## project-updates
 
 ### `DELETE /workspaces/{workspaceId}/project-updates/{updateId}`
@@ -3465,7 +3481,7 @@ Each board’s latest written update from the last thirty days, for the feed.
 
 ### `GET /workspaces/{workspaceId}/projects`
 
-A workspace's projects, oldest first, each with its count of open issues.
+A workspace's projects you may read, oldest first, each with its count of open issues: a private board you are not on is left out, an admin's list included.
 
 - Answers: 200
 - Name: `projects.list`
@@ -3474,7 +3490,7 @@ A workspace's projects, oldest first, each with its count of open issues.
 
 Make a project; its key is derived from the name unless given.
 
-- Body: `name` (required), `key`, `description`, `template`, `boardTemplateId`
+- Body: `name` (required), `key`, `description`, `template`, `boardTemplateId`, `private`
 - Answers: 201
 - Name: `projects.create`
 
@@ -3786,6 +3802,28 @@ Put a board’s milestones in a new order: every one of them, each once, first t
 - Answers: 200
 - Name: `milestones.reorder`
 
+### `GET /workspaces/{workspaceId}/projects/{projectId}/people`
+
+Who is on a board, whether it is private, and who changed who may read it. On a public board the list grants nothing more than the workspace has.
+
+- Answers: 200
+- Name: `boardPeople.list`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/people`
+
+Add someone in the workspace to a board: a member, a guest or an agent. On a private board they are the only ones who read it.
+
+- Body: `userId` (required)
+- Answers: 200
+- Name: `boardPeople.add`
+
+### `DELETE /workspaces/{workspaceId}/projects/{projectId}/people/{userId}`
+
+Take someone off a board, or leave it yourself. The last person on a private board stays.
+
+- Answers: 200
+- Name: `boardPeople.remove`
+
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/plans`
 
 File a plan on a board in one step: an issue, its tasks as sub-issues with assignees, estimates and due days, and blocked-by links between them; refused if the links make a loop, and with 409 if a plan with the same planId is already filed.
@@ -3793,6 +3831,21 @@ File a plan on a board in one step: an issue, its tasks as sub-issues with assig
 - Body: `planId`, `title` (required), `description`, `dueOn`, `tasks` (required)
 - Answers: 201
 - Name: `plans.create`
+
+### `PUT /workspaces/{workspaceId}/projects/{projectId}/privacy`
+
+Make a board private, keeping on it whoever is named (and you), or public again. Admins only; recorded, and shown to the board’s people.
+
+- Body: `private` (required), `keep`
+- Answers: 200
+- Name: `boardPeople.setPrivacy`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/privacy/would-lose`
+
+Before a public board is made private: everyone who has touched it (filed, been given, said something on or watched its issues, or watched the board) and is not on it, so would stop reading it. Admins only.
+
+- Answers: 200
+- Name: `boardPeople.wouldLose`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/repeats`
 

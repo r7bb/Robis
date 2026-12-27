@@ -11,7 +11,7 @@ import {
 import { EXPORT_KEEP_DAYS } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, eq } from 'drizzle-orm';
-import { buildExport, ExportTooLarge } from './build.ts';
+import { buildExport, ExportTooLarge, NOBODY } from './build.ts';
 
 /**
  * Build one export (C6), store it, mark it ready and tell whoever asked.
@@ -36,7 +36,8 @@ export async function runExportJob(db: Database, storage: MediaStorage, payload:
 
   let built: Awaited<ReturnType<typeof buildExport>>;
   try {
-    built = await buildExport(db, storage, row.workspaceId);
+    // Only what the admin who asked may read: their private boards and no others.
+    built = await buildExport(db, storage, row.workspaceId, row.requestedBy ?? NOBODY);
   } catch (error) {
     if (!(error instanceof ExportTooLarge)) throw error;
     await db

@@ -1,4 +1,4 @@
-import { type Database, issues, projects, publishEvent } from '@robis/database';
+import { type Database, issues, issueVisibleTo, projects, publishEvent } from '@robis/database';
 import { contracts, createIssueSchema } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -48,11 +48,17 @@ export async function signalRoutes(
   });
 
   /** The issue a theme is gathered onto: in this workspace, and not itself a copy. */
-  async function targetIn(workspaceId: string, issueId: string) {
+  async function targetIn(workspaceId: string, issueId: string, viewerId: string) {
     const [row] = await db
       .select({ id: issues.id, projectId: issues.projectId, duplicateOfId: issues.duplicateOfId })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(viewerId, issues.id),
+        ),
+      );
     if (!row) throw ApiError.notFound('Issue not found');
     // Checked again, held, inside the gathering's transaction.
     if (row.duplicateOfId) throw targetIsDuplicate();
@@ -110,6 +116,7 @@ export async function signalRoutes(
       const { workspaceId } = currentMembership(request);
       return readSignals(db, suggestions, {
         workspaceId,
+        viewerId: currentUser(request).id,
         projectId: query.projectId,
         context: { requestId: request.id },
       });
@@ -122,7 +129,7 @@ export async function signalRoutes(
     { preHandler: [requireAuth, requireMembership(db, 'issue:update'), gatherLimit] },
     async (request, { body }) => {
       const { workspaceId } = currentMembership(request);
-      const target = await targetIn(workspaceId, body.issueId);
+      const target = await targetIn(workspaceId, body.issueId, currentUser(request).id);
       const { changed, ...done } = await db.transaction((tx) =>
         gatherTheme(tx, auditActor(request), {
           workspaceId,
@@ -143,7 +150,7 @@ export async function signalRoutes(
     async (request, { body }, reply) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, body.projectId);
+      const project = await loadProject(db, workspaceId, body.projectId, currentUser(request).id);
       if (project.archived) throw ApiError.notFound('Project not found');
       const toTriage = goesToTriage(project, {
         kind: user.kind,

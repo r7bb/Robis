@@ -1,4 +1,5 @@
 import {
+  boardVisibleTo,
   cycles,
   type Database,
   type Executor,
@@ -120,7 +121,14 @@ export async function cycleRoutes(app: FastifyInstance, opts: { db: Database }) 
     const [row] = await db
       .select()
       .from(cycles)
-      .where(and(eq(cycles.id, cycleId), eq(cycles.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(cycles.id, cycleId),
+          eq(cycles.workspaceId, workspaceId),
+          // One on a private board the asker is not on is not there (board-access.ts).
+          boardVisibleTo(currentUser(request).id, cycles.projectId),
+        ),
+      );
     if (!row) throw ApiError.notFound('Cycle not found');
     return row;
   }
@@ -130,7 +138,12 @@ export async function cycleRoutes(app: FastifyInstance, opts: { db: Database }) 
     contracts['cycles.list'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
-      const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+      const project = await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        projectId,
+        currentUser(request).id,
+      );
       return { cycles: await withCounts(project.id) };
     },
   );
@@ -141,7 +154,7 @@ export async function cycleRoutes(app: FastifyInstance, opts: { db: Database }) 
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       assertSpan(body.startsOn, body.endsOn);
       const made = await db.transaction(async (tx) => {
         await assertNoOverlap(tx, project.id, body.startsOn, body.endsOn);

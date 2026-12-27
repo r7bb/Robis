@@ -1,9 +1,14 @@
-import type { Database } from '@robis/database';
+import { boardVisibleTo, type Database } from '@robis/database';
 import { contracts } from '@robis/shared';
 import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 const WEEK_MS = 7 * 24 * 3_600_000;
 /** Named at most, as finishing most. */
@@ -34,14 +39,16 @@ export async function teamWeekRoutes(app: FastifyInstance, opts: { db: Database 
     { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
+      // Issues on a private board the viewer is not on are not counted.
+      const visible = boardVisibleTo(currentUser(request).id, sql`project_id`);
       const since = new Date(Date.now() - WEEK_MS);
       const from = sql`${since.toISOString()}::timestamptz`;
       const [counts] = await db.execute<Counts>(sql`
         select
           (select count(*)::int from issues where workspace_id = ${workspaceId}
-             and status = 'DONE' and completed_at >= ${from}) as issues_done,
+             and status = 'DONE' and completed_at >= ${from} and ${visible}) as issues_done,
           (select count(*)::int from issues where workspace_id = ${workspaceId}
-             and created_at >= ${from} and triage_entered_at is null) as issues_opened,
+             and created_at >= ${from} and triage_entered_at is null and ${visible}) as issues_opened,
           (select count(*)::int from space_threads where workspace_id = ${workspaceId}
              and solved_at >= ${from}) as answered,
           (select count(*)::int from space_threads where workspace_id = ${workspaceId}
@@ -49,7 +56,7 @@ export async function teamWeekRoutes(app: FastifyInstance, opts: { db: Database 
           (select count(*)::int from meetings where workspace_id = ${workspaceId}
              and canceled_at is null and starts_at < now() and last_starts_at >= ${from}) as meetings_held,
           (select count(*)::int from documents where workspace_id = ${workspaceId}
-             and draft = false and updated_at >= ${from}) as documents_changed,
+             and draft = false and updated_at >= ${from} and ${visible}) as documents_changed,
           (select count(*)::int from messages where workspace_id = ${workspaceId}
              and created_at >= ${from}) as messages
       `);
@@ -58,6 +65,7 @@ export async function teamWeekRoutes(app: FastifyInstance, opts: { db: Database 
           from issues i
           join users u on u.id = i.assignee_id and u.kind = 'human'
          where i.workspace_id = ${workspaceId} and i.status = 'DONE' and i.completed_at >= ${from}
+           and ${boardVisibleTo(currentUser(request).id, sql`i.project_id`)}
          group by i.assignee_id, u.name
          order by done desc, u.name
          limit ${FINISHERS_SHOWN}

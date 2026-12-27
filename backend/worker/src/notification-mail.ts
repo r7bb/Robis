@@ -10,6 +10,7 @@ import {
   markDigestSent,
   markEmailed,
   type NotificationMailPayload,
+  noticeVisibleTo,
   notifications,
   users,
 } from '@robis/database';
@@ -23,7 +24,7 @@ import {
   type NotificationLine,
 } from '@robis/mailer';
 import type { NotificationKind } from '@robis/shared';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Handlers } from './runner.ts';
 
@@ -50,18 +51,21 @@ type Row = {
 
 async function rowsOf(db: Executor, ids: readonly string[]): Promise<Row[]> {
   if (ids.length === 0) return [];
-  return db
-    .select({
-      id: notifications.id,
-      userId: notifications.userId,
-      kind: notifications.kind,
-      workspaceId: notifications.workspaceId,
-      payload: notifications.payload,
-      actor: actors.name,
-    })
-    .from(notifications)
-    .leftJoin(actors, eq(actors.id, notifications.actorId))
-    .where(inArray(notifications.id, [...ids]));
+  return (
+    db
+      .select({
+        id: notifications.id,
+        userId: notifications.userId,
+        kind: notifications.kind,
+        workspaceId: notifications.workspaceId,
+        payload: notifications.payload,
+        actor: actors.name,
+      })
+      .from(notifications)
+      .leftJoin(actors, eq(actors.id, notifications.actorId))
+      // Not about a private board its person has since come off (board-access.ts).
+      .where(and(inArray(notifications.id, [...ids]), noticeVisibleTo()))
+  );
 }
 
 /** A post, a comment on one, or a reply to a story: all on the feed, a post by its anchor. */

@@ -312,7 +312,13 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
         .from(documentLinks)
         .innerJoin(
           documents,
-          and(eq(documents.id, documentLinks.documentId), eq(documents.workspaceId, workspaceId)),
+          and(
+            eq(documents.id, documentLinks.documentId),
+            eq(documents.workspaceId, workspaceId),
+            // A link to a document on a private board the admin is not on is
+            // a key to its words: listed only to the board's people.
+            documentVisibleTo(currentUser(request).id),
+          ),
         )
         .leftJoin(users, eq(users.id, documentLinks.createdBy))
         .where(eq(documentLinks.workspaceId, workspaceId))

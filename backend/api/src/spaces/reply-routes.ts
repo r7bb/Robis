@@ -92,7 +92,7 @@ export async function spaceReplyRoutes(
             .from(spaces)
             .where(eq(spaces.id, thread.spaceId)),
           threadSummaries(db, [thread]),
-          linkedIssuesOf(db, workspaceId, thread.id),
+          linkedIssuesOf(db, workspaceId, thread.id, currentUser(request).id),
           duplicateOfWire(db, thread.duplicateOfId),
           followsThread(db, thread, currentUser(request).id),
         ]);

@@ -1,4 +1,5 @@
 import {
+  boardVisibleTo,
   customers,
   cycles,
   type Database,
@@ -200,7 +201,7 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      await loadProject(db, workspaceId, projectId);
+      await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const rows = await db
         .select(columns)
         .from(savedViews)
@@ -216,7 +217,7 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'project:update')] },
     async (request, { params: { projectId }, body }, reply) => {
       const { workspaceId } = currentMembership(request);
-      await loadProject(db, workspaceId, projectId);
+      await loadProject(db, workspaceId, projectId, currentUser(request).id);
       await assertFilterInWorkspace(db, workspaceId, body.filter);
       await assertPlansInWorkspace(db, workspaceId, projectId, body.filter);
       const actor = auditActor(request);
@@ -297,7 +298,14 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
             const [before] = await tx
               .select(columns)
               .from(savedViews)
-              .where(and(eq(savedViews.id, viewId), eq(savedViews.workspaceId, workspaceId)))
+              .where(
+                and(
+                  eq(savedViews.id, viewId),
+                  eq(savedViews.workspaceId, workspaceId),
+                  // A view of a private board they are not on is not there.
+                  boardVisibleTo(currentUser(request).id, savedViews.projectId),
+                ),
+              )
               .for('update');
             if (!before) throw ApiError.notFound('View not found');
             // The name it has already: nothing changes, and nothing is written down.
@@ -337,7 +345,13 @@ export async function savedViewRoutes(app: FastifyInstance, opts: { db: Database
       await db.transaction(async (tx) => {
         const [gone] = await tx
           .delete(savedViews)
-          .where(and(eq(savedViews.id, viewId), eq(savedViews.workspaceId, workspaceId)))
+          .where(
+            and(
+              eq(savedViews.id, viewId),
+              eq(savedViews.workspaceId, workspaceId),
+              boardVisibleTo(currentUser(request).id, savedViews.projectId),
+            ),
+          )
           .returning({ name: savedViews.name, projectId: savedViews.projectId });
         if (!gone) throw ApiError.notFound('View not found');
         await recordAudit(tx, auditActor(request), {

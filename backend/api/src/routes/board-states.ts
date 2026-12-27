@@ -168,14 +168,14 @@ export async function boardStateRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       return { states: await statesOf(db, workspaceId, project.id) };
     },
   );
 
   serve(app, contracts['boardStates.create'], manage, async (request, { params, body }) => {
     const { workspaceId } = currentMembership(request);
-    const project = await loadProject(db, workspaceId, params.projectId);
+    const project = await loadProject(db, workspaceId, params.projectId, currentUser(request).id);
     const id = await db
       .transaction(async (tx) => {
         // One at a time per board, so two added at once cannot both pass
@@ -251,7 +251,7 @@ export async function boardStateRoutes(app: FastifyInstance, opts: { db: Databas
 
   serve(app, contracts['boardStates.reorder'], manage, async (request, { params, body }) => {
     const { workspaceId } = currentMembership(request);
-    const project = await loadProject(db, workspaceId, params.projectId);
+    const project = await loadProject(db, workspaceId, params.projectId, currentUser(request).id);
     const wanted = body.stateIds.map((id) => id.toLowerCase());
     await db.transaction(async (tx) => {
       await holdLock(tx, lockKey(project.id));

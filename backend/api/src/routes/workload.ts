@@ -1,11 +1,15 @@
-import type { Database } from '@robis/database';
-import { closedStatusList } from '@robis/database';
+import { boardVisibleTo, closedStatusList, type Database } from '@robis/database';
 import { contracts, WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from '@robis/shared';
 import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { todayFor } from '../feed/health.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 /** Days ahead that count as due soon. */
 const DUE_SOON_DAYS = 7;
@@ -77,6 +81,8 @@ export async function workloadRoutes(app: FastifyInstance, opts: { db: Database 
           join users u on u.id = m.user_id and u.kind = 'human'
           left join issues i on i.assignee_id = u.id and i.workspace_id = m.workspace_id
                and i.status not in ${closedStatusList}
+               -- Work on a private board the asker is not on is not counted.
+               and ${boardVisibleTo(currentUser(request).id, sql`i.project_id`)}
                ${inRunningCycle}
           -- Each issue's logged time summed on its own first, so an issue
           -- with many entries still counts once in the other columns.

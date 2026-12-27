@@ -2,7 +2,9 @@ import {
   type Database,
   FOREIGN_KEY_VIOLATION,
   issues,
+  issueVisibleTo,
   pgErrorCode,
+  projectRowVisibleTo,
   projects,
   recordAudit,
   spaceThreadIssues,
@@ -24,7 +26,13 @@ import { assertSpaceOpen, threadIn } from './wire.ts';
 type Notify = (request: FastifyRequest, spaceId: string, threadId: string | null) => Promise<void>;
 
 /** The issues linked to a thread, oldest link first, each with its key and status. */
-export async function linkedIssuesOf(db: Database, workspaceId: string, threadId: string) {
+export async function linkedIssuesOf(
+  db: Database,
+  workspaceId: string,
+  threadId: string,
+  /** Who reads the thread: an issue on a private board they are not on is not shown. */
+  viewerId: string,
+) {
   const rows = await db
     .select({
       id: issues.id,
@@ -40,19 +48,31 @@ export async function linkedIssuesOf(db: Database, workspaceId: string, threadId
     .innerJoin(projects, eq(projects.id, issues.projectId))
     // The workspace again, though every link was checked when made: an
     // issue from anywhere else never shows, whatever changes later.
-    .where(and(eq(spaceThreadIssues.threadId, threadId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(spaceThreadIssues.threadId, threadId),
+        eq(issues.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
+      ),
+    )
     .orderBy(asc(spaceThreadIssues.createdAt), asc(spaceThreadIssues.issueId))
     .limit(SPACE_THREAD_ISSUES_MAX);
   return rows.map(({ projectKey, number, ...row }) => ({ ...row, key: `${projectKey}-${number}` }));
 }
 
 /** An issue in this workspace, or 404. */
-async function issueIn(db: Database, workspaceId: string, issueId: string) {
+async function issueIn(db: Database, workspaceId: string, issueId: string, viewerId: string) {
   if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
   const [row] = await db
     .select({ id: issues.id })
     .from(issues)
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        issueVisibleTo(viewerId, issues.id),
+      ),
+    )
     .limit(1);
   if (!row) throw ApiError.notFound('Issue not found');
   return row;
@@ -78,7 +98,7 @@ export async function spaceIssueLinkRoutes(
       const { workspaceId } = currentMembership(request);
       const user = currentUser(request);
       const thread = await threadIn(db, workspaceId, threadId);
-      const issue = await issueIn(db, workspaceId, issueId);
+      const issue = await issueIn(db, workspaceId, issueId, user.id);
       await assertSpaceOpen(db, thread.spaceId);
       const linked = await db.transaction(async (tx) => {
         await tx.execute(

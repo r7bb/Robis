@@ -1,4 +1,5 @@
 import {
+  boardVisibleTo,
   closedStatusList,
   type Database,
   type Executor,
@@ -7,7 +8,10 @@ import {
   type IssueBlockedJob,
   issueBlocks,
   issues,
+  issueVisibleTo,
+  mayReadBoard,
   NOTIFY_ISSUE_BLOCKED_JOB,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   recordAudit,
@@ -58,17 +62,25 @@ export async function waitsOn(tx: Executor, from: string, to: string): Promise<b
 export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
-  async function issueIn(workspaceId: string, issueId: string) {
+  /** An issue of the workspace on a board the viewer may read; not found otherwise. */
+  async function issueIn(workspaceId: string, issueId: string, viewerId: string) {
     if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
     const [row] = await db
       .select({ id: issues.id, projectId: issues.projectId })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(viewerId, issues.id),
+        ),
+      );
     if (!row) throw ApiError.notFound('Issue not found');
     return row;
   }
 
-  const related = (side: 'blocker' | 'blocked', issueId: string) => {
+  /** The other ends of an issue's links, on boards the viewer may read only. */
+  const related = (side: 'blocker' | 'blocked', issueId: string, viewerId: string) => {
     const other = side === 'blocker' ? issueBlocks.blockerId : issueBlocks.blockedId;
     const self = side === 'blocker' ? issueBlocks.blockedId : issueBlocks.blockerId;
     return db
@@ -82,15 +94,15 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
       .from(issueBlocks)
       .innerJoin(issues, eq(issues.id, other))
       .innerJoin(projects, eq(projects.id, issues.projectId))
-      .where(eq(self, issueId))
+      .where(and(eq(self, issueId), projectRowVisibleTo(viewerId)))
       .orderBy(projects.key, issues.number);
   };
 
-  async function blocksOf(issueId: string) {
+  async function blocksOf(issueId: string, viewerId: string) {
     const [blockedBy, blocking, atRoot] = await Promise.all([
-      related('blocker', issueId),
-      related('blocked', issueId),
-      rootsOf(issueId),
+      related('blocker', issueId, viewerId),
+      related('blocked', issueId, viewerId),
+      rootsOf(issueId, viewerId),
     ]);
     return { blockedBy, blocking, atRoot };
   }
@@ -101,7 +113,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
    * open issue waiting on nothing open. Direct blockers are already listed,
    * so they are left out; a chain broken by a finished issue ends there.
    */
-  async function rootsOf(issueId: string) {
+  async function rootsOf(issueId: string, viewerId: string) {
     const rows = await db.execute<{
       id: string;
       key: string;
@@ -125,6 +137,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
         join issues i on i.id = c.id
         join projects p on p.id = i.project_id
        where c.id not in (select blocker_id from issue_blocks where blocked_id = ${issueId})
+         and ${boardVisibleTo(viewerId, sql`p.id`)}
          and not exists (
            select 1 from issue_blocks more
              join issues ahead on ahead.id = more.blocker_id
@@ -147,7 +160,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
    * issue neither waits nor holds anything up. Keys come with them so a card
    * can say which, in order.
    */
-  async function openLinksTouching(workspaceId: string, projectId: string) {
+  async function openLinksTouching(workspaceId: string, projectId: string, viewerId: string) {
     const rows = await db.execute<{
       blocked_id: string;
       blocked_key: string;
@@ -163,6 +176,8 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
         join projects bp on bp.id = blocker.project_id
        where b.workspace_id = ${workspaceId}
          and (waiting.project_id = ${projectId} or blocker.project_id = ${projectId})
+         and ${boardVisibleTo(viewerId, sql`wp.id`)}
+         and ${boardVisibleTo(viewerId, sql`bp.id`)}
          and waiting.status not in ${closedStatusList}
          and blocker.status not in ${closedStatusList}
        order by bp.key, blocker.number, wp.key, waiting.number
@@ -185,7 +200,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
       issueId: issue.id,
       actorId: currentUser(request).id,
     });
-    return blocksOf(issue.id);
+    return blocksOf(issue.id, currentUser(request).id);
   }
 
   serve(
@@ -193,8 +208,9 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
     contracts['issues.blocks'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { issueId } }) => {
-      const issue = await issueIn(currentMembership(request).workspaceId, issueId);
-      return blocksOf(issue.id);
+      const viewerId = currentUser(request).id;
+      const issue = await issueIn(currentMembership(request).workspaceId, issueId, viewerId);
+      return blocksOf(issue.id, viewerId);
     },
   );
 
@@ -204,8 +220,8 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId }, body: { blockerId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(workspaceId, issueId);
-      const blocker = await issueIn(workspaceId, blockerId);
+      const issue = await issueIn(workspaceId, issueId, currentUser(request).id);
+      const blocker = await issueIn(workspaceId, blockerId, currentUser(request).id);
       if (blocker.id === issue.id) {
         throw ApiError.badRequest('An issue cannot wait on itself', 'self');
       }
@@ -264,7 +280,7 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId, blockerId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(workspaceId, issueId);
+      const issue = await issueIn(workspaceId, issueId, currentUser(request).id);
       if (!isUuid(blockerId)) throw ApiError.notFound('Not found');
       await db.transaction(async (tx) => {
         const gone = await tx
@@ -290,7 +306,11 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      if (!isUuid(projectId)) return { issueIds: [], links: [] };
+      const viewerId = currentUser(request).id;
+      // A private board they are not on reads as one with nothing blocked, as a missing one does.
+      if (!isUuid(projectId) || !(await mayReadBoard(db, workspaceId, projectId, viewerId))) {
+        return { issueIds: [], links: [] };
+      }
       const [rows, links] = await Promise.all([
         db.execute<{ id: string }>(sql`
           select distinct b.blocked_id as id
@@ -300,8 +320,9 @@ export async function issueBlockRoutes(app: FastifyInstance, opts: { db: Databas
            where b.workspace_id = ${workspaceId}
              and waiting.project_id = ${projectId}
              and blocker.status not in ${closedStatusList}
+             and ${boardVisibleTo(viewerId, sql`blocker.project_id`)}
         `),
-        openLinksTouching(workspaceId, projectId),
+        openLinksTouching(workspaceId, projectId, viewerId),
       ]);
       return { issueIds: [...rows].map((row) => row.id), links };
     },

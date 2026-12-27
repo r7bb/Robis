@@ -48,7 +48,12 @@ import { log } from '@robis/telemetry/log';
 import { and, eq, gt, isNotNull, isNull, or } from 'drizzle-orm';
 import type postgres from 'postgres';
 import * as Y from 'yjs';
-import { directAudience, directParticipantIds, mayEnterHuddle } from './audiences.ts';
+import {
+  directAudience,
+  directParticipantIds,
+  eventAudience,
+  mayEnterHuddle,
+} from './audiences.ts';
 import { cleanAwareness } from './awareness.ts';
 import { directTypingRelay } from './direct-typing.ts';
 import { DocumentRooms, documentInWorkspace } from './documents.ts';
@@ -337,7 +342,35 @@ export async function createGateway(options: GatewayOptions) {
     return recipient === null ? hears(data.scopes, event) : data.userId === recipient;
   }
 
-  function broadcastEvent(event: ServerEvent, meta: EventMeta) {
+  /**
+   * Events reach sockets in the order they were published, though finding
+   * who may hear one waits on the database: each waits for the one before.
+   */
+  let fanOutQueue: Promise<void> = Promise.resolve();
+  function queueEvent(event: ServerEvent, meta: EventMeta) {
+    fanOutQueue = fanOutQueue.then(() => fanOutEvent(event, meta));
+  }
+
+  /**
+   * Who may hear it, then out it goes. An event about a private board goes
+   * to its people only (`eventAudience`); when that cannot be read, to
+   * nobody, as a client re-reads everything when it reconnects anyway.
+   */
+  async function fanOutEvent(event: ServerEvent, meta: EventMeta) {
+    let audience: Set<string> | null;
+    try {
+      audience = await eventAudience(db, event);
+    } catch (error) {
+      log.warn('gateway: event audience not read, event held back', {
+        type: event.type,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return;
+    }
+    broadcastEvent(event, meta, audience);
+  }
+
+  function broadcastEvent(event: ServerEvent, meta: EventMeta, audience: Set<string> | null) {
     const { traceparent, publishedAt } = meta;
     // A span per fan-out, continuing the write that caused it (A5): the
     // browsers get the event alone, never the trace.
@@ -353,7 +386,11 @@ export async function createGateway(options: GatewayOptions) {
       // Membership was verified at subscribe time, and revocation closes the
       // socket, so workspace id is sufficient for access; scopes then narrow
       // it to what the client shows.
-      if (socket.data.workspaceId === event.workspaceId && deliversTo(socket.data, event)) {
+      if (
+        socket.data.workspaceId === event.workspaceId &&
+        (audience === null || audience.has(socket.data.userId)) &&
+        deliversTo(socket.data, event)
+      ) {
         socket.send(message);
         delivered++;
       }
@@ -919,7 +956,7 @@ export async function createGateway(options: GatewayOptions) {
     });
   }
 
-  const unsubscribeEvents = await subscribeToEvents(listenClient, broadcastEvent);
+  const unsubscribeEvents = await subscribeToEvents(listenClient, queueEvent);
 
   /**
    * Another gateway stored an edit: if this one has the document open, read

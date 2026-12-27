@@ -1,8 +1,10 @@
 import {
+  boardVisibleTo,
   type Database,
   documents,
   issues,
   notify,
+  projectRowVisibleTo,
   projects,
   users,
   workspaceMembers,
@@ -82,7 +84,8 @@ export async function nudgeFor(db: Database, userId: string): Promise<Nudge | nu
   const [projectCount] = await db
     .select({ n: count() })
     .from(projects)
-    .where(eq(projects.workspaceId, workspaceId));
+    // Counted as the person sees them: a private board they are not on is not there.
+    .where(and(eq(projects.workspaceId, workspaceId), projectRowVisibleTo(userId)));
 
   if ((projectCount?.n ?? 0) === 0) {
     return {
@@ -96,7 +99,7 @@ export async function nudgeFor(db: Database, userId: string): Promise<Nudge | nu
   const [issueCount] = await db
     .select({ n: count() })
     .from(issues)
-    .where(eq(issues.workspaceId, workspaceId));
+    .where(and(eq(issues.workspaceId, workspaceId), boardVisibleTo(userId, issues.projectId)));
 
   if ((issueCount?.n ?? 0) === 0) {
     return {
@@ -143,6 +146,7 @@ export async function nudgeFor(db: Database, userId: string): Promise<Nudge | nu
         eq(issues.workspaceId, workspaceId),
         eq(issues.status, 'IN_PROGRESS'),
         sql`${issues.updatedAt} < now() - interval '7 days'`,
+        boardVisibleTo(userId, issues.projectId),
       ),
     );
 

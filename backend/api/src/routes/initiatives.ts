@@ -1,5 +1,6 @@
 import {
   boardDependencies,
+  boardVisibleTo,
   closedStatusList,
   type Database,
   type Executor,
@@ -7,6 +8,8 @@ import {
   initiativeProjects,
   initiatives,
   issues,
+  mayReadBoard,
+  projectRowVisibleTo,
   projects,
   projectUpdates,
   recordAudit,
@@ -122,12 +125,21 @@ async function standingsOf(
  * the initiatives, their links to boards, and the boards' standings, each
  * read once for all of them.
  */
-async function initiativesWithNumbers(db: Executor, workspaceId: string, onlyId?: string) {
-  return (await withStandings(db, workspaceId, onlyId)).initiatives;
+async function initiativesWithNumbers(
+  db: Executor,
+  workspaceId: string,
+  viewerId: string,
+  onlyId?: string,
+) {
+  return (await withStandings(db, workspaceId, viewerId, onlyId)).initiatives;
 }
 
-/** As initiativesWithNumbers, with the boards' standings it read, for reuse. */
-async function withStandings(db: Executor, workspaceId: string, onlyId?: string) {
+/**
+ * As initiativesWithNumbers, with the boards' standings it read, for reuse.
+ * Only boards the viewer may read count: a private board they are not on
+ * is left out of every number (board-access.ts).
+ */
+async function withStandings(db: Executor, workspaceId: string, viewerId: string, onlyId?: string) {
   const mine = eq(initiatives.workspaceId, workspaceId);
   const rows = await db
     .select(INITIATIVE_ROW)
@@ -136,7 +148,10 @@ async function withStandings(db: Executor, workspaceId: string, onlyId?: string)
     .where(onlyId ? and(mine, eq(initiatives.id, onlyId)) : mine)
     .orderBy(sql`lower(${initiatives.name})`, asc(initiatives.id));
   if (rows.length === 0) return { initiatives: [], standings: new Map() as Standings };
-  const linkScope = eq(initiativeProjects.workspaceId, workspaceId);
+  const linkScope = and(
+    eq(initiativeProjects.workspaceId, workspaceId),
+    boardVisibleTo(viewerId, initiativeProjects.projectId),
+  );
   const links = await db
     .select({
       initiativeId: initiativeProjects.initiativeId,
@@ -161,11 +176,16 @@ async function withStandings(db: Executor, workspaceId: string, onlyId?: string)
 type Standings = Awaited<ReturnType<typeof standingsOf>>;
 
 /** One initiative with its boards, each with its own numbers, by name. */
-async function initiativeDetail(db: Executor, workspaceId: string, initiativeId: string) {
+async function initiativeDetail(
+  db: Executor,
+  workspaceId: string,
+  viewerId: string,
+  initiativeId: string,
+) {
   const {
     initiatives: [initiative],
     standings,
-  } = await withStandings(db, workspaceId, initiativeId);
+  } = await withStandings(db, workspaceId, viewerId, initiativeId);
   if (!initiative) throw ApiError.notFound('Initiative not found');
   const boards = await db
     .select({
@@ -180,12 +200,14 @@ async function initiativeDetail(db: Executor, workspaceId: string, initiativeId:
       and(
         eq(initiativeProjects.initiativeId, initiativeId),
         eq(initiativeProjects.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
       ),
     )
     .orderBy(sql`lower(${projects.name})`, asc(projects.id));
   const waiting = await unfinishedBlockers(
     db,
     workspaceId,
+    viewerId,
     boards.map((board) => board.id),
   );
   return {
@@ -212,6 +234,7 @@ async function initiativeDetail(db: Executor, workspaceId: string, initiativeId:
 async function unfinishedBlockers(
   db: Executor,
   workspaceId: string,
+  viewerId: string,
   projectIds: readonly string[],
 ): Promise<Map<string, { id: string; name: string }[]>> {
   if (projectIds.length === 0) return new Map();
@@ -229,6 +252,7 @@ async function unfinishedBlockers(
         eq(boardDependencies.workspaceId, workspaceId),
         eq(projects.workspaceId, workspaceId),
         inArray(boardDependencies.blockedProjectId, [...projectIds]),
+        projectRowVisibleTo(viewerId),
       ),
     )
     .orderBy(sql`lower(${projects.name})`, asc(projects.id));
@@ -299,7 +323,11 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
     contracts['initiatives.list'],
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request) => ({
-      initiatives: await initiativesWithNumbers(db, currentMembership(request).workspaceId),
+      initiatives: await initiativesWithNumbers(
+        db,
+        currentMembership(request).workspaceId,
+        currentUser(request).id,
+      ),
     }),
   );
 
@@ -310,7 +338,7 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { initiativeId } }) => {
       const { workspaceId } = currentMembership(request);
       const initiative = await initiativeIn(db, workspaceId, initiativeId);
-      return initiativeDetail(db, workspaceId, initiative.id);
+      return initiativeDetail(db, workspaceId, currentUser(request).id, initiative.id);
     },
   );
 
@@ -353,7 +381,12 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
         });
         return made!.id;
       });
-      const [initiative] = await initiativesWithNumbers(db, workspaceId, id);
+      const [initiative] = await initiativesWithNumbers(
+        db,
+        workspaceId,
+        currentUser(request).id,
+        id,
+      );
       if (!initiative) throw ApiError.notFound('Initiative not found');
       return { initiative };
     },
@@ -390,7 +423,12 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
           },
         });
       });
-      const [initiative] = await initiativesWithNumbers(db, workspaceId, before.id);
+      const [initiative] = await initiativesWithNumbers(
+        db,
+        workspaceId,
+        currentUser(request).id,
+        before.id,
+      );
       // Deleted by someone else in the moment between.
       if (!initiative) throw ApiError.notFound('Initiative not found');
       return { initiative };
@@ -431,7 +469,7 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
         await holdLock(tx, lockKey(workspaceId));
         // Scoped to this workspace, and read under the lock: another's board,
         // or one deleted a moment ago, is not found here.
-        const project = await loadProject(tx, workspaceId, projectId);
+        const project = await loadProject(tx, workspaceId, projectId, currentUser(request).id);
         const pair = and(
           eq(initiativeProjects.initiativeId, initiative.id),
           eq(initiativeProjects.projectId, project.id),
@@ -448,7 +486,7 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
           payload: { name: initiative.name, projectId: project.id, projectName: project.name },
         });
       });
-      return initiativeDetail(db, workspaceId, initiative.id);
+      return initiativeDetail(db, workspaceId, currentUser(request).id, initiative.id);
     },
   );
 
@@ -460,6 +498,10 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
       const { workspaceId } = currentMembership(request);
       const initiative = await initiativeIn(db, workspaceId, initiativeId);
       if (!isUuid(projectId)) throw ApiError.notFound('Project not found');
+      // A private board someone is not on is not there to take off.
+      if (!(await mayReadBoard(db, workspaceId, projectId, currentUser(request).id))) {
+        throw ApiError.notFound('Project not found');
+      }
       await db.transaction(async (tx) => {
         const [gone] = await tx
           .delete(initiativeProjects)
@@ -482,7 +524,7 @@ export async function initiativeRoutes(app: FastifyInstance, opts: { db: Databas
           payload: { name: initiative.name, projectId, projectName: project?.name ?? null },
         });
       });
-      return initiativeDetail(db, workspaceId, initiative.id);
+      return initiativeDetail(db, workspaceId, currentUser(request).id, initiative.id);
     },
   );
 }

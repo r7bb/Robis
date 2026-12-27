@@ -57,6 +57,8 @@ const project = z.object({
   approverIds: z.array(uuid).default([]),
   /** The issue types it uses (issue-types.ts); none for every type. */
   typeIds: z.array(uuid).default([]),
+  /** Read only by the people added to it (private boards). */
+  private: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -66,7 +68,8 @@ export const projectContracts = {
   'projects.list': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/projects',
-    summary: "A workspace's projects, oldest first, each with its count of open issues.",
+    summary:
+      "A workspace's projects you may read, oldest first, each with its count of open issues: a private board you are not on is left out, an admin's list included.",
     params: workspaceParams,
     response: z.object({
       projects: z.array(
@@ -94,6 +97,7 @@ export const projectContracts = {
             requireApproval: true,
             approverIds: true,
             typeIds: true,
+            private: true,
             createdAt: true,
           })
           .extend({

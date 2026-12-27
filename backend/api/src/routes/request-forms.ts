@@ -249,7 +249,12 @@ export async function requestFormRoutes(app: FastifyInstance, opts: { db: Databa
     async (request, { params: { projectId } }) => {
       // The link is a secret: shown to people, never to an agent's token.
       assertPerson(request);
-      const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+      const project = await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        projectId,
+        currentUser(request).id,
+      );
       const row = await formRow(project.id);
       return { form: row ? shown(row) : null };
     },
@@ -263,7 +268,7 @@ export async function requestFormRoutes(app: FastifyInstance, opts: { db: Databa
       assertPerson(request);
       await assertConfirmed(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const row = await db.transaction(async (tx) => {
         const [saved] = await tx
           .insert(requestForms)
@@ -295,7 +300,12 @@ export async function requestFormRoutes(app: FastifyInstance, opts: { db: Databa
     { preHandler: adminChange },
     async (request, { params: { projectId }, body }) => {
       assertPerson(request);
-      const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+      const project = await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        projectId,
+        currentUser(request).id,
+      );
       const text = formText(body);
       const row = await db.transaction(async (tx) => {
         const [saved] = await tx
@@ -321,7 +331,12 @@ export async function requestFormRoutes(app: FastifyInstance, opts: { db: Databa
     { preHandler: adminChange },
     async (request, { params: { projectId } }) => {
       assertPerson(request);
-      const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+      const project = await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        projectId,
+        currentUser(request).id,
+      );
       const row = await db.transaction(async (tx) => {
         const [saved] = await tx
           .update(requestForms)
@@ -343,7 +358,12 @@ export async function requestFormRoutes(app: FastifyInstance, opts: { db: Databa
     async (request, { params: { projectId } }) => {
       assertPerson(request);
       await assertConfirmed(request);
-      const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+      const project = await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        projectId,
+        currentUser(request).id,
+      );
       const row = await db.transaction(async (tx) => {
         const [saved] = await tx
           .update(requestForms)

@@ -1,4 +1,11 @@
-import { comments, type Database, issues, publishEvent, recordAudit } from '@robis/database';
+import {
+  comments,
+  type Database,
+  issues,
+  issueVisibleTo,
+  publishEvent,
+  recordAudit,
+} from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import { and, eq, isNotNull, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -26,12 +33,19 @@ export async function commentPinRoutes(app: FastifyInstance, opts: { db: Databas
   const { db } = opts;
   const limit = rateLimit({ name: 'comment-pins', limit: PINS_PER_MINUTE, windowMs: 60_000 });
 
-  async function commentIn(workspaceId: string, commentId: string) {
+  async function commentIn(workspaceId: string, commentId: string, viewerId: string) {
     if (!isUuid(commentId)) throw ApiError.notFound('Comment not found');
     const [comment] = await db
       .select({ id: comments.id, issueId: comments.issueId, pinnedAt: comments.pinnedAt })
       .from(comments)
-      .where(and(eq(comments.id, commentId), eq(comments.workspaceId, workspaceId)))
+      .where(
+        and(
+          eq(comments.id, commentId),
+          eq(comments.workspaceId, workspaceId),
+          // On a private board they are not on: not there.
+          issueVisibleTo(viewerId, comments.issueId),
+        ),
+      )
       .limit(1);
     if (!comment) throw ApiError.notFound('Comment not found');
     return comment;
@@ -44,7 +58,7 @@ export async function commentPinRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { commentId } }) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
-      const comment = await commentIn(workspaceId, commentId);
+      const comment = await commentIn(workspaceId, commentId, user.id);
       // Pinned already: it stays as it was, with who pinned it first.
       if (comment.pinnedAt) return { ok: true as const };
 
@@ -98,7 +112,7 @@ export async function commentPinRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { commentId } }) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
-      const comment = await commentIn(workspaceId, commentId);
+      const comment = await commentIn(workspaceId, commentId, user.id);
       if (!comment.pinnedAt) return { ok: true as const };
 
       await db.transaction(async (tx) => {

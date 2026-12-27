@@ -2,6 +2,7 @@ import {
   type Database,
   issueBlocks,
   issues,
+  noticeVisibleTo,
   notifications,
   outsideTwoFactorWorkspaces,
   users,
@@ -109,7 +110,12 @@ export async function notificationRoutes(app: FastifyInstance, opts: { db: Datab
 
       // Not the ones whose kind is off in the app (C3): those exist only for
       // the email or push still on.
-      const filters = [eq(notifications.userId, user.id), eq(notifications.inApp, true)];
+      const filters = [
+        eq(notifications.userId, user.id),
+        eq(notifications.inApp, true),
+        // Nothing about a private board they are no longer on (board-access.ts).
+        noticeVisibleTo(user.id),
+      ];
       if (unread === '1' || unread === 'true') {
         filters.push(isNull(notifications.readAt), notWaiting()!);
       }

@@ -1,7 +1,9 @@
 import {
   attachments,
+  boardVisibleTo,
   type Database,
   issues,
+  issueVisibleTo,
   projects,
   SANDBOX_STORAGE_QUOTA_BYTES,
   WORKSPACE_STORAGE_QUOTA_BYTES,
@@ -111,7 +113,13 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
         eq(issues.assigneeId, user.id),
         inArray(issues.workspaceId, ids),
         notInArray(issues.status, [...CLOSED_STATUSES]),
+        // Nor one on a private board they have come off.
+        boardVisibleTo(user.id, issues.projectId),
       );
+      // Only boards they may read count anywhere here: a private board they
+      // are not on adds nothing, not even to a number (board-access.ts).
+      const issueSeen = boardVisibleTo(user.id, sql`project_id`);
+      const commentSeen = issueVisibleTo(user.id, sql`issue_id`);
 
       const [open, members, activity, latest, assigned, [assignedCount], byBoard] =
         await Promise.all([
@@ -124,6 +132,7 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
                 notInArray(issues.status, [...CLOSED_STATUSES]),
                 // Waiting in triage is not open work yet.
                 isNull(issues.triageEnteredAt),
+                boardVisibleTo(user.id, issues.projectId),
               ),
             )
             .groupBy(issues.workspaceId),
@@ -152,14 +161,14 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
                  (now() AT TIME ZONE 'UTC')::date - (at AT TIME ZONE 'UTC')::date AS days_ago
           FROM (
             SELECT workspace_id, created_at AS at FROM issues
-              WHERE workspace_id = ANY(${uuidArray(ids)})
+              WHERE workspace_id = ANY(${uuidArray(ids)}) AND ${issueSeen}
             UNION ALL
             SELECT workspace_id, updated_at FROM issues
               WHERE workspace_id = ANY(${uuidArray(ids)})
-                AND updated_at > created_at + interval '1 second'
+                AND updated_at > created_at + interval '1 second' AND ${issueSeen}
             UNION ALL
             SELECT workspace_id, created_at FROM comments
-              WHERE workspace_id = ANY(${uuidArray(ids)})
+              WHERE workspace_id = ANY(${uuidArray(ids)}) AND ${commentSeen}
           ) events
           WHERE at > now() - make_interval(days => ${ACTIVITY_DAYS + 1})
         ) dated
@@ -174,10 +183,12 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
         FROM unnest(${uuidArray(ids)}) AS w(id)
         CROSS JOIN LATERAL (
           (SELECT 'issue.created' AS kind, created_by AS actor_id, id AS issue_id, created_at AS at
-             FROM issues WHERE workspace_id = w.id ORDER BY created_at DESC LIMIT 1)
+             FROM issues WHERE workspace_id = w.id AND ${issueSeen}
+             ORDER BY created_at DESC LIMIT 1)
           UNION ALL
           (SELECT 'comment.created', author_id, issue_id, created_at
-             FROM comments WHERE workspace_id = w.id ORDER BY created_at DESC LIMIT 1)
+             FROM comments WHERE workspace_id = w.id AND ${commentSeen}
+             ORDER BY created_at DESC LIMIT 1)
           ORDER BY at DESC LIMIT 1
         ) l
         JOIN issues i ON i.id = l.issue_id

@@ -225,6 +225,8 @@ export const createProjectSchema = z
     template: z.enum(PROJECT_TEMPLATES).optional(),
     /** Or with a board template the workspace saved: its issues, and triage if it used it. */
     boardTemplateId: uuid.optional(),
+    /** Private: read only by the people added to it, starting with its maker. */
+    private: z.boolean().optional(),
   })
   .refine((input) => !(input.template && input.boardTemplateId), {
     message: 'Start a board from one template, not two',

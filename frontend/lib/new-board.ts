@@ -71,11 +71,17 @@ export function boardStartLine(
 }
 
 /** The body that makes a board: its name, and its template unless it begins empty. */
-export function newBoardBody(name: string, start: BoardStart): CreateProjectInput {
+export function newBoardBody(
+  name: string,
+  start: BoardStart,
+  /** Private: read only by the people added to it, starting with its maker. */
+  isPrivate = false,
+): CreateProjectInput {
   const trimmed = name.trim();
   const saved = savedTemplateId(start);
-  if (saved) return { name: trimmed, boardTemplateId: saved };
+  const privacy = isPrivate ? { private: true } : {};
+  if (saved) return { name: trimmed, boardTemplateId: saved, ...privacy };
   return start === 'blank'
-    ? { name: trimmed }
-    : { name: trimmed, template: start as ProjectTemplate };
+    ? { name: trimmed, ...privacy }
+    : { name: trimmed, template: start as ProjectTemplate, ...privacy };
 }

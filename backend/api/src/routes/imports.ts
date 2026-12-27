@@ -111,7 +111,7 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
     read: { issues: ImportedIssue[]; problems: ImportProblem[] },
   ) {
     const { workspaceId } = currentMembership(request);
-    await loadProject(db, workspaceId, projectId);
+    await loadProject(db, workspaceId, projectId, currentUser(request).id);
     const result = await applyImport(db, auditActor(request), currentUser(request), {
       workspaceId,
       projectId,
@@ -187,7 +187,12 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
     contracts['imports.linearTeams'],
     { preHandler: lookGuards },
     async (request, { params, body }) => {
-      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        params.projectId,
+        currentUser(request).id,
+      );
       return { teams: await asking('linear', () => linearTeams(body.apiKey)) };
     },
   );
@@ -197,7 +202,12 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
     contracts['imports.linear'],
     { preHandler: remoteGuards },
     async (request, { params, body }) => {
-      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        params.projectId,
+        currentUser(request).id,
+      );
       const read = await asking('linear', () => linearIssues(body.apiKey, body.teamId));
       return landRemote(request, params.projectId, 'linear', read);
     },
@@ -208,7 +218,12 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
     contracts['imports.jiraPreview'],
     { preHandler: lookGuards },
     async (request, { params, body }) => {
-      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        params.projectId,
+        currentUser(request).id,
+      );
       const access = jiraAccess(body);
       return asking('jira', () => jiraPreview(access, body.projectKey));
     },
@@ -219,7 +234,12 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
     contracts['imports.jira'],
     { preHandler: remoteGuards },
     async (request, { params, body }) => {
-      await loadProject(db, currentMembership(request).workspaceId, params.projectId);
+      await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        params.projectId,
+        currentUser(request).id,
+      );
       const access = jiraAccess(body);
       const read = await asking('jira', () => jiraIssues(access, body.projectKey));
       return landRemote(request, params.projectId, 'jira', read);

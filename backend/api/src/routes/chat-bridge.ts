@@ -183,7 +183,12 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
         );
       }
       if (body.defaultProjectId) {
-        const board = await loadProject(db, workspaceId, body.defaultProjectId);
+        const board = await loadProject(
+          db,
+          workspaceId,
+          body.defaultProjectId,
+          currentUser(request).id,
+        );
         if (board.archived) {
           throw ApiError.badRequest(
             `${board.name} is archived, so it takes no new issues. Choose an open board.`,
@@ -278,7 +283,7 @@ export async function chatBridgeRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: adminWrite },
     async (request, { body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, body.projectId);
+      const project = await loadProject(db, workspaceId, body.projectId, currentUser(request).id);
       const created = await db.transaction(async (tx) => {
         // One at a time per workspace, so two adds cannot both pass the cap.
         await holdLock(tx, `chat-feeds:${workspaceId}`);

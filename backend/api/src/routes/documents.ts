@@ -8,6 +8,7 @@ import {
   documentWatchers,
   holdLock,
   loadDocument,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   recordAudit,
@@ -384,7 +385,14 @@ async function assertPlaceAllowed(
     const [board] = await tx
       .select({ id: projects.id })
       .from(projects)
-      .where(and(eq(projects.id, input.projectId), eq(projects.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(projects.id, input.projectId),
+          eq(projects.workspaceId, workspaceId),
+          // A private board they are not on is not there to write on.
+          projectRowVisibleTo(user.id),
+        ),
+      );
     if (!board) throw ApiError.notFound('Board not found');
   }
 }

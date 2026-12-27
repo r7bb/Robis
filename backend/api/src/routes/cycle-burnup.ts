@@ -1,10 +1,15 @@
-import { cycles, type Database, issues } from '@robis/database';
+import { boardVisibleTo, cycles, type Database, issues } from '@robis/database';
 import { burnUp, contracts, isTimeZone, isUuid, wallOf } from '@robis/shared';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -32,10 +37,17 @@ export async function cycleBurnUpRoutes(app: FastifyInstance, opts: { db: Databa
       const zone = query.timeZone ?? 'UTC';
       if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
       if (!isUuid(cycleId)) throw ApiError.notFound('Cycle not found');
+      // A cycle on a private board the asker is not on is not there (board-access.ts).
       const [cycle] = await db
         .select({ startsOn: cycles.startsOn, endsOn: cycles.endsOn })
         .from(cycles)
-        .where(and(eq(cycles.id, cycleId), eq(cycles.workspaceId, workspaceId)));
+        .where(
+          and(
+            eq(cycles.id, cycleId),
+            eq(cycles.workspaceId, workspaceId),
+            boardVisibleTo(currentUser(request).id, cycles.projectId),
+          ),
+        );
       if (!cycle) throw ApiError.notFound('Cycle not found');
       const [{ planned } = { planned: 0 }] = await db
         .select({ planned: sql<number>`count(*)::int` })

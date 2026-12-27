@@ -23,8 +23,14 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, lte, type SQL, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
-import { decisionsNaming, sourcesFor } from '../decisions/sources.ts';
-import { decisionDetail, decisionIn, summaries, summaryOf } from '../decisions/store.ts';
+import { decisionsNaming, sourcesFor, sourceVisible } from '../decisions/sources.ts';
+import {
+  decisionDetail,
+  decisionIn,
+  decisionVisibleTo,
+  summaries,
+  summaryOf,
+} from '../decisions/store.ts';
 import { verifyDecision } from '../decisions/verify.ts';
 import {
   checkOwner,
@@ -147,7 +153,7 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       const text = query.q?.replaceAll('\u0000', '').trim();
       if (text) {
         const match = sql`${decisions.searchVector} @@ websearch_to_tsquery('english', ${text})`;
-        const rows = await summaries(db, and(where, match))
+        const rows = await summaries(db, and(where, match), currentUser(request).id)
           .orderBy(
             desc(sql`ts_rank(${decisions.searchVector}, websearch_to_tsquery('english', ${text}))`),
             desc(decisions.number),
@@ -155,7 +161,7 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
           .limit(DECISIONS_LIST_MAX);
         return { decisions: rows.map(summaryOf) };
       }
-      const rows = await summaries(db, where)
+      const rows = await summaries(db, where, currentUser(request).id)
         .orderBy(
           query.revisitBy ? asc(decisions.revisitOn) : desc(decisions.number),
           desc(decisions.number),
@@ -186,6 +192,7 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       const [row] = await summaries(
         db,
         and(eq(decisions.workspaceId, workspaceId), eq(decisions.number, number)),
+        currentUser(request).id,
       );
       if (!row) throw ApiError.notFound('Decision not found');
       return { decision: summaryOf(row) };
@@ -198,11 +205,15 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
     { preHandler: [requireAuth, requireMembership(db, 'decision:read')] },
     async (request, { query: { kind, refId } }) => {
       const { workspaceId } = currentMembership(request);
+      const viewerId = currentUser(request).id;
+      // A thing on a private board the viewer is not on names no decisions for them.
+      if (!(await sourceVisible(db, workspaceId, kind, refId, viewerId))) return { decisions: [] };
       const ids = await decisionsNaming(db, workspaceId, kind, refId);
       if (ids.length === 0) return { decisions: [] };
       const rows = await summaries(
         db,
         and(eq(decisions.workspaceId, workspaceId), inArray(decisions.id, ids)),
+        viewerId,
       ).orderBy(desc(decisions.number));
       return { decisions: rows.map(summaryOf) };
     },
@@ -234,7 +245,12 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       { preHandler: [requireAuth, requireMembership(db, 'decision:supersede'), limited] },
       async (request, { params: { decisionId }, body }) => {
         const { workspaceId } = currentMembership(request);
-        const target = await decisionIn(db, workspaceId, decisionIdOf(decisionId));
+        const target = await decisionIn(
+          db,
+          workspaceId,
+          decisionIdOf(decisionId),
+          currentUser(request).id,
+        );
         const people = { ownerId: target.ownerId, proposedById: target.proposedById };
         if (!mayActOnDecision(target.state, people, readerOf(request), how)) {
           throw ApiError.conflict(
@@ -259,7 +275,7 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       const reader = readerOf(request);
       const id = decisionIdOf(decisionId);
       await db.transaction(async (tx) => {
-        const row = await decisionIn(tx, workspaceId, id, { lock: true });
+        const row = await decisionIn(tx, workspaceId, id, currentUser(request).id, { lock: true });
         if (editRefusal(row.state, body) === 'decided') {
           throw ApiError.conflict(
             'A decided decision’s words never change; supersede it with a new one',
@@ -268,7 +284,9 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
         }
         refuseChange(row, body, reader);
         await checkOwner(tx, workspaceId, body.ownerId);
-        const project = body.projectId ? await loadProject(tx, workspaceId, body.projectId) : null;
+        const project = body.projectId
+          ? await loadProject(tx, workspaceId, body.projectId, currentUser(request).id)
+          : null;
         const { options, ...fields } = body;
         await tx
           .update(decisions)
@@ -305,7 +323,7 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       const { workspaceId } = currentMembership(request);
       const reader = readerOf(request);
       const id = decisionIdOf(decisionId);
-      const before = await decisionIn(db, workspaceId, id);
+      const before = await decisionIn(db, workspaceId, id, currentUser(request).id);
       const people = { ownerId: before.ownerId, proposedById: before.proposedById };
       if (before.state === 'proposed' && !mayActOnDecision('proposed', people, reader, 'decide')) {
         throw ApiError.forbidden('Only its owner or an admin may decide it');
@@ -333,7 +351,12 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
     async (request, { params: { decisionId }, body: { following } }) => {
       const { workspaceId } = currentMembership(request);
       const reader = readerOf(request);
-      const row = await decisionIn(db, workspaceId, decisionIdOf(decisionId));
+      const row = await decisionIn(
+        db,
+        workspaceId,
+        decisionIdOf(decisionId),
+        currentUser(request).id,
+      );
       const people = { ownerId: row.ownerId, proposedById: row.proposedById };
       if (!mayActOnDecision(row.state, people, reader, 'follow')) throw ApiError.forbidden();
       if (following) {
@@ -374,7 +397,12 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
     { preHandler: [requireAuth, requireMembership(db, 'decision:read')] },
     async (request, { params: { decisionId } }) => {
       const { workspaceId } = currentMembership(request);
-      const row = await decisionIn(db, workspaceId, decisionIdOf(decisionId));
+      const row = await decisionIn(
+        db,
+        workspaceId,
+        decisionIdOf(decisionId),
+        currentUser(request).id,
+      );
       return { sources: await sourcesFor(db, workspaceId, row.id, readerOf(request)) };
     },
   );
@@ -388,7 +416,7 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       const reader = readerOf(request);
       const id = decisionIdOf(decisionId);
       await db.transaction(async (tx) => {
-        const row = await decisionIn(tx, workspaceId, id, { lock: true });
+        const row = await decisionIn(tx, workspaceId, id, currentUser(request).id, { lock: true });
         const people = { ownerId: row.ownerId, proposedById: row.proposedById };
         if (!mayActOnDecision(row.state, people, reader, 'add_source')) {
           throw ApiError.forbidden();
@@ -417,6 +445,8 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
           and(
             eq(decisions.ownerId, user.id),
             eq(decisions.status, 'decided'),
+            // Their own, but kept on a private board they have since come off.
+            decisionVisibleTo(user.id),
             isNotNull(decisions.revisitOn),
             inArray(
               decisions.workspaceId,

@@ -1,4 +1,5 @@
 import { and, eq, or, type SQL } from 'drizzle-orm';
+import { boardVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
 import { documents } from './schema.ts';
 
@@ -7,10 +8,15 @@ import { documents } from './schema.ts';
  * until they publish it. Every read of `documents` on someone's behalf adds
  * this condition, so a draft is not listed, opened, searched, joined live,
  * read back in its history or commented on by anyone else, an admin or
- * owner included.
+ * owner included. The same goes for a document on a private board
+ * (`board-access.ts`) for anyone not on the board.
  */
 export function documentVisibleTo(userId: string): SQL {
-  return or(eq(documents.draft, false), eq(documents.createdBy, userId))!;
+  return and(
+    or(eq(documents.draft, false), eq(documents.createdBy, userId)),
+    // A document kept on a private board is that board's: read only by its people.
+    boardVisibleTo(userId, documents.projectId),
+  )!;
 }
 
 /**

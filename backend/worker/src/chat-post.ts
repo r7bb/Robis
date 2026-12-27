@@ -6,6 +6,7 @@ import {
   comments,
   type Database,
   issues,
+  mayReadBoard,
   projects,
   users,
   workspaceMembers,
@@ -63,7 +64,7 @@ async function note(db: Database, feedId: string, fields: Partial<Feed>) {
   await db.update(chatFeeds).set(fields).where(eq(chatFeeds.id, feedId));
 }
 
-/** Whether whoever made the feed can still read what it would post. */
+/** Whether whoever made the feed can still read what it would post, board and all. */
 async function makerMayRead(db: Database, feed: Feed, kind: ChatEvent): Promise<boolean> {
   if (!feed.createdBy) return false;
   const [maker] = await db
@@ -76,7 +77,10 @@ async function makerMayRead(db: Database, feed: Feed, kind: ChatEvent): Promise<
       ),
     );
   if (!maker || !can(maker.role, 'issue:read')) return false;
-  return kind !== 'comment' || can(maker.role, 'comment:read');
+  if (kind === 'comment' && !can(maker.role, 'comment:read')) return false;
+  // A private board speaks in chat only while its feed's maker is still on it
+  // (board-access.ts): nobody off it chose to let it be read there.
+  return mayReadBoard(db, feed.workspaceId, feed.projectId, feed.createdBy);
 }
 
 /** A comment's issue and words, in the event's workspace; null once deleted. */

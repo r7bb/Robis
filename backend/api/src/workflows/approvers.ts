@@ -1,6 +1,8 @@
 import {
   type AuditActor,
   type Executor,
+  mayReadBoard,
+  projectRowVisibleTo,
   projects,
   recordAudit,
   type Tx,
@@ -37,8 +39,16 @@ export async function ableApprover(db: Executor, workspaceId: string, userId: st
   return row ?? null;
 }
 
-/** Every board that is not archived, with its approver if one still counts. */
-export async function listApprovers(db: Executor, workspaceId: string): Promise<BoardApprover[]> {
+/**
+ * Every board that is not archived, with its approver if one still counts.
+ * Given a reader, only the boards they may read: a private board they are
+ * not on is not named. The weekly draft worker reads them all.
+ */
+export async function listApprovers(
+  db: Executor,
+  workspaceId: string,
+  readerId: string | null = null,
+): Promise<BoardApprover[]> {
   const rows = await db
     .select({
       projectId: projects.id,
@@ -47,7 +57,13 @@ export async function listApprovers(db: Executor, workspaceId: string): Promise<
       approverId: projects.workflowApproverId,
     })
     .from(projects)
-    .where(and(eq(projects.workspaceId, workspaceId), eq(projects.archived, false)))
+    .where(
+      and(
+        eq(projects.workspaceId, workspaceId),
+        eq(projects.archived, false),
+        readerId === null ? undefined : projectRowVisibleTo(readerId),
+      ),
+    )
     .orderBy(asc(projects.name));
   return Promise.all(
     rows.map(async ({ approverId, ...board }) => ({
@@ -65,8 +81,14 @@ export async function setApprover(
 ): Promise<BoardApprover> {
   const { workspaceId, projectId, userId } = input;
   if (!isUuid(projectId)) throw ApiError.notFound('Project not found');
+  // A private board the admin is not on is no board to them.
+  if (!actor.id || !(await mayReadBoard(tx, workspaceId, projectId, actor.id))) {
+    throw ApiError.notFound('Project not found');
+  }
   const person = userId ? await ableApprover(tx, workspaceId, userId) : null;
-  if (userId && !person) {
+  // An approver must be able to read the board their drafts are about.
+  const mayRead = !userId || (await mayReadBoard(tx, workspaceId, projectId, userId));
+  if (userId && (!person || !mayRead)) {
     throw ApiError.badRequest(
       'Only a member of this workspace who is not a guest may approve',
       'bad_approver',

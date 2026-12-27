@@ -1,6 +1,6 @@
 'use client';
 
-import { EyeIcon } from '@phosphor-icons/react';
+import { EyeIcon, LockSimpleIcon } from '@phosphor-icons/react';
 import {
   can,
   contracts,
@@ -34,6 +34,7 @@ import { BoardStartChoice } from './board-start-choice.tsx';
 import { DocumentKindChoice, DraftChoice } from './document-kind-choice.tsx';
 import { FavouritesSection } from './favourites-section.tsx';
 import { HereStack } from './here-stack.tsx';
+import { PrivateChoice } from './private-choice.tsx';
 import { SidebarGroupChoice, SidebarGroups } from './sidebar-groups.tsx';
 import { StarredIssues } from './starred-issues.tsx';
 
@@ -187,11 +188,12 @@ function Boards({
     queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
   });
   const [start, setStart] = useState<BoardStart>('blank');
+  const [isPrivate, setPrivate] = useState(false);
   const create = useMutation({
     mutationFn: (name: string) =>
       call(contracts['projects.create'], {
         params: { workspaceId },
-        body: newBoardBody(name, start),
+        body: newBoardBody(name, start, isPrivate),
       }),
     onSuccess: async ({ project }) => {
       await queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
@@ -210,15 +212,21 @@ function Boards({
       canAdd={role !== undefined && can(role, 'project:create')}
       pending={create.isPending}
       onAdd={(name) => create.mutateAsync(name)}
-      onOpen={() => setStart('blank')}
+      onOpen={() => {
+        setStart('blank');
+        setPrivate(false);
+      }}
       extra={
-        <BoardStartChoice
-          workspaceId={workspaceId}
-          role={role}
-          value={start}
-          onChange={setStart}
-          disabled={create.isPending}
-        />
+        <>
+          <BoardStartChoice
+            workspaceId={workspaceId}
+            role={role}
+            value={start}
+            onChange={setStart}
+            disabled={create.isPending}
+          />
+          <PrivateChoice checked={isPrivate} onChange={setPrivate} disabled={create.isPending} />
+        </>
       }
     >
       <ul className="space-y-px">
@@ -231,6 +239,12 @@ function Boards({
             >
               <TintMark id={project.id} name={project.name} size="xs" />
               <span className="min-w-0 flex-1 truncate">{project.name}</span>
+              {project.private ? (
+                <span className="shrink-0 text-faint" title={t('sidebar.privateBoard')}>
+                  <LockSimpleIcon aria-hidden size={12} />
+                  <span className="sr-only">{t('sidebar.privateComma')}</span>
+                </span>
+              ) : null}
               <HereStack location={project.id} me={me} />
               {watched.has(project.id) ? (
                 <span className="shrink-0 text-faint" title={t('sidebar.youWatch')}>

@@ -4,7 +4,9 @@ import {
   ideas,
   ideaVotes,
   issues,
+  issueVisibleTo,
   NOTIFY_TRIAGE_OUTCOME_JOB,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   recordAudit,
@@ -61,8 +63,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Looks for an original a person may make in a minute while typing. */
 const SIMILAR_PER_MINUTE = 60;
 
-/** The issue a decision is about, with its project's key; not found outside the workspace. */
-async function issueWithKey(db: Database, workspaceId: string, issueId: string) {
+/**
+ * The issue a decision is about, with its project's key; not found outside
+ * the workspace or on a private board the viewer is not on.
+ */
+async function issueWithKey(db: Database, workspaceId: string, issueId: string, viewerId: string) {
   if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
   const [row] = await db
     .select({
@@ -75,7 +80,13 @@ async function issueWithKey(db: Database, workspaceId: string, issueId: string) 
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
+      ),
+    )
     .limit(1);
   if (!row) throw ApiError.notFound('Issue not found');
   return { ...row, key: `${row.projectKey}-${row.number}` };
@@ -189,7 +200,7 @@ export async function triageRoutes(
   ) {
     const user = decider(request);
     const { workspaceId } = currentMembership(request);
-    const issue = await issueWithKey(db, workspaceId, issueId);
+    const issue = await issueWithKey(db, workspaceId, issueId, user.id);
     if (!issue.triageEnteredAt) throw NOT_IN_TRIAGE();
 
     const row = await db.transaction(async (tx) => {
@@ -228,7 +239,7 @@ export async function triageRoutes(
     { preHandler: [requireAuth, requireMembership(db, 'issue:create')] },
     async (request, { params: { projectId }, query }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const now = new Date();
       const waiting = and(
         eq(issues.projectId, project.id),
@@ -371,15 +382,18 @@ export async function triageRoutes(
     async (request, { params: { issueId }, body }, reply) => {
       decider(request);
       const { workspaceId } = currentMembership(request);
-      const original = await issueWithKey(db, workspaceId, body.duplicateOfId).catch(
-        (error: unknown) => {
-          // Not found is the caller's mistake; anything else is ours, and says so.
-          if (error instanceof ApiError && error.statusCode === 404) {
-            throw ApiError.badRequest('That issue is not one of this workspace’s', 'bad_duplicate');
-          }
-          throw error;
-        },
-      );
+      const original = await issueWithKey(
+        db,
+        workspaceId,
+        body.duplicateOfId,
+        currentUser(request).id,
+      ).catch((error: unknown) => {
+        // Not found is the caller's mistake; anything else is ours, and says so.
+        if (error instanceof ApiError && error.statusCode === 404) {
+          throw ApiError.badRequest('That issue is not one of this workspace’s', 'bad_duplicate');
+        }
+        throw error;
+      });
       if (original.id === issueId.toLowerCase()) {
         throw ApiError.badRequest('An issue is not a copy of itself', 'bad_duplicate');
       }
@@ -418,11 +432,13 @@ export async function triageRoutes(
   );
 
   /** Decided issues of the workspace a copy may point at: never itself, never one still waiting. */
-  const MATCHABLE = (workspaceId: string, issueId: string) =>
+  const MATCHABLE = (workspaceId: string, issueId: string, viewerId: string) =>
     and(
       eq(issues.workspaceId, workspaceId),
       isNull(issues.triageEnteredAt),
       sql`${issues.id} <> ${issueId}::uuid`,
+      // Never one on a private board the person deciding is not on.
+      projectRowVisibleTo(viewerId),
     ) as SQL;
 
   const MATCH = {
@@ -434,7 +450,7 @@ export async function triageRoutes(
   };
 
   /** Issues whose key or title holds the words typed into the picker. */
-  async function matchingWords(workspaceId: string, issueId: string, q: string) {
+  async function matchingWords(workspaceId: string, issueId: string, q: string, viewerId: string) {
     const byKey = /^([A-Za-z][A-Za-z0-9]*)-(\d{1,9})$/.exec(q);
     const words = byKey
       ? and(eq(projects.key, byKey[1]!.toUpperCase()), eq(issues.number, Number(byKey[2])))
@@ -443,7 +459,7 @@ export async function triageRoutes(
       .select(MATCH)
       .from(issues)
       .innerJoin(projects, eq(projects.id, issues.projectId))
-      .where(and(MATCHABLE(workspaceId, issueId), words))
+      .where(and(MATCHABLE(workspaceId, issueId, viewerId), words))
       .orderBy(desc(issues.updatedAt))
       .limit(TRIAGE_MATCHES_MAX);
   }
@@ -453,7 +469,13 @@ export async function triageRoutes(
     const [issue] = await db
       .select({ title: issues.title, description: issues.description })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(currentUser(request).id, issues.id),
+        ),
+      );
     if (!issue) throw ApiError.notFound('Issue not found');
     // A hint, never a failure: with the model away, the picker still searches by words.
     const similar = await suggestions
@@ -469,7 +491,12 @@ export async function triageRoutes(
       .select(MATCH)
       .from(issues)
       .innerJoin(projects, eq(projects.id, issues.projectId))
-      .where(and(MATCHABLE(workspaceId, issueId), inArray(issues.id, [...scores.keys()])));
+      .where(
+        and(
+          MATCHABLE(workspaceId, issueId, currentUser(request).id),
+          inArray(issues.id, [...scores.keys()]),
+        ),
+      );
     return rows
       .map((row) => ({ ...row, score: scores.get(row.id) ?? null }))
       .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
@@ -483,10 +510,12 @@ export async function triageRoutes(
       const { workspaceId } = currentMembership(request);
       if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
       const rows = query.q
-        ? (await matchingWords(workspaceId, issueId, query.q)).map((row) => ({
-            ...row,
-            score: null,
-          }))
+        ? (await matchingWords(workspaceId, issueId, query.q, currentUser(request).id)).map(
+            (row) => ({
+              ...row,
+              score: null,
+            }),
+          )
         : await matchingModel(request, workspaceId, issueId);
       return {
         matches: rows.map(({ number, projectKey, ...row }) => ({
@@ -512,7 +541,7 @@ export async function triageRoutes(
           'bad_snooze',
         );
       }
-      const issue = await issueWithKey(db, workspaceId, issueId);
+      const issue = await issueWithKey(db, workspaceId, issueId, currentUser(request).id);
       await db.transaction(async (tx) => {
         await holdUndecided(tx, workspaceId, issue.id);
         await tx.update(issues).set({ triageSnoozedUntil: until }).where(eq(issues.id, issue.id));
@@ -535,7 +564,7 @@ export async function triageRoutes(
     async (request, { params: { issueId } }) => {
       decider(request);
       const { workspaceId } = currentMembership(request);
-      const issue = await issueWithKey(db, workspaceId, issueId);
+      const issue = await issueWithKey(db, workspaceId, issueId, currentUser(request).id);
       await db.transaction(async (tx) => {
         await holdUndecided(tx, workspaceId, issue.id);
         await tx

@@ -1,4 +1,12 @@
-import { type Database, issueStars, issues, issueWatchers, projects } from '@robis/database';
+import {
+  type Database,
+  issueStars,
+  issues,
+  issueVisibleTo,
+  issueWatchers,
+  projectRowVisibleTo,
+  projects,
+} from '@robis/database';
 import { contracts, isUuid, STARS_MAX } from '@robis/shared';
 import { and, count, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -13,12 +21,19 @@ import {
 import { rateLimit } from '../plugins/rate-limit.ts';
 
 /** An issue in this workspace; not found otherwise, never forbidden. */
-async function issueIn(db: Database, workspaceId: string, issueId: string) {
+async function issueIn(db: Database, workspaceId: string, issueId: string, viewerId: string) {
   if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
   const [row] = await db
     .select({ id: issues.id })
     .from(issues)
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        // A private board they are not on: the same as no issue.
+        issueVisibleTo(viewerId, issues.id),
+      ),
+    )
     .limit(1);
   if (!row) throw ApiError.notFound('Issue not found');
   return row;
@@ -58,6 +73,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
             eq(issueStars.userId, currentUser(request).id),
             eq(issueStars.workspaceId, workspaceId),
             eq(issues.workspaceId, workspaceId),
+            projectRowVisibleTo(currentUser(request).id),
           ),
         )
         .orderBy(desc(issueStars.createdAt))
@@ -78,7 +94,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
-      const issue = await issueIn(db, workspaceId, issueId);
+      const issue = await issueIn(db, workspaceId, issueId, currentUser(request).id);
       const [kept] = await db
         .select({ n: count() })
         .from(issueStars)
@@ -117,7 +133,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(db, workspaceId, issueId);
+      const issue = await issueIn(db, workspaceId, issueId, currentUser(request).id);
       return watching(currentUser(request).id, issue.id);
     },
   );
@@ -129,7 +145,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
-      const issue = await issueIn(db, workspaceId, issueId);
+      const issue = await issueIn(db, workspaceId, issueId, currentUser(request).id);
       await db
         .insert(issueWatchers)
         .values({ userId, issueId: issue.id, workspaceId })
@@ -145,7 +161,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
-      const issue = await issueIn(db, workspaceId, issueId);
+      const issue = await issueIn(db, workspaceId, issueId, currentUser(request).id);
       await db
         .delete(issueWatchers)
         .where(and(eq(issueWatchers.userId, userId), eq(issueWatchers.issueId, issue.id)));
@@ -159,7 +175,7 @@ export async function starRoutes(app: FastifyInstance, opts: { db: Database }) {
     { preHandler: [requireAuth, requireMembership(db, 'issue:read'), markLimit] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(db, workspaceId, issueId);
+      const issue = await issueIn(db, workspaceId, issueId, currentUser(request).id);
       await db
         .delete(issueStars)
         .where(

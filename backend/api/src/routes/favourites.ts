@@ -1,10 +1,12 @@
 import {
+  boardVisibleTo,
   type Database,
   documents,
   documentVisibleTo,
   type Executor,
   favourites,
   holdLock,
+  projectRowVisibleTo,
   projects,
   savedViews,
 } from '@robis/database';
@@ -88,8 +90,11 @@ async function assertTarget(
           and(
             eq(table.id, targetId),
             eq(table.workspaceId, workspaceId),
-            // Someone else's draft is not there for them to keep.
+            // Someone else's draft is not there for them to keep, nor
+            // anything of a private board they are not on.
             kind === 'document' ? documentVisibleTo(userId) : undefined,
+            kind === 'project' ? projectRowVisibleTo(userId) : undefined,
+            kind === 'view' ? boardVisibleTo(userId, savedViews.projectId) : undefined,
           ),
         )
         .limit(1)
@@ -139,7 +144,11 @@ async function favouritesOf(
       .from(favourites)
       .innerJoin(
         projects,
-        and(eq(projects.id, favourites.targetId), eq(projects.workspaceId, workspaceId)),
+        and(
+          eq(projects.id, favourites.targetId),
+          eq(projects.workspaceId, workspaceId),
+          projectRowVisibleTo(userId),
+        ),
       )
       .where(mine('project')),
     db
@@ -169,7 +178,10 @@ async function favouritesOf(
             savedViews,
             and(eq(savedViews.id, favourites.targetId), eq(savedViews.workspaceId, workspaceId)),
           )
-          .innerJoin(projects, eq(projects.id, savedViews.projectId))
+          .innerJoin(
+            projects,
+            and(eq(projects.id, savedViews.projectId), projectRowVisibleTo(userId)),
+          )
           .where(mine('view'))
       : [],
   ]);

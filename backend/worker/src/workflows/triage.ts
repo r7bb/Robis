@@ -3,6 +3,7 @@ import {
   issueLabels,
   issues,
   labels,
+  mayReadIssue,
   projects,
   triageWatcher,
 } from '@robis/database';
@@ -237,6 +238,8 @@ async function propose(run: WorkflowRun, issueId: string, change: Record<string,
 async function triageIssue(db: Database, run: WorkflowRun, issueId: string, today: string) {
   const context = await contextOf(db, run.workspaceId, issueId);
   if (!context) return;
+  // Not on a private board its agent was not added to (board-access.ts).
+  if (!(await mayReadIssue(db, run.workspaceId, issueId, run.agentId))) return;
   const { issue } = issueRead.parse(await run.read('read_issue', { issueId }));
   const found = hints.parse(
     await run.read('suggest', {

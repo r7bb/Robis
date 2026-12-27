@@ -7,6 +7,7 @@ import {
   issues,
   issueTypes,
   labels,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   type Tx,
@@ -138,13 +139,25 @@ async function assertChangeValid(db: Executor, workspaceId: string, change: Bulk
  * The named issues in this workspace, locked for the rest of the
  * transaction, in id order so two bulk requests cannot deadlock.
  */
-async function lockTargets(tx: Tx, workspaceId: string, ids: string[]): Promise<Target[]> {
+async function lockTargets(
+  tx: Tx,
+  workspaceId: string,
+  ids: string[],
+  viewerId: string,
+): Promise<Target[]> {
   if (ids.length === 0) return [];
   const rows = await tx
     .select({ issue: issues, projectKey: projects.key, boardTypeIds: projects.typeIds })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.workspaceId, workspaceId), inArray(issues.id, ids)))
+    .where(
+      and(
+        eq(issues.workspaceId, workspaceId),
+        inArray(issues.id, ids),
+        // One on a private board they are not on is skipped as not found.
+        projectRowVisibleTo(viewerId),
+      ),
+    )
     .orderBy(asc(issues.id))
     .for('update', { of: issues });
   const attached = await tx
@@ -227,6 +240,8 @@ async function applyBulk(
   job: {
     workspaceId: string;
     role: Role;
+    /** Who asks: only issues on boards they may read are touched. */
+    viewerId: string;
     ids: string[];
     change: BulkChange;
     agentId: string | null;
@@ -241,7 +256,7 @@ async function applyBulk(
   if (can(job.role, permissionFor(job.change))) {
     await assertChangeValid(tx, job.workspaceId, job.change);
   }
-  const targets = await lockTargets(tx, job.workspaceId, job.ids.filter(isUuid));
+  const targets = await lockTargets(tx, job.workspaceId, job.ids.filter(isUuid), job.viewerId);
   const byId = new Map(targets.map((target) => [target.issue.id, target]));
   const outcome: Outcome = { changed: [], skipped: [] };
 
@@ -285,6 +300,7 @@ export async function bulkIssueRoutes(app: FastifyInstance, opts: { db: Database
           applyBulk(tx, auditActor(request), {
             workspaceId,
             role,
+            viewerId: user.id,
             ids,
             change: body.change,
             agentId: delegateOf(user),

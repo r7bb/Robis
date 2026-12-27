@@ -1,5 +1,6 @@
 'use client';
 
+import { LockSimpleIcon } from '@phosphor-icons/react';
 import { BOARD_SORTS, type BoardFilter, type BoardLayout, type Role } from '@robis/shared';
 import { type ReactNode, type RefObject, useId, useState } from 'react';
 import { SyncStatus } from '../../components/sync-status.tsx';
@@ -20,6 +21,8 @@ import { ViewSwitch } from './view-switch.tsx';
 type Project = Parameters<typeof BoardToolbar>[0]['project'] & {
   name: string;
   description?: string | null;
+  /** Read only by the people added to it (private boards). */
+  private?: boolean;
 };
 
 /**
@@ -134,6 +137,12 @@ export function BoardHeader({
           >
             {projectName}
           </h1>
+          {project?.private ? (
+            <span className="shrink-0 text-faint" title={t('board.privateMark')}>
+              <LockSimpleIcon aria-hidden size={14} />
+              <span className="sr-only">{t('board.privateMark')}</span>
+            </span>
+          ) : null}
           {description ? (
             <p id={descriptionId} hidden>
               {description}

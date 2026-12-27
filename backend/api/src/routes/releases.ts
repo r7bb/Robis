@@ -1,7 +1,9 @@
 import {
+  boardVisibleTo,
   type Database,
   type Executor,
   issues,
+  projectRowVisibleTo,
   projects,
   recordAudit,
   releases,
@@ -49,11 +51,18 @@ const about = (workspaceId: string, releaseId: string) => ({
 export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
-  async function withCounts(workspaceId: string, releaseId?: string) {
+  /**
+   * Releases with their counts as `viewerId` may see them: an issue on a
+   * private board they are not on is not counted (board-access.ts).
+   */
+  async function withCounts(workspaceId: string, viewerId: string, releaseId?: string) {
     return db
       .select(COUNTS)
       .from(releases)
-      .leftJoin(issues, eq(issues.releaseId, releases.id))
+      .leftJoin(
+        issues,
+        and(eq(issues.releaseId, releases.id), boardVisibleTo(viewerId, issues.projectId)),
+      )
       .where(
         and(
           eq(releases.workspaceId, workspaceId),
@@ -73,12 +82,22 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
   async function releaseIn(request: FastifyRequest, releaseId: string) {
     const { workspaceId } = currentMembership(request);
     if (!isUuid(releaseId)) throw ApiError.notFound('Release not found');
-    const [row] = await withCounts(workspaceId, releaseId);
+    const [row] = await withCounts(workspaceId, currentUser(request).id, releaseId);
     if (!row) throw ApiError.notFound('Release not found');
     return row;
   }
 
-  async function issuesOf(on: Executor, workspaceId: string, releaseId: string) {
+  /**
+   * A release's issues: those `viewer` may read, or with `'notes'` those on
+   * public boards only, as the notes are read by the whole workspace and may
+   * be published; a private board's work never goes into them.
+   */
+  async function issuesOf(
+    on: Executor,
+    workspaceId: string,
+    releaseId: string,
+    viewer: string | 'notes',
+  ) {
     const rows = await on
       .select({
         id: issues.id,
@@ -91,7 +110,13 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
       })
       .from(issues)
       .innerJoin(projects, eq(projects.id, issues.projectId))
-      .where(and(eq(issues.workspaceId, workspaceId), eq(issues.releaseId, releaseId)))
+      .where(
+        and(
+          eq(issues.workspaceId, workspaceId),
+          eq(issues.releaseId, releaseId),
+          viewer === 'notes' ? eq(projects.private, false) : projectRowVisibleTo(viewer),
+        ),
+      )
       .orderBy(asc(projects.name), asc(issues.number));
     return rows.map(({ number, projectKey, ...row }) => ({
       ...row,
@@ -103,7 +128,9 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
     app,
     contracts['releases.list'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
-    async (request) => ({ releases: await withCounts(currentMembership(request).workspaceId) }),
+    async (request) => ({
+      releases: await withCounts(currentMembership(request).workspaceId, currentUser(request).id),
+    }),
   );
 
   serve(
@@ -130,7 +157,7 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
         });
         return row;
       });
-      const [release] = await withCounts(workspaceId, made!.id);
+      const [release] = await withCounts(workspaceId, currentUser(request).id, made!.id);
       return { release: release! };
     },
   );
@@ -143,7 +170,12 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
       const release = await releaseIn(request, releaseId);
       return {
         release,
-        issues: await issuesOf(db, currentMembership(request).workspaceId, release.id),
+        issues: await issuesOf(
+          db,
+          currentMembership(request).workspaceId,
+          release.id,
+          currentUser(request).id,
+        ),
       };
     },
   );
@@ -180,7 +212,7 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
           'release_shipped',
         );
       }
-      const [after] = await withCounts(workspaceId, release.id);
+      const [after] = await withCounts(workspaceId, currentUser(request).id, release.id);
       return { release: after! };
     },
   );
@@ -211,7 +243,7 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
           // As held now: a rename just before shipping is the name the notes give.
           name: held.name,
           shippedOn: now.toISOString().slice(0, 10),
-          issues: await issuesOf(tx, workspaceId, release.id),
+          issues: await issuesOf(tx, workspaceId, release.id, 'notes'),
         });
         await tx.update(releases).set({ shippedAt: now, notes }).where(eq(releases.id, release.id));
         await recordAudit(tx, auditActor(request), {
@@ -220,7 +252,7 @@ export async function releaseRoutes(app: FastifyInstance, opts: { db: Database }
           payload: { name: held.name, shippedOn: now.toISOString().slice(0, 10) },
         });
       });
-      const [after] = await withCounts(workspaceId, release.id);
+      const [after] = await withCounts(workspaceId, currentUser(request).id, release.id);
       return { release: after! };
     },
   );

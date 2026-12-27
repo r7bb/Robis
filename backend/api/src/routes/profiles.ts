@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import {
   attachments,
+  auditEntryVisibleTo,
   auditEvents,
   type Database,
   enqueue,
+  issueVisibleTo,
   messages,
   publishEvent,
   recordAudit,
@@ -170,6 +172,7 @@ export async function profileRoutes(
    */
   async function activityOf(
     workspaceId: string,
+    viewerId: string,
     userId: string,
     patterns: string[],
     onDay?: { day: string; zone: string },
@@ -195,6 +198,8 @@ export async function profileRoutes(
           eq(auditEvents.actorId, userId),
           or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
           notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
+          // Nothing done on a private board the viewer is not on.
+          auditEntryVisibleTo(viewerId),
           onDay
             ? sql`to_char(${auditEvents.createdAt} at time zone ${onDay.zone}, 'YYYY-MM-DD') = ${onDay.day}`
             : undefined,
@@ -208,7 +213,7 @@ export async function profileRoutes(
   }
 
   /** The images they added to issues here and the pictures they posted in chat, newest first. */
-  async function sharedBy(workspaceId: string, userId: string) {
+  async function sharedBy(workspaceId: string, viewerId: string, userId: string) {
     const [onIssues, inChat] = await Promise.all([
       db
         .select()
@@ -219,6 +224,7 @@ export async function profileRoutes(
             eq(attachments.uploaderId, userId),
             // Images only: a PDF has no size, and is not a picture to show.
             isNotNull(attachments.width),
+            issueVisibleTo(viewerId, attachments.issueId),
           ),
         )
         .orderBy(desc(attachments.createdAt))
@@ -316,6 +322,7 @@ export async function profileRoutes(
             gte(auditEvents.createdAt, sql`now() - interval '372 days'`),
             or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
             notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
+            auditEntryVisibleTo(currentUser(request).id),
           ),
         )
         // By position: the zone is a parameter, and repeating the expression
@@ -336,7 +343,12 @@ export async function profileRoutes(
       const zone = tz ?? 'UTC';
       if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
       const patterns = await patternsFor(request, person.userId, role);
-      return { activity: await activityOf(workspaceId, person.userId, patterns, { day, zone }) };
+      return {
+        activity: await activityOf(workspaceId, currentUser(request).id, person.userId, patterns, {
+          day,
+          zone,
+        }),
+      };
     },
   );
 
@@ -350,8 +362,8 @@ export async function profileRoutes(
       const patterns = await patternsFor(request, person.userId, role);
       return {
         profile: toWire(workspaceId, person, currentUser(request).id),
-        activity: await activityOf(workspaceId, person.userId, patterns),
-        shared: await sharedBy(workspaceId, person.userId),
+        activity: await activityOf(workspaceId, currentUser(request).id, person.userId, patterns),
+        shared: await sharedBy(workspaceId, currentUser(request).id, person.userId),
       };
     },
   );

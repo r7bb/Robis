@@ -18,6 +18,7 @@ import { ApprovalPanel } from './approval-panel.tsx';
 import { AutoClosePanel } from './auto-close-panel.tsx';
 import { EditDescription } from './board-about.tsx';
 import { TOOL_BUTTON } from './board-classes.ts';
+import { BoardPeoplePanel } from './board-people-panel.tsx';
 import { CloseParentPanel } from './close-parent-panel.tsx';
 import { DeleteBoard } from './delete-board.tsx';
 import { EmailInPanel } from './email-in-panel.tsx';
@@ -122,6 +123,11 @@ export function BoardToolbar({
         />
         <SelectIssues allowed={canEdit} selecting={selecting} onToggle={onToggleSelecting} />
         <WatchBoard workspaceId={workspaceId} projectId={projectId} />
+        <BoardPeoplePanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          allowed={role !== undefined}
+        />
         <FavouriteToggle workspaceId={workspaceId} kind="project" targetId={projectId} />
         <EditDescription
           allowed={may(role, 'describeBoard')}

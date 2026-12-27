@@ -1,4 +1,5 @@
 import {
+  boardVisibleTo,
   type Database,
   type Executor,
   hillPositions,
@@ -134,7 +135,14 @@ export async function milestoneRoutes(app: FastifyInstance, opts: { db: Database
     const [row] = await db
       .select()
       .from(milestones)
-      .where(and(eq(milestones.id, milestoneId), eq(milestones.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(milestones.id, milestoneId),
+          eq(milestones.workspaceId, workspaceId),
+          // One on a private board the asker is not on is not there (board-access.ts).
+          boardVisibleTo(currentUser(request).id, milestones.projectId),
+        ),
+      );
     if (!row) throw ApiError.notFound('Milestone not found');
     return row;
   }
@@ -145,7 +153,7 @@ export async function milestoneRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       return { milestones: await milestonesOf(db, workspaceId, project.id) };
     },
   );
@@ -156,7 +164,7 @@ export async function milestoneRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const id = await db.transaction(async (tx) => {
         // One at a time per board, so two added at once cannot both pass
         // the count, nor take the same place at the end.
@@ -235,7 +243,7 @@ export async function milestoneRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { projectId }, body: { milestoneIds } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const wanted = milestoneIds.map((id) => id.toLowerCase());
       await db.transaction(async (tx) => {
         await holdLock(tx, lockKey(project.id));

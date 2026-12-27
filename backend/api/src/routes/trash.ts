@@ -1,4 +1,5 @@
 import {
+  boardVisibleTo,
   type Database,
   projects,
   publishEvent,
@@ -51,9 +52,28 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
     ],
   };
 
+  /** One the viewer may read, or the same 404 as one not in the Trash. */
+  async function assertTrashedVisible(workspaceId: string, issueId: string, viewerId: string) {
+    const [row] = await db
+      .select({ issueId: trashedIssues.issueId })
+      .from(trashedIssues)
+      .where(
+        and(
+          eq(trashedIssues.issueId, issueId),
+          eq(trashedIssues.workspaceId, workspaceId),
+          boardVisibleTo(viewerId, trashedIssues.projectId),
+        ),
+      );
+    if (!row) throw ApiError.notFound('That issue is not in the Trash');
+  }
+
   serve(app, contracts['trash.list'], mayDelete, async (request) => {
     const { workspaceId } = currentMembership(request);
-    const mine = eq(trashedIssues.workspaceId, workspaceId);
+    // An issue deleted from a private board the viewer is not on is not listed or counted.
+    const mine = and(
+      eq(trashedIssues.workspaceId, workspaceId),
+      boardVisibleTo(currentUser(request).id, trashedIssues.projectId),
+    );
     const rows = await db
       .select({
         issueId: trashedIssues.issueId,
@@ -100,6 +120,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
     const { workspaceId } = currentMembership(request);
     if (!isUuid(issueId)) throw ApiError.notFound('That issue is not in the Trash');
     const actor = { ...auditActor(request), id: currentUser(request).id };
+    await assertTrashedVisible(workspaceId, issueId, actor.id);
     const issue = await db.transaction((tx) =>
       restoreFromTrash(tx, actor, { workspaceId, issueId }),
     );
@@ -119,7 +140,11 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
     await db.transaction(async (tx) => {
       const [gone] = await purgeTrashed(
         tx,
-        and(eq(trashedIssues.issueId, issueId), eq(trashedIssues.workspaceId, workspaceId))!,
+        and(
+          eq(trashedIssues.issueId, issueId),
+          eq(trashedIssues.workspaceId, workspaceId),
+          boardVisibleTo(currentUser(request).id, trashedIssues.projectId),
+        )!,
       );
       if (!gone) throw ApiError.notFound('That issue is not in the Trash');
       await recordAudit(tx, auditActor(request), {
@@ -136,7 +161,14 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
   serve(app, contracts['trash.empty'], mayPurge, async (request) => {
     const { workspaceId } = currentMembership(request);
     const purged = await db.transaction(async (tx) => {
-      const gone = await purgeTrashed(tx, eq(trashedIssues.workspaceId, workspaceId));
+      // What the admin may read: a private board's Trash is its own people's to empty.
+      const gone = await purgeTrashed(
+        tx,
+        and(
+          eq(trashedIssues.workspaceId, workspaceId),
+          boardVisibleTo(currentUser(request).id, trashedIssues.projectId),
+        )!,
+      );
       if (gone.length > 0) {
         await recordAudit(tx, auditActor(request), {
           workspaceId,

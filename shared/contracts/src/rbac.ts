@@ -28,6 +28,12 @@ export const PERMISSIONS = [
   'project:read',
   'project:update',
   'project:delete',
+  /**
+   * Make a board private, or public again; see the workspace's private
+   * boards by name only, and add yourself to one, which its people see.
+   * Never their content without being on them (`board-access.ts`).
+   */
+  'project:privacy',
 
   'issue:create',
   /**
@@ -246,6 +252,8 @@ const ADMIN: readonly Permission[] = [
   'member:remove',
   'member:set_role',
   'project:delete',
+  // Who may read a board at all is the same kind of question as who is in the workspace.
+  'project:privacy',
   'comment:delete_any',
   'channel:update',
   'channel:delete',

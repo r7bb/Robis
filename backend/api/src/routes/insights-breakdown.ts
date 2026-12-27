@@ -1,4 +1,12 @@
-import { type Database, issueLabels, issues, labels, projects, users } from '@robis/database';
+import {
+  type Database,
+  issueLabels,
+  issues,
+  labels,
+  projectRowVisibleTo,
+  projects,
+  users,
+} from '@robis/database';
 import {
   BREAKDOWN_PERIOD_WEEKS,
   type BreakdownSlice,
@@ -12,7 +20,12 @@ import { serve } from '../contract.ts';
 import { breakdownOf, type SliceEntry } from '../insights/breakdown.ts';
 import { finishedMoves, roughlySince, spansByIssue } from '../insights/finished-moves.ts';
 import { cycleSeconds, WEEK_MS } from '../insights/flow.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 /**
  * Break it down (Insights): open work, finished work or cycle time by
@@ -87,6 +100,7 @@ async function openBreakdown(db: Database, slice: BreakdownSlice, mine: SQL | un
 
 type Asked = {
   workspaceId: string;
+  viewerId: string;
   measure: 'done' | 'cycle';
   slice: BreakdownSlice;
   since: Date;
@@ -100,14 +114,14 @@ type Asked = {
  * (after, not at) and their start.
  */
 async function finishedBreakdown(db: Database, asked: Asked, log: FastifyBaseLogger) {
-  const { workspaceId, measure, slice, since, projectId, mine } = asked;
+  const { workspaceId, viewerId, measure, slice, since, projectId, mine } = asked;
   const finished = and(
     mine,
     eq(issues.status, 'DONE'),
     gte(issues.completedAt, roughlySince(since)),
   );
   const [moves, entries] = await Promise.all([
-    finishedMoves(db, workspaceId, since, projectId),
+    finishedMoves(db, workspaceId, viewerId, since, projectId),
     sliceEntries(db, slice, finished),
   ]);
   const inPeriod = new Set<string>();
@@ -134,19 +148,22 @@ export async function insightBreakdownRoutes(app: FastifyInstance, opts: { db: D
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { query }) => {
       const { workspaceId } = currentMembership(request);
+      const viewerId = currentUser(request).id;
       const { measure, slice, period, projectId } = query;
       const weeks = BREAKDOWN_PERIOD_WEEKS[period];
       const since = new Date(Date.now() - weeks * WEEK_MS);
       const mine = and(
         eq(issues.workspaceId, workspaceId),
         projectId === undefined ? undefined : eq(issues.projectId, projectId),
+        // Every slice joins the board: one the viewer may not read counts for nothing.
+        projectRowVisibleTo(viewerId),
       );
       const breakdown =
         measure === 'open'
           ? await openBreakdown(db, slice, mine)
           : await finishedBreakdown(
               db,
-              { workspaceId, measure, slice, since, projectId, mine },
+              { workspaceId, viewerId, measure, slice, since, projectId, mine },
               request.log,
             );
       return {

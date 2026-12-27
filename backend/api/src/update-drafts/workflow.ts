@@ -2,6 +2,7 @@ import {
   agentRuns,
   type Database,
   enqueue,
+  mayReadBoard,
   notify,
   scheduleRecurring,
   users,
@@ -125,6 +126,8 @@ async function draftBoards(
       break;
     }
     const approverId = board.approver!.id;
+    // An approver no longer on a private board hears nothing of its week.
+    if (!(await mayReadBoard(db, workspaceId, board.projectId, approverId))) continue;
     const draftId = await writeDraft(db, {
       workspaceId,
       projectId: board.projectId,

@@ -1,5 +1,7 @@
 import {
+  boardVisibleTo,
   type Database,
+  projectRowVisibleTo,
   projects,
   projectUpdateDrafts,
   projectUpdates,
@@ -73,7 +75,12 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
     contracts['projectUpdates.list'],
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request, { params: { projectId } }) => {
-      const project = await loadProject(db, currentMembership(request).workspaceId, projectId);
+      const project = await loadProject(
+        db,
+        currentMembership(request).workspaceId,
+        projectId,
+        currentUser(request).id,
+      );
       const updates = await withPeople(db)
         .where(eq(projectUpdates.projectId, project.id))
         .orderBy(desc(projectUpdates.createdAt))
@@ -102,6 +109,8 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
             eq(projectUpdates.workspaceId, workspaceId),
             eq(projects.archived, false),
             gte(projectUpdates.createdAt, since),
+            // Only boards the asker may read (board-access.ts).
+            projectRowVisibleTo(currentUser(request).id),
           ),
         )
         .orderBy(projectUpdates.projectId, desc(projectUpdates.createdAt));
@@ -115,7 +124,7 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
     { preHandler: [requireAuth, requireMembership(db, 'issue:update'), writeLimit] },
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const me = currentUser(request);
       const made = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -151,7 +160,14 @@ export async function projectUpdateRoutes(app: FastifyInstance, opts: { db: Data
           projectId: projectUpdates.projectId,
         })
         .from(projectUpdates)
-        .where(and(eq(projectUpdates.id, updateId), eq(projectUpdates.workspaceId, workspaceId)));
+        .where(
+          and(
+            eq(projectUpdates.id, updateId),
+            eq(projectUpdates.workspaceId, workspaceId),
+            // An update on a private board the asker is not on is not there.
+            boardVisibleTo(currentUser(request).id, projectUpdates.projectId),
+          ),
+        );
       if (!row) throw ApiError.notFound('Update not found');
       if (row.authorId !== currentUser(request).id && !can(role, 'project:delete')) {
         throw ApiError.forbidden('Only its author, or an admin, takes an update down');

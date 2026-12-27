@@ -3,7 +3,9 @@ import {
   type Executor,
   holdLock,
   issues,
+  issueVisibleTo,
   pgErrorCode,
+  projectRowVisibleTo,
   projects,
   timeBlocks,
 } from '@robis/database';
@@ -132,6 +134,8 @@ async function blockOf(db: Executor, owner: Owner, blockId: string) {
         eq(timeBlocks.id, blockId),
         eq(timeBlocks.workspaceId, owner.workspaceId),
         eq(timeBlocks.userId, owner.userId),
+        // A block on a private board they have come off is not theirs to see.
+        projectRowVisibleTo(owner.userId),
       ),
     );
   if (!row) throw ApiError.notFound('Block not found');
@@ -172,6 +176,7 @@ export async function timeBlockRoutes(app: FastifyInstance, opts: { db: Database
             eq(timeBlocks.userId, owner.userId),
             lt(timeBlocks.startsAt, to),
             gt(timeBlocks.endsAt, from),
+            projectRowVisibleTo(owner.userId),
           ),
         )
         .orderBy(asc(timeBlocks.startsAt))
@@ -192,7 +197,13 @@ export async function timeBlockRoutes(app: FastifyInstance, opts: { db: Database
       const [issue] = await db
         .select({ id: issues.id })
         .from(issues)
-        .where(and(eq(issues.id, body.issueId), eq(issues.workspaceId, owner.workspaceId)));
+        .where(
+          and(
+            eq(issues.id, body.issueId),
+            eq(issues.workspaceId, owner.workspaceId),
+            issueVisibleTo(owner.userId, issues.id),
+          ),
+        );
       if (!issue) throw ApiError.notFound('Issue not found');
       const id = await db.transaction(async (tx) => {
         await assertRoom(tx, owner, span);

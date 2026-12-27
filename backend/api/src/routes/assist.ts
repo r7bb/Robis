@@ -8,8 +8,10 @@ import {
   type Database,
   enqueue,
   issues,
+  issueVisibleTo,
   meetings,
   messages,
+  projectRowVisibleTo,
   projects,
   recordAudit,
   spaceReplies,
@@ -145,12 +147,19 @@ export async function assistRoutes(app: FastifyInstance, opts: { db: Database; k
   );
 
   /** An issue's description and comments, newest kept, as snippets. */
-  async function issueSnippets(workspaceId: string, issueId: string) {
+  async function issueSnippets(workspaceId: string, issueId: string, viewerId: string) {
     if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
     const [issue] = await db
       .select({ id: issues.id, title: issues.title, description: issues.description })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          // A private board the asker is not on: the same as no issue.
+          issueVisibleTo(viewerId, issues.id),
+        ),
+      );
     if (!issue) throw ApiError.notFound('Issue not found');
     const rows = await db
       .select({ id: comments.id, author: users.name, text: comments.body })
@@ -190,7 +199,7 @@ export async function assistRoutes(app: FastifyInstance, opts: { db: Database; k
       if (!can(role, permission)) throw ApiError.forbidden();
       const { subject, snippets } =
         kind === 'issue'
-          ? await issueSnippets(workspaceId, id)
+          ? await issueSnippets(workspaceId, id, currentUser(request).id)
           : await channelSnippets(workspaceId, id);
       if (snippets.length === 0) throw ApiError.badRequest('Nothing to summarise yet', 'empty');
       return ask(request, { kind: 'summary', subject, snippets });
@@ -211,7 +220,7 @@ export async function assistRoutes(app: FastifyInstance, opts: { db: Database; k
         .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
       if (!meeting) throw ApiError.notFound('Meeting not found');
       const keys = keysIn(`${meeting.title}\n${meeting.agenda ?? ''}`).slice(0, AGENDA_ISSUES);
-      const named = await issuesByKey(workspaceId, keys);
+      const named = await issuesByKey(workspaceId, keys, currentUser(request).id);
       if (named.length === 0) {
         throw ApiError.badRequest(
           'Name the issues to talk about in the meeting, by key (like REL-12), then try again',
@@ -225,6 +234,7 @@ export async function assistRoutes(app: FastifyInstance, opts: { db: Database; k
   async function issuesByKey(
     workspaceId: string,
     keys: { prefix: string; number: number }[],
+    viewerId: string,
   ): Promise<AssistIssue[]> {
     if (keys.length === 0) return [];
     return db
@@ -240,6 +250,8 @@ export async function assistRoutes(app: FastifyInstance, opts: { db: Database; k
       .where(
         and(
           eq(issues.workspaceId, workspaceId),
+          // A key on a private board the asker is not on names nothing.
+          projectRowVisibleTo(viewerId),
           or(
             ...keys.map((k) =>
               and(eq(sql`upper(${projects.key})`, k.prefix), eq(issues.number, k.number)),

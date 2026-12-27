@@ -6,6 +6,7 @@ import {
   holdLock,
   issues,
   milestones,
+  projectRowVisibleTo,
   projects,
   projectUpdates,
   publishEvent,
@@ -145,12 +146,16 @@ const LINKED = {
   archived: projects.archived,
 };
 
-/** The boards on the far end of a board's links, one way round, by name. */
+/**
+ * The boards on the far end of a board's links, one way round, by name; a
+ * private board the viewer is not on is left out.
+ */
 function linkedTo(
   db: Executor,
   workspaceId: string,
   projectId: string,
   side: 'waitsOn' | 'holdingUp',
+  viewerId: string,
 ) {
   const [self, other] =
     side === 'waitsOn'
@@ -163,15 +168,26 @@ function linkedTo(
       projects,
       and(eq(projects.id, other), eq(projects.workspaceId, boardDependencies.workspaceId)),
     )
-    .where(and(eq(boardDependencies.workspaceId, workspaceId), eq(self, projectId)))
+    .where(
+      and(
+        eq(boardDependencies.workspaceId, workspaceId),
+        eq(self, projectId),
+        projectRowVisibleTo(viewerId),
+      ),
+    )
     .orderBy(sql`lower(${projects.name})`, asc(projects.id));
 }
 
 /** What a board waits on and holds up, each with how it is going, and its own next day. */
-async function dependenciesOf(db: Executor, workspaceId: string, projectId: string) {
+async function dependenciesOf(
+  db: Executor,
+  workspaceId: string,
+  projectId: string,
+  viewerId: string,
+) {
   const [waitsOn, holdingUp] = await Promise.all([
-    linkedTo(db, workspaceId, projectId, 'waitsOn'),
-    linkedTo(db, workspaceId, projectId, 'holdingUp'),
+    linkedTo(db, workspaceId, projectId, 'waitsOn', viewerId),
+    linkedTo(db, workspaceId, projectId, 'holdingUp', viewerId),
   ]);
   const facts = await factsOf(db, workspaceId, [
     ...new Set([projectId, ...waitsOn.map((b) => b.id), ...holdingUp.map((b) => b.id)]),
@@ -228,8 +244,8 @@ export async function boardDependencyRoutes(app: FastifyInstance, opts: { db: Da
     { preHandler: [requireAuth, requireMembership(db, 'project:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
-      return dependenciesOf(db, workspaceId, project.id);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
+      return dependenciesOf(db, workspaceId, project.id, currentUser(request).id);
     },
   );
 
@@ -239,9 +255,9 @@ export async function boardDependencyRoutes(app: FastifyInstance, opts: { db: Da
     { preHandler: [requireAuth, limited, requireMembership(db, 'project:update')] },
     async (request, { params: { projectId }, body: { blockerId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       // Another workspace's board is not found, as one that does not exist.
-      const blocker = await loadProject(db, workspaceId, blockerId);
+      const blocker = await loadProject(db, workspaceId, blockerId, currentUser(request).id);
       if (blocker.id === project.id) {
         throw ApiError.badRequest('A board cannot wait on itself', 'self');
       }
@@ -287,7 +303,7 @@ export async function boardDependencyRoutes(app: FastifyInstance, opts: { db: Da
         return true;
       });
       if (added) await changed(request, blocker.id, project.id);
-      return dependenciesOf(db, workspaceId, project.id);
+      return dependenciesOf(db, workspaceId, project.id, currentUser(request).id);
     },
   );
 
@@ -297,7 +313,7 @@ export async function boardDependencyRoutes(app: FastifyInstance, opts: { db: Da
     { preHandler: [requireAuth, limited, requireMembership(db, 'project:update')] },
     async (request, { params: { projectId, otherId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       if (!isUuid(otherId)) throw ApiError.notFound('Board not found');
       const gone = await db.transaction(async (tx) => {
         const [removed] = await tx
@@ -341,7 +357,7 @@ export async function boardDependencyRoutes(app: FastifyInstance, opts: { db: Da
         return removed;
       });
       if (gone) await changed(request, gone.blockerId, gone.blockedId);
-      return dependenciesOf(db, workspaceId, project.id);
+      return dependenciesOf(db, workspaceId, project.id, currentUser(request).id);
     },
   );
 }

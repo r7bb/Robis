@@ -1,11 +1,14 @@
 import {
   type AuditActor,
+  boardVisibleTo,
   closedStatusList,
   type Database,
   type Executor,
   issueLabels,
   issues,
+  issueVisibleTo,
   labels,
+  mayReadIssue,
   pgErrorCode,
   projects,
   publishEvent,
@@ -226,12 +229,19 @@ const FINISHED = sql`${issues.status} in ${closedStatusList}`;
  * first, then the most recently changed, up to LABEL_ISSUES_SHOWN, with
  * how many there are in all.
  */
-async function issuesWithLabel(db: Database, workspaceId: string, labelId: string) {
-  // The issue's own workspace is checked too, not only the label row's.
+async function issuesWithLabel(
+  db: Database,
+  workspaceId: string,
+  labelId: string,
+  viewerId: string,
+) {
+  // The issue's own workspace is checked too, not only the label row's,
+  // and its board: a private one the viewer is not on is neither listed nor counted.
   const carrying = and(
     eq(issueLabels.labelId, labelId),
     eq(issueLabels.workspaceId, workspaceId),
     eq(issues.workspaceId, workspaceId),
+    boardVisibleTo(viewerId, issues.projectId),
   );
   const [rows, [counted]] = await Promise.all([
     db
@@ -272,11 +282,13 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
+      const viewerId = currentUser(request).id;
       const rows = await db
         .select({
           ...LABEL_ROW,
-          // One index lookup each, on issue_labels_label_idx.
-          issues: sql<number>`(select count(*) from ${issueLabels} il where il.label_id = ${labels}.id)::int`,
+          // One index lookup each, on issue_labels_label_idx; an issue on a
+          // private board the viewer is not on is not counted.
+          issues: sql<number>`(select count(*) from ${issueLabels} il where il.label_id = ${labels}.id and ${issueVisibleTo(viewerId, sql`il.issue_id`)})::int`,
         })
         .from(labels)
         .where(eq(labels.workspaceId, workspaceId))
@@ -297,7 +309,7 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
         .from(labels)
         .where(and(eq(labels.id, labelId), eq(labels.workspaceId, workspaceId)));
       if (!label) throw ApiError.notFound('Label not found');
-      return issuesWithLabel(db, workspaceId, labelId);
+      return issuesWithLabel(db, workspaceId, labelId, currentUser(request).id);
     },
   );
 
@@ -409,6 +421,10 @@ export async function labelRoutes(app: FastifyInstance, opts: { db: Database }) 
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
       if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
+      // A private board they are not on: the same as no issue.
+      if (!(await mayReadIssue(db, workspaceId, issueId, user.id))) {
+        throw ApiError.notFound('Issue not found');
+      }
       const wanted = [...new Set(body.labelIds)];
 
       return withIdempotency(db, request, reply, 200, async () => {

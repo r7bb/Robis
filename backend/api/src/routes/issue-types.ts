@@ -271,7 +271,7 @@ export async function issueTypeRoutes(app: FastifyInstance, opts: { db: Database
 
   serve(app, contracts['issueTypes.forBoard'], manage, async (request, { params, body }) => {
     const { workspaceId } = currentMembership(request);
-    const project = await loadProject(db, workspaceId, params.projectId);
+    const project = await loadProject(db, workspaceId, params.projectId, currentUser(request).id);
     const typeIds = body.typeIds.map((id) => id.toLowerCase());
     await assertTypesHere(db, workspaceId, typeIds);
     await db.transaction(async (tx) => {

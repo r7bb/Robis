@@ -14,6 +14,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
+import { projectRowVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
 import { queueWeeklySummaryMail } from './mail-jobs.ts';
 import { DIGEST_HOUR_UTC } from './notification-email.ts';
@@ -130,6 +131,8 @@ async function finishedIn(db: Executor, workspaceId: string, userId: string, now
     eq(issues.status, 'DONE'),
     gte(issues.completedAt, new Date(now.getTime() - WINDOW_DAYS * DAY_MS)),
     eq(projects.archived, false),
+    // Not from a private board they have since come off (board-access.ts).
+    projectRowVisibleTo(userId),
   );
   return listAndCount(db, where, desc(issues.completedAt));
 }
@@ -143,6 +146,7 @@ async function dueIn(db: Executor, workspaceId: string, userId: string, now: Dat
     isNotNull(issues.dueOn),
     lte(issues.dueOn, utcDay(new Date(now.getTime() + WINDOW_DAYS * DAY_MS))),
     eq(projects.archived, false),
+    projectRowVisibleTo(userId),
   );
   return listAndCount(db, where, asc(issues.dueOn));
 }
@@ -205,6 +209,7 @@ async function triageWeeks(
         eq(projects.triageEnabled, true),
         eq(projects.archived, false),
         arrayContains(projects.triageRota, [userId]),
+        projectRowVisibleTo(userId),
       ),
     )
     .orderBy(asc(projects.name));

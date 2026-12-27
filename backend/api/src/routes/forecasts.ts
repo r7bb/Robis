@@ -1,4 +1,12 @@
-import { cycles, type Database, issues, projects, releases } from '@robis/database';
+import {
+  boardVisibleTo,
+  cycles,
+  type Database,
+  issues,
+  mayReadBoard,
+  projects,
+  releases,
+} from '@robis/database';
 import {
   CLOSED_STATUSES,
   contracts,
@@ -21,7 +29,12 @@ import {
   WEEK_MS,
   weeksWithDone,
 } from '../insights/forecast.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { todayIn } from './cycle-burnup.ts';
 
@@ -154,9 +167,14 @@ export async function forecastRoutes(app: FastifyInstance, opts: { db: Database 
         .from(releases)
         .where(and(eq(releases.id, releaseId), eq(releases.workspaceId, workspaceId)));
       if (!release) throw ApiError.notFound('Release not found');
+      // A release spans boards: only those the viewer may read count (board-access.ts).
       const open = await openByBoard(
         db,
-        and(eq(issues.workspaceId, workspaceId), eq(issues.releaseId, releaseId)),
+        and(
+          eq(issues.workspaceId, workspaceId),
+          eq(issues.releaseId, releaseId),
+          boardVisibleTo(currentUser(request).id, issues.projectId),
+        ),
       );
       return forecastFor(db, {
         workspaceId,
@@ -181,7 +199,13 @@ export async function forecastRoutes(app: FastifyInstance, opts: { db: Database 
         .select({ projectId: cycles.projectId, endsOn: cycles.endsOn })
         .from(cycles)
         .where(and(eq(cycles.id, cycleId), eq(cycles.workspaceId, workspaceId)));
-      if (!cycle) throw ApiError.notFound('Cycle not found');
+      // A cycle is its board's: on a private board the viewer is not on, it is not there.
+      if (
+        !cycle ||
+        !(await mayReadBoard(db, workspaceId, cycle.projectId, currentUser(request).id))
+      ) {
+        throw ApiError.notFound('Cycle not found');
+      }
       const open = await openByBoard(
         db,
         and(eq(issues.workspaceId, workspaceId), eq(issues.cycleId, cycleId)),

@@ -1,4 +1,11 @@
-import { type Database, issueBlocks, issues, projects } from '@robis/database';
+import {
+  boardVisibleTo,
+  type Database,
+  issueBlocks,
+  issues,
+  projectRowVisibleTo,
+  projects,
+} from '@robis/database';
 import { CLOSED_STATUSES, contracts } from '@robis/shared';
 import { and, asc, desc, eq, gte, inArray, notInArray, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -56,6 +63,8 @@ export async function todayRoutes(app: FastifyInstance, opts: { db: Database }) 
             eq(issues.assigneeId, user.id),
             notInArray(issues.status, [...CLOSED]),
             eq(projects.archived, false),
+            // Not on a private board they have come off.
+            projectRowVisibleTo(user.id),
           ),
         )
         .orderBy(
@@ -88,6 +97,7 @@ export async function todayRoutes(app: FastifyInstance, opts: { db: Database }) 
         eq(issues.workspaceId, workspaceId),
         eq(issues.assigneeId, user.id),
         eq(projects.archived, false),
+        projectRowVisibleTo(user.id),
       );
       const listed = {
         id: issues.id,
@@ -124,6 +134,8 @@ export async function todayRoutes(app: FastifyInstance, opts: { db: Database }) 
               mine,
               notInArray(issues.status, [...CLOSED]),
               notInArray(blocker.status, [...CLOSED]),
+              // A blocker on a private board they are not on is not named.
+              boardVisibleTo(user.id, blocker.projectId),
             ),
           )
           .orderBy(asc(issues.number))

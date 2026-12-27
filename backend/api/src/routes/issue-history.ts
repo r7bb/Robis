@@ -1,10 +1,15 @@
-import { auditEvents, type Database, issues, users } from '@robis/database';
+import { auditEvents, type Database, issues, issueVisibleTo, users } from '@robis/database';
 import { contracts, HISTORY_SHOWN, isUuid } from '@robis/shared';
 import { and, desc, eq, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 const text = (value: unknown) => (typeof value === 'string' ? value : null);
 const whole = (value: unknown) => (Number.isInteger(value) ? (value as number) : null);
@@ -70,7 +75,13 @@ export async function issueHistoryRoutes(app: FastifyInstance, opts: { db: Datab
       const [issue] = await db
         .select({ id: issues.id })
         .from(issues)
-        .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(issues.id, issueId),
+            eq(issues.workspaceId, workspaceId),
+            issueVisibleTo(currentUser(request).id, issues.id),
+          ),
+        )
         .limit(1);
       if (!issue) throw ApiError.notFound('Issue not found');
 

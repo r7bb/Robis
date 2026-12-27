@@ -4,6 +4,7 @@ import {
   comments,
   type Database,
   issues,
+  issueVisibleTo,
   LABELS_FIELD,
   labelsByIssue,
   projects,
@@ -20,7 +21,7 @@ import {
   type UpdateIssueInput,
   updateIssueSchema,
 } from '@robis/shared';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -235,6 +236,23 @@ function listed(change: ChangeRow, agentName: string, { commentIssue, issueById 
   };
 }
 
+/**
+ * A change `viewerId` may see: not on an issue, nor on a comment on one,
+ * of a private board they are not on. Its before and after are the
+ * issue's own words, so it is hidden as the issue is.
+ */
+function changeVisibleTo(viewerId: string) {
+  const entity = sql`${agentChanges}.entity_id`;
+  return sql`(case ${agentChanges}.entity_type
+    when 'issue' then ${issueVisibleTo(viewerId, entity)}
+    when 'comment' then not exists (
+      select 1 from comments cv_
+       where cv_.id = ${entity} and not ${issueVisibleTo(viewerId, sql`cv_.issue_id`)}
+    )
+    else true
+  end)`;
+}
+
 /** Undo one change, in its transaction: refused unless it is as the agent left it. */
 async function undoInTx(
   tx: Tx,
@@ -245,7 +263,13 @@ async function undoInTx(
   const [change] = await tx
     .select()
     .from(agentChanges)
-    .where(and(eq(agentChanges.id, changeId), eq(agentChanges.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(agentChanges.id, changeId),
+        eq(agentChanges.workspaceId, workspaceId),
+        changeVisibleTo(currentUser(request).id),
+      ),
+    )
     .for('update');
   if (!change) throw ApiError.notFound('Change not found');
 
@@ -295,7 +319,9 @@ export async function agentUndoRoutes(app: FastifyInstance, opts: { db: Database
       .select({ change: agentChanges, agentName: users.name })
       .from(agentChanges)
       .innerJoin(users, eq(users.id, agentChanges.agentId))
-      .where(eq(agentChanges.workspaceId, workspaceId))
+      .where(
+        and(eq(agentChanges.workspaceId, workspaceId), changeVisibleTo(currentUser(request).id)),
+      )
       .orderBy(desc(agentChanges.at), desc(agentChanges.id))
       .limit(AGENT_CHANGES_SHOWN);
     const found = await issuesFor(

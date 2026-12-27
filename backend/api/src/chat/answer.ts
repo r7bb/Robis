@@ -3,6 +3,7 @@ import {
   chatIdentities,
   chatLinkRequests,
   type Database,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   twoFactor,
@@ -159,8 +160,12 @@ async function linkedMember(db: Database, asker: Asker) {
   };
 }
 
-/** The board `/robis new` files on: chosen, in this workspace, and open. */
-async function boardFor(db: Database, asker: Asker) {
+/**
+ * The board `/robis new` files on: chosen, in this workspace, open, and one
+ * the member may read: a private board they are not on (board-access.ts)
+ * is answered as no board at all, never by its name.
+ */
+async function boardFor(db: Database, asker: Asker, memberId: string) {
   if (!asker.defaultProjectId) return null;
   const [project] = await db
     .select({
@@ -171,7 +176,11 @@ async function boardFor(db: Database, asker: Asker) {
     })
     .from(projects)
     .where(
-      and(eq(projects.id, asker.defaultProjectId), eq(projects.workspaceId, asker.workspaceId)),
+      and(
+        eq(projects.id, asker.defaultProjectId),
+        eq(projects.workspaceId, asker.workspaceId),
+        projectRowVisibleTo(memberId),
+      ),
     );
   return project ?? null;
 }
@@ -201,7 +210,7 @@ async function fileFromChat(deps: Deps, asker: Asker, title: string): Promise<Re
       text: 'Your role in this Robis workspace cannot file issues. Ask an admin if you need to.',
     };
   }
-  const project = await boardFor(deps.db, asker);
+  const project = await boardFor(deps.db, asker, member.userId);
   if (!project) {
     return { text: 'An admin has not chosen a board for issues filed from here yet.' };
   }

@@ -1,9 +1,11 @@
 import {
+  boardVisibleTo,
   celebrationReactions,
   closedStatusList,
   cycles,
   type Database,
   issues,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   users,
@@ -55,7 +57,13 @@ const count = (where: ReturnType<typeof sql>) =>
   sql<number>`(count(*) filter (where ${where}))::int`;
 
 /** Each active project's numbers, from its issues, in one pass. */
-async function projectStats(db: Database, workspaceId: string, now: Date, today: string) {
+async function projectStats(
+  db: Database,
+  workspaceId: string,
+  viewerId: string,
+  now: Date,
+  today: string,
+) {
   const recent = daysBefore(now, RECENT_DAYS).toISOString();
   return db
     .select({
@@ -78,7 +86,14 @@ async function projectStats(db: Database, workspaceId: string, now: Date, today:
       issues,
       and(eq(issues.projectId, projects.id), eq(issues.workspaceId, projects.workspaceId)),
     )
-    .where(and(eq(projects.workspaceId, workspaceId), eq(projects.archived, false)))
+    .where(
+      and(
+        eq(projects.workspaceId, workspaceId),
+        eq(projects.archived, false),
+        // A private board the viewer is not on is not news to them.
+        projectRowVisibleTo(viewerId),
+      ),
+    )
     .groupBy(projects.id);
 }
 
@@ -101,7 +116,7 @@ async function celebratable(db: Database, workspaceId: string) {
  * Each assignee's done issues in the order they were done, keeping only
  * the ones that are a milestone (the 10th, the 25th...) and recent.
  */
-async function issueMilestones(db: Database, workspaceId: string, since: Date) {
+async function issueMilestones(db: Database, workspaceId: string, viewerId: string, since: Date) {
   const ranked = db
     .select({
       assigneeId: issues.assigneeId,
@@ -116,6 +131,8 @@ async function issueMilestones(db: Database, workspaceId: string, since: Date) {
         eq(issues.workspaceId, workspaceId),
         eq(issues.status, 'DONE'),
         isNotNull(issues.assigneeId),
+        // Counted from the boards the viewer may read, so a count says nothing of the rest.
+        boardVisibleTo(viewerId, issues.projectId),
       ),
     )
     .as('ranked');
@@ -136,7 +153,13 @@ async function issueMilestones(db: Database, workspaceId: string, since: Date) {
  * (canceled left out), how many were done by its end, and how many left it
  * unfinished.
  */
-async function endedCycles(db: Database, workspaceId: string, since: Date, now: Date) {
+async function endedCycles(
+  db: Database,
+  workspaceId: string,
+  viewerId: string,
+  since: Date,
+  now: Date,
+) {
   const endedAt = sql<string>`((${cycles.endsOn} + 1)::timestamp at time zone ${cycles.timeZone})`;
   return db
     .select({
@@ -156,6 +179,7 @@ async function endedCycles(db: Database, workspaceId: string, since: Date, now: 
       and(
         eq(cycles.workspaceId, workspaceId),
         eq(projects.archived, false),
+        projectRowVisibleTo(viewerId),
         sql`${endedAt} > ${since.toISOString()}::timestamptz`,
         sql`${endedAt} <= ${now.toISOString()}::timestamptz`,
       ),
@@ -163,14 +187,17 @@ async function endedCycles(db: Database, workspaceId: string, since: Date, now: 
     .groupBy(cycles.id, projects.id);
 }
 
-/** This week's celebrations for the people who allow them, finished projects and cleared cycles. */
-async function celebrationsOf(db: Database, workspaceId: string, now: Date) {
+/**
+ * This week's celebrations for the people who allow them, finished projects
+ * and cleared cycles, as `viewerId` may see them: only from boards they may read.
+ */
+async function celebrationsOf(db: Database, workspaceId: string, viewerId: string, now: Date) {
   const since = daysBefore(now, CELEBRATION_DAYS);
   const [people, milestones, projectRows, cycleRows, [workspace]] = await Promise.all([
     celebratable(db, workspaceId),
-    issueMilestones(db, workspaceId, since),
-    projectStats(db, workspaceId, now, now.toISOString().slice(0, 10)),
-    endedCycles(db, workspaceId, since, now),
+    issueMilestones(db, workspaceId, viewerId, since),
+    projectStats(db, workspaceId, viewerId, now, now.toISOString().slice(0, 10)),
+    endedCycles(db, workspaceId, viewerId, since, now),
     db
       .select({ createdBy: workspaces.createdBy })
       .from(workspaces)
@@ -235,7 +262,13 @@ export async function feedHighlightRoutes(app: FastifyInstance, opts: { db: Data
     async (request, { query }) => {
       const { workspaceId } = currentMembership(request);
       const now = new Date();
-      const rows = await projectStats(db, workspaceId, now, todayFor(query.today, now));
+      const rows = await projectStats(
+        db,
+        workspaceId,
+        currentUser(request).id,
+        now,
+        todayFor(query.today, now),
+      );
       const shown = rows
         .map(({ lastMovedAt, lastDoneAt, ...row }) => {
           const stats = {
@@ -258,7 +291,7 @@ export async function feedHighlightRoutes(app: FastifyInstance, opts: { db: Data
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
-      const shown = await celebrationsOf(db, workspaceId, new Date());
+      const shown = await celebrationsOf(db, workspaceId, currentUser(request).id, new Date());
       return { celebrations: await withReactions(db, workspaceId, shown) };
     },
   );
@@ -270,16 +303,20 @@ export async function feedHighlightRoutes(app: FastifyInstance, opts: { db: Data
   });
 
   /**
-   * The ids on the list right now, kept a few seconds per workspace: working
-   * them out reads every project, so a burst of reactions reads them once.
+   * The ids on the list right now, kept a few seconds per workspace and
+   * person (each sees only the boards they may read): working them out
+   * reads every project, so a burst of reactions reads them once.
    */
   const liveIds = new Map<string, { at: number; ids: Set<string> }>();
-  async function liveCelebrations(workspaceId: string) {
-    const kept = liveIds.get(workspaceId);
+  async function liveCelebrations(workspaceId: string, viewerId: string) {
+    const cacheKey = `${workspaceId}:${viewerId}`;
+    const kept = liveIds.get(cacheKey);
     if (kept && Date.now() - kept.at < LIVE_IDS_MS) return kept.ids;
-    const ids = new Set((await celebrationsOf(db, workspaceId, new Date())).map((c) => c.id));
+    const ids = new Set(
+      (await celebrationsOf(db, workspaceId, viewerId, new Date())).map((c) => c.id),
+    );
     if (liveIds.size > LIVE_IDS_KEPT) liveIds.clear();
-    liveIds.set(workspaceId, { at: Date.now(), ids });
+    liveIds.set(cacheKey, { at: Date.now(), ids });
     return ids;
   }
 
@@ -288,8 +325,8 @@ export async function feedHighlightRoutes(app: FastifyInstance, opts: { db: Data
    * worked out, so anything else is a name nobody is celebrating. Taking one
    * back needs no such check, so a reaction can be undone after its week.
    */
-  async function celebrationHere(workspaceId: string, celebrationId: string) {
-    if (!(await liveCelebrations(workspaceId)).has(celebrationId)) {
+  async function celebrationHere(workspaceId: string, viewerId: string, celebrationId: string) {
+    if (!(await liveCelebrations(workspaceId, viewerId)).has(celebrationId)) {
       throw ApiError.notFound('Celebration not found');
     }
   }
@@ -302,7 +339,7 @@ export async function feedHighlightRoutes(app: FastifyInstance, opts: { db: Data
   ) {
     const { workspaceId } = currentMembership(request);
     const user = currentUser(request);
-    if (on) await celebrationHere(workspaceId, celebrationId);
+    if (on) await celebrationHere(workspaceId, user.id, celebrationId);
     const key = { workspaceId, celebrationId, userId: user.id, reaction };
     const changed = on
       ? await db

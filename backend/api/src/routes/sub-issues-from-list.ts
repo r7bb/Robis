@@ -1,4 +1,11 @@
-import { type Database, holdLock, issues, projects, publishEvent } from '@robis/database';
+import {
+  type Database,
+  holdLock,
+  issues,
+  projectRowVisibleTo,
+  projects,
+  publishEvent,
+} from '@robis/database';
 import { contracts, createIssueSchema, isUuid } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -62,6 +69,7 @@ export async function subIssuesFromListRoutes(app: FastifyInstance, opts: { db: 
               eq(issues.id, params.issueId),
               eq(issues.workspaceId, workspaceId),
               eq(projects.archived, false),
+              projectRowVisibleTo(user.id),
             ),
           );
         if (!parent) throw ApiError.notFound('Issue not found');

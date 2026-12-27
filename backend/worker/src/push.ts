@@ -2,6 +2,7 @@ import {
   channelsFor,
   type Executor,
   heldByTwoFactor,
+  noticeVisibleTo,
   notifications,
   PUSH_NOTIFICATION_JOB,
   type PushJob,
@@ -9,7 +10,7 @@ import {
 } from '@robis/database';
 import { isAllowedPushEndpoint, type NotificationKind } from '@robis/shared';
 import { log } from '@robis/telemetry/log';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { Handlers } from './runner.ts';
 
 /**
@@ -216,7 +217,8 @@ export function pushHandlers(deps: {
           snoozedUntil: notifications.snoozedUntil,
         })
         .from(notifications)
-        .where(eq(notifications.id, notificationId));
+        // Not about a private board its person has since come off (board-access.ts).
+        .where(and(eq(notifications.id, notificationId), noticeVisibleTo()));
       // Dismissed, or pushed already (a retry after it went): nothing to do.
       if (!row || row.pushedAt) return;
       // A reminder put off again since: its push waits for no one, and the

@@ -1,5 +1,11 @@
 import { generateSessionToken } from '@robis/auth';
-import { type Database, githubLinks, issuePullRequests, recordAudit } from '@robis/database';
+import {
+  type Database,
+  githubLinks,
+  issuePullRequests,
+  issueVisibleTo,
+  recordAudit,
+} from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -130,6 +136,8 @@ export async function githubRoutes(app: FastifyInstance, opts: { db: Database })
           and(
             eq(issuePullRequests.workspaceId, workspaceId),
             eq(issuePullRequests.issueId, params.issueId),
+            // None for an issue on a private board they are not on.
+            issueVisibleTo(currentUser(request).id, issuePullRequests.issueId),
           ),
         )
         .orderBy(desc(issuePullRequests.updatedAt));

@@ -1,10 +1,12 @@
 import {
+  boardVisibleTo,
   closedStatusList,
   customerRequests,
   customers,
   type Database,
   holdLock,
   issues,
+  issueVisibleTo,
   pgErrorCode,
   projects,
   publishEvent,
@@ -128,11 +130,18 @@ const FINISHED = sql`${issues.status} in ${closedStatusList}`;
  * how many in all. The issue's own workspace is checked too, not only the
  * request row's.
  */
-async function requestsOfCustomer(db: Database, workspaceId: string, customerId: string) {
+async function requestsOfCustomer(
+  db: Database,
+  workspaceId: string,
+  customerId: string,
+  viewerId: string,
+) {
   const asked = and(
     eq(customerRequests.customerId, customerId),
     eq(customerRequests.workspaceId, workspaceId),
     eq(issues.workspaceId, workspaceId),
+    // An issue on a private board the viewer is not on is neither listed nor counted.
+    boardVisibleTo(viewerId, issues.projectId),
   );
   const [rows, [counted]] = await Promise.all([
     db
@@ -172,12 +181,18 @@ const ISSUES_TOLD_MAX = 200;
 export async function customerRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
-  async function issueIn(workspaceId: string, issueId: string) {
+  async function issueIn(workspaceId: string, issueId: string, viewerId: string) {
     if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
     const [row] = await db
       .select({ id: issues.id, projectId: issues.projectId })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(viewerId, issues.id),
+        ),
+      );
     if (!row) throw ApiError.notFound('Issue not found');
     return row;
   }
@@ -241,6 +256,8 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
+      // An issue on a private board the viewer is not on is not counted.
+      const seen = issueVisibleTo(currentUser(request).id, sql`cr.issue_id`);
       const rows = await db
         .select({
           ...CUSTOMER_ROW,
@@ -248,8 +265,8 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
           // table is named in full: Drizzle writes a lone column in a
           // one-table select as a bare "id", which the join below would take
           // as the issue's id.
-          issues: sql<number>`(select count(*) from ${customerRequests} cr where cr.customer_id = ${customers}.id)::int`,
-          openIssues: sql<number>`(select count(*) from ${customerRequests} cr join ${issues} i on i.id = cr.issue_id where cr.customer_id = ${customers}.id and i.status not in ${closedStatusList})::int`,
+          issues: sql<number>`(select count(*) from ${customerRequests} cr where cr.customer_id = ${customers}.id and ${seen})::int`,
+          openIssues: sql<number>`(select count(*) from ${customerRequests} cr join ${issues} i on i.id = cr.issue_id where cr.customer_id = ${customers}.id and i.status not in ${closedStatusList} and ${seen})::int`,
         })
         .from(customers)
         .where(eq(customers.workspaceId, workspaceId))
@@ -270,7 +287,10 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
         .from(customers)
         .where(and(eq(customers.id, customerId), eq(customers.workspaceId, workspaceId)));
       if (!customer) throw ApiError.notFound('Customer not found');
-      return { customer, ...(await requestsOfCustomer(db, workspaceId, customerId)) };
+      return {
+        customer,
+        ...(await requestsOfCustomer(db, workspaceId, customerId, currentUser(request).id)),
+      };
     },
   );
 
@@ -341,7 +361,11 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
     contracts['issues.customerRequests'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { issueId } }) => {
-      const issue = await issueIn(currentMembership(request).workspaceId, issueId);
+      const issue = await issueIn(
+        currentMembership(request).workspaceId,
+        issueId,
+        currentUser(request).id,
+      );
       return requestsFor(issue.id);
     },
   );
@@ -352,7 +376,7 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId }, body: { name, note } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(workspaceId, issueId);
+      const issue = await issueIn(workspaceId, issueId, currentUser(request).id);
       await db.transaction(async (tx) => {
         // One change at a time per workspace, so two made at once cannot
         // both pass the counts, nor both make the same customer.
@@ -384,7 +408,7 @@ export async function customerRoutes(app: FastifyInstance, opts: { db: Database 
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId, customerId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(workspaceId, issueId);
+      const issue = await issueIn(workspaceId, issueId, currentUser(request).id);
       if (!isUuid(customerId)) throw ApiError.notFound('Not found');
       const gone = await db.transaction(async (tx) => {
         const rows = await tx

@@ -4,8 +4,10 @@ import {
   issueLabels,
   issues,
   labels,
+  mayReadIssue,
   notifications,
   notify,
+  projectRowVisibleTo,
   projects,
   recordAgentChanges,
   recordAudit,
@@ -159,7 +161,14 @@ export async function readProposals(
     .innerJoin(agent, eq(agent.id, workflowProposals.agentId))
     .leftJoin(approver, eq(approver.id, workflowProposals.approverId))
     .leftJoin(decider, eq(decider.id, workflowProposals.decidedBy))
-    .where(and(eq(workflowProposals.workspaceId, workspaceId), where))
+    .where(
+      and(
+        eq(workflowProposals.workspaceId, workspaceId),
+        where,
+        // Never one about an issue on a private board the viewer is not on.
+        projectRowVisibleTo(viewer.id),
+      ),
+    )
     .orderBy(workflowProposals.createdAt)
     .limit(50);
   if (rows.length === 0) return [];
@@ -444,6 +453,10 @@ export async function approveProposal(
   now: Date = new Date(),
 ) {
   const row = await pendingFor(tx, input.workspaceId, input.proposalId, now);
+  // About an issue on a private board they are not on: not there for them.
+  if (!(await mayReadIssue(tx, input.workspaceId, row.issueId, viewer.id))) {
+    throw ApiError.notFound('Proposal not found');
+  }
   assertMayDecide(viewer, row);
   const made = await makeChange(tx, actor, {
     workspaceId: input.workspaceId,
@@ -481,6 +494,10 @@ export async function declineProposal(
   now: Date = new Date(),
 ) {
   const row = await pendingFor(tx, input.workspaceId, input.proposalId, now);
+  // About an issue on a private board they are not on: not there for them.
+  if (!(await mayReadIssue(tx, input.workspaceId, row.issueId, viewer.id))) {
+    throw ApiError.notFound('Proposal not found');
+  }
   assertMayDecide(viewer, row);
   await tx
     .update(workflowProposals)

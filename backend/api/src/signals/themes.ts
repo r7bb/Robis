@@ -4,6 +4,7 @@ import {
   type Database,
   issueRelations,
   issues,
+  projectRowVisibleTo,
   projects,
 } from '@robis/database';
 import {
@@ -49,9 +50,16 @@ type Asked = {
  * with how many there are in all. Both the request's and the issue's
  * workspace are checked.
  */
-async function readRequests(db: Database, workspaceId: string, projectId: string | undefined) {
+async function readRequests(
+  db: Database,
+  workspaceId: string,
+  projectId: string | undefined,
+  viewerId: string,
+) {
   const where = and(
     eq(customerRequests.workspaceId, workspaceId),
+    // Never a request on a private board the viewer is not on.
+    projectRowVisibleTo(viewerId),
     eq(issues.workspaceId, workspaceId),
     eq(projects.archived, false),
     isNull(issues.duplicateOfId),
@@ -152,9 +160,21 @@ function newestNames(asked: readonly Asked[]): string[] {
 export async function readSignals(
   db: Database,
   suggestions: SuggestionClient,
-  options: { workspaceId: string; projectId?: string; context: CallContext; now?: Date },
+  options: {
+    workspaceId: string;
+    /** Who asks: what they may not read is neither shown nor sent to the model. */
+    viewerId: string;
+    projectId?: string;
+    context: CallContext;
+    now?: Date;
+  },
 ) {
-  const { rows, total } = await readRequests(db, options.workspaceId, options.projectId);
+  const { rows, total } = await readRequests(
+    db,
+    options.workspaceId,
+    options.projectId,
+    options.viewerId,
+  );
   const byIssue = new Map<string, Asked[]>();
   for (const row of rows) {
     const list = byIssue.get(row.issueId);

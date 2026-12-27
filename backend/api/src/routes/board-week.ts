@@ -1,4 +1,11 @@
-import { type Database, issueBlocks, issues, projects, timeEntries } from '@robis/database';
+import {
+  type Database,
+  issueBlocks,
+  issues,
+  projectRowVisibleTo,
+  projects,
+  timeEntries,
+} from '@robis/database';
 import { CLOSED_STATUSES, contracts } from '@robis/shared';
 import {
   and,
@@ -17,7 +24,12 @@ import {
 import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 /** How many issues of each list an answer names; the rest are counted. */
 const LISTED = 5;
@@ -44,7 +56,7 @@ const daysBefore = (day: string, days: number) =>
 export async function weeksOfBoards(
   db: Database,
   workspaceId: string,
-  options: { today: string; now?: Date; projectId?: string },
+  options: { today: string; now?: Date; projectId?: string; viewerId?: string },
 ) {
   const { today, projectId } = options;
   const from = daysBefore(today, WINDOW_DAYS - 1);
@@ -118,6 +130,9 @@ export async function weeksOfBoards(
           eq(projects.workspaceId, workspaceId),
           eq(projects.archived, false),
           projectId ? eq(projects.id, projectId) : undefined,
+          // Asked for a person: only the boards they may read (board-access.ts).
+          // Every other list is grouped under these boards, so it follows.
+          options.viewerId ? projectRowVisibleTo(options.viewerId) : undefined,
         ),
       )
       .orderBy(asc(projects.name)),
@@ -173,7 +188,10 @@ export async function boardWeekRoutes(app: FastifyInstance, opts: { db: Database
     async (request, { query }) => {
       const { workspaceId } = currentMembership(request);
       const today = query.today ?? new Date().toISOString().slice(0, 10);
-      const boards = await weeksOfBoards(db, workspaceId, { today });
+      const boards = await weeksOfBoards(db, workspaceId, {
+        today,
+        viewerId: currentUser(request).id,
+      });
       return {
         boards: boards.filter(
           (b) =>

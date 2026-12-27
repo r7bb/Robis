@@ -6,6 +6,7 @@ import {
   issuePullRequests,
   issueRelations,
   issues,
+  projectRowVisibleTo,
   projects,
   users,
   workflows,
@@ -122,8 +123,16 @@ export async function eligibleAgents(
     .map(({ createdBy: _createdBy, ...one }) => one);
 }
 
-/** An issue in this workspace with its key; null when it is not here. */
-export async function issueWithKey(db: Executor, workspaceId: string, issueId: string) {
+/**
+ * An issue in this workspace with its key; null when it is not here, or
+ * on a private board `viewerId` is not on.
+ */
+export async function issueWithKey(
+  db: Executor,
+  workspaceId: string,
+  issueId: string,
+  viewerId: string,
+) {
   const [row] = await db
     .select({
       id: issues.id,
@@ -140,14 +149,20 @@ export async function issueWithKey(db: Executor, workspaceId: string, issueId: s
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
+      ),
+    );
   return row ? { ...row, key: `${row.projectKey}-${row.number}` } : null;
 }
 
 type Ref = { key: string; title: string; status: IssueStatus };
 
-/** Issues by id in this workspace, with their keys, in one read. */
-export async function refsOf(db: Executor, workspaceId: string, ids: string[]) {
+/** Issues by id in this workspace that `viewerId` may read, with their keys, in one read. */
+export async function refsOf(db: Executor, workspaceId: string, ids: string[], viewerId: string) {
   if (ids.length === 0) return new Map<string, Ref>();
   const rows = await db
     .select({
@@ -159,7 +174,13 @@ export async function refsOf(db: Executor, workspaceId: string, ids: string[]) {
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.workspaceId, workspaceId), inArray(issues.id, ids)));
+    .where(
+      and(
+        eq(issues.workspaceId, workspaceId),
+        inArray(issues.id, ids),
+        projectRowVisibleTo(viewerId),
+      ),
+    );
   return new Map(
     rows.map((row) => [
       row.id,
@@ -175,6 +196,8 @@ async function linkedIssues(
   db: Executor,
   workspaceId: string,
   issue: { id: string; parentId: string | null },
+  /** The agent the brief is for: an issue on a private board it is not on is left out. */
+  viewerId: string,
 ): Promise<BriefFacts['linkedIssues']> {
   const [children, blockedBy, blocking, related] = await Promise.all([
     db
@@ -212,6 +235,7 @@ async function linkedIssues(
     db,
     workspaceId,
     byKind.flatMap(([, ids]) => ids),
+    viewerId,
   );
   return byKind.flatMap(([kind, ids]) =>
     ids.flatMap((id) => {
@@ -228,6 +252,8 @@ export async function briefFacts(
   handoff: {
     id: string;
     issueId: string;
+    /** The agent it was handed to: the brief holds only what it may read. */
+    agentId: string;
     status: HandoffStatus;
     branch: string;
     instructions: string | null;
@@ -235,7 +261,7 @@ export async function briefFacts(
     createdAt: Date;
   },
 ): Promise<BriefFacts | null> {
-  const issue = await issueWithKey(db, workspaceId, handoff.issueId);
+  const issue = await issueWithKey(db, workspaceId, handoff.issueId, handoff.agentId);
   if (!issue) return null;
   const [said, links, pulls, repos] = await Promise.all([
     db
@@ -258,7 +284,7 @@ export async function briefFacts(
       .where(and(eq(comments.workspaceId, workspaceId), eq(comments.issueId, issue.id)))
       .orderBy(desc(comments.createdAt))
       .limit(BRIEF_COMMENTS_MAX),
-    linkedIssues(db, workspaceId, issue),
+    linkedIssues(db, workspaceId, issue, handoff.agentId),
     db
       .select({
         repo: issuePullRequests.repo,

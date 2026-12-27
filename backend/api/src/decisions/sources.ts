@@ -6,6 +6,7 @@ import {
   directMessages,
   documents,
   type Executor,
+  hiddenBoardIds,
   issues,
   meetings,
   messages,
@@ -221,9 +222,19 @@ async function findAll(
   }
 }
 
-/** Whether this reader may read the thing a source points at. */
-function mayRead(reader: SourceReader, kind: DecisionSourceKind, found: Found): boolean {
+/**
+ * Whether this reader may read the thing a source points at. `hidden` holds
+ * the private boards they are not on: an issue, comment or document there
+ * shows only its kind, as anything else they may not read does.
+ */
+function mayRead(
+  reader: SourceReader,
+  kind: DecisionSourceKind,
+  found: Found,
+  hidden: ReadonlySet<string>,
+): boolean {
   if (!can(reader.role, READ_PERMISSION[kind])) return false;
+  if (found.projectId && hidden.has(found.projectId)) return false;
   return found.draftOf === null || found.draftOf === reader.id;
 }
 
@@ -269,7 +280,8 @@ export async function checkSource(
 ) {
   await refuseDirect(db, workspaceId, source.refId);
   const found = (await findAll(db, workspaceId, source.kind, [source.refId])).get(source.refId);
-  if (!found || !mayRead(reader, source.kind, found)) {
+  const hidden = await hiddenBoardIds(db, workspaceId, reader.id);
+  if (!found || !mayRead(reader, source.kind, found, hidden)) {
     throw ApiError.notFound('Source not found');
   }
 }
@@ -312,13 +324,15 @@ export async function sourcesFor(
       ),
     ),
   );
-  return rows.map((row) => viewOf(reader, row, found.get(row.kind)?.get(row.refId)));
+  const hidden = await hiddenBoardIds(db, workspaceId, reader.id);
+  return rows.map((row) => viewOf(reader, row, found.get(row.kind)?.get(row.refId), hidden));
 }
 
 function viewOf(
   reader: SourceReader,
   row: { kind: DecisionSourceKind; refId: string; addedAt: Date },
   found: Found | undefined,
+  hidden: ReadonlySet<string>,
 ): SourceView {
   const blank = {
     kind: row.kind,
@@ -332,7 +346,7 @@ function viewOf(
     addedAt: row.addedAt,
   };
   if (!found) return { ...blank, state: 'gone' };
-  if (!mayRead(reader, row.kind, found)) return { ...blank, state: 'hidden' };
+  if (!mayRead(reader, row.kind, found, hidden)) return { ...blank, state: 'hidden' };
   const { draftOf: _draft, ...shown } = found;
   return { ...shown, kind: row.kind, state: 'shown', refId: row.refId, addedAt: row.addedAt };
 }
@@ -369,4 +383,22 @@ export async function decisionsNaming(
       ),
     );
   return [...new Set(rows.map((row) => row.decisionId))];
+}
+
+/**
+ * Whether the thing a source names is one `viewerId` may know of: an
+ * issue, comment or document on a private board they are not on is not,
+ * so the decisions it led to are not listed for it.
+ */
+export async function sourceVisible(
+  db: Executor,
+  workspaceId: string,
+  kind: DecisionSourceKind,
+  refId: string,
+  viewerId: string,
+): Promise<boolean> {
+  if (kind !== 'issue' && kind !== 'comment' && kind !== 'document') return true;
+  const found = (await findAll(db, workspaceId, kind, [refId])).get(refId);
+  if (!found?.projectId) return true;
+  return !(await hiddenBoardIds(db, workspaceId, viewerId)).has(found.projectId);
 }

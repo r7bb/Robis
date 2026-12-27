@@ -1,8 +1,9 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { and, asc, desc, eq, gt, lt, type SQL, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, lt, or, type SQL, sql } from 'drizzle-orm';
 import { AUDIT_KEY_ID, type AuditKeyring, auditKeyring } from './audit-keys.ts';
 import { commitPersonal, type PersonalFields, personalHolds } from './audit-redaction.ts';
 import { queueAutomation, triggerOf } from './automation.ts';
+import { auditEntryVisibleTo } from './board-access.ts';
 import { queueChatPosts } from './chat-feeds.ts';
 import type { Executor, Tx } from './index.ts';
 import { type ACTOR_KINDS, auditEvents, auditStreamCursors, workspaces } from './schema.ts';
@@ -566,9 +567,38 @@ export type AuditQuery = {
  * seq and ask for what came next. Without it the page is newest first, which
  * is what a person reading the trail wants.
  */
-export async function listAuditEvents(db: Executor, workspaceId: string, query: AuditQuery) {
+/**
+ * Who may read who was let onto a board: changes to who may read a private
+ * board stay on the trail for every admin, on it or not (board-access.ts).
+ */
+export const BOARD_ACCESS_EVENTS = [
+  'project.made_private',
+  'project.made_public',
+  'project.person_added',
+  'project.person_removed',
+  'project.admin_joined',
+] as const;
+
+/**
+ * `readerId`, for a person reading the trail in the app: entries about a
+ * private board they are not on are left out, but for who was let onto it.
+ * The stream to a SIEM passes none and reads every entry, as an admin set
+ * it up to. A page read this way has gaps in `seq` where entries were left
+ * out, so its links do not join up across them; the stream's copy does.
+ */
+export async function listAuditEvents(
+  db: Executor,
+  workspaceId: string,
+  query: AuditQuery,
+  readerId?: string,
+) {
   const forwards = query.after !== undefined;
   const filters: SQL[] = [eq(auditEvents.workspaceId, workspaceId)];
+  if (readerId) {
+    filters.push(
+      or(inArray(auditEvents.eventType, [...BOARD_ACCESS_EVENTS]), auditEntryVisibleTo(readerId))!,
+    );
+  }
 
   if (query.after !== undefined) filters.push(gt(auditEvents.seq, query.after));
   if (query.before !== undefined) filters.push(lt(auditEvents.seq, query.before));

@@ -1,10 +1,15 @@
-import { type Database, issues } from '@robis/database';
+import { boardVisibleTo, type Database, issues } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import { and, count, eq, isNotNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 
 const copy = alias(issues, 'copy');
 
@@ -23,6 +28,7 @@ export async function askedForRoutes(app: FastifyInstance, opts: { db: Database 
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
       if (!isUuid(projectId)) return { counts: [] };
+      const viewerId = currentUser(request).id;
       const rows = await db
         .select({ issueId: issues.id, count: count(copy.id) })
         .from(issues)
@@ -33,6 +39,9 @@ export async function askedForRoutes(app: FastifyInstance, opts: { db: Database 
             eq(issues.projectId, projectId),
             eq(copy.workspaceId, workspaceId),
             isNotNull(copy.duplicateOfId),
+            // Neither a private board they are not on, nor copies filed on one.
+            boardVisibleTo(viewerId, issues.projectId),
+            boardVisibleTo(viewerId, copy.projectId),
           ),
         )
         .groupBy(issues.id);

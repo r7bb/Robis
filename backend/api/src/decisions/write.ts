@@ -229,7 +229,9 @@ export async function proposeDecision(
 ): Promise<string> {
   await holdDecisionLock(tx, workspaceId);
   if (replaces) {
-    const target = await decisionIn(tx, workspaceId, replaces.id, { lock: true });
+    const target = await decisionIn(tx, workspaceId, replaces.id, writer.reader.id, {
+      lock: true,
+    });
     if (target.state !== 'decided') {
       throw ApiError.conflict(
         'Only a decided decision can be superseded or reversed',
@@ -238,7 +240,12 @@ export async function proposeDecision(
     }
   }
   await checkOwner(tx, workspaceId, input.ownerId);
-  const project = input.projectId ? await loadProject(tx, workspaceId, input.projectId) : null;
+  // Only a board the writer may read: a private one they are not on is not there.
+  const project =
+    input.projectId && writer.actor.id
+      ? await loadProject(tx, workspaceId, input.projectId, writer.actor.id)
+      : null;
+  if (input.projectId && !project) throw ApiError.notFound('Project not found');
   const number = await nextNumber(tx, workspaceId);
   const [made] = await tx
     .insert(decisions)
@@ -310,10 +317,12 @@ export async function decideDecision(
   /** Who decides, checked again once the row is locked: its owner may have changed meanwhile. */
   decider: DecisionActor,
 ): Promise<Decided> {
-  const first = await decisionIn(tx, workspaceId, decisionId);
+  const first = await decisionIn(tx, workspaceId, decisionId, decider.id);
   const ids = [first.id, first.replacesId].filter((id): id is string => id !== null).sort();
   const locked = new Map<string, Awaited<ReturnType<typeof decisionIn>>>();
-  for (const id of ids) locked.set(id, await decisionIn(tx, workspaceId, id, { lock: true }));
+  for (const id of ids) {
+    locked.set(id, await decisionIn(tx, workspaceId, id, decider.id, { lock: true }));
+  }
   const row = locked.get(first.id)!;
   const replaced = row.replacesId ? (locked.get(row.replacesId) ?? null) : null;
   const refused = decideRefusal(row.state, replaced);

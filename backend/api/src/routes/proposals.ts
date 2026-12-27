@@ -2,6 +2,7 @@ import {
   type Database,
   holdLock,
   issues,
+  issueVisibleTo,
   publishEvent,
   type Tx,
   workflowProposals,
@@ -156,7 +157,13 @@ export async function proposalRoutes(app: FastifyInstance, opts: { db: Database 
       const [issue] = await db
         .select({ id: issues.id, projectId: issues.projectId })
         .from(issues)
-        .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+        .where(
+          and(
+            eq(issues.id, issueId),
+            eq(issues.workspaceId, workspaceId),
+            issueVisibleTo(user.id, issues.id),
+          ),
+        );
       if (!issue) throw ApiError.notFound('Issue not found');
 
       const { change } = body;

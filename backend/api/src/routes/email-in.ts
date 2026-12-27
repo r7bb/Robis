@@ -118,7 +118,7 @@ export async function emailInRoutes(app: FastifyInstance, opts: { db: Database }
     async (request, { params: { projectId } }) => {
       assertPerson(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const [row, domain] = await Promise.all([inboxOf(project.id), domainOf(workspaceId)]);
       return { inbox: row ? shown(row, domain) : null, domain };
     },
@@ -131,7 +131,7 @@ export async function emailInRoutes(app: FastifyInstance, opts: { db: Database }
     async (request, { params: { projectId } }) => {
       assertPerson(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const made = await db.transaction(async (tx) => {
         await holdLock(tx, `email-in:${project.id}`);
         const [had] = await tx
@@ -173,7 +173,7 @@ export async function emailInRoutes(app: FastifyInstance, opts: { db: Database }
     async (request, { params: { projectId } }) => {
       assertPerson(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const row = await db.transaction(async (tx) => {
         const [saved] = await tx
           .update(boardEmailInboxes)
@@ -196,7 +196,7 @@ export async function emailInRoutes(app: FastifyInstance, opts: { db: Database }
     async (request, { params: { projectId } }) => {
       assertPerson(request);
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const row = await db.transaction(async (tx) => {
         const [saved] = await tx
           .update(boardEmailInboxes)

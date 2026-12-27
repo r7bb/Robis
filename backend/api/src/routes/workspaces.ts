@@ -1,4 +1,5 @@
 import {
+  auditEntryVisibleTo,
   auditEvents,
   type Database,
   type Executor,
@@ -349,6 +350,9 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
             hidden && hidden.size > 0
               ? or(isNull(auditEvents.actorId), notInArray(auditEvents.actorId, [...hidden]))
               : undefined,
+            // Nothing about a private board the viewer is not on, who was
+            // added to it included (board-access.ts).
+            auditEntryVisibleTo(currentUser(request).id),
           ),
         )
         .orderBy(desc(auditEvents.seq))

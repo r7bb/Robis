@@ -14,6 +14,7 @@ import {
   documentComments,
   documents,
   type Executor,
+  hiddenBoardIds,
   ideas,
   ideaVotes,
   issueFieldValues,
@@ -34,8 +35,9 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
+import { readDashboardWidgets, widgetProjectIds } from '@robis/shared';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 
 /**
  * What a workspace export holds (C6), as JSON lines, one file per kind,
@@ -89,8 +91,74 @@ function without<T extends object, K extends keyof T>(row: T, ...keys: K[]): Omi
   return copy;
 }
 
+/** Who asked for an export that nobody now owns: on no board, so no private board leaves. */
+export const NOBODY = '00000000-0000-0000-0000-000000000000';
+
+type OnBoard = { projectId: string | null };
+type OnIssue = { issueId: string | null };
+
+/**
+ * What of a private board stays out: a private board the person who asked
+ * is not on leaves nothing in the export, not its row, its issues, their
+ * comments, files, fields and labels, its documents, nor a dashboard tile
+ * or decision source naming it. An admin's export is still only what that
+ * admin may read (board-access.ts).
+ */
+async function keptOut(db: Executor, workspaceId: string, viewerId: string) {
+  const boards = await hiddenBoardIds(db, workspaceId, viewerId);
+  const ids = [...boards];
+  const of = async (table: typeof issues | typeof documents) =>
+    ids.length === 0
+      ? new Set<string>()
+      : new Set(
+          (
+            await db
+              .select({ id: table.id })
+              .from(table)
+              .where(and(eq(table.workspaceId, workspaceId), inArray(table.projectId, ids)))
+          ).map((row) => row.id),
+        );
+  const hiddenIssues = await of(issues);
+  const hiddenDocs = await of(documents);
+  const hiddenComments =
+    hiddenIssues.size === 0
+      ? new Set<string>()
+      : new Set(
+          (
+            await db
+              .select({ id: comments.id })
+              .from(comments)
+              .where(
+                and(
+                  eq(comments.workspaceId, workspaceId),
+                  inArray(
+                    comments.issueId,
+                    db.select({ id: issues.id }).from(issues).where(inArray(issues.projectId, ids)),
+                  ),
+                ),
+              )
+          ).map((row) => row.id),
+        );
+  const hiddenOf: Record<string, ReadonlySet<string>> = {
+    issue: hiddenIssues,
+    comment: hiddenComments,
+    document: hiddenDocs,
+  };
+  return {
+    board: <T extends OnBoard>(row: T) => !row.projectId || !boards.has(row.projectId),
+    issue: <T extends OnIssue>(row: T) => !row.issueId || !hiddenIssues.has(row.issueId),
+    doc: (row: { documentId: string }) => !hiddenDocs.has(row.documentId),
+    source: (row: { kind: string; refId: string }) => !hiddenOf[row.kind]?.has(row.refId),
+    widgets: (row: { widgets: unknown }) =>
+      readDashboardWidgets(row.widgets).filter((widget) =>
+        widgetProjectIds([widget]).every((id) => !boards.has(id)),
+      ),
+  };
+}
+
 /** The rows, by file name, with the files they point at. */
-async function collect(db: Executor, workspaceId: string) {
+async function collect(db: Executor, workspaceId: string, viewerId: string) {
+  const keep = await keptOut(db, workspaceId, viewerId);
   const [workspace] = await db
     .select({
       id: workspaces.id,
@@ -123,15 +191,14 @@ async function collect(db: Executor, workspaceId: string) {
     .from(documents)
     .where(and(eq(documents.workspaceId, workspaceId), eq(documents.draft, false)));
   const docs = [];
-  for (const doc of docRows) {
+  for (const doc of docRows.filter(keep.board)) {
     const text = (await loadDocument(db, doc.id)).getText('content').toString();
     docs.push({ ...without(doc, 'snapshot', 'searchText', 'searchVector'), text });
   }
 
-  const attachmentRows = await db
-    .select()
-    .from(attachments)
-    .where(eq(attachments.workspaceId, workspaceId));
+  const attachmentRows = (
+    await db.select().from(attachments).where(eq(attachments.workspaceId, workspaceId))
+  ).filter(keep.issue);
   const messageRows = await db.select().from(messages).where(eq(messages.workspaceId, workspaceId));
   const ruleRows = await db
     .select()
@@ -154,7 +221,9 @@ async function collect(db: Executor, workspaceId: string) {
 
   const rows: Record<string, readonly object[]> = {
     'members.jsonl': members,
-    'projects.jsonl': await db.select().from(projects).where(eq(projects.workspaceId, workspaceId)),
+    'projects.jsonl': (
+      await db.select().from(projects).where(eq(projects.workspaceId, workspaceId))
+    ).filter((p) => keep.board({ projectId: p.id })),
     'labels.jsonl': await db.select().from(labels).where(eq(labels.workspaceId, workspaceId)),
     // The workspace's issue types, which its issues' `typeId` names.
     'issue-types.jsonl': await db
@@ -162,45 +231,44 @@ async function collect(db: Executor, workspaceId: string) {
       .from(issueTypes)
       .where(eq(issueTypes.workspaceId, workspaceId)),
     // Each board's own statuses, which its issues' `stateId` names.
-    'board-states.jsonl': await db
-      .select()
-      .from(boardStates)
-      .where(eq(boardStates.workspaceId, workspaceId)),
-    'issues.jsonl': (await db.select().from(issues).where(eq(issues.workspaceId, workspaceId))).map(
-      (i) => without(i, 'searchVector'),
-    ),
-    'issue-labels.jsonl': await db
-      .select()
-      .from(issueLabels)
-      .where(eq(issueLabels.workspaceId, workspaceId)),
+    'board-states.jsonl': (
+      await db.select().from(boardStates).where(eq(boardStates.workspaceId, workspaceId))
+    ).filter(keep.board),
+    'issues.jsonl': (await db.select().from(issues).where(eq(issues.workspaceId, workspaceId)))
+      .filter(keep.board)
+      .map((i) => without(i, 'searchVector')),
+    'issue-labels.jsonl': (
+      await db.select().from(issueLabels).where(eq(issueLabels.workspaceId, workspaceId))
+    ).filter(keep.issue),
     // Each board's own fields, and its issues' values for them.
-    'board-fields.jsonl': await db
-      .select()
-      .from(boardFields)
-      .where(eq(boardFields.workspaceId, workspaceId)),
-    'issue-field-values.jsonl': await db
-      .select()
-      .from(issueFieldValues)
-      .where(eq(issueFieldValues.workspaceId, workspaceId)),
+    'board-fields.jsonl': (
+      await db.select().from(boardFields).where(eq(boardFields.workspaceId, workspaceId))
+    ).filter(keep.board),
+    'issue-field-values.jsonl': (
+      await db.select().from(issueFieldValues).where(eq(issueFieldValues.workspaceId, workspaceId))
+    ).filter(keep.issue),
     // Deleted issues still in the Trash, with what went with them, less
     // where their files are kept.
     'trashed-issues.jsonl': (
       await db.select().from(trashedIssues).where(eq(trashedIssues.workspaceId, workspaceId))
-    ).map((row) => ({
-      ...without(row, 'fileBytes'),
-      snapshot: {
-        ...row.snapshot,
-        attachments: row.snapshot.attachments.map((a) => without({ ...a }, 'storage_key')),
-      },
-    })),
+    )
+      .filter(keep.board)
+      .map((row) => ({
+        ...without(row, 'fileBytes'),
+        snapshot: {
+          ...row.snapshot,
+          attachments: row.snapshot.attachments.map((a) => without({ ...a }, 'storage_key')),
+        },
+      })),
     'comments.jsonl': (
       await db.select().from(comments).where(eq(comments.workspaceId, workspaceId))
-    ).map((c) => without(c, 'searchVector')),
+    )
+      .filter(keep.issue)
+      .map((c) => without(c, 'searchVector')),
     'documents.jsonl': docs,
-    'document-comments.jsonl': await db
-      .select()
-      .from(documentComments)
-      .where(eq(documentComments.workspaceId, workspaceId)),
+    'document-comments.jsonl': (
+      await db.select().from(documentComments).where(eq(documentComments.workspaceId, workspaceId))
+    ).filter(keep.doc),
     'channels.jsonl': await db.select().from(channels).where(eq(channels.workspaceId, workspaceId)),
     'messages.jsonl': messageRows.map((m) => ({
       ...without(m, 'searchVector', 'imageKey'),
@@ -216,15 +284,16 @@ async function collect(db: Executor, workspaceId: string) {
       ...without(r, 'hookTokenHash'),
       action: safeAction(r.action as { secret?: string; url?: string }),
     })),
-    'saved-views.jsonl': await db
-      .select()
-      .from(savedViews)
-      .where(eq(savedViews.workspaceId, workspaceId)),
+    'saved-views.jsonl': (
+      await db.select().from(savedViews).where(eq(savedViews.workspaceId, workspaceId))
+    ).filter(keep.board),
     // Shared dashboards are the workspace's; a private one is its maker's, in their account copy.
-    'dashboards.jsonl': await db
-      .select()
-      .from(dashboards)
-      .where(and(eq(dashboards.workspaceId, workspaceId), eq(dashboards.shared, true))),
+    'dashboards.jsonl': (
+      await db
+        .select()
+        .from(dashboards)
+        .where(and(eq(dashboards.workspaceId, workspaceId), eq(dashboards.shared, true)))
+    ).map((d) => ({ ...d, widgets: keep.widgets(d) })),
     'spaces.jsonl': await db.select().from(spaces).where(eq(spaces.workspaceId, workspaceId)),
     'space-threads.jsonl': await db
       .select()
@@ -252,12 +321,12 @@ async function collect(db: Executor, workspaceId: string) {
         createdAt: ideas.createdAt,
       })
       .from(ideas)
-      .where(eq(ideas.workspaceId, workspaceId)),
+      .where(eq(ideas.workspaceId, workspaceId))
+      .then((rows) => rows.filter(keep.board)),
     // Issues handed to coding agents: who asked, what they asked for, and how it ended.
-    'agent-handoffs.jsonl': await db
-      .select()
-      .from(agentHandoffs)
-      .where(eq(agentHandoffs.workspaceId, workspaceId)),
+    'agent-handoffs.jsonl': (
+      await db.select().from(agentHandoffs).where(eq(agentHandoffs.workspaceId, workspaceId))
+    ).filter(keep.issue),
     // Decisions with what they weighed and where they came from. Who follows
     // one is that person's own, in their account copy, not the workspace's.
     'decisions.jsonl': (
@@ -267,10 +336,9 @@ async function collect(db: Executor, workspaceId: string) {
       .select()
       .from(decisionOptions)
       .where(eq(decisionOptions.workspaceId, workspaceId)),
-    'decision-sources.jsonl': await db
-      .select()
-      .from(decisionSources)
-      .where(eq(decisionSources.workspaceId, workspaceId)),
+    'decision-sources.jsonl': (
+      await db.select().from(decisionSources).where(eq(decisionSources.workspaceId, workspaceId))
+    ).filter(keep.source),
   };
   return { workspace, rows, files };
 }
@@ -317,12 +385,19 @@ Ideas from a board's feedback page keep the email address their sender
 left for updates, if any, and their number of votes.
 Decisions keep their options and the sources they came from, by kind and
 id; who follows a decision is not included.
+Private boards the person who asked for this export is not on are left
+out, with all that belongs to them.
 Webhook rules keep only the origin of their address, and never their secret.
 Meeting join links are included as members see them in the app.
 `;
 
 /** The export of one workspace, as zip bytes, and how many rows of each kind. */
-export async function buildExport(db: Database, storage: MediaStorage, workspaceId: string) {
+export async function buildExport(
+  db: Database,
+  storage: MediaStorage,
+  workspaceId: string,
+  viewerId: string,
+) {
   const tooLarge = () =>
     new ExportTooLarge(
       `The export passed ${MAX_EXPORT_BYTES / 1024 / 1024} MB, the most one can hold.`,
@@ -330,10 +405,13 @@ export async function buildExport(db: Database, storage: MediaStorage, workspace
   if ((await fileBytes(db, workspaceId)) > MAX_EXPORT_BYTES) throw tooLarge();
   // Every table read from one snapshot, so a comment never points at an
   // issue made after the issues were read.
-  const { workspace, rows, files } = await db.transaction((tx) => collect(tx, workspaceId), {
-    isolationLevel: 'repeatable read',
-    accessMode: 'read only',
-  });
+  const { workspace, rows, files } = await db.transaction(
+    (tx) => collect(tx, workspaceId, viewerId),
+    {
+      isolationLevel: 'repeatable read',
+      accessMode: 'read only',
+    },
+  );
   const entries: ZipEntry[] = [];
   let total = 0;
   const add = (name: string, data: Uint8Array) => {

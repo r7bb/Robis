@@ -1,4 +1,10 @@
-import { commentReactions, comments, type Database, publishEvent } from '@robis/database';
+import {
+  commentReactions,
+  comments,
+  type Database,
+  issueVisibleTo,
+  publishEvent,
+} from '@robis/database';
 import { contracts, isUuid, MESSAGE_REACTIONS } from '@robis/shared';
 import { and, count, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -43,13 +49,22 @@ export async function commentReactionsFor(
   return result;
 }
 
-/** A comment in this workspace, with its issue; not found otherwise, never forbidden. */
-async function commentIn(db: Database, workspaceId: string, commentId: string) {
+/**
+ * A comment in this workspace, with its issue, on a board the viewer may
+ * read; not found otherwise, never forbidden.
+ */
+async function commentIn(db: Database, workspaceId: string, commentId: string, viewerId: string) {
   if (!isUuid(commentId)) throw ApiError.notFound('Comment not found');
   const [row] = await db
     .select({ id: comments.id, issueId: comments.issueId })
     .from(comments)
-    .where(and(eq(comments.id, commentId), eq(comments.workspaceId, workspaceId)));
+    .where(
+      and(
+        eq(comments.id, commentId),
+        eq(comments.workspaceId, workspaceId),
+        issueVisibleTo(viewerId, comments.issueId),
+      ),
+    );
   if (!row) throw ApiError.notFound('Comment not found');
   return row;
 }
@@ -86,7 +101,7 @@ export async function commentReactionRoutes(app: FastifyInstance, opts: { db: Da
     { preHandler: [requireAuth, requireMembership(db, 'comment:create'), reactLimit] },
     async (request, { params: { commentId, reaction } }) => {
       const { workspaceId } = currentMembership(request);
-      const comment = await commentIn(db, workspaceId, commentId);
+      const comment = await commentIn(db, workspaceId, commentId, currentUser(request).id);
       await db
         .insert(commentReactions)
         .values({ commentId: comment.id, userId: currentUser(request).id, reaction })
@@ -101,7 +116,7 @@ export async function commentReactionRoutes(app: FastifyInstance, opts: { db: Da
     { preHandler: [requireAuth, requireMembership(db, 'comment:create'), reactLimit] },
     async (request, { params: { commentId, reaction } }) => {
       const { workspaceId } = currentMembership(request);
-      const comment = await commentIn(db, workspaceId, commentId);
+      const comment = await commentIn(db, workspaceId, commentId, currentUser(request).id);
       await db
         .delete(commentReactions)
         .where(

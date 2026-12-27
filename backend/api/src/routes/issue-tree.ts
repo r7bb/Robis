@@ -1,4 +1,11 @@
-import { type Executor, holdLock, issues, projects, type Tx } from '@robis/database';
+import {
+  type Executor,
+  holdLock,
+  issues,
+  projectRowVisibleTo,
+  projects,
+  type Tx,
+} from '@robis/database';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -110,12 +117,15 @@ export async function loadRelatives(
     parentId,
     duplicateOfId,
     projectKey,
+    viewerId,
   }: {
     workspaceId: string;
     issueId: string;
     parentId: string | null;
     duplicateOfId: string | null;
     projectKey: string;
+    /** Copies and originals on a private board the viewer is not on are left out. */
+    viewerId: string;
   },
 ): Promise<{
   parent: Relative | null;
@@ -167,7 +177,13 @@ export async function loadRelatives(
     .select({ ...columns, projectKey: projects.key })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.duplicateOfId, issueId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(issues.duplicateOfId, issueId),
+        eq(issues.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
+      ),
+    )
     .orderBy(asc(issues.createdAt))
     .limit(CHILDREN_SHOWN);
 
@@ -177,7 +193,13 @@ export async function loadRelatives(
         .select({ ...columns, projectKey: projects.key })
         .from(issues)
         .innerJoin(projects, eq(projects.id, issues.projectId))
-        .where(and(eq(issues.id, duplicateOfId), eq(issues.workspaceId, workspaceId)))
+        .where(
+          and(
+            eq(issues.id, duplicateOfId),
+            eq(issues.workspaceId, workspaceId),
+            projectRowVisibleTo(viewerId),
+          ),
+        )
     : [];
   const keyed = ({ projectKey: key, ...row }: Copy): Relative => ({
     id: row.id,

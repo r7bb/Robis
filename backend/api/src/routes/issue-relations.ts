@@ -3,6 +3,8 @@ import {
   holdLock,
   issueRelations,
   issues,
+  issueVisibleTo,
+  projectRowVisibleTo,
   projects,
   publishEvent,
   recordAudit,
@@ -33,18 +35,28 @@ function ordered(a: string, b: string) {
 export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
-  async function issueIn(workspaceId: string, issueId: string) {
+  /** An issue of the workspace on a board the viewer may read; not found otherwise. */
+  async function issueIn(workspaceId: string, issueId: string, viewerId: string) {
     if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
     const [row] = await db
       .select({ id: issues.id, projectId: issues.projectId })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(viewerId, issues.id),
+        ),
+      );
     if (!row) throw ApiError.notFound('Issue not found');
     return row;
   }
 
-  /** Whichever side of each link is not this issue, in key order. */
-  async function relatedTo(issueId: string) {
+  /**
+   * Whichever side of each link is not this issue, in key order; one on a
+   * private board the viewer is not on is left out.
+   */
+  async function relatedTo(issueId: string, viewerId: string) {
     const other = sql`case when ${issueRelations.lowId} = ${issueId} then ${issueRelations.highId} else ${issueRelations.lowId} end`;
     const related = await db
       .select({
@@ -56,7 +68,12 @@ export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Data
       .from(issueRelations)
       .innerJoin(issues, sql`${issues.id} = ${other}`)
       .innerJoin(projects, eq(projects.id, issues.projectId))
-      .where(or(eq(issueRelations.lowId, issueId), eq(issueRelations.highId, issueId)))
+      .where(
+        and(
+          or(eq(issueRelations.lowId, issueId), eq(issueRelations.highId, issueId)),
+          projectRowVisibleTo(viewerId),
+        ),
+      )
       .orderBy(projects.key, issues.number);
     return { related };
   }
@@ -78,7 +95,7 @@ export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Data
         actorId,
       });
     }
-    return relatedTo(issue.id);
+    return relatedTo(issue.id, actorId);
   }
 
   serve(
@@ -86,8 +103,9 @@ export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Data
     contracts['issues.related'],
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { issueId } }) => {
-      const issue = await issueIn(currentMembership(request).workspaceId, issueId);
-      return relatedTo(issue.id);
+      const viewerId = currentUser(request).id;
+      const issue = await issueIn(currentMembership(request).workspaceId, issueId, viewerId);
+      return relatedTo(issue.id, viewerId);
     },
   );
 
@@ -97,8 +115,8 @@ export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Data
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId }, body: { otherId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(workspaceId, issueId);
-      const other = await issueIn(workspaceId, otherId);
+      const issue = await issueIn(workspaceId, issueId, currentUser(request).id);
+      const other = await issueIn(workspaceId, otherId, currentUser(request).id);
       if (other.id === issue.id) {
         throw ApiError.badRequest('An issue cannot be related to itself', 'self');
       }
@@ -149,7 +167,7 @@ export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Data
     { preHandler: [requireAuth, requireMembership(db, 'issue:update')] },
     async (request, { params: { issueId, otherId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(workspaceId, issueId);
+      const issue = await issueIn(workspaceId, issueId, currentUser(request).id);
       if (!isUuid(otherId)) throw ApiError.notFound('Not found');
       // Ids come back from the database in lower case; the pair is ordered the same way.
       const pair = ordered(issue.id, otherId.toLowerCase());
@@ -174,7 +192,9 @@ export async function issueRelationRoutes(app: FastifyInstance, opts: { db: Data
         });
         return true;
       });
-      const other = gone ? await issueIn(workspaceId, otherId).catch(() => null) : null;
+      const other = gone
+        ? await issueIn(workspaceId, otherId, currentUser(request).id).catch(() => null)
+        : null;
       return changed(request, issue, other);
     },
   );

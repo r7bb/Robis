@@ -1,4 +1,11 @@
-import { type Database, issues, projects, workspaceMembers, workspaces } from '@robis/database';
+import {
+  type Database,
+  issues,
+  projectRowVisibleTo,
+  projects,
+  workspaceMembers,
+  workspaces,
+} from '@robis/database';
 import { CLOSED_STATUSES } from '@robis/shared';
 import { and, asc, eq, gte, isNull, lte, notInArray, sql } from 'drizzle-orm';
 import type { FeedEvent } from './ics.ts';
@@ -60,6 +67,8 @@ export async function myDueIssues(
           isNull(issues.triageEnteredAt),
           gte(issues.dueOn, days.from),
           lte(issues.dueOn, days.to),
+          // Not from a private board they have come off (board-access.ts).
+          projectRowVisibleTo(owner.id),
         ),
       )
       .orderBy(asc(issues.dueOn), asc(issues.number))

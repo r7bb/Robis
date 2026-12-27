@@ -10,6 +10,8 @@ import {
   FOREIGN_KEY_VIOLATION,
   issueLabels,
   issues,
+  issueVisibleTo,
+  mayReadIssue,
   NOTIFY_TRIAGE_ARRIVAL_JOB,
   pgErrorCode,
   projects,
@@ -62,6 +64,7 @@ import {
   isNull,
   lt,
   lte,
+  not,
   notExists,
   notInArray,
   type SQL,
@@ -108,17 +111,55 @@ import { assertMilestoneOn } from './milestones.ts';
 import { loadProject } from './projects.ts';
 import { goesToTriage } from './triage-rules.ts';
 
+/**
+ * The model's possible duplicates without those on a board the viewer may
+ * not read: the model knows every issue of the workspace, private boards'
+ * too, and must not name one to someone who is not on its board. An id
+ * that is no issue here is passed on as before.
+ */
+async function readableOnly<T extends { id: string }>(
+  db: Executor,
+  workspaceId: string,
+  viewerId: string,
+  found: readonly T[],
+): Promise<T[]> {
+  const ids = found.map((row) => row.id).filter(isUuid);
+  if (ids.length === 0) return [...found];
+  const rows = await db
+    .select({ id: issues.id })
+    .from(issues)
+    .where(
+      and(
+        eq(issues.workspaceId, workspaceId),
+        inArray(issues.id, ids),
+        not(issueVisibleTo(viewerId, issues.id)),
+      ),
+    );
+  const hidden = new Set(rows.map((row) => row.id));
+  return found.filter((row) => !hidden.has(row.id));
+}
+
 /** How many issues a guest may suggest in a minute. */
 const SUGGESTIONS_PER_MINUTE = 10;
 
-/** Tenant-scoped issue lookup. See the note on `loadProject`. */
-async function loadIssue(db: Executor, workspaceId: string, issueId: string) {
+/**
+ * Tenant-scoped issue lookup, on a board the viewer may read. See the note
+ * on `loadProject`: one on a private board they are not on is the same 404
+ * as one that is not there, with the same words.
+ */
+async function loadIssue(db: Executor, workspaceId: string, issueId: string, viewerId: string) {
   if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
 
   const [issue] = await db
     .select()
     .from(issues)
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
+    .where(
+      and(
+        eq(issues.id, issueId),
+        eq(issues.workspaceId, workspaceId),
+        issueVisibleTo(viewerId, issues.id),
+      ),
+    )
     .limit(1);
 
   if (!issue) throw ApiError.notFound('Issue not found');
@@ -553,7 +594,10 @@ export async function issueRoutes(
           query.description,
           { requestId: request.id },
         );
-        return { similar, suggestion: triage };
+        return {
+          similar: await readableOnly(db, workspaceId, currentUser(request).id, similar),
+          suggestion: triage,
+        };
       } catch (error) {
         request.log.warn({ err: error }, 'suggestion lookup failed');
         return { similar: [], suggestion: null };
@@ -568,7 +612,7 @@ export async function issueRoutes(
     async (request, { params: { projectId }, query }) => {
       const { workspaceId } = currentMembership(request);
 
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
 
       const filters = listFilters(
         db,
@@ -690,7 +734,7 @@ export async function issueRoutes(
       const user = currentUser(request);
       const { workspaceId, role } = currentMembership(request);
 
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const suggesting = !can(role, 'issue:create');
       if (suggesting && !project.triageEnabled) {
         throw ApiError.forbidden('This board takes suggestions only while its triage is on');
@@ -751,8 +795,8 @@ export async function issueRoutes(
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
 
-      const issue = await loadIssue(db, workspaceId, issueId);
-      const project = await loadProject(db, workspaceId, issue.projectId);
+      const issue = await loadIssue(db, workspaceId, issueId, currentUser(request).id);
+      const project = await loadProject(db, workspaceId, issue.projectId, currentUser(request).id);
       const tagged = await db
         .select({ labelId: issueLabels.labelId })
         .from(issueLabels)
@@ -764,6 +808,7 @@ export async function issueRoutes(
         parentId: issue.parentId,
         duplicateOfId: issue.duplicateOfId,
         projectKey: project.key,
+        viewerId: currentUser(request).id,
       });
       const history = await statusHistory(db, issue);
       const fields = await fieldValuesOf(db, workspaceId, issueId);
@@ -772,6 +817,8 @@ export async function issueRoutes(
         issue: {
           ...issue,
           key: `${project.key}-${issue.number}`,
+          // The original it copies, only where the reader may read it.
+          duplicateOfId: relatives.duplicateOf ? issue.duplicateOfId : null,
           labelIds: tagged.map((t) => t.labelId),
           ...relatives,
           ...history,
@@ -789,7 +836,7 @@ export async function issueRoutes(
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
 
-      const before = await loadIssue(db, workspaceId, issueId);
+      const before = await loadIssue(db, workspaceId, issueId, currentUser(request).id);
 
       if (input.assigneeId) await assertAssignable(db, workspaceId, input.assigneeId);
       // A cycle of its own board only: another board's, or another workspace's, is not found.
@@ -801,7 +848,7 @@ export async function issueRoutes(
 
       // The key is resolved and stored now rather than joined at read time,
       // so the entry still names the issue after the issue is deleted.
-      const project = await loadProject(db, workspaceId, before.projectId);
+      const project = await loadProject(db, workspaceId, before.projectId, currentUser(request).id);
 
       return withIdempotency(db, request, reply, 200, async () => {
         const updated = await db
@@ -839,8 +886,19 @@ export async function issueRoutes(
         });
 
         // With its key, as the other issue answers have it.
+        // The original it copies, only where the reader may read it.
+        const original =
+          updated.duplicateOfId &&
+          (await mayReadIssue(db, workspaceId, updated.duplicateOfId, user.id))
+            ? updated.duplicateOfId
+            : null;
         return shape(contracts['issues.update'], {
-          issue: { ...updated, key: `${project.key}-${updated.number}`, fields },
+          issue: {
+            ...updated,
+            duplicateOfId: original,
+            key: `${project.key}-${updated.number}`,
+            fields,
+          },
         });
       });
     },
@@ -853,8 +911,8 @@ export async function issueRoutes(
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
 
-      const issue = await loadIssue(db, workspaceId, issueId);
-      const project = await loadProject(db, workspaceId, issue.projectId);
+      const issue = await loadIssue(db, workspaceId, issueId, currentUser(request).id);
+      const project = await loadProject(db, workspaceId, issue.projectId, currentUser(request).id);
 
       await db.transaction(async (tx) => {
         const deleted = await deleteIssueRow(tx, auditActor(request), {

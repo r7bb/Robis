@@ -7,6 +7,8 @@ import {
   type Database,
   issues,
   issueTemplates,
+  issueVisibleTo,
+  projectRowVisibleTo,
   projects,
   recordAudit,
   workspaceMembers,
@@ -30,7 +32,13 @@ import { previewRule } from '../automation/preview.ts';
 import { nextRunOf } from '../automation/schedule.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { auditActor, currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  auditActor,
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 
 /**
@@ -121,6 +129,21 @@ function withSecret(action: AutomationAction, previous?: unknown): AutomationAct
   return { ...action, secret };
 }
 
+/** Whether a board is in the workspace and one this person may read (private boards). */
+async function boardFor(db: Database, workspaceId: string, projectId: string, viewerId: string) {
+  const [row] = await db
+    .select({ one: sql<number>`1` })
+    .from(projects)
+    .where(
+      and(
+        eq(projects.id, projectId),
+        eq(projects.workspaceId, workspaceId),
+        projectRowVisibleTo(viewerId),
+      ),
+    );
+  return row !== undefined;
+}
+
 /** Whether a row with this id is in the workspace. */
 async function inWorkspace(
   db: Database,
@@ -136,7 +159,12 @@ async function inWorkspace(
 }
 
 /** Each thing an action names (a person, a board, a template, a room) must be in the workspace. */
-async function checkAction(db: Database, workspaceId: string, action: AutomationAction) {
+async function checkAction(
+  db: Database,
+  workspaceId: string,
+  action: AutomationAction,
+  viewerId: string,
+) {
   if (action.kind === 'assign' && action.userId !== null) {
     const [member] = await db
       .select({ userId: workspaceMembers.userId })
@@ -150,7 +178,8 @@ async function checkAction(db: Database, workspaceId: string, action: Automation
     if (!member) throw ApiError.badRequest('That person is not in this workspace', 'not_a_member');
   }
   if (action.kind === 'file_issue' || action.kind === 'move_matching') {
-    if (!(await inWorkspace(db, projects, workspaceId, action.projectId)))
+    // A private board its maker is not on is no board to them, as everywhere.
+    if (!(await boardFor(db, workspaceId, action.projectId, viewerId)))
       throw ApiError.badRequest('That board is not in this workspace', 'not_a_board');
   }
   if (action.kind === 'file_issue' && action.templateId) {
@@ -164,11 +193,11 @@ async function checkAction(db: Database, workspaceId: string, action: Automation
 }
 
 /** The rule as it would be saved: allowed for its trigger, and naming only what is here. */
-async function checkShape(db: Database, workspaceId: string, shape: Shape) {
+async function checkShape(db: Database, workspaceId: string, shape: Shape, viewerId: string) {
   const problem = ruleProblem(shape);
   if (problem) throw ApiError.badRequest(PROBLEMS[problem], problem);
   const actions = [shape.action, ...shape.moreActions, ...shape.branches.flatMap((b) => b.actions)];
-  for (const action of actions) await checkAction(db, workspaceId, action);
+  for (const action of actions) await checkAction(db, workspaceId, action, viewerId);
 }
 
 async function ruleIn(db: Database, workspaceId: string, ruleId: string): Promise<Row> {
@@ -188,6 +217,7 @@ const nextRun = (shape: Shape, enabled: boolean) =>
 function runsRoute(app: FastifyInstance, db: Database, guard: object) {
   serve(app, contracts['automations.runs'], guard, async (request, { params }) => {
     const { workspaceId } = currentMembership(request);
+    const viewerId = currentUser(request).id;
     await ruleIn(db, workspaceId, params.ruleId);
     const runs = await db
       .select({
@@ -214,6 +244,8 @@ function runsRoute(app: FastifyInstance, db: Database, guard: object) {
         and(
           eq(issues.id, sql`coalesce(${automationRuns.issueId}, ${auditEvents.entityId})`),
           eq(issues.workspaceId, workspaceId),
+          // An issue on a private board the reader is not on is not named.
+          issueVisibleTo(viewerId, issues.id),
         ),
       )
       .leftJoin(projects, eq(projects.id, issues.projectId))
@@ -300,7 +332,7 @@ export async function automationRoutes(app: FastifyInstance, opts: { db: Databas
   serve(app, contracts['automations.create'], writes, async (request, { body }) => {
     const { workspaceId } = currentMembership(request);
     const actor = auditActor(request);
-    await checkShape(db, workspaceId, body);
+    await checkShape(db, workspaceId, body, currentUser(request).id);
     const hook = body.trigger === 'webhook.received';
     const created = await db.transaction(async (tx) => {
       const [{ n }] = (await tx
@@ -355,7 +387,7 @@ export async function automationRoutes(app: FastifyInstance, opts: { db: Databas
             ? before.schedule
             : null,
     };
-    await checkShape(db, workspaceId, shape);
+    await checkShape(db, workspaceId, shape, currentUser(request).id);
     const enabled = body.enabled ?? existing.enabled;
     const hook = shape.trigger === 'webhook.received';
     // A schedule changed, or turned back on, runs next from now.
@@ -421,7 +453,7 @@ export async function automationRoutes(app: FastifyInstance, opts: { db: Databas
   };
   serve(app, contracts['automations.preview'], previewGuard, async (request, { body }) => {
     const { workspaceId } = currentMembership(request);
-    return previewRule(db, workspaceId, body);
+    return previewRule(db, workspaceId, body, currentUser(request).id);
   });
 
   runsRoute(app, db, guard);

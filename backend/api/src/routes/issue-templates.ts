@@ -132,7 +132,7 @@ export async function issueTemplateRoutes(app: FastifyInstance, opts: { db: Data
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
       const template = await templateIn(request, templateId);
-      const project = await loadProject(db, workspaceId, body.projectId);
+      const project = await loadProject(db, workspaceId, body.projectId, currentUser(request).id);
 
       return withIdempotency(db, request, reply, 201, async () => {
         const issue = await db.transaction(async (tx) => {

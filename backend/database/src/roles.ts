@@ -242,6 +242,11 @@ export const GATEWAY_GRANTS: TableGrants = {
   direct_participants: ['select (conversation_id, user_id, joined_at, left_at)'],
   // That a room is the workspace's, before anyone joins its voice huddle: never its words.
   channels: ['select (id, workspace_id)'],
+  // Who is on a private board, so its events reach only them: never an
+  // issue's words, only which board it is on.
+  projects: ['select (id, workspace_id, private)'],
+  project_members: ['select (project_id, user_id)'],
+  issues: ['select (id, workspace_id, project_id)'],
 };
 
 /**
@@ -322,6 +327,8 @@ export const WORKER_GRANTS: TableGrants = {
   issue_watchers: ['select'],
   // Whoever watches a board hears of each issue arriving on it.
   board_watchers: ['select'],
+  // Only the people on a private board hear of it (board-access.ts).
+  project_members: ['select'],
   // Whoever follows a document hears of its comments.
   document_comments: ['select'],
   document_watchers: ['select'],

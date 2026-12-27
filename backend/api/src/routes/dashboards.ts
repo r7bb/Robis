@@ -2,7 +2,9 @@ import {
   type Database,
   dashboards,
   type Executor,
+  hiddenBoardIds,
   holdLock,
+  projectRowVisibleTo,
   projects,
   recordAudit,
   type Tx,
@@ -69,19 +71,28 @@ type Row = {
   updatedAt: Date;
 };
 
-type Reader = { userId: string; role: Role };
+/**
+ * Who reads a dashboard, and the private boards they are not on: a widget
+ * naming one of those is left out for them, so a shared dashboard does not
+ * show a board they may not see (board-access.ts).
+ */
+type Reader = { userId: string; role: Role; hidden: ReadonlySet<string> };
 
 const present = (row: Row, reader: Reader) => ({
   ...row,
   // A maker whose account is gone is no one's name.
   ownerName: row.ownerId === null ? null : row.ownerName,
-  widgets: readDashboardWidgets(row.widgets),
+  widgets: readDashboardWidgets(row.widgets).filter((widget) =>
+    widgetProjectIds([widget]).every((id) => !reader.hidden.has(id)),
+  ),
   mine: row.ownerId === reader.userId,
   canChange: mayChangeDashboard(reader.role, reader.userId, row),
 });
 
-function readerOf(request: FastifyRequest): Reader {
-  return { userId: currentUser(request).id, role: currentMembership(request).role };
+async function readerOf(db: Executor, request: FastifyRequest): Promise<Reader> {
+  const userId = currentUser(request).id;
+  const { workspaceId, role } = currentMembership(request);
+  return { userId, role, hidden: await hiddenBoardIds(db, workspaceId, userId) };
 }
 
 /** One dashboard of this workspace with its maker's name, whoever may see it. */
@@ -112,14 +123,22 @@ async function visibleDashboard(db: Executor, request: FastifyRequest, dashboard
 async function assertBoardsInWorkspace(
   db: Executor,
   workspaceId: string,
+  viewerId: string,
   widgets: readonly DashboardWidget[],
 ) {
   const ids = widgetProjectIds(widgets);
   if (ids.length === 0) return;
+  // And boards the maker may read: a private board they are not on is not there.
   const [found] = await db
     .select({ n: count() })
     .from(projects)
-    .where(and(eq(projects.workspaceId, workspaceId), inArray(projects.id, ids)));
+    .where(
+      and(
+        eq(projects.workspaceId, workspaceId),
+        inArray(projects.id, ids),
+        projectRowVisibleTo(viewerId),
+      ),
+    );
   if ((found?.n ?? 0) !== ids.length) {
     throw ApiError.badRequest('That board is not one of this workspace’s', 'bad_widget');
   }
@@ -145,7 +164,7 @@ const changesOf = (body: Change) => ({
  */
 async function changeDashboard(tx: Tx, request: FastifyRequest, dashboardId: string, body: Change) {
   const { workspaceId } = currentMembership(request);
-  const reader = readerOf(request);
+  const reader = await readerOf(tx, request);
   const mine = and(eq(dashboards.id, dashboardId), eq(dashboards.workspaceId, workspaceId));
   await tx.select({ id: dashboards.id }).from(dashboards).where(mine).for('update');
   const before = await visibleDashboard(tx, request, dashboardId);
@@ -157,9 +176,18 @@ async function changeDashboard(tx: Tx, request: FastifyRequest, dashboardId: str
       'dashboard_ownerless',
     );
   }
+  // Widgets on boards the reader cannot see were never shown to them, so
+  // they are kept as they were rather than lost with this change.
+  const unseen = readDashboardWidgets(before.widgets).filter((widget) =>
+    widgetProjectIds([widget]).some((id) => reader.hidden.has(id)),
+  );
+  const change =
+    body.widgets !== undefined && unseen.length > 0
+      ? { ...body, widgets: [...body.widgets, ...unseen] }
+      : body;
   const [changed] = await tx
     .update(dashboards)
-    .set(changesOf(body))
+    .set(changesOf(change))
     .where(mine)
     .returning({ name: dashboards.name, shared: dashboards.shared });
   if (!changed) throw ApiError.notFound('Dashboard not found');
@@ -192,7 +220,7 @@ export async function dashboardRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
-      const reader = readerOf(request);
+      const reader = await readerOf(db, request);
       const rows = await db
         .select(columns)
         .from(dashboards)
@@ -214,7 +242,7 @@ export async function dashboardRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { dashboardId } }) => {
       const row = await visibleDashboard(db, request, dashboardId);
-      return { dashboard: present(row, readerOf(request)) };
+      return { dashboard: present(row, await readerOf(db, request)) };
     },
   );
 
@@ -224,8 +252,8 @@ export async function dashboardRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, writeLimit, requireMembership(db, 'issue:read')] },
     async (request, { body }, reply) => {
       const { workspaceId } = currentMembership(request);
-      const reader = readerOf(request);
-      await assertBoardsInWorkspace(db, workspaceId, body.widgets);
+      const reader = await readerOf(db, request);
+      await assertBoardsInWorkspace(db, workspaceId, reader.userId, body.widgets);
       const actor = auditActor(request);
 
       return withIdempotency(db, request, reply, 201, async () => {
@@ -284,9 +312,11 @@ export async function dashboardRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, writeLimit, requireMembership(db, 'issue:read')] },
     async (request, { params: { dashboardId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const reader = readerOf(request);
+      const reader = await readerOf(db, request);
       if (!isUuid(dashboardId)) throw ApiError.notFound('Dashboard not found');
-      if (body.widgets) await assertBoardsInWorkspace(db, workspaceId, body.widgets);
+      if (body.widgets) {
+        await assertBoardsInWorkspace(db, workspaceId, reader.userId, body.widgets);
+      }
 
       const dashboard = await db.transaction((tx) =>
         changeDashboard(tx, request, dashboardId, body),
@@ -301,7 +331,7 @@ export async function dashboardRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, writeLimit, requireMembership(db, 'issue:read')] },
     async (request, { params: { dashboardId } }) => {
       const { workspaceId } = currentMembership(request);
-      const reader = readerOf(request);
+      const reader = await readerOf(db, request);
       const dashboard = await visibleDashboard(db, request, dashboardId);
       if (!mayChangeDashboard(reader.role, reader.userId, dashboard)) throw ApiError.forbidden();
       await db.transaction(async (tx) => {

@@ -1,9 +1,14 @@
-import { cycles, type Database, issues, projects } from '@robis/database';
+import { cycles, type Database, issues, projectRowVisibleTo, projects } from '@robis/database';
 import { contracts } from '@robis/shared';
 import { and, asc, desc, eq, gte, inArray, lte, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
-import { currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 import { CYCLE_COUNTS, FINISHED } from './cycle-counts.ts';
 
 /** How many of a cycle's unfinished issues an answer names. */
@@ -41,6 +46,8 @@ export async function currentCycleRoutes(app: FastifyInstance, opts: { db: Datab
           and(
             eq(cycles.workspaceId, workspaceId),
             eq(projects.archived, false),
+            // Not a private board the asker is not on (board-access.ts).
+            projectRowVisibleTo(currentUser(request).id),
             lte(cycles.startsOn, today),
             gte(cycles.endsOn, today),
           ),

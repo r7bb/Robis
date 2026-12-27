@@ -3,8 +3,10 @@ import {
   boardStates,
   comments,
   type Database,
+  documents,
   enqueue,
   issues,
+  mayReadBoard,
   projects,
   WORKSPACE_WEBHOOK_JOB,
   type WorkspaceWebhookJob,
@@ -114,9 +116,37 @@ async function skipReason(db: Database, delivery: Delivery, webhook: Webhook) {
         )
     : [];
   const needs = WEBHOOK_EVENTS[delivery.eventType as WebhookEvent];
-  return maker && needs && can(maker.role, needs)
-    ? null
-    : 'Whoever made the webhook can no longer read this';
+  const refusal = 'Whoever made the webhook can no longer read this';
+  if (!maker || !needs || !can(maker.role, needs) || !webhook.createdBy) return refusal;
+  // A private board's events leave Robis only while the webhook's maker is
+  // on it (board-access.ts), as its chat feeds do: an admin's endpoint is
+  // not a way round being on the board.
+  const board = await boardOfDelivery(db, delivery);
+  if (board && !(await mayReadBoard(db, delivery.workspaceId, board, webhook.createdBy))) {
+    return refusal;
+  }
+  return null;
+}
+
+/** The board a delivery is about, when it is about one that is still there. */
+async function boardOfDelivery(db: Database, delivery: Delivery): Promise<string | null> {
+  if (delivery.entityType === 'project') return delivery.entityId;
+  if (delivery.entityType === 'document') {
+    const [doc] = await db
+      .select({ projectId: documents.projectId })
+      .from(documents)
+      .where(
+        and(eq(documents.id, delivery.entityId), eq(documents.workspaceId, delivery.workspaceId)),
+      );
+    return doc?.projectId ?? null;
+  }
+  const issueId = await issueIdOf(db, delivery);
+  if (!issueId) return null;
+  const [issue] = await db
+    .select({ projectId: issues.projectId })
+    .from(issues)
+    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, delivery.workspaceId)));
+  return issue?.projectId ?? null;
 }
 
 /** One attempt: the answer's status, and what went wrong if anything did. */

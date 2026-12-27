@@ -1,8 +1,10 @@
 import {
+  boardVisibleTo,
   closedStatusList,
   type Database,
   type Executor,
   issues,
+  issueVisibleTo,
   publishEvent,
   workspaces,
 } from '@robis/database';
@@ -43,7 +45,13 @@ type Waiting = { id: string; key: string; title: string; dueOn: string; projectI
  * soonest due first. A chain ends at a finished issue: what waits on that
  * no longer waits on this. Links stay in one workspace, so the walk does.
  */
-async function waitingOn(db: Executor, workspaceId: string, issueId: string): Promise<Waiting[]> {
+async function waitingOn(
+  db: Executor,
+  workspaceId: string,
+  issueId: string,
+  /** Who asks: an issue on a private board they are not on is neither shown nor moved. */
+  viewerId: string,
+): Promise<Waiting[]> {
   const rows = await db.execute<{
     id: string;
     key: string;
@@ -69,6 +77,7 @@ async function waitingOn(db: Executor, workspaceId: string, issueId: string): Pr
       join issues i on i.id = c.id
       join projects p on p.id = i.project_id
      where i.workspace_id = ${workspaceId} and i.due_on is not null and i.id <> ${issueId}
+       and ${boardVisibleTo(viewerId, sql`i.project_id`)}
      order by due_on, pkey, i.number
      limit ${WAITING_SHIFT_MAX}
   `);
@@ -97,12 +106,18 @@ export async function waitingDueRoutes(app: FastifyInstance, opts: { db: Databas
     windowMs: 60_000,
   });
 
-  async function issueIn(workspaceId: string, issueId: string) {
+  async function issueIn(workspaceId: string, issueId: string, viewerId: string) {
     if (!isUuid(issueId)) throw ApiError.notFound('Issue not found');
     const [row] = await db
       .select({ id: issues.id })
       .from(issues)
-      .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(issues.id, issueId),
+          eq(issues.workspaceId, workspaceId),
+          issueVisibleTo(viewerId, issues.id),
+        ),
+      );
     if (!row) throw ApiError.notFound('Issue not found');
     return row;
   }
@@ -113,8 +128,9 @@ export async function waitingDueRoutes(app: FastifyInstance, opts: { db: Databas
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { issueId } }) => {
       const { workspaceId } = currentMembership(request);
-      const issue = await issueIn(workspaceId, issueId);
-      return { issues: (await waitingOn(db, workspaceId, issue.id)).map(shown) };
+      const viewerId = currentUser(request).id;
+      const issue = await issueIn(workspaceId, issueId, viewerId);
+      return { issues: (await waitingOn(db, workspaceId, issue.id, viewerId)).map(shown) };
     },
   );
 
@@ -125,7 +141,7 @@ export async function waitingDueRoutes(app: FastifyInstance, opts: { db: Databas
     async (request, { params: { issueId }, body }) => {
       const { workspaceId } = currentMembership(request);
       const user = currentUser(request);
-      const issue = await issueIn(workspaceId, issueId);
+      const issue = await issueIn(workspaceId, issueId, user.id);
       const asked = new Map(body.issues.map((one) => [one.id, one.dueOn]));
       const moved = await db.transaction(async (tx) => {
         // Locked first, in one order, so an edit landing meanwhile is seen
@@ -139,7 +155,7 @@ export async function waitingDueRoutes(app: FastifyInstance, opts: { db: Databas
           .for('update');
         const dueNow = new Map(locked.map((row) => [row.id, row.dueOn]));
         const off = await daysOffOf(tx, workspaceId);
-        const waiting = await waitingOn(tx, workspaceId, issue.id);
+        const waiting = await waitingOn(tx, workspaceId, issue.id, user.id);
         const done: Waiting[] = [];
         for (const one of waiting) {
           const seen = asked.get(one.id);

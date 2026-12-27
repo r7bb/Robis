@@ -1,4 +1,10 @@
-import { type Database, recordAudit, recurringIssues, users } from '@robis/database';
+import {
+  boardVisibleTo,
+  type Database,
+  recordAudit,
+  recurringIssues,
+  users,
+} from '@robis/database';
 import {
   can,
   contracts,
@@ -127,7 +133,14 @@ export async function repeatRoutes(app: FastifyInstance, opts: { db: Database })
     const [row] = await db
       .select()
       .from(recurringIssues)
-      .where(and(eq(recurringIssues.id, repeatId), eq(recurringIssues.workspaceId, workspaceId)));
+      .where(
+        and(
+          eq(recurringIssues.id, repeatId),
+          eq(recurringIssues.workspaceId, workspaceId),
+          // One on a private board they are not on is not there, for an admin too.
+          boardVisibleTo(currentUser(request).id, recurringIssues.projectId),
+        ),
+      );
     if (!row) throw ApiError.notFound('Repeat not found');
     if (row.createdBy !== currentUser(request).id && !can(role, 'project:delete')) {
       throw ApiError.forbidden('Only whoever set it up, or an admin, changes a repeat');
@@ -141,7 +154,7 @@ export async function repeatRoutes(app: FastifyInstance, opts: { db: Database })
     { preHandler: [requireAuth, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       const rows = await db
         .select({ row: recurringIssues, name: users.name })
         .from(recurringIssues)
@@ -158,7 +171,7 @@ export async function repeatRoutes(app: FastifyInstance, opts: { db: Database })
     { preHandler: [requireAuth, requireMembership(db, 'issue:create')] },
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
-      const project = await loadProject(db, workspaceId, projectId);
+      const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
       if (body.assigneeId) await assertAssignable(db, workspaceId, body.assigneeId);
       const [{ n } = { n: 0 }] = await db
         .select({ n: count() })

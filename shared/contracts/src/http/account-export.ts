@@ -110,6 +110,17 @@ const accountCopy = z.object({
   ),
   savedReplies: z.array(z.object({ title: z.string(), body: z.string(), createdAt: timestamp })),
   boardWatches: z.array(z.object({ workspace: z.string(), board: z.string() })),
+  /** Boards you were added to (private boards are read only by theirs), and when. */
+  boardSeats: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        board: z.string(),
+        private: z.boolean(),
+        addedAt: timestamp,
+      }),
+    )
+    .default([]),
   /** Documents you follow, to hear of their comments. */
   documentFollows: z.array(z.object({ workspace: z.string(), document: z.string() })),
   /** Decisions you follow, to hear when they are superseded or reversed. */

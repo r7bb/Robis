@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Private boards** (2026-12-27). A board can be private: only the people
+  added to it see it and its issues. Admins see its name in Settings and can
+  add themselves, which the board’s people see. Boards stay open to the
+  whole workspace unless made private.
 - **The landing and How it works show decisions and course mode**
   (2026-12-27). The landing has a fifth tile, for a team working together
   for a course or a project. How it works has a new section on decisions,

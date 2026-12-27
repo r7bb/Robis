@@ -55,6 +55,7 @@ import { automationRoutes } from './routes/automations.ts';
 import { avatarRoutes } from './routes/avatars.ts';
 import { boardDependencyRoutes } from './routes/board-dependencies.ts';
 import { boardFieldRoutes } from './routes/board-fields.ts';
+import { boardPeopleRoutes } from './routes/board-people.ts';
 import { boardStateRoutes } from './routes/board-states.ts';
 import { boardTemplateRoutes } from './routes/board-templates.ts';
 import { boardWatchRoutes } from './routes/board-watch.ts';
@@ -533,6 +534,7 @@ export function buildApp({
   app.register(favouriteRoutes, { db });
   app.register(dashboardRoutes, { db });
   app.register(boardWatchRoutes, { db });
+  app.register(boardPeopleRoutes, { db });
   app.register(documentCommentRoutes, { db });
   app.register(issueHistoryRoutes, { db });
   app.register(issueDuplicateRoutes, { db });

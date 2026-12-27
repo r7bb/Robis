@@ -1,4 +1,10 @@
-import { channelMutes, channelReads, channels, type Database } from '@robis/database';
+import {
+  boardVisibleTo,
+  channelMutes,
+  channelReads,
+  channels,
+  type Database,
+} from '@robis/database';
 import { CATCH_UP_DAYS_MAX, CLOSED_STATUSES, contracts, UNREAD_SHOWN_MAX } from '@robis/shared';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -70,11 +76,11 @@ function changeOf(row: TouchedRow, me: string, since: Date): Change | null {
 }
 
 /**
- * Issues touched since the moment on an active board, each with its latest
+ * Issues touched since the moment on an active board `me` may read, each with its latest
  * status move from the trail (one probe of the partial index on moves).
  * Waiting in triage is not on a board yet.
  */
-function touchedIssues(db: Database, ids: readonly string[], since: Date) {
+function touchedIssues(db: Database, ids: readonly string[], me: string, since: Date) {
   return db.execute<TouchedRow>(sql`
     SELECT i.id, i.workspace_id AS "workspaceId", p.key || '-' || i.number AS key, i.title,
            i.status, i.created_at AS "createdAt", i.created_by AS "createdBy",
@@ -93,6 +99,7 @@ function touchedIssues(db: Database, ids: readonly string[], since: Date) {
     WHERE i.workspace_id = ANY(${uuidArray(ids)})
       AND i.updated_at > ${since.toISOString()}::timestamptz
       AND i.triage_entered_at IS NULL
+      AND ${boardVisibleTo(me, sql`i.project_id`)}
     ORDER BY i.updated_at DESC
     LIMIT ${ISSUES_LOOKED_AT}`);
 }
@@ -116,6 +123,7 @@ function commentedIssues(db: Database, ids: readonly string[], me: string, since
     WHERE c.workspace_id = ANY(${uuidArray(ids)})
       AND c.created_at > ${since.toISOString()}::timestamptz
       AND c.author_id <> ${me}
+      AND ${boardVisibleTo(me, sql`i.project_id`)}
       AND (i.assignee_id = ${me} OR EXISTS (
         SELECT 1 FROM issue_watchers w WHERE w.user_id = ${me} AND w.issue_id = c.issue_id
       ))
@@ -185,7 +193,7 @@ export async function catchUpRoutes(app: FastifyInstance, opts: { db: Database }
       });
 
       const [touched, commented, rooms] = await Promise.all([
-        touchedIssues(db, ids, since),
+        touchedIssues(db, ids, user.id, since),
         commentedIssues(db, ids, user.id, since),
         waitingRooms(db, ids, user.id),
       ]);

@@ -1,5 +1,6 @@
 import {
   auditEvents,
+  boardVisibleTo,
   decisionFollows,
   decisionOptions,
   decisions,
@@ -62,33 +63,55 @@ export const summaryOf = <T extends { number: number }>(row: T) => ({
   key: decisionKey(row.number),
 });
 
-/** Decisions with their owners' names, where `where` holds (scoped by the caller). */
-export function summaries(db: Executor, where: SQL | undefined) {
+/**
+ * A decision kept on a private board is that board's (`board-access.ts`):
+ * read only by its people. Every read of a decision for someone adds this.
+ */
+export const decisionVisibleTo = (viewerId: string) =>
+  boardVisibleTo(viewerId, decisions.projectId);
+
+/**
+ * Decisions with their owners' names, where `where` holds (scoped by the
+ * caller) and `viewerId` may read them.
+ */
+export function summaries(db: Executor, where: SQL | undefined, viewerId: string) {
   return db
     .select(SUMMARY)
     .from(decisions)
     .leftJoin(owner, eq(owner.id, decisions.ownerId))
-    .where(where);
+    .where(and(where, decisionVisibleTo(viewerId)));
 }
 
-/** This workspace's decision, or a 404 for one elsewhere or nowhere. */
+/** This workspace's decision that `viewerId` may read, or a 404 for any other. */
 export async function decisionIn(
   db: Executor,
   workspaceId: string,
   decisionId: string,
+  viewerId: string,
   { lock = false }: { lock?: boolean } = {},
 ): Promise<DecisionRow & { state: DecisionState }> {
   const query = db
     .select()
     .from(decisions)
-    .where(and(eq(decisions.id, decisionId), eq(decisions.workspaceId, workspaceId)));
+    .where(
+      and(
+        eq(decisions.id, decisionId),
+        eq(decisions.workspaceId, workspaceId),
+        decisionVisibleTo(viewerId),
+      ),
+    );
   const [row] = lock ? await query.for('update') : await query;
   if (!row) throw ApiError.notFound('Decision not found');
   return { ...row, state: stateOf(row) };
 }
 
 /** A linked decision named by key and title, in this workspace. */
-async function linkOf(db: Executor, workspaceId: string, decisionId: string | null) {
+async function linkOf(
+  db: Executor,
+  workspaceId: string,
+  decisionId: string | null,
+  viewerId: string,
+) {
   if (!decisionId) return null;
   const [row] = await db
     .select({
@@ -98,7 +121,13 @@ async function linkOf(db: Executor, workspaceId: string, decisionId: string | nu
       replaceKind: decisions.replaceKind,
     })
     .from(decisions)
-    .where(and(eq(decisions.id, decisionId), eq(decisions.workspaceId, workspaceId)));
+    .where(
+      and(
+        eq(decisions.id, decisionId),
+        eq(decisions.workspaceId, workspaceId),
+        decisionVisibleTo(viewerId),
+      ),
+    );
   return row ? { ...row, key: decisionKey(row.number) } : null;
 }
 
@@ -156,7 +185,7 @@ export async function decisionDetail(
   decisionId: string,
   reader: DecisionActor,
 ) {
-  const row = await decisionIn(db, workspaceId, decisionId);
+  const row = await decisionIn(db, workspaceId, decisionId, reader.id);
   const [names] = await db
     .select({ ownerName: owner.name, proposedByName: proposer.name, decidedByName: decider.name })
     .from(decisions)
@@ -182,8 +211,8 @@ export async function decisionDetail(
       sourcesFor(db, workspaceId, row.id, reader),
       historyOf(db, workspaceId, row.id),
       verifyDecision(db, workspaceId, row.id),
-      linkOf(db, workspaceId, row.replacesId),
-      linkOf(db, workspaceId, row.supersededById),
+      linkOf(db, workspaceId, row.replacesId, reader.id),
+      linkOf(db, workspaceId, row.supersededById, reader.id),
       db
         .select({ userId: decisionFollows.userId })
         .from(decisionFollows)

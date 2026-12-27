@@ -1,6 +1,7 @@
 import {
   type Database,
   issues,
+  projectRowVisibleTo,
   projects,
   timeBlocks,
   workspaceMembers,
@@ -71,6 +72,8 @@ export async function myPlannedTime(
           owner.hasTwoFactor ? undefined : eq(workspaces.requireTwoFactor, false),
           lt(timeBlocks.startsAt, span.to),
           gt(timeBlocks.endsAt, span.from),
+          // Not on a private board they have come off (board-access.ts).
+          projectRowVisibleTo(owner.id),
         ),
       )
       .orderBy(asc(timeBlocks.startsAt))

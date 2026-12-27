@@ -1,5 +1,6 @@
 import {
   type Database,
+  projectRowVisibleTo,
   projects,
   queueStats,
   readInstrument,
@@ -107,9 +108,16 @@ export async function insightRoutes(
         db
           .select({ id: projects.id, key: projects.key, name: projects.name })
           .from(projects)
-          .where(and(eq(projects.workspaceId, workspaceId), eq(projects.archived, false)))
+          .where(
+            and(
+              eq(projects.workspaceId, workspaceId),
+              eq(projects.archived, false),
+              // A private board the viewer is not on has no figures here.
+              projectRowVisibleTo(currentUser(request).id),
+            ),
+          )
           .orderBy(asc(projects.name)),
-        finishedMoves(db, workspaceId, since),
+        finishedMoves(db, workspaceId, currentUser(request).id, since),
       ]);
       const spans = spansByProject(rows, request.log);
       const flows = active.map((project) => ({

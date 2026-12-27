@@ -15,7 +15,13 @@ import type { FastifyInstance, FastifyRequest, preHandlerHookHandler } from 'fas
 import type { RateLimits } from '../app.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { auditActor, currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
+import {
+  auditActor,
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 
 /** Reads by one person within this window are recorded once. */
@@ -125,7 +131,13 @@ export async function auditRoutes(
       );
     }
 
-    const { rows, nextCursor } = await listAuditEvents(db, workspaceId, query);
+    // As the reader may see it: nothing about a private board they are not on.
+    const { rows, nextCursor } = await listAuditEvents(
+      db,
+      workspaceId,
+      query,
+      currentUser(request).id,
+    );
 
     // Reading forwards from a cursor is how the export walks the trail;
     // newest first is a person reading it.

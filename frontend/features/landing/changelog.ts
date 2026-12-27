@@ -45,6 +45,27 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
+    area: 'Product',
+    title: 'Private boards',
+    brief:
+      'A board can be private: only the people added to it see it and its issues. Admins see its name in Settings and can add themselves, which the board’s people see. Boards stay open to the whole workspace unless made private.',
+    summary:
+      'When you make a new board, tick Private and only the people you add will see it, starting with you. An admin can make any open board private from People in the board’s menu: first it lists everyone who has worked on the board, filed, been given, commented on or watched its issues, or watched the board, so they can tick who to keep, and everyone else loses it. Only an admin can open a private board to everyone again. People on the board can add members, guests and agents, and anyone can leave; the last person stays. A private board is left out everywhere for anyone not on it, admins and agents included: the board list, search, the inbox, emails and pushes, the activity feed, the admin trail, Home and Your day, Insights, Workload, calendars and the calendar feed, cycles, releases, initiatives, the feed, profiles and contribution records, dashboards, links between issues and boards, Sapha, Slack and Discord, webhooks, the live updates to open screens, and the workspace export. Admins find private boards by name only in Settings, Private boards, and can add themselves; that is recorded and shown in the board’s People as a recent change. Leaving the workspace takes you off every board. Your account copy lists the boards you were added to.',
+    checked:
+      'Database tests plant a title, a key and a comment on a private board and ask dozens of routes, as an admin, a member, a guest and an agent who are not on it, and none of the words, the board’s name or its ids come back; the board’s own maker, members, guests and agents read it as before. They also check that no notice is made for someone off the board (mentions, watchers, assignments), that live updates reach only the board’s people, that search finds it only for them, that Sapha acting for an outsider sees nothing, that an admin who adds themselves can read it and the board’s people see that they did, that only an admin can make a board private or open it again, that the people who would lose it are listed first, and that leaving the workspace takes you off. Unit tests cover the People section’s choices and words in English and Spanish. Lint, typecheck, knip, the docs link check and the tests that need no database pass. Not opened in a browser: the People dialog, the Private tick and the lock mark were not looked at on a screen.',
+    feature: {
+      name: 'Private boards',
+      where:
+        'New board: the Private tick; a board’s menu: People; Settings: Private boards (admins); a lock beside a private board’s name',
+      layers: [
+        'Screen: the Private tick on New board, the board’s People dialog with the admin’s Private switch and who would lose it, the lock mark in the sidebar and the board’s header, and Settings, Private boards',
+        'API: GET, POST /workspaces/:workspaceId/projects/:projectId/people, DELETE .../people/:userId, GET .../privacy/would-lose, PUT .../privacy, GET /workspaces/:workspaceId/private-boards and POST .../private-boards/:projectId/join; private on POST /projects; one check (board-access.ts) used by every read',
+        'Database: projects.private and project_members',
+      ],
+    },
+  },
+  {
+    date: '2026-12-27',
     area: 'Site',
     title: 'The landing and How it works show decisions and course mode',
     brief:

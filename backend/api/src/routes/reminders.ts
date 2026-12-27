@@ -8,6 +8,7 @@ import {
   notifications,
   PUSH_NOTIFICATION_JOB,
   type PushJob,
+  projectRowVisibleTo,
   projects,
   pushSubscriptions,
   spaceThreads,
@@ -34,8 +35,11 @@ const HOUR_MS = 3_600_000;
 /** How much of a message a reminder quotes. */
 const EXCERPT_LENGTH = 140;
 
-/** What a reminder says about its subject, read now; null when it is not here. */
-async function aboutIssue(db: Database, workspaceId: string, id: string) {
+/**
+ * What a reminder says about its subject, read now; null when it is not
+ * here, or for an issue on a private board the asker is not on.
+ */
+async function aboutIssue(db: Database, workspaceId: string, id: string, viewerId: string) {
   const [row] = await db
     .select({
       title: issues.title,
@@ -43,7 +47,9 @@ async function aboutIssue(db: Database, workspaceId: string, id: string) {
     })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
-    .where(and(eq(issues.id, id), eq(issues.workspaceId, workspaceId)));
+    .where(
+      and(eq(issues.id, id), eq(issues.workspaceId, workspaceId), projectRowVisibleTo(viewerId)),
+    );
   return row ? { issueId: id, issueKey: row.key, issueTitle: row.title } : null;
 }
 
@@ -72,7 +78,12 @@ async function aboutThread(db: Database, workspaceId: string, id: string) {
 
 const ABOUT: Record<
   Subject,
-  (db: Database, workspaceId: string, id: string) => Promise<Record<string, string> | null>
+  (
+    db: Database,
+    workspaceId: string,
+    id: string,
+    viewerId: string,
+  ) => Promise<Record<string, string> | null>
 > = { issue: aboutIssue, message: aboutMessage, thread: aboutThread };
 
 /**
@@ -118,7 +129,7 @@ export async function reminderRoutes(app: FastifyInstance, opts: { db: Database 
       if (!isWithinSnooze(at)) {
         throw ApiError.badRequest('Pick a time ahead, within 90 days', 'bad_time');
       }
-      const payload = await ABOUT[about](db, workspaceId, id);
+      const payload = await ABOUT[about](db, workspaceId, id, user.id);
       if (!payload) throw ApiError.notFound('Nothing to be reminded of here');
       if ((await waitingFor(user.id)) >= REMINDERS_WAITING_MAX) {
         throw ApiError.conflict('That is a lot of reminders. Clear some first.', 'too_many');

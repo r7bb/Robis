@@ -3,6 +3,7 @@ import {
   agentHandoffs,
   type Database,
   issuePullRequests,
+  mayReadIssue,
   pgErrorCode,
   publishEvent,
   recordAudit,
@@ -181,8 +182,8 @@ async function recordMove(
 }
 
 /** The issue a hand-off is on, which is in this workspace while the hand-off is. */
-async function issueOf(db: Database, workspaceId: string, issueId: string) {
-  const issue = await issueWithKey(db, workspaceId, issueId);
+async function issueOf(db: Database, workspaceId: string, issueId: string, viewerId: string) {
+  const issue = await issueWithKey(db, workspaceId, issueId, viewerId);
   if (!issue) throw ApiError.notFound('Issue not found');
   return issue;
 }
@@ -283,7 +284,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
     async (request, { params }) => {
       const { workspaceId } = currentMembership(request);
       if (!isUuid(params.issueId)) throw ApiError.notFound('Issue not found');
-      await issueOf(db, workspaceId, params.issueId);
+      await issueOf(db, workspaceId, params.issueId, currentUser(request).id);
       const [rows, agents] = await Promise.all([
         handoffRows(db, workspaceId, eq(agentHandoffs.issueId, params.issueId)),
         eligibleAgents(db, workspaceId, asker(request)),
@@ -301,7 +302,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       assertPerson(user);
       const { workspaceId } = currentMembership(request);
       if (!isUuid(params.issueId)) throw ApiError.notFound('Issue not found');
-      const issue = await issueOf(db, workspaceId, params.issueId);
+      const issue = await issueOf(db, workspaceId, params.issueId, currentUser(request).id);
       if (issue.triageEnteredAt) {
         throw ApiError.conflict('That issue is waiting in triage: accept it first', 'in_triage');
       }
@@ -309,6 +310,13 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
         throw ApiError.conflict('That issue is done or cancelled: reopen it first', 'issue_closed');
       }
       await chosenAgent(db, request, body.agentId);
+      // An agent not on the issue's private board could not read what it is handed.
+      if (!(await mayReadIssue(db, workspaceId, issue.id, body.agentId))) {
+        throw ApiError.badRequest(
+          'That agent is not on this board: add it to the board first',
+          'agent_not_on_board',
+        );
+      }
 
       const id = await db
         .transaction(async (tx) => {
@@ -354,7 +362,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       if (!isUuid(params.handoffId)) throw notFound();
       const row = await handoffById(db, workspaceId, params.handoffId);
       if (!row) throw notFound();
-      const issue = await issueOf(db, workspaceId, row.issueId);
+      const issue = await issueOf(db, workspaceId, row.issueId, currentUser(request).id);
       await db.transaction(async (tx) => {
         const now = new Date();
         const moved = await move(tx, workspaceId, row.id, OPEN, {
@@ -388,6 +396,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
         db,
         workspaceId,
         rows.map((row) => row.issueId),
+        user.id,
       );
       // Oldest first: the order to work through them in.
       const listed = [...rows].reverse().flatMap((row) => {
@@ -419,7 +428,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       const { workspaceId } = currentMembership(request);
       const row = await ownHandoff(db, request, params.handoffId);
       if (!OPEN.includes(row.status)) throw closed();
-      const issue = await issueOf(db, workspaceId, row.issueId);
+      const issue = await issueOf(db, workspaceId, row.issueId, currentUser(request).id);
       if (row.status === 'queued') {
         const took = await db.transaction(async (tx) => {
           const moved = await move(tx, workspaceId, row.id, ['queued'], {
@@ -450,7 +459,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       const row = await ownHandoff(db, request, params.handoffId);
       if (row.status === 'queued') throw notPickedUp();
       if (row.status !== 'picked_up') throw closed();
-      const issue = await issueOf(db, workspaceId, row.issueId);
+      const issue = await issueOf(db, workspaceId, row.issueId, currentUser(request).id);
       // Through the ledger when the agent sends a key: a retried note is posted once.
       return withIdempotency(db, request, reply, 201, async () => {
         const comment = await db.transaction(async (tx) => {
@@ -493,7 +502,7 @@ export async function handoffRoutes(app: FastifyInstance, opts: { db: Database }
       const row = await ownHandoff(db, request, params.handoffId);
       if (row.status === 'queued') throw notPickedUp();
       if (row.status !== 'picked_up') throw closed();
-      const issue = await issueOf(db, workspaceId, row.issueId);
+      const issue = await issueOf(db, workspaceId, row.issueId, currentUser(request).id);
       // Only ever kept in its one form, without a query or a fragment.
       const pull = body.pullRequestUrl ? githubPullRequest(body.pullRequestUrl) : null;
       return withIdempotency(db, request, reply, 200, async () => {
