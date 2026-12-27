@@ -379,6 +379,9 @@ export const WORKER_GRANTS: TableGrants = {
   time_entries: ['select'],
   // Made for each email, pruned once expired; the API redeems them (C3).
   unsubscribe_tokens: ['select', 'insert', 'delete'],
+  // Addresses mail is stopped to (bounces, complaints), looked up before
+  // each send. Read only: the API records and clears them.
+  mail_suppressions: ['select'],
   // What each person turned off, read before anything is sent (C3).
   notification_settings: ['select'],
   // Who is told when a meeting moves or is called off (C3).

@@ -66,6 +66,8 @@ export const TEST_OPERATOR_DOMAIN = 'operators.robis.test';
 /** Shaped as a P-256 public key, which is all the API checks of it; no private half exists. */
 /** Seals authenticator secrets in the tests (C4); 32 bytes, never a real key. */
 export const TEST_TWO_FACTOR_KEY = Buffer.alloc(32, 9).toString('base64url');
+/** The bearer token the mail provider's webhook sends here (bounces and complaints). */
+export const TEST_MAIL_EVENTS_TOKEN = 'test-mail-events-token-'.padEnd(48, 'x');
 const TEST_PUSH_PUBLIC_KEY = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString(
   'base64url',
 );
@@ -160,6 +162,7 @@ const TABLES = [
   'sign_in_flows',
   'sign_in_links',
   'signups',
+  'mail_suppressions',
   'invite_requests',
   'erasures',
   'erasure_requests',
@@ -554,6 +557,8 @@ async function buildHarness(): Promise<Harness> {
     HEALTH_OPERATORS: `ops@robis.test, @${TEST_OPERATOR_DOMAIN}`,
     // Visitors may try Robis in a sandbox, without a code.
     SANDBOX_ENABLED: '1',
+    // Bounce and complaint reports are taken, with this token.
+    MAIL_EVENTS_TOKEN: TEST_MAIL_EVENTS_TOKEN,
   } as NodeJS.ProcessEnv);
 
   // Generous budgets: the other suites create hundreds of actors from one

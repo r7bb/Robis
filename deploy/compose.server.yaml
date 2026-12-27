@@ -66,6 +66,9 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       MAIL_FROM: ${MAIL_FROM:?}
       SIGNUP_INVITE_CODES: ${SIGNUP_INVITE_CODES:?}
+      # Bounces and complaints from Brevo stop mail to an address: off
+      # unless set (docs/DEPLOY.md, "Bounces and complaints").
+      MAIL_EVENTS_TOKEN: ${MAIL_EVENTS_TOKEN:-}
       HEALTH_OPERATORS: ${HEALTH_OPERATORS:-}
       # Signing in with Google, GitHub or a company's own sign-in: each off
       # unless set (docs/DEPLOY.md, "Signing in with Google, GitHub...").

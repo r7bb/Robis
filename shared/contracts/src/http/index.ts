@@ -63,6 +63,7 @@ import { issueTypeContracts } from './issue-types.ts';
 import { issueContracts } from './issues.ts';
 import { bulkIssueContracts } from './issues-bulk.ts';
 import { labelContracts } from './labels.ts';
+import { mailStopContracts } from './mail-stop.ts';
 import { meetingContracts } from './meetings.ts';
 import { memberContracts } from './members.ts';
 import { milestoneContracts } from './milestones.ts';
@@ -430,6 +431,7 @@ export const contracts = {
   ...accountContracts,
   ...accountExportContracts,
   ...emailChangeContracts,
+  ...mailStopContracts,
   ...exportContracts,
   ...importContracts,
   ...webhookContracts,

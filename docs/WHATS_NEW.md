@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Mail stops going to an address that bounces or marks it as spam**
+  (2026-12-27). When the server’s operator turns it on, Robis listens to
+  Brevo, its mail provider: an address whose mail bounces for good or is
+  marked as spam is no longer mailed, and its owner can turn mail back on
+  from Account.
 - **The landing opens on the black Robis screen again, and scrolls into the
   task screen** (2026-12-27). The landing opens on the dark screen with the
   Robis name and its loose coloured tiles again. Scrolling gathers the tiles

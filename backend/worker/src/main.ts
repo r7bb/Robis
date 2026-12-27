@@ -4,6 +4,8 @@ import {
   AUTO_CYCLES_JOB,
   AUTOMATION_JOB,
   AUTOMATION_SCHEDULE_JOB,
+  auditKeyringFromEnv,
+  configureAuditKeys,
   createDatabase,
   type EnqueueOptions,
   enqueue,
@@ -76,6 +78,11 @@ const {
   webOrigin,
   metricsHost,
 } = loadConfig(process.env, { webOrigin: true });
+// The audit keys, which also key the fingerprints of addresses mail is
+// stopped to: read now, so a worker without them refuses to start rather
+// than fail each mail it sends (production needs AUDIT_HMAC_KEYS here, as
+// on the API).
+configureAuditKeys(auditKeyringFromEnv(process.env));
 // Spans to a collector when OTEL_EXPORTER_OTLP_ENDPOINT names one (A5).
 const tracing = startTracingFromEnv('worker');
 setLogService('worker');

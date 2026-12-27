@@ -3834,6 +3834,15 @@ export const en = {
   'account.verified': 'This address is verified.',
   'account.notVerified': 'Not verified yet.',
   'account.linkSent': 'Link sent. Check your email.',
+  // When Robis stopped mailing your confirmed address (a bounce or a spam complaint).
+  'mailStop.title': 'Mail to this address is stopped',
+  'mailStop.bounced':
+    'Since {date}, mail to this address could not be delivered, so Robis stopped sending to it. If your mailbox works again, turn mail back on.',
+  'mailStop.spam':
+    'On {date}, mail from Robis to this address was marked as spam, so Robis stopped sending to it. If that was a mistake, turn mail back on.',
+  'mailStop.resume': 'Send mail again',
+  'mailStop.resuming': 'Turning mail back on…',
+  'mailStop.resumed': 'Mail to this address is on again.',
   'account.sending': 'Sending…',
   'account.sendLink': 'Send a verification link',
   'account.currentPassword': 'Current password',
@@ -4049,6 +4058,7 @@ export const en = {
   'signIns.sessionOutNamed': 'Signed out one session: {browser}',
   'signIns.sessionOut': 'Signed out one session',
   'signIns.exported': 'A copy of your account downloaded',
+  'signIns.mailResumed': 'Mail turned back on after it was stopped',
   'signIns.pictureToPhoto': 'Profile picture changed to a photo',
   'signIns.pictureToGenerated': 'Profile picture changed to a generated one',
   'signIns.pictureChanged': 'Profile picture changed',

@@ -105,6 +105,7 @@ const LABELS: Record<string, Label> = {
   },
   'auth.account_exported': { text: (_, { t }) => t('signIns.exported') },
   'auth.course_answered': { text: courseAnswered },
+  'auth.mail_resumed': { text: (_, { t }) => t('signIns.mailResumed') },
   'auth.picture_changed': {
     text: (payload, { t }) =>
       payload.to === 'photo'

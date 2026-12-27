@@ -45,6 +45,26 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
+    area: 'Product',
+    title: 'Mail stops going to an address that bounces or marks it as spam',
+    brief:
+      'When the server’s operator turns it on, Robis listens to Brevo, its mail provider: an address whose mail bounces for good or is marked as spam is no longer mailed, and its owner can turn mail back on from Account.',
+    summary:
+      'Robis used to keep mailing an address however often the mail bounced. Now, with a token set on the server and Brevo’s webhook pointed at Robis, a hard bounce, an address that does not exist, a block or a spam complaint stops mail to that address. Robis keeps a keyed fingerprint of the address, never the address, with the reason and when it was reported. The worker skips that address and treats the mail as done. If it is your own confirmed address, Account shows what happened and when, with a Send mail again button; opening a reset, confirmation or change of address link mailed to it turns mail back on too. Soft bounces, such as a full mailbox, stop nothing. Deleting your account removes the fingerprint, and your account copy says whether mail to your address is stopped. Off unless the operator sets it up.',
+    checked:
+      'Tests that need no database cover which events stop mail, reading one event or a batch (with junk, times that cannot be believed, and more than 500), the bearer token check, and the fingerprint (trimmed and lowercased, keyed, different under another key, found under an older key). Database tests, run in CI, post reports to the address (404 when off, 401 without the right token, the row holds no address, the same report twice changes nothing, other events are ignored), show a job skipping a stopped address and finishing, and cover the Account notice, sending mail again, links that turn mail back on, account deletion and the account copy. Lint, typecheck, knip and the docs link check pass. Not yet tried with Brevo calling it.',
+    feature: {
+      name: 'Bounces and complaints',
+      where: 'Account, under your email address, when mail to it is stopped',
+      layers: [
+        'Screen: the notice under your address in Account, with Send mail again',
+        'API: POST /mail/events for Brevo’s webhook, with a bearer token and no session; GET and DELETE /auth/me/mail-stop',
+        'Database: mail_suppressions, keyed by a fingerprint of the address',
+      ],
+    },
+  },
+  {
+    date: '2026-12-27',
     area: 'Site',
     title: 'The landing opens on the black Robis screen again, and scrolls into the task screen',
     brief:

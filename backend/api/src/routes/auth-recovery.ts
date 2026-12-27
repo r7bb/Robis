@@ -11,7 +11,13 @@ import {
   spendAuthToken,
   undoEmailChange,
 } from '@robis/auth';
-import { type Database, queuePasswordResetMail, recordAccountEvent, users } from '@robis/database';
+import {
+  clearMailStop,
+  type Database,
+  queuePasswordResetMail,
+  recordAccountEvent,
+  users,
+} from '@robis/database';
 import { contracts } from '@robis/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -183,6 +189,8 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
           .select({ email: users.email })
           .from(users)
           .where(eq(users.id, userId));
+        // The link arrived, so mail to the address works: any stop on it goes.
+        if (person) await clearMailStop(tx, person.email);
         return person ?? null;
       });
 
@@ -261,6 +269,14 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
         // confirmation is the one that happened.
         .set({ emailVerifiedAt: new Date() })
         .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)));
+      // The link arrived, so mail to the address works: any stop on it goes.
+      // Changing the address revokes these links, so this is still it.
+      const [person] = await db
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+      if (person) await clearMailStop(db, person.email);
 
       return { ok: true as const };
     },

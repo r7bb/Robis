@@ -26,6 +26,7 @@
     "./email-in-text": "./src/email-in/mail-text.ts",
     "./email-in-signature": "./src/email-in/signature.ts",
     "./email-in-payload": "./src/email-in/payload.ts",
+    "./mail-events": "./src/mail-events/events.ts",
     "./handoff-brief": "./src/handoffs/brief.ts",
     "./chat-verify": "./src/chat/verify.ts",
     "./chat-commands": "./src/chat/commands.ts",

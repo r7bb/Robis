@@ -49,6 +49,8 @@ services:
   worker:
     environment:
       <<: *production
+      # The API's key: the worker reads stopped addresses' fingerprints with it.
+      AUDIT_HMAC_KEYS: ${CI_AUDIT_HMAC_KEYS:?set CI_AUDIT_HMAC_KEYS, see the comment at the top}
       # Not '0': mail must cross TLS. The sink offers STARTTLS with the
       # throwaway certificate, whose CA the worker trusts.
       SMTP_REQUIRE_TLS: ''

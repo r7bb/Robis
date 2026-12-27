@@ -4,6 +4,7 @@ import { CHAT_PROVIDERS } from '../chat-bridge.ts';
 import { CHECKIN_ANSWERS } from '../checkins.ts';
 import { COURSE_ANSWERS } from '../consent.ts';
 import { dashboardWidgetSchema } from '../dashboards.ts';
+import { MAIL_STOP_REASONS } from '../mail-stops.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
@@ -29,6 +30,11 @@ const accountCopy = z.object({
     pendingEmail: z.string().nullable(),
     /** The address before the last change, kept so a "not me" link can put it back. */
     previousEmail: z.string().nullable(),
+    /**
+     * Whether Robis stopped mailing the address because the provider said
+     * mail to it bounced for good or was marked as spam, and since when.
+     */
+    mailStopped: z.object({ reason: z.enum(MAIL_STOP_REASONS), since: timestamp }).nullable(),
     name: z.string(),
     username: z.string(),
     createdAt: timestamp,

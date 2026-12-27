@@ -122,6 +122,8 @@ import { issueTypeRoutes } from './routes/issue-types.ts';
 import { issueRoutes } from './routes/issues.ts';
 import { bulkIssueRoutes } from './routes/issues-bulk.ts';
 import { labelRoutes } from './routes/labels.ts';
+import { mailEventRoutes } from './routes/mail-events.ts';
+import { mailStopRoutes } from './routes/mail-stop.ts';
 import { meetingRoutes } from './routes/meetings.ts';
 import { memberRoutes } from './routes/members.ts';
 import { messageBroadcastRoutes } from './routes/message-broadcast.ts';
@@ -622,6 +624,9 @@ export function buildApp({
   app.register(githubRoutes, { db });
   app.register(emailInRoutes, { db });
   app.register(emailHookRoutes, { db, storage });
+  // Bounces and complaints from the mail provider: off unless its token is set.
+  app.register(mailEventRoutes, { db, token: env.MAIL_EVENTS_TOKEN });
+  app.register(mailStopRoutes, { db });
   app.register(handoffRoutes, { db });
   app.register(chatBridgeRoutes, { db });
   app.register(chatInboundRoutes, { db, webOrigin: env.WEB_ORIGIN });

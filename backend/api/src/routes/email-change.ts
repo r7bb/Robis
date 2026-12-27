@@ -9,6 +9,7 @@ import {
   spendAuthToken,
 } from '@robis/auth';
 import {
+  clearMailStop,
   type Database,
   pgErrorCode,
   queueEmailChangeMail,
@@ -173,6 +174,8 @@ export async function emailChangeRoutes(
             .where(eq(users.id, spent.userId));
           // A reset or confirmation link left in the old mailbox stops working.
           await revokeAddressLinks(tx, spent.userId);
+          // The link arrived at the new address, so mail there works.
+          await clearMailStop(tx, row.pendingEmail);
           await recordAccountEvent(tx, spent.userId, 'auth.email_changed', {
             requestId: request.id,
           });

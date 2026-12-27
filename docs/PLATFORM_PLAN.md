@@ -514,7 +514,8 @@ and one test goes through the real driver to it. Production refuses to start,
 API and worker alike, with no mail driver configured.
 
 Left open: tried against a local server, never a real provider; plain text
-only; no bounce or complaint handling; a dead-lettered email is visible in
+only; no bounce or complaint handling (since 2026-12-27, Brevo's reports
+stop mail to an address: docs/DEPLOY.md); a dead-lettered email is visible in
 the jobs table but nobody is told.
 
 ## Container images (A3 in the build plan)

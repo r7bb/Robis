@@ -191,6 +191,9 @@ services:
     environment:
       <<: *app-env
       DATABASE_URL: postgres://robis_worker:robis-stack-worker-role@postgres:5432/robis
+      # The API's key: it also keys the fingerprints of addresses mail is
+      # stopped to, which the worker looks up before each send.
+      AUDIT_HMAC_KEYS: stack:cm9iaXMtc3RhY2stYXVkaXQta2V5LW5vdC1hLXNlY3JldA==
       SMTP_HOST: mail
       SMTP_PORT: '1025'
       # The sink speaks plain SMTP on the stack's private network. Refused

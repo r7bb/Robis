@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-641 routes.
+643 routes.
 
 ## activity
 
@@ -423,6 +423,20 @@ Choose the language Robis speaks to you, on every device you sign in on, or foll
 - Body: `locale` (required)
 - Answers: 200
 - Name: `auth.setLocale`
+
+### `DELETE /auth/me/mail-stop`
+
+Send mail to your confirmed address again, after Robis stopped because of a bounce or a spam complaint.
+
+- Answers: 200
+- Name: `auth.resumeMail`
+
+### `GET /auth/me/mail-stop`
+
+Whether Robis stopped mailing your confirmed address after a bounce or a spam complaint, and since when.
+
+- Answers: 200
+- Name: `auth.mailStop`
 
 ### `GET /auth/me/sidebar-groups`
 

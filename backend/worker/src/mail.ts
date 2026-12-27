@@ -31,6 +31,7 @@ import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { accountChangeMailHandlers } from './account-change-mail.ts';
 import { emailChangeMailHandlers } from './email-change-mail.ts';
+import { sendingAs, suppressingMailer } from './mail-suppression.ts';
 import { notificationMailHandlers } from './notification-mail.ts';
 import type { Handlers } from './runner.ts';
 import { tokenExpiryMailHandlers } from './token-expiry.ts';
@@ -56,6 +57,12 @@ export const SIGNUP_LINK_MINUTES = 24 * 60;
  * a live credential in the jobs table, which is the thing this avoids.
  */
 export function mailHandlers(deps: { mailer: Mailer; webOrigin: string }): Handlers {
+  // Every mail job, and every message in one, past the stop list: an
+  // address that bounced for good or was marked as spam is not mailed.
+  return sendingAs(everyMailHandler({ ...deps, mailer: suppressingMailer(deps.mailer) }));
+}
+
+function everyMailHandler(deps: { mailer: Mailer; webOrigin: string }): Handlers {
   const { mailer, webOrigin } = deps;
 
   return {

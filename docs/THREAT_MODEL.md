@@ -136,8 +136,11 @@ turned against the server's own network if its address came from a user.
 | A language model | The operator, and only when a provider key is set and an admin turns the feature on for the workspace | Off by default. When on: the triage agent's one-line summary sends an issue's title and description; assistance sends what a person asked it to summarise or draft from (a comment thread, a channel, a meeting's issues, a chat message); Sapha sends the conversation and what its tools found; the weekly update's rewording sends the drafted text and is kept only if it names exactly the same issue keys. Workspace text goes as quoted data, never as instructions, and what comes back is checked by Robis and labelled as not checked by a person; only the triage summary is posted without a person pressing a button, as one plain line in the agent's comment. The background calls share one daily bound per workspace | `backend/worker/src/summary-provider.ts`, `provider-budget.ts`, `assist.ts`, `sapha-agent.ts` |
 
 **Left open.** GitHub's, and Slack's and Discord's commands (below), are
-the only inbound webhooks; any other needs its own signature check and
-replay window before it is enabled.
+the only inbound webhooks that act on a workspace; any other needs its own
+signature check and replay window before it is enabled. The mail
+provider's bounce reports (below) are the one exception: Brevo signs
+nothing, so they are believed by a bearer token, and a replay changes
+nothing.
 
 ## Slack and Discord
 
@@ -166,6 +169,26 @@ webhook's secret are: the server needs Slack's signing secret itself to
 check each command, and a copy of the database would expose them. Sealing
 them with a key kept apart, as authenticator secrets are, is the way to
 close it.
+
+## Mail bounces and complaints
+
+With `MAIL_EVENTS_TOKEN` set, Brevo's transactional webhook posts to
+`POST /mail/events` when mail to an address bounced for good, the address
+is invalid, Brevo blocked it, or it was marked as spam; Robis then stops
+mailing that address.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A forged report stopping someone's mail (a reset link, an invitation) | Not served at all (404) unless the operator sets the token; believed only with `Authorization: Bearer <token>` of 32 characters or more, compared in constant time over hashes of both sides, checked before the body is read; a missing or wrong token gets a bare 401; 120 requests a minute per network. A report can only stop mail, never start it or change anything else, and the address's owner sees a notice on the account page and can turn mail back on; opening a reset, confirmation or change of address link turns it back on too | `backend/api/src/routes/mail-events.ts`, `backend/api/src/mail-events/events.ts`, `backend/api/src/routes/mail-stop.ts` |
+| A stranger turning mail back on for an address that complained | Only for the signed-in person's own address, read from the account, never from the request, and only once confirmed; five times an hour; recorded on the account's trail | `backend/api/src/routes/mail-stop.ts` |
+| A replayed or repeated report | Idempotent: the same report twice leaves the same row; the reason and last time move only forward | `backend/database/src/mail-suppressions.ts` |
+| A copy of the database listing who bounced or complained | No address is stored: only an HMAC-SHA256 of it, trimmed and lowercased, under a key derived from `AUDIT_HMAC_KEYS`, held outside the database; looked up under every key held, so rotating forgets nothing until an old key is retired | same |
+| A flood of reports | The body is capped at 1 MB and 500 events; an unreadable event is skipped and counted, never stored; the body is never logged, and the token header is redacted from logs | `backend/api/src/routes/mail-events.ts`, `backend/telemetry/src/log.ts` |
+| A stopped address learnt from the worker's log | A skipped send logs the kind of mail only, never the address | `backend/worker/src/mail-suppression.ts` |
+
+**Left open.** A token leaked from Brevo or the API's environment lets its
+holder stop mail to any address until each owner turns it back on;
+replacing the token in both places closes it. Soft bounces are ignored.
 
 ## Tokens
 

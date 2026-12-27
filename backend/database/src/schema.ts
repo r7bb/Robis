@@ -19,6 +19,7 @@ import {
   type IssueSnapshot,
   type IssueStatus,
   LABEL_COLOURS,
+  type MAIL_STOP_REASONS,
   MESSAGE_REACTIONS,
   POST_REACTIONS,
   PROJECT_UPDATE_HEALTH,
@@ -4072,6 +4073,37 @@ export const unsubscribeTokens = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('unsubscribe_tokens_expires_idx').on(t.expiresAt)],
+);
+
+/**
+ * Addresses Robis no longer mails: the provider said mail to them could not
+ * be delivered for good, or was marked as spam (`mail-suppressions.ts`).
+ *
+ * About an address, not a workspace or an account, as `users` is: so no
+ * workspace_id, and no user_id either, since a stopped address may belong to
+ * nobody (an invitation) or to whoever holds it next. The address itself is
+ * never stored: only an HMAC-SHA256 of it, trimmed and lowercased, under a
+ * key held outside the database. The worker looks it up before each send;
+ * the address's owner can clear it from the account page; deleting the
+ * account deletes it.
+ */
+export const mailSuppressions = pgTable(
+  'mail_suppressions',
+  {
+    /** Hex HMAC-SHA256 of the normalised address. */
+    addressHash: text('address_hash').primaryKey(),
+    /** The provider's latest event that stopped it. */
+    reason: text('reason').$type<(typeof MAIL_STOP_REASONS)[number]>().notNull(),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check(
+      'mail_suppressions_reason_known',
+      sql`${t.reason} in ('hard_bounce', 'invalid_email', 'blocked', 'spam')`,
+    ),
+    check('mail_suppressions_hash_shape', sql`${t.addressHash} ~ '^[0-9a-f]{64}$'`),
+  ],
 );
 
 /**

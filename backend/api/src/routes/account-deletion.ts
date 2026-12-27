@@ -10,6 +10,7 @@ import {
   chatIdentities,
   checkinRatings,
   checkinResponses,
+  clearMailStop,
   commentReactions,
   courseConsents,
   type Database,
@@ -130,9 +131,19 @@ async function emptyAccount(tx: Tx, userId: string) {
   // A person field naming them is cleared on every board: the person it named is gone.
   await forgetPersonInFields(tx, userId);
   const [account] = await tx
-    .select({ avatarKind: users.avatarKind, avatarRef: users.avatarRef })
+    .select({
+      avatarKind: users.avatarKind,
+      avatarRef: users.avatarRef,
+      email: users.email,
+      pendingEmail: users.pendingEmail,
+      previousEmail: users.previousEmail,
+    })
     .from(users)
     .where(eq(users.id, userId));
+  // A stop on mail to their addresses is a fingerprint of each: it goes.
+  for (const address of [account?.email, account?.pendingEmail, account?.previousEmail]) {
+    if (address) await clearMailStop(tx, address);
+  }
   if (account?.avatarKind === 'photo' && account.avatarRef) {
     await enqueue(tx, STORAGE_PURGE_JOB, { keys: [account.avatarRef] });
   }

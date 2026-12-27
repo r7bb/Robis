@@ -16,6 +16,7 @@ import { InviteRequests } from '../../features/account/invite-requests.tsx';
 import { JumpToSetting } from '../../features/account/jump-to-setting.tsx';
 import { LanguagePicker } from '../../features/account/language-picker.tsx';
 import { LocalTimeSetting } from '../../features/account/local-time.tsx';
+import { MailStopNotice } from '../../features/account/mail-stop-notice.tsx';
 import { NotificationSettings } from '../../features/account/notification-settings.tsx';
 import { PasskeySettings } from '../../features/account/passkeys.tsx';
 import { PushPauseSetting } from '../../features/account/push-pause-setting.tsx';
@@ -238,6 +239,9 @@ function ProfileSection({ user, onSaved }: { user: Me['user']; onSaved: () => vo
           status={<VerificationStatus verified={user.emailVerified} />}
           onChanged={onSaved}
         />
+        {/* Only a confirmed address: one nobody has shown is theirs is not
+            theirs to turn mail back on for. */}
+        {user.emailVerified ? <MailStopNotice /> : null}
       </div>
       <form
         onSubmit={(event: FormEvent) => {

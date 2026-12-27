@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-27",
+    "area": "Product",
+    "title": "Mail stops going to an address that bounces or marks it as spam",
+    "brief": "When the server’s operator turns it on, Robis listens to Brevo, its mail provider: an address whose mail bounces for good or is marked as spam is no longer mailed, and its owner can turn mail back on from Account.",
+    "slug": "mail-stops-going-to-an-address-that-bounces-or-marks-it-as-spam"
+  },
+  {
+    "date": "2026-12-27",
     "area": "Site",
     "title": "The landing opens on the black Robis screen again, and scrolls into the task screen",
     "brief": "The landing opens on the dark screen with the Robis name and its loose coloured tiles again. Scrolling gathers the tiles into the mark, sends the name up into the header and turns the page to day, onto the headline, Try it first and the board of cards. The header’s glass is lighter, so the page shows through it blurred.",
@@ -12,12 +19,5 @@
     "title": "The database keeps each workspace’s rows apart, and background jobs read no document’s words",
     "brief": "Wherever one thing in a workspace points at another, the database itself now refuses a pointer into another workspace, and the background worker reads what a document is (its title, board and dates) but never what it says.",
     "slug": "the-database-keeps-each-workspaces-rows-apart-and-background-jobs-read-no-documents-words"
-  },
-  {
-    "date": "2026-12-27",
-    "area": "Product",
-    "title": "Private boards",
-    "brief": "A board can be private: only the people added to it see it and its issues. Admins see its name in Settings and can add themselves, which the board’s people see. Boards stay open to the whole workspace unless made private.",
-    "slug": "private-boards"
   }
 ]

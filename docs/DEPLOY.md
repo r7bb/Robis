@@ -179,6 +179,9 @@ run those in a window with writers stopped.
 - `AUDIT_HMAC_KEYS` on the API and worker, kept outside the database.
 - A mail driver (`SMTP_*`, `MAIL_FROM`): the API and worker refuse to start
   in production without one.
+- Optionally `MAIL_EVENTS_TOKEN` on the API, so bounces and complaints
+  reported by Brevo stop mail to an address: see
+  [Bounces and complaints](#bounces-and-complaints).
 - Object storage (`STORAGE_DRIVER=s3` and its `S3_*` settings), or local
   disk at an absolute `MEDIA_DIR`.
 - `NODE_ENV=production` on every service; nothing guesses it.
@@ -282,6 +285,60 @@ run those in a window with writers stopped.
 The full list, and what each refuses without, is in
 [GETTING_STARTED.md](GETTING_STARTED.md) and
 [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Bounces and complaints
+
+Off unless you turn it on. When it is on, Brevo (the SMTP relay production
+uses) tells Robis when mail to an address bounced for good, the address
+does not exist, Brevo blocked it, or the person marked it as spam. Robis
+then stops mailing that address: the worker skips it and logs the kind of
+mail, never the address. The address is kept only as a keyed fingerprint
+(an HMAC under a key made from `AUDIT_HMAC_KEYS`), with the reason and when
+it was first and last reported. Its owner sees a notice on the account page
+with a button to send mail again; opening a reset, confirmation or change
+of address link mailed to it turns mail back on too, and deleting the
+account removes the fingerprint. Soft bounces (a full mailbox, a server
+down for a while) stop nothing.
+
+1. Make a token and keep it in your secret store:
+
+   ```sh
+   openssl rand -hex 32
+   ```
+
+2. Set it as `MAIL_EVENTS_TOKEN` on the API (in `deploy/.env.server` or
+   `deploy/.env.tunnel`, which `compose.server.yaml` passes through) and
+   restart the API. Shorter than 32 characters, or with spaces, stops the
+   API at start-up. Without it `POST /api/mail/events` answers 404.
+3. In Brevo, create a transactional webhook to
+   `https://<your host>/api/mail/events` (the edge passes `/api/*` to the
+   API with the prefix taken off) for the events `hardBounce`, `invalid`,
+   `blocked` and `spam`, with bearer authentication set to the token. Brevo
+   sets bearer authentication through its API, with an API key from
+   Brevo's settings (kept out of Robis; delete it after if you made one for
+   this):
+
+   ```sh
+   curl -sS https://api.brevo.com/v3/webhooks \
+     -H "api-key: $BREVO_API_KEY" -H 'content-type: application/json' \
+     -d '{"type": "transactional", "description": "Robis bounces and complaints",
+          "url": "https://<your host>/api/mail/events",
+          "events": ["hardBounce", "invalid", "blocked", "spam"],
+          "auth": {"type": "bearer", "token": "<MAIL_EVENTS_TOKEN>"}}'
+   ```
+
+   In the webhook's payloads these arrive as `hard_bounce`,
+   `invalid_email`, `blocked` and `spam`. Other events are taken and
+   ignored, so subscribing to more only costs requests. Batched webhooks
+   (`"batched": true`) work too, up to 500 events a request.
+4. If an access gate (Cloudflare Access, a firewall) sits in front of the
+   host, let `POST /api/mail/events` through: the token is its lock.
+
+A wrong or missing token gets a bare 401, and each network may call 120
+times a minute. Not tried with Brevo calling it yet: the tests post events
+shaped like Brevo's documented ones. A forged report could only stop mail
+to an address, which its owner can turn back on; see
+[THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Signing in with Google, GitHub or your company's own sign-in
 

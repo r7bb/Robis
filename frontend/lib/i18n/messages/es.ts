@@ -3870,6 +3870,14 @@ export const es: Record<MessageKey, string> = {
   'account.verified': 'Esta dirección está verificada.',
   'account.notVerified': 'Aún sin verificar.',
   'account.linkSent': 'Enlace enviado. Revisa tu correo.',
+  'mailStop.title': 'El correo a esta dirección está detenido',
+  'mailStop.bounced':
+    'Desde el {date}, el correo a esta dirección no se pudo entregar, así que Robis dejó de enviarle mensajes. Si tu buzón vuelve a funcionar, activa el correo de nuevo.',
+  'mailStop.spam':
+    'El {date}, un correo de Robis a esta dirección se marcó como spam, así que Robis dejó de enviarle mensajes. Si fue un error, activa el correo de nuevo.',
+  'mailStop.resume': 'Enviar correo de nuevo',
+  'mailStop.resuming': 'Activando el correo…',
+  'mailStop.resumed': 'El correo a esta dirección vuelve a estar activo.',
   'account.sending': 'Enviando…',
   'account.sendLink': 'Enviar un enlace de verificación',
   'account.currentPassword': 'Contraseña actual',
@@ -4086,6 +4094,7 @@ export const es: Record<MessageKey, string> = {
   'signIns.sessionOutNamed': 'Se cerró una sesión: {browser}',
   'signIns.sessionOut': 'Se cerró una sesión',
   'signIns.exported': 'Se descargó una copia de tu cuenta',
+  'signIns.mailResumed': 'Volviste a activar el correo después de que se detuviera',
   'signIns.pictureToPhoto': 'Imagen de perfil cambiada por una foto',
   'signIns.pictureToGenerated': 'Imagen de perfil cambiada por una generada',
   'signIns.pictureChanged': 'Imagen de perfil cambiada',

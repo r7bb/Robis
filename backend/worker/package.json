@@ -14,6 +14,7 @@
     "./notify-board-issue": "./src/notify-board-issue.ts",
     "./heartbeat": "./src/heartbeat.ts",
     "./mail": "./src/mail.ts",
+    "./mail-suppression": "./src/mail-suppression.ts",
     "./notification-mail": "./src/notification-mail.ts",
     "./metrics": "./src/metrics.ts",
     "./checkin-rounds": "./src/checkin-rounds.ts",

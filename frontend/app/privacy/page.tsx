@@ -19,7 +19,10 @@ export default function PrivacyPage() {
         here only as a hash, so that a sign-in from a browser you have not used before can be
         emailed to you. A browser not seen for 400 days is forgotten. A passkey you add is kept as
         its public key, the name you give it, and when it was added and last used; its private key
-        stays on your device.
+        stays on your device. If the mail provider reports that mail to an address bounced for good
+        or was marked as spam, Robis keeps a keyed fingerprint of that address (never the address
+        itself), the reason and when it was reported, and stops sending mail to it; you can turn
+        mail back on in Account, and deleting your account removes the fingerprint.
       </p>
       <h2>Signing in with Google, GitHub or your company</h2>
       <p>

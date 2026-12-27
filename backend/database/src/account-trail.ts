@@ -62,6 +62,8 @@ export const ACCOUNT_EVENT_TYPES = [
   'auth.sign_in_unlinked',
   // An answer to course mode in a workspace (D5): yes or no, to which words.
   'auth.course_answered',
+  // Mail asked for again, after a bounce or spam complaint had stopped it.
+  'auth.mail_resumed',
 ] as const;
 
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];

@@ -53,6 +53,8 @@ const OUTSIDE: readonly string[] = [
   'POST /hooks/automations/:ruleId/:token',
   // A board's email hook: a mail the admin's Cloudflare Worker posts, believed by its signature.
   'POST /hooks/email/:token',
+  // The mail provider's bounce and complaint reports: Brevo's own shape, believed by a bearer token.
+  'POST /mail/events',
 ];
 
 describe('route contracts', () => {

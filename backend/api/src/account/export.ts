@@ -18,6 +18,7 @@ import {
   favourites,
   issues,
   loadDocument,
+  mailStopOf,
   messages,
   notificationSettings,
   passkeys,
@@ -91,8 +92,12 @@ async function accountOf(db: Executor, userId: string) {
     .limit(1);
   if (!row) return null;
   const { statusEmoji, statusText, statusUntil, quietFrom, quietUntil, quietZone, ...rest } = row;
+  // Whether Robis stopped mailing the address (a bounce or a spam
+  // complaint): said in words, never the fingerprint it is kept by.
+  const stop = await mailStopOf(db, row.email);
   return {
     ...rest,
+    mailStopped: stop ? { reason: stop.reason, since: stop.firstSeenAt } : null,
     status:
       statusEmoji || statusText
         ? { emoji: statusEmoji, text: statusText, until: statusUntil }

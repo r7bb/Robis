@@ -367,8 +367,10 @@ the fallback where the model is absent.
 
 SMTP is in, and account mail goes through the job queue. A mail job that
 dead-letters raises the RobisDeadLetters alert, with its runbook entry, and
-shows on Insights. What is left: try a real provider, and handle bounces
-before sending anything people did not ask for.
+shows on Insights. Production relays through Brevo, and since 2026-12-27
+its bounce and complaint reports stop mail to an address when
+`MAIL_EVENTS_TOKEN` is set. What is left: another provider's reports, and
+soft bounces that never end.
 
 ### 4. Decide what a verified address gates
 
@@ -433,7 +435,7 @@ run on the development machine.
 | Gap | Why |
 | --- | --- |
 | Attachments beyond images, PDFs and text | Images, PDFs and text files (.txt, .log, .csv, .md) are accepted (a PDF is rewritten without its metadata, scripts or embedded files, pictures inside it kept as they are; a text file is kept as it came once shown to be UTF-8 text); other files, such as office documents and archives, are not, because they cannot be read and cleaned the same way |
-| Mail deliverability | Sent over SMTP and tested against a local SMTP server only; plain text by choice. Notification mail carries an unsubscribe link and a `List-Unsubscribe` header, but no provider has been tried and bounces are not handled |
+| Mail deliverability | Sent over SMTP; plain text by choice. Notification mail carries an unsubscribe link and a `List-Unsubscribe` header. With `MAIL_EVENTS_TOKEN` set and Brevo's webhook pointed at `/api/mail/events`, a hard bounce, an invalid address, a block or a spam complaint stops mail to that address until its owner turns it back on (docs/DEPLOY.md). Only Brevo is tried, as the SMTP relay and for these reports; no other provider's reports are read. Soft bounces are ignored, so a mailbox that keeps filling up is still mailed. The webhook itself has been tested with requests shaped like Brevo's documented events, not yet with Brevo calling it |
 | Object storage | The S3 driver is tested in CI against S3Mock, not against a cloud provider |
 | Deployment | Live at robis.me, run from one computer through a Cloudflare tunnel (`docs/DEPLOY.md`), so it is up only while that computer is. No hosted server yet |
 | Project planner accuracy | Measured only on small sets by the author of its training lists, partly read while it was built; not shown to beat keyword matching on features; real input not measured; see `robis-ml/README.md` |

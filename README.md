@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Mail stops going to an address that bounces or marks it as spam.** When
+  the server’s operator turns it on, Robis listens to Brevo, its mail
+  provider: an address whose mail bounces for good or is marked as spam is
+  no longer mailed, and its owner can turn mail back on from Account.
 - **The landing opens on the black Robis screen again, and scrolls into the
   task screen.** The landing opens on the dark screen with the Robis name
   and its loose coloured tiles again. Scrolling gathers the tiles into the
@@ -175,10 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   another, the database itself now refuses a pointer into another workspace,
   and the background worker reads what a document is (its title, board and
   dates) but never what it says.
-- **Private boards.** A board can be private: only the people added to it
-  see it and its issues. Admins see its name in Settings and can add
-  themselves, which the board’s people see. Boards stay open to the whole
-  workspace unless made private.
 
 <!-- latest:end -->
 

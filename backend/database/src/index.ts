@@ -30,6 +30,7 @@ export * from './files.ts';
 export * from './instruments.ts';
 export * from './issue-state.ts';
 export * from './mail-jobs.ts';
+export * from './mail-suppressions.ts';
 export * from './notification-email.ts';
 export * from './notify.ts';
 export * from './pagination.ts';

@@ -134,6 +134,13 @@ const envSchema = z.object({
   S3_ACCESS_KEY_ID: z.string().default(''),
   S3_SECRET_ACCESS_KEY: z.string().default(''),
   S3_REGION: z.string().default('us-east-1'),
+  /**
+   * The bearer token the mail provider's webhook (Brevo's) sends to
+   * `POST /mail/events`, reporting bounces and complaints. Empty, the
+   * default: the address is not served and no report is taken. Set, at
+   * least 32 characters (`openssl rand -hex 32`). See docs/DEPLOY.md.
+   */
+  MAIL_EVENTS_TOKEN: z.string().trim().max(512).default(''),
   /** Short: this sits between a keystroke and a hint. */
   ML_TIMEOUT_MS: z.coerce.number().int().min(50).max(5000).default(600),
   /**
@@ -180,6 +187,13 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (env.NODE_ENV === 'production' && env.TWO_FACTOR_KEY === STACK_TWO_FACTOR_KEY) {
     throw new Error(
       'TWO_FACTOR_KEY is the local stack key; make a real one with bun run two-factor:key.',
+    );
+  }
+
+  // A short token is guessable; one with spaces cannot be sent as one.
+  if (env.MAIL_EVENTS_TOKEN && !/^\S{32,}$/.test(env.MAIL_EVENTS_TOKEN)) {
+    throw new Error(
+      'MAIL_EVENTS_TOKEN must be at least 32 characters with no spaces; make one with openssl rand -hex 32.',
     );
   }
 
