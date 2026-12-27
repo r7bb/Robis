@@ -40,7 +40,7 @@ scripts only from this origin and only with the nonce, `strict-dynamic`, no
 `unsafe-inline` or `unsafe-eval` for scripts, no framing, forms only to this
 origin. Scripts may compile WebAssembly (`'wasm-unsafe-eval'`), which the
 camera's face tracker needs; it does not allow `eval` or its kin, and
-connections stay limited to this origin. The WebGL landing page runs under it; the browser smoke test loads
+connections stay limited to this origin. The landing page runs under it; the browser smoke test loads
 it and fails on any violation. Anything the web app serves without a policy
 of its own (static files, a 404 for a file name) gets one from the edge
 proxy that allows nothing, except the service worker, whose own policy

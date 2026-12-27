@@ -23,8 +23,17 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # The whole job takes 20 to 35 minutes as runners vary; a hang fails here
-    # instead of at the six hour default, with room for the Test step's own 40.
+    # The test files are split across two runners, each with its own Postgres
+    # and S3: one suite on one runner grew past 40 minutes. The first shard
+    # also runs the static checks, the second the load test and the web
+    # build, so the two finish close together. Both always run to the end.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: test (${{ matrix.shard }} of 2)
+    # A hang fails here instead of at the six hour default, with room for the
+    # Test step's own limit.
     timeout-minutes: 60
 
     # A service container rather than the npm-packaged Postgres used locally:
@@ -83,19 +92,23 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - name: Lint and format check
+        if: matrix.shard == 1
         run: bun run lint
 
       # Every relative link in every Markdown file must resolve, and every
       # path the app inventory names must exist.
       - name: Documentation links
+        if: matrix.shard == 1
         run: bun run docs:links
 
       # The same check against a fixture with a known broken link must fail,
       # so the step above is shown to catch breakage, not assumed to.
       - name: Documentation link check catches a broken link
+        if: matrix.shard == 1
         run: "! bun run scripts/docs/links.ts --root tests/fixtures/doc-links"
 
       - name: Typecheck
+        if: matrix.shard == 1
         run: bun run typecheck
 
       # The alert rules and their tests (A5), with Prometheus's own tool, at a
@@ -103,6 +116,7 @@ jobs:
       # the build. tests/alert-rules.test.ts checks every rule has a test and
       # a runbook entry.
       - name: Alert rules
+        if: matrix.shard == 1
         run: |
           docker run --rm -v "$PWD/deploy/prometheus:/rules:ro" -w /rules \
             --entrypoint promtool \
@@ -115,11 +129,13 @@ jobs:
 
       # No unused files, exports or dependencies (stage 4, item 35).
       - name: Unused code
+        if: matrix.shard == 1
         run: bun run knip
 
       # And against a fixture with a known unused export it must fail, so the
       # step above is shown to catch one.
       - name: Unused code check catches an unused export
+        if: matrix.shard == 1
         run: "! bun run knip --directory tests/fixtures/knip"
 
       # The image has no health command of its own, so wait for it to answer
@@ -133,11 +149,11 @@ jobs:
           echo "S3Mock did not start" && exit 1
 
       - name: Test
-        # Runs take 15 to 27 minutes as runners vary, so 40 leaves room; a hang
-        # (one ran past 50) still fails this step and keeps its log, where a
-        # cancelled job keeps none.
+        # Half the files each; a whole run took 15 to 40 minutes as runners
+        # vary, so 40 leaves room. A hang still fails this step and keeps its
+        # log, where a cancelled job keeps none.
         timeout-minutes: 40
-        run: bun test
+        run: bun test --shard=${{ matrix.shard }}/2
         env:
           S3_ENDPOINT: http://localhost:9090
           S3_BUCKET: robis-test
@@ -149,6 +165,7 @@ jobs:
       # the median by more than twice the three runs' spread (at least half
       # again), since runners are noisy. Main records instead of judging.
       - name: Restore the load baseline
+        if: matrix.shard == 2
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .load-history.json
@@ -156,11 +173,13 @@ jobs:
           restore-keys: load-history-
 
       - name: Load test
+        if: matrix.shard == 2
         env:
           DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
         run: bun run scripts/bench/loadtest.ts --duration 10 --warmup 3 --json=.load-result.json
 
       - name: Load test against the baseline
+        if: matrix.shard == 2
         run: |
           if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
             bun scripts/bench/baseline.ts compare .load-result.json .load-history.json || true
@@ -170,7 +189,7 @@ jobs:
           fi
 
       - name: Save the load baseline
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.shard == 2 && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .load-history.json
@@ -179,6 +198,7 @@ jobs:
       # `bun --filter <pkg> <script>` -- inserting `run` makes Bun look for a
       # script literally named "run".
       - name: Build web
+        if: matrix.shard == 2
         run: bun --filter '@robis/web' build
 
   # The duplicate and priority service's own tests, on the Python it ships

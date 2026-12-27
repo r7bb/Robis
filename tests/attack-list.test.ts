@@ -332,7 +332,9 @@ describe('11. a script in your username', () => {
       (p) => /\.(tsx|ts)$/.test(p) && !p.includes('/public/'),
     )
       .filter((file) => readFileSync(file, 'utf8').includes('dangerouslySetInnerHTML'))
-      .map((file) => relative(ROOT, file));
+      .map((file) => relative(ROOT, file))
+      // Directory order differs between file systems.
+      .sort();
     expect(html).toEqual(['frontend/app/how-it-works/layout.tsx', 'frontend/app/page.tsx']);
     const home = readFileSync(join(ROOT, 'frontend/app/page.tsx'), 'utf8');
     expect(home.match(/dangerouslySetInnerHTML/g)).toHaveLength(1);
