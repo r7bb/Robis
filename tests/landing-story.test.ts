@@ -90,7 +90,7 @@ describe('the tile board', () => {
     });
 
     test('a drop on a full Done waits while Todo has no room for new work', () => {
-      const tile = (id: number, lane: number) => ({ id, lane, shape: 'square' as const, tint: 0 });
+      const tile = (id: number, lane: number) => ({ id, lane, card: id, tint: 0 });
       const board: Board = {
         tiles: [
           tile(0, 0),
@@ -246,7 +246,7 @@ describe('the answers on the card', () => {
     );
     // On the site's shared frame, which holds the header as well as the page.
     expect(readFileSync(join(LANDING, 'site-frame.tsx'), 'utf8')).toContain(
-      "timelineScope: '--opening, --pulled'",
+      "timelineScope: '--pulled'",
     );
   });
 });

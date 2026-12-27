@@ -71,28 +71,16 @@ const click = (page: Page, text: string) =>
     `[...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`,
   );
 
-/** The tile board's tiles as drawn now: which tile is in which lane. */
+/** The board's cards as drawn now: which card is in which lane. */
 const TILES = `JSON.stringify([...document.querySelectorAll('[data-board-tile]')].map((tile) => tile.dataset.id + ' ' + tile.dataset.lane))`;
 
 /**
- * Bring the tile board into full view: it only moves while it can be seen.
- * On a wide screen it sits on the opening's pinned stage, whole once the
- * promise has come up (78% of the way through the opening, `hero.css`), so
- * scroll to 85%, before the stage is let go; elsewhere the page reads top
- * to bottom and the board itself is scrolled to.
+ * Bring the board of cards into full view: it only moves while it can be
+ * seen. It sits on the first screen, under the headline (`hero.tsx`).
  */
-const TO_BOARD = `(() => {
-  const stage = document.querySelector('[data-opening-stage]');
-  const opening = document.querySelector('[data-opening]');
-  if (stage && opening && getComputedStyle(stage).position === 'sticky') {
-    const box = opening.getBoundingClientRect();
-    window.scrollTo(0, window.scrollY + box.top + 0.85 * (box.height - window.innerHeight));
-  } else {
-    document.querySelector('[data-board]')?.scrollIntoView({ block: 'center' });
-  }
-})()`;
+const TO_BOARD = `document.querySelector('[data-board]')?.scrollIntoView({ block: 'center' })`;
 
-/** How many of the tile board's tiles move lane, arrive or leave in four seconds. */
+/** How many of the board's cards move lane, arrive or leave in four seconds. */
 async function tilesChangedIn(page: Page): Promise<number> {
   const before = new Set(JSON.parse(await page.eval<string>(TILES)) as string[]);
   await Bun.sleep(4000);

@@ -6,7 +6,7 @@
  *
  * One home for the geometry, so the logo in the page (`logo.tsx`), the
  * favicon (`app/icon.svg`) and the installed app's icons
- * (`scripts/brand/icons.ts`) cannot drift apart (tests/landing-opening.test.ts).
+ * (`scripts/brand/icons.ts`) cannot drift apart (tests/landing-hero.test.ts).
  * Colours are literal: a favicon has no stylesheet, and the mark should
  * look the same on a dark page and a light one.
  */

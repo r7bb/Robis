@@ -280,3 +280,21 @@ An empty place says what goes there and offers the one thing that fills it
 (`components/empty-view.tsx`, copy in `lib/empty-views.ts`). It sits in a
 soft panel with an icon in the accent, a title, one sentence and one button,
 not a dashed box.
+
+## The public pages' first screen and ways in
+
+The landing's first view, at 1440 by 900 and at 390 by 844, holds the
+headline, the line under it and both buttons with no scroll, over a board
+of small made-up issue cards like the app's (`features/landing/hero.tsx`).
+Nothing pins it or holds the scroll there. The header's mark and name show
+at full strength at every scroll position; no page hides or fades them.
+
+While signing up needs an invite code, trying Robis without an account is
+the main way in: Try it first is the filled button in the hero, the header
+and the closing band, and Get started is the outlined one beside it
+(`features/landing/ways-in.ts`). A visitor already signed in gets one
+button, back to their workspaces.
+
+Figures on the public pages come from the repository's own documents
+(`features/landing/open-figures.ts`, held to them by
+`tests/landing-hero.test.ts`), never written in by hand.

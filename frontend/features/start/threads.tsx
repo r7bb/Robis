@@ -6,9 +6,8 @@ import { frameDue } from '../../lib/frame-budget.ts';
 /**
  * The intro's own background: a loom of slow threads.
  *
- * Not the landing page's dot field. Each thread is a long curve, the sum of
- * a few sine waves with its own phase, drifting sideways like a strand in
- * water; together they read as work in progress, many lines running side
+ * Each thread is a long curve, the sum of a few sine waves with its own
+ * phase, drifting sideways like a strand in water; together they read as work in progress, many lines running side
  * by side. The pointer parts them gently. Each slide has its own tint, and
  * while the tunnel slide is offline the threads slow and dim.
  *

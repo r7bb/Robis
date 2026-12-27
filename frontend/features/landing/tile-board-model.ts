@@ -1,19 +1,19 @@
 /**
- * The tile board under the promise, as data: small tiles cut from the
- * mark's shapes, moving one lane at a time from To do to Done, the way
- * work moves across a board in the app. Pure, so the server and the
- * client draw the same first board and the tests can run it for ever.
+ * The board under the promise, as data: small issue cards moving one lane
+ * at a time from To do to Done, the way work moves across a board in the
+ * app. What each card says is one of `HERO_CARDS`, never one already on
+ * the board. Pure,
+ * so the server and the client draw the same first board and the tests can
+ * run it for ever.
  */
 
 /** The lanes, named as the app names its statuses. */
 export const LANES = ['To do', 'In progress', 'In review', 'Done'] as const;
 const DONE = LANES.length - 1;
 
-/** The shapes a tile can take: the stem's square, the bowl and the leg. */
-const TILE_SHAPES = ['square', 'bowl', 'leg'] as const;
-export type TileShape = (typeof TILE_SHAPES)[number];
+import { HERO_CARDS } from './hero-cards.ts';
 
-/** How many colours of the mark's family there are to wear. */
+/** How many colours of the mark's family an owner's face can wear. */
 const TINT_COUNT = 4;
 
 /** How many tiles are on the board, always. */
@@ -27,7 +27,9 @@ export const LANE_KEEP = 3;
 
 export type BoardTile = {
   readonly id: number;
-  readonly shape: TileShape;
+  /** Which of `HERO_CARDS` it says. */
+  readonly card: number;
+  /** The colour of the owner's face on the card. */
   readonly tint: number;
   readonly lane: number;
 };
@@ -52,22 +54,31 @@ export function seeded(seed: number): () => number {
 
 const pick = (random: () => number, count: number) => Math.floor(random() * count);
 
-function tileOf(id: number, lane: number, random: () => number): BoardTile {
-  return {
-    id,
-    lane,
-    shape: TILE_SHAPES[pick(random, TILE_SHAPES.length)] ?? 'square',
-    tint: pick(random, TINT_COUNT),
-  };
+/**
+ * A new card: the words next in turn after its id, passing over any the
+ * board already shows, so the same card is never on it twice.
+ */
+function tileOf(
+  id: number,
+  lane: number,
+  random: () => number,
+  shown: readonly BoardTile[],
+): BoardTile {
+  const taken = new Set(shown.map((tile) => tile.card));
+  let card = id % HERO_CARDS.length;
+  while (taken.has(card)) card = (card + 1) % HERO_CARDS.length;
+  return { id, lane, card, tint: pick(random, TINT_COUNT) };
 }
 
 /** The first board: a few tiles in every lane, most of them still to do. */
 export function boardOf(seed: number): Board {
   const random = seeded(seed);
   const lanes = [3, 2, 1, 2];
-  const tiles = lanes
-    .flatMap((count, lane) => Array.from({ length: count }, () => lane))
-    .map((lane, id) => tileOf(id, lane, random));
+  // Built up in turn, since each new card passes over the words already drawn.
+  const tiles: BoardTile[] = [];
+  for (const lane of lanes.flatMap((count, at) => Array.from({ length: count }, () => at))) {
+    tiles.push(tileOf(tiles.length, lane, random, tiles));
+  }
   return { tiles, next: tiles.length };
 }
 
@@ -94,8 +105,9 @@ export function stepBoard(board: Board, random: () => number): Board {
   if (done.length <= DONE_KEEP) return { tiles: moved, next: board.next };
 
   const shipped = done[0];
+  const kept = moved.filter((tile) => tile !== shipped);
   return {
-    tiles: [...moved.filter((tile) => tile !== shipped), tileOf(board.next, 0, random)],
+    tiles: [...kept, tileOf(board.next, 0, random, kept)],
     next: board.next + 1,
   };
 }
@@ -139,8 +151,9 @@ export function moveTile(board: Board, id: number, lane: number, random: () => n
 
   if (moved.filter((each) => each.lane === 0).length >= LANE_KEEP) return board;
   const shipped = done[0];
+  const kept = moved.filter((each) => each !== shipped);
   return {
-    tiles: [...moved.filter((each) => each !== shipped), tileOf(board.next, 0, random)],
+    tiles: [...kept, tileOf(board.next, 0, random, kept)],
     next: board.next + 1,
   };
 }

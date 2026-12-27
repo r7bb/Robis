@@ -24,6 +24,7 @@ import {
 import { Closing } from '../../features/landing/sections.tsx';
 import { useSiteFrame } from '../../features/landing/site-frame.tsx';
 import { useUnderHeader } from '../../features/landing/use-scroll.ts';
+import { waysIn } from '../../features/landing/ways-in.ts';
 
 /**
  * How Robis works, shown rather than told.
@@ -128,7 +129,7 @@ export default function HowItWorks() {
         <Gaps />
 
         <div className="mt-[clamp(2rem,6vh,4rem)]">
-          <Closing href="/start" label="Get started" sectionRef={closingRef} />
+          <Closing ways={waysIn(false)} sectionRef={closingRef} />
         </div>
       </main>
     </>

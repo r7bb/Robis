@@ -1,5 +1,6 @@
 'use client';
 
+import { CalendarBlankIcon } from '@phosphor-icons/react';
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -8,9 +9,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { MARK_TILES } from '../../components/brand/mark.ts';
 import { springOr } from '../../lib/spring.ts';
 import { useReducedMotion } from '../../lib/use-reduced-motion.ts';
+import { cardFor, dueSoon } from './hero-cards.ts';
 import { useLandingMotion } from './landing-motion.ts';
 import {
   type Board,
@@ -22,43 +23,51 @@ import {
   seeded,
   shippedBetween,
   stepBoard,
-  type TileShape,
 } from './tile-board-model.ts';
 import { useOnScreen } from './use-scroll.ts';
 
 /** The same first board on the server and the client. */
 const SEED = 20261223;
-/** How often a tile moves on. */
-const STEP_MS = 1700;
-/** How long a tile takes to cross to its new lane. */
+/** How often a card moves on: slow enough to read one as it goes. */
+const STEP_MS = 2400;
+/** How long a card takes to cross to its new lane. */
 const MOVE_MS = 620;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-/** Tiles land on the shared spring, or on the plain ease where `linear()` is not drawn. */
+/** Cards land on the shared spring, or on the plain ease where `linear()` is not drawn. */
 const landing = (): string => springOr(EASE);
-/** How far past the board a tile may be let go and still land on it. */
+/** How far past the board a card may be let go and still land on it. */
 const DROP_MARGIN = 48;
 
-/** Each shape cut from the mark: its path and the part of the 32 box it fills. */
-const CUTS: Record<TileShape, { d: string; box: string; wide: number }> = {
-  square: { d: MARK_TILES[0]?.d ?? '', box: '2 2 12 12', wide: 1 },
-  bowl: { d: MARK_TILES[1]?.d ?? '', box: '16 2 13 12', wide: 13 / 12 },
-  leg: { d: MARK_TILES[3]?.d ?? '', box: '16 16 14 12', wide: 14 / 12 },
-};
+/**
+ * The owner's face on a card, in the mark's four colours. Written out in
+ * full so the stylesheet keeps every class.
+ */
+const FACES = [
+  'bg-tint-lime text-tint-lime-ink',
+  'bg-tint-sky text-tint-sky-ink',
+  'bg-tint-coral text-tint-coral-ink',
+  'bg-tint-amber text-tint-amber-ink',
+] as const;
 
 /**
- * Work moving across a board, drawn with the mark's own pieces: every
- * couple of seconds a tile steps one lane on, and when Done is full its
- * oldest tile ships and a new one arrives in Todo.
+ * Work moving across a board, as small issue cards like the app's: a key,
+ * a title, the owner and a due mark (`hero-cards.ts`, all made up). Every
+ * couple of seconds a card steps one lane on, and when Done is full its
+ * oldest card ships and a new one arrives in To do.
  *
- * A mouse can pick a tile up and drop it on another lane; the board holds
+ * A mouse can pick a card up and drop it on another lane; the board holds
  * still while it does, and a little after.
  *
- * Decoration, so hidden from assistive technology. It moves only while it
- * can be seen and the tab is open, and never under reduced motion or once
- * paused from the header (a tile can still be dragged then). Moves are
- * played FLIP style: the board changes at once and each tile glides from
- * where it was to where it now is.
+ * Decoration, so hidden from assistive technology: the example card
+ * further down (`answers.tsx`) is the one a screen reader is told about.
+ * It moves only while it can be seen and the tab is open, and never under
+ * reduced motion or once paused from the header (a card can still be
+ * dragged then). Moves are played FLIP style: the board changes at once
+ * and each card glides from where it was to where it now is.
+ *
+ * Four lanes side by side on a laptop; on a phone or a tablet two by two,
+ * with taller cards, so a title has room for two lines.
  */
 export function TileBoard({ className = '' }: { className?: string }) {
   const [board, setBoard] = useState<Board>(() => boardOf(SEED));
@@ -71,7 +80,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
   // The board as last drawn, for the timer to step on from.
   const shown = useRef(board);
   shown.current = board;
-  // While a tile is held, and until this time after, the board waits.
+  // While a card is held, and until this time after, the board waits.
   const held = useRef(false);
   const restUntil = useRef(0);
   const grab = grabber({ boardRef, shown, places, held, restUntil, random, setBoard });
@@ -81,7 +90,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
     let busy = false;
     const timer = window.setInterval(() => {
       const waiting = held.current || performance.now() < restUntil.current;
-      if (document.hidden || busy || waiting || faint(boardRef.current)) return;
+      if (document.hidden || busy || waiting) return;
       const current = shown.current;
       const next = stepBoard(current, random.current);
       const gone = shippedBetween(current, next);
@@ -89,11 +98,11 @@ export function TileBoard({ className = '' }: { className?: string }) {
         setBoard(next);
         return;
       }
-      // A shipped tile fades out first, then the board moves on.
+      // A shipped card fades out first, then the board moves on.
       busy = true;
       void Promise.all(gone.map((id) => fadeOut(boardRef.current, id))).then(() => {
         busy = false;
-        // A tile picked up meanwhile, or dropped, wins over this step.
+        // A card picked up meanwhile, or dropped, wins over this step.
         if (held.current || shown.current !== current) return;
         setBoard(next);
       });
@@ -101,7 +110,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
     return () => window.clearInterval(timer);
   }, [onScreen, moving, boardRef]);
 
-  // A new size moves every tile at once: forget the old places, so the
+  // A new size moves every card at once: forget the old places, so the
   // next step does not play that as a move.
   useEffect(() => {
     const host = boardRef.current;
@@ -120,7 +129,7 @@ export function TileBoard({ className = '' }: { className?: string }) {
     const origin = host.getBoundingClientRect();
     const now = new Map<number, DOMRect>();
     for (const element of host.querySelectorAll<HTMLElement>('[data-board-tile]')) {
-      // A tile just dropped is still where the pointer left it; its glide
+      // A card just dropped is still where the pointer left it; its glide
       // home starts from there (`grabber` noted the place).
       element.style.transform = '';
       const id = Number(element.dataset.id);
@@ -159,62 +168,83 @@ export function TileBoard({ className = '' }: { className?: string }) {
     <div
       ref={boardRef}
       data-board=""
-      className={`grid grid-cols-4 gap-x-[clamp(0.5rem,2vw,2.5rem)] [--tile:clamp(1.9rem,min(8.2vw,12.5svh),7.5rem)] ${className}`}
+      className={`grid grid-cols-2 gap-x-[clamp(0.75rem,1.6vw,1.5rem)] gap-y-6 [--card:6.5rem] lg:grid-cols-4 lg:[--card:clamp(5.75rem,11svh,6.5rem)] ${className}`}
     >
       {LANES.map((name, lane) => (
         <div
           key={name}
           data-lane-drop={lane}
-          className="grid content-start gap-[clamp(0.75rem,2vh,1.25rem)] rounded-b-xl border-t-2 border-content/15 pt-[clamp(0.75rem,2vh,1.25rem)] transition-colors duration-200 data-[drop-on]:bg-content/[0.05]"
+          className="grid content-start gap-[clamp(0.6rem,1.4vh,0.9rem)] rounded-b-xl border-t-2 border-content/15 pt-[clamp(0.6rem,1.4vh,0.9rem)] transition-colors duration-200 data-[drop-on]:bg-content/[0.05]"
         >
           <span
             aria-hidden="true"
-            className="text-[clamp(0.85rem,1.1vw,1.05rem)] font-medium text-content/70"
+            className="text-[clamp(0.85rem,1.1vw,1rem)] font-medium text-content/70"
           >
             {name}
           </span>
           <div
             aria-hidden="true"
-            className="flex min-h-[calc(var(--tile)*3+1.5rem)] flex-col items-start gap-[clamp(0.4rem,0.9vw,0.75rem)]"
+            className="flex min-h-[calc(var(--card)*3+1.2rem)] flex-col gap-[0.6rem]"
           >
             {laneOf(board, lane).map((tile) => (
-              <Tile key={tile.id} tile={tile} onGrab={grab} />
+              <Card key={tile.id} tile={tile} done={lane === LANES.length - 1} onGrab={grab} />
             ))}
           </div>
         </div>
       ))}
       <p
         aria-hidden="true"
-        className="col-span-4 mt-[clamp(0.5rem,1.5vh,1rem)] hidden text-right text-sm text-content/55 [@media(hover:hover)]:block"
+        className="col-span-2 hidden text-right text-sm text-content/70 lg:col-span-4 [@media(hover:hover)]:block"
       >
-        Drag a tile to move it on.
+        Drag a card to move it on.
       </p>
     </div>
   );
 }
 
-function Tile({
+/** One card on the board, in the app's own words for a card (`hero-cards.ts`). */
+function Card({
   tile,
+  done,
   onGrab,
 }: {
   tile: BoardTile;
-  onGrab: (event: ReactPointerEvent<SVGSVGElement>, id: number) => void;
+  done: boolean;
+  onGrab: (event: ReactPointerEvent<HTMLDivElement>, id: number) => void;
 }) {
-  const cut = CUTS[tile.shape];
+  const card = cardFor(tile.card);
+  const soon = !done && dueSoon(card.due);
   return (
-    <svg
-      aria-hidden="true"
+    <div
       data-board-tile=""
       data-id={tile.id}
       data-lane={tile.lane}
-      viewBox={cut.box}
-      focusable="false"
       onPointerDown={(event) => onGrab(event, tile.id)}
-      className="relative select-none [@media(hover:hover)]:cursor-grab data-[dragging]:z-10 data-[dragging]:cursor-grabbing data-[dragging]:[filter:drop-shadow(0_0.6rem_0.8rem_rgb(0_0_0/0.18))] data-[dragging]:[scale:1.08]"
-      style={{ height: 'var(--tile)', width: `calc(var(--tile) * ${cut.wide})` }}
+      className="relative flex h-[var(--card)] select-none flex-col justify-between gap-1 rounded-xl border border-[rgb(20_20_20/0.08)] bg-[rgb(255_255_255)] px-3 py-2.5 text-[rgb(20_20_20)] shadow-[0_1px_2px_rgb(20_20_20/0.06)] [@media(hover:hover)]:cursor-grab data-[dragging]:z-10 data-[dragging]:cursor-grabbing data-[dragging]:shadow-[0_0.8rem_1.6rem_rgb(20_20_20/0.16)] data-[dragging]:[scale:1.04]"
     >
-      <path d={cut.d} fill={MARK_TILES[tile.tint]?.fill} />
-    </svg>
+      <div className="flex items-center justify-between gap-2 text-[0.7rem] font-medium tabular-nums sm:text-xs">
+        <span className="text-[rgb(20_20_20/0.62)]">{card.key}</span>
+        <span
+          className={`inline-flex items-center gap-1 ${soon ? 'font-semibold text-[rgb(184_52_22)]' : 'text-[rgb(20_20_20/0.62)]'}`}
+        >
+          <CalendarBlankIcon aria-hidden="true" size={12} weight="bold" />
+          {card.due}
+        </span>
+      </div>
+      <p
+        className={`line-clamp-2 text-[0.8rem] font-semibold leading-tight tracking-[-0.01em] sm:text-sm ${done ? 'text-[rgb(20_20_20/0.62)] line-through decoration-[rgb(20_20_20/0.3)]' : ''}`}
+      >
+        {card.title}
+      </p>
+      <div className="flex min-w-0 items-center gap-1.5 text-[0.7rem] font-medium text-[rgb(20_20_20/0.72)] sm:text-xs">
+        <span
+          className={`grid size-[1.15rem] shrink-0 place-items-center rounded-full text-[0.6rem] font-bold ${FACES[tile.tint % FACES.length]}`}
+        >
+          {card.owner.charAt(0)}
+        </span>
+        <span className="truncate">{card.owner}</span>
+      </div>
+    </div>
   );
 }
 
@@ -229,13 +259,13 @@ type GrabParts = {
 };
 
 /**
- * Picking a tile up with a mouse or a pen (a finger is scrolling the page):
+ * Picking a card up with a mouse or a pen (a finger is scrolling the page):
  * it follows the pointer, the lane under it lights, and let go it moves
  * there (`moveTile`) and glides into its place from where it was dropped.
  * A drop the board refuses, or one well off the board, glides it home.
  */
 function grabber({ boardRef, shown, places, held, restUntil, random, setBoard }: GrabParts) {
-  return (event: ReactPointerEvent<SVGSVGElement>, id: number) => {
+  return (event: ReactPointerEvent<HTMLDivElement>, id: number) => {
     const host = boardRef.current;
     if (!host || event.pointerType === 'touch' || event.button !== 0) return;
     event.preventDefault();
@@ -321,18 +351,9 @@ function laneAt(host: HTMLElement, x: number, y: number): number | null {
   return best;
 }
 
-/**
- * Whether the board is too faint to see: on a wide screen it waits,
- * invisible, on the opening's stage until the scroll brings it up.
- */
-function faint(host: HTMLElement | null): boolean {
-  const promise = host?.closest('[data-opening-hero]');
-  return promise ? Number(getComputedStyle(promise).opacity) < 0.5 : false;
-}
-
-/** Fade one tile out where it stands; resolves when it has gone. */
+/** Fade one card out where it stands; resolves when it has gone. */
 function fadeOut(host: HTMLElement | null, id: number): Promise<void> {
-  const element = host?.querySelector<SVGElement>(`[data-board-tile][data-id="${id}"]`);
+  const element = host?.querySelector<HTMLElement>(`[data-board-tile][data-id="${id}"]`);
   if (!element) return Promise.resolve();
   const fade = element.animate(
     [

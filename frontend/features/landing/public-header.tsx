@@ -3,10 +3,12 @@ import { Logo } from '../../components/brand/logo.tsx';
 import { MotionToggle } from './motion-toggle.tsx';
 import { REPO } from './repo.ts';
 import { SiteSearch } from './site-palette.tsx';
+import { TRY_IT, type WayIn } from './ways-in.ts';
 
 /**
  * The public pages' header: one floating pill with the mark and name, the
- * other pages, and the way in.
+ * other pages, and the way in. The mark and name show at full strength at
+ * every scroll position, on the paper and over the dark chapters.
  *
  * Frosted over whatever scrolls under it. On the landing page it turns
  * dark while the dark chapter is behind it (`dark`), so it never sits as a
@@ -33,15 +35,19 @@ const LINK =
   'py-3 transition-colors duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded';
 
 export function PublicHeader({
-  cta = { href: '/start', label: 'Get started' },
+  cta = TRY_IT,
   ctaHidden = false,
   current,
   overlay = false,
   dark = false,
   pauseMotion = false,
 }: {
-  /** The button at the end. The landing page swaps it for signed-in visitors. */
-  cta?: { href: string; label: string };
+  /**
+   * The button at the end: Try it first, which needs no account, while
+   * signing up needs an invite code (`ways-in.ts`). The landing page swaps
+   * it for signed-in visitors.
+   */
+  cta?: WayIn;
   /**
    * Put the button away, while the page shows the same way in itself, so
    * one is never on screen twice. It folds out of the pill rather than
@@ -80,7 +86,7 @@ export function PublicHeader({
           href="/"
           className="rounded transition-opacity duration-[var(--micro)] ease-[var(--ease)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
-          <Logo wordClassName="text-lg" dock />
+          <Logo wordClassName="text-lg" />
         </Link>
 
         <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">

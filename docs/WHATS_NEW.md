@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The landing says what Robis is on its first screen, and Try it first
+  leads** (2026-12-27). The landing’s first screen now shows the headline,
+  the line under it and both buttons without scrolling, on a laptop and on a
+  phone, over a small board of example issue cards you can drag. Try it
+  first is the main button everywhere on the site, since signing up needs an
+  invite code for now.
 - **Chat tabs show the open room, inbox rows say each thing once, and the
   Feed stays social** (2026-12-27). In the chat, the room you have open is
   now the one that stands out; rooms with new messages are bold with their

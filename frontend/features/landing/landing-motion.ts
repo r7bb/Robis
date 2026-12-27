@@ -2,14 +2,14 @@
 
 /**
  * Whether the landing's motion runs: the one answer every part that moves
- * by itself asks (the opening's drifts, the dot field, the rolling phrase,
- * the tile board, the feature scenes and the lines that move a part on).
+ * by itself asks (the board of cards on the first screen, the feature
+ * scenes and the lines that move a part on).
  *
  * Two things stop it. The system's reduced motion setting, and the visitor
  * pressing Pause motion in the header (`motion-toggle.tsx`), which is kept
  * on this device so the page stays still on the next visit too. Pointer
- * feedback, such as the light under the mouse or a tile leaning away from
- * it, is not motion of its own and keeps working either way.
+ * feedback, such as a card picked up and dragged, is not motion of its own
+ * and keeps working either way.
  *
  * The choice is read through `useSyncExternalStore` with "not paused" on the
  * server, so the first render matches the server's and the page settles

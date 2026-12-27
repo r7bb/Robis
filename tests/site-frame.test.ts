@@ -80,13 +80,9 @@ describe('one header and one footer for the whole site', () => {
 });
 
 describe('getting to the questions without a long scroll', () => {
-  test('the opening holds for 70svh of scroll, not 130', () => {
+  test('the first screen holds no scroll of its own: it is never pinned or stretched', () => {
     const hero = read('features/landing/hero.css');
-    expect(hero).toMatch(/\[data-opening\] \{\s*height: 170svh;/);
-    // Its last motion, the promise, ends with only a short hold after it.
-    const promise = hero.match(
-      /\[data-field-live\] \[data-opening-hero\] \{[^}]*animation-range: contain \d+% contain (\d+)%/,
-    );
-    expect(Number(promise?.[1])).toBeGreaterThanOrEqual(70);
+    expect(hero).not.toMatch(/position:\s*sticky/);
+    expect(hero).not.toMatch(/\[data-hero\] \{[^}]*\bheight:/);
   });
 });

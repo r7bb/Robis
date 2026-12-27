@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
+    area: 'Site',
+    title: 'The landing says what Robis is on its first screen, and Try it first leads',
+    brief:
+      'The landing’s first screen now shows the headline, the line under it and both buttons without scrolling, on a laptop and on a phone, over a small board of example issue cards you can drag. Try it first is the main button everywhere on the site, since signing up needs an invite code for now.',
+    summary:
+      'The landing used to open on a dark screen with only the name and loose coloured tiles, and the headline and buttons came on the second screen; the header’s logo was hidden while the big name showed. Now the first screen says “The task, the talk and the decision, on one card.”, with a line under it about chat, documents and meetings staying with the work, even offline, and two buttons: Try it first, filled, and Get started beside it. Under them a board of small issue cards, each with a key, a title, an owner and a due mark, moves across To do, In progress, In review and Done, and a mouse can drag a card to another lane. The people and the work on the cards are made up. The header’s logo shows at full strength at every point of the page, and its button is Try it first on every page of the site. Is my data safe? now says first what is done (a signed record of changes, a backup every day, only members see a workspace) and then that nothing is promised, with the full picture on How it works. The closing band adds a short row, built in the open, with figures taken from the project’s own documents and a link to the code. The dark opening, its moving dots and its scroll choreography are gone, which also means less drawing on a laptop’s battery.',
+    checked:
+      'New tests check the order of the first screen, the length of its headline and line, that it is never pinned or held for extra scroll, which way in leads for a visitor and for someone signed in, that the main way in is the filled button in the hero, the header and the closing band, that nothing can hide the header’s logo, that every example card has a key, a title, an owner and a due mark and never shows twice on the board however long it runs, that each figure in the closing band matches the documents it comes from, and that the safety answer says what is done before its caveat and claims nothing. Tests that encoded the old dark opening were changed to the new rule or removed with it. The site was built and served locally and opened in headless Chrome: at 1440 by 900 and at 390 by 844 the headline and both buttons sit inside the first view with no scroll, with and without reduced motion, a card was dragged to another lane with a mouse, nothing scrolls sideways at 390, and the header, the closing band and How it works were looked at. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. Not checked on an iPhone.',
+  },
+  {
+    date: '2026-12-27',
     area: 'Product',
     title:
       'Chat tabs show the open room, inbox rows say each thing once, and the Feed stays social',

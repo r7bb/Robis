@@ -33,7 +33,7 @@ export const FAQ: readonly Question[] = [
   },
   {
     q: 'Is my data safe?',
-    a: 'Robis makes no promise about that. Passwords are never stored as you typed them, and only the members of a workspace can see what is in it. Nobody outside the project has checked this.',
+    a: 'Here is what is done. Changes are kept in a signed record, made so that tampering with it shows; everything is backed up every day; and only the members of a workspace can see what is in it. Passwords are never stored as you typed them. Even so, Robis makes no promise about it: nobody outside the project has checked this, and How it works says plainly what is missing.',
   },
 ];
 

@@ -271,6 +271,12 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **The landing says what Robis is on its first screen, and Try it first
+  leads.** The landing’s first screen now shows the headline, the line under
+  it and both buttons without scrolling, on a laptop and on a phone, over a
+  small board of example issue cards you can drag. Try it first is the main
+  button everywhere on the site, since signing up needs an invite code for
+  now.
 - **Chat tabs show the open room, inbox rows say each thing once, and the
   Feed stays social.** In the chat, the room you have open is now the one
   that stands out; rooms with new messages are bold with their count. Inbox
@@ -281,11 +287,6 @@ no write lost and nothing done twice.
   docs, and folds everything else into Talk, Plan and Know, which you can
   open, fold or hide. The chat panel opens by itself only beside a board or
   an issue, narrower on a laptop, and Home’s cards and top bar are calmer.
-- **Documents sit in the app, and # lines read as headings.** A document now
-  opens inside the app like every other page, with the sidebar, the top bar,
-  search and, on a phone, the tab bar. A line starting with # reads as a
-  heading as you type it, and the actions on a document sit in one More menu
-  beside its title.
 
 <!-- latest:end -->
 

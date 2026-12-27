@@ -16,6 +16,7 @@ import {
 import { SiteFooter } from './footer.tsx';
 import { PublicHeader } from './public-header.tsx';
 import { currentLink, isSitePage } from './site-pages.ts';
+import type { WayIn } from './ways-in.ts';
 
 /**
  * One website, not separate pages: on the site's pages (`site-pages.ts`)
@@ -26,9 +27,8 @@ import { currentLink, isSitePage } from './site-pages.ts';
  *
  * A page tells the header what only it knows through `useSiteFrame`: that
  * a dark section is behind it, or that its own button is on screen so the
- * header's can step aside. The home page also puts its marks on the frame
- * (the name showing, motion paused), since its styles reach the header's
- * logo through them.
+ * header's can step aside. The home page also puts a mark on the frame
+ * (motion paused), since its styles read it there.
  *
  * The wheel glides here too (Lenis, MIT): a turn of the wheel or a swipe
  * on a trackpad eases the page along instead of stepping it, which the
@@ -50,7 +50,7 @@ const LENIS_OPTIONS = {
 } as const;
 
 type HeaderOptions = {
-  cta?: { href: string; label: string };
+  cta?: WayIn;
   ctaHidden?: boolean;
   dark?: boolean;
 };
@@ -105,8 +105,8 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         data-site=""
         data-landing={home ? '' : undefined}
         {...own?.marks}
-        // The header's logo takes its cue from the home page's opening timeline.
-        style={home ? ({ timelineScope: '--opening, --pulled' } as CSSProperties) : undefined}
+        // The dark chapter's timeline, readable from anywhere in the frame.
+        style={home ? ({ timelineScope: '--pulled' } as CSSProperties) : undefined}
         className={`min-h-[100dvh] bg-surface ${GeistSans.className}`}
       >
         <ReactLenis root options={LENIS_OPTIONS} />
