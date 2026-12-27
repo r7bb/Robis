@@ -195,10 +195,10 @@ export const users = pgTable(
      */
     homeLayout: jsonb('home_layout'),
     /**
-     * Which of the workspace sidebar's groups (Talk, Plan, Know) the person
-     * keeps open and which they hid (`SidebarGroupsState` in the contracts).
-     * Null until they change it: every group shown, folded. Read leniently:
-     * a group since removed is ignored.
+     * Which of the workspace sidebar's groups (Plan, Know) the person keeps
+     * open and which they hid (`SidebarGroupsState` in the contracts). Null
+     * until they change it: every group shown, folded. Read leniently: a
+     * group since removed (Talk) is ignored.
      */
     sidebarGroups: jsonb('sidebar_groups'),
     passwordHash: text('password_hash').notNull(),

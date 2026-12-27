@@ -10,9 +10,10 @@ README's pictures are the current ones.
 
 ## The frame around it all
 
-The sidebar starts with your favourites, boards and documents, and folds
-everything else into Talk, Plan and Know, each of which you can open, fold
-or hide. The chat panel opens by itself only beside a board or an issue;
+The sidebar starts with the pages you open every day, Feed, Chat, Direct
+messages, Meetings and Spaces, always in sight with new messages counted
+beside them. Then come your favourites, boards and documents, and the rest
+folds into Plan and Know, each of which you can open, fold or hide. The chat panel opens by itself only beside a board or an issue;
 elsewhere it waits behind its button. Calendar sits inside Meetings,
 Activity inside Insights, and Automations, People and Trash in the
 workspace settings.

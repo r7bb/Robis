@@ -27,7 +27,7 @@ export const sidebarGroupsContracts = {
     method: 'GET',
     path: '/auth/me/sidebar-groups',
     summary:
-      'Which of the sidebar’s groups (Talk, Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.',
+      'Which of the sidebar’s groups (Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.',
     response: groupsResponse,
   }),
   'sidebarGroups.set': contract({

@@ -17,22 +17,77 @@ import {
   settingsTabs,
   tabFor,
 } from '@robis/web/lib/page-tabs.ts';
-import { groupAt, linksFor, navRows, SIDEBAR_GROUP_LINKS } from '@robis/web/lib/sidebar-nav.ts';
+import {
+  groupAt,
+  isAt,
+  linksFor,
+  MAIN_LINKS,
+  mainLinksFor,
+  navRows,
+  SIDEBAR_GROUP_LINKS,
+} from '@robis/web/lib/sidebar-nav.ts';
 
 /**
- * The sidebar: favourites, boards and docs first, then three folding
- * groups a person can hide, kept with the account. Calendar and Activity
- * live inside Meetings and Insights, and Automations, People and Trash in
- * the workspace's settings.
+ * The sidebar: the everyday pages first, never folded; then favourites,
+ * boards and docs; then two folding groups a person can hide, kept with
+ * the account. Calendar and Activity live inside Meetings and Insights,
+ * and Automations, People and Trash in the workspace's settings.
  */
 
 const everything = { contribution: true, direct: true, checkins: true, observer: true };
+const nothing = { contribution: false, direct: false, checkins: false, observer: false };
 const paths = (group: keyof typeof SIDEBAR_GROUP_LINKS) =>
   SIDEBAR_GROUP_LINKS[group].map((link) => link.path);
+const inGroups = () =>
+  Object.values(SIDEBAR_GROUP_LINKS).flatMap((links) => links.map((l) => l.path));
+
+describe('the main pages', () => {
+  test('Feed, Chat, Direct messages, Meetings and Spaces, in that order', () => {
+    expect(mainLinksFor(everything).map((l) => l.path)).toEqual([
+      'feed',
+      'chat',
+      'direct',
+      'meetings',
+      'spaces',
+    ]);
+  });
+
+  test('Direct messages shows only where they are on; the rest show to everyone', () => {
+    expect(mainLinksFor(nothing).map((l) => l.path)).toEqual([
+      'feed',
+      'chat',
+      'meetings',
+      'spaces',
+    ]);
+    // Only Direct messages depends on anything.
+    const guarded = MAIN_LINKS.filter((link) => link.only).map((l) => [l.path, l.only]);
+    expect(guarded).toEqual([['direct', 'direct']]);
+  });
+
+  test('none of them is also in a group, so nothing is listed twice', () => {
+    const grouped = new Set(inGroups());
+    for (const link of MAIN_LINKS) expect(grouped.has(link.path)).toBe(false);
+  });
+
+  test('each is named in English and in Spanish', () => {
+    const en = readFileSync(join(import.meta.dir, '../frontend/lib/i18n/messages/en.ts'), 'utf8');
+    const es = readFileSync(join(import.meta.dir, '../frontend/lib/i18n/messages/es.ts'), 'utf8');
+    for (const link of MAIN_LINKS) {
+      expect(en).toContain(`'${link.label}':`);
+      expect(es).toContain(`'${link.label}':`);
+    }
+  });
+
+  test('a page inside one is found as it, so its row is marked', () => {
+    expect(isAt('/workspaces/w1/meetings/calendar', '/workspaces/w1/meetings')).toBe(true);
+    expect(groupAt('/workspaces/w1/meetings/calendar', 'w1')).toBeNull();
+    expect(groupAt('/workspaces/w1/feed', 'w1')).toBeNull();
+  });
+});
 
 describe('the groups', () => {
-  test('Talk, Plan and Know hold what the owner chose, in that order', () => {
-    expect(paths('talk')).toEqual(['chat', 'spaces', 'direct', 'meetings', 'feed']);
+  test('Plan and Know hold what the owner chose, in that order', () => {
+    expect(Object.keys(SIDEBAR_GROUP_LINKS)).toEqual(['plan', 'know']);
     expect(paths('plan').slice(0, 4)).toEqual([
       'initiatives',
       'releases',
@@ -43,23 +98,24 @@ describe('the groups', () => {
     expect(paths('know')).toContain('contribution');
   });
 
-  test('no page lost its way in: every page the rail listed before is in a group', () => {
-    const listed = Object.values(SIDEBAR_GROUP_LINKS).flatMap((links) => links.map((l) => l.path));
+  test('no page lost its way in: every page the rail listed before is a main page or in a group', () => {
+    const listed = [...MAIN_LINKS.map((l) => l.path), ...inGroups()];
+    for (const page of ['chat', 'spaces', 'direct', 'meetings', 'feed']) {
+      expect(listed).toContain(page);
+    }
     for (const page of ['plan', 'signals', 'dashboards']) expect(listed).toContain(page);
   });
 
   test('Calendar, Activity, Automations, People and Trash have no row of their own', () => {
-    const listed = Object.values(SIDEBAR_GROUP_LINKS).flatMap((links) => links.map((l) => l.path));
+    const listed = [...MAIN_LINKS.map((l) => l.path), ...inGroups()];
     for (const gone of ['calendar', 'activity', 'automations', 'people', 'trash']) {
       expect(listed).not.toContain(gone);
     }
   });
 
-  test('Direct shows only where it is on, Contribution only to those who may open it', () => {
-    const none = { contribution: false, direct: false, checkins: false, observer: false };
-    expect(linksFor('talk', none).map((l) => l.path)).not.toContain('direct');
-    expect(linksFor('know', none).map((l) => l.path)).not.toContain('contribution');
-    expect(linksFor('talk', everything).map((l) => l.path)).toContain('direct');
+  test('Contribution shows only to those who may open it', () => {
+    expect(linksFor('know', nothing).map((l) => l.path)).not.toContain('contribution');
+    expect(linksFor('know', everything).map((l) => l.path)).toContain('contribution');
   });
 
   test('Check ins sit under Know, shown only where they are on and to the team', () => {
@@ -79,15 +135,17 @@ describe('the groups', () => {
 
   test('a page inside a group is found, so its folded heading can say you are there', () => {
     expect(groupAt('/workspaces/w1/insights/activity', 'w1')).toBe('know');
-    expect(groupAt('/workspaces/w1/meetings/calendar', 'w1')).toBe('talk');
+    expect(groupAt('/workspaces/w1/decisions', 'w1')).toBe('plan');
     expect(groupAt('/workspaces/w1/projects/p1', 'w1')).toBeNull();
   });
 
-  test('folded, as a new account sees them, the rail shows three rows besides its lists', () => {
-    expect(navRows([], [], everything)).toBe(3);
+  test('folded, as a new account sees them, the rail shows the main pages and two headings', () => {
+    expect(navRows([], [], everything)).toBe(5 + 2);
+    // Direct messages off: one main page fewer.
+    expect(navRows([], [], nothing)).toBe(4 + 2);
     // Opened, a group adds its links; hidden, it shows nothing at all.
-    expect(navRows(['talk'], [], everything)).toBe(3 + 5);
-    expect(navRows([], ['plan', 'know'], everything)).toBe(1);
+    expect(navRows(['plan'], [], everything)).toBe(5 + 2 + 6);
+    expect(navRows([], ['plan', 'know'], everything)).toBe(5);
     // Before, the rail listed 19 loose rows above Boards.
     expect(navRows([], [], everything)).toBeLessThanOrEqual(12);
   });
@@ -102,11 +160,11 @@ describe('a person’s choice of groups', () => {
   test('opens, folds, hides and shows one group at a time, in the rail’s order', () => {
     const opened = foldSidebarGroup(
       foldSidebarGroup(DEFAULT_SIDEBAR_GROUPS, 'know', true),
-      'talk',
+      'plan',
       true,
     );
-    expect(opened.open).toEqual(['talk', 'know']);
-    expect(foldSidebarGroup(opened, 'talk', false).open).toEqual(['know']);
+    expect(opened.open).toEqual(['plan', 'know']);
+    expect(foldSidebarGroup(opened, 'plan', false).open).toEqual(['know']);
     const hidden = hideSidebarGroup(opened, 'plan', true);
     expect(hidden.hidden).toEqual(['plan']);
     expect(hideSidebarGroup(hidden, 'plan', false).hidden).toEqual([]);
@@ -120,6 +178,17 @@ describe('a person’s choice of groups', () => {
       open: ['know'],
       hidden: [],
     });
+  });
+
+  test('a state saved while Talk was a group still reads, Talk left out', () => {
+    expect(readSidebarGroups({ open: ['talk', 'know'], hidden: ['talk', 'plan'] })).toEqual({
+      open: ['know'],
+      hidden: ['plan'],
+    });
+    // Talk alone, open or hidden, is now the usual rail.
+    expect(isDefaultSidebarGroups(readSidebarGroups({ open: ['talk'], hidden: ['talk'] }))).toBe(
+      true,
+    );
   });
 });
 
@@ -187,14 +256,23 @@ describe('the rail itself', () => {
     'utf8',
   );
 
-  test('Boards is the first section after Favourites, and the groups come after Docs', () => {
+  test('the main pages come first, then Favourites, Boards and Docs, then the groups', () => {
     const at = (needle: string) => sidebar.indexOf(needle);
-    expect(at('<FavouritesSection')).toBeGreaterThan(-1);
+    expect(at('<SidebarMain ')).toBeGreaterThan(-1);
+    expect(at('<FavouritesSection')).toBeGreaterThan(at('<SidebarMain '));
     expect(at('<Boards ')).toBeGreaterThan(at('<StarredIssues'));
     expect(at('<StarredIssues')).toBeGreaterThan(at('<FavouritesSection'));
     expect(at('<Docs ')).toBeGreaterThan(at('<Boards '));
     expect(at('<SidebarGroups ')).toBeGreaterThan(at('<Docs '));
     expect(sidebar).not.toContain('MoreLinks');
+  });
+
+  test('main pages and group links are finger-sized rows in the phone’s drawer', () => {
+    const read = (file: string) =>
+      readFileSync(join(import.meta.dir, '../frontend/features/workspace', file), 'utf8');
+    expect(read('rail-link.tsx')).toContain("'flex h-11 md:h-8 ");
+    expect(read('sidebar-main.tsx')).toContain('<RailLink');
+    expect(read('sidebar-groups.tsx')).toContain('<RailLink');
   });
 });
 

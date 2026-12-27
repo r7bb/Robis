@@ -220,15 +220,20 @@ the same tint on every screen, `tintAt(n)` colours a list in order, and
 Three parts, each in one place: the rail on the left, the page in the
 middle, the chat on the right.
 
-- **The rail** lists, in order: Favourites (and starred issues), Boards,
-  Docs, then three folding groups, Talk (Chat, Spaces, Direct, Meetings,
-  Feed), Plan (Initiatives, Releases, Customers, Decisions, Signals, Plan
-  my week) and Know (Insights, Saved, Dashboards, Contribution). Groups
-  start folded, so a new rail shows three rows besides its lists; which
+- **The rail** lists, in order: the main pages, Feed, Chat, Direct
+  messages (where they are on), Meetings and Spaces, each with a 16 px
+  Phosphor mark, no heading and never folded, Chat and Direct messages
+  counting what waits and Feed showing a dot for new posts; then
+  Favourites (and starred issues), Boards and Docs; then two folding
+  groups, Plan (Initiatives, Releases, Customers, Decisions, Signals,
+  Plan my week) and Know (Insights, Saved, Dashboards, Contribution).
+  The Inbox and search stay in the top bar and are not repeated. Groups
+  start folded, so a new rail shows two headings below its lists; which
   are open and which hidden is kept with the account
-  (`/auth/me/sidebar-groups`), like Edit home. A folded group's heading is
-  marked while you are on one of its pages and carries Talk's waiting
-  messages. `lib/sidebar-nav.ts` holds the list.
+  (`/auth/me/sidebar-groups`), like Edit home. A folded group's heading
+  is marked while you are on one of its pages. Rows are 44 px in the
+  phone's drawer and 32 px from `md` up (`rail-link.tsx`).
+  `lib/sidebar-nav.ts` holds the lists.
 - **Pages with views** are tabs under the page's lead (`PageTabs`), each
   its own address: Meetings and its Calendar (`/meetings/calendar`),
   Insights and its Activity (`/insights/activity`). The old `/calendar`

@@ -39,7 +39,6 @@ export const en = {
     'How this workspace works for everyone in it: sign-in rules, days off, sharing and the export. People, Automations and the Trash are in the tabs beside it.',
   'settings.nothingForYou':
     'Owners and admins change these settings. The other tabs here are open to you.',
-  'sidebar.group.talk': 'Talk',
   'sidebar.group.plan': 'Plan',
   'sidebar.group.know': 'Know',
   'sidebar.groups': 'Sidebar groups',

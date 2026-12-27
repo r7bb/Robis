@@ -2,106 +2,39 @@
 
 import { CaretRightIcon } from '@phosphor-icons/react';
 import {
-  can,
   foldSidebarGroup,
   hideSidebarGroup,
   type Role,
   SIDEBAR_GROUPS,
   type SidebarGroup,
-  UNREAD_SHOWN_MAX,
 } from '@robis/shared';
-import { useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId } from 'react';
-import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { isAt, linksFor, SIDEBAR_GROUP_NAMES, type SidebarLink } from '../../lib/sidebar-nav.ts';
-import { workspaceQuery } from '../../lib/workspace-query.ts';
-import { useCourse } from '../course/use-course.ts';
-import { waitingCount } from '../direct/direct-model.ts';
-import { useConversations } from '../direct/use-direct.ts';
+import { RAIL_ROW, RailLink, rowTone } from './rail-link.tsx';
+import { useSidebarAllowed } from './use-sidebar-allowed.ts';
 import { useSidebarGroups } from './use-sidebar-groups.ts';
-
-/** A row in the rail, as the sidebar draws its own (sidebar.tsx); a finger's height in the phone's drawer. */
-const ROW =
-  'flex h-11 md:h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
-const rowTone = (active: boolean) =>
-  active
-    ? 'bg-content/[0.06] font-medium text-content'
-    : 'text-muted hover:bg-raised hover:text-content';
-
-/** Direct messages waiting for you, where they are on; none where they are off. */
-function useDirectWaiting(workspaceId: string) {
-  const workspace = useQuery({ ...workspaceQuery(workspaceId) });
-  const on = workspace.data?.workspace.directMessagesEnabled ?? false;
-  const conversations = useConversations(workspaceId, on);
-  return { on, waiting: on ? waitingCount(conversations.data?.conversations ?? []) : 0 };
-}
-
-function WaitingCount({ count }: { count: number }) {
-  const { t } = useT();
-  if (count <= 0) return null;
-  return (
-    <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
-      {Math.min(count, UNREAD_SHOWN_MAX)}
-      <span className="sr-only"> {t('inbox.unread')}</span>
-    </span>
-  );
-}
-
-function GroupLink({
-  workspaceId,
-  link,
-  waiting,
-}: {
-  workspaceId: string;
-  link: SidebarLink;
-  waiting: number;
-}) {
-  const pathname = usePathname();
-  const { t } = useT();
-  const href = `/workspaces/${workspaceId}/${link.path}`;
-  const keys = keyshortcutFor(link.path);
-  const count = link.path === 'direct' ? waiting : 0;
-  return (
-    <li>
-      <Link
-        href={href}
-        aria-current={pathname === href ? 'page' : undefined}
-        aria-keyshortcuts={keys}
-        title={keys ? `G ${t('keys.then')} ${keys.slice(2).toUpperCase()}` : undefined}
-        className={`${ROW} ${rowTone(isAt(pathname, href))}`}
-      >
-        <span className={`min-w-0 flex-1 truncate ${count > 0 ? 'font-medium text-content' : ''}`}>
-          {t(link.label)}
-        </span>
-        <WaitingCount count={count} />
-      </Link>
-    </li>
-  );
-}
 
 /**
  * One folding group: its name, which opens and folds it, then its links.
- * Folded, its heading is marked while you are on one of its pages, and
- * carries Talk's waiting messages, so nothing is lost by folding. It
- * unfolds rather than snaps, where motion is welcome (globals.css has no
- * part in it: grid rows from 0fr to 1fr).
+ * Folded, its heading is marked while you are on one of its pages, so
+ * nothing is lost by folding. Nothing that waits for you is in a group:
+ * the pages that count messages are the rail's main pages, always in
+ * sight (sidebar-main.tsx). It unfolds rather than snaps, where motion is
+ * welcome (globals.css has no part in it: grid rows from 0fr to 1fr).
  */
 function Group({
   workspaceId,
   group,
   links,
   open,
-  waiting,
   onToggle,
 }: {
   workspaceId: string;
   group: SidebarGroup;
   links: readonly SidebarLink[];
   open: boolean;
-  waiting: number;
   onToggle: () => void;
 }) {
   const pathname = usePathname();
@@ -115,7 +48,7 @@ function Group({
         aria-expanded={open}
         aria-controls={listId}
         onClick={onToggle}
-        className={`${ROW} ${rowTone(!open && inside)}`}
+        className={`${RAIL_ROW} ${rowTone(!open && inside)}`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
           <CaretRightIcon
@@ -126,7 +59,6 @@ function Group({
           />
           <span className="truncate">{t(SIDEBAR_GROUP_NAMES[group])}</span>
         </span>
-        {open ? null : <WaitingCount count={waiting} />}
       </button>
       <div
         id={listId}
@@ -136,7 +68,7 @@ function Group({
       >
         <ul className="min-h-0 space-y-px overflow-hidden pl-3">
           {links.map((link) => (
-            <GroupLink key={link.path} workspaceId={workspaceId} link={link} waiting={waiting} />
+            <RailLink key={link.path} workspaceId={workspaceId} link={link} />
           ))}
         </ul>
       </div>
@@ -144,7 +76,7 @@ function Group({
   );
 }
 
-/** Talk, Plan and Know, each folding, less any the person hid. */
+/** Plan and Know, each folding, less any the person hid. */
 export function SidebarGroups({
   workspaceId,
   role,
@@ -153,24 +85,7 @@ export function SidebarGroups({
   role: Role | undefined;
 }) {
   const { state, change } = useSidebarGroups();
-  const direct = useDirectWaiting(workspaceId);
-  const workspace = useQuery({ ...workspaceQuery(workspaceId) });
-  const course = useCourse(
-    workspaceId,
-    role === 'GUEST' && workspace.data?.workspace.courseMode === true,
-  );
-  // Contribution records are the team's: a guest has none to open. Check
-  // ins are too, and show only where an admin turned them on.
-  const allowed = {
-    contribution: role !== undefined && can(role, 'contribution:read_own'),
-    direct: direct.on,
-    checkins:
-      role !== undefined &&
-      can(role, 'checkin:answer') &&
-      workspace.data?.workspace.checkinEveryWeeks != null,
-    // The course's observer, a guest, has a page of their own (D5).
-    observer: course.data?.me.observer === true,
-  };
+  const allowed = useSidebarAllowed(workspaceId, role);
   const shown = SIDEBAR_GROUPS.filter((group) => !state.hidden.includes(group));
   if (shown.length === 0) return null;
   return (
@@ -184,7 +99,6 @@ export function SidebarGroups({
             group={group}
             links={linksFor(group, allowed)}
             open={open}
-            waiting={group === 'talk' ? direct.waiting : 0}
             onToggle={() => change(foldSidebarGroup(state, group, !open))}
           />
         );

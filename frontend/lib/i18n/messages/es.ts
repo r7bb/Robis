@@ -37,7 +37,6 @@ export const es: Record<MessageKey, string> = {
     'Cómo funciona este espacio de trabajo para todos: reglas de acceso, días libres, compartir y la exportación. Personas, Automatizaciones y la Papelera están en las pestañas de al lado.',
   'settings.nothingForYou':
     'Los propietarios y administradores cambian estos ajustes. Las demás pestañas están abiertas para ti.',
-  'sidebar.group.talk': 'Hablar',
   'sidebar.group.plan': 'Planificar',
   'sidebar.group.know': 'Saber',
   'sidebar.groups': 'Grupos de la barra lateral',

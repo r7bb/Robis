@@ -30,9 +30,9 @@ const read = (actor?: Actor) => request(PATH, { actor });
 const save = (actor: Actor | undefined, payload: unknown) =>
   request(PATH, { method: 'PUT', payload, actor });
 
-const chosen = { open: ['know', 'talk'], hidden: ['plan'] };
+const chosen = { open: ['know', 'plan'], hidden: ['plan'] };
 /** As read back: in the rail's order. */
-const chosenRead = { open: ['talk', 'know'], hidden: ['plan'] };
+const chosenRead = { open: ['plan', 'know'], hidden: ['plan'] };
 
 describe('your groups', () => {
   test('are none until you change them, then read back as saved', async () => {
@@ -66,6 +66,16 @@ describe('your groups', () => {
       .where(eq(users.id, alice.id));
     expect((await read(alice)).json() as unknown).toEqual({ open: ['know'], hidden: [] });
   });
+
+  test('a state saved while Talk was a group reads with Talk left out', async () => {
+    const alice = await createActor('Alice');
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(users)
+      .set({ sidebarGroups: { open: ['talk', 'know'], hidden: ['talk', 'plan'] } })
+      .where(eq(users.id, alice.id));
+    expect((await read(alice)).json() as unknown).toEqual({ open: ['know'], hidden: ['plan'] });
+  });
 });
 
 describe('what is accepted', () => {
@@ -73,10 +83,12 @@ describe('what is accepted', () => {
     const alice = await createActor('Alice');
     const refusals = [
       { open: ['retired'], hidden: [] },
-      { open: ['talk', 'talk'], hidden: [] },
-      { open: ['talk'] },
-      { open: 'talk', hidden: [] },
-      { open: ['talk', 'plan', 'know', 'talk'], hidden: [] },
+      // Talk is a group no more.
+      { open: ['talk'], hidden: [] },
+      { open: ['plan', 'plan'], hidden: [] },
+      { open: ['plan'] },
+      { open: 'plan', hidden: [] },
+      { open: ['plan', 'know', 'plan'], hidden: [] },
     ];
     for (const payload of refusals) {
       expect((await save(alice, payload)).statusCode).toBe(400);

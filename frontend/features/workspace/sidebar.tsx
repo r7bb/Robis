@@ -35,28 +35,28 @@ import { DocumentKindChoice, DraftChoice } from './document-kind-choice.tsx';
 import { FavouritesSection } from './favourites-section.tsx';
 import { HereStack } from './here-stack.tsx';
 import { PrivateChoice } from './private-choice.tsx';
+import { rowTone } from './rail-link.tsx';
 import { SidebarGroupChoice, SidebarGroups } from './sidebar-groups.tsx';
+import { SidebarMain } from './sidebar-main.tsx';
 import { StarredIssues } from './starred-issues.tsx';
 
 /**
- * The left rail, and the only list of where things are: favourites, the
- * boards and the docs first, as what is opened most, then the folding
- * groups Talk, Plan and Know (sidebar-groups.tsx). The workspace's own
- * settings (People, Automations, Trash) open from its name in the top bar.
- * Rooms and people are in the chat on the right, so nothing here repeats
- * them. Dimmer than the board, which is what the eye is for.
+ * The left rail, and the only list of where things are. First the main
+ * pages people open every day, Feed, Chat, Direct messages, Meetings and
+ * Spaces, always in sight with their marks (sidebar-main.tsx); then the
+ * person's own lists, favourites, starred issues, the boards and the
+ * docs; then the rest, folded into Plan and Know (sidebar-groups.tsx).
+ * The Inbox and search are in the top bar, so they are not repeated here.
+ * The workspace's own settings (People, Automations, Trash) open from its
+ * name in the top bar. Rooms and people are in the chat on the right, so
+ * nothing here repeats them. Dimmer than the board, which is what the eye
+ * is for.
  */
 
 const ROW =
   'flex h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 /** How far a page sits in from the page it is inside, in the docs list. */
 const DOC_INDENT_REM = 0.75;
-// The page you are on is marked by weight and a faint wash, not the accent,
-// which is kept for what asks for action.
-const rowTone = (active: boolean) =>
-  active
-    ? 'bg-content/[0.06] font-medium text-content'
-    : 'text-muted hover:bg-raised hover:text-content';
 
 /** A section title with a + that opens a one-line form for a new one. */
 function AddableSection({
@@ -423,7 +423,8 @@ export function Sidebar({
           {t('nav.close')}
         </button>
       ) : null}
-      {/* What a person opens most comes first: their own, then the boards and docs. */}
+      {/* The everyday pages first, never folded; then a person's own lists; then the rest. */}
+      <SidebarMain workspaceId={workspaceId} role={role} />
       <FavouritesSection workspaceId={workspaceId} />
       <StarredIssues workspaceId={workspaceId} />
       <Boards workspaceId={workspaceId} activeId={projectId} role={role} />

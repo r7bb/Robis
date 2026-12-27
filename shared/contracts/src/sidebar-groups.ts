@@ -1,12 +1,14 @@
 /**
- * The workspace sidebar's folding groups, below Favourites, Boards and
- * Docs: Talk, Plan and Know. Each person chooses which are open and which
- * are hidden, kept with the account like the home's arrangement, so the
- * rail looks the same on every device. New accounts see every group,
- * folded, so the rail starts short and Boards comes first.
+ * The workspace sidebar's folding groups, below its main pages and
+ * Favourites, Boards and Docs: Plan and Know. Each person chooses which
+ * are open and which are hidden, kept with the account like the home's
+ * arrangement, so the rail looks the same on every device. New accounts
+ * see every group, folded, so the rail starts short. Talk was a group
+ * once; its pages are now the rail's main pages, never folded, and a
+ * stored state still naming it reads as if it did not.
  */
 
-export const SIDEBAR_GROUPS = ['talk', 'plan', 'know'] as const;
+export const SIDEBAR_GROUPS = ['plan', 'know'] as const;
 
 export type SidebarGroup = (typeof SIDEBAR_GROUPS)[number];
 

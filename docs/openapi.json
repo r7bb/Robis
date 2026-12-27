@@ -55878,7 +55878,7 @@
     "/auth/me/sidebar-groups": {
       "get": {
         "operationId": "sidebarGroups.get",
-        "summary": "Which of the sidebar’s groups (Talk, Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.",
+        "summary": "Which of the sidebar’s groups (Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.",
         "parameters": [],
         "responses": {
           "200": {
@@ -55890,7 +55890,7 @@
                   "type": "object",
                   "properties": {
                     "open": {
-                      "maxItems": 6,
+                      "maxItems": 4,
                       "type": "array",
                       "items": {
                         "type": "string",
@@ -55898,7 +55898,7 @@
                       }
                     },
                     "hidden": {
-                      "maxItems": 6,
+                      "maxItems": 4,
                       "type": "array",
                       "items": {
                         "type": "string",
@@ -55930,24 +55930,22 @@
                 "type": "object",
                 "properties": {
                   "open": {
-                    "maxItems": 3,
+                    "maxItems": 2,
                     "type": "array",
                     "items": {
                       "type": "string",
                       "enum": [
-                        "talk",
                         "plan",
                         "know"
                       ]
                     }
                   },
                   "hidden": {
-                    "maxItems": 3,
+                    "maxItems": 2,
                     "type": "array",
                     "items": {
                       "type": "string",
                       "enum": [
-                        "talk",
                         "plan",
                         "know"
                       ]
@@ -55972,7 +55970,7 @@
                   "type": "object",
                   "properties": {
                     "open": {
-                      "maxItems": 6,
+                      "maxItems": 4,
                       "type": "array",
                       "items": {
                         "type": "string",
@@ -55980,7 +55978,7 @@
                       }
                     },
                     "hidden": {
-                      "maxItems": 6,
+                      "maxItems": 4,
                       "type": "array",
                       "items": {
                         "type": "string",

@@ -440,7 +440,7 @@ Whether Robis stopped mailing your confirmed address after a bounce or a spam co
 
 ### `GET /auth/me/sidebar-groups`
 
-Which of the sidebar’s groups (Talk, Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.
+Which of the sidebar’s groups (Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.
 
 - Answers: 200
 - Name: `sidebarGroups.get`
