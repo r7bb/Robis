@@ -37,15 +37,19 @@ const SYNC_WAIT_MS = 5_000;
 const encode = (update: Uint8Array) => Buffer.from(update).toString('base64');
 const decode = (text: string) => new Uint8Array(Buffer.from(text, 'base64'));
 
+/** The Notes line: `## Notes` in the openings made now, plain `Notes` in documents made before. */
+const NOTES_HEADING = /(?:^|\n)(?:#{1,6}[ \t]+)?Notes[ \t]*\n/;
+
 /**
  * Where a new note goes: the end of the text. When more than `NOTES_KEPT`
  * notes are there, the oldest one gives way, so the document stays a page.
  */
 export function oldestNoteToDrop(text: string): { from: number; length: number } | null {
-  const start = text.indexOf('\nNotes\n');
-  if (start === -1) return null;
+  const heading = NOTES_HEADING.exec(text);
+  if (!heading) return null;
+  const start = heading.index;
   const notes = text
-    .slice(start + '\nNotes\n'.length)
+    .slice(start + heading[0].length)
     .split('\n')
     .filter((line) => line.startsWith('- '));
   if (notes.length < NOTES_KEPT) return null;

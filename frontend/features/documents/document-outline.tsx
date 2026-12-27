@@ -28,7 +28,8 @@ const MIRRORED = [
 ] as const;
 
 /**
- * Scroll a text box so `offset` sits near its top. Wrapped lines make a
+ * Scroll a text box, or the page around it when the box is as tall as its
+ * words, so `offset` sits near the top. Wrapped lines make a
  * line count wrong, so the text before it is laid out in an unseen copy of
  * the box, and its height says how far down it is.
  */
@@ -50,7 +51,29 @@ function scrollBoxTo(box: HTMLTextAreaElement, offset: number) {
   const above = mirror.scrollHeight - Number.parseFloat(style.paddingBottom);
   mirror.remove();
   const line = Number.parseFloat(style.lineHeight) || 20;
-  box.scrollTop = Math.max(0, above - line * 2);
+  const lead = Math.max(0, above - line * 2);
+  if (box.scrollHeight > box.clientHeight + 1) {
+    box.scrollTop = lead;
+    return;
+  }
+  // A box as tall as its words (the editor grows with them): the page scrolls instead.
+  const page = scrollingParent(box);
+  if (!page) return;
+  // The window's own scroller measures from the viewport's top, not its own box.
+  const pageTop = page === document.scrollingElement ? 0 : page.getBoundingClientRect().top;
+  const boxTop = box.getBoundingClientRect().top - pageTop;
+  page.scrollTop += boxTop + lead;
+}
+
+/** The nearest box around `element` that scrolls up and down, if any. */
+function scrollingParent(element: HTMLElement): HTMLElement | null {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+      return node;
+    }
+  }
+  return document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null;
 }
 
 /**

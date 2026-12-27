@@ -301,6 +301,20 @@ export async function phoneJourney(checks: Checks, port: number) {
         );
       }
     }
+    // A document wears the app's frame: the tab bar shows under it on a phone.
+    await page.goto(`${WEB}${ws}/documents/${document.id}`);
+    checks.check(
+      'a document on a phone shows the tab bar',
+      await page
+        .waitFor(
+          `(() => { const bar = document.querySelector('.app-tabs'); return !!bar && bar.getBoundingClientRect().height > 0; })()`,
+          WAIT_MS,
+        )
+        .then(
+          () => true,
+          () => false,
+        ),
+    );
     await dragByFinger(checks, page, `${ws}/projects/${projectId}`, issue.id);
     await swipePeekAway(checks, page, `${ws}/projects/${projectId}`, issue.id);
     await jumpToColumn(checks, page, `${ws}/projects/${projectId}`);

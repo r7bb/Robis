@@ -222,6 +222,7 @@ authorisation path.
 | Feature | Where |
 | --- | --- |
 | Collaborative editing via Yjs CRDTs | `shared/sync/`, `backend/realtime/` |
+| The document page in the workspace frame (sidebar, top bar, search, the phone's tab bar), its parent pages above the title when nested, and Share, Follow, Favourite, Comments (shown or hidden on this device), Move to, Save as template, Templates and Delete in one More menu beside the title; the editor stays a plain text box over the shared text, with a copy of its words drawn behind it so a `#` line reads as a heading as it is typed and a first line that only repeats the title reads quietly, the stored text unchanged | `frontend/app/workspaces/[workspaceId]/(board)/documents/`, `frontend/features/documents/document-header.tsx`, `frontend/features/documents/document-editor.tsx`, `frontend/features/documents/editor-lines.ts` |
 | Binary updates stored as `bytea` | `backend/database/src/schema.ts` |
 | Append-only update log with compaction | `backend/database/src/documents.ts` |
 | Live cursors and presence | `backend/realtime/src/presence.ts` |

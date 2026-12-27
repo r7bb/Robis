@@ -221,6 +221,8 @@ export function Whiteboard({
         <div
           ref={boardRef}
           role="application"
+          // A finger drawing or panning here is the board's: never a swipe back or a pull to refresh.
+          data-no-tab-swipe=""
           aria-roledescription={t('whiteboard.role')}
           aria-label={t('whiteboard.keys')}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: role=application is a focusable widget that takes its own keys
@@ -236,7 +238,7 @@ export function Whiteboard({
           onPointerUp={pointer.onUp}
           onPointerCancel={pointer.onCancel}
           onPointerLeave={pointer.onLeave}
-          className={`whiteboard relative h-[calc(100dvh-13rem)] min-h-[26rem] touch-none overflow-hidden rounded-xl border border-line bg-surface outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+          className={`whiteboard relative h-[calc(100dvh-17rem)] min-h-[26rem] md:h-[calc(100dvh-14rem)] touch-none overflow-hidden rounded-xl border border-line bg-surface outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
             tool === 'select' ? 'cursor-default' : 'cursor-crosshair'
           }`}
           style={{

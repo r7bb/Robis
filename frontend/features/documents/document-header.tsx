@@ -1,0 +1,149 @@
+'use client';
+
+import type { Role } from '@robis/shared';
+import { DeleteButton } from '../../components/delete-button.tsx';
+import { OverflowBar } from '../../components/overflow-bar.tsx';
+import { useT } from '../../lib/i18n/locale-context.tsx';
+import { TOOL_BUTTON } from '../board/board-classes.ts';
+import { DocTemplatesPanel } from '../doc-templates/doc-templates-panel.tsx';
+import { SaveDocAsTemplate } from '../doc-templates/save-doc-as-template.tsx';
+import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
+import { DocumentTrail } from './document-trail.tsx';
+import { FollowDocument } from './follow-document.tsx';
+import { MoveDocument } from './move-document.tsx';
+import { ShareLink } from './share-link.tsx';
+
+type HeaderDocument = { id: string; title: string; kind: string; parentId: string | null };
+
+/** What this person may do here, worked out by the page from their role. */
+export type HeaderRights = {
+  canShare: boolean;
+  canMove: boolean;
+  canCreate: boolean;
+  canDelete: boolean;
+};
+
+const MARK =
+  'shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[11px] font-medium text-muted';
+
+/**
+ * The More button's place to press grows to a finger's 44px on every side
+ * without growing the button, which stays as small as the title beside it.
+ */
+const ROOMY_MORE =
+  "w-11 shrink-0 [&_button[aria-haspopup=menu]]:relative [&_button[aria-haspopup=menu]]:after:absolute [&_button[aria-haspopup=menu]]:after:-inset-2 [&_button[aria-haspopup=menu]]:after:content-['']";
+
+/**
+ * A document's head: the pages it sits in, its title with its marks
+ * (Shared by link, Only me), and beside the title one More menu holding
+ * everything to do with it: share, follow, favourite, comments, move,
+ * templates and delete. The actions stay mounted under More, so each
+ * opens its own dialog as before (see `OverflowBar`).
+ */
+export function DocumentHeader({
+  workspaceId,
+  documentId,
+  document,
+  role,
+  rights,
+  sharedByLink,
+  draft,
+  comments,
+  onDelete,
+}: {
+  workspaceId: string;
+  documentId: string;
+  document: HeaderDocument | undefined;
+  role: Role | undefined;
+  rights: HeaderRights;
+  sharedByLink: boolean;
+  draft: boolean;
+  /** The comments' show or hide switch, where the document has comments. */
+  comments: { shown: boolean | null; toggle: () => void } | null;
+  onDelete: () => Promise<unknown>;
+}) {
+  const { t } = useT();
+  const title = document?.title;
+
+  return (
+    <header className="min-w-0">
+      <DocumentTrail workspaceId={workspaceId} documentId={documentId} />
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="min-w-0 text-balance break-words text-2xl font-semibold tracking-tight text-content">
+            {title ?? '…'}
+          </h1>
+          {sharedByLink ? <span className={MARK}>{t('docLink.chip')}</span> : null}
+          {draft ? <span className={MARK}>{t('draft.chip')}</span> : null}
+        </div>
+
+        <div data-print-hide="" className={`mt-0.5 flex justify-end ${ROOMY_MORE}`}>
+          <OverflowBar label={t('doc.actions')} moreLabel={t('doc.moreActions')} atMost={0}>
+            <ShareLink
+              key="share"
+              allowed={rights.canShare}
+              workspaceId={workspaceId}
+              documentId={documentId}
+            />
+            <FollowDocument key="follow" workspaceId={workspaceId} documentId={documentId} />
+            <FavouriteToggle
+              key="favourite"
+              workspaceId={workspaceId}
+              kind="document"
+              targetId={documentId}
+            />
+            {comments ? <CommentsToggle key="comments" {...comments} /> : null}
+            {rights.canMove && document ? (
+              <MoveDocument
+                key="move"
+                workspaceId={workspaceId}
+                documentId={documentId}
+                parentId={document.parentId}
+              />
+            ) : null}
+            {rights.canCreate && document?.kind === 'text' ? (
+              <SaveDocAsTemplate
+                key="save-template"
+                workspaceId={workspaceId}
+                documentId={document.id}
+                title={document.title}
+              />
+            ) : null}
+            {rights.canCreate && document ? (
+              <DocTemplatesPanel key="templates" workspaceId={workspaceId} role={role} />
+            ) : null}
+            <DeleteButton
+              key="delete"
+              allowed={rights.canDelete}
+              kind="document"
+              name={title ?? t('doc.thisDocument')}
+              cascade={t('doc.deleteCascade')}
+              menuLabel={t('doc.delete')}
+              onConfirm={async () => {
+                await onDelete();
+              }}
+            />
+          </OverflowBar>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Show or hide the comments under every document, on this device. */
+function CommentsToggle({ shown, toggle }: { shown: boolean | null; toggle: () => void }) {
+  const { t } = useT();
+  return (
+    <button
+      type="button"
+      aria-pressed={shown === true}
+      data-doc-comments-toggle=""
+      disabled={shown === null}
+      onClick={toggle}
+      title={t('doc.commentsToggleTitle')}
+      className={TOOL_BUTTON}
+    >
+      {t('doc.commentsToggle')}
+    </button>
+  );
+}

@@ -21,47 +21,41 @@ function Slash() {
 }
 
 /**
- * The trail above a document's title: the workspaces, this workspace, then
- * each page this one sits inside, the outermost first, every step a link.
+ * The pages a nested document sits inside, above its title, the outermost
+ * first, each a link back. Nothing for a document at the top level: the
+ * frame around the page already says which workspace this is.
  */
 export function DocumentTrail({
   workspaceId,
-  workspaceName,
   documentId,
-  title,
 }: {
   workspaceId: string;
-  workspaceName: string | undefined;
   documentId: string;
-  title: string | undefined;
 }) {
   const { t } = useT();
   // The flat list the rail shows too: enough to say which pages this one sits in.
   const documents = useQuery(documentsQuery(workspaceId));
   const trail = ancestorTrail(documents.data?.documents ?? [], documentId);
+  if (trail.length === 0) return null;
 
   return (
-    <nav className="flex min-w-0 flex-wrap items-center text-sm text-faint">
-      <Link href="/workspaces" className={CRUMB}>
-        {t('doc.workspaces')}
-      </Link>
-      <Slash />
-      <Link href={`/workspaces/${workspaceId}`} className={CRUMB}>
-        {workspaceName ?? '…'}
-      </Link>
-      <Slash />
-      {trail.map((ancestor) => (
+    <nav
+      aria-label={t('doc.trail')}
+      className="mb-2 flex min-w-0 flex-wrap items-center text-sm text-faint"
+    >
+      {trail.map((ancestor, index) => (
         <Fragment key={ancestor.id}>
+          {index > 0 ? <Slash /> : null}
           <Link
             href={documentHref(workspaceId, ancestor.id)}
+            // Cut short when long: the whole title shows on hover.
+            title={ancestor.title}
             className={`${CRUMB} min-w-0 max-w-[12rem] truncate`}
           >
             {ancestor.title}
           </Link>
-          <Slash />
         </Fragment>
       ))}
-      <span className="text-muted">{title ?? t('doc.document')}</span>
     </nav>
   );
 }

@@ -854,8 +854,6 @@ export const en = {
   'delete.kind.workspace': 'workspace',
 
   // A document's page.
-  'doc.workspaces': 'Workspaces',
-  'doc.document': 'Document',
   'doc.loading': 'Loading…',
   'doc.connected': 'Connected',
   'doc.connecting': 'Connecting…',
@@ -876,7 +874,8 @@ export const en = {
   'doc.placeholder': 'Start typing. Open this page in another window to see edits merge.',
   'doc.contentLabel': 'Document content',
   'doc.download': 'Download .md',
-  'doc.hint': 'Lines starting with # become the contents. Edits from everyone merge as you type.',
+  'doc.hint':
+    'Lines starting with # read as headings and make the contents. Edits from everyone merge as you type.',
   'doc.contents': 'Contents',
   'doc.noWords': 'No words yet',
   'doc.words.one': '{count} word',
@@ -887,6 +886,14 @@ export const en = {
   'doc.moveTo': 'Move to…',
   'doc.topLevel': 'Top level',
   'doc.moveFailed': 'It could not be moved. Try again.',
+  'doc.moveTitle': 'Move this document',
+  'doc.moveLabel': 'Put it inside',
+  'doc.trail': 'Where this page sits',
+  'doc.actions': 'Document actions',
+  'doc.moreActions': 'More actions for this document',
+  'doc.delete': 'Delete',
+  'doc.commentsToggle': 'Comments',
+  'doc.commentsToggleTitle': 'Show or hide the comments under documents, on this device',
   'doc.pagesInside': 'Pages inside',
   'doc.newPageInside': 'New page inside',
   'doc.whiteboard': 'board',
@@ -3441,6 +3448,7 @@ export const en = {
   'history.span': '{from} to {to}',
   'copy.copied': 'Copied',
   'docLink.open': 'Share',
+  'docLink.title': 'Share by link',
   'docLink.anyone': 'Anyone with the link can read',
   'docLink.offNote': 'Off. Only people in this workspace can read it.',
   'docLink.onNote':

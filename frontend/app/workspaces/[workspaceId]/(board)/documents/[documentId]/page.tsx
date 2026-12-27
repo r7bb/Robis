@@ -4,32 +4,26 @@ import { can, contracts, diffEdit, type Permission, type Role } from '@robis/sha
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { DeleteButton } from '../../../../../components/delete-button.tsx';
-import { ErrorState } from '../../../../../components/ui/primitives.tsx';
-import { LinkedDecisions } from '../../../../../features/decisions/decision-parts.tsx';
-import { DocTemplatesPanel } from '../../../../../features/doc-templates/doc-templates-panel.tsx';
-import { SaveDocAsTemplate } from '../../../../../features/doc-templates/save-doc-as-template.tsx';
-import { DocumentComments } from '../../../../../features/documents/document-comments.tsx';
-import { DocumentHistory } from '../../../../../features/documents/document-history.tsx';
-import { DocumentOutline } from '../../../../../features/documents/document-outline.tsx';
-import { DocumentPages } from '../../../../../features/documents/document-pages.tsx';
-import { DocumentTrail } from '../../../../../features/documents/document-trail.tsx';
-import { documentFileName } from '../../../../../features/documents/download-name.ts';
-import { DraftBanner } from '../../../../../features/documents/draft-banner.tsx';
-import { FollowDocument } from '../../../../../features/documents/follow-document.tsx';
-import { LiveStatus } from '../../../../../features/documents/live-status.tsx';
-import { MoveDocument } from '../../../../../features/documents/move-document.tsx';
-import { ShareLink } from '../../../../../features/documents/share-link.tsx';
-import { textStats } from '../../../../../features/documents/text-stats.ts';
-import { FavouriteToggle } from '../../../../../features/favourites/favourite-toggle.tsx';
-import { Whiteboard } from '../../../../../features/whiteboard/whiteboard.tsx';
-import { call } from '../../../../../lib/api.ts';
-import { useT } from '../../../../../lib/i18n/locale-context.tsx';
-import { usePageTitle } from '../../../../../lib/page-title.ts';
-import { saveFile } from '../../../../../lib/save-file.ts';
-import { lastTheme, useApplyTheme } from '../../../../../lib/theme.ts';
-import { useDocument } from '../../../../../lib/use-document.ts';
-import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
+import { ErrorState } from '../../../../../../components/ui/primitives.tsx';
+import { LinkedDecisions } from '../../../../../../features/decisions/decision-parts.tsx';
+import { useCommentsShown } from '../../../../../../features/documents/comments-shown.ts';
+import { DocumentComments } from '../../../../../../features/documents/document-comments.tsx';
+import { DocumentEditor } from '../../../../../../features/documents/document-editor.tsx';
+import { DocumentHeader } from '../../../../../../features/documents/document-header.tsx';
+import { DocumentHistory } from '../../../../../../features/documents/document-history.tsx';
+import { DocumentOutline } from '../../../../../../features/documents/document-outline.tsx';
+import { DocumentPages } from '../../../../../../features/documents/document-pages.tsx';
+import { documentFileName } from '../../../../../../features/documents/download-name.ts';
+import { DraftBanner } from '../../../../../../features/documents/draft-banner.tsx';
+import { LiveStatus } from '../../../../../../features/documents/live-status.tsx';
+import { textStats } from '../../../../../../features/documents/text-stats.ts';
+import { Whiteboard } from '../../../../../../features/whiteboard/whiteboard.tsx';
+import { call } from '../../../../../../lib/api.ts';
+import { useT } from '../../../../../../lib/i18n/locale-context.tsx';
+import { usePageTitle } from '../../../../../../lib/page-title.ts';
+import { saveFile } from '../../../../../../lib/save-file.ts';
+import { useDocument } from '../../../../../../lib/use-document.ts';
+import { workspaceQuery } from '../../../../../../lib/workspace-query.ts';
 
 /** What this person may do with the document and its comments; nothing while their role is unknown. */
 function rightsOf(role: Role | undefined) {
@@ -44,11 +38,23 @@ function rightsOf(role: Role | undefined) {
   };
 }
 
+/** The page's column: wide for a whiteboard, a reading measure for text. */
+function columnFor(isBoard: boolean): string {
+  return isBoard
+    ? 'mx-auto max-w-[1400px] px-4 pb-10 pt-4 sm:px-6 sm:pt-6'
+    : 'mx-auto max-w-3xl px-4 pb-16 pt-4 sm:px-6 sm:pt-8';
+}
+
+/**
+ * One document, inside the workspace's frame (its sidebar, top bar, search
+ * and, on a phone, its tab bar), as every other page is; the frame applies
+ * the workspace's theme and says where you are to teammates.
+ */
 function DocumentView() {
   const { workspaceId, documentId } = useParams<{ workspaceId: string; documentId: string }>();
-  const { t } = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const comments = useCommentsShown();
 
   const meta = useQuery({
     queryKey: ['document', workspaceId, documentId],
@@ -59,7 +65,6 @@ function DocumentView() {
     ...workspaceQuery(workspaceId),
   });
 
-  useApplyTheme(workspace.data?.workspace.theme ?? lastTheme());
   usePageTitle(meta.data?.document.title);
 
   const remove = useMutation({
@@ -71,62 +76,28 @@ function DocumentView() {
     },
   });
 
+  const role = workspace.data?.workspace.role;
   const { canDelete, canMove, canCreate, canComment, canRemoveAnyComment, canRecordDecision } =
-    rightsOf(workspace.data?.workspace.role);
+    rightsOf(role);
 
   if (meta.isError) return <ErrorState message={(meta.error as Error).message} />;
 
-  const { isBoard, isDraft, sharedByLink, canShare, showComments } = shownFor(
-    meta.data?.document,
-    canMove,
-  );
+  const document = meta.data?.document;
+  const { isBoard, isDraft, sharedByLink, canShare, hasComments } = shownFor(document, canMove);
 
   return (
-    <main
-      className={`mx-auto px-4 sm:px-6 ${isBoard ? 'max-w-[1400px] py-6 sm:py-8' : 'max-w-3xl pb-16 pt-8 sm:pt-12'}`}
-    >
-      <DocumentTrail
+    <div data-document-page="" className={columnFor(isBoard)}>
+      <DocumentHeader
         workspaceId={workspaceId}
-        workspaceName={workspace.data?.workspace.name}
         documentId={documentId}
-        title={meta.data?.document.title}
+        document={document}
+        role={role}
+        rights={{ canShare, canMove, canCreate, canDelete }}
+        sharedByLink={sharedByLink}
+        draft={isDraft}
+        comments={hasComments ? comments : null}
+        onDelete={() => remove.mutateAsync()}
       />
-
-      <header className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="text-balance text-2xl font-semibold tracking-tight text-content">
-            {meta.data?.document.title ?? '…'}
-          </h1>
-          <DocumentMarks sharedByLink={sharedByLink} draft={isDraft} />
-        </div>
-
-        <div className="flex shrink-0 items-start gap-3">
-          <ShareLink allowed={canShare} workspaceId={workspaceId} documentId={documentId} />
-          <FollowDocument workspaceId={workspaceId} documentId={documentId} />
-          <FavouriteToggle workspaceId={workspaceId} kind="document" targetId={documentId} />
-          {canMove && meta.data ? (
-            <MoveDocument
-              workspaceId={workspaceId}
-              documentId={documentId}
-              parentId={meta.data.document.parentId}
-            />
-          ) : null}
-          {canCreate && meta.data ? (
-            <TemplateTools
-              workspaceId={workspaceId}
-              document={meta.data.document}
-              role={workspace.data?.workspace.role}
-            />
-          ) : null}
-          <DeleteButton
-            allowed={canDelete}
-            kind="document"
-            name={meta.data?.document.title ?? t('doc.thisDocument')}
-            cascade={t('doc.deleteCascade')}
-            onConfirm={() => remove.mutateAsync()}
-          />
-        </div>
-      </header>
 
       <DraftBanner
         draft={isDraft}
@@ -145,7 +116,7 @@ function DocumentView() {
           key={documentId}
           workspaceId={workspaceId}
           documentId={documentId}
-          title={meta.data?.document.title ?? null}
+          title={document?.title ?? null}
         />
       )}
 
@@ -163,7 +134,7 @@ function DocumentView() {
         />
       )}
 
-      {showComments ? (
+      {hasComments && comments.shown === true ? (
         <DocumentComments
           key={documentId}
           workspaceId={workspaceId}
@@ -172,7 +143,7 @@ function DocumentView() {
           canRemoveAny={canRemoveAnyComment}
         />
       ) : null}
-    </main>
+    </div>
   );
 }
 
@@ -190,46 +161,8 @@ function shownFor(
     // Shared outside by link: a text document, published, by one who may edit it.
     canShare: canMove && document !== undefined && !isBoard && !isDraft,
     // A draft has one reader: comments wait until it is published.
-    showComments: document !== undefined && !isDraft,
+    hasComments: document !== undefined && !isDraft,
   };
-}
-
-const MARK =
-  'shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[11px] font-medium text-muted';
-
-/** Beside the title: Shared by link, or Only me for a draft. */
-function DocumentMarks({ sharedByLink, draft }: { sharedByLink: boolean; draft: boolean }) {
-  const { t } = useT();
-  return (
-    <>
-      {sharedByLink ? <span className={MARK}>{t('docLink.chip')}</span> : null}
-      {draft ? <span className={MARK}>{t('draft.chip')}</span> : null}
-    </>
-  );
-}
-
-/** Save as template, on a text document, and the workspace's document templates. */
-function TemplateTools({
-  workspaceId,
-  document,
-  role,
-}: {
-  workspaceId: string;
-  document: { id: string; title: string; kind: string };
-  role: Role | undefined;
-}) {
-  return (
-    <div data-print-hide="" className="flex items-center">
-      {document.kind === 'text' ? (
-        <SaveDocAsTemplate
-          workspaceId={workspaceId}
-          documentId={document.id}
-          title={document.title}
-        />
-      ) : null}
-      <DocTemplatesPanel workspaceId={workspaceId} role={role} />
-    </div>
-  );
 }
 
 /** A text document: the shared text, its history, and who else is in it. */
@@ -318,7 +251,7 @@ function TextBody({
         <DocumentOutline text={doc.text} caret={caret} box={textareaRef} />
       </div>
 
-      {/* On paper, the whole text: the box below shows only what fits in it. */}
+      {/* On paper, the whole text: the editor below is left off. */}
       <div
         data-print-only=""
         className="mt-6 whitespace-pre-wrap break-words text-[15px] leading-7"
@@ -326,20 +259,18 @@ function TextBody({
         {doc.text}
       </div>
 
-      <textarea
-        data-print-hide=""
-        ref={textareaRef}
-        value={doc.text}
+      <DocumentEditor
+        text={doc.text}
+        title={title}
+        boxRef={textareaRef}
+        label={t('doc.contentLabel')}
+        placeholder={t('doc.placeholder')}
         onChange={onChange}
         onSelect={(event) => {
           doc.reportCursor(event.currentTarget.selectionStart);
           setCaret(event.currentTarget.selectionStart);
         }}
         onBlur={() => doc.reportCursor(null)}
-        spellCheck={false}
-        placeholder={t('doc.placeholder')}
-        aria-label={t('doc.contentLabel')}
-        className="mt-6 h-[28rem] w-full resize-none rounded-xl border border-line/70 bg-raised p-4 text-base leading-7 text-content shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-[36rem] sm:px-7 sm:py-6 sm:text-[15px]"
       />
 
       <p
@@ -372,9 +303,9 @@ export default function DocumentPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-3xl px-4 pt-8 text-sm text-faint sm:px-6 sm:pt-12">
+        <div className="mx-auto max-w-3xl px-4 pt-4 text-sm text-faint sm:px-6 sm:pt-8">
           {t('doc.loading')}
-        </main>
+        </div>
       }
     >
       <DocumentView />

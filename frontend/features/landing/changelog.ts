@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-27',
+    area: 'Product',
+    title: 'Documents sit in the app, and # lines read as headings',
+    brief:
+      'A document now opens inside the app like every other page, with the sidebar, the top bar, search and, on a phone, the tab bar. A line starting with # reads as a heading as you type it, and the actions on a document sit in one More menu beside its title.',
+    summary:
+      'Documents used to open on a page of their own, with an older trail of links above them and no sidebar or tab bar. They now open inside the workspace like a board or an issue, at the same address as before, so links already shared still work. Above the title you only see the pages a document sits inside, when it is inside one. Share, Follow, Favourite, Comments, Move to, Save as template, Templates and Delete are in one More menu beside the title; Share and Move to open as small windows, so Move to no longer runs off the side of a phone screen. Comments can be hidden under documents on your own device, and a link to a comment always shows them. In the editor, a line starting with #, ## or ### reads as a heading while you type: stronger, with a small mark in the margin, at the same size as the text, so the caret and selection stay exactly where they are. Bigger headings come with the richer editor planned for later. A first line that only repeats the title, as the sample documents had, now reads quietly; nothing you wrote is changed. The sample documents in the demo no longer start with their title, and their Notes line is a heading. In English and Spanish.',
+    checked:
+      'New tests check that a # line with words reads as a heading from its first letter, that a # with no space or no words and lines inside a code block stay plain, that the lines drawn behind the text box add up to the stored text exactly, that every heading the contents lists is drawn as one, that only a first line repeating the title reads quietly, that comments show unless hidden on this device and always for a link to one, that the heading styles change no size, weight, spacing or padding, and that the demo’s documents leave their title to the page and keep their notes trimmed. The keyboard journey now checks a # line reads as a heading as it is typed, and the phone journey that a document shows the tab bar. The two layers of the editor were drawn in headless Chrome with the real styles and the Geist font at desktop width, with the text box’s letters coloured, and lined up letter for letter. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The full page inside the app was not opened in a browser here, as there is no local server; the CI journeys run it. Not checked on an iPhone.',
+  },
+  {
     date: '2026-12-26',
     area: 'Site',
     title: 'How it works shows the newer parts, and the sign-in buttons read clearly',

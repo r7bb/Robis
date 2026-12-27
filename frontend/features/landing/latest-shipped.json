@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-27",
+    "area": "Product",
+    "title": "Documents sit in the app, and # lines read as headings",
+    "brief": "A document now opens inside the app like every other page, with the sidebar, the top bar, search and, on a phone, the tab bar. A line starting with # reads as a heading as you type it, and the actions on a document sit in one More menu beside its title.",
+    "slug": "documents-sit-in-the-app-and-lines-read-as-headings"
+  },
+  {
     "date": "2026-12-26",
     "area": "Site",
     "title": "How it works shows the newer parts, and the sign-in buttons read clearly",
@@ -12,12 +19,5 @@
     "title": "A contribution record for each person, in counts, never a score",
     "brief": "A new Contribution page, beside Insights, shows what someone did over a period: issues finished and filed, reviews, unblocking, documents, decisions, answers, meetings said yes to, meeting notes and time logged, each with the events behind it. Nothing is added up or ranked, and documents now keep who wrote what.",
     "slug": "a-contribution-record-for-each-person-in-counts-never-a-score"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Decisions: what was chosen, why, and where it came from",
-    "brief": "A team can now record a decision, DEC-12, with its reasons and the options it set aside, from a message, a Space thread, a meeting, an issue or a document. Once its owner decides it, its words are fixed, and the page checks them against the activity trail.",
-    "slug": "decisions-what-was-chosen-why-and-where-it-came-from"
   }
 ]

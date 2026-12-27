@@ -116,6 +116,14 @@ with quiet rows rather than a grid of boxes.
 - **Trails** (the path above an issue or a document) are `faint` links that
   turn `content` on hover, with the slashes drawn in `line` and hidden from
   screen readers.
+- **A document** sits in the workspace frame like every other page. Above
+  its title only the pages it sits inside, when it is nested (the frame
+  already names the workspace); beside the title one More menu holds every
+  action on it. The editor is a plain text box with a copy of its words
+  drawn behind it: a `#` line reads as a heading through colour, a hairline
+  stroke and a rule in the margin, never a bigger size or weight, which
+  would move the letters away from the caret. Larger headings wait for the
+  rich text editor.
 
 ## Colour use per theme
 

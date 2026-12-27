@@ -2,6 +2,9 @@
  * The demo's sample documents (demo:life): each with the opening it is made
  * with, and the lines teammates add to it while two of them write at once.
  * Plain words, no em or en dashes, nothing too long to read in a glance.
+ * An opening never repeats the title, which the page already shows above
+ * the text, and its Notes line is a `## ` heading, so it reads as one and
+ * shows in the contents.
  */
 
 export type SampleDocument = { title: string; opening: string; lines: readonly string[] };
@@ -10,7 +13,7 @@ export const SAMPLE_DOCUMENTS: readonly SampleDocument[] = [
   {
     title: 'Launch plan',
     opening:
-      'Launch plan\n\nWhat ships: the new onboarding tour and the faster board.\nWho is on point: Mia for the tour, John for performance.\n\nNotes\n',
+      'What ships: the new onboarding tour and the faster board.\nWho is on point: Mia for the tour, John for performance.\n\n## Notes\n',
     lines: [
       '- Freeze copy on Thursday so translation has a day.',
       '- Record a short video of the tour for the announcement.',
@@ -24,7 +27,7 @@ export const SAMPLE_DOCUMENTS: readonly SampleDocument[] = [
   },
   {
     title: 'Weekly sync notes',
-    opening: 'Weekly sync notes\n\nAgenda: what moved, what is stuck, who needs help.\n\nNotes\n',
+    opening: 'Agenda: what moved, what is stuck, who needs help.\n\n## Notes\n',
     lines: [
       '- Search for issue keys is fixed and shipped.',
       '- The clock change bug in meeting cards needs one more test.',
@@ -38,8 +41,7 @@ export const SAMPLE_DOCUMENTS: readonly SampleDocument[] = [
   },
   {
     title: 'Onboarding checklist',
-    opening:
-      'Onboarding checklist\n\nFor anyone joining the team. Tick things off as you go.\n\nNotes\n',
+    opening: 'For anyone joining the team. Tick things off as you go.\n\n## Notes\n',
     lines: [
       '- Set up your profile picture and what you are working on.',
       '- Read the launch plan and leave one question on it.',

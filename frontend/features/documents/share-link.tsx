@@ -7,6 +7,8 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { TOOL_BUTTON } from '../board/board-classes.ts';
+import { ToolDialog } from '../board/tool-dialog.tsx';
 
 /** How long Copied shows before Copy comes back. */
 const COPIED_MS = 2000;
@@ -23,7 +25,8 @@ const linkKey = (workspaceId: string, documentId: string) => [
  * anyone with the address read it, read only, without an account. On, it
  * shows the address to copy, whether the page names the workspace, and a
  * way to make a new link so the old one stops working. Off ends the
- * address at once.
+ * address at once. It opens as a dialog, so it shows whether its button
+ * sits in a row or waits in a menu.
  */
 export function ShareLink({
   allowed,
@@ -37,53 +40,25 @@ export function ShareLink({
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const wrapper = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-
-  // Escape or a press outside closes it, and focus goes back to the button.
-  useEffect(() => {
-    if (!open) return;
-    const close = () => {
-      setOpen(false);
-      toggle.current?.focus();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointer);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointer);
-    };
-  }, [open]);
 
   if (!allowed) return null;
   return (
-    <div ref={wrapper} data-print-hide="" className="relative">
+    <>
       <button
-        ref={toggle}
         type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((was) => !was)}
-        className="rounded px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        aria-haspopup="dialog"
+        data-doc-share=""
+        onClick={() => setOpen(true)}
+        className={TOOL_BUTTON}
       >
         {t('docLink.open')}
       </button>
       {open ? (
-        <div
-          id={panelId}
-          className="absolute left-0 top-full z-30 sm:left-auto sm:right-0 mt-2 w-[min(23rem,calc(100vw-2rem))] rounded-xl border border-line bg-raised p-4 text-left shadow-card"
-        >
+        <ToolDialog title={t('docLink.title')} onClose={() => setOpen(false)}>
           <SharePanel workspaceId={workspaceId} documentId={documentId} />
-        </div>
+        </ToolDialog>
       ) : null}
-    </div>
+    </>
   );
 }
 

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Documents sit in the app, and # lines read as headings** (2026-12-27). A
+  document now opens inside the app like every other page, with the sidebar,
+  the top bar, search and, on a phone, the tab bar. A line starting with #
+  reads as a heading as you type it, and the actions on a document sit in
+  one More menu beside its title.
 - **How it works shows the newer parts, and the sign-in buttons read
   clearly** (2026-12-26). How it works has a new section of the newer parts
   in four tiles by the job they do, each linked to its entry here. On the

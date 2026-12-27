@@ -856,8 +856,6 @@ export const es: Record<MessageKey, string> = {
   'delete.kind.webhook': 'webhook',
   'delete.kind.workspace': 'espacio de trabajo',
 
-  'doc.workspaces': 'Espacios de trabajo',
-  'doc.document': 'Documento',
   'doc.loading': 'Cargando…',
   'doc.connected': 'Conectado',
   'doc.connecting': 'Conectando…',
@@ -881,7 +879,7 @@ export const es: Record<MessageKey, string> = {
   'doc.contentLabel': 'Contenido del documento',
   'doc.download': 'Descargar .md',
   'doc.hint':
-    'Las líneas que empiezan por # forman el índice. Los cambios de todos se unen mientras escribes.',
+    'Las líneas que empiezan por # se leen como títulos y forman el índice. Los cambios de todos se unen mientras escribes.',
   'doc.contents': 'Índice',
   'doc.noWords': 'Todavía no hay palabras',
   'doc.words.one': '{count} palabra',
@@ -892,6 +890,15 @@ export const es: Record<MessageKey, string> = {
   'doc.moveTo': 'Mover a…',
   'doc.topLevel': 'Nivel superior',
   'doc.moveFailed': 'No se pudo mover. Inténtalo de nuevo.',
+  'doc.moveTitle': 'Mover este documento',
+  'doc.moveLabel': 'Ponerlo dentro de',
+  'doc.trail': 'Dónde está esta página',
+  'doc.actions': 'Acciones del documento',
+  'doc.moreActions': 'Más acciones para este documento',
+  'doc.delete': 'Borrar',
+  'doc.commentsToggle': 'Comentarios',
+  'doc.commentsToggleTitle':
+    'Mostrar u ocultar los comentarios de los documentos en este dispositivo',
   'doc.pagesInside': 'Páginas dentro',
   'doc.newPageInside': 'Nueva página dentro',
   'doc.whiteboard': 'pizarra',
@@ -3478,6 +3485,7 @@ export const es: Record<MessageKey, string> = {
   'history.span': '{from} a {to}',
   'copy.copied': 'Copiado',
   'docLink.open': 'Compartir',
+  'docLink.title': 'Compartir con un enlace',
   'docLink.anyone': 'Cualquiera con el enlace puede leerlo',
   'docLink.offNote': 'Desactivado. Solo las personas de este espacio de trabajo pueden leerlo.',
   'docLink.onNote':

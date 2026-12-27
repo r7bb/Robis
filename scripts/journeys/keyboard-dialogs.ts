@@ -11,6 +11,8 @@ import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
 import { api, leave, type Person, person, project } from './people.ts';
 
+/** The document's own text box, not the chat's or a comment's, now that a document sits in the app's frame. */
+const DOC_BOX = 'textarea[aria-label="Document content"]';
 const OPEN = `[...document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]')].filter((d) => d.open || d.getClientRects().length > 0)`;
 const TAB_PRESSES = 14;
 /** Longer than a text box takes to keep its draft (DRAFT_SAVE_DELAY_MS, 400 ms). */
@@ -665,18 +667,18 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       title: 'Typed',
     });
     await page.goto(`${WEB}${ws}/documents/${document.id}`);
-    await page.waitFor('!!document.querySelector("textarea")', WAIT_MS);
+    await page.waitFor(`!!document.querySelector('${DOC_BOX}')`, WAIT_MS);
     const named = await page.eval<boolean>(
-      `(() => { const t = document.querySelector('textarea'); return !!(t.getAttribute('aria-label') || t.labels?.length); })()`,
+      `(() => { const t = document.querySelector('${DOC_BOX}'); return !!(t.getAttribute('aria-label') || t.labels?.length); })()`,
     );
-    await focus(page, 'textarea');
+    await focus(page, DOC_BOX);
     await typeText(page, 'Written without a mouse');
     checks.check(
       'the document editor has a name and takes typing',
       named &&
         (await waitUntil(
           page,
-          `document.querySelector('textarea').value.includes('Written without a mouse')`,
+          `document.querySelector('${DOC_BOX}').value.includes('Written without a mouse')`,
         )),
     );
     checks.check(
@@ -690,10 +692,16 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       page,
       `document.querySelectorAll('nav[aria-label="Contents"] button').length === 2`,
     );
+    // A # line reads as a heading in the editor itself, as it is typed.
+    const headed = await waitUntil(
+      page,
+      `[...document.querySelectorAll('[data-editor-backdrop] [data-heading-level]')].map((h) => h.dataset.headingLevel).join() === '1,2'`,
+    );
+    checks.check('a # line reads as a heading while it is typed', headed);
     await page.clickText('nav[aria-label="Contents"] button', 'Risks');
     const caretAtRisks = await waitUntil(
       page,
-      `(() => { const t = document.querySelector('textarea'); return t.selectionStart === t.value.indexOf('## Risks') && document.activeElement === t; })()`,
+      `(() => { const t = document.querySelector('${DOC_BOX}'); return t.selectionStart === t.value.indexOf('## Risks') && document.activeElement === t; })()`,
     );
     // Download .md: the browser is handed a Markdown file named after the title.
     await page.eval(`(() => {

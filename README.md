@@ -271,6 +271,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Documents sit in the app, and # lines read as headings.** A document now
+  opens inside the app like every other page, with the sidebar, the top bar,
+  search and, on a phone, the tab bar. A line starting with # reads as a
+  heading as you type it, and the actions on a document sit in one More menu
+  beside its title.
 - **How it works shows the newer parts, and the sign-in buttons read
   clearly.** How it works has a new section of the newer parts in four tiles
   by the job they do, each linked to its entry here. On the sign-in and
@@ -282,11 +287,6 @@ no write lost and nothing done twice.
   answers, meetings said yes to, meeting notes and time logged, each with
   the events behind it. Nothing is added up or ranked, and documents now
   keep who wrote what.
-- **Decisions: what was chosen, why, and where it came from.** A team can
-  now record a decision, DEC-12, with its reasons and the options it set
-  aside, from a message, a Space thread, a meeting, an issue or a document.
-  Once its owner decides it, its words are fixed, and the page checks them
-  against the activity trail.
 
 <!-- latest:end -->
 

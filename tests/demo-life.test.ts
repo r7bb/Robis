@@ -147,10 +147,22 @@ describe('writing together', () => {
     expect(oldestNoteToDrop('No notes heading here')).toBeNull();
   });
 
-  test('every sample document is plain, short and dash-free', async () => {
+  test('the Notes heading is found written as a heading too', async () => {
+    const { oldestNoteToDrop } = await import('@robis/scripts/demo/write-together.ts');
+    const { NOTES_KEPT } = await import('@robis/scripts/demo/doc-content.ts');
+    const head = 'What ships: the tour.\n\n## Notes\n';
+    const notes = Array.from({ length: NOTES_KEPT }, (_, i) => `- note ${i + 1}`);
+    const full = `${head}${notes.join('\n')}\n`;
+    const drop = oldestNoteToDrop(full);
+    expect(full.slice(drop!.from, drop!.from + drop!.length)).toBe('- note 1\n');
+  });
+
+  test('every sample document is plain, short, dash-free and leaves its title to the page', async () => {
     const { SAMPLE_DOCUMENTS } = await import('@robis/scripts/demo/doc-content.ts');
     for (const sample of SAMPLE_DOCUMENTS) {
-      expect(sample.opening).toContain('\nNotes\n');
+      expect(sample.opening).toContain('\n## Notes\n');
+      // The page shows the title above the text: the opening does not say it again.
+      expect(sample.opening.toLowerCase().startsWith(sample.title.toLowerCase())).toBe(false);
       expect(sample.lines.length).toBeGreaterThanOrEqual(6);
       for (const line of [sample.opening, ...sample.lines]) expect(/[–—]/.test(line)).toBe(false);
     }
