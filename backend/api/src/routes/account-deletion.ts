@@ -135,15 +135,15 @@ async function emptyAccount(tx: Tx, userId: string) {
       avatarKind: users.avatarKind,
       avatarRef: users.avatarRef,
       email: users.email,
-      pendingEmail: users.pendingEmail,
-      previousEmail: users.previousEmail,
+      emailVerifiedAt: users.emailVerifiedAt,
     })
     .from(users)
     .where(eq(users.id, userId));
-  // A stop on mail to their addresses is a fingerprint of each: it goes.
-  for (const address of [account?.email, account?.pendingEmail, account?.previousEmail]) {
-    if (address) await clearMailStop(tx, address);
-  }
+  // A stop on mail to their own confirmed address goes with them. Only that
+  // one: an address they asked to change to, or one they changed from, is
+  // not proven theirs, and clearing its stop on deleting an account would
+  // let a stranger turn mail back on to someone who complained.
+  if (account?.email && account.emailVerifiedAt) await clearMailStop(tx, account.email);
   if (account?.avatarKind === 'photo' && account.avatarRef) {
     await enqueue(tx, STORAGE_PURGE_JOB, { keys: [account.avatarRef] });
   }

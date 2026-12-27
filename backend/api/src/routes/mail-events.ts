@@ -36,19 +36,21 @@ export async function mailEventRoutes(app: FastifyInstance, opts: { db: Database
     {
       bodyLimit: MAIL_EVENTS_MAX_BYTES,
       // Both before the body is read: a caller without the token never has
-      // a byte of it parsed.
+      // a byte of it parsed. The token first, so a stranger's requests are
+      // refused without counting against the limit, and cannot use it up
+      // to have the provider's real reports turned away.
       onRequest: [
+        async (request) => {
+          if (!bearerTokenMatches(request.headers.authorization, token)) {
+            throw ApiError.unauthorized('Unauthorized');
+          }
+        },
         rateGate({
           name: 'mail-events-network',
           limit: PER_NETWORK_PER_MINUTE,
           windowMs: 60_000,
           key: (request) => networkOf(request.ip),
         }),
-        async (request) => {
-          if (!bearerTokenMatches(request.headers.authorization, token)) {
-            throw ApiError.unauthorized('Unauthorized');
-          }
-        },
       ],
     },
     async (request, reply) => {

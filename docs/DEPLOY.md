@@ -334,8 +334,11 @@ down for a while) stop nothing.
 4. If an access gate (Cloudflare Access, a firewall) sits in front of the
    host, let `POST /api/mail/events` through: the token is its lock.
 
-A wrong or missing token gets a bare 401, and each network may call 120
-times a minute. Not tried with Brevo calling it yet: the tests post events
+A wrong or missing token gets a bare 401, checked before anything else, and
+a caller with the token may call 120 times a minute from one network.
+Retiring a key from `AUDIT_HMAC_KEYS` forgets the stops written under it,
+so mail to those addresses would start again: keep an old key in the ring
+for as long as its stops should hold. Not tried with Brevo calling it yet: the tests post events
 shaped like Brevo's documented ones. A forged report could only stop mail
 to an address, which its owner can turn back on; see
 [THREAT_MODEL.md](THREAT_MODEL.md).

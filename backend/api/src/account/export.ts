@@ -94,7 +94,8 @@ async function accountOf(db: Executor, userId: string) {
   const { statusEmoji, statusText, statusUntil, quietFrom, quietUntil, quietZone, ...rest } = row;
   // Whether Robis stopped mailing the address (a bounce or a spam
   // complaint): said in words, never the fingerprint it is kept by.
-  const stop = await mailStopOf(db, row.email);
+  // Only for a confirmed address, as on the account page (`mail-stop.ts`).
+  const stop = row.emailConfirmedAt ? await mailStopOf(db, row.email) : null;
   return {
     ...rest,
     mailStopped: stop ? { reason: stop.reason, since: stop.firstSeenAt } : null,

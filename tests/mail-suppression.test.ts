@@ -8,6 +8,7 @@ import {
   MAIL_PASSWORD_RESET_JOB,
   mailAddressHashes,
   mailSuppressions,
+  users,
 } from '@robis/database';
 import { setLogSink } from '@robis/telemetry/log';
 import { and, eq } from 'drizzle-orm';
@@ -424,5 +425,21 @@ describe('your personal data', () => {
     expect(await stopped(actor.email)).toBe(false);
     expect(await stopped(stranger)).toBe(true);
     expect(await rows()).toHaveLength(1);
+  });
+
+  test('deleting your account leaves the stop on an address you only asked to change to', async () => {
+    const actor = await createActor('Asked');
+    const theirs = 'complained@example.com';
+    await report([brevo('spam', theirs)]);
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(users).set({ pendingEmail: theirs }).where(eq(users.id, actor.id));
+
+    const done = await request('/auth/me', {
+      method: 'DELETE',
+      actor,
+      payload: { password: ACTOR_PASSWORD, workspaces: [] },
+    });
+    expect(done.statusCode).toBe(204);
+    expect(await stopped(theirs)).toBe(true);
   });
 });
