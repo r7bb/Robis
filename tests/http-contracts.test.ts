@@ -48,6 +48,8 @@ const OUTSIDE: readonly string[] = [
   'POST /github/webhook/:workspaceId',
   // An automation rule's incoming webhook: any JSON a sender posts, believed by its token.
   'POST /hooks/automations/:ruleId/:token',
+  // A board's email hook: a mail the admin's Cloudflare Worker posts, believed by its signature.
+  'POST /hooks/email/:token',
 ];
 
 describe('route contracts', () => {

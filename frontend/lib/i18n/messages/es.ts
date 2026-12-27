@@ -2546,6 +2546,42 @@ export const es: Record<MessageKey, string> = {
   'fields.numberAtMost': 'Escribe un número de {max} o menos.',
   'fields.urlProblem': 'Escribe un enlace que empiece por http:// o https://.',
   'fields.textProblem': 'Que no pase de {max} caracteres.',
+  'emailIn.button': 'Recibir correo en este tablero',
+  'emailIn.lead':
+    'Da a la gente una dirección a la que escribir. Un correo nuevo se convierte en una tarea de este tablero (en clasificación si la tiene activada) y una respuesta a ese correo, en un comentario. El correo llega a Robis por tu propio dominio con el enrutamiento de correo gratuito de Cloudflare.',
+  'emailIn.loading': 'Cargando…',
+  'emailIn.failed': 'No ha funcionado. Revisa tu conexión y vuelve a intentarlo.',
+  'emailIn.domain': 'Tu dominio, para todos los tableros de este espacio',
+  'emailIn.domainHint':
+    'El dominio que sirve tu enrutamiento de correo de Cloudflare. Todas las direcciones de los tableros lo usan.',
+  'emailIn.saveDomain': 'Guardar dominio',
+  'emailIn.switch': 'Recibir correo en este tablero',
+  'emailIn.on': 'Activado: el correo enviado a la dirección de abajo se archiva aquí.',
+  'emailIn.off': 'Desactivado: el correo enviado a este tablero se rechaza.',
+  'emailIn.address': 'La dirección del tablero, para dársela a la gente',
+  'emailIn.needsDomain':
+    'Guarda tu dominio arriba para ver la dirección completa. La parte antes de la @ es {localPart}.',
+  'emailIn.hook': 'Adónde envía el correo tu Worker (ROBIS_URL)',
+  'emailIn.copy': 'Copiar',
+  'emailIn.copied': 'Copiado.',
+  'emailIn.copyFailed': 'No se ha podido copiar. Selecciónalo y cópialo tú.',
+  'emailIn.secretOnce':
+    'El secreto de firma (SIGNING_SECRET). Cópialo ahora en tu Worker: no se vuelve a mostrar.',
+  'emailIn.newAddress': 'Dirección nueva',
+  'emailIn.newAddressAsk':
+    'La dirección, el enlace y el secreto anteriores dejan de funcionar al momento.',
+  'emailIn.keep': 'Mantener esta',
+  'emailIn.makeNew': 'Crear una nueva',
+  'emailIn.stepsTitle': 'Configúralo en Cloudflare (gratis)',
+  'emailIn.step1': 'En Cloudflare, activa el enrutamiento de correo (Email Routing) de tu dominio.',
+  'emailIn.step2':
+    'Crea un Email Worker y pega el script de integrations/cloudflare-email-worker del código de Robis.',
+  'emailIn.step3':
+    'En los ajustes del Worker, añade dos secretos: ROBIS_URL (la dirección de arriba) y SIGNING_SECRET.',
+  'emailIn.step4':
+    'Añade una regla de enrutamiento que envíe la dirección de este tablero al Worker.',
+  'emailIn.privacy':
+    'La dirección del remitente se escribe en la tarea para que tu equipo pueda responder. Las respuestas automáticas y los rebotes se descartan, y el mismo correo enviado dos veces se archiva una sola vez.',
   'autoClose.button': 'Cerrar tareas olvidadas',
   'autoClose.explain':
     'Robis pasa una tarea a Cancelada cuando lleva ese tiempo en Por hacer sin cambios ni comentarios. Las tareas de un ciclo en curso o próximo, las que tienen subtareas abiertas y las que esperan en triaje no se tocan. Salvo que incluyas las antiguas, los días se cuentan desde que lo activas, y una tarea cerrada se puede devolver como cualquier otra.',
@@ -4699,6 +4735,10 @@ export const es: Record<MessageKey, string> = {
   'audit.ideas.edited': 'cambió el texto de una idea',
   'audit.ideas.deleted': 'borró una idea',
   'audit.ideas.emailForgotten': 'quitó un correo de las ideas recibidas',
+  'audit.emailIn.enabled': 'activó la dirección de correo',
+  'audit.emailIn.disabled': 'desactivó la dirección de correo',
+  'audit.emailIn.rotated': 'dio una dirección de correo nueva',
+  'audit.emailIn.domainSet': 'cambió el dominio en el que los tableros reciben correo',
   'audit.time.logged': 'registró {time} en una tarea',
   'audit.time.loggedAny': 'registró tiempo en una tarea',
   'audit.time.removed': 'quitó {time} de tiempo registrado',

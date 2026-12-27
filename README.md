@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Email a board to file an issue.** A board can now have its own email
+  address at your domain: a new email becomes an issue, and a reply to it
+  becomes a comment, through Cloudflare’s free Email Routing and no paid
+  mail service.
 - **A board can set its own response times.** A board can now set how long
   an open issue of each priority may stay open, instead of using the
   workspace’s times. Cards, the issue page and the reminder to the assignee
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   you choose to show, vote for them and post their own, and each new idea
   waits in triage. A small What’s new widget puts your latest public release
   notes on your own website.
-- **Signals: see which customer problems keep coming up.** A new Signals
-  page groups customer requests by what they are about, with how many
-  requests and customers each theme has, the latest one and whether it is
-  coming up more, and makes one issue of a theme or adds it to one you have.
 
 <!-- latest:end -->
 

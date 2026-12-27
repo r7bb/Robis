@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-559 routes.
+564 routes.
 
 ## activity
 
@@ -1481,6 +1481,16 @@ One version of a document, whole, to read or put back.
 
 - Answers: 200
 - Name: `documents.version`
+
+## email-in-domain
+
+### `PUT /workspaces/{workspaceId}/email-in-domain`
+
+The domain the workspace's boards take mail at, as its Cloudflare Email Routing serves it, or null to clear it. Every board's address changes with it.
+
+- Body: `domain` (required)
+- Answers: 200
+- Name: `emailIn.setDomain`
 
 ## exports
 
@@ -3015,6 +3025,34 @@ Remove the link between this board and another, whichever of the two waits on th
 
 - Answers: 200
 - Name: `boardDependencies.remove`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/email-in`
+
+A board's email address, for workspace admins: whether it is on, the address and where the Worker posts its mail, or null before it was first turned on; and the workspace's domain. Never the signing secret.
+
+- Answers: 200
+- Name: `emailIn.get`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/email-in/disable`
+
+Turn the board's email address off: mail sent to it is refused until it is on again.
+
+- Answers: 200
+- Name: `emailIn.disable`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/email-in/enable`
+
+Turn the board's email address on. The first time makes the address and the signing secret, shown once; after that, the address and secret it had work again.
+
+- Answers: 200
+- Name: `emailIn.enable`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/email-in/rotate`
+
+Give the board a new address, hook and signing secret, shown once. The old ones stop working at once.
+
+- Answers: 200
+- Name: `emailIn.rotate`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/feedback-ideas`
 

@@ -28,6 +28,8 @@ export const ACTIONS = {
   setBoardRules: 'project:update',
   /** Ask for approval before work counts as done, and choose who approves: an admin's. */
   setApproval: APPROVAL_SETTING_PERMISSION,
+  /** Give a board an email address that files issues, and the workspace's domain for it: an admin's. */
+  setEmailIn: 'workspace:update',
   /** Have a board wait on another board, or stop it waiting. */
   linkBoards: 'project:update',
   /** Accept or decline what waits in a board's triage. */

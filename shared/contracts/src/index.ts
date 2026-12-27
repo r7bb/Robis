@@ -29,6 +29,7 @@ export * from './document-tree.ts';
 export * from './domain.ts';
 export * from './due-filter.ts';
 export * from './durations.ts';
+export * from './email-in.ts';
 export * from './estimate-filter.ts';
 export * from './estimate-scale.ts';
 export * from './events.ts';

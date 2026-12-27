@@ -2,6 +2,9 @@
 // run in CI. Knip is ISC licensed; see THIRD_PARTY_NOTICES.md.
 {
   "$schema": "https://unpkg.com/knip@6.41.0/schema.json",
+  // A Cloudflare Email Worker the user deploys to their own account: run
+  // there, never imported here.
+  "ignore": ["integrations/**"],
   "workspaces": {
     // Libraries need no entries: their package exports are the entries.
     // These are the programs, run directly rather than imported.

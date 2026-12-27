@@ -50,6 +50,8 @@ export type IssueSnapshot = {
   imports: readonly SnapshotRow[];
   /** Its values for its board's own fields; absent from copies taken before boards had them. */
   fieldValues?: readonly SnapshotRow[];
+  /** The mails it was filed from or answered by (email in); absent from older copies. */
+  emailMessages?: readonly SnapshotRow[];
   /** Its sub-issues, left standing on their own when it went. */
   subIssueIds: readonly string[];
   /** Issues marked copies of it, unmarked when it went. */
@@ -73,6 +75,7 @@ export const SNAPSHOT_LISTS = [
   'pullRequests',
   'imports',
   'fieldValues',
+  'emailMessages',
 ] as const;
 export type SnapshotList = (typeof SNAPSHOT_LISTS)[number];
 
@@ -319,6 +322,10 @@ export function planRestore(snapshot: IssueSnapshot, facts: RestoreFacts): Resto
         (row) => str(row, 'project_id') === str(snapshot.issue, 'project_id'),
       ),
       fieldValues: fieldValuesBack(snapshot.fieldValues ?? [], facts),
+      // A mail mark belongs to the board that took the mail, as an import mark does.
+      emailMessages: (snapshot.emailMessages ?? []).filter(
+        (row) => str(row, 'project_id') === str(snapshot.issue, 'project_id'),
+      ),
     },
     reattachSubIssues: snapshot.subIssueIds.filter((id) => facts.freeSubIssues.has(id)),
     remarkDuplicates: snapshot.duplicateIds.filter((id) => facts.freeDuplicates.has(id)),

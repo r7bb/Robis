@@ -8,7 +8,7 @@ import {
   queueAttachmentPurge,
   recordAudit,
 } from '@robis/database';
-import { can, contracts, isUuid, sniffAudio, sniffPdf } from '@robis/shared';
+import { can, contracts, isUuid } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, asc, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -20,22 +20,12 @@ import {
   assertRoomFor,
   IMAGE_CSP,
 } from '../media/admit-upload.ts';
-import {
-  AUDIO_UPLOAD_TYPES,
-  audioName,
-  toAudioFile,
-  UnreadableAudioError,
-} from '../media/audio-file.ts';
+import { AUDIO_UPLOAD_TYPES, UnreadableAudioError } from '../media/audio-file.ts';
 import { discardUpload } from '../media/discard-upload.ts';
-import { MAX_UPLOAD_BYTES, toAttachment, UnreadableImageError } from '../media/images.ts';
-import { downloadDisposition, pdfName, toPdf, UnreadablePdfError } from '../media/pdf.ts';
-import {
-  TEXT_TYPES,
-  textKind,
-  textName,
-  toTextFile,
-  UnreadableTextError,
-} from '../media/text-file.ts';
+import { MAX_UPLOAD_BYTES, UnreadableImageError } from '../media/images.ts';
+import { downloadDisposition, UnreadablePdfError } from '../media/pdf.ts';
+import { type Stored, storedAs } from '../media/stored-file.ts';
+import { TEXT_TYPES, UnreadableTextError } from '../media/text-file.ts';
 import {
   auditActor,
   currentMembership,
@@ -66,47 +56,6 @@ function toWire(row: AttachmentRow) {
     createdAt: row.createdAt,
     url: `/workspaces/${row.workspaceId}/attachments/${row.id}`,
   };
-}
-
-/** What an upload becomes: its bytes as stored, and the fields its row needs. */
-type Stored = {
-  bytes: Uint8Array;
-  contentType: string;
-  extension: string;
-  width: number | null;
-  height: number | null;
-  name: string | null;
-};
-
-/** What an upload is, by its first bytes, then its type and name. */
-function kindOf(
-  body: Uint8Array,
-  declared: string,
-  name?: string,
-): 'pdf' | 'audio' | 'text' | 'image' {
-  if (sniffPdf(body) || declared.startsWith('application/pdf')) return 'pdf';
-  if (sniffAudio(body) || declared.startsWith('audio/')) return 'audio';
-  if (!declared.startsWith('image/') && textKind(declared, name ?? '')) return 'text';
-  return 'image';
-}
-
-/** Rewritten as each kind is (see their modules), with the fields its row needs. */
-async function storedAs(body: Uint8Array, declared: string, name?: string): Promise<Stored> {
-  const kind = kindOf(body, declared, name);
-  if (kind === 'pdf') {
-    const pdf = await toPdf(body, declared);
-    return { ...pdf, width: null, height: null, name: pdfName(name) };
-  }
-  if (kind === 'audio') {
-    const audio = await toAudioFile(body, name);
-    return { ...audio, width: null, height: null, name: audioName(name, audio.contentType) };
-  }
-  if (kind === 'text') {
-    const text = await toTextFile(body, declared, name);
-    return { ...text, width: null, height: null, name: textName(name, text.contentType) };
-  }
-  const image = await toAttachment(body, declared);
-  return { ...image, name: null };
 }
 
 /**

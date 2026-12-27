@@ -30,6 +30,7 @@ import { documentCommentContracts } from './document-comments.ts';
 import { documentTemplateContracts } from './document-templates.ts';
 import { documentContracts } from './documents.ts';
 import { emailChangeContracts } from './email-change.ts';
+import { emailInContracts } from './email-in.ts';
 import { exportContracts } from './exports.ts';
 import { favouriteContracts } from './favourites.ts';
 import { feedContracts } from './feed.ts';
@@ -407,6 +408,7 @@ export const contracts = {
   ...webhookContracts,
   ...personalTokenContracts,
   ...githubContracts,
+  ...emailInContracts,
   ...workflowContracts,
   ...planContracts,
   ...publicDemoContracts,

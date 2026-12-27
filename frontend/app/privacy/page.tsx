@@ -82,6 +82,18 @@ export default function PrivacyPage() {
         nothing about the people who see it.
       </p>
       <p>
+        A workspace admin can also give a board an email address, at the workspace’s own domain,
+        delivered to Robis by a Cloudflare Worker the admin runs. An email sent to it becomes an
+        issue on that board, or a comment on the issue it replies to: its subject, its words with
+        any quoted earlier emails cut off, the files attached to it that Robis keeps, and the
+        sender’s email address, so they can be answered. These are kept as any issue or comment is,
+        seen by the members of the workspace. The sender’s address is written into the issue or
+        comment and nowhere else; to recognise the same email sent twice, and replies, Robis keeps a
+        one-way fingerprint of each email’s message ID, not the ID itself. How often one sender
+        writes is counted for an hour under a fingerprint of their address, not the address. As with
+        the request form, how a sender asks for what they sent to be removed is for review.
+      </p>
+      <p>
         A workspace admin can invite someone by email address before that person has an account. The
         address is kept with the invitation, and the invitation is emailed to it. When the
         invitation is accepted, declined, withdrawn or lapses, it is deleted with its address; the

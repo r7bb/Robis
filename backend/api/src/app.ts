@@ -81,6 +81,8 @@ import { documentTemplateRoutes } from './routes/document-templates.ts';
 import { documentVersionRoutes } from './routes/document-versions.ts';
 import { documentRoutes } from './routes/documents.ts';
 import { emailChangeRoutes } from './routes/email-change.ts';
+import { emailHookRoutes } from './routes/email-hook.ts';
+import { emailInRoutes } from './routes/email-in.ts';
 import { exportRoutes } from './routes/exports.ts';
 import { favouriteRoutes } from './routes/favourites.ts';
 import { feedRoutes } from './routes/feed.ts';
@@ -569,6 +571,8 @@ export function buildApp({
   app.register(personalTokenRoutes, { db });
   app.register(accountExportRoutes, { db });
   app.register(githubRoutes, { db });
+  app.register(emailInRoutes, { db });
+  app.register(emailHookRoutes, { db, storage });
   app.register(searchRoutes, { db, limits });
 
   return app;

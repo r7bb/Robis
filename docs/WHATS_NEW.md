@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Email a board to file an issue** (2026-12-26). A board can now have its
+  own email address at your domain: a new email becomes an issue, and a
+  reply to it becomes a comment, through Cloudflare’s free Email Routing and
+  no paid mail service.
 - **A board can set its own response times** (2026-12-26). A board can now
   set how long an open issue of each priority may stay open, instead of
   using the workspace’s times. Cards, the issue page and the reminder to the

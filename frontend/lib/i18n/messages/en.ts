@@ -2518,6 +2518,40 @@ export const en = {
   'fields.numberAtMost': 'Give a number of {max} or less.',
   'fields.urlProblem': 'Give a link that starts with http:// or https://.',
   'fields.textProblem': 'Keep it to {max} characters.',
+  'emailIn.button': 'Email this board',
+  'emailIn.lead':
+    'Give people an address to email. A new email becomes an issue on this board (in triage when triage is on), and a reply to one becomes a comment on it. Mail reaches Robis through your own domain on Cloudflare’s free Email Routing.',
+  'emailIn.loading': 'Loading…',
+  'emailIn.failed': 'That did not work. Check your connection and try again.',
+  'emailIn.domain': 'Your domain, for every board in this workspace',
+  'emailIn.domainHint':
+    'The domain your Cloudflare Email Routing serves. Every board’s address uses it.',
+  'emailIn.saveDomain': 'Save domain',
+  'emailIn.switch': 'Take email on this board',
+  'emailIn.on': 'On: mail sent to the address below is filed here.',
+  'emailIn.off': 'Off: mail sent to this board is turned away.',
+  'emailIn.address': 'The board’s address, to give people',
+  'emailIn.needsDomain':
+    'Save your domain above to see the whole address. The part before the @ is {localPart}.',
+  'emailIn.hook': 'Where your Worker sends the mail (ROBIS_URL)',
+  'emailIn.copy': 'Copy',
+  'emailIn.copied': 'Copied.',
+  'emailIn.copyFailed': 'Could not copy. Select it and copy it yourself.',
+  'emailIn.secretOnce':
+    'The signing secret (SIGNING_SECRET). Copy it now into your Worker: it is not shown again.',
+  'emailIn.newAddress': 'New address',
+  'emailIn.newAddressAsk': 'The old address, hook and secret stop working at once.',
+  'emailIn.keep': 'Keep this one',
+  'emailIn.makeNew': 'Make a new one',
+  'emailIn.stepsTitle': 'Set it up in Cloudflare (free)',
+  'emailIn.step1': 'In Cloudflare, turn on Email Routing for your domain.',
+  'emailIn.step2':
+    'Create an Email Worker and paste in the script from integrations/cloudflare-email-worker in the Robis code.',
+  'emailIn.step3':
+    'In the Worker’s settings, add two secrets: ROBIS_URL (the address above) and SIGNING_SECRET.',
+  'emailIn.step4': 'Add a routing rule that sends this board’s address to the Worker.',
+  'emailIn.privacy':
+    'The sender’s address is written into the issue so your team can reply. Auto-replies and bounces are left out, and the same email sent twice is filed once.',
   'autoClose.button': 'Close old issues',
   'autoClose.explain':
     'Robis moves an issue to Cancelled once it has waited in To do that long with no changes and no comments. Issues in a current or coming cycle, issues with open sub-issues and issues in triage are left alone. Unless you include older ones, the days count from when you turn this on, and a closed issue can be moved back like any other.',
@@ -4656,6 +4690,10 @@ export const en = {
   'audit.ideas.edited': 'changed the words of an idea',
   'audit.ideas.deleted': 'deleted an idea',
   'audit.ideas.emailForgotten': 'removed an email address from the feedback ideas',
+  'audit.emailIn.enabled': 'turned on the email address',
+  'audit.emailIn.disabled': 'turned off the email address',
+  'audit.emailIn.rotated': 'gave a new email address',
+  'audit.emailIn.domainSet': 'changed the domain boards take email at',
   'audit.time.logged': 'logged {time} on an issue',
   'audit.time.loggedAny': 'logged time on an issue',
   'audit.time.removed': 'removed {time} of logged time',

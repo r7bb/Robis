@@ -21,7 +21,7 @@ declare module 'fastify' {
  * (B8), and calendar apps poll it every few minutes, so its token is
  * replaced, as are an export download link's (C6), a public release
  * page's, a request form's, a feedback page's, an automation's incoming
- * webhook's and a direct message download's; what someone
+ * webhook's, a board's email hook's and a direct message download's; what someone
  * searched their direct messages for is left out too. Every other URL is
  * kept as it was.
  */
@@ -38,6 +38,8 @@ export function loggableUrl(url: string): string {
       .replace(/(\/exports\/[^/?#]+\/download\/)[^/?#]+/, '$1[token]')
       // An automation rule's incoming webhook address is its secret.
       .replace(/^(\/hooks\/automations\/[^/?#]+\/)[^/?#]+/, '$1[token]')
+      // A board's email hook address is its secret too.
+      .replace(/^\/hooks\/email\/[^/?#]+/, '/hooks/email/[token]')
       // A download of someone's direct messages is a link like an export's;
       // what they searched their direct messages for is their words.
       .replace(/(\/direct\/download\/)[^/?#]+/, '$1[token]')

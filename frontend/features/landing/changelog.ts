@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Email a board to file an issue',
+    brief:
+      'A board can now have its own email address at your domain: a new email becomes an issue, and a reply to it becomes a comment, through Cloudflare’s free Email Routing and no paid mail service.',
+    summary:
+      'A workspace admin opens Email this board under the board’s More, enters once the domain their Cloudflare Email Routing serves, and turns the board’s address on. Robis shows the address (the board’s name and a random part, at that domain), where the mail is posted, and a signing secret shown once. A small Cloudflare Email Worker, in integrations/cloudflare-email-worker with a README of free setup steps for the admin to follow, reads each email with its own little MIME reader and posts it to Robis signed with that secret; Robis believes it only with a signature made within five minutes. A new email becomes an issue on the board, waiting in triage when the board has triage on, its subject the title and the sender’s address written under the words so the team can reply. A reply to an email the board took before, or one with the issue’s key in square brackets in the subject, becomes a comment on that issue; a key only reaches issues that came in by email. HTML is turned into plain text and never shown as HTML, and quoted earlier emails are cut off. Attached files are kept when they are kinds any upload may be, checked the same way, and the rest are named as left off. Auto-replies, bounces and the same email sent twice are left out, and a board and each sender have an hourly limit. New address gives a new address, hook and secret at once. Reading a mailbox over IMAP is not built. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the signature (the right secret, another one, a changed body or time, five minutes either way), HTML made plain (scripts and styles dropped, entities decoded once, unclosed tags never slow), the quoted thread cut in several mail apps’ and languages’ forms, keys in subjects, the hashed keys mails are known by and the replies they name, which senders are machines, the words written in and their limits, domains and addresses, and that the hook’s address is not logged. A new database test checks setting it up, that only admins can, a new mail as an issue and in triage, HTML read as text, a repeat filed once, a file kept and another left off with a note, replies as comments by thread and by key, a key that cannot reach the team’s own issues, auto-replies and bounces dropped, wrong, stale and missing signatures and an address turned off refused, and New address; it runs in CI. The Worker was run here on a sample email and its signature checked by the API’s own code. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The Worker was not run on Cloudflare itself.',
+    feature: {
+      name: 'Email in',
+      where: 'A board’s More menu: Email this board',
+      layers: [
+        'Screen: Email this board, with the domain, the switch, the address and hook to copy, the secret shown once, New address and the setup steps',
+        'API: GET /workspaces/:workspaceId/projects/:projectId/email-in, POST its enable, disable and rotate, PUT /workspaces/:workspaceId/email-in-domain, and POST /hooks/email/:token with no session, believed by its signature',
+        'Database: workspaces.email_in_domain, board_email_inboxes and email_in_messages (hashed Message-IDs)',
+        'Integration: integrations/cloudflare-email-worker, a Cloudflare Email Worker in plain JavaScript',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A board can set its own response times',
     brief:
       'A board can now set how long an open issue of each priority may stay open, instead of using the workspace’s times. Cards, the issue page and the reminder to the assignee follow the board’s own.',

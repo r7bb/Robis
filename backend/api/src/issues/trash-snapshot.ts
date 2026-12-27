@@ -6,6 +6,7 @@ import {
   comments,
   customerRequests,
   type Executor,
+  emailInMessages,
   issueBlocks,
   issueFieldValues,
   issueImports,
@@ -57,6 +58,7 @@ export const LIST_TABLES: Readonly<Record<SnapshotList, PgTable>> = {
   pullRequests: issuePullRequests,
   imports: issueImports,
   fieldValues: issueFieldValues,
+  emailMessages: emailInMessages,
 };
 
 /** A jsonb value as the driver hands it: parsed already, or as text. */

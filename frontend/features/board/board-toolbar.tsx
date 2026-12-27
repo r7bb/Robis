@@ -17,6 +17,7 @@ import { AutoClosePanel } from './auto-close-panel.tsx';
 import { TOOL_BUTTON } from './board-classes.ts';
 import { CloseParentPanel } from './close-parent-panel.tsx';
 import { DeleteBoard } from './delete-board.tsx';
+import { EmailInPanel } from './email-in-panel.tsx';
 import { EstimateScalePanel } from './estimate-scale-panel.tsx';
 import { ExportTime } from './export-time.tsx';
 import { FieldsPanel } from './fields-panel.tsx';
@@ -154,6 +155,11 @@ export function BoardToolbar({
           afterDays={project?.autoCloseAfterDays}
           olderToo={project?.autoCloseOlderToo ?? false}
           allowed={may(role, 'setBoardRules')}
+        />
+        <EmailInPanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          allowed={may(role, 'setEmailIn')}
         />
         <EstimateScalePanel
           workspaceId={workspaceId}

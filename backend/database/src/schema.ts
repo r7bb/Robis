@@ -682,6 +682,13 @@ export const workspaces = pgTable(
      * issue's `priority_since`, and done or canceled stops it.
      */
     resolveTargets: jsonb('resolve_targets').$type<ResolveTargets>().notNull().default({}),
+    /**
+     * The domain this workspace's boards take mail at (email in), as the
+     * admin's own Cloudflare Email Routing serves it, lower case; null
+     * until an admin enters one. Each board's address is its local part
+     * at this domain.
+     */
+    emailInDomain: text('email_in_domain'),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -691,6 +698,10 @@ export const workspaces = pgTable(
   (t) => [
     // The route caps the list too; this keeps any other writer within it.
     check('workspaces_days_off_max', sql`cardinality(${t.daysOff}) <= 60`),
+    check(
+      'workspaces_email_in_domain_length',
+      sql`${t.emailInDomain} is null or char_length(${t.emailInDomain}) between 3 and 253`,
+    ),
     uniqueIndex('workspaces_changelog_token_key').on(t.changelogToken),
     uniqueIndex('workspaces_slug_key').on(t.slug),
   ],
@@ -979,6 +990,74 @@ export const releasePublications = pgTable(
     index('release_publications_workspace_idx').on(t.workspaceId),
     check('release_publications_title_length', sql`char_length(${t.title}) between 1 and 80`),
     check('release_publications_notes_length', sql`char_length(${t.notes}) <= 5000`),
+  ],
+);
+
+/**
+ * A board's email address (email in): mail sent to it files an issue, or a
+ * comment on the issue it replies to. At most one per board. The address is
+ * `local_part@` the workspace's domain; the admin's Cloudflare Worker posts
+ * each mail to the hook named by `token`, signed with `secret` (kept as it
+ * is, since a signature is checked by making it again, as GitHub's is).
+ * "New address" replaces all three. Turned off, the row stays and its hook
+ * answers not found until it is on again. Mail is filed as `created_by`
+ * while they may file issues, else as the workspace's longest-standing owner.
+ */
+export const boardEmailInboxes = pgTable(
+  'board_email_inboxes',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    /** The secret in the hook's address: 32 random bytes, base64url. */
+    token: text('token').notNull(),
+    /** The board's name and a random part, such as `support-k3j9x2m4qa`. */
+    localPart: text('local_part').notNull(),
+    /** What the Worker signs each mail with: 32 random bytes, base64url. */
+    secret: text('secret').notNull(),
+    enabled: boolean('enabled').notNull().default(false),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('board_email_inboxes_project_key').on(t.projectId),
+    uniqueIndex('board_email_inboxes_token_key').on(t.token),
+    uniqueIndex('board_email_inboxes_local_part_key').on(t.workspaceId, t.localPart),
+    index('board_email_inboxes_workspace_idx').on(t.workspaceId),
+    check('board_email_inboxes_local_part_shape', sql`${t.localPart} ~ '^[a-z0-9-]{1,64}$'`),
+  ],
+);
+
+/**
+ * A mail a board took (email in), by a hash of its Message-ID, never the
+ * ID itself: so the same mail sent twice is filed once, and a reply that
+ * names an earlier one goes onto that one's issue as a comment. Gone with
+ * the issue (into the Trash with it) or the board.
+ */
+export const emailInMessages = pgTable(
+  'email_in_messages',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    /** SHA-256 of the Message-ID as `messageKey` normalises it, hex. */
+    messageKey: text('message_key').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.projectId, t.messageKey] }),
+    index('email_in_messages_issue_idx').on(t.issueId),
+    check('email_in_messages_key_shape', sql`${t.messageKey} ~ '^[0-9a-f]{64}$'`),
   ],
 );
 
