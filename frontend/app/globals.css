@@ -302,6 +302,49 @@ html:has([data-app-frame]) body {
 }
 
 /*
+ * The app's top bar is frosted glass: the page scrolls up under it
+ * (workspace-frame.tsx) and shows through, blurred and a little richer.
+ *
+ * The glass is a layer behind the bar's contents, not the bar itself. A
+ * backdrop filter on the bar would make it the box its fixed children
+ * (the notifications panel) are placed in, and they would open inside it.
+ *
+ * Above the page (whose own raised parts go to z-10) and under every
+ * sheet's dimmed backdrop (z-20), as the bar always was.
+ *
+ * Solid, as it was, where the blur is missing and where less see-through
+ * is asked for. Safari before 18 knows the blur only by its prefixed name. The words on it keep 4.5:1 over a blurred page in every
+ * theme (tests/top-bar-glass.test.ts), so the bar's dimmest words are muted,
+ * not faint.
+ */
+.glass-bar {
+  position: relative;
+  z-index: 15;
+}
+.glass-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: rgb(var(--surface));
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-bar::before {
+    background-color: rgb(var(--surface) / 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar::before {
+    background-color: rgb(var(--surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/*
  * Every drop-down list looks like one control, not the browser's own.
  * Each browser drew its own arrow at its own distance from the edge, and
  * some text ran under it; now one quiet chevron sits in a fixed slot and
@@ -1922,6 +1965,11 @@ select:not([multiple]):not([size]):disabled {
   html:has([data-app-frame]) body {
     height: auto;
     overflow: visible;
+  }
+  /* The page no longer runs under a top bar that is not printed. */
+  [data-app-frame] main {
+    margin-top: 0;
+    padding-top: 0;
   }
 }
 

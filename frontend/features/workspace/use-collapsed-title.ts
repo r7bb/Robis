@@ -24,6 +24,9 @@ export function useCollapsedTitle(): string | null {
     const main = document.getElementById('main');
     if (!main || !window.matchMedia(PHONE).matches) return;
     let watched: Element | null = null;
+    // The page runs under the frosted bar (workspace-frame.tsx): a title is
+    // out of sight once it has gone under the bar, not above the screen.
+    const underBar = Number.parseFloat(getComputedStyle(main).paddingTop) || 0;
     const seen = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
@@ -31,7 +34,7 @@ export function useCollapsedTitle(): string | null {
         const above = entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0) + 1;
         setTitle(!entry.isIntersecting && above ? entry.target.textContent?.trim() || null : null);
       },
-      { root: main },
+      { root: main, rootMargin: `-${underBar}px 0px 0px 0px` },
     );
     const find = () => {
       const heading = main.querySelector('h1:not(.sr-only)');

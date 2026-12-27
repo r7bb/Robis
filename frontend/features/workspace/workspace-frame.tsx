@@ -38,6 +38,7 @@ import { type Live, LiveProvider } from './live.tsx';
 import { PullToRefresh } from './pull-to-refresh.tsx';
 import { Sidebar } from './sidebar.tsx';
 import { TopBar } from './top-bar.tsx';
+import { measureTopBar } from './top-bar-height.ts';
 import { TwoFactorNeeded } from './two-factor-needed.tsx';
 import { useChatPanel } from './use-chat-panel.ts';
 import { useFocusMode } from './use-focus-mode.ts';
@@ -296,6 +297,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
             <ChatControlsProvider value={controls}>
               <FrameChatProvider value={frameChat}>
                 <div
+                  ref={measureTopBar}
                   data-app-frame=""
                   // Beside the open chat, a board lets its empty columns go narrow (chat-beside.css).
                   data-chat-beside={
@@ -351,11 +353,22 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
 
                     {/* The peek sits over the right of the middle, not over the chat. */}
                     <div data-push="" className="relative flex min-h-0 min-w-0 flex-1">
+                      {/*
+                       * The page runs up under the frosted top bar, so the bar
+                       * has something to blur: pulled up by the bar's height
+                       * (measured into `--top-bar-h`, top-bar-height.ts) and
+                       * padded down by as much, so at rest it starts below the
+                       * bar, and scrolled to (an anchor, a found card) it stops
+                       * below it too. Only this column: the rail and the chat
+                       * do not scroll under it. `--sticky-top` is where a sticky
+                       * part of the page stops, below the bar; the peek is not
+                       * in here, so its own sticky parts stop at its top.
+                       */}
                       <main
                         ref={middle}
                         id="main"
                         tabIndex={-1}
-                        className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none"
+                        className="-mt-[var(--top-bar-h,0px)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pt-[var(--top-bar-h,0px)] outline-none scroll-pt-[var(--top-bar-h,0px)] [--sticky-top:var(--top-bar-h,0px)]"
                       >
                         <CoursePrompt workspaceId={workspaceId} role={role} />
                         {children}

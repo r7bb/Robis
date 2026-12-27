@@ -70,10 +70,15 @@ export function TopBar({
      * Below `md` the bar is one row, as an app's is: the workspace's name
      * (which opens the menu) and New, the inbox and you. Search is a tab in
      * the bar at the bottom (app-tabs.tsx).
+     *
+     * Frosted glass (globals.css `.glass-bar`): the page scrolls under it and
+     * shows through, blurred. Solid where the blur is missing or less
+     * see-through is asked for. `data-top-bar` is what the frame measures.
      */
     <header
       data-push=""
-      className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line/70 bg-surface px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:min-h-14 md:py-2.5 md:pl-5 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]"
+      data-top-bar=""
+      className="glass-bar grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-line/70 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:min-h-14 md:py-2.5 md:pl-5 md:grid-cols-[minmax(6rem,1fr)_minmax(14rem,26rem)_auto] xl:grid-cols-[minmax(8rem,1fr)_minmax(18rem,34rem)_minmax(max-content,1fr)]"
     >
       {/* Every cell is placed explicitly. Left to auto-placement, the search
           box (the one item with a fixed row) claims the first column. */}
@@ -85,7 +90,7 @@ export function TopBar({
             one letter wide, so it shrinks to a back arrow there. */}
         <Link
           href="/workspaces"
-          className="flex min-h-11 shrink-0 items-center rounded px-1 text-lg text-faint transition-colors hover:text-content md:min-h-0 md:px-0 md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="flex min-h-11 shrink-0 items-center rounded px-1 text-lg text-muted transition-colors hover:text-content md:min-h-0 md:px-0 md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           <span aria-hidden="true" className="lg:hidden">
             ‹

@@ -34,7 +34,7 @@ export function PushPausedMark() {
       href="/account#quiet-hours"
       title={t('push.paused', { until: when })}
       aria-label={t('push.pausedChange', { until: when })}
-      className="hidden rounded-md px-1.5 py-1 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:inline-block"
+      className="hidden rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:inline-block"
     >
       {t('push.pausedShort')}
     </Link>

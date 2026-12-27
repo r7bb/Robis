@@ -76,7 +76,8 @@ const WIDE = {
   layout: 'mt-3 grid grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_auto_1fr] gap-x-10',
   title: 'min-w-0 col-start-1 row-start-1',
   // Above the words beside it, so a menu opened in the rail (a reminder) is not drawn under them.
-  rail: 'sticky top-6 z-10 col-start-2 row-span-3 row-start-1 self-start border-l border-line/60 pl-5',
+  // On the issue's own page it stops below the frosted top bar; in the peek, at the peek's top.
+  rail: 'sticky top-[calc(var(--sticky-top,0px)+1.5rem)] z-10 col-start-2 row-span-3 row-start-1 self-start border-l border-line/60 pl-5',
   words: 'min-w-0 col-start-1 row-start-2',
   rest: 'min-w-0 col-start-1 row-start-3',
 };
