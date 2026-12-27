@@ -6606,8 +6606,6 @@ export const es: Record<MessageKey, string> = {
   'home.decisionsDue.one': '{count} pendiente',
   'home.decisionsDue.other': '{count} pendientes',
   'home.decisionsFailed': 'No se pudieron cargar tus decisiones.',
-  'home.noDecisions':
-    'Nada que volver a mirar. Aquí aparece cada decisión tuya con un día para revisarla.',
   'home.commaDue': ', pendiente',
   'widget.decisions.about': 'Decisiones tuyas con un día para volver a mirarlas',
   'decision.lead': 'Qué se decidió, por qué y qué se descartó, con de dónde salió.',

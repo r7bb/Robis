@@ -5,7 +5,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { describeNotification, notificationHref } from '../../lib/notification-text.ts';
+import {
+  describeNotification,
+  notificationHref,
+  subjectFace,
+} from '../../lib/notification-text.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
 import { CardLoading, HOME_TIME, HomeCard } from './home-card.tsx';
@@ -71,6 +75,8 @@ type Mention = NonNullable<ReturnType<typeof useInbox>['data']>['notifications']
 function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
   const { t, locale } = useT();
   const text = describeNotification(item, undefined, undefined, locale);
+  // As the Inbox sets it: an issue key as code, a room or a place in the body face.
+  const issueKey = subjectFace(item, text.subject ?? null) === 'issue';
   return (
     <li>
       <Link
@@ -87,7 +93,9 @@ function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
           )}
           <span className="min-w-0 truncate text-muted">
             <span className="text-content">{text.actor}</span> {t('home.in')}{' '}
-            <span className="font-mono text-xs">{text.subject ?? t('home.anIssue')}</span>
+            <span className={issueKey ? 'font-mono text-xs' : 'text-content'}>
+              {text.subject ?? t('home.anIssue')}
+            </span>
             <span className="sr-only">{item.readAt ? '' : t('home.commaUnread')}</span>
           </span>
           <span className={`ml-auto shrink-0 ${HOME_TIME}`}>

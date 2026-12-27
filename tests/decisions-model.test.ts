@@ -25,6 +25,7 @@ import {
   NO_FILTERS,
   newDecisionHref,
   optionsToSend,
+  revisitCardShown,
   revisitIsDue,
   sourceFromParam,
   sourceHref,
@@ -396,5 +397,17 @@ describe('Sapha’s decision draft', () => {
   test('is nothing without a title or a statement', () => {
     expect(keepDecisionDraft({ title: ' ', statement: 'Something' })).toBeNull();
     expect(keepDecisionDraft({ title: 'Something', statement: '  ' })).toBeNull();
+  });
+});
+
+describe('the Decisions to revisit card on Home', () => {
+  test('stays away until you own a decision with a revisit day', () => {
+    expect(revisitCardShown({ isPending: true, isError: false, count: 0 })).toBe(false);
+    expect(revisitCardShown({ isPending: false, isError: false, count: 0 })).toBe(false);
+    expect(revisitCardShown({ isPending: false, isError: false, count: 2 })).toBe(true);
+  });
+
+  test('shows when the list could not be had, rather than hiding a failure', () => {
+    expect(revisitCardShown({ isPending: false, isError: true, count: 0 })).toBe(true);
   });
 });

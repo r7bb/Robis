@@ -190,3 +190,17 @@ export function optionsToSend(options: readonly OptionDraft[]) {
 /** Whether a revisit day has come for a decision still standing, today being `today`. */
 export const revisitIsDue = (revisitOn: string | null, today: string) =>
   revisitOn !== null && revisitOn <= today;
+
+/**
+ * Whether Home shows the Decisions to revisit card: once you own a decided
+ * decision with a revisit day, or when the list could not be had; never
+ * empty. Edit home still lists the card either way.
+ */
+export function revisitCardShown(list: {
+  isPending: boolean;
+  isError: boolean;
+  count: number;
+}): boolean {
+  if (list.isError) return true;
+  return !list.isPending && list.count > 0;
+}

@@ -6531,7 +6531,6 @@ export const en = {
   'home.decisionsDue.one': '{count} due',
   'home.decisionsDue.other': '{count} due',
   'home.decisionsFailed': 'Your decisions could not be loaded.',
-  'home.noDecisions': 'Nothing to look at again. A decision you own with a revisit day shows here.',
   'home.commaDue': ', due',
   'widget.decisions.about': 'Decisions you own with a day to look at them again',
   'decision.lead': 'What was decided, why, and what was set aside, with where it came from.',

@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { localToday } from '../../lib/due-date.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { formatDay } from '../../lib/time.ts';
-import { decisionHref, revisitIsDue } from '../decisions/decision-model.ts';
+import { decisionHref, revisitCardShown, revisitIsDue } from '../decisions/decision-model.ts';
+import { revisitWords } from '../decisions/decision-parts.tsx';
 import { useRevisitDecisions } from '../decisions/use-decisions.ts';
-import { CardLoading, HOME_TIME, HomeCard, MoreToggle } from './home-card.tsx';
+import { HOME_TIME, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
 
 /** As many as fit a card at a glance; the rest on asking. */
@@ -16,7 +16,7 @@ const SHOWN = 5;
 /**
  * Decisions to revisit: the decided decisions you own with a day set to
  * look at them again, across your workspaces, soonest first. A day that
- * has come is marked.
+ * has come is marked. Until there is one, the card stays off Home.
  */
 export function DecisionsCard() {
   const { t, plural } = useT();
@@ -27,6 +27,8 @@ export function DecisionsCard() {
   const due = decisions.filter((decision) => revisitIsDue(decision.revisitOn, today)).length;
   const shown = open ? decisions : decisions.slice(0, SHOWN);
 
+  const { isPending, isError } = revisit;
+  if (!revisitCardShown({ isPending, isError, count: decisions.length })) return null;
   return (
     <HomeCard
       id="home-decisions"
@@ -34,12 +36,8 @@ export function DecisionsCard() {
       title={t('home.decisions')}
       aside={due > 0 ? <span className="text-xs">{plural('home.decisionsDue', due)}</span> : null}
     >
-      {revisit.isPending ? (
-        <CardLoading />
-      ) : revisit.isError ? (
+      {revisit.isError ? (
         <p className="text-sm text-faint">{t('home.decisionsFailed')}</p>
-      ) : decisions.length === 0 ? (
-        <p className="text-sm text-faint">{t('home.noDecisions')}</p>
       ) : (
         <>
           <ul className="-mx-3 space-y-1">
@@ -59,7 +57,7 @@ export function DecisionsCard() {
                       {/* A date due is marked by the word, not by a style of its own. */}
                       <span className="ml-auto shrink-0 whitespace-nowrap">
                         <span className={HOME_TIME}>
-                          {decision.revisitOn ? formatDay(`${decision.revisitOn}T12:00:00`) : null}
+                          {decision.revisitOn ? revisitWords(decision.revisitOn) : null}
                         </span>
                         {isDue ? (
                           <span className="text-xs font-medium text-content">
