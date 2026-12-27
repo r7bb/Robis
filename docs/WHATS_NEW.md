@@ -12,7 +12,7 @@ what each layer does. Back to the [README](../README.md).
   yet. When its words change, earlier agreements stop counting and the team
   is asked again.
 - **Team check ins every few weeks, with results as counts and never who**
-  (2026-12-26). An admin can turn on team check ins: every few weeks each
+  (2026-12-27). An admin can turn on team check ins: every few weeks each
   member says what they did, what got in their way and whether each teammate
   did what they agreed. Once the round closes you see how your teammates
   answered about you as counts with their notes, never who said what.

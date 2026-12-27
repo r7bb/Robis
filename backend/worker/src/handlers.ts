@@ -32,8 +32,8 @@ import {
   scanWeeklySummaries,
   sendScheduledMessage,
 } from '@robis/database';
-import { CHECKIN_ROUNDS_JOB, runCheckinRounds } from './checkin-rounds.ts';
 import { CHARTER_CHANGES_JOB, runCharterChangesScan } from './charter-changes.ts';
+import { CHECKIN_ROUNDS_JOB, runCheckinRounds } from './checkin-rounds.ts';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
 import { DECISION_REVISIT_JOB, runDecisionRevisitScan } from './decision-revisit.ts';
 import { ISSUE_DUE_JOB, runIssueDueScan } from './issue-due.ts';

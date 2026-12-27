@@ -55,7 +55,7 @@ export const CHANGELOG: readonly Entry[] = [
       'New tests check the version of the words (the same each time, changed by a changed word, not by spaces at line ends), whether an agreement counts, who is asked, the bar’s reading of who stands where, the template’s four sections in both languages, and how the notices and trail entries read. Tests that need the database, run in CI, check that an admin chooses and the team is asked, that a member agrees and it is recorded with its version and audited, that words changed while reading are refused, that guests, agents and another workspace are refused, that changing the charter asks every member again once and only once it settles, that an unseen change asks nobody, and that agreements are in the account copy and go when someone leaves. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. Not opened in a browser, as there is no local server.',
   },
   {
-    date: '2026-12-26',
+    date: '2026-12-27',
     area: 'Product',
     title: 'Team check ins every few weeks, with results as counts and never who',
     brief:
