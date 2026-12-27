@@ -2,17 +2,16 @@ import type { Locale } from './i18n/locales.ts';
 import { translate } from './i18n/translate.ts';
 
 /**
- * One-time tips: shown in full on the first visit, then only as a brief
- * reminder at the first moment it applies (for the message menu, the first
- * time a pointer rests on a message), until used or put away, and after
- * that never again on this device. Kept in the browser only (a per-device
- * nicety, nothing personal); where storage is blocked a tip counts as
- * seen, so it never nags.
+ * One-time tips: never a line that sits on the page. A tip floats up for a
+ * few seconds at the moment it applies (for the message menu, the first
+ * time a pointer rests on a message), once a page load, until what it is
+ * about is first used or it is put away with Got it, and after that never
+ * again on this device. Kept in the browser only (a per-device nicety,
+ * nothing personal); where storage is blocked a tip counts as seen, so it
+ * never nags.
  */
 
 const PREFIX = 'robis:tip:';
-/** Stored once the tip has had its one full showing. */
-const SHOWN = 'shown';
 /** Stored once the tip has done its work: used, or put away with Got it. */
 const SEEN = '1';
 /** Said to whoever is showing a tip when it has been seen elsewhere on the page. */
@@ -20,24 +19,20 @@ export const TIP_SEEN_EVENT = 'robis:tip-seen';
 
 export type TipName = 'message-menu';
 
-/** Where a tip is: never shown, shown once in full, or done with. */
-export type TipStage = 'fresh' | 'shown' | 'seen';
-
-/** What a stored value says of a tip's stage; anything unknown counts as never shown. */
-export function stageOf(stored: string | null): TipStage {
-  if (stored === SEEN) return 'seen';
-  if (stored === SHOWN) return 'shown';
-  return 'fresh';
-}
+/** Where a tip is: still to be used, or done with. */
+export type TipStage = 'fresh' | 'seen';
 
 /**
- * Whether a tip shows: in full while fresh, as a reminder once shown and
- * only on the first hover of what it is about, never once seen.
+ * What a stored value says of a tip's stage. Only use or Got it counts as
+ * done: anything else, an earlier showing included, is still fresh.
  */
-export function tipShows(stage: TipStage, hovered: boolean): 'full' | 'reminder' | null {
-  if (stage === 'fresh') return 'full';
-  if (stage === 'shown' && hovered) return 'reminder';
-  return null;
+export function stageOf(stored: string | null): TipStage {
+  return stored === SEEN ? 'seen' : 'fresh';
+}
+
+/** Whether a tip shows: at its cue, until it is done with. */
+export function tipShows(stage: TipStage, cued: boolean): boolean {
+  return stage === 'fresh' && cued;
 }
 
 export function tipStage(name: TipName): TipStage {
@@ -45,17 +40,6 @@ export function tipStage(name: TipName): TipStage {
     return stageOf(window.localStorage.getItem(PREFIX + name));
   } catch {
     return 'seen';
-  }
-}
-
-/** The tip has had its full showing: from now on only the reminder. */
-export function markTipShown(name: TipName): void {
-  try {
-    if (stageOf(window.localStorage.getItem(PREFIX + name)) === 'fresh') {
-      window.localStorage.setItem(PREFIX + name, SHOWN);
-    }
-  } catch {
-    // Nowhere to keep it: it counts as seen anyway.
   }
 }
 

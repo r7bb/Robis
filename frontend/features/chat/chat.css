@@ -1,22 +1,8 @@
 /*
  * The team chat's own look (features/chat/message-list.tsx, message-row.tsx).
- *
- * The wallpaper: the Robis mark's tiles scattered behind the messages
- * (wallpaper.ts), fainter on a dark page. The list sets both versions as
- * custom properties; the scheme picks one.
+ * Nothing is drawn behind the messages, so the conversation reads as on a
+ * plain page.
  */
-[data-chat-wallpaper] {
-  background-image: var(--chat-wallpaper-dark);
-  background-repeat: repeat;
-}
-
-[data-paper] [data-chat-wallpaper] {
-  background-image: var(--chat-wallpaper-light);
-}
-
-:root[data-scheme="light"] [data-chat-wallpaper] {
-  background-image: var(--chat-wallpaper-light);
-}
 
 /*
  * Motion, short and on transform and opacity only, and none at all for

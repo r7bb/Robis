@@ -8,7 +8,6 @@ import { actionsIn, type MenuAction } from '../../lib/proxy-actions.ts';
 import {
   MESSAGE_MENU_KEYS,
   markTipSeen,
-  markTipShown,
   messageMenuTip,
   TIP_SEEN_EVENT,
   tipShows,
@@ -104,92 +103,69 @@ export function MessageMenu({
   );
 }
 
-/** How long the reminder stays after the first hover of a message. */
+/** How long the hint stays once it floats up. */
 const REMINDER_MS = 6000;
-/** Set once the full tip has shown on this page, so moving between rooms keeps it. */
-let fullThisPage = false;
-/** Set once the reminder has shown on this page: only the first hover of a message. */
-let reminderThisPage = false;
+/** Set once the hint has floated up on this page: once a page load is enough. */
+let shownThisPage = false;
 
 /**
- * How to open a message's menu, said for the pointer in hand. In full on
- * the first visit, just above the message box (outside the scrolling list,
- * so it never moves where the conversation sits). On later visits only a
- * brief reminder, floating over the foot of the list without moving it,
- * the first time a mouse rests on a message, gone after a few seconds.
- * Gone for good once the menu is used or Got it is pressed. Shown only
- * after the page has loaded, so it never mismatches what the server drew.
- * Keyboard and screen reader users have the keys on the list itself
- * (`useMenuKeys`), whether or not this shows.
+ * How to open a message's menu, said for the pointer in hand, never as a
+ * line that sits on the page. It floats over the foot of the list without
+ * moving it, for a few seconds: with a mouse, the first time it rests on a
+ * message; on a touch screen, once a conversation opens. Once a page load,
+ * until the menu is first used or Got it is pressed, and then never again.
+ * Shown only after the page has loaded, so it never mismatches what the
+ * server drew. Keyboard and screen reader users have the keys on the list
+ * itself (`useMenuKeys`), whether or not this shows.
  */
 export function MenuTip() {
-  const [shown, setShown] = useState<{ text: string; how: 'full' | 'reminder' } | null>(null);
+  const [text, setText] = useState<string | null>(null);
   const { t, locale } = useT();
   useEffect(() => {
+    if (shownThisPage || tipStage('message-menu') === 'seen') return;
     const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
-    const text = messageMenuTip(touch, locale);
-    const stored = tipStage('message-menu');
-    // Once in full means this page load: moving between rooms keeps it until put away.
-    const stage = stored !== 'seen' && fullThisPage ? 'fresh' : stored;
-    const seen = () => setShown(null);
-    window.addEventListener(TIP_SEEN_EVENT, seen);
-    const stop = () => window.removeEventListener(TIP_SEEN_EVENT, seen);
-    if (tipShows(stage, false) === 'full') {
-      fullThisPage = true;
-      markTipShown('message-menu');
-      setShown({ text, how: 'full' });
-      return stop;
-    }
-    if (reminderThisPage || tipShows(stage, true) !== 'reminder') return stop;
+    const words = messageMenuTip(touch, locale);
+    const seen = () => setText(null);
     let timer = 0;
+    const show = () => {
+      shownThisPage = true;
+      setText(words);
+      timer = window.setTimeout(() => setText(null), REMINDER_MS);
+    };
     const onOver = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
       if (!(event.target instanceof Element) || !event.target.closest('[data-message-row]')) return;
+      if (!tipShows(tipStage('message-menu'), true)) return;
       document.removeEventListener('pointerover', onOver);
-      reminderThisPage = true;
-      setShown({ text, how: 'reminder' });
-      timer = window.setTimeout(() => setShown(null), REMINDER_MS);
+      show();
     };
-    document.addEventListener('pointerover', onOver);
+    window.addEventListener(TIP_SEEN_EVENT, seen);
+    if (touch) show();
+    else document.addEventListener('pointerover', onOver);
     return () => {
-      stop();
+      window.removeEventListener(TIP_SEEN_EVENT, seen);
       document.removeEventListener('pointerover', onOver);
       window.clearTimeout(timer);
     };
   }, [locale]);
-  if (!shown) return null;
-  const gotIt = (
-    <button
-      type="button"
-      onClick={() => markTipSeen('message-menu')}
-      // A finger's height on a phone, without making the strip taller.
-      className="-my-3.5 inline-flex min-h-11 shrink-0 items-center rounded px-1.5 text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
-    >
-      {t('chat.gotIt')}
-    </button>
-  );
-  if (shown.how === 'reminder') {
-    return (
-      // No height of its own: it floats over the foot of the list, so nothing moves.
-      <div className="relative h-0">
-        <p className="pop-in absolute inset-x-0 bottom-2 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised py-1 pl-3 pr-1.5 text-[11px] text-muted shadow-pop">
-          <span className="min-w-0 truncate" title={shown.text}>
-            {shown.text}
-          </span>
-          {gotIt}
-        </p>
-      </div>
-    );
-  }
+  if (!text) return null;
   return (
-    // From the same left edge as the messages above it and the box below.
-    // One short line: the words give way before the button does.
-    <p className="flex items-center gap-2 whitespace-nowrap border-t border-line px-4 py-1 text-[11px] text-faint">
-      <span className="min-w-0 truncate" title={shown.text}>
-        {shown.text}
-      </span>
-      {gotIt}
-    </p>
+    // No height of its own: it floats over the foot of the list, so nothing moves.
+    <div className="relative h-0">
+      <p className="pop-in absolute inset-x-0 bottom-2 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised py-1 pl-3 pr-1.5 text-[11px] text-muted shadow-pop">
+        <span className="min-w-0 truncate" title={text}>
+          {text}
+        </span>
+        <button
+          type="button"
+          onClick={() => markTipSeen('message-menu')}
+          // A finger's height on a phone, without making the pill taller.
+          className="-my-3.5 inline-flex min-h-11 shrink-0 items-center rounded px-1.5 text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
+        >
+          {t('chat.gotIt')}
+        </button>
+      </p>
+    </div>
   );
 }
 

@@ -8,9 +8,10 @@ import { MESSAGE_MENU_KEYS, stageOf, tipShows } from '@robis/web/lib/tips.ts';
 /**
  * The chat's rooms and the room view (UI review, finding 9): the open room
  * looks the most selected, a room with news only bold with a badge; the
- * wallpaper stays a few percent; the hint on a message's menu shows once,
- * then only on the first hover of a message, and its keys are always on
- * the list for keyboard and screen reader users.
+ * hint on a message's menu never sits on the page: it floats up for a few
+ * seconds the first time a mouse rests on a message (or once a room opens
+ * on a touch screen), until the menu is first used or put away, and its
+ * keys are always on the list for keyboard and screen reader users.
  */
 const read = (path: string) => readFileSync(join(import.meta.dir, '../frontend', path), 'utf8');
 
@@ -72,27 +73,28 @@ describe('the open room against a room with news', () => {
 });
 
 describe('the hint on a message’s menu', () => {
-  test('a stored stage reads back, anything unknown as never shown', () => {
+  test('a stored stage reads back; only use or Got it counts as done', () => {
     expect(stageOf(null)).toBe('fresh');
-    expect(stageOf('shown')).toBe('shown');
+    // Shown before is not used: the hint may float up again.
+    expect(stageOf('shown')).toBe('fresh');
     expect(stageOf('1')).toBe('seen');
     expect(stageOf('something else')).toBe('fresh');
   });
 
-  test('in full the first time, then only as a reminder on hover, then never', () => {
-    expect(tipShows('fresh', false)).toBe('full');
-    expect(tipShows('shown', false)).toBeNull();
-    expect(tipShows('shown', true)).toBe('reminder');
-    expect(tipShows('seen', true)).toBeNull();
+  test('only on its cue, and never again once the menu is used or put away', () => {
+    expect(tipShows('fresh', false)).toBe(false);
+    expect(tipShows('fresh', true)).toBe(true);
+    expect(tipShows('seen', true)).toBe(false);
   });
 
-  test('the reminder floats over the list, so nothing moves, and goes by itself', () => {
+  test('it floats over the list, so nothing moves, and goes by itself; no line sits above the box', () => {
     const menu = read('features/chat/message-menu.tsx');
-    expect(menu).toContain('markTipShown(');
     expect(menu).toContain("closest('[data-message-row]')");
     expect(menu).toContain("event.pointerType !== 'mouse'");
     expect(menu).toContain('relative h-0');
     expect(menu).toContain('REMINDER_MS');
+    expect(menu).not.toContain('border-t border-line px-4');
+    expect(menu).not.toContain('markTipShown(');
   });
 
   test('the keys are on both lists of messages, with the hint as their description', () => {

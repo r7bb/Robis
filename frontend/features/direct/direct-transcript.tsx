@@ -12,7 +12,6 @@ import { MessageMenu, useMenuKeys } from '../chat/message-menu.tsx';
 import { ReadReceipt, SendingBubble } from '../chat/message-row.tsx';
 import { deliveryOf, newestOwnId, type RoomReader, readersOf } from '../chat/receipts.ts';
 import { placeInRun } from '../chat/runs.ts';
-import { WALLPAPER_STYLE } from '../chat/wallpaper.ts';
 import { NoAnswerMark } from '../reminders/no-answer.tsx';
 import { DirectBubble } from './direct-bubble.tsx';
 import type { DirectMessage } from './direct-model.ts';
@@ -23,7 +22,7 @@ import '../chat/chat.css';
 
 /**
  * A conversation's words, oldest at the top, drawn as a room's are: bubbles
- * over the Robis wallpaper, yours on the right and theirs on the left, a
+ * on a plain page, yours on the right and theirs on the left, a
  * floating card for each new day, and runs of one person's messages close
  * together (chat/runs.ts) that carry the face only once. Text only, never
  * markup.
@@ -116,11 +115,7 @@ export function DirectTranscript({
   useScrollToHash(messages.length > 0);
 
   return (
-    <div
-      data-chat-wallpaper
-      style={WALLPAPER_STYLE}
-      className="relative flex min-h-0 flex-1 flex-col"
-    >
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
         data-chat-list

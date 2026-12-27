@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { MARK_TILES } from '@robis/web/components/brand/mark.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   deliveryOf,
   newestOwnId,
@@ -9,16 +10,11 @@ import {
 } from '@robis/web/features/chat/receipts.ts';
 import { continuesRun, placeInRun, RUN_WINDOW_MS } from '@robis/web/features/chat/runs.ts';
 import type { ChatMessage, MessagePage } from '@robis/web/features/chat/types.ts';
-import {
-  WALLPAPER_OPACITY,
-  wallpaperSvg,
-  wallpaperUrl,
-} from '@robis/web/features/chat/wallpaper.ts';
 
 /**
  * Chat as bubbles: runs of one person's messages, the ticks and "Read by"
  * on your own, the bubble shown while a message is on its way giving way to
- * the server's copy, and the Robis wallpaper behind it all.
+ * the server's copy, and nothing drawn behind the conversation.
  */
 
 const at = (minutes: number) => new Date(Date.UTC(2026, 11, 23, 9, minutes)).toISOString();
@@ -135,32 +131,17 @@ describe('a sent message takes its place', () => {
   });
 });
 
-describe('the wallpaper', () => {
-  test('is drawn from every tile of the Robis mark, in its own colours', () => {
-    const svg = wallpaperSvg(WALLPAPER_OPACITY.light);
-    for (const tile of MARK_TILES) {
-      expect(svg).toContain(tile.d);
-      expect(svg).toContain(tile.fill);
+describe('behind the conversation', () => {
+  const read = (path: string) => readFileSync(join(import.meta.dir, '../frontend', path), 'utf8');
+
+  test('nothing is drawn: no field of marks behind a room’s or a direct conversation’s messages', () => {
+    for (const list of [
+      'features/chat/message-list.tsx',
+      'features/direct/direct-transcript.tsx',
+    ]) {
+      expect(read(list)).not.toContain('data-chat-wallpaper');
+      expect(read(list)).not.toContain('WALLPAPER');
     }
-  });
-
-  test('is the same on every render, so the server and the browser agree', () => {
-    expect(wallpaperSvg(0.1)).toBe(wallpaperSvg(0.1));
-  });
-
-  test('is a few percent at most, and fainter on a dark page, so the conversation reads first', () => {
-    expect(WALLPAPER_OPACITY.light).toBeLessThanOrEqual(0.05);
-    expect(WALLPAPER_OPACITY.dark).toBeLessThan(WALLPAPER_OPACITY.light);
-    expect(wallpaperSvg(WALLPAPER_OPACITY.dark)).toContain(`opacity="${WALLPAPER_OPACITY.dark}"`);
-  });
-
-  test('is a self-contained data URI, with no file or address to fetch', () => {
-    const url = wallpaperUrl(0.1);
-    expect(url.startsWith('url("data:image/svg+xml,')).toBe(true);
-    // Quotes inside would end the CSS string early: they are encoded.
-    expect(url.slice('url("'.length, -'")'.length)).not.toContain('"');
-    const prefix = 'url("data:image/svg+xml,';
-    expect(decodeURIComponent(url.slice(prefix.length, -2))).toBe(wallpaperSvg(0.1));
-    expect(url).not.toMatch(/https?%3A%2F%2F(?!www\.w3\.org)/);
+    expect(read('features/chat/chat.css')).not.toContain('wallpaper');
   });
 });

@@ -28,12 +28,11 @@ import { placeInRun } from './runs.ts';
 import type { ChatMessage } from './types.ts';
 import { type OlderPage, useSeekMessage } from './use-seek-message.ts';
 import { useSwipeReply } from './use-swipe-reply.ts';
-import { WALLPAPER_STYLE } from './wallpaper.ts';
 import './chat.css';
 
 /**
- * The transcript, as a messaging app draws one: bubbles over the Robis
- * wallpaper, yours on the right, everyone else's on the left.
+ * The transcript, as a messaging app draws one: bubbles on a plain page,
+ * yours on the right, everyone else's on the left.
  *
  * Two pieces of grouping do most of the work of making a chat log readable:
  * a date separator when the day changes, and runs of consecutive messages
@@ -264,11 +263,7 @@ export function MessageList({
     // would otherwise shrink to the scroller's height, and a long conversation
     // would overflow upward, past the top, where no scrolling reaches; and
     // `min-h-0` lets the scroller itself be shorter than its content.
-    <div
-      data-chat-wallpaper
-      style={WALLPAPER_STYLE}
-      className="relative flex min-h-0 flex-1 flex-col"
-    >
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
         data-chat-list
