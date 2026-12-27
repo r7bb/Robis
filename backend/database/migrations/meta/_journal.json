@@ -1548,6 +1548,13 @@
       "when": 1798379387625,
       "tag": "0220_workspace_bound_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1798382988065,
+      "tag": "0221_charter_documents",
+      "breakpoints": true
     }
   ]
 }
