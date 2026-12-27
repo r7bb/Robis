@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The database keeps each workspace’s rows apart, and background jobs read
+  no document’s words.** Wherever one thing in a workspace points at
+  another, the database itself now refuses a pointer into another workspace,
+  and the background worker reads what a document is (its title, board and
+  dates) but never what it says.
 - **Private boards.** A board can be private: only the people added to it
   see it and its issues. Admins see its name in Settings and can add
   themselves, which the board’s people see. Boards stay open to the whole
@@ -173,11 +178,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   project. How it works has a new section on decisions, contribution
   records, check ins, the team charter and course mode: what each keeps, who
   sees it, and what an instructor sees.
-- **Course mode, with an observer who sees counts only.** An admin can say a
-  team is for a course. That turns on check ins, offers a team charter and
-  lets them make a guest, such as the instructor, the observer, who reads
-  counts only for members who said yes. Every look the observer takes shows
-  in the team’s activity.
 
 <!-- latest:end -->
 

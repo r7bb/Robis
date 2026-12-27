@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-27",
+    "area": "Security",
+    "title": "The database keeps each workspace’s rows apart, and background jobs read no document’s words",
+    "brief": "Wherever one thing in a workspace points at another, the database itself now refuses a pointer into another workspace, and the background worker reads what a document is (its title, board and dates) but never what it says.",
+    "slug": "the-database-keeps-each-workspaces-rows-apart-and-background-jobs-read-no-documents-words"
+  },
+  {
+    "date": "2026-12-27",
     "area": "Product",
     "title": "Private boards",
     "brief": "A board can be private: only the people added to it see it and its issues. Admins see its name in Settings and can add themselves, which the board’s people see. Boards stay open to the whole workspace unless made private.",
@@ -12,12 +19,5 @@
     "title": "The landing and How it works show decisions and course mode",
     "brief": "The landing has a fifth tile, for a team working together for a course or a project. How it works has a new section on decisions, contribution records, check ins, the team charter and course mode: what each keeps, who sees it, and what an instructor sees.",
     "slug": "the-landing-and-how-it-works-show-decisions-and-course-mode"
-  },
-  {
-    "date": "2026-12-27",
-    "area": "Product",
-    "title": "Course mode, with an observer who sees counts only",
-    "brief": "An admin can say a team is for a course. That turns on check ins, offers a team charter and lets them make a guest, such as the instructor, the observer, who reads counts only for members who said yes. Every look the observer takes shows in the team’s activity.",
-    "slug": "course-mode-with-an-observer-who-sees-counts-only"
   }
 ]

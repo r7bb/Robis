@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The database keeps each workspace’s rows apart, and background jobs read
+  no document’s words** (2026-12-27). Wherever one thing in a workspace
+  points at another, the database itself now refuses a pointer into another
+  workspace, and the background worker reads what a document is (its title,
+  board and dates) but never what it says.
 - **Private boards** (2026-12-27). A board can be private: only the people
   added to it see it and its issues. Admins see its name in Settings and can
   add themselves, which the board’s people see. Boards stay open to the

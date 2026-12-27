@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
+    area: 'Security',
+    title: 'The database keeps each workspace’s rows apart, and background jobs read no document’s words',
+    brief:
+      'Wherever one thing in a workspace points at another, the database itself now refuses a pointer into another workspace, and the background worker reads what a document is (its title, board and dates) but never what it says.',
+    summary:
+      'Every request already looks things up within its own workspace, but a key on one column alone would still have taken another workspace’s row if a route forgot to check. Now each of the 107 links between two tables of a workspace (an issue’s board, a comment’s issue, a document’s parent and the rest) has a second key that carries the workspace, so the database refuses a mismatch whatever the code above it does. The keys are checked when a change is committed, after any deletes it sets off have run, and the existing rows in robis.me were all checked against them when they went in. The background worker, which sends mail and notices and runs the nightly scans, used to be able to read every document’s stored words. It now reads only what a document is: its title, board, parent, author and dates. The one scan that needs words, which notices when a team charter changed, reads them through two views that hold team charters and nothing else.',
+    checked:
+      'A database test lists every key between two workspace tables and fails if one has no checked, commit-time twin; others move an issue onto another workspace’s board (refused) and one of its own (kept), and delete an issue with a sub-issue and a whole workspace. The full suite ran with the keys on a local database: the two deletes that broke when the keys were checked straight away (a board, a release) pass with them checked at commit. A service-role test tries the worker’s role on each column holding words, and on every column at once, and each is refused; it still reads the rest, and the charters’ views. Deployed with a backup first; the database log showed no key left unchecked, and the worker’s log no refusal. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-27',
     area: 'Product',
     title: 'Private boards',
     brief:
