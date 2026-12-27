@@ -3,6 +3,7 @@ import {
   type Database,
   directConversations,
   directParticipants,
+  documents,
   issues,
   projectMembers,
   projects,
@@ -105,6 +106,11 @@ function issueOfEvent(event: ServerEvent): string | null {
   return 'issueId' in event && !('projectId' in event) ? event.issueId : null;
 }
 
+/** The document an event is about: one made, or a comment on one. */
+function documentOfEvent(event: ServerEvent): string | null {
+  return 'documentId' in event ? event.documentId : null;
+}
+
 /**
  * Who may hear an event about a board (private boards, `board-access.ts`):
  * null for anyone in the workspace (an event about no board, or about public
@@ -123,6 +129,16 @@ export async function eventAudience(db: Database, event: ServerEvent): Promise<S
       .where(and(eq(issues.id, issueId), eq(issues.workspaceId, event.workspaceId)))
       .limit(1);
     boards = issue ? [issue.projectId] : [];
+  }
+  const documentId = documentOfEvent(event);
+  if (documentId !== null && isUuid(documentId)) {
+    // A document on a private board is that board's: its events are its people's.
+    const [document] = await db
+      .select({ projectId: documents.projectId })
+      .from(documents)
+      .where(and(eq(documents.id, documentId), eq(documents.workspaceId, event.workspaceId)))
+      .limit(1);
+    boards = document?.projectId ? [document.projectId] : [];
   }
   if (boards.length === 0) return null;
   const closed = await db

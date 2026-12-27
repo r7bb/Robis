@@ -1,6 +1,14 @@
 import { and, Column, eq, inArray, is, type SQL, type SQLWrapper, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { auditEvents, issues, notifications, projectMembers, projects } from './schema.ts';
+import {
+  auditEvents,
+  deletedPrivateBoards,
+  issues,
+  notifications,
+  projectMembers,
+  projects,
+  trashedIssues,
+} from './schema.ts';
 
 /**
  * Private boards: who may read a board, in one place.
@@ -32,18 +40,32 @@ function qualified(ref: SQLWrapper | SQL): SQLWrapper | SQL {
 }
 
 /**
+ * The board of an entry that is about a board's things but whose board can
+ * no longer be found, in a workspace that has or had a private board. It
+ * could have been the private one, so nobody reads it: fail closed.
+ */
+export const UNKNOWN_BOARD = '00000000-0000-0000-0000-000000000000';
+
+/**
  * True for a row on a board `viewerId` may read: any public board, or a
- * private one they are on. A null board id is public (nothing to hide).
+ * private one they are on. A private board since deleted is read only by
+ * those on it when it went (`deleted_private_boards`), and an unknown board
+ * (`UNKNOWN_BOARD`) by nobody. A null board id is public (nothing to hide).
  */
 export function boardVisibleTo(viewerId: string | SQL, projectId: SQLWrapper | SQL): SQL {
-  return sql`not exists (
+  const board = qualified(projectId);
+  return sql`(not exists (
     select 1 from projects pv_
-     where pv_.id = ${qualified(projectId)} and pv_.private
+     where pv_.id = ${board} and pv_.private
        and not exists (
          select 1 from project_members pm_
           where pm_.project_id = pv_.id and pm_.user_id = ${viewerId}
        )
-  )`;
+  ) and not exists (
+    select 1 from deleted_private_boards dv_
+     where dv_.project_id = ${board}
+       and not (${viewerId}::uuid = any(dv_.member_ids))
+  ) and ${board} is distinct from ${UNKNOWN_BOARD}::uuid)`;
 }
 
 /**
@@ -73,7 +95,11 @@ export function projectRowVisibleTo(viewerId: string): SQL {
   ))`;
 }
 
-/** The private boards of a workspace `viewerId` is not on: what to leave out in code. */
+/**
+ * The private boards of a workspace `viewerId` is not on, and those since
+ * deleted that they were not on when they went: what to leave out in code.
+ * Also `UNKNOWN_BOARD`, so a row given it in code is left out too.
+ */
 export async function hiddenBoardIds(
   db: Executor,
   workspaceId: string,
@@ -92,7 +118,53 @@ export async function hiddenBoardIds(
         )`,
       ),
     );
-  return new Set(rows.map((row) => row.id));
+  const gone = await db
+    .select({ id: deletedPrivateBoards.projectId })
+    .from(deletedPrivateBoards)
+    .where(
+      and(
+        eq(deletedPrivateBoards.workspaceId, workspaceId),
+        sql`not (${viewerId}::uuid = any(${deletedPrivateBoards.memberIds}))`,
+      ),
+    );
+  return new Set([...rows, ...gone].map((row) => row.id).concat(UNKNOWN_BOARD));
+}
+
+/**
+ * The board a deleted issue was on, from what the Trash kept: its board
+ * column while the board stands, else the board id its copy recorded (the
+ * column empties when the board is deleted).
+ */
+export function trashedBoard(): SQL {
+  const kept = sql`(${trashedIssues}.snapshot -> 'issue' ->> 'project_id')`;
+  return sql`coalesce(${trashedIssues}.project_id,
+    (case when ${kept} ~* ${UUID_PATTERN} then (${kept})::uuid end))`;
+}
+
+/**
+ * When a private board is deleted: keep who was on it, so what it leaves
+ * behind stays theirs. Call in the delete's transaction, before the delete
+ * (its seats go with it).
+ */
+export async function rememberPrivateBoard(
+  tx: Executor,
+  board: { id: string; workspaceId: string; key: string; private: boolean; createdAt: Date },
+): Promise<void> {
+  if (!board.private) return;
+  const seats = await tx
+    .select({ userId: projectMembers.userId })
+    .from(projectMembers)
+    .where(eq(projectMembers.projectId, board.id));
+  await tx
+    .insert(deletedPrivateBoards)
+    .values({
+      projectId: board.id,
+      workspaceId: board.workspaceId,
+      key: board.key,
+      memberIds: seats.map((seat) => seat.userId),
+      boardCreatedAt: board.createdAt,
+    })
+    .onConflictDoNothing();
 }
 
 /** Whether `viewerId` may read this board of this workspace; false for one that is not there. */
@@ -179,43 +251,161 @@ export async function boardOfIssue(
   return row?.projectId ?? null;
 }
 
+/** A uuid as text, for a pattern in SQL (case does not matter). */
+const UUID_PATTERN = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+
+/** The fields an entry's payload may name its board's things by. */
+type PayloadField = 'key' | 'issueId' | 'documentId' | 'projectId';
+
+/**
+ * One field of a row's payload (text holding JSON) as text, or null. A
+ * payload that is not JSON (an old or damaged row) reads as having none,
+ * rather than failing the whole query.
+ */
+function payloadField(payload: SQL, field: PayloadField): SQL {
+  const text = sql`(${payload})::text`;
+  return sql`(case when pg_input_is_valid(${text}, 'jsonb')
+    then (${text})::jsonb ->> ${sql.raw(`'${field}'`)} end)`;
+}
+
+/** Text as a uuid when it reads as one, else null: never a failed cast. */
+function asUuid(text: SQL): SQL {
+  return sql`(case when ${text} ~* ${UUID_PATTERN} then (${text})::uuid end)`;
+}
+
+/**
+ * The board an issue is or was on: the issue itself, else the Trash, which
+ * keeps the board id in its copy even after the board is deleted.
+ */
+function boardOfIssueId(issueId: SQL): SQL {
+  const kept = sql`(te_.snapshot -> 'issue' ->> 'project_id')`;
+  return sql`coalesce(
+    (select ie_.project_id from issues ie_ where ie_.id = ${issueId}),
+    (select coalesce(te_.project_id, ${asUuid(kept)})
+       from trashed_issues te_ where te_.issue_id = ${issueId}))`;
+}
+
+/**
+ * The board of an issue known only by its key (`HUSH-3`): a private board
+ * deleted since that had the key when the entry was written, else the board
+ * with that key now.
+ */
+function boardOfKey(workspaceId: SQL, key: SQL, at: SQL): SQL {
+  const prefix = sql`split_part(${key}, '-', 1)`;
+  return sql`coalesce(
+    (select dk_.project_id from deleted_private_boards dk_
+      where dk_.workspace_id = ${workspaceId} and dk_.key = ${prefix}
+        and ${at} between dk_.board_created_at and dk_.deleted_at
+      order by dk_.deleted_at desc limit 1),
+    (select pk_.id from projects pk_ where pk_.workspace_id = ${workspaceId} and pk_.key = ${prefix}))`;
+}
+
+/**
+ * For something on a board that cannot be found: `UNKNOWN_BOARD` (nobody
+ * reads it) when the workspace has or had a private board, else null.
+ */
+function unknownIn(workspaceId: SQL): SQL {
+  return sql`(case when exists (
+      select 1 from projects pu_ where pu_.workspace_id = ${workspaceId} and pu_.private)
+    or exists (select 1 from deleted_private_boards du_ where du_.workspace_id = ${workspaceId})
+    then ${UNKNOWN_BOARD}::uuid end)`;
+}
+
+/**
+ * The board one thing is on, by its kind and id, for what keeps no payload
+ * (a webhook's delivery): a board, an issue (or the board the Trash says it
+ * was on), a comment on one, or a document. Something on a board that is
+ * gone is `UNKNOWN_BOARD` where a private board is or was; null when it is
+ * about no board. Reads the Trash's board column only, never its copy.
+ */
+export function boardOfSubject(workspaceId: string, entityType: string, entityId: string): SQL {
+  const ws = sql`${workspaceId}::uuid`;
+  const id = sql`${entityId}::uuid`;
+  const unknown = unknownIn(ws);
+  return sql`(case ${entityType}::text
+    when 'project' then ${id}
+    when 'issue' then coalesce(
+      (select is_.project_id from issues is_ where is_.id = ${id}),
+      (select ts_.project_id from trashed_issues ts_ where ts_.issue_id = ${id}),
+      ${unknown})
+    when 'comment' then coalesce((
+      select is_.project_id from comments cs_ join issues is_ on is_.id = cs_.issue_id
+       where cs_.id = ${id}), ${unknown})
+    when 'document' then (case
+      when exists (select 1 from documents ds_ where ds_.id = ${id})
+      then (select ds_.project_id from documents ds_ where ds_.id = ${id})
+      else ${unknown} end)
+    when 'decision' then (case
+      when exists (select 1 from decisions xs_ where xs_.id = ${id})
+      then (select xs_.project_id from decisions xs_ where xs_.id = ${id})
+      else ${unknown} end)
+    else null::uuid
+  end)`;
+}
+
 /**
  * The board a notice or an audit entry is about, from what it names, as a
- * SQL expression over the row's `entity_type`, `entity_id` and `payload`
- * (text holding JSON): an issue, a comment, an attachment, a board, a cycle
- * or a milestone. An issue since deleted is found by the key its entry kept
- * (`ABC-12` is on board `ABC`). Null when it is about no board. Columns are
- * named with the table, so none can be read as a subquery's own.
+ * SQL expression over the row's `entity_type`, `entity_id`, `payload` (text
+ * holding JSON) and `created_at`: an issue, a comment, an attachment, a
+ * board, a cycle, a milestone, a document or a comment on one, a saved
+ * view, a decision, or anything whose payload names an issue. An issue
+ * since deleted is found in the Trash, or by the key its entry kept
+ * (`ABC-12` is on board `ABC`). Something on a board that cannot be found
+ * any more is `UNKNOWN_BOARD` in a workspace that has or had a private
+ * board, so it is hidden rather than shown to all. Null when it is about
+ * no board (a workspace document, a label, a channel...). Columns are named
+ * with the table, so none can be read as a subquery's own.
  */
 export function boardOfEntry(table: typeof auditEvents | typeof notifications): SQL {
   const workspaceId = sql`${table}.workspace_id`;
   const entityId = sql`${table}.entity_id`;
   const payload = sql`${table}.payload`;
-  const key = sql`(case when left(ltrim(${payload}), 1) = '{' then (${payload})::jsonb ->> 'key' end)`;
-  // A comment or an attachment since deleted: the issue its entry named.
-  const named = sql`(case when left(ltrim(${payload}), 1) = '{' then (${payload})::jsonb ->> 'issueId' end)`;
-  const namedIssue = sql`(select ie_.project_id from issues ie_
-    where ${named} ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-      and ie_.id = (case when ${named} ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-                         then (${named})::uuid end))`;
+  const at = sql`${table}.created_at`;
+  const key = payloadField(payload, 'key');
+  const namedIssue = asUuid(payloadField(payload, 'issueId'));
+  const namedBoard = asUuid(payloadField(payload, 'projectId'));
+  const namedDocument = asUuid(payloadField(payload, 'documentId'));
+  const unknown = unknownIn(workspaceId);
+  const byKey = boardOfKey(workspaceId, key, at);
+  // What an issue's things fall back on once they are gone.
+  const gone = sql`coalesce(${boardOfIssueId(namedIssue)}, ${byKey}, ${unknown})`;
+  const ofDocument = (documentId: SQL) =>
+    sql`(select de_.project_id from documents de_ where de_.id = ${documentId})`;
+  const documentThere = (documentId: SQL) =>
+    sql`exists (select 1 from documents de_ where de_.id = ${documentId})`;
   return sql`(case ${table}.entity_type
-    when 'issue' then coalesce(
-      (select ie_.project_id from issues ie_ where ie_.id = ${entityId}),
-      (select te_.project_id from trashed_issues te_ where te_.issue_id = ${entityId}),
-      (select pe_.id from projects pe_
-        where pe_.workspace_id = ${workspaceId}
-          and pe_.key = split_part(${key}, '-', 1))
-    )
+    when 'issue' then coalesce(${boardOfIssueId(entityId)}, ${byKey}, ${unknown})
     when 'comment' then coalesce((
       select ie_.project_id from comments ce_ join issues ie_ on ie_.id = ce_.issue_id
-       where ce_.id = ${entityId}), ${namedIssue})
+       where ce_.id = ${entityId}), ${gone})
     when 'attachment' then coalesce((
       select ie_.project_id from attachments ae_ join issues ie_ on ie_.id = ae_.issue_id
-       where ae_.id = ${entityId}), ${namedIssue})
+       where ae_.id = ${entityId}), ${gone})
+    when 'proposal' then coalesce((
+      select ie_.project_id from workflow_proposals po_ join issues ie_ on ie_.id = po_.issue_id
+       where po_.id = ${entityId}), ${gone})
     when 'project' then ${entityId}
-    when 'cycle' then (select ye_.project_id from cycles ye_ where ye_.id = ${entityId})
-    when 'milestone' then (select me_.project_id from milestones me_ where me_.id = ${entityId})
-    else null::uuid
+    when 'cycle' then coalesce(
+      (select ye_.project_id from cycles ye_ where ye_.id = ${entityId}), ${namedBoard}, ${unknown})
+    when 'milestone' then coalesce(
+      (select me_.project_id from milestones me_ where me_.id = ${entityId}), ${namedBoard}, ${unknown})
+    when 'document' then (case when ${documentThere(entityId)} then ${ofDocument(entityId)}
+      else coalesce(${namedBoard}, ${unknown}) end)
+    when 'document_comment' then (case
+      when exists (select 1 from document_comments dc_ where dc_.id = ${entityId}) then (
+        select de_.project_id from document_comments dc_ join documents de_ on de_.id = dc_.document_id
+         where dc_.id = ${entityId})
+      when ${documentThere(namedDocument)} then ${ofDocument(namedDocument)}
+      else coalesce(${namedBoard}, ${unknown}) end)
+    when 'saved_view' then (case
+      when exists (select 1 from saved_views ve_ where ve_.id = ${entityId}) then (
+        select ve_.project_id from saved_views ve_ where ve_.id = ${entityId})
+      else coalesce(${namedBoard}, ${unknown}) end)
+    when 'decision' then (case
+      when exists (select 1 from decisions xe_ where xe_.id = ${entityId}) then (
+        select xe_.project_id from decisions xe_ where xe_.id = ${entityId})
+      else coalesce(${namedBoard}, ${unknown}) end)
+    else (case when ${namedIssue} is not null then ${gone} end)
   end)`;
 }
 
@@ -224,10 +414,12 @@ const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 
 /**
  * True for a notice `viewerId` may still read: about no board, or about one
- * they may read, by what it is about (an issue, a comment on one, a board
- * or a cycle) and by the issue its payload names. Someone taken off a
- * private board stops seeing what they were told about it there. Reads
- * only issues, comments, cycles and boards, so the worker may use it too.
+ * they may read, by what it is about (an issue, a comment on one, a board,
+ * a cycle, a document, a comment on one or a decision) and by the issue or
+ * document its payload names. Someone taken off a private board stops
+ * seeing what they were told about it there. Reads only tables the worker
+ * may read too (issues, comments, cycles, boards, documents, their
+ * comments, and decisions' boards).
  */
 export function noticeVisibleTo(
   /** Who reads it; the row's own `user_id` when each row has its own reader. */
@@ -238,6 +430,9 @@ export function noticeVisibleTo(
   const field = sql`(case when left(ltrim(${payload}), 1) = '{'
     then (${payload})::jsonb ->> 'issueId' end)`;
   const issueId = sql`(case when ${field} ~* ${UUID_TEXT.source} then ${field}::uuid end)`;
+  const docField = sql`(case when left(ltrim(${payload}), 1) = '{'
+    then (${payload})::jsonb ->> 'documentId' end)`;
+  const documentId = sql`(case when ${docField} ~* ${UUID_TEXT.source} then ${docField}::uuid end)`;
   const board = sql`(case ${notifications}.entity_type
     when 'issue' then (select in_.project_id from issues in_ where in_.id = ${entityId})
     when 'comment' then (
@@ -245,13 +440,23 @@ export function noticeVisibleTo(
        where cn_.id = ${entityId})
     when 'project' then ${entityId}
     when 'cycle' then (select yn_.project_id from cycles yn_ where yn_.id = ${entityId})
+    when 'document' then (select dn_.project_id from documents dn_ where dn_.id = ${entityId})
+    when 'document_comment' then (
+      select dn_.project_id from document_comments dc_ join documents dn_ on dn_.id = dc_.document_id
+       where dc_.id = ${entityId})
+    when 'decision' then (select en_.project_id from decisions en_ where en_.id = ${entityId})
     else null::uuid
   end)`;
-  return sql`(${boardVisibleTo(viewerId, board)} and ${issueVisibleTo(viewerId, issueId)})`;
+  const namedDocBoard = sql`(select dn_.project_id from documents dn_ where dn_.id = ${documentId})`;
+  return sql`(${boardVisibleTo(viewerId, board)} and ${issueVisibleTo(viewerId, issueId)}
+    and ${boardVisibleTo(viewerId, namedDocBoard)})`;
 }
 
 /** Something a notice or a post can be about that sits on a board. */
-export type BoardRef = { kind: 'issue' | 'comment' | 'project' | 'cycle'; id: string };
+export type BoardRef = {
+  kind: 'issue' | 'comment' | 'project' | 'cycle' | 'document' | 'document_comment' | 'decision';
+  id: string;
+};
 
 /** The key a `BoardRef` is found by in `privateBoardsOf`'s answer. */
 export const boardRefKey = (ref: BoardRef) => `${ref.kind}:${ref.id.toLowerCase()}`;
@@ -259,8 +464,8 @@ export const boardRefKey = (ref: BoardRef) => `${ref.kind}:${ref.id.toLowerCase(
 /**
  * Of these refs, those on a private board, with who is on each such board:
  * two queries however many there are. A ref on a public board, on none, or
- * gone is left out. Reads issues, comments, cycles and boards only, which
- * the worker may read as the API does.
+ * gone is left out. Reads only what the worker may read as the API does
+ * (as `noticeVisibleTo`).
  */
 export async function privateBoardsOf(
   db: Executor,
@@ -288,6 +493,11 @@ export async function privateBoardsOf(
            where cr_.id = r_.id)
         when 'cycle' then (select yr_.project_id from cycles yr_ where yr_.id = r_.id)
         when 'project' then r_.id
+        when 'document' then (select dr_.project_id from documents dr_ where dr_.id = r_.id)
+        when 'document_comment' then (
+          select dr_.project_id from document_comments cr_ join documents dr_ on dr_.id = cr_.document_id
+           where cr_.id = r_.id)
+        when 'decision' then (select er_.project_id from decisions er_ where er_.id = r_.id)
       end)
   `);
   for (const row of rows) boardOf.set(`${row.kind}:${row.id}`, row.project_id);
@@ -309,10 +519,7 @@ export async function privateBoardsOf(
  * `boardOfEntry`. Named with the table, as `boardOfEntry` is.
  */
 export function boardNamedIn(table: typeof auditEvents): SQL {
-  const payload = sql`${table}.payload`;
-  const named = sql`(case when left(ltrim(${payload}), 1) = '{' then (${payload})::jsonb ->> 'projectId' end)`;
-  return sql`(case when ${named} ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    then (${named})::uuid end)`;
+  return asUuid(payloadField(sql`${table}.payload`, 'projectId'));
 }
 
 /**

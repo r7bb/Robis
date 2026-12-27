@@ -44000,7 +44000,7 @@
     "/workspaces/{workspaceId}/projects/{projectId}/privacy/would-lose": {
       "get": {
         "operationId": "boardPeople.wouldLose",
-        "summary": "Before a public board is made private: everyone who has touched it (filed, been given, said something on or watched its issues, or watched the board) and is not on it, so would stop reading it. Admins only.",
+        "summary": "Before a public board is made private: everyone who has touched it (filed, been given, said something on or watched its issues, or watched the board) and is not on it, so would stop reading it, and what it shows outside the workspace. Admins only.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -44057,10 +44057,33 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "openToAnyone": {
+                      "type": "object",
+                      "properties": {
+                        "ideaPage": {
+                          "type": "boolean"
+                        },
+                        "requestForm": {
+                          "type": "boolean"
+                        },
+                        "sharedDocuments": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "ideaPage",
+                        "requestForm",
+                        "sharedDocuments"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
-                    "people"
+                    "people",
+                    "openToAnyone"
                   ],
                   "additionalProperties": false
                 }
@@ -44073,7 +44096,7 @@
     "/workspaces/{workspaceId}/projects/{projectId}/privacy": {
       "put": {
         "operationId": "boardPeople.setPrivacy",
-        "summary": "Make a board private, keeping on it whoever is named (and you), or public again. Admins only; recorded, and shown to the board’s people.",
+        "summary": "Make a board private, keeping on it whoever is named (and you), or public again. Admins only; recorded, and shown to the board’s people. Made private, its documents’ public links are turned off and whoever is not on it stops following it and its documents.",
         "parameters": [
           {
             "name": "workspaceId",

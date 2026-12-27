@@ -1,14 +1,21 @@
 import {
+  type AuditActor,
   auditEvents,
   boardWatchers,
   comments,
   type Database,
+  documentLinks,
+  documents,
+  documentWatchers,
   type Executor,
+  ideaPages,
   issues,
   issueWatchers,
   projectMembers,
   projects,
+  publishEvent,
   recordAudit,
+  requestForms,
   type Tx,
   users,
   workspaceMembers,
@@ -231,6 +238,113 @@ async function touchedNotOn(db: Executor, workspaceId: string, projectId: string
     .limit(LOSING_LISTED);
 }
 
+/** What a board shows to anyone outside the workspace now. */
+async function openToAnyoneOn(db: Executor, workspaceId: string, projectId: string) {
+  const onBoard = (table: typeof ideaPages | typeof requestForms) =>
+    db
+      .select({ id: table.id })
+      .from(table)
+      .where(
+        and(
+          eq(table.projectId, projectId),
+          eq(table.workspaceId, workspaceId),
+          eq(table.enabled, true),
+        ),
+      )
+      .limit(1);
+  const [ideaPage] = await onBoard(ideaPages);
+  const [requestForm] = await onBoard(requestForms);
+  const [shared] = await db
+    .select({ n: count() })
+    .from(documentLinks)
+    .innerJoin(documents, eq(documents.id, documentLinks.documentId))
+    .where(and(eq(documentLinks.workspaceId, workspaceId), eq(documents.projectId, projectId)));
+  return {
+    ideaPage: ideaPage !== undefined,
+    requestForm: requestForm !== undefined,
+    sharedDocuments: Number(shared?.n ?? 0),
+  };
+}
+
+/**
+ * Once a board is private, or someone is taken off one: every page inside
+ * its documents is its own too (made before pages took their parent's
+ * board), whoever is not on it stops following it and its documents, and
+ * its documents' public links are turned off, each in the trail. In the
+ * caller's transaction.
+ */
+async function closeBoard(tx: Tx, actor: AuditActor, workspaceId: string, projectId: string) {
+  await tx.execute(sql`
+    with recursive down(id) as (
+      select id from documents where project_id = ${projectId} and workspace_id = ${workspaceId}
+      union
+      select d.id from documents d join down on d.parent_id = down.id
+       where d.workspace_id = ${workspaceId}
+    )
+    update documents set project_id = ${projectId}
+     where id in (select id from down) and project_id is null
+  `);
+  const onBoard = tx
+    .select({ userId: projectMembers.userId })
+    .from(projectMembers)
+    .where(eq(projectMembers.projectId, projectId));
+  const boardDocuments = tx
+    .select({ id: documents.id })
+    .from(documents)
+    .where(and(eq(documents.projectId, projectId), eq(documents.workspaceId, workspaceId)));
+  await tx
+    .delete(documentWatchers)
+    .where(
+      and(
+        eq(documentWatchers.workspaceId, workspaceId),
+        inArray(documentWatchers.documentId, boardDocuments),
+        notInArray(documentWatchers.userId, onBoard),
+      ),
+    );
+  await tx
+    .delete(boardWatchers)
+    .where(
+      and(
+        eq(boardWatchers.workspaceId, workspaceId),
+        eq(boardWatchers.projectId, projectId),
+        notInArray(boardWatchers.userId, onBoard),
+      ),
+    );
+  const revoked = await tx
+    .delete(documentLinks)
+    .where(
+      and(
+        eq(documentLinks.workspaceId, workspaceId),
+        inArray(documentLinks.documentId, boardDocuments),
+      ),
+    )
+    .returning({ documentId: documentLinks.documentId });
+  if (revoked.length === 0) return;
+  const titled = await tx
+    .select({ id: documents.id, title: documents.title })
+    .from(documents)
+    .where(
+      inArray(
+        documents.id,
+        revoked.map((row) => row.documentId),
+      ),
+    );
+  for (const document of titled) {
+    await recordAudit(tx, actor, {
+      workspaceId,
+      entityType: 'document',
+      entityId: document.id,
+      eventType: 'document.link_revoked',
+      payload: { title: document.title, reason: 'board_private' },
+    });
+  }
+}
+
+/** Tell the workspace's gateways and its people that who may read a board changed. */
+function accessChanged(db: Database, workspaceId: string, projectId: string, actorId: string) {
+  return publishEvent(db, { type: 'board.access_changed', workspaceId, projectId, actorId });
+}
+
 /** How many people are on each of these boards. */
 async function headcounts(db: Executor, workspaceId: string, projectIds: readonly string[]) {
   if (projectIds.length === 0) return new Map<string, number>();
@@ -300,6 +414,7 @@ export async function boardPeopleRoutes(app: FastifyInstance, opts: { db: Databa
           payload: { key: project.key, userId: target },
         });
       });
+      await accessChanged(db, workspaceId, project.id, user.id);
       return peopleView(db, request, project);
     },
   );
@@ -349,7 +464,10 @@ export async function boardPeopleRoutes(app: FastifyInstance, opts: { db: Databa
           eventType: 'project.person_removed',
           payload: { key: project.key, userId: userId.toLowerCase() },
         });
+        // Off a private board: no longer following it or its documents.
+        if (board.private) await closeBoard(tx, auditActor(request), workspaceId, project.id);
       });
+      await accessChanged(db, workspaceId, project.id, user.id);
       // Whoever left a private board cannot read its people any more.
       if (leaving && project.private) {
         return {
@@ -371,7 +489,10 @@ export async function boardPeopleRoutes(app: FastifyInstance, opts: { db: Databa
     async (request, { params: { projectId } }) => {
       const { workspaceId } = currentMembership(request);
       const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
-      return { people: await touchedNotOn(db, workspaceId, project.id) };
+      return {
+        people: await touchedNotOn(db, workspaceId, project.id),
+        openToAnyone: await openToAnyoneOn(db, workspaceId, project.id),
+      };
     },
   );
 
@@ -398,6 +519,7 @@ export async function boardPeopleRoutes(app: FastifyInstance, opts: { db: Databa
         const seated = body.private
           ? await seat(tx, workspaceId, project.id, [user.id, ...kept], user.id)
           : [];
+        if (body.private) await closeBoard(tx, auditActor(request), workspaceId, project.id);
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'project',
@@ -410,6 +532,7 @@ export async function boardPeopleRoutes(app: FastifyInstance, opts: { db: Databa
         });
         return row;
       });
+      await accessChanged(db, workspaceId, project.id, user.id);
       return peopleView(db, request, updated);
     },
   );
@@ -480,6 +603,7 @@ export async function boardPeopleRoutes(app: FastifyInstance, opts: { db: Databa
           payload: { key: board.key, userId: user.id },
         });
       });
+      await accessChanged(db, workspaceId, projectId.toLowerCase(), user.id);
       return { joined: true as const };
     },
   );

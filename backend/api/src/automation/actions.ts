@@ -11,6 +11,7 @@ import {
   issues,
   issueTemplates,
   labels,
+  mayReadBoard,
   messages,
   notify,
   projects,
@@ -137,12 +138,35 @@ function needIssue(ctx: RunContext): Issue {
   return ctx.issue;
 }
 
-async function boardOf(tx: Tx, workspaceId: string, projectId: string) {
+/**
+ * Whether a rule may reach a board: a public one, or a private one its
+ * maker is on (private boards). A rule acts for its maker, so it never
+ * reads or changes what they could not; a maker who is gone reaches no
+ * private board. No board (null) hides nothing.
+ */
+export async function ruleMayReach(
+  db: Executor,
+  rule: Pick<Rule, 'workspaceId' | 'createdBy'>,
+  projectId: string | null,
+): Promise<boolean> {
+  if (!projectId) return true;
+  const [board] = await db
+    .select({ private: projects.private })
+    .from(projects)
+    .where(and(eq(projects.id, projectId), eq(projects.workspaceId, rule.workspaceId)));
+  if (!board) return false;
+  if (!board.private) return true;
+  if (!rule.createdBy) return false;
+  return mayReadBoard(db, rule.workspaceId, projectId, rule.createdBy);
+}
+
+/** A board the rule may work on; one hidden from its maker reads as gone. */
+async function boardOf(tx: Tx, rule: Rule, projectId: string) {
   const [board] = await tx
     .select({ id: projects.id, archived: projects.archived })
     .from(projects)
-    .where(and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId)));
-  if (!board || board.archived)
+    .where(and(eq(projects.id, projectId), eq(projects.workspaceId, rule.workspaceId)));
+  if (!board || board.archived || !(await ruleMayReach(tx, rule, board.id)))
     throw new Error('The board this rule works on is gone or archived.');
   return board;
 }
@@ -271,7 +295,7 @@ async function fileOne(
 ): Promise<Step> {
   const { workspaceId } = ctx.rule;
   const author = await authorOf(tx, ctx.rule, 'file issues');
-  const board = await boardOf(tx, workspaceId, action.projectId);
+  const board = await boardOf(tx, ctx.rule, action.projectId);
   const template = await templateOf(tx, workspaceId, action.templateId);
   const { title, description } = wordsToFile(ctx.payload, action, template);
   if (!title) {
@@ -306,7 +330,8 @@ async function fileOne(
   }
   return {
     changes: [{ type: 'created', issueId: filed.id, projectId: board.id, actorId: author }],
-    note: `Filed ${filed.key}.`,
+    // The run names its issue beside the note, for those who may read it; the note names none.
+    note: 'Filed an issue.',
     issueId: filed.id,
   };
 }
@@ -319,12 +344,14 @@ async function commentByKey(
   const key = issueKeyAt(ctx.payload, action.keyPath);
   if (!key) throw new Error(`The payload has no issue key at “${action.keyPath}”.`);
   const found = await issueByKey(tx, ctx.rule.workspaceId, key);
-  if (!found) throw new Error('No issue in this workspace has the key the payload names.');
+  // An issue on a private board the rule's maker is not on answers as one that is not there.
+  if (!found || !(await ruleMayReach(tx, ctx.rule, found.projectId)))
+    throw new Error('No issue in this workspace has the key the payload names.');
   const words = action.bodyPath ? textAt(ctx.payload, action.bodyPath, 2000) : null;
   const body = [action.body, words].filter(Boolean).join('\n\n');
   if (!body) throw new Error(`The payload has no words at “${action.bodyPath}” to comment.`);
   const step = await addComment(tx, ctx, found.id, body);
-  return { ...step, note: `Commented on ${key}.` };
+  return { ...step, note: 'Commented on the issue.' };
 }
 
 /** The issue with this key (`ENG-12`) in the workspace, or null. */
@@ -333,7 +360,7 @@ export async function issueByKey(tx: Tx | Database, workspaceId: string, key: st
   const number = Number(key.slice(dash + 1));
   if (dash < 1 || !Number.isSafeInteger(number)) return null;
   const [row] = await tx
-    .select({ id: issues.id, title: issues.title })
+    .select({ id: issues.id, title: issues.title, projectId: issues.projectId })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
     .where(
@@ -407,7 +434,7 @@ async function moveMatching(
   ctx: RunContext,
   action: Extract<AutomationAction, { kind: 'move_matching' }>,
 ): Promise<Step> {
-  await boardOf(tx, ctx.rule.workspaceId, action.projectId);
+  await boardOf(tx, ctx.rule, action.projectId);
   const moving = await matchingOn(tx, ctx.rule.workspaceId, action);
   for (const issue of moving) {
     await applyIssueUpdate(tx, actorOf(ctx), {

@@ -7066,5 +7066,12 @@ export const es: Record<MessageKey, string> = {
   'newBoard.privateOff': 'Todo el espacio de trabajo puede verlo.',
   'sidebar.privateBoard': 'Tablero privado',
   'sidebar.privateComma': 'Privado,',
+  'boardPeople.outsideLead': 'Fuera del espacio de trabajo',
+  'boardPeople.openIdeas':
+    'Su página pública de ideas sigue activa. Desactívala en los ajustes del tablero si también debe cerrarse.',
+  'boardPeople.openForm':
+    'Su formulario público de solicitudes sigue activo. Desactívalo en los ajustes del tablero si también debe cerrarse.',
+  'boardPeople.openLinks.one': 'El enlace a {count} de sus documentos deja de funcionar.',
+  'boardPeople.openLinks.other': 'Los enlaces a {count} de sus documentos dejan de funcionar.',
   'board.privateMark': 'Tablero privado',
 };

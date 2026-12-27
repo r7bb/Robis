@@ -649,8 +649,11 @@ export async function issueRoutes(
         // The sort key is read back from the row rather than carried in the
         // cursor, so no timestamp precision is lost in transit.
         filters.push(
+          // The cursor row is read only in this workspace and only if the reader may read it.
           sql`(${issues.createdAt}, ${issues.id}) < (
-            select created_at, id from issues where id = ${cursorId}::uuid
+            select c_.created_at, c_.id from issues c_
+             where c_.id = ${cursorId}::uuid and c_.workspace_id = ${workspaceId}
+               and ${issueVisibleTo(currentUser(request).id, sql`c_.id`)}
           )`,
         );
       }

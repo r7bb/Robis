@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
+  boardOfSubject,
   boardStates,
+  boardVisibleTo,
   comments,
   type Database,
-  documents,
   enqueue,
   issues,
-  mayReadBoard,
   projects,
   WORKSPACE_WEBHOOK_JOB,
   type WorkspaceWebhookJob,
@@ -15,7 +15,7 @@ import {
   workspaceWebhooks,
 } from '@robis/database';
 import { can, WEBHOOK_ATTEMPTS, WEBHOOK_EVENTS, type WebhookEvent } from '@robis/shared';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { JobHandler } from './runner.ts';
 import { refusalFor } from './webhook.ts';
 
@@ -121,32 +121,21 @@ async function skipReason(db: Database, delivery: Delivery, webhook: Webhook) {
   // A private board's events leave Robis only while the webhook's maker is
   // on it (board-access.ts), as its chat feeds do: an admin's endpoint is
   // not a way round being on the board.
-  const board = await boardOfDelivery(db, delivery);
-  if (board && !(await mayReadBoard(db, delivery.workspaceId, board, webhook.createdBy))) {
-    return refusal;
-  }
+  if (!(await makerMayRead(db, delivery, webhook.createdBy))) return refusal;
   return null;
 }
 
-/** The board a delivery is about, when it is about one that is still there. */
-async function boardOfDelivery(db: Database, delivery: Delivery): Promise<string | null> {
-  if (delivery.entityType === 'project') return delivery.entityId;
-  if (delivery.entityType === 'document') {
-    const [doc] = await db
-      .select({ projectId: documents.projectId })
-      .from(documents)
-      .where(
-        and(eq(documents.id, delivery.entityId), eq(documents.workspaceId, delivery.workspaceId)),
-      );
-    return doc?.projectId ?? null;
-  }
-  const issueId = await issueIdOf(db, delivery);
-  if (!issueId) return null;
-  const [issue] = await db
-    .select({ projectId: issues.projectId })
-    .from(issues)
-    .where(and(eq(issues.id, issueId), eq(issues.workspaceId, delivery.workspaceId)));
-  return issue?.projectId ?? null;
+/**
+ * Whether the webhook's maker may read the board the delivery is about:
+ * one still there, one deleted since (only if they were on it), or one that
+ * cannot be found where a private board is or was (never: fail closed).
+ */
+async function makerMayRead(db: Database, delivery: Delivery, makerId: string) {
+  const board = boardOfSubject(delivery.workspaceId, delivery.entityType, delivery.entityId);
+  const rows = await db.execute<{ ok: boolean }>(
+    sql`select ${boardVisibleTo(makerId, board)} as ok`,
+  );
+  return rows[0]?.ok === true;
 }
 
 /** One attempt: the answer's status, and what went wrong if anything did. */

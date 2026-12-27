@@ -12,6 +12,7 @@ import {
   publishEvent,
   queueAttachmentPurge,
   recordAudit,
+  rememberPrivateBoard,
   type Tx,
   users,
   workspaceMembers,
@@ -588,6 +589,8 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           tx,
           sql`${attachments.issueId} in (select id from issues where project_id = ${projectId}::uuid)`,
         );
+        // A private board leaves who was on it, so its Trash and trail stay theirs.
+        await rememberPrivateBoard(tx, project);
 
         const deleted = await tx
           .delete(projects)

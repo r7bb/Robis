@@ -4,6 +4,7 @@ import {
   projects,
   publishEvent,
   recordAudit,
+  trashedBoard,
   trashedIssues,
   users,
 } from '@robis/database';
@@ -61,7 +62,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
         and(
           eq(trashedIssues.issueId, issueId),
           eq(trashedIssues.workspaceId, workspaceId),
-          boardVisibleTo(viewerId, trashedIssues.projectId),
+          boardVisibleTo(viewerId, trashedBoard()),
         ),
       );
     if (!row) throw ApiError.notFound('That issue is not in the Trash');
@@ -72,7 +73,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
     // An issue deleted from a private board the viewer is not on is not listed or counted.
     const mine = and(
       eq(trashedIssues.workspaceId, workspaceId),
-      boardVisibleTo(currentUser(request).id, trashedIssues.projectId),
+      boardVisibleTo(currentUser(request).id, trashedBoard()),
     );
     const rows = await db
       .select({
@@ -143,7 +144,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
         and(
           eq(trashedIssues.issueId, issueId),
           eq(trashedIssues.workspaceId, workspaceId),
-          boardVisibleTo(currentUser(request).id, trashedIssues.projectId),
+          boardVisibleTo(currentUser(request).id, trashedBoard()),
         )!,
       );
       if (!gone) throw ApiError.notFound('That issue is not in the Trash');
@@ -166,7 +167,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
         tx,
         and(
           eq(trashedIssues.workspaceId, workspaceId),
-          boardVisibleTo(currentUser(request).id, trashedIssues.projectId),
+          boardVisibleTo(currentUser(request).id, trashedBoard()),
         )!,
       );
       if (gone.length > 0) {

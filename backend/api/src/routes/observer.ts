@@ -28,6 +28,7 @@ import { serve } from '../contract.ts';
 import type { Asked } from '../contribution/items.ts';
 import { contributionCategories } from '../contribution/record.ts';
 import { courseRowOf, requireObserver, teamAnswers } from '../course/store.ts';
+import { decisionVisibleTo } from '../decisions/store.ts';
 import { ApiError } from '../errors.ts';
 import {
   auditActor,
@@ -228,7 +229,10 @@ export async function observerRoutes(app: FastifyInstance, { db }: { db: Databas
         createdAt: decisions.createdAt,
       })
       .from(decisions)
-      .where(eq(decisions.workspaceId, workspaceId))
+      // A decision kept on a private board the observer is not on is not theirs to read.
+      .where(
+        and(eq(decisions.workspaceId, workspaceId), decisionVisibleTo(currentUser(request).id)),
+      )
       .orderBy(desc(decisions.number))
       .limit(DECISIONS_LIST_MAX);
     await recordView(db, request, { view: 'decisions' });

@@ -1158,6 +1158,32 @@ export const projectMembers = pgTable(
 );
 
 /**
+ * A private board since deleted, and who was on it then. What it left
+ * behind (issues in the Trash, its lines in the trail, a webhook's late
+ * delivery) stays theirs and nobody else's. Written when the board is
+ * deleted, in the same transaction; it lasts as long as the workspace.
+ * `key`, `board_created_at` and `deleted_at` place an old entry that named
+ * an issue only by key (`HUSH-3`) on this board and not on a later one with
+ * the same key.
+ */
+export const deletedPrivateBoards = pgTable(
+  'deleted_private_boards',
+  {
+    /** The board's own id, which outlived it in the Trash and the trail. */
+    projectId: uuid('project_id').primaryKey(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    /** Everyone on the board when it went. */
+    memberIds: uuid('member_ids').array().notNull().default(sql`'{}'::uuid[]`),
+    boardCreatedAt: timestamp('board_created_at', { withTimezone: true }).notNull(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('deleted_private_boards_workspace_key_idx').on(t.workspaceId, t.key)],
+);
+
+/**
  * A release: a version of the work, gathered from any of the workspace's
  * boards, aimed at a day. Shipping it stamps it and keeps its notes, written
  * from what was done; a shipped release takes no more issues.

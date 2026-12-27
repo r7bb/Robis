@@ -47,6 +47,12 @@ export type ServerEvent =
     }
   | { type: 'project.created'; workspaceId: string; projectId: string; actorId: string }
   | { type: 'project.deleted'; workspaceId: string; projectId: string; actorId: string }
+  /**
+   * Who may read a board changed: made private or public, or someone added
+   * or taken off (private boards). Ids only: its people re-read the boards
+   * list, and each gateway checks its open documents again.
+   */
+  | { type: 'board.access_changed'; workspaceId: string; projectId: string; actorId: string }
   | { type: 'comment.created'; workspaceId: string; issueId: string; actorId: string }
   /** A comment's words were changed by its author. Ids only. */
   | { type: 'comment.updated'; workspaceId: string; issueId: string; actorId: string }

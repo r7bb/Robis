@@ -20,7 +20,7 @@ import {
   type RuleSubject,
 } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
-import type { Issue, Rule, RunContext } from './actions.ts';
+import { type Issue, type Rule, type RunContext, ruleMayReach } from './actions.ts';
 import { type Decision, runOnce } from './run.ts';
 
 /**
@@ -74,17 +74,19 @@ async function issueOf(db: Database, workspaceId: string, issueId: string): Prom
   return { ...rest, key: `${projectKey}-${number}`, labels: names.map((l) => l.name) };
 }
 
-/** A document as a condition sees it: by its title alone. */
+/** A document as a condition sees it: by its title alone; with the board it is on. */
 async function documentSubject(
   db: Database,
   workspaceId: string,
   documentId: string,
-): Promise<RuleSubject | null> {
+): Promise<{ subject: RuleSubject; projectId: string | null } | null> {
   const [doc] = await db
-    .select({ title: documents.title })
+    .select({ title: documents.title, projectId: documents.projectId })
     .from(documents)
     .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)));
-  return doc ? { title: doc.title, status: '', priority: '', assigneeId: null, labels: [] } : null;
+  if (!doc) return null;
+  const subject = { title: doc.title, status: '', priority: '', assigneeId: null, labels: [] };
+  return { subject, projectId: doc.projectId };
 }
 
 /** A rule's stored plan, as the shared judge reads it. */
@@ -165,14 +167,17 @@ export async function evaluateAutomation(db: Database, job: AutomationJob): Prom
   if (rules.length === 0) return;
   const issue =
     event.entityType === 'issue' ? await issueOf(db, job.workspaceId, event.entityId) : null;
-  const subject: RuleSubject | null =
-    issue ??
-    (event.entityType === 'document'
+  const doc =
+    !issue && event.entityType === 'document'
       ? await documentSubject(db, job.workspaceId, event.entityId)
-      : null);
+      : null;
+  const subject: RuleSubject | null = issue ?? doc?.subject ?? null;
   if (!subject) return;
+  const boardId = issue ? issue.projectId : (doc?.projectId ?? null);
   const added = addedOf(job, event);
   for (const rule of rules) {
+    // A rule acts for its maker: a change on a private board they are not on is not its to see.
+    if (!(await ruleMayReach(db, rule, boardId))) continue;
     const ctx: RunContext = {
       rule,
       depth: job.depth,

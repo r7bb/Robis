@@ -15,6 +15,7 @@ import {
   type Database,
   dashboards,
   decisionFollows,
+  deletedPrivateBoards,
   deleteStories,
   documentLinks,
   documentWatchers,
@@ -178,6 +179,11 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Off every board they were on; the people they added stay, no longer saying by whom.
   await tx.delete(projectMembers).where(eq(projectMembers.userId, userId));
   await tx.update(projectMembers).set({ addedBy: null }).where(eq(projectMembers.addedBy, userId));
+  // Nor among who was on a private board since deleted.
+  await tx
+    .update(deletedPrivateBoards)
+    .set({ memberIds: sql`array_remove(${deletedPrivateBoards.memberIds}, ${userId}::uuid)` })
+    .where(sql`${userId}::uuid = any(${deletedPrivateBoards.memberIds})`);
   await tx.delete(documentWatchers).where(eq(documentWatchers.userId, userId));
   await tx.delete(decisionFollows).where(eq(decisionFollows.userId, userId));
   // Their agreements to team charters go: each says what they agreed to.

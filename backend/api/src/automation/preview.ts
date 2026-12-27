@@ -292,7 +292,8 @@ async function dryStep(
       const found = key ? await issueByKey(db, workspaceId, key) : null;
       const issue =
         found && (await mayReadIssue(db, workspaceId, found.id, viewerId)) ? found : null;
-      return step(action.kind, { ok: issue !== null, text: key, issues: issue ? [issue] : [] });
+      const shown = issue ? [{ id: issue.id, key: issue.key, title: issue.title }] : [];
+      return step(action.kind, { ok: issue !== null, text: key, issues: shown });
     }
     case 'move_matching': {
       if (!(await boardOk(db, workspaceId, action.projectId, viewerId)))

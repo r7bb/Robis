@@ -72,6 +72,13 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         // A deleted board takes its links with it, from the boards on their other ends.
         ['board-dependencies', event.workspaceId],
       ];
+    case 'board.access_changed':
+      // Who may read a board changed: the boards list, its People and its documents.
+      return [
+        ['projects', event.workspaceId],
+        ['board-people', event.workspaceId, event.projectId],
+        ['documents', event.workspaceId],
+      ];
     case 'comment.created':
     case 'comment.updated':
     case 'comment.reacted':

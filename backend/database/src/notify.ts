@@ -221,20 +221,31 @@ async function holdingPushes(
   );
 }
 
-/** What a notice is about that can sit on a board: its subject, and the issue or board its payload names. */
+/** The subjects a notice can have that sit on a board. */
+const BOARD_REF_KINDS = new Set<BoardRef['kind']>([
+  'issue',
+  'comment',
+  'project',
+  'cycle',
+  'document',
+  'document_comment',
+  'decision',
+]);
+
+/** What a notice is about that can sit on a board: its subject, and the issue, document, decision or board its payload names. */
 function boardRefsOf(item: NotificationInput): BoardRef[] {
   const refs: BoardRef[] = [];
   const { entityType, entityId, payload } = item;
-  if (
-    entityId &&
-    (entityType === 'issue' ||
-      entityType === 'comment' ||
-      entityType === 'project' ||
-      entityType === 'cycle')
-  ) {
-    refs.push({ kind: entityType, id: entityId });
+  if (entityId && BOARD_REF_KINDS.has(entityType as BoardRef['kind'])) {
+    refs.push({ kind: entityType as BoardRef['kind'], id: entityId });
   }
   if (typeof payload.issueId === 'string') refs.push({ kind: 'issue', id: payload.issueId });
+  if (typeof payload.documentId === 'string') {
+    refs.push({ kind: 'document', id: payload.documentId });
+  }
+  if (typeof payload.decisionId === 'string') {
+    refs.push({ kind: 'decision', id: payload.decisionId });
+  }
   if (typeof payload.projectId === 'string') {
     refs.push({ kind: 'project', id: payload.projectId });
   }

@@ -3834,7 +3834,7 @@ File a plan on a board in one step: an issue, its tasks as sub-issues with assig
 
 ### `PUT /workspaces/{workspaceId}/projects/{projectId}/privacy`
 
-Make a board private, keeping on it whoever is named (and you), or public again. Admins only; recorded, and shown to the board’s people.
+Make a board private, keeping on it whoever is named (and you), or public again. Admins only; recorded, and shown to the board’s people. Made private, its documents’ public links are turned off and whoever is not on it stops following it and its documents.
 
 - Body: `private` (required), `keep`
 - Answers: 200
@@ -3842,7 +3842,7 @@ Make a board private, keeping on it whoever is named (and you), or public again.
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/privacy/would-lose`
 
-Before a public board is made private: everyone who has touched it (filed, been given, said something on or watched its issues, or watched the board) and is not on it, so would stop reading it. Admins only.
+Before a public board is made private: everyone who has touched it (filed, been given, said something on or watched its issues, or watched the board) and is not on it, so would stop reading it, and what it shows outside the workspace. Admins only.
 
 - Answers: 200
 - Name: `boardPeople.wouldLose`

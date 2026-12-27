@@ -25,6 +25,7 @@ import {
   loadDocument,
   meetings,
   messages,
+  projectMembers,
   projects,
   savedViews,
   spaceReplies,
@@ -35,7 +36,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { readDashboardWidgets, widgetProjectIds } from '@robis/shared';
+import { readDashboardWidgets, type SnapshotRow, widgetProjectIds } from '@robis/shared';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 
@@ -96,6 +97,25 @@ export const NOBODY = '00000000-0000-0000-0000-000000000000';
 
 type OnBoard = { projectId: string | null };
 type OnIssue = { issueId: string | null };
+type RuleRow = typeof automationRules.$inferSelect;
+
+/** What a rule does and when: everything that may name a board. */
+const ruleParts = (row: RuleRow) => [row.conditions, row.action, row.moreActions, row.branches];
+
+/** Every board id named as `projectId` anywhere in a rule's JSON. */
+function boardsNamedIn(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(boardsNamedIn);
+  if (value === null || typeof value !== 'object') return [];
+  return Object.entries(value).flatMap(([field, inner]) =>
+    field === 'projectId' && typeof inner === 'string' ? [inner] : boardsNamedIn(inner),
+  );
+}
+
+/** The board a Trash row was on: its column, else the id its copy kept once the board went. */
+function trashedOn(row: { projectId: string | null; snapshot: { issue: SnapshotRow } }) {
+  const kept = row.snapshot.issue.project_id;
+  return { projectId: row.projectId ?? (typeof kept === 'string' ? kept : null) };
+}
 
 /**
  * What of a private board stays out: a private board the person who asked
@@ -144,8 +164,23 @@ async function keptOut(db: Executor, workspaceId: string, viewerId: string) {
     comment: hiddenComments,
     document: hiddenDocs,
   };
+  // People on a private board the exporter is not on: their rules may be about it.
+  const insiders = new Set(
+    (
+      await db
+        .select({ userId: projectMembers.userId })
+        .from(projectMembers)
+        .where(
+          and(eq(projectMembers.workspaceId, workspaceId), inArray(projectMembers.projectId, ids)),
+        )
+    ).map((row) => row.userId),
+  );
   return {
     board: <T extends OnBoard>(row: T) => !row.projectId || !boards.has(row.projectId),
+    /** A rule acting on no hidden board. */
+    ruleShown: (row: RuleRow) => boardsNamedIn(ruleParts(row)).every((id) => !boards.has(id)),
+    /** A rule whose maker is on a hidden board: its conditions and actions may be about it. */
+    ruleRedacted: (row: RuleRow) => row.createdBy !== null && insiders.has(row.createdBy),
     issue: <T extends OnIssue>(row: T) => !row.issueId || !hiddenIssues.has(row.issueId),
     doc: (row: { documentId: string }) => !hiddenDocs.has(row.documentId),
     source: (row: { kind: string; refId: string }) => !hiddenOf[row.kind]?.has(row.refId),
@@ -200,10 +235,21 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     await db.select().from(attachments).where(eq(attachments.workspaceId, workspaceId))
   ).filter(keep.issue);
   const messageRows = await db.select().from(messages).where(eq(messages.workspaceId, workspaceId));
-  const ruleRows = await db
-    .select()
-    .from(automationRules)
-    .where(eq(automationRules.workspaceId, workspaceId));
+  // A rule aimed at a hidden board stays out; one by someone on it keeps only its name.
+  const ruleRows = (
+    await db.select().from(automationRules).where(eq(automationRules.workspaceId, workspaceId))
+  )
+    .filter(keep.ruleShown)
+    .map((rule) =>
+      keep.ruleRedacted(rule)
+        ? { ...rule, conditions: [], action: { kind: 'redacted' }, moreActions: [], branches: [] }
+        : rule,
+    );
+  // Decisions on a hidden board stay out, and their options and sources with them.
+  const decisionRows = (
+    await db.select().from(decisions).where(eq(decisions.workspaceId, workspaceId))
+  ).filter(keep.board);
+  const decisionIds = new Set(decisionRows.map((d) => d.id));
 
   const files = [
     ...attachmentRows.map((a) => ({
@@ -252,7 +298,7 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     'trashed-issues.jsonl': (
       await db.select().from(trashedIssues).where(eq(trashedIssues.workspaceId, workspaceId))
     )
-      .filter(keep.board)
+      .filter((row) => keep.board(trashedOn(row)))
       .map((row) => ({
         ...without(row, 'fileBytes'),
         snapshot: {
@@ -329,16 +375,15 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ).filter(keep.issue),
     // Decisions with what they weighed and where they came from. Who follows
     // one is that person's own, in their account copy, not the workspace's.
-    'decisions.jsonl': (
-      await db.select().from(decisions).where(eq(decisions.workspaceId, workspaceId))
-    ).map((d) => without(d, 'searchVector')),
-    'decision-options.jsonl': await db
-      .select()
-      .from(decisionOptions)
-      .where(eq(decisionOptions.workspaceId, workspaceId)),
+    'decisions.jsonl': decisionRows.map((d) => without(d, 'searchVector')),
+    'decision-options.jsonl': (
+      await db.select().from(decisionOptions).where(eq(decisionOptions.workspaceId, workspaceId))
+    ).filter((option) => decisionIds.has(option.decisionId)),
     'decision-sources.jsonl': (
       await db.select().from(decisionSources).where(eq(decisionSources.workspaceId, workspaceId))
-    ).filter(keep.source),
+    )
+      .filter((source) => decisionIds.has(source.decisionId))
+      .filter(keep.source),
   };
   return { workspace, rows, files };
 }

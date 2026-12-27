@@ -90,6 +90,10 @@ export async function boardTemplateRoutes(app: FastifyInstance, opts: { db: Data
     async (request, { params: { projectId }, body }) => {
       const { workspaceId } = currentMembership(request);
       const project = await loadProject(db, workspaceId, projectId, currentUser(request).id);
+      // A template is the whole workspace's: a private board's issues would leave it.
+      if (project.private) {
+        throw ApiError.badRequest('A private board cannot be kept as a template', 'private_board');
+      }
       // Open work on the board itself, oldest first: not done or canceled,
       // and not still waiting in triage.
       const open = await db
@@ -163,7 +167,7 @@ export async function boardTemplateRoutes(app: FastifyInstance, opts: { db: Data
             entityType: 'board_template',
             entityId: row!.id,
             eventType: 'board_template.created',
-            payload: { name: row!.name, from: project.key, issues: open.length },
+            payload: { name: row!.name, issues: open.length },
           });
           return row!;
         });

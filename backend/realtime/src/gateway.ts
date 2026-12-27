@@ -107,6 +107,12 @@ const AWARENESS_EVERY_MS = 50;
  * stops hearing it within this long, open tab or not.
  */
 const RECHECK_INTERVAL_MS = 30_000;
+/**
+ * How often an editor's right to an open document is read again while they
+ * type (private boards): at most once in this long per connection and
+ * document, so a burst of keystrokes costs one query.
+ */
+const DOC_RECHECK_EVERY_MS = 10_000;
 /** Closing a connection whose feed was cut off: a policy refusal (4000s are ours). */
 const REFUSED_CLOSE_CODE = 4403;
 
@@ -170,6 +176,8 @@ type SocketData = {
   scopes: Set<string> | null;
   /** Documents this connection has open, so close can release all of them. */
   openDocuments: Set<string>;
+  /** When each open document was last found readable by this connection, in ms. */
+  documentCheckedAt: Map<string, number>;
   /** May read the workspace's channels, so may hear who is typing in them; not a guest. */
   readsChannels: boolean;
   /**
@@ -357,6 +365,9 @@ export async function createGateway(options: GatewayOptions) {
    * nobody, as a client re-reads everything when it reconnects anyway.
    */
   async function fanOutEvent(event: ServerEvent, meta: EventMeta) {
+    // Who may read a board changed: every open document in its workspace is
+    // read again, and those its editor may no longer read are closed.
+    if (event.type === 'board.access_changed') recheckDocumentsIn(event.workspaceId);
     let audience: Set<string> | null;
     try {
       audience = await eventAudience(db, event);
@@ -510,6 +521,7 @@ export async function createGateway(options: GatewayOptions) {
           location: null,
           scopes: null,
           openDocuments: new Set<string>(),
+          documentCheckedAt: new Map<string, number>(),
           readsChannels: false,
           agentToken,
           sessionHash,
@@ -599,6 +611,7 @@ export async function createGateway(options: GatewayOptions) {
     socket.data.scopes = null;
     const documents = [...openDocuments];
     openDocuments.clear();
+    socket.data.documentCheckedAt.clear();
     // Out of any huddle too: the others stop calling a connection that went.
     await huddles.leave(connectionId);
 
@@ -690,6 +703,43 @@ export async function createGateway(options: GatewayOptions) {
     if (reason && socket.data.workspaceId === workspaceId) return cutOff(socket, reason);
     // Still a member: still in the room or conversation of any huddle they are in?
     await huddles.recheck(socket);
+    // And may they still read each document they have open (private boards)?
+    await recheckDocuments(socket);
+  }
+
+  /** Close a document on a connection that may no longer read it, and say so. */
+  async function shutDocument(socket: Bun.ServerWebSocket<SocketData>, documentId: string) {
+    socket.data.documentCheckedAt.delete(documentId);
+    if (!socket.data.openDocuments.delete(documentId)) return;
+    const room = await rooms.leave(documentId, socket.data.connectionId);
+    if (room) broadcastAwareness(documentId);
+    send(socket, { type: 'error', message: 'Document not found' });
+  }
+
+  /** Whether this connection may still edit the document; closed for it when not. */
+  async function stillReads(socket: Bun.ServerWebSocket<SocketData>, documentId: string) {
+    const { workspaceId, userId } = socket.data;
+    const reads =
+      workspaceId !== null && (await documentInWorkspace(db, documentId, workspaceId, userId));
+    if (!reads) {
+      await shutDocument(socket, documentId);
+      return false;
+    }
+    socket.data.documentCheckedAt.set(documentId, Date.now());
+    return true;
+  }
+
+  /** Read again every document a connection has open. */
+  async function recheckDocuments(socket: Bun.ServerWebSocket<SocketData>) {
+    for (const documentId of [...socket.data.openDocuments]) await stillReads(socket, documentId);
+  }
+
+  /** Read again the open documents of every connection in a workspace, each in its own turn. */
+  function recheckDocumentsIn(workspaceId: string) {
+    for (const socket of sockets) {
+      if (socket.data.workspaceId !== workspaceId || socket.data.openDocuments.size === 0) continue;
+      void enqueue(socket, () => recheckDocuments(socket));
+    }
   }
 
   /** One handler per message type, so the switch stays flat as kinds are added. */
@@ -871,6 +921,7 @@ export async function createGateway(options: GatewayOptions) {
     });
 
     socket.data.openDocuments.add(documentId);
+    socket.data.documentCheckedAt.set(documentId, Date.now());
 
     // One catch-up message rather than a replay of the update log.
     send(socket, {
@@ -883,18 +934,25 @@ export async function createGateway(options: GatewayOptions) {
   }
 
   async function handleDocClose(socket: Bun.ServerWebSocket<SocketData>, documentId: string) {
+    socket.data.documentCheckedAt.delete(documentId);
     if (!socket.data.openDocuments.delete(documentId)) return;
 
     const room = await rooms.leave(documentId, socket.data.connectionId);
     if (room) broadcastAwareness(documentId);
   }
 
-  function handleDocUpdate(
+  async function handleDocUpdate(
     socket: Bun.ServerWebSocket<SocketData>,
     documentId: string,
     encoded: string,
   ) {
     if (!socket.data.openDocuments.has(documentId)) return;
+    // Read again now and then while they type: a board made private, or
+    // someone taken off it, stops their edits within moments.
+    const checkedAt = socket.data.documentCheckedAt.get(documentId) ?? 0;
+    if (Date.now() - checkedAt >= DOC_RECHECK_EVERY_MS && !(await stillReads(socket, documentId))) {
+      return;
+    }
 
     const room = rooms.get(documentId);
     if (!room) return;

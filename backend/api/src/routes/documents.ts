@@ -28,7 +28,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
-import { assertDocumentParentAllowed } from './document-tree.ts';
+import { assertDocumentParentAllowed, boardMismatch, settleBoard } from './document-tree.ts';
 
 /** Drafts one person may publish a minute: far more than anyone writes. */
 const PUBLISHES_PER_MINUTE = 20;
@@ -174,7 +174,7 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       if (before.parentId === parentId) return { document: before };
 
       const moved = await db.transaction(async (tx) => {
-        const parentTitle = parentId
+        const place = parentId
           ? await assertDocumentParentAllowed(tx, {
               workspaceId,
               documentId,
@@ -183,6 +183,9 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
               draft: before.draft,
             })
           : null;
+        // A page under a board's document is that board's, and so are its own pages.
+        await settleBoard(tx, { workspaceId, documentId, board: place?.projectId ?? null });
+        const parentTitle = place?.title ?? null;
 
         // Where it sits, not what it says: the time it last changed stays put.
         const [row] = await tx
@@ -253,10 +256,16 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       if (!before.draft) return { document: before };
 
       const published = await db.transaction(async (tx) => {
-        const parentId = await publishedPlace(tx, workspaceId, before.parentId);
+        const place = await publishedPlace(tx, workspaceId, before.parentId);
         const [row] = await tx
           .update(documents)
-          .set({ draft: false, parentId, updatedAt: new Date() })
+          .set({
+            draft: false,
+            parentId: place.parentId,
+            // Kept inside a board's document, it is that board's.
+            projectId: before.projectId ?? place.projectId,
+            updatedAt: new Date(),
+          })
           .where(
             and(
               eq(documents.id, documentId),
@@ -336,21 +345,23 @@ async function publishedPlace(
   tx: Tx,
   workspaceId: string,
   parentId: string | null,
-): Promise<string | null> {
-  if (!parentId) return null;
+): Promise<{ parentId: string | null; projectId: string | null }> {
+  if (!parentId) return { parentId: null, projectId: null };
   await holdLock(tx, `doc-tree:${workspaceId}`);
   const [parent] = await tx
-    .select({ id: documents.id, draft: documents.draft })
+    .select({ id: documents.id, draft: documents.draft, projectId: documents.projectId })
     .from(documents)
     .where(and(eq(documents.id, parentId), eq(documents.workspaceId, workspaceId)))
     .for('share');
-  return parentOnPublish(parent ?? null);
+  const kept = parentOnPublish(parent ?? null);
+  return { parentId: kept, projectId: kept ? (parent?.projectId ?? null) : null };
 }
 
 /**
  * Where a new document may go: inside a parent the person can see (a
  * draft's pages being drafts too), on a board of this workspace only, and
- * never as an agent's draft.
+ * never as an agent's draft. Answers with its board: inside a board's
+ * document, that board, and no other.
  */
 async function assertPlaceAllowed(
   tx: Tx,
@@ -365,20 +376,23 @@ async function assertPlaceAllowed(
     input: CreateDocumentInput;
     draft: boolean;
   },
-) {
+): Promise<string | null> {
   // An agent works for the workspace: nothing it writes is hidden from it.
   if (draft && user.kind === 'agent') {
     throw ApiError.badRequest('An agent’s documents are for the workspace', 'agent_draft');
   }
-  if (input.parentId) {
-    await assertDocumentParentAllowed(tx, {
-      workspaceId,
-      documentId: null,
-      parentId: input.parentId,
-      viewerId: user.id,
-      draft,
-    });
-  }
+  const parentBoard = input.parentId
+    ? (
+        await assertDocumentParentAllowed(tx, {
+          workspaceId,
+          documentId: null,
+          parentId: input.parentId,
+          viewerId: user.id,
+          draft,
+        })
+      ).projectId
+    : null;
+  if (input.projectId && parentBoard && input.projectId !== parentBoard) throw boardMismatch();
   // The foreign key alone would take any board, another workspace's too:
   // a document only hangs off a board of its own workspace.
   if (input.projectId) {
@@ -395,6 +409,7 @@ async function assertPlaceAllowed(
       );
     if (!board) throw ApiError.notFound('Board not found');
   }
+  return input.projectId ?? parentBoard;
 }
 
 /**
@@ -425,12 +440,12 @@ export async function startDocument(
 ) {
   const parentId = input.parentId ?? null;
   const draft = input.draft ?? false;
-  await assertPlaceAllowed(tx, { user, workspaceId, input, draft });
+  const projectId = await assertPlaceAllowed(tx, { user, workspaceId, input, draft });
   const [row] = await tx
     .insert(documents)
     .values({
       workspaceId,
-      projectId: input.projectId ?? null,
+      projectId,
       parentId,
       title: input.title,
       kind: input.kind ?? 'text',

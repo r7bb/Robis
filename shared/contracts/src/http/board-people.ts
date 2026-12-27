@@ -46,6 +46,20 @@ const people = z.object({
 /** Someone who would stop reading the board if it were made private. */
 const losing = z.object({ userId: uuid, name: z.string(), username: z.string().nullable() });
 
+/**
+ * What the board shows outside the workspace. A public ideas page or
+ * request form stays open when the board is made private, so the admin is
+ * warned; links to its documents are turned off.
+ */
+const openToAnyone = z.object({
+  /** Its public ideas page is on. */
+  ideaPage: z.boolean(),
+  /** Its public request form is on. */
+  requestForm: z.boolean(),
+  /** How many of its documents are shared by link: those links stop working. */
+  sharedDocuments: z.number().int().nonnegative(),
+});
+
 export const boardPeopleContracts = {
   'boardPeople.list': contract({
     method: 'GET',
@@ -76,15 +90,15 @@ export const boardPeopleContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/projects/:projectId/privacy/would-lose',
     summary:
-      'Before a public board is made private: everyone who has touched it (filed, been given, said something on or watched its issues, or watched the board) and is not on it, so would stop reading it. Admins only.',
+      'Before a public board is made private: everyone who has touched it (filed, been given, said something on or watched its issues, or watched the board) and is not on it, so would stop reading it, and what it shows outside the workspace. Admins only.',
     params: boardParams,
-    response: z.object({ people: z.array(losing) }),
+    response: z.object({ people: z.array(losing), openToAnyone }),
   }),
   'boardPeople.setPrivacy': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/projects/:projectId/privacy',
     summary:
-      'Make a board private, keeping on it whoever is named (and you), or public again. Admins only; recorded, and shown to the board’s people.',
+      'Make a board private, keeping on it whoever is named (and you), or public again. Admins only; recorded, and shown to the board’s people. Made private, its documents’ public links are turned off and whoever is not on it stops following it and its documents.',
     params: boardParams,
     body: z.object({
       private: z.boolean(),

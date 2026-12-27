@@ -6974,6 +6974,13 @@ export const en = {
   'newBoard.privateOff': 'Everyone in the workspace can see it.',
   'sidebar.privateBoard': 'Private board',
   'sidebar.privateComma': 'Private,',
+  'boardPeople.outsideLead': 'Outside the workspace',
+  'boardPeople.openIdeas':
+    'Its public ideas page stays on. Turn it off in the board’s settings if it should close too.',
+  'boardPeople.openForm':
+    'Its public request form stays on. Turn it off in the board’s settings if it should close too.',
+  'boardPeople.openLinks.one': 'The link to {count} of its documents stops working.',
+  'boardPeople.openLinks.other': 'The links to {count} of its documents stop working.',
   'board.privateMark': 'Private board',
 };
 

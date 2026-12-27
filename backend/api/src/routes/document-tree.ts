@@ -10,7 +10,9 @@ import { ApiError } from '../errors.ts';
  * Every change of parent takes the workspace's document-tree lock first,
  * so two moves at once cannot make a loop that neither would alone. The
  * parent must be one the person can see, and a page inside a draft is a
- * draft too.
+ * draft too. A page takes its parent's board (private boards): a page
+ * under a board's document is that board's, so it is read by whoever may
+ * read the board, never by more.
  */
 
 type ParentCheck = {
@@ -24,13 +26,18 @@ type ParentCheck = {
   draft: boolean;
 };
 
+/** The parent a document may go in: its title, for the audit trail, and its board. */
+export type ParentPlace = { title: string; projectId: string | null };
+
 /**
  * Check `parentId` may hold `documentId`, in the caller's transaction. The
  * parent row is held until the transaction ends, so it cannot be deleted
- * between the check and the write. Answers with the parent's title, for
- * the audit trail.
+ * between the check and the write.
  */
-export async function assertDocumentParentAllowed(tx: Tx, check: ParentCheck): Promise<string> {
+export async function assertDocumentParentAllowed(
+  tx: Tx,
+  check: ParentCheck,
+): Promise<ParentPlace> {
   const { workspaceId, documentId, parentId, viewerId, draft } = check;
   await holdLock(tx, `doc-tree:${workspaceId}`);
   if (parentId === documentId) {
@@ -38,7 +45,7 @@ export async function assertDocumentParentAllowed(tx: Tx, check: ParentCheck): P
   }
 
   const [parent] = await tx
-    .select({ title: documents.title, draft: documents.draft })
+    .select({ title: documents.title, draft: documents.draft, projectId: documents.projectId })
     .from(documents)
     .where(
       and(
@@ -67,7 +74,54 @@ export async function assertDocumentParentAllowed(tx: Tx, check: ParentCheck): P
       'parent_too_deep',
     );
   }
-  return parent.title;
+  return { title: parent.title, projectId: parent.projectId };
+}
+
+/** A page on one board cannot go inside a document of another. */
+export const boardMismatch = () =>
+  ApiError.badRequest(
+    'A page goes on its parent’s board: this one is on another',
+    'board_mismatch',
+  );
+
+/**
+ * Give a moved document, and every page inside it, its new parent's board.
+ * Pages already on another board cannot follow it there: refused, so no
+ * page of one board ends up read through another's. In the caller's
+ * transaction, under the tree lock the parent check took.
+ */
+export async function settleBoard(
+  tx: Tx,
+  {
+    workspaceId,
+    documentId,
+    board,
+  }: { workspaceId: string; documentId: string; board: string | null },
+) {
+  if (!board) return;
+  const [found] = await tx.execute<{ other: boolean }>(sql`
+    with recursive down(id) as (
+      select id from documents where id = ${documentId} and workspace_id = ${workspaceId}
+      union
+      select d.id from documents d join down on d.parent_id = down.id
+       where d.workspace_id = ${workspaceId}
+    )
+    select exists (
+      select 1 from documents d join down on d.id = down.id
+       where d.project_id is not null and d.project_id <> ${board}
+    ) as other
+  `);
+  if (found?.other) throw boardMismatch();
+  await tx.execute(sql`
+    with recursive down(id) as (
+      select id from documents where id = ${documentId} and workspace_id = ${workspaceId}
+      union
+      select d.id from documents d join down on d.parent_id = down.id
+       where d.workspace_id = ${workspaceId}
+    )
+    update documents set project_id = ${board}
+     where id in (select id from down) and project_id is null
+  `);
 }
 
 /**

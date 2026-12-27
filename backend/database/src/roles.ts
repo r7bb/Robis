@@ -246,6 +246,7 @@ export const GATEWAY_GRANTS: TableGrants = {
   // issue's words, only which board it is on.
   projects: ['select (id, workspace_id, private)'],
   project_members: ['select (project_id, user_id)'],
+  deleted_private_boards: ['select (project_id, member_ids)'],
   issues: ['select (id, workspace_id, project_id)'],
 };
 
@@ -312,7 +313,8 @@ export const WORKER_GRANTS: TableGrants = {
   // The pictures agent looks for today's post before making one (Phase 2c).
   posts: ['select'],
   // A decision's revisit day, told to its owner: never its words beyond the title.
-  decisions: ['select (id, workspace_id, number, title, revisit_on, owner_id, status)'],
+  // project_id: a notice about a decision on a private board reaches its people only.
+  decisions: ['select (id, workspace_id, number, title, revisit_on, owner_id, status, project_id)'],
   // Team check ins: rounds opened on each workspace's schedule and closed at
   // their end. Never an answer or a rating: the worker reads neither.
   checkin_rounds: ['select', 'insert', 'update (closed_at)'],
@@ -329,6 +331,9 @@ export const WORKER_GRANTS: TableGrants = {
   board_watchers: ['select'],
   // Only the people on a private board hear of it (board-access.ts).
   project_members: ['select'],
+  deleted_private_boards: ['select'],
+  // Which board a deleted issue was on, for a webhook's delivery about it; never its copy.
+  trashed_issues: ['select (issue_id, workspace_id, project_id)'],
   // Whoever follows a document hears of its comments.
   document_comments: ['select'],
   document_watchers: ['select'],

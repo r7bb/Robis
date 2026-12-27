@@ -19,7 +19,7 @@ import {
   isUuid,
   shareRefusal,
 } from '@robis/shared';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -79,7 +79,24 @@ const REFUSALS = {
       'draft_not_shared',
     ),
   whiteboard: () => ApiError.badRequest('Only a text document is shared by link', 'not_text'),
+  privateBoard: () =>
+    ApiError.conflict(
+      'A document on a private board is for its people: it is not shared by link',
+      'private_board',
+    ),
 } as const;
+
+/** Why a document, read again under its lock, may not go on a link now. */
+function refuseHeld(held: { draft: boolean; open: boolean } | undefined) {
+  if (!held) throw ApiError.notFound('Document not found');
+  if (held.draft) throw REFUSALS.draft();
+  if (!held.open) throw REFUSALS.privateBoard();
+}
+
+/** True for a document on no private board: the only kind a public link may show. */
+const onNoPrivateBoard = sql`not exists (
+  select 1 from projects pl_ where pl_.id = ${documents.projectId} and pl_.private
+)`;
 
 export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -103,6 +120,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
         title: documents.title,
         kind: documents.kind,
         draft: documents.draft,
+        open: sql<boolean>`${onNoPrivateBoard}`,
       })
       .from(documents)
       .where(
@@ -142,6 +160,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
     const document = await documentIn(request, documentId);
     const refusal = shareRefusal(document);
     if (refusal) throw REFUSALS[refusal]();
+    if (!document.open) throw REFUSALS.privateBoard();
     return document;
   }
 
@@ -171,12 +190,15 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
       const row = await db.transaction(async (tx) => {
         // Held, so the document cannot be published, moved or go meanwhile.
         const [held] = await tx
-          .select({ id: documents.id, draft: documents.draft })
+          .select({
+            id: documents.id,
+            draft: documents.draft,
+            open: sql<boolean>`${onNoPrivateBoard}`,
+          })
           .from(documents)
           .where(and(eq(documents.id, document.id), eq(documents.workspaceId, workspaceId)))
           .for('share');
-        if (!held) throw ApiError.notFound('Document not found');
-        if (held.draft) throw REFUSALS.draft();
+        refuseHeld(held);
 
         const [before] = await tx
           .select()
@@ -387,6 +409,8 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
           and(
             eq(documents.id, documentLinks.documentId),
             eq(documents.workspaceId, documentLinks.workspaceId),
+            // Moved onto a private board since: the link shows nothing.
+            onNoPrivateBoard,
           ),
         )
         .innerJoin(workspaces, eq(workspaces.id, documentLinks.workspaceId))

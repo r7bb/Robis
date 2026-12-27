@@ -8,6 +8,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { translatePlural } from '../../lib/i18n/translate.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { TOOL_BUTTON } from './board-classes.ts';
 import { ACCESS_EVENT_KEYS, addablePeople, keptOnBoard, mayTakeOff } from './board-people-words.ts';
@@ -334,14 +335,14 @@ function PrivacySwitch({
           {isPrivate ? (
             <p className="text-sm text-muted">{t('boardPeople.confirmOpen')}</p>
           ) : (
-            <WouldLose
+            <MakingPrivate
               loading={losing.isPending}
               offered={offered}
               ticked={ticked}
               onTick={setTicked}
+              open={losing.data?.openToAnyone ?? null}
             />
           )}
-          {isPrivate ? null : <p className="text-xs text-faint">{t('boardPeople.youStay')}</p>}
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
@@ -361,6 +362,21 @@ function PrivacySwitch({
       ) : null}
       {change.error ? <Failure error={change.error} /> : null}
     </div>
+  );
+}
+
+/** Before a board is made private: who would lose it, what stays open outside, and that you stay. */
+function MakingPrivate({
+  open,
+  ...losing
+}: Parameters<typeof WouldLose>[0] & { open: Open | null }) {
+  const { t } = useT();
+  return (
+    <>
+      <WouldLose {...losing} />
+      {open ? <OpenToAnyone open={open} /> : null}
+      <p className="text-xs text-faint">{t('boardPeople.youStay')}</p>
+    </>
   );
 }
 
@@ -405,6 +421,34 @@ function WouldLose({
         ))}
       </ul>
     </fieldset>
+  );
+}
+
+type Open = ResponseOf<(typeof contracts)['boardPeople.wouldLose']>['openToAnyone'];
+
+/** What the board shows outside the workspace: what stays open, and the links that stop. */
+function OpenToAnyone({ open }: { open: Open }) {
+  const { t, locale } = useT();
+  const lines = [
+    open.ideaPage ? t('boardPeople.openIdeas') : null,
+    open.requestForm ? t('boardPeople.openForm') : null,
+    open.sharedDocuments > 0
+      ? translatePlural(locale, 'boardPeople.openLinks', open.sharedDocuments)
+      : null,
+  ].filter((line): line is string => line !== null);
+  if (lines.length === 0) return null;
+  return (
+    <div
+      role="note"
+      className="rounded-md border border-line bg-surface-deep p-2 text-sm text-content"
+    >
+      <p className="font-medium">{t('boardPeople.outsideLead')}</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5">
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

@@ -151,6 +151,7 @@ const TABLES = [
   'request_forms',
   'board_email_inboxes',
   'project_members',
+  'deleted_private_boards',
   'projects',
   'workspace_invitations',
   'workspace_members',
