@@ -1,13 +1,32 @@
 'use client';
 
-import { contracts, type SEARCH_KINDS, SEARCH_LIMIT_MAX } from '@robis/shared';
+import {
+  contracts,
+  dropSearchFilter,
+  parseSearchQuery,
+  type SEARCH_KINDS,
+  SEARCH_LIMIT_MAX,
+  type SearchFilter,
+} from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { type FormEvent, type KeyboardEvent, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { RecentSearchList } from '../../../../../components/recent-search-list.tsx';
 import { Highlight } from '../../../../../components/ui/highlight.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
+import { SearchFilterChips } from '../../../../../features/search/search-filter-chips.tsx';
+import { SearchFilterHelp } from '../../../../../features/search/search-filter-help.tsx';
+import { useFilterChoices } from '../../../../../features/search/use-filter-choices.ts';
+import { useFilterSuggest } from '../../../../../features/search/use-filter-suggest.tsx';
 import { call, type SearchHit } from '../../../../../lib/api.ts';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 import type { Locale } from '../../../../../lib/i18n/locales.ts';
@@ -19,6 +38,7 @@ import { useRecentSearches } from '../../../../../lib/recent-searches.ts';
 import { edgeFade } from '../../../../../lib/scroll-edges.ts';
 import { hitHref, kindFromParam, searchHref } from '../../../../../lib/search-links.ts';
 import { useScrollEdges } from '../../../../../lib/use-scroll-edges.ts';
+import { useTimeZone } from '../../../../../lib/use-time-zone.ts';
 import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 
 /**
@@ -86,6 +106,13 @@ function SearchResults() {
   usePageTitle(q ? t('searchPage.title', { query: q }) : t('nav.search'));
 
   const [input, setInput] = useState(q);
+  const field = useRef<HTMLInputElement>(null);
+  // Filters typed in the box (from:@ana, in:#ops…), each a chip under it.
+  const filters = useMemo(() => parseSearchQuery(input).filters, [input]);
+  const choices = useFilterChoices(workspaceId);
+  const suggest = useFilterSuggest({ field, value: input, onChange: setInput, choices });
+  // The days before:, after: and during: mean are this device's.
+  const timeZone = useTimeZone();
   // A search made here is offered again from the box at the top, as one made there is.
   const { recent, add: keepSearch, clear: clearRecent } = useRecentSearches(workspaceId);
   // Back and forward change the address; the field follows it.
@@ -106,11 +133,11 @@ function SearchResults() {
   });
 
   const results = useQuery({
-    queryKey: ['search-page', workspaceId, q, type],
+    queryKey: ['search-page', workspaceId, q, type, timeZone],
     queryFn: () =>
       call(contracts['search.workspace'], {
         params: { workspaceId },
-        query: { q, limit: SEARCH_LIMIT_MAX, ...(type ? { type } : {}) },
+        query: { q, limit: SEARCH_LIMIT_MAX, timeZone, ...(type ? { type } : {}) },
       }),
     enabled: q.length > 0,
     staleTime: 30_000,
@@ -126,6 +153,25 @@ function SearchResults() {
     run(input);
   }
 
+  /** A chip's ×: the filter leaves the box, and the search, if it was run. */
+  function dropFilter(filter: SearchFilter) {
+    const next = dropSearchFilter(input, filter);
+    setInput(next);
+    field.current?.focus();
+    if (input.trim() === q && next.trim()) run(next);
+  }
+
+  /** A line of the Filters list: put into the box, with what it names suggested. */
+  function insertFilter(filter: string) {
+    const next = input && !/\s$/.test(input) ? `${input} ${filter}` : `${input}${filter}`;
+    setInput(next);
+    requestAnimationFrame(() => {
+      field.current?.focus();
+      field.current?.setSelectionRange(next.length, next.length);
+      suggest.track();
+    });
+  }
+
   if (workspace.isError)
     return <ErrorState message={(workspace.error as Error).message} locale={locale} />;
 
@@ -139,36 +185,51 @@ function SearchResults() {
 
       <form
         onSubmit={onSubmit}
-        className="search-foot sticky bottom-0 z-10 order-last -mx-4 mt-auto flex gap-2 border-t border-line/70 bg-surface/90 px-4 py-3 sm:-mx-6 sm:px-6 backdrop-blur-xl md:static md:order-none md:mx-0 md:mt-4 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
+        className="search-foot sticky bottom-0 z-10 order-last -mx-4 mt-auto flex flex-col gap-2 border-t border-line/70 bg-surface/90 px-4 py-3 sm:-mx-6 sm:px-6 backdrop-blur-xl md:static md:order-none md:mx-0 md:mt-4 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
       >
-        <input
-          type="search"
-          name="q"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            // Down from the field goes on into the results.
-            if (event.key !== 'ArrowDown') return;
-            const first = resultLinks()[0];
-            if (!first) return;
-            event.preventDefault();
-            first.focus();
-          }}
-          autoComplete="off"
-          enterKeyHint="search"
-          maxLength={200}
-          // Short enough for a phone's box; the line below says what it looks through.
-          placeholder={t('searchPage.placeholder')}
-          aria-label={t('search.label')}
-          className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim()}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
-        >
-          {t('searchPage.submit')}
-        </button>
+        <div className="relative flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <input
+              ref={field}
+              type="search"
+              name="q"
+              value={input}
+              onChange={(event) => {
+                setInput(event.target.value);
+                suggest.track();
+              }}
+              onSelect={suggest.track}
+              onBlur={suggest.close}
+              onKeyDown={(event) => {
+                if (suggest.onKeyDown(event)) return;
+                // Down from the field goes on into the results.
+                if (event.key !== 'ArrowDown') return;
+                const first = resultLinks()[0];
+                if (!first) return;
+                event.preventDefault();
+                first.focus();
+              }}
+              {...suggest.combobox}
+              autoComplete="off"
+              enterKeyHint="search"
+              maxLength={200}
+              // Short enough for a phone's box; the line below says what it looks through.
+              placeholder={t('searchPage.placeholder')}
+              aria-label={t('search.label')}
+              className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+            />
+            {suggest.menu}
+          </div>
+          <SearchFilterHelp onInsert={insertFilter} />
+          <button
+            type="submit"
+            disabled={!input.trim()}
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+          >
+            {t('searchPage.submit')}
+          </button>
+        </div>
+        <SearchFilterChips filters={filters} choices={choices} onDrop={dropFilter} />
       </form>
 
       <nav

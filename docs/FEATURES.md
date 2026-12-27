@@ -129,6 +129,27 @@ small card with its title, status, assignee, due day and whether it is
 blocked. Spaces hold questions, ideas and tips as threads, with the answer
 marked and the issues a thread raised linked to it.
 
+### Search filters
+
+Type filters in the search box with your words, as Slack and Linear have
+them, and each shows as a chip under the box with a × to take it out:
+
+- `from:@name` (or `from:me`): who wrote it. The issue's or document's
+  creator, the author of a comment, message, thread or reply, the
+  meeting's organiser.
+- `assignee:@name` (or `assignee:me`): issues assigned to someone.
+- `in:#room`: chat in one room. `on:KEY`: issues on one board and their comments.
+- `is:open` or `is:done`: open issues (not done or cancelled), or done ones.
+- `before:2026-12-01`, `after:2026-12-01`, `during:today`, `during:week`
+  (from Monday) and `during:month`: when it was made, on your own clock.
+
+Filters together all hold; two of the same (`in:#ops in:#web`) mean either.
+A filter alone lists the newest first. Anything not understood, and a name
+that matches no one here, is searched as a word. The Filters button lists
+them, and after `from:@`, `assignee:@`, `in:#` or `on:` the box suggests
+people, rooms and boards. Filters only narrow: a private board you are not
+on stays out of sight, and so do other workspaces.
+
 <table>
   <tr>
     <td width="50%"><img src="../imgs/03-workspace.webp" alt="A workspace with its channels and team"></td>

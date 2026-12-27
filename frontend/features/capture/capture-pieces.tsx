@@ -67,9 +67,10 @@ export function captureSummary(
   return `${parts.filter(Boolean).join(', ')}.`;
 }
 
-const CHIP =
+/** A chip's look, shared with search's filter chips. */
+export const CHIP =
   'inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-surface py-0.5 pl-2.5 pr-0.5 text-xs text-content';
-const CHIP_BUTTON =
+export const CHIP_BUTTON =
   'grid h-6 w-6 shrink-0 place-items-center rounded-full text-faint transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 const CHOICE_BUTTON =
   'min-h-6 rounded-full px-2 text-xs font-medium text-accent-soft transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
