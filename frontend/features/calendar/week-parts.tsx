@@ -321,10 +321,11 @@ export function DayColumn({
           onOpen={onOpenMeeting}
         />
       ))}
+      {/* Over the meetings (z-10) but under the frosted top bar (z-15) the page scrolls beneath. */}
       {nowAt === null ? null : (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-rose-500"
+          className="pointer-events-none absolute inset-x-0 z-[11] border-t-2 border-rose-500"
           style={{ top: `${nowAt * 100}%` }}
         >
           <span className="absolute -left-[5px] -top-[6px] h-2.5 w-2.5 rounded-full bg-rose-500" />

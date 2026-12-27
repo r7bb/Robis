@@ -112,10 +112,11 @@ export function PlanColumn({
           {mark === 'dayOff' ? t('myPlan.dayOff') : t('myPlan.away')}
         </p>
       ) : null}
+      {/* Over the blocks (z-10), the drop preview over both, all under the frosted top bar (z-15). */}
       {nowAt !== null && nowAt >= 0 && nowAt <= 1 ? (
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 z-20 border-t-2 border-rose-500"
+          className="absolute inset-x-0 z-[11] border-t-2 border-rose-500"
           style={{ top: `${nowAt * 100}%` }}
         />
       ) : null}
@@ -131,7 +132,7 @@ export function PlanColumn({
       {preview && previewAt ? (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-1 z-30 rounded-lg border-2 border-dashed px-1.5 py-0.5 text-[10px] tabular-nums ${clashes ? 'border-danger bg-danger/10 text-danger-soft' : 'border-accent bg-accent/10 text-content'}`}
+          className={`pointer-events-none absolute inset-x-1 z-[12] rounded-lg border-2 border-dashed px-1.5 py-0.5 text-[10px] tabular-nums ${clashes ? 'border-danger bg-danger/10 text-danger-soft' : 'border-accent bg-accent/10 text-content'}`}
           style={{ top: `${previewAt.top * 100}%`, height: `${previewAt.height * 100}%` }}
         >
           {formatClock(new Date(preview.start))}

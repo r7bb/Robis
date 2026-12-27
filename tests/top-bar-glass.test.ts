@@ -132,6 +132,118 @@ describe('sticky parts of the page stop below the bar', () => {
   });
 });
 
+/** The bar's own z-index (globals.css `.glass-bar`). */
+const BAR_Z = 15;
+
+/** Pages outside the app's frame, where there is no bar to go over. */
+const PUBLIC = [
+  'features/how-it-works',
+  'features/landing',
+  'components/front-door',
+  'components/legal',
+];
+
+/**
+ * Parts above the bar's z-index on purpose: menus, pickers and pop-ups
+ * that open over whatever is near, the contents of a dialog (the top
+ * layer), and the frame's own parts beside the main column. Anything
+ * `fixed` is laid on the window as an overlay and needs no entry here.
+ * A CSS rule is named by its file and selector.
+ */
+const ABOVE_BAR: Record<string, string> = {
+  'components/catch-up-deck.tsx': 'cards inside the catch-up dialog',
+  'components/reactions.tsx': 'the reaction picker, a pop-up',
+  'features/board/board-filters.tsx': 'the filters panel, a pop-up',
+  'features/calendar/week-picker.tsx': 'the week picker, a pop-up',
+  'features/chat/also-send.tsx': 'the also send to menu',
+  'features/chat/message-menu.tsx': 'a notice floating over the foot of the chat, a toast',
+  'features/chat/people-stack.tsx': 'the people in a room, a pop-up',
+  'features/chat/room-tab-tools.tsx': 'a room tab’s menu',
+  'features/chat/scheduled.tsx': 'the scheduled messages menu',
+  'features/feed/mention-suggest.tsx': 'the mention suggestions under the cursor',
+  'features/issues/issue-peek.tsx': 'the peek, a sheet beside the main column, not in it',
+  'features/reminders/no-answer.tsx': 'the no answer menus',
+  'features/reminders/remind-me.tsx': 'the remind me menu',
+  'features/replies/reply-picker.tsx': 'the saved replies menu',
+  'features/stories': 'parts of the story viewer, a dialog',
+  'features/whiteboard/shape-view.tsx':
+    'shapes inside the board’s moved layer, its own stacking context',
+  'features/workspace/pull-to-refresh.tsx': 'beside the main column, below the bar',
+  'features/year-review/year-review.tsx': 'parts of the year in review, a dialog',
+  'lib/emoji/use-emoji-suggest.tsx': 'the emoji suggestions under the cursor',
+  'app/globals.css .touch-ghost': 'the dragged card’s copy, fixed on the body',
+};
+
+/** A z-index class (z-20, md:z-30, z-[16]) or a style's zIndex, with its value where written. */
+const Z_CLASS = /(?:^|[\s'"`:])z-(\d+|\[\d+\])(?=[\s'"`]|$)/g;
+const Z_STYLE = /\bzIndex:/;
+const Z_CSS = /^\s*z-index:\s*(\d+)/;
+const FIXED = /(^|[\s'"`:])fixed(?=[\s'"`])/;
+
+/** The selector a CSS line sits under: the last line before it that opens a rule. */
+function selectorAbove(lines: readonly string[], index: number): string {
+  for (let i = index; i >= 0; i -= 1) {
+    const opening = lines[i]?.trim() ?? '';
+    if (opening.endsWith('{') && !opening.startsWith('@')) return opening.slice(0, -1).trim();
+  }
+  return '';
+}
+
+/** Each part of the app above the bar's z-index, named as ABOVE_BAR names it. */
+function partsAboveBar(): { key: string; at: string }[] {
+  const roots = ['features', 'components', 'app', 'lib'].map((dir) => join(FRONTEND, dir));
+  return roots.flatMap(sources).flatMap((path) => {
+    const file = relative(FRONTEND, path);
+    if (PUBLIC.some((dir) => file.startsWith(dir))) return [];
+    const lines = readFileSync(path, 'utf8').split('\n');
+    return lines.flatMap((line, index) => {
+      const at = `${file}:${index + 1}`;
+      if (file.endsWith('.css')) {
+        const value = Number(Z_CSS.exec(line)?.[1] ?? 0);
+        return value > BAR_Z ? [{ key: `${file} ${selectorAbove(lines, index)}`, at }] : [];
+      }
+      if (FIXED.test(line)) return [];
+      const values = [...line.matchAll(Z_CLASS)].map((match) =>
+        Number((match[1] ?? '0').replace(/[[\]]/g, '')),
+      );
+      const raised = values.some((value) => value > BAR_Z) || Z_STYLE.test(line);
+      return raised ? [{ key: file, at }] : [];
+    });
+  });
+}
+
+describe('the page’s own parts scroll under the bar', () => {
+  const allowed = (key: string) => Object.keys(ABOVE_BAR).some((own) => key.startsWith(own));
+  const found = partsAboveBar();
+
+  test('the bar sits at the z-index these checks measure against', () => {
+    expect(rule(css, '.glass-bar')).toContain(`z-index: ${BAR_Z};`);
+  });
+
+  test('nothing in the page is raised over the bar unless it is an overlay', () => {
+    expect(found.filter(({ key }) => !allowed(key)).map(({ at }) => at)).toEqual([]);
+  });
+
+  test('every overlay let over the bar is still there, so the list does not go stale', () => {
+    const stale = Object.keys(ABOVE_BAR).filter(
+      (own) => !found.some(({ key }) => key.startsWith(own)),
+    );
+    expect(stale).toEqual([]);
+  });
+
+  test('the calendar’s and the plan’s now lines are drawn under the bar', () => {
+    for (const file of [
+      'features/calendar/week-parts.tsx',
+      'features/time-blocks/plan-column.tsx',
+    ]) {
+      const line = read(file)
+        .split('\n')
+        .find((text) => text.includes('border-t-2 border-rose-500'));
+      expect(line, file).toContain('z-[11]');
+    }
+  });
+});
+
 /** WCAG relative luminance and contrast ratio. */
 const channels = (rgb: string) => rgb.split(' ').map(Number);
 const linear = (value: number) => {
