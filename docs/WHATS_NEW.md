@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Course mode, with an observer who sees counts only** (2026-12-27). An
+  admin can say a team is for a course. That turns on check ins, offers a
+  team charter and lets them make a guest, such as the instructor, the
+  observer, who reads counts only for members who said yes. Every look the
+  observer takes shows in the team’s activity.
 - **A team charter everyone agrees to, and agrees to again when it changes**
   (2026-12-27). An admin can make a document the team charter. Everyone in
   the team sees an I agree button on it, with who has agreed and who has not

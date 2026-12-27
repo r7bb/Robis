@@ -111,6 +111,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
           statusText: users.statusText,
           statusUntil: users.statusUntil,
           timeOff: users.timeOff,
+          observerSince: workspaceMembers.observerSince,
         })
         .from(workspaceMembers)
         .innerJoin(users, eq(users.id, workspaceMembers.userId))
@@ -137,9 +138,11 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
             statusText,
             statusUntil,
             timeOff,
+            observerSince,
             ...member
           }) => ({
             ...member,
+            observer: observerSince !== null,
             status: liveStatus({ statusEmoji, statusText, statusUntil }, now),
             timeOff: seesTimeOff ? timeOff.filter((day) => day >= fromDay) : [],
             // An agent's address is a placeholder nobody reads (B5).
@@ -187,7 +190,12 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
       const updated = await db.transaction(async (tx) => {
         const [row] = await tx
           .update(workspaceMembers)
-          .set({ role: input.role })
+          // Only a guest observes (D5): anyone made more stops in the same change.
+          .set(
+            input.role === 'GUEST'
+              ? { role: input.role }
+              : { role: input.role, observerSince: null },
+          )
           .where(
             and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)),
           )

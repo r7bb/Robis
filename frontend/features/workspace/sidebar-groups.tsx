@@ -18,6 +18,7 @@ import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { isAt, linksFor, SIDEBAR_GROUP_NAMES, type SidebarLink } from '../../lib/sidebar-nav.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
+import { useCourse } from '../course/use-course.ts';
 import { waitingCount } from '../direct/direct-model.ts';
 import { useConversations } from '../direct/use-direct.ts';
 import { useSidebarGroups } from './use-sidebar-groups.ts';
@@ -154,6 +155,10 @@ export function SidebarGroups({
   const { state, change } = useSidebarGroups();
   const direct = useDirectWaiting(workspaceId);
   const workspace = useQuery({ ...workspaceQuery(workspaceId) });
+  const course = useCourse(
+    workspaceId,
+    role === 'GUEST' && workspace.data?.workspace.courseMode === true,
+  );
   // Contribution records are the team's: a guest has none to open. Check
   // ins are too, and show only where an admin turned them on.
   const allowed = {
@@ -163,6 +168,8 @@ export function SidebarGroups({
       role !== undefined &&
       can(role, 'checkin:answer') &&
       workspace.data?.workspace.checkinEveryWeeks != null,
+    // The course's observer, a guest, has a page of their own (D5).
+    observer: course.data?.me.observer === true,
   };
   const shown = SIDEBAR_GROUPS.filter((group) => !state.hidden.includes(group));
   if (shown.length === 0) return null;

@@ -11,6 +11,7 @@ import {
   checkinRatings,
   checkinResponses,
   commentReactions,
+  courseConsents,
   type Database,
   dashboards,
   decisionFollows,
@@ -90,7 +91,8 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
   if (decision.action === 'transfer') {
     const [heir] = await tx
       .update(workspaceMembers)
-      .set({ role: 'OWNER' })
+      // An heir who observed a course stops: only a guest observes (D5).
+      .set({ role: 'OWNER', observerSince: null })
       .where(
         and(
           eq(workspaceMembers.workspaceId, decision.id),
@@ -171,6 +173,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Their agreements to team charters go: each says what they agreed to.
   // The trail keeps its `charter.agreed` events, as it keeps their other acts.
   await tx.delete(charterAgreements).where(eq(charterAgreements.userId, userId));
+  // Their answers to course mode go too: each says what they agreed to.
+  await tx.delete(courseConsents).where(eq(courseConsents.userId, userId));
   await tx
     .update(workspaceCharters)
     .set({ chosenBy: null })

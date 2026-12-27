@@ -234,6 +234,7 @@ export function MemberList({
                     <StatusEmoji status={member.status} />
                     <AwayMark timeOff={member.timeOff} />
                     {member.kind === 'agent' && <AgentBadge />}
+                    <ObserverMark observer={member.observer} />
                     <span className="text-xs text-faint">
                       @{member.username}
                       {shownEmail(member.email) ? ` · ${member.email}` : ''}
@@ -314,6 +315,17 @@ export function MemberList({
         <SentInvitations workspaceId={workspaceId} focusAfter={`members-heading-${workspaceId}`} />
       )}
     </section>
+  );
+}
+
+/** A course's observer, marked for everyone to see who reads the team's counts (D5). */
+function ObserverMark({ observer }: { observer: boolean }) {
+  const { t } = useT();
+  if (!observer) return null;
+  return (
+    <span className="rounded-full border border-line px-1.5 text-[11px] text-muted">
+      {t('people.observer')}
+    </span>
   );
 }
 

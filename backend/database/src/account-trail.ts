@@ -60,6 +60,8 @@ export const ACCOUNT_EVENT_TYPES = [
   // Another provider (Google, GitHub, a company's own sign-in) linked or unlinked.
   'auth.sign_in_linked',
   'auth.sign_in_unlinked',
+  // An answer to course mode in a workspace (D5): yes or no, to which words.
+  'auth.course_answered',
 ] as const;
 
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];

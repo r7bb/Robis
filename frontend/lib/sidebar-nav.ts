@@ -16,7 +16,7 @@ export type SidebarLink = {
   path: string;
   label: MessageKey;
   /** Shown only to those who may open it, or only where it is turned on. */
-  only?: 'contribution' | 'direct' | 'checkins';
+  only?: 'contribution' | 'direct' | 'checkins' | 'observer';
 };
 
 export const SIDEBAR_GROUP_LINKS: Record<SidebarGroup, readonly SidebarLink[]> = {
@@ -41,6 +41,7 @@ export const SIDEBAR_GROUP_LINKS: Record<SidebarGroup, readonly SidebarLink[]> =
     { path: 'dashboards', label: 'nav.dashboards' },
     { path: 'contribution', label: 'nav.contribution', only: 'contribution' },
     { path: 'checkins', label: 'nav.checkins', only: 'checkins' },
+    { path: 'observer', label: 'nav.observer', only: 'observer' },
   ],
 };
 

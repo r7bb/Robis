@@ -46,6 +46,13 @@ function passkeyRenamed(payload: Record<string, unknown>, { t }: Words): string 
     : t('signIns.passkeyRenamedTo', { name });
 }
 
+/** "Said yes to course mode in Design 101", from the workspace's name when it was answered. */
+function courseAnswered(payload: Record<string, unknown>, { t }: Words): string {
+  const workspace = typeof payload.workspace === 'string' ? payload.workspace : null;
+  if (!workspace) return t('signIns.courseAnswered');
+  return t(payload.answer === 'yes' ? 'signIns.courseYes' : 'signIns.courseNo', { workspace });
+}
+
 /** Plain words for each kind of event, and which ones deserve a second look. */
 const LABELS: Record<string, Label> = {
   'auth.signed_in': { text: (_, { t }) => t('signIns.signedIn') },
@@ -97,6 +104,7 @@ const LABELS: Record<string, Label> = {
     },
   },
   'auth.account_exported': { text: (_, { t }) => t('signIns.exported') },
+  'auth.course_answered': { text: courseAnswered },
   'auth.picture_changed': {
     text: (payload, { t }) =>
       payload.to === 'photo'

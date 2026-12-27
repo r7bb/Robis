@@ -11,10 +11,11 @@ import {
 } from '@robis/database';
 import { contracts } from '@robis/shared';
 
-import { and, desc, eq, isNotNull, notLike } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, notInArray, notLike, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
+import { hiddenFromObserver, viewerOf } from '../course/store.ts';
 import { ApiError } from '../errors.ts';
 import {
   assertReady,
@@ -315,6 +316,9 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
+      // A course's observer reads nothing done by someone who has not said
+      // yes (D5): the feed is a record of who did what.
+      const hidden = await hiddenFromObserver(db, workspaceId, viewerOf(request));
 
       const events = await db
         .select({
@@ -342,6 +346,9 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
             eq(auditEvents.workspaceId, workspaceId),
             notLike(auditEvents.eventType, 'audit.%'),
             notLike(auditEvents.eventType, 'draft.%'),
+            hidden && hidden.size > 0
+              ? or(isNull(auditEvents.actorId), notInArray(auditEvents.actorId, [...hidden]))
+              : undefined,
           ),
         )
         .orderBy(desc(auditEvents.seq))

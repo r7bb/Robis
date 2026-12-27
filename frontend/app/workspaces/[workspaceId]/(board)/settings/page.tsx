@@ -3,6 +3,7 @@
 import { can, type Permission } from '@robis/shared';
 import { AssistPolicy } from '../../../../../features/assist/assist-policy.tsx';
 import { CheckinsPolicy } from '../../../../../features/checkins/checkins-policy.tsx';
+import { CoursePolicy } from '../../../../../features/course/course-policy.tsx';
 import { DirectPolicy } from '../../../../../features/direct/direct-policy.tsx';
 import { DirectReports } from '../../../../../features/direct/direct-safety.tsx';
 import { SharedDocumentLinks } from '../../../../../features/documents/shared-links-admin.tsx';
@@ -24,16 +25,19 @@ export default function WorkspaceSettingsPage() {
   const { workspaceId, role } = useWorkspaceRole();
   const { t } = useT();
   const may = (permission: Permission) => Boolean(role && can(role, permission));
+  // The switches an admin changes, in the order they are read.
+  const forAdmins = may('workspace:update')
+    ? [
+        <TwoFactorPolicy key="two-factor" workspaceId={workspaceId} />,
+        <AssistPolicy key="assist" workspaceId={workspaceId} />,
+        <WorkspaceDaysOff key="days-off" workspaceId={workspaceId} />,
+        <ResolveTargetsSetting key="resolve-targets" workspaceId={workspaceId} />,
+        <SharedDocumentLinks key="document-links" workspaceId={workspaceId} />,
+        <CoursePolicy key="course" workspaceId={workspaceId} />,
+      ]
+    : [];
   const settings = [
-    may('workspace:update') ? <TwoFactorPolicy key="two-factor" workspaceId={workspaceId} /> : null,
-    may('workspace:update') ? <AssistPolicy key="assist" workspaceId={workspaceId} /> : null,
-    may('workspace:update') ? <WorkspaceDaysOff key="days-off" workspaceId={workspaceId} /> : null,
-    may('workspace:update') ? (
-      <ResolveTargetsSetting key="resolve-targets" workspaceId={workspaceId} />
-    ) : null,
-    may('workspace:update') ? (
-      <SharedDocumentLinks key="document-links" workspaceId={workspaceId} />
-    ) : null,
+    ...forAdmins,
     role && may('checkin:configure') ? (
       <CheckinsPolicy key="checkins" workspaceId={workspaceId} role={role} />
     ) : null,

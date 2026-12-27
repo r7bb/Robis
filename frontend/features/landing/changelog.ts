@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title: 'Course mode, with an observer who sees counts only',
+    brief:
+      'An admin can say a team is for a course. That turns on check ins, offers a team charter and lets them make a guest, such as the instructor, the observer, who reads counts only for members who said yes. Every look the observer takes shows in the team’s activity.',
+    summary:
+      'Workspace settings now have This team is for a course. Turning it on turns on check ins every four weeks if they were off, offers to start the team charter from the ready made template, and lets an admin make one guest the observer. Everyone in the team is first shown what is recorded and who can see it, and answers yes or no; the answer is kept with the version of the words and when, and in their own account history, and they can change it on the Contribution page. A no keeps them in the team. The observer has a calm page of their own: the people who agreed, each with their contribution record as counts (below ten, only whether there were any, never the events), each check in round that is over as counts for the whole team (from three raters, never one person’s ratings, never who rated whom, never a note), and the decisions without who made them. Anyone who has not said yes is only a name, marked not yet agreed, and is left out of what the observer sees in the activity and on profiles. Every read the observer makes is written to the audit trail, and the team sees when and what in Activity. Turning course mode off ends the observer at once. Agents are never observers and are never asked. The coursework template offers course mode when a workspace is first set up. The privacy page has a new paragraph about it, a draft for review.',
+    checked:
+      'A new database test walks every route an observer could try (their own four, check ins, contribution records and their files, notifications, both exports, search, activity, people, their own API token, and the MCP server) and finds no rating, note, answer or rater in any reply; it checks that someone who has not agreed is only a name, missing from the activity and their profile; that each observer read writes one audit event the team can see, and a refused one none; that a plain guest, a member and an agent are refused; and that the database keeps observers to guests. Unit tests cover who may observe, when an answer counts, the ten rule and three rater rule, and the words in English and Spanish.',
+    feature: {
+      name: 'Course mode and the observer',
+      where:
+        'Workspace settings: This team is for a course; the question at the top of the workspace for each member; the Contribution page to change an answer; the sidebar, under Know: Observer view, for the observer',
+      layers: [
+        'Screen: the setting with what is recorded and who can see it, who has agreed, the team charter and the observer switch; the member’s question; the observer’s page in three parts',
+        'API: GET and PUT /workspaces/:workspaceId/course, PUT /course/consent, PUT /course/observers/:userId; GET /observer, /observer/people/:userId, /observer/checkins and /observer/decisions, each an observer.viewed audit event',
+        'Database: workspaces.course_mode, workspace_members.observer_since (guests only, by a check), and course_consents',
+      ],
+    },
+  },
+  {
+    date: '2026-12-27',
+    area: 'Product',
     title: 'A team charter everyone agrees to, and agrees to again when it changes',
     brief:
       'An admin can make a document the team charter. Everyone in the team sees an I agree button on it, with who has agreed and who has not yet. When its words change, earlier agreements stop counting and the team is asked again.',

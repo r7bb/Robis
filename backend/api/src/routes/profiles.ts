@@ -12,11 +12,12 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { contracts, isTimeZone, isUuid, liveStatus } from '@robis/shared';
+import { contracts, isTimeZone, isUuid, liveStatus, type Role } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, desc, eq, gte, isNotNull, like, notInArray, or, sql } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
+import { hiddenFromObserver, viewerOf } from '../course/store.ts';
 import { ApiError } from '../errors.ts';
 import { acceptImageBodies, admitImageUpload, IMAGE_CSP } from '../media/admit-upload.ts';
 import { avatarOf } from '../media/avatars.ts';
@@ -149,6 +150,17 @@ export async function profileRoutes(
     const person = await findPerson(db, workspaceId, userId);
     if (!person) throw ApiError.notFound('Not a member of this workspace');
     return person;
+  }
+
+  /**
+   * The kinds of their events the viewer may read: by role, and none at all
+   * to a course's observer while they have not said yes (D5).
+   */
+  async function patternsFor(request: FastifyRequest, subjectId: string, role: Role) {
+    const { workspaceId } = currentMembership(request);
+    const hidden = await hiddenFromObserver(db, workspaceId, viewerOf(request));
+    if (hidden?.has(subjectId)) return [];
+    return profileActivityPatterns(role, await storiesOn(workspaceId));
   }
 
   /** Their recent work, only of the kinds the viewer's role may read. */
@@ -289,7 +301,7 @@ export async function profileRoutes(
       const person = await personOr404(workspaceId, userId);
       const zone = tz ?? 'UTC';
       if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
-      const patterns = profileActivityPatterns(role, await storiesOn(workspaceId));
+      const patterns = await patternsFor(request, person.userId, role);
       if (patterns.length === 0) return { days: [] };
       // Their days on the viewer's calendar: an event late on Tuesday in
       // London can be early Wednesday in Tokyo.
@@ -323,7 +335,7 @@ export async function profileRoutes(
       const person = await personOr404(workspaceId, userId);
       const zone = tz ?? 'UTC';
       if (!isTimeZone(zone)) throw ApiError.badRequest('That is not a time zone', 'bad_time_zone');
-      const patterns = profileActivityPatterns(role, await storiesOn(workspaceId));
+      const patterns = await patternsFor(request, person.userId, role);
       return { activity: await activityOf(workspaceId, person.userId, patterns, { day, zone }) };
     },
   );
@@ -335,7 +347,7 @@ export async function profileRoutes(
     async (request, { params: { userId } }) => {
       const { workspaceId, role } = currentMembership(request);
       const person = await personOr404(workspaceId, userId);
-      const patterns = profileActivityPatterns(role, await storiesOn(workspaceId));
+      const patterns = await patternsFor(request, person.userId, role);
       return {
         profile: toWire(workspaceId, person, currentUser(request).id),
         activity: await activityOf(workspaceId, person.userId, patterns),

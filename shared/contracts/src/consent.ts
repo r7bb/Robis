@@ -31,3 +31,23 @@ export type ConsentInput = z.infer<typeof consentSchema>;
  * person was shown terms that no longer apply, and is asked to reload.
  */
 export const signupTermsVersion = termsVersionField.optional();
+
+/**
+ * Course mode (D5): what a member is shown and asked when a workspace is
+ * for a course, and the version of those words. DRAFT FOR LEGAL REVIEW, as
+ * the terms are: bump it whenever what is recorded, or who can see it,
+ * changes, and everyone is asked again; an answer to older words counts as
+ * no answer.
+ */
+export const COURSE_CONSENT_VERSION = '2026-12-27';
+
+/** A member's answer: yes, the observer may read my record; or no. */
+export const COURSE_ANSWERS = ['yes', 'no'] as const;
+export type CourseAnswer = (typeof COURSE_ANSWERS)[number];
+
+/** Answering, naming the version of the words the page showed. */
+export const courseConsentSchema = z.object({
+  answer: z.enum(COURSE_ANSWERS),
+  version: termsVersionField,
+});
+export type CourseConsentInput = z.infer<typeof courseConsentSchema>;

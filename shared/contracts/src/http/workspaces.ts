@@ -38,6 +38,8 @@ const workspace = z.object({
   resolveTargets: resolveTargetsSchema.default({}),
   /** Team check ins: a round every this many weeks; null while off, as they start. */
   checkinEveryWeeks: z.number().int().nullable().default(null),
+  /** This team is for a course (D5): charter, check ins, records and an observer. */
+  courseMode: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,

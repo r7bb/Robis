@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-620 routes.
+634 routes.
 
 ## activity
 
@@ -1054,6 +1054,52 @@ Answer this week's check-in: a post the team sees, and your profile's Working on
 - Answers: 201
 - Name: `posts.checkIn`
 
+## checkins
+
+### `GET /workspaces/{workspaceId}/checkins`
+
+The check in round open now, if any, with your own answer to it, and the first day of the stretch it covers (to fill in what you did from your contribution record). Members only.
+
+- Answers: 200
+- Name: `checkins.get`
+
+### `PUT /workspaces/{workspaceId}/checkins/{roundId}/answer`
+
+Answer the open round, or change your answer while it is open: what you did, what got in your way, and for each teammate yes, partly or no with an optional note. Members only; send an Idempotency-Key so a retry lands once.
+
+- Body: `did` (required), `blockedBy` (required), `ratings` (required)
+- Answers: 200
+- Name: `checkins.answer`
+
+### `DELETE /workspaces/{workspaceId}/checkins/answers`
+
+Delete every check in answer and rating in the workspace; the rounds stay, so one open now still takes answers. The workspace's owners only; it cannot be undone.
+
+- Answers: 200
+- Name: `checkins.clear`
+
+### `GET /workspaces/{workspaceId}/checkins/results`
+
+Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; and how the counts moved since the round before. Ratings are readable only here, and only one's own.
+
+- Answers: 200
+- Name: `checkins.results`
+
+### `GET /workspaces/{workspaceId}/checkins/settings`
+
+The workspace's check in schedule: how many weeks apart, which weekday, on which clock, and when the next round opens. Admins only.
+
+- Answers: 200
+- Name: `checkins.settings`
+
+### `PUT /workspaces/{workspaceId}/checkins/settings`
+
+Turn check ins on (every N weeks, on a weekday, on a named time zone) or off (everyWeeks null), admins only. Off closes a round that is open; answers already given are kept.
+
+- Body: `everyWeeks` (required), `weekday` (required), `timeZone` (required)
+- Answers: 200
+- Name: `checkins.setSettings`
+
 ## comments
 
 ### `DELETE /workspaces/{workspaceId}/comments/{commentId}`
@@ -1124,6 +1170,39 @@ Check a stretch of the audit trail a record names: every event present, unchange
 - Query: `fromSeq` (required), `toSeq` (required), `toHash` (required)
 - Answers: 200
 - Name: `contribution.verify`
+
+## course
+
+### `GET /workspaces/{workspaceId}/course`
+
+Whether this team is for a course, your own answer to what is recorded and who can see it, who in the team has agreed, and who observes.
+
+- Answers: 200
+- Name: `course.get`
+
+### `PUT /workspaces/{workspaceId}/course`
+
+Turn course mode on or off (workspace:update). On turns on check ins every 4 weeks if they were off, and asks each member in the team. Off ends any observer.
+
+- Body: `on` (required), `timeZone`
+- Answers: 200
+- Name: `course.set`
+
+### `PUT /workspaces/{workspaceId}/course/consent`
+
+Your answer, as a person in the team: yes, the observer may read your record as counts; or no. Refused with 409 when the words changed since the page showed them. Kept in your account’s own history too.
+
+- Body: `answer` (required), `version` (required)
+- Answers: 200
+- Name: `course.answer`
+
+### `PUT /workspaces/{workspaceId}/course/observers/{userId}`
+
+Make a guest the observer, or stop (member:set_role). Only a guest who is a person, only while course mode is on.
+
+- Body: `observer` (required)
+- Answers: 200
+- Name: `course.setObserver`
 
 ## customers
 
@@ -3169,6 +3248,37 @@ Mark every notification read.
 
 - Answers: 200
 - Name: `notifications.readAll`
+
+## observer
+
+### `GET /workspaces/{workspaceId}/observer`
+
+For the observer: the people in the team, those who agreed by name with a way to their record, the rest only as not yet agreed. Written to the audit trail.
+
+- Answers: 200
+- Name: `observer.overview`
+
+### `GET /workspaces/{workspaceId}/observer/checkins`
+
+For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up, from three raters. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.
+
+- Answers: 200
+- Name: `observer.checkins`
+
+### `GET /workspaces/{workspaceId}/observer/decisions`
+
+For the observer: the team’s decisions, newest first, without who proposed, owns or decided each. Written to the audit trail.
+
+- Answers: 200
+- Name: `observer.decisions`
+
+### `GET /workspaces/{workspaceId}/observer/people/{userId}`
+
+For the observer: one agreed member's contribution record as counts per category, below 10 events only whether there were any, never the events. 404 for anyone who has not agreed. Written to the audit trail.
+
+- Query: `from`, `to`
+- Answers: 200
+- Name: `observer.record`
 
 ## people
 

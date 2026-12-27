@@ -191,6 +191,26 @@ export default function PrivacyPage() {
         for review.
       </p>
       <p>
+        An admin can say a workspace is for a course, which is off by default. That turns on check
+        ins, offers a team charter and lets the admin make one guest, such as the instructor, the
+        observer. Each person in the team is first shown what is recorded and who can see it, and
+        asked yes or no. Robis keeps the answer, the version of the words it was given to and when,
+        in the workspace and in that person’s own account history; a no, or no answer yet, keeps
+        them in the team. The observer sees, only for those who said yes, their contribution record
+        as counts per kind of work (below ten, only whether there were any, and never the events
+        behind them), the check ins added up for the whole team once a round has closed (and only
+        from three people’s ratings), and the team’s decisions without who proposed or made them.
+        The observer never sees anyone’s individual ratings, who rated whom, or any note. Anyone who
+        has not said yes appears to the observer only by name, as not yet agreed, and their doings
+        are left out of what the observer reads in the activity log and on profiles. Each time the
+        observer opens one of these views, the audit trail records when and what, and the team can
+        see it in the workspace’s activity. Turning course mode off ends the observer at once. Your
+        answers, and whether you are an observer, are in the copy of your account you can download;
+        your answer goes when you leave the workspace or delete your account. Agents are never
+        observers and are never asked. This paragraph is a draft for lawyer review, as is how long
+        any of it is kept.
+      </p>
+      <p>
         Photos you share (on issues, in chat, as stories, on your profile and on the feed) are
         stored without their location or camera details and shown only to members of that workspace.
         Stories go after 24 hours. When you delete your account, your stories, profile covers, photo

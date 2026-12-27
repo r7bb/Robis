@@ -60,8 +60,9 @@ export type ContributionViewer = { role: Role; userId: string };
 /**
  * Whether `viewer` may read `subjectId`'s record: their own with
  * `contribution:read_own`, anyone else's with `contribution:read_team`.
- * The one place the question is answered, so an observer (Milestone D)
- * is added here and nowhere else.
+ * The one place the question is answered. A course's observer (D5) is a
+ * guest and never reads a record here: only counts per category, through
+ * the observer's own routes, for members who said yes.
  */
 export function mayReadContribution(viewer: ContributionViewer, subjectId: string): boolean {
   if (viewer.userId === subjectId) return can(viewer.role, 'contribution:read_own');

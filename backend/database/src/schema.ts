@@ -809,6 +809,13 @@ export const workspaces = pgTable(
     checkinWeekday: smallint('checkin_weekday').notNull().default(1),
     checkinTimeZone: text('checkin_time_zone').notNull().default('UTC'),
     checkinSince: date('checkin_since', { mode: 'string' }),
+    /**
+     * This team is for a course (D5): turning it on turns on check ins, the
+     * charter prompt and contribution records, asks each member what will
+     * be recorded and who can see it (`course_consents`), and lets an admin
+     * make a guest the observer. Off unless an admin turns it on.
+     */
+    courseMode: boolean('course_mode').notNull().default(false),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -879,11 +886,51 @@ export const workspaceMembers = pgTable(
      * anniversary, a welcome. On unless they turn it off; theirs alone.
      */
     celebrate: boolean('celebrate').notNull().default(true),
+    /**
+     * Since when this guest is the course's observer (D5), or null. A flag
+     * on a guest's seat rather than a fifth role: it goes with the seat, and
+     * the check below keeps it to guests, so a guest made a member stops
+     * observing in the same change.
+     */
+    observerSince: timestamp('observer_since', { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
     primaryKey({ columns: [t.workspaceId, t.userId] }),
     index('workspace_members_user_id_idx').on(t.userId),
+    check(
+      'workspace_members_observer_guest',
+      sql`${t.observerSince} is null or ${t.role} = 'GUEST'`,
+    ),
+  ],
+);
+
+/**
+ * A member's answer to course mode (D5): yes, the observer may read my
+ * contribution record and the check ins as team counts; or no. Which words
+ * they answered (`version`, `COURSE_CONSENT_VERSION`) and when, so an
+ * answer to older words is asked again. Each answer is also an event in
+ * their own account history. Theirs: in their account copy, gone when they
+ * leave the workspace or Robis.
+ */
+export const courseConsents = pgTable(
+  'course_consents',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    answer: text('answer').notNull(),
+    version: text('version').notNull(),
+    answeredAt: timestamp('answered_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.userId] }),
+    index('course_consents_user_idx').on(t.userId),
+    check('course_consents_answer', sql`${t.answer} in ('yes', 'no')`),
+    check('course_consents_version_length', sql`char_length(${t.version}) between 1 and 32`),
   ],
 );
 

@@ -71,7 +71,7 @@ function today(): string {
 }
 
 /** The period asked for, or the last 30 days; refused when it runs backwards or too long. */
-function periodOf(query: RecordQuery): { from: string; to: string } {
+export function periodOf(query: RecordQuery): { from: string; to: string } {
   const to = query.to ?? today();
   const from = query.from ?? shiftDay(to, 1 - CONTRIBUTION_DEFAULT_DAYS);
   if (from > to) throw ApiError.badRequest('The period ends before it starts', 'bad_period');
@@ -110,7 +110,7 @@ async function askedOf(db: Database, request: FastifyRequest, query: RecordQuery
  * Read in one repeatable read, read only transaction: every category, the
  * folded document counts and the log not yet folded come from one moment.
  */
-function inSnapshot<T>(db: Database, read: (tx: Tx) => Promise<T>): Promise<T> {
+export function inSnapshot<T>(db: Database, read: (tx: Tx) => Promise<T>): Promise<T> {
   return db.transaction(read, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
 

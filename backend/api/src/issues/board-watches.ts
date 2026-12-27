@@ -1,6 +1,7 @@
 import {
   boardWatchers,
   charterAgreements,
+  courseConsents,
   decisionFollows,
   documentWatchers,
   type Executor,
@@ -12,7 +13,8 @@ import { and, eq } from 'drizzle-orm';
  * boards and following its documents and decisions: a watch left behind
  * would wake again, unseen, if they came back. Their agreement to its team
  * charter goes too: it is theirs, and says nothing once they are not in
- * the team (the trail keeps the `charter.agreed` event).
+ * the team (the trail keeps the `charter.agreed` event). So does their
+ * answer to course mode: asked again if they come back.
  */
 export async function forgetWatches(tx: Executor, workspaceId: string, userId: string) {
   await tx
@@ -29,4 +31,7 @@ export async function forgetWatches(tx: Executor, workspaceId: string, userId: s
     .where(
       and(eq(charterAgreements.workspaceId, workspaceId), eq(charterAgreements.userId, userId)),
     );
+  await tx
+    .delete(courseConsents)
+    .where(and(eq(courseConsents.workspaceId, workspaceId), eq(courseConsents.userId, userId)));
 }

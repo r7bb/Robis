@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Course mode, with an observer who sees counts only.** An admin can say a
+  team is for a course. That turns on check ins, offers a team charter and
+  lets them make a guest, such as the instructor, the observer, who reads
+  counts only for members who said yes. Every look the observer takes shows
+  in the team’s activity.
 - **A team charter everyone agrees to, and agrees to again when it
   changes.** An admin can make a document the team charter. Everyone in the
   team sees an I agree button on it, with who has agreed and who has not
@@ -174,12 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   they did, what got in their way and whether each teammate did what they
   agreed. Once the round closes you see how your teammates answered about
   you as counts with their notes, never who said what.
-- **The landing says what Robis is on its first screen, and Try it first
-  leads.** The landing’s first screen now shows the headline, the line under
-  it and both buttons without scrolling, on a laptop and on a phone, over a
-  small board of example issue cards you can drag. Try it first is the main
-  button everywhere on the site, since signing up needs an invite code for
-  now.
 
 <!-- latest:end -->
 

@@ -6811,6 +6811,106 @@ export const en = {
   'audit.charter.agreed': 'agreed to the team charter',
   'audit.charter.agreedAgain': 'agreed again to the team charter, as it reads now',
   'audit.charter.aDocument': 'a document',
+  'nav.observer': 'Observer view',
+  'course.title': 'This team is for a course',
+  'course.policy.off':
+    'For a student team. Turning it on turns on check ins every 4 weeks, offers a team charter, keeps contribution records, and lets you make a guest, such as the instructor, the observer. Everyone in the team is asked first.',
+  'course.policy.on':
+    'On. Check ins, contribution records and the team charter work together, and a guest you choose can observe.',
+  'course.policy.offNote':
+    'Turning it off stops the observer at once. Answers, records and check ins are kept.',
+  'course.policy.tally': '{agreed} of {asked} in the team agreed',
+  'course.policy.nobody': 'Nobody in the team to ask yet.',
+  'course.policy.who': 'Who has agreed',
+  'course.policy.agreedList': 'Agreed',
+  'course.policy.notYetList': 'Not yet agreed',
+  'course.policy.noneYet': 'Nobody yet.',
+  'course.policy.allAgreed': 'Everyone has agreed.',
+  'course.policy.checkinsOn': 'Check ins are on. Change how often under Check ins.',
+  'course.policy.checkinsOff': 'Check ins are off. Turn them on under Check ins.',
+  'course.policy.charterNone':
+    'No team charter yet. Start one from the ready made template; everyone in the team is then asked to agree to it.',
+  'course.policy.charterSet': 'The team has a charter.',
+  'course.policy.charterStart': 'Start the team charter',
+  'course.policy.charterStarting': 'Starting…',
+  'course.policy.charterOpen': 'Open the team charter',
+  'course.policy.observer': 'Observer',
+  'course.policy.observerLead':
+    'A guest you choose, such as the instructor. They read counts only, for those who agreed, and each look is in Activity. Invite them as a guest in People first.',
+  'course.policy.noGuests': 'No guests here yet.',
+  'course.notChanged': 'That was not changed. Try again.',
+  'course.explain.title': 'What is recorded, and who can see it',
+  'course.explain.recorded': 'What is recorded',
+  'course.explain.r1':
+    'Your contribution record: what you did here, as counts for each kind of work, worked out from the activity Robis already keeps. Never a score.',
+  'course.explain.r2':
+    'Your check in answers every few weeks: what you did, what got in your way, and whether each teammate did what they agreed.',
+  'course.explain.r3': 'Whether you agreed to the team charter, when there is one.',
+  'course.explain.who': 'Who can see it',
+  'course.explain.w1':
+    'You see all of yours. Your teammates see your contribution record, as they do now.',
+  'course.explain.w2': 'Nobody is ever shown your ratings of teammates with your name on them.',
+  'course.explain.w3':
+    'The observer, only if you say yes: your contribution record as counts, the team’s check ins added up for the whole team, and the team’s decisions. Never your ratings, never who rated whom, never your notes.',
+  'course.explain.w4': 'Each time the observer looks, the team can see when and what in Activity.',
+  'course.explain.no':
+    'If you say no, you stay in the team, and the observer sees only your name, marked not yet agreed. You can change your answer at any time on the Contribution page.',
+  'course.ask.title': 'Your team is for a course',
+  'course.ask.lead':
+    'Nothing about you is shown to the observer unless you say yes. Read what that means first.',
+  'course.ask.yes': 'I agree',
+  'course.ask.no': 'I do not agree',
+  'course.ask.later': 'Later',
+  'course.ask.saving': 'Saving…',
+  'course.ask.changed': 'What course mode records changed. Read it again, then answer.',
+  'course.mine.agreed': 'You agreed on {when}. The observer can see your record as counts.',
+  'course.mine.declined': 'You said no on {when}. The observer sees only your name.',
+  'course.mine.none': 'You have not answered yet. The observer sees only your name.',
+  'course.mine.change': 'Change my answer',
+  'course.mine.title': 'Course mode',
+  'observer.title': 'Observer view',
+  'observer.lead':
+    'What this team shares with you as its observer, as counts. Each time you open part of this page, the team can see that you did.',
+  'observer.notObserver': 'Only the course’s observer can open this page.',
+  'observer.loadFailed': 'This could not be loaded. Try again.',
+  'observer.team': 'The team',
+  'observer.agreedLead': 'Choose someone who agreed to see their record.',
+  'observer.nobody': 'Nobody in the team has agreed yet.',
+  'observer.notYet': 'Not yet agreed',
+  'observer.notYetLead': 'Nothing about them is shown.',
+  'observer.recordOf': 'Record of {name}',
+  'observer.under': 'Some, fewer than 10',
+  'observer.none': 'None',
+  'observer.tenRule':
+    'Below ten, a count reads as more than it is, so you see only that there were some. The events themselves stay with the team.',
+  'observer.checkins': 'Check ins',
+  'observer.checkinsLead':
+    'Each round that is over, for the whole team, counting only those who agreed.',
+  'observer.noRounds': 'No check in round is over yet.',
+  'observer.round': 'Round of {day}',
+  'observer.answered': '{answered} of {agreed} answered',
+  'observer.ratings': 'Did teammates do what they agreed: {yes} yes, {partly} partly, {no} no',
+  'observer.fewRaters':
+    'Fewer than three people rated their teammates, so the answers are not shown.',
+  'observer.decisions': 'Decisions',
+  'observer.noDecisions': 'No decisions recorded yet.',
+  'audit.course.on': 'turned course mode on',
+  'audit.course.off': 'turned course mode off',
+  'audit.course.observerMade': 'made {who} the course’s observer',
+  'audit.course.observerEnded': 'stopped {who} observing the course',
+  'audit.observer.overview': 'as observer, looked at who in the team agreed',
+  'audit.observer.record': 'as observer, looked at the contribution record of {who}',
+  'audit.observer.recordDays':
+    'as observer, looked at the contribution record of {who}, {from} to {to}',
+  'audit.observer.checkins': 'as observer, looked at the team’s check in counts',
+  'audit.observer.decisions': 'as observer, looked at the decisions',
+  'signIns.courseYes': 'Said yes to course mode in {workspace}',
+  'signIns.courseNo': 'Said no to course mode in {workspace}',
+  'signIns.courseAnswered': 'Answered about course mode',
+  'firstRun.course': 'This team is for a course',
+  'firstRun.courseLead':
+    'Turns on check ins every 4 weeks, a team charter and contribution records, and lets you add an observer such as the instructor. Everyone in the team is asked first.',
+  'people.observer': 'Observer',
 };
 
 export type MessageKey = keyof typeof en;

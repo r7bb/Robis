@@ -547,6 +547,21 @@ const about =
   (p, l) =>
     say(l, key, { who: who(p, l) });
 
+/** What the observer looked at: a member's record and its days, or a part of the page. */
+function observerViewed(p: Payload, l: Locale): string {
+  const view = text(p, 'view');
+  if (view === 'record') {
+    const from = text(p, 'from');
+    const to = text(p, 'to');
+    return from && to
+      ? say(l, 'audit.observer.recordDays', { who: who(p, l), from, to })
+      : say(l, 'audit.observer.record', { who: who(p, l) });
+  }
+  if (view === 'checkins') return say(l, 'audit.observer.checkins');
+  if (view === 'decisions') return say(l, 'audit.observer.decisions');
+  return say(l, 'audit.observer.overview');
+}
+
 /** A switch turned on or off by the payload's `enabled`. */
 const turned =
   (on: MessageKey, off: MessageKey): Phrase =>
@@ -632,6 +647,13 @@ const PHRASES: Record<string, Phrase> = {
   'workspace.checkins_cleared': fixed('audit.checkins.cleared'),
   // That someone answered, never what they said or about whom.
   'checkin.answered': fixed('audit.checkin.answered'),
+  'workspace.course_mode': turned('audit.course.on', 'audit.course.off'),
+  'course.observer_set': (p, l) =>
+    say(l, p.observer === true ? 'audit.course.observerMade' : 'audit.course.observerEnded', {
+      who: who(p, l),
+    }),
+  // What a course's observer looked at (D5), so the team sees each look.
+  'observer.viewed': observerViewed,
   'workspace.direct_messages_enabled': turned('audit.direct.on', 'audit.direct.off'),
   'workspace.direct_retention': (p, l) =>
     typeof p.days === 'number'

@@ -37,6 +37,7 @@ import {
 import { type ChatProvider, decisionKey, readDashboardWidgets } from '@robis/shared';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import { checkinsOf } from './export-checkins.ts';
+import { courseOf } from './export-course.ts';
 
 /**
  * A copy of the account details Robis keeps about one person, gathered for
@@ -543,6 +544,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     written,
     chatLinks,
     checkins,
+    course,
     trail,
   ] = await Promise.all([
     tokensOf(db, userId, names),
@@ -556,6 +558,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     documentWritingOf(db, userId),
     chatLinksOf(db, userId),
     checkinsOf(db, userId, now),
+    courseOf(db, userId),
     trailOf(db, userId),
   ]);
   return {
@@ -575,6 +578,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     documentWriting: written,
     chatLinks,
     ...checkins,
+    ...course,
     ...trail,
   };
 }

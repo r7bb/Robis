@@ -24,6 +24,7 @@ import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { QuickCapture } from '../capture/quick-capture.tsx';
 import { useChannels } from '../chat/use-chat.ts';
+import { CoursePrompt } from '../course/course-consent.tsx';
 import { HuddleProvider } from '../huddles/huddle-provider.tsx';
 import { IssuePeek } from '../issues/issue-peek.tsx';
 import { SandboxBanner } from '../sandbox/sandbox-banner.tsx';
@@ -356,6 +357,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                         tabIndex={-1}
                         className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none"
                       >
+                        <CoursePrompt workspaceId={workspaceId} role={role} />
                         {children}
                       </main>
                       <PullToRefresh page={middle} />

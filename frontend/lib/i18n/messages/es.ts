@@ -6898,4 +6898,109 @@ export const es: Record<MessageKey, string> = {
   'audit.charter.agreed': 'dio su acuerdo a la carta del equipo',
   'audit.charter.agreedAgain': 'volvió a dar su acuerdo a la carta del equipo, tal como está ahora',
   'audit.charter.aDocument': 'un documento',
+  'nav.observer': 'Vista de observador',
+  'course.title': 'Este equipo es para un curso',
+  'course.policy.off':
+    'Para un equipo de estudiantes. Al activarlo se activan las puestas en común cada 4 semanas, se ofrece una carta del equipo, se llevan registros de contribución y puedes nombrar observador a un invitado, como el profesor. Antes se pregunta a todo el equipo.',
+  'course.policy.on':
+    'Activado. Las puestas en común, los registros de contribución y la carta del equipo funcionan juntos, y un invitado que elijas puede observar.',
+  'course.policy.offNote':
+    'Al desactivarlo, el observador deja de serlo al momento. Se conservan las respuestas, los registros y las puestas en común.',
+  'course.policy.tally': '{agreed} de {asked} del equipo están de acuerdo',
+  'course.policy.nobody': 'Aún no hay nadie del equipo a quien preguntar.',
+  'course.policy.who': 'Quién está de acuerdo',
+  'course.policy.agreedList': 'De acuerdo',
+  'course.policy.notYetList': 'Aún no de acuerdo',
+  'course.policy.noneYet': 'Nadie todavía.',
+  'course.policy.allAgreed': 'Todos están de acuerdo.',
+  'course.policy.checkinsOn':
+    'Las puestas en común están activadas. Cambia cada cuánto en Puestas en común.',
+  'course.policy.checkinsOff':
+    'Las puestas en común están desactivadas. Actívalas en Puestas en común.',
+  'course.policy.charterNone':
+    'Aún no hay carta del equipo. Empieza una con la plantilla lista para usar; después se pide a todo el equipo que dé su acuerdo.',
+  'course.policy.charterSet': 'El equipo tiene una carta.',
+  'course.policy.charterStart': 'Empezar la carta del equipo',
+  'course.policy.charterStarting': 'Empezando…',
+  'course.policy.charterOpen': 'Abrir la carta del equipo',
+  'course.policy.observer': 'Observador',
+  'course.policy.observerLead':
+    'Un invitado que elijas, como el profesor. Solo lee recuentos, de quienes estén de acuerdo, y cada consulta aparece en Actividad. Antes invítalo como invitado en Personas.',
+  'course.policy.noGuests': 'Aún no hay invitados.',
+  'course.notChanged': 'No se ha cambiado. Inténtalo de nuevo.',
+  'course.explain.title': 'Qué se registra y quién puede verlo',
+  'course.explain.recorded': 'Qué se registra',
+  'course.explain.r1':
+    'Tu registro de contribución: lo que hiciste aquí, como recuentos por tipo de trabajo, a partir de la actividad que Robis ya guarda. Nunca una puntuación.',
+  'course.explain.r2':
+    'Tus respuestas a las puestas en común cada pocas semanas: qué hiciste, qué te frenó y si cada compañero hizo lo que acordó.',
+  'course.explain.r3': 'Si diste tu acuerdo a la carta del equipo, cuando la hay.',
+  'course.explain.who': 'Quién puede verlo',
+  'course.explain.w1':
+    'Tú ves todo lo tuyo. Tus compañeros ven tu registro de contribución, como ahora.',
+  'course.explain.w2': 'Nadie ve nunca tus valoraciones de compañeros con tu nombre.',
+  'course.explain.w3':
+    'El observador, solo si dices que sí: tu registro de contribución como recuentos, las puestas en común sumadas para todo el equipo y las decisiones del equipo. Nunca tus valoraciones, nunca quién valoró a quién, nunca tus notas.',
+  'course.explain.w4':
+    'Cada vez que el observador consulta algo, el equipo puede ver cuándo y qué en Actividad.',
+  'course.explain.no':
+    'Si dices que no, sigues en el equipo y el observador solo ve tu nombre, marcado como aún no de acuerdo. Puedes cambiar tu respuesta cuando quieras en la página Contribución.',
+  'course.ask.title': 'Tu equipo es para un curso',
+  'course.ask.lead':
+    'No se muestra nada sobre ti al observador si no dices que sí. Antes, lee lo que significa.',
+  'course.ask.yes': 'Estoy de acuerdo',
+  'course.ask.no': 'No estoy de acuerdo',
+  'course.ask.later': 'Más tarde',
+  'course.ask.saving': 'Guardando…',
+  'course.ask.changed': 'Ha cambiado lo que registra el modo curso. Vuelve a leerlo y responde.',
+  'course.mine.agreed':
+    'Diste tu acuerdo el {when}. El observador puede ver tu registro como recuentos.',
+  'course.mine.declined': 'Dijiste que no el {when}. El observador solo ve tu nombre.',
+  'course.mine.none': 'Aún no has respondido. El observador solo ve tu nombre.',
+  'course.mine.change': 'Cambiar mi respuesta',
+  'course.mine.title': 'Modo curso',
+  'observer.title': 'Vista de observador',
+  'observer.lead':
+    'Lo que este equipo comparte contigo como observador, en recuentos. Cada vez que abres una parte de esta página, el equipo puede ver que lo hiciste.',
+  'observer.notObserver': 'Solo el observador del curso puede abrir esta página.',
+  'observer.loadFailed': 'No se ha podido cargar. Inténtalo de nuevo.',
+  'observer.team': 'El equipo',
+  'observer.agreedLead': 'Elige a alguien que esté de acuerdo para ver su registro.',
+  'observer.nobody': 'Aún no hay nadie del equipo de acuerdo.',
+  'observer.notYet': 'Aún no de acuerdo',
+  'observer.notYetLead': 'No se muestra nada sobre estas personas.',
+  'observer.recordOf': 'Registro de {name}',
+  'observer.under': 'Algunos, menos de 10',
+  'observer.none': 'Ninguno',
+  'observer.tenRule':
+    'Por debajo de diez, un recuento parece más de lo que es, así que solo ves que hubo algunos. Los eventos en sí se quedan en el equipo.',
+  'observer.checkins': 'Puestas en común',
+  'observer.checkinsLead':
+    'Cada ronda ya cerrada, para todo el equipo, contando solo a quienes están de acuerdo.',
+  'observer.noRounds': 'Aún no ha terminado ninguna ronda.',
+  'observer.round': 'Ronda del {day}',
+  'observer.answered': '{answered} de {agreed} respondieron',
+  'observer.ratings':
+    '¿Hicieron los compañeros lo que acordaron?: {yes} sí, {partly} en parte, {no} no',
+  'observer.fewRaters':
+    'Menos de tres personas valoraron a sus compañeros, así que no se muestran las respuestas.',
+  'observer.decisions': 'Decisiones',
+  'observer.noDecisions': 'Aún no hay decisiones registradas.',
+  'audit.course.on': 'activó el modo curso',
+  'audit.course.off': 'desactivó el modo curso',
+  'audit.course.observerMade': 'nombró a {who} observador del curso',
+  'audit.course.observerEnded': 'retiró a {who} como observador del curso',
+  'audit.observer.overview': 'como observador, consultó quién del equipo está de acuerdo',
+  'audit.observer.record': 'como observador, consultó el registro de contribución de {who}',
+  'audit.observer.recordDays':
+    'como observador, consultó el registro de contribución de {who}, del {from} al {to}',
+  'audit.observer.checkins': 'como observador, consultó los recuentos de las puestas en común',
+  'audit.observer.decisions': 'como observador, consultó las decisiones',
+  'signIns.courseYes': 'Dijiste que sí al modo curso en {workspace}',
+  'signIns.courseNo': 'Dijiste que no al modo curso en {workspace}',
+  'signIns.courseAnswered': 'Respondiste sobre el modo curso',
+  'firstRun.course': 'Este equipo es para un curso',
+  'firstRun.courseLead':
+    'Activa las puestas en común cada 4 semanas, una carta del equipo y los registros de contribución, y te deja añadir un observador, como el profesor. Antes se pregunta a todo el equipo.',
+  'people.observer': 'Observador',
 };

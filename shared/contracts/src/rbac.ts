@@ -157,6 +157,13 @@ export const PERMISSIONS = [
    * chooses the charter is an admin's call (`workspace:update`).
    */
   'charter:agree',
+  /**
+   * Read a course team's records as its observer (D5): the contribution
+   * records of those who said yes, check ins as team counts, and the
+   * decisions. In no role: only a guest an admin made the observer holds
+   * it (`mayObserve`), and every read is written to the audit trail.
+   */
+  'observer:read',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -299,8 +306,8 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * call (an agent reads decisions and proposes them, and that is all), a
  * contribution record is for the people in the team, never read by a
  * token on anyone's behalf, a check in is one person's own word
- * about themselves and their teammates, and agreeing to the team's
- * charter is a person's word.
+ * about themselves and their teammates, agreeing to the team's charter is
+ * a person's word, and observing a course team is a person's job.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
@@ -310,6 +317,7 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'checkin:answer',
   'checkin:configure',
   'charter:agree',
+  'observer:read',
 ];
 
 export function can(role: Role, permission: Permission): boolean {
@@ -319,6 +327,16 @@ export function can(role: Role, permission: Permission): boolean {
 /** Whether an agent holding `role` may use `permission`: as `can`, less what agents never do. */
 export function agentCan(role: Role, permission: Permission): boolean {
   return can(role, permission) && !AGENT_WITHHELD.includes(permission);
+}
+
+/**
+ * Whether someone may read as a course team's observer (`observer:read`).
+ * Not a fifth role: a flag on a guest's own seat, so it goes when they
+ * leave or stop being a guest, and every check of a role elsewhere stays
+ * as it is. Never an agent, whatever its role.
+ */
+export function mayObserve(member: { role: Role; observer: boolean; agent: boolean }): boolean {
+  return !member.agent && member.role === 'GUEST' && member.observer;
 }
 
 export function permissionsFor(role: Role): Permission[] {

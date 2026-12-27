@@ -26,7 +26,7 @@ import { groupAt, linksFor, navRows, SIDEBAR_GROUP_LINKS } from '@robis/web/lib/
  * the workspace's settings.
  */
 
-const everything = { contribution: true, direct: true, checkins: true };
+const everything = { contribution: true, direct: true, checkins: true, observer: true };
 const paths = (group: keyof typeof SIDEBAR_GROUP_LINKS) =>
   SIDEBAR_GROUP_LINKS[group].map((link) => link.path);
 
@@ -56,17 +56,25 @@ describe('the groups', () => {
   });
 
   test('Direct shows only where it is on, Contribution only to those who may open it', () => {
-    const none = { contribution: false, direct: false, checkins: false };
+    const none = { contribution: false, direct: false, checkins: false, observer: false };
     expect(linksFor('talk', none).map((l) => l.path)).not.toContain('direct');
     expect(linksFor('know', none).map((l) => l.path)).not.toContain('contribution');
     expect(linksFor('talk', everything).map((l) => l.path)).toContain('direct');
   });
 
   test('Check ins sit under Know, shown only where they are on and to the team', () => {
-    const none = { contribution: true, direct: true, checkins: false };
+    const none = { contribution: true, direct: true, checkins: false, observer: false };
     expect(linksFor('know', none).map((l) => l.path)).not.toContain('checkins');
     expect(linksFor('know', everything).map((l) => l.path)).toContain('checkins');
     expect(groupAt('/workspaces/w1/checkins', 'w1')).toBe('know');
+  });
+
+  test('the observer view sits under Know, shown only to the course’s observer', () => {
+    const guest = { contribution: false, direct: false, checkins: false, observer: true };
+    expect(linksFor('know', guest).map((l) => l.path)).toContain('observer');
+    const member = { contribution: true, direct: true, checkins: true, observer: false };
+    expect(linksFor('know', member).map((l) => l.path)).not.toContain('observer');
+    expect(groupAt('/workspaces/w1/observer', 'w1')).toBe('know');
   });
 
   test('a page inside a group is found, so its folded heading can say you are there', () => {

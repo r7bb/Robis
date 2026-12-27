@@ -125,6 +125,7 @@ const TABLES = [
   'chat_feeds',
   'chat_bridges',
   'notifications',
+  'course_consents',
   'charter_agreements',
   'workspace_charters',
   'document_author_counts',
