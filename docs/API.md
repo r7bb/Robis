@@ -4362,9 +4362,9 @@ Send one of your scheduled messages now instead of later.
 
 ### `GET /workspaces/{workspaceId}/search`
 
-Issues, documents, comments, chat, space threads and replies, and meetings matching a query, best first; one kind with type (thread includes replies), more with limit.
+Issues, documents, comments, chat, space threads and replies, and meetings matching a query, best first; one kind with type (thread includes replies), more with limit. Filters typed in q (from:@name, assignee:@name, in:#room, on:KEY, is:open|done, before:/after:YYYY-MM-DD, during:today|week|month) narrow it; with filters alone, the newest first.
 
-- Query: `q`, `type`, `limit`
+- Query: `q`, `type`, `limit`, `timeZone`
 - Answers: 200
 - Name: `search.workspace`
 

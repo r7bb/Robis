@@ -55160,7 +55160,7 @@
     "/workspaces/{workspaceId}/search": {
       "get": {
         "operationId": "search.workspace",
-        "summary": "Issues, documents, comments, chat, space threads and replies, and meetings matching a query, best first; one kind with type (thread includes replies), more with limit.",
+        "summary": "Issues, documents, comments, chat, space threads and replies, and meetings matching a query, best first; one kind with type (thread includes replies), more with limit. Filters typed in q (from:@name, assignee:@name, in:#room, on:KEY, is:open|done, before:/after:YYYY-MM-DD, during:today|week|month) narrow it; with filters alone, the newest first.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -55206,6 +55206,15 @@
               "minimum": 1,
               "maximum": 50
             }
+          },
+          {
+            "name": "timeZone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
           }
         ],
         "responses": {
@@ -55219,6 +55228,35 @@
                   "properties": {
                     "query": {
                       "type": "string"
+                    },
+                    "filters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "from",
+                              "assignee",
+                              "in",
+                              "on",
+                              "is",
+                              "before",
+                              "after",
+                              "during"
+                            ]
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "results": {
                       "type": "array",
@@ -55333,6 +55371,7 @@
                   },
                   "required": [
                     "query",
+                    "filters",
                     "results"
                   ],
                   "additionalProperties": false

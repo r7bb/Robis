@@ -45,6 +45,7 @@ export * from './sandbox.ts';
 export * from './scheduled-messages.ts';
 export * from './schema.ts';
 export * from './search.ts';
+export * from './search-scope.ts';
 export * from './signups.ts';
 export * from './status.ts';
 export * from './stories.ts';

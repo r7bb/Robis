@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { auditEventsQuerySchema, uuid } from '../schemas.ts';
+import { SEARCH_FILTER_KINDS } from '../search-filters.ts';
 import { workspaceParams } from './common.ts';
 import { contract } from './contract.ts';
 
@@ -106,15 +107,22 @@ export const auditContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/search',
     summary:
-      'Issues, documents, comments, chat, space threads and replies, and meetings matching a query, best first; one kind with type (thread includes replies), more with limit.',
+      'Issues, documents, comments, chat, space threads and replies, and meetings matching a query, best first; one kind with type (thread includes replies), more with limit. Filters typed in q (from:@name, assignee:@name, in:#room, on:KEY, is:open|done, before:/after:YYYY-MM-DD, during:today|week|month) narrow it; with filters alone, the newest first.',
     params: workspaceParams,
     query: z.object({
       q: z.string().optional(),
       type: z.enum(SEARCH_KINDS).optional(),
       limit: z.coerce.number().int().min(1).max(SEARCH_LIMIT_MAX).optional(),
+      /**
+       * The searcher's IANA time zone, for the days the date filters mean;
+       * UTC when absent or not one the server knows.
+       */
+      timeZone: z.string().max(64).optional(),
     }),
     response: z.object({
       query: z.string(),
+      /** The filters that narrowed the search; any others in q were searched as words. */
+      filters: z.array(z.object({ kind: z.enum(SEARCH_FILTER_KINDS), value: z.string() })),
       results: z.array(
         z.object({
           kind: z.enum(SEARCH_KINDS),

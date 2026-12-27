@@ -1,6 +1,8 @@
-import { sql } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
 import { boardVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
+import { closedStatusList } from './issue-state.ts';
+import { type SearchScope, scopeNarrows } from './search-scope.ts';
 
 /**
  * Full-text search across a workspace.
@@ -97,14 +99,305 @@ function typedPrefix(query: string): { head: string; prefix: string | null } {
   return openQuote ? whole : { head, prefix: word };
 }
 
+/** How much of the text a hit found by filters alone shows: there are no matched words to centre on. */
+const EXCERPT_CHARS = 200;
+
+/** The columns of one kind's table that the filters read. */
+type ScopeColumns = {
+  author: SQL;
+  created: SQL;
+  channel?: SQL;
+  project?: SQL;
+  assignee?: SQL;
+  status?: SQL;
+};
+
+const idList = (ids: readonly string[]) =>
+  sql`(${sql.join(
+    ids.map((id) => sql`${id}::uuid`),
+    sql`, `,
+  )})`;
+
 /**
- * Turn user input into a tsquery.
+ * The conditions a scope puts on one kind, every value a parameter; null
+ * when the scope asks for something this kind does not have (a room of an
+ * issue, an assignee of a message), so the kind is left out altogether.
+ */
+function scopeConditions(scope: SearchScope, columns: ScopeColumns): SQL[] | null {
+  const conditions: SQL[] = [];
+  const within = (column: SQL | undefined, ids: readonly string[] | undefined) => {
+    if (!ids) return true;
+    if (!column) return false;
+    conditions.push(sql`${column} in ${idList(ids)}`);
+    return true;
+  };
+  if (
+    !within(columns.author, scope.authorIds) ||
+    !within(columns.channel, scope.channelIds) ||
+    !within(columns.project, scope.projectIds) ||
+    !within(columns.assignee, scope.assigneeIds)
+  ) {
+    return null;
+  }
+  if (scope.states) {
+    if (!columns.status) return null;
+    const status = columns.status;
+    const each = scope.states.map((state) =>
+      state === 'open' ? sql`${status} not in ${closedStatusList}` : sql`${status} = 'DONE'`,
+    );
+    conditions.push(sql`(${sql.join(each, sql` or `)})`);
+  }
+  if (scope.createdFrom) {
+    conditions.push(sql`${columns.created} >= ${scope.createdFrom.toISOString()}::timestamptz`);
+  }
+  if (scope.createdUntil) {
+    conditions.push(sql`${columns.created} < ${scope.createdUntil.toISOString()}::timestamptz`);
+  }
+  return conditions;
+}
+
+/** What every branch needs to say how it matches and ranks. */
+type BranchContext = {
+  workspaceId: string;
+  viewerId: string;
+  /** Whether there are words to match, or only filters. */
+  words: boolean;
+  scope: SearchScope;
+  limit: number;
+};
+
+/** Matches the words, or everything when there are only filters. */
+const matches = (context: BranchContext, vector: SQL) =>
+  context.words ? sql`${vector} @@ q.query` : sql`true`;
+
+/**
+ * The rank, weighted by kind; with only filters every hit ranks the same
+ * and the newest come first. Weights are constants of this file, never input.
+ */
+const ranked = (context: BranchContext, vector: SQL, weight: number) =>
+  context.words ? sql`ts_rank(${vector}, q.query) * ${sql.raw(String(weight))}` : sql`0::real`;
+
+/** The text an excerpt is made from: the body where the words are, else the title. */
+const sourceOf = (context: BranchContext, body: SQL, title: SQL) =>
+  context.words
+    ? sql`case when to_tsvector('english', coalesce(${body}, '')) @@ q.query then ${body} else ${title} end`
+    : sql`coalesce(nullif(${body}, ''), ${title})`;
+
+type BranchParts = {
+  kind: SearchKind;
+  title: SQL;
+  source: SQL;
+  vector: SQL;
+  weight: number;
+  issueId?: SQL;
+  projectId?: SQL;
+  channelId?: SQL;
+  threadId?: SQL;
+  from: SQL;
+  /** Conditions of its own: its workspace, who may see it, what is gone. */
+  where: SQL[];
+  columns: ScopeColumns;
+  id: SQL;
+};
+
+/**
+ * One kind's part of the union, cut to the page itself (by rank, then
+ * newest) so no kind hands on more rows than could be shown; null when the
+ * filters leave this kind out.
+ */
+function branch(context: BranchContext, parts: BranchParts): SQL | null {
+  const scoped = scopeConditions(context.scope, parts.columns);
+  if (scoped === null) return null;
+  const conditions = [...parts.where, matches(context, parts.vector), ...scoped];
+  const text = (value: SQL | undefined) => (value ? sql`${value}::text` : sql`null::text`);
+  return sql`(
+    select ${parts.kind}::text as kind,
+           ${parts.id}::text as id,
+           ${parts.title} as title,
+           ${parts.source} as source,
+           ${ranked(context, parts.vector, parts.weight)} as rank,
+           ${parts.columns.created} as created_at,
+           ${text(parts.issueId)} as issue_id,
+           ${text(parts.projectId)} as project_id,
+           ${text(parts.channelId)} as channel_id,
+           ${text(parts.threadId)} as thread_id
+      from ${parts.from}, q
+     where ${sql.join(conditions, sql` and `)}
+     order by rank desc, created_at desc
+     limit ${context.limit}
+  )`;
+}
+
+/**
+ * Every kind's branch, for the kinds asked for. Talk about a thing (a
+ * comment, chat, a thread, a reply, a meeting) ranks below the thing (an
+ * issue, a document), as a weaker answer to the same words.
+ */
+function branches(context: BranchContext, type: SearchKind | undefined): SQL[] {
+  const { workspaceId, viewerId } = context;
+  const wanted = (kind: SearchKind) =>
+    !type || type === kind || (type === 'thread' && kind === 'reply');
+  const all: [SearchKind, () => SQL | null][] = [
+    [
+      'issue',
+      () =>
+        branch(context, {
+          kind: 'issue',
+          id: sql`i.id`,
+          title: sql`i.title`,
+          source: sql`coalesce(nullif(i.description, ''), i.title)`,
+          vector: sql`i.search_vector`,
+          weight: 1,
+          issueId: sql`i.id`,
+          projectId: sql`i.project_id`,
+          from: sql`issues i`,
+          where: [
+            sql`i.workspace_id = ${workspaceId}`,
+            boardVisibleTo(viewerId, sql`i.project_id`),
+          ],
+          columns: {
+            author: sql`i.created_by`,
+            created: sql`i.created_at`,
+            project: sql`i.project_id`,
+            assignee: sql`i.assignee_id`,
+            status: sql`i.status`,
+          },
+        }),
+    ],
+    [
+      'document',
+      () =>
+        branch(context, {
+          kind: 'document',
+          id: sql`d.id`,
+          title: sql`d.title`,
+          source: sql`coalesce(nullif(d.search_text, ''), d.title)`,
+          vector: sql`d.search_vector`,
+          weight: 1,
+          projectId: sql`d.project_id`,
+          from: sql`documents d`,
+          where: [
+            sql`d.workspace_id = ${workspaceId}`,
+            sql`(d.draft = false or d.created_by = ${viewerId})`,
+            boardVisibleTo(viewerId, sql`d.project_id`),
+          ],
+          columns: { author: sql`d.created_by`, created: sql`d.created_at` },
+        }),
+    ],
+    [
+      'comment',
+      () =>
+        branch(context, {
+          kind: 'comment',
+          id: sql`c.id`,
+          title: sql`i2.title`,
+          source: sql`c.body`,
+          vector: sql`c.search_vector`,
+          weight: 0.6,
+          issueId: sql`c.issue_id`,
+          projectId: sql`i2.project_id`,
+          from: sql`comments c join issues i2 on i2.id = c.issue_id and i2.workspace_id = ${workspaceId}`,
+          where: [
+            sql`c.workspace_id = ${workspaceId}`,
+            boardVisibleTo(viewerId, sql`i2.project_id`),
+          ],
+          columns: {
+            author: sql`c.author_id`,
+            created: sql`c.created_at`,
+            project: sql`i2.project_id`,
+          },
+        }),
+    ],
+    [
+      'message',
+      () =>
+        branch(context, {
+          kind: 'message',
+          id: sql`m.id`,
+          title: sql`'#' || ch.name`,
+          source: sql`m.body`,
+          vector: sql`m.search_vector`,
+          weight: 0.5,
+          channelId: sql`m.channel_id`,
+          from: sql`messages m join channels ch on ch.id = m.channel_id and ch.workspace_id = ${workspaceId}`,
+          where: [sql`m.workspace_id = ${workspaceId}`],
+          columns: {
+            author: sql`m.author_id`,
+            created: sql`m.created_at`,
+            channel: sql`m.channel_id`,
+          },
+        }),
+    ],
+    [
+      'thread',
+      () =>
+        branch(context, {
+          kind: 'thread',
+          id: sql`t.id`,
+          title: sql`t.title`,
+          source: sourceOf(context, sql`t.body`, sql`t.title`),
+          vector: sql`t.search_vector`,
+          weight: 0.8,
+          threadId: sql`t.id`,
+          from: sql`space_threads t`,
+          where: [sql`t.workspace_id = ${workspaceId}`],
+          columns: { author: sql`t.author_id`, created: sql`t.created_at` },
+        }),
+    ],
+    [
+      // Replies answer to Spaces with their threads; one taken down has an
+      // empty body, so it never matches, and is never listed by a filter.
+      'reply',
+      () =>
+        branch(context, {
+          kind: 'reply',
+          id: sql`r.id`,
+          title: sql`t2.title`,
+          source: sql`r.body`,
+          vector: sql`r.search_vector`,
+          weight: 0.6,
+          threadId: sql`r.thread_id`,
+          from: sql`space_replies r join space_threads t2 on t2.id = r.thread_id and t2.workspace_id = ${workspaceId}`,
+          where: [sql`r.workspace_id = ${workspaceId}`, sql`r.deleted_at is null`],
+          columns: { author: sql`r.author_id`, created: sql`r.created_at` },
+        }),
+    ],
+    [
+      // A meeting called off is not an answer to anything.
+      'meeting',
+      () =>
+        branch(context, {
+          kind: 'meeting',
+          id: sql`mt.id`,
+          title: sql`mt.title`,
+          source: sourceOf(context, sql`mt.agenda`, sql`mt.title`),
+          vector: sql`mt.search_vector`,
+          weight: 0.7,
+          from: sql`meetings mt`,
+          where: [sql`mt.workspace_id = ${workspaceId}`, sql`mt.canceled_at is null`],
+          columns: { author: sql`mt.organizer_id`, created: sql`mt.created_at` },
+        }),
+    ],
+  ];
+  return all
+    .filter(([kind]) => wanted(kind))
+    .map(([, build]) => build())
+    .filter((part): part is SQL => part !== null);
+}
+
+/**
+ * Turn user input into a tsquery, and search with it within the scope the
+ * typed filters give (`search-scope.ts`).
  *
  * `websearch_to_tsquery` is the right parser for a search box: it accepts
  * quoted phrases, `or`, and leading `-` for exclusion, and -- unlike
  * `to_tsquery` -- it never throws on punctuation a user happens to type.
  * The word still being typed is added as a prefix (`typedPrefix`); it is
  * letters and digits only, so `to_tsquery` cannot throw on it either.
+ *
+ * With filters and no words, everything in the scope is listed, newest
+ * first. Every condition is a parameter; the scope only ever narrows what
+ * the workspace and the viewer's own reach already allow.
  */
 export async function searchWorkspace(
   db: Executor,
@@ -115,19 +408,34 @@ export async function searchWorkspace(
    */
   viewerId: string,
   query: string,
-  { limit = 20, type }: { limit?: number; type?: SearchKind } = {},
+  { limit = 20, type, scope = {} }: { limit?: number; type?: SearchKind; scope?: SearchScope } = {},
 ): Promise<SearchHit[]> {
   // Postgres refuses a NUL in text; nobody means one.
   const typed = query.replaceAll('\u0000', '');
   const trimmed = typed.trim();
-  if (trimmed.length === 0) return [];
+  const words = trimmed.length > 0;
+  if (!words && !scopeNarrows(scope)) return [];
   const { head, prefix } = typedPrefix(typed);
 
+  const parts = branches({ workspaceId, viewerId, words, scope, limit }, type);
+  if (parts.length === 0) return [];
+
+  const tsquery = words
+    ? sql`(case
+             when ${prefix}::text is null then websearch_to_tsquery('english', ${trimmed})
+             when ${head}::text = '' then to_tsquery('english', ${prefix}::text || ':*')
+             else websearch_to_tsquery('english', ${head}::text)
+                  && to_tsquery('english', ${prefix}::text || ':*')
+           end)`
+    : sql`null::tsquery`;
+  // The excerpt, the costly part, is made only for the rows on the page.
+  const snippet = words
+    ? sql`ts_headline('english', translate(h.source, q.marks, ''), q.query, q.options)`
+    : sql`left(regexp_replace(translate(h.source, q.marks, ''), '[[:space:]]+', ' ', 'g'), ${EXCERPT_CHARS})`;
+
   /*
-   * One UNION rather than three round trips, so ranking is comparable across
-   * kinds and the limit applies to the merged set. Each branch carries the
-   * text its excerpt is made from; `ts_headline` then runs only on the page
-   * of hits, from the same query.
+   * One UNION rather than a round trip per kind, so ranking is comparable
+   * across kinds and the limit applies to the merged set.
    */
   const rows = await db.execute<{
     kind: SearchHit['kind'];
@@ -140,121 +448,18 @@ export async function searchWorkspace(
     channel_id: string | null;
     thread_id: string | null;
   }>(sql`
-    with q as (select (case
-                         when ${prefix}::text is null then websearch_to_tsquery('english', ${trimmed})
-                         when ${head}::text = '' then to_tsquery('english', ${prefix}::text || ':*')
-                         else websearch_to_tsquery('english', ${head}::text)
-                              && to_tsquery('english', ${prefix}::text || ':*')
-                       end) as query,
+    with q as (select ${tsquery} as query,
                       ${HEADLINE_OPTIONS}::text as options,
-                      ${START + STOP}::text as marks,
-                      ${type ?? null}::text as only),
-
-    -- Ranked and cut to the page first; the excerpt, the costly part, is
-    -- made below for the rows that survive, not for every match.
+                      ${START + STOP}::text as marks),
     hits as (
-    select 'issue' as kind,
-           i.id::text as id,
-           i.title as title,
-           coalesce(i.description, i.title) as source,
-           ts_rank(i.search_vector, q.query) as rank,
-           i.id::text as issue_id,
-           i.project_id::text as project_id,
-           null::text as channel_id,
-           null::text as thread_id
-      from issues i, q
-     where i.workspace_id = ${workspaceId} and i.search_vector @@ q.query
-       and ${boardVisibleTo(viewerId, sql`i.project_id`)}
-       and (q.only is null or q.only = 'issue')
-
-    union all
-
-    select 'document', d.id::text, d.title,
-           coalesce(d.search_text, d.title),
-           ts_rank(d.search_vector, q.query),
-           null, d.project_id::text, null, null
-      from documents d, q
-     where d.workspace_id = ${workspaceId} and d.search_vector @@ q.query
-       and (d.draft = false or d.created_by = ${viewerId})
-       and ${boardVisibleTo(viewerId, sql`d.project_id`)}
-       and (q.only is null or q.only = 'document')
-
-    union all
-
-    select 'comment', c.id::text, i2.title,
-           c.body,
-           -- Comments rank below the things they are attached to: a match in
-           -- a thread is usually a weaker answer than a match in the issue.
-           ts_rank(c.search_vector, q.query) * 0.6,
-           c.issue_id::text, i2.project_id::text, null, null
-      from comments c
-      join issues i2 on i2.id = c.issue_id and i2.workspace_id = ${workspaceId}, q
-     where c.workspace_id = ${workspaceId} and c.search_vector @@ q.query
-       and ${boardVisibleTo(viewerId, sql`i2.project_id`)}
-       and (q.only is null or q.only = 'comment')
-
-    union all
-
-    -- Chat, threads, replies and meetings rank below issues and documents
-    -- for the same reason comments do: talk about a thing is a weaker
-    -- answer than the thing.
-    select 'message', m.id::text, '#' || ch.name,
-           m.body,
-           ts_rank(m.search_vector, q.query) * 0.5,
-           null, null, m.channel_id::text, null
-      from messages m
-      join channels ch on ch.id = m.channel_id and ch.workspace_id = ${workspaceId}, q
-     where m.workspace_id = ${workspaceId} and m.search_vector @@ q.query
-       and (q.only is null or q.only = 'message')
-
-    union all
-
-    -- The excerpt is the body where it matches, else the title, so the
-    -- words found are always the ones marked.
-    select 'thread', t.id::text, t.title,
-           case when to_tsvector('english', t.body) @@ q.query then t.body else t.title end,
-           ts_rank(t.search_vector, q.query) * 0.8,
-           null, null, null, t.id::text
-      from space_threads t, q
-     where t.workspace_id = ${workspaceId} and t.search_vector @@ q.query
-       and (q.only is null or q.only = 'thread')
-
-    union all
-
-    -- Replies answer to Spaces with their threads; one taken down has an
-    -- empty body, so it never matches.
-    select 'reply', r.id::text, t2.title,
-           r.body,
-           ts_rank(r.search_vector, q.query) * 0.6,
-           null, null, null, r.thread_id::text
-      from space_replies r
-      join space_threads t2 on t2.id = r.thread_id and t2.workspace_id = ${workspaceId}, q
-     where r.workspace_id = ${workspaceId} and r.deleted_at is null
-       and r.search_vector @@ q.query
-       and (q.only is null or q.only in ('thread', 'reply'))
-
-    union all
-
-    -- A meeting called off is not an answer to anything.
-    select 'meeting', mt.id::text, mt.title,
-           case when to_tsvector('english', coalesce(mt.agenda, '')) @@ q.query
-                then mt.agenda else mt.title end,
-           ts_rank(mt.search_vector, q.query) * 0.7,
-           null, null, null, null
-      from meetings mt, q
-     where mt.workspace_id = ${workspaceId} and mt.canceled_at is null
-       and mt.search_vector @@ q.query
-       and (q.only is null or q.only = 'meeting')
-
-     order by rank desc
-     limit ${limit}
+      select * from (${sql.join(parts, sql` union all `)}) found
+       order by rank desc, created_at desc
+       limit ${limit}
     )
-
-    select h.kind, h.id, h.title,
-           ts_headline('english', translate(h.source, q.marks, ''), q.query, q.options) as snippet,
+    select h.kind, h.id, h.title, ${snippet} as snippet,
            h.rank, h.issue_id, h.project_id, h.channel_id, h.thread_id
       from hits h, q
-     order by h.rank desc
+     order by h.rank desc, h.created_at desc
   `);
 
   return [...rows].map((row) => ({
