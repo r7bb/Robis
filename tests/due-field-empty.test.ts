@@ -11,14 +11,20 @@ const due = read('features/issues/due-field.tsx');
 const releases = read('features/releases/releases-view.tsx');
 const daysOff = read('features/work-days/days-off-field.tsx');
 const ask = read('features/asks/ask-from-message.tsx');
+const decisionParts = read('features/decisions/decision-parts.tsx');
 
 describe('a date field with no day yet', () => {
   test('hides the browser placeholder only while empty and not in use', () => {
-    expect(worded).toMatch(/value \? '' : 'text-transparent focus:text-faint'/);
+    expect(worded).toMatch(/!value\s*\? 'text-transparent focus:text-faint'/);
+  });
+
+  test('a day set is written in the app’s words when asked, and typed into as usual in use', () => {
+    expect(worded).toMatch(/shown\s*\? 'text-transparent focus:text-content'/);
+    expect(worded).toContain('const over = value ? (shown ?? null) : words;');
   });
 
   test('the words are for the eye only and never block the field', () => {
-    const words = worded.slice(worded.lastIndexOf('<span', worded.indexOf('{words}')));
+    const words = worded.slice(worded.lastIndexOf('<span', worded.indexOf('{over}')));
     const tag = words.slice(0, words.indexOf('>'));
     expect(tag).toContain('aria-hidden="true"');
     expect(tag).toContain('pointer-events-none');
@@ -58,6 +64,18 @@ describe('where it is used', () => {
 
   test('the words take the padding they are given, px-2 by default', () => {
     expect(worded).toContain("inset = 'px-2'");
-    expect(worded).toMatch(/\$\{inset\} text-sm text-faint/);
+    expect(worded).toMatch(/\$\{inset\} text-sm \$\{value \? 'text-content' : 'text-faint'\}/);
+  });
+
+  test('a decision’s revisit day says what it is for, and is written as its history is', () => {
+    expect(decisionParts).toContain('<WordedDate');
+    expect(decisionParts).toContain("words={t('decision.noRevisit')}");
+    expect(decisionParts).toContain('shown={value ? revisitWords(value) : undefined}');
+    for (const file of [
+      'features/decisions/decision-view.tsx',
+      'features/decisions/decision-form.tsx',
+    ]) {
+      expect(read(file)).not.toContain('type="date"');
+    }
   });
 });

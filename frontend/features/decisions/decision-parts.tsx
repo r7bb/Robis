@@ -2,7 +2,10 @@
 
 import type { DecisionSourceKind, DecisionState } from '@robis/shared';
 import Link from 'next/link';
+import { type ComponentPropsWithRef, useState } from 'react';
+import { WordedDate } from '../../components/ui/worded-date.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { formatDay } from '../../lib/time.ts';
 import { decisionHref, newDecisionHref, STATE_TONES, STATE_WORDS } from './decision-model.ts';
 import { useLinkedDecisions } from './use-decisions.ts';
 
@@ -13,6 +16,83 @@ export const PRIMARY_LINK =
 /** A quiet link for a header or a card's row of actions. */
 export const QUIET_LINK =
   'rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
+/** A day (`YYYY-MM-DD`) in the words the decision's history uses. */
+export function revisitWords(day: string): string {
+  return formatDay(`${day}T12:00:00`);
+}
+
+/**
+ * The revisit day as a date field written in the app's own words, as the
+ * history beside it is, not the browser's "01/20/2027"; the browser's
+ * calendar still opens from it. A day half typed is never sent.
+ */
+export function RevisitDayField({
+  value,
+  onDay,
+  className,
+  inset,
+  ...field
+}: Omit<ComponentPropsWithRef<'input'>, 'type' | 'value' | 'onChange'> & {
+  value: string;
+  onDay: (day: string) => void;
+  inset?: string;
+}) {
+  const { t } = useT();
+  return (
+    <WordedDate
+      {...field}
+      value={value}
+      words={t('decision.noRevisit')}
+      shown={value ? revisitWords(value) : undefined}
+      inset={inset}
+      className={className}
+      onChange={(event) => {
+        if (!event.target.value && event.target.validity.badInput) return;
+        onDay(event.target.value);
+      }}
+    />
+  );
+}
+
+/**
+ * The revisit day on a decision's page: for whoever may change it, a field
+ * saved when it is left with a new day; for anyone else, the day in words.
+ */
+export function RevisitDayEdit({
+  saved,
+  mayEdit,
+  onSave,
+  className,
+}: {
+  saved: string | null;
+  mayEdit: boolean;
+  onSave: (day: string | null) => void;
+  className: string;
+}) {
+  const { t } = useT();
+  const [day, setDay] = useState(saved ?? '');
+  if (!mayEdit) {
+    return (
+      <span className="text-sm text-content">
+        {saved ? revisitWords(saved) : t('decision.noRevisit')}
+      </span>
+    );
+  }
+  return (
+    <RevisitDayField
+      aria-label={t('decision.revisitLabel')}
+      value={day}
+      onDay={setDay}
+      inset="px-1"
+      onBlur={() => {
+        const next = day || null;
+        if (next !== saved) onSave(next);
+      }}
+      className={className}
+    />
+  );
+}
 
 /** A decision's state as a small badge. */
 export function StateBadge({ state }: { state: DecisionState }) {

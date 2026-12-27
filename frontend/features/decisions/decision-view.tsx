@@ -9,7 +9,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { describeEvent } from '../../lib/audit-events.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../lib/page-title.ts';
-import { formatDay, formatExact } from '../../lib/time.ts';
+import { formatExact } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import {
   CONFIDENCE_WORDS,
@@ -19,7 +19,7 @@ import {
   sourceHref,
   verifyWords,
 } from './decision-model.ts';
-import { PRIMARY_LINK, QUIET_LINK, StateBadge } from './decision-parts.tsx';
+import { PRIMARY_LINK, QUIET_LINK, RevisitDayEdit, StateBadge } from './decision-parts.tsx';
 import { type DecisionDetail, decisionsKey, useDecision } from './use-decisions.ts';
 
 const BACK =
@@ -327,24 +327,14 @@ function Facts({
       <div>
         <dt className="text-xs text-faint">{t('decision.revisitLabel')}</dt>
         <dd className="mt-0.5">
-          {mayRevisit ? (
-            <input
-              type="date"
-              aria-label={t('decision.revisitLabel')}
-              defaultValue={decision.revisitOn ?? ''}
-              onBlur={(event) => {
-                const next = event.target.value || null;
-                if (next !== decision.revisitOn) patch.mutate({ revisitOn: next });
-              }}
-              className={SELECT}
-            />
-          ) : (
-            <span className="text-sm text-content">
-              {decision.revisitOn
-                ? formatDay(`${decision.revisitOn}T12:00:00`)
-                : t('decision.noRevisit')}
-            </span>
-          )}
+          <RevisitDayEdit
+            // A day saved elsewhere starts the field afresh.
+            key={decision.revisitOn ?? ''}
+            saved={decision.revisitOn}
+            mayEdit={mayRevisit}
+            onSave={(revisitOn) => patch.mutate({ revisitOn })}
+            className={SELECT}
+          />
         </dd>
       </div>
       <div>

@@ -29,6 +29,7 @@ import {
   optionsToSend,
   SOURCE_WORDS,
 } from './decision-model.ts';
+import { RevisitDayField } from './decision-parts.tsx';
 import { decisionsKey } from './use-decisions.ts';
 
 const FIELD =
@@ -299,11 +300,11 @@ export function DecisionForm({
           <label htmlFor={`${id}-revisit`} className={LABEL}>
             {t('decision.revisitLabel')}
           </label>
-          <input
+          <RevisitDayField
             id={`${id}-revisit`}
-            type="date"
             value={revisitOn}
-            onChange={(event) => setRevisitOn(event.target.value)}
+            onDay={setRevisitOn}
+            inset="px-2.5"
             className={FIELD}
           />
         </div>
