@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { pushSubscriptions, users, workspaceMembers } from '@robis/database';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import {
   type Actor,
   addMember,
@@ -265,5 +265,52 @@ describe('putting it away', () => {
   test('an unknown mark is refused', async () => {
     const { member, workspace } = await joined();
     expect((await mark(member, workspace.id, 'everything')).statusCode).toBe(400);
+  });
+});
+
+describe('the edges', () => {
+  test('an agent in the workspace never sees it, and its marks are not kept', async () => {
+    const { owner, workspace } = await joined();
+    const created = await request(`/workspaces/${workspace.id}/agents`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Triage bot', role: 'MEMBER' },
+    });
+    expect(created.statusCode).toBe(201);
+    const { agent, token } = created.json() as { agent: { id: string }; token: { secret: string } };
+    const headers = { authorization: `Bearer ${token.secret}` };
+    const seen = await request(path(workspace.id), { headers });
+    expect(seen.statusCode).toBe(200);
+    expect(seen.json()).toEqual({ shown: false, steps: [] });
+    const marked = await request(`${path(workspace.id)}/marks`, {
+      method: 'POST',
+      headers,
+      payload: { mark: 'board' },
+    });
+    expect(marked.statusCode).toBe(200);
+    expect(marked.json()).toEqual({ shown: false, steps: [] });
+    const { ownerDb } = await getHarness();
+    const [seat] = await ownerDb
+      .select({ firstWeek: workspaceMembers.firstWeek })
+      .from(workspaceMembers)
+      .where(
+        and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, agent.id)),
+      );
+    expect(seat?.firstWeek ?? null).toBeNull();
+  });
+
+  test('a mark already kept is not written again', async () => {
+    const { member, workspace } = await joined();
+    expect((await mark(member, workspace.id, 'board')).statusCode).toBe(200);
+    const { ownerDb } = await getHarness();
+    const version = async () =>
+      (
+        await ownerDb.execute(
+          sql`select xmin::text as version from workspace_members where workspace_id = ${workspace.id} and user_id = ${member.id}`,
+        )
+      )[0];
+    const before = await version();
+    expect((await mark(member, workspace.id, 'board')).statusCode).toBe(200);
+    expect(await version()).toEqual(before);
   });
 });

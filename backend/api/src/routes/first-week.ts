@@ -16,6 +16,8 @@ import { rateLimit } from '../plugins/rate-limit.ts';
 const READS_PER_MINUTE = 120;
 /** Marks a minute: a board opened, a step skipped, the list put away; a person, not a script. */
 const MARKS_PER_MINUTE = 30;
+/** An agent has no first week: it is never shown one and keeps no marks. */
+const NOT_FOR_AGENTS = { shown: false, steps: [] };
 
 /**
  * Your first week in a workspace you joined (`first-week/steps.ts`). Each
@@ -35,28 +37,37 @@ export async function firstWeekRoutes(app: FastifyInstance, opts: { db: Database
   serve(
     app,
     contracts['firstWeek.get'],
-    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), reading] },
+    { preHandler: [requireAuth, reading, requireMembership(db, 'workspace:read')] },
     async (request) => {
       const { workspaceId, role } = currentMembership(request);
-      return firstWeekOf(db, { workspaceId, userId: currentUser(request).id }, role);
+      const user = currentUser(request);
+      if (user.kind === 'agent') return NOT_FOR_AGENTS;
+      return firstWeekOf(db, { workspaceId, userId: user.id }, role);
     },
   );
 
   serve(
     app,
     contracts['firstWeek.mark'],
-    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), marking] },
+    { preHandler: [requireAuth, marking, requireMembership(db, 'workspace:read')] },
     async (request, { body }) => {
       const { workspaceId, role } = currentMembership(request);
-      const userId = currentUser(request).id;
-      // Merged in the database, so two tabs marking at once both keep theirs.
+      const user = currentUser(request);
+      if (user.kind === 'agent') return NOT_FOR_AGENTS;
+      const userId = user.id;
+      // Merged in the database, so two tabs marking at once both keep theirs;
+      // a mark already kept is left alone rather than written again.
       await db
         .update(workspaceMembers)
         .set({
           firstWeek: sql`coalesce(${workspaceMembers.firstWeek}, '{}'::jsonb) || jsonb_build_object(${body.mark}::text, true)`,
         })
         .where(
-          and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)),
+          and(
+            eq(workspaceMembers.workspaceId, workspaceId),
+            eq(workspaceMembers.userId, userId),
+            sql`not (coalesce(${workspaceMembers.firstWeek}, '{}'::jsonb) ? ${body.mark}::text)`,
+          ),
         );
       return firstWeekOf(db, { workspaceId, userId }, role);
     },
