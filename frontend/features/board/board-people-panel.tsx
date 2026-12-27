@@ -322,14 +322,17 @@ function PrivacySwitch({
           checked={asking ? !isPrivate : isPrivate}
           disabled={change.isPending}
           onChange={() => setAsking(!asking)}
-          aria-describedby={explainId}
+          aria-describedby={isPrivate ? undefined : explainId}
           className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
         />
         {t('boardPeople.privateSwitch')}
       </label>
-      <p id={explainId} className="text-xs text-faint">
-        {t('boardPeople.privateExplain')}
-      </p>
+      {/* Once private, the panel's first line already says this. */}
+      {isPrivate ? null : (
+        <p id={explainId} className="text-xs text-faint">
+          {t('boardPeople.privateExplain')}
+        </p>
+      )}
       {asking ? (
         <div className="mt-3 space-y-2">
           {isPrivate ? (
