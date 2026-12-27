@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Search filters, and light formatting in messages and comments.** Search
+  understands from:@name, in:#room, on:BOARD, is:open, assignee:me and
+  dates, each shown as a chip you can remove. Messages, direct messages and
+  comments show bold, italic, code, quotes and lists. The front page leads
+  with Try it first, with Sign in beside it.
 - **Documents read as they will look while you write them, and joiners get a
   first-week list.** Documents now show headings, lists, ticking checklists
   and issue chips as you type, with a toolbar and a / menu, while the words
@@ -175,12 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   priority. Each piece shows as a chip under the line, and its × puts it
   back into the title. The team charter names itself once, and calendar
   lines scroll under the glass top bar.
-- **The sidebar shows the everyday pages up front, and the top bar is
-  frosted glass.** Feed, Chat, Direct messages, Meetings and Spaces now sit
-  at the top of the sidebar, always open, with their counts, so nothing
-  everyday hides behind a folded heading. Plan and Know still fold below
-  your boards and docs. The top bar is see-through glass that the page
-  scrolls under, blurred.
 
 <!-- latest:end -->
 

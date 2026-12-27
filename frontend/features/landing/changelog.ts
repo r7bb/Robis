@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title: 'Search filters, and light formatting in messages and comments',
+    brief:
+      'Search understands from:@name, in:#room, on:BOARD, is:open, assignee:me and dates, each shown as a chip you can remove. Messages, direct messages and comments show bold, italic, code, quotes and lists. The front page leads with Try it first, with Sign in beside it.',
+    summary:
+      'Type filters into search alongside your words: from:@ana or from:me for who wrote it, assignee:me, in:#design for a chat room, on:WEB for a board, is:open or is:done, and before:, after: or during:week for when. Each filter shows as a chip with a × under the box, a Filters list explains them, and names, rooms and boards are suggested as you type. A filter only ever narrows: a private board or a room you cannot see behaves exactly like one that does not exist. In chat, direct messages and comments, **bold**, *italic*, `code`, fenced code blocks, quotes, lists and [named links](https://example.com) are drawn, and Mod+B and Mod+I wrap the selection in the message box. Notifications, previews and search snippets show the words without the marks. A named link whose words show one site but go to another names the real site beside them, and an @name only notifies someone where it is shown as a name, never from inside code or a link. On the website, the front page leads with Try it first and offers Sign in beside it, Pause motion moved from the header to a line in the footer, and the old icon addresses and pages people guess at, such as /changelog, now lead somewhere instead of a 404.',
+    checked:
+      'Parser tests cover every filter, unknown ones staying words, years outside 1970 to 2100, and 100,000-character input read in linear time. Database tests check each filter narrows results, and that a private board, an unseen room or another workspace’s names reveal nothing. Formatting tests cover each mark, keys and names inside and beside marks, unsafe links, look-alike domains, 200,000-character hostile lines, and 2,000 generated messages compared between the drawn text and the plain text. Database tests check a name inside code, a link address or a label tells nobody, and that search excerpts carry no marks. Security reviews of both found nothing critical or high; their medium findings were fixed with tests that failed first. Not yet seen in a browser; checked live after the deploy.',
+  },
+  {
+    date: '2026-12-27',
+    area: 'Product',
     title:
       'Documents read as they will look while you write them, and joiners get a first-week list',
     brief:

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Search filters, and light formatting in messages and comments**
+  (2026-12-27). Search understands from:@name, in:#room, on:BOARD, is:open,
+  assignee:me and dates, each shown as a chip you can remove. Messages,
+  direct messages and comments show bold, italic, code, quotes and lists.
+  The front page leads with Try it first, with Sign in beside it.
 - **Documents read as they will look while you write them, and joiners get a
   first-week list** (2026-12-27). Documents now show headings, lists,
   ticking checklists and issue chips as you type, with a toolbar and a /

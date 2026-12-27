@@ -2,6 +2,13 @@
   {
     "date": "2026-12-27",
     "area": "Product",
+    "title": "Search filters, and light formatting in messages and comments",
+    "brief": "Search understands from:@name, in:#room, on:BOARD, is:open, assignee:me and dates, each shown as a chip you can remove. Messages, direct messages and comments show bold, italic, code, quotes and lists. The front page leads with Try it first, with Sign in beside it.",
+    "slug": "search-filters-and-light-formatting-in-messages-and-comments"
+  },
+  {
+    "date": "2026-12-27",
+    "area": "Product",
     "title": "Documents read as they will look while you write them, and joiners get a first-week list",
     "brief": "Documents now show headings, lists, ticking checklists and issue chips as you type, with a toolbar and a / menu, while the words stay plain Markdown underneath. Someone who joins a workspace gets a short list of first steps that ticks itself as they do them.",
     "slug": "documents-read-as-they-will-look-while-you-write-them-and-joiners-get-a-first-week-list"
@@ -12,12 +19,5 @@
     "title": "Quick capture reads the whole line: a date, @person, +board, #label and !priority",
     "brief": "Type “Fix login fri @ana +Web #bug !high” into quick capture and the issue is filed on Web, due Friday, for Ana, labelled bug, at high priority. Each piece shows as a chip under the line, and its × puts it back into the title. The team charter names itself once, and calendar lines scroll under the glass top bar.",
     "slug": "quick-capture-reads-the-whole-line-a-date-person-board-label-and-priority"
-  },
-  {
-    "date": "2026-12-27",
-    "area": "Product",
-    "title": "The sidebar shows the everyday pages up front, and the top bar is frosted glass",
-    "brief": "Feed, Chat, Direct messages, Meetings and Spaces now sit at the top of the sidebar, always open, with their counts, so nothing everyday hides behind a folded heading. Plan and Know still fold below your boards and docs. The top bar is see-through glass that the page scrolls under, blurred.",
-    "slug": "the-sidebar-shows-the-everyday-pages-up-front-and-the-top-bar-is-frosted-glass"
   }
 ]
