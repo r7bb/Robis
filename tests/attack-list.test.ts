@@ -323,19 +323,26 @@ describe('11. a script in your username', () => {
     } as unknown as SignUpFields);
     expect(ok.statusCode).toBeLessThan(300);
     // Nothing renders raw HTML: React escapes it, and every email is plain text.
-    // The one exception is the home page's schema.org data, a script of our
-    // own JSON with every < escaped (lib/seo.ts), which React cannot write
-    // any other way; it holds nothing a person typed.
+    // The exceptions are the schema.org data on the home page and on How it
+    // works, each a script of our own JSON with every < escaped (lib/seo.ts),
+    // which React cannot write any other way; neither holds anything a person
+    // typed.
     const html = filesUnder(
       join(ROOT, 'frontend'),
       (p) => /\.(tsx|ts)$/.test(p) && !p.includes('/public/'),
     )
       .filter((file) => readFileSync(file, 'utf8').includes('dangerouslySetInnerHTML'))
       .map((file) => relative(ROOT, file));
-    expect(html).toEqual(['frontend/app/page.tsx']);
+    expect(html).toEqual(['frontend/app/how-it-works/layout.tsx', 'frontend/app/page.tsx']);
     const home = readFileSync(join(ROOT, 'frontend/app/page.tsx'), 'utf8');
     expect(home.match(/dangerouslySetInnerHTML/g)).toHaveLength(1);
     expect(home).toContain('dangerouslySetInnerHTML={{ __html: structuredData(');
+    const guide = readFileSync(join(ROOT, 'frontend/app/how-it-works/layout.tsx'), 'utf8');
+    expect(guide.match(/dangerouslySetInnerHTML/g)).toHaveLength(1);
+    expect(guide).toContain('dangerouslySetInnerHTML={{ __html: howItWorksStructuredData(');
+    // Both are written through the one helper that escapes <.
+    const seo = readFileSync(join(ROOT, 'frontend/lib/seo.ts'), 'utf8');
+    expect(seo.match(/return JSON\.stringify/g)).toHaveLength(1);
     expect(readFileSync(join(ROOT, 'frontend/lib/seo.ts'), 'utf8')).toContain(
       ".replace(/</g, '\\\\u003c')",
     );

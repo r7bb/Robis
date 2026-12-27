@@ -488,7 +488,7 @@ describe('the file and its check', () => {
       { actor: ada },
     );
     expect(reply.statusCode).toBe(400);
-    expect(reply.json().code).toBe('bad_range');
+    expect(reply.json().error).toBe('bad_range');
   });
 
   test('a range too long, past the chain’s head or past safe numbers is refused', async () => {
@@ -503,12 +503,12 @@ describe('the file and its check', () => {
 
     const tooLong = await ask(ada, '1', '50002');
     expect(tooLong.statusCode).toBe(400);
-    expect(tooLong.json().code).toBe('range_too_large');
+    expect(tooLong.json().error).toBe('range_too_large');
 
     // The trail here is a handful of events: a range ending far past them is refused.
     const pastHead = await ask(ben, '1', '5000');
     expect(pastHead.statusCode).toBe(400);
-    expect(pastHead.json().code).toBe('bad_range');
+    expect(pastHead.json().error).toBe('bad_range');
 
     const unsafe = await ask(owner, '1', '9007199254740993');
     expect(unsafe.statusCode).toBe(400);
