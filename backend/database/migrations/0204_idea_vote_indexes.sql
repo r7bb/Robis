@@ -1,0 +1,2 @@
+CREATE INDEX "idea_votes_idea_time_idx" ON "idea_votes" USING btree ("idea_id","created_at");--> statement-breakpoint
+CREATE INDEX "ideas_project_newest_idx" ON "ideas" USING btree ("project_id","created_at","id");

@@ -1429,6 +1429,13 @@
       "when": 1798338569430,
       "tag": "0203_email_in",
       "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1798339891922,
+      "tag": "0204_idea_vote_indexes",
+      "breakpoints": true
     }
   ]
 }
