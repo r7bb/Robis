@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckIcon, ChecksIcon } from '@phosphor-icons/react';
-import type { Avatar as AvatarRef, UserStatus } from '@robis/shared';
+import { type Avatar as AvatarRef, hasMessageBlocks, type UserStatus } from '@robis/shared';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
@@ -9,7 +9,6 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { personHref } from '../../lib/links.ts';
 import { memberNameClass } from '../../lib/member-colour.ts';
-import { hasMessageBlocks } from '../../lib/message-marks.ts';
 import { type PersonFacts, personTitle } from '../../lib/person-title.ts';
 import { formatExact, formatTime } from '../../lib/time.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';

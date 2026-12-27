@@ -1,4 +1,4 @@
-import { plainWords } from '@robis/shared';
+import { plainExcerpt } from '@robis/shared';
 import { type SQL, sql } from 'drizzle-orm';
 import { boardVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
@@ -446,6 +446,8 @@ export async function searchWorkspace(
     id: string;
     title: string;
     snippet: string;
+    /** A message's or a comment's whole words, to excerpt without their marks. */
+    source: string | null;
     rank: number;
     issue_id: string | null;
     project_id: string | null;
@@ -461,6 +463,8 @@ export async function searchWorkspace(
        limit ${limit}
     )
     select h.kind, h.id, h.title, ${snippet} as snippet,
+           case when h.kind in ('message', 'comment') then translate(h.source, q.marks, '') end
+             as source,
            h.rank, h.issue_id, h.project_id, h.channel_id, h.thread_id
       from hits h, q
      order by h.rank desc, h.created_at desc
@@ -470,7 +474,11 @@ export async function searchWorkspace(
     kind: row.kind,
     id: row.id,
     title: row.title,
-    parts: headlineParts(FORMATTED.has(row.kind) ? plainWords(row.snippet) : row.snippet),
+    // Formatted words lose their marks before the matches are marked again, never after.
+    parts:
+      FORMATTED.has(row.kind) && row.source !== null
+        ? plainExcerpt(row.source, headlineParts(row.snippet))
+        : headlineParts(row.snippet),
     rank: Number(row.rank),
     issueId: row.issue_id,
     projectId: row.project_id,

@@ -1,11 +1,10 @@
 'use client';
 
-import { splitDecisionKeys, splitMentions } from '@robis/shared';
+import { hasMessageBlocks, splitDecisionKeys, splitMentions } from '@robis/shared';
 import { Fragment, type ReactNode } from 'react';
 import { DecisionKeyLink } from '../features/decisions/decision-key-link.tsx';
 import type { CommentMention } from '../lib/api.ts';
 import { useT } from '../lib/i18n/locale-context.tsx';
-import { hasMessageBlocks } from '../lib/message-marks.ts';
 import { FormattedText } from './formatted-text.tsx';
 
 /**
@@ -27,6 +26,7 @@ export function Mentions({
   const { t } = useT();
   const byHandle = new Map(mentions.map((mention) => [mention.handle, mention]));
   const nowHandle = (name: string) => t('comment.nowHandle', { name });
+  // Decision keys first, then names in the words between, as the server reads them (`namingWords`).
   const withKeys = (words: string) =>
     splitDecisionKeys(words).map((piece, index) =>
       'decisionKey' in piece ? (
@@ -37,15 +37,11 @@ export function Mentions({
           decisionKey={piece.decisionKey}
         />
       ) : (
-        piece.text
+        // biome-ignore lint/suspicious/noArrayIndexKey: as above
+        <Fragment key={index}>{marked(piece.text, byHandle, nowHandle)}</Fragment>
       ),
     );
-  return (
-    <FormattedText
-      text={text}
-      renderWords={(words) => marked(words, byHandle, nowHandle, withKeys)}
-    />
-  );
+  return <FormattedText text={text} renderWords={withKeys} />;
 }
 
 /** The box a comment's words sit in: a `<p>`, or a `<div>` when they hold a block of their own. */
@@ -68,7 +64,6 @@ function marked(
   text: string,
   byHandle: ReadonlyMap<string, CommentMention>,
   nowHandle: (name: string) => string,
-  withKeys: (words: string) => ReactNode,
 ) {
   return (
     <>
@@ -76,7 +71,7 @@ function marked(
         const mention = segment.handle ? byHandle.get(segment.handle) : undefined;
         if (!mention) {
           // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered wholesale, so the index is the only identity available.
-          return <Fragment key={index}>{withKeys(segment.text)}</Fragment>;
+          return <Fragment key={index}>{segment.text}</Fragment>;
         }
         const renamed = mention.username !== mention.handle;
         return (

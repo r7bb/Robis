@@ -34,7 +34,9 @@ export async function notifyMessageMentions(
     alsoIn?: number;
   },
 ): Promise<void> {
-  const mentioned = await mentionedMembers(db, input.workspaceId, input.text, input.actorId);
+  const mentioned = await mentionedMembers(db, input.workspaceId, input.text, input.actorId, {
+    formatted: true,
+  });
   if (mentioned.length === 0) return;
   await notify(
     db,

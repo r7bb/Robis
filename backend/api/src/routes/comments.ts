@@ -17,7 +17,13 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { can, contracts, isUuid, parseMentions, resolveMentions } from '@robis/shared';
+import {
+  can,
+  contracts,
+  isUuid,
+  parseMessageMentions,
+  resolveMessageMentions,
+} from '@robis/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { FastifyInstance } from 'fastify';
@@ -48,7 +54,8 @@ export async function recordMentions(
   commentId: string,
   body: string,
 ): Promise<CommentMention[]> {
-  const handles = parseMentions(body);
+  // Only names that show: not in code, a fence, an address or a link's words.
+  const handles = parseMessageMentions(body);
   if (handles.length === 0) return [];
 
   // Only the members a handle could mean, not the whole member list.
@@ -58,7 +65,7 @@ export async function recordMentions(
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
     .where(and(eq(workspaceMembers.workspaceId, workspaceId), inArray(users.username, handles)));
 
-  const mentioned = resolveMentions(body, members);
+  const mentioned = resolveMessageMentions(body, members);
   if (mentioned.length === 0) return [];
 
   await tx

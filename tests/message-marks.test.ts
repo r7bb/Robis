@@ -1,14 +1,24 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { plainWords } from '@robis/shared';
+import {
+  findWebLinks,
+  hasMessageBlocks,
+  hiddenHost,
+  type Inline,
+  type MessageBlock,
+  messageMarks,
+  parseInline,
+  parseMessageMentions,
+  plainExcerpt,
+  plainText,
+  plainWords,
+  resolveMessageMentions,
+} from '@robis/shared';
+import { namesMe } from '@robis/web/features/chat/chat-place.ts';
 import { previewOf } from '@robis/web/features/chat/room-tabs.ts';
-import { type Inline, parseInline, plainText } from '@robis/web/features/documents/inline-marks.ts';
-import { hiddenHost } from '@robis/web/features/documents/safe-href.ts';
-import { hasMessageBlocks, type MessageBlock, messageMarks } from '@robis/web/lib/message-marks.ts';
 import { quotePreview } from '@robis/web/lib/quote-preview.ts';
 import { markForKey, wrapSelection } from '@robis/web/lib/text-box-marks.ts';
-import { findWebLinks } from '@robis/web/lib/web-links.ts';
 
 const PROJECTS = new Set(['RB', 'API']);
 
@@ -273,18 +283,199 @@ describe('plain words, where a message travels as text', () => {
     expect(plainWords(body)).toBe(body);
   });
 
-  test('reads lines as the app draws them', () => {
-    const lines = [
-      '**bold** *em* `code` [link](https://example.com)',
-      'nested **bold _and em_ inside**',
-      'snake_case and __double__',
-      'a [label **with bold**](https://example.com) here',
-      '**RB-1** and @ada',
-      '*not closed and **bold**',
+  test('reads a message as the app draws it, link words and the real site included', () => {
+    expect(plainWords('*a [b* c](http://x.io)')).toBe('a [b c](http://x.io)');
+    expect(plainWords('[https://bank.com](https://e.io/a)')).toBe('https://bank.com (e.io)');
+    expect(plainWords('[click](javascript:alert)')).toBe('[click](javascript:alert)');
+    expect(plainWords('- one\n- **two**')).toBe('one\ntwo');
+  });
+
+  test('agrees with the drawn words over many written lines', () => {
+    const bits = [
+      '*',
+      '**',
+      '_',
+      '`',
+      '[',
+      ']',
+      '(',
+      ')',
+      'a',
+      'b ',
+      ' ',
+      'https://x.io',
+      '@boss',
+      '\n',
+      '> ',
+      '- ',
+      '```',
+      'RB-1',
+      '](https://e.io/p)',
+      'bank.com',
     ];
-    for (const text of lines) {
-      expect(plainWords(text)).toBe(plainText(parseInline(text)));
+    let seed = 7;
+    const next = () => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed;
+    };
+    for (let run = 0; run < 2_000; run += 1) {
+      const length = 1 + (next() % 14);
+      const text = Array.from({ length }, () => bits[next() % bits.length]).join('');
+      const squeeze = (words: string) => words.replace(/\s+/g, '');
+      expect(squeeze(plainWords(text))).toBe(squeeze(drawnWords(text)));
     }
+  });
+});
+
+/**
+ * The words `formatted-text.tsx` draws, read piece by piece the way it
+ * draws them, without React: what the plain words must match.
+ */
+function drawnWords(text: string): string {
+  const label = (pieces: readonly Inline[]): string =>
+    pieces
+      .map((piece) =>
+        piece.kind === 'strong' || piece.kind === 'em'
+          ? label(piece.children)
+          : piece.kind === 'code'
+            ? piece.text
+            : plainText([piece]),
+      )
+      .join('');
+  const inline = (pieces: readonly Inline[]): string =>
+    pieces
+      .map((piece) => {
+        switch (piece.kind) {
+          case 'text':
+          case 'code':
+            return piece.text;
+          case 'strong':
+          case 'em':
+            return inline(piece.children);
+          case 'issue':
+            return piece.key;
+          case 'url':
+            return piece.url;
+          default: {
+            if (piece.href === null) return plainText(piece.children);
+            const site = hiddenHost(plainText(piece.children), piece.href);
+            return `${label(piece.children)}${site === null ? '' : ` (${site})`}`;
+          }
+        }
+      })
+      .join('');
+  return messageMarks(text)
+    .blocks.map((block) => {
+      if (block.kind === 'code') return block.text;
+      const rows = block.kind === 'list' ? block.items : block.lines;
+      return rows.map(inline).join('');
+    })
+    .join('');
+}
+
+describe('a link’s words that show another site', () => {
+  const EVIL = 'https://evil.example/';
+
+  test('name the real one wherever an address sits in them', () => {
+    for (const label of [
+      'Sign in at https://bank.com',
+      'bank.com login',
+      'bank.com.',
+      'bank.com:443',
+      'bank.com@x.io',
+      'b\u0430nk.com',
+      '(see www.bank.com)',
+      'HTTPS://BANK.COM/login',
+    ]) {
+      expect(hiddenHost(label, EVIL)).toBe('evil.example');
+    }
+  });
+
+  test('say nothing when the words show no address, or only the real one', () => {
+    for (const label of [
+      'the design notes',
+      'Read v1.2 notes',
+      'e.g. this one',
+      'Sign in at evil.example',
+      'EVIL.example.',
+      'www.evil.example:443/login',
+    ]) {
+      expect(hiddenHost(label, EVIL)).toBeNull();
+    }
+  });
+
+  test('a mail link names its real address when the words show another, or a site', () => {
+    expect(hiddenHost('boss@bank.com', 'mailto:evil@x.io')).toBe('evil@x.io');
+    expect(hiddenHost('https://bank.com', 'mailto:evil@x.io')).toBe('evil@x.io');
+    expect(hiddenHost('Write to EVIL@x.io', 'mailto:evil@x.io')).toBeNull();
+    expect(hiddenHost('Write to us', 'mailto:evil@x.io?subject=hi')).toBeNull();
+  });
+
+  test('a very long label is read in linear time', () => {
+    const started = performance.now();
+    hiddenHost('a.bc '.repeat(100_000), EVIL);
+    hiddenHost(`${'['.repeat(200_000)}bank.com`, EVIL);
+    expect(performance.now() - started).toBeLessThan(250);
+  });
+});
+
+describe('names that show, and only those, tell someone', () => {
+  test('a name in an address, a link’s words, code or a fence names nobody', () => {
+    for (const body of [
+      '[docs](https://x.io/@boss)',
+      '[ask @boss](https://x.io)',
+      'see https://x.io/@boss',
+      '`@boss`',
+      'before\n```\n@boss\n```\nafter',
+    ]) {
+      expect(parseMessageMentions(body)).toEqual([]);
+    }
+  });
+
+  test('a name in words, bold, a quote or a list names them', () => {
+    expect(parseMessageMentions('hi @boss')).toEqual(['boss']);
+    expect(parseMessageMentions('**@Boss** and _@ada_')).toEqual(['boss', 'ada']);
+    expect(parseMessageMentions('> @boss\n- @ada\n1. @cleo')).toEqual(['boss', 'ada', 'cleo']);
+    expect(parseMessageMentions('see DEC-12 with @boss')).toEqual(['boss']);
+  });
+
+  test('resolves only the names that show, and the chat row agrees', () => {
+    const members = [
+      { id: '1', username: 'boss' },
+      { id: '2', username: 'ada' },
+    ];
+    expect(resolveMessageMentions('`@boss` @ada', members)).toEqual([members[1]!]);
+    expect(namesMe('[x](https://x.io/@boss)', 'boss')).toBe(false);
+    expect(namesMe('hi @boss', 'boss')).toBe(true);
+  });
+});
+
+describe('search excerpts of formatted words', () => {
+  const headline = (...words: string[]) => words.map((text) => ({ text, match: true }));
+
+  test('marks come off before the matches are marked again', () => {
+    expect(
+      plainExcerpt('read **deploy** [notes](https://x.io/deploy) now', headline('deploy')),
+    ).toEqual([
+      { text: 'read ', match: false },
+      { text: 'deploy', match: true },
+      { text: ' notes now', match: false },
+    ]);
+  });
+
+  test('a match only in a link’s address marks nothing, and the rest stays in step', () => {
+    expect(
+      plainExcerpt('[notes](https://x.io/rollout) and *more* **ship**', headline('rollout')),
+    ).toEqual([{ text: 'notes and more ship', match: false }]);
+  });
+
+  test('a long one is cut round the first match, never inside a mark', () => {
+    const body = `${'**word** '.repeat(30)}the _zeppelin_ lands ${'*after* '.repeat(30)}`;
+    const parts = plainExcerpt(body, headline('zeppelin'));
+    const text = parts.map((part) => part.text).join('');
+    expect(text).not.toContain('*');
+    expect(text.split(' ')).toHaveLength(24);
+    expect(parts.filter((part) => part.match)).toEqual([{ text: 'zeppelin', match: true }]);
   });
 });
 
@@ -309,10 +500,10 @@ describe('previews in the app', () => {
       'backend/worker/src/notify.ts',
       'backend/worker/src/notify-document-comment.ts',
       'backend/worker/src/chat-post.ts',
-      'backend/database/src/search.ts',
     ]) {
       expect(read(path)).toContain('plainWords(');
     }
+    expect(read('backend/database/src/search.ts')).toContain('plainExcerpt(');
   });
 });
 

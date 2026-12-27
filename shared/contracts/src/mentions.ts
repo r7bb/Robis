@@ -90,6 +90,14 @@ export function resolveMentions<T extends { id: string; username: string }>(
   text: string,
   members: readonly T[],
 ): T[] {
+  return resolveHandles(parseMentions(text), members);
+}
+
+/** `handles` (from `parseMentions` or `parseMessageMentions`) resolved as `resolveMentions` does. */
+export function resolveHandles<T extends { id: string; username: string }>(
+  handles: readonly string[],
+  members: readonly T[],
+): T[] {
   const byHandle = new Map<string, T | null>();
 
   for (const member of members) {
@@ -102,7 +110,7 @@ export function resolveMentions<T extends { id: string; username: string }>(
 
   const resolved: T[] = [];
 
-  for (const handle of parseMentions(text)) {
+  for (const handle of handles) {
     const member = byHandle.get(handle);
     if (member) resolved.push(member);
   }

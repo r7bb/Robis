@@ -1,4 +1,4 @@
-import { parseMentions, resolveMentions } from '@robis/shared';
+import { parseMessageMentions, resolveMessageMentions } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { notifications, users, workspaceMembers } from './schema.ts';
@@ -27,7 +27,8 @@ export async function documentCommentMentions(
   workspaceId: string,
   bodies: readonly string[],
 ): Promise<DocumentCommentMention[][]> {
-  const handles = [...new Set(bodies.flatMap((body) => parseMentions(body)))];
+  // Only names that show: not in code, a fence, an address or a link's words.
+  const handles = [...new Set(bodies.flatMap((body) => parseMessageMentions(body)))];
   if (handles.length === 0) return bodies.map(() => []);
 
   // Only the members a handle could mean, not the whole member list.
@@ -38,7 +39,7 @@ export async function documentCommentMentions(
     .where(and(eq(workspaceMembers.workspaceId, workspaceId), inArray(users.username, handles)));
 
   return bodies.map((body) =>
-    resolveMentions(body, members).map((member) => ({
+    resolveMessageMentions(body, members).map((member) => ({
       handle: member.username.toLowerCase(),
       userId: member.id,
       username: member.username,

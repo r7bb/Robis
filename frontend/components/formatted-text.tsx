@@ -1,9 +1,14 @@
 'use client';
 
+import {
+  hiddenHost,
+  type Inline,
+  isExternal,
+  type MessageBlock,
+  messageMarks,
+  plainText,
+} from '@robis/shared';
 import { Fragment, type MouseEvent, type ReactNode, useMemo } from 'react';
-import { type Inline, plainText } from '../features/documents/inline-marks.ts';
-import { hiddenHost, isExternal } from '../features/documents/safe-href.ts';
-import { type MessageBlock, messageMarks } from '../lib/message-marks.ts';
 import { BareLink } from './linked-text.tsx';
 
 /**

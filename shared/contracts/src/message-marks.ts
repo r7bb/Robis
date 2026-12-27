@@ -1,5 +1,6 @@
-import { type Inline, parseInline } from '../features/documents/inline-marks.ts';
-import { findWebLinks } from './web-links.ts';
+import { splitDecisionKeys } from './decisions.ts';
+import { type Inline, parseInline } from './inline-marks.ts';
+import { findWebLinks } from './web-addresses.ts';
 
 /**
  * Light formatting in what people write to each other (chat, direct
@@ -181,4 +182,27 @@ function countAddresses(blocks: readonly MessageBlock[]): Map<number, number> {
     if (block.kind === 'list') block.items.forEach(visit);
   }
   return order;
+}
+
+/**
+ * The words of a message the app marks @names in, each run as it is
+ * handed over to be drawn: outside code and fences, outside addresses and
+ * a link's words, and apart from decision keys. The server tells only
+ * whoever these name, so nobody is told by a name the reader cannot see.
+ */
+export function namingWords(body: string): string[] {
+  return messageMarks(body).blocks.flatMap((block) => {
+    if (block.kind === 'code') return [];
+    const rows = block.kind === 'list' ? block.items : block.lines;
+    return rows.flatMap(wordsBetweenMarks);
+  });
+}
+
+/** The runs of plain words in a line, inside bold and italic too, split apart at decision keys. */
+function wordsBetweenMarks(pieces: readonly Inline[]): string[] {
+  return pieces.flatMap((piece) => {
+    if (piece.kind === 'strong' || piece.kind === 'em') return wordsBetweenMarks(piece.children);
+    if (piece.kind !== 'text') return [];
+    return splitDecisionKeys(piece.text).flatMap((part) => ('text' in part ? [part.text] : []));
+  });
 }

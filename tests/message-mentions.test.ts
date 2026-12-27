@@ -83,6 +83,21 @@ describe('mentions in chat', () => {
     expect(await mentionsOf(stranger)).toHaveLength(0);
   });
 
+  test('a name hidden in a link’s address, code or a fence tells nobody; one in the words does', async () => {
+    const { ada, ben, say, mentionsOf } = await setUp();
+    const name = `@${ben.username}`;
+    await say(ada, `[the docs](https://x.example/${name})`);
+    await say(ada, `run \`${name}\` first`);
+    await say(ada, `look:\n\`\`\`\n${name}\n\`\`\``);
+    await say(ada, `[ask ${name}](https://x.example)`);
+    expect(await mentionsOf(ben)).toHaveLength(0);
+
+    const shown = await say(ada, `**${name}** can you look?`);
+    const told = await mentionsOf(ben);
+    expect(told).toHaveLength(1);
+    expect(told[0]).toMatchObject({ entityId: shown.id });
+  });
+
   test('a guest can be named, and anyone who may post can name', async () => {
     const { ada, cleo, say, mentionsOf } = await setUp();
     await say(cleo, `Thanks @${ada.username}`);

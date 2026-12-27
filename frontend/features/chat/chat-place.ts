@@ -1,4 +1,4 @@
-import { type MessageReaction, parseMentions } from '@robis/shared';
+import { type MessageReaction, parseMessageMentions } from '@robis/shared';
 
 /** Where "New" goes in a room, and how each quick reaction looks. No React, so it is tested alone. */
 
@@ -134,7 +134,7 @@ export function seekNext(state: {
 /** Whether a message @names the reader (by `handle`, their username), as the server reads mentions. */
 export function namesMe(body: string, handle: string | null): boolean {
   if (!handle) return false;
-  return parseMentions(body).includes(handle.toLowerCase());
+  return parseMessageMentions(body).includes(handle.toLowerCase());
 }
 
 /** Scrolled up further than this from the newest message, the way back is offered. */

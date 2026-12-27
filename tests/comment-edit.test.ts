@@ -98,6 +98,47 @@ describe('editing your own comment', () => {
   });
 });
 
+describe('names in a comment', () => {
+  test('a name hidden in a link’s address, code or a fence is nobody; one in the words is', async () => {
+    const { owner, member, base, issue } = await setup();
+    const { db } = await getHarness();
+    const [ownerRow] = await db
+      .select({ username: users.username })
+      .from(users)
+      .where(eq(users.id, owner.id));
+    const name = `@${ownerRow!.username}`;
+    const post = async (body: string) =>
+      (
+        await request(`${base}/issues/${issue.id}/comments`, {
+          method: 'POST',
+          actor: member,
+          payload: { body },
+        })
+      ).json().comment as { id: string; mentions: unknown[] };
+
+    for (const body of [
+      `[notes](https://x.example/${name})`,
+      `the \`${name}\` handle`,
+      `\`\`\`\n${name}\n\`\`\``,
+    ]) {
+      const hidden = await post(body);
+      expect(hidden.mentions).toEqual([]);
+      await handlers['notify.mentions']!({ commentId: hidden.id }, { db });
+    }
+    const mentionsOfOwner = () =>
+      db
+        .select()
+        .from(notifications)
+        .where(and(eq(notifications.userId, owner.id), eq(notifications.kind, 'mention')));
+    expect(await mentionsOfOwner()).toHaveLength(0);
+
+    const shown = await post(`> ${name} please check`);
+    expect(shown.mentions).toHaveLength(1);
+    await handlers['notify.mentions']!({ commentId: shown.id }, { db });
+    expect(await mentionsOfOwner()).toHaveLength(1);
+  });
+});
+
 describe('what is refused', () => {
   test('someone else’s comment, even for the owner: only its author changes its words', async () => {
     const { owner, base, comment } = await setup();

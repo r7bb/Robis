@@ -131,7 +131,8 @@ blocked. Messages, direct messages and comments take light formatting:
 (Mod+B and Mod+I mark the selected words), and fenced code, `> ` quotes and
 `- ` or `1. ` lists as blocks; a link whose words show another site names
 the real one beside it, and previews, notifications and mail read without
-the marks. Spaces hold questions, ideas and tips as threads, with the answer
+the marks. An @name tells someone only where it shows as a name: one inside
+code, a fence or a link is words. Spaces hold questions, ideas and tips as threads, with the answer
 marked and the issues a thread raised linked to it.
 
 ### Search filters

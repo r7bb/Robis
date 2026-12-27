@@ -3,7 +3,7 @@ import {
   type AskState,
   closingAction,
   mayActOnAsk,
-  resolveMentions,
+  resolveMessageMentions,
 } from '@robis/shared';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
@@ -120,7 +120,7 @@ export function defaultAskee(
   members: readonly Member[],
   myId: string | null,
 ): string | null {
-  const named = resolveMentions(
+  const named = resolveMessageMentions(
     body,
     members.map((member) => ({ ...member, id: member.userId })),
   );

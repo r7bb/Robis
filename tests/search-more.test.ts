@@ -28,6 +28,8 @@ type Hit = {
   threadId: string | null;
 };
 
+type Part = { text: string; match: boolean };
+
 async function post<T>(actor: Actor, url: string, payload: unknown, key: string) {
   const response = await request(url, { method: 'POST', actor, payload });
   if (response.statusCode !== 201) throw new Error(`${url}: ${response.statusCode}`);
@@ -69,6 +71,35 @@ describe('search across chat, spaces and meetings', () => {
     expect(hitHref(workspaceId, hit!)).toBe(
       `/workspaces/${workspaceId}?channel=${room.id}#message-${message.id}`,
     );
+  });
+
+  test('a message’s excerpt reads without its marks, matches marked where they show', async () => {
+    const { owner, ws } = await setUp();
+    const room = await post(owner, `${ws}/channels`, { name: 'ops' }, 'channel');
+    await post(
+      owner,
+      `${ws}/channels/${room.id}/messages`,
+      { body: 'The **zeppelin** plan: [notes](https://x.example/zeppelin) and *more*' },
+      'message',
+    );
+    await post(
+      owner,
+      `${ws}/channels/${room.id}/messages`,
+      { body: 'Read [the brief](#quokka) and *then* **ship**' },
+      'message',
+    );
+
+    const [shown] = (await search(owner, ws, 'zeppelin')) as (Hit & { parts: Part[] })[];
+    expect(shown!.parts.map((part) => part.text).join('')).toBe(
+      'The zeppelin plan: notes and more',
+    );
+    expect(shown!.parts.filter((part) => part.match).map((part) => part.text)).toEqual([
+      'zeppelin',
+    ]);
+
+    // Found only in a link's address: nothing is marked, and the rest is not thrown out of step.
+    const [hidden] = (await search(owner, ws, 'quokka')) as (Hit & { parts: Part[] })[];
+    expect(hidden!.parts).toEqual([{ text: 'Read the brief and then ship', match: false }]);
   });
 
   test('finds a thread and a reply in it; Spaces narrows to both', async () => {
