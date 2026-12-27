@@ -10,6 +10,7 @@ import {
   projects,
   spaceReplies,
   spaceThreads,
+  type Tx,
   timeEntries,
   writingInPeriod,
 } from '@robis/database';
@@ -38,18 +39,23 @@ function dayStart(day: string): Date {
 
 /**
  * Documents: those they wrote in during the period, with the characters
- * put in and taken out, and only documents the reader may see.
+ * put in and taken out, and only documents the reader may see. Read in the
+ * caller's repeatable read transaction; `partial` when more documents
+ * waited to be replayed than one request does.
  */
-export async function documentsOf(db: Executor, asked: Asked): Promise<Item[]> {
-  const writing = await writingInPeriod(
-    db,
-    asked.workspaceId,
-    asked.subjectId,
-    asked.start,
-    asked.end,
-  );
-  if (writing.length === 0) return [];
-  const titles = await db
+export async function documentsOf(
+  tx: Tx,
+  asked: Asked,
+): Promise<{ items: Item[]; partial: boolean }> {
+  const { writing, partial } = await writingInPeriod(tx, {
+    workspaceId: asked.workspaceId,
+    userId: asked.subjectId,
+    viewerId: asked.viewerId,
+    from: asked.start,
+    to: asked.end,
+  });
+  if (writing.length === 0) return { items: [], partial };
+  const titles = await tx
     .select({ id: documents.id, title: documents.title })
     .from(documents)
     .where(
@@ -63,12 +69,13 @@ export async function documentsOf(db: Executor, asked: Asked): Promise<Item[]> {
       ),
     );
   const titleOf = new Map(titles.map((row) => [row.id, row.title]));
-  return writing.flatMap(({ documentId, inserted, removed, lastDay }) => {
+  const items = writing.flatMap(({ documentId, inserted, removed, lastDay }) => {
     const title = titleOf.get(documentId);
     if (title === undefined) return [];
     const item = itemOf(dayStart(lastDay), { type: 'document', id: documentId, title });
     return [{ ...item, written: { inserted, removed } }];
   });
+  return { items, partial };
 }
 
 /** Decisions: those they proposed or made, by the trail's decision actions. */

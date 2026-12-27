@@ -173,13 +173,17 @@ const accountCopy = z.object({
   ),
   /**
    * How much you wrote in each document, day by day (UTC): the characters
-   * you put in and took out, as kept for contribution records. Never the words.
+   * you put in and took out, as kept for contribution records. Never the
+   * words. The workspace's name and the document's title only where you are
+   * still a member; otherwise null, with the ids and the counts.
    */
   documentWriting: z
     .array(
       z.object({
-        workspace: z.string(),
-        document: z.string(),
+        workspaceId: uuid,
+        documentId: uuid,
+        workspace: z.string().nullable(),
+        document: z.string().nullable(),
         day: z.string(),
         inserted: z.number().int(),
         removed: z.number().int(),

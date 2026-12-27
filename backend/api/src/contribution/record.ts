@@ -1,4 +1,4 @@
-import { auditEvents, type ChainRange, type Executor } from '@robis/database';
+import { auditEvents, type ChainRange, type Executor, type Tx } from '@robis/database';
 import { CONTRIBUTION_CATEGORIES, type ContributionCategory, tenRule } from '@robis/shared';
 import { and, desc, eq, lte, sql } from 'drizzle-orm';
 import { filedOf, finishedOf, reviewsOf, unblockedOf } from './issue-sources.ts';
@@ -34,18 +34,23 @@ function totalOf(category: ContributionCategory, items: readonly Item[]): Total 
 }
 
 /** One category as the record gives it: newest first, then the ten rule. */
-function categoryOf(category: ContributionCategory, items: readonly Item[]) {
+function categoryOf(category: ContributionCategory, items: readonly Item[], partial: boolean) {
   const newestFirst = [...items].sort((a, b) => b.at.getTime() - a.at.getTime());
   const ruled = tenRule(newestFirst);
   return {
     category,
     ...ruled,
+    partial,
     total: ruled.count === null ? null : totalOf(category, newestFirst),
   };
 }
 
-/** Every category of one person's record, in the record's order. */
-export async function contributionCategories(db: Executor, asked: Asked) {
+/**
+ * Every category of one person's record, in the record's order. Read in
+ * one repeatable read transaction the caller opens, so every category comes
+ * from the same moment.
+ */
+export async function contributionCategories(db: Tx, asked: Asked) {
   const [finished, filed, reviews, documents, decisions, answers, meetings, meetingNotes, time] =
     await Promise.all([
       finishedOf(db, asked),
@@ -64,14 +69,16 @@ export async function contributionCategories(db: Executor, asked: Asked) {
     filed,
     reviews,
     unblocked,
-    documents,
+    documents: documents.items,
     decisions,
     answers,
     meetings,
     meetingNotes,
     time,
   };
-  return CONTRIBUTION_CATEGORIES.map((category) => categoryOf(category, lists[category]));
+  return CONTRIBUTION_CATEGORIES.map((category) =>
+    categoryOf(category, lists[category], category === 'documents' && documents.partial),
+  );
 }
 
 /** The newest event in the workspace's chain, or null for an empty trail. */

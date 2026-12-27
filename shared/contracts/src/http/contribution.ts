@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { CONTRIBUTION_CATEGORIES, CONTRIBUTION_MIN_COUNT } from '../contribution.ts';
+import {
+  CONTRIBUTION_CATEGORIES,
+  CONTRIBUTION_MIN_COUNT,
+  CONTRIBUTION_VERIFY_RANGE_MAX,
+} from '../contribution.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -51,13 +55,21 @@ const item = z.object({
   minutes: z.number().int().positive().nullable(),
 });
 
+const categoryName = z.enum(CONTRIBUTION_CATEGORIES);
+
 const category = z.object({
-  category: z.enum(CONTRIBUTION_CATEGORIES),
+  category: categoryName,
   /** Null below the ten rule: the events are listed instead of counted. */
   count: z.number().int().nonnegative().nullable(),
   /** The events, newest first: all of them below the ten, the newest hundred from it. */
   items: z.array(item),
   more: z.boolean(),
+  /**
+   * Documents: true when the person wrote in more documents not yet folded
+   * than one request replays, so some of the newest writing is left out.
+   * False for every other category.
+   */
+  partial: z.boolean(),
   /**
    * Documents and time, from the ten: the characters put in and taken out,
    * or the minutes logged, over every event. Null otherwise.
@@ -79,9 +91,12 @@ const record = z.object({
   categories: z.array(category),
 });
 
+/** An audit sequence number, kept to what a number holds exactly. */
+const seq = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+
 const range = z.object({
-  fromSeq: z.number().int().positive(),
-  toSeq: z.number().int().positive(),
+  fromSeq: seq,
+  toSeq: seq,
   toHash: z.string(),
 });
 
@@ -99,7 +114,7 @@ export const contributionContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/contribution/export',
     summary:
-      'The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify.',
+      'The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify, and a SHA-256 digest of the record to recompute. The check covers the categories in audit.covers (their events are audit events); the others come from tables that can change and are not covered. The digest is not a signature.',
     params: workspaceParams,
     query: recordQuery,
     response: z.object({
@@ -108,7 +123,24 @@ export const contributionContracts = {
       builtAt: timestamp,
       workspaceId: uuid,
       record,
+      /**
+       * SHA-256 of the record's canonical JSON (keys in order). A check
+       * recomputes it to see whether the record in a file was changed since
+       * it was downloaded. It is not a signature: whoever edits the file can
+       * write a new one.
+       */
+      digest: z.object({
+        algorithm: z.literal('sha256'),
+        value: z.string().regex(/^[0-9a-f]{64}$/),
+      }),
       audit: z.object({
+        /**
+         * The categories whose events are audit events in the range, so the
+         * check covers them; the rest are read from tables that can change
+         * and the check says nothing about them.
+         */
+        covers: z.array(categoryName),
+        notCovered: z.array(categoryName),
         /** The events recorded in the period; null when there were none. */
         range: range.nullable(),
         /** The newest event when the record was built; null for an empty trail. */
@@ -119,12 +151,11 @@ export const contributionContracts = {
   'contribution.verify': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/contribution/verify',
-    summary:
-      'Check a stretch of the audit trail a record names: every event present, unchanged and linked, ending where it did. Names the first event that is not.',
+    summary: `Check a stretch of the audit trail a record names: every event present, unchanged and linked, ending where it did. Names the first event that is not, by its sequence number and a reason (with its id and the detail for those who may read the audit trail). At most ${CONTRIBUTION_VERIFY_RANGE_MAX} events past the first, ending at or before the chain's head: 400 range_too_large or bad_range otherwise.`,
     params: workspaceParams,
     query: z.object({
-      fromSeq: z.coerce.number().int().positive(),
-      toSeq: z.coerce.number().int().positive(),
+      fromSeq: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+      toSeq: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER),
       toHash: z.string().regex(/^[0-9a-f]{64}$/),
     }),
     response: z.object({
@@ -133,6 +164,7 @@ export const contributionContracts = {
       broken: z
         .object({
           seq: z.number().int(),
+          /** Only for those who may read the audit trail; null for everyone else. */
           eventId: z.string().nullable(),
           reason: z.enum([
             'missing',
@@ -143,7 +175,8 @@ export const contributionContracts = {
             'unverifiable',
             'unsigned',
           ]),
-          detail: z.string(),
+          /** In words; only for those who may read the audit trail, null for everyone else. */
+          detail: z.string().nullable(),
         })
         .nullable(),
     }),

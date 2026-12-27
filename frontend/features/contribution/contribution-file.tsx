@@ -3,10 +3,10 @@
 import { contracts } from '@robis/shared';
 import { type ChangeEvent, useId, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
-import { call } from '../../lib/api.ts';
+import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { saveFile } from '../../lib/save-file.ts';
-import { exportFileName, rangeFromFile } from './contribution-model.ts';
+import { digestHolds, exportFileName, readRecordFile } from './contribution-model.ts';
 
 type Asked = { workspaceId: string; user: string | undefined; from: string; to: string };
 
@@ -53,14 +53,38 @@ type Outcome =
   | { state: 'checking' }
   | { state: 'ok'; count: number }
   | { state: 'broken'; seq: number }
+  | { state: 'altered' }
   | { state: 'empty' }
+  | { state: 'tooLarge' }
   | { state: 'notRecord' }
   | { state: 'failed' };
 
+/** What a check of a file found: its digest first, then the trail it names. */
+async function checkFile(workspaceId: string, text: string): Promise<Outcome> {
+  const file = readRecordFile(text);
+  if (file === null) return { state: 'notRecord' };
+  if (!(await digestHolds(file))) return { state: 'altered' };
+  if (file.range === null) return { state: 'empty' };
+  try {
+    const report = await call(contracts['contribution.verify'], {
+      params: { workspaceId },
+      query: file.range,
+    });
+    return report.ok
+      ? { state: 'ok', count: report.checked }
+      : { state: 'broken', seq: report.broken?.seq ?? file.range.fromSeq };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'range_too_large') return { state: 'tooLarge' };
+    return { state: 'failed' };
+  }
+}
+
 /**
- * Check a record downloaded earlier: the part of the audit trail it names
- * is asked about, and either every event in it is as it was, or the first
- * that is not is named.
+ * Check a record downloaded earlier: its digest is recomputed, to see the
+ * record in it is as it was downloaded, and the part of the audit trail it
+ * names is asked about, where either every event is as it was or the
+ * first that is not is named. Only the categories from the trail are
+ * covered by the second.
  */
 export function CheckRecord({ workspaceId }: { workspaceId: string }) {
   const { t, plural } = useT();
@@ -71,19 +95,8 @@ export function CheckRecord({ workspaceId }: { workspaceId: string }) {
     event.target.value = '';
     if (!picked) return;
     setOutcome({ state: 'checking' });
-    const range = rangeFromFile(await picked.text());
-    if (range === null) return setOutcome({ state: 'notRecord' });
-    if (range === 'empty') return setOutcome({ state: 'empty' });
     try {
-      const report = await call(contracts['contribution.verify'], {
-        params: { workspaceId },
-        query: range,
-      });
-      setOutcome(
-        report.ok
-          ? { state: 'ok', count: report.checked }
-          : { state: 'broken', seq: report.broken?.seq ?? range.fromSeq },
-      );
+      setOutcome(await checkFile(workspaceId, await picked.text()));
     } catch {
       setOutcome({ state: 'failed' });
     }
@@ -98,8 +111,12 @@ export function CheckRecord({ workspaceId }: { workspaceId: string }) {
         return plural('contribution.check.ok', outcome.count);
       case 'broken':
         return t('contribution.check.broken', { seq: outcome.seq });
+      case 'altered':
+        return t('contribution.check.altered');
       case 'empty':
         return t('contribution.check.empty');
+      case 'tooLarge':
+        return t('contribution.check.tooLarge');
       case 'notRecord':
         return t('contribution.check.notRecord');
       case 'failed':

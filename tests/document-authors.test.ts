@@ -7,6 +7,9 @@ import {
   documentUpdates,
   loadDocument,
   recordUpdate,
+  type Tx,
+  WRITING_REPLAY_MAX,
+  type WritingAsked,
   writingInPeriod,
 } from '@robis/database';
 import { asc, eq, sql } from 'drizzle-orm';
@@ -58,6 +61,21 @@ class Editor {
     for (const other of others) Y.applyUpdate(other.doc, update);
     await recordUpdate(db, documentId, update, undefined, this.actor?.id ?? null);
   }
+}
+
+/** A period's writing, read as the record reads it: in one repeatable read snapshot. */
+async function writing(asked: WritingAsked) {
+  const { db } = await getHarness();
+  return db.transaction((tx: Tx) => writingInPeriod(tx, asked), {
+    isolationLevel: 'repeatable read',
+    accessMode: 'read only',
+  });
+}
+
+/** Today, a day either side. */
+function aroundNow() {
+  const now = Date.now();
+  return { from: new Date(now - 86_400_000), to: new Date(now + 86_400_000) };
 }
 
 /** Each person's counts for a document, every day added up. */
@@ -138,27 +156,73 @@ describe('who wrote what', () => {
     await a.edit(document.id, (t) => t.insert(6, ' and not'), [b]);
     await b.edit(document.id, (t) => t.insert(0, 'Bob: '), [a]);
 
-    const now = Date.now();
-    const writing = await writingInPeriod(
-      db,
-      workspace.id,
-      alice.id,
-      new Date(now - 86_400_000),
-      new Date(now + 86_400_000),
-    );
+    const got = await writing({
+      workspaceId: workspace.id,
+      userId: alice.id,
+      viewerId: bob.id,
+      ...aroundNow(),
+    });
+    expect(got.partial).toBe(false);
     expect(
-      writing.map(({ documentId, inserted, removed }) => ({ documentId, inserted, removed })),
+      got.writing.map(({ documentId, inserted, removed }) => ({ documentId, inserted, removed })),
     ).toEqual([{ documentId: document.id, inserted: 14, removed: 0 }]);
     // Another workspace's reader asks for nothing of this one's.
     const elsewhere = await createWorkspace(alice, 'Elsewhere');
     expect(
-      await writingInPeriod(
-        db,
-        elsewhere.id,
-        alice.id,
-        new Date(now - 86_400_000),
-        new Date(now + 86_400_000),
-      ),
-    ).toEqual([]);
+      await writing({
+        workspaceId: elsewhere.id,
+        userId: alice.id,
+        viewerId: alice.id,
+        ...aroundNow(),
+      }),
+    ).toEqual({ writing: [], partial: false });
+  });
+
+  test('a draft someone else cannot open is neither counted nor replayed for them', async () => {
+    const { db, bob, alice, workspace } = await setUp();
+    const [draft] = await db
+      .insert(documents)
+      .values({ workspaceId: workspace.id, title: 'Bob’s draft', createdBy: bob.id, draft: true })
+      .returning();
+    const b = new Editor(bob);
+    await b.edit(draft!.id, (t) => t.insert(0, 'Folded part'), []);
+    await compactDocument(db, draft!.id);
+    await b.edit(draft!.id, (t) => t.insert(0, 'Log part '), []);
+
+    const asked = { workspaceId: workspace.id, userId: bob.id, ...aroundNow() };
+    expect(await writing({ ...asked, viewerId: alice.id })).toEqual({
+      writing: [],
+      partial: false,
+    });
+    const own = await writing({ ...asked, viewerId: bob.id });
+    expect(own.writing.map(({ inserted }) => inserted)).toEqual([20]);
+  });
+
+  test('past the most documents replayed at once, the newest are and the result says partial', async () => {
+    const { db, alice, workspace } = await setUp();
+    const made = await db
+      .insert(documents)
+      .values(
+        Array.from({ length: WRITING_REPLAY_MAX + 2 }, (_, i) => ({
+          workspaceId: workspace.id,
+          title: `Note ${i}`,
+          createdBy: alice.id,
+        })),
+      )
+      .returning({ id: documents.id });
+    for (const { id } of made) {
+      await new Editor(alice).edit(id, (t) => t.insert(0, 'abc'), []);
+    }
+    const got = await writing({
+      workspaceId: workspace.id,
+      userId: alice.id,
+      viewerId: alice.id,
+      ...aroundNow(),
+    });
+    expect(got.partial).toBe(true);
+    expect(got.writing).toHaveLength(WRITING_REPLAY_MAX);
+    // The two written first are the two left out.
+    const left = made.slice(0, 2).map(({ id }) => id);
+    expect(got.writing.some(({ documentId }) => left.includes(documentId))).toBe(false);
   });
 });

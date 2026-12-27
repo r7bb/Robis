@@ -1,14 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { CONTRIBUTION_CATEGORIES } from '@robis/shared';
+import { CONTRIBUTION_CATEGORIES, CONTRIBUTION_FROM_TRAIL, recordDigest } from '@robis/shared';
 import {
   CATEGORY_COUNT,
+  digestHolds,
   exportFileName,
   GROUPS,
   itemDay,
   kindLabel,
   periodDates,
-  rangeFromFile,
+  readRecordFile,
   refHref,
+  sourceLabel,
 } from '@robis/web/features/contribution/contribution-model.ts';
 import { translatePlural } from '@robis/web/lib/i18n/translate.ts';
 
@@ -66,22 +68,69 @@ describe('where an event opens', () => {
 });
 
 describe('a downloaded record', () => {
-  const file = (range: unknown) =>
-    JSON.stringify({ format: 'robis-contribution', version: 1, audit: { range, head: null } });
+  const record = {
+    user: { id: 'a0000000-0000-4000-8000-00000000000a', name: 'Ada' },
+    from: '2026-12-01',
+    to: '2026-12-26',
+    categories: [{ category: 'filed', count: null, items: [], more: false }],
+  };
+  const file = async (range: unknown, body: unknown = record) =>
+    JSON.stringify({
+      format: 'robis-contribution',
+      version: 1,
+      record: body,
+      digest: { algorithm: 'sha256', value: await recordDigest(record) },
+      audit: { range, head: null },
+    });
 
-  test('gives back the range it names', () => {
+  test('gives back the range it names, and its record matches its digest', async () => {
     const range = { fromSeq: 3, toSeq: 40, toHash: 'f'.repeat(64) };
-    expect(rangeFromFile(file(range))).toEqual(range);
+    const read = readRecordFile(await file(range));
+    expect(read?.range).toEqual(range);
+    expect(await digestHolds(read!)).toBe(true);
   });
 
-  test('says when its period had nothing in the trail', () => {
-    expect(rangeFromFile(file(null))).toBe('empty');
+  test('says when its period had nothing in the trail', async () => {
+    expect(readRecordFile(await file(null))?.range).toBeNull();
   });
 
-  test('anything else is not a record', () => {
-    expect(rangeFromFile('not json')).toBeNull();
-    expect(rangeFromFile(JSON.stringify({ format: 'something-else' }))).toBeNull();
-    expect(rangeFromFile(file({ fromSeq: 0, toSeq: 4, toHash: 'x' }))).toBeNull();
+  test('a record changed after it was downloaded no longer matches its digest', async () => {
+    const edited = { ...record, user: { ...record.user, name: 'Someone else' } };
+    const read = readRecordFile(await file(null, edited));
+    expect(read).not.toBeNull();
+    expect(await digestHolds(read!)).toBe(false);
+  });
+
+  test('keys in another order are the same record', async () => {
+    const reordered = {
+      categories: record.categories,
+      to: record.to,
+      from: record.from,
+      user: record.user,
+    };
+    expect(await digestHolds(readRecordFile(await file(null, reordered))!)).toBe(true);
+  });
+
+  test('anything else is not a record', async () => {
+    expect(readRecordFile('not json')).toBeNull();
+    expect(readRecordFile(JSON.stringify({ format: 'something-else' }))).toBeNull();
+    expect(readRecordFile(await file({ fromSeq: 0, toSeq: 4, toHash: 'x' }))).toBeNull();
+    // Without a digest it cannot be checked as a record.
+    const undigested = JSON.parse(await file(null)) as Record<string, unknown>;
+    delete undigested.digest;
+    expect(readRecordFile(JSON.stringify(undigested))).toBeNull();
+  });
+
+  test('every category says where it comes from, the trail or tables that can change', () => {
+    for (const category of CONTRIBUTION_CATEGORIES) {
+      expect(sourceLabel(category)).toBe(
+        CONTRIBUTION_FROM_TRAIL.includes(category)
+          ? 'contribution.source.trail'
+          : 'contribution.source.tables',
+      );
+    }
+    expect(sourceLabel('documents')).toBe('contribution.source.tables');
+    expect(sourceLabel('time')).toBe('contribution.source.tables');
   });
 
   test('is named for whose and which days', () => {

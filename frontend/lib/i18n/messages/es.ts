@@ -6607,7 +6607,7 @@ export const es: Record<MessageKey, string> = {
   'decision.openKey': 'Abrir {key}',
   'decision.keyFailed': 'No se pudo cargar esta decisión.',
   'contribution.lead':
-    'Lo que alguien hizo aquí en un periodo, contado a partir de lo que Robis ya guarda, con los hechos detrás de cada número. Números, nunca una puntuación: nada se suma, se pondera ni se clasifica.',
+    'Lo que alguien hizo aquí en un periodo, contado a partir de lo que Robis ya guarda, con los hechos detrás de cada número. Son números de actividad, no una prueba de calidad ni de esfuerzo: nada se suma, se pondera ni se clasifica.',
   'contribution.person': 'De quién es el registro',
   'contribution.you': '{name} (tú)',
   'contribution.period': 'Periodo',
@@ -6635,7 +6635,7 @@ export const es: Record<MessageKey, string> = {
     'Comentarios, cambios y aprobaciones en la incidencia de otra persona mientras estaba en revisión.',
   'contribution.hint.unblocked': 'Incidencias que terminó y que otra persona estaba esperando.',
   'contribution.hint.documents':
-    'Documentos en los que escribió, y cuánto. Las ediciones de antes de que Robis guardara quién escribía qué no se cuentan.',
+    'Documentos en los que escribió, y cuánto: caracteres añadidos y quitados, como mucho 20.000 en cada sentido por edición. Las ediciones de antes de que Robis guardara quién escribía qué no se cuentan.',
   'contribution.hint.decisions': 'Decisiones que propuso o tomó.',
   'contribution.hint.answers':
     'Respuestas marcadas como la solución en Espacios, y preguntas del chat que quedaron respondidas.',
@@ -6643,6 +6643,10 @@ export const es: Record<MessageKey, string> = {
     'Reuniones a las que dijo que sí. Robis sabe quién dijo que sí, no quién fue.',
   'contribution.hint.meetingNotes': 'Reuniones cuyas notas escribió.',
   'contribution.hint.time': 'Tiempo que registró en incidencias, tal como lo registró.',
+  'contribution.source.trail':
+    'Del registro de auditoría: la comprobación de un archivo cubre estos hechos.',
+  'contribution.source.tables':
+    'De datos que pueden cambiar después: la comprobación de un archivo no los cubre.',
   'contribution.count.finished.one': '{count} incidencia terminada',
   'contribution.count.finished.other': '{count} incidencias terminadas',
   'contribution.count.filed.one': '{count} incidencia creada',
@@ -6674,6 +6678,8 @@ export const es: Record<MessageKey, string> = {
   'contribution.hideEvents': 'Ocultar los hechos',
   'contribution.nothing': 'Nada en este periodo.',
   'contribution.newest': 'Se muestran los {count} más recientes.',
+  'contribution.partial':
+    'Aún falta parte de lo escrito hace poco: escribió en más documentos de los que se cuentan de una vez. Se suma cuando Robis integra esas ediciones en sus documentos.',
   'contribution.written': '{inserted} añadidos, {removed} quitados',
   'contribution.writtenTotal': '{inserted} caracteres escritos, {removed} quitados',
   'contribution.loggedTotal': '{time} registrados en total',
@@ -6687,16 +6693,21 @@ export const es: Record<MessageKey, string> = {
   'contribution.downloadFailed': 'No se pudo crear el archivo. Inténtalo de nuevo en un momento.',
   'contribution.check': 'Comprobar un registro descargado',
   'contribution.check.checking': 'Comprobando el registro de auditoría…',
-  'contribution.check.ok.one': 'El {count} hecho del que salió este registro no ha cambiado.',
+  'contribution.check.ok.one':
+    'El registro está como se descargó, y el {count} hecho de auditoría del que salió no ha cambiado.',
   'contribution.check.ok.other':
-    'Los {count} hechos de los que salió este registro no han cambiado.',
+    'El registro está como se descargó, y los {count} hechos de auditoría de los que salió no han cambiado.',
   'contribution.check.broken':
     'Este registro ya no coincide con el registro de auditoría: el hecho {seq} ha cambiado o falta desde entonces.',
+  'contribution.check.altered':
+    'El registro de este archivo cambió después de descargarse: ya no coincide con su huella.',
   'contribution.check.empty':
-    'No pasó nada en el periodo de ese registro, así que no hay nada que comprobar.',
+    'El registro está como se descargó. Nada de su periodo está en el registro de auditoría, así que no había nada más que comprobar.',
+  'contribution.check.tooLarge':
+    'Ese registro abarca más del registro de auditoría de lo que cubre una comprobación. Un administrador puede comprobar el registro completo desde la página de auditoría.',
   'contribution.check.notRecord': 'Ese archivo no es un registro de contribución.',
   'contribution.check.failed':
     'No se pudo hacer la comprobación. Inténtalo de nuevo en un momento.',
   'contribution.fileNote':
-    'El archivo indica la parte del registro de auditoría de la que salió. Cualquier persona del espacio de trabajo puede comprobarlo después: si algún hecho de esa parte cambió, la comprobación lo señala.',
+    'El archivo contiene el registro, una huella de él y la parte del registro de auditoría de la que salió. La comprobación dice si el registro sigue coincidiendo con su huella y si algún hecho de esa parte cambió desde entonces. Eso cubre las incidencias terminadas, creadas y revisadas, las decisiones y las notas de reuniones. Los documentos, el tiempo, las reuniones, las respuestas, quién esperaba una incidencia, los títulos y a quién está asignada una incidencia salen de datos que pueden cambiar, así que la comprobación no dice nada de ellos. Quien edite el archivo también puede escribir una huella nueva, así que detecta un cambio hecho por error, no uno hecho a propósito.',
 };

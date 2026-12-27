@@ -1096,7 +1096,7 @@ One person's contribution record for a period (whole UTC days): counts per categ
 
 ### `GET /workspaces/{workspaceId}/contribution/export`
 
-The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify.
+The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify, and a SHA-256 digest of the record to recompute. The check covers the categories in audit.covers (their events are audit events); the others come from tables that can change and are not covered. The digest is not a signature.
 
 - Query: `user`, `from`, `to`
 - Answers: 200
@@ -1104,7 +1104,7 @@ The same record as a file, naming the stretch of the audit trail it was built fr
 
 ### `GET /workspaces/{workspaceId}/contribution/verify`
 
-Check a stretch of the audit trail a record names: every event present, unchanged and linked, ending where it did. Names the first event that is not.
+Check a stretch of the audit trail a record names: every event present, unchanged and linked, ending where it did. Names the first event that is not, by its sequence number and a reason (with its id and the detail for those who may read the audit trail). At most 50000 events past the first, ending at or before the chain's head: 400 range_too_large or bad_range otherwise.
 
 - Query: `fromSeq` (required), `toSeq` (required), `toHash` (required)
 - Answers: 200

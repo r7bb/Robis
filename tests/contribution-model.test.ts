@@ -1,15 +1,22 @@
 import { describe, expect, test } from 'bun:test';
 import { statusAt } from '@robis/api/status-stretches';
-import { authorCounts } from '@robis/database';
+import { AUTHOR_UPDATE_COUNT_MAX, authorCounts, GATEWAY_GRANTS } from '@robis/database';
 import { batchesByAuthor } from '@robis/realtime/documents';
 import {
+  CONTRIBUTION_CATEGORIES,
+  CONTRIBUTION_FROM_TABLES,
+  CONTRIBUTION_FROM_TRAIL,
   CONTRIBUTION_ITEMS_MAX,
   CONTRIBUTION_MIN_COUNT,
+  CONTRIBUTION_VERIFY_RANGE_MAX,
   can,
+  canonicalJson,
   mayReadContribution,
   periodBounds,
   periodDays,
+  recordDigest,
   tenRule,
+  verifyRangeProblem,
 } from '@robis/shared';
 import * as Y from 'yjs';
 
@@ -138,6 +145,87 @@ describe('per author counts', () => {
     Y.applyUpdate(doc, update);
     const author = 'a0000000-0000-4000-8000-00000000000a';
     expect(authorCounts(doc, [{ update, authorId: author, createdAt: new Date() }])).toEqual([]);
+  });
+
+  test('one huge update counts for no more than the most one update may', () => {
+    const replica = new Y.Doc();
+    const author = 'a0000000-0000-4000-8000-00000000000a';
+    const createdAt = new Date('2026-12-20T10:00:00Z');
+    const huge = typed(replica, (t) => t.insert(0, 'x'.repeat(AUTHOR_UPDATE_COUNT_MAX * 3)));
+    const wiped = typed(replica, (t) => t.delete(0, AUTHOR_UPDATE_COUNT_MAX * 3));
+    const doc = new Y.Doc();
+    const counts = authorCounts(doc, [
+      { update: huge, authorId: author, createdAt },
+      { update: wiped, authorId: author, createdAt },
+    ]);
+    // The document still moves in full; only the count is capped.
+    expect(doc.getText('content').length).toBe(0);
+    expect(counts).toEqual([
+      {
+        userId: author,
+        day: '2026-12-20',
+        inserted: AUTHOR_UPDATE_COUNT_MAX,
+        removed: AUTHOR_UPDATE_COUNT_MAX,
+      },
+    ]);
+  });
+
+  test('the gateway may change the counts, never whose, which document or which day', () => {
+    expect(GATEWAY_GRANTS.document_author_counts).toEqual([
+      'select',
+      'insert',
+      'update (inserted, removed)',
+    ]);
+  });
+});
+
+describe('a range to check', () => {
+  test('runs forwards, from one, within safe numbers', () => {
+    expect(verifyRangeProblem({ fromSeq: 1, toSeq: 1 })).toBeNull();
+    expect(verifyRangeProblem({ fromSeq: 5, toSeq: 2 })).toBe('bad_range');
+    expect(verifyRangeProblem({ fromSeq: 0, toSeq: 2 })).toBe('bad_range');
+    expect(verifyRangeProblem({ fromSeq: 1, toSeq: Number.MAX_SAFE_INTEGER + 2 })).toBe(
+      'bad_range',
+    );
+    expect(verifyRangeProblem({ fromSeq: 1.5, toSeq: 3 })).toBe('bad_range');
+  });
+
+  test('covers at most the most one check walks', () => {
+    expect(
+      verifyRangeProblem({ fromSeq: 10, toSeq: 10 + CONTRIBUTION_VERIFY_RANGE_MAX }),
+    ).toBeNull();
+    expect(verifyRangeProblem({ fromSeq: 10, toSeq: 11 + CONTRIBUTION_VERIFY_RANGE_MAX })).toBe(
+      'range_too_large',
+    );
+  });
+});
+
+describe('what a file’s check covers', () => {
+  test('every category is either from the trail or from tables, never both', () => {
+    expect([...CONTRIBUTION_FROM_TRAIL, ...CONTRIBUTION_FROM_TABLES].sort()).toEqual(
+      [...CONTRIBUTION_CATEGORIES].sort(),
+    );
+    for (const table of ['documents', 'time', 'meetings', 'answers', 'unblocked'] as const) {
+      expect(CONTRIBUTION_FROM_TABLES).toContain(table);
+    }
+  });
+});
+
+describe('a record’s digest', () => {
+  test('is the same for the same record, whatever the order of its keys', async () => {
+    const one = { b: 1, a: [{ y: 'x', x: null }], when: new Date('2026-12-20T10:00:00Z') };
+    const two = { when: '2026-12-20T10:00:00.000Z', a: [{ x: null, y: 'x' }], b: 1 };
+    expect(canonicalJson(one)).toBe(canonicalJson(two));
+    expect(canonicalJson(one)).toBe(
+      '{"a":[{"x":null,"y":"x"}],"b":1,"when":"2026-12-20T10:00:00.000Z"}',
+    );
+    expect(await recordDigest(one)).toBe(await recordDigest(two));
+  });
+
+  test('is SHA-256 of the canonical JSON, and changes with any value', async () => {
+    const digest = await recordDigest({ a: 1 });
+    expect(digest).toBe(new Bun.CryptoHasher('sha256').update('{"a":1}').digest('hex'));
+    expect(await recordDigest({ a: 2 })).not.toBe(digest);
   });
 });
 

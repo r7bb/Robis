@@ -156,9 +156,10 @@ export default function PrivacyPage() {
         edits are folded together, how many characters each person put in and took out on each day.
         It never keeps a judgement of what anyone wrote. Edits from before then are not credited to
         anyone, and an agent run from the server is not counted, as it records its own work. These
-        counts are in the copy of your account you can download. If you delete your account they
-        stay in the workspace under &ldquo;Deleted user&rdquo;, as time logged does. Whether that is
-        the right line is for review.
+        counts are in the copy of your account you can download, with the workspace’s name and the
+        document’s title only where you are still a member. If you delete your account they stay in
+        the workspace under &ldquo;Deleted user&rdquo;, as time logged does. Whether that is the
+        right line is for review.
       </p>
       <p>
         Members of a workspace can see a contribution record for any other member there (guests have
@@ -169,7 +170,10 @@ export default function PrivacyPage() {
         a score, and it does not rank people. Robis records that someone said yes to a meeting, not
         that they went. Guests do not see records, their own included. A record can be downloaded as
         a file that names the part of the audit trail it was built from, so it can be checked later.
-        Who may see records, and whether people outside the team ever should, is for review.
+        That check covers only the parts that come from the audit trail; documents, time, meetings
+        and answers come from records that can change, and the check says nothing about them. The
+        counts are counts of activity, not evidence of quality or effort. Who may see records, and
+        whether people outside the team ever should, is for review.
       </p>
       <p>
         Photos you share (on issues, in chat, as stories, on your profile and on the feed) are

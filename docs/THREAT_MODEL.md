@@ -329,17 +329,25 @@ keeps of document edits.
 | A record turned into surveillance or a league table | Each category is a separate count with the events behind it; nothing adds, weighs or ranks them, and below ten events only the list is given. Meetings say who said yes, never who went; time is as the person logged it; no hours online, keystrokes or after hours figures exist to read | `backend/api/src/contribution/record.ts`, `shared/contracts/src/contribution.ts` |
 | A guest, an outsider or a stranger reading someone's record | `contribution:read_own` and `contribution:read_team` are members' and above; who may read whose is decided in `mayReadContribution` alone; a person not in the workspace, or a guest, is not found as a subject; every query keeps to the workspace | `backend/api/src/routes/contribution.ts`, `tests/contribution.test.ts` |
 | A record showing what the reader may not see | Documents are filtered by what the reader may open (someone's draft is theirs); an ask in chat is named by where it is, never its words or its room | `backend/api/src/contribution/other-sources.ts` |
-| A record edited after the fact to say something else | The file names the audit sequence range and chain head it was read from, in one repeatable read snapshot; verify walks that range with the trail's own link and hash checks and names the first event that changed or went missing | `backend/database/src/audit.ts`, `tests/contribution.test.ts` |
-| Edits credited to the wrong person | The gateway takes the author from the session it authenticated, never from the client; an agent's socket is credited to nobody; compaction counts in one transaction holding the document row, so two at once count each edit once | `backend/realtime/src/gateway.ts`, `backend/database/src/documents.ts`, `tests/document-authors.test.ts` |
-| Reading records in bulk | Rate limited per person: 30 records, 6 files and 2 checks a minute | `backend/api/src/routes/contribution.ts` |
+| A record edited after the fact to say something else | The file names the audit sequence range and chain head it was read from, in one repeatable read snapshot; verify walks that range with the trail's own link and hash checks and names the first event that changed or went missing. The file carries a SHA-256 digest of the record, which the check recomputes in the browser. Only finished, filed, reviews, decisions and meeting notes are audit events, and the file lists them under `audit.covers`; documents, time, meetings, answers, who was waiting (unblocked), titles and assignees come from tables that can change and are listed under `audit.notCovered`. The digest is not a signature: whoever edits a file can write a new one, so it catches a change made by mistake, not on purpose. The check proves nothing beyond that | `backend/database/src/audit.ts`, `backend/api/src/routes/contribution.ts`, `tests/contribution.test.ts` |
+| A check used to make the database walk the whole trail | A range covers at most 50,000 events past its first and must end at or before the chain head (400 `range_too_large` or `bad_range`); numbers past the safe integer range are refused; the walk runs in one read only repeatable read transaction with a 5 second statement timeout (503 `check_timed_out`) | `shared/contracts/src/contribution.ts`, `backend/api/src/routes/contribution.ts` |
+| A check telling a member more of the trail than they may read | For anyone without `audit:read`, a break carries only its sequence number and reason, never the event's id or the detail (which can name a signing key). The file and the check do carry sequence numbers and the chain head's hash, for everyone who may read the record: they are needed to check it, and say how many events the workspace has recorded, not what they were | `backend/api/src/routes/contribution.ts` |
+| Edits credited to the wrong person | The gateway takes the author from the session it authenticated, never from the client; an agent's socket is credited to nobody; compaction counts in one transaction holding the document row, so two at once count each edit once. The gateway may update only `inserted` and `removed` of `document_author_counts`, never whose counts they are, the document or the day | `backend/realtime/src/gateway.ts`, `backend/database/src/documents.ts`, `backend/database/src/roles.ts`, `tests/document-authors.test.ts`, `tests/service-roles.test.ts` |
+| Counts padded by the author | One stored update counts for at most 20,000 characters in and 20,000 out, however large it is; the page says these are counts of activity, not evidence of quality or effort | `backend/database/src/document-authors.ts` |
+| A record made slow, or showing documents the reader may not open | The folded counts and the log not yet folded are read in one repeatable read transaction; the reader's visibility filter is applied before any log is replayed; at most 25 documents are replayed a request, four at a time, the most recently edited first, and the category says `partial` when more were left out | `backend/database/src/document-authors.ts`, `tests/document-authors.test.ts` |
+| Reading records in bulk | Rate limited per person: 30 records, 6 files and 2 checks a minute; checks also 10 a minute per workspace | `backend/api/src/routes/contribution.ts` |
+| An account copy naming workspaces you have left | Writing counts in the account copy give the workspace's name and the document's title only where you are still a member; otherwise the ids and the counts | `backend/api/src/account/export.ts`, `tests/account-export.test.ts` |
 
 **Left open.** Any member can read any other member's record: that is the
 design (the team's own record), but it is still a view of one person's
 work, and whether it should be narrower is for review. "Finished" goes by
-the issue's assignee now, not at the moment it was finished, as the trail
-does not keep assignees. A record's range covers events by everyone in the
-period, so verifying it walks them all. Counts of characters are counts of
-edits: pasting a page counts as much as writing it.
+the issue's assignee now, not at the moment it was finished: the
+`issue.status_changed` event records the move (from, to, fields) but not
+the assignee, and nothing else keeps assignee history, so the record keeps
+the current assignee. A record's range covers events by everyone in the
+period, so verifying it walks them all, up to the cap. Counts of characters
+are counts of edits: pasting a page counts as much as writing it, up to the
+cap per update.
 
 ## The demo
 

@@ -1,4 +1,10 @@
-import type { ContributionCategory, contracts, ResponseOf } from '@robis/shared';
+import {
+  CONTRIBUTION_FROM_TRAIL,
+  type ContributionCategory,
+  type contracts,
+  type ResponseOf,
+  recordDigest,
+} from '@robis/shared';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import type { PluralKey } from '../../lib/i18n/translate.ts';
@@ -83,6 +89,16 @@ export const CATEGORY_COUNT: Record<ContributionCategory, PluralKey> = {
   time: 'contribution.count.time',
 };
 
+/**
+ * Where a category comes from: the audit trail, which a file's check
+ * covers, or tables that can change, which it does not.
+ */
+export function sourceLabel(category: ContributionCategory): MessageKey {
+  return CONTRIBUTION_FROM_TRAIL.includes(category)
+    ? 'contribution.source.trail'
+    : 'contribution.source.tables';
+}
+
 const KIND: Readonly<Record<string, MessageKey>> = {
   comment: 'contribution.kind.comment',
   moved: 'contribution.kind.moved',
@@ -147,13 +163,22 @@ export function exportFileName(name: string, from: string, to: string): string {
 }
 
 /** The stretch of the trail a downloaded record names. */
-export type RecordRange = { fromSeq: number; toSeq: number; toHash: string };
+type RecordRange = { fromSeq: number; toSeq: number; toHash: string };
 
-/**
- * The range from a downloaded record's text: null when it is not a
- * record, `'empty'` when its period had nothing in the trail.
- */
-export function rangeFromFile(text: string): RecordRange | 'empty' | null {
+/** A downloaded record, as far as a check needs it. */
+export type RecordFile = {
+  /** The record as the file holds it now. */
+  record: unknown;
+  /** The digest the file was downloaded with. */
+  digest: string;
+  /** The stretch of the trail it names; null when its period had nothing in the trail. */
+  range: RecordRange | null;
+};
+
+const HEX_DIGEST = /^[0-9a-f]{64}$/;
+
+/** A downloaded record's text, read for a check: null when it is not a record. */
+export function readRecordFile(text: string): RecordFile | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -161,21 +186,43 @@ export function rangeFromFile(text: string): RecordRange | 'empty' | null {
     return null;
   }
   if (!isRecordFile(parsed)) return null;
-  const range = parsed.audit.range;
-  if (range === null) return 'empty';
-  const { fromSeq, toSeq, toHash } = range;
-  const whole = (n: unknown): n is number => Number.isInteger(n) && (n as number) > 0;
+  const { digest, audit, record } = parsed;
+  if (digest.algorithm !== 'sha256' || typeof digest.value !== 'string') return null;
+  if (!HEX_DIGEST.test(digest.value)) return null;
+  if (audit.range === null) return { record, digest: digest.value, range: null };
+  const { fromSeq, toSeq, toHash } = audit.range;
+  const whole = (n: unknown): n is number => Number.isSafeInteger(n) && (n as number) > 0;
   if (!whole(fromSeq) || !whole(toSeq) || typeof toHash !== 'string') return null;
-  return { fromSeq, toSeq, toHash };
+  return { record, digest: digest.value, range: { fromSeq, toSeq, toHash } };
 }
 
-function isRecordFile(
-  value: unknown,
-): value is { audit: { range: Record<string, unknown> | null } } {
+/**
+ * Whether the record in a file still has the digest it was downloaded
+ * with. Anyone who edits the file can write a new digest too, so a match
+ * says it was not changed by mistake, not that no one changed it.
+ */
+export async function digestHolds(file: RecordFile): Promise<boolean> {
+  return (await recordDigest(file.record)) === file.digest;
+}
+
+function isRecordFile(value: unknown): value is {
+  record: unknown;
+  digest: { algorithm?: unknown; value?: unknown };
+  audit: { range: Record<string, unknown> | null };
+} {
   if (typeof value !== 'object' || value === null) return false;
-  const file = value as { format?: unknown; audit?: { range?: unknown } };
+  const file = value as {
+    format?: unknown;
+    record?: unknown;
+    digest?: unknown;
+    audit?: { range?: unknown };
+  };
   return (
     file.format === 'robis-contribution' &&
+    typeof file.record === 'object' &&
+    file.record !== null &&
+    typeof file.digest === 'object' &&
+    file.digest !== null &&
     typeof file.audit === 'object' &&
     file.audit !== null &&
     (file.audit.range === null || typeof file.audit.range === 'object')

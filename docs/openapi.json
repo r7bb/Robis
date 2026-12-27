@@ -69723,6 +69723,9 @@
                           "more": {
                             "type": "boolean"
                           },
+                          "partial": {
+                            "type": "boolean"
+                          },
                           "total": {
                             "anyOf": [
                               {
@@ -69762,6 +69765,7 @@
                           "count",
                           "items",
                           "more",
+                          "partial",
                           "total"
                         ],
                         "additionalProperties": false
@@ -69786,7 +69790,7 @@
     "/workspaces/{workspaceId}/contribution/export": {
       "get": {
         "operationId": "contribution.export",
-        "summary": "The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify.",
+        "summary": "The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify, and a SHA-256 digest of the record to recompute. The check covers the categories in audit.covers (their events are audit events); the others come from tables that can change and are not covered. The digest is not a signature.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -70165,6 +70169,9 @@
                               "more": {
                                 "type": "boolean"
                               },
+                              "partial": {
+                                "type": "boolean"
+                              },
                               "total": {
                                 "anyOf": [
                                   {
@@ -70204,6 +70211,7 @@
                               "count",
                               "items",
                               "more",
+                              "partial",
                               "total"
                             ],
                             "additionalProperties": false
@@ -70219,9 +70227,63 @@
                       ],
                       "additionalProperties": false
                     },
+                    "digest": {
+                      "type": "object",
+                      "properties": {
+                        "algorithm": {
+                          "type": "string",
+                          "const": "sha256"
+                        },
+                        "value": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      },
+                      "required": [
+                        "algorithm",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
                     "audit": {
                       "type": "object",
                       "properties": {
+                        "covers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "finished",
+                              "filed",
+                              "reviews",
+                              "unblocked",
+                              "documents",
+                              "decisions",
+                              "answers",
+                              "meetings",
+                              "meetingNotes",
+                              "time"
+                            ]
+                          }
+                        },
+                        "notCovered": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "finished",
+                              "filed",
+                              "reviews",
+                              "unblocked",
+                              "documents",
+                              "decisions",
+                              "answers",
+                              "meetings",
+                              "meetingNotes",
+                              "time"
+                            ]
+                          }
+                        },
                         "range": {
                           "anyOf": [
                             {
@@ -70280,6 +70342,8 @@
                         }
                       },
                       "required": [
+                        "covers",
+                        "notCovered",
                         "range",
                         "head"
                       ],
@@ -70292,6 +70356,7 @@
                     "builtAt",
                     "workspaceId",
                     "record",
+                    "digest",
                     "audit"
                   ],
                   "additionalProperties": false
@@ -70305,7 +70370,7 @@
     "/workspaces/{workspaceId}/contribution/verify": {
       "get": {
         "operationId": "contribution.verify",
-        "summary": "Check a stretch of the audit trail a record names: every event present, unchanged and linked, ending where it did. Names the first event that is not.",
+        "summary": "Check a stretch of the audit trail a record names: every event present, unchanged and linked, ending where it did. Names the first event that is not, by its sequence number and a reason (with its id and the detail for those who may read the audit trail). At most 50000 events past the first, ending at or before the chain's head: 400 range_too_large or bad_range otherwise.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -70393,7 +70458,10 @@
                               ]
                             },
                             "detail": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
@@ -82729,11 +82797,27 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "workspaceId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
                           "workspace": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "document": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "day": {
                             "type": "string"
@@ -82750,6 +82834,8 @@
                           }
                         },
                         "required": [
+                          "workspaceId",
+                          "documentId",
                           "workspace",
                           "document",
                           "day",

@@ -1,6 +1,7 @@
-import { and, asc, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, lt, max, sql } from 'drizzle-orm';
 import * as Y from 'yjs';
-import type { Executor } from './index.ts';
+import { documentVisibleTo } from './document-drafts.ts';
+import type { Executor, Tx } from './index.ts';
 import { documentAuthorCounts, documents, documentUpdates } from './schema.ts';
 
 /**
@@ -13,6 +14,24 @@ import { documentAuthorCounts, documents, documentUpdates } from './schema.ts';
  * `document_author_counts`. The counts are characters as the editor counts
  * them (UTF-16 units), from the edits alone: nothing reads what was written.
  */
+
+/**
+ * The most characters one update counts for, in and out each. One edit can
+ * be a whole pasted page, or a client sending a huge update to pad its
+ * author's figures; either way it counts this much at most. Counts are
+ * activity, never a measure of the work.
+ */
+export const AUTHOR_UPDATE_COUNT_MAX = 20_000;
+
+/**
+ * The most documents one reading of a period replays from the log not yet
+ * folded: each is a snapshot and up to a compaction's worth of updates.
+ * Past this, the newest are replayed and the result says it is partial.
+ */
+export const WRITING_REPLAY_MAX = 25;
+
+/** How many of those replays run at once. */
+const REPLAY_CONCURRENCY = 4;
 
 /** One stored update, with who wrote it and when it was stored. */
 export type AuthoredUpdate = {
@@ -65,7 +84,9 @@ function dayOf(at: Date): string {
 export function authorCounts(doc: Y.Doc, updates: readonly AuthoredUpdate[]): AuthorDay[] {
   const totals = new Map<string, AuthorDay>();
   for (const { update, authorId, createdAt } of updates) {
-    const { inserted, removed } = applyCounted(doc, update);
+    const counted = applyCounted(doc, update);
+    const inserted = Math.min(counted.inserted, AUTHOR_UPDATE_COUNT_MAX);
+    const removed = Math.min(counted.removed, AUTHOR_UPDATE_COUNT_MAX);
     if (!authorId || (inserted === 0 && removed === 0)) continue;
     const day = dayOf(createdAt);
     const key = `${authorId}|${day}`;
@@ -108,11 +129,15 @@ export async function foldAuthorCounts(
  * out without storing anything: its snapshot plus the log, replayed. At
  * most `COMPACT_THRESHOLD` updates, so a bounded amount of work.
  */
-export async function pendingAuthorCounts(db: Executor, documentId: string): Promise<AuthorDay[]> {
+export async function pendingAuthorCounts(
+  db: Executor,
+  workspaceId: string,
+  documentId: string,
+): Promise<AuthorDay[]> {
   const [row] = await db
     .select({ snapshot: documents.snapshot })
     .from(documents)
-    .where(eq(documents.id, documentId))
+    .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)))
     .limit(1);
   if (!row) return [];
   const pending = await db
@@ -139,66 +164,109 @@ export type WritingInPeriod = {
   lastDay: string;
 };
 
+/** Whose writing, read by whom, over which instants. */
+export type WritingAsked = {
+  workspaceId: string;
+  /** Whose writing it is. */
+  userId: string;
+  /** Who is reading it: only documents they may open are counted or replayed. */
+  viewerId: string;
+  from: Date;
+  to: Date;
+};
+
+type DayCount = { documentId: string; day: string; inserted: number; removed: number };
+
 /**
  * What one person wrote in a workspace's documents between two instants:
  * the folded counts by day, plus the log not yet folded. Days are whole UTC
- * days, so the edges are as fine as a day.
+ * days, so the edges are as fine as a day. Only documents the reader may
+ * open are read, before anything is replayed.
+ *
+ * Takes a transaction, which the caller opens repeatable read: the folded
+ * counts and the log are then one snapshot, so a compaction between the
+ * two reads can neither count an edit twice nor drop it. At most
+ * `WRITING_REPLAY_MAX` documents are replayed, the most recently edited
+ * first, and `partial` says when more were left out.
  */
 export async function writingInPeriod(
-  db: Executor,
+  tx: Tx,
+  asked: WritingAsked,
+): Promise<{ writing: WritingInPeriod[]; partial: boolean }> {
+  const { workspaceId, userId, viewerId, from, to } = asked;
+  const visible = and(eq(documents.workspaceId, workspaceId), documentVisibleTo(viewerId));
+  const folded = await tx
+    .select({
+      documentId: documentAuthorCounts.documentId,
+      day: documentAuthorCounts.day,
+      inserted: documentAuthorCounts.inserted,
+      removed: documentAuthorCounts.removed,
+    })
+    .from(documentAuthorCounts)
+    .innerJoin(documents, eq(documents.id, documentAuthorCounts.documentId))
+    .where(
+      and(
+        eq(documentAuthorCounts.workspaceId, workspaceId),
+        eq(documentAuthorCounts.userId, userId),
+        gte(documentAuthorCounts.day, dayOf(from)),
+        lt(documentAuthorCounts.day, dayOf(to)),
+        visible,
+      ),
+    );
+  // Documents the reader may open with edits of theirs still in the log in
+  // the period, the most recently edited first; one past the most replayed
+  // says whether any were left out.
+  const lastEdit = max(documentUpdates.createdAt);
+  const unfolded = await tx
+    .select({ documentId: documentUpdates.documentId, lastEdit })
+    .from(documentUpdates)
+    .innerJoin(documents, eq(documents.id, documentUpdates.documentId))
+    .where(
+      and(
+        visible,
+        eq(documentUpdates.authorId, userId),
+        gte(documentUpdates.createdAt, from),
+        lt(documentUpdates.createdAt, to),
+      ),
+    )
+    .groupBy(documentUpdates.documentId)
+    .orderBy(desc(lastEdit), asc(documentUpdates.documentId))
+    .limit(WRITING_REPLAY_MAX + 1);
+  const replayed = unfolded.slice(0, WRITING_REPLAY_MAX).map((row) => row.documentId);
+  const pending = await replayAll(tx, workspaceId, replayed);
+  const inPeriod = pending.filter(
+    (count) => count.userId === userId && count.day >= dayOf(from) && count.day < dayOf(to),
+  );
+  return {
+    writing: sumByDocument([...folded, ...inPeriod]),
+    partial: unfolded.length > WRITING_REPLAY_MAX,
+  };
+}
+
+/** The pending counts of several documents, a few replayed at a time. */
+async function replayAll(
+  tx: Tx,
   workspaceId: string,
-  userId: string,
-  from: Date,
-  to: Date,
-): Promise<WritingInPeriod[]> {
-  const [folded, unfolded] = await Promise.all([
-    db
-      .select({
-        documentId: documentAuthorCounts.documentId,
-        day: documentAuthorCounts.day,
-        inserted: documentAuthorCounts.inserted,
-        removed: documentAuthorCounts.removed,
-      })
-      .from(documentAuthorCounts)
-      .where(
-        and(
-          eq(documentAuthorCounts.workspaceId, workspaceId),
-          eq(documentAuthorCounts.userId, userId),
-          gte(documentAuthorCounts.day, dayOf(from)),
-          lt(documentAuthorCounts.day, dayOf(to)),
-        ),
+  documentIds: readonly string[],
+): Promise<(AuthorDay & { documentId: string })[]> {
+  const counted: (AuthorDay & { documentId: string })[] = [];
+  for (let at = 0; at < documentIds.length; at += REPLAY_CONCURRENCY) {
+    const batch = documentIds.slice(at, at + REPLAY_CONCURRENCY);
+    const results = await Promise.all(
+      batch.map(async (documentId) =>
+        (await pendingAuthorCounts(tx, workspaceId, documentId)).map((count) => ({
+          ...count,
+          documentId,
+        })),
       ),
-    // Documents with edits of theirs still in the log in the period.
-    db
-      .selectDistinct({ documentId: documentUpdates.documentId })
-      .from(documentUpdates)
-      .innerJoin(documents, eq(documents.id, documentUpdates.documentId))
-      .where(
-        and(
-          eq(documents.workspaceId, workspaceId),
-          eq(documentUpdates.authorId, userId),
-          gte(documentUpdates.createdAt, from),
-          lt(documentUpdates.createdAt, to),
-        ),
-      ),
-  ]);
-  const days: { documentId: string; day: string; inserted: number; removed: number }[] = [
-    ...folded,
-  ];
-  for (const { documentId } of unfolded) {
-    const counted = await pendingAuthorCounts(db, documentId);
-    for (const count of counted) {
-      if (count.userId !== userId || count.day < dayOf(from) || count.day >= dayOf(to)) continue;
-      days.push({ documentId, day: count.day, inserted: count.inserted, removed: count.removed });
-    }
+    );
+    counted.push(...results.flat());
   }
-  return sumByDocument(days);
+  return counted;
 }
 
 /** Days of writing added up per document. */
-function sumByDocument(
-  days: readonly { documentId: string; day: string; inserted: number; removed: number }[],
-): WritingInPeriod[] {
+function sumByDocument(days: readonly DayCount[]): WritingInPeriod[] {
   const byDocument = new Map<string, WritingInPeriod>();
   for (const { documentId, day, inserted, removed } of days) {
     const was = byDocument.get(documentId) ?? { documentId, inserted: 0, removed: 0, lastDay: day };

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { accountEvents } from '@robis/database';
-import { eq } from 'drizzle-orm';
+import { accountEvents, documentAuthorCounts, documents, workspaceMembers } from '@robis/database';
+import { and, eq } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
   type Actor,
@@ -204,6 +204,73 @@ describe('a copy of your account', () => {
     const copy = await exportFor(ana);
     expect(copy.statusCode).toBe(200);
     expect(copy.body).not.toContain(bo.email);
+  });
+
+  test('names documents you wrote in only where you are still a member', async () => {
+    const ana = await createActor('Ana');
+    const bo = await createActor('Bo');
+    const kept = await createWorkspace(ana, 'Studio');
+    const left = await createWorkspace(bo, 'Agency');
+    await addMember(bo, left.id, ana, 'MEMBER');
+    const { ownerDb } = await getHarness();
+    const [plan] = await ownerDb
+      .insert(documents)
+      .values({ workspaceId: kept.id, title: 'Plan', createdBy: ana.id })
+      .returning();
+    const [pitch] = await ownerDb
+      .insert(documents)
+      .values({ workspaceId: left.id, title: 'Secret pitch', createdBy: bo.id })
+      .returning();
+    await ownerDb.insert(documentAuthorCounts).values([
+      {
+        workspaceId: kept.id,
+        documentId: plan!.id,
+        userId: ana.id,
+        day: '2026-12-20',
+        inserted: 40,
+        removed: 2,
+      },
+      {
+        workspaceId: left.id,
+        documentId: pitch!.id,
+        userId: ana.id,
+        day: '2026-12-21',
+        inserted: 7,
+        removed: 0,
+      },
+    ]);
+    // Ana leaves the agency: her counts stay, its names do not come with them.
+    await ownerDb
+      .delete(workspaceMembers)
+      .where(and(eq(workspaceMembers.workspaceId, left.id), eq(workspaceMembers.userId, ana.id)));
+
+    const copy = await exportFor(ana);
+    expect(copy.statusCode).toBe(200);
+    const written = copy.json().documentWriting as Record<string, unknown>[];
+    expect(written).toEqual(
+      expect.arrayContaining([
+        {
+          workspaceId: kept.id,
+          documentId: plan!.id,
+          workspace: 'Studio',
+          document: 'Plan',
+          day: '2026-12-20',
+          inserted: 40,
+          removed: 2,
+        },
+        {
+          workspaceId: left.id,
+          documentId: pitch!.id,
+          workspace: null,
+          document: null,
+          day: '2026-12-21',
+          inserted: 7,
+          removed: 0,
+        },
+      ]),
+    );
+    expect(written).toHaveLength(2);
+    expect(copy.body).not.toContain('Secret pitch');
   });
 
   test('is recorded in your own trail', async () => {

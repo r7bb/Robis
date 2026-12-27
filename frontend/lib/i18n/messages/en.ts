@@ -6531,7 +6531,7 @@ export const en = {
   'decision.openKey': 'Open {key}',
   'decision.keyFailed': 'Could not load this decision.',
   'contribution.lead':
-    'What someone did here over a period, counted from what Robis already keeps, with the events behind every count. Counts, never a score: nothing is added up, weighed or ranked.',
+    'What someone did here over a period, counted from what Robis already keeps, with the events behind every count. These are counts of activity, not evidence of quality or effort: nothing is added up, weighed or ranked.',
   'contribution.person': 'Whose record',
   'contribution.you': '{name} (you)',
   'contribution.period': 'Period',
@@ -6559,7 +6559,7 @@ export const en = {
     'Comments, moves and approvals on someone else’s issue while it was in review.',
   'contribution.hint.unblocked': 'Issues they finished that someone else was waiting on.',
   'contribution.hint.documents':
-    'Documents they wrote in, and how much. Edits from before Robis kept who wrote what are not counted.',
+    'Documents they wrote in, and how much: characters put in and taken out, at most 20,000 each way for one edit. Edits from before Robis kept who wrote what are not counted.',
   'contribution.hint.decisions': 'Decisions they proposed or made.',
   'contribution.hint.answers':
     'Replies marked as the answer in Spaces, and asks in chat that were answered.',
@@ -6567,6 +6567,9 @@ export const en = {
     'Meetings they said yes to. Robis knows who said yes, not who went.',
   'contribution.hint.meetingNotes': 'Meetings whose notes they wrote.',
   'contribution.hint.time': 'Time they logged on issues, as they logged it.',
+  'contribution.source.trail': 'From the audit trail: a file’s check covers these events.',
+  'contribution.source.tables':
+    'From records that can change later: a file’s check does not cover these.',
   'contribution.count.finished.one': '{count} issue finished',
   'contribution.count.finished.other': '{count} issues finished',
   'contribution.count.filed.one': '{count} issue filed',
@@ -6598,6 +6601,8 @@ export const en = {
   'contribution.hideEvents': 'Hide the events',
   'contribution.nothing': 'Nothing in this period.',
   'contribution.newest': 'Showing the newest {count}.',
+  'contribution.partial':
+    'Some recent writing is not in this yet: they wrote in more documents lately than one look counts. It is added once Robis folds those edits into their documents.',
   'contribution.written': '{inserted} in, {removed} out',
   'contribution.writtenTotal': '{inserted} characters written, {removed} taken out',
   'contribution.loggedTotal': '{time} logged in all',
@@ -6611,16 +6616,22 @@ export const en = {
   'contribution.downloadFailed': 'The file could not be made. Try again in a moment.',
   'contribution.check': 'Check a downloaded record',
   'contribution.check.checking': 'Checking the audit trail…',
-  'contribution.check.ok.one': 'The {count} event this record was built from is unchanged.',
-  'contribution.check.ok.other': 'The {count} events this record was built from are unchanged.',
+  'contribution.check.ok.one':
+    'The record is as it was downloaded, and the {count} audit event it was built from is unchanged.',
+  'contribution.check.ok.other':
+    'The record is as it was downloaded, and the {count} audit events it was built from are unchanged.',
   'contribution.check.broken':
     'This record no longer matches the audit trail: event {seq} has changed or is missing since.',
+  'contribution.check.altered':
+    'The record in this file was changed after it was downloaded: it no longer matches its fingerprint.',
   'contribution.check.empty':
-    'Nothing happened in that record’s period, so there is nothing to check.',
+    'The record is as it was downloaded. Nothing in its period is in the audit trail, so there was nothing more to check.',
+  'contribution.check.tooLarge':
+    'That record names more of the audit trail than one check covers. An admin can check the whole trail from the audit page.',
   'contribution.check.notRecord': 'That file is not a contribution record.',
   'contribution.check.failed': 'The check could not run. Try again in a moment.',
   'contribution.fileNote':
-    'The file names the part of the audit trail the record was built from. Anyone in the workspace can check it later: if any event in that part was changed afterwards, the check names it.',
+    'The file holds the record, a fingerprint of it and the part of the audit trail it was built from. A check says whether the record still matches its fingerprint and whether any event in that part of the trail changed since. That covers issues finished, filed and reviewed, decisions and meeting notes. Documents, time, meetings, answers, who was waiting on an issue, titles and who an issue is assigned to come from records that can change, so the check says nothing about them. Anyone who edits the file can also write a new fingerprint, so it catches a change made by mistake, not one made on purpose.',
 };
 
 export type MessageKey = keyof typeof en;

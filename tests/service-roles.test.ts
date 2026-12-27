@@ -36,6 +36,18 @@ describe('the gateway', () => {
       expect(await refused(gatewayDb, query)).toBe(true);
     }
   });
+
+  test('may change document author counts, never whose, which document or which day', async () => {
+    const { gatewayDb } = await getHarness();
+    for (const column of ['user_id', 'document_id', 'workspace_id', 'day']) {
+      const query = sql.raw(`update document_author_counts set ${column} = ${column}`);
+      expect(await refused(gatewayDb, query)).toBe(true);
+    }
+    const counts = sql.raw(
+      'update document_author_counts set inserted = inserted, removed = removed',
+    );
+    expect(await refused(gatewayDb, counts)).toBe(false);
+  });
 });
 
 describe('the worker', () => {

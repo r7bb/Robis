@@ -7,6 +7,7 @@ import {
   recordUpdate,
   timeEntries,
 } from '@robis/database';
+import { CONTRIBUTION_FROM_TABLES, CONTRIBUTION_FROM_TRAIL, recordDigest } from '@robis/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import * as Y from 'yjs';
 import {
@@ -394,7 +395,7 @@ describe('who may read it', () => {
 
 describe('the file and its check', () => {
   test('names the stretch of the trail it was built from, which verifies until an event in it changes', async () => {
-    const { ada, ws, project, workspace } = await setUp();
+    const { owner, ada, ws, project, workspace } = await setUp();
     const { ownerDb } = await getHarness();
     for (const title of ['One', 'Two', 'Three']) await file(ada, ws, project.id, title, ada.id);
 
@@ -403,12 +404,19 @@ describe('the file and its check', () => {
     const body = exported.json() as {
       format: string;
       record: ContributionRecord;
+      digest: { algorithm: string; value: string };
       audit: {
+        covers: string[];
+        notCovered: string[];
         range: { fromSeq: number; toSeq: number; toHash: string } | null;
         head: { seq: number; hash: string } | null;
       };
     };
     expect(body.format).toBe('robis-contribution');
+    // The digest is of the record as it arrived, and says which parts the check covers.
+    expect(body.digest).toEqual({ algorithm: 'sha256', value: await recordDigest(body.record) });
+    expect(body.audit.covers).toEqual([...CONTRIBUTION_FROM_TRAIL]);
+    expect(body.audit.notCovered).toEqual([...CONTRIBUTION_FROM_TABLES]);
     expect(titles(body.record, 'filed')).toEqual(['One', 'Two', 'Three']);
     const { range, head } = body.audit;
     expect(range).not.toBeNull();
@@ -418,14 +426,14 @@ describe('the file and its check', () => {
     expect(range!.toSeq).toBe(head!.seq);
     expect(range!.toHash).toBe(head!.hash);
 
-    const verify = () =>
+    const verify = (actor: Actor = ada) =>
       request(
         `${ws}/contribution/verify?${new URLSearchParams({
           fromSeq: String(range!.fromSeq),
           toSeq: String(range!.toSeq),
           toHash: range!.toHash,
         })}`,
-        { actor: ada },
+        { actor },
       );
     const clean = await verify();
     expect(clean.statusCode).toBe(200);
@@ -453,14 +461,24 @@ describe('the file and its check', () => {
       await tx.execute(sql`alter table audit_events enable trigger audit_events_append_only`);
     });
 
+    // A member is told which event and why, and nothing more.
     const broken = await verify();
     expect(broken.statusCode).toBe(200);
     expect(broken.json().ok).toBe(false);
-    expect(broken.json().broken).toMatchObject({
+    expect(broken.json().broken).toEqual({
+      seq: target!.seq,
+      eventId: null,
+      reason: 'altered',
+      detail: null,
+    });
+    // Someone who may read the audit trail is told its id and the detail too.
+    const forOwner = await verify(owner);
+    expect(forOwner.json().broken).toMatchObject({
       seq: target!.seq,
       eventId: target!.id,
       reason: 'altered',
     });
+    expect(typeof forOwner.json().broken.detail).toBe('string');
   });
 
   test('a range that runs backwards is refused', async () => {
@@ -470,5 +488,50 @@ describe('the file and its check', () => {
       { actor: ada },
     );
     expect(reply.statusCode).toBe(400);
+    expect(reply.json().code).toBe('bad_range');
+  });
+
+  test('a range too long, past the chain’s head or past safe numbers is refused', async () => {
+    const { owner, ada, ben, ws, project } = await setUp();
+    await file(ada, ws, project.id, 'One', ada.id);
+    const hash = 'a'.repeat(64);
+    const ask = (actor: Actor, fromSeq: string, toSeq: string) =>
+      request(
+        `${ws}/contribution/verify?${new URLSearchParams({ fromSeq, toSeq, toHash: hash })}`,
+        { actor },
+      );
+
+    const tooLong = await ask(ada, '1', '50002');
+    expect(tooLong.statusCode).toBe(400);
+    expect(tooLong.json().code).toBe('range_too_large');
+
+    // The trail here is a handful of events: a range ending far past them is refused.
+    const pastHead = await ask(ben, '1', '5000');
+    expect(pastHead.statusCode).toBe(400);
+    expect(pastHead.json().code).toBe('bad_range');
+
+    const unsafe = await ask(owner, '1', '9007199254740993');
+    expect(unsafe.statusCode).toBe(400);
+  });
+
+  test('a workspace’s checks are limited together, not only each person’s', async () => {
+    const { owner, ada, ben, workspace, ws, project } = await setUp();
+    await file(ada, ws, project.id, 'One', ada.id);
+    // Two people a minute each: enough people, in turn, reach the workspace's limit.
+    const people: Actor[] = [owner, ada, ben];
+    for (let i = 0; i < 3; i++) {
+      const extra = await createActor(`Extra ${i}`);
+      await addMember(owner, workspace.id, extra, 'MEMBER');
+      people.push(extra);
+    }
+    const ask = (actor: Actor) =>
+      request(`${ws}/contribution/verify?fromSeq=1&toSeq=1&toHash=${'a'.repeat(64)}`, { actor });
+    const codes: number[] = [];
+    for (const actor of people) {
+      for (let i = 0; i < 2; i++) codes.push((await ask(actor)).statusCode);
+    }
+    // Ten in a minute for the workspace, two for each person.
+    expect(codes.slice(0, 10).every((code) => code !== 429)).toBe(true);
+    expect(codes.slice(10)).toEqual([429, 429]);
   });
 });

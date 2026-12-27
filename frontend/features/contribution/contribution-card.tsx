@@ -13,6 +13,7 @@ import {
   type RecordCategory,
   type RecordItem,
   refHref,
+  sourceLabel,
 } from './contribution-model.ts';
 
 const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
@@ -45,6 +46,7 @@ export function CategoryCard({
       <p className="mt-0.5 text-pretty text-xs leading-relaxed text-faint">
         {t(CATEGORY_HINT[entry.category])}
       </p>
+      <p className="mt-1 text-[11px] text-faint">{t(sourceLabel(entry.category))}</p>
       {entry.count !== null ? (
         <>
           <p className="mt-3 text-balance text-lg font-semibold tracking-tight text-content tabular-nums">
@@ -74,6 +76,9 @@ export function CategoryCard({
             </p>
           ) : null}
         </div>
+      ) : null}
+      {entry.partial ? (
+        <p className="mt-2 text-[11px] text-faint">{t('contribution.partial')}</p>
       ) : null}
     </section>
   );

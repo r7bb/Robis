@@ -295,11 +295,17 @@ function timeBlocksOf(db: Executor, userId: string) {
 
 /**
  * How much you wrote in each document, day by day: counts kept for
- * contribution records, never the words (those are the workspace's).
+ * contribution records, never the words (those are the workspace's). The
+ * workspace's name and the document's title only where you are still a
+ * member; where you are not, the ids and the counts alone.
  */
-function documentWritingOf(db: Executor, userId: string) {
-  return db
+async function documentWritingOf(db: Executor, userId: string) {
+  const member = sql<boolean>`${workspaceMembers.userId} is not null`;
+  const rows = await db
     .select({
+      workspaceId: documentAuthorCounts.workspaceId,
+      documentId: documentAuthorCounts.documentId,
+      member,
       workspace: workspaces.name,
       document: documents.title,
       day: documentAuthorCounts.day,
@@ -309,9 +315,25 @@ function documentWritingOf(db: Executor, userId: string) {
     .from(documentAuthorCounts)
     .innerJoin(workspaces, eq(workspaces.id, documentAuthorCounts.workspaceId))
     .innerJoin(documents, eq(documents.id, documentAuthorCounts.documentId))
+    .leftJoin(
+      workspaceMembers,
+      and(
+        eq(workspaceMembers.workspaceId, documentAuthorCounts.workspaceId),
+        eq(workspaceMembers.userId, userId),
+      ),
+    )
     .where(eq(documentAuthorCounts.userId, userId))
-    .orderBy(asc(workspaces.name), asc(documentAuthorCounts.day))
+    .orderBy(
+      asc(documentAuthorCounts.workspaceId),
+      asc(documentAuthorCounts.documentId),
+      asc(documentAuthorCounts.day),
+    )
     .limit(WRITING_DAYS_MAX);
+  return rows.map(({ member: still, workspace, document, ...counts }) => ({
+    ...counts,
+    workspace: still ? workspace : null,
+    document: still ? document : null,
+  }));
 }
 
 /** Dashboards you made, private and shared, with the views on each. */

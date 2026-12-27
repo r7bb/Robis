@@ -107,3 +107,69 @@ export function periodDays(from: string, to: string): number {
   const { start, end } = periodBounds(from, to);
   return Math.round((end.getTime() - start.getTime()) / 86_400_000);
 }
+
+/**
+ * The categories whose events are audit events, so the range a file names
+ * covers them: a changed or missing event in it fails the check. Their
+ * titles, and who an issue is assigned to, are still read from the issue
+ * or meeting as it is now.
+ */
+export const CONTRIBUTION_FROM_TRAIL: readonly ContributionCategory[] = [
+  'finished',
+  'filed',
+  'reviews',
+  'decisions',
+  'meetingNotes',
+];
+
+/**
+ * The categories read from tables that can change after the fact
+ * (documents, time, meetings, answers, and who was waiting on an issue):
+ * the check of a file says nothing about them.
+ */
+export const CONTRIBUTION_FROM_TABLES: readonly ContributionCategory[] =
+  CONTRIBUTION_CATEGORIES.filter((category) => !CONTRIBUTION_FROM_TRAIL.includes(category));
+
+/** The most events one check walks: a record of a busy year is still checked in parts. */
+export const CONTRIBUTION_VERIFY_RANGE_MAX = 50_000;
+
+/** Why a range cannot be checked as asked, or null when it can. */
+export function verifyRangeProblem(range: {
+  fromSeq: number;
+  toSeq: number;
+}): 'bad_range' | 'range_too_large' | null {
+  const { fromSeq, toSeq } = range;
+  if (!Number.isSafeInteger(fromSeq) || !Number.isSafeInteger(toSeq)) return 'bad_range';
+  if (fromSeq < 1 || fromSeq > toSeq) return 'bad_range';
+  if (toSeq - fromSeq > CONTRIBUTION_VERIFY_RANGE_MAX) return 'range_too_large';
+  return null;
+}
+
+/**
+ * A value as JSON with every object's keys in order, so the same record
+ * gives the same text on the server and in the browser, whatever order
+ * its keys arrived in.
+ */
+export function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value instanceof Date) return JSON.stringify(value.toISOString());
+  if (typeof value === 'object' && value !== null) {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, field]) => field !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([key, field]) => `${JSON.stringify(key)}:${canonicalJson(field)}`).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+/**
+ * SHA-256 of a record's canonical JSON, as lowercase hex: the fingerprint a
+ * downloaded file carries. Anyone who edits the file can write a new one,
+ * so it shows a record was changed by mistake or carelessly, not that no
+ * one changed it on purpose.
+ */
+export async function recordDigest(record: unknown): Promise<string> {
+  const bytes = new TextEncoder().encode(canonicalJson(record));
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
