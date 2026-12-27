@@ -61,10 +61,18 @@ function isKind(name: string): name is SearchFilterKind {
 }
 
 /** A real calendar day as YYYY-MM-DD, or null. */
+/**
+ * The years a date filter may name. Work in Robis is never older or much
+ * newer, and a day past 9999 would be a date the database cannot read.
+ */
+const FIRST_YEAR = 1970;
+const LAST_YEAR = 2100;
+
 function calendarDay(value: string): string | null {
   const match = DAY.exec(value);
   if (!match) return null;
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (year < FIRST_YEAR || year > LAST_YEAR) return null;
   const date = new Date(Date.UTC(year, month - 1, day));
   const real =
     date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
