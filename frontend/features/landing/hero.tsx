@@ -26,9 +26,11 @@ const BUTTON =
  * motion, the two states follow one another down the page: the night
  * screen with the mark assembling once, then the task screen on paper.
  *
- * Trying needs no account, so it is the filled button; Sign in, for those
- * who already have an account, is the quieter one (`ways-in.ts`). The
- * giant name is decoration: the header names the page.
+ * Both states offer the ways in: the night screen under the name, so the
+ * first screen is never the logo alone, and the task screen beside its
+ * line. Trying needs no account, so it is the filled button; Sign in, for
+ * those who already have an account, is the quieter one (`ways-in.ts`).
+ * The giant name is decoration: the header names the page.
  */
 export function Hero({
   ways,
@@ -36,6 +38,7 @@ export function Hero({
   openingRef,
   duskRef,
   nameRef,
+  openingWaysRef,
 }: {
   ways: WaysIn;
   /** The buttons, so the header can put its own away while these show. */
@@ -46,11 +49,14 @@ export function Hero({
   duskRef?: RefObject<HTMLSpanElement | null>;
   /** The giant name, so the header can keep its own logo out of sight beside it. */
   nameRef?: RefObject<HTMLSpanElement | null>;
+  /** Under the header for as long as the opening's own ways in still show. */
+  openingWaysRef?: RefObject<HTMLSpanElement | null>;
 }) {
   return (
     <section aria-labelledby="hero-title" data-opening="" className="relative">
       <span ref={openingRef} aria-hidden="true" data-opening-span="" />
       <span ref={duskRef} aria-hidden="true" data-opening-dusk="" />
+      <span ref={openingWaysRef} aria-hidden="true" data-opening-ways-span="" />
       <div data-opening-stage="" data-dots="">
         <Skyline />
         <div aria-hidden="true" data-opening-wave="" className="pointer-events-none">
@@ -59,7 +65,7 @@ export function Hero({
           </WhenNear>
         </div>
 
-        <Opening nameRef={nameRef} />
+        <Opening nameRef={nameRef} ways={ways} />
 
         <div
           data-opening-hero=""

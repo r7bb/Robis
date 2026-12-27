@@ -209,3 +209,55 @@ describe('the giant name', () => {
     expect(read('frontend/features/landing/opening.tsx')).toContain('wordmarkFont.className');
   });
 });
+
+/*
+ * The first screen is never the logo alone (second UI review, finding B):
+ * under the giant name, what Robis is in one line and the ways in, Try
+ * filled while signing up needs an invite; they step back before the name
+ * travels, and the header's own button waits while they show.
+ */
+describe('the ways in under the name', () => {
+  const opening = read('frontend/features/landing/opening.tsx');
+  const hero = read('frontend/features/landing/hero.tsx');
+  const css = read('frontend/features/landing/hero.css');
+  const page = read('frontend/features/landing/landing-page.tsx');
+
+  test('the opening is handed the same ways in as the task screen', () => {
+    expect(hero).toContain('<Opening nameRef={nameRef} ways={ways} />');
+  });
+
+  test('come after the name, the line first and then the buttons, the main one filled', () => {
+    const name = opening.indexOf('data-dock-big');
+    const ways = opening.indexOf('<OpeningWays');
+    expect(name).toBeGreaterThan(-1);
+    expect(ways).toBeGreaterThan(name);
+    const body = opening.slice(opening.indexOf('function OpeningWays'));
+    const line = body.indexOf('{OPENING_LINE}');
+    const main = body.indexOf('{ways.main.label}');
+    const second = body.indexOf('{ways.second.label}');
+    expect(line).toBeGreaterThan(-1);
+    expect(main).toBeGreaterThan(line);
+    expect(second).toBeGreaterThan(main);
+    expect(body.slice(0, main)).toContain('bg-[rgb(250_250_248)]');
+  });
+
+  test('the line is plain and short, with no dashes', async () => {
+    const { OPENING_LINE } = await import('@robis/web/features/landing/opening-line.ts');
+    expect(OPENING_LINE.split(/\s+/).length).toBeLessThanOrEqual(20);
+    expect(OPENING_LINE).not.toMatch(/[\u2013\u2014]/);
+    expect(OPENING_LINE.toLowerCase()).toContain('decision');
+  });
+
+  test('they step back before the name travels, and come back at once when tabbed to', () => {
+    expect(css).toMatch(
+      /\[data-opening-ways\] \{\s*animation: ways-out linear both;\s*animation-timeline: --opening;\s*animation-range: contain 0% contain 12%;/,
+    );
+    expect(css).toMatch(/\[data-opening-ways\]:focus-within \{\s*animation: none;/);
+    expect(css).toMatch(/@keyframes ways-out \{[^}]*visibility: hidden;/);
+  });
+
+  test("the header's button waits while they show, so one way in is on screen at a time", () => {
+    expect(page).toContain('openingWaysShown ||');
+    expect(hero).toContain('data-opening-ways-span');
+  });
+});

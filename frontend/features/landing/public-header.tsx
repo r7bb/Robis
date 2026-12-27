@@ -15,8 +15,7 @@ import { TRY_IT, type WayIn } from './ways-in.ts';
  * pale bar over a black page.
  *
  * On a phone only Download and the button stay, and on the narrowest only
- * the button; the rest are in the footer. The landing adds Pause motion,
- * which stays at every width, since its motion runs at every width.
+ * the button; the rest are in the footer, as is the landing's Pause motion.
  *
  * From a large screen up a keycap opens the site palette (`site-palette.tsx`),
  * which Cmd K, Ctrl K or a slash open at any width.
