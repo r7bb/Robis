@@ -3460,9 +3460,49 @@ export const documentUpdates = pgTable(
       .notNull()
       .references(() => documents.id, { onDelete: 'cascade' }),
     update: bytea('update').notNull(),
+    /**
+     * Who typed it: the session's person, as the live gateway knows them.
+     * Null for an agent run from the server, which records itself, and for
+     * every edit from before authors were kept. Folded into
+     * `document_author_counts` by compaction.
+     */
+    authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
   (t) => [index('document_updates_document_seq_idx').on(t.documentId, t.seq)],
+);
+
+/**
+ * How much each person wrote in a document on a day, kept by compaction
+ * as it folds the update log away: characters put in and characters taken
+ * out, counted from the edits themselves, never a judgement of them. Read
+ * by the contribution record ("wrote 1,240 characters"). Goes with the
+ * document or the workspace; a deleted account's stays under "Deleted
+ * user", as its time logged does.
+ */
+export const documentAuthorCounts = pgTable(
+  'document_author_counts',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The day the edits were stored, in UTC. */
+    day: date('day', { mode: 'string' }).notNull(),
+    inserted: integer('inserted').notNull().default(0),
+    removed: integer('removed').notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.documentId, t.userId, t.day] }),
+    // One person's writing over a period, for their contribution record.
+    index('document_author_counts_person_idx').on(t.workspaceId, t.userId, t.day),
+    check('document_author_counts_amounts', sql`${t.inserted} >= 0 and ${t.removed} >= 0`),
+  ],
 );
 
 /**

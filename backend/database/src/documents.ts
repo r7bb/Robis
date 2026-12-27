@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, lte, notInArray } from 'drizzle-orm';
 import * as Y from 'yjs';
-import type { Executor } from './index.ts';
+import { authorCounts, foldAuthorCounts } from './document-authors.ts';
+import type { Database, Executor } from './index.ts';
 import { documents, documentUpdates, documentVersions } from './schema.ts';
 
 /**
@@ -45,15 +46,20 @@ export async function loadDocument(db: Executor, documentId: string): Promise<Y.
   return doc;
 }
 
-/** Append one update. Returns the sequence number the server assigned it. */
+/**
+ * Append one update. Returns the sequence number the server assigned it.
+ * `authorId` is the person who typed it; null for an agent run from the
+ * server, which records itself.
+ */
 export async function appendUpdate(
   db: Executor,
   documentId: string,
   update: Uint8Array,
+  authorId: string | null = null,
 ): Promise<number> {
   const [row] = await db
     .insert(documentUpdates)
-    .values({ documentId, update })
+    .values({ documentId, update, authorId })
     .returning({ seq: documentUpdates.seq });
 
   return row!.seq;
@@ -69,51 +75,59 @@ export async function countUpdates(db: Executor, documentId: string): Promise<nu
 }
 
 /**
- * Merge the update log into the snapshot.
+ * Merge the update log into the snapshot, keeping per author counts of
+ * what the merged updates wrote (`document-authors.ts`).
  *
  * Deletes only rows up to the sequence number that was read. An update appended
  * while compaction is in flight has a higher `seq` and survives -- without that
  * bound, a concurrent edit would be merged into nothing and then deleted.
  *
- * The snapshot write and the delete are not wrapped in a transaction, and do
- * not need to be. Ordering makes the crash-safe case the harmless one: if the
- * process dies between them, the log still holds updates already folded into
- * the snapshot, and `loadDocument` reapplies them. Yjs updates are idempotent,
- * so the result is identical -- just a little redundant work until the next
- * compaction.
+ * One transaction, holding the document's row: the counts are added once
+ * for the updates deleted, so a second compaction running at the same time
+ * waits, then finds them gone and counts nothing. The lock is `no key
+ * update`, which an append (a foreign key check, `key share`) does not wait
+ * for, so typing carries on while a document compacts.
  */
-export async function compactDocument(db: Executor, documentId: string): Promise<void> {
-  const pending = await db
-    .select({ seq: documentUpdates.seq, update: documentUpdates.update })
-    .from(documentUpdates)
-    .where(eq(documentUpdates.documentId, documentId))
-    .orderBy(asc(documentUpdates.seq));
+export async function compactDocument(db: Database, documentId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ snapshot: documents.snapshot, workspaceId: documents.workspaceId })
+      .from(documents)
+      .where(eq(documents.id, documentId))
+      .limit(1)
+      .for('no key update');
+    if (!row) return;
 
-  if (pending.length === 0) return;
+    const pending = await tx
+      .select({
+        seq: documentUpdates.seq,
+        update: documentUpdates.update,
+        authorId: documentUpdates.authorId,
+        createdAt: documentUpdates.createdAt,
+      })
+      .from(documentUpdates)
+      .where(eq(documentUpdates.documentId, documentId))
+      .orderBy(asc(documentUpdates.seq));
 
-  const highestSeq = pending.at(-1)!.seq;
+    if (pending.length === 0) return;
 
-  const doc = new Y.Doc();
+    const highestSeq = pending.at(-1)!.seq;
 
-  const [row] = await db
-    .select({ snapshot: documents.snapshot })
-    .from(documents)
-    .where(eq(documents.id, documentId))
-    .limit(1);
+    const doc = new Y.Doc();
+    if (row.snapshot) Y.applyUpdate(doc, row.snapshot);
+    // Applies every update to `doc` as it counts them.
+    const counts = authorCounts(doc, pending);
+    await foldAuthorCounts(tx, row.workspaceId, documentId, counts);
 
-  if (row?.snapshot) Y.applyUpdate(doc, row.snapshot);
-  for (const { update } of pending) Y.applyUpdate(doc, update);
+    await tx
+      .update(documents)
+      .set({ snapshot: Y.encodeStateAsUpdate(doc), updatedAt: new Date() })
+      .where(eq(documents.id, documentId));
 
-  const merged = Y.encodeStateAsUpdate(doc);
-
-  await db
-    .update(documents)
-    .set({ snapshot: merged, updatedAt: new Date() })
-    .where(eq(documents.id, documentId));
-
-  await db
-    .delete(documentUpdates)
-    .where(and(eq(documentUpdates.documentId, documentId), lte(documentUpdates.seq, highestSeq)));
+    await tx
+      .delete(documentUpdates)
+      .where(and(eq(documentUpdates.documentId, documentId), lte(documentUpdates.seq, highestSeq)));
+  });
 }
 
 /**
@@ -123,14 +137,18 @@ export async function compactDocument(db: Executor, documentId: string): Promise
  * memory. Search cannot read the CRDT encoding, and re-deriving the text here
  * would mean rebuilding the whole document on every keystroke batch.
  */
-/** Returns the stored update's sequence number, for peers to read it by. */
+/**
+ * Returns the stored update's sequence number, for peers to read it by.
+ * `authorId` is who typed it, kept through compaction as counts.
+ */
 export async function recordUpdate(
-  db: Executor,
+  db: Database,
   documentId: string,
   update: Uint8Array,
   plainText?: string,
+  authorId: string | null = null,
 ): Promise<number> {
-  const seq = await appendUpdate(db, documentId, update);
+  const seq = await appendUpdate(db, documentId, update, authorId);
 
   if (plainText !== undefined) {
     await db

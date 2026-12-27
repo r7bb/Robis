@@ -122,6 +122,7 @@ const TABLES = [
   'chat_feeds',
   'chat_bridges',
   'notifications',
+  'document_author_counts',
   'document_updates',
   'document_comments',
   'document_watchers',

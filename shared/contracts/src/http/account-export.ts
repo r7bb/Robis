@@ -171,6 +171,21 @@ const accountCopy = z.object({
       createdAt: timestamp,
     }),
   ),
+  /**
+   * How much you wrote in each document, day by day (UTC): the characters
+   * you put in and took out, as kept for contribution records. Never the words.
+   */
+  documentWriting: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        document: z.string(),
+        day: z.string(),
+        inserted: z.number().int(),
+        removed: z.number().int(),
+      }),
+    )
+    .default([]),
   /** Polls you started in chat rooms: where and when, never the question or its answers. */
   roomPolls: z.array(
     z.object({

@@ -399,9 +399,11 @@ function DirectLink({ workspaceId }: { workspaceId: string }) {
 }
 
 /** The quiet ways to the rest, each a page in the middle. */
-function MoreLinks({ workspaceId }: { workspaceId: string }) {
+function MoreLinks({ workspaceId, role }: { workspaceId: string; role: Role | undefined }) {
   const pathname = usePathname();
   const { t } = useT();
+  // Contribution records are the team's: a guest has none to open.
+  const records = role !== undefined && can(role, 'contribution:read_own');
   const links = (
     [
       ['feed', 'nav.feed'],
@@ -417,6 +419,7 @@ function MoreLinks({ workspaceId }: { workspaceId: string }) {
       ['customers', 'nav.customers'],
       ['signals', 'nav.signals'],
       ['insights', 'nav.insights'],
+      ...(records ? ([['contribution', 'nav.contribution']] as const) : []),
       ['dashboards', 'nav.dashboards'],
       ['releases', 'nav.releases'],
       ['automations', 'nav.automations'],
@@ -519,7 +522,7 @@ export function Sidebar({
       ) : null}
       <div className="space-y-px">
         <DirectLink workspaceId={workspaceId} />
-        <MoreLinks workspaceId={workspaceId} />
+        <MoreLinks workspaceId={workspaceId} role={role} />
       </div>
       <FavouritesSection workspaceId={workspaceId} />
       <StarredIssues workspaceId={workspaceId} />

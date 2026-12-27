@@ -16,6 +16,7 @@ export * from './automation.ts';
 export * from './chat-feeds.ts';
 export * from './direct.ts';
 export * from './discussion.ts';
+export * from './document-authors.ts';
 export * from './document-comments.ts';
 export * from './document-drafts.ts';
 export * from './documents.ts';

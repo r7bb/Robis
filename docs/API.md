@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-611 routes.
+614 routes.
 
 ## activity
 
@@ -1083,6 +1083,32 @@ Add your reaction to a comment on an issue; adding it twice is one.
 
 - Answers: 200
 - Name: `comments.react`
+
+## contribution
+
+### `GET /workspaces/{workspaceId}/contribution`
+
+One person's contribution record for a period (whole UTC days): counts per category with the events behind them, below ten events the list alone. Your own, or a teammate's with contribution:read_team. Worked out when asked, never stored.
+
+- Query: `user`, `from`, `to`
+- Answers: 200
+- Name: `contribution.get`
+
+### `GET /workspaces/{workspaceId}/contribution/export`
+
+The same record as a file, naming the stretch of the audit trail it was built from and the chain head at that moment, to check later with contribution/verify.
+
+- Query: `user`, `from`, `to`
+- Answers: 200
+- Name: `contribution.export`
+
+### `GET /workspaces/{workspaceId}/contribution/verify`
+
+Check a stretch of the audit trail a record names: every event present, unchanged and linked, ending where it did. Names the first event that is not.
+
+- Query: `fromSeq` (required), `toSeq` (required), `toHash` (required)
+- Answers: 200
+- Name: `contribution.verify`
 
 ## customers
 

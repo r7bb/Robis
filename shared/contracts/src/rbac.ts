@@ -137,6 +137,13 @@ export const PERMISSIONS = [
   'decision:decide',
   /** Start a decision that supersedes or reverses a decided one. */
   'decision:supersede',
+  /**
+   * Read your own contribution record: what you did here in a period, in
+   * counts with the events behind them, never a score.
+   */
+  'contribution:read_own',
+  /** Read the record of anyone else in the team, the same way. */
+  'contribution:read_team',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -201,6 +208,11 @@ const MEMBER: readonly Permission[] = [
   'decision:propose',
   'decision:decide',
   'decision:supersede',
+  // The team's own record: each person sees theirs, and the team sees the
+  // team's. A guest is outside the team and sees neither (see
+  // `contribution.ts` for who may read whose).
+  'contribution:read_own',
+  'contribution:read_team',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -265,9 +277,16 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
 
 /**
  * What an agent never does, whatever its role: deciding is a person's
- * call. An agent reads decisions and proposes them, and that is all.
+ * call (an agent reads decisions and proposes them, and that is all), and
+ * a contribution record is for the people in the team, never read by a
+ * token on anyone's behalf.
  */
-export const AGENT_WITHHELD: readonly Permission[] = ['decision:decide', 'decision:supersede'];
+export const AGENT_WITHHELD: readonly Permission[] = [
+  'decision:decide',
+  'decision:supersede',
+  'contribution:read_own',
+  'contribution:read_team',
+];
 
 export function can(role: Role, permission: Permission): boolean {
   return MATRIX[role].has(permission);

@@ -35,6 +35,24 @@ export type Participant = {
 /** Debounce window for persistence. Batches a burst of typing into one write. */
 const PERSIST_DEBOUNCE_MS = 500;
 
+/** One edit waiting to be stored, with who typed it (null: an agent, which records itself). */
+type PendingEdit = { update: Uint8Array; authorId: string | null };
+
+/**
+ * Edits waiting to be stored, one batch per author: a burst of typing still
+ * costs one row, and each row says whose it was (contribution records, C1).
+ * Yjs merges in any order, so grouping across authors changes nothing.
+ */
+export function batchesByAuthor(
+  pending: readonly PendingEdit[],
+): { authorId: string | null; edits: PendingEdit[] }[] {
+  const batches = new Map<string | null, PendingEdit[]>();
+  for (const edit of pending) {
+    batches.set(edit.authorId, [...(batches.get(edit.authorId) ?? []), edit]);
+  }
+  return [...batches].map(([authorId, edits]) => ({ authorId, edits }));
+}
+
 /** Told when a batch of edits is stored, with its sequence number. */
 export type Stored = (documentId: string, seq: number) => Promise<void> | void;
 
@@ -47,7 +65,7 @@ export class DocumentRoom {
   readonly doc: Y.Doc;
   readonly participants = new Map<string, Participant>();
 
-  private pending: Uint8Array[] = [];
+  private pending: PendingEdit[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   private constructor(
@@ -74,8 +92,11 @@ export class DocumentRoom {
    * Returns false when the update was already known, so the caller can skip a
    * pointless broadcast. Yjs is idempotent, so re-applying is harmless -- but
    * echoing it to every other participant is not free.
+   *
+   * `authorId` is the session's person, stored with the edit; null for an
+   * agent's socket, as an agent records what it does itself.
    */
-  applyUpdate(update: Uint8Array): boolean {
+  applyUpdate(update: Uint8Array, authorId: string | null = null): boolean {
     // Yjs fires `update` only when the document actually moved, which is a
     // more reliable signal than diffing state vectors by hand.
     let changed = false;
@@ -90,7 +111,7 @@ export class DocumentRoom {
       this.doc.off('update', observe);
     }
 
-    if (changed) this.queuePersist(update);
+    if (changed) this.queuePersist({ update, authorId });
     return changed;
   }
 
@@ -105,8 +126,8 @@ export class DocumentRoom {
     return Buffer.compare(Buffer.from(before), Buffer.from(after)) !== 0;
   }
 
-  private queuePersist(update: Uint8Array) {
-    this.pending.push(update);
+  private queuePersist(edit: PendingEdit) {
+    this.pending.push(edit);
     if (this.timer) return;
 
     this.timer = setTimeout(() => {
@@ -121,7 +142,7 @@ export class DocumentRoom {
   }
 
   /**
-   * Write pending updates as a single merged update.
+   * Write pending updates as one merged update per author.
    *
    * Merging first means a burst of typing costs one row rather than one per
    * keystroke, which keeps the compaction threshold meaningful.
@@ -129,29 +150,36 @@ export class DocumentRoom {
   async flush(): Promise<void> {
     if (this.pending.length === 0) return;
 
-    const batch = this.pending;
+    const batches = batchesByAuthor(this.pending);
     this.pending = [];
-    let seq: number;
+    const stored: number[] = [];
 
-    try {
-      // The room already holds the rendered text; passing it keeps the
-      // search index current without rebuilding the document.
-      seq = await recordUpdate(
-        this.db,
-        this.documentId,
-        Y.mergeUpdates(batch),
-        this.doc.getText('content').toString(),
-      );
-    } catch (error) {
-      // The document was deleted while these edits were still in the debounce
-      // window. There is nothing to write them to, and requeueing would retry
-      // forever, so drop them.
-      if (isMissingDocument(error)) return;
+    for (const [index, { authorId, edits }] of batches.entries()) {
+      try {
+        // The room already holds the rendered text; passing it keeps the
+        // search index current without rebuilding the document.
+        stored.push(
+          await recordUpdate(
+            this.db,
+            this.documentId,
+            Y.mergeUpdates(edits.map((edit) => edit.update)),
+            this.doc.getText('content').toString(),
+            authorId,
+          ),
+        );
+      } catch (error) {
+        // The document was deleted while these edits were still in the debounce
+        // window. There is nothing to write them to, and requeueing would retry
+        // forever, so drop them.
+        if (isMissingDocument(error)) return;
 
-      // Anything else is potentially transient: put them back so the next
-      // flush retries rather than silently losing edits.
-      this.pending.unshift(...batch);
-      throw error;
+        // Anything else is potentially transient: put back what is not
+        // stored yet, so the next flush retries rather than silently losing
+        // edits. What was stored before it is still told to peers.
+        this.pending.unshift(...batches.slice(index).flatMap((batch) => batch.edits));
+        await this.announce(stored);
+        throw error;
+      }
     }
 
     // History: a version now and then. Best-effort, as the edit is safe.
@@ -161,12 +189,20 @@ export class DocumentRoom {
       log.error(`document ${this.documentId}: version not kept`, { err: error });
     }
 
-    // Stored: peers with this document open read it from there. Telling them
-    // is best-effort and outside the retry above, since the edit is safe.
-    try {
-      await this.onStored?.(this.documentId, seq);
-    } catch (error) {
-      log.error(`document ${this.documentId}: relay notice failed`, { err: error });
+    await this.announce(stored);
+  }
+
+  /**
+   * Stored: peers with this document open read it from there. Telling them
+   * is best-effort and outside the retry above, since the edit is safe.
+   */
+  private async announce(stored: readonly number[]): Promise<void> {
+    for (const seq of stored) {
+      try {
+        await this.onStored?.(this.documentId, seq);
+      } catch (error) {
+        log.error(`document ${this.documentId}: relay notice failed`, { err: error });
+      }
     }
   }
 

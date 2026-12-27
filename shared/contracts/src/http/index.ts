@@ -22,6 +22,7 @@ import { channelContracts } from './channels.ts';
 import { chatBridgeContracts } from './chat-bridge.ts';
 import { chatReadContracts } from './chat-reads.ts';
 import { type Contract, statusesOf } from './contract.ts';
+import { contributionContracts } from './contribution.ts';
 import { customerContracts } from './customers.ts';
 import { cycleContracts } from './cycles.ts';
 import { dashboardContracts } from './dashboards.ts';
@@ -411,6 +412,7 @@ export const contracts = {
   ...assistContracts,
   ...saphaChatContracts,
   ...insightContracts,
+  ...contributionContracts,
   ...dashboardContracts,
   ...calendarContracts,
   ...automationContracts,

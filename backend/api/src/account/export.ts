@@ -9,6 +9,7 @@ import {
   dashboards,
   decisionFollows,
   decisions,
+  documentAuthorCounts,
   documents,
   documentText,
   documentWatchers,
@@ -51,6 +52,8 @@ const TRAIL_MAX = 10_000;
 const LIST_MAX = 1_000;
 /** Time blocks: a few years of full weeks. */
 const TIME_BLOCKS_KEPT_MAX = 20_000;
+/** Days of writing: years of daily writing across many documents. */
+const WRITING_DAYS_MAX = 20_000;
 
 async function accountOf(db: Executor, userId: string) {
   const [row] = await db
@@ -290,6 +293,27 @@ function timeBlocksOf(db: Executor, userId: string) {
     .limit(TIME_BLOCKS_KEPT_MAX);
 }
 
+/**
+ * How much you wrote in each document, day by day: counts kept for
+ * contribution records, never the words (those are the workspace's).
+ */
+function documentWritingOf(db: Executor, userId: string) {
+  return db
+    .select({
+      workspace: workspaces.name,
+      document: documents.title,
+      day: documentAuthorCounts.day,
+      inserted: documentAuthorCounts.inserted,
+      removed: documentAuthorCounts.removed,
+    })
+    .from(documentAuthorCounts)
+    .innerJoin(workspaces, eq(workspaces.id, documentAuthorCounts.workspaceId))
+    .innerJoin(documents, eq(documents.id, documentAuthorCounts.documentId))
+    .where(eq(documentAuthorCounts.userId, userId))
+    .orderBy(asc(workspaces.name), asc(documentAuthorCounts.day))
+    .limit(WRITING_DAYS_MAX);
+}
+
 /** Dashboards you made, private and shared, with the views on each. */
 async function dashboardsOf(db: Executor, userId: string) {
   const rows = await db
@@ -470,19 +494,31 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
   if (!account) return null;
   const joined = await workspacesOf(db, userId);
   const names = new Map(joined.map((w) => [w.id, w.name]));
-  const [tokens, open, security, settings, made, drafts, polls, planned, chatLinks, trail] =
-    await Promise.all([
-      tokensOf(db, userId, names),
-      sessionsOf(db, userId, now),
-      securityOf(db, userId),
-      settingsOf(db, userId),
-      dashboardsOf(db, userId),
-      draftsOf(db, userId),
-      pollsOf(db, userId),
-      timeBlocksOf(db, userId),
-      chatLinksOf(db, userId),
-      trailOf(db, userId),
-    ]);
+  const [
+    tokens,
+    open,
+    security,
+    settings,
+    made,
+    drafts,
+    polls,
+    planned,
+    written,
+    chatLinks,
+    trail,
+  ] = await Promise.all([
+    tokensOf(db, userId, names),
+    sessionsOf(db, userId, now),
+    securityOf(db, userId),
+    settingsOf(db, userId),
+    dashboardsOf(db, userId),
+    draftsOf(db, userId),
+    pollsOf(db, userId),
+    timeBlocksOf(db, userId),
+    documentWritingOf(db, userId),
+    chatLinksOf(db, userId),
+    trailOf(db, userId),
+  ]);
   return {
     format: 'robis-account' as const,
     version: 1 as const,
@@ -497,6 +533,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     drafts,
     ...polls,
     timeBlocks: planned,
+    documentWriting: written,
     chatLinks,
     ...trail,
   };

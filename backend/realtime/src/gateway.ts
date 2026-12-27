@@ -871,7 +871,10 @@ export async function createGateway(options: GatewayOptions) {
 
     // Nothing new means nothing to robis -- Yjs tolerates duplicates, but the
     // other editors should not pay for them.
-    if (room.applyUpdate(update)) {
+    // Who typed it, for the contribution record; an agent's socket is null,
+    // as the agent records what it does itself.
+    const authorId = socket.data.agentToken ? null : socket.data.userId;
+    if (room.applyUpdate(update, authorId)) {
       broadcastDocUpdate(documentId, encoded, socket.data.connectionId);
     }
   }

@@ -40,3 +40,19 @@ export function finishedStatusTimes(
     return ms ? [{ status, ms }] : [];
   });
 }
+
+/**
+ * The status an issue was in at a moment, from its moves in trail order
+ * and the status it has now: the last move before the moment says where it
+ * went; with none before, the first move after says where it came from;
+ * with no moves at all, it has always been where it is now.
+ */
+export function statusAt(moves: readonly StatusMove[], at: Date, current: string): string | null {
+  const time = at.getTime();
+  let last: StatusMove | undefined;
+  for (const move of moves) {
+    if (move.at.getTime() > time) return last ? last.to : move.from;
+    last = move;
+  }
+  return last ? last.to : current;
+}

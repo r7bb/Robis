@@ -2,6 +2,13 @@
   {
     "date": "2026-12-26",
     "area": "Product",
+    "title": "A contribution record for each person, in counts, never a score",
+    "brief": "A new Contribution page, beside Insights, shows what someone did over a period: issues finished and filed, reviews, unblocking, documents, decisions, answers, meetings said yes to, meeting notes and time logged, each with the events behind it. Nothing is added up or ranked, and documents now keep who wrote what.",
+    "slug": "a-contribution-record-for-each-person-in-counts-never-a-score"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Decisions: what was chosen, why, and where it came from",
     "brief": "A team can now record a decision, DEC-12, with its reasons and the options it set aside, from a message, a Space thread, a meeting, an issue or a document. Once its owner decides it, its words are fixed, and the page checks them against the activity trail.",
     "slug": "decisions-what-was-chosen-why-and-where-it-came-from"
@@ -12,12 +19,5 @@
     "title": "Linking Slack or Discord takes a code, and each app answers one team",
     "brief": "A link from /robis link now needs the short code shown beside it, so a link someone else sends you cannot tie their chat account to you, and each app answers only the Slack team or Discord server it was first used from.",
     "slug": "linking-slack-or-discord-takes-a-code-and-each-app-answers-one-team"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "Hand an issue to your own coding agent",
-    "brief": "An issue can now be handed to a coding agent you run yourself: it picks the work up through Robis’s MCP server, reports progress as comments and finishes with a summary and its pull request. Robis calls no model and charges nothing for it.",
-    "slug": "hand-an-issue-to-your-own-coding-agent"
   }
 ]

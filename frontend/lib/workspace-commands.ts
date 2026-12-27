@@ -66,6 +66,11 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
   { path: 'chat', title: 'nav.chat', keywords: ['rooms', 'channels', 'messages', 'talk'] },
   { path: 'insights', title: 'nav.insights', keywords: ['flow', 'health', 'charts', 'stats'] },
   {
+    path: 'contribution',
+    title: 'nav.contribution',
+    keywords: ['record', 'contributions', 'reviews', 'my work', 'team'],
+  },
+  {
     path: 'dashboards',
     title: 'nav.dashboards',
     keywords: ['pinned', 'charts', 'widgets', 'overview'],

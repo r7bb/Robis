@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'A contribution record for each person, in counts, never a score',
+    brief:
+      'A new Contribution page, beside Insights, shows what someone did over a period: issues finished and filed, reviews, unblocking, documents, decisions, answers, meetings said yes to, meeting notes and time logged, each with the events behind it. Nothing is added up or ranked, and documents now keep who wrote what.',
+    summary:
+      'Each member always sees their own record and can open any teammate’s; guests see neither. A record covers 7, 30 or 90 days or 12 months, counted in whole UTC days, and is worked out when it is opened from the audit trail and what the workspace already keeps; nothing is stored as a judgement. The categories stand on their own and are never added together, weighed or ranked. The work: issues finished (moved to Done while they were the assignee), issues filed, documents (with the characters put in and taken out) and time logged as the person logged it. Keeping the team moving, with as much room: reviews (comments while an issue was in review, moving it on from review, and approvals, all on someone else’s issue), issues they finished that someone else was waiting on, answers in Spaces and asks in chat that were answered, decisions proposed or made, meeting notes, and meetings they said yes to; Robis says “said yes to 6 meetings”, never that anyone attended. As in Insights, below ten events a category shows the list itself rather than a number; from ten, the number, with the events one press away. Each event opens its issue, document, meeting, thread or message. A record downloads as JSON that names the part of the audit trail it was built from and the chain head at that moment, read from one snapshot, and Check a downloaded record asks the server to walk that part with the trail’s own checks, naming the first event that changed or went missing since. For documents, the live editor now stores each batch of edits with the person who typed it (an agent run from the server is credited to nobody, as it records itself), and folding edits into the document keeps per person counts of characters put in and taken out, day by day; edits from before this are not credited to anyone. Those counts are in the copy of your account. The privacy notice says so, marked as a draft for review. In English and Spanish.',
+    checked:
+      'New tests without a database check the ten rule, who may read whose record (a guest neither, their own included), the period’s edges, the status an issue was in when someone commented, per author counts of two people’s inserts and deletes with an agent’s edit counted for nobody and an edit already in the snapshot not counted again, the gateway storing one batch per author, and the page’s periods, links, words for meetings and reading a downloaded record back. New database tests check two people editing one document give the right counts after compaction, two compactions at once count each edit once, and a period adds folded counts to the log not yet folded; and, against a seeded history worked out by hand, every category of the record (finished once though done twice, finished by the assignee whoever moved it, a comment before review not counted, a comment on your own issue not counted, unblocking only someone else, a draft left out for anyone but its writer, a cancelled meeting and a meeting said no to left out, the ten rule giving eleven entries and their minutes, an older event outside the period), who may read whose (a guest neither, a stranger nothing, a guest or an outsider not found as a subject), the period limits, and that the downloaded file’s range verifies until one event in it is changed, when the check names that event. They run in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The page was not opened in a browser here, and the gateway was not run with two people typing.',
+    feature: {
+      name: 'Contribution records',
+      where: 'The sidebar, under Insights: Contribution; the command palette',
+      layers: [
+        'Screen: whose record and which period, the work and keeping the team moving as separate cards, each count opening its events, Download the record and Check a downloaded record',
+        'API: GET /workspaces/:workspaceId/contribution, /contribution/export and /contribution/verify, with permissions contribution:read_own and contribution:read_team',
+        'Gateway: each stored batch of document edits names who typed it',
+        'Database: document_updates.author_id, and document_author_counts kept by compaction',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Decisions: what was chosen, why, and where it came from',
     brief:
       'A team can now record a decision, DEC-12, with its reasons and the options it set aside, from a message, a Space thread, a meeting, an issue or a document. Once its owner decides it, its words are fixed, and the page checks them against the activity trail.',

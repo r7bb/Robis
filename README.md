@@ -216,8 +216,11 @@ on every screen.
 - **Talk:** direct messages, Spaces, a week calendar, the Feed and
   stories.
 - **Know:** documents with contents that download as Markdown, a command
-  palette for going anywhere from the keyboard, an inbox with snooze, and
-  Insights on where work waits and how long each status takes.
+  palette for going anywhere from the keyboard, an inbox with snooze,
+  Insights on where work waits and how long each status takes, and a
+  contribution record for each person: separate counts with the events
+  behind them, reviews and answers as well as issues finished, never a
+  score or a ranking.
 - **Run:** automation rules (tried on the last two weeks before they are
   added, with a log of what each run did), time logged on issues and taken
   away as CSV, passkeys, the phone's five screens, and agents that read and
@@ -268,6 +271,12 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **A contribution record for each person, in counts, never a score.** A new
+  Contribution page, beside Insights, shows what someone did over a period:
+  issues finished and filed, reviews, unblocking, documents, decisions,
+  answers, meetings said yes to, meeting notes and time logged, each with
+  the events behind it. Nothing is added up or ranked, and documents now
+  keep who wrote what.
 - **Decisions: what was chosen, why, and where it came from.** A team can
   now record a decision, DEC-12, with its reasons and the options it set
   aside, from a message, a Space thread, a meeting, an issue or a document.
@@ -277,10 +286,6 @@ no write lost and nothing done twice.
   A link from /robis link now needs the short code shown beside it, so a
   link someone else sends you cannot tie their chat account to you, and each
   app answers only the Slack team or Discord server it was first used from.
-- **Hand an issue to your own coding agent.** An issue can now be handed to
-  a coding agent you run yourself: it picks the work up through Robis’s MCP
-  server, reports progress as comments and finishes with a summary and its
-  pull request. Robis calls no model and charges nothing for it.
 
 <!-- latest:end -->
 

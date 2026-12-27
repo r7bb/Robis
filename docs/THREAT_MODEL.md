@@ -1,8 +1,8 @@
 # Threat model: the newest surfaces
 
 Uploads, stories, agents, workspace exports, outbound calls, Slack and
-Discord, tokens, direct messages, visitor sandboxes and changes to how
-someone signs in: what
+Discord, tokens, direct messages, contribution records, visitor sandboxes
+and changes to how someone signs in: what
 someone might try, what stands in the way today, and what is left open.
 Written from the code (first on 2026-11-22, last checked against it on
 2026-12-26), not from a test by anyone outside the project, so it
@@ -317,6 +317,29 @@ included, and are lost with the machine unless `ROBIS_BACKUP_DIR` points
 elsewhere. The setup is in [DEPLOY.md](DEPLOY.md).
 
 ---
+
+## Contribution records
+
+What one person did over a period, read from the audit trail and the
+tables the workspace already keeps, and the per author counts compaction
+keeps of document edits.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A record turned into surveillance or a league table | Each category is a separate count with the events behind it; nothing adds, weighs or ranks them, and below ten events only the list is given. Meetings say who said yes, never who went; time is as the person logged it; no hours online, keystrokes or after hours figures exist to read | `backend/api/src/contribution/record.ts`, `shared/contracts/src/contribution.ts` |
+| A guest, an outsider or a stranger reading someone's record | `contribution:read_own` and `contribution:read_team` are members' and above; who may read whose is decided in `mayReadContribution` alone; a person not in the workspace, or a guest, is not found as a subject; every query keeps to the workspace | `backend/api/src/routes/contribution.ts`, `tests/contribution.test.ts` |
+| A record showing what the reader may not see | Documents are filtered by what the reader may open (someone's draft is theirs); an ask in chat is named by where it is, never its words or its room | `backend/api/src/contribution/other-sources.ts` |
+| A record edited after the fact to say something else | The file names the audit sequence range and chain head it was read from, in one repeatable read snapshot; verify walks that range with the trail's own link and hash checks and names the first event that changed or went missing | `backend/database/src/audit.ts`, `tests/contribution.test.ts` |
+| Edits credited to the wrong person | The gateway takes the author from the session it authenticated, never from the client; an agent's socket is credited to nobody; compaction counts in one transaction holding the document row, so two at once count each edit once | `backend/realtime/src/gateway.ts`, `backend/database/src/documents.ts`, `tests/document-authors.test.ts` |
+| Reading records in bulk | Rate limited per person: 30 records, 6 files and 2 checks a minute | `backend/api/src/routes/contribution.ts` |
+
+**Left open.** Any member can read any other member's record: that is the
+design (the team's own record), but it is still a view of one person's
+work, and whether it should be narrower is for review. "Finished" goes by
+the issue's assignee now, not at the moment it was finished, as the trail
+does not keep assignees. A record's range covers events by everyone in the
+period, so verifying it walks them all. Counts of characters are counts of
+edits: pasting a page counts as much as writing it.
 
 ## The demo
 

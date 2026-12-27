@@ -435,6 +435,97 @@ export async function verifyAuditChain(
   return { ok: broken === null, checked, fromSeq, head, broken };
 }
 
+/** A stretch of the chain, as a contribution record names it (C4). */
+export type ChainRange = {
+  fromSeq: number;
+  toSeq: number;
+  /** The hash `toSeq` had when the range was taken. */
+  toHash: string;
+};
+
+/**
+ * Walk one stretch of a workspace's chain and report its first break:
+ * every event from `fromSeq` to `toSeq` present, unchanged and linked to the
+ * one before (the event before the range is taken as it stands), and the
+ * last still carrying the hash it had when the range was named. The same
+ * checks as `verifyAuditChain`, over a range a record was built from.
+ */
+export async function verifyAuditRange(
+  db: Executor,
+  workspaceId: string,
+  range: ChainRange,
+): Promise<ChainReport> {
+  const { fromSeq, toSeq } = range;
+  const [before] =
+    fromSeq > 1
+      ? await db
+          .select({ hash: auditEvents.hash, keyId: auditEvents.keyId })
+          .from(auditEvents)
+          .where(and(eq(auditEvents.workspaceId, workspaceId), eq(auditEvents.seq, fromSeq - 1)))
+      : [];
+  let expectedSeq = fromSeq;
+  let prevHash: string | null = before?.hash ?? null;
+  // Unsigned events only ever come before signed ones, so the one before
+  // the range says whether any before it was signed.
+  let signed = before ? before.keyId !== null : false;
+  let head: ChainReport['head'] = null;
+  let checked = 0;
+
+  while (expectedSeq <= toSeq) {
+    const rows = await db
+      .select()
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspaceId),
+          gt(auditEvents.seq, expectedSeq - 1),
+          lt(auditEvents.seq, toSeq + 1),
+        ),
+      )
+      .orderBy(asc(auditEvents.seq))
+      .limit(VERIFY_BATCH);
+    if (rows.length === 0) break;
+
+    for (const row of rows) {
+      const broken = checkLink(row, expectedSeq, prevHash, signed);
+      if (broken) return { ok: false, checked, fromSeq, head, broken };
+      checked++;
+      signed ||= row.keyId !== null;
+      expectedSeq = row.seq + 1;
+      prevHash = row.hash;
+      head = { seq: row.seq, hash: row.hash };
+    }
+  }
+
+  const broken = rangeEndBreak(range, head, expectedSeq);
+  return { ok: broken === null, checked, fromSeq, head, broken };
+}
+
+/** What only the end of a range can say: it all came, and ends where it did. */
+function rangeEndBreak(
+  range: ChainRange,
+  head: ChainReport['head'],
+  expectedSeq: number,
+): ChainBreak | null {
+  if (expectedSeq <= range.toSeq) {
+    return {
+      seq: expectedSeq,
+      eventId: null,
+      reason: 'missing',
+      detail: `Event ${expectedSeq} is missing: the range ends before ${range.toSeq}.`,
+    };
+  }
+  if (head && head.hash !== range.toHash) {
+    return {
+      seq: range.toSeq,
+      eventId: null,
+      reason: 'relinked',
+      detail: `Event ${range.toSeq} is not the event the record was built from: its hash has changed since.`,
+    };
+  }
+  return null;
+}
+
 /** What can only be judged once the walk reaches the end of the chain. */
 async function endOfChainBreak(
   db: Executor,

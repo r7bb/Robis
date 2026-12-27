@@ -225,6 +225,9 @@ export const GATEWAY_GRANTS: TableGrants = {
   documents: ['select', 'update'],
   // Delete: compaction folds old updates into the document's snapshot.
   document_updates: ['select', 'insert', 'delete'],
+  // Compaction keeps who wrote how much as it folds (C1): select and update
+  // for the upsert that adds a day's counts to what is there.
+  document_author_counts: ['select', 'insert', 'update'],
   // History: a version kept as a document changes; delete, the oldest past
   // the most kept.
   document_versions: ['select', 'insert', 'delete'],

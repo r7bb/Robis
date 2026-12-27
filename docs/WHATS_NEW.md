@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A contribution record for each person, in counts, never a score**
+  (2026-12-26). A new Contribution page, beside Insights, shows what someone
+  did over a period: issues finished and filed, reviews, unblocking,
+  documents, decisions, answers, meetings said yes to, meeting notes and
+  time logged, each with the events behind it. Nothing is added up or
+  ranked, and documents now keep who wrote what.
 - **Decisions: what was chosen, why, and where it came from** (2026-12-26).
   A team can now record a decision, DEC-12, with its reasons and the options
   it set aside, from a message, a Space thread, a meeting, an issue or a

@@ -71,6 +71,7 @@ import { commentPinRoutes } from './routes/comment-pins.ts';
 import { commentReactionRoutes } from './routes/comment-reactions.ts';
 import { commentRoutes } from './routes/comments.ts';
 import { consentRoutes } from './routes/consent.ts';
+import { contributionRoutes } from './routes/contribution.ts';
 import { customerRoutes } from './routes/customers.ts';
 import { cycleBurnUpRoutes } from './routes/cycle-burnup.ts';
 import { cycleRoutes } from './routes/cycles.ts';
@@ -552,6 +553,7 @@ export function buildApp({
   app.register(timeBlockRoutes, { db });
   app.register(triageInsightRoutes, { db });
   app.register(insightBreakdownRoutes, { db });
+  app.register(contributionRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(updateDraftRoutes, { db });
   app.register(proposalRoutes, { db });
