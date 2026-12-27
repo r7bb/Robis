@@ -208,7 +208,16 @@ async function deleteWorkspace(checks: Checks, me: Person) {
 }
 
 async function signOut(checks: Checks, page: Page) {
-  await page.clickText('button', 'Sign out');
+  // Sign out sits in the menu behind your picture in the top bar.
+  await page.waitFor(
+    `!!document.querySelector('button[aria-haspopup="menu"][aria-label*="sign out" i]')`,
+    WAIT_MS,
+  );
+  await page.eval(
+    `document.querySelector('button[aria-haspopup="menu"][aria-label*="sign out" i]').click()`,
+  );
+  await page.waitFor(`!!document.querySelector('[role=menu]')`, WAIT_MS);
+  await page.clickText('[role=menu] button', 'Sign out');
   checks.check(
     'signing out goes to the sign-in page',
     await waitUntil(page, `location.pathname === '/login'`),

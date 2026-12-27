@@ -37,13 +37,13 @@ export async function languagesJourney(checks: Checks, port: number) {
       await waitUntil(page, `document.documentElement.lang === 'es'`),
     );
 
-    const calendar = `${WEB}/workspaces/${workspaceId}/calendar`;
+    const calendar = `${WEB}/workspaces/${workspaceId}/meetings/calendar`;
     await page.goto(calendar);
     checks.check(
       'the calendar and the sidebar read in Spanish, dates included, after a reload',
       await waitUntil(
         page,
-        `document.documentElement.lang === 'es' && document.querySelector('h1')?.textContent === 'Calendario' && [...document.querySelectorAll('a')].some((a) => a.textContent === 'Espacios') && /Semana \\d+/.test(document.body.textContent) && /(ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)/.test(document.querySelector('h2')?.textContent ?? '')`,
+        `document.documentElement.lang === 'es' && document.querySelector('h1')?.textContent === 'Reuniones' && [...document.querySelectorAll('nav')].some((n) => n.textContent.includes('Tableros')) && /Semana \\d+/.test(document.body.textContent) && /(ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)/.test(document.querySelector('h2')?.textContent ?? '')`,
       ),
     );
 
@@ -70,7 +70,7 @@ export async function languagesJourney(checks: Checks, port: number) {
       'following the browser again brings English back',
       await waitUntil(
         page,
-        `document.documentElement.lang === 'en' && document.querySelector('h1')?.textContent === 'Calendar'`,
+        `document.documentElement.lang === 'en' && document.querySelector('h1')?.textContent === 'Meetings'`,
       ),
     );
   } finally {

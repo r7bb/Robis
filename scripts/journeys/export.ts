@@ -39,7 +39,7 @@ export async function exportJourney(checks: Checks, port: number) {
     });
     await page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
 
-    await page.goto(`${WEB}/workspaces/${workspaceId}/people`);
+    await page.goto(`${WEB}/workspaces/${workspaceId}/settings`);
     await page.waitFor(`!!${buttonNamed('Export everything')}`, WAIT_MS);
     await page.eval(`${buttonNamed('Export everything')}.click()`);
     checks.check(

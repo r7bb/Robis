@@ -737,9 +737,11 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       words: boolean;
     }>(`(() => {
       const shown = (el) => (el ? getComputedStyle(el).display : 'missing');
+      // Hidden by itself or by a wrapper: either way it takes no room on paper.
+      const drawn = (el) => (el ? (el.getClientRects().length > 0 ? 'block' : 'none') : 'missing');
       const whole = document.querySelector('[data-print-only]');
       return {
-        box: shown(document.querySelector('textarea[aria-label="Document content"]')),
+        box: drawn(document.querySelector('textarea[aria-label="Document content"]')),
         text: shown(whole),
         chrome: shown(document.querySelector('[data-print-hide]')),
         words: !!whole && whole.textContent.includes('## Risks'),
