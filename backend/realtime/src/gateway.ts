@@ -365,9 +365,12 @@ export async function createGateway(options: GatewayOptions) {
    * nobody, as a client re-reads everything when it reconnects anyway.
    */
   async function fanOutEvent(event: ServerEvent, meta: EventMeta) {
-    // Who may read a board changed: every open document in its workspace is
-    // read again, and those its editor may no longer read are closed.
-    if (event.type === 'board.access_changed') recheckDocumentsIn(event.workspaceId);
+    // Who may read a board changed, or the board is gone with its documents:
+    // every open document in its workspace is read again, and those its
+    // editor may no longer read are closed.
+    if (event.type === 'board.access_changed' || event.type === 'project.deleted') {
+      recheckDocumentsIn(event.workspaceId);
+    }
     let audience: Set<string> | null;
     try {
       audience = await eventAudience(db, event);

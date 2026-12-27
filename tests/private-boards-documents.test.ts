@@ -501,4 +501,48 @@ describe('an open document of a private board', () => {
     await editor.until(closedFor);
     editor.close();
   });
+
+  test('closes at once when its board is deleted', async () => {
+    const world = await privateBoardWorld();
+    const { insider } = world.insiders;
+    const notes = await makeDocument(world, world.owner, {
+      title: 'Hush notes',
+      projectId: world.board.id,
+    });
+    const editor = await Listener.open(insider, world.workspace.id);
+    editor.send({ type: 'doc.open', documentId: notes.id });
+    await editor.until((m) => m.type === 'doc.sync');
+
+    const deleted = await request(`${ws(world)}/projects/${world.board.id}`, {
+      method: 'DELETE',
+      actor: world.owner,
+    });
+    expect(deleted.statusCode).toBe(204);
+    await editor.until(closedFor);
+    editor.close();
+  });
+
+  test('closes for an outsider at once when the page moves onto a private board', async () => {
+    const world = await privateBoardWorld();
+    const { member } = world.outsiders;
+    const shelf = await makeDocument(world, world.owner, {
+      title: 'Hush shelf',
+      projectId: world.board.id,
+    });
+    const page = await makeDocument(world, world.owner, { title: 'Loose page' });
+    const editor = await Listener.open(member, world.workspace.id);
+    editor.send({ type: 'doc.open', documentId: page.id });
+    await editor.until((m) => m.type === 'doc.sync');
+    expect(editor.messages.some(closedFor)).toBe(false);
+
+    const moved = await request(`${ws(world)}/documents/${page.id}/parent`, {
+      method: 'PUT',
+      actor: world.owner,
+      payload: { parentId: shelf.id },
+    });
+    expect(moved.statusCode).toBe(200);
+    expect(await boardOf(page.id)).toBe(world.board.id);
+    await editor.until(closedFor);
+    editor.close();
+  });
 });

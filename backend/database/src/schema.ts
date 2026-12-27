@@ -2357,6 +2357,11 @@ export const decisions = pgTable(
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     /** The board it is about, if one; gone with the board's link, not the decision. */
     projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
+    /**
+     * The private board it was on, kept when that board is deleted (no link:
+     * the board is gone), so it stays with the board's former people.
+     */
+    formerBoardId: uuid('former_board_id'),
     /** Sequential within the workspace, without gaps: taken under a lock per workspace. */
     number: integer('number').notNull(),
     title: text('title').notNull(),

@@ -589,8 +589,17 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           tx,
           sql`${attachments.issueId} in (select id from issues where project_id = ${projectId}::uuid)`,
         );
+        // Read again under a lock: a board made private since `loadProject`
+        // must still leave its tombstone.
+        const [locked] = await tx
+          .select()
+          .from(projects)
+          .where(and(eq(projects.id, projectId), eq(projects.workspaceId, workspaceId)))
+          .for('update');
+        // A concurrent delete got there first and recorded it.
+        if (!locked) throw ApiError.notFound('Project not found');
         // A private board leaves who was on it, so its Trash and trail stay theirs.
-        await rememberPrivateBoard(tx, project);
+        await rememberPrivateBoard(tx, locked);
 
         const deleted = await tx
           .delete(projects)

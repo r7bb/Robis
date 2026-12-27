@@ -153,7 +153,7 @@ export async function trashRoutes(app: FastifyInstance, opts: { db: Database }) 
         entityType: 'issue',
         entityId: issueId,
         eventType: 'issue.purged',
-        payload: { key: gone.key, title: gone.title },
+        payload: { key: gone.key, title: gone.title, projectId: gone.projectId },
       });
     });
     return undefined;

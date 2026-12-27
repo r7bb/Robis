@@ -83,7 +83,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
   async function documentIn(request: FastifyRequest, documentId: string) {
     if (!isUuid(documentId)) throw ApiError.notFound('Document not found');
     const [document] = await db
-      .select({ id: documents.id, draft: documents.draft })
+      .select({ id: documents.id, draft: documents.draft, projectId: documents.projectId })
       .from(documents)
       .where(
         and(
@@ -97,17 +97,28 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     return document;
   }
 
-  /** A comment on a document in this workspace, or a 404. */
-  async function commentIn(workspaceId: string, commentId: string) {
+  /**
+   * A comment on a document in this workspace the caller may read, or a
+   * 404: one on a private board's document they are not on is not there.
+   */
+  async function commentIn(workspaceId: string, commentId: string, viewerId: string) {
     if (!isUuid(commentId)) throw ApiError.notFound('Comment not found');
     const [comment] = await db
       .select({
         id: documentComments.id,
         authorId: documentComments.authorId,
         documentId: documentComments.documentId,
+        projectId: documents.projectId,
       })
       .from(documentComments)
-      .where(and(eq(documentComments.id, commentId), eq(documentComments.workspaceId, workspaceId)))
+      .innerJoin(documents, eq(documents.id, documentComments.documentId))
+      .where(
+        and(
+          eq(documentComments.id, commentId),
+          eq(documentComments.workspaceId, workspaceId),
+          documentVisibleTo(viewerId),
+        ),
+      )
       .limit(1);
     if (!comment) throw ApiError.notFound('Comment not found');
     return comment;
@@ -207,7 +218,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
             entityType: 'document_comment',
             entityId: created!.id,
             eventType: 'document.commented',
-            payload: { documentId: document.id },
+            payload: { documentId: document.id, projectId: document.projectId },
           });
           return created!;
         });
@@ -233,7 +244,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     async (request, { params: { commentId }, body: input }) => {
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
-      const comment = await commentIn(workspaceId, commentId);
+      const comment = await commentIn(workspaceId, commentId, user.id);
       if (comment.authorId !== user.id) throw ApiError.forbidden();
 
       const row = await db.transaction(async (tx) => {
@@ -256,7 +267,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
           entityType: 'document_comment',
           entityId: comment.id,
           eventType: 'document.comment_edited',
-          payload: { documentId: comment.documentId },
+          payload: { documentId: comment.documentId, projectId: comment.projectId },
         });
         return updated;
       });
@@ -281,7 +292,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
     async (request, { params: { commentId } }) => {
       const user = currentUser(request);
       const { workspaceId, role } = currentMembership(request);
-      const comment = await commentIn(workspaceId, commentId);
+      const comment = await commentIn(workspaceId, commentId, user.id);
 
       const isAuthor = comment.authorId === user.id;
       const allowed = isAuthor ? can(role, 'comment:delete_own') : can(role, 'comment:delete_any');
@@ -306,6 +317,7 @@ export async function documentCommentRoutes(app: FastifyInstance, opts: { db: Da
           // Moderation is the case an administrator will come looking for.
           payload: {
             documentId: comment.documentId,
+            projectId: comment.projectId,
             authorId: comment.authorId,
             moderated: !isAuthor,
           },

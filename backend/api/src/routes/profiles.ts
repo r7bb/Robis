@@ -199,7 +199,7 @@ export async function profileRoutes(
           or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
           notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
           // Nothing done on a private board the viewer is not on.
-          auditEntryVisibleTo(viewerId),
+          auditEntryVisibleTo(viewerId, workspaceId),
           onDay
             ? sql`to_char(${auditEvents.createdAt} at time zone ${onDay.zone}, 'YYYY-MM-DD') = ${onDay.day}`
             : undefined,
@@ -322,7 +322,7 @@ export async function profileRoutes(
             gte(auditEvents.createdAt, sql`now() - interval '372 days'`),
             or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
             notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
-            auditEntryVisibleTo(currentUser(request).id),
+            auditEntryVisibleTo(currentUser(request).id, workspaceId),
           ),
         )
         // By position: the zone is a parameter, and repeating the expression

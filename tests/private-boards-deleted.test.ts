@@ -9,10 +9,12 @@ import {
   webhookDeliveries,
 } from '@robis/database';
 import { localDiskStorage, readZip } from '@robis/storage';
+import { runDecisionRevisitScan } from '@robis/worker/decision-revisit';
 import { workspaceWebhookHandler } from '@robis/worker/workspace-webhook';
 import { eq, sql } from 'drizzle-orm';
 import { closeHarness, getHarness, MEDIA_ROOT, request, resetDatabase } from './harness.ts';
 import {
+  bearer,
   privateBoardWorld,
   SECRET_BOARD,
   SECRET_COMMENT,
@@ -267,5 +269,128 @@ describe('the workspace export by an admin not on a private board', () => {
     for (const kept of [`${SECRET_TITLE} decision`, 'Aimed in', 'Quail quorum']) {
       expect(inside).toContain(kept);
     }
+  });
+});
+
+describe('the decisions of a private board', () => {
+  /** A decision on the private board, owned by `ownerId`, due again on a set day. */
+  async function decideOnBoard(world: World, title: string, ownerId: string) {
+    const made = await request(`${ws(world)}/decisions`, {
+      method: 'POST',
+      actor: world.owner,
+      payload: {
+        title,
+        statement: 'We keep it quiet',
+        projectId: world.board.id,
+        ownerId,
+        revisitOn: '2026-12-28',
+      },
+    });
+    expect([title, made.statusCode]).toEqual([title, 201]);
+    return made.json().decision as { id: string; number: number };
+  }
+
+  const contributionOf = (world: World, actor: Actor) =>
+    read(world, `/contribution?${new URLSearchParams({ user: world.owner.id })}`, actor);
+
+  test('are not in an outsider’s contribution record while the board stands', async () => {
+    const world = await privateBoardWorld();
+    await decideOnBoard(world, `${SECRET_TITLE} decision`, world.insiders.insider.id);
+    expect(await contributionOf(world, world.outsiders.admin)).not.toContain(SECRET_TITLE);
+    expect(await contributionOf(world, world.insiders.insider)).toContain(SECRET_TITLE);
+  });
+
+  test('stay with those who were on it once it is deleted', async () => {
+    const world = await privateBoardWorld();
+    const { admin, member } = world.outsiders;
+    const { insider } = world.insiders;
+    const kept = await decideOnBoard(world, `${SECRET_TITLE} decision`, insider.id);
+    const theirs = await decideOnBoard(world, `${SECRET_TITLE} for an outsider`, member.id);
+    await deleteBoard(world);
+
+    const askAs = (options: { actor?: Actor; headers?: Record<string, string> }, path: string) =>
+      request(`${ws(world)}${path}`, options);
+    const outside = [
+      { label: 'admin', options: { actor: admin } },
+      { label: 'member', options: { actor: member } },
+      { label: 'agent', options: { headers: bearer(world.agent) } },
+    ];
+    const inside = [
+      { label: 'insider', options: { actor: insider } },
+      { label: 'maker', options: { actor: world.owner } },
+      { label: 'agent', options: { headers: bearer(world.insideAgent) } },
+    ];
+    const lists = ['/decisions', `/decisions?q=${encodeURIComponent('plover')}`];
+    for (const { label, options } of outside) {
+      for (const path of lists) {
+        const got = await askAs(options, path);
+        expect([label, path, got.statusCode]).toEqual([label, path, 200]);
+        expect([label, path, got.body.includes(SECRET_TITLE)]).toEqual([label, path, false]);
+      }
+      for (const path of [`/decisions/${kept.id}`, `/decision-keys/DEC-${kept.number}`]) {
+        const got = await askAs(options, path);
+        expect([label, path, got.statusCode]).toEqual([label, path, 404]);
+      }
+    }
+    for (const { label, options } of inside) {
+      for (const path of [...lists, `/decisions/${kept.id}`]) {
+        const got = await askAs(options, path);
+        expect([label, path, got.statusCode]).toEqual([label, path, 200]);
+        expect([label, path, got.body.includes(SECRET_TITLE)]).toEqual([label, path, true]);
+      }
+    }
+
+    // The trail, the activity feed and the contribution record.
+    for (const path of ['/audit/events', '/activity']) {
+      expect([path, (await read(world, path, admin)).includes(SECRET_TITLE)]).toEqual([
+        path,
+        false,
+      ]);
+      expect([path, (await read(world, path, world.owner)).includes(SECRET_TITLE)]).toEqual([
+        path,
+        true,
+      ]);
+    }
+    expect(await contributionOf(world, admin)).not.toContain(SECRET_TITLE);
+    expect(await contributionOf(world, insider)).toContain(SECRET_TITLE);
+
+    // The export.
+    expect(await exportAs(world, admin)).not.toContain(SECRET_TITLE);
+    expect(await exportAs(world, world.owner)).toContain(SECRET_TITLE);
+
+    // The observer: one at a time, first one who was not on the board.
+    const on = await request(`${ws(world)}/course`, {
+      method: 'PUT',
+      actor: world.owner,
+      payload: { on: true, timeZone: 'Europe/London' },
+    });
+    expect(on.statusCode).toBe(200);
+    for (const [who, sees] of [
+      [world.outsiders.guest, false],
+      [world.insiders.insideGuest, true],
+    ] as const) {
+      const named = await request(`${ws(world)}/course/observers/${who.id}`, {
+        method: 'PUT',
+        actor: world.owner,
+        payload: { observer: true },
+      });
+      expect(named.statusCode).toBe(200);
+      const body = await read(world, '/observer/decisions', who);
+      expect([who.id, body.includes(SECRET_TITLE)]).toEqual([who.id, sees]);
+    }
+
+    // Revisit notices: its former person hears; an owner who was never on it does not.
+    const { workerDb } = await getHarness();
+    await runDecisionRevisitScan(workerDb, new Date('2026-12-28T12:00:00Z'));
+    const revisits = async (actor: Actor) =>
+      (
+        (await request('/notifications', { actor })).json().notifications as {
+          kind: string;
+          entityId: string;
+        }[]
+      ).filter((n) => n.kind === 'decision_revisit');
+    expect((await revisits(insider)).map((n) => n.entityId)).toEqual([kept.id]);
+    expect(await revisits(member)).toEqual([]);
+    expect(theirs.id).not.toBe(kept.id);
   });
 });

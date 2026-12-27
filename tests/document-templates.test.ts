@@ -299,6 +299,7 @@ describe('the audit trail', () => {
       );
     expect(JSON.parse(String(created!.payload))).toEqual({
       title: 'Project brief',
+      projectId: null,
       templateId: template.id,
     });
   });

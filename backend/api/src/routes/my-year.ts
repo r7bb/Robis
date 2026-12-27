@@ -159,7 +159,7 @@ async function countEvents(
         eq(auditEvents.actorId, me),
         eq(auditEvents.eventType, eventType),
         within(auditEvents.createdAt),
-        auditEntryVisibleTo(me),
+        auditEntryVisibleTo(me, workspaceId),
       ),
     );
   return row?.count ?? 0;
@@ -208,7 +208,7 @@ function daysOf(
           inYear(zone, year)(auditEvents.createdAt),
           or(...patterns.map((pattern) => like(auditEvents.eventType, pattern))),
           notInArray(auditEvents.eventType, [...PROFILE_ACTIVITY_HIDDEN]),
-          auditEntryVisibleTo(me),
+          auditEntryVisibleTo(me, workspaceId),
         ),
       )
       // By position, as the profile's grid does: the zone is a parameter.

@@ -248,7 +248,7 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
   // Decisions on a hidden board stay out, and their options and sources with them.
   const decisionRows = (
     await db.select().from(decisions).where(eq(decisions.workspaceId, workspaceId))
-  ).filter(keep.board);
+  ).filter((d) => keep.board({ projectId: d.projectId ?? d.formerBoardId }));
   const decisionIds = new Set(decisionRows.map((d) => d.id));
 
   const files = [

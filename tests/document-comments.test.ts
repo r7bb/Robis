@@ -145,7 +145,12 @@ describe('comments on a document', () => {
     }
     expect(
       JSON.parse(trail.find((row) => row.type === 'document.comment_deleted')?.payload ?? 'null'),
-    ).toEqual({ documentId: document.id, authorId: member.id, moderated: false });
+    ).toEqual({
+      documentId: document.id,
+      projectId: null,
+      authorId: member.id,
+      moderated: false,
+    });
   });
 
   test('a mention names the member it means', async () => {

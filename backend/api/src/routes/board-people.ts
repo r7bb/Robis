@@ -4,6 +4,8 @@ import {
   boardWatchers,
   comments,
   type Database,
+  decisionFollows,
+  decisions,
   documentLinks,
   documents,
   documentWatchers,
@@ -269,7 +271,8 @@ async function openToAnyoneOn(db: Executor, workspaceId: string, projectId: stri
 /**
  * Once a board is private, or someone is taken off one: every page inside
  * its documents is its own too (made before pages took their parent's
- * board), whoever is not on it stops following it and its documents, and
+ * board), whoever is not on it stops following it, its documents and its
+ * decisions, and
  * its documents' public links are turned off, each in the trail. In the
  * caller's transaction.
  */
@@ -310,6 +313,19 @@ async function closeBoard(tx: Tx, actor: AuditActor, workspaceId: string, projec
         notInArray(boardWatchers.userId, onBoard),
       ),
     );
+  await tx.delete(decisionFollows).where(
+    and(
+      eq(decisionFollows.workspaceId, workspaceId),
+      inArray(
+        decisionFollows.decisionId,
+        tx
+          .select({ id: decisions.id })
+          .from(decisions)
+          .where(and(eq(decisions.projectId, projectId), eq(decisions.workspaceId, workspaceId))),
+      ),
+      notInArray(decisionFollows.userId, onBoard),
+    ),
+  );
   const revoked = await tx
     .delete(documentLinks)
     .where(
@@ -321,7 +337,7 @@ async function closeBoard(tx: Tx, actor: AuditActor, workspaceId: string, projec
     .returning({ documentId: documentLinks.documentId });
   if (revoked.length === 0) return;
   const titled = await tx
-    .select({ id: documents.id, title: documents.title })
+    .select({ id: documents.id, title: documents.title, projectId: documents.projectId })
     .from(documents)
     .where(
       inArray(
@@ -335,7 +351,7 @@ async function closeBoard(tx: Tx, actor: AuditActor, workspaceId: string, projec
       entityType: 'document',
       entityId: document.id,
       eventType: 'document.link_revoked',
-      payload: { title: document.title, reason: 'board_private' },
+      payload: { title: document.title, projectId: document.projectId, reason: 'board_private' },
     });
   }
 }

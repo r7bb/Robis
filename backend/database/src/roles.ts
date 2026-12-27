@@ -313,8 +313,11 @@ export const WORKER_GRANTS: TableGrants = {
   // The pictures agent looks for today's post before making one (Phase 2c).
   posts: ['select'],
   // A decision's revisit day, told to its owner: never its words beyond the title.
-  // project_id: a notice about a decision on a private board reaches its people only.
-  decisions: ['select (id, workspace_id, number, title, revisit_on, owner_id, status, project_id)'],
+  // project_id, former_board_id: a notice about a decision on a private board (or
+  // one since deleted) reaches its people only.
+  decisions: [
+    'select (id, workspace_id, number, title, revisit_on, owner_id, status, project_id, former_board_id)',
+  ],
   // Team check ins: rounds opened on each workspace's schedule and closed at
   // their end. Never an answer or a rating: the worker reads neither.
   checkin_rounds: ['select', 'insert', 'update (closed_at)'],

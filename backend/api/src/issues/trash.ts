@@ -23,6 +23,7 @@ import {
   spaceThreads,
   TRASH_PURGE_JOB,
   type Tx,
+  trashedBoard,
   trashedIssues,
   users,
   workspaceMembers,
@@ -434,7 +435,9 @@ export async function purgeTrashed(
   tx: Tx,
   where: SQL,
   limit?: number,
-): Promise<{ issueId: string; workspaceId: string; key: string; title: string }[]> {
+): Promise<
+  { issueId: string; workspaceId: string; key: string; title: string; projectId: string | null }[]
+> {
   const query = tx
     .select({ issueId: trashedIssues.issueId })
     .from(trashedIssues)
@@ -452,12 +455,17 @@ export async function purgeTrashed(
     held.map((row) => row.issueId),
   );
   await queueTrashedFilePurge(tx, ids);
-  return tx.delete(trashedIssues).where(ids).returning({
-    issueId: trashedIssues.issueId,
-    workspaceId: trashedIssues.workspaceId,
-    key: trashedIssues.key,
-    title: trashedIssues.title,
-  });
+  return tx
+    .delete(trashedIssues)
+    .where(ids)
+    .returning({
+      issueId: trashedIssues.issueId,
+      workspaceId: trashedIssues.workspaceId,
+      key: trashedIssues.key,
+      title: trashedIssues.title,
+      // The board it was on, kept for the trail once the issue is gone for good.
+      projectId: sql<string | null>`${trashedBoard()}`,
+    });
 }
 
 /** Remove everything past its days, a batch at a time. Returns how many went. */

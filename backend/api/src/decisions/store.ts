@@ -15,7 +15,7 @@ import {
   mayActOnDecision,
   mayKeepDecision,
 } from '@robis/shared';
-import { and, asc, eq, type SQL } from 'drizzle-orm';
+import { and, asc, eq, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
 import { sourcesFor } from './sources.ts';
@@ -64,11 +64,16 @@ export const summaryOf = <T extends { number: number }>(row: T) => ({
 });
 
 /**
+ * The board a decision is on, or was on: a private board since deleted
+ * leaves its id in `former_board_id`, so its decisions stay its people's.
+ */
+const decisionBoardOf = sql`coalesce(${decisions}.project_id, ${decisions}.former_board_id)`;
+
+/**
  * A decision kept on a private board is that board's (`board-access.ts`):
  * read only by its people. Every read of a decision for someone adds this.
  */
-export const decisionVisibleTo = (viewerId: string) =>
-  boardVisibleTo(viewerId, decisions.projectId);
+export const decisionVisibleTo = (viewerId: string) => boardVisibleTo(viewerId, decisionBoardOf);
 
 /**
  * Decisions with their owners' names, where `where` holds (scoped by the

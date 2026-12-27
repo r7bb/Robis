@@ -153,7 +153,9 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           entityType: 'document',
           entityId: documentId,
           eventType: before.draft ? 'draft.updated' : 'document.updated',
-          payload: before.draft ? {} : { from: before.title, to: row.title },
+          payload: before.draft
+            ? { projectId: row.projectId }
+            : { from: before.title, to: row.title, projectId: row.projectId },
         });
 
         return row;
@@ -201,12 +203,20 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           entityType: 'document',
           entityId: documentId,
           eventType: before.draft ? 'draft.moved' : 'document.moved',
-          payload: before.draft ? {} : { title: row.title, parentId, to: parentTitle },
+          payload: before.draft
+            ? { projectId: row.projectId }
+            : { title: row.title, parentId, to: parentTitle, projectId: row.projectId },
         });
 
         return row;
       });
 
+      await tellIfNowPrivate(db, {
+        workspaceId,
+        from: before.projectId,
+        to: moved.projectId,
+        actorId: currentUser(request).id,
+      });
       return { document: moved };
     },
   );
@@ -235,7 +245,9 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           entityType: 'document',
           entityId: documentId,
           eventType: document.draft ? 'draft.deleted' : 'document.deleted',
-          payload: document.draft ? {} : { title: document.title },
+          payload: document.draft
+            ? { projectId: document.projectId }
+            : { title: document.title, projectId: document.projectId },
         });
       });
 
@@ -257,6 +269,10 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
 
       const published = await db.transaction(async (tx) => {
         const place = await publishedPlace(tx, workspaceId, before.parentId);
+        // As when it is made or moved: a page goes on its parent's board, no other.
+        if (place.projectId && before.projectId && place.projectId !== before.projectId) {
+          throw boardMismatch();
+        }
         const [row] = await tx
           .update(documents)
           .set({
@@ -277,13 +293,15 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           .returning(DOCUMENT_COLUMNS);
         // Published a moment ago, in another tab: as it is now.
         if (!row) return null;
+        // The draft's own pages take its board too, or it is refused.
+        await settleBoard(tx, { workspaceId, documentId, board: row.projectId });
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,
           entityType: 'document',
           entityId: documentId,
           eventType: 'document.published',
-          payload: { title: row.title },
+          payload: { title: row.title, projectId: row.projectId },
         });
         return row;
       });
@@ -335,6 +353,25 @@ const DOCUMENT_COLUMNS = {
   createdAt: documents.createdAt,
   updatedAt: documents.updatedAt,
 };
+
+/**
+ * A page moved onto a private board is read by its people only from now
+ * on: the gateways check every open copy again and close those whose
+ * editor is not on it, and the board's people see it in their lists.
+ */
+async function tellIfNowPrivate(
+  db: Database,
+  move: { workspaceId: string; from: string | null; to: string | null; actorId: string },
+) {
+  const { workspaceId, from, to, actorId } = move;
+  if (!to || to === from) return;
+  const [board] = await db
+    .select({ private: projects.private })
+    .from(projects)
+    .where(and(eq(projects.id, to), eq(projects.workspaceId, workspaceId)));
+  if (!board?.private) return;
+  await publishEvent(db, { type: 'board.access_changed', workspaceId, projectId: to, actorId });
+}
 
 /**
  * Where a draft sits once published: inside its parent if that is
@@ -469,9 +506,10 @@ export async function startDocument(
     eventType: draft ? 'draft.created' : 'document.created',
     // A draft's trail entry says only that one was started: never its title.
     payload: draft
-      ? {}
+      ? { projectId: row!.projectId }
       : {
           title: row!.title,
+          projectId: row!.projectId,
           ...(parentId ? { parentId } : {}),
           ...(templateId ? { templateId } : {}),
         },

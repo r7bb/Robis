@@ -1,5 +1,6 @@
 import {
   asks,
+  auditEntryVisibleTo,
   auditEvents,
   documents,
   documentVisibleTo,
@@ -96,6 +97,8 @@ export async function decisionsOf(db: Executor, asked: Asked): Promise<Item[]> {
         eq(auditEvents.actorId, asked.subjectId),
         inArray(auditEvents.eventType, [...CONTRIBUTION_DECISION_ACTIONS]),
         within(auditEvents.createdAt, asked),
+        // A decision on a private board the reader is not on is not named.
+        auditEntryVisibleTo(asked.viewerId, asked.workspaceId),
       ),
     )
     .orderBy(desc(auditEvents.seq));

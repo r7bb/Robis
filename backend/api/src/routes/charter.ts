@@ -29,7 +29,7 @@ import { rateLimit } from '../plugins/rate-limit.ts';
 /** Charter changes and agreements one person makes in a minute: a few is plenty. */
 const WRITES_PER_MINUTE = 20;
 
-type Doc = { id: string; title: string; kind: string; draft: boolean };
+type Doc = { id: string; title: string; kind: string; draft: boolean; projectId: string | null };
 
 /** The document, in the caller's workspace and seen by them, or a 404. */
 async function documentIn(db: Database, request: FastifyRequest, documentId: string) {
@@ -40,6 +40,7 @@ async function documentIn(db: Database, request: FastifyRequest, documentId: str
       title: documents.title,
       kind: documents.kind,
       draft: documents.draft,
+      projectId: documents.projectId,
     })
     .from(documents)
     .where(
@@ -149,6 +150,7 @@ export async function charterRoutes(app: FastifyInstance, opts: { db: Database }
           eventType: 'charter.chosen',
           payload: {
             title: doc.title,
+            projectId: doc.projectId,
             version,
             ...(before ? { replaces: before.documentId } : {}),
           },
@@ -197,7 +199,7 @@ export async function charterRoutes(app: FastifyInstance, opts: { db: Database }
           entityType: 'document',
           entityId: doc.id,
           eventType: 'charter.cleared',
-          payload: { title: doc.title },
+          payload: { title: doc.title, projectId: doc.projectId },
         });
       });
       return charterState(db, request, doc);
@@ -249,7 +251,12 @@ export async function charterRoutes(app: FastifyInstance, opts: { db: Database }
           entityType: 'document',
           entityId: doc.id,
           eventType: 'charter.agreed',
-          payload: { title: doc.title, version, ...(mine ? { again: true } : {}) },
+          payload: {
+            title: doc.title,
+            projectId: doc.projectId,
+            version,
+            ...(mine ? { again: true } : {}),
+          },
         });
       });
       return charterState(db, request, doc);

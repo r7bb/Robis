@@ -596,7 +596,10 @@ export async function listAuditEvents(
   const filters: SQL[] = [eq(auditEvents.workspaceId, workspaceId)];
   if (readerId) {
     filters.push(
-      or(inArray(auditEvents.eventType, [...BOARD_ACCESS_EVENTS]), auditEntryVisibleTo(readerId))!,
+      or(
+        inArray(auditEvents.eventType, [...BOARD_ACCESS_EVENTS]),
+        auditEntryVisibleTo(readerId, workspaceId),
+      )!,
     );
   }
 

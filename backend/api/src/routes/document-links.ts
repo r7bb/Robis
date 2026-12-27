@@ -120,6 +120,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
         title: documents.title,
         kind: documents.kind,
         draft: documents.draft,
+        projectId: documents.projectId,
         open: sql<boolean>`${onNoPrivateBoard}`,
       })
       .from(documents)
@@ -220,7 +221,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
             entityType: 'document',
             entityId: document.id,
             eventType: 'document.link_changed',
-            payload: { title: document.title, showWorkspace },
+            payload: { title: document.title, projectId: document.projectId, showWorkspace },
           });
           return changed!;
         }
@@ -241,7 +242,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
           entityId: document.id,
           eventType: 'document.link_shared',
           // Never the address: the address is the secret.
-          payload: { title: document.title, showWorkspace },
+          payload: { title: document.title, projectId: document.projectId, showWorkspace },
         });
         return made!;
       });
@@ -277,7 +278,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
           entityType: 'document',
           entityId: document.id,
           eventType: 'document.link_renewed',
-          payload: { title: document.title },
+          payload: { title: document.title, projectId: document.projectId },
         });
         return renewed;
       });
@@ -308,7 +309,7 @@ export async function documentLinkRoutes(app: FastifyInstance, opts: { db: Datab
           entityType: 'document',
           entityId: document.id,
           eventType: 'document.link_revoked',
-          payload: { title: document.title },
+          payload: { title: document.title, projectId: document.projectId },
         });
       });
       return undefined;

@@ -354,7 +354,7 @@ async function fillDemo(
     entityType: 'document',
     entityId: document!.id,
     eventType: 'document.created',
-    payload: { title },
+    payload: { title, projectId: null },
   });
 
   await addDemoSpace(tx, actor, owner, workspaceId);

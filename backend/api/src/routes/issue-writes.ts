@@ -440,14 +440,15 @@ export async function deleteIssueRow(
   const deleted = await tx
     .delete(issues)
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
-    .returning({ id: issues.id });
+    .returning({ id: issues.id, projectId: issues.projectId });
   if (deleted.length === 0) return false;
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'issue',
     entityId: issueId,
     eventType: 'issue.deleted',
-    payload: { key, title },
+    // Its board, so the entry still finds it once the issue is purged.
+    payload: { key, title, projectId: deleted[0]!.projectId },
   });
   return true;
 }

@@ -352,7 +352,7 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
               : undefined,
             // Nothing about a private board the viewer is not on, who was
             // added to it included (board-access.ts).
-            auditEntryVisibleTo(currentUser(request).id),
+            auditEntryVisibleTo(currentUser(request).id, workspaceId),
           ),
         )
         .orderBy(desc(auditEvents.seq))
