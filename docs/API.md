@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-564 routes.
+565 routes.
 
 ## activity
 
@@ -3056,8 +3056,9 @@ Give the board a new address, hook and signing secret, shown once. The old ones 
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/feedback-ideas`
 
-The ideas sent through a board's feedback page, newest first, with their votes and the issue each is linked to. The address someone left is shown to the workspace's admins only.
+The ideas sent through a board's feedback page, newest first whatever their votes, a page at a time with a cursor for the next, each with its votes (all, and in the last 24 hours) and the issue it is linked to. The address someone left is shown to the workspace's admins only.
 
+- Query: `cursor`
 - Answers: 200
 - Name: `ideas.ideas`
 
@@ -3472,11 +3473,19 @@ Post an idea, without an account: it waits in the board's triage and is not show
 
 ### `POST /public/feedback/{token}/ideas/{ideaId}/vote`
 
-Vote for an idea on the page, or take the vote back. One vote per browser: the page's random token is kept only as a salted hash. Says the idea's votes now and whether this browser's is among them.
+Vote for an idea on the page, or take the vote back, with a pass from this page (`ideas.pass`). One vote per pass's voter, kept only as a salted hash. Says the idea's votes now and whether this browser's is among them. 403 for a pass that is not this page's, too new or over a day old; 404, the same for a page and an idea that are not there; 429 once an idea or the page has had many new votes in the hour.
 
-- Body: `voter` (required), `vote` (required)
+- Body: `pass` (required), `vote` (required)
 - Answers: 200
 - Name: `ideas.vote`
+
+### `POST /public/feedback/{token}/voter-pass`
+
+A voting pass for this browser: signed by the API, naming the page, good for votes from a few seconds after it is made until a day after. Send the last pass this browser had to keep its voter, so it stays one voter. 404 for any address that is not a page that is on; 429 past one network's limit.
+
+- Body: `previous`
+- Answers: 200
+- Name: `ideas.pass`
 
 ### `POST /public/invite-requests`
 

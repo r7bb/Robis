@@ -40,7 +40,7 @@ export function IdeaReview({
   const { t } = useT();
   const ids = useId();
   const list = useIdeas(workspaceId, projectId);
-  const ideas = list.data?.ideas ?? [];
+  const ideas = list.data?.pages.flatMap((page) => page.ideas) ?? [];
   return (
     <section aria-labelledby={`${ids}-ideas`} className="space-y-3 border-t border-line pt-3">
       <div>
@@ -70,12 +70,37 @@ export function IdeaReview({
           ))}
         </ul>
       )}
+      {list.hasNextPage ? (
+        <button
+          type="button"
+          onClick={() => {
+            if (!list.isFetchingNextPage) void list.fetchNextPage();
+          }}
+          aria-disabled={list.isFetchingNextPage || undefined}
+          className={SMALL}
+        >
+          {list.isFetchingNextPage ? t('ideas.loadingOlder') : t('ideas.older')}
+        </button>
+      ) : null}
       {seesEmail ? <ForgetEmail workspaceId={workspaceId} projectId={projectId} /> : null}
     </section>
   );
 }
 
 type Mode = 'read' | 'edit' | 'link' | 'delete';
+
+/** An idea's votes, and those in the last day when there are any, so a rush stands out. */
+function VoteCount({ votes, lastDay }: { votes: number; lastDay: number }) {
+  const { plural } = useT();
+  return (
+    <span className="text-xs tabular-nums text-muted">
+      {plural('ideas.votes', votes)}
+      {lastDay > 0 ? (
+        <span className="text-content"> · {plural('ideas.votesLastDay', lastDay)}</span>
+      ) : null}
+    </span>
+  );
+}
 
 function IdeaItem({
   idea,
@@ -88,7 +113,7 @@ function IdeaItem({
   projectId: string;
   seesEmail: boolean;
 }) {
-  const { t, plural } = useT();
+  const { t } = useT();
   const [mode, setMode] = useState<Mode>('read');
   const change = useIdeaChange(workspaceId, projectId);
   const apply = (next: IdeaChange) =>
@@ -98,7 +123,7 @@ function IdeaItem({
     <li className="rounded-lg border border-line bg-surface px-3 py-2.5">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <p className="min-w-0 flex-1 break-words text-sm font-medium text-content">{idea.title}</p>
-        <span className="text-xs tabular-nums text-muted">{plural('ideas.votes', idea.votes)}</span>
+        <VoteCount votes={idea.votes} lastDay={idea.votesLastDay} />
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
         <span

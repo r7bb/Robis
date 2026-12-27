@@ -14,10 +14,9 @@ import {
   ideaBody,
   ideaFailure,
   ideaFieldErrors,
-  storedVoter,
   VOTED_KEPT,
   votedIds,
-  voterTokenFrom,
+  voteFailure,
   withVote,
 } from '@robis/web/features/ideas/idea-checks.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
@@ -102,7 +101,6 @@ describe('what an idea files', () => {
 
 describe('what the API takes', () => {
   const post = contracts['ideas.post'].body;
-  const vote = contracts['ideas.vote'].body;
   const update = contracts['ideas.updateIdea'].body;
 
   test('a title on one line, without hidden characters, within its limit', () => {
@@ -122,12 +120,6 @@ describe('what the API takes', () => {
       post.safeParse({ title: 'A', email: ' sam@example.com ', startedAt: 1 }).data?.email,
     ).toBe('sam@example.com');
     expect(post.safeParse({ title: 'A' }).success).toBe(false);
-  });
-
-  test('a vote needs a token of the right shape', () => {
-    expect(vote.safeParse({ voter: 'a'.repeat(43), vote: true }).success).toBe(true);
-    expect(vote.safeParse({ voter: 'a'.repeat(42), vote: true }).success).toBe(false);
-    expect(vote.safeParse({ voter: `${'a'.repeat(42)}<`, vote: true }).success).toBe(false);
   });
 
   test('a change says what to change, and only shows or hides', () => {
@@ -201,17 +193,16 @@ describe('the page’s own checks', () => {
     expect(ideaFailure(null)).toBe('ideasPage.offline');
     expect(ideaFailure(500)).toBe('ideasPage.offline');
   });
+
+  test('a refused pass says to wait or that it was renewed; anything else as above', () => {
+    expect(voteFailure(403, 'voter_pass_new')).toBe('ideasPage.passWait');
+    expect(voteFailure(403, 'voter_pass_bad')).toBe('ideasPage.passRenewed');
+    expect(voteFailure(429, 'rate_limited')).toBe('ideasPage.busy');
+    expect(voteFailure(null, null)).toBe('ideasPage.offline');
+  });
 });
 
 describe('what the browser remembers', () => {
-  test('its token is 32 random bytes the API takes, and a stored one is used only if whole', () => {
-    const token = voterTokenFrom(new Uint8Array(32).fill(255));
-    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(storedVoter(token)).toBe(token);
-    expect(storedVoter('short')).toBeNull();
-    expect(storedVoter(null)).toBeNull();
-  });
-
   test('the ideas it voted for, from storage, dropping anything odd', () => {
     expect(votedIds(null)).toEqual([]);
     expect(votedIds('not json')).toEqual([]);

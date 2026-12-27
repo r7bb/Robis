@@ -1,11 +1,21 @@
-import { IDEA_DETAILS_MAX, IDEA_TITLE_MAX, REQUEST_EMAIL_MAX } from '@robis/shared';
+import {
+  hasMailAddress,
+  IDEA_DETAILS_MAX,
+  IDEA_PASS_LIFETIME_MS,
+  IDEA_PASS_WAIT_MS,
+  IDEA_TITLE_MAX,
+  IDEA_VOTER_PASS,
+  REQUEST_EMAIL_MAX,
+} from '@robis/shared';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 
 /**
  * The feedback page's own checks and its browser's votes. The checks are
- * said before anything is sent; the API checks the same again. The votes
- * this browser cast are remembered here only so its buttons show them: the
- * API keeps a salted hash of the token, never the token itself.
+ * said before anything is sent; the API checks the same again. The pass
+ * the API gave this browser to vote with is kept here and reused, so the
+ * browser stays one voter; the votes it cast are remembered only so its
+ * buttons show them. The API keeps a salted hash of the pass's voter,
+ * never the pass.
  */
 
 export type IdeaFields = { title: string; details: string; email: string };
@@ -20,7 +30,10 @@ export function ideaFieldErrors(fields: IdeaFields): IdeaErrors {
   const title = fields.title.trim();
   if (!title) errors.title = 'ideasPage.titleMissing';
   else if (title.length > IDEA_TITLE_MAX) errors.title = 'ideasPage.titleLong';
-  if (fields.details.trim().length > IDEA_DETAILS_MAX) errors.details = 'ideasPage.detailsLong';
+  else if (hasMailAddress(title)) errors.title = 'ideasPage.emailInIdea';
+  const details = fields.details.trim();
+  if (details.length > IDEA_DETAILS_MAX) errors.details = 'ideasPage.detailsLong';
+  else if (hasMailAddress(details)) errors.details = 'ideasPage.emailInIdea';
   const email = fields.email.trim();
   if (email && (email.length > REQUEST_EMAIL_MAX || !EMAIL_SHAPE.test(email))) {
     errors.email = 'ideasPage.emailBad';
@@ -52,25 +65,73 @@ export function ideaFailure(status: number | null): MessageKey {
   return 'ideasPage.offline';
 }
 
-/** Where this browser keeps its voting token and the ideas it voted for. */
-export const VOTER_KEY = 'robis-idea-voter';
+/** Why a vote did not go: the pass's own reasons first, then the API's answer. */
+export function voteFailure(status: number | null, code: string | null): MessageKey {
+  if (code === 'voter_pass_new') return 'ideasPage.passWait';
+  if (code === 'voter_pass_bad') return 'ideasPage.passRenewed';
+  return ideaFailure(status);
+}
+
+/** Where this browser keeps its voting passes, one per page, and the ideas it voted for. */
+export const PASSES_KEY = 'robis-idea-passes';
 export const VOTED_KEY = 'robis-idea-votes';
 /** The most votes remembered: the oldest are forgotten first. */
 export const VOTED_KEPT = 500;
+/** The most pages a browser keeps a pass for: the oldest are forgotten first. */
+export const PASSES_KEPT = 20;
+/** How long before a pass's day is up the browser asks for the next, so it never runs out mid-visit. */
+const RENEW_EARLY_MS = 60 * 60_000;
+/** A little more than the API asks, for the time the pass took to arrive. */
+const WAIT_SLACK_MS = 500;
 
-const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
+/** A pass as this browser keeps it: the pass and when it came, by this browser's clock. */
+export type StoredPass = { pass: string; at: number };
 
-/** 32 random bytes as base64url, the shape the API takes. */
-export function voterTokenFrom(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replace(/=+$/, '');
+const isStoredPass = (value: unknown): value is StoredPass =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as StoredPass).pass === 'string' &&
+  IDEA_VOTER_PASS.test((value as StoredPass).pass) &&
+  typeof (value as StoredPass).at === 'number' &&
+  Number.isFinite((value as StoredPass).at);
+
+/** The passes this browser keeps, by page, from what it stored; anything else is dropped. */
+export function passesFrom(raw: string | null): Record<string, StoredPass> {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter(([, value]) => isStoredPass(value)));
+  } catch {
+    return {};
+  }
 }
 
-/** The stored token if it is one, else null, so a fresh one is made. */
-export function storedVoter(raw: string | null): string | null {
-  return raw && TOKEN_SHAPE.test(raw) ? raw : null;
+/** The passes with this page's set: a new map, the page last, only the newest few pages kept. */
+export function withPass(
+  passes: Readonly<Record<string, StoredPass>>,
+  page: string,
+  entry: StoredPass,
+): Record<string, StoredPass> {
+  const others = Object.entries(passes).filter(([key]) => key !== page);
+  return Object.fromEntries([...others, [page, entry] as const].slice(-PASSES_KEPT));
+}
+
+/**
+ * What to do about this page's pass: ask for one when there is none, ask
+ * for the next (handing this one on) near the end of its day or when the
+ * clock went back, else use it.
+ */
+export function passNeed(entry: StoredPass | undefined, now: number): 'fetch' | 'renew' | 'ready' {
+  if (!entry) return 'fetch';
+  const age = now - entry.at;
+  if (age < 0 || age > IDEA_PASS_LIFETIME_MS - RENEW_EARLY_MS) return 'renew';
+  return 'ready';
+}
+
+/** How long to wait before a pass can vote: a new one waits a few seconds, an older one not at all. */
+export function passWait(entry: StoredPass, now: number): number {
+  return Math.max(0, entry.at + IDEA_PASS_WAIT_MS + WAIT_SLACK_MS - now);
 }
 
 /** The ids this browser voted for, from what it stored; anything else is dropped. */

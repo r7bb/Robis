@@ -94,6 +94,7 @@ import { githubRoutes } from './routes/github.ts';
 import { hillChartRoutes } from './routes/hill-charts.ts';
 import { homeLayoutRoutes } from './routes/home-layout.ts';
 import { ideaRoutes } from './routes/ideas.ts';
+import { publicIdeaRoutes } from './routes/ideas-public.ts';
 import { importRoutes } from './routes/imports.ts';
 import { initiativeRoutes } from './routes/initiatives.ts';
 import { insightRoutes } from './routes/insights.ts';
@@ -510,6 +511,7 @@ export function buildApp({
   app.register(releasePublicationRoutes, { db });
   app.register(requestFormRoutes, { db });
   app.register(ideaRoutes, { db });
+  app.register(publicIdeaRoutes, { db });
   app.register(triageRoutes, { db, suggestions: suggest });
   app.register(askedForRoutes, { db });
   app.register(boardWeekRoutes, { db });

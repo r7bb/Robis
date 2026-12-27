@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Feedback page votes need a pass from the page, and new ideas always
+  reach the team.** A vote on a feedback page now needs a pass the page
+  gives the browser, and each idea and page takes only so many new votes an
+  hour, so a script cannot stuff the count. The team’s list shows votes in
+  the last 24 hours and every new idea, newest first.
 - **Email a board to file an issue.** A board can now have its own email
   address at your domain: a new email becomes an issue, and a reply to it
   becomes a comment, through Cloudflare’s free Email Routing and no paid
@@ -276,11 +281,6 @@ no write lost and nothing done twice.
   an open issue of each priority may stay open, instead of using the
   workspace’s times. Cards, the issue page and the reminder to the assignee
   follow the board’s own.
-- **A public feedback page where people post and vote on ideas.** A board
-  can have a public feedback page: people without an account read the ideas
-  you choose to show, vote for them and post their own, and each new idea
-  waits in triage. A small What’s new widget puts your latest public release
-  notes on your own website.
 
 <!-- latest:end -->
 

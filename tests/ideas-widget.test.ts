@@ -183,7 +183,25 @@ describe('which pages other sites may frame', () => {
     expect(elsewhere.test(`/changelog/${TOKEN}`)).toBe(true);
     expect(elsewhere.test(`/f/${TOKEN}`)).toBe(true);
     expect(elsewhere.test(`/changelog/${TOKEN}/widget`)).toBe(false);
-    expect(EMBEDDABLE_SOURCE).toBe('/changelog/:token/widget');
+    // A widget path with any other token is not the widget: framing refused.
+    expect(elsewhere.test('/changelog/short/widget')).toBe(true);
+    expect(elsewhere.test(`/changelog/${TOKEN}x/widget`)).toBe(true);
+  });
+
+  test('the widget’s source takes only a whole token, as the middleware does', () => {
+    // Next's `:token(pattern)` as a plain expression.
+    const widget = new RegExp(`^${EMBEDDABLE_SOURCE.replace(':token(', '(')}$`);
+    expect(widget.test(`/changelog/${TOKEN}/widget`)).toBe(true);
+    for (const path of [
+      '/changelog/short/widget',
+      `/changelog/${TOKEN}x/widget`,
+      `/changelog/${TOKEN.slice(1)}/widget`,
+      `/changelog/${TOKEN.slice(1)}!/widget`,
+      `/f/${TOKEN}`,
+    ]) {
+      expect(widget.test(path)).toBe(false);
+      expect(isEmbeddablePath(path)).toBe(false);
+    }
   });
 
   test('the widget’s policy allows no scripts or requests, and any site to frame it', () => {

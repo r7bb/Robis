@@ -1,14 +1,12 @@
-import { createHash } from 'node:crypto';
 import { generateSessionToken } from '@robis/auth';
 import {
   type Database,
-  holdLock,
+  decodeCursor,
+  encodeCursor,
   ideaPages,
   ideas,
-  ideaVotes,
   issues,
   projects,
-  publishEvent,
   recordAudit,
   type Tx,
   users,
@@ -18,24 +16,17 @@ import {
   can,
   contracts,
   IDEAS_LISTED,
-  IDEAS_SHOWN,
   type IdeaState,
-  ideaDescription,
-  ideaShipped,
   ideasPagePath,
   issueKeyParts,
   isUuid,
-  looksAutomated,
-  PUBLIC_PAGE_TOKEN,
-  publicIdeaOrder,
   publicTextProblem,
 } from '@robis/shared';
-import { and, count, desc, eq, gt, type SQL, sql } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/pg-core';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { and, eq, type SQL, sql } from 'drizzle-orm';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { networkBucket, voterHash } from '../ideas/voter.ts';
+import { type IdeaRow, ideaRows } from '../ideas/rows.ts';
 import {
   auditActor,
   currentMembership,
@@ -43,137 +34,33 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
-import { networkOf } from '../plugins/client-network.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
-import { fileIssue } from './issues.ts';
 import { loadProject } from './projects.ts';
-import { filerOf, formActor, PUBLIC_HEADERS, sentFields } from './request-forms.ts';
 
 /**
- * A board's public feedback page. Its admins turn it on and share its link;
- * people without an account read the ideas the team chose to show, post
- * their own and vote. Built on the request form's footing: the same
- * unguessable address, the same not found for every address that is not a
- * page that is on, the same hidden field and timing for scripts, and a
- * new idea files an issue in the board's triage as a request does.
+ * A board's public feedback page, the team's side: its admins turn it on
+ * and share its link, take a new one or turn it off; its members read the
+ * ideas sent (newest first, so a new one always reaches them), show them on
+ * the page or hide them, and link them to issues. The page as people
+ * without an account use it is ideas-public.ts.
  *
  * Nothing posted is shown until a member shows it. What the page shows is
  * plain text, without web or mail addresses. An email someone leaves stays
  * with the idea, for the workspace's admins, never in the issue, a log or
- * the audit trail. A vote keeps only a salted hash of the browser's random
- * token; networks are counted for the limits under a hash, never kept.
+ * the audit trail.
  */
 
-/** Ideas one network may post in ten minutes: a person posts one, perhaps two. */
-const POSTS_PER_NETWORK = 5;
-/** Votes one network may cast or take back in ten minutes: an office voting together, not a script. */
-const VOTES_PER_NETWORK = 60;
-const TEN_MINUTES_MS = 10 * 60_000;
-/** Ideas one page takes in an hour, counted in the database, so a crowd of networks cannot flood it. */
-const POSTS_PER_PAGE_PER_HOUR = 30;
 const HOUR_MS = 60 * 60_000;
-/** Reads of one page a minute: plenty for people, little for a crawler. */
-const READS_PER_PAGE_PER_MINUTE = 600;
 /** Changes to a page, per admin: far more than setting one up takes. */
 const CHANGES_PER_HOUR = 30;
 /** Ideas shown, hidden, linked or deleted, per member: a long review sitting. */
 const REVIEWS_PER_HOUR = 300;
-/** A title, 2000 characters of details at up to four bytes each, and room to spare. */
-const POST_BODY_LIMIT_BYTES = 16 * 1024;
-/** A token and a yes or no. */
-const VOTE_BODY_LIMIT_BYTES = 1024;
-
-/** The same answer for every address that is not a page that is on. */
-const closed = () => ApiError.notFound('No such page');
-
-/** A live page's read bucket: a hash of its address, never the address. */
-const pageBucket = (token: string) =>
-  `ideas|${createHash('sha256').update(token).digest('base64url').slice(0, 22)}`;
 
 const shownPage = (row: typeof ideaPages.$inferSelect) => ({
   enabled: row.enabled,
   path: ideasPagePath(row.token),
   createdAt: row.createdAt,
 });
-
-/** The page behind an address, if it is on and its board takes requests in triage. */
-async function livePage(db: Database, token: string) {
-  if (!PUBLIC_PAGE_TOKEN.test(token)) return null;
-  const [row] = await db
-    .select({
-      id: ideaPages.id,
-      workspaceId: ideaPages.workspaceId,
-      projectId: ideaPages.projectId,
-      createdBy: ideaPages.createdBy,
-      voteSalt: ideaPages.voteSalt,
-      projectName: projects.name,
-      workspaceName: workspaces.name,
-    })
-    .from(ideaPages)
-    .innerJoin(
-      projects,
-      and(eq(projects.id, ideaPages.projectId), eq(projects.workspaceId, ideaPages.workspaceId)),
-    )
-    .innerJoin(workspaces, eq(workspaces.id, ideaPages.workspaceId))
-    .where(
-      and(
-        eq(ideaPages.token, token),
-        eq(ideaPages.enabled, true),
-        eq(projects.triageEnabled, true),
-        eq(projects.archived, false),
-      ),
-    );
-  return row ?? null;
-}
-
-/** The issue an idea is linked to, and the one that issue was marked a copy of: both in its workspace. */
-const linked = alias(issues, 'linked_issue');
-const original = alias(issues, 'original_issue');
-const linkedBoard = alias(projects, 'linked_board');
-
-const votesOf =
-  sql<number>`(select count(*) from ${ideaVotes} where ${ideaVotes}.idea_id = ${ideas}.id)`.mapWith(
-    Number,
-  );
-
-/** Ideas matching `where`, each with its votes and where its linked issue stands. */
-async function ideaRows(db: Database | Tx, where: SQL, limit: number) {
-  const rows = await db
-    .select({
-      id: ideas.id,
-      title: ideas.title,
-      details: ideas.details,
-      email: ideas.email,
-      state: ideas.state,
-      createdAt: ideas.createdAt,
-      votes: votesOf,
-      issueId: linked.id,
-      issueNumber: linked.number,
-      issueTitle: linked.title,
-      issueStatus: linked.status,
-      boardKey: linkedBoard.key,
-      originalStatus: original.status,
-    })
-    .from(ideas)
-    .leftJoin(linked, and(eq(linked.id, ideas.issueId), eq(linked.workspaceId, ideas.workspaceId)))
-    .leftJoin(
-      linkedBoard,
-      and(eq(linkedBoard.id, linked.projectId), eq(linkedBoard.workspaceId, ideas.workspaceId)),
-    )
-    .leftJoin(
-      original,
-      and(eq(original.id, linked.duplicateOfId), eq(original.workspaceId, ideas.workspaceId)),
-    )
-    .where(where)
-    .orderBy(desc(votesOf), desc(ideas.createdAt))
-    .limit(limit);
-  return rows.map((row) => ({
-    ...row,
-    shipped: ideaShipped({ status: row.issueStatus, duplicateOfStatus: row.originalStatus }),
-  }));
-}
-
-type IdeaRow = Awaited<ReturnType<typeof ideaRows>>[number];
 
 /** An idea as the team sees it; the address only for those who may see members' addresses. */
 function memberIdea(row: IdeaRow, seesEmail: boolean) {
@@ -185,6 +72,7 @@ function memberIdea(row: IdeaRow, seesEmail: boolean) {
     hasEmail: row.email !== null,
     state: row.state,
     votes: row.votes,
+    votesLastDay: row.votesLastDay,
     issue:
       row.issueId && row.issueNumber !== null && row.issueTitle !== null && row.issueStatus
         ? {
@@ -438,19 +326,30 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
     contracts['ideas.ideas'],
     // Members and their agents, as the triage inbox: a guest does not read it.
     { preHandler: [requireAuth, requireMembership(db, 'issue:create')] },
-    async (request, { params: { projectId } }) => {
+    async (request, { params: { projectId }, query }) => {
       const { workspaceId, role } = currentMembership(request);
       const project = await loadProject(db, workspaceId, projectId);
-      const rows = await ideaRows(
-        db,
-        and(eq(ideas.projectId, project.id), eq(ideas.workspaceId, workspaceId))!,
-        IDEAS_LISTED,
-      );
+      const filters: SQL[] = [eq(ideas.projectId, project.id), eq(ideas.workspaceId, workspaceId)];
+      // Keyset paging, as the issue list does: strictly after the cursor's
+      // idea in (created_at, id), read back from that idea in this board, so
+      // a cursor from elsewhere finds nothing. A malformed one is the first page.
+      const cursorId = decodeCursor(query.cursor);
+      if (cursorId) {
+        filters.push(
+          sql`(${ideas.createdAt}, ${ideas.id}) < (
+            select cursor_idea.created_at, cursor_idea.id from ${ideas} as cursor_idea
+            where cursor_idea.id = ${cursorId}::uuid
+              and cursor_idea.workspace_id = ${workspaceId}::uuid
+              and cursor_idea.project_id = ${project.id}::uuid
+          )`,
+        );
+      }
+      const rows = await ideaRows(db, and(...filters)!, IDEAS_LISTED, 'newest');
       const seesEmail = can(role, 'workspace:update') && currentUser(request).kind === 'human';
+      const last = rows.at(-1);
       return {
-        ideas: [...rows]
-          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-          .map((row) => memberIdea(row, seesEmail)),
+        ideas: rows.map((row) => memberIdea(row, seesEmail)),
+        nextCursor: rows.length === IDEAS_LISTED && last ? encodeCursor(last.id) : null,
       };
     },
   );
@@ -546,205 +445,6 @@ export async function ideaRoutes(app: FastifyInstance, opts: { db: Database }) {
         return rows.length;
       });
       return { cleared };
-    },
-  );
-
-  /*
-   * The page itself, for the web app's server to render. Counted once the
-   * lookup is done, as the request form is: a live page in its own bucket
-   * under a hash of its address, every miss in one shared bucket.
-   */
-  const readLimit = rateLimit({
-    name: 'idea-page-read',
-    limit: READS_PER_PAGE_PER_MINUTE,
-    windowMs: 60_000,
-    key: (request) => (request as FastifyRequest & { pageBucket?: string }).pageBucket ?? 'miss',
-  });
-  const countRead = (request: FastifyRequest, reply: FastifyReply, bucket: string) => {
-    (request as FastifyRequest & { pageBucket?: string }).pageBucket = bucket;
-    return readLimit.call(app, request, reply, () => undefined);
-  };
-
-  serve(app, contracts['ideas.public'], {}, async (request, { params: { token } }, reply) => {
-    reply.headers(PUBLIC_HEADERS);
-    const page = await livePage(db, token);
-    if (!page) {
-      await countRead(request, reply, 'miss');
-      throw closed();
-    }
-    await countRead(request, reply, pageBucket(token));
-    const rows = await ideaRows(
-      db,
-      and(
-        eq(ideas.projectId, page.projectId),
-        eq(ideas.workspaceId, page.workspaceId),
-        eq(ideas.state, 'public'),
-      )!,
-      IDEAS_SHOWN,
-    );
-    return {
-      projectName: page.projectName,
-      workspaceName: page.workspaceName,
-      ideas: publicIdeaOrder(
-        rows.map((row) => ({
-          id: row.id,
-          title: row.title,
-          details: row.details,
-          votes: row.votes,
-          shipped: row.shipped,
-          createdAt: row.createdAt,
-        })),
-      ),
-    };
-  });
-
-  // A script's idea (the hidden field filled, or sent too soon) is answered
-  // at once, before the limits, so it spends none of the budget people need.
-  const dropScripts = async (request: FastifyRequest, reply: FastifyReply) => {
-    const sent = sentFields(request);
-    if (sent && looksAutomated(sent, Date.now())) {
-      return reply.code(201).headers(PUBLIC_HEADERS).send({ ok: true });
-    }
-  };
-
-  /** Per network, under a hash: the limits never keep an address. */
-  const byNetwork = (request: FastifyRequest) => `network:${networkBucket(networkOf(request.ip))}`;
-  const postsPerNetwork = rateLimit({
-    name: 'idea-post',
-    limit: POSTS_PER_NETWORK,
-    windowMs: TEN_MINUTES_MS,
-    key: byNetwork,
-  });
-  const votesPerNetwork = rateLimit({
-    name: 'idea-vote',
-    limit: VOTES_PER_NETWORK,
-    windowMs: TEN_MINUTES_MS,
-    key: byNetwork,
-  });
-
-  serve(
-    app,
-    contracts['ideas.post'],
-    { bodyLimit: POST_BODY_LIMIT_BYTES, preHandler: [dropScripts, postsPerNetwork] },
-    async (request, { params: { token }, body }, reply) => {
-      reply.headers(PUBLIC_HEADERS);
-      if (looksAutomated(body, Date.now())) return { ok: true as const };
-      const page = await livePage(db, token);
-      if (!page) throw closed();
-
-      const filed = await db.transaction(async (tx) => {
-        // One idea at a time per page, so a burst cannot pass the cap together.
-        await holdLock(tx, `idea-page:${page.id}`);
-        const [recent] = await tx
-          .select({ n: count() })
-          .from(ideas)
-          .where(
-            and(
-              eq(ideas.projectId, page.projectId),
-              eq(ideas.workspaceId, page.workspaceId),
-              gt(
-                ideas.createdAt,
-                sql`${new Date(Date.now() - HOUR_MS).toISOString()}::timestamptz`,
-              ),
-            ),
-          );
-        if ((recent?.n ?? 0) >= POSTS_PER_PAGE_PER_HOUR) {
-          throw new ApiError(
-            429,
-            'rate_limited',
-            'This page has had a lot of ideas in the last hour. Try again later.',
-          );
-        }
-        const filer = await filerOf(tx, page);
-        if (!filer) throw closed();
-        const details = body.details ?? '';
-        const issue = await fileIssue(tx, formActor(request), {
-          user: filer,
-          workspaceId: page.workspaceId,
-          projectId: page.projectId,
-          input: {
-            title: body.title,
-            description: ideaDescription(details),
-            status: 'TODO',
-            priority: 'NONE',
-            triage: true,
-          },
-          toTriage: true,
-          onlyTriage: true,
-        }).catch((error: unknown) => {
-          // Triage turned off since the page was read: closed, like any other.
-          if (error instanceof ApiError && error.statusCode === 403) throw closed();
-          throw error;
-        });
-        await tx.insert(ideas).values({
-          workspaceId: page.workspaceId,
-          projectId: page.projectId,
-          title: body.title,
-          details,
-          email: body.email ?? null,
-          issueId: issue.id,
-        });
-        return { issue, filer };
-      });
-
-      // The idea is kept either way: a board that misses the event catches
-      // up on its next refresh, so a failed publish is only logged.
-      try {
-        await publishEvent(db, {
-          type: 'issue.created',
-          workspaceId: page.workspaceId,
-          projectId: page.projectId,
-          issueId: filed.issue.id,
-          actorId: filed.filer.id,
-        });
-      } catch (error) {
-        request.log.warn({ err: error }, 'feedback page: board event not sent');
-      }
-      return { ok: true as const };
-    },
-  );
-
-  serve(
-    app,
-    contracts['ideas.vote'],
-    { bodyLimit: VOTE_BODY_LIMIT_BYTES, preHandler: [votesPerNetwork] },
-    async (_request, { params: { token, ideaId }, body }, reply) => {
-      reply.headers(PUBLIC_HEADERS);
-      const page = await livePage(db, token);
-      if (!page) throw closed();
-      if (!isUuid(ideaId)) throw ApiError.notFound('No such idea');
-      return db.transaction(async (tx) => {
-        // Only an idea the team shows on this page takes votes.
-        const [idea] = await tx
-          .select({ id: ideas.id })
-          .from(ideas)
-          .where(
-            and(
-              eq(ideas.id, ideaId),
-              eq(ideas.projectId, page.projectId),
-              eq(ideas.workspaceId, page.workspaceId),
-              eq(ideas.state, 'public'),
-            ),
-          )
-          .for('share');
-        if (!idea) throw ApiError.notFound('No such idea');
-        const voterHashed = voterHash(page.voteSalt, idea.id, body.voter);
-        if (body.vote) {
-          await tx
-            .insert(ideaVotes)
-            .values({ ideaId: idea.id, workspaceId: page.workspaceId, voterHash: voterHashed })
-            .onConflictDoNothing();
-        } else {
-          await tx
-            .delete(ideaVotes)
-            .where(and(eq(ideaVotes.ideaId, idea.id), eq(ideaVotes.voterHash, voterHashed)));
-        }
-        const [tally] = await tx
-          .select({ n: count() })
-          .from(ideaVotes)
-          .where(eq(ideaVotes.ideaId, idea.id));
-        return { votes: tally?.n ?? 0, voted: body.vote };
-      });
     },
   );
 }

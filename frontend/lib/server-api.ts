@@ -156,8 +156,20 @@ export async function publicDocument(
 const ideasSchema = contracts['ideas.public'].response;
 export type PublicIdeas = ReturnType<typeof ideasSchema.parse>;
 
-/** A board's feedback page, or null for an address that is not a page that is on; see above. */
-export async function publicIdeas(token: string): Promise<PublicIdeas | null> {
+/** The API's answer when one network or one page has read too much just now. */
+export const IDEAS_BUSY = 'busy';
+
+/**
+ * A board's feedback page, or null for an address that is not a page that
+ * is on, or IDEAS_BUSY when the API asks for patience (429), so the page
+ * can say so calmly; anything else is thrown, as above. The reader's
+ * address is passed on as the edge proxy gave it, as for a shared
+ * document, so the API counts reads per network.
+ */
+export async function publicIdeas(
+  token: string,
+  forwardedFor: string | null,
+): Promise<PublicIdeas | null | typeof IDEAS_BUSY> {
   if (!TOKEN_SHAPE.test(token)) return null;
   const base = apiBase();
   if (!base) {
@@ -167,9 +179,13 @@ export async function publicIdeas(token: string): Promise<PublicIdeas | null> {
   const response = await fetch(`${base}/public/feedback/${token}`, {
     cache: 'no-store',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    headers: { accept: 'application/json' },
+    headers: {
+      accept: 'application/json',
+      ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}),
+    },
   });
   if (response.status === 404) return null;
+  if (response.status === 429) return IDEAS_BUSY;
   if (!response.ok) {
     console.warn(`feedback page: the API answered ${response.status}`);
     throw new Error('The page could not be read just now');

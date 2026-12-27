@@ -109,12 +109,18 @@ export function staticSecurityHeaders(production: boolean): { key: string; value
  * cookies or pictures, so the policy for it allows nothing but its own
  * inline styles, and any site may show it.
  */
-const EMBEDDABLE_PAGE = /^\/changelog\/[A-Za-z0-9_-]{43}\/widget$/;
+const WIDGET_TOKEN = '[A-Za-z0-9_-]{43}';
+const EMBEDDABLE_PAGE = new RegExp(`^/changelog/${WIDGET_TOKEN}/widget$`);
 
+/*
+ * The two sources below split every path between them, with the same token
+ * shape as the middleware: a widget path with any other token keeps the
+ * site's headers, framing refused, like every other page.
+ */
 /** Every path but the widget's, as Next's `headers()` matches a source. */
-export const NOT_EMBEDDABLE_SOURCE = '/:path((?!changelog/[^/]+/widget$).*)';
+export const NOT_EMBEDDABLE_SOURCE = `/:path((?!changelog/${WIDGET_TOKEN}/widget$).*)`;
 /** The widget's path, as Next's `headers()` matches a source. */
-export const EMBEDDABLE_SOURCE = '/changelog/:token/widget';
+export const EMBEDDABLE_SOURCE = `/changelog/:token(${WIDGET_TOKEN})/widget`;
 
 /** Whether a page may be framed by other sites. */
 export function isEmbeddablePath(pathname: string): boolean {

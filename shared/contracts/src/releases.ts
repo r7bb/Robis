@@ -119,11 +119,21 @@ const DOMAIN =
   /\b[a-z0-9-]+\.(?:com|net|org|io|co|app|dev|xyz|info|biz|ly|me|ru|to|link|site|click|top|online|sh|gl|uk|de|cn|tk|ml|ga|cf|gq|pw|cc|tv|ws|us|eu|in|fr|nl|br|au|ca|es|it|pl|ch|se|no|jp|kr|ai|gg|so|is|fm|am|ms|lol|live|shop|store|tech|cloud|page|zip|mov|bit|li|su|ir|vn|id)\b/i;
 const ODD_DOTS = /[\u3002\uFF0E\uFF61\u2024\u2027\u00B7\u30FB]/g;
 
-function looksLikeAddress(text: string): boolean {
-  const folded = cleanPublicText(text.normalize('NFKC'))
+/** Text as the address checks read it: compatibility forms made plain, odd dots made dots. */
+function folded(text: string): string {
+  return cleanPublicText(text.normalize('NFKC'))
     .replace(ODD_DOTS, '.')
     .replace(/\s*\.\s*/g, '.');
-  return [SCHEME, WWW, MAIL, DOMAIN].some((pattern) => pattern.test(folded));
+}
+
+function looksLikeAddress(text: string): boolean {
+  const plain = folded(text);
+  return [SCHEME, WWW, MAIL, DOMAIN].some((pattern) => pattern.test(plain));
+}
+
+/** Whether text holds something that reads as a mail address, in any spelling the checks fold. */
+export function hasMailAddress(text: string): boolean {
+  return MAIL.test(folded(text));
 }
 
 /**

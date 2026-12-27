@@ -1167,6 +1167,8 @@ export const ideas = pgTable(
   },
   (t) => [
     index('ideas_project_idx').on(t.projectId, t.state, t.createdAt),
+    // The team's list: newest first, paged by (created_at, id).
+    index('ideas_project_newest_idx').on(t.projectId, t.createdAt, t.id),
     index('ideas_issue_idx').on(t.issueId).where(sql`${t.issueId} is not null`),
     index('ideas_workspace_email_idx')
       .on(t.workspaceId, sql`lower(${t.email})`)
@@ -1180,8 +1182,9 @@ export const ideas = pgTable(
 );
 
 /**
- * One browser's vote for an idea: a salted hash of the random token that
- * browser keeps, never the token, an address or anything about the person.
+ * One browser's vote for an idea: a salted hash of the random voter id in
+ * the voting pass the API gave that browser, never the pass, an address or
+ * anything about the person.
  * The hash takes in the idea too, so one browser's votes on two ideas
  * cannot be matched to each other.
  */
@@ -1197,7 +1200,11 @@ export const ideaVotes = pgTable(
     voterHash: text('voter_hash').notNull(),
     createdAt: createdAt(),
   },
-  (t) => [primaryKey({ columns: [t.ideaId, t.voterHash] })],
+  (t) => [
+    primaryKey({ columns: [t.ideaId, t.voterHash] }),
+    // The caps on new votes in the hour, and the team's votes in the last day.
+    index('idea_votes_idea_time_idx').on(t.ideaId, t.createdAt),
+  ],
 );
 
 /**

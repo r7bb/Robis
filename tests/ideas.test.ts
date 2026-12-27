@@ -3,101 +3,39 @@ import { auditEvents, ideas, ideaVotes, issues } from '@robis/database';
 import { IDEA_FOOTER } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import {
-  type Actor,
   addMember,
   closeHarness,
   createActor,
-  createProject,
-  createWorkspace,
   getHarness,
   request,
   resetDatabase,
 } from './harness.ts';
+import {
+  type AdminPage,
+  board,
+  change,
+  longAgo,
+  type PublicIdea,
+  post,
+  readPage,
+  shownIdea,
+  type TeamIdea,
+  teamIdeas,
+  turnOn,
+  vote,
+  voterPass,
+} from './ideas-harness.ts';
 
 /**
  * A board's public feedback page: an admin turns it on; anyone with the
  * link posts an idea, which files an issue in triage and stays off the page
- * until a member shows it; votes count once per browser token; a linked
+ * until a member shows it; votes count once per voting pass; a linked
  * issue that is done shows the idea as shipped. Every query stays inside
  * the page's own workspace.
  */
 
 beforeEach(resetDatabase);
 afterAll(closeHarness);
-
-type AdminPage = { enabled: boolean; path: string };
-type TeamIdea = {
-  id: string;
-  title: string;
-  details: string;
-  email: string | null;
-  hasEmail: boolean;
-  state: string;
-  votes: number;
-  issue: { id: string; key: string; status: string } | null;
-  shipped: boolean;
-};
-type PublicIdea = { id: string; title: string; votes: number; shipped: boolean };
-
-/** Long enough ago that a person could have filled the form in. */
-const longAgo = () => Date.now() - 60_000;
-/** A browser's voting token, as the page makes one. */
-const voter = (letter: string) => letter.repeat(43);
-
-async function board(name = 'Acme') {
-  const owner = await createActor(`${name} owner`);
-  const workspace = await createWorkspace(owner, name);
-  const project = await createProject(owner, workspace.id, 'Support');
-  const ws = `/workspaces/${workspace.id}`;
-  const base = `${ws}/projects/${project.id}`;
-  const on = await request(base, {
-    method: 'PATCH',
-    actor: owner,
-    payload: { triageEnabled: true },
-  });
-  expect(on.statusCode).toBe(200);
-  return { owner, workspace, project, ws, base };
-}
-
-async function turnOn(owner: Actor, base: string) {
-  const on = await request(`${base}/feedback-page/enable`, {
-    method: 'POST',
-    actor: owner,
-    payload: {},
-  });
-  expect(on.statusCode).toBe(200);
-  const page = on.json<{ page: AdminPage }>().page;
-  return page.path.replace(/^\/f\//, '');
-}
-
-const readPage = (token: string) => request(`/public/feedback/${token}`);
-
-const post = (token: string, payload: Record<string, unknown>) =>
-  request(`/public/feedback/${token}/ideas`, { method: 'POST', payload });
-
-const vote = (token: string, ideaId: string, payload: { voter: string; vote: boolean }) =>
-  request(`/public/feedback/${token}/ideas/${ideaId}/vote`, { method: 'POST', payload });
-
-async function teamIdeas(actor: Actor, base: string) {
-  const list = await request(`${base}/feedback-ideas`, { actor });
-  expect(list.statusCode).toBe(200);
-  return list.json<{ ideas: TeamIdea[] }>().ideas;
-}
-
-const change = (actor: Actor, base: string, ideaId: string, payload: Record<string, unknown>) =>
-  request(`${base}/feedback-ideas/${ideaId}`, { method: 'PATCH', actor, payload });
-
-/** A page with one idea posted and shown on it. */
-async function shownIdea() {
-  const setUp = await board();
-  const token = await turnOn(setUp.owner, setUp.base);
-  expect((await post(token, { title: 'Dark mode', startedAt: longAgo() })).statusCode).toBe(201);
-  const [idea] = await teamIdeas(setUp.owner, setUp.base);
-  expect((await change(setUp.owner, setUp.base, idea!.id, { state: 'public' })).statusCode).toBe(
-    200,
-  );
-  return { ...setUp, token, idea: idea! };
-}
 
 describe('setting up the page', () => {
   test('off until an admin turns it on; a member cannot; a new link ends the old one', async () => {
@@ -192,7 +130,8 @@ describe('posting an idea', () => {
 
     // Not on the page, and no vote reaches it, until a member shows it.
     expect((await readPage(token)).json<{ ideas: PublicIdea[] }>().ideas).toEqual([]);
-    expect((await vote(token, idea!.id, { voter: voter('a'), vote: true })).statusCode).toBe(404);
+    const pass = await voterPass(token, 'a');
+    expect((await vote(token, idea!.id, { pass, vote: true })).statusCode).toBe(404);
 
     const inbox = await request(`${base}/triage`, { actor: owner });
     expect(inbox.json().items).toEqual([
@@ -298,42 +237,41 @@ describe('showing an idea', () => {
 });
 
 describe('voting', () => {
-  test('one vote per browser token, which can be taken back; only a hash is kept', async () => {
+  test('one vote per pass’s voter, which can be taken back; only a hash is kept', async () => {
     const { token, idea } = await shownIdea();
-    const first = await vote(token, idea.id, { voter: voter('a'), vote: true });
+    const a = await voterPass(token, 'a');
+    const b = await voterPass(token, 'b');
+    const first = await vote(token, idea.id, { pass: a, vote: true });
     expect(first.json() as unknown).toEqual({ votes: 1, voted: true });
-    const again = await vote(token, idea.id, { voter: voter('a'), vote: true });
+    const again = await vote(token, idea.id, { pass: a, vote: true });
     expect(again.json() as unknown).toEqual({ votes: 1, voted: true });
-    const other = await vote(token, idea.id, { voter: voter('b'), vote: true });
+    const other = await vote(token, idea.id, { pass: b, vote: true });
     expect(other.json() as unknown).toEqual({ votes: 2, voted: true });
-    const back = await vote(token, idea.id, { voter: voter('a'), vote: false });
+    const back = await vote(token, idea.id, { pass: a, vote: false });
     expect(back.json() as unknown).toEqual({ votes: 1, voted: false });
 
     const { ownerDb } = await getHarness();
     const kept = await ownerDb.select().from(ideaVotes);
     expect(kept).toHaveLength(1);
-    expect(JSON.stringify(kept)).not.toContain(voter('b'));
+    expect(JSON.stringify(kept)).not.toContain(b);
+    expect(JSON.stringify(kept)).not.toContain('b'.repeat(22));
     expect(JSON.stringify(kept)).not.toContain('127.0.0.1');
 
     expect((await readPage(token)).json<{ ideas: PublicIdea[] }>().ideas[0]?.votes).toBe(1);
   });
 
-  test('refuses a malformed token, an unknown idea and an idea from another page', async () => {
+  test('refuses a malformed pass, an unknown idea and an idea from another page', async () => {
     const { token, idea } = await shownIdea();
-    expect((await vote(token, idea.id, { voter: 'short', vote: true })).statusCode).toBe(400);
+    const pass = await voterPass(token, 'a');
+    expect((await vote(token, idea.id, { pass: 'short', vote: true })).statusCode).toBe(400);
     expect(
-      (await vote(token, '00000000-0000-4000-8000-000000000000', { voter: voter('a'), vote: true }))
-        .statusCode,
+      (await vote(token, '00000000-0000-4000-8000-000000000000', { pass, vote: true })).statusCode,
     ).toBe(404);
-    expect((await vote(token, 'nope', { voter: voter('a'), vote: true })).statusCode).toBe(404);
+    expect((await vote(token, 'nope', { pass, vote: true })).statusCode).toBe(404);
 
     const elsewhere = await shownIdea();
-    expect(
-      (await vote(token, elsewhere.idea.id, { voter: voter('a'), vote: true })).statusCode,
-    ).toBe(404);
-    expect(
-      (await vote(elsewhere.token, idea.id, { voter: voter('a'), vote: true })).statusCode,
-    ).toBe(404);
+    expect((await vote(token, elsewhere.idea.id, { pass, vote: true })).statusCode).toBe(404);
+    expect((await vote(elsewhere.token, idea.id, { pass, vote: true })).statusCode).toBe(404);
   });
 });
 
@@ -444,7 +382,7 @@ describe('tenant isolation', () => {
 
   test('deleting an idea takes its votes; its issue stays', async () => {
     const { owner, base, token, idea } = await shownIdea();
-    await vote(token, idea.id, { voter: voter('a'), vote: true });
+    await vote(token, idea.id, { pass: await voterPass(token, 'a'), vote: true });
     const gone = await request(`${base}/feedback-ideas/${idea.id}`, {
       method: 'DELETE',
       actor: owner,

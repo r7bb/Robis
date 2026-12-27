@@ -19,14 +19,24 @@ export const IDEA_TITLE_MAX = 120;
 export const IDEA_DETAILS_MAX = 2000;
 /** The most ideas the public page lists: the most wanted first. */
 export const IDEAS_SHOWN = 100;
-/** The most ideas the team's own list shows at once, newest first. */
-export const IDEAS_LISTED = 200;
+/** The ideas the team's own list reads at a time, newest first; older ones come a page at a time. */
+export const IDEAS_LISTED = 50;
 
 /**
- * A browser's voting token: 32 random bytes, base64url, made by the page
- * and kept in that browser. The API keeps only a salted hash of it.
+ * A browser's voting pass, which the API gives and signs: when it was made
+ * (milliseconds, base 36), a random voter id and the signature over both
+ * and the page. Only the voter id counts, as a salted hash per idea.
  */
-export const IDEA_VOTER_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+export const IDEA_VOTER_PASS = /^[0-9a-z]{1,11}\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/;
+/** How old a pass must be before it votes: a script cannot make one and vote at once. */
+export const IDEA_PASS_WAIT_MS = 5_000;
+/** How long a pass votes for; then the browser asks for a new one. */
+export const IDEA_PASS_LIFETIME_MS = 24 * 60 * 60_000;
+/** How old a pass may be and still hand its voter on to a new one, so a browser stays one voter. */
+export const IDEA_PASS_RENEW_MS = 30 * 24 * 60 * 60_000;
+
+/** Why an idea is refused when its words hold an email address. */
+export const IDEA_EMAIL_IN_WORDS = 'Please leave contact details in the email box, not the idea';
 
 /** The line under an idea's details on the issue it files, saying where it came from. */
 export const IDEA_FOOTER = 'Posted on the feedback page';

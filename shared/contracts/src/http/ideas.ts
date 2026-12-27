@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { ISSUE_STATUSES } from '../domain.ts';
-import { IDEA_DETAILS_MAX, IDEA_STATES, IDEA_TITLE_MAX, IDEA_VOTER_TOKEN } from '../ideas.ts';
-import { cleanPublicText } from '../releases.ts';
+import {
+  IDEA_DETAILS_MAX,
+  IDEA_EMAIL_IN_WORDS,
+  IDEA_STATES,
+  IDEA_TITLE_MAX,
+  IDEA_VOTER_PASS,
+} from '../ideas.ts';
+import { cleanPublicText, hasMailAddress } from '../releases.ts';
 import { REQUEST_EMAIL_MAX } from '../request-forms.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -41,6 +47,8 @@ const memberIdea = z.object({
   hasEmail: z.boolean(),
   state: z.enum(IDEA_STATES),
   votes: z.number().int(),
+  /** Votes it took in the last 24 hours, so a sudden rush stands out. */
+  votesLastDay: z.number().int(),
   /** The issue it is linked to, while that issue is still on a board. */
   issue: z
     .object({ id: uuid, key: z.string(), title: z.string(), status: z.enum(ISSUE_STATUSES) })
@@ -78,16 +86,29 @@ const ideaDetails = z
   .transform(cleanPublicText)
   .pipe(z.string().max(IDEA_DETAILS_MAX, `Keep the details to ${IDEA_DETAILS_MAX} characters`));
 
-const ideaBody = z.object({
-  title: ideaTitle,
-  details: ideaDetails.optional(),
-  /** Only to tell them about it: kept with the idea, shown to the workspace's admins, nowhere else. */
-  email: z.string().trim().pipe(z.email().max(REQUEST_EMAIL_MAX)).optional(),
-  /** Left empty by people; a script that fills every field fills it too (see request forms). */
-  website: z.string().max(500).optional(),
-  /** When the page was loaded, in milliseconds since 1970, as the server gave it. */
-  startedAt: z.number().int(),
-});
+const ideaBody = z
+  .object({
+    title: ideaTitle,
+    details: ideaDetails.optional(),
+    /** Only to tell them about it: kept with the idea, shown to the workspace's admins, nowhere else. */
+    email: z.string().trim().pipe(z.email().max(REQUEST_EMAIL_MAX)).optional(),
+    /** Left empty by people; a script that fills every field fills it too (see request forms). */
+    website: z.string().max(500).optional(),
+    /** When the page was loaded, in milliseconds since 1970, as the server gave it. */
+    startedAt: z.number().int(),
+  })
+  // An address in the words would go on to the issue and, once shown, the
+  // page: the email box keeps it with the idea alone.
+  .superRefine((body, context) => {
+    for (const field of ['title', 'details'] as const) {
+      if (hasMailAddress(body[field] ?? '')) {
+        context.addIssue({ code: 'custom', path: [field], message: IDEA_EMAIL_IN_WORDS });
+      }
+    }
+  });
+
+/** A page of the team's list: after the idea a cursor names, else from the newest. */
+const listQuery = z.object({ cursor: z.string().max(100).optional() });
 
 export const ideaContracts = {
   'ideas.page': contract({
@@ -127,9 +148,10 @@ export const ideaContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/projects/:projectId/feedback-ideas',
     summary:
-      "The ideas sent through a board's feedback page, newest first, with their votes and the issue each is linked to. The address someone left is shown to the workspace's admins only.",
+      "The ideas sent through a board's feedback page, newest first whatever their votes, a page at a time with a cursor for the next, each with its votes (all, and in the last 24 hours) and the issue it is linked to. The address someone left is shown to the workspace's admins only.",
     params: projectParams,
-    response: z.object({ ideas: z.array(memberIdea) }),
+    query: listQuery,
+    response: z.object({ ideas: z.array(memberIdea), nextCursor: z.string().nullable() }),
   }),
   'ideas.updateIdea': contract({
     method: 'PATCH',
@@ -187,14 +209,23 @@ export const ideaContracts = {
     status: 201,
     response: z.object({ ok: z.literal(true) }),
   }),
+  'ideas.pass': contract({
+    method: 'POST',
+    path: '/public/feedback/:token/voter-pass',
+    summary:
+      "A voting pass for this browser: signed by the API, naming the page, good for votes from a few seconds after it is made until a day after. Send the last pass this browser had to keep its voter, so it stays one voter. 404 for any address that is not a page that is on; 429 past one network's limit.",
+    params: tokenParams,
+    body: z.object({ previous: z.string().max(100).optional() }),
+    response: z.object({ pass: z.string() }),
+  }),
   'ideas.vote': contract({
     method: 'POST',
     path: '/public/feedback/:token/ideas/:ideaId/vote',
     summary:
-      "Vote for an idea on the page, or take the vote back. One vote per browser: the page's random token is kept only as a salted hash. Says the idea's votes now and whether this browser's is among them.",
+      "Vote for an idea on the page, or take the vote back, with a pass from this page (`ideas.pass`). One vote per pass's voter, kept only as a salted hash. Says the idea's votes now and whether this browser's is among them. 403 for a pass that is not this page's, too new or over a day old; 404, the same for a page and an idea that are not there; 429 once an idea or the page has had many new votes in the hour.",
     params: publicIdeaParams,
     body: z.object({
-      voter: z.string().regex(IDEA_VOTER_TOKEN, 'Not a voting token'),
+      pass: z.string().regex(IDEA_VOTER_PASS, 'Not a voting pass'),
       vote: z.boolean(),
     }),
     response: z.object({ votes: z.number().int(), voted: z.boolean() }),

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Feedback page votes need a pass from the page, and new ideas always
+  reach the team** (2026-12-26). A vote on a feedback page now needs a pass
+  the page gives the browser, and each idea and page takes only so many new
+  votes an hour, so a script cannot stuff the count. The team’s list shows
+  votes in the last 24 hours and every new idea, newest first.
 - **Email a board to file an issue** (2026-12-26). A board can now have its
   own email address at your domain: a new email becomes an issue, and a
   reply to it becomes a comment, through Cloudflare’s free Email Routing and

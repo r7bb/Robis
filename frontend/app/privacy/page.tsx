@@ -71,10 +71,13 @@ export default function PrivacyPage() {
         admins see it, it is never shown on the page, and it is not written into the issue, a log or
         the audit trail. It is included in the export a workspace admin downloads. An admin can
         remove an address from every idea in the workspace, or delete an idea with its votes and
-        address, when someone asks. To count one vote per browser, the page keeps a random code in
-        that browser’s storage; Robis keeps only a scrambled form of it (a salted hash), never the
-        code, a name or a network address. The network an idea or vote comes from is counted for a
-        few minutes, under a hash, to limit how many one network can send.
+        address, when someone asks. To count one vote per browser, the page asks Robis for a voting
+        pass holding a random code and keeps it in that browser’s storage; Robis keeps only a
+        scrambled form of the code (a salted hash) with each vote and its time, never the pass, a
+        name or a network address. An idea whose title or details contain an email address is
+        refused, so contact details stay in the email box. The network an idea, pass, vote or page
+        read comes from is counted for a few minutes, under a hash, to limit how many one network
+        can send.
       </p>
       <p>
         A workspace that publishes its changelog can show its latest releases on its own website

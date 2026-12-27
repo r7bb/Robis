@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Security',
+    title: 'Feedback page votes need a pass from the page, and new ideas always reach the team',
+    brief:
+      'A vote on a feedback page now needs a pass the page gives the browser, and each idea and page takes only so many new votes an hour, so a script cannot stuff the count. The team’s list shows votes in the last 24 hours and every new idea, newest first.',
+    summary:
+      'A vote on a feedback page used to carry a code the browser made up, so a script could make up a new voter for every vote. Now the page asks Robis for a voting pass, signed with the page’s own secret and stamped with the time; a vote is taken only with a pass a few seconds to a day old, and the browser keeps its pass and hands it on for the next, so it stays one voter. One network can take only a few passes in ten minutes. Each idea takes at most 30 new votes an hour and each page 120, said plainly when reached; votes already in can still be taken back. The team’s panel shows how many votes each idea had in the last 24 hours, so a rush stands out, and lists every idea newest first whatever its votes, with Show older ideas, so a new one is never pushed out by popular ones. Reading a page is limited per network as well as per page, the page keeps what it read for 20 seconds, and when it is busy it says so calmly. A page that is not there and an idea not on it now answer alike. An idea whose title or details hold an email address is refused, asking for it in the email box instead. Only the What’s new widget, with a real link, may be shown inside another site. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, signing and checking a pass (valid, changed, too new, over a day old, another page’s, its voter handed on or not), what the vote and pass routes take, the passes a browser keeps, the email check on both sides, and that the widget’s header rule takes only a whole link while every other path keeps framing refused. A new database test checks a fresh or made-up pass refused, another page’s pass refused, a voter handed on, the pass limit per network, the caps per idea and per page in the hour and older votes not counting, votes in the last day, the team’s list newest first across pages with none lost or repeated, a cursor from another board finding nothing, the same not found for a missing page and a missing idea, the read limit per network, and an email in an idea refused; it runs in CI. The feedback page’s earlier tests were moved to passes. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Product',
     title: 'Email a board to file an issue',
     brief:

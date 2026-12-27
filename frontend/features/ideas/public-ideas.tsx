@@ -4,7 +4,7 @@ import { CaretUpIcon, CheckIcon } from '@phosphor-icons/react';
 import { contracts } from '@robis/shared';
 import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
-import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { type FormEvent, useId, useRef, useState } from 'react';
 import { AUTH_LINK, AuthButton, AuthError, AuthField } from '../../components/auth-shell.tsx';
 import { Logo } from '../../components/brand/logo.tsx';
 import { ApiError, call } from '../../lib/api.ts';
@@ -16,13 +16,9 @@ import {
   ideaBody,
   ideaFailure,
   ideaFieldErrors,
-  storedVoter,
-  VOTED_KEY,
-  VOTER_KEY,
-  votedIds,
-  voterTokenFrom,
-  withVote,
+  voteFailure,
 } from './idea-checks.ts';
+import { useVotes } from './use-votes.ts';
 
 type Idea = PublicIdeas['ideas'][number];
 
@@ -80,48 +76,9 @@ export function PublicIdeasPage({
   );
 }
 
-/** This browser's voting token and the ideas it voted for, kept in this browser only. */
-function useVotes() {
-  const [voter, setVoter] = useState<string | null>(null);
-  const [voted, setVoted] = useState<string[]>([]);
-
-  useEffect(() => {
-    let token: string | null = null;
-    try {
-      token = storedVoter(window.localStorage.getItem(VOTER_KEY));
-      setVoted(votedIds(window.localStorage.getItem(VOTED_KEY)));
-    } catch {
-      // Storage refused (a private window, say): votes still count, for this visit.
-    }
-    if (!token) {
-      token = voterTokenFrom(crypto.getRandomValues(new Uint8Array(32)));
-      try {
-        window.localStorage.setItem(VOTER_KEY, token);
-      } catch {
-        // As above.
-      }
-    }
-    setVoter(token);
-  }, []);
-
-  const remember = useCallback((ideaId: string, on: boolean) => {
-    setVoted((before) => {
-      const next = withVote(before, ideaId, on);
-      try {
-        window.localStorage.setItem(VOTED_KEY, JSON.stringify(next));
-      } catch {
-        // As above.
-      }
-      return next;
-    });
-  }, []);
-
-  return { voter, voted, remember };
-}
-
 function IdeaList({ ideas, token }: { ideas: readonly Idea[]; token: string }) {
   const { t } = useT();
-  const votes = useVotes();
+  const votes = useVotes(token);
   const [said, setSaid] = useState('');
   if (ideas.length === 0) {
     return (
@@ -141,9 +98,8 @@ function IdeaList({ ideas, token }: { ideas: readonly Idea[]; token: string }) {
             key={idea.id}
             idea={idea}
             token={token}
-            voter={votes.voter}
+            votes={votes}
             voted={votes.voted.includes(idea.id)}
-            onVoted={votes.remember}
             onSay={setSaid}
           />
         ))}
@@ -158,16 +114,14 @@ function IdeaList({ ideas, token }: { ideas: readonly Idea[]; token: string }) {
 function IdeaRow({
   idea,
   token,
-  voter,
+  votes,
   voted,
-  onVoted,
   onSay,
 }: {
   idea: Idea;
   token: string;
-  voter: string | null;
+  votes: ReturnType<typeof useVotes>;
   voted: boolean;
-  onVoted: (ideaId: string, on: boolean) => void;
   onSay: (text: string) => void;
 }) {
   const { t, plural } = useT();
@@ -175,23 +129,27 @@ function IdeaRow({
   const [busy, setBusy] = useState(false);
 
   async function toggle() {
-    if (!voter || busy) return;
+    if (busy) return;
     const want = !voted;
     setBusy(true);
     onSay('');
     // Shown at once, put back if the vote did not go.
     setCount((n) => n + (want ? 1 : -1));
-    onVoted(idea.id, want);
+    votes.remember(idea.id, want);
     try {
+      // A new pass waits a few seconds before it votes; the button stays busy meanwhile.
+      const pass = await votes.readyPass();
       const answer = await call(contracts['ideas.vote'], {
         params: { token, ideaId: idea.id },
-        body: { voter, vote: want },
+        body: { pass, vote: want },
       });
       setCount(answer.votes);
     } catch (cause) {
       setCount((n) => n - (want ? 1 : -1));
-      onVoted(idea.id, !want);
-      onSay(t(ideaFailure(cause instanceof ApiError ? cause.status : null)));
+      votes.remember(idea.id, !want);
+      const refused = cause instanceof ApiError ? cause : null;
+      if (refused?.code === 'voter_pass_bad') votes.renewPass();
+      onSay(t(voteFailure(refused?.status ?? null, refused?.code ?? null)));
     } finally {
       setBusy(false);
     }
@@ -208,12 +166,14 @@ function IdeaRow({
         aria-pressed={voted}
         aria-label={label}
         title={label}
-        disabled={!voter || busy}
+        // Not disabled while it waits, so focus stays on it; a second press is ignored.
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
         onClick={toggle}
         className={[
           'flex h-14 w-12 shrink-0 flex-col items-center justify-center rounded-lg border text-sm font-semibold tabular-nums',
           'motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
-          'disabled:cursor-default',
+          'aria-disabled:cursor-progress',
           voted
             ? 'border-accent bg-accent text-accent-contrast'
             : 'border-line bg-surface text-content hover:border-content/40',

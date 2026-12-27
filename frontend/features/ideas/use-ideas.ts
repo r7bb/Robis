@@ -1,7 +1,7 @@
 'use client';
 
 import { contracts, type ResponseOf } from '@robis/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 
 export type IdeaPageState = ResponseOf<(typeof contracts)['ideas.page']>;
@@ -41,11 +41,17 @@ export function useIdeaPageChange(workspaceId: string, projectId: string) {
   });
 }
 
-/** The ideas sent through the board's page, newest first. */
+/** The ideas sent through the board's page, newest first, a page at a time. */
 export function useIdeas(workspaceId: string, projectId: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ideasKey(workspaceId, projectId),
-    queryFn: () => call(contracts['ideas.ideas'], { params: { workspaceId, projectId } }),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) =>
+      call(contracts['ideas.ideas'], {
+        params: { workspaceId, projectId },
+        query: pageParam === null ? {} : { cursor: pageParam },
+      }),
+    getNextPageParam: (last) => last.nextCursor,
   });
 }
 

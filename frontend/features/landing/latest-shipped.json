@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-26",
+    "area": "Security",
+    "title": "Feedback page votes need a pass from the page, and new ideas always reach the team",
+    "brief": "A vote on a feedback page now needs a pass the page gives the browser, and each idea and page takes only so many new votes an hour, so a script cannot stuff the count. The team’s list shows votes in the last 24 hours and every new idea, newest first.",
+    "slug": "feedback-page-votes-need-a-pass-from-the-page-and-new-ideas-always-reach-the-team"
+  },
+  {
+    "date": "2026-12-26",
     "area": "Product",
     "title": "Email a board to file an issue",
     "brief": "A board can now have its own email address at your domain: a new email becomes an issue, and a reply to it becomes a comment, through Cloudflare’s free Email Routing and no paid mail service.",
@@ -12,12 +19,5 @@
     "title": "A board can set its own response times",
     "brief": "A board can now set how long an open issue of each priority may stay open, instead of using the workspace’s times. Cards, the issue page and the reminder to the assignee follow the board’s own.",
     "slug": "a-board-can-set-its-own-response-times"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Product",
-    "title": "A public feedback page where people post and vote on ideas",
-    "brief": "A board can have a public feedback page: people without an account read the ideas you choose to show, vote for them and post their own, and each new idea waits in triage. A small What’s new widget puts your latest public release notes on your own website.",
-    "slug": "a-public-feedback-page-where-people-post-and-vote-on-ideas"
   }
 ]

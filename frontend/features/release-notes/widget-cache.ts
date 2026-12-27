@@ -1,10 +1,11 @@
 /**
- * A short memory of what each widget showed. A widget on a busy site is
- * read on every visit to that site, and each read would otherwise reach the
- * API, which counts a changelog's reads in one bucket with its own page.
- * Kept a minute at most, so taking the changelog down ends the widget
- * within a minute; only what was found is kept, so turning it on shows at
- * once. The oldest entry goes first once it is full.
+ * A short memory of what each widget showed (and, kept shorter, what each
+ * feedback page showed). A widget on a busy site is read on every visit to
+ * that site, and each read would otherwise reach the API, which counts a
+ * changelog's reads in one bucket with its own page. Kept a minute at
+ * most, so taking the changelog down ends the widget within a minute; only
+ * what was found is kept, so turning it on shows at once. The oldest entry
+ * goes first once it is full.
  */
 export function widgetCache<T>(ttlMs: number, max: number) {
   const entries = new Map<string, { at: number; value: T }>();

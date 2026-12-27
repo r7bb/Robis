@@ -44123,7 +44123,7 @@
     "/workspaces/{workspaceId}/projects/{projectId}/feedback-ideas": {
       "get": {
         "operationId": "ideas.ideas",
-        "summary": "The ideas sent through a board's feedback page, newest first, with their votes and the issue each is linked to. The address someone left is shown to the workspace's admins only.",
+        "summary": "The ideas sent through a board's feedback page, newest first whatever their votes, a page at a time with a cursor for the next, each with its votes (all, and in the last 24 hours) and the issue it is linked to. The address someone left is shown to the workspace's admins only.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -44141,6 +44141,15 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
             }
           }
         ],
@@ -44187,6 +44196,11 @@
                             ]
                           },
                           "votes": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "votesLastDay": {
                             "type": "integer",
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
@@ -44256,16 +44270,24 @@
                           "hasEmail",
                           "state",
                           "votes",
+                          "votesLastDay",
                           "issue",
                           "shipped",
                           "createdAt"
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
-                    "ideas"
+                    "ideas",
+                    "nextCursor"
                   ],
                   "additionalProperties": false
                 }
@@ -44389,6 +44411,11 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
+                        "votesLastDay": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
                         "issue": {
                           "anyOf": [
                             {
@@ -44454,6 +44481,7 @@
                         "hasEmail",
                         "state",
                         "votes",
+                        "votesLastDay",
                         "issue",
                         "shipped",
                         "createdAt"
@@ -44738,10 +44766,65 @@
         }
       }
     },
+    "/public/feedback/{token}/voter-pass": {
+      "post": {
+        "operationId": "ideas.pass",
+        "summary": "A voting pass for this browser: signed by the API, naming the page, good for votes from a few seconds after it is made until a day after. Send the last pass this browser had to keep its voter, so it stays one voter. 404 for any address that is not a page that is on; 429 past one network's limit.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "previous": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "pass": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "pass"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/public/feedback/{token}/ideas/{ideaId}/vote": {
       "post": {
         "operationId": "ideas.vote",
-        "summary": "Vote for an idea on the page, or take the vote back. One vote per browser: the page's random token is kept only as a salted hash. Says the idea's votes now and whether this browser's is among them.",
+        "summary": "Vote for an idea on the page, or take the vote back, with a pass from this page (`ideas.pass`). One vote per pass's voter, kept only as a salted hash. Says the idea's votes now and whether this browser's is among them. 403 for a pass that is not this page's, too new or over a day old; 404, the same for a page and an idea that are not there; 429 once an idea or the page has had many new votes in the hour.",
         "parameters": [
           {
             "name": "token",
@@ -44768,16 +44851,16 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
-                  "voter": {
+                  "pass": {
                     "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                    "pattern": "^[0-9a-z]{1,11}\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43}$"
                   },
                   "vote": {
                     "type": "boolean"
                   }
                 },
                 "required": [
-                  "voter",
+                  "pass",
                   "vote"
                 ]
               }
