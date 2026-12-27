@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-643 routes.
+645 routes.
 
 ## activity
 
@@ -2083,6 +2083,23 @@ Change a board’s field: its name, description, choices (send each to keep with
 - Body: `name`, `description`, `options`, `min`, `max`, `required`, `onCard`, `typeIds`
 - Answers: 200
 - Name: `boardFields.update`
+
+## first-week
+
+### `GET /workspaces/{workspaceId}/first-week`
+
+Your first week here, if you joined this workspace rather than made it: each step and whether you have done it, read from what you have already done here. Nobody else reads it.
+
+- Answers: 200
+- Name: `firstWeek.get`
+
+### `POST /workspaces/{workspaceId}/first-week/marks`
+
+Tell your first week what nothing else records: you opened a board, this device is set up (or you skipped that step), or you put the list away.
+
+- Body: `mark` (required)
+- Answers: 200
+- Name: `firstWeek.mark`
 
 ## follows
 

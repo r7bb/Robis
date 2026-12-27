@@ -96,6 +96,7 @@ import { favouriteRoutes } from './routes/favourites.ts';
 import { feedRoutes } from './routes/feed.ts';
 import { feedHighlightRoutes } from './routes/feed-highlights.ts';
 import { feedbackRoutes } from './routes/feedback.ts';
+import { firstWeekRoutes } from './routes/first-week.ts';
 import { followRoutes } from './routes/follows.ts';
 import { forecastRoutes } from './routes/forecasts.ts';
 import { githubRoutes } from './routes/github.ts';
@@ -485,6 +486,7 @@ export function buildApp({
   app.register(overviewRoutes, { db });
   app.register(homeLayoutRoutes, { db });
   app.register(sidebarGroupsRoutes, { db });
+  app.register(firstWeekRoutes, { db });
   app.register(catchUpRoutes, { db });
   app.register(accountDeletionRoutes, { db, env, clearSession });
   app.register(memberRoutes, { db });

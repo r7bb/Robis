@@ -25,6 +25,7 @@ import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { QuickCapture } from '../capture/quick-capture.tsx';
 import { useChannels } from '../chat/use-chat.ts';
 import { CoursePrompt } from '../course/course-consent.tsx';
+import { FirstWeekCard } from '../first-week/first-week-card.tsx';
 import { HuddleProvider } from '../huddles/huddle-provider.tsx';
 import { IssuePeek } from '../issues/issue-peek.tsx';
 import { SandboxBanner } from '../sandbox/sandbox-banner.tsx';
@@ -371,6 +372,8 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                         className="-mt-[var(--top-bar-h,0px)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pt-[var(--top-bar-h,0px)] outline-none scroll-pt-[var(--top-bar-h,0px)] [--sticky-top:var(--top-bar-h,0px)]"
                       >
                         <CoursePrompt workspaceId={workspaceId} role={role} />
+                        {/* For someone who joined: on the boards, where coming in lands. */}
+                        {screen === 'boards' ? <FirstWeekCard workspaceId={workspaceId} /> : null}
                         {children}
                       </main>
                       <PullToRefresh page={middle} />

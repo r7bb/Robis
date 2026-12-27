@@ -234,6 +234,7 @@ authorisation path.
 | Feature | Where |
 | --- | --- |
 | A first run for new accounts: name a workspace or accept an invitation, pick its look and invite a teammate, start a first project from a template (software, event planning, coursework) with five starter issues | `frontend/features/first-run/`, `shared/contracts/src/project-templates.ts` |
+| Your first week, for someone who joined a workspace (not its maker): six steps on the boards (a photo or a line about you, open a board, take an issue, say hello in chat, notifications here or the app on a phone, quick capture), four for a guest, each ticking itself from what they did in that workspace, offered for 14 days and gone once done (with a short "Done, nice") or hidden | `shared/contracts/src/first-week.ts`, `backend/api/src/first-week/steps.ts`, `backend/api/src/routes/first-week.ts`, `frontend/features/first-week/` |
 | Empty views that say what goes there, with the one button that fills them and a link to the matching guide | `frontend/components/empty-view.tsx`, `frontend/lib/empty-views.ts` |
 | A demo workspace from the first run: a board of example issues, a document, a channel and a meeting, labelled Demo, one per person | `backend/api/src/workspaces/demo.ts`, `shared/contracts/src/demo-workspace.ts` |
 | Workspace export for admins: everything the workspace owns as JSON lines plus its images, in a zip built by a job, downloaded once through a five-minute single-use link, each step audited | `backend/api/src/exports/`, `backend/api/src/routes/exports.ts`, `backend/storage/src/zip.ts` |

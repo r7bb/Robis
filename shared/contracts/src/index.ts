@@ -40,6 +40,7 @@ export * from './email-in.ts';
 export * from './estimate-filter.ts';
 export * from './estimate-scale.ts';
 export * from './events.ts';
+export * from './first-week.ts';
 export * from './follow-ups.ts';
 export * from './handoffs.ts';
 export * from './hidden-marks.ts';

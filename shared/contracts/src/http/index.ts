@@ -43,6 +43,7 @@ import { favouriteContracts } from './favourites.ts';
 import { feedContracts } from './feed.ts';
 import { feedHighlightContracts } from './feed-highlights.ts';
 import { feedbackContracts } from './feedback.ts';
+import { firstWeekContracts } from './first-week.ts';
 import { forecastContracts } from './forecasts.ts';
 import { githubContracts } from './github.ts';
 import { handoffContracts } from './handoffs.ts';
@@ -405,6 +406,7 @@ export const contracts = {
   ...overviewContracts,
   ...homeLayoutContracts,
   ...sidebarGroupsContracts,
+  ...firstWeekContracts,
   ...catchUpContracts,
   ...attachmentContracts,
   ...authContracts,

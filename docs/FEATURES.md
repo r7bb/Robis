@@ -165,6 +165,13 @@ of issues behind every figure, and no figure at all below ten. For the
 people who run the server, they also show its job queue and how quickly
 changes sync and reach open tabs, from timings the services keep as they
 work.
+Someone who joins a workspace finds Your first week at the top of its
+boards: add a photo or a line about you, open a board, take an issue, say
+hello in chat, turn on notifications or put Robis on your phone, and try
+quick capture. Each step ticks itself as it happens, from what they did in
+that workspace, and the list goes with a short "Done, nice" once every step
+is done, or whenever they hide it. A guest gets the four steps a guest can
+do; the person who made the workspace never sees it.
 Everything stays inside the workspace, and photos are stored without their
 location.
 

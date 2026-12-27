@@ -7034,6 +7034,32 @@ export const en = {
   'boardPeople.openLinks.one': 'The link to {count} of its documents stops working.',
   'boardPeople.openLinks.other': 'The links to {count} of its documents stop working.',
   'board.privateMark': 'Private board',
+  // Your first week: the list on the boards for someone who joined.
+  'firstWeek.title': 'Your first week',
+  'firstWeek.lead':
+    'A few small things to help you find your feet. Each one ticks itself off as you go.',
+  'firstWeek.progress': '{done} of {total} done',
+  'firstWeek.hide': 'Hide',
+  'firstWeek.failed': 'That didn’t save. Try again in a moment.',
+  'firstWeek.doneMark': 'Done',
+  'firstWeek.notYet': 'Not done yet',
+  'firstWeek.done': 'Done, nice.',
+  'firstWeek.done.lead': 'You’ve found your feet here.',
+  'firstWeek.profile': 'Add your photo or a line about you',
+  'firstWeek.profile.hint': 'So the team knows who they’re working with.',
+  'firstWeek.board': 'Open a board',
+  'firstWeek.board.hint': 'Boards hold the work, one card for each thing to do.',
+  'firstWeek.issue': 'Take an issue',
+  'firstWeek.issue.hint': 'Put your name on a card, or move one that’s yours along.',
+  'firstWeek.chat': 'Say hello in chat',
+  'firstWeek.chat.hint': 'A short hello is plenty.',
+  'firstWeek.device': 'Get notifications here, or Robis on your phone',
+  'firstWeek.device.hint': 'Either one ticks this off. Skip it if neither suits you.',
+  'firstWeek.device.notifications': 'Turn on notifications',
+  'firstWeek.device.install': 'Install on your phone',
+  'firstWeek.device.skip': 'Skip',
+  'firstWeek.capture': 'Try quick capture',
+  'firstWeek.capture.hint': 'Press C on any page to jot down an issue without leaving it.',
 };
 
 export type MessageKey = keyof typeof en;

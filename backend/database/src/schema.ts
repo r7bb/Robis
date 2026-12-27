@@ -896,6 +896,13 @@ export const workspaceMembers = pgTable(
      */
     celebrate: boolean('celebrate').notNull().default(true),
     /**
+     * Their first week here (`first-week.ts`), for someone who joined: what
+     * nothing else records, `{ board, device, closed }`, each true once
+     * done. Null until the first. Read with `readFirstWeekMarks`; goes with
+     * the seat.
+     */
+    firstWeek: jsonb('first_week'),
+    /**
      * Since when this guest is the course's observer (D5), or null. A flag
      * on a guest's seat rather than a fifth role: it goes with the seat, and
      * the check below keeps it to guests, so a guest made a member stops

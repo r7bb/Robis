@@ -1,0 +1,29 @@
+/*
+ * Your first week's two small movements: a step's tick settling in as it
+ * is done, and the "Done, nice" note rising in once every step is. Both
+ * use the app's quick duration and one curve; under reduced motion neither
+ * plays and each simply appears.
+ */
+@keyframes first-week-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes first-week-done {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .first-week-tick {
+    animation: first-week-tick var(--quick, 280ms) var(--ease, ease-out);
+  }
+
+  .first-week-done {
+    animation: first-week-done var(--entrance, 460ms) var(--ease, ease-out);
+  }
+}
