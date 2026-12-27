@@ -136,7 +136,9 @@ function MultiEditor({ field, value, onChange }: EditorProps) {
         className={`${VALUE_SELECT} flex cursor-pointer list-none items-center truncate [&::-webkit-details-marker]:hidden`}
       >
         {names.length > 0 ? (
-          <span className="truncate">{names.join(', ')}</span>
+          <span className="truncate" title={names.join(', ')}>
+            {names.join(', ')}
+          </span>
         ) : (
           <span className="text-faint">{t('fields.empty')}</span>
         )}
@@ -286,7 +288,11 @@ function LinkOut({ url, iconOnly = false }: { url: string; iconOnly?: boolean })
       aria-label={t('fields.openLink', { place })}
       className={`${VALUE_CHIP} inline-flex items-center gap-1`}
     >
-      {iconOnly ? null : <span className="truncate">{place}</span>}
+      {iconOnly ? null : (
+        <span className="truncate" title={place}>
+          {place}
+        </span>
+      )}
       <ArrowSquareOutIcon size={14} aria-hidden="true" />
     </a>
   );

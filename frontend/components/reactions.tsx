@@ -1,5 +1,6 @@
 'use client';
 
+import { SmileyIcon } from '@phosphor-icons/react';
 import { MESSAGE_REACTIONS, type MessageReaction } from '@robis/shared';
 import { useEffect, useRef, useState } from 'react';
 import { MESSAGE_REACTION_FACES } from '../features/chat/chat-place.ts';
@@ -58,13 +59,19 @@ export function ReactionChips({
   );
 }
 
-/** React: six quick choices, closed by a choice, Escape or a click away. */
+/**
+ * React: six quick choices, closed by a choice, Escape or a click away.
+ * `icon` draws a face for the button rather than the word, named for
+ * assistive technology and on a hover (an issue comment's).
+ */
 export function ReactionPicker({
   onPick,
   className = 'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content',
+  icon = false,
 }: {
   onPick: (reaction: MessageReaction) => void;
   className?: string;
+  icon?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -93,10 +100,12 @@ export function ReactionPicker({
       <button
         type="button"
         aria-expanded={open}
+        aria-label={icon ? t('chat.addReaction') : undefined}
+        title={icon ? t('chat.addReaction') : undefined}
         onClick={() => setOpen((was) => !was)}
         className={className}
       >
-        {t('chat.react')}
+        {icon ? <SmileyIcon size={16} aria-hidden="true" /> : t('chat.react')}
       </button>
       {open ? (
         <fieldset className="absolute right-0 top-full z-20 mt-1 flex gap-0.5 rounded-xl border border-line bg-raised p-1 shadow-pop">

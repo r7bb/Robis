@@ -86,7 +86,9 @@ function Fold({
         onClick={() => choose(!open)}
         className="flex min-h-11 w-full items-center gap-3 rounded px-2 text-left transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
       >
-        <span className="min-w-0 flex-1 truncate text-sm text-content">{summary}</span>
+        <span className="min-w-0 flex-1 truncate text-sm text-content" title={summary}>
+          {summary}
+        </span>
         <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
           {open ? t('issue.hideDetails') : t('issue.details')}
           <svg

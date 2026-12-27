@@ -28,6 +28,8 @@ export function MilestonePicker({
   return (
     <select
       aria-label={t('issue.prop.milestone')}
+      // Cut short where the list is narrow, the choice is whole on a hover.
+      title={list.find((milestone) => milestone.id === value)?.name ?? t('issue.noMilestone')}
       data-milestone-picker=""
       value={value ?? ''}
       disabled={!canEdit}

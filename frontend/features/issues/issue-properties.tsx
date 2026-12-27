@@ -175,7 +175,7 @@ export function IssueProperties({
       {delegate !== null && (
         <Row name="delegate" label={t('issue.prop.delegate')}>
           <span className="flex min-h-8 items-center gap-2 px-2 text-sm text-content">
-            <span className="min-w-0 truncate">{delegate}</span>
+            <span className="min-w-0 break-words">{delegate}</span>
             <AgentBadge />
           </span>
         </Row>
@@ -311,6 +311,8 @@ function Select({
   return (
     <select
       aria-label={label}
+      // A list shows its choice on one line: cut short in a narrow rail, it is whole on a hover.
+      title={options.find((option) => option.value === value)?.label}
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}

@@ -57,7 +57,8 @@ export function IssueFields({
           >
             <dt
               className="flex h-8 min-w-0 items-center gap-1 text-xs text-muted"
-              title={field.description ?? undefined}
+              // Its description on a hover, or its whole name where the name is cut short.
+              title={field.description ?? field.name}
             >
               <span className="truncate">{field.name}</span>
               {field.required ? (

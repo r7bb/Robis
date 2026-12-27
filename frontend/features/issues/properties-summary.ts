@@ -10,7 +10,7 @@ import { awayOnDueLine } from '../../lib/time-off.ts';
 /**
  * Below this width an issue's properties stand one to a line and fill a
  * phone's first screen, so they fold into one line above the description.
- * It matches where they go two to a line (TWO_UP_FROM on the issue page).
+ * It is where they go two to a line (issueShape, issue-layout.ts).
  */
 export const FOLD_PROPERTIES_BELOW = 544;
 

@@ -47,9 +47,9 @@ import { DescriptionEditor } from './description-editor.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
 import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
+import { type IssueShape, issueShape } from './issue-layout.ts';
 import { IssueRelations } from './issue-relations.tsx';
 import { DuplicateNotes, MarkDuplicateAction, useMarkDuplicate } from './mark-duplicate.tsx';
-import { FOLD_PROPERTIES_BELOW } from './properties-summary.ts';
 import { PropertyRail } from './property-rail.tsx';
 import { PullRequests } from './pull-requests.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
@@ -61,17 +61,13 @@ import { useNoteVisit } from './use-note-visit.ts';
 import { WatchIssue } from './watch-issue.tsx';
 
 /**
- * The issue's two columns once it has the room: the title, its words and
- * the conversation on the left, its properties in a rail on the right that
- * stays in view while the left scrolls. Measured by the room the issue has,
- * not the window, so beside an open chat, and in the peek, it is one
- * column: the title, the words, then the properties two to a line where
- * they fit (UI review, finding 7). Too narrow for that (a phone), the
- * properties fold into one line between the title and the words.
+ * The issue's two columns once it has the room (`issueShape`): the title,
+ * its words and the conversation on the left, its properties in a rail on
+ * the right that stays in view while the left scrolls. With less room
+ * (beside the open chat, in the peek) it is one column: the title, the
+ * properties two to a line, then the words; on a phone the properties
+ * fold into one line there instead.
  */
-const WIDE_FROM = 768;
-const TWO_UP_FROM = FOLD_PROPERTIES_BELOW;
-
 const WIDE = {
   layout: 'mt-3 grid grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_auto_1fr] gap-x-10',
   title: 'min-w-0 col-start-1 row-start-1',
@@ -129,8 +125,8 @@ export function IssueDetail({
   const [title, setTitle] = useState<string | null>(null);
   const [room, size] = useBoxSize<HTMLDivElement>();
   const marking = useMarkDuplicate(issueId);
-  const width = size?.width ?? 0;
-  const look = width >= WIDE_FROM ? WIDE : STACKED;
+  const shape = issueShape(size?.width ?? 0);
+  const look = shape === 'beside' ? WIDE : STACKED;
 
   const issueKey = ['issue', workspaceId, issueId] as const;
 
@@ -184,7 +180,9 @@ export function IssueDetail({
 
   if (issue.isError) return <ErrorState message={(issue.error as Error).message} locale={locale} />;
 
-  const { folded, twoUp, className: railClass } = railShape(look, width);
+  const { folded, twoUp, className: railClass } = railShape(look, shape);
+  // Beside the words, the rail comes after them; stacked, above them.
+  const railFirst = shape !== 'beside';
   const rail = data ? (
     <section aria-label={t('issue.properties')} className={railClass}>
       <PropertyRail
@@ -204,7 +202,7 @@ export function IssueDetail({
   ) : null;
 
   return (
-    // The room the issue has decides its columns (see WIDE_FROM).
+    // The room the issue has decides its columns (issueShape).
     <div ref={room}>
       <div className="flex min-w-0 items-center gap-2">
         {lead ? <div className="min-w-0 shrink">{lead}</div> : null}
@@ -287,8 +285,8 @@ export function IssueDetail({
             />
           </div>
 
-          {/* Folded into a line on a phone, the properties come before the words; otherwise after them. */}
-          {folded ? rail : null}
+          {/* Stacked, the properties come before the words (two to a line, or folded on a phone). */}
+          {railFirst ? rail : null}
 
           <div className={look.words}>
             <Description
@@ -298,7 +296,7 @@ export function IssueDetail({
             />
           </div>
 
-          {folded ? null : rail}
+          {railFirst ? null : rail}
 
           <div className={look.rest}>
             <IssueRelations workspaceId={workspaceId} issueId={issueId} issue={data} role={role} />
@@ -341,12 +339,11 @@ export function IssueDetail({
 }
 
 /** How the properties sit: folded into a line, two to a row, or a rail beside the words. */
-function railShape(look: typeof WIDE | typeof STACKED, width: number) {
-  const stacked = look === STACKED;
-  const folded = stacked && width < FOLD_PROPERTIES_BELOW;
+function railShape(look: typeof WIDE | typeof STACKED, shape: IssueShape) {
+  const folded = shape === 'folded';
   return {
     folded,
-    twoUp: stacked && width >= TWO_UP_FROM,
+    twoUp: shape === 'twoUp',
     className: `${look.rail} ${folded ? '!mt-4' : ''}`,
   };
 }

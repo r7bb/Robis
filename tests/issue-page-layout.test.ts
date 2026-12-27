@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { issueShape, RAIL_BESIDE_FROM } from '@robis/web/features/issues/issue-layout.ts';
+import { FOLD_PROPERTIES_BELOW } from '@robis/web/features/issues/properties-summary.ts';
 import {
   ALWAYS_SHOWN,
   fieldKey,
@@ -143,9 +145,10 @@ describe('the issue page’s layout', () => {
   const detail = source('frontend/features/issues/issue-detail.tsx');
   const body = detail.slice(detail.indexOf('<div className={look.layout}>'));
 
-  test('the description comes before the properties, unless they are folded into a line', () => {
-    expect(body.indexOf('{folded ? rail : null}')).toBeLessThan(body.indexOf('<Description'));
-    expect(body.indexOf('<Description')).toBeLessThan(body.indexOf('{folded ? null : rail}'));
+  test('stacked, the properties come before the description; beside it, after', () => {
+    expect(detail).toContain("const railFirst = shape !== 'beside';");
+    expect(body.indexOf('{railFirst ? rail : null}')).toBeLessThan(body.indexOf('<Description'));
+    expect(body.indexOf('<Description')).toBeLessThan(body.indexOf('{railFirst ? null : rail}'));
   });
 
   test('then the relations, then comments, before the rest', () => {
@@ -188,5 +191,102 @@ describe('the issue page’s layout', () => {
     expect(source('frontend/features/issues/property-rail.tsx')).toContain(
       "useOnIssueKey('labels'",
     );
+  });
+});
+
+describe('where the properties sit (UI review 2, finding D)', () => {
+  const SIDEBAR = 224;
+  const PADDING = 48;
+  /** The issue page's widest, max-w-6xl less its padding. */
+  const WIDEST = 1152 - PADDING;
+  const room = (window: number, chat: number) =>
+    Math.min(WIDEST, window - SIDEBAR - chat - PADDING);
+
+  test('beside the open chat below a 1600 window, above the words, two to a line', () => {
+    expect(issueShape(room(1440, 360))).toBe('twoUp');
+    expect(issueShape(room(1599, 360))).toBe('twoUp');
+    // From 1600 the panel opens wider, which leaves less room still.
+    expect(issueShape(room(1600, 480))).toBe('twoUp');
+  });
+
+  test('with the chat shut on a laptop, or beside it on a wide screen, a rail beside the words', () => {
+    expect(issueShape(room(1440, 0))).toBe('beside');
+    expect(issueShape(room(1280, 0))).toBe('beside');
+    expect(issueShape(room(1920, 480))).toBe('beside');
+  });
+
+  test('on a phone, folded into a line', () => {
+    expect(issueShape(390 - 32)).toBe('folded');
+    expect(issueShape(0)).toBe('folded');
+  });
+
+  test('the edges between the three', () => {
+    expect(issueShape(RAIL_BESIDE_FROM)).toBe('beside');
+    expect(issueShape(RAIL_BESIDE_FROM - 1)).toBe('twoUp');
+    expect(issueShape(FOLD_PROPERTIES_BELOW)).toBe('twoUp');
+    expect(issueShape(FOLD_PROPERTIES_BELOW - 1)).toBe('folded');
+  });
+
+  test('a list’s choice is whole on a hover where it is cut short', () => {
+    expect(source('frontend/features/issues/issue-properties.tsx')).toContain(
+      'title={options.find((option) => option.value === value)?.label}',
+    );
+    for (const picker of [
+      'frontend/features/cycles/cycle-picker.tsx',
+      'frontend/features/milestones/milestone-picker.tsx',
+      'frontend/features/releases/release-picker.tsx',
+      'frontend/features/issues/issue-tree.tsx',
+      'frontend/features/issue-types/type-picker.tsx',
+    ]) {
+      const file = source(picker);
+      const select = file.slice(file.indexOf('<select'), file.indexOf('</select>'));
+      expect(select, picker).toContain('title={');
+    }
+  });
+
+  test('the delegate’s name wraps rather than being cut short', () => {
+    const properties = source('frontend/features/issues/issue-properties.tsx');
+    expect(properties).toContain('<span className="min-w-0 break-words">{delegate}</span>');
+  });
+});
+
+describe('a comment’s actions (UI review 2, finding D)', () => {
+  const thread = source('frontend/components/comment-thread.tsx');
+  const actions = source('frontend/components/comment-actions.tsx');
+  const bar = actions.slice(actions.indexOf('<OverflowBar'), actions.indexOf('</OverflowBar>'));
+  const reactions = source('frontend/components/comment-reactions.tsx');
+
+  test('Copy text waits in More: last in the row, past how many may show', () => {
+    expect(thread).toContain('<CommentActions');
+    expect(bar).toContain('atMost={inRow(editable)}');
+    const before = ['<CopyCommentLink', '<PinToggle', "t('comment.edit')"].map((part) =>
+      bar.indexOf(part),
+    );
+    for (const at of before) expect(at).toBeGreaterThan(-1);
+    for (const at of before) expect(at).toBeLessThan(bar.indexOf('<CopyCommentText'));
+    // Copy link and Pin always count (Pin draws nothing for some), Edit on your own.
+    expect(actions).toMatch(
+      /function inRow\(editable: boolean\): number \{\s*return editable \? 3 : 2;/,
+    );
+  });
+
+  test('React is a face beside the actions, shown on a hover or focus, always on touch', () => {
+    expect(thread).toContain('group/comment');
+    expect(actions).toContain('<CommentReact ');
+    expect(reactions).toContain('icon');
+    for (const shown of [
+      '[@media(hover:hover)]:opacity-0',
+      '[@media(hover:hover)]:group-hover/comment:opacity-100',
+      '[@media(hover:hover)]:group-focus-within/comment:opacity-100',
+      '[@media(hover:hover)]:aria-expanded:opacity-100',
+    ]) {
+      expect(reactions).toContain(shown);
+    }
+  });
+
+  test('the face is named, for assistive technology and on a hover', () => {
+    const picker = source('frontend/components/reactions.tsx');
+    expect(picker).toContain("aria-label={icon ? t('chat.addReaction') : undefined}");
+    expect(picker).toContain("title={icon ? t('chat.addReaction') : undefined}");
   });
 });

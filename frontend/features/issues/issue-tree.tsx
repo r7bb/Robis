@@ -72,6 +72,8 @@ export function ParentPicker({
       disabled={!canEdit}
       onChange={(event) => onChange(event.target.value || null)}
       aria-label={t('issue.prop.partOf')}
+      // Cut short where the list is narrow, the choice is whole on a hover.
+      title={parent ? `${parent.key} · ${parent.title}` : t('issue.notPartOf')}
       className={FIELD_CLASS}
     >
       <option value="">{t('issue.notPartOf')}</option>

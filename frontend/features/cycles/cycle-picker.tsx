@@ -24,9 +24,12 @@ export function CyclePicker({
   if (list.length === 0) {
     return <p className="text-xs text-faint">{t('issue.noCycles')}</p>;
   }
+  const current = list.find((cycle) => cycle.id === value);
   return (
     <select
       aria-label={t('issue.prop.cycle')}
+      // Cut short where the list is narrow, the choice is whole on a hover.
+      title={current ? cycleOption(current, new Date(), locale) : t('issue.notPlanned')}
       value={value ?? ''}
       disabled={!canEdit}
       onChange={(event) => onChange(event.target.value || null)}

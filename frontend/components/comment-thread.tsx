@@ -8,7 +8,7 @@ import { isEditLastKey, lastOwnMessage } from '../features/chat/chat-place.ts';
 import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
-import { PinnedComment, PinnedMark, PinToggle } from '../features/issues/pinned-comment.tsx';
+import { PinnedComment, PinnedMark } from '../features/issues/pinned-comment.tsx';
 import { quoteForReply } from '../features/issues/quote-reply.ts';
 import { useOnIssueKey } from '../features/issues/use-issue-keys.ts';
 import { ReplyPicker } from '../features/replies/reply-picker.tsx';
@@ -32,7 +32,6 @@ import { useT } from '../lib/i18n/locale-context.tsx';
 import { commentDraftBox } from '../lib/kept-draft.ts';
 import { meQuery } from '../lib/me-query.ts';
 import { personTitle } from '../lib/person-title.ts';
-import { quotePreview } from '../lib/quote-preview.ts';
 import { remembered } from '../lib/remembered.ts';
 import { isSubmitKey } from '../lib/submit-key.ts';
 import { MARK_SHORTCUTS, wrapOnMarkKey } from '../lib/text-box-marks.ts';
@@ -41,13 +40,11 @@ import { useMemberAvatars, useMemberFacts, useMemberStatuses } from '../lib/use-
 import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { useMyId, usePeople } from '../lib/use-people.ts';
 import { useScrollToHash } from '../lib/use-scroll-to-hash.ts';
+import { CommentActions } from './comment-actions.tsx';
 import { CommentReactions } from './comment-reactions.tsx';
 import { CommentBody, Mentions } from './comment-words.tsx';
-import { CopyCommentLink, CopyCommentText } from './copy-comment-link.tsx';
-import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { InlineEdit } from './inline-edit.tsx';
-import { OverflowBar } from './overflow-bar.tsx';
 import { Avatar } from './ui/avatar.tsx';
 import { Kbd, useModKey } from './ui/kbd.tsx';
 import { AgentBadge } from './ui/primitives.tsx';
@@ -301,7 +298,7 @@ export function CommentThread({
           <li
             key={comment.id}
             id={`comment-${comment.id}`}
-            className="scroll-mt-16 rounded-lg border border-line bg-raised p-4"
+            className="group/comment scroll-mt-16 rounded-lg border border-line bg-raised p-4"
           >
             {/* Centred, not on the baseline: the Agent badge's own box moved
                 an agent's line, and the time with it, out of step with the rest. */}
@@ -338,45 +335,19 @@ export function CommentThread({
                 >
                   <time dateTime={comment.createdAt}>{formatDateTime(comment.createdAt)}</time>
                 </a>
-                {/* As many as fit beside the name and time; the rest in More. */}
-                <OverflowBar label={t('comment.actions')} moreLabel={t('comment.moreActions')}>
-                  <CopyCommentText body={comment.body} />
-                  <CopyCommentLink
-                    workspaceId={workspaceId}
-                    issueId={issueId}
-                    commentId={comment.id}
-                  />
-                  <PinToggle
-                    allowed={canPin}
-                    pinned={Boolean(comment.pinnedAt)}
-                    busy={pinning.isPending}
-                    onToggle={() =>
-                      pinning.mutate({ commentId: comment.id, on: !comment.pinnedAt })
-                    }
-                  />
-                  {/* Own comments only; the API also refuses others unless you
-                      are an admin, so this just avoids offering a dead control. */}
-                  {me.data?.user.id === comment.authorId && editing !== comment.id ? (
-                    <button
-                      type="button"
-                      onClick={() => setEditing(comment.id)}
-                      className="-my-1 rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                      aria-label={t('comment.editYours')}
-                    >
-                      {t('comment.edit')}
-                    </button>
-                  ) : null}
-                </OverflowBar>
-                {/* The slot stays when Delete does not, so every row ends in the same place. */}
-                <span className="flex w-6 shrink-0 justify-end">
-                  <DeleteButton
-                    allowed={me.data?.user.id === comment.authorId}
-                    kind="comment"
-                    name={quotePreview(comment.body)}
-                    onConfirm={() => remove.mutateAsync(comment.id)}
-                    className="-my-1"
-                  />
-                </span>
+                <CommentActions
+                  workspaceId={workspaceId}
+                  issueId={issueId}
+                  comment={comment}
+                  mine={me.data?.user.id === comment.authorId}
+                  editing={editing === comment.id}
+                  canPin={canPin}
+                  canReact={canComment}
+                  pinning={pinning.isPending}
+                  onPin={() => pinning.mutate({ commentId: comment.id, on: !comment.pinnedAt })}
+                  onEdit={() => setEditing(comment.id)}
+                  onDelete={() => remove.mutateAsync(comment.id)}
+                />
               </span>
             </div>
 

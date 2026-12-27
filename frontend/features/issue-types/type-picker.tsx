@@ -35,6 +35,8 @@ export function TypePicker({
       {current ? <TypeIcon type={current} /> : null}
       <select
         aria-label={t('types.field')}
+        // Cut short where the list is narrow, the choice is whole on a hover.
+        title={current?.name ?? t('types.none')}
         data-type-picker=""
         value={value ?? ''}
         disabled={!canEdit}

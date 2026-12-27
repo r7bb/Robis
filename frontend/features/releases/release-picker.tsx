@@ -31,6 +31,8 @@ export function ReleasePicker({
   return (
     <select
       aria-label={t('issue.prop.release')}
+      // Cut short where the list is narrow, the choice is whole on a hover.
+      title={current ? releaseOption(current, new Date(), locale) : t('issue.inNoRelease')}
       value={value ?? ''}
       disabled={!canEdit || Boolean(current?.shippedAt)}
       onChange={(event) => onChange(event.target.value || null)}
