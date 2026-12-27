@@ -49,7 +49,9 @@ export function LinkProvider({ providers }: { providers: readonly Offered[] }) {
   if (mode === 'none') {
     return <p className="text-sm text-muted">{t('signInMethods.needsPassword')}</p>;
   }
-  if (mode === 'provider') return <ConfirmWithProvider section="sign-in-methods" />;
+  if (mode === 'provider' || mode === 'set_password') {
+    return <ConfirmWithProvider section="sign-in-methods" />;
+  }
 
   const asksPassword = mode === 'password';
   const ready = (!asksPassword || password.length > 0) && (!needsCode || code.trim().length > 0);

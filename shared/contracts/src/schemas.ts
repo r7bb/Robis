@@ -712,6 +712,11 @@ export type AuditEventsQuery = z.infer<typeof auditEventsQuerySchema>;
 export const deleteAccountSchema = z.object({
   /** Empty when this session has just confirmed with a linked provider instead. */
   password: z.string().max(1024).default(''),
+  /**
+   * A code from the authenticator app, or a recovery code: needed with
+   * two-factor on when a provider confirmed it is you in place of the password.
+   */
+  code: z.string().trim().min(1).max(40).optional(),
   workspaces: z
     .array(
       z.discriminatedUnion('action', [

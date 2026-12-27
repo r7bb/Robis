@@ -49,6 +49,12 @@ export type AuthorizationRequest = {
   /** For OpenID Connect; GitHub has no ID token and takes none. */
   nonce?: string;
   codeChallenge: string;
+  /**
+   * Make the person sign in at the provider again, even when it remembers
+   * them (`prompt=login`, `max_age=0`): for confirming it is you, where a
+   * provider session left open in the same browser must not be enough.
+   */
+  signInAgain?: boolean;
 };
 
 /** Where to send the browser: the provider's page, asking for a code with PKCE. */
@@ -62,6 +68,10 @@ export function authorizationUrl(endpoint: string, ask: AuthorizationRequest): s
   if (ask.nonce) url.searchParams.set('nonce', ask.nonce);
   url.searchParams.set('code_challenge', ask.codeChallenge);
   url.searchParams.set('code_challenge_method', 'S256');
+  if (ask.signInAgain) {
+    url.searchParams.set('prompt', 'login');
+    url.searchParams.set('max_age', '0');
+  }
   return url.toString();
 }
 
@@ -81,7 +91,9 @@ export type IdTokenProblem =
   | 'issued_in_future'
   | 'not_yet_valid'
   | 'nonce'
-  | 'subject';
+  | 'subject'
+  /** Asked to sign in again, and the token does not say it happened just now. */
+  | 'auth_time';
 
 export class IdTokenRefused extends Error {
   constructor(readonly problem: IdTokenProblem) {
@@ -97,6 +109,8 @@ export type IdTokenClaims = {
   exp: number;
   iat: number;
   nonce?: string;
+  /** When the person last signed in at the provider, in seconds. */
+  auth_time?: number;
   email?: unknown;
   email_verified?: unknown;
   name?: unknown;
@@ -116,6 +130,11 @@ export type IdTokenCheck = {
   now?: number;
   /** Clock difference allowed either way, in seconds. */
   skewSeconds?: number;
+  /**
+   * When set, the person must have signed in at the provider no longer ago
+   * than this, in seconds, and the token must say when (`auth_time`).
+   */
+  maxAuthAgeSeconds?: number;
 };
 
 /** A minute either way: clocks drift, but not by much. */
@@ -125,6 +144,8 @@ const BASE64URL = /^[A-Za-z0-9_-]+$/;
 const MAX_TOKEN_LENGTH = 16_384;
 const MAX_SUBJECT_LENGTH = 255;
 const MIN_RSA_BITS = 2048;
+/** The small clock difference allowed on how long ago someone signed in. */
+const AUTH_AGE_SKEW_SECONDS = 15;
 
 function jsonPart(part: string): Record<string, unknown> {
   if (!BASE64URL.test(part)) throw new IdTokenRefused('malformed');
@@ -188,6 +209,28 @@ function timesHold(claims: Record<string, unknown>, nowSeconds: number, skew: nu
   }
 }
 
+/**
+ * When a fresh sign-in was asked for: the token must say when the person
+ * signed in at the provider (`auth_time`), not in the future, and no
+ * longer ago than allowed. Otherwise `auth_time` is not looked at.
+ */
+function authTimeHolds(
+  claims: Record<string, unknown>,
+  nowSeconds: number,
+  skew: number,
+  maxAge: number | undefined,
+) {
+  if (maxAge === undefined) return;
+  const { auth_time: authTime } = claims;
+  if (typeof authTime !== 'number' || !Number.isFinite(authTime)) {
+    throw new IdTokenRefused('auth_time');
+  }
+  if (authTime > nowSeconds + skew) throw new IdTokenRefused('auth_time');
+  if (nowSeconds - authTime > maxAge + AUTH_AGE_SKEW_SECONDS) {
+    throw new IdTokenRefused('auth_time');
+  }
+}
+
 /** The header and the payload, or a refusal when the token is not a JWS of the allowed kind. */
 function partsOf(token: string) {
   if (token.length > MAX_TOKEN_LENGTH) throw new IdTokenRefused('malformed');
@@ -228,7 +271,9 @@ export async function verifyIdToken(token: string, check: IdTokenCheck): Promise
   }
   if (!audienceHolds(claims, check.audience)) throw new IdTokenRefused('audience');
   const now = Math.floor((check.now ?? Date.now()) / 1000);
-  timesHold(claims, now, check.skewSeconds ?? ID_TOKEN_SKEW_SECONDS);
+  const skew = check.skewSeconds ?? ID_TOKEN_SKEW_SECONDS;
+  timesHold(claims, now, skew);
+  authTimeHolds(claims, now, skew, check.maxAuthAgeSeconds);
   if (typeof claims.nonce !== 'string' || !sameSecret(claims.nonce, check.nonce)) {
     throw new IdTokenRefused('nonce');
   }

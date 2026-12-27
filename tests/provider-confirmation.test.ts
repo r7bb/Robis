@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { CONFIRMATION_TTL_MS, howToConfirm, sameProviderAccount } from '@robis/auth';
+import {
+  CONFIRMATION_MAX_AUTH_AGE_SECONDS,
+  CONFIRMATION_TTL_MS,
+  howToConfirm,
+  sameProviderAccount,
+} from '@robis/auth';
+import { canConfirmWith, type SignInProvider } from '@robis/shared';
 import { confirmationMode, returnSection } from '@robis/web/lib/provider-confirmation.ts';
 
 /**
@@ -18,13 +24,26 @@ describe('the provider account that may confirm', () => {
     expect(sameProviderAccount(undefined, linked)).toBe(false);
   });
 
-  test('confirms for ten minutes', () => {
-    expect(CONFIRMATION_TTL_MS).toBe(10 * 60_000);
+  test('waits five minutes to be used, and asks for a sign-in no older than two', () => {
+    expect(CONFIRMATION_TTL_MS).toBe(5 * 60_000);
+    expect(CONFIRMATION_MAX_AUTH_AGE_SECONDS).toBe(120);
+  });
+
+  test('is never GitHub, which cannot be made to ask again', () => {
+    expect(canConfirmWith('google')).toBe(true);
+    expect(canConfirmWith('oidc')).toBe(true);
+    expect(canConfirmWith('github')).toBe(false);
   });
 });
 
 describe('what a route asking for the password does', () => {
-  const base = { password: '', passwordless: false, sessionConfirmed: false, linkedProviders: 0 };
+  const base = {
+    password: '',
+    passwordless: false,
+    sessionConfirmed: false,
+    linked: [] as SignInProvider[],
+  };
+  const noPassword = { ...base, passwordless: true };
 
   test('checks a password typed for an account that has one', () => {
     expect(howToConfirm({ ...base, password: 'pw' })).toBe('check_password');
@@ -33,24 +52,35 @@ describe('what a route asking for the password does', () => {
     );
   });
 
-  test('takes a fresh provider confirmation in place of the password', () => {
-    expect(howToConfirm({ ...base, sessionConfirmed: true })).toBe('confirmed');
-    expect(
-      howToConfirm({ ...base, passwordless: true, sessionConfirmed: true, linkedProviders: 1 }),
-    ).toBe('confirmed');
+  test('never takes a provider confirmation for an account with a password', () => {
+    expect(howToConfirm({ ...base, sessionConfirmed: true })).toBe('password_required');
+    expect(howToConfirm({ ...base, sessionConfirmed: true, linked: ['google'] })).toBe(
+      'password_required',
+    );
+  });
+
+  test('takes a fresh provider confirmation for an account with no password', () => {
+    expect(howToConfirm({ ...noPassword, sessionConfirmed: true, linked: ['google'] })).toBe(
+      'confirmed',
+    );
   });
 
   test('asks for what is missing otherwise', () => {
     expect(howToConfirm(base)).toBe('password_required');
-    expect(howToConfirm({ ...base, linkedProviders: 1 })).toBe('password_required');
-    expect(howToConfirm({ ...base, passwordless: true, linkedProviders: 1 })).toBe(
+    expect(howToConfirm({ ...base, linked: ['google'] })).toBe('password_required');
+    expect(howToConfirm({ ...noPassword, linked: ['google'] })).toBe('confirm_with_provider');
+    expect(howToConfirm({ ...noPassword, linked: ['github', 'oidc'] })).toBe(
       'confirm_with_provider',
     );
     // A password typed for an account with none is not checked against the hidden one.
-    expect(howToConfirm({ ...base, password: 'pw', passwordless: true, linkedProviders: 1 })).toBe(
+    expect(howToConfirm({ ...noPassword, password: 'pw', linked: ['google'] })).toBe(
       'confirm_with_provider',
     );
-    expect(howToConfirm({ ...base, passwordless: true })).toBe('no_password');
+    expect(howToConfirm(noPassword)).toBe('no_password');
+  });
+
+  test('sends an account with only GitHub linked to set a password', () => {
+    expect(howToConfirm({ ...noPassword, linked: ['github'] })).toBe('set_password');
   });
 });
 
@@ -60,21 +90,43 @@ describe('the account page', () => {
   const earlier = '2026-12-26T11:55:00Z';
 
   test('asks for the password when there is one, else offers a linked provider', () => {
+    const google = [{ provider: 'google' as const }];
     expect(confirmationMode({ password: true, linked: [], confirmedUntil: null }, now)).toBe(
       'password',
     );
-    expect(confirmationMode({ password: false, linked: [{}], confirmedUntil: null }, now)).toBe(
+    // A confirmation never stands in for a password the account has.
+    expect(confirmationMode({ password: true, linked: google, confirmedUntil: later }, now)).toBe(
+      'password',
+    );
+    expect(confirmationMode({ password: false, linked: google, confirmedUntil: null }, now)).toBe(
       'provider',
     );
-    expect(confirmationMode({ password: false, linked: [{}], confirmedUntil: later }, now)).toBe(
+    expect(confirmationMode({ password: false, linked: google, confirmedUntil: later }, now)).toBe(
       'confirmed',
     );
-    expect(confirmationMode({ password: false, linked: [{}], confirmedUntil: earlier }, now)).toBe(
-      'provider',
-    );
+    expect(
+      confirmationMode({ password: false, linked: google, confirmedUntil: earlier }, now),
+    ).toBe('provider');
     expect(confirmationMode({ password: false, linked: [], confirmedUntil: null }, now)).toBe(
       'none',
     );
+  });
+
+  test('with only GitHub linked, says to set a password', () => {
+    const github = [{ provider: 'github' as const }];
+    expect(confirmationMode({ password: false, linked: github, confirmedUntil: null }, now)).toBe(
+      'set_password',
+    );
+    expect(
+      confirmationMode(
+        {
+          password: false,
+          linked: [...github, { provider: 'oidc' as const }],
+          confirmedUntil: null,
+        },
+        now,
+      ),
+    ).toBe('provider');
   });
 
   test('goes back only to a plain section id', () => {

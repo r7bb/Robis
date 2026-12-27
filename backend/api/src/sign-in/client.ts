@@ -1,5 +1,6 @@
 import {
   authorizationUrl,
+  CONFIRMATION_MAX_AUTH_AGE_SECONDS,
   type Discovery,
   DiscoveryCache,
   githubEmailOf,
@@ -49,7 +50,12 @@ export type CodeAnswer = {
   codeVerifier: string;
   nonce: string | null;
   redirectUri: string;
+  /** The person was asked to sign in again (confirming it is you): the token must say they did. */
+  signInAgain?: boolean;
 };
+
+/** GitHub cannot be made to ask the person to sign in again, so it never confirms. */
+const githubCannotAskAgain = () => new ProviderFailed('GitHub cannot ask to sign in again');
 
 /**
  * The body as text, read a piece at a time and given up on as soon as it
@@ -113,8 +119,16 @@ export class ProviderClient {
   /** The provider's page to send the browser to. */
   async authorizationUrl(
     provider: ProviderConfig,
-    ask: { redirectUri: string; state: string; nonce: string | null; codeChallenge: string },
+    ask: {
+      redirectUri: string;
+      state: string;
+      nonce: string | null;
+      codeChallenge: string;
+      /** Make the person sign in again, even when the provider remembers them. */
+      signInAgain?: boolean;
+    },
   ): Promise<string> {
+    if (ask.signInAgain && provider.kind === 'github') throw githubCannotAskAgain();
     const endpoint =
       provider.kind === 'github'
         ? GITHUB_AUTHORIZE
@@ -126,6 +140,7 @@ export class ProviderClient {
       state: ask.state,
       ...(ask.nonce ? { nonce: ask.nonce } : {}),
       codeChallenge: ask.codeChallenge,
+      signInAgain: ask.signInAgain === true,
     });
   }
 
@@ -182,6 +197,7 @@ export class ProviderClient {
       issuers: [found.issuer, ...provider.alsoIssuers],
       audience: provider.clientId,
       nonce: answer.nonce,
+      ...(answer.signInAgain ? { maxAuthAgeSeconds: CONFIRMATION_MAX_AUTH_AGE_SECONDS } : {}),
     });
     const email =
       verifiedEmailOf(claims) ??
@@ -229,6 +245,7 @@ export class ProviderClient {
     provider: ProviderConfig,
     answer: CodeAnswer,
   ): Promise<ProviderIdentity> {
+    if (answer.signInAgain) throw githubCannotAskAgain();
     // GitHub takes the secret in the form, and answers a bad code with 200
     // and an `error` field rather than an access token.
     const tokens = await this.exchange(provider, GITHUB_TOKEN, answer, 'post');

@@ -7,6 +7,7 @@ import {
   hashPassword,
   hasTwoFactor,
   holdSignUp,
+  IdTokenRefused,
   linkSignIn,
   noteLinkUsed,
   type ProviderIdentity,
@@ -117,9 +118,12 @@ export async function signInProviderRoutes(
         codeVerifier: flow.codeVerifier ?? '',
         nonce: flow.nonce,
         redirectUri: redirectUriFor(env.WEB_ORIGIN, provider.id),
+        signInAgain: flow.purpose === 'confirm',
       });
     } catch (error) {
       if (error instanceof NoVerifiedEmail) return 'unverified_email';
+      // Asked to sign in again, and the provider did not say it happened just now.
+      if (error instanceof IdTokenRefused && error.problem === 'auth_time') return 'reauth_needed';
       // The name and message only: never a token or a code.
       request.log.warn(
         { errorName: (error as Error)?.name, errorMessage: (error as Error)?.message },
@@ -226,7 +230,8 @@ export async function signInProviderRoutes(
     if (inviteOnly && !(await invitedLately(db, identity.email))) {
       return sendBack(reply, env, '/login', 'invite_only', identity.provider);
     }
-    setFlowCookie(reply, env, await holdSignUp(db, identity));
+    // The cookie this answer came back with is spent: its row goes too.
+    setFlowCookie(reply, env, await holdSignUp(db, identity, flowCookie(request, env)));
     return sendTo(reply, env, `/signup?with=${identity.provider}`);
   }
 

@@ -1,4 +1,12 @@
-import { type Executor, passkeys, signInFlows, signInLinks, type Tx, users } from '@robis/database';
+import {
+  type Executor,
+  passkeys,
+  sessions,
+  signInFlows,
+  signInLinks,
+  type Tx,
+  users,
+} from '@robis/database';
 import type { SignInProvider } from '@robis/shared';
 import { and, count, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
 import { addressKeptForLastOwner } from './email-change.ts';
@@ -78,12 +86,18 @@ export async function dropSignInFlow(db: Executor, browser: string): Promise<voi
   await db.delete(signInFlows).where(eq(signInFlows.browserHash, hashSessionToken(browser)));
 }
 
-/** A new person's checked identity, waiting for the sign-up form; the cookie's new value. */
+/**
+ * A new person's checked identity, waiting for the sign-up form; the
+ * cookie's new value. Whatever the same browser held before (`earlier`,
+ * its cookie) is dropped first, so it holds one row at most.
+ */
 export async function holdSignUp(
   db: Executor,
   identity: ProviderIdentity,
+  earlier?: string,
   now: Date = new Date(),
 ): Promise<string> {
+  if (earlier) await dropSignInFlow(db, earlier);
   const browser = generateSessionToken();
   await db.insert(signInFlows).values({
     browserHash: hashSessionToken(browser),
@@ -273,6 +287,8 @@ export type UnlinkOutcome = 'unlinked' | 'not_linked' | 'last_way_in';
  * Remove a linked provider, only while another way in remains: a password,
  * a passkey, or another provider. The account's row is locked first, so two
  * removals at once cannot each count the other as the way that remains.
+ * Any confirmation waiting in the account's sessions goes with it: one
+ * made with the provider just unlinked must not outlive the link.
  */
 export async function unlinkSignIn(
   tx: Tx,
@@ -287,6 +303,7 @@ export async function unlinkSignIn(
   await tx
     .delete(signInLinks)
     .where(and(eq(signInLinks.userId, userId), eq(signInLinks.provider, provider)));
+  await tx.update(sessions).set({ confirmedUntil: null }).where(eq(sessions.userId, userId));
   return 'unlinked';
 }
 

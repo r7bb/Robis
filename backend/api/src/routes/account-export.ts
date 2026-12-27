@@ -4,9 +4,12 @@ import type { FastifyInstance } from 'fastify';
 import { accountCopy } from '../account/export.ts';
 import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
+import type { Env } from '../env.ts';
 import { ApiError } from '../errors.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { secondFactorCheck } from '../second-factor.ts';
+import { twoFactorKeyOf } from '../two-factor-key.ts';
 
 /**
  * Download a copy of your account. It asks for the password again, as
@@ -14,10 +17,12 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * hand over the whole account in one file. A few an hour, since each one
  * checks a password and reads every list; wrong passwords count too, on
  * purpose, so a stolen session gets few guesses. Each copy goes in the account's
- * own trail.
+ * own trail. Confirmed with a provider in place of the password, it asks
+ * for the two-factor code too when that is on.
  */
-export async function accountExportRoutes(app: FastifyInstance, opts: { db: Database }) {
+export async function accountExportRoutes(app: FastifyInstance, opts: { db: Database; env: Env }) {
   const { db } = opts;
+  const assertSecondFactor = secondFactorCheck(app, db, twoFactorKeyOf(opts.env));
 
   serve(
     app,
@@ -30,7 +35,9 @@ export async function accountExportRoutes(app: FastifyInstance, opts: { db: Data
     },
     async (request, { body }, reply) => {
       const user = currentUser(request);
-      await confirmItIsYou(db, request, user.id, body.password);
+      await confirmItIsYou(db, request, user.id, body.password, async (by) => {
+        if (by === 'provider') await assertSecondFactor(user.id, user.hasTwoFactor, body.code);
+      });
       await db.transaction((tx) =>
         recordAccountEvent(tx, user.id, 'auth.account_exported', {
           requestId: request.id,

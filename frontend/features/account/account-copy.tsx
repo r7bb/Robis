@@ -1,13 +1,17 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { saveFile } from '../../lib/save-file.ts';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
-import { ConfirmWithProvider, useConfirmationMode } from './confirm-with-provider.tsx';
+import {
+  ConfirmWithProvider,
+  SIGN_IN_METHODS_KEY,
+  useConfirmationMode,
+} from './confirm-with-provider.tsx';
 
 /**
  * Download a copy of your account: the details Robis keeps on the account
@@ -27,21 +31,37 @@ export function AccountCopy() {
   const { t } = useT();
   const client = useQueryClient();
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [saved, setSaved] = useState(false);
   const mode = useConfirmationMode();
   const asksPassword = mode === 'password';
-  const ready = asksPassword ? password.length > 0 : mode === 'confirmed';
+  const twoFactor = useQuery({
+    queryKey: ['two-factor'],
+    queryFn: () => call(contracts['twoFactor.state'], {}),
+    enabled: mode === 'confirmed',
+  });
+  // Confirmed with a provider in place of the password: two-factor still asks for its code.
+  const asksCode = mode === 'confirmed' && (twoFactor.data?.enabled ?? false);
+  const ready = asksPassword
+    ? password.length > 0
+    : mode === 'confirmed' && (!asksCode || code.trim().length > 0);
 
   const download = useMutation({
     onMutate: () => setSaved(false),
-    mutationFn: () => call(contracts['account.export'], { body: { password } }),
+    mutationFn: () =>
+      call(contracts['account.export'], {
+        body: { password, ...(asksCode ? { code: code.trim() } : {}) },
+      }),
     onSuccess: (copy) => {
       const day = String(copy.exportedAt).slice(0, 10);
       saveFile(`robis-account-${day}.json`, JSON.stringify(copy, null, 2), 'application/json');
       setPassword('');
+      setCode('');
       setSaved(true);
       void client.invalidateQueries({ queryKey: ACCOUNT_EVENTS_KEY });
     },
+    // A confirmation with a provider counts once: show what is left after trying.
+    onSettled: () => client.invalidateQueries({ queryKey: SIGN_IN_METHODS_KEY }),
   });
 
   function submit(event: FormEvent) {
@@ -65,6 +85,19 @@ export function AccountCopy() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+        ) : null}
+        {asksCode ? (
+          <label className="block max-w-sm text-xs text-faint">
+            {t('signInMethods.code')}
+            <input
+              className={`${FIELD} mt-1`}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
             />
           </label>
         ) : null}

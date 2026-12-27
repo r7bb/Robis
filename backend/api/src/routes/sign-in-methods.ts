@@ -1,6 +1,6 @@
 import { listSignInLinks, sessionConfirmedUntil, unlinkSignIn, waysIn } from '@robis/auth';
 import { type Database, recordAccountEvent } from '@robis/database';
-import { contracts, isSignInProvider } from '@robis/shared';
+import { canConfirmWith, contracts, isSignInProvider } from '@robis/shared';
 import type { FastifyInstance } from 'fastify';
 import type { RateLimits } from '../app.ts';
 import { confirmItIsYou } from '../confirm-password.ts';
@@ -24,8 +24,9 @@ import { twoFactorKeyOf } from '../two-factor-key.ts';
  * someone else's computer must not be able to add its own way back in.
  * Unlinking is refused while that provider is the only way in left. Each
  * is in the account's trail and mailed to its owner. Confirming signs in
- * again with a provider already linked, in place of the password, for ten
- * minutes in this session (see `provider-confirmation.ts`).
+ * again with a provider already linked, in place of the password, for one
+ * action within five minutes in this session (see `provider-confirmation.ts`);
+ * GitHub cannot be made to ask again, so it cannot confirm.
  */
 export async function signInMethodRoutes(
   app: FastifyInstance,
@@ -78,6 +79,12 @@ export async function signInMethodRoutes(
     async (request, { params }, reply) => {
       const user = currentUser(request);
       const provider = providerOf(ctx, params.provider);
+      if (!canConfirmWith(provider.id)) {
+        throw ApiError.conflict(
+          `${provider.label} cannot ask you to sign in again, so it cannot confirm it’s you. Set a password with Forgot password on the sign-in page instead.`,
+          'cannot_confirm_with_provider',
+        );
+      }
       // Only a session can be confirmed: an API token has nothing to mark.
       if (!sessionToken(request)) throw ApiError.forbidden('Confirm from a signed-in browser');
       if (!(await waysIn(db, user.id)).providers.includes(provider.id)) {
@@ -94,14 +101,17 @@ export async function signInMethodRoutes(
     async (request, { params, body }, reply) => {
       const user = currentUser(request);
       const provider = providerOf(ctx, params.provider);
-      await confirmItIsYou(db, request, user.id, body.password);
-      await assertSecondFactor(user.id, user.hasTwoFactor, body.code);
+      // Before the confirmation, so a refusal here does not use it up.
       if ((await waysIn(db, user.id)).providers.includes(provider.id)) {
         throw ApiError.conflict(
           `${provider.label} is linked already. Unlink it first to link another.`,
           'already_linked',
         );
       }
+      // A new way in: the code too, however the password step was answered.
+      await confirmItIsYou(db, request, user.id, body.password, () =>
+        assertSecondFactor(user.id, user.hasTwoFactor, body.code),
+      );
       return { url: await beginFlow(ctx, request, reply, provider, 'link', user.id) };
     },
   );

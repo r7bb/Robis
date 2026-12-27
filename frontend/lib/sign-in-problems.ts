@@ -21,6 +21,7 @@ const PROBLEM_KEYS: Record<SignInProblem, MessageKey> = {
   signed_out: 'signInProblem.signedOut',
   two_factor_unavailable: 'signInProblem.twoFactorUnavailable',
   wrong_account: 'signInProblem.wrongAccount',
+  reauth_needed: 'signInProblem.reauthNeeded',
 };
 
 export type ReturnedProblem = { key: MessageKey; provider: string | null };

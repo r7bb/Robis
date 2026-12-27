@@ -305,7 +305,7 @@ Sign out of this browser.
 
 Delete your account, with your password and a decision for every workspace you alone own (409 lists the undecided).
 
-- Body: `password`, `workspaces`
+- Body: `password`, `code`, `workspaces`
 - Answers: 204
 - Name: `auth.deleteAccount`
 
@@ -636,7 +636,7 @@ Start linking a provider to your account: asks for the password again, and a cod
 
 ### `POST /auth/sign-in-methods/{provider}/confirm`
 
-Confirm it is you by signing in again with a provider linked to your account: for ten minutes this session may delete the account, take a copy of it or link another provider without the password.
+For an account with no password: confirm it is you by signing in again with a provider linked to it (not GitHub, which answers 409 cannot_confirm_with_provider). The provider must ask you to sign in again; then, once within five minutes, this session may delete the account, take a copy of it or link another provider without the password (with two-factor on, still with a code).
 
 - Answers: 200
 - Name: `signInMethods.confirm`
@@ -2534,7 +2534,7 @@ Make your calendar feed, replacing any other; its address is shown this once.
 
 A copy of your account details, settings, workspaces, sign-ins, tokens and trail, as JSON, after your password: never a password, hash or secret. Workspace content leaves in its workspace export.
 
-- Body: `password`
+- Body: `password`, `code`
 - Answers: 200
 - Name: `account.export`
 

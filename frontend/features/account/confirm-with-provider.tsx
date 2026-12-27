@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, type SignInProvider } from '@robis/shared';
+import { canConfirmWith, contracts, type SignInProvider } from '@robis/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
@@ -14,8 +14,10 @@ import {
 
 /**
  * "Is it you?" for an account with no password of its own: sign in again
- * with a provider linked to it, which counts for ten minutes in this
- * browser. The page notes which section asked, and comes back to it.
+ * with a provider linked to it, which counts once, within five minutes, in
+ * this browser. GitHub cannot be made to ask again, so it is not offered;
+ * with only GitHub linked, the person is told to set a password. The page
+ * notes which section asked, and comes back to it.
  */
 
 export const SIGN_IN_METHODS_KEY = ['sign-in-methods'];
@@ -85,25 +87,30 @@ export function ConfirmWithProvider({ section }: { section: string }) {
     );
   }
   if (mode === 'none') return <p className="text-sm text-muted">{t('confirmWith.none')}</p>;
+  if (mode === 'set_password') {
+    return <p className="max-w-prose text-sm text-muted">{t('confirmWith.setPassword')}</p>;
+  }
   if (mode === 'password') return null;
 
   return (
     <div className="space-y-2">
       <p className="max-w-prose text-sm text-muted">{t('confirmWith.lead')}</p>
       <div className="flex flex-wrap gap-2">
-        {methods.linked.map((link) => (
-          <button
-            key={link.provider}
-            type="button"
-            className={BUTTON}
-            disabled={going !== null}
-            onClick={() => confirm.mutate(link.provider)}
-          >
-            {going === link.provider
-              ? t('confirmWith.going', { name: link.label })
-              : t('confirmWith.button', { name: link.label })}
-          </button>
-        ))}
+        {methods.linked
+          .filter((link) => canConfirmWith(link.provider))
+          .map((link) => (
+            <button
+              key={link.provider}
+              type="button"
+              className={BUTTON}
+              disabled={going !== null}
+              onClick={() => confirm.mutate(link.provider)}
+            >
+              {going === link.provider
+                ? t('confirmWith.going', { name: link.label })
+                : t('confirmWith.button', { name: link.label })}
+            </button>
+          ))}
       </div>
       <div aria-live="polite">
         {confirm.error ? (

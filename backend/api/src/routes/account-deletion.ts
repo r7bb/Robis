@@ -50,11 +50,14 @@ import { and, eq, isNotNull, like, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
+import type { Env } from '../env.ts';
 import { ApiError } from '../errors.ts';
 import { forgetPersonInFields } from '../issues/field-values.ts';
 import { forgetInTrash } from '../issues/trash.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { secondFactorCheck } from '../second-factor.ts';
+import { twoFactorKeyOf } from '../two-factor-key.ts';
 
 /** What a deleted account is called wherever its work still shows. */
 const DELETED_NAME = 'Deleted user';
@@ -240,13 +243,17 @@ async function emptyAccount(tx: Tx, userId: string) {
  * workspace you alone own needs a decision first (409 lists them); then, in
  * one transaction, each is handed on or deleted with its files, and the
  * account is emptied and an erasure requested. What you wrote in shared
- * workspaces stays, under "Deleted user".
+ * workspaces stays, under "Deleted user". Confirmed with a provider in
+ * place of the password, it asks for the two-factor code too when that is
+ * on; the workspace decisions are checked first, so a missing one does
+ * not use the confirmation up.
  */
 export async function accountDeletionRoutes(
   app: FastifyInstance,
-  opts: { db: Database; clearSession: (reply: FastifyReply) => void },
+  opts: { db: Database; env: Env; clearSession: (reply: FastifyReply) => void },
 ) {
   const { db } = opts;
+  const assertSecondFactor = secondFactorCheck(app, db, twoFactorKeyOf(opts.env));
   serve(
     app,
     contracts['auth.deleteAccount'],
@@ -255,8 +262,6 @@ export async function accountDeletionRoutes(
     },
     async (request, { body: input }, reply) => {
       const user = currentUser(request);
-      await confirmItIsYou(db, request, user.id, input.password);
-
       const owned = await soleOwnedWorkspaces(db, user.id);
       const decisions = new Map(input.workspaces.map((d) => [d.id, d as Decision]));
       const undecided = owned.filter((w) => !decisions.has(w.id));
@@ -267,6 +272,9 @@ export async function accountDeletionRoutes(
           workspaces: undecided,
         });
       }
+      await confirmItIsYou(db, request, user.id, input.password, async (by) => {
+        if (by === 'provider') await assertSecondFactor(user.id, user.hasTwoFactor, input.code);
+      });
 
       await db.transaction(async (tx) => {
         for (const workspace of owned) {

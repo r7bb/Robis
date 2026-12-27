@@ -3926,12 +3926,15 @@ export const en = {
     'Linking another way to sign in asks for your password, and this account has none yet.',
   'signInMethods.failed': 'That did not work. Try again.',
   'confirmWith.lead':
-    'This account has no password of its own. Confirm it’s you by signing in again with the account you linked; that counts for ten minutes in this browser.',
+    'This account has no password of its own. Confirm it’s you by signing in again with the account you linked. It counts once, within five minutes, in this browser.',
   'confirmWith.button': 'Confirm with {name}',
   'confirmWith.going': 'Taking you to {name}…',
-  'confirmWith.done': 'You confirmed it’s you. That counts for ten minutes in this browser.',
+  'confirmWith.done':
+    'You confirmed it’s you. That counts once, within five minutes, in this browser.',
   'confirmWith.none':
     'This account has no password yet. Set one with Forgot password on the sign-in page, then come back.',
+  'confirmWith.setPassword':
+    'GitHub cannot ask you to sign in again, so it cannot confirm it’s you. Set a password with Forgot password on the sign-in page, then come back.',
   'confirmWith.failed': 'That did not work. Try again.',
   'tokens.lead':
     'A token lets a script use the API as you, in your workspaces or only the ones you choose, with your role. Send it as {header}. It can only read unless you let it write, and it can never change these settings. Changing your password or signing out everywhere revokes every token.',
@@ -4320,6 +4323,8 @@ export const en = {
     'Two-factor sign-in is not set up on this server yet. Try again later, or ask whoever runs it.',
   'signInProblem.wrongAccount':
     'That {name} account is not the one linked here. Sign in to {name} with the linked account and try again.',
+  'signInProblem.reauthNeeded':
+    '{name} did not ask you to sign in again just now, so it could not confirm it’s you. Try again, and sign in when {name} asks.',
   'codeStep.lead':
     'Type the six-digit code from your authenticator app, or one of your recovery codes.',
   'codeStep.label': 'Code',

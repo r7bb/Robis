@@ -215,8 +215,14 @@ export const accountExportContracts = {
     path: '/me/export',
     summary:
       'A copy of your account details, settings, workspaces, sign-ins, tokens and trail, as JSON, after your password: never a password, hash or secret. Workspace content leaves in its workspace export.',
-    // Empty when this session has just confirmed with a linked provider instead.
-    body: z.object({ password: z.string().max(1024).default('') }).strict(),
+    // The password is empty when this session has just confirmed with a
+    // linked provider instead; then, with two-factor on, a code is needed too.
+    body: z
+      .object({
+        password: z.string().max(1024).default(''),
+        code: z.string().trim().min(1).max(40).optional(),
+      })
+      .strict(),
     response: accountCopy,
   }),
 } as const;

@@ -1,6 +1,12 @@
-import { howToConfirm, sessionConfirmedUntil, verifyPassword } from '@robis/auth';
+import {
+  howToConfirm,
+  sessionConfirmedUntil,
+  spendSessionConfirmation,
+  verifyPassword,
+} from '@robis/auth';
 import { type Database, signInLinks, users } from '@robis/database';
-import { count, eq } from 'drizzle-orm';
+import { isSignInProvider } from '@robis/shared';
+import { eq } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import { ApiError } from './errors.ts';
 import { sessionToken } from './plugins/authz.ts';
@@ -38,44 +44,76 @@ export async function confirmPassword(db: Database, userId: string, password: st
   }
 }
 
+/** How a route asking "is it you?" was answered. */
+type ConfirmedBy = 'password' | 'provider';
+
+const confirmNeeded = () =>
+  new ApiError(
+    403,
+    'confirm_needed',
+    'Confirm it’s you by signing in again with the provider you use, then try again.',
+  );
+
 /**
- * The password again, or, for this session, signing in again with a
- * provider linked to the account in the last ten minutes: for deleting the
- * account, taking a copy of it and linking another provider, so an account
- * made with Google is not shut out of these until it sets a password.
- * An API token is never a session, so it can never be confirmed this way.
+ * The password again, or, for an account with no password of its own,
+ * signing in again with a provider linked to it, just now and in this
+ * session: for deleting the account, taking a copy of it and linking
+ * another provider, so an account made with Google is not shut out of
+ * these until it sets a password. An account with a password is always
+ * asked for it. An API token is never a session, so it can never be
+ * confirmed this way.
+ *
+ * `before` is whatever else the action asks (a two-factor code, say),
+ * told how it was confirmed. It runs before a provider confirmation is
+ * used, so a wrong code leaves it to be used again; then the confirmation
+ * is used up, in the same statement that finds it still good, so it counts
+ * for one action only.
  */
 export async function confirmItIsYou(
   db: Database,
   request: FastifyRequest,
   userId: string,
   password: string,
-) {
-  const [row] = await db
-    .select({ passwordless: users.passwordless })
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1);
-  const [confirmedUntil, [links]] = await Promise.all([
-    sessionConfirmedUntil(db, sessionToken(request), userId),
-    db.select({ n: count() }).from(signInLinks).where(eq(signInLinks.userId, userId)),
+  before: (by: ConfirmedBy) => Promise<void> = async () => {},
+): Promise<ConfirmedBy> {
+  const token = sessionToken(request);
+  const [[row], confirmedUntil, links] = await Promise.all([
+    db
+      .select({ passwordless: users.passwordless })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1),
+    sessionConfirmedUntil(db, token, userId),
+    db
+      .select({ provider: signInLinks.provider })
+      .from(signInLinks)
+      .where(eq(signInLinks.userId, userId)),
   ]);
   const how = howToConfirm({
     password,
     passwordless: row?.passwordless === true,
     sessionConfirmed: confirmedUntil !== null,
-    linkedProviders: links?.n ?? 0,
+    linked: links.flatMap((link) => (isSignInProvider(link.provider) ? [link.provider] : [])),
   });
-  if (how === 'confirmed') return;
-  if (how === 'check_password') return confirmPassword(db, userId, password);
+  if (how === 'check_password') {
+    await confirmPassword(db, userId, password);
+    await before('password');
+    return 'password';
+  }
+  if (how === 'confirmed') {
+    await before('provider');
+    if (!(await spendSessionConfirmation(db, token, userId))) throw confirmNeeded();
+    return 'provider';
+  }
   if (how === 'password_required') {
     throw new ApiError(403, 'password_required', 'Enter your password to confirm');
   }
-  if (how === 'confirm_with_provider') {
+  if (how === 'confirm_with_provider') throw confirmNeeded();
+  if (how === 'set_password') {
     throw new ApiError(
       403,
-      'confirm_needed',
-      'Confirm it’s you by signing in again with the provider you use, then try again.',
+      'set_password',
+      'GitHub cannot confirm it’s you. Set a password with Forgot password on the sign-in page, then try again.',
     );
   }
   throw noPasswordYet();

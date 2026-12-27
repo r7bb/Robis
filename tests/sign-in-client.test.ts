@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { generateKeyPairSync, sign, type webcrypto } from 'node:crypto';
 import { NoVerifiedEmail, ProviderClient, ProviderFailed } from '@robis/api/sign-in-client';
 import { GOOGLE_ISSUER, redirectUriFor, signInProvidersFrom } from '@robis/api/sign-in-providers';
+import { IdTokenRefused } from '@robis/auth';
 
 /**
  * The providers, configured from the environment, and spoken to through a
@@ -194,6 +195,36 @@ describe('signing in with Google', () => {
     );
   });
 
+  test('confirming it is you: asks Google to make the person sign in again', async () => {
+    const { fetcher } = googleAnswering({});
+    const url = new URL(
+      await new ProviderClient(fetcher).authorizationUrl(google, {
+        redirectUri: answer.redirectUri,
+        state: 's',
+        nonce: 'n',
+        codeChallenge: 'c',
+        signInAgain: true,
+      }),
+    );
+    expect(url.searchParams.get('prompt')).toBe('login');
+    expect(url.searchParams.get('max_age')).toBe('0');
+  });
+
+  test('confirming it is you: takes only a token saying the sign-in was just now', async () => {
+    const verified = { email: 'ada@example.com', email_verified: true };
+    const again = { ...answer, signInAgain: true };
+    const fresh = googleAnswering({ ...verified, auth_time: now - 20 });
+    expect((await new ProviderClient(fresh.fetcher).identify(google, again)).subject).toBe(
+      '1234567890',
+    );
+    for (const stale of [{}, { auth_time: now - 3600 }]) {
+      const { fetcher } = googleAnswering({ ...verified, ...stale });
+      const refused = await new ProviderClient(fetcher).identify(google, again).catch((e) => e);
+      expect(refused).toBeInstanceOf(IdTokenRefused);
+      expect((refused as IdTokenRefused).problem).toBe('auth_time');
+    }
+  });
+
   test('refuses a token made for another sign-in', async () => {
     const { fetcher } = googleAnswering({
       email: 'ada@example.com',
@@ -233,6 +264,27 @@ describe('signing in with GitHub', () => {
     });
     const exchange = new URLSearchParams(calls[0]!.body);
     expect(exchange.get('code_verifier')).toBe('v');
+  });
+
+  test('never confirms it is you: GitHub cannot be made to ask again', async () => {
+    const { fetcher, calls } = githubAnswering([
+      { email: 'octo@example.com', primary: true, verified: true },
+    ]);
+    const client = new ProviderClient(fetcher);
+    await expect(
+      client.authorizationUrl(github, {
+        redirectUri: answer.redirectUri,
+        state: 's',
+        nonce: null,
+        codeChallenge: 'c',
+        signInAgain: true,
+      }),
+    ).rejects.toBeInstanceOf(ProviderFailed);
+    await expect(client.identify(github, { ...answer, signInAgain: true })).rejects.toBeInstanceOf(
+      ProviderFailed,
+    );
+    // Refused before the code was spent at GitHub.
+    expect(calls).toHaveLength(0);
   });
 
   test('refuses when the primary address is not verified', async () => {

@@ -10,6 +10,7 @@ import { getSyncEngine } from '../../lib/sync.ts';
 import {
   ConfirmWithProvider,
   isReturningTo,
+  SIGN_IN_METHODS_KEY,
   useConfirmationMode,
 } from './confirm-with-provider.tsx';
 
@@ -27,11 +28,14 @@ export function DeleteAccount({ me }: { me: Me }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const mode = useConfirmationMode();
   const asksPassword = mode === 'password';
+  // Confirmed with a provider in place of the password: two-factor still asks for its code.
+  const asksCode = mode === 'confirmed' && me.user.twoFactorEnabled;
 
   // Back from confirming with a provider: open again where the person was.
   useEffect(() => {
@@ -64,6 +68,7 @@ export function DeleteAccount({ me }: { me: Me }) {
       await call(contracts['auth.deleteAccount'], {
         body: {
           password,
+          ...(asksCode ? { code } : {}),
           workspaces: owned.map((w) => ({ id: w.id, ...choices[w.id]! })),
         },
       });
@@ -73,6 +78,8 @@ export function DeleteAccount({ me }: { me: Me }) {
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : t('deleteAccount.failed'));
       setPending(false);
+      // A confirmation with a provider may have been used up: show what is left.
+      void queryClient.invalidateQueries({ queryKey: SIGN_IN_METHODS_KEY });
     }
   }
 
@@ -170,6 +177,20 @@ export function DeleteAccount({ me }: { me: Me }) {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content"
+            />
+          </label>
+        ) : null}
+        {asksCode ? (
+          <label className="block text-sm text-muted">
+            {t('signInMethods.code')}
+            <input
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
               className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content"
             />
           </label>

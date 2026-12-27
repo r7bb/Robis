@@ -69,7 +69,8 @@ export function clearFlowCookie(reply: FastifyReply, env: Env) {
  * Start a sign-in or a link: ask the provider where to send the browser
  * first (so a provider that cannot be reached leaves nothing behind), keep
  * the verifier, `state` and `nonce`, and hand this browser the cookie
- * that finds them again.
+ * that finds them again. Confirming it is you makes the provider ask the
+ * person to sign in again, whatever session it remembers.
  */
 export async function beginFlow(
   ctx: SignInContext,
@@ -93,6 +94,7 @@ export async function beginFlow(
       state,
       nonce,
       codeChallenge: pkce.challenge,
+      signInAgain: purpose === 'confirm',
     })
     .catch((error: unknown) => {
       request.log.warn(

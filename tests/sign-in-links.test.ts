@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import {
+  base32Decode,
   confirmSessionWithProvider,
   decideSignIn,
   dropSignInFlow,
@@ -10,6 +11,8 @@ import {
   sessionConfirmedUntil,
   startSignInFlow,
   takeSignInFlow,
+  totpAt,
+  totpStep,
   unlinkSignIn,
 } from '@robis/auth';
 import { signInLinks, users } from '@robis/database';
@@ -221,51 +224,84 @@ describe('an account with no password of its own', () => {
 /** The session token an actor's cookie carries. */
 const tokenOf = (actor: Actor) => actor.cookie.slice(actor.cookie.indexOf('=') + 1);
 
+/** Confirm this actor's session with its linked provider account, as the callback does. */
+async function confirm(actor: Actor, who: ProviderIdentity) {
+  const { db } = await getHarness();
+  return confirmSessionWithProvider(db, {
+    userId: actor.id,
+    sessionToken: tokenOf(actor),
+    identity: who,
+  });
+}
+
+/** Two-factor on, while the account still has its password; the next code to use. */
+async function withTwoFactor(actor: Actor) {
+  const setup = await request('/auth/two-factor/setup', {
+    method: 'POST',
+    actor,
+    payload: { password: ACTOR_PASSWORD },
+  });
+  const secret = base32Decode(setup.json().secret)!;
+  await request('/auth/two-factor/enable', {
+    method: 'POST',
+    actor,
+    payload: { code: totpAt(secret, totpStep()) },
+  });
+  // The next step's code: the one just used works only once.
+  return () => totpAt(secret, totpStep() + 1);
+}
+
+const exportCopy = (actor: Actor, payload: Record<string, unknown> = {}) =>
+  request('/me/export', { method: 'POST', actor, payload });
+
 describe('confirming it is you with a provider', () => {
-  test('lets an account with no password take a copy and delete itself', async () => {
+  test('lets an account with no password take a copy and delete itself, once per confirmation', async () => {
     const actor = await createActor('Ada');
     const google = identity(actor.email);
     await link(actor, google);
     await makePasswordless(actor);
 
-    const before = await request('/me/export', { method: 'POST', actor, payload: {} });
+    const before = await exportCopy(actor);
     expect(before.statusCode).toBe(403);
     expect(before.json().error).toBe('confirm_needed');
 
-    const { db } = await getHarness();
-    expect(
-      await confirmSessionWithProvider(db, {
-        userId: actor.id,
-        sessionToken: tokenOf(actor),
-        identity: { ...google, email: 'changed@robis.test' },
-      }),
-    ).toBe('confirmed');
+    expect(await confirm(actor, { ...google, email: 'changed@robis.test' })).toBe('confirmed');
     const listed = (await request('/auth/sign-in-methods', { actor })).json();
     expect(listed.confirmedUntil).not.toBeNull();
 
-    const copy = await request('/me/export', { method: 'POST', actor, payload: {} });
-    expect(copy.statusCode).toBe(200);
+    expect((await exportCopy(actor)).statusCode).toBe(200);
+    // Used up by the copy: the next action needs a new confirmation.
+    const again = await exportCopy(actor);
+    expect(again.statusCode).toBe(403);
+    expect(again.json().error).toBe('confirm_needed');
+    const { db } = await getHarness();
+    expect(await sessionConfirmedUntil(db, tokenOf(actor), actor.id)).toBeNull();
+
+    expect(await confirm(actor, google)).toBe('confirmed');
     const gone = await request('/auth/me', { method: 'DELETE', actor, payload: {} });
     expect(gone.statusCode).toBe(204);
+  });
+
+  test('two requests at once use one confirmation once', async () => {
+    const actor = await createActor('Ada');
+    const google = identity(actor.email);
+    await link(actor, google);
+    await makePasswordless(actor);
+    expect(await confirm(actor, google)).toBe('confirmed');
+    const both = await Promise.all([exportCopy(actor), exportCopy(actor)]);
+    expect(both.map((answer) => answer.statusCode).sort()).toEqual([200, 403]);
   });
 
   test('is refused for another account at the same provider', async () => {
     const actor = await createActor('Ada');
     await link(actor, identity(actor.email));
     await makePasswordless(actor);
-    const { db } = await getHarness();
-    expect(
-      await confirmSessionWithProvider(db, {
-        userId: actor.id,
-        sessionToken: tokenOf(actor),
-        identity: identity(actor.email),
-      }),
-    ).toBe('wrong_account');
-    const asked = await request('/me/export', { method: 'POST', actor, payload: {} });
+    expect(await confirm(actor, identity(actor.email))).toBe('wrong_account');
+    const asked = await exportCopy(actor);
     expect(asked.json().error).toBe('confirm_needed');
   });
 
-  test('counts only for the session that asked, and only for ten minutes', async () => {
+  test('counts only for the session that asked, and only for five minutes', async () => {
     const actor = await createActor('Ada');
     const google = identity(actor.email);
     await link(actor, google);
@@ -278,7 +314,7 @@ describe('confirming it is you with a provider', () => {
       }),
     ).toBe('signed_out');
 
-    const longAgo = new Date(Date.now() - 11 * 60_000);
+    const longAgo = new Date(Date.now() - 6 * 60_000);
     await confirmSessionWithProvider(
       db,
       { userId: actor.id, sessionToken: tokenOf(actor), identity: google },
@@ -287,11 +323,70 @@ describe('confirming it is you with a provider', () => {
     expect(await sessionConfirmedUntil(db, tokenOf(actor), actor.id)).toBeNull();
   });
 
-  test('an account with a password is still asked for it', async () => {
+  test('an account with a password is still asked for it, even after confirming', async () => {
     const actor = await createActor('Ada');
-    const asked = await request('/me/export', { method: 'POST', actor, payload: {} });
+    const google = identity(actor.email);
+    await link(actor, google);
+    expect(await confirm(actor, google)).toBe('confirmed');
+    const asked = await exportCopy(actor);
     expect(asked.statusCode).toBe(403);
     expect(asked.json().error).toBe('password_required');
+    const gone = await request('/auth/me', { method: 'DELETE', actor, payload: {} });
+    expect(gone.statusCode).toBe(403);
+    expect(gone.json().error).toBe('password_required');
+  });
+
+  test('never with GitHub: an account with only GitHub is told to set a password', async () => {
+    const actor = await createActor('Octo');
+    const octo = identity(actor.email, { provider: 'github', issuer: 'https://github.com' });
+    await link(actor, octo);
+    await makePasswordless(actor);
+    expect(await confirm(actor, octo)).toBe('reauth_needed');
+    const { db } = await getHarness();
+    expect(await sessionConfirmedUntil(db, tokenOf(actor), actor.id)).toBeNull();
+    const asked = await exportCopy(actor);
+    expect(asked.statusCode).toBe(403);
+    expect(asked.json().error).toBe('set_password');
+  });
+
+  test('with two-factor on, a copy and deleting need the code too, and a wrong one spends nothing', async () => {
+    const actor = await createActor('Ada');
+    const nextCode = await withTwoFactor(actor);
+    const google = identity(actor.email);
+    await link(actor, google);
+    await makePasswordless(actor);
+    expect(await confirm(actor, google)).toBe('confirmed');
+
+    const missing = await exportCopy(actor);
+    expect(missing.statusCode).toBe(400);
+    expect(missing.json().error).toBe('code_required');
+    const wrong = await exportCopy(actor, { code: '000000' });
+    expect(wrong.statusCode).toBe(400);
+    expect(wrong.json().error).toBe('bad_code');
+    // Still there for the right code.
+    expect((await exportCopy(actor, { code: nextCode() })).statusCode).toBe(200);
+
+    expect(await confirm(actor, google)).toBe('confirmed');
+    const noCode = await request('/auth/me', { method: 'DELETE', actor, payload: {} });
+    expect(noCode.statusCode).toBe(400);
+    expect(noCode.json().error).toBe('code_required');
+  });
+
+  test('is cleared when a provider is unlinked', async () => {
+    const actor = await createActor('Ada');
+    const google = identity(actor.email);
+    await link(actor, google);
+    await link(
+      actor,
+      identity('octo@robis.test', { provider: 'github', issuer: 'https://github.com' }),
+    );
+    await makePasswordless(actor);
+    expect(await confirm(actor, google)).toBe('confirmed');
+    const unlinked = await request('/auth/sign-in-methods/github', { method: 'DELETE', actor });
+    expect(unlinked.statusCode).toBe(200);
+    const { db } = await getHarness();
+    expect(await sessionConfirmedUntil(db, tokenOf(actor), actor.id)).toBeNull();
+    expect((await exportCopy(actor)).json().error).toBe('confirm_needed');
   });
 });
 
@@ -331,6 +426,14 @@ describe('a sign-in under way', () => {
       past,
     );
     expect(await takeSignInFlow(db, browser)).toBeNull();
+  });
+
+  test('a sign-up held drops what the same browser held before', async () => {
+    const { db } = await getHarness();
+    const first = await holdSignUp(db, identity('first@robis.test'));
+    const second = await holdSignUp(db, identity('second@robis.test'), first);
+    expect(await pendingSignUp(db, first)).toBeNull();
+    expect((await pendingSignUp(db, second))?.email).toBe('second@robis.test');
   });
 
   test('is dropped when the same browser starts again', async () => {

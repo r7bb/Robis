@@ -475,7 +475,7 @@ export function buildApp({
   app.register(overviewRoutes, { db });
   app.register(homeLayoutRoutes, { db });
   app.register(catchUpRoutes, { db });
-  app.register(accountDeletionRoutes, { db, clearSession });
+  app.register(accountDeletionRoutes, { db, env, clearSession });
   app.register(memberRoutes, { db });
   app.register(agentRoutes, { db });
   app.register(feedbackRoutes, { db });
@@ -602,7 +602,7 @@ export function buildApp({
   app.register(importRoutes, { db });
   app.register(webhookRoutes, { db });
   app.register(personalTokenRoutes, { db });
-  app.register(accountExportRoutes, { db });
+  app.register(accountExportRoutes, { db, env });
   app.register(githubRoutes, { db });
   app.register(emailInRoutes, { db });
   app.register(emailHookRoutes, { db, storage });

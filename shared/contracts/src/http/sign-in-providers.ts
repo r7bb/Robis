@@ -109,7 +109,7 @@ export const signInProviderContracts = {
     method: 'POST',
     path: '/auth/sign-in-methods/:provider/confirm',
     summary:
-      'Confirm it is you by signing in again with a provider linked to your account: for ten minutes this session may delete the account, take a copy of it or link another provider without the password.',
+      'For an account with no password: confirm it is you by signing in again with a provider linked to it (not GitHub, which answers 409 cannot_confirm_with_provider). The provider must ask you to sign in again; then, once within five minutes, this session may delete the account, take a copy of it or link another provider without the password (with two-factor on, still with a code).',
     params: provider,
     response: toProvider,
   }),

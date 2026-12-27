@@ -3962,12 +3962,15 @@ export const es: Record<MessageKey, string> = {
     'Vincular otra forma de iniciar sesión pide tu contraseña, y esta cuenta todavía no tiene una.',
   'signInMethods.failed': 'No funcionó. Inténtalo de nuevo.',
   'confirmWith.lead':
-    'Esta cuenta no tiene contraseña propia. Confirma que eres tú iniciando sesión de nuevo con la cuenta que vinculaste; vale durante diez minutos en este navegador.',
+    'Esta cuenta no tiene contraseña propia. Confirma que eres tú iniciando sesión de nuevo con la cuenta que vinculaste. Vale una sola vez, durante cinco minutos, en este navegador.',
   'confirmWith.button': 'Confirmar con {name}',
   'confirmWith.going': 'Te llevamos a {name}…',
-  'confirmWith.done': 'Has confirmado que eres tú. Vale durante diez minutos en este navegador.',
+  'confirmWith.done':
+    'Has confirmado que eres tú. Vale una sola vez, durante cinco minutos, en este navegador.',
   'confirmWith.none':
     'Esta cuenta aún no tiene contraseña. Crea una con ¿Olvidaste tu contraseña? en la página de inicio de sesión y vuelve.',
+  'confirmWith.setPassword':
+    'GitHub no puede pedirte que vuelvas a iniciar sesión, así que no puede confirmar que eres tú. Crea una contraseña con ¿Olvidaste tu contraseña? en la página de inicio de sesión y vuelve.',
   'confirmWith.failed': 'No funcionó. Inténtalo de nuevo.',
   'tokens.lead':
     'Un token permite que un script use la API en tu nombre, en tus espacios de trabajo o solo en los que elijas, con tu rol. Envíalo como {header}. Solo puede leer salvo que le permitas escribir, y nunca puede cambiar estos ajustes. Cambiar tu contraseña o cerrar sesión en todas partes revoca todos los tokens.',
@@ -4363,6 +4366,8 @@ export const es: Record<MessageKey, string> = {
     'La verificación en dos pasos aún no está configurada en este servidor. Inténtalo más tarde o pregunta a quien lo gestiona.',
   'signInProblem.wrongAccount':
     'Esa cuenta de {name} no es la vinculada aquí. Inicia sesión en {name} con la cuenta vinculada y vuelve a intentarlo.',
+  'signInProblem.reauthNeeded':
+    '{name} no te pidió que volvieras a iniciar sesión justo ahora, así que no pudo confirmar que eres tú. Inténtalo de nuevo e inicia sesión cuando {name} te lo pida.',
   'codeStep.lead':
     'Escribe el código de seis cifras de tu app de autenticación o uno de tus códigos de recuperación.',
   'codeStep.label': 'Código',

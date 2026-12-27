@@ -135,6 +135,30 @@ describe('PKCE', () => {
     );
     expect(url.searchParams.has('nonce')).toBe(false);
   });
+
+  test('asks the person to sign in again only when told to', () => {
+    const ask = {
+      clientId: CLIENT,
+      redirectUri: 'https://robis.example/cb',
+      scope: 'openid email',
+      state: 's',
+      nonce: NONCE,
+      codeChallenge: 'c',
+    };
+    const usual = new URL(authorizationUrl('https://id.example.com/authorize', ask));
+    expect(usual.searchParams.has('prompt')).toBe(false);
+    expect(usual.searchParams.has('max_age')).toBe(false);
+
+    const again = new URL(
+      authorizationUrl('https://id.example.com/authorize?prompt=select_account', {
+        ...ask,
+        signInAgain: true,
+      }),
+    );
+    // Not a remembered session, nor one picked from a list: a fresh sign-in.
+    expect(again.searchParams.get('prompt')).toBe('login');
+    expect(again.searchParams.get('max_age')).toBe('0');
+  });
 });
 
 describe('state and nonce', () => {
@@ -255,6 +279,24 @@ describe('an ID token', () => {
   test('claiming ES256 over an RSA key is refused', async () => {
     const token = jwt({ alg: 'ES256', kid: 'r1' }, claims(), ec.privateKey);
     expect(await problemOf(check(token))).toBe('signature');
+  });
+
+  test('asked for a fresh sign-in, needs auth_time, recent and not in the future', async () => {
+    const fresh = { maxAuthAgeSeconds: 120 };
+    const signed = (extra: Record<string, unknown>) =>
+      jwt({ alg: 'RS256', kid: 'r1' }, claims(extra), rsa.privateKey);
+    expect(await problemOf(check(signed({ auth_time: NOW_S - 30 }), fresh))).toBe('accepted');
+    // A little clock difference is allowed.
+    expect(await problemOf(check(signed({ auth_time: NOW_S - 130 }), fresh))).toBe('accepted');
+    expect(await problemOf(check(signed({ auth_time: NOW_S - 300 }), fresh))).toBe('auth_time');
+    expect(await problemOf(check(signed({}), fresh))).toBe('auth_time');
+    expect(await problemOf(check(signed({ auth_time: String(NOW_S) }), fresh))).toBe('auth_time');
+    expect(await problemOf(check(signed({ auth_time: NOW_S + 600 }), fresh))).toBe('auth_time');
+  });
+
+  test('not asked for a fresh sign-in, does not look at auth_time', async () => {
+    const old = jwt({ alg: 'RS256', kid: 'r1' }, claims({ auth_time: 1 }), rsa.privateKey);
+    expect(await problemOf(check(old))).toBe('accepted');
   });
 
   test('that is not three parts of JSON is refused', async () => {

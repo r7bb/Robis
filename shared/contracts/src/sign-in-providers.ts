@@ -11,6 +11,17 @@ export function isSignInProvider(value: unknown): value is SignInProvider {
 }
 
 /**
+ * Whether a provider can stand in for the password when confirming it is
+ * you. Only one that can be made to ask the person to sign in again, and
+ * says when they did (OpenID Connect's `prompt=login`, `max_age` and
+ * `auth_time`), can: GitHub cannot, so a GitHub session left open in the
+ * same browser would be enough, and it never confirms.
+ */
+export function canConfirmWith(provider: SignInProvider): boolean {
+  return provider !== 'github';
+}
+
+/**
  * Why a sign-in with a provider came back to the sign-in page or the
  * account page, as the `sign-in-error` it is sent back with. The page says
  * each in plain words.
@@ -40,6 +51,8 @@ export const SIGN_IN_PROBLEMS = [
   'two_factor_unavailable',
   // Confirming it is you: the provider answered for another of its accounts.
   'wrong_account',
+  // Confirming it is you: the provider did not ask the person to sign in again just now.
+  'reauth_needed',
 ] as const;
 export type SignInProblem = (typeof SIGN_IN_PROBLEMS)[number];
 
