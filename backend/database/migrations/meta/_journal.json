@@ -1541,6 +1541,13 @@
       "when": 1798378918547,
       "tag": "0219_private_boards",
       "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1798379387625,
+      "tag": "0220_workspace_bound_keys",
+      "breakpoints": true
     }
   ]
 }
