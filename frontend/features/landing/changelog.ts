@@ -99,6 +99,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Board news in Slack or Discord, and issues filed from there',
+    brief:
+      'An admin can post a board’s news to a Slack or Discord channel, and people can file issues from there by typing /robis new, as themselves once they link their account.',
+    summary:
+      'On Automations, admins now find Slack and Discord. Each is connected with its own free app’s key (Slack’s signing secret or Discord’s public key) and a board for issues filed from there; once saved, a key shows only its last four characters, as does a channel’s webhook address. A board feed posts the news an admin chooses (a new issue, a change of status, a comment, an issue done, approval asked for) to one channel through its incoming webhook: in Slack as Block Kit with a plain line of text, in Discord as an embed, each with the issue’s link and at most the first 200 characters of a description or comment, everything a person wrote escaped and nobody pinged. Only Slack’s and Discord’s own webhook addresses are taken, and the worker posts with the same checks as webhooks: still on, its maker still able to read the board, the address resolving outside private networks, no redirects. A post Slack or Discord rejects is noted on the feed and not retried; one they were too busy for is tried again. In Slack or Discord, /robis link gives a link that works once for ten minutes; signing in to Robis and confirming links that account to you in the workspace. Then /robis new <title> files an issue on the chosen board through the same path as filing one in Robis, as you, a few a minute; someone not linked is told how to link. Each command is believed only when signed by the workspace’s app (Slack’s v0 signature, Discord’s Ed25519) over the exact bytes, within five minutes, and never twice. The id linked is in your account copy, and goes when you unlink, leave the workspace or delete your account, or when the admin disconnects. A How to set this up panel gives the admin click-by-click steps for both apps. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, Slack’s signature against one computed in the test, Discord’s against an Ed25519 key made in the test and the RFC 8032 test vector, wrong, missing and stale signatures, reading commands from both, which audit events each feed posts and as which kind, which addresses are taken (and lookalikes refused), each post’s shape, escaping and 200 character cut, and that the logs never hold a key, address or signature. A new database test checks that only admins connect and keys never come back, unsigned, stale and replayed commands are refused, linking once by signing in, filing as the linked member, a guest refused, the link in the account copy and gone on leaving or disconnecting, a feed queued only for its chosen news and posted in Slack’s shape, and a rejected post noted and not retried; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. Posting to real Slack and Discord was not checked here.',
+    feature: {
+      name: 'Slack and Discord',
+      where: 'Automations: Slack and Discord (admins)',
+      layers: [
+        'Screen: connect each app with its key and a board, board feeds with their news and last post, how to set it up, and a page to confirm a link',
+        'API: /workspaces/:workspaceId/chat for settings, feeds and links; POST /chat/slack/:workspaceId and /chat/discord/:workspaceId for signed commands',
+        'Worker: chat.post posts a board’s news to the channel’s webhook',
+        'Database: chat_bridges, chat_feeds, chat_identities and chat_link_requests',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Email a board to file an issue',
     brief:
       'A board can now have its own email address at your domain: a new email becomes an issue, and a reply to it becomes a comment, through Cloudflare’s free Email Routing and no paid mail service.',

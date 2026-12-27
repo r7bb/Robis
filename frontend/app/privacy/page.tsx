@@ -197,6 +197,17 @@ export default function PrivacyPage() {
         in your calendar feed only if you turn that on. A timer started from a block is kept in your
         browser until you stop it; stopping it logs the time on the issue, as any time logged is.
       </p>
+      <p>
+        A workspace admin can connect the workspace to Slack or Discord. Nothing is sent there until
+        they do. Then, for the boards and kinds of news the admin chooses, a short post goes to the
+        channel they chose: the issue’s key, title and link, who did it, its status, and at most the
+        first 200 characters of a new issue’s description or a comment. Slack or Discord keeps that
+        post under their own terms, which Robis does not control. If you type /robis link there and
+        confirm it here, Robis keeps your user id in Slack or Discord beside your membership, so you
+        can file issues from there as yourself. It is in your account copy, and it goes when you
+        unlink, leave the workspace or delete your account, or when the admin disconnects that app.
+        Whether that is the right line is for review.
+      </p>
       <h2>Your account history</h2>
       <p>
         Robis records when your account is signed in to, a sign-in fails, you sign out, your

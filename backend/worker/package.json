@@ -24,6 +24,8 @@
     "./meeting-soon": "./src/meeting-soon.ts",
     "./nudges": "./src/nudges.ts",
     "./webhook": "./src/webhook.ts",
+    "./chat-messages": "./src/chat-messages.ts",
+    "./chat-post": "./src/chat-post.ts",
     "./workspace-webhook": "./src/workspace-webhook.ts",
     "./pictures": "./src/pictures/job.ts",
     "./pictures-sources": "./src/pictures/sources.ts",

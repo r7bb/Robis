@@ -19,6 +19,7 @@ import { boardWeekContracts } from './board-week.ts';
 import { calendarContracts } from './calendar.ts';
 import { catchUpContracts } from './catch-up.ts';
 import { channelContracts } from './channels.ts';
+import { chatBridgeContracts } from './chat-bridge.ts';
 import { chatReadContracts } from './chat-reads.ts';
 import { type Contract, statusesOf } from './contract.ts';
 import { customerContracts } from './customers.ts';
@@ -416,6 +417,7 @@ export const contracts = {
   ...githubContracts,
   ...emailInContracts,
   ...handoffContracts,
+  ...chatBridgeContracts,
   ...workflowContracts,
   ...planContracts,
   ...publicDemoContracts,

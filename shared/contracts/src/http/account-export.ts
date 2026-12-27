@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ANSWER_REMINDER_PLACES } from '../answer-reminders.ts';
+import { CHAT_PROVIDERS } from '../chat-bridge.ts';
 import { dashboardWidgetSchema } from '../dashboards.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
@@ -185,6 +186,15 @@ const accountCopy = z.object({
       room: z.string(),
       picks: z.number().int(),
       votedAt: timestamp,
+    }),
+  ),
+  /** Your Slack or Discord accounts linked to you in a workspace: which app, your id there, and since when. */
+  chatLinks: z.array(
+    z.object({
+      workspace: z.string(),
+      app: z.enum(CHAT_PROVIDERS),
+      idThere: z.string(),
+      linkedAt: timestamp,
     }),
   ),
   trail: z.array(

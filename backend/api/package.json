@@ -27,6 +27,8 @@
     "./email-in-signature": "./src/email-in/signature.ts",
     "./email-in-payload": "./src/email-in/payload.ts",
     "./handoff-brief": "./src/handoffs/brief.ts",
+    "./chat-verify": "./src/chat/verify.ts",
+    "./chat-commands": "./src/chat/commands.ts",
     "./avatars": "./src/routes/avatars.ts",
     "./client-network": "./src/plugins/client-network.ts",
     "./contract": "./src/contract.ts",

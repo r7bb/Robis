@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-586 routes.
+595 routes.
 
 ## activity
 
@@ -943,6 +943,75 @@ Mark a room unread from one of its messages: it and what came after count as unr
 - Body: `messageId` (required)
 - Answers: 200
 - Name: `channels.markUnread`
+
+## chat
+
+### `GET /workspaces/{workspaceId}/chat`
+
+How this workspace is connected to Slack and Discord, and its board feeds, never a key or address in full. Admins only.
+
+- Answers: 200
+- Name: `chat.settings`
+
+### `DELETE /workspaces/{workspaceId}/chat/{provider}`
+
+Disconnect Slack or Discord: its commands are refused and every link to a person there is forgotten. Admins only.
+
+- Answers: 204
+- Name: `chat.disconnect`
+
+### `PUT /workspaces/{workspaceId}/chat/{provider}`
+
+Connect Slack or Discord with its app's signing secret or public key, or change the board issues are filed on. Admins only.
+
+- Body: `verifyKey`, `defaultProjectId` (required)
+- Answers: 200
+- Name: `chat.connect`
+
+### `POST /workspaces/{workspaceId}/chat/feeds`
+
+Post a board's chosen news to a Slack or Discord channel through the channel's incoming webhook. Admins only.
+
+- Body: `projectId` (required), `provider` (required), `url` (required), `events` (required)
+- Answers: 201
+- Name: `chat.feeds.create`
+
+### `DELETE /workspaces/{workspaceId}/chat/feeds/{feedId}`
+
+Remove a feed. Admins only.
+
+- Answers: 204
+- Name: `chat.feeds.delete`
+
+### `PATCH /workspaces/{workspaceId}/chat/feeds/{feedId}`
+
+Turn a feed on or off, or change its news. Admins only.
+
+- Body: `enabled`, `events`
+- Answers: 200
+- Name: `chat.feeds.update`
+
+### `GET /workspaces/{workspaceId}/chat/link`
+
+Which of Slack and Discord your account here is linked to.
+
+- Answers: 200
+- Name: `chat.link.mine`
+
+### `POST /workspaces/{workspaceId}/chat/link`
+
+Link your Slack or Discord account to you here, from the link `/robis link` gave you: it works once, for ten minutes.
+
+- Body: `token` (required)
+- Answers: 200
+- Name: `chat.link.confirm`
+
+### `DELETE /workspaces/{workspaceId}/chat/link/{provider}`
+
+Unlink your own Slack or Discord account here.
+
+- Answers: 204
+- Name: `chat.link.forget`
 
 ## check-in
 

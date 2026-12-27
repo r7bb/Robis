@@ -64,6 +64,8 @@ import { calendarImportRoutes } from './routes/calendar-import.ts';
 import { catchUpRoutes } from './routes/catch-up.ts';
 import { channelInsightRoutes } from './routes/channel-insights.ts';
 import { channelRoutes } from './routes/channels.ts';
+import { chatBridgeRoutes } from './routes/chat-bridge.ts';
+import { chatInboundRoutes } from './routes/chat-inbound.ts';
 import { chatReadRoutes } from './routes/chat-reads.ts';
 import { commentPinRoutes } from './routes/comment-pins.ts';
 import { commentReactionRoutes } from './routes/comment-reactions.ts';
@@ -605,6 +607,8 @@ export function buildApp({
   app.register(emailInRoutes, { db });
   app.register(emailHookRoutes, { db, storage });
   app.register(handoffRoutes, { db });
+  app.register(chatBridgeRoutes, { db });
+  app.register(chatInboundRoutes, { db, webOrigin: env.WEB_ORIGIN });
   app.register(searchRoutes, { db, limits });
 
   return app;

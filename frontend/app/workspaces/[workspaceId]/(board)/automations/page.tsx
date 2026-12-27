@@ -1,6 +1,7 @@
 'use client';
 
 import { can } from '@robis/shared';
+import { ChatBridgePanel } from '../../../../../features/automations/chat-bridge-panel.tsx';
 import { GitHubPanel } from '../../../../../features/automations/github-panel.tsx';
 import { RulesView } from '../../../../../features/automations/rules-view.tsx';
 import { WebhooksPanel } from '../../../../../features/automations/webhooks-panel.tsx';
@@ -10,7 +11,7 @@ import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 
 /**
  * Agent workflows for everyone to read, then automation rules (B9) and
- * outgoing webhooks (C7) for administrators.
+ * outgoing webhooks (C7), GitHub, Slack and Discord for administrators.
  */
 export default function AutomationsPage() {
   const { workspaceId, role } = useWorkspaceRole();
@@ -29,6 +30,7 @@ export default function AutomationsPage() {
               <>
                 <WebhooksPanel workspaceId={workspaceId} />
                 <GitHubPanel workspaceId={workspaceId} />
+                <ChatBridgePanel workspaceId={workspaceId} />
               </>
             ) : null}
           </>

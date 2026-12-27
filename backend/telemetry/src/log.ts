@@ -76,16 +76,26 @@ export function apiLogMixin(): Fields {
 /**
  * Keys whose values never reach a log line, wherever an object logged
  * holds them (a request's headers, or a body a handler logs by mistake):
- * credentials, and the keys and tokens an import from Linear, Jira or
- * GitHub is given for one request.
+ * credentials, the keys and tokens an import from Linear, Jira or GitHub
+ * is given for one request, and a Slack or Discord app's key, a channel's
+ * webhook address and the signatures on commands from either.
  */
 export const LOG_REDACTED_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
-  ...['authorization', 'cookie', 'password', 'token', 'apiKey', 'apiToken'].flatMap((key) => [
-    key,
-    `*.${key}`,
-  ]),
+  'req.headers["x-slack-signature"]',
+  'req.headers["x-signature-ed25519"]',
+  ...[
+    'authorization',
+    'cookie',
+    'password',
+    'token',
+    'apiKey',
+    'apiToken',
+    'secret',
+    'verifyKey',
+    'webhookUrl',
+  ].flatMap((key) => [key, `*.${key}`]),
 ];
 
 /**

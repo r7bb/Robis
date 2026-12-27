@@ -13,6 +13,7 @@ import {
 import { can, contracts, liveStatus, outranks, type Role, rankOf } from '@robis/shared';
 import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
+import { forgetChatLinks } from '../chat/forget.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { forgetWatches } from '../issues/board-watches.ts';
@@ -243,6 +244,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDashboards(tx, workspaceId, userId);
         await forgetDrafts(tx, userId, workspaceId);
         await forgetTokenWorkspace(tx, userId, workspaceId);
+        await forgetChatLinks(tx, workspaceId, userId);
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -313,6 +315,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDashboards(tx, workspaceId, actor.id);
         await forgetDrafts(tx, actor.id, workspaceId);
         await forgetTokenWorkspace(tx, actor.id, workspaceId);
+        await forgetChatLinks(tx, workspaceId, actor.id);
         const left = await tx
           .delete(workspaceMembers)
           .where(

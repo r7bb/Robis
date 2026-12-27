@@ -46,6 +46,9 @@ const OUTSIDE: readonly string[] = [
   'GET /workspaces/:workspaceId/exports/:exportId/download/:token',
   // GitHub's webhook (C7): signed bytes from GitHub, not a client call.
   'POST /github/webhook/:workspaceId',
+  // Slack's and Discord's commands: signed bytes from either, answered in their own shape.
+  'POST /chat/slack/:workspaceId',
+  'POST /chat/discord/:workspaceId',
   // An automation rule's incoming webhook: any JSON a sender posts, believed by its token.
   'POST /hooks/automations/:ruleId/:token',
   // A board's email hook: a mail the admin's Cloudflare Worker posts, believed by its signature.

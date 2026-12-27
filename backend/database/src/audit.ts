@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gt, lt, type SQL, sql } from 'drizzle-orm';
 import { AUDIT_KEY_ID, type AuditKeyring, auditKeyring } from './audit-keys.ts';
 import { commitPersonal, type PersonalFields, personalHolds } from './audit-redaction.ts';
 import { queueAutomation, triggerOf } from './automation.ts';
+import { queueChatPosts } from './chat-feeds.ts';
 import type { Executor, Tx } from './index.ts';
 import { type ACTOR_KINDS, auditEvents, auditStreamCursors, workspaces } from './schema.ts';
 import { queueWebhooks } from './webhooks.ts';
@@ -236,6 +237,8 @@ export async function recordAudit(tx: Tx, actor: AuditActor, input: AuditInput) 
   }
   // And webhooks listening for it are sent it, after commit (C7).
   await queueWebhooks(tx, row!);
+  // And Slack or Discord channels following the board are posted it, after commit.
+  await queueChatPosts(tx, row!);
   return row!;
 }
 

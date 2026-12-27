@@ -36,6 +36,7 @@ import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
 import { assistHandler } from './assist-job.ts';
 import { auditStreamConfig, httpSink, streamAuditEvents } from './audit-stream.ts';
+import { chatPostHandlers } from './chat-post.ts';
 import { CYCLE_ENDING_JOB } from './cycle-ending.ts';
 import { DIRECT_RETENTION_JOB, directRetentionHandler } from './direct-retention.ts';
 import { handlers } from './handlers.ts';
@@ -199,6 +200,9 @@ const reschedule = <T extends keyof typeof handlers>(
  * to start rather than quietly print reset links into its log.
  */
 Object.assign(handlers, mailHandlers({ mailer: mailerFromEnv(process.env), webOrigin }));
+
+// Board news to Slack and Discord, with links to issues built from WEB_ORIGIN.
+Object.assign(handlers, chatPostHandlers({ webOrigin }));
 
 // Web push (C3), when keys are set. Without them nobody new can subscribe
 // (the API offers no key); a push job for someone who subscribed while it

@@ -5,6 +5,7 @@ import {
   boardWatchers,
   calendarFeeds,
   celebrationReactions,
+  chatIdentities,
   commentReactions,
   type Database,
   dashboards,
@@ -181,6 +182,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx.delete(sessions).where(eq(sessions.userId, userId));
   // The calendar feed's address stops working with the account (B8).
   await tx.delete(calendarFeeds).where(eq(calendarFeeds.userId, userId));
+  // Their Slack and Discord accounts are no longer linked to anyone here.
+  await tx.delete(chatIdentities).where(eq(chatIdentities.userId, userId));
   await tx.delete(authTokens).where(eq(authTokens.userId, userId));
   // The Google, GitHub or company sign-ins linked to it: each names the
   // person (the provider's id for them, and the address it gave).

@@ -400,6 +400,9 @@ export const WORKER_GRANTS: TableGrants = {
     'select',
     'update (status, attempts, last_status_code, last_error, delivered_at)',
   ],
+  // A board's feed to Slack or Discord: read before each post, and how the
+  // last one went written after it. The API makes them.
+  chat_feeds: ['select', 'update (last_sent_at, last_error)'],
   // A person's token that stops within the week: its owner is told once.
   // Never its hash, nor where it reaches; only the mark that they were told.
   personal_access_tokens: [

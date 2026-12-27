@@ -5,6 +5,7 @@ import {
   boardWatchers,
   calendarFeeds,
   channels,
+  chatIdentities,
   dashboards,
   documents,
   documentText,
@@ -29,7 +30,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { readDashboardWidgets } from '@robis/shared';
+import { type ChatProvider, readDashboardWidgets } from '@robis/shared';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 
 /**
@@ -426,14 +427,34 @@ async function draftsOf(db: Executor, userId: string) {
   return drafts;
 }
 
+/**
+ * Your accounts in Slack or Discord linked to you in a workspace: which
+ * app, the id it gave you there, and since when.
+ */
+async function chatLinksOf(db: Executor, userId: string) {
+  const rows = await db
+    .select({
+      workspace: workspaces.name,
+      app: chatIdentities.provider,
+      idThere: chatIdentities.externalId,
+      linkedAt: chatIdentities.createdAt,
+    })
+    .from(chatIdentities)
+    .innerJoin(workspaces, eq(workspaces.id, chatIdentities.workspaceId))
+    .where(eq(chatIdentities.userId, userId))
+    .orderBy(asc(workspaces.name), asc(chatIdentities.provider))
+    .limit(LIST_MAX);
+  return rows.map((row) => ({ ...row, app: row.app as ChatProvider }));
+}
+
 /** Everything above, for one account; null if it is gone. */
 export async function accountCopy(db: Executor, userId: string, now: Date = new Date()) {
   const account = await accountOf(db, userId);
   if (!account) return null;
   const joined = await workspacesOf(db, userId);
   const names = new Map(joined.map((w) => [w.id, w.name]));
-  const [tokens, open, security, settings, made, drafts, polls, planned, trail] = await Promise.all(
-    [
+  const [tokens, open, security, settings, made, drafts, polls, planned, chatLinks, trail] =
+    await Promise.all([
       tokensOf(db, userId, names),
       sessionsOf(db, userId, now),
       securityOf(db, userId),
@@ -442,9 +463,9 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
       draftsOf(db, userId),
       pollsOf(db, userId),
       timeBlocksOf(db, userId),
+      chatLinksOf(db, userId),
       trailOf(db, userId),
-    ],
-  );
+    ]);
   return {
     format: 'robis-account' as const,
     version: 1 as const,
@@ -459,6 +480,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     drafts,
     ...polls,
     timeBlocks: planned,
+    chatLinks,
     ...trail,
   };
 }

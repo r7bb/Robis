@@ -21,6 +21,10 @@ what each layer does. Back to the [README](../README.md).
   the page gives the browser, and each idea and page takes only so many new
   votes an hour, so a script cannot stuff the count. The team’s list shows
   votes in the last 24 hours and every new idea, newest first.
+- **Board news in Slack or Discord, and issues filed from there**
+  (2026-12-26). An admin can post a board’s news to a Slack or Discord
+  channel, and people can file issues from there by typing /robis new, as
+  themselves once they link their account.
 - **Email a board to file an issue** (2026-12-26). A board can now have its
   own email address at your domain: a new email becomes an issue, and a
   reply to it becomes a comment, through Cloudflare’s free Email Routing and

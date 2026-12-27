@@ -5019,6 +5019,14 @@ export const es: Record<MessageKey, string> = {
   'audit.meeting.notes_saved': 'guardó las notas de una reunión',
   'audit.github.connected': 'conectó GitHub',
   'audit.github.disconnected': 'desconectó GitHub',
+  'audit.chat.connected': 'conectó',
+  'audit.chat.updated': 'cambió los ajustes de',
+  'audit.chat.disconnected': 'desconectó',
+  'audit.chat.feed_added': 'empezó a publicar novedades en Slack o Discord desde',
+  'audit.chat.feed_changed': 'cambió un canal de novedades a',
+  'audit.chat.feed_removed': 'quitó un canal de novedades a',
+  'audit.chat.member_linked': 'vinculó su cuenta de',
+  'audit.chat.member_unlinked': 'desvinculó su cuenta de',
   'audit.webhook.created': 'añadió un webhook a',
   'audit.webhook.updated': 'editó un webhook',
   'audit.webhook.deleted': 'quitó el webhook a',
@@ -6267,6 +6275,111 @@ export const es: Record<MessageKey, string> = {
   'audit.dashboard.updatedPrivate': 'cambió un panel privado',
   'audit.dashboard.deleted': 'borró el panel',
   'audit.dashboard.deletedPrivate': 'borró un panel privado',
+  'chatBridge.heading': 'Slack y Discord',
+  'chatBridge.lead':
+    'Publica las novedades de un tablero en un canal de Slack o Discord, y deja que la gente cree incidencias desde allí escribiendo /robis new. No se activa nada hasta que lo configures aquí. Una clave o una dirección de webhook no vuelve a mostrarse entera una vez guardada, solo sus cuatro últimos caracteres.',
+  'chatBridge.connectedEnding': 'Conectado. Su clave termina en {ending}.',
+  'chatBridge.notConnected': 'Todavía sin conectar.',
+  'chatBridge.commandsAddress': 'Dirección para los comandos (pégala en los ajustes de la app):',
+  'chatBridge.copy': 'Copiar',
+  'chatBridge.copied': 'Copiado',
+  'chatBridge.keySlack': 'Signing secret (secreto de firma)',
+  'chatBridge.keyDiscord': 'Public key (clave pública)',
+  'chatBridge.keyKeep': 'Déjalo vacío para conservar la guardada.',
+  'chatBridge.board': 'Tablero para las incidencias creadas desde allí',
+  'chatBridge.noBoard': 'Ninguno todavía',
+  'chatBridge.save': 'Guardar',
+  'chatBridge.connect': 'Conectar',
+  'chatBridge.saving': 'Guardando…',
+  'chatBridge.saved': 'Guardado.',
+  'chatBridge.disconnect': 'Desconectar',
+  'chatBridge.disconnectCascade':
+    'Se rechazarán los comandos que lleguen de allí y se olvidará el vínculo de cada persona con su cuenta. Los canales de novedades se quedan hasta que los quites.',
+  'chatBridge.linked.one': '{count} persona ha vinculado su cuenta.',
+  'chatBridge.linked.other': '{count} personas han vinculado sus cuentas.',
+  'chatBridge.feedsHeading': 'Novedades de tableros',
+  'chatBridge.feedsLead':
+    'Cada canal de novedades publica las novedades elegidas de un tablero en un canal, con un enlace a la incidencia. Una publicación no lleva más de los primeros 200 caracteres de una descripción o un comentario.',
+  'chatBridge.noFeeds': 'Todavía no hay canales de novedades.',
+  'chatBridge.newFeed': 'Nuevo canal de novedades',
+  'chatBridge.feedBoard': 'Tablero',
+  'chatBridge.feedApp': 'Publicar en',
+  'chatBridge.feedUrl': 'Dirección del webhook del canal',
+  'chatBridge.feedWhen': 'Publicar cuando',
+  'chatBridge.addFeed': 'Añadir',
+  'chatBridge.adding': 'Añadiendo…',
+  'chatBridge.addressEnding': 'dirección que termina en {ending}',
+  'chatBridge.on': 'Activado',
+  'chatBridge.off': 'Desactivado',
+  'chatBridge.turnOn': 'Activar',
+  'chatBridge.turnOff': 'Desactivar',
+  'chatBridge.turnOnFeed': 'Activar las novedades de {board}',
+  'chatBridge.turnOffFeed': 'Desactivar las novedades de {board}',
+  'chatBridge.lastSent': 'Última publicación: {when}',
+  'chatBridge.neverSent': 'Todavía no se ha publicado nada',
+  'chatBridge.lastError': 'Último intento: {error}',
+  'chatBridge.goneBoard': 'un tablero',
+  'chatBridge.event.approval_asked': 'Se pide una aprobación',
+  'chatBridge.event.issue_done': 'Se termina una incidencia',
+  'chatBridge.event.status_changed': 'Una incidencia cambia de estado',
+  'chatBridge.event.issue_created': 'Se crea una incidencia',
+  'chatBridge.event.comment': 'Alguien comenta',
+  'chatBridge.failed': 'No ha funcionado. Inténtalo de nuevo.',
+  'chatBridge.loading': 'Cargando…',
+  'chatBridge.howTo': 'Cómo configurarlo',
+  'chatBridge.howToFor':
+    'Pasos para quien administra el espacio de trabajo. Las dos apps son gratuitas y Robis no necesita nada más.',
+  'chatBridge.howToSlack': 'Slack',
+  'chatBridge.slack.1':
+    'Abre api.slack.com/apps, elige Create New App y después From scratch. Llámala Robis, elige tu espacio de Slack y pulsa Create App.',
+  'chatBridge.slack.2':
+    'En Basic Information, busca App Credentials, pulsa Show junto a Signing Secret y cópialo. Pégalo arriba como secreto de firma, elige un tablero para las incidencias nuevas y guarda.',
+  'chatBridge.slack.3':
+    'En Slash Commands, elige Create New Command. Command: /robis. Request URL: la dirección para los comandos que se ve arriba. Short description: File an issue in Robis. Usage hint: new [title], link o unlink. Guarda.',
+  'chatBridge.slack.4':
+    'En Incoming Webhooks, activa Activate Incoming Webhooks, elige Add New Webhook to Workspace, escoge el canal para las novedades y pulsa Allow. Copia la dirección que empieza por https://hooks.slack.com/services/ y añádela abajo como canal de novedades.',
+  'chatBridge.slack.5':
+    'En Install App, elige Install to Workspace (o Reinstall) y pulsa Allow. La app solo pide dos permisos, commands e incoming-webhook, que los pasos anteriores añaden por ti.',
+  'chatBridge.slack.6':
+    'En Slack, cada persona escribe /robis link una vez y abre el enlace que recibe, para unir su cuenta de Slack con su cuenta de Robis.',
+  'chatBridge.howToDiscord': 'Discord',
+  'chatBridge.discord.1':
+    'Abre discord.com/developers/applications, elige New Application, llámala Robis y pulsa Create.',
+  'chatBridge.discord.2':
+    'En General Information, copia la Public Key. Pégala arriba como clave pública, elige un tablero para las incidencias nuevas y guarda. Hazlo primero: Discord comprueba la dirección en el paso siguiente.',
+  'chatBridge.discord.3':
+    'También en General Information, pega la dirección para los comandos que se ve arriba en Interactions Endpoint URL y pulsa Save Changes.',
+  'chatBridge.discord.4':
+    'En Installation, marca Guild Install, elige Discord Provided Link y, en Default Install Settings, añade el ámbito applications.commands. Abre el enlace de instalación y añade la app a tu servidor.',
+  'chatBridge.discord.5':
+    'Añade el comando /robis. Discord no tiene un formulario para esto, así que ejecuta una vez en un terminal la orden de abajo. Toma el Application ID de General Information y un token de la página Bot (Reset Token). El token se queda contigo: Robis nunca lo necesita.',
+  'chatBridge.discord.6':
+    'Para las novedades, abre los ajustes del canal en Discord, luego Integraciones, Webhooks, Nuevo webhook. Elige Copiar URL del webhook y añádela abajo como canal de novedades.',
+  'chatBridge.discord.7':
+    'En Discord, cada persona escribe /robis link una vez y abre el enlace que recibe, para unir su cuenta de Discord con su cuenta de Robis.',
+  'chatBridge.privacy':
+    'Cuando alguien vincula su cuenta, Robis guarda su id de usuario de Slack o Discord junto a su pertenencia. Aparece en la copia de su cuenta y se borra cuando la desvincula, deja este espacio de trabajo o borra su cuenta, o cuando desconectas la app.',
+  'chatLink.title': 'Vincula tu cuenta de chat',
+  'chatLink.lead':
+    'Has escrito /robis link en {app}. Al vincularla podrás crear incidencias desde allí con /robis new, en tu nombre. Sigue solo si lo has escrito tú hace un momento: quien tenga esa cuenta podrá crear incidencias en tu nombre.',
+  'chatLink.confirm': 'Vincular mi cuenta de {app}',
+  'chatLink.linking': 'Vinculando…',
+  'chatLink.done':
+    'Listo. Tu cuenta de {app} está vinculada contigo aquí. Vuelve y prueba /robis new.',
+  'chatLink.missing': 'A esta dirección le falta el enlace. Escribe /robis link otra vez.',
+  'chatLink.signIn': 'Primero inicia sesión en Robis y luego vuelve a abrir el enlace de {app}.',
+  'chatLink.signInButton': 'Iniciar sesión',
+  'chatLink.failed':
+    'Ese enlace no ha funcionado. Escribe /robis link otra vez para recibir uno nuevo.',
+  'chatLink.yours': 'Vinculadas contigo aquí',
+  'chatLink.none': 'No tienes cuentas de chat vinculadas en este espacio de trabajo.',
+  'chatLink.unlink': 'Desvincular {app}',
+  'chatLink.keeps':
+    'Robis guarda tu id de {app} junto a tu pertenencia aquí, y nada más de allí. Desvincúlala cuando quieras; dejar el espacio de trabajo o borrar tu cuenta también lo olvida.',
+  'chatLink.anApp': 'Slack o Discord',
+  'chatLink.back': 'Ir al espacio de trabajo',
+  'delete.kind.feed': 'canal de novedades',
+  'delete.kind.connection': 'conexión',
   // Llamadas rápidas de voz en una sala o una conversación.
   'huddle.start': 'Empezar una llamada rápida',
   'huddle.startTip':

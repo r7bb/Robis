@@ -5053,6 +5053,123 @@ export const agentHandoffs = pgTable(
 );
 
 /**
+ * Slack or Discord connected to a workspace (`chat-bridge.ts`), one row for
+ * each: the key that proves a command came from the workspace's own app
+ * (Slack's signing secret, or Discord's application public key), and the
+ * board issues filed from there go on. Never shown again in full once saved.
+ */
+export const chatBridges = pgTable(
+  'chat_bridges',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    verifyKey: text('verify_key').notNull(),
+    /** Where `/robis new` files; null until an admin chooses, and then refused politely. */
+    defaultProjectId: uuid('default_project_id').references(() => projects.id, {
+      onDelete: 'set null',
+    }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.provider] }),
+    check('chat_bridges_provider', sql`${t.provider} in ('slack', 'discord')`),
+  ],
+);
+
+/**
+ * A board's news posted to a Slack or Discord channel through the channel's
+ * incoming webhook (`chat-bridge.ts`). The address is the channel's secret:
+ * only ever Slack's or Discord's own host, and never shown again in full.
+ * The worker notes how its last post went.
+ */
+export const chatFeeds = pgTable(
+  'chat_feeds',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    url: text('url').notNull(),
+    events: text('events').array().notNull(),
+    enabled: boolean('enabled').notNull().default(true),
+    /** Whose reading rights a post needs; null once that account is gone, and then nothing is posted. */
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    lastSentAt: timestamp('last_sent_at', { withTimezone: true }),
+    lastError: text('last_error'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('chat_feeds_workspace_idx').on(t.workspaceId),
+    check('chat_feeds_provider', sql`${t.provider} in ('slack', 'discord')`),
+    check('chat_feeds_events', sql`cardinality(${t.events}) between 1 and 5`),
+  ],
+);
+
+/**
+ * A person in Slack or Discord linked to a member here, by their own
+ * choice (`/robis link`, then signed in to confirm): Slack's team and user
+ * id ("T123:U456") or Discord's user id. Personal data: in the account's
+ * copy, and gone when they unlink, leave the workspace or delete their
+ * account, or when the admin disconnects that app.
+ */
+export const chatIdentities = pgTable(
+  'chat_identities',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    externalId: text('external_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.provider, t.externalId] }),
+    // One account there for each member, per app.
+    uniqueIndex('chat_identities_member_key').on(t.workspaceId, t.provider, t.userId),
+    index('chat_identities_user_idx').on(t.userId),
+    check('chat_identities_provider', sql`${t.provider} in ('slack', 'discord')`),
+    check('chat_identities_external_len', sql`char_length(${t.externalId}) between 1 and 80`),
+  ],
+);
+
+/**
+ * A link `/robis link` made, waiting for the person to sign in and confirm
+ * it: only its hash is kept, it works for ten minutes and once. Used or
+ * expired, the row goes (expired ones whenever another link is made).
+ */
+export const chatLinkRequests = pgTable(
+  'chat_link_requests',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    externalId: text('external_id').notNull(),
+    linkHash: text('link_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('chat_link_requests_link_hash_key').on(t.linkHash),
+    index('chat_link_requests_expires_idx').on(t.expiresAt),
+    check('chat_link_requests_provider', sql`${t.provider} in ('slack', 'discord')`),
+    check('chat_link_requests_external_len', sql`char_length(${t.externalId}) between 1 and 80`),
+  ],
+);
+
+/**
  * The public status page: each service writes one row a minute while it is
  * up, so a minute with no row is a minute it was not. Kept 90 days, and
  * holds no one's data.
