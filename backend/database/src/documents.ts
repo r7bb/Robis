@@ -2,7 +2,12 @@ import { and, asc, desc, eq, lte, notInArray } from 'drizzle-orm';
 import * as Y from 'yjs';
 import { authorCounts, foldAuthorCounts } from './document-authors.ts';
 import type { Database, Executor } from './index.ts';
-import { documents, documentUpdates, documentVersions } from './schema.ts';
+import {
+  type charterDocumentUpdates,
+  documents,
+  documentUpdates,
+  documentVersions,
+} from './schema.ts';
 
 /**
  * Persistence for Yjs documents.
@@ -21,7 +26,12 @@ import { documents, documentUpdates, documentVersions } from './schema.ts';
 export const COMPACT_THRESHOLD = 100;
 
 /** Rebuild a document's current state from its snapshot plus pending updates. */
-export async function loadDocument(db: Executor, documentId: string): Promise<Y.Doc> {
+export async function loadDocument(
+  db: Executor,
+  documentId: string,
+  /** Where the edits are read from: the table, or a view the worker may read. */
+  updates: typeof documentUpdates | typeof charterDocumentUpdates = documentUpdates,
+): Promise<Y.Doc> {
   const doc = new Y.Doc();
 
   const [row] = await db
@@ -33,10 +43,10 @@ export async function loadDocument(db: Executor, documentId: string): Promise<Y.
   if (row?.snapshot) Y.applyUpdate(doc, row.snapshot);
 
   const pending = await db
-    .select({ update: documentUpdates.update })
-    .from(documentUpdates)
-    .where(eq(documentUpdates.documentId, documentId))
-    .orderBy(asc(documentUpdates.seq));
+    .select({ update: updates.update })
+    .from(updates)
+    .where(eq(updates.documentId, documentId))
+    .orderBy(asc(updates.seq));
 
   // Yjs updates are commutative, so replay order does not affect the result --
   // but applying them in sequence order keeps the intermediate states sane if

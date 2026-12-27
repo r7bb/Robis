@@ -63,6 +63,18 @@ describe('the worker', () => {
       expect(await refused(workerDb, query)).toBe(true);
     }
   });
+
+  test('reads a team charter’s edits through their view, and only a charter’s', async () => {
+    const { workerDb, ownerDb } = await getHarness();
+    expect(await refused(workerDb, sql.raw('select count(*) from charter_document_updates'))).toBe(
+      false,
+    );
+    // The view is the edits of chosen charters and nothing else.
+    const [definition] = await ownerDb.execute<{ body: string }>(
+      sql.raw(`select pg_get_viewdef('charter_document_updates') as body`),
+    );
+    expect(definition?.body).toContain('workspace_charters');
+  });
 });
 
 describe('password hashes', () => {

@@ -3,7 +3,13 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { documentText, loadDocument } from './documents.ts';
 import type { Database, Executor } from './index.ts';
 import { notify } from './notify.ts';
-import { charterAgreements, users, workspaceCharters, workspaceMembers } from './schema.ts';
+import {
+  charterAgreements,
+  charterDocumentUpdates,
+  users,
+  workspaceCharters,
+  workspaceMembers,
+} from './schema.ts';
 
 /**
  * The team charter (D4), read and told by the API and the worker alike:
@@ -17,6 +23,14 @@ const ASKED_ROLES = ROLES.filter((role) => can(role, 'charter:agree'));
 /** The version of a document's words as the server holds them now. */
 export async function currentCharterVersion(db: Executor, documentId: string): Promise<string> {
   return charterVersion(documentText(await loadDocument(db, documentId)));
+}
+
+/**
+ * The same version, read the way the worker may: the edits through the view
+ * that holds a charter's edits only. For a document already chosen.
+ */
+async function chosenCharterVersion(db: Executor, documentId: string): Promise<string> {
+  return charterVersion(documentText(await loadDocument(db, documentId, charterDocumentUpdates)));
 }
 
 /** A workspace's charter, if it has one. */
@@ -169,7 +183,7 @@ async function askIfChanged(
   row: { workspace_id: string; document_id: string; asked_version: string; title: string },
   now: Date,
 ): Promise<number> {
-  const version = await currentCharterVersion(tx, row.document_id);
+  const version = await chosenCharterVersion(tx, row.document_id);
   if (version === row.asked_version) return 0;
   await tx
     .update(workspaceCharters)

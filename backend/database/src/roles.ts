@@ -327,9 +327,10 @@ export const WORKER_GRANTS: TableGrants = {
   document_watchers: ['select'],
   // Read by the nudge scan: who has started a document yet.
   documents: ['select'],
-  // A team charter's words as they read now, for the change scan (D4):
-  // the stored state and the edits since, as the API reads them.
-  document_updates: ['select'],
+  // A team charter's words as they read now, for the change scan (D4): the
+  // stored state (above) and the edits since, through a view that holds a
+  // charter's edits only, never another document's.
+  charter_document_updates: ['select'],
   // The change scan marks what it read, and the words the team was last
   // asked to agree to; who agreed to what, to ask only those it concerns.
   workspace_charters: ['select', 'update (asked_version, asked_at, checked_at)'],

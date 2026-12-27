@@ -51,6 +51,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  pgView,
   primaryKey,
   smallint,
   text,
@@ -3720,6 +3721,18 @@ export const workspaceCharters = pgTable(
     check('workspace_charters_version_shape', sql`${t.askedVersion} ~ '^[0-9a-f]{64}$'`),
   ],
 );
+
+/**
+ * A team charter's edits, and only a charter's (D4): what the worker's
+ * change scan reads instead of `document_updates`, so it never reaches the
+ * words of any other document. Written by hand in its migration and owned
+ * by the migrations, so the worker reads it with the owner's rights.
+ */
+export const charterDocumentUpdates = pgView('charter_document_updates', {
+  seq: bigint('seq', { mode: 'number' }).notNull(),
+  documentId: uuid('document_id').notNull(),
+  update: bytea('update').notNull(),
+}).existing();
 
 /**
  * Someone agreeing to a team charter (D4): which words they agreed to, by

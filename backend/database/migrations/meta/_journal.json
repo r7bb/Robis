@@ -1520,6 +1520,13 @@
       "when": 1798368692509,
       "tag": "0216_course_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1798369398876,
+      "tag": "0217_charter_document_updates",
+      "breakpoints": true
     }
   ]
 }
