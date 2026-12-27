@@ -220,6 +220,30 @@ class FakeTransport implements SyncTransport {
     return { comment: { id: `comment-${idempotencyKey}` } };
   }
 
+  /** Check in answers the server holds, by round: the newest answer stands. */
+  checkinAnswers = new Map<string, { did: string; key: string }>();
+  /** Each check in answer the server took, by idempotency key: a replay takes none. */
+  checkinKeys = new Set<string>();
+
+  async answerCheckin(
+    _workspaceId: string,
+    roundId: string,
+    answer: { did: string },
+    idempotencyKey: string,
+  ) {
+    this.calls.push({ method: 'checkin', key: idempotencyKey });
+    if (this.failWith) throw this.failWith;
+    if (!this.checkinKeys.has(idempotencyKey)) {
+      this.checkinKeys.add(idempotencyKey);
+      this.checkinAnswers.set(roundId, { did: answer.did, key: idempotencyKey });
+    }
+    if (this.dropNextResponse) {
+      this.dropNextResponse = false;
+      throw new SyncError('network dropped after the server stored it');
+    }
+    return { answer: { did: answer.did } };
+  }
+
   async listIssues(_workspaceId: string, projectId: string) {
     return {
       issues: [...this.serverIssues.values()].filter((i) => i.projectId === projectId),
@@ -1229,6 +1253,52 @@ describe('comments and pages kept for offline (C8)', () => {
     ]);
     await engine.dismissRefused('issue-1', id);
     expect(await engine.refusedComments('issue-1')).toEqual([]);
+  });
+
+  test('a check in answered offline waits, then lands once on reconnect, the newest words winning', async () => {
+    const first = { did: 'Wrote the brief', blockedBy: '', ratings: [] };
+    const second = {
+      did: 'Wrote the brief and the plan',
+      blockedBy: 'Waiting on access',
+      ratings: [{ rateeId: 'u-ben', answer: 'partly' as const, note: 'Missed one standup' }],
+    };
+    await engine.queueCheckinAnswer(WORKSPACE, 'round-1', first);
+    const id = await engine.queueCheckinAnswer(WORKSPACE, 'round-1', second);
+    // Only the newest answer to the round waits; another round's would wait beside it.
+    expect(await engine.pendingCheckinAnswer('round-1')).toEqual(second);
+    expect(await engine.pendingCheckinAnswer('round-2')).toBeNull();
+    expect((await engine.queue.all()).filter((m) => m.kind === 'checkin.answer')).toHaveLength(1);
+
+    // Offline: nothing lands, and the answer keeps waiting.
+    transport.failWith = new SyncError('Network unavailable');
+    expect((await engine.flush()).failed).toBe(1);
+    expect(await engine.pendingCheckinAnswer('round-1')).toEqual(second);
+
+    // Back online, the first reply is lost; the retry with the same key lands nothing new.
+    transport.failWith = null;
+    transport.dropNextResponse = true;
+    expect((await engine.flush()).failed).toBe(1);
+    expect((await engine.flush()).flushed).toBe(1);
+    const tries = transport.calls.filter((c) => c.method === 'checkin');
+    expect(new Set(tries.map((t) => t.key))).toEqual(new Set([id]));
+    expect(transport.checkinKeys.size).toBe(1);
+    expect(transport.checkinAnswers.get('round-1')).toEqual({ did: second.did, key: id });
+    expect(await engine.pendingCheckinAnswer('round-1')).toBeNull();
+  });
+
+  test('an answer to a round that closed meanwhile is dropped, not retried for ever', async () => {
+    await engine.queueCheckinAnswer(WORKSPACE, 'round-1', {
+      did: 'Late',
+      blockedBy: '',
+      ratings: [],
+    });
+    transport.failWith = new SyncError('This check in is closed', 409, 'round_closed');
+    const result = await engine.flush();
+    expect(result.discarded).toBe(1);
+    expect(result.refused).toEqual([
+      { kind: 'checkin.answer', message: 'This check in is closed' },
+    ]);
+    expect(await engine.pendingCheckinAnswer('round-1')).toBeNull();
   });
 
   test('a page’s last answer is kept until sign-out, and only for whoever kept it', async () => {

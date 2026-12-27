@@ -19,6 +19,7 @@ export * from './board-states.ts';
 export * from './burn-up.ts';
 export * from './calendar.ts';
 export * from './chat-bridge.ts';
+export * from './checkins.ts';
 export * from './checklist.ts';
 export * from './consent.ts';
 export * from './contribution.ts';

@@ -32,6 +32,7 @@ import {
   scanWeeklySummaries,
   sendScheduledMessage,
 } from '@robis/database';
+import { CHECKIN_ROUNDS_JOB, runCheckinRounds } from './checkin-rounds.ts';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
 import { DECISION_REVISIT_JOB, runDecisionRevisitScan } from './decision-revisit.ts';
 import { ISSUE_DUE_JOB, runIssueDueScan } from './issue-due.ts';
@@ -137,6 +138,11 @@ export const runDecisionRevisit = async (_payload: unknown, { db }: { db: Databa
   await runDecisionRevisitScan(db);
 };
 
+/** Open and close team check in rounds on each workspace's schedule. Runs hourly. */
+export const runCheckinRoundsJob = async (_payload: unknown, { db }: { db: Database }) => {
+  await runCheckinRounds(db);
+};
+
 /** Tell each assignee when an open issue of theirs passes its resolve target. Runs hourly. */
 export const runIssueTarget = async (_payload: unknown, { db }: { db: Database }) => {
   await runIssueTargetScan(db);
@@ -179,6 +185,7 @@ export const handlers: Handlers = {
   [RELEASE_DUE_JOB]: runReleaseDue,
   [ISSUE_DUE_JOB]: runIssueDue,
   [DECISION_REVISIT_JOB]: runDecisionRevisit,
+  [CHECKIN_ROUNDS_JOB]: runCheckinRoundsJob,
   [ISSUE_TARGET_JOB]: runIssueTarget,
   [MEETING_SOON_JOB]: runMeetingSoon,
   [TOKEN_EXPIRY_JOB]: runTokenExpiry,

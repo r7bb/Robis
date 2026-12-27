@@ -45,6 +45,28 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
+    area: 'Product',
+    title: 'Team check ins every few weeks, with results as counts and never who',
+    brief:
+      'An admin can turn on team check ins: every few weeks each member says what they did, what got in their way and whether each teammate did what they agreed. Once the round closes you see how your teammates answered about you as counts with their notes, never who said what.',
+    summary:
+      'Check ins are off until an admin turns them on in Workspace settings, choosing how many weeks apart (four to start) and the weekday, in the workspace’s time zone. A round opens at nine in the morning on that day and stays open for five days, and every member is told once in the inbox and, if they want it, by email. What I did is filled in from your own contribution record since the last round and you can change every word; what got in my way is yours to write; and for each teammate you pick yes, partly or no, with a note if you want. A half written answer is kept on the device, and an answer sent offline goes once the connection is back, and lands once. After the round closes, My results shows how many said yes, partly and no about you, with their notes, and how that moved since the round before; with fewer than three answers about you it says only that your teammates answered. Guests and agents never answer and are never rated. Your answers, the ratings you gave and your own results are in the copy of your account, and they go when you delete it; an owner can clear every answer in the workspace.',
+    checked:
+      'Unit tests freeze the clock to check when rounds open and close in Madrid and across a New York clock change, who may answer, which ratings are refused, the three answer rule and how counts moved; others check the prefilled lines, a half written answer kept and restored, and that an answer queued offline is replaced by a newer one and lands once after a lost response. Database tests, run in CI, check the settings and answering permissions (members only, never guests or agents), that the hourly job opens a round at nine local time and tells each member once, that results, the round, the inbox and the account copy never name or identify who rated, the clear and account deletion paths, and that one idempotency key lands one answer. Typecheck, lint, knip and the docs link check pass. Not looked at in a browser.',
+    feature: {
+      name: 'Team check ins',
+      where:
+        'Workspace settings: Check ins; the sidebar, under Know: Check ins, shown once they are on',
+      layers: [
+        'Screen: the open round with what I did, what got in my way and a yes, partly or no per teammate, and My results as counts with notes',
+        'API: GET and PUT /workspaces/:workspaceId/checkins/settings (checkin:configure), GET /checkins, PUT /checkins/:roundId/answer and GET /checkins/results (checkin:answer), DELETE /checkins/answers for owners',
+        'Worker: an hourly job opens and closes rounds and tells each member once',
+        'Database: checkin_rounds, checkin_responses and checkin_ratings, and the schedule on workspaces',
+      ],
+    },
+  },
+  {
+    date: '2026-12-27',
     area: 'Site',
     title: 'The landing says what Robis is on its first screen, and Try it first leads',
     brief:

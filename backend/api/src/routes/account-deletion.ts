@@ -7,6 +7,8 @@ import {
   calendarFeeds,
   celebrationReactions,
   chatIdentities,
+  checkinRatings,
+  checkinResponses,
   commentReactions,
   type Database,
   dashboards,
@@ -48,7 +50,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { contracts } from '@robis/shared';
-import { and, eq, isNotNull, like, ne, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, like, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
@@ -179,6 +181,12 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Their votes in room polls go as their reactions do: each says who chose
   // what. Polls they started stay, as their other messages do.
   await tx.delete(roomPollVotes).where(eq(roomPollVotes.userId, userId));
+  // Their check in answers go, words and all, and every rating they gave or
+  // were given: each is about a person, and none is the workspace's work.
+  await tx
+    .delete(checkinRatings)
+    .where(or(eq(checkinRatings.raterId, userId), eq(checkinRatings.rateeId, userId)));
+  await tx.delete(checkinResponses).where(eq(checkinResponses.userId, userId));
   // Their direct messages go, as do the conversations they were in for
   // them: words written to a few people in private are not kept for those
   // people once the writer chose to leave entirely.

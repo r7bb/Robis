@@ -137,6 +137,18 @@ const transport: SyncTransport = {
     }
   },
 
+  async answerCheckin(workspaceId, roundId, answer, idempotencyKey, queuedForMs) {
+    try {
+      return await call(contracts['checkins.answer'], {
+        params: { workspaceId, roundId },
+        body: answer,
+        headers: { 'idempotency-key': idempotencyKey, ...waitedHeader(queuedForMs) },
+      });
+    } catch (error) {
+      throw toSyncError(error);
+    }
+  },
+
   async listIssues(workspaceId, projectId) {
     try {
       return await call(contracts['issues.list'], {

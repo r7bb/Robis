@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Team check ins every few weeks, with results as counts and never who.**
+  An admin can turn on team check ins: every few weeks each member says what
+  they did, what got in their way and whether each teammate did what they
+  agreed. Once the round closes you see how your teammates answered about
+  you as counts with their notes, never who said what.
 - **The landing says what Robis is on its first screen, and Try it first
   leads.** The landing’s first screen now shows the headline, the line under
   it and both buttons without scrolling, on a laptop and on a phone, over a
@@ -175,11 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   that stands out; rooms with new messages are bold with their count. Inbox
   entries no longer repeat themselves, and the Feed no longer shows Your
   day, which lives on Home.
-- **A calmer frame: boards first in the sidebar, the chat out of the way, a
-  quieter Home.** The sidebar now starts with your favourites, boards and
-  docs, and folds everything else into Talk, Plan and Know, which you can
-  open, fold or hide. The chat panel opens by itself only beside a board or
-  an issue, narrower on a laptop, and Home’s cards and top bar are calmer.
 
 <!-- latest:end -->
 

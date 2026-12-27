@@ -174,6 +174,14 @@ function robisSays(
       body: payload.issueTitle ?? undefined,
     };
   }
+  if (item.kind === 'checkin_open') {
+    return {
+      actor: say('note.checkinOpen'),
+      did: '',
+      subject: null,
+      body: say('note.checkinOpenBody'),
+    };
+  }
   if (item.kind === 'decision_revisit') {
     return {
       actor: say('note.decisionRevisit'),
@@ -443,6 +451,8 @@ export function notificationHref(item: Item): string {
     item.kind === 'update_draft' && payload.projectId
       ? `${ws}/projects/${payload.projectId}`
       : null,
+    // A check in round, open now: the page where it is answered.
+    item.kind === 'checkin_open' ? `${ws}/checkins` : null,
     // A decision to look at again, or one replaced: its own page.
     payload.decisionId ? `${ws}/decisions/${payload.decisionId}` : null,
     issuePlace(ws, payload),

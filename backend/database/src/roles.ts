@@ -308,6 +308,9 @@ export const WORKER_GRANTS: TableGrants = {
   posts: ['select'],
   // A decision's revisit day, told to its owner: never its words beyond the title.
   decisions: ['select (id, workspace_id, number, title, revisit_on, owner_id, status)'],
+  // Team check ins: rounds opened on each workspace's schedule and closed at
+  // their end. Never an answer or a rating: the worker reads neither.
+  checkin_rounds: ['select', 'insert', 'update (closed_at)'],
   workspaces: ['select'],
   workspace_members: ['select'],
   workspace_invitations: ['select'],

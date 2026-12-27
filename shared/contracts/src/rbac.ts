@@ -144,6 +144,14 @@ export const PERMISSIONS = [
   'contribution:read_own',
   /** Read the record of anyone else in the team, the same way. */
   'contribution:read_team',
+  /**
+   * Answer a team check in: what you did, what got in your way, and for each
+   * teammate whether they did what they agreed; and read your own results,
+   * as counts, never who gave which.
+   */
+  'checkin:answer',
+  /** Turn check ins on or off for the workspace, and set how often and on which day. */
+  'checkin:configure',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -213,6 +221,8 @@ const MEMBER: readonly Permission[] = [
   // `contribution.ts` for who may read whose).
   'contribution:read_own',
   'contribution:read_team',
+  // Check ins are among the team: a guest is outside it, neither rated nor rating.
+  'checkin:answer',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -247,6 +257,8 @@ const ADMIN: readonly Permission[] = [
   'post:delete_any',
   // A report is a participant showing words to the admins on purpose.
   'direct:reports',
+  // How often the team checks in is the team's rhythm, set as the days off are.
+  'checkin:configure',
 ];
 
 /**
@@ -277,15 +289,18 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
 
 /**
  * What an agent never does, whatever its role: deciding is a person's
- * call (an agent reads decisions and proposes them, and that is all), and
- * a contribution record is for the people in the team, never read by a
- * token on anyone's behalf.
+ * call (an agent reads decisions and proposes them, and that is all), a
+ * contribution record is for the people in the team, never read by a
+ * token on anyone's behalf, and a check in is one person's own word
+ * about themselves and their teammates.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
   'decision:supersede',
   'contribution:read_own',
   'contribution:read_team',
+  'checkin:answer',
+  'checkin:configure',
 ];
 
 export function can(role: Role, permission: Permission): boolean {

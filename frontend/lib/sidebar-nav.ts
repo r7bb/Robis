@@ -16,7 +16,7 @@ export type SidebarLink = {
   path: string;
   label: MessageKey;
   /** Shown only to those who may open it, or only where it is turned on. */
-  only?: 'contribution' | 'direct';
+  only?: 'contribution' | 'direct' | 'checkins';
 };
 
 export const SIDEBAR_GROUP_LINKS: Record<SidebarGroup, readonly SidebarLink[]> = {
@@ -40,8 +40,12 @@ export const SIDEBAR_GROUP_LINKS: Record<SidebarGroup, readonly SidebarLink[]> =
     { path: 'saved', label: 'nav.saved' },
     { path: 'dashboards', label: 'nav.dashboards' },
     { path: 'contribution', label: 'nav.contribution', only: 'contribution' },
+    { path: 'checkins', label: 'nav.checkins', only: 'checkins' },
   ],
 };
+
+/** What a person may open, and what is on where they are: decides the links with `only`. */
+export type Allowed = Record<NonNullable<SidebarLink['only']>, boolean>;
 
 export const SIDEBAR_GROUP_NAMES: Record<SidebarGroup, MessageKey> = {
   talk: 'sidebar.group.talk',
@@ -50,10 +54,7 @@ export const SIDEBAR_GROUP_NAMES: Record<SidebarGroup, MessageKey> = {
 };
 
 /** The links a person sees in a group, given what they may open and what is on. */
-export function linksFor(
-  group: SidebarGroup,
-  allowed: { contribution: boolean; direct: boolean },
-): readonly SidebarLink[] {
+export function linksFor(group: SidebarGroup, allowed: Allowed): readonly SidebarLink[] {
   return SIDEBAR_GROUP_LINKS[group].filter((link) => !link.only || allowed[link.only]);
 }
 
@@ -82,7 +83,7 @@ export function groupAt(pathname: string, workspaceId: string): SidebarGroup | n
 export function navRows(
   open: readonly SidebarGroup[],
   hidden: readonly SidebarGroup[],
-  allowed: { contribution: boolean; direct: boolean },
+  allowed: Allowed,
 ): number {
   return (Object.keys(SIDEBAR_GROUP_LINKS) as SidebarGroup[])
     .filter((group) => !hidden.includes(group))

@@ -2,6 +2,7 @@
 
 import { can, type Permission } from '@robis/shared';
 import { AssistPolicy } from '../../../../../features/assist/assist-policy.tsx';
+import { CheckinsPolicy } from '../../../../../features/checkins/checkins-policy.tsx';
 import { DirectPolicy } from '../../../../../features/direct/direct-policy.tsx';
 import { DirectReports } from '../../../../../features/direct/direct-safety.tsx';
 import { SharedDocumentLinks } from '../../../../../features/documents/shared-links-admin.tsx';
@@ -32,6 +33,9 @@ export default function WorkspaceSettingsPage() {
     ) : null,
     may('workspace:update') ? (
       <SharedDocumentLinks key="document-links" workspaceId={workspaceId} />
+    ) : null,
+    role && may('checkin:configure') ? (
+      <CheckinsPolicy key="checkins" workspaceId={workspaceId} role={role} />
     ) : null,
     may('story:configure') ? <StoriesPolicy key="stories" workspaceId={workspaceId} /> : null,
     may('direct:configure') ? <DirectPolicy key="direct" workspaceId={workspaceId} /> : null,

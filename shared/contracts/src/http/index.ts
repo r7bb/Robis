@@ -21,6 +21,7 @@ import { catchUpContracts } from './catch-up.ts';
 import { channelContracts } from './channels.ts';
 import { chatBridgeContracts } from './chat-bridge.ts';
 import { chatReadContracts } from './chat-reads.ts';
+import { checkinContracts } from './checkins.ts';
 import { type Contract, statusesOf } from './contract.ts';
 import { contributionContracts } from './contribution.ts';
 import { customerContracts } from './customers.ts';
@@ -415,6 +416,7 @@ export const contracts = {
   ...saphaChatContracts,
   ...insightContracts,
   ...contributionContracts,
+  ...checkinContracts,
   ...dashboardContracts,
   ...calendarContracts,
   ...automationContracts,

@@ -36,6 +36,8 @@ const workspace = z.object({
   daysOff: z.array(z.string()).default([]),
   /** Hours an open issue of each priority may take to resolve; none set, none shown. */
   resolveTargets: resolveTargetsSchema.default({}),
+  /** Team check ins: a round every this many weeks; null while off, as they start. */
+  checkinEveryWeeks: z.number().int().nullable().default(null),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,

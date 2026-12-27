@@ -67,6 +67,7 @@ import { channelRoutes } from './routes/channels.ts';
 import { chatBridgeRoutes } from './routes/chat-bridge.ts';
 import { chatInboundRoutes } from './routes/chat-inbound.ts';
 import { chatReadRoutes } from './routes/chat-reads.ts';
+import { checkinRoutes } from './routes/checkins.ts';
 import { commentPinRoutes } from './routes/comment-pins.ts';
 import { commentReactionRoutes } from './routes/comment-reactions.ts';
 import { commentRoutes } from './routes/comments.ts';
@@ -556,6 +557,7 @@ export function buildApp({
   app.register(triageInsightRoutes, { db });
   app.register(insightBreakdownRoutes, { db });
   app.register(contributionRoutes, { db });
+  app.register(checkinRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(updateDraftRoutes, { db });
   app.register(proposalRoutes, { db });

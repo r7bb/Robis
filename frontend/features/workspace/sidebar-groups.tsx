@@ -153,10 +153,16 @@ export function SidebarGroups({
 }) {
   const { state, change } = useSidebarGroups();
   const direct = useDirectWaiting(workspaceId);
-  // Contribution records are the team's: a guest has none to open.
+  const workspace = useQuery({ ...workspaceQuery(workspaceId) });
+  // Contribution records are the team's: a guest has none to open. Check
+  // ins are too, and show only where an admin turned them on.
   const allowed = {
     contribution: role !== undefined && can(role, 'contribution:read_own'),
     direct: direct.on,
+    checkins:
+      role !== undefined &&
+      can(role, 'checkin:answer') &&
+      workspace.data?.workspace.checkinEveryWeeks != null,
   };
   const shown = SIDEBAR_GROUPS.filter((group) => !state.hidden.includes(group));
   if (shown.length === 0) return null;

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ANSWER_REMINDER_PLACES } from '../answer-reminders.ts';
 import { CHAT_PROVIDERS } from '../chat-bridge.ts';
+import { CHECKIN_ANSWERS } from '../checkins.ts';
 import { dashboardWidgetSchema } from '../dashboards.ts';
 import { ROLES } from '../rbac.ts';
 import { uuid } from '../schemas.ts';
@@ -220,6 +221,54 @@ const accountCopy = z.object({
       linkedAt: timestamp,
     }),
   ),
+  /**
+   * Your answers to team check ins: what you did, what got in your way,
+   * and the ratings you gave, with the teammate each was about.
+   */
+  checkinAnswers: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        opensOn: z.string(),
+        did: z.string(),
+        blockedBy: z.string(),
+        submittedAt: timestamp,
+        updatedAt: timestamp,
+        ratingsGiven: z.array(
+          z.object({
+            teammate: z.string(),
+            answer: z.enum(CHECKIN_ANSWERS),
+            note: z.string().nullable(),
+          }),
+        ),
+      }),
+    )
+    .default([]),
+  /**
+   * What teammates said about you in each round that is over, as the app
+   * shows it: counts and notes from three ratings, never who gave which.
+   */
+  checkinResults: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        opensOn: z.string(),
+        result: z.discriminatedUnion('state', [
+          z.object({ state: z.literal('none') }),
+          z.object({ state: z.literal('few') }),
+          z.object({
+            state: z.literal('shown'),
+            counts: z.object({
+              yes: z.number().int(),
+              partly: z.number().int(),
+              no: z.number().int(),
+            }),
+            notes: z.array(z.object({ answer: z.enum(CHECKIN_ANSWERS), note: z.string() })),
+          }),
+        ]),
+      }),
+    )
+    .default([]),
   trail: z.array(
     z.object({
       seq: z.number(),

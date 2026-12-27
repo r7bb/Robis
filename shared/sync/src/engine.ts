@@ -7,7 +7,12 @@ import {
   type IssueStatus,
   mergeFieldChanges,
 } from '@robis/shared';
-import { carriesBlob, MutationQueue, type QueuedMutation } from './queue.ts';
+import {
+  type CheckinAnswerInput,
+  carriesBlob,
+  MutationQueue,
+  type QueuedMutation,
+} from './queue.ts';
 import {
   STORE_BLOBS,
   STORE_ISSUES,
@@ -104,6 +109,7 @@ function issueEditedBy(mutation: QueuedMutation): string[] {
     case 'attachment.upload':
     case 'story.upload':
     case 'comment.create':
+    case 'checkin.answer':
       return [];
   }
 }
@@ -173,6 +179,15 @@ export interface SyncTransport {
     workspaceId: string,
     issueId: string,
     body: string,
+    idempotencyKey: string,
+    queuedForMs?: number,
+  ): Promise<unknown>;
+
+  /** An answer to a team check in round, with a replay-safe key like every queued write. */
+  answerCheckin(
+    workspaceId: string,
+    roundId: string,
+    answer: CheckinAnswerInput,
     idempotencyKey: string,
     queuedForMs?: number,
   ): Promise<unknown>;
@@ -381,6 +396,41 @@ export class SyncEngine {
       attempts: 0,
     });
     return id;
+  }
+
+  /**
+   * Answer a check in round, now or whenever the network returns. An answer
+   * to the same round still waiting is replaced, so only the newest is sent.
+   */
+  async queueCheckinAnswer(
+    workspaceId: string,
+    roundId: string,
+    answer: CheckinAnswerInput,
+  ): Promise<string> {
+    for (const mutation of await this.queue.all()) {
+      if (mutation.kind === 'checkin.answer' && mutation.roundId === roundId) {
+        await this.queue.remove(mutation.id);
+      }
+    }
+    const id = this.newId();
+    await this.queue.enqueue({
+      kind: 'checkin.answer',
+      id,
+      workspaceId,
+      roundId,
+      answer,
+      queuedAt: this.stamp(),
+      attempts: 0,
+    });
+    return id;
+  }
+
+  /** The answer to a round still waiting to send, if one is. */
+  async pendingCheckinAnswer(roundId: string): Promise<CheckinAnswerInput | null> {
+    const waiting = (await this.queue.all()).find(
+      (mutation) => mutation.kind === 'checkin.answer' && mutation.roundId === roundId,
+    );
+    return waiting?.kind === 'checkin.answer' ? waiting.answer : null;
   }
 
   /** Comments on one issue still waiting to send, oldest first. */
@@ -742,6 +792,17 @@ export class SyncEngine {
         waited,
       );
       await this.storage.delete(STORE_BLOBS, mutation.id);
+      return;
+    }
+
+    if (mutation.kind === 'checkin.answer') {
+      await this.transport.answerCheckin(
+        mutation.workspaceId,
+        mutation.roundId,
+        mutation.answer,
+        mutation.id,
+        waited,
+      );
       return;
     }
 

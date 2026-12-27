@@ -798,6 +798,17 @@ export const workspaces = pgTable(
      * at this domain.
      */
     emailInDomain: text('email_in_domain'),
+    /**
+     * Team check ins (`checkins.ts`): a round opens every this many weeks,
+     * null while they are off, which they are until an admin turns them on.
+     * Each opens on `checkinWeekday` (0 Sunday to 6 Saturday) at nine on the
+     * clock of `checkinTimeZone`, the first on or after `checkinSince`, the
+     * day they were turned on or last changed.
+     */
+    checkinEveryWeeks: smallint('checkin_every_weeks'),
+    checkinWeekday: smallint('checkin_weekday').notNull().default(1),
+    checkinTimeZone: text('checkin_time_zone').notNull().default('UTC'),
+    checkinSince: date('checkin_since', { mode: 'string' }),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -811,6 +822,11 @@ export const workspaces = pgTable(
       'workspaces_email_in_domain_length',
       sql`${t.emailInDomain} is null or char_length(${t.emailInDomain}) between 3 and 253`,
     ),
+    check(
+      'workspaces_checkin_every_weeks',
+      sql`${t.checkinEveryWeeks} is null or ${t.checkinEveryWeeks} between 1 and 12`,
+    ),
+    check('workspaces_checkin_weekday', sql`${t.checkinWeekday} between 0 and 6`),
     uniqueIndex('workspaces_changelog_token_key').on(t.changelogToken),
     uniqueIndex('workspaces_slug_key').on(t.slug),
   ],
@@ -2381,6 +2397,102 @@ export const decisionFollows = pgTable(
   ],
 );
 
+/**
+ * A team check in round (Milestone D): opened by the worker on the
+ * workspace's schedule, at nine on its clock, and taking answers until the
+ * end of its fifth day. `closedAt` is set once it is over, or early when
+ * check ins are turned off while it is open. One per workspace and day.
+ */
+export const checkinRounds = pgTable(
+  'checkin_rounds',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** The day it opened, on the workspace's clock. */
+    opensOn: date('opens_on', { mode: 'string' }).notNull(),
+    opensAt: timestamp('opens_at', { withTimezone: true }).notNull(),
+    closesAt: timestamp('closes_at', { withTimezone: true }).notNull(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('checkin_rounds_workspace_day_key').on(t.workspaceId, t.opensOn),
+    index('checkin_rounds_workspace_opens_idx').on(t.workspaceId, t.opensAt),
+    index('checkin_rounds_open_idx').on(t.closesAt).where(sql`${t.closedAt} is null`),
+    check('checkin_rounds_closes_after_opens', sql`${t.closesAt} > ${t.opensAt}`),
+  ],
+);
+
+/**
+ * One member's answer to a round: what they did and what got in their way,
+ * in their own words. Theirs to change while the round is open; kept until
+ * the workspace is deleted, an owner clears them, or they delete their
+ * account.
+ */
+export const checkinResponses = pgTable(
+  'checkin_responses',
+  {
+    roundId: uuid('round_id')
+      .notNull()
+      .references(() => checkinRounds.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    did: text('did').notNull().default(''),
+    blockedBy: text('blocked_by').notNull().default(''),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.roundId, t.userId] }),
+    index('checkin_responses_user_idx').on(t.userId),
+    index('checkin_responses_workspace_idx').on(t.workspaceId),
+    check('checkin_responses_did_length', sql`char_length(${t.did}) <= 4000`),
+    check('checkin_responses_blocked_length', sql`char_length(${t.blockedBy}) <= 2000`),
+  ],
+);
+
+/**
+ * Whether a teammate did what they agreed, in one member's answer: yes,
+ * partly or no, with an optional note. Read by the ratee only through the
+ * aggregate route (counts and notes, from three ratings), never row by
+ * row, so who gave which is never shown.
+ */
+export const checkinRatings = pgTable(
+  'checkin_ratings',
+  {
+    roundId: uuid('round_id')
+      .notNull()
+      .references(() => checkinRounds.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    raterId: uuid('rater_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    rateeId: uuid('ratee_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    answer: text('answer').notNull(),
+    note: text('note'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.roundId, t.raterId, t.rateeId] }),
+    index('checkin_ratings_ratee_idx').on(t.rateeId, t.roundId),
+    index('checkin_ratings_rater_idx').on(t.raterId),
+    index('checkin_ratings_workspace_idx').on(t.workspaceId),
+    check('checkin_ratings_answer', sql`${t.answer} in ('yes', 'partly', 'no')`),
+    check('checkin_ratings_not_self', sql`${t.raterId} <> ${t.rateeId}`),
+    check('checkin_ratings_note_length', sql`${t.note} is null or char_length(${t.note}) <= 500`),
+  ],
+);
+
 export const comments = pgTable(
   'comments',
   {
@@ -3769,7 +3881,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],

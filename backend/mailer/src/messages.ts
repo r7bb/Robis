@@ -638,6 +638,7 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
     say(p, p.c.change === 'reversed' ? 'line.decisionReversed' : 'line.decisionSuperseded', {
       title: titled(p, 'line.aDecision'),
     }),
+  checkin_open: (p) => say(p, 'line.checkinOpen'),
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

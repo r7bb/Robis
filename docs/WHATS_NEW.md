@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Team check ins every few weeks, with results as counts and never who**
+  (2026-12-27). An admin can turn on team check ins: every few weeks each
+  member says what they did, what got in their way and whether each teammate
+  did what they agreed. Once the round closes you see how your teammates
+  answered about you as counts with their notes, never who said what.
 - **The landing says what Robis is on its first screen, and Try it first
   leads** (2026-12-27). The landing’s first screen now shows the headline,
   the line under it and both buttons without scrolling, on a laptop and on a

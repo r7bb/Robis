@@ -176,6 +176,21 @@ export default function PrivacyPage() {
         whether people outside the team ever should, is for review.
       </p>
       <p>
+        An admin can turn on team check ins, which are off by default. Every few weeks each member
+        is asked what they did, what got in their way, and whether each teammate did what they
+        agreed (yes, partly or no, with an optional note). Guests and agents never answer and are
+        never rated. Your answers are yours to change while the round is open. The ratings about you
+        are shown only to you, only once the round has closed, and only as counts with the notes,
+        never who gave which; with fewer than three ratings you are told only that your teammates
+        answered. No other route in Robis reads them, admins and owners included, and they are not
+        in the workspace’s export. The activity log records that someone answered, never what they
+        said or about whom. Answers and ratings are kept until the workspace is deleted, an owner
+        clears them, or you delete your account, when your answers and every rating you gave or were
+        given go. Your answers, the ratings you gave and your own results are in the copy of your
+        account you can download. How long they are kept, and who should ever see more, is a draft
+        for review.
+      </p>
+      <p>
         Photos you share (on issues, in chat, as stories, on your profile and on the feed) are
         stored without their location or camera details and shown only to members of that workspace.
         Stories go after 24 hours. When you delete your account, your stories, profile covers, photo

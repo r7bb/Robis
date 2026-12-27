@@ -171,6 +171,7 @@ const en = {
   'line.decisionSuperseded': '{actor} superseded {title}, a decision you follow',
   'line.decisionReversed': '{actor} reversed {title}, a decision you follow',
   'line.aDecision': 'a decision',
+  'line.checkinOpen': 'A team check in is open: say what you did and how the team went',
   'line.mention': '{actor} mentioned you on {place}{said}',
 
   'footer.mentions': 'You get this because mentions by email is on.',
@@ -377,6 +378,8 @@ const es: Record<WordKey, string> = {
   'line.decisionSuperseded': '{actor} sustituyó {title}, una decisión que sigues',
   'line.decisionReversed': '{actor} revirtió {title}, una decisión que sigues',
   'line.aDecision': 'una decisión',
+  'line.checkinOpen':
+    'Hay una puesta en común del equipo abierta: cuenta qué hiciste y cómo le fue al equipo',
   'line.mention': '{actor} te mencionó en {place}{said}',
 
   'footer.mentions': 'Recibes esto porque tienes activadas las menciones por correo.',

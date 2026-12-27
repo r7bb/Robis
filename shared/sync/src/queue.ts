@@ -107,7 +107,29 @@ export type QueuedMutation =
       queuedAt: number;
       attempts: number;
       lastError?: string;
+    }
+  | {
+      /**
+       * An answer to a team check in round, written with no network. The id
+       * is the Idempotency-Key, so a replay after a lost response lands
+       * once; a newer answer to the same round takes its place in the queue.
+       */
+      kind: 'checkin.answer';
+      id: string;
+      workspaceId: string;
+      roundId: string;
+      answer: CheckinAnswerInput;
+      queuedAt: number;
+      attempts: number;
+      lastError?: string;
     };
+
+/** An answer to a check in round, as the route takes it. */
+export type CheckinAnswerInput = {
+  did: string;
+  blockedBy: string;
+  ratings: { rateeId: string; answer: 'yes' | 'partly' | 'no'; note: string | null }[];
+};
 
 /** The kinds whose bytes wait in the `blobs` store under the mutation's id. */
 export function carriesBlob(mutation: QueuedMutation): boolean {

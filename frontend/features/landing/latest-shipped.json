@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-27",
+    "area": "Product",
+    "title": "Team check ins every few weeks, with results as counts and never who",
+    "brief": "An admin can turn on team check ins: every few weeks each member says what they did, what got in their way and whether each teammate did what they agreed. Once the round closes you see how your teammates answered about you as counts with their notes, never who said what.",
+    "slug": "team-check-ins-every-few-weeks-with-results-as-counts-and-never-who"
+  },
+  {
+    "date": "2026-12-27",
     "area": "Site",
     "title": "The landing says what Robis is on its first screen, and Try it first leads",
     "brief": "The landing’s first screen now shows the headline, the line under it and both buttons without scrolling, on a laptop and on a phone, over a small board of example issue cards you can drag. Try it first is the main button everywhere on the site, since signing up needs an invite code for now.",
@@ -12,12 +19,5 @@
     "title": "Chat tabs show the open room, inbox rows say each thing once, and the Feed stays social",
     "brief": "In the chat, the room you have open is now the one that stands out; rooms with new messages are bold with their count. Inbox entries no longer repeat themselves, and the Feed no longer shows Your day, which lives on Home.",
     "slug": "chat-tabs-show-the-open-room-inbox-rows-say-each-thing-once-and-the-feed-stays-social"
-  },
-  {
-    "date": "2026-12-27",
-    "area": "Product",
-    "title": "A calmer frame: boards first in the sidebar, the chat out of the way, a quieter Home",
-    "brief": "The sidebar now starts with your favourites, boards and docs, and folds everything else into Talk, Plan and Know, which you can open, fold or hide. The chat panel opens by itself only beside a board or an issue, narrower on a laptop, and Home’s cards and top bar are calmer.",
-    "slug": "a-calmer-frame-boards-first-in-the-sidebar-the-chat-out-of-the-way-a-quieter-home"
   }
 ]

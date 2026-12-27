@@ -618,6 +618,10 @@ const PHRASES: Record<string, Phrase> = {
       ? say(l, 'audit.resolveTargets.set')
       : say(l, 'audit.resolveTargets.cleared'),
   'workspace.stories_enabled': turned('audit.stories.on', 'audit.stories.off'),
+  'workspace.checkins_set': turned('audit.checkins.on', 'audit.checkins.off'),
+  'workspace.checkins_cleared': fixed('audit.checkins.cleared'),
+  // That someone answered, never what they said or about whom.
+  'checkin.answered': fixed('audit.checkin.answered'),
   'workspace.direct_messages_enabled': turned('audit.direct.on', 'audit.direct.off'),
   'workspace.direct_retention': (p, l) =>
     typeof p.days === 'number'

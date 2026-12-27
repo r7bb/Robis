@@ -127,6 +127,10 @@ export function linkOf(
   row: Pick<Row, 'workspaceId' | 'kind'>,
   payload: Record<string, unknown>,
 ): string {
+  // A check in round, open now: the page where it is answered.
+  if (row.kind === 'checkin_open' && row.workspaceId) {
+    return `${webOrigin}/workspaces/${row.workspaceId}/checkins`;
+  }
   if (row.workspaceId) {
     const place =
       placeLinkOf(`${webOrigin}/workspaces/${row.workspaceId}`, payload) ??

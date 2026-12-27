@@ -78,6 +78,7 @@ export const NOTIFICATION_KINDS = [
   'approval_asked',
   'decision_revisit',
   'decision_replaced',
+  'checkin_open',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

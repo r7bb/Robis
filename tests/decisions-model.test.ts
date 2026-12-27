@@ -168,6 +168,8 @@ describe('the decision permissions', () => {
       'decision:supersede',
       'contribution:read_own',
       'contribution:read_team',
+      'checkin:answer',
+      'checkin:configure',
     ]);
     // A contribution record is for people, never read through a token.
     expect(agentCan('MEMBER', 'contribution:read_own')).toBe(false);

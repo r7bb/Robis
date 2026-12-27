@@ -54,6 +54,7 @@ const KINDS = [
   'approval_asked',
   'decision_revisit',
   'decision_replaced',
+  'checkin_open',
 ];
 
 async function settingsOf(actor: Actor) {
