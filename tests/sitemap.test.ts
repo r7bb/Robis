@@ -3,6 +3,7 @@ import robots from '@robis/web/app/robots.ts';
 import sitemap from '@robis/web/app/sitemap.ts';
 import { NEWER_PARTS } from '@robis/web/features/how-it-works/newer-copy.ts';
 import { CHANGELOG } from '@robis/web/features/landing/changelog.ts';
+import config from '@robis/web/next.config.ts';
 
 /**
  * The sitemap search engines read: the public pages, whole addresses on the
@@ -66,8 +67,29 @@ describe('robots.txt', () => {
     const made = robots();
     expect(made.rules).toEqual({
       userAgent: '*',
-      disallow: ['/api/', '/workspaces/', '/account', '/go/'],
+      disallow: ['/api/', '/workspaces/', '/account', '/go/', '/guide/'],
     });
     expect(made.sitemap).toBe('https://robis.example/sitemap.xml');
+  });
+});
+
+describe('addresses a browser or a search engine asks for unprompted', () => {
+  test('the old-style icons are served from the real ones', async () => {
+    const rewrites = await config.rewrites?.();
+    const list = Array.isArray(rewrites) ? rewrites : (rewrites?.beforeFiles ?? []);
+    const to = (source: string) => list.find((rule) => rule.source === source)?.destination;
+    expect(to('/favicon.ico')).toBe('/icons/icon-192.png');
+    expect(to('/apple-touch-icon.png')).toBe('/icons/apple-touch-icon.png');
+    expect(to('/apple-touch-icon-precomposed.png')).toBe('/icons/apple-touch-icon.png');
+  });
+
+  test('the pages people guess at lead to the page that has it', async () => {
+    const redirects = (await config.redirects?.()) ?? [];
+    const to = (source: string) => redirects.find((rule) => rule.source === source);
+    expect(to('/changelog')).toMatchObject({ destination: '/whats-new', permanent: true });
+    expect(to('/release-notes')).toMatchObject({ destination: '/whats-new', permanent: true });
+    expect(to('/features')).toMatchObject({ destination: '/how-it-works', permanent: true });
+    expect(to('/docs')).toMatchObject({ destination: '/how-it-works', permanent: true });
+    expect(to('/about')).toMatchObject({ destination: '/how-it-works', permanent: true });
   });
 });

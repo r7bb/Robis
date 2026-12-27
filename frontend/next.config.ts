@@ -27,6 +27,26 @@ if (local.length > 0) {
 /** The API in development, which the edge proxy stands in for elsewhere. */
 const DEV_API = process.env.DEV_API_ORIGIN ?? 'http://localhost:4000';
 
+/*
+ * Addresses a browser or a search engine asks for without being told:
+ * the old-style icon names, which a page's own icon links supersede but
+ * which still get asked for (and a 404 on them shows in Search Console).
+ */
+const OLD_STYLE_ICONS = [
+  { source: '/favicon.ico', destination: '/icons/icon-192.png' },
+  { source: '/apple-touch-icon.png', destination: '/icons/apple-touch-icon.png' },
+  { source: '/apple-touch-icon-precomposed.png', destination: '/icons/apple-touch-icon.png' },
+];
+
+/** Pages people guess at, sent to the page that has what they were after. */
+const GUESSED_PAGES: readonly (readonly [string, string])[] = [
+  ['/changelog', '/whats-new'],
+  ['/release-notes', '/whats-new'],
+  ['/features', '/how-it-works'],
+  ['/docs', '/how-it-works'],
+  ['/about', '/how-it-works'],
+];
+
 /** Pages whose URL carries a single-use token. */
 const TOKEN_PAGES = [
   '/reset-password',
@@ -129,7 +149,14 @@ const config: NextConfig = {
    * address), since a rewrite does not carry a WebSocket.
    */
   async rewrites() {
-    return production ? [] : [{ source: '/api/:path*', destination: `${DEV_API}/:path*` }];
+    return [
+      ...OLD_STYLE_ICONS,
+      ...(production ? [] : [{ source: '/api/:path*', destination: `${DEV_API}/:path*` }]),
+    ];
+  },
+
+  async redirects() {
+    return GUESSED_PAGES.map(([source, destination]) => ({ source, destination, permanent: true }));
   },
 
   async headers() {
