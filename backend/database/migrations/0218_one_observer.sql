@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "workspace_members_one_observer" ON "workspace_members" USING btree ("workspace_id") WHERE observer_since is not null;

@@ -1527,6 +1527,13 @@
       "when": 1798369398876,
       "tag": "0217_charter_document_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1798369733493,
+      "tag": "0218_one_observer",
+      "breakpoints": true
     }
   ]
 }
