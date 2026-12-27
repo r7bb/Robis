@@ -36,6 +36,7 @@ import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
 import { assistHandler } from './assist-job.ts';
 import { auditStreamConfig, httpSink, streamAuditEvents } from './audit-stream.ts';
+import { CHARTER_CHANGES_INTERVAL_MS, CHARTER_CHANGES_JOB } from './charter-changes.ts';
 import { chatPostHandlers } from './chat-post.ts';
 import { CHECKIN_ROUNDS_JOB } from './checkin-rounds.ts';
 import { CYCLE_ENDING_JOB } from './cycle-ending.ts';
@@ -170,6 +171,8 @@ async function scheduleMaintenance() {
     { kind: DECISION_REVISIT_JOB, delayMs: HOUR_MS },
     // And each team with check ins on, as a round opens; rounds past their end close.
     { kind: CHECKIN_ROUNDS_JOB, delayMs: HOUR_MS },
+    // And a team whose charter's words changed, once they settle (D4).
+    { kind: CHARTER_CHANGES_JOB, delayMs: CHARTER_CHANGES_INTERVAL_MS },
     // And an open issue's, to its assignee, once it passes its resolve target.
     { kind: ISSUE_TARGET_JOB, delayMs: HOUR_MS },
     // And everyone in a meeting, about ten minutes before it starts: each minute.
@@ -313,6 +316,7 @@ reschedule(RELEASE_DUE_JOB, HOUR_MS);
 reschedule(ISSUE_DUE_JOB, HOUR_MS);
 reschedule(DECISION_REVISIT_JOB, HOUR_MS);
 reschedule(CHECKIN_ROUNDS_JOB, HOUR_MS);
+reschedule(CHARTER_CHANGES_JOB, CHARTER_CHANGES_INTERVAL_MS);
 reschedule(ISSUE_TARGET_JOB, HOUR_MS);
 reschedule(MEETING_SOON_JOB, MEETING_SOON_INTERVAL_MS);
 reschedule(TOKEN_EXPIRY_JOB, HOUR_MS);

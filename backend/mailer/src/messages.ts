@@ -634,6 +634,10 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
   update_draft: (p) =>
     say(p, 'line.updateDraft', { title: titled(p, 'line.aBoard'), said: said(p.c.body) }),
   decision_revisit: (p) => say(p, 'line.decisionRevisit', { title: titled(p, 'line.aDecision') }),
+  charter: (p) =>
+    say(p, p.c.change === 'changed' ? 'line.charterChanged' : 'line.charterChosen', {
+      title: titled(p, 'line.theCharter'),
+    }),
   decision_replaced: (p) =>
     say(p, p.c.change === 'reversed' ? 'line.decisionReversed' : 'line.decisionSuperseded', {
       title: titled(p, 'line.aDecision'),

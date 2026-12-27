@@ -152,6 +152,11 @@ export const PERMISSIONS = [
   'checkin:answer',
   /** Turn check ins on or off for the workspace, and set how often and on which day. */
   'checkin:configure',
+  /**
+   * Agree to the workspace's team charter, as a person in the team. Who
+   * chooses the charter is an admin's call (`workspace:update`).
+   */
+  'charter:agree',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -223,6 +228,8 @@ const MEMBER: readonly Permission[] = [
   'contribution:read_team',
   // Check ins are among the team: a guest is outside it, neither rated nor rating.
   'checkin:answer',
+  // A charter is the team's agreement; a guest is outside the team.
+  'charter:agree',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -291,8 +298,9 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * What an agent never does, whatever its role: deciding is a person's
  * call (an agent reads decisions and proposes them, and that is all), a
  * contribution record is for the people in the team, never read by a
- * token on anyone's behalf, and a check in is one person's own word
- * about themselves and their teammates.
+ * token on anyone's behalf, a check in is one person's own word
+ * about themselves and their teammates, and agreeing to the team's
+ * charter is a person's word.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
@@ -301,6 +309,7 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'contribution:read_team',
   'checkin:answer',
   'checkin:configure',
+  'charter:agree',
 ];
 
 export function can(role: Role, permission: Permission): boolean {

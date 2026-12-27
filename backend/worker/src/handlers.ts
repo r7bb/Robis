@@ -33,6 +33,7 @@ import {
   sendScheduledMessage,
 } from '@robis/database';
 import { CHECKIN_ROUNDS_JOB, runCheckinRounds } from './checkin-rounds.ts';
+import { CHARTER_CHANGES_JOB, runCharterChangesScan } from './charter-changes.ts';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
 import { DECISION_REVISIT_JOB, runDecisionRevisitScan } from './decision-revisit.ts';
 import { ISSUE_DUE_JOB, runIssueDueScan } from './issue-due.ts';
@@ -148,6 +149,11 @@ export const runIssueTarget = async (_payload: unknown, { db }: { db: Database }
   await runIssueTargetScan(db);
 };
 
+/** Ask a team again once its charter's words change and settle (D4). Runs every two minutes. */
+export const runCharterChanges = async (_payload: unknown, { db }: { db: Database }) => {
+  await runCharterChangesScan(db);
+};
+
 /** Tell everyone in a meeting, about ten minutes before it starts. Runs each minute. */
 export const runMeetingSoon = async (_payload: unknown, { db }: { db: Database }) => {
   await runMeetingSoonScan(db);
@@ -186,6 +192,7 @@ export const handlers: Handlers = {
   [ISSUE_DUE_JOB]: runIssueDue,
   [DECISION_REVISIT_JOB]: runDecisionRevisit,
   [CHECKIN_ROUNDS_JOB]: runCheckinRoundsJob,
+  [CHARTER_CHANGES_JOB]: runCharterChanges,
   [ISSUE_TARGET_JOB]: runIssueTarget,
   [MEETING_SOON_JOB]: runMeetingSoon,
   [TOKEN_EXPIRY_JOB]: runTokenExpiry,

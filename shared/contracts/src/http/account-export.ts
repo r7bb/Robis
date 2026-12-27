@@ -116,6 +116,20 @@ const accountCopy = z.object({
     z.object({ workspace: z.string(), key: z.string(), decision: z.string() }),
   ),
   /**
+   * Your agreements to a team charter: which document, the version of its
+   * words you agreed to (a fingerprint of them), and when.
+   */
+  charterAgreements: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        document: z.string(),
+        version: z.string(),
+        agreedAt: timestamp,
+      }),
+    )
+    .default([]),
+  /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to
    * their workspace and leave in its export.

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-622 routes.
+620 routes.
 
 ## activity
 
@@ -1054,52 +1054,6 @@ Answer this week's check-in: a post the team sees, and your profile's Working on
 - Answers: 201
 - Name: `posts.checkIn`
 
-## checkins
-
-### `GET /workspaces/{workspaceId}/checkins`
-
-The check in round open now, if any, with your own answer to it, and the first day of the stretch it covers (to fill in what you did from your contribution record). Members only.
-
-- Answers: 200
-- Name: `checkins.get`
-
-### `PUT /workspaces/{workspaceId}/checkins/{roundId}/answer`
-
-Answer the open round, or change your answer while it is open: what you did, what got in your way, and for each teammate yes, partly or no with an optional note. Members only; send an Idempotency-Key so a retry lands once.
-
-- Body: `did` (required), `blockedBy` (required), `ratings` (required)
-- Answers: 200
-- Name: `checkins.answer`
-
-### `DELETE /workspaces/{workspaceId}/checkins/answers`
-
-Delete every check in answer and rating in the workspace; the rounds stay, so one open now still takes answers. The workspace's owners only; it cannot be undone.
-
-- Answers: 200
-- Name: `checkins.clear`
-
-### `GET /workspaces/{workspaceId}/checkins/results`
-
-Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; and how the counts moved since the round before. Ratings are readable only here, and only one's own.
-
-- Answers: 200
-- Name: `checkins.results`
-
-### `GET /workspaces/{workspaceId}/checkins/settings`
-
-The workspace's check in schedule: how many weeks apart, which weekday, on which clock, and when the next round opens. Admins only.
-
-- Answers: 200
-- Name: `checkins.settings`
-
-### `PUT /workspaces/{workspaceId}/checkins/settings`
-
-Turn check ins on (every N weeks, on a weekday, on a named time zone) or off (everyWeeks null), admins only. Off closes a round that is open; answers already given are kept.
-
-- Body: `everyWeeks` (required), `weekday` (required), `timeZone` (required)
-- Answers: 200
-- Name: `checkins.setSettings`
-
 ## comments
 
 ### `DELETE /workspaces/{workspaceId}/comments/{commentId}`
@@ -1747,6 +1701,35 @@ Rename a document.
 - Body: `title`
 - Answers: 200
 - Name: `documents.update`
+
+### `DELETE /workspaces/{workspaceId}/documents/{documentId}/charter`
+
+Stop using this document as the team charter; it stays as a document.
+
+- Answers: 200
+- Name: `charter.clear`
+
+### `GET /workspaces/{workspaceId}/documents/{documentId}/charter`
+
+Whether this document is the team charter, and if so who has agreed to its words as they read now and who has not yet.
+
+- Answers: 200
+- Name: `charter.get`
+
+### `PUT /workspaces/{workspaceId}/documents/{documentId}/charter`
+
+Make this text document the team charter, in place of any other; everyone in the team is asked to agree to it.
+
+- Answers: 200
+- Name: `charter.choose`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/charter/agree`
+
+Agree to the charter’s words as you read them (`version`); refused with 409 when they have changed since.
+
+- Body: `version` (required)
+- Answers: 200
+- Name: `charter.agree`
 
 ### `GET /workspaces/{workspaceId}/documents/{documentId}/comments`
 

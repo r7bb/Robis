@@ -6756,6 +6756,61 @@ export const en = {
   'contribution.check.failed': 'The check could not run. Try again in a moment.',
   'contribution.fileNote':
     'The file holds the record, a fingerprint of it and the part of the audit trail it was built from. A check says whether the record still matches its fingerprint and whether any event in that part of the trail changed since. That covers issues finished, filed and reviewed, decisions and meeting notes. Documents, time, meetings, answers, who was waiting on an issue, titles and who an issue is assigned to come from records that can change, so the check says nothing about them. Anyone who edits the file can also write a new fingerprint, so it catches a change made by mistake, not one made on purpose.',
+  // The team charter (D4).
+  'charter.label': 'Team charter',
+  'charter.tally': '{agreed} of {asked} agreed to it as it reads now',
+  'charter.nobodyAsked': 'Nobody in the team is asked to agree yet.',
+  'charter.agree': 'I agree',
+  'charter.agreeAgain': 'I agree to the new words',
+  'charter.agreeing': 'Saving…',
+  'charter.agreedOn': 'You agreed on {when}.',
+  'charter.changedSince':
+    'It has changed since you agreed. Read it again, and agree if you still do.',
+  'charter.askedToAgree': 'Read it through, then agree if you do.',
+  'charter.notAsked': 'The people in the team agree to it. Guests and agents only read it.',
+  'charter.who': 'Who has agreed',
+  'charter.agreedList': 'Agreed',
+  'charter.waitingList': 'Not yet',
+  'charter.changedMark': 'agreed to an earlier version',
+  'charter.noneYet': 'Nobody yet',
+  'charter.allAgreed': 'Everyone has agreed',
+  'charter.failed': 'That did not save. Try again.',
+  'charter.make': 'Make team charter',
+  'charter.makeTitle':
+    'Make this the team’s charter, in place of any other. Everyone in the team is asked to agree to it.',
+  'charter.stop': 'Stop using as charter',
+  'charter.stopTitle': 'The document stays, but it is no longer the team charter',
+  'charter.template.name': 'Team charter',
+  'charter.template.description':
+    'Roles, how often you meet, how you decide and what happens when a deadline is missed.',
+  'charter.template.intro':
+    'What we agree on as a team. Each of us reads it and presses I agree. If it changes, we read it again.',
+  'charter.template.roles': 'Roles',
+  'charter.template.rolesAsk': 'Who does what? Write each person’s name and what they look after.',
+  'charter.template.meetings': 'How often we meet',
+  'charter.template.meetingsAsk':
+    'When do we meet, for how long, and where? What do we do if someone cannot come?',
+  'charter.template.decisions': 'How we make decisions',
+  'charter.template.decisionsAsk':
+    'Who decides, and how? For example: we talk it through, then whoever owns the work decides.',
+  'charter.template.deadlines': 'When someone misses a deadline',
+  'charter.template.deadlinesAsk':
+    'What happens then? For example: they tell the team as soon as they know, and we agree a new date together.',
+  'docTemplates.starters': 'Ready to use',
+  'docTemplates.add': 'Add',
+  'docTemplates.addLabel': 'Add the {name} template to this workspace',
+  'notify.kind.charter': 'Team charter',
+  'notify.when.charter':
+    'Your team’s charter is chosen, or its words change, and you are asked to agree.',
+  'note.charterChosen': 'asks you to agree to the team charter',
+  'note.charterChanged': 'The team charter changed:',
+  'note.charterAgain': 'Read it again, and agree if you still do.',
+  'note.theCharter': 'the team charter',
+  'audit.charter.chosen': 'made {title} the team charter',
+  'audit.charter.cleared': 'stopped using {title} as the team charter',
+  'audit.charter.agreed': 'agreed to the team charter',
+  'audit.charter.agreedAgain': 'agreed again to the team charter, as it reads now',
+  'audit.charter.aDocument': 'a document',
 };
 
 export type MessageKey = keyof typeof en;

@@ -64,6 +64,7 @@ import { calendarImportRoutes } from './routes/calendar-import.ts';
 import { catchUpRoutes } from './routes/catch-up.ts';
 import { channelInsightRoutes } from './routes/channel-insights.ts';
 import { channelRoutes } from './routes/channels.ts';
+import { charterRoutes } from './routes/charter.ts';
 import { chatBridgeRoutes } from './routes/chat-bridge.ts';
 import { chatInboundRoutes } from './routes/chat-inbound.ts';
 import { chatReadRoutes } from './routes/chat-reads.ts';
@@ -571,6 +572,7 @@ export function buildApp({
   app.register(signalRoutes, { db, suggestions: suggest });
   app.register(initiativeRoutes, { db });
   app.register(decisionRoutes, { db });
+  app.register(charterRoutes, { db });
   app.register(boardDependencyRoutes, { db });
   app.register(hillChartRoutes, { db });
   app.register(approvalRoutes, { db });

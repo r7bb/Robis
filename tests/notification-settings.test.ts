@@ -55,6 +55,7 @@ const KINDS = [
   'decision_revisit',
   'decision_replaced',
   'checkin_open',
+  'charter',
 ];
 
 async function settingsOf(actor: Actor) {

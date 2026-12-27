@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A team charter everyone agrees to, and agrees to again when it
+  changes.** An admin can make a document the team charter. Everyone in the
+  team sees an I agree button on it, with who has agreed and who has not
+  yet. When its words change, earlier agreements stop counting and the team
+  is asked again.
 - **Team check ins every few weeks, with results as counts and never who.**
   An admin can turn on team check ins: every few weeks each member says what
   they did, what got in their way and whether each teammate did what they
@@ -175,11 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   small board of example issue cards you can drag. Try it first is the main
   button everywhere on the site, since signing up needs an invite code for
   now.
-- **Chat tabs show the open room, inbox rows say each thing once, and the
-  Feed stays social.** In the chat, the room you have open is now the one
-  that stands out; rooms with new messages are bold with their count. Inbox
-  entries no longer repeat themselves, and the Feed no longer shows Your
-  day, which lives on Home.
 
 <!-- latest:end -->
 

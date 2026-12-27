@@ -3643,6 +3643,69 @@ export const documentVersions = pgTable(
 );
 
 /**
+ * A workspace's team charter (D4): the one text document an admin chose
+ * for it, which each person in the team reads and agrees to. A version is
+ * a fingerprint of the charter's words (SHA-256 of them, `charterVersion`):
+ * `asked_version` is the words the team was last asked to agree to, kept
+ * so a change is told once. `checked_at` is the document's `updated_at` as
+ * the change scan last read it, so the scan reads each charter once per
+ * change, after it has been quiet a while (CHARTER_QUIET_MS). Goes with
+ * the document or the workspace.
+ */
+export const workspaceCharters = pgTable(
+  'workspace_charters',
+  {
+    workspaceId: uuid('workspace_id')
+      .primaryKey()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    /** The admin who chose it; emptied when their account goes. */
+    chosenBy: uuid('chosen_by').references(() => users.id, { onDelete: 'set null' }),
+    chosenAt: timestamp('chosen_at', { withTimezone: true }).notNull().defaultNow(),
+    askedVersion: text('asked_version').notNull(),
+    askedAt: timestamp('asked_at', { withTimezone: true }).notNull().defaultNow(),
+    checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('workspace_charters_document_key').on(t.documentId),
+    check('workspace_charters_version_shape', sql`${t.askedVersion} ~ '^[0-9a-f]{64}$'`),
+  ],
+);
+
+/**
+ * Someone agreeing to a team charter (D4): which words they agreed to, by
+ * fingerprint (`document_version`, as `workspace_charters.asked_version`),
+ * and when. One row per person and document, replaced when they agree
+ * again; it counts only while the charter's words still match. Each
+ * agreement is also a `charter.agreed` event in the audit trail. Theirs:
+ * in their account copy, gone when they leave the workspace or Robis.
+ */
+export const charterAgreements = pgTable(
+  'charter_agreements',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    documentVersion: text('document_version').notNull(),
+    agreedAt: timestamp('agreed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.documentId, t.userId] }),
+    // A person's agreements in a workspace: when they leave it, and their account copy.
+    index('charter_agreements_person_idx').on(t.workspaceId, t.userId),
+    check('charter_agreements_version_shape', sql`${t.documentVersion} ~ '^[0-9a-f]{64}$'`),
+  ],
+);
+
+/**
  * Background job queue.
  *
  * Postgres rather than Redis + BullMQ, for the same reason `NOTIFY` replaced
@@ -3881,7 +3944,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],

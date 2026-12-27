@@ -6841,4 +6841,61 @@ export const es: Record<MessageKey, string> = {
     'No se pudo hacer la comprobación. Inténtalo de nuevo en un momento.',
   'contribution.fileNote':
     'El archivo contiene el registro, una huella de él y la parte del registro de auditoría de la que salió. La comprobación dice si el registro sigue coincidiendo con su huella y si algún hecho de esa parte cambió desde entonces. Eso cubre las incidencias terminadas, creadas y revisadas, las decisiones y las notas de reuniones. Los documentos, el tiempo, las reuniones, las respuestas, quién esperaba una incidencia, los títulos y a quién está asignada una incidencia salen de datos que pueden cambiar, así que la comprobación no dice nada de ellos. Quien edite el archivo también puede escribir una huella nueva, así que detecta un cambio hecho por error, no uno hecho a propósito.',
+  // La carta del equipo (D4).
+  'charter.label': 'Carta del equipo',
+  'charter.tally': '{agreed} de {asked} están de acuerdo con el texto actual',
+  'charter.nobodyAsked': 'Todavía no se pide a nadie del equipo que dé su acuerdo.',
+  'charter.agree': 'Estoy de acuerdo',
+  'charter.agreeAgain': 'Estoy de acuerdo con el texto nuevo',
+  'charter.agreeing': 'Guardando…',
+  'charter.agreedOn': 'Diste tu acuerdo el {when}.',
+  'charter.changedSince':
+    'Ha cambiado desde que diste tu acuerdo. Vuelve a leerla y, si sigues de acuerdo, dilo.',
+  'charter.askedToAgree': 'Léela entera y, si estás de acuerdo, dilo.',
+  'charter.notAsked':
+    'Dan su acuerdo las personas del equipo. Los invitados y los agentes solo la leen.',
+  'charter.who': 'Quién está de acuerdo',
+  'charter.agreedList': 'De acuerdo',
+  'charter.waitingList': 'Todavía no',
+  'charter.changedMark': 'dio su acuerdo a una versión anterior',
+  'charter.noneYet': 'Nadie todavía',
+  'charter.allAgreed': 'Todo el equipo está de acuerdo',
+  'charter.failed': 'No se pudo guardar. Inténtalo de nuevo.',
+  'charter.make': 'Convertir en carta del equipo',
+  'charter.makeTitle':
+    'Convierte este documento en la carta del equipo, en lugar de cualquier otra. Se pedirá a todo el equipo que dé su acuerdo.',
+  'charter.stop': 'Dejar de usar como carta',
+  'charter.stopTitle': 'El documento se queda, pero deja de ser la carta del equipo',
+  'charter.template.name': 'Carta del equipo',
+  'charter.template.description':
+    'Funciones, cada cuánto os reunís, cómo decidís y qué pasa cuando se incumple un plazo.',
+  'charter.template.intro':
+    'Lo que acordamos como equipo. Cada persona la lee y pulsa Estoy de acuerdo. Si cambia, la volvemos a leer.',
+  'charter.template.roles': 'Funciones',
+  'charter.template.rolesAsk':
+    '¿Quién hace qué? Escribe el nombre de cada persona y de qué se encarga.',
+  'charter.template.meetings': 'Cada cuánto nos reunimos',
+  'charter.template.meetingsAsk':
+    '¿Cuándo nos reunimos, cuánto tiempo y dónde? ¿Qué hacemos si alguien no puede venir?',
+  'charter.template.decisions': 'Cómo tomamos decisiones',
+  'charter.template.decisionsAsk':
+    '¿Quién decide y cómo? Por ejemplo: lo hablamos y luego decide quien se encarga del trabajo.',
+  'charter.template.deadlines': 'Cuando alguien incumple un plazo',
+  'charter.template.deadlinesAsk':
+    '¿Qué pasa entonces? Por ejemplo: avisa al equipo en cuanto lo sabe y acordamos juntos una fecha nueva.',
+  'docTemplates.starters': 'Listas para usar',
+  'docTemplates.add': 'Añadir',
+  'docTemplates.addLabel': 'Añadir la plantilla {name} a este espacio de trabajo',
+  'notify.kind.charter': 'Carta del equipo',
+  'notify.when.charter':
+    'Se elige la carta de tu equipo, o cambia su texto, y se te pide que des tu acuerdo.',
+  'note.charterChosen': 'te pide que des tu acuerdo a la carta del equipo',
+  'note.charterChanged': 'La carta del equipo cambió:',
+  'note.charterAgain': 'Vuelve a leerla y, si sigues de acuerdo, dilo.',
+  'note.theCharter': 'la carta del equipo',
+  'audit.charter.chosen': 'convirtió {title} en la carta del equipo',
+  'audit.charter.cleared': 'dejó de usar {title} como carta del equipo',
+  'audit.charter.agreed': 'dio su acuerdo a la carta del equipo',
+  'audit.charter.agreedAgain': 'volvió a dar su acuerdo a la carta del equipo, tal como está ahora',
+  'audit.charter.aDocument': 'un documento',
 };

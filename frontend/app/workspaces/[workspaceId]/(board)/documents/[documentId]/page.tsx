@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { ErrorState } from '../../../../../../components/ui/primitives.tsx';
+import { CharterBar } from '../../../../../../features/charter/charter-bar.tsx';
 import { LinkedDecisions } from '../../../../../../features/decisions/decision-parts.tsx';
 import { useCommentsShown } from '../../../../../../features/documents/comments-shown.ts';
 import { DocumentComments } from '../../../../../../features/documents/document-comments.tsx';
@@ -229,6 +230,13 @@ function TextBody({
 
   return (
     <>
+      <CharterBar
+        workspaceId={workspaceId}
+        documentId={documentId}
+        text={doc.text}
+        connected={doc.connected}
+      />
+
       <div className="mt-2">
         <LiveStatus connected={doc.connected} others={others.length} verb="editing" />
       </div>

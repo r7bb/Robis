@@ -6,8 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A team charter everyone agrees to, and agrees to again when it changes**
+  (2026-12-27). An admin can make a document the team charter. Everyone in
+  the team sees an I agree button on it, with who has agreed and who has not
+  yet. When its words change, earlier agreements stop counting and the team
+  is asked again.
 - **Team check ins every few weeks, with results as counts and never who**
-  (2026-12-27). An admin can turn on team check ins: every few weeks each
+  (2026-12-26). An admin can turn on team check ins: every few weeks each
   member says what they did, what got in their way and whether each teammate
   did what they agreed. Once the round closes you see how your teammates
   answered about you as counts with their notes, never who said what.

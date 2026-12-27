@@ -2,6 +2,13 @@
   {
     "date": "2026-12-27",
     "area": "Product",
+    "title": "A team charter everyone agrees to, and agrees to again when it changes",
+    "brief": "An admin can make a document the team charter. Everyone in the team sees an I agree button on it, with who has agreed and who has not yet. When its words change, earlier agreements stop counting and the team is asked again.",
+    "slug": "a-team-charter-everyone-agrees-to-and-agrees-to-again-when-it-changes"
+  },
+  {
+    "date": "2026-12-26",
+    "area": "Product",
     "title": "Team check ins every few weeks, with results as counts and never who",
     "brief": "An admin can turn on team check ins: every few weeks each member says what they did, what got in their way and whether each teammate did what they agreed. Once the round closes you see how your teammates answered about you as counts with their notes, never who said what.",
     "slug": "team-check-ins-every-few-weeks-with-results-as-counts-and-never-who"
@@ -12,12 +19,5 @@
     "title": "The landing says what Robis is on its first screen, and Try it first leads",
     "brief": "The landing’s first screen now shows the headline, the line under it and both buttons without scrolling, on a laptop and on a phone, over a small board of example issue cards you can drag. Try it first is the main button everywhere on the site, since signing up needs an invite code for now.",
     "slug": "the-landing-says-what-robis-is-on-its-first-screen-and-try-it-first-leads"
-  },
-  {
-    "date": "2026-12-27",
-    "area": "Product",
-    "title": "Chat tabs show the open room, inbox rows say each thing once, and the Feed stays social",
-    "brief": "In the chat, the room you have open is now the one that stands out; rooms with new messages are bold with their count. Inbox entries no longer repeat themselves, and the Feed no longer shows Your day, which lives on Home.",
-    "slug": "chat-tabs-show-the-open-room-inbox-rows-say-each-thing-once-and-the-feed-stays-social"
   }
 ]

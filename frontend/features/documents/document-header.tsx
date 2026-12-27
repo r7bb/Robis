@@ -5,6 +5,8 @@ import { DeleteButton } from '../../components/delete-button.tsx';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
+import { CharterChoice } from '../charter/charter-choice.tsx';
+import { useCharter } from '../charter/use-charter.ts';
 import { DocTemplatesPanel } from '../doc-templates/doc-templates-panel.tsx';
 import { SaveDocAsTemplate } from '../doc-templates/save-doc-as-template.tsx';
 import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
@@ -35,9 +37,9 @@ const ROOMY_MORE =
 
 /**
  * A document's head: the pages it sits in, its title with its marks
- * (Shared by link, Only me), and beside the title one More menu holding
- * everything to do with it: share, follow, favourite, comments, move,
- * templates and delete. The actions stay mounted under More, so each
+ * (Shared by link, Only me, Team charter), and beside the title one More
+ * menu holding everything to do with it: share, follow, favourite,
+ * comments, move, the team charter (admins), templates and delete. The actions stay mounted under More, so each
  * opens its own dialog as before (see `OverflowBar`).
  */
 export function DocumentHeader({
@@ -64,6 +66,8 @@ export function DocumentHeader({
 }) {
   const { t } = useT();
   const title = document?.title;
+  const charter = useCharter(workspaceId, documentId);
+  const isCharter = Boolean(charter.data?.charter);
 
   return (
     <header className="min-w-0">
@@ -75,6 +79,11 @@ export function DocumentHeader({
           </h1>
           {sharedByLink ? <span className={MARK}>{t('docLink.chip')}</span> : null}
           {draft ? <span className={MARK}>{t('draft.chip')}</span> : null}
+          {isCharter ? (
+            <span data-charter-mark="" className={MARK}>
+              {t('charter.label')}
+            </span>
+          ) : null}
         </div>
 
         <div data-print-hide="" className={`mt-0.5 flex justify-end ${ROOMY_MORE}`}>
@@ -100,6 +109,9 @@ export function DocumentHeader({
                 documentId={documentId}
                 parentId={document.parentId}
               />
+            ) : null}
+            {document?.kind === 'text' && !draft ? (
+              <CharterChoice key="charter" workspaceId={workspaceId} documentId={documentId} />
             ) : null}
             {rights.canCreate && document?.kind === 'text' ? (
               <SaveDocAsTemplate

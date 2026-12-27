@@ -79,6 +79,7 @@ export const NOTIFICATION_KINDS = [
   'decision_revisit',
   'decision_replaced',
   'checkin_open',
+  'charter',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

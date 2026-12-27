@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title: 'A team charter everyone agrees to, and agrees to again when it changes',
+    brief:
+      'An admin can make a document the team charter. Everyone in the team sees an I agree button on it, with who has agreed and who has not yet. When its words change, earlier agreements stop counting and the team is asked again.',
+    summary:
+      'Templates now offer a ready made Team charter, in English and Spanish, with four short sections: roles, how often the team meets, how decisions are made, and what happens when someone misses a deadline. Adding it keeps it as one of the workspace’s templates, for the team to change. An admin makes any published text document the team charter from its More menu, one per workspace; the team is asked to agree, by notification. On the charter a calm bar says how many of the team have agreed to it as it reads now, with an I agree button, and opens to show who has agreed and who has not yet. Each agreement keeps the version of the words agreed to (a fingerprint of the text, so the same words always give the same version) and is written to the audit trail as charter.agreed. When the words change, the bar says so at once to anyone who agreed before, and once the text has been still for a few minutes every member who has not agreed to the new words gets one notification, however long the typing took. A change of spaces at the end of a line asks nobody. Guests and agents read the charter but are never asked and cannot agree. Your agreements are in your account copy, and go when you leave the workspace or Robis.',
+    checked:
+      'New tests check the version of the words (the same each time, changed by a changed word, not by spaces at line ends), whether an agreement counts, who is asked, the bar’s reading of who stands where, the template’s four sections in both languages, and how the notices and trail entries read. Tests that need the database, run in CI, check that an admin chooses and the team is asked, that a member agrees and it is recorded with its version and audited, that words changed while reading are refused, that guests, agents and another workspace are refused, that changing the charter asks every member again once and only once it settles, that an unseen change asks nobody, and that agreements are in the account copy and go when someone leaves. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. Not opened in a browser, as there is no local server.',
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Team check ins every few weeks, with results as counts and never who',
     brief:
       'An admin can turn on team check ins: every few weeks each member says what they did, what got in their way and whether each teammate did what they agreed. Once the round closes you see how your teammates answered about you as counts with their notes, never who said what.',

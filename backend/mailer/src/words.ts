@@ -172,6 +172,10 @@ const en = {
   'line.decisionReversed': '{actor} reversed {title}, a decision you follow',
   'line.aDecision': 'a decision',
   'line.checkinOpen': 'A team check in is open: say what you did and how the team went',
+  'line.charterChosen': '{actor} made {title} the team charter, and asks you to agree to it',
+  'line.charterChanged':
+    'Your team charter changed: {title}. Read it again, and agree if you still do',
+  'line.theCharter': 'a document',
   'line.mention': '{actor} mentioned you on {place}{said}',
 
   'footer.mentions': 'You get this because mentions by email is on.',
@@ -380,6 +384,11 @@ const es: Record<WordKey, string> = {
   'line.aDecision': 'una decisión',
   'line.checkinOpen':
     'Hay una puesta en común del equipo abierta: cuenta qué hiciste y cómo le fue al equipo',
+  'line.charterChosen':
+    '{actor} convirtió {title} en la carta del equipo y te pide que des tu acuerdo',
+  'line.charterChanged':
+    'La carta de tu equipo cambió: {title}. Vuelve a leerla y, si sigues de acuerdo, dilo',
+  'line.theCharter': 'un documento',
   'line.mention': '{actor} te mencionó en {place}{said}',
 
   'footer.mentions': 'Recibes esto porque tienes activadas las menciones por correo.',

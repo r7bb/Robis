@@ -190,6 +190,15 @@ function robisSays(
       body: undefined,
     };
   }
+  if (item.kind === 'charter' && payload.change === 'changed') {
+    // Robis noticed the words change once they settled: nobody to name.
+    return {
+      actor: say('note.charterChanged'),
+      did: '',
+      subject: payload.title ?? say('note.theCharter'),
+      body: say('note.charterAgain'),
+    };
+  }
   if (item.kind === 'issue_due') {
     return {
       actor: dueSaying(payload.dueOn, today, locale),
@@ -350,6 +359,13 @@ export function describeNotification(
           payload.change === 'reversed' ? 'note.decisionReversed' : 'note.decisionSuperseded',
         ),
         subject: payload.title ?? payload.decisionKey ?? say('note.aDecision'),
+        body: undefined,
+      };
+    case 'charter':
+      return {
+        actor,
+        did: say('note.charterChosen'),
+        subject: payload.title ?? say('note.theCharter'),
         body: undefined,
       };
     case 'space_answer':

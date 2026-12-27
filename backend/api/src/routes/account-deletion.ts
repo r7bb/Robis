@@ -6,6 +6,7 @@ import {
   boardWatchers,
   calendarFeeds,
   celebrationReactions,
+  charterAgreements,
   chatIdentities,
   checkinRatings,
   checkinResponses,
@@ -45,6 +46,7 @@ import {
   timeBlocks,
   timeEntries,
   users,
+  workspaceCharters,
   workspaceInvitations,
   workspaceMembers,
   workspaces,
@@ -166,6 +168,13 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx.delete(boardWatchers).where(eq(boardWatchers.userId, userId));
   await tx.delete(documentWatchers).where(eq(documentWatchers.userId, userId));
   await tx.delete(decisionFollows).where(eq(decisionFollows.userId, userId));
+  // Their agreements to team charters go: each says what they agreed to.
+  // The trail keeps its `charter.agreed` events, as it keeps their other acts.
+  await tx.delete(charterAgreements).where(eq(charterAgreements.userId, userId));
+  await tx
+    .update(workspaceCharters)
+    .set({ chosenBy: null })
+    .where(eq(workspaceCharters.chosenBy, userId));
   await tx.delete(spaceThreadFollows).where(eq(spaceThreadFollows.userId, userId));
   // Every kind of reaction goes: each says who reacted, and none is anyone's words.
   for (const table of [

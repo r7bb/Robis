@@ -13,6 +13,7 @@ export * from './audit-keys.ts';
 export * from './audit-redaction.ts';
 export * from './audit-seal.ts';
 export * from './automation.ts';
+export * from './charters.ts';
 export * from './chat-feeds.ts';
 export * from './direct.ts';
 export * from './discussion.ts';

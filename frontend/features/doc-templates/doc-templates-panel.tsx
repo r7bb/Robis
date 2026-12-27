@@ -15,6 +15,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useMyId } from '../../lib/use-people.ts';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
 import { ToolDialog } from '../board/tool-dialog.tsx';
+import { charterTemplate } from '../charter/charter-model.ts';
 import { RemoveTemplate } from '../templates/templates-panel.tsx';
 import {
   type DocTemplate,
@@ -114,7 +115,8 @@ function TemplateList({
       call(contracts['documentTemplates.remove'], { params: { workspaceId, templateId } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: docTemplatesKey(workspaceId) }),
   });
-  const failed = (start.error ?? remove.error) as Error | null;
+  const starters = useStarters(workspaceId, list);
+  const failed = (start.error ?? remove.error ?? starters.add.error) as Error | null;
   const mayChange = (template: DocTemplate) =>
     role !== undefined && me !== null && mayChangeTemplate(role, me, template);
 
@@ -171,6 +173,36 @@ function TemplateList({
           ))}
         </ul>
       ) : null}
+      {starters.shown.length > 0 ? (
+        <section aria-labelledby="doc-template-starters" className="space-y-1 pt-1">
+          <h3 id="doc-template-starters" className="text-[11px] font-medium text-faint">
+            {t('docTemplates.starters')}
+          </h3>
+          <ul className="divide-y divide-line">
+            {starters.shown.map((starter) => (
+              <li
+                key={starter.name}
+                data-doc-template-starter=""
+                className="flex items-center gap-2 py-1.5"
+              >
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-content">{starter.name}</span>
+                  <span className="block text-[11px] text-faint">{starter.description}</span>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t('docTemplates.addLabel', { name: starter.name })}
+                  disabled={starters.add.isPending}
+                  onClick={() => starters.add.mutate(starter)}
+                  className={LINK}
+                >
+                  {t('docTemplates.add')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {failed ? (
         <p role="alert" className="text-xs text-danger-soft">
           {failed.message}
@@ -183,6 +215,28 @@ function TemplateList({
       </div>
     </>
   );
+}
+
+type Starter = ReturnType<typeof charterTemplate>;
+
+/**
+ * Templates Robis offers ready made (the Team charter, D4), in the
+ * reader's language, until the workspace keeps one by that name. Adding
+ * one keeps it as any other template, for the team to change.
+ */
+function useStarters(workspaceId: string, list: readonly DocTemplate[]) {
+  const { locale } = useT();
+  const queryClient = useQueryClient();
+  const kept = new Set(list.map((template) => template.name.trim().toLocaleLowerCase(locale)));
+  const shown = [charterTemplate(locale)].filter(
+    (starter) => !kept.has(starter.name.toLocaleLowerCase(locale)),
+  );
+  const add = useMutation({
+    mutationFn: (starter: Starter) =>
+      call(contracts['documentTemplates.create'], { params: { workspaceId }, body: starter }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: docTemplatesKey(workspaceId) }),
+  });
+  return { shown, add };
 }
 
 /** Write a new template, or change one: its name, what it is for, and its words. */

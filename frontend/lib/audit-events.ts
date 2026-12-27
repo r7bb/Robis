@@ -345,6 +345,16 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'decision.superseded': deciding('audit.decision.superseded'),
   'decision.reversed': deciding('audit.decision.reversed'),
   'decision.source_added': deciding('audit.decision.sourceAdded'),
+  'charter.chosen': (p, l) =>
+    say(l, 'audit.charter.chosen', {
+      title: text(p, 'title') ?? say(l, 'audit.charter.aDocument'),
+    }),
+  'charter.cleared': (p, l) =>
+    say(l, 'audit.charter.cleared', {
+      title: text(p, 'title') ?? say(l, 'audit.charter.aDocument'),
+    }),
+  'charter.agreed': (p, l) =>
+    say(l, p.again === true ? 'audit.charter.agreedAgain' : 'audit.charter.agreed'),
   'issue.time_logged': timeLogged,
   'issue.time_removed': timeRemoved,
   'issue.proposal_made': (p, l) => say(l, 'audit.issue.proposal_made', { issue: issueKey(p, l) }),

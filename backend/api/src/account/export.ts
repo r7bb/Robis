@@ -5,6 +5,7 @@ import {
   boardWatchers,
   calendarFeeds,
   channels,
+  charterAgreements,
   chatIdentities,
   dashboards,
   decisionFollows,
@@ -357,8 +358,8 @@ async function dashboardsOf(db: Executor, userId: string) {
 }
 
 async function settingsOf(db: Executor, userId: string) {
-  const [settings, replies, watches, follows, reminders, [feed], kept, decided] = await Promise.all(
-    [
+  const [settings, replies, watches, follows, reminders, [feed], kept, decided, agreed] =
+    await Promise.all([
       db
         .select({
           kind: notificationSettings.kind,
@@ -427,14 +428,27 @@ async function settingsOf(db: Executor, userId: string) {
         .where(eq(decisionFollows.userId, userId))
         .orderBy(asc(workspaces.name), asc(decisions.number))
         .limit(LIST_MAX),
-    ],
-  );
+      db
+        .select({
+          workspace: workspaces.name,
+          document: documents.title,
+          version: charterAgreements.documentVersion,
+          agreedAt: charterAgreements.agreedAt,
+        })
+        .from(charterAgreements)
+        .innerJoin(documents, eq(documents.id, charterAgreements.documentId))
+        .innerJoin(workspaces, eq(workspaces.id, charterAgreements.workspaceId))
+        .where(eq(charterAgreements.userId, userId))
+        .orderBy(asc(workspaces.name), asc(charterAgreements.agreedAt))
+        .limit(LIST_MAX),
+    ]);
   return {
     notificationSettings: settings,
     savedReplies: replies,
     boardWatches: watches,
     documentFollows: follows,
     decisionFollows: decided.map(({ number, ...row }) => ({ ...row, key: decisionKey(number) })),
+    charterAgreements: agreed,
     favourites: kept,
     answerReminders: reminders,
     calendarFeed: feed ?? null,
