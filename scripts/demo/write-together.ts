@@ -57,6 +57,45 @@ export function oldestNoteToDrop(text: string): { from: number; length: number }
   return { from: first, length: notes[0]!.length + 1 };
 }
 
+/**
+ * Where a writer's next characters go: just before the end of their own
+ * line, held as a place in the shared text (a Yjs relative position) rather
+ * than an offset. An offset goes stale the moment someone else types ahead
+ * of it, or drops an old note above it, and the next characters then land
+ * inside the other person's line; this place moves with the text.
+ */
+export type LineCaret = { readonly lineEnd: Y.RelativePosition };
+
+/**
+ * Begin a new line at the end, the oldest note giving way when there are
+ * enough. The line's end goes in first and everything typed lands before
+ * it, so two people starting at the end at once each keep to their own line.
+ */
+export function startLine(text: Y.Text): LineCaret {
+  const drop = oldestNoteToDrop(text.toString());
+  let lineEnd: Y.RelativePosition | null = null;
+  text.doc!.transact(() => {
+    if (drop) text.delete(drop.from, drop.length);
+    // A last line with no line end of its own gets one first.
+    const words = text.toString();
+    const ending = words === '' || words.endsWith('\n') ? '\n' : '\n\n';
+    text.insert(text.length, ending);
+    lineEnd = Y.createRelativePositionFromTypeIndex(text, text.length - 1);
+  });
+  return { lineEnd: lineEnd! };
+}
+
+/** The caret as an offset in the text as it is now: just before the line's end. */
+export function caretIndex(text: Y.Text, caret: LineCaret): number {
+  const place = Y.createAbsolutePositionFromRelativePosition(caret.lineEnd, text.doc!);
+  return place?.type === text ? place.index : text.length;
+}
+
+/** Type `piece` at the caret, which stays just after it. */
+export function typeAt(text: Y.Text, caret: LineCaret, piece: string): void {
+  text.insert(caretIndex(text, caret), piece);
+}
+
 /** One person with a document open over the socket. */
 class OpenDocument {
   readonly doc = new Y.Doc();
@@ -122,24 +161,12 @@ class OpenDocument {
 
   /** Type `line` at the end, a few characters at a time, the caret following. */
   async type(line: string) {
-    const text = this.text;
-    const drop = oldestNoteToDrop(text.toString());
-    if (drop) text.delete(drop.from, drop.length);
-    let at = text.length;
-    if (!text.toString().endsWith('\n')) {
-      text.insert(at, '\n');
-      at += 1;
-    }
+    const caret = startLine(this.text);
     for (let i = 0; i < line.length; i += CHARS_PER_STEP) {
-      const piece = line.slice(i, i + CHARS_PER_STEP);
-      // Another writer may have added text meanwhile: keep to the end of ours.
-      at = Math.min(at, text.length);
-      text.insert(at, piece);
-      at += piece.length;
-      this.cursor(at);
+      typeAt(this.text, caret, line.slice(i, i + CHARS_PER_STEP));
+      this.cursor(caretIndex(this.text, caret));
       await Bun.sleep(TYPE_STEP_MS);
     }
-    text.insert(Math.min(at, text.length), '\n');
   }
 
   close() {
