@@ -1555,6 +1555,13 @@
       "when": 1798382988065,
       "tag": "0221_charter_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1798397647372,
+      "tag": "0222_mail_suppressions",
+      "breakpoints": true
     }
   ]
 }
