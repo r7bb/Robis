@@ -9,6 +9,7 @@ import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { formatDaySeparator, formatTime, isSameDay } from '../../lib/time.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMyId } from '../../lib/use-people.ts';
+import { railLook } from './room-look.ts';
 import { NewRoom } from './room-tab-tools.tsx';
 import { previewOf, type RoomTab, roomsMatching, roomTabs, tabOrder } from './room-tabs.ts';
 import { Badge, tabMenuChoices, useLatestMessage } from './room-tabs.tsx';
@@ -198,19 +199,6 @@ function whenListed(at: string, now: Date): string {
   return isSameDay(at, now) ? formatTime(at) : formatDaySeparator(at, now);
 }
 
-/** A row's ink: colour for news alone, the open room on a tint, muted rooms faint. */
-function rowLook(tab: RoomTab) {
-  const news = tab.waiting > 0;
-  const name = news || tab.here ? 'font-semibold text-content' : 'text-content';
-  return {
-    row: tab.here ? 'bg-content/[0.07]' : 'hover:bg-content/[0.04]',
-    mark: news ? 'bg-accent/15 text-accent-soft' : 'bg-content/[0.06] text-faint',
-    name: tab.muted && !news ? 'text-faint' : name,
-    when: news ? 'font-medium text-accent-soft' : 'text-faint',
-    line: news ? 'text-muted' : 'text-faint',
-  };
-}
-
 /** What a row says under the name: a draft waiting, else the newest message, else the topic. */
 function SecondLine({
   drafted,
@@ -248,7 +236,7 @@ function RailRow({
 }) {
   const latest = useLatestMessage(workspaceId, tab.id);
   const last = latest.data?.messages[0] ?? null;
-  const look = rowLook(tab);
+  const look = railLook(tab);
   const { t } = useT();
   return (
     <button

@@ -19,7 +19,7 @@ import {
   lastOwnMessage,
   namesMe,
 } from './chat-place.ts';
-import { MessageMenu } from './message-menu.tsx';
+import { MessageMenu, useMenuKeys } from './message-menu.tsx';
 import { useReactTo } from './message-reactions.tsx';
 import { useReplyStart } from './message-reply.tsx';
 import { MessageRow, ReadReceipt, SendingBubble } from './message-row.tsx';
@@ -92,6 +92,7 @@ export function MessageList({
   const messagesColumn = useRef<HTMLDivElement>(null);
   const firstNewId = firstUnread(messages, newSince, currentUserId);
   const { t } = useT();
+  const menuKeys = useMenuKeys();
   // The message whose words are open to change: one at a time, opened by Edit or by Up in the empty box.
   const [editingId, setEditingId] = useState<string | null>(null);
   const statuses = useMemberStatuses();
@@ -303,7 +304,8 @@ export function MessageList({
             <LoadingMessages />
           )}
 
-          <ol>
+          {menuKeys.note}
+          <ol {...menuKeys.list}>
             {messages.map((message, index) => {
               const previous = messages[index - 1];
               const run = placeInRun(messages, index);

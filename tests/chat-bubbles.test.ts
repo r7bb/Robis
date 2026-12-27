@@ -148,8 +148,8 @@ describe('the wallpaper', () => {
     expect(wallpaperSvg(0.1)).toBe(wallpaperSvg(0.1));
   });
 
-  test('is faint, and fainter on a dark page', () => {
-    expect(WALLPAPER_OPACITY.light).toBeLessThanOrEqual(0.15);
+  test('is a few percent at most, and fainter on a dark page, so the conversation reads first', () => {
+    expect(WALLPAPER_OPACITY.light).toBeLessThanOrEqual(0.05);
     expect(WALLPAPER_OPACITY.dark).toBeLessThan(WALLPAPER_OPACITY.light);
     expect(wallpaperSvg(WALLPAPER_OPACITY.dark)).toContain(`opacity="${WALLPAPER_OPACITY.dark}"`);
   });

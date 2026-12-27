@@ -46,6 +46,18 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title:
+      'Chat tabs show the open room, inbox rows say each thing once, and the Feed stays social',
+    brief:
+      'In the chat, the room you have open is now the one that stands out; rooms with new messages are bold with their count. Inbox entries no longer repeat themselves, and the Feed no longer shows Your day, which lives on Home.',
+    summary:
+      'Chat: the open room’s tab is filled, with a bar under it, and a room with new messages is shown in bold with its count, without the coloured fill that made it look like the open one. The list of rooms on a wide Chat page follows the same rule. The Robis marks behind a conversation are now barely there, so the words between the messages read as on a plain page. How to open a message’s menu (a right click, Shift-F10, or press and hold on a phone) is said in full the first time, then only as a short note the first time you point at a message on a later visit, gone after a few seconds, and never again once you use the menu or press Got it. Keyboard and screen reader users always have the keys on the list of messages. Inbox: why an entry is in Priority is now a small icon, named for the reason when you point at it or use a screen reader, instead of a line of words above a headline that said the same; the unread dot sits at the left edge of the row; and where something was said is written in ordinary text, with a room such as #general a link to that room. Issue keys stay in the code style. Priority, Snooze and Mark all read work as before. Feed: the Your day card with what is overdue and due today is gone from the Feed, as Home already shows your day; the Feed keeps the check-in, posts, stories and celebrations. In English and Spanish.',
+    checked:
+      'New tests check that the open tab and room row are filled while a room with news is only bold with its badge, that the tip shows in full while new, then only as a reminder on a hover, then never, that the reminder floats without moving the list, that both lists of messages carry their keys and a description, how an entry’s subject is set (an issue key as code, a room linked, a place as words), that an inbox row shows its reason as a named icon with the unread dot at its left edge and never puts one link inside another, and that the Feed has no Your day while Home keeps its own. The wallpaper test now holds it to a few percent. The tab strip, the conversation with the note, and the inbox rows were drawn from the real components with the real styles in headless Chrome at 1440 by 900 and 390 by 844, in Midnight, Paper and Daylight, with no sideways scroll; the full chat and inbox pages were not opened, as there is no local server. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-27',
+    area: 'Product',
     title: 'A calmer frame: boards first in the sidebar, the chat out of the way, a quieter Home',
     brief:
       'The sidebar now starts with your favourites, boards and docs, and folds everything else into Talk, Plan and Know, which you can open, fold or hide. The chat panel opens by itself only beside a board or an issue, narrower on a laptop, and Home’s cards and top bar are calmer.',

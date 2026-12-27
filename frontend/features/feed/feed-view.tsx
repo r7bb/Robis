@@ -40,7 +40,6 @@ import { ProjectHealthCards } from './project-health.tsx';
 import { ShotsStack } from './shots-stack.tsx';
 import { TeamWeek } from './team-week.tsx';
 import { ThreadCard } from './thread-card.tsx';
-import { YourDay } from './your-day.tsx';
 
 /**
  * The feed (Phase 2c): the team's stories along the top, then what has
@@ -295,10 +294,10 @@ function useStoriesShape(composer: boolean) {
 }
 
 /**
- * What is happening, above the posts on Everyone: your day (what is overdue
- * and due today), this week's check-in, the
+ * What is happening, above the posts on Everyone: this week's check-in, the
  * day's Different shots, the week's celebrations and how the projects are
- * doing, each for those who may use it.
+ * doing, each for those who may use it. What is due for you lives on Home,
+ * not here: the Feed is the social side.
  */
 function Highlights({
   workspaceId,
@@ -320,7 +319,6 @@ function Highlights({
   return (
     <div className="mt-2">
       <YearReviewCard workspaceId={workspaceId} me={me} />
-      {mayReadWork ? <YourDay workspaceId={workspaceId} /> : null}
       {mayPost && !checkedIn ? <CheckIn workspaceId={workspaceId} /> : null}
       <ShotsStack people={people} />
       {mayReadWork ? (

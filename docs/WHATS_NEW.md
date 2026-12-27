@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Chat tabs show the open room, inbox rows say each thing once, and the
+  Feed stays social** (2026-12-27). In the chat, the room you have open is
+  now the one that stands out; rooms with new messages are bold with their
+  count. Inbox entries no longer repeat themselves, and the Feed no longer
+  shows Your day, which lives on Home.
 - **A calmer frame: boards first in the sidebar, the chat out of the way, a
   quieter Home** (2026-12-27). The sidebar now starts with your favourites,
   boards and docs, and folds everything else into Talk, Plan and Know, which

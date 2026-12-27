@@ -52,3 +52,24 @@ export function PriorityReasonLine({ why }: { why: PriorityWhy }) {
     </span>
   );
 }
+
+/**
+ * Why an entry is in Priority, as its icon alone, in the inbox: the
+ * headline beside it already says who did what, so the words would say it
+ * twice. The reason stays its accessible name, and shows on hover.
+ */
+export function PriorityReasonIcon({ why, id }: { why: PriorityWhy; id?: string }) {
+  const Glyph = REASON_ICONS[why.reason];
+  return (
+    <span
+      id={id}
+      role="img"
+      aria-label={why.label}
+      title={why.label}
+      data-priority-reason={why.reason}
+      className={`mt-px grid h-5 w-5 shrink-0 place-items-center ${TONE_CLASSES[why.tone]}`}
+    >
+      <Glyph aria-hidden="true" className="h-4 w-4" weight="bold" />
+    </span>
+  );
+}

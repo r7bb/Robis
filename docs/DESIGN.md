@@ -144,6 +144,26 @@ with quiet rows rather than a grid of boxes.
   would move the letters away from the caret. Larger headings wait for the
   rich text editor.
 
+- **Open against unread.** Whatever is open (a room's tab, its row in the
+  list of rooms) gets the strongest look: the selection fill, `accent/15`,
+  with its name in `content`, and on a tab the bar under it. Something
+  with news gets only a bold name and its count badge, never a fill or
+  accent words, so news never reads as the thing that is open.
+- **Behind a conversation** the Robis mark's tiles sit at a few percent
+  (`WALLPAPER_OPACITY` in `features/chat/wallpaper.ts`), felt more than
+  seen, so the words between the bubbles read as on a plain page.
+- **Inbox rows** say each thing once. Why an entry is in Priority is an
+  icon whose accessible name is the reason, not a label over a headline
+  that says the same; the unread dot sits at the row's left edge, level
+  with the first line. Mono is for issue keys and code alone: a room or a
+  place ("#general", "a comment on a post") is in the body face, a room
+  linked to itself.
+- **A tip** shows in full once, then only as a short reminder floating
+  over the content (so nothing moves) the first time it applies, and
+  never again once used or put away. What it says stays reachable without
+  it: keys on the element with `aria-keyshortcuts` and the tip's words as
+  its description.
+
 ## Colour use per theme
 
 The themes themselves (surface, raised, border, three text tones, accent)

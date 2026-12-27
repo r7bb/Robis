@@ -3,8 +3,8 @@ import { MARK_TILES } from '../../components/brand/mark.ts';
 
 /**
  * The chat's wallpaper, as WhatsApp has its doodles: the Robis mark and its
- * four tiles scattered and turned across a square that repeats, faint
- * enough that the bubbles over it read as on a plain page.
+ * four tiles scattered and turned across a square that repeats, at a few
+ * percent, so the conversation over it reads as on a plain page.
  *
  * Built here from the mark's own paths and colours (`components/brand/mark.ts`),
  * so there is no image file to drift from the logo, and handed to CSS as a
@@ -36,8 +36,12 @@ const TILE_CENTRES: readonly (readonly [number, number])[] = [
 ];
 const MARK_CENTRE = [16, 15] as const;
 
-/** How faint the wallpaper is: lighter on a dark page, where colour glows more. */
-export const WALLPAPER_OPACITY = { dark: 0.07, light: 0.12 } as const;
+/**
+ * How faint the wallpaper is: a few percent, so it is felt more than seen
+ * and never competes with the words between the bubbles (day labels,
+ * names, the unread line); lighter on a dark page, where colour glows more.
+ */
+export const WALLPAPER_OPACITY = { dark: 0.03, light: 0.04 } as const;
 
 /** A small fixed pseudo-random sequence, so the scatter is the same on every render. */
 function scatter(seed: number): () => number {

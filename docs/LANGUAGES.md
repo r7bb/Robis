@@ -44,8 +44,8 @@ contract and (by hand) the `users_locale_known` check.
 The sidebar, the phone's tab bar and its order under Account, the Feed's
 heading, tabs, post box with its Replies button, poll answers and the
 note when a post fails, the card where the new posts end, Show earlier,
-the empty Saved tab, pictures from rooms, Follow and Mute, the Your day and
-check-in cards, each post with its comments, reactions and poll, the
+the empty Saved tab, pictures from rooms, Follow and Mute, the check-in
+card, each post with its comments, reactions and poll, the
 empty Following tab, the Projects, Here now, team’s week and well done
 cards beside it, new threads, Different shots and the list of people
 to mention with its away note, the menus a held tab opens, the Inbox's

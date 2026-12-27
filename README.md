@@ -271,6 +271,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Chat tabs show the open room, inbox rows say each thing once, and the
+  Feed stays social.** In the chat, the room you have open is now the one
+  that stands out; rooms with new messages are bold with their count. Inbox
+  entries no longer repeat themselves, and the Feed no longer shows Your
+  day, which lives on Home.
 - **A calmer frame: boards first in the sidebar, the chat out of the way, a
   quieter Home.** The sidebar now starts with your favourites, boards and
   docs, and folds everything else into Talk, Plan and Know, which you can
@@ -281,11 +286,6 @@ no write lost and nothing done twice.
   search and, on a phone, the tab bar. A line starting with # reads as a
   heading as you type it, and the actions on a document sit in one More menu
   beside its title.
-- **Boards and issues get to the work sooner.** A board’s header is now two
-  short rows, so its cards start near the top, and on a phone it opens on a
-  column with cards in it. A card shows at most three marks, the most urgent
-  first. An issue reads title, description, then comments, with fewer empty
-  rows around them.
 
 <!-- latest:end -->
 

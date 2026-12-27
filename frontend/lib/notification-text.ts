@@ -362,6 +362,22 @@ export function describeNotification(
   }
 }
 
+/**
+ * How an entry's subject is set: an issue key as code (mono, as keys are
+ * everywhere), a chat room ("#general") as words linked to the room, and
+ * anything else ("a comment on a post", a document's title) as plain words
+ * in the body face. Mono is kept for keys and code, so a room or a place
+ * never reads as one.
+ */
+export function subjectFace(
+  item: Pick<Item, 'workspaceId' | 'payload'>,
+  subject: string | null,
+): 'issue' | 'room' | 'words' {
+  if (subject && subject === item.payload.issueKey) return 'issue';
+  if (subject?.startsWith('#') && item.payload.channelId && item.workspaceId) return 'room';
+  return 'words';
+}
+
 /** What triage decided about an issue the reader filed, and what to say under it. */
 function triageOutcome(payload: Item['payload'], say: Say) {
   const subject = payload.issueKey ?? null;

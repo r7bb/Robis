@@ -4,7 +4,7 @@ import { ArrowBendUpLeftIcon, CheckIcon, ClockIcon } from '@phosphor-icons/react
 import { contracts } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useCallback, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useCallback, useId, useRef, useState } from 'react';
 import { StopWatchingFromInbox } from '../features/board/stop-watching-from-inbox.tsx';
 import { ProposalAnswer } from '../features/workflows/proposal-answer.tsx';
 import { call, type NotificationItem } from '../lib/api.ts';
@@ -14,30 +14,18 @@ import type { Locale } from '../lib/i18n/locales.ts';
 import { translate } from '../lib/i18n/translate.ts';
 import type { ReplyTarget } from '../lib/inbox-reply.ts';
 import { isWaiting } from '../lib/inbox-tabs.ts';
+import { channelHref } from '../lib/links.ts';
 import {
   describeNotification,
   noAnswerSentence,
   notificationHref,
   relativeDay,
+  subjectFace,
 } from '../lib/notification-text.ts';
 import type { PriorityWhy } from '../lib/priority-inbox.ts';
 import { InboxReplyBox, ReplySent } from './inbox-reply.tsx';
-import { PriorityReasonLine } from './priority-reason.tsx';
+import { PriorityReasonIcon } from './priority-reason.tsx';
 import { formatWhen, SnoozeChoices } from './snooze-choices.tsx';
-
-/** Kinds whose subject is an issue key. */
-const ISSUE_KINDS: ReadonlySet<string> = new Set([
-  'mention',
-  'assignment',
-  'issue_comment',
-  'triage_outcome',
-  'triage_arrival',
-  'proposal',
-  'review_chase',
-]);
-/** A reminder names its issue by key too, when it is about one. */
-const namesIssue = (item: NotificationItem) =>
-  ISSUE_KINDS.has(item.kind) || (item.kind === 'reminder' && Boolean(item.payload.issueKey));
 
 /**
  * Where a notification takes you.
@@ -116,8 +104,68 @@ function plainHeadline(item: NotificationItem, locale: Locale): string | null {
   return item.kind === 'no_answer' ? noAnswerSentence(item, locale) : null;
 }
 
-/** What an entry says first: who did what, and to what. The catch-up deck's cards say it too. */
+/** A chat room an entry names, linked apart from the entry in the inbox. */
+type NamedRoom = { name: string; channelId: string };
+
+/**
+ * What an entry says first: who did what, and to what. The catch-up deck's
+ * cards say it too. A room it names comes last, in the body face.
+ */
 export function headlineFor(item: NotificationItem, reasoned: boolean, locale: Locale = 'en') {
+  const { lead, room } = headlineParts(item, reasoned, locale);
+  if (!room) return lead;
+  return (
+    <>
+      {lead}
+      <span className="ml-1 font-medium">{room.name}</span>
+    </>
+  );
+}
+
+/**
+ * An entry's headline in two parts: the words (`lead`), and the room it
+ * names when it names one, so the inbox can link the room on its own
+ * beside the entry's link rather than inside it.
+ */
+function headlineParts(
+  item: NotificationItem,
+  reasoned: boolean,
+  locale: Locale,
+): { lead: ReactNode; room: NamedRoom | null } {
+  const lead = headlineLead(item, reasoned, locale);
+  if (lead !== null) return { lead, room: null };
+  // A mention, a comment on your issue, an assignment, a meeting change or
+  // news from a space (C3). An issue is named by its key, set as code; a
+  // room or a place in the body face.
+  const { actor, did, subject } = describeNotification(item, undefined, undefined, locale);
+  const face = subjectFace(item, subject);
+  const who = (
+    <>
+      <span className="font-medium">{actor}</span> {did}
+    </>
+  );
+  if (face === 'room' && subject && item.payload.channelId) {
+    return { lead: who, room: { name: subject, channelId: String(item.payload.channelId) } };
+  }
+  return {
+    lead: (
+      <>
+        {who}
+        {subject && (
+          <span
+            className={face === 'issue' ? 'ml-1 font-mono text-xs text-faint' : 'ml-1 font-medium'}
+          >
+            {subject}
+          </span>
+        )}
+      </>
+    ),
+    room: null,
+  };
+}
+
+/** The headline of the kinds worded their own way; null for those said as who did what to what. */
+function headlineLead(item: NotificationItem, reasoned: boolean, locale: Locale): ReactNode {
   const say = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const plain = plainHeadline(item, locale);
   if (plain) return plain;
@@ -161,20 +209,7 @@ export function headlineFor(item: NotificationItem, reasoned: boolean, locale: L
     );
   }
 
-  // A mention, a comment on your issue, an assignment, a meeting change or
-  // news from a space (C3). An issue is named by its key, set as code.
-  const { actor, did, subject } = describeNotification(item, undefined, undefined, locale);
-  const isIssue = namesIssue(item);
-  return (
-    <>
-      <span className="font-medium">{actor}</span> {did}
-      {subject && (
-        <span className={isIssue ? 'ml-1 font-mono text-xs text-faint' : 'ml-1 font-medium'}>
-          {subject}
-        </span>
-      )}
-    </>
-  );
+  return null;
 }
 
 /** The words under an entry's headline: a comment's or message's own, or what it is about. */
@@ -374,6 +409,77 @@ function ReplyUnder({
 }
 
 /**
+ * What an entry says, and its link: why it is in Priority as an icon, who
+ * did what, a room it names linked on its own, and the words under it. The
+ * entry's link reaches over the whole box (its ::after), so the room's link
+ * sits beside it, never inside it.
+ */
+function EntryFace({
+  item,
+  why,
+  more,
+  backAt,
+  dim,
+  linkRef,
+  onOpen,
+}: {
+  item: NotificationItem;
+  why: PriorityWhy | null;
+  more: number;
+  backAt: string | null;
+  dim: boolean;
+  linkRef: RefObject<HTMLAnchorElement | null>;
+  onOpen: () => void;
+}) {
+  const { locale } = useT();
+  // The reason is said by its icon, not a line of words, so the headline and
+  // the words under it say the whole of it ("Due today REL-3").
+  const body = bodyFor(item, false, locale);
+  const headline = headlineParts(item, false, locale);
+  const reasonId = useId();
+  const bodyId = useId();
+  // The link names who did what; its reason and words follow, read as its description.
+  const describedBy = [why ? reasonId : null, body ? bodyId : null].filter(Boolean).join(' ');
+  return (
+    <div className={`relative flex min-w-0 flex-1 gap-2.5 px-4 py-3 ${dim ? 'opacity-60' : ''}`}>
+      {why ? <PriorityReasonIcon why={why} id={reasonId} /> : null}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-content">
+          <Link
+            ref={linkRef}
+            href={hrefFor(item)}
+            onClick={onOpen}
+            data-entry-link
+            aria-describedby={describedBy || undefined}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent-soft"
+          >
+            {headline.lead}
+          </Link>
+          {headline.room && item.workspaceId ? (
+            <>
+              {' '}
+              <Link
+                href={channelHref(item.workspaceId, headline.room.channelId)}
+                onClick={onOpen}
+                className="relative rounded-sm font-medium text-content underline decoration-line underline-offset-2 transition-colors hover:decoration-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              >
+                {headline.room.name}
+              </Link>
+            </>
+          ) : null}
+        </p>
+        {body && (
+          <p id={bodyId} className="mt-1 line-clamp-2 text-xs text-faint">
+            {body}
+          </p>
+        )}
+        <EntryNotes more={more} backAt={backAt} />
+      </div>
+    </div>
+  );
+}
+
+/**
  * One inbox entry: where it leads, put off for later, or done. In Priority
  * it says first why it is there (`why`). One waiting under Later says when
  * it is back, and can be brought back now. One where someone said something
@@ -403,7 +509,7 @@ export function InboxEntry({
   onReplied?: () => void;
 }) {
   const queryClient = useQueryClient();
-  const { t, locale } = useT();
+  const { t } = useT();
   const [choosing, setChoosing] = useState(false);
   const reply = useEntryReply(replyTarget, onReplied);
   const waiting = isWaiting(item.snoozedUntil, Date.now());
@@ -421,7 +527,6 @@ export function InboxEntry({
   const unread = !item.readAt && !waiting;
   // Read, it steps back; one waiting under Later is not read yet.
   const dim = Boolean(item.readAt) && !waiting;
-  const body = bodyFor(item, why !== null, locale);
 
   return (
     <li data-inbox-row data-entry-id={item.id} className="group/row relative overflow-hidden">
@@ -430,25 +535,23 @@ export function InboxEntry({
         data-swipe-face
         className="relative flex items-start bg-raised transition-colors hover:bg-surface touch-pan-y"
       >
-        <Link
-          ref={reply.linkRef}
-          href={hrefFor(item)}
-          onClick={onOpen}
-          data-entry-link
-          className={`min-w-0 flex-1 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft ${
-            dim ? 'opacity-60' : ''
-          }`}
-        >
-          {why ? <PriorityReasonLine why={why} /> : null}
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm text-content">{headlineFor(item, why !== null, locale)}</span>
-            {unread && (
-              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-soft" />
-            )}
-          </div>
-          {body && <p className="mt-1 line-clamp-2 text-xs text-faint">{body}</p>}
-          <EntryNotes more={more} backAt={waiting ? item.snoozedUntil : null} />
-        </Link>
+        {/* At the row's left edge, level with the first line, where the eye starts. */}
+        {unread ? (
+          <span
+            aria-hidden="true"
+            data-unread-dot
+            className="pointer-events-none absolute left-1.5 top-[19px] h-1.5 w-1.5 rounded-full bg-accent-soft"
+          />
+        ) : null}
+        <EntryFace
+          item={item}
+          why={why}
+          more={more}
+          backAt={waiting ? item.snoozedUntil : null}
+          dim={dim}
+          linkRef={reply.linkRef}
+          onOpen={onOpen}
+        />
         <div className="mr-1.5 mt-1.5 flex shrink-0 items-center gap-0.5 md:mr-2 md:mt-2">
           <button
             type="button"

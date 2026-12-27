@@ -8,7 +8,7 @@ import { useArrivals } from '../../lib/use-arrivals.ts';
 import { useMemberFacts, useMemberStatuses } from '../../lib/use-member-avatars.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DaySeparator } from '../chat/message-list.tsx';
-import { MessageMenu } from '../chat/message-menu.tsx';
+import { MessageMenu, useMenuKeys } from '../chat/message-menu.tsx';
 import { ReadReceipt, SendingBubble } from '../chat/message-row.tsx';
 import { deliveryOf, newestOwnId, type RoomReader, readersOf } from '../chat/receipts.ts';
 import { placeInRun } from '../chat/runs.ts';
@@ -89,6 +89,7 @@ export function DirectTranscript({
   const landed = useRef(false);
   const statuses = useMemberStatuses();
   const { t } = useT();
+  const menuKeys = useMenuKeys();
   const facts = useMemberFacts();
   // Messages that come in while it is open rise into place; older ones paged in do not.
   const arrived = useArrivals(
@@ -146,7 +147,8 @@ export function DirectTranscript({
             start
           )}
 
-          <ol>
+          {menuKeys.note}
+          <ol {...menuKeys.list}>
             {messages.map((message, index) => {
               const previous = messages[index - 1];
               const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);

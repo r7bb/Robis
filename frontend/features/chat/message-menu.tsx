@@ -1,11 +1,19 @@
 'use client';
 
 import { MESSAGE_REACTIONS, type MessageReaction } from '@robis/shared';
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ActionMenu, type MenuClose, type MenuPoint } from '../../components/action-menu.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { actionsIn, type MenuAction } from '../../lib/proxy-actions.ts';
-import { markTipSeen, messageMenuTip, TIP_SEEN_EVENT, tipSeen } from '../../lib/tips.ts';
+import {
+  MESSAGE_MENU_KEYS,
+  markTipSeen,
+  markTipShown,
+  messageMenuTip,
+  TIP_SEEN_EVENT,
+  tipShows,
+  tipStage,
+} from '../../lib/tips.ts';
 import { MESSAGE_REACTION_FACES } from './chat-place.ts';
 
 /** What the menu needs of a message: which it is, and the reactions on it. */
@@ -96,41 +104,112 @@ export function MessageMenu({
   );
 }
 
+/** How long the reminder stays after the first hover of a message. */
+const REMINDER_MS = 6000;
+/** Set once the full tip has shown on this page, so moving between rooms keeps it. */
+let fullThisPage = false;
+/** Set once the reminder has shown on this page: only the first hover of a message. */
+let reminderThisPage = false;
+
 /**
- * Once, just above the message box (outside the scrolling list, so it never
- * moves where the conversation sits): how to open a message's menu, said for
- * the pointer in hand. Gone for good once the menu is used or Got it is
- * pressed; shown only after the page has loaded, so it never mismatches
- * what the server drew.
+ * How to open a message's menu, said for the pointer in hand. In full on
+ * the first visit, just above the message box (outside the scrolling list,
+ * so it never moves where the conversation sits). On later visits only a
+ * brief reminder, floating over the foot of the list without moving it,
+ * the first time a mouse rests on a message, gone after a few seconds.
+ * Gone for good once the menu is used or Got it is pressed. Shown only
+ * after the page has loaded, so it never mismatches what the server drew.
+ * Keyboard and screen reader users have the keys on the list itself
+ * (`useMenuKeys`), whether or not this shows.
  */
 export function MenuTip() {
-  const [text, setText] = useState<string | null>(null);
+  const [shown, setShown] = useState<{ text: string; how: 'full' | 'reminder' } | null>(null);
   const { t, locale } = useT();
   useEffect(() => {
-    if (tipSeen('message-menu')) return;
-    setText(messageMenuTip(window.matchMedia?.('(pointer: coarse)').matches ?? false, locale));
-    const seen = () => setText(null);
+    const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    const text = messageMenuTip(touch, locale);
+    const stored = tipStage('message-menu');
+    // Once in full means this page load: moving between rooms keeps it until put away.
+    const stage = stored !== 'seen' && fullThisPage ? 'fresh' : stored;
+    const seen = () => setShown(null);
     window.addEventListener(TIP_SEEN_EVENT, seen);
-    return () => window.removeEventListener(TIP_SEEN_EVENT, seen);
+    const stop = () => window.removeEventListener(TIP_SEEN_EVENT, seen);
+    if (tipShows(stage, false) === 'full') {
+      fullThisPage = true;
+      markTipShown('message-menu');
+      setShown({ text, how: 'full' });
+      return stop;
+    }
+    if (reminderThisPage || tipShows(stage, true) !== 'reminder') return stop;
+    let timer = 0;
+    const onOver = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      if (!(event.target instanceof Element) || !event.target.closest('[data-message-row]')) return;
+      document.removeEventListener('pointerover', onOver);
+      reminderThisPage = true;
+      setShown({ text, how: 'reminder' });
+      timer = window.setTimeout(() => setShown(null), REMINDER_MS);
+    };
+    document.addEventListener('pointerover', onOver);
+    return () => {
+      stop();
+      document.removeEventListener('pointerover', onOver);
+      window.clearTimeout(timer);
+    };
   }, [locale]);
-  if (!text) return null;
+  if (!shown) return null;
+  const gotIt = (
+    <button
+      type="button"
+      onClick={() => markTipSeen('message-menu')}
+      // A finger's height on a phone, without making the strip taller.
+      className="-my-3.5 inline-flex min-h-11 shrink-0 items-center rounded px-1.5 text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
+    >
+      {t('chat.gotIt')}
+    </button>
+  );
+  if (shown.how === 'reminder') {
+    return (
+      // No height of its own: it floats over the foot of the list, so nothing moves.
+      <div className="relative h-0">
+        <p className="pop-in absolute inset-x-0 bottom-2 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised py-1 pl-3 pr-1.5 text-[11px] text-muted shadow-pop">
+          <span className="min-w-0 truncate" title={shown.text}>
+            {shown.text}
+          </span>
+          {gotIt}
+        </p>
+      </div>
+    );
+  }
   return (
     // From the same left edge as the messages above it and the box below.
     // One short line: the words give way before the button does.
     <p className="flex items-center gap-2 whitespace-nowrap border-t border-line px-4 py-1 text-[11px] text-faint">
-      <span className="min-w-0 truncate" title={text}>
-        {text}
+      <span className="min-w-0 truncate" title={shown.text}>
+        {shown.text}
       </span>
-      <button
-        type="button"
-        onClick={() => markTipSeen('message-menu')}
-        // A finger's height on a phone, without making the strip taller.
-        className="-my-3.5 inline-flex min-h-11 shrink-0 items-center rounded px-1.5 text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:my-0 sm:min-h-0 sm:py-0.5"
-      >
-        {t('chat.gotIt')}
-      </button>
+      {gotIt}
     </p>
   );
+}
+
+/**
+ * The keys that open a message's menu, on the list of messages itself: its
+ * `aria-keyshortcuts`, and a description in words a screen reader reads
+ * with it. Always there, so the menu is found by keyboard whether or not
+ * the tip is on screen.
+ */
+export function useMenuKeys() {
+  const id = useId();
+  const { t } = useT();
+  return {
+    list: { 'aria-keyshortcuts': MESSAGE_MENU_KEYS, 'aria-describedby': id },
+    note: (
+      <p id={id} hidden>
+        {t('chat.tip.pointer')}
+      </p>
+    ),
+  };
 }
 
 /** Every reaction in one row, yours marked; one press adds it or takes it off. */

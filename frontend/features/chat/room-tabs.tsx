@@ -24,6 +24,7 @@ import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useScrollEdges } from '../../lib/use-scroll-edges.ts';
 import { roomChoices } from './room-choices.ts';
+import { tabInk } from './room-look.ts';
 import { AllRooms, NewRoom } from './room-tab-tools.tsx';
 import { HOME_ROOM, heldOrder, previewOf, type RoomTab, roomTabs, tabOrder } from './room-tabs.ts';
 import type { ChannelSummary } from './types.ts';
@@ -35,8 +36,8 @@ type Peek = { tab: RoomTab; drafted: boolean; left: number; top: number };
 
 /**
  * Every room once, as tabs along the top of the chat: #general first, then
- * pinned rooms, then those with news in colour with their count. A bar
- * slides under the open one; resting on a tab previews its last message.
+ * pinned rooms, then those with news, bold with their count. The open
+ * one is filled, with a bar that slides under it; resting on a tab previews its last message.
  * Left and Right move along them; a right click or Shift-F10 opens a
  * room's menu (open, mark read, mute, pin, copy link); + makes a room.
  */
@@ -314,15 +315,8 @@ function TabButton({
   onAway: () => void;
 }) {
   const { t } = useT();
-  // Colour is for news alone; the open room is told by its ink and the bar under it.
-  const ink =
-    tab.waiting > 0
-      ? 'bg-accent/15 font-semibold text-accent-soft hover:bg-accent/20'
-      : tab.here
-        ? 'font-semibold text-content'
-        : tab.muted
-          ? 'text-faint hover:bg-content/5 hover:text-muted'
-          : 'text-muted hover:bg-content/5 hover:text-content';
+  // The open room is filled and barred; news is a bold name and a badge, never a fill.
+  const ink = tabInk(tab);
   return (
     <button
       type="button"
@@ -341,7 +335,7 @@ function TabButton({
       onBlur={onAway}
       className={`my-1.5 flex h-8 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft ${ink}`}
     >
-      <span className={tab.waiting > 0 ? 'opacity-70' : 'text-faint'}>#</span>
+      <span className="text-faint">#</span>
       {tab.name}
       {/* The name is read from the words shown; what the colour and marks say follows, unseen. */}
       <span className="sr-only">{heardAfterName(tab, drafted, t('chat.tab.draft'))}</span>
