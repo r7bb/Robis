@@ -3815,6 +3815,17 @@ export const charterDocumentUpdates = pgView('charter_document_updates', {
 }).existing();
 
 /**
+ * A team charter's stored state, the other half of its words (migration
+ * 0221): the worker reads a document's snapshot through this view only, so
+ * it never reads another document's words. Owned by the migrations, like
+ * the edits' view above.
+ */
+export const charterDocuments = pgView('charter_documents', {
+  id: uuid('id').notNull(),
+  snapshot: bytea('snapshot'),
+}).existing();
+
+/**
  * Someone agreeing to a team charter (D4): which words they agreed to, by
  * fingerprint (`document_version`, as `workspace_charters.asked_version`),
  * and when. One row per person and document, replaced when they agree

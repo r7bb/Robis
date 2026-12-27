@@ -59,9 +59,21 @@ describe('the worker', () => {
       sql.raw('update audit_events set seq = seq'),
       sql.raw('update workspace_members set role = role'),
       sql.raw('select count(*) from document_updates'),
+      sql.raw('select snapshot from documents limit 1'),
+      sql.raw('select search_text from documents limit 1'),
+      sql.raw('select search_vector from documents limit 1'),
+      sql.raw('select * from documents limit 1'),
     ]) {
       expect(await refused(workerDb, query)).toBe(true);
     }
+  });
+
+  test('reads what a document is, its title and board, but not what it says', async () => {
+    const { workerDb } = await getHarness();
+    const facts = sql.raw(
+      'select id, workspace_id, project_id, parent_id, title, kind, draft, created_by, created_at, updated_at from documents limit 1',
+    );
+    expect(await refused(workerDb, facts)).toBe(false);
   });
 
   test('reads a team charter’s edits through their view, and only a charter’s', async () => {
@@ -72,6 +84,15 @@ describe('the worker', () => {
     // The view is the edits of chosen charters and nothing else.
     const [definition] = await ownerDb.execute<{ body: string }>(
       sql.raw(`select pg_get_viewdef('charter_document_updates') as body`),
+    );
+    expect(definition?.body).toContain('workspace_charters');
+  });
+
+  test('reads a team charter’s stored state through its view, and only a charter’s', async () => {
+    const { workerDb, ownerDb } = await getHarness();
+    expect(await refused(workerDb, sql.raw('select count(*) from charter_documents'))).toBe(false);
+    const [definition] = await ownerDb.execute<{ body: string }>(
+      sql.raw(`select pg_get_viewdef('charter_documents') as body`),
     );
     expect(definition?.body).toContain('workspace_charters');
   });

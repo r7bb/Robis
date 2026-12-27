@@ -3,13 +3,7 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { documentText, loadDocument } from './documents.ts';
 import type { Database, Executor } from './index.ts';
 import { notify } from './notify.ts';
-import {
-  charterAgreements,
-  charterDocumentUpdates,
-  users,
-  workspaceCharters,
-  workspaceMembers,
-} from './schema.ts';
+import { charterAgreements, users, workspaceCharters, workspaceMembers } from './schema.ts';
 
 /**
  * The team charter (D4), read and told by the API and the worker alike:
@@ -26,11 +20,12 @@ export async function currentCharterVersion(db: Executor, documentId: string): P
 }
 
 /**
- * The same version, read the way the worker may: the edits through the view
- * that holds a charter's edits only. For a document already chosen.
+ * The same version, read the way the worker may: the stored state and the
+ * edits through the views that hold charters' words only. For a document
+ * already chosen.
  */
 async function chosenCharterVersion(db: Executor, documentId: string): Promise<string> {
-  return charterVersion(documentText(await loadDocument(db, documentId, charterDocumentUpdates)));
+  return charterVersion(documentText(await loadDocument(db, documentId, 'charters')));
 }
 
 /** A workspace's charter, if it has one. */

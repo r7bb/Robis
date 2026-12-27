@@ -3,7 +3,8 @@ import * as Y from 'yjs';
 import { authorCounts, foldAuthorCounts } from './document-authors.ts';
 import type { Database, Executor } from './index.ts';
 import {
-  type charterDocumentUpdates,
+  charterDocuments,
+  charterDocumentUpdates,
   documents,
   documentUpdates,
   documentVersions,
@@ -29,15 +30,20 @@ export const COMPACT_THRESHOLD = 100;
 export async function loadDocument(
   db: Executor,
   documentId: string,
-  /** Where the edits are read from: the table, or a view the worker may read. */
-  updates: typeof documentUpdates | typeof charterDocumentUpdates = documentUpdates,
+  /**
+   * Where the words are read from: the tables, or, for the worker, the
+   * views that hold team charters' words and no other document's.
+   */
+  from: 'tables' | 'charters' = 'tables',
 ): Promise<Y.Doc> {
   const doc = new Y.Doc();
+  const stored = from === 'charters' ? charterDocuments : documents;
+  const updates = from === 'charters' ? charterDocumentUpdates : documentUpdates;
 
   const [row] = await db
-    .select({ snapshot: documents.snapshot })
-    .from(documents)
-    .where(eq(documents.id, documentId))
+    .select({ snapshot: stored.snapshot })
+    .from(stored)
+    .where(eq(stored.id, documentId))
     .limit(1);
 
   if (row?.snapshot) Y.applyUpdate(doc, row.snapshot);

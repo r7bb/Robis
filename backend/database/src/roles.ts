@@ -1,6 +1,6 @@
 import { getTableColumns, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { users } from './schema.ts';
+import { documents, users } from './schema.ts';
 
 /**
  * The role the application connects as.
@@ -205,6 +205,19 @@ const PEOPLE_READ: Right = `select (${Object.values(getTableColumns(users))
   .filter((name) => name !== 'password_hash')
   .join(', ')})`;
 
+/** A document's words: its stored state and the text and tokens kept for search. */
+const DOCUMENT_WORDS = new Set(['snapshot', 'search_text', 'search_vector']);
+
+/**
+ * What a document is, without what it says: every column of `documents`
+ * but its words. Read from the schema, so a column added later is readable
+ * without a change here; one holding words belongs in `DOCUMENT_WORDS`.
+ */
+const DOCUMENT_FACTS_READ: Right = `select (${Object.values(getTableColumns(documents))
+  .map((column) => column.name)
+  .filter((name) => !DOCUMENT_WORDS.has(name))
+  .join(', ')})`;
+
 /**
  * The realtime gateway's grants (stage 1, item 8): it resolves a session
  * cookie, checks membership, and serves documents. Nothing else.
@@ -340,11 +353,14 @@ export const WORKER_GRANTS: TableGrants = {
   // Whoever follows a document hears of its comments.
   document_comments: ['select'],
   document_watchers: ['select'],
-  // Read by the nudge scan: who has started a document yet.
-  documents: ['select'],
-  // A team charter's words as they read now, for the change scan (D4): the
-  // stored state (above) and the edits since, through a view that holds a
-  // charter's edits only, never another document's.
+  // Read by the nudge scan (who has started a document yet), the charter
+  // scan (a charter's title and last change) and the board checks: never
+  // a document's words.
+  documents: [DOCUMENT_FACTS_READ],
+  // A team charter's words as they read now, for the change scan (D4): its
+  // stored state and the edits since, through views that hold charters'
+  // words only, never another document's.
+  charter_documents: ['select'],
   charter_document_updates: ['select'],
   // The change scan marks what it read, and the words the team was last
   // asked to agree to; who agreed to what, to ask only those it concerns.
