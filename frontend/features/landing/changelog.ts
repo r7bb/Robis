@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
+    area: 'Site',
+    title: 'The landing and How it works show decisions and course mode',
+    brief:
+      'The landing has a fifth tile, for a team working together for a course or a project. How it works has a new section on decisions, contribution records, check ins, the team charter and course mode: what each keeps, who sees it, and what an instructor sees.',
+    summary:
+      'On the landing, a full width tile closes the grid: keep what the team decided and why, see who did what as plain counts, check in every few weeks, and let an instructor look on at counts only, for the people who say yes. Its small scene plays out a decision being decided with the option set aside, the charter reaching four of four, a check in read as counts, and a line telling the team when the instructor looked. On How it works, a new section, Decisions and course mode, sits after the newer parts in four tiles, each saying what is kept and who sees it, where to find it in the app, and linking to the entry here that shipped it. The course mode tile says what the observer sees for those who said yes (contribution counts, check in rounds as counts for the whole team, decisions without who made them), that they never see a rating, a note or who rated whom, that someone who has not agreed is only a name, and that every look is written to the activity trail for the team. The page’s contents and the site search lead to it. The roadmap and the feature inventory now list check ins, the charter, course mode and decisions.',
+    checked:
+      'A new test checks that the section covers the four parts, each points at an entry that exists, says who sees it and uses no dashes, straight apostrophes or promises, that the course mode tile says what the observer sees and never sees, that someone not agreed is hidden and every look is logged, that the section follows the newer parts and the contents and site search lead to it, and that the landing tile is last, says counts and asks first, with no technical words. The landing’s own tests (four points a tile, a colour each, keyframes for every turn of a scene) pass with the fifth tile. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. Not opened in a browser, as there was none to hand: the tile’s layout at full width and on a phone was not looked at.',
+  },
+  {
+    date: '2026-12-27',
     area: 'Product',
     title: 'Course mode, with an observer who sees counts only',
     brief:

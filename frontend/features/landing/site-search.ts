@@ -1,6 +1,7 @@
 import { isPaletteShortcut } from '../../lib/commands.ts';
 import { fold } from '../../lib/fold.ts';
 import { NEWER_ANCHOR, NEWER_PARTS } from '../how-it-works/newer-copy.ts';
+import { RECORD_ANCHOR } from '../how-it-works/record-copy.ts';
 import { PARTS } from './everything-copy.ts';
 import { ENGINEERING_FAQ, FAQ } from './faq-copy.ts';
 import LATEST_SHIPPED from './latest-shipped.json';
@@ -69,6 +70,12 @@ const PAGES: readonly SiteItem[] = [
     hint: 'Try the planner',
     href: '/how-it-works#plan-a-project',
     body: 'planner plan tasks project model machine learning ml try',
+  },
+  {
+    title: 'Decisions and course mode',
+    hint: 'What a team keeps on the record',
+    href: `/how-it-works#${RECORD_ANCHOR}`,
+    body: 'decisions contribution records counts check ins team charter course students instructor observer consent',
   },
   {
     title: 'What’s new',

@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-27",
+    "area": "Site",
+    "title": "The landing and How it works show decisions and course mode",
+    "brief": "The landing has a fifth tile, for a team working together for a course or a project. How it works has a new section on decisions, contribution records, check ins, the team charter and course mode: what each keeps, who sees it, and what an instructor sees.",
+    "slug": "the-landing-and-how-it-works-show-decisions-and-course-mode"
+  },
+  {
+    "date": "2026-12-27",
     "area": "Product",
     "title": "Course mode, with an observer who sees counts only",
     "brief": "An admin can say a team is for a course. That turns on check ins, offers a team charter and lets them make a guest, such as the instructor, the observer, who reads counts only for members who said yes. Every look the observer takes shows in the team’s activity.",
@@ -12,12 +19,5 @@
     "title": "A team charter everyone agrees to, and agrees to again when it changes",
     "brief": "An admin can make a document the team charter. Everyone in the team sees an I agree button on it, with who has agreed and who has not yet. When its words change, earlier agreements stop counting and the team is asked again.",
     "slug": "a-team-charter-everyone-agrees-to-and-agrees-to-again-when-it-changes"
-  },
-  {
-    "date": "2026-12-27",
-    "area": "Product",
-    "title": "Team check ins every few weeks, with results as counts and never who",
-    "brief": "An admin can turn on team check ins: every few weeks each member says what they did, what got in their way and whether each teammate did what they agreed. Once the round closes you see how your teammates answered about you as counts with their notes, never who said what.",
-    "slug": "team-check-ins-every-few-weeks-with-results-as-counts-and-never-who"
   }
 ]

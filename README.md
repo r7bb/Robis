@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The landing and How it works show decisions and course mode.** The
+  landing has a fifth tile, for a team working together for a course or a
+  project. How it works has a new section on decisions, contribution
+  records, check ins, the team charter and course mode: what each keeps, who
+  sees it, and what an instructor sees.
 - **Course mode, with an observer who sees counts only.** An admin can say a
   team is for a course. That turns on check ins, offers a team charter and
   lets them make a guest, such as the instructor, the observer, who reads
@@ -174,11 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   team sees an I agree button on it, with who has agreed and who has not
   yet. When its words change, earlier agreements stop counting and the team
   is asked again.
-- **Team check ins every few weeks, with results as counts and never who.**
-  An admin can turn on team check ins: every few weeks each member says what
-  they did, what got in their way and whether each teammate did what they
-  agreed. Once the round closes you see how your teammates answered about
-  you as counts with their notes, never who said what.
 
 <!-- latest:end -->
 

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The landing and How it works show decisions and course mode**
+  (2026-12-27). The landing has a fifth tile, for a team working together
+  for a course or a project. How it works has a new section on decisions,
+  contribution records, check ins, the team charter and course mode: what
+  each keeps, who sees it, and what an instructor sees.
 - **Course mode, with an observer who sees counts only** (2026-12-27). An
   admin can say a team is for a course. That turns on check ins, offers a
   team charter and lets them make a guest, such as the instructor, the

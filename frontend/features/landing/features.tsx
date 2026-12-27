@@ -2,7 +2,7 @@
 
 import type { ComponentType } from 'react';
 import { TINT_CLASSES } from '../../lib/tints.ts';
-import { CardScene, DayScene, TalkScene, TeamScene } from './feature-scenes.tsx';
+import { CardScene, CourseScene, DayScene, TalkScene, TeamScene } from './feature-scenes.tsx';
 import { MarkField } from './mark-field.tsx';
 import { SpotLayer, useSpotlight } from './spotlight.tsx';
 import { FEATURES } from './story-copy.ts';
@@ -10,20 +10,29 @@ import { useOnScreen } from './use-scroll.ts';
 import './features.css';
 
 /** Each feature's scene, in the order of `FEATURES`. */
-const SCENES: readonly ComponentType[] = [CardScene, TalkScene, DayScene, TeamScene];
+const SCENES: readonly ComponentType[] = [CardScene, TalkScene, DayScene, TeamScene, CourseScene];
 
 /**
  * How wide each tile is on a wide screen, out of five columns: wide and
  * narrow on the first row, narrow and wide on the second, so the grid
- * steps rather than repeats.
+ * steps rather than repeats. The fifth runs the full width, its words
+ * beside its scene rather than above it, to close the grid.
  */
-const SPANS = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3'] as const;
+const SPANS = [
+  'lg:col-span-3',
+  'lg:col-span-2',
+  'lg:col-span-2',
+  'lg:col-span-3',
+  'lg:col-span-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-none lg:gap-[clamp(1.5rem,3vw,3rem)]',
+] as const;
 
 /**
- * What Robis does, as four tiles in the colour family. Each tile says the
+ * What Robis does, as five tiles in the colour family. Each tile says the
  * thing in words and shows it in a small scene of the app playing out on
  * its own: a card gathering its answers, a question asked beside a card,
- * the day with now moving down it, the team's pointers on one board.
+ * the day with now moving down it, the team's pointers on one board, and
+ * a team on the record for a course: a decision, the charter, a check in
+ * as counts and the instructor's look, shown to the team.
  *
  * The scenes only play while the grid is on screen (`data-live`), and stay
  * still in their final state under reduced motion (`features.css`).

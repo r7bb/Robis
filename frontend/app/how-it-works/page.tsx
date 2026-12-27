@@ -12,6 +12,7 @@ import { KeyPath } from '../../features/how-it-works/key-path.tsx';
 import { KeysDemo } from '../../features/how-it-works/keys-demo.tsx';
 import { Newer } from '../../features/how-it-works/newer.tsx';
 import { OnTheBoard, Opening } from '../../features/how-it-works/opening.tsx';
+import { OnTheRecord } from '../../features/how-it-works/record.tsx';
 import { Everything } from '../../features/landing/everything.tsx';
 import { Faq } from '../../features/landing/faq.tsx';
 import { ENGINEERING_FAQ } from '../../features/landing/faq-copy.ts';
@@ -43,7 +44,9 @@ import { waysIn } from '../../features/landing/ways-in.ts';
  * 4. A small board that answers the real board's keys.
  * 5. The smart parts to try (a rule, the duplicate finder, the planner)
  *    and everything Robis does, moved here from the landing to keep that
- *    page short, then the newer parts in four tiles by the job they do.
+ *    page short, then the newer parts in four tiles by the job they do,
+ *    and a team on the record (decisions and course mode): what each part
+ *    keeps and who sees it.
  * 6. The engineering, kept because it is checkable: the pieces over one
  *    database, the 404 that is not a 403, the decisions, the stack, and
  *    the gaps still open.
@@ -116,6 +119,7 @@ export default function HowItWorks() {
         </WhenNear>
         <Everything />
         <Newer />
+        <OnTheRecord />
         <Pieces />
         <Roles />
         <Decisions />

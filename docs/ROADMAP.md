@@ -198,6 +198,45 @@ export, the Robis import, webhooks, three MCP tools (list, read, propose)
 and a draft from Sapha when assistance is on
 ([proposal](proposals/decisions-and-contribution.md), Part 1).
 
+**Contribution records.** One person's record for a period, worked out
+when it is opened from the audit trail and the tables already kept, never
+stored as a judgement: issues finished and filed, reviews, unblocking,
+documents (characters put in and taken out, now that each batch of edits
+keeps its author), decisions, answers, meetings said yes to (never
+"attended"), meeting notes and time as logged. Counts only, never added
+up, weighed or ranked; below ten events a category shows the list rather
+than a figure. Everyone sees their own and members a teammate's; guests
+neither. A record downloads as JSON naming the audit range and chain head
+it came from, and a check walks that range and names the first changed
+event; it covers only the categories that are audit events, and the file
+says which.
+
+**Check ins and the team charter (D1 to D4).** Off until an admin turns
+them on: rounds every few weeks (four to start) on a chosen weekday in the
+workspace's zone, open five days, opened and closed by the worker. Each
+member says what they did (prefilled from their record, editable), what
+got in their way, and yes, partly or no for each teammate, with a note if
+they want; answers wait on the device offline and land once. Results reach
+the person rated as counts with notes, never who gave them, and with fewer
+than three raters only that the team answered. Guests and agents never
+answer and are never rated. A document can be made the team charter, from
+a ready made template; each member's agreement keeps the version of the
+words and is an audit event, and when the words change everyone is asked
+again, once the text has settled.
+
+**Course mode and the observer (D5).** One setting, This team is for a
+course, turns on check ins, offers the charter and lets an admin make one
+guest the observer. Every member is first shown what is recorded and who
+can see it and answers yes or no, kept with the version of the words; a no
+keeps them in the team. The observer reads, for members who said yes,
+contribution records as counts, each closed check in round as counts for
+the whole team, and decisions without who made them: never a rating, a
+note or who rated whom. Anyone who has not said yes is a name marked not
+yet agreed, left out of the rest. Every observer read is an
+`observer.viewed` audit event the team sees in Activity, and turning
+course mode off ends the observer at once. Agents are never observers
+([proposal](proposals/decisions-and-contribution.md), Part 2).
+
 **Security checks (E3).** Trivy scans the repository and the images, an
 OWASP ZAP baseline scan of the stack runs in CI against triaged rules, and
 a threat model covers uploads, stories, agents, outbound calls, tokens and direct messages
@@ -225,7 +264,8 @@ published numbers, a screenshot script that drives a real browser.
 the name, whose letters answer the pointer and which docks into the header
 as the page turns to day; then the promise over a board whose tiles can be
 dragged, a dark chapter of the questions a team asks, a lime chapter with
-the answers, four feature tiles with small moving scenes of the app, how to
+the answers, five feature tiles with small moving scenes of the app (the
+last for a team working for a course or a project), how to
 start in three steps, a few plain questions as folder tabs, and the way
 in. Since 2026-12-24 the landing is kept short and plain, and the
 hands-on parts are on How it works: cut the network while editing a card
@@ -233,7 +273,9 @@ and watch both edits merge, make an automation rule and watch it act on
 sample issues, try the duplicate finder and the planner against the live
 models (rate limited per network address, text not stored), the rest of
 the app at a glance, the newer parts grouped by the job they do, each
-linked to its What's new entry, and the engineering questions. The public pages share a search
+linked to its What's new entry, what decisions, contribution records,
+check ins, the charter and course mode keep and who sees each, and the
+engineering questions. The public pages share a search
 (Cmd K, Ctrl K or a slash), and the not-found page offers the page a
 mistyped address meant. Its
 motion pauses off screen and in hidden tabs and stops under reduced
@@ -413,7 +455,11 @@ real users. The terms and privacy pages are drafts for the same review, and
 the minimum age (16) is a placeholder. What each account agreed to is
 stored (the age confirmation, the terms version and when), and so is its
 answer when the terms change; how long those records are kept is part of
-the same review.
+the same review. The privacy notice's paragraphs on
+contribution records, check ins and course mode are drafts for the same
+review, and so is how long check in answers are kept (today, until the
+workspace is deleted, an owner clears them or the person deletes
+their account).
 
 ---
 

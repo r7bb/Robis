@@ -27,7 +27,11 @@ export type Feature = {
   tint: Tint;
 };
 
-/** Four things Robis does, each shown in a small scene of the app (`feature-scenes.tsx`). */
+/**
+ * Five things Robis does, each shown in a small scene of the app
+ * (`feature-scenes.tsx`). The last is for a team that works together for a
+ * course or a project, and says in plain words who sees what.
+ */
 export const FEATURES: readonly Feature[] = [
   {
     title: 'The answers live on the card',
@@ -72,6 +76,17 @@ export const FEATURES: readonly Feature[] = [
       'Following, everyone or saved',
     ],
     tint: 'lilac',
+  },
+  {
+    title: 'For a course or a team project',
+    body: 'Keep what the team decided and why, see who did what as plain counts, and check in every few weeks. An instructor can look on, at counts only, for the people who say yes.',
+    points: [
+      'Decisions with their reasons',
+      'Counts, never a score',
+      'Check ins and a team charter',
+      'The team sees what the instructor viewed',
+    ],
+    tint: 'sage',
   },
 ];
 
