@@ -53,10 +53,7 @@ const EARLIEST_MS = Date.UTC(2020, 0, 1);
 const AHEAD_MS = 24 * 60 * 60 * 1000;
 
 /** When an event happened: the provider's time if it is believable, otherwise now. */
-export function eventTime(
-  stamp: { ts_event?: number; ts?: number },
-  now: Date = new Date(),
-): Date {
+export function eventTime(stamp: { ts_event?: number; ts?: number }, now: Date = new Date()): Date {
   const raw = stamp.ts_event ?? stamp.ts;
   if (raw === undefined) return now;
   const ms = raw * 1000;
