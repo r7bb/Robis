@@ -149,6 +149,18 @@ export default function PrivacyPage() {
         right line is for review.
       </p>
       <p>
+        A huddle, a voice call in a chat room or a direct conversation, is not recorded and nothing
+        said in it is stored. The sound, and a screen someone shares, go directly between the
+        browsers of the people in it, not through Robis. To find a way to each other, those browsers
+        ask public STUN servers (by default Google’s and Cloudflare’s), which see each person’s IP
+        address, as the other people in the huddle can too. Whoever runs Robis may add a relay
+        (TURN) server of their own, which would then carry the sound for people who cannot reach
+        each other directly. While a huddle is on, Robis keeps in memory only who is in it, muted or
+        sharing a screen, shows that to the people who can see the room or conversation, and forgets
+        it when they leave. The microphone is asked for only when you join, and a screen only when
+        you choose to share one. Whether that is the right line is for review.
+      </p>
+      <p>
         Your profile in a workspace can say, if you choose to fill them in, what you do there, what
         you are working on, a line about you, your pronouns, where you work, your school, where you
         are based, a website, up to four links and a longer intro. Each is optional, is shown only

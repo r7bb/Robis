@@ -89,9 +89,13 @@ export class PresenceRegistry {
       case 'upsert':
         return this.upsert({ ...message, lastSeenAt: now }) ? [message.workspaceId] : [];
 
-      // Typing shares the channel but is not presence (typing.ts): no roster changes.
+      // Typing and huddles share the channel but are not presence (typing.ts,
+      // huddle-relay.ts): no roster changes.
       case 'typing':
       case 'typing.direct':
+      case 'huddle.upsert':
+      case 'huddle.remove':
+      case 'huddle.signal':
         return [];
     }
   }

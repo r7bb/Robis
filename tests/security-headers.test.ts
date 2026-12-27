@@ -78,11 +78,13 @@ describe('the fixed headers', () => {
   const header = (production: boolean, key: string) =>
     staticSecurityHeaders(production).find((h) => h.key === key)?.value;
 
-  test('allow the camera and the microphone for this origin only, and nothing else powerful', () => {
+  test('allow the camera, the microphone and screen sharing for this origin only, and nothing else powerful', () => {
     const policy = header(true, 'Permissions-Policy')!;
     expect(policy).toContain('camera=(self)');
     expect(policy).toContain('microphone=(self)');
+    expect(policy).toContain('display-capture=(self)');
     expect(policy).toContain('geolocation=()');
+    expect(policy).toContain('payment=()');
   });
 
   test('pin HTTPS in production only', () => {

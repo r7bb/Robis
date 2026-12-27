@@ -98,6 +98,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Start a voice huddle in any chat',
+    brief:
+      'Start a quick voice huddle in a chat room or a direct conversation, with up to six people: mute, hold Space to talk, share a screen and pick your microphone. The sound goes straight between browsers and nothing is recorded.',
+    summary:
+      'Start a huddle is in a room’s and a conversation’s actions. Everyone who can see that room or conversation then sees Huddle on, how many are in it and who, with Join; a huddle holds six people at most and says so when full. Your microphone is asked for only when you start or join. In the huddle a panel stays in the corner while you move around the app (above the tab bar on a phone, and it folds to a slim bar): who is in it, a mark on whoever is speaking, mute, hold Space to talk while muted, share a screen (one person at a time) and watch it full screen, choose another microphone, and Leave. The sound and the screen go directly between the browsers in the huddle, which find each other through public STUN servers; Robis only passes on the handshake between them, and only between two people in the same huddle who may both be in that room or conversation, after checking each message’s shape and size and holding each connection to a budget. Who is in which huddle is kept in memory only, nothing is recorded or stored, and the panel says that people on strict networks may not connect without a relay server, which whoever runs Robis can add with a setting. The privacy notice draft says what STUN servers see. In English and Spanish.',
+    checked:
+      'New tests check, without a database, every huddle message shape and size limit, the deflated handshake between gateways, the network settings and the relay passwords made from a shared secret, the huddle list (join, leave, full, a second tab taking the place of the first, one screen at a time, other gateways’ news, a gateway gone quiet or saying goodbye), the relay (who hears of a huddle, refusals, handshakes only between two people in the same huddle, across two gateways, clean-up on close, rechecks and the rate limits) and the page’s own rules (what a room shows, who gives way, push to talk, microphone problems). A new database test checks over a real socket that a room’s huddle is heard of in its workspace and a handshake reaches only the one it is for, that another workspace cannot join or see it with the room’s id, that a closed tab leaves at once, and that a direct conversation’s huddle is for its participants alone; it runs in CI. The calls themselves were not tried between two browsers from this machine. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Voice huddles',
+      where:
+        'A chat room’s actions or a direct conversation’s: Start a huddle; Huddle on and Join over the room; the panel in the corner while in one',
+      layers: [
+        'Screen: Start a huddle, the Huddle on strip with Join, and the huddle panel (people, speaking marks, mute, hold Space to talk, share screen, microphone, Leave)',
+        'Browser: a WebRTC mesh, one connection to each other person, with echo cancellation, through public STUN or an operator’s own TURN',
+        'Gateway: huddle.join, huddle.leave, huddle.look, huddle.update and huddle.signal over the existing socket, each checked, limited and passed only within one huddle; who is in which huddle in memory, shared between gateways over the presence channel',
+        'Database: nothing stored; the gateway reads whether a room is the workspace’s and who is in a direct conversation',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A public feedback page where people post and vote on ideas',
     brief:
       'A board can have a public feedback page: people without an account read the ideas you choose to show, vote for them and post their own, and each new idea waits in triage. A small What’s new widget puts your latest public release notes on your own website.',

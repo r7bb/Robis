@@ -74,6 +74,13 @@ services:
       NODE_ENV: production
       WEB_ORIGIN: https://${ROBIS_HOST}
       DATABASE_URL: postgres://robis_gateway:${GATEWAY_DB_PASSWORD}@postgres:5432/robis
+      # Voice huddles: public STUN unless set, and a relay only if you run
+      # one (docs/DEPLOY.md). Off unless set.
+      HUDDLE_STUN_URLS: ${HUDDLE_STUN_URLS:-}
+      HUDDLE_TURN_URLS: ${HUDDLE_TURN_URLS:-}
+      HUDDLE_TURN_SECRET: ${HUDDLE_TURN_SECRET:-}
+      HUDDLE_TURN_USERNAME: ${HUDDLE_TURN_USERNAME:-}
+      HUDDLE_TURN_CREDENTIAL: ${HUDDLE_TURN_CREDENTIAL:-}
     restart: unless-stopped
 
   mcp:

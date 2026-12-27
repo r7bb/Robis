@@ -1,6 +1,14 @@
 'use client';
 
-import type { ClientMessage, PresenceUser, Scope, ServerEvent, ServerMessage } from '@robis/shared';
+import type {
+  ClientMessage,
+  HuddleClientMessage,
+  HuddleServerMessage,
+  PresenceUser,
+  Scope,
+  ServerEvent,
+  ServerMessage,
+} from '@robis/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { realtimeUrl } from './endpoints.ts';
@@ -48,11 +56,14 @@ export function useRealtime(
     refetchOnReady = true,
     scopes,
     onTyping,
+    onHuddle,
   }: {
     refetchOnReady?: boolean;
     scopes?: Scope[];
     /** Someone else in the workspace is typing in a channel. */
     onTyping?: (typing: Typing) => void;
+    /** A voice huddle's news: who is in one, or a handshake for this tab. */
+    onHuddle?: (message: HuddleServerMessage) => void;
   } = {},
 ) {
   const queryClient = useQueryClient();
@@ -67,6 +78,8 @@ export function useRealtime(
   onEventRef.current = onEvent;
   const onTypingRef = useRef(onTyping);
   onTypingRef.current = onTyping;
+  const onHuddleRef = useRef(onHuddle);
+  onHuddleRef.current = onHuddle;
   // Held in a ref so the reconnect loop can read the current location without
   // being torn down and rebuilt every time the user navigates.
   const locationRef = useRef(location);
@@ -99,6 +112,10 @@ export function useRealtime(
       for (const key of staleKeys(event)) stale.push(key);
     }
 
+    function handleHuddle(message: HuddleServerMessage) {
+      if (message.workspaceId === workspaceId) onHuddleRef.current?.(message);
+    }
+
     function handleReady() {
       setState('live');
       if (locationRef.current) send({ type: 'location', location: locationRef.current });
@@ -121,7 +138,6 @@ export function useRealtime(
 
       socket.onmessage = (raw) => {
         const message = JSON.parse(String(raw.data)) as ServerMessage;
-
         switch (message.type) {
           case 'ready':
             handleReady();
@@ -138,6 +154,15 @@ export function useRealtime(
           case 'typing':
           case 'typing.direct':
             if (message.workspaceId === workspaceId) onTypingRef.current?.(typingOf(message));
+            return;
+
+          // A voice huddle's news goes to the huddle, for this workspace only.
+          case 'huddle.state':
+          case 'huddle.joined':
+          case 'huddle.ended':
+          case 'huddle.refused':
+          case 'huddle.signal':
+            handleHuddle(message);
             return;
 
           case 'error':
@@ -211,7 +236,14 @@ export function useRealtime(
     socketRef.current.send(JSON.stringify(message));
   }, []);
 
-  return { presence, state, sendTyping };
+  /** A huddle message up the socket; dropped while it is not open, as the huddle ends then. */
+  const sendHuddle = useCallback((message: HuddleClientMessage) => {
+    if (socketRef.current?.readyState !== WebSocket.OPEN) return false;
+    socketRef.current.send(JSON.stringify(message));
+    return true;
+  }, []);
+
+  return { presence, state, sendTyping, sendHuddle };
 }
 
 /** Someone typing in a channel (or, `direct`, a conversation of yours), as the gateway passes it on. */

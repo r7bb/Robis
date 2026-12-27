@@ -63,7 +63,8 @@ const HSTS_MAX_AGE_S = 2 * 365 * 24 * 60 * 60;
  * The headers that do not change per response, for every path.
  *
  * The camera is allowed for this origin only (the welcome screen takes a
- * picture); every other powerful feature is off, for the app and for
+ * picture), as are the microphone and sharing a screen (voice notes and
+ * huddles); every other powerful feature is off, for the app and for
  * anything it embeds. HSTS only in production: over plain HTTP in
  * development a browser ignores it anyway, and it should not be pinned to
  * localhost by accident. This host only, without `includeSubDomains`:
@@ -85,12 +86,13 @@ export function staticSecurityHeaders(production: boolean): { key: string; value
     // nor hold a handle on it.
     { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-    // The camera and the microphone (for voice notes) on this origin only,
-    // and still only once the person allows them; nothing else powerful.
+    // The camera, the microphone (voice notes and huddles) and sharing a
+    // screen (huddles) on this origin only, and still only once the person
+    // allows them; nothing else powerful.
     {
       key: 'Permissions-Policy',
       value:
-        'camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), display-capture=(), browsing-topics=()',
+        'camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), display-capture=(self), browsing-topics=()',
     },
     ...(production
       ? [

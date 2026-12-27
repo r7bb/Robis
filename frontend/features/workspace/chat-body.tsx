@@ -21,6 +21,7 @@ import { RoomTabs } from '../chat/room-tabs.tsx';
 import type { ChannelSummary } from '../chat/types.ts';
 import { useCreateChannel } from '../chat/use-chat.ts';
 import { useMarkAllRead, useMutedRooms, useMuteRoom, useUnread } from '../chat/use-reads.ts';
+import { HuddleButton } from '../huddles/huddle-bar.tsx';
 import type { FrameChat } from './frame-chat.tsx';
 
 /**
@@ -197,6 +198,10 @@ export function ChatBody({
   const linkOf = (channelId: string) => channelHref(workspaceId, channelId);
   const roomActions = (
     <OverflowBar label={t('chat.roomActionsBar')} moreLabel={t('chat.moreRoomActions')}>
+      <HuddleButton
+        place={openId ? { kind: 'room', id: openId } : null}
+        label={channel ? `#${channel.name}` : ''}
+      />
       <MuteRoom workspaceId={workspaceId} channelId={openId} />
       <PinnedList workspaceId={workspaceId} channelId={openId} />
       <RoomInsights workspaceId={workspaceId} channelId={openId} />

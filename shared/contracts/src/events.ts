@@ -1,3 +1,4 @@
+import type { HuddleClientMessage, HuddlePlace, HuddleServerMessage } from './huddles.ts';
 import type { Scope } from './scopes.ts';
 /**
  * Wire format for realtime messages.
@@ -224,6 +225,7 @@ export type ServerMessage =
       userId: string;
       name: string;
     }
+  | HuddleServerMessage
   | DocumentServerMessage;
 
 /** Messages the client sends up the socket. */
@@ -237,6 +239,7 @@ export type ClientMessage =
   | { type: 'typing'; channelId: string }
   /** This client is typing in a direct conversation of theirs. */
   | { type: 'typing.direct'; conversationId: string }
+  | HuddleClientMessage
   | DocumentClientMessage;
 
 /**
@@ -276,6 +279,34 @@ export type PresenceMessage =
       userId: string;
       name: string;
       to: string[];
+    }
+  /** Someone in a huddle on this instance, re-sent while they stay; never stored. */
+  | {
+      kind: 'huddle.upsert';
+      instanceId: string;
+      connectionId: string;
+      workspaceId: string;
+      place: HuddlePlace;
+      userId: string;
+      name: string;
+      muted: boolean;
+      sharing: boolean;
+      joinedAt: number;
+    }
+  | { kind: 'huddle.remove'; instanceId: string; connectionId: string }
+  /**
+   * A handshake message for someone in a huddle on another instance. `signal`
+   * is its JSON, or (`packed`) that JSON deflated and in base64 when it is too
+   * long for a notification as it is.
+   */
+  | {
+      kind: 'huddle.signal';
+      instanceId: string;
+      workspaceId: string;
+      from: string;
+      to: string;
+      signal: string;
+      packed: boolean;
     };
 
 /**

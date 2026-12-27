@@ -8,6 +8,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { chatDraftBox } from '../../lib/kept-draft.ts';
 import { useOnline } from '../../lib/use-online.ts';
 import { Summarise } from '../assist/summarise.tsx';
+import { RoomHuddleStrip } from '../huddles/huddle-bar.tsx';
 import { useRemindAfterSend } from '../reminders/use-answer-reminders.ts';
 import type { ChatDraft } from '../workspace/chat-controls.tsx';
 import { useAlsoSend } from './also-send.tsx';
@@ -119,6 +120,7 @@ export function ChatView({
       {showHeader ? (
         <RoomHeader workspaceId={workspaceId} channel={channel} busy={messages.length} />
       ) : null}
+      <RoomHuddleStrip room={channel} />
 
       {history.isError ? (
         <div className="flex-1 px-4 py-6">

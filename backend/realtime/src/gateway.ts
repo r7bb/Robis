@@ -11,8 +11,6 @@ import {
   agentTokens,
   type Database,
   type DocumentNotice,
-  directConversations,
-  directParticipants,
   type EventMeta,
   findMembership,
   InstrumentRecorder,
@@ -26,8 +24,6 @@ import {
   subscribeToPresence,
   twoFactor,
   users,
-  workspaceMembers,
-  workspaces,
 } from '@robis/database';
 import { Registry } from '@robis/metrics';
 import {
@@ -35,6 +31,7 @@ import {
   admissionRefusal,
   type ClientMessage,
   can,
+  HUDDLE_CLIENT_TYPES,
   hears,
   INSTRUMENT_BOUNDS_MS,
   isUuid,
@@ -48,12 +45,15 @@ import {
 } from '@robis/shared';
 import { contextFrom, endSpan, SpanKind, startSpan } from '@robis/telemetry';
 import { log } from '@robis/telemetry/log';
-import { and, eq, gt, gte, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, isNull, or } from 'drizzle-orm';
 import type postgres from 'postgres';
 import * as Y from 'yjs';
+import { directAudience, directParticipantIds, mayEnterHuddle } from './audiences.ts';
 import { cleanAwareness } from './awareness.ts';
 import { directTypingRelay } from './direct-typing.ts';
 import { DocumentRooms, documentInWorkspace } from './documents.ts';
+import { type HuddleIceConfig, huddleIceFrom, iceServersFor } from './huddle-ice.ts';
+import { huddleRelay } from './huddle-relay.ts';
 import { MAX_MESSAGE_BYTES, messageBudget } from './message-budget.ts';
 import { PresenceRegistry } from './presence.ts';
 import { typingRelay } from './typing.ts';
@@ -87,6 +87,7 @@ const CLIENT_MESSAGE_TYPES: ReadonlySet<string> = new Set<ClientMessage['type']>
   'doc.close',
   'doc.update',
   'doc.awareness',
+  ...HUDDLE_CLIENT_TYPES,
 ]);
 
 /** How often each instance re-announces its presence entries to peers. Must be
@@ -150,48 +151,6 @@ async function notReadyBecause(
   return refusal ? ADMISSION_REFUSALS[refusal] : null;
 }
 
-/**
- * A direct conversation's current participants, if `userId` is one of them
- * in a workspace with direct messages on, and it is open to new words;
- * null otherwise. As the API decides it (`loadConversation`): a place left
- * is no place, and one older than its holder's membership neither.
- */
-async function directAudience(
-  db: Database,
-  workspaceId: string,
-  conversationId: string,
-  userId: string,
-): Promise<string[] | null> {
-  const rows = await db
-    .select({ userId: directParticipants.userId })
-    .from(directParticipants)
-    .innerJoin(
-      directConversations,
-      and(
-        eq(directConversations.id, directParticipants.conversationId),
-        eq(directConversations.workspaceId, workspaceId),
-        isNull(directConversations.closedAt),
-      ),
-    )
-    .innerJoin(
-      workspaces,
-      and(eq(workspaces.id, workspaceId), eq(workspaces.directMessagesEnabled, true)),
-    )
-    .innerJoin(
-      workspaceMembers,
-      and(
-        eq(workspaceMembers.workspaceId, workspaceId),
-        eq(workspaceMembers.userId, directParticipants.userId),
-        gte(directParticipants.joinedAt, workspaceMembers.createdAt),
-      ),
-    )
-    .where(
-      and(eq(directParticipants.conversationId, conversationId), isNull(directParticipants.leftAt)),
-    );
-  const ids = rows.map((row) => row.userId);
-  return ids.includes(userId) ? ids : null;
-}
-
 type SocketData = {
   connectionId: string;
   userId: string;
@@ -239,6 +198,8 @@ export type GatewayOptions = {
   metrics?: { port: number; hostname: string };
   /** How often joined feeds are checked again; see RECHECK_INTERVAL_MS. */
   recheckIntervalMs?: number;
+  /** Where huddles find their way between browsers; public STUN alone when left out. */
+  huddleIce?: HuddleIceConfig;
 };
 
 function readCookie(header: string | null, name: string): string | null {
@@ -282,6 +243,17 @@ export async function createGateway(options: GatewayOptions) {
       directAudience(db, workspaceId, conversationId, userId),
     publish: (message) => publishPresence(db, message),
   });
+  // Voice huddles: who is in which, and the handshake between them (huddle-relay.ts).
+  const huddleIce = options.huddleIce ?? huddleIceFrom({});
+  const huddles = huddleRelay({
+    instanceId,
+    sockets: () => sockets,
+    mayEnter: (who, place) => mayEnterHuddle(db, who, place),
+    directPeople: (workspaceId, conversationId) =>
+      directParticipantIds(db, workspaceId, conversationId),
+    publish: (message) => publishPresence(db, message),
+    iceServers: () => iceServersFor(huddleIce, Date.now()),
+  });
 
   /*
    * Gateway metrics.
@@ -301,6 +273,9 @@ export async function createGateway(options: GatewayOptions) {
     .gauge('robis_ws_presence_entries', 'Presence entries held.')
     .collect(() => presence.size);
   registry.gauge('robis_ws_document_rooms', 'Document rooms in memory.').collect(() => rooms.size);
+  registry
+    .gauge('robis_ws_huddle_entries', 'Connections in a voice huddle.')
+    .collect(() => huddles.size);
 
   const messagesIn = registry.counter(
     'robis_ws_messages_received_total',
@@ -407,6 +382,7 @@ export async function createGateway(options: GatewayOptions) {
         connections: sockets.size,
         presence: presence.size,
         documentRooms: rooms.size,
+        huddleEntries: huddles.size,
       });
     }
 
@@ -551,6 +527,7 @@ export async function createGateway(options: GatewayOptions) {
         sockets.delete(socket);
         typing.forget(socket.data.connectionId);
         directTyping.forget(socket.data.connectionId);
+        huddles.forget(socket.data.connectionId);
         budget.forget(socket.data.connectionId);
 
         // Let queued handlers finish before releasing rooms, so an update still
@@ -585,6 +562,8 @@ export async function createGateway(options: GatewayOptions) {
     socket.data.scopes = null;
     const documents = [...openDocuments];
     openDocuments.clear();
+    // Out of any huddle too: the others stop calling a connection that went.
+    await huddles.leave(connectionId);
 
     // Leaving the last seat in a room flushes its pending writes, so a
     // closed tab does not strand unsaved edits.
@@ -671,7 +650,9 @@ export async function createGateway(options: GatewayOptions) {
     }
     if (!workspaceId) return;
     const reason = await refusalOf(userId, workspaceId);
-    if (reason && socket.data.workspaceId === workspaceId) await cutOff(socket, reason);
+    if (reason && socket.data.workspaceId === workspaceId) return cutOff(socket, reason);
+    // Still a member: still in the room or conversation of any huddle they are in?
+    await huddles.recheck(socket);
   }
 
   /** One handler per message type, so the switch stays flat as kinds are added. */
@@ -697,6 +678,13 @@ export async function createGateway(options: GatewayOptions) {
         return handleDocUpdate(socket, message.documentId, message.update);
       case 'doc.awareness':
         return handleDocAwareness(socket, message.documentId, message.state);
+      case 'huddle.join':
+      case 'huddle.leave':
+      case 'huddle.look':
+      case 'huddle.update':
+      case 'huddle.signal':
+        // Checked there: these come off the wire unread.
+        return huddles.handle(socket, message);
     }
   }
 
@@ -727,6 +715,8 @@ export async function createGateway(options: GatewayOptions) {
     if (reason) return send(socket, { type: 'error', message: reason });
 
     const previous = socket.data.workspaceId;
+    // A huddle belongs to the workspace it is in: moving to another leaves it.
+    if (previous && previous !== workspaceId) await huddles.leave(socket.data.connectionId);
     socket.data.workspaceId = workspaceId;
     socket.data.readsChannels = can(membership.role, 'channel:read');
     socket.data.location = null;
@@ -962,6 +952,20 @@ export async function createGateway(options: GatewayOptions) {
     // Typing rides the same channel, but is not presence: it is passed on, not kept.
     if (message.kind === 'typing') return typing.fromPeer(message);
     if (message.kind === 'typing.direct') return directTyping.fromPeer(message);
+    if (
+      message.kind === 'huddle.upsert' ||
+      message.kind === 'huddle.remove' ||
+      message.kind === 'huddle.signal'
+    ) {
+      return void huddles.fromPeer(message).catch((error) => {
+        log.error('gateway: huddle gossip failed', { err: error });
+      });
+    }
+    if (message.kind === 'bye') {
+      void huddles.instanceGone(message.instanceId).catch((error) => {
+        log.error('gateway: huddle goodbye failed', { err: error });
+      });
+    }
 
     for (const workspaceId of presence.apply(message)) broadcastPresence(workspaceId);
   }
@@ -970,10 +974,16 @@ export async function createGateway(options: GatewayOptions) {
 
   const reannounce = setInterval(() => {
     for (const socket of sockets) void announce(socket);
+    void huddles.reannounce().catch((error) => {
+      log.error('gateway: huddle reannounce failed', { err: error });
+    });
   }, REANNOUNCE_INTERVAL_MS);
 
   const sweeper = setInterval(() => {
     for (const workspaceId of presence.sweep()) broadcastPresence(workspaceId);
+    void huddles
+      .sweep()
+      .catch((error) => log.error('gateway: huddle sweep failed', { err: error }));
   }, SWEEP_INTERVAL_MS);
 
   // One pass at a time: a slow database skips a tick rather than piling up.

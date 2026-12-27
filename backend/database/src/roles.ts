@@ -236,6 +236,8 @@ export const GATEWAY_GRANTS: TableGrants = {
   // Who is in a direct conversation, to pass on typing to them alone: never a word of it.
   direct_conversations: ['select (id, workspace_id, closed_at)'],
   direct_participants: ['select (conversation_id, user_id, joined_at, left_at)'],
+  // That a room is the workspace's, before anyone joins its voice huddle: never its words.
+  channels: ['select (id, workspace_id)'],
 };
 
 /**

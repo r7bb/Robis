@@ -13,6 +13,7 @@ import { Composer } from '../chat/composer.tsx';
 import { MenuTip } from '../chat/message-menu.tsx';
 import { ReplyBar } from '../chat/message-reply.tsx';
 import { useTyping } from '../chat/use-typing.ts';
+import { DirectHuddleStrip } from '../huddles/huddle-bar.tsx';
 import { useRemindAfterSend } from '../reminders/use-answer-reminders.ts';
 import { DirectHeader } from './direct-header.tsx';
 import {
@@ -88,6 +89,8 @@ export function DirectThread({
 
   const name = details ? conversationName(details, locale) : '';
   const closed = details ? closedBecause(details, locale) : null;
+  // Open to new words, and so to a huddle.
+  const open = Boolean(details) && !closed;
   // Set aside to come back to: closed, so opening it later is what reads it.
   const leaveUnread = (message: DirectMessage) =>
     markUnread.mutate(message.id, { onSuccess: onBack });
@@ -105,7 +108,9 @@ export function DirectThread({
         details={details}
         onBack={onBack}
         onLeft={onBack}
+        open={open}
       />
+      <DirectHuddleStrip conversationId={conversationId} open={open} label={name} />
 
       <DirectTranscript
         workspaceId={workspaceId}
@@ -115,7 +120,7 @@ export function DirectThread({
         loadingOlder={history.isFetchingNextPage}
         onLoadOlder={() => history.fetchNextPage({ cancelRefetch: false })}
         me={me}
-        open={Boolean(details) && !closed}
+        open={open}
         {...whoIsIn(details)}
         readers={readers}
         loaded={history.isSuccess}

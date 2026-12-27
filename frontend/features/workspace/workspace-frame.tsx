@@ -1,6 +1,12 @@
 'use client';
 
-import { contracts, resolveTheme, type Scope, type ServerEvent } from '@robis/shared';
+import {
+  contracts,
+  type HuddleServerMessage,
+  resolveTheme,
+  type Scope,
+  type ServerEvent,
+} from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +24,7 @@ import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { QuickCapture } from '../capture/quick-capture.tsx';
 import { useChannels } from '../chat/use-chat.ts';
+import { HuddleProvider } from '../huddles/huddle-provider.tsx';
 import { IssuePeek } from '../issues/issue-peek.tsx';
 import { SandboxBanner } from '../sandbox/sandbox-banner.tsx';
 import { StoriesProvider } from '../stories/stories-context.tsx';
@@ -76,7 +83,8 @@ function useFrameLive(
 ) {
   const listeners = useRef(new Set<(event: ServerEvent) => void>());
   const typists = useRef(new Set<(typing: Typing) => void>());
-  const { presence, state, sendTyping } = useRealtime(
+  const huddlers = useRef(new Set<(message: HuddleServerMessage) => void>());
+  const { presence, state, sendTyping, sendHuddle } = useRealtime(
     workspaceId,
     location,
     (event) => {
@@ -86,6 +94,9 @@ function useFrameLive(
       scopes: frameScopes(projectId, channelId, issueIds),
       onTyping: (typing) => {
         for (const listener of typists.current) listener(typing);
+      },
+      onHuddle: (message) => {
+        for (const listener of huddlers.current) listener(message);
       },
     },
   );
@@ -101,9 +112,23 @@ function useFrameLive(
       typists.current.delete(listener);
     };
   }, []);
+  const subscribeHuddle = useCallback((listener: (message: HuddleServerMessage) => void) => {
+    huddlers.current.add(listener);
+    return () => {
+      huddlers.current.delete(listener);
+    };
+  }, []);
   return useMemo<Live>(
-    () => ({ presence, state, subscribe, subscribeTyping, sendTyping }),
-    [presence, state, subscribe, subscribeTyping, sendTyping],
+    () => ({
+      presence,
+      state,
+      subscribe,
+      subscribeTyping,
+      sendTyping,
+      subscribeHuddle,
+      sendHuddle,
+    }),
+    [presence, state, subscribe, subscribeTyping, sendTyping, subscribeHuddle, sendHuddle],
   );
 }
 
@@ -257,94 +282,96 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
     // `h-dvh`, not `h-screen`: on mobile Safari 100vh includes the browser's
     // own bars, and the message box would sit below the fold.
     <LiveProvider value={live}>
-      <StoriesProvider
-        workspaceId={workspaceId}
-        workspace={workspace.data?.workspace}
-        me={me.data?.user}
-        members={members.data?.members}
-      >
-        <OwnLinksProvider workspaceId={workspaceId}>
-          <ChatControlsProvider value={controls}>
-            <FrameChatProvider value={frameChat}>
-              <div data-app-frame="" className="flex h-dvh flex-col overflow-hidden bg-surface">
-                <a
-                  href="#main"
-                  className="sr-only rounded-md bg-accent px-3 py-1.5 text-sm text-accent-contrast focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50"
-                >
-                  {t('frame.skipToMain')}
-                </a>
-                {/* On paper, the page alone: the app around it is left off (globals.css). */}
-                <div data-print-hide="" className="contents">
-                  <SandboxBanner until={me.data?.user.sandboxUntil} />
-                  <TopBar
-                    workspaceId={workspaceId}
-                    workspaceName={workspace.data?.workspace.name ?? '…'}
-                    role={role}
-                    demo={workspace.data?.workspace.demo === true}
-                    userName={me.data?.user.name ?? null}
-                    userId={me.data?.user.id ?? null}
-                    userAvatar={me.data?.user.avatar ?? null}
-                    chatOpen={chat.open && !focus.on}
-                    onToggleChat={() => {
-                      // In focus mode the chat is put away, not shut: leave it and show the chat.
-                      if (focus.on) {
-                        focus.leave();
-                        chat.setOpen(true);
-                        return;
-                      }
-                      chat.setOpen(!chat.open);
-                    }}
-                    focusOn={focus.on}
-                    onToggleFocus={focus.toggle}
-                    menuOpen={menuOpen}
-                    onOpenMenu={() => setMenuOpen(true)}
-                  />
-                </div>
-
-                <div className="flex min-h-0 flex-1">
-                  {/* In focus mode only the phone's drawer, if asked for, shows the rail. */}
-                  {focus.on && !menuOpen ? null : (
-                    <div data-print-hide="" className="contents">
-                      <Sidebar
-                        workspaceId={workspaceId}
-                        projectId={projectId}
-                        role={role}
-                        theme={theme}
-                        open={menuOpen}
-                        onClose={() => setMenuOpen(false)}
-                      />
-                    </div>
-                  )}
-
-                  {/* The peek sits over the right of the middle, not over the chat. */}
-                  <div data-push="" className="relative flex min-h-0 min-w-0 flex-1">
-                    <main
-                      ref={middle}
-                      id="main"
-                      tabIndex={-1}
-                      className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none"
-                    >
-                      {children}
-                    </main>
-                    <PullToRefresh page={middle} />
-                    <IssuePeek />
+      <HuddleProvider workspaceId={workspaceId}>
+        <StoriesProvider
+          workspaceId={workspaceId}
+          workspace={workspace.data?.workspace}
+          me={me.data?.user}
+          members={members.data?.members}
+        >
+          <OwnLinksProvider workspaceId={workspaceId}>
+            <ChatControlsProvider value={controls}>
+              <FrameChatProvider value={frameChat}>
+                <div data-app-frame="" className="flex h-dvh flex-col overflow-hidden bg-surface">
+                  <a
+                    href="#main"
+                    className="sr-only rounded-md bg-accent px-3 py-1.5 text-sm text-accent-contrast focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50"
+                  >
+                    {t('frame.skipToMain')}
+                  </a>
+                  {/* On paper, the page alone: the app around it is left off (globals.css). */}
+                  <div data-print-hide="" className="contents">
+                    <SandboxBanner until={me.data?.user.sandboxUntil} />
+                    <TopBar
+                      workspaceId={workspaceId}
+                      workspaceName={workspace.data?.workspace.name ?? '…'}
+                      role={role}
+                      demo={workspace.data?.workspace.demo === true}
+                      userName={me.data?.user.name ?? null}
+                      userId={me.data?.user.id ?? null}
+                      userAvatar={me.data?.user.avatar ?? null}
+                      chatOpen={chat.open && !focus.on}
+                      onToggleChat={() => {
+                        // In focus mode the chat is put away, not shut: leave it and show the chat.
+                        if (focus.on) {
+                          focus.leave();
+                          chat.setOpen(true);
+                          return;
+                        }
+                        chat.setOpen(!chat.open);
+                      }}
+                      focusOn={focus.on}
+                      onToggleFocus={focus.toggle}
+                      menuOpen={menuOpen}
+                      onOpenMenu={() => setMenuOpen(true)}
+                    />
                   </div>
-                  <QuickCapture workspaceId={workspaceId} role={role} />
-                  <WorkspaceShortcuts role={role} pathname={pathname} />
 
-                  {sheetChat && !focus.on ? (
-                    <div data-print-hide="" className="contents">
-                      <ChatPanel {...sheetChat} panel={chat} />
+                  <div className="flex min-h-0 flex-1">
+                    {/* In focus mode only the phone's drawer, if asked for, shows the rail. */}
+                    {focus.on && !menuOpen ? null : (
+                      <div data-print-hide="" className="contents">
+                        <Sidebar
+                          workspaceId={workspaceId}
+                          projectId={projectId}
+                          role={role}
+                          theme={theme}
+                          open={menuOpen}
+                          onClose={() => setMenuOpen(false)}
+                        />
+                      </div>
+                    )}
+
+                    {/* The peek sits over the right of the middle, not over the chat. */}
+                    <div data-push="" className="relative flex min-h-0 min-w-0 flex-1">
+                      <main
+                        ref={middle}
+                        id="main"
+                        tabIndex={-1}
+                        className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none"
+                      >
+                        {children}
+                      </main>
+                      <PullToRefresh page={middle} />
+                      <IssuePeek />
                     </div>
-                  ) : null}
+                    <QuickCapture workspaceId={workspaceId} role={role} />
+                    <WorkspaceShortcuts role={role} pathname={pathname} />
+
+                    {sheetChat && !focus.on ? (
+                      <div data-print-hide="" className="contents">
+                        <ChatPanel {...sheetChat} panel={chat} />
+                      </div>
+                    ) : null}
+                  </div>
+                  {/* Focus mode has no key on a phone, so the tab bar is always there. */}
+                  <AppTabs workspaceId={workspaceId} />
                 </div>
-                {/* Focus mode has no key on a phone, so the tab bar is always there. */}
-                <AppTabs workspaceId={workspaceId} />
-              </div>
-            </FrameChatProvider>
-          </ChatControlsProvider>
-        </OwnLinksProvider>
-      </StoriesProvider>
+              </FrameChatProvider>
+            </ChatControlsProvider>
+          </OwnLinksProvider>
+        </StoriesProvider>
+      </HuddleProvider>
     </LiveProvider>
   );
 }

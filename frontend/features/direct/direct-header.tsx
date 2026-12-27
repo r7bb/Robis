@@ -5,6 +5,7 @@ import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { reveal } from '../../lib/use-scroll-to-hash.ts';
 import { PinsDialog } from '../chat/message-pins.tsx';
+import { HuddleButton } from '../huddles/huddle-bar.tsx';
 import { ConfirmButton } from './direct-dialog.tsx';
 import type { Conversation } from './direct-model.ts';
 import { useBlock, useDirectPins, useLeaveDirect, useMuteDirect } from './use-direct.ts';
@@ -24,6 +25,7 @@ export function DirectHeader({
   details,
   onBack,
   onLeft,
+  open = false,
 }: {
   workspaceId: string;
   conversationId: string;
@@ -32,6 +34,8 @@ export function DirectHeader({
   onBack: () => void;
   /** Once you have left it: back to the list, as it is no longer yours. */
   onLeft: () => void;
+  /** Open to new words, and so to a huddle. */
+  open?: boolean;
 }) {
   const { t } = useT();
   const mute = useMuteDirect(workspaceId, conversationId);
@@ -48,6 +52,7 @@ export function DirectHeader({
       <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">{name || ' '}</h2>
       <div className="min-w-0 shrink">
         <OverflowBar label={t('direct.actions')} moreLabel={t('direct.moreActions')}>
+          <HuddleButton place={open ? { kind: 'direct', id: conversationId } : null} label={name} />
           <DirectPins workspaceId={workspaceId} conversationId={conversationId} />
           {details ? (
             <button

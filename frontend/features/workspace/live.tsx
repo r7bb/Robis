@@ -1,6 +1,11 @@
 'use client';
 
-import type { PresenceUser, ServerEvent } from '@robis/shared';
+import type {
+  HuddleClientMessage,
+  HuddleServerMessage,
+  PresenceUser,
+  ServerEvent,
+} from '@robis/shared';
 import { createContext, type ReactNode, useContext, useEffect, useRef } from 'react';
 import type { ConnectionState, Typing } from '../../lib/realtime.ts';
 
@@ -19,6 +24,10 @@ export type Live = {
   subscribeTyping: (listener: (typing: Typing) => void) => () => void;
   /** Say this person is typing in a channel, or (`direct`) a conversation of theirs. */
   sendTyping: (channelId: string, direct?: boolean) => void;
+  /** Hear a voice huddle's news; the returned function stops. */
+  subscribeHuddle: (listener: (message: HuddleServerMessage) => void) => () => void;
+  /** Send a huddle message; false when the connection is not open. */
+  sendHuddle: (message: HuddleClientMessage) => boolean;
 };
 
 const LiveContext = createContext<Live | null>(null);

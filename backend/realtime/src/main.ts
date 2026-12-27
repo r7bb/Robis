@@ -5,6 +5,7 @@ import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
 import postgres from 'postgres';
 import { createGateway } from './gateway.ts';
+import { huddleIceFrom } from './huddle-ice.ts';
 
 // Before anything else, and failing closed: see `loadConfig`. The origin
 // is the one the gateway checks every connection's Origin against.
@@ -19,6 +20,8 @@ const tracing = startTracingFromEnv('realtime');
 setLogService('realtime');
 
 const PORT = portFrom(process.env, 'REALTIME_PORT', 4001);
+// Public STUN unless the operator names their own, and a relay only if they run one.
+const huddleIce = huddleIceFrom(process.env);
 
 const { db, close } = createDatabase(DATABASE_URL, { max: 5 });
 
@@ -32,6 +35,7 @@ const gateway = await createGateway({
   port: PORT,
   webOrigin: WEB_ORIGIN,
   sessionCookie: sessionCookieName(NODE_ENV),
+  huddleIce,
   metrics: {
     port: portFrom(process.env, 'REALTIME_METRICS_PORT', 9465),
     hostname: metricsHost,

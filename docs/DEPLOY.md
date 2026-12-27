@@ -235,6 +235,18 @@ run those in a window with writers stopped.
   (Google, Mozilla, Apple, Microsoft) see that something happened and when,
   never what. The worker sends only to those services' own hosts.
 
+- Optionally a relay for voice huddles, on the realtime gateway. Huddles
+  send sound straight between browsers and use public STUN servers (Google’s
+  and Cloudflare’s) to find a way, which is free and needs nothing set; people
+  on strict networks (some offices, schools and mobile carriers) may then not
+  connect. To help them, run a TURN server such as coturn and set
+  `HUDDLE_TURN_URLS` (comma-separated `turn:` or `turns:` addresses) with
+  either `HUDDLE_TURN_SECRET` (coturn's `static-auth-secret`: each browser
+  gets a name and password that lapse after six hours) or
+  `HUDDLE_TURN_USERNAME` and `HUDDLE_TURN_CREDENTIAL`. A relay carries the
+  sound of the people who use it and costs bandwidth. `HUDDLE_STUN_URLS`
+  replaces the STUN list (`none` for none). Off unless set; a malformed value
+  stops the gateway at start-up.
 - `API_INTERNAL_URL` on the web app: where its server reaches the API inside
   the network (`http://api:4000` in the stack), for the pages it renders
   from public data, such as published release notes. Unset in production,

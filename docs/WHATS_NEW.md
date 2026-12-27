@@ -19,6 +19,10 @@ what each layer does. Back to the [README](../README.md).
   set how long an open issue of each priority may stay open, instead of
   using the workspace’s times. Cards, the issue page and the reminder to the
   assignee follow the board’s own.
+- **Start a voice huddle in any chat** (2026-12-26). Start a quick voice
+  huddle in a chat room or a direct conversation, with up to six people:
+  mute, hold Space to talk, share a screen and pick your microphone. The
+  sound goes straight between browsers and nothing is recorded.
 - **A public feedback page where people post and vote on ideas**
   (2026-12-26). A board can have a public feedback page: people without an
   account read the ideas you choose to show, vote for them and post their

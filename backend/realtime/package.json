@@ -5,6 +5,9 @@
   "type": "module",
   "exports": {
     "./gateway": "./src/gateway.ts",
+    "./huddles": "./src/huddles.ts",
+    "./huddle-ice": "./src/huddle-ice.ts",
+    "./huddle-relay": "./src/huddle-relay.ts",
     "./presence": "./src/presence.ts",
     "./message-budget": "./src/message-budget.ts",
     "./typing": "./src/typing.ts"

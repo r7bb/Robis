@@ -483,6 +483,24 @@ carries a `lastSeenAt` refreshed by the client heartbeat and
 [a sweeper](../backend/realtime/src/presence.ts) drops stale ones. Redis with per-key
 TTLs would remove the sweep.
 
+### Huddles are a mesh, and the gateway only introduces
+
+A voice huddle in a room or a direct conversation is a WebRTC mesh: each
+browser holds a connection to every other one, so the sound never passes
+through Robis and there is no media server to run or pay for. The price is
+upload: each person sends their voice once per other person, which is why a
+huddle holds six at most. The gateway passes the handshake (session
+descriptions and network candidates) between two connections only when both
+are in the same huddle of the same workspace, and only after checking that
+each may be in that room or conversation
+([huddle-relay.ts](../backend/realtime/src/huddle-relay.ts)). Who is in which
+huddle is kept in memory and gossiped between instances like presence
+([huddles.ts](../backend/realtime/src/huddles.ts)); a handshake for someone on
+another instance crosses NOTIFY too, deflated when it is long. Browsers find
+each other through public STUN servers. People behind strict networks may not
+connect without a relay (TURN), which an operator can add
+([DEPLOY.md](DEPLOY.md)); none is run by default.
+
 ### The gateway is a separate process
 
 Long-lived sockets and short request/response traffic scale differently (one is
