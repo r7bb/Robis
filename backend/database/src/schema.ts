@@ -81,6 +81,13 @@ const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
  */
 const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
+/**
+ * Keys between two tables of one workspace each have a twin on
+ * (workspace_id, column) -> parent (workspace_id, id), written by hand in
+ * migration 0220, so the database refuses a row that points into another
+ * workspace. A new key between workspace tables needs its twin in a
+ * migration too; tests/workspace-bound-keys.test.ts fails until it has one.
+ */
 const id = () => uuid('id').primaryKey().defaultRandom();
 
 /** A photo someone uploaded, or a pattern drawn from a seed. */

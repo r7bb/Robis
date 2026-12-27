@@ -2,7 +2,7 @@
 
 Where Robis is, what is left, and what is deliberately not being built.
 
-Status (2026-12-24): **5307 TypeScript tests, 230 Python tests (two of
+Status (2026-12-27): **7673 TypeScript tests, 230 Python tests (two of
 them skipped in CI), lint and typecheck clean, production build passing.** This is the one place test counts are kept; a
 test (`tests/doc-links.test.ts`) refuses a count anywhere else, so the other
 documents point here instead of drifting.
@@ -28,7 +28,9 @@ app, CI running lint, typecheck, tests, the Python suite from its lock and a
 production build, installing exactly what the lockfiles record.
 
 **Tenancy and authorisation.** Workspaces, four roles, one declarative
-permission matrix, 404-not-403 for non-members.
+permission matrix, 404-not-403 for non-members, and keys that carry the
+workspace, so the database itself refuses a row pointing into another
+workspace.
 
 **Audit trail.** Every workspace change recorded in the transaction that
 makes it, numbered per workspace and chained, each event signed with an

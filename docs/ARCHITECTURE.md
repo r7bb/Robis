@@ -422,6 +422,20 @@ iterate over ids and the 403/404 split maps out the tenant space.
 is no membership row, and 403 only when a member lacks a specific permission,
 at which point they already know the workspace exists.
 
+### Keys that carry the workspace
+
+Every query filters by `workspace_id`, but a key on one column alone would
+still take another workspace's row: an issue could be filed onto a board in a
+different workspace if a route forgot to check. So wherever one table of a
+workspace points at another, a second key on `(workspace_id, column)` points
+at the parent's `(workspace_id, id)`, and the database refuses the mismatch
+whatever the code above it does. The plain key stays and keeps what happens
+on delete; the twin only refuses. Migration
+[`0220_workspace_bound_keys.sql`](../backend/database/migrations/0220_workspace_bound_keys.sql)
+added 107 of them, and
+[`workspace-bound-keys.test.ts`](../tests/workspace-bound-keys.test.ts) fails
+when a new key between workspace tables arrives without its twin.
+
 ### Authorisation is a matrix, not scattered conditionals
 
 Every check resolves to `can(role, permission)` against a table in
@@ -1051,6 +1065,7 @@ more that guard the rules above:
 | `attack-list.test.ts`   | Fourteen common attacks, each tried ([SECURITY_CHECKS.md](SECURITY_CHECKS.md)) |
 | `sandbox.test.ts`       | Visitor sandboxes: limits, expiry, every refused action          |
 | `direct-access.test.ts` | Every direct message route refused alike to everyone outside it  |
+| `workspace-bound-keys.test.ts` | Every key between workspace tables has a twin that carries the workspace |
 
 The ones worth reading are adversarial: pasting another tenant's project id into
 a URL you *do* have access to, an admin trying to promote itself past its

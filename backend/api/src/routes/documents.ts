@@ -430,8 +430,9 @@ async function assertPlaceAllowed(
       ).projectId
     : null;
   if (input.projectId && parentBoard && input.projectId !== parentBoard) throw boardMismatch();
-  // The foreign key alone would take any board, another workspace's too:
-  // a document only hangs off a board of its own workspace.
+  // A document only hangs off a board of its own workspace. The workspace
+  // key (migration 0220) would refuse another's too, but only as a 500:
+  // checked here first so it answers as a board that is not there.
   if (input.projectId) {
     const [board] = await tx
       .select({ id: projects.id })
