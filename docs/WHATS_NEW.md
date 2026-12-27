@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Documents read as they will look while you write them, and joiners get a
+  first-week list** (2026-12-27). Documents now show headings, lists,
+  ticking checklists and issue chips as you type, with a toolbar and a /
+  menu, while the words stay plain Markdown underneath. Someone who joins a
+  workspace gets a short list of first steps that ticks itself as they do
+  them.
 - **Quick capture reads the whole line: a date, @person, +board, #label and
   !priority** (2026-12-27). Type “Fix login fri @ana +Web #bug !high” into
   quick capture and the issue is filed on Web, due Friday, for Ana, labelled

@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Documents read as they will look while you write them, and joiners get a
+  first-week list.** Documents now show headings, lists, ticking checklists
+  and issue chips as you type, with a toolbar and a / menu, while the words
+  stay plain Markdown underneath. Someone who joins a workspace gets a short
+  list of first steps that ticks itself as they do them.
 - **Quick capture reads the whole line: a date, @person, +board, #label and
   !priority.** Type “Fix login fri @ana +Web #bug !high” into quick capture
   and the issue is filed on Web, due Friday, for Ana, labelled bug, at high
@@ -176,10 +181,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   everyday hides behind a folded heading. Plan and Know still fold below
   your boards and docs. The top bar is see-through glass that the page
   scrolls under, blurred.
-- **Mail stops going to an address that bounces or marks it as spam.** When
-  the server’s operator turns it on, Robis listens to Brevo, its mail
-  provider: an address whose mail bounces for good or is marked as spam is
-  no longer mailed, and its owner can turn mail back on from Account.
 
 <!-- latest:end -->
 

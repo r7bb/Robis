@@ -46,6 +46,18 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title:
+      'Documents read as they will look while you write them, and joiners get a first-week list',
+    brief:
+      'Documents now show headings, lists, ticking checklists and issue chips as you type, with a toolbar and a / menu, while the words stay plain Markdown underneath. Someone who joins a workspace gets a short list of first steps that ticks itself as they do them.',
+    summary:
+      'The document page used to be a plain text box. Now headings, bullets, numbered lists, checklists, quotes, rules, code, links, bold and italic look as they will read, and the marks only show on the line you are on. A checklist box ticks with a click or Mod+Enter, and every person editing sees it tick. Write an issue key like RB-142 and it becomes a chip with the issue’s title that opens it; a key for a deleted issue is struck through. A toolbar (one tab stop, arrow keys inside) and a / menu at the start of a line add headings, lists, checklists, quotes, dividers, code and issues, and on a phone the toolbar sits above the keyboard. Mod+B, Mod+I and Mod+K make bold, italic and links inside a document. The stored words are the same Markdown as before, so nothing was moved and version history, downloads and the public share page carry on, now drawn by the same renderer. Separately, someone who joins a workspace sees “Your first week” on the boards screen for their first 14 days: add a photo or a few words about yourself, look round a board, take an issue, say hello in chat, turn on notifications or install the app, and file something with quick capture. Each step ticks itself from what the person has really done, guests get the four that fit them, the owner never sees it, and Hide puts it away for good.',
+    checked:
+      'Unit tests cover the Markdown reader and renderer: every block and mark, nested lists, a # inside code, safe and unsafe addresses (javascript:, data:, //host, hidden control characters), raw HTML staying words, and edits like ticking a box or continuing a list. After a security review, lines built to slow the page (a long run of [ or *a or issue keys) are read in one pass, marks nested thousands deep stop at eight, and a link whose words show one site but go to another names the real one; those tests failed before the fix. Seventeen database tests cover the first-week list: who sees it, each step ticking from real data, a guest’s four steps, nothing from another workspace counting, marks adding up, and Hide holding. Lint, typecheck, knip and the docs link check pass. The editor was tried in headless Chrome on a test page; the signed-in document page and the first-week card are checked live after the deploy.',
+  },
+  {
+    date: '2026-12-27',
+    area: 'Product',
     title: 'Quick capture reads the whole line: a date, @person, +board, #label and !priority',
     brief:
       'Type “Fix login fri @ana +Web #bug !high” into quick capture and the issue is filed on Web, due Friday, for Ana, labelled bug, at high priority. Each piece shows as a chip under the line, and its × puts it back into the title. The team charter names itself once, and calendar lines scroll under the glass top bar.',
