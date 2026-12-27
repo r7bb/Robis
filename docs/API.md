@@ -3260,7 +3260,7 @@ For the observer: the people in the team, those who agreed by name with a way to
 
 ### `GET /workspaces/{workspaceId}/observer/checkins`
 
-For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up, from three raters. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.
+For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up. Shown only with at least 5 agreed, 3 answers and 3 raters; below that the round is its dates and tooFewToShow. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.
 
 - Answers: 200
 - Name: `observer.checkins`
@@ -3274,7 +3274,7 @@ For the observer: the team’s decisions, newest first, without who proposed, ow
 
 ### `GET /workspaces/{workspaceId}/observer/people/{userId}`
 
-For the observer: one agreed member's contribution record as counts per category, below 10 events only whether there were any, never the events. 404 for anyone who has not agreed. Written to the audit trail.
+For the observer: one agreed member's contribution record as counts per category, in whole weeks (Monday to Sunday by UTC, the period asked for widened to them), below 10 events only that there were fewer, never the events. 404 for anyone who has not agreed. Written to the audit trail.
 
 - Query: `from`, `to`
 - Answers: 200

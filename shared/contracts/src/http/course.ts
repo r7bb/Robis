@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { COURSE_ANSWERS, courseConsentSchema } from '../consent.ts';
 import { CONTRIBUTION_CATEGORIES, CONTRIBUTION_MIN_COUNT } from '../contribution.ts';
+import { OBSERVER_MIN_AGREED, OBSERVER_MIN_ANSWERED, OBSERVER_MIN_RATERS } from '../course.ts';
 import { DECISION_CONFIDENCE, DECISION_STATES } from '../decisions.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -108,7 +109,7 @@ export const courseContracts = {
   'observer.record': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/observer/people/:userId',
-    summary: `For the observer: one agreed member's contribution record as counts per category, below ${CONTRIBUTION_MIN_COUNT} events only whether there were any, never the events. 404 for anyone who has not agreed. Written to the audit trail.`,
+    summary: `For the observer: one agreed member's contribution record as counts per category, in whole weeks (Monday to Sunday by UTC, the period asked for widened to them), below ${CONTRIBUTION_MIN_COUNT} events only that there were fewer, never the events. 404 for anyone who has not agreed. Written to the audit trail.`,
     params: workspaceParams.extend({ userId: uuid }),
     query: z.object({ from: day.optional(), to: day.optional() }),
     response: z.object({
@@ -121,7 +122,8 @@ export const courseContracts = {
           category: categoryName,
           /** Null below the ten. */
           count: z.number().int().nonnegative().nullable(),
-          any: z.boolean(),
+          /** True for every count under ten, none included. */
+          fewerThanTen: z.boolean(),
         }),
       ),
     }),
@@ -129,8 +131,7 @@ export const courseContracts = {
   'observer.checkins': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/observer/checkins',
-    summary:
-      'For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up, from three raters. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.',
+    summary: `For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up. Shown only with at least ${OBSERVER_MIN_AGREED} agreed, ${OBSERVER_MIN_ANSWERED} answers and ${OBSERVER_MIN_RATERS} raters; below that the round is its dates and tooFewToShow. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.`,
     params: workspaceParams,
     response: z.object({
       rounds: z.array(
@@ -138,7 +139,9 @@ export const courseContracts = {
           opensOn: day,
           closesAt: timestamp,
           agreed: z.number().int().nonnegative(),
-          answered: z.number().int().nonnegative(),
+          /** True when the round is below the floors: then answered and ratings are null. */
+          tooFewToShow: z.boolean(),
+          answered: z.number().int().nonnegative().nullable(),
           ratings: z
             .object({
               yes: z.number().int().nonnegative(),

@@ -73199,7 +73199,7 @@
     "/workspaces/{workspaceId}/observer/people/{userId}": {
       "get": {
         "operationId": "observer.record",
-        "summary": "For the observer: one agreed member's contribution record as counts per category, below 10 events only whether there were any, never the events. 404 for anyone who has not agreed. Written to the audit trail.",
+        "summary": "For the observer: one agreed member's contribution record as counts per category, in whole weeks (Monday to Sunday by UTC, the period asked for widened to them), below 10 events only that there were fewer, never the events. 404 for anyone who has not agreed. Written to the audit trail.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -73315,14 +73315,14 @@
                               }
                             ]
                           },
-                          "any": {
+                          "fewerThanTen": {
                             "type": "boolean"
                           }
                         },
                         "required": [
                           "category",
                           "count",
-                          "any"
+                          "fewerThanTen"
                         ],
                         "additionalProperties": false
                       }
@@ -73346,7 +73346,7 @@
     "/workspaces/{workspaceId}/observer/checkins": {
       "get": {
         "operationId": "observer.checkins",
-        "summary": "For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up, from three raters. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.",
+        "summary": "For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up. Shown only with at least 5 agreed, 3 answers and 3 raters; below that the round is its dates and tooFewToShow. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -73396,10 +73396,20 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "tooFewToShow": {
+                            "type": "boolean"
+                          },
                           "answered": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "ratings": {
                             "anyOf": [
@@ -73439,6 +73449,7 @@
                           "opensOn",
                           "closesAt",
                           "agreed",
+                          "tooFewToShow",
                           "answered",
                           "ratings"
                         ],

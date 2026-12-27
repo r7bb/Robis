@@ -903,6 +903,10 @@ export const workspaceMembers = pgTable(
       'workspace_members_observer_guest',
       sql`${t.observerSince} is null or ${t.role} = 'GUEST'`,
     ),
+    // One observer per workspace at most (D5).
+    uniqueIndex('workspace_members_one_observer')
+      .on(t.workspaceId)
+      .where(sql`observer_since is not null`),
   ],
 );
 

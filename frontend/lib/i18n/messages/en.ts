@@ -6818,7 +6818,7 @@ export const en = {
   'course.policy.on':
     'On. Check ins, contribution records and the team charter work together, and a guest you choose can observe.',
   'course.policy.offNote':
-    'Turning it off stops the observer at once. Answers, records and check ins are kept.',
+    'Turning it off stops the observer at once and forgets every answer, so turning it on again asks everyone afresh. Records and check ins are kept.',
   'course.policy.tally': '{agreed} of {asked} in the team agreed',
   'course.policy.nobody': 'Nobody in the team to ask yet.',
   'course.policy.who': 'Who has agreed',
@@ -6836,7 +6836,7 @@ export const en = {
   'course.policy.charterOpen': 'Open the team charter',
   'course.policy.observer': 'Observer',
   'course.policy.observerLead':
-    'A guest you choose, such as the instructor. They read counts only, for those who agreed, and each look is in Activity. Invite them as a guest in People first.',
+    'A guest you choose, such as the instructor. They read counts only, for those who agreed, and each look is in Activity. One observer at a time: choosing another takes their place. Invite them as a guest in People first.',
   'course.policy.noGuests': 'No guests here yet.',
   'course.notChanged': 'That was not changed. Try again.',
   'course.explain.title': 'What is recorded, and who can see it',
@@ -6879,10 +6879,10 @@ export const en = {
   'observer.notYet': 'Not yet agreed',
   'observer.notYetLead': 'Nothing about them is shown.',
   'observer.recordOf': 'Record of {name}',
-  'observer.under': 'Some, fewer than 10',
-  'observer.none': 'None',
+  'observer.under': 'Fewer than 10',
+  'observer.period': 'Whole weeks, {from} to {to}',
   'observer.tenRule':
-    'Below ten, a count reads as more than it is, so you see only that there were some. The events themselves stay with the team.',
+    'Counted in whole weeks, Monday to Sunday. Below ten, a count reads as more than it is, so you see only that it was fewer than ten, none included. The events themselves stay with the team.',
   'observer.checkins': 'Check ins',
   'observer.checkinsLead':
     'Each round that is over, for the whole team, counting only those who agreed.',
@@ -6890,8 +6890,8 @@ export const en = {
   'observer.round': 'Round of {day}',
   'observer.answered': '{answered} of {agreed} answered',
   'observer.ratings': 'Did teammates do what they agreed: {yes} yes, {partly} partly, {no} no',
-  'observer.fewRaters':
-    'Fewer than three people rated their teammates, so the answers are not shown.',
+  'observer.tooFew':
+    'Numbers are shown only when at least {agreed} in the team agreed, {answered} answered and {raters} rated their teammates. This round had fewer, so only its dates are shown.',
   'observer.decisions': 'Decisions',
   'observer.noDecisions': 'No decisions recorded yet.',
   'audit.course.on': 'turned course mode on',

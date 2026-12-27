@@ -182,15 +182,18 @@ export function viewerOf(request: FastifyRequest): CourseViewer {
 
 /**
  * After `requireMembership`: the reader is this workspace's observer, a
- * guest an admin chose, while course mode is on. An agent never is,
- * whatever its role (`observer:read` is withheld from agents). Anyone else
+ * guest an admin chose, while course mode is on, signed in themselves. An
+ * agent never is, whatever its role (`observer:read` is withheld from
+ * agents), and neither is a personal access token. Anyone else
  * in the workspace is refused with 403; a stranger already had a 404.
  */
 export function requireObserver(db: Database): preHandlerHookHandler {
   return async (request: FastifyRequest) => {
     const viewer = viewerOf(request);
     const { workspaceId } = currentMembership(request);
-    if (viewer.agent) throw ApiError.forbidden('An agent never observes');
+    if (viewer.agent || request.agentToken) throw ApiError.forbidden('An agent never observes');
+    // Read in Robis only: a token's reads could be scripted where nobody sees.
+    if (request.personalToken) throw ApiError.forbidden('A token never observes');
     if (viewer.role !== 'GUEST') throw ApiError.forbidden('Only the observer reads this');
     const [row, observing] = await Promise.all([
       courseRowOf(db, workspaceId),

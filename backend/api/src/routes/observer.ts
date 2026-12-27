@@ -11,6 +11,7 @@ import {
   CHECKIN_ANSWERS,
   type CheckinCounts,
   CONTRIBUTION_MIN_COUNT,
+  CONTRIBUTION_PERIOD_DAYS_MAX,
   contracts,
   DECISIONS_LIST_MAX,
   decisionKey,
@@ -18,6 +19,7 @@ import {
   type ObserverView,
   observedCount,
   observedRound,
+  observerPeriod,
   periodBounds,
 } from '@robis/shared';
 import { and, desc, eq, inArray, isNotNull, lt, or, sql } from 'drizzle-orm';
@@ -108,7 +110,8 @@ export async function observerRoutes(app: FastifyInstance, { db }: { db: Databas
   /**
    * One agreed member's record, as counts per category and nothing behind
    * them: the events name issues, documents and rooms a guest may not read.
-   * Anyone who has not said yes is not found, as a stranger would be.
+   * The period is widened to whole weeks, and under ten reads the same as
+   * none. Anyone who has not said yes is not found, as a stranger would be.
    */
   serve(
     app,
@@ -125,7 +128,13 @@ export async function observerRoutes(app: FastifyInstance, { db }: { db: Databas
         .from(users)
         .where(eq(users.id, userId));
       if (!account) throw ApiError.notFound('Person not found');
-      const { from, to } = periodOf(query);
+      // Whole weeks only, so two periods cannot be chosen a day apart.
+      const requested = periodOf(query);
+      const { from, to } = observerPeriod(
+        requested.from,
+        requested.to,
+        CONTRIBUTION_PERIOD_DAYS_MAX,
+      );
       const asked: Asked = {
         workspaceId,
         subjectId: userId,
@@ -157,7 +166,8 @@ export async function observerRoutes(app: FastifyInstance, { db }: { db: Databas
   /**
    * Rounds that are over, as counts for the team: only people who said yes
    * count, as raters and as rated, and the ratings are added up for the
-   * whole team. Rater ids are read to count them and never leave here.
+   * whole team, shown only above the floors in `observedRound`. Rater ids
+   * are read to count them and never leave here.
    */
   serve(app, contracts['observer.checkins'], { preHandler: observer }, async (request) => {
     const { workspaceId } = currentMembership(request);

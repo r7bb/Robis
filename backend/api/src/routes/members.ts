@@ -1,6 +1,7 @@
 import { forgetTokenWorkspace, revokeAllAgentTokens } from '@robis/auth';
 import {
   clearMembershipMedia,
+  courseConsents,
   type Database,
   type Executor,
   forgetDrafts,
@@ -202,6 +203,16 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
           .returning({ role: workspaceMembers.role });
 
         if (!row) throw ApiError.notFound('That user is not a member of this workspace');
+
+        // Their answer to course mode was given in the old role: asked again
+        // in the new one (D5), and a guest made member never brings one along.
+        if (target.role !== input.role) {
+          await tx
+            .delete(courseConsents)
+            .where(
+              and(eq(courseConsents.workspaceId, workspaceId), eq(courseConsents.userId, userId)),
+            );
+        }
 
         await recordAudit(tx, auditActor(request), {
           workspaceId,

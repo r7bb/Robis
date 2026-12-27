@@ -1,6 +1,10 @@
+import { shiftDay } from './auto-cycles.ts';
 import { CHECKIN_EVERY_WEEKS_DEFAULT, CHECKIN_MIN_RATERS, type CheckinCounts } from './checkins.ts';
 import { COURSE_CONSENT_VERSION, type CourseAnswer } from './consent.ts';
-import { CONTRIBUTION_MIN_COUNT } from './contribution.ts';
+import { CONTRIBUTION_MIN_COUNT, periodDays } from './contribution.ts';
+import { weekStartOf } from './triage-rota.ts';
+
+const DAYS_IN_WEEK = 7;
 
 /**
  * Course mode and the observer (D5): one setting, "This team is for a
@@ -38,28 +42,57 @@ export function courseQuestionOpen(stored: StoredCourseAnswer | null | undefined
 
 /**
  * One category of a record as an observer sees it: the ten rule kept, so
- * below ten events there is no figure, and no list either (the events name
- * things a guest may not read). `any` says whether there were some at all.
+ * below ten events there is no figure and no list (the events name things a
+ * guest may not read). None and nine read the same: fewer than ten, with no
+ * word of whether there were any.
  */
-export type ObservedCount = { count: number | null; any: boolean };
+export type ObservedCount = { count: number | null; fewerThanTen: boolean };
 
 export function observedCount(events: number): ObservedCount {
-  return { count: events >= CONTRIBUTION_MIN_COUNT ? events : null, any: events > 0 };
+  return events >= CONTRIBUTION_MIN_COUNT
+    ? { count: events, fewerThanTen: false }
+    : { count: null, fewerThanTen: true };
 }
 
+/**
+ * The period an observer reads: whole weeks, Monday to Sunday by UTC, the
+ * week `from` falls in to the week `to` falls in, so one week at least.
+ * With a choice of single days, two periods a day apart would give that
+ * day's count, under ten or not. A period the snapping took past
+ * `maxDays` loses whole weeks from its start until it fits.
+ */
+export function observerPeriod(
+  from: string,
+  to: string,
+  maxDays: number,
+): { from: string; to: string } {
+  const end = shiftDay(weekStartOf(to), DAYS_IN_WEEK - 1);
+  let start = weekStartOf(from);
+  while (periodDays(start, end) > maxDays) start = shiftDay(start, DAYS_IN_WEEK);
+  return { from: start, to: end };
+}
+
+/**
+ * A round's numbers are shown only from these floors, all three: with a
+ * smaller team, or fewer answers or raters, the counts could say who
+ * answered what. Below them the round shows its dates and nothing else.
+ */
+export const OBSERVER_MIN_AGREED = 5;
+export const OBSERVER_MIN_ANSWERED = 3;
+export const OBSERVER_MIN_RATERS = CHECKIN_MIN_RATERS;
+
 /** One check in round as an observer sees it: the team's counts, never one person's. */
-export type ObservedRound = {
-  /** People in the team who said yes, when the round is read. */
-  agreed: number;
-  /** Of those, how many answered the round. */
-  answered: number;
-  /**
-   * Every rating given between people who said yes, added up for the whole
-   * team; null until at least `CHECKIN_MIN_RATERS` of them rated, as with
-   * fewer the counts could say who gave which.
-   */
-  ratings: CheckinCounts | null;
-};
+export type ObservedRound =
+  | {
+      /** People in the team who said yes, when the round is read. */
+      agreed: number;
+      tooFewToShow: false;
+      /** Of those, how many answered the round. */
+      answered: number;
+      /** Every rating given between people who said yes, added up for the whole team. */
+      ratings: CheckinCounts;
+    }
+  | { agreed: number; tooFewToShow: true; answered: null; ratings: null };
 
 export function observedRound(input: {
   agreed: number;
@@ -67,9 +100,11 @@ export function observedRound(input: {
   raters: number;
   counts: CheckinCounts;
 }): ObservedRound {
-  return {
-    agreed: input.agreed,
-    answered: Math.min(input.answered, input.agreed),
-    ratings: input.raters >= CHECKIN_MIN_RATERS ? { ...input.counts } : null,
-  };
+  const answered = Math.min(input.answered, input.agreed);
+  const enough =
+    input.agreed >= OBSERVER_MIN_AGREED &&
+    answered >= OBSERVER_MIN_ANSWERED &&
+    input.raters >= OBSERVER_MIN_RATERS;
+  if (!enough) return { agreed: input.agreed, tooFewToShow: true, answered: null, ratings: null };
+  return { agreed: input.agreed, tooFewToShow: false, answered, ratings: { ...input.counts } };
 }

@@ -16,7 +16,7 @@ import {
   contracts,
   dayIn,
 } from '@robis/shared';
-import { and, eq, isNotNull } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { courseRowOf, courseStateFor, viewerOf } from '../course/store.ts';
@@ -65,7 +65,12 @@ export async function courseRoutes(app: FastifyInstance, { db }: { db: Database 
   /**
    * On turns on check ins every four weeks if they were off (a schedule an
    * admin already set is kept), and every member is asked at their next
-   * visit. Off ends any observer at once; answers and check ins stay.
+   * visit. Off ends any observer at once and forgets every answer, so
+   * turning it on again asks everyone afresh; check ins stay.
+   *
+   * Asked for the state it is already in: on again, with check ins since
+   * turned off, turns them back on (in the time zone sent, if any);
+   * anything else changes nothing and returns the state as it is.
    */
   serve(
     app,
@@ -90,7 +95,12 @@ export async function courseRoutes(app: FastifyInstance, { db }: { db: Database 
           .from(workspaces)
           .where(eq(workspaces.id, workspaceId));
         if (!before) throw ApiError.notFound('Workspace not found');
-        if (before.on === body.on) return;
+        if (before.on === body.on) {
+          if (body.on && before.everyWeeks === null) {
+            await checkinsOn(tx, request, workspaceId, before, asked);
+          }
+          return;
+        }
         if (body.on) await turnOn(tx, request, workspaceId, before, asked);
         else await turnOff(tx, request, workspaceId);
       });
@@ -208,18 +218,45 @@ async function markObserver(
   const target = await seatOf(tx, workspaceId, userId);
   if (observer) refuseObserver(row.on, target);
   if ((target.since !== null) === observer) return;
+  // One observer at a time: a new one takes the place of whoever it was.
+  const replaced = observer ? await endObservers(tx, workspaceId) : [];
   await tx
     .update(workspaceMembers)
     .set({ observerSince: observer ? new Date() : null })
     .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)));
-  await recordAudit(tx, auditActor(request), {
-    workspaceId,
-    entityType: 'member',
-    entityId: userId,
-    eventType: 'course.observer_set',
-    payload: { observer },
-    personal: { subjectId: userId, fields: { username: target.username } },
-  });
+  const actor = auditActor(request);
+  for (const seat of [...replaced, { userId, username: target.username, observer }]) {
+    await recordAudit(tx, actor, {
+      workspaceId,
+      entityType: 'member',
+      entityId: seat.userId,
+      eventType: 'course.observer_set',
+      payload: { observer: seat.observer },
+      personal: { subjectId: seat.userId, fields: { username: seat.username } },
+    });
+  }
+}
+
+/** Clear every observer's seat here, returning whose, for the audit trail. */
+async function endObservers(tx: Tx, workspaceId: string) {
+  const ended = await tx
+    .update(workspaceMembers)
+    .set({ observerSince: null })
+    .where(
+      and(eq(workspaceMembers.workspaceId, workspaceId), isNotNull(workspaceMembers.observerSince)),
+    )
+    .returning({ userId: workspaceMembers.userId });
+  if (ended.length === 0) return [];
+  const names = await tx
+    .select({ userId: users.id, username: users.username })
+    .from(users)
+    .where(
+      inArray(
+        users.id,
+        ended.map((seat) => seat.userId),
+      ),
+    );
+  return names.map((seat) => ({ ...seat, observer: false }));
 }
 
 type Before = { everyWeeks: number | null; weekday: number; timeZone: string };
@@ -232,39 +269,13 @@ async function turnOn(
   before: Before,
   askedZone: string | null,
 ) {
-  const now = new Date();
-  const checkinsTurnedOn = before.everyWeeks === null;
-  const zone = askedZone ?? before.timeZone;
   await tx
     .update(workspaces)
-    .set({
-      courseMode: true,
-      ...(checkinsTurnedOn
-        ? {
-            checkinEveryWeeks: COURSE_CHECKIN_WEEKS,
-            checkinTimeZone: zone,
-            checkinSince: dayIn(now, zone),
-          }
-        : {}),
-      updatedAt: now,
-    })
+    .set({ courseMode: true, updatedAt: new Date() })
     .where(eq(workspaces.id, workspaceId));
-  const actor = auditActor(request);
-  if (checkinsTurnedOn) {
-    await recordAudit(tx, actor, {
-      workspaceId,
-      entityType: 'workspace',
-      entityId: workspaceId,
-      eventType: 'workspace.checkins_set',
-      payload: {
-        enabled: true,
-        everyWeeks: COURSE_CHECKIN_WEEKS,
-        weekday: before.weekday,
-        timeZone: zone,
-      },
-    });
-  }
-  await recordAudit(tx, actor, {
+  const checkinsTurnedOn = before.everyWeeks === null;
+  if (checkinsTurnedOn) await checkinsOn(tx, request, workspaceId, before, askedZone);
+  await recordAudit(tx, auditActor(request), {
     workspaceId,
     entityType: 'workspace',
     entityId: workspaceId,
@@ -273,19 +284,50 @@ async function turnOn(
   });
 }
 
-/** Course mode off: every observer stops at once. Answers and check ins stay. */
+/** Check ins every four weeks from today, in the zone asked for or the one kept. */
+async function checkinsOn(
+  tx: Tx,
+  request: FastifyRequest,
+  workspaceId: string,
+  before: Before,
+  askedZone: string | null,
+) {
+  const now = new Date();
+  const zone = askedZone ?? before.timeZone;
+  await tx
+    .update(workspaces)
+    .set({
+      checkinEveryWeeks: COURSE_CHECKIN_WEEKS,
+      checkinTimeZone: zone,
+      checkinSince: dayIn(now, zone),
+      updatedAt: now,
+    })
+    .where(eq(workspaces.id, workspaceId));
+  await recordAudit(tx, auditActor(request), {
+    workspaceId,
+    entityType: 'workspace',
+    entityId: workspaceId,
+    eventType: 'workspace.checkins_set',
+    payload: {
+      enabled: true,
+      everyWeeks: COURSE_CHECKIN_WEEKS,
+      weekday: before.weekday,
+      timeZone: zone,
+    },
+  });
+}
+
+/**
+ * Course mode off: every observer stops at once, and every answer is
+ * forgotten, so turning it on again asks everyone afresh. Check ins stay.
+ */
 async function turnOff(tx: Tx, request: FastifyRequest, workspaceId: string) {
   await tx
     .update(workspaces)
     .set({ courseMode: false, updatedAt: new Date() })
     .where(eq(workspaces.id, workspaceId));
-  const ended = await tx
-    .update(workspaceMembers)
-    .set({ observerSince: null })
-    .where(
-      and(eq(workspaceMembers.workspaceId, workspaceId), isNotNull(workspaceMembers.observerSince)),
-    )
-    .returning({ userId: workspaceMembers.userId });
+  const ended = await endObservers(tx, workspaceId);
+  await tx.delete(courseConsents).where(eq(courseConsents.workspaceId, workspaceId));
   await recordAudit(tx, auditActor(request), {
     workspaceId,
     entityType: 'workspace',

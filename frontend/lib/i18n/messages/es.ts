@@ -6905,7 +6905,7 @@ export const es: Record<MessageKey, string> = {
   'course.policy.on':
     'Activado. Las puestas en común, los registros de contribución y la carta del equipo funcionan juntos, y un invitado que elijas puede observar.',
   'course.policy.offNote':
-    'Al desactivarlo, el observador deja de serlo al momento. Se conservan las respuestas, los registros y las puestas en común.',
+    'Al desactivarlo, el observador deja de serlo al momento y se olvidan todas las respuestas, así que al activarlo de nuevo se pregunta otra vez a todos. Se conservan los registros y las puestas en común.',
   'course.policy.tally': '{agreed} de {asked} del equipo están de acuerdo',
   'course.policy.nobody': 'Aún no hay nadie del equipo a quien preguntar.',
   'course.policy.who': 'Quién está de acuerdo',
@@ -6925,7 +6925,7 @@ export const es: Record<MessageKey, string> = {
   'course.policy.charterOpen': 'Abrir la carta del equipo',
   'course.policy.observer': 'Observador',
   'course.policy.observerLead':
-    'Un invitado que elijas, como el profesor. Solo lee recuentos, de quienes estén de acuerdo, y cada consulta aparece en Actividad. Antes invítalo como invitado en Personas.',
+    'Un invitado que elijas, como el profesor. Solo lee recuentos, de quienes estén de acuerdo, y cada consulta aparece en Actividad. Un observador cada vez: elegir a otro ocupa su lugar. Antes invítalo como invitado en Personas.',
   'course.policy.noGuests': 'Aún no hay invitados.',
   'course.notChanged': 'No se ha cambiado. Inténtalo de nuevo.',
   'course.explain.title': 'Qué se registra y quién puede verlo',
@@ -6970,10 +6970,10 @@ export const es: Record<MessageKey, string> = {
   'observer.notYet': 'Aún no de acuerdo',
   'observer.notYetLead': 'No se muestra nada sobre estas personas.',
   'observer.recordOf': 'Registro de {name}',
-  'observer.under': 'Algunos, menos de 10',
-  'observer.none': 'Ninguno',
+  'observer.under': 'Menos de 10',
+  'observer.period': 'Semanas completas, del {from} al {to}',
   'observer.tenRule':
-    'Por debajo de diez, un recuento parece más de lo que es, así que solo ves que hubo algunos. Los eventos en sí se quedan en el equipo.',
+    'Se cuenta en semanas completas, de lunes a domingo. Por debajo de diez, un recuento parece más de lo que es, así que solo ves que fueron menos de diez, ninguno incluido. Los eventos en sí se quedan en el equipo.',
   'observer.checkins': 'Puestas en común',
   'observer.checkinsLead':
     'Cada ronda ya cerrada, para todo el equipo, contando solo a quienes están de acuerdo.',
@@ -6982,8 +6982,8 @@ export const es: Record<MessageKey, string> = {
   'observer.answered': '{answered} de {agreed} respondieron',
   'observer.ratings':
     '¿Hicieron los compañeros lo que acordaron?: {yes} sí, {partly} en parte, {no} no',
-  'observer.fewRaters':
-    'Menos de tres personas valoraron a sus compañeros, así que no se muestran las respuestas.',
+  'observer.tooFew':
+    'Las cifras solo se muestran cuando al menos {agreed} del equipo están de acuerdo, {answered} respondieron y {raters} valoraron a sus compañeros. Esta ronda tuvo menos, así que solo se muestran sus fechas.',
   'observer.decisions': 'Decisiones',
   'observer.noDecisions': 'Aún no hay decisiones registradas.',
   'audit.course.on': 'activó el modo curso',

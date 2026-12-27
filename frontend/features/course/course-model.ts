@@ -54,11 +54,9 @@ export function splitTeam(people: CourseState['people']) {
   };
 }
 
-/** A category's count as the observer reads it: the figure from ten, else some or none. */
+/** A category's count as the observer reads it: the figure from ten, else fewer than ten. */
 export function observedWords(entry: {
   count: number | null;
-  any: boolean;
-}): { kind: 'count'; count: number } | { kind: 'under' } | { kind: 'none' } {
-  if (entry.count !== null) return { kind: 'count', count: entry.count };
-  return entry.any ? { kind: 'under' } : { kind: 'none' };
+}): { kind: 'count'; count: number } | { kind: 'under' } {
+  return entry.count === null ? { kind: 'under' } : { kind: 'count', count: entry.count };
 }

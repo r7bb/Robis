@@ -107,6 +107,12 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
         'transfer_target_not_member',
       );
     }
+    // A new role, so their course answer is asked again (D5).
+    await tx
+      .delete(courseConsents)
+      .where(
+        and(eq(courseConsents.workspaceId, decision.id), eq(courseConsents.userId, decision.to)),
+      );
     return;
   }
   await removeWorkspace(tx, decision.id);

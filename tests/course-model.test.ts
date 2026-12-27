@@ -9,9 +9,14 @@ import {
   courseQuestionOpen,
   hasAgreedToCourse,
   mayObserve,
+  OBSERVER_MIN_AGREED,
+  OBSERVER_MIN_ANSWERED,
+  OBSERVER_MIN_RATERS,
   observedCount,
   observedRound,
+  observerPeriod,
   ROLES,
+  weekdayOfDay,
 } from '@robis/shared';
 import {
   type CourseState,
@@ -68,29 +73,61 @@ describe('an answer', () => {
 });
 
 describe('what the observer’s counts say', () => {
-  test('the ten rule: no figure below ten, only whether there were any', () => {
-    expect(observedCount(0)).toEqual({ count: null, any: false });
-    expect(observedCount(CONTRIBUTION_MIN_COUNT - 1)).toEqual({ count: null, any: true });
-    expect(observedCount(CONTRIBUTION_MIN_COUNT)).toEqual({ count: 10, any: true });
-    expect(observedWords({ count: null, any: false })).toEqual({ kind: 'none' });
-    expect(observedWords({ count: null, any: true })).toEqual({ kind: 'under' });
-    expect(observedWords({ count: 12, any: true })).toEqual({ kind: 'count', count: 12 });
+  test('the ten rule: no figure below ten, and none reads the same as nine', () => {
+    const under = { count: null, fewerThanTen: true };
+    expect(observedCount(0)).toEqual(under);
+    expect(observedCount(1)).toEqual(under);
+    expect(observedCount(CONTRIBUTION_MIN_COUNT - 1)).toEqual(under);
+    expect(observedCount(CONTRIBUTION_MIN_COUNT)).toEqual({ count: 10, fewerThanTen: false });
+    expect(observedWords(observedCount(0))).toEqual(observedWords(observedCount(9)));
+    expect(observedWords(observedCount(0))).toEqual({ kind: 'under' });
+    expect(observedWords(observedCount(12))).toEqual({ kind: 'count', count: 12 });
   });
 
-  test('a round’s ratings only from three raters, and never more answers than people', () => {
+  test('a record is read in whole weeks, Monday to Sunday, one at least', () => {
+    // 2026-12-23 is a Wednesday.
+    expect(observerPeriod('2026-12-23', '2026-12-23', 366)).toEqual({
+      from: '2026-12-21',
+      to: '2026-12-27',
+    });
+    // Two windows a day apart widen to the same weeks.
+    expect(observerPeriod('2026-12-01', '2026-12-23', 366)).toEqual(
+      observerPeriod('2026-12-02', '2026-12-22', 366),
+    );
+    // A Monday to a Sunday is kept as it is.
+    expect(observerPeriod('2026-11-30', '2026-12-13', 366)).toEqual({
+      from: '2026-11-30',
+      to: '2026-12-13',
+    });
+    // Widened past the most, whole weeks go from the start.
+    const year = observerPeriod('2025-12-24', '2026-12-23', 366);
+    expect(year).toEqual({ from: '2025-12-29', to: '2026-12-27' });
+    expect(weekdayOfDay(year.from)).toBe(1);
+    expect(weekdayOfDay(year.to)).toBe(0);
+  });
+
+  test('a round’s numbers only above all three floors, and never more answers than people', () => {
+    expect([OBSERVER_MIN_AGREED, OBSERVER_MIN_ANSWERED, OBSERVER_MIN_RATERS]).toEqual([5, 3, 3]);
     const counts = { yes: 4, partly: 1, no: 1 };
-    expect(observedRound({ agreed: 3, answered: 3, raters: 2, counts })).toEqual({
-      agreed: 3,
-      answered: 3,
+    const hidden = (agreed: number) => ({
+      agreed,
+      tooFewToShow: true as const,
+      answered: null,
       ratings: null,
     });
-    expect(observedRound({ agreed: 3, answered: 5, raters: 3, counts })).toEqual({
-      agreed: 3,
+    // Each floor alone holds the numbers back.
+    expect(observedRound({ agreed: 4, answered: 4, raters: 4, counts })).toEqual(hidden(4));
+    expect(observedRound({ agreed: 5, answered: 2, raters: 3, counts })).toEqual(hidden(5));
+    expect(observedRound({ agreed: 5, answered: 5, raters: 2, counts })).toEqual(hidden(5));
+    expect(observedRound({ agreed: 5, answered: 3, raters: 3, counts })).toEqual({
+      agreed: 5,
+      tooFewToShow: false,
       answered: 3,
       ratings: counts,
     });
+    expect(observedRound({ agreed: 5, answered: 9, raters: 5, counts }).answered).toBe(5);
     // A copy: changing what was passed in never changes what was answered.
-    const shown = observedRound({ agreed: 4, answered: 4, raters: 4, counts });
+    const shown = observedRound({ agreed: 6, answered: 6, raters: 6, counts });
     counts.yes = 99;
     expect(shown.ratings?.yes).toBe(4);
   });

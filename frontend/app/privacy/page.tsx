@@ -197,18 +197,20 @@ export default function PrivacyPage() {
         asked yes or no. Robis keeps the answer, the version of the words it was given to and when,
         in the workspace and in that person’s own account history; a no, or no answer yet, keeps
         them in the team. The observer sees, only for those who said yes, their contribution record
-        as counts per kind of work (below ten, only whether there were any, and never the events
-        behind them), the check ins added up for the whole team once a round has closed (and only
-        from three people’s ratings), and the team’s decisions without who proposed or made them.
-        The observer never sees anyone’s individual ratings, who rated whom, or any note. Anyone who
-        has not said yes appears to the observer only by name, as not yet agreed, and their doings
-        are left out of what the observer reads in the activity log and on profiles. Each time the
-        observer opens one of these views, the audit trail records when and what, and the team can
-        see it in the workspace’s activity. Turning course mode off ends the observer at once. Your
+        as counts per kind of work over whole weeks (below ten, only that there were fewer than ten,
+        none included, and never the events behind them), the check ins added up for the whole team
+        once a round has closed (and only when at least five in the team said yes, three answered
+        and three rated), and the team’s decisions without who proposed or made them. There is one
+        observer at a time. The observer never sees anyone’s individual ratings, who rated whom, or
+        any note. Anyone who has not said yes appears to the observer only by name, as not yet
+        agreed, and their doings are left out of what the observer reads in the activity log and on
+        profiles. Each time the observer opens one of these views, the audit trail records when and
+        what, and the team can see it in the workspace’s activity. Turning course mode off ends the
+        observer at once and deletes every answer, so turning it on again asks everyone afresh. Your
         answers, and whether you are an observer, are in the copy of your account you can download;
-        your answer goes when you leave the workspace or delete your account. Agents are never
-        observers and are never asked. This paragraph is a draft for lawyer review, as is how long
-        any of it is kept.
+        your answer goes when you leave the workspace, when your role in it changes, or when you
+        delete your account. Agents are never observers and are never asked. This paragraph is a
+        draft for lawyer review, as is how long any of it is kept.
       </p>
       <p>
         Photos you share (on issues, in chat, as stories, on your profile and on the feed) are

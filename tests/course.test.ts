@@ -52,15 +52,30 @@ async function team() {
   const cy = await createActor('Cyrus Agrees');
   const di = await createActor('Dinah Declines');
   const eli = await createActor('Elias Silent');
+  const fay = await createActor('Fay Agrees');
+  const gil = await createActor('Gilda Agrees');
   const obs = await createActor('Oscar Observer');
   const gus = await createActor('Gustav Guest');
   const workspace = await createWorkspace(owner);
-  for (const person of [ada, ben, cy, di, eli]) {
+  for (const person of [ada, ben, cy, di, eli, fay, gil]) {
     await addMember(owner, workspace.id, person, 'MEMBER');
   }
   await addMember(owner, workspace.id, obs, 'GUEST');
   await addMember(owner, workspace.id, gus, 'GUEST');
-  return { owner, ada, ben, cy, di, eli, obs, gus, workspace, ws: `/workspaces/${workspace.id}` };
+  return {
+    owner,
+    ada,
+    ben,
+    cy,
+    di,
+    eli,
+    fay,
+    gil,
+    obs,
+    gus,
+    workspace,
+    ws: `/workspaces/${workspace.id}`,
+  };
 }
 
 type Team = Awaited<ReturnType<typeof team>>;
@@ -89,12 +104,12 @@ const answerCourse = (actor: Actor, ws: string, answer: 'yes' | 'no') =>
 const setObserver = (actor: Actor, ws: string, userId: string, observer: boolean) =>
   request(`${ws}/course/observers/${userId}`, { method: 'PUT', actor, payload: { observer } });
 
-/** Course mode on, three said yes, one said no, one never answered, and an observer. */
+/** Course mode on, five said yes, one said no, one never answered, and an observer. */
 async function course(): Promise<Team> {
   const people = await team();
-  const { owner, ada, ben, cy, di, obs, ws } = people;
+  const { owner, ada, ben, cy, di, fay, gil, obs, ws } = people;
   expect((await setCourse(owner, ws, true)).statusCode).toBe(200);
-  for (const person of [ada, ben, cy]) {
+  for (const person of [ada, ben, cy, fay, gil]) {
     expect((await answerCourse(person, ws, 'yes')).statusCode).toBe(200);
   }
   expect((await answerCourse(di, ws, 'no')).statusCode).toBe(200);
@@ -117,7 +132,15 @@ async function ratedRound(people: Team) {
     })
     .returning({ id: checkinRounds.id });
   const roundId = round!.id;
-  const members = [people.ada, people.ben, people.cy, people.di, people.eli];
+  const members = [
+    people.ada,
+    people.ben,
+    people.cy,
+    people.di,
+    people.eli,
+    people.fay,
+    people.gil,
+  ];
   for (const rater of members) {
     const ratings = members
       .filter((ratee) => ratee.id !== rater.id)
@@ -193,8 +216,8 @@ describe('the setting', () => {
     expect((await request(`${ws}/course`, { actor: stranger })).statusCode).toBe(404);
   });
 
-  test('turning it off ends the observer at once and keeps every answer', async () => {
-    const { owner, obs, workspace, ws } = await course();
+  test('turning it off ends the observer and forgets every answer; on again asks afresh', async () => {
+    const { owner, ada, obs, workspace, ws } = await course();
     expect((await request(`${ws}/observer`, { actor: obs })).statusCode).toBe(200);
     expect((await setCourse(owner, ws, false)).statusCode).toBe(200);
     expect((await request(`${ws}/observer`, { actor: obs })).statusCode).toBe(403);
@@ -211,7 +234,68 @@ describe('the setting', () => {
         .select()
         .from(courseConsents)
         .where(eq(courseConsents.workspaceId, workspace.id)),
-    ).toHaveLength(4);
+    ).toEqual([]);
+
+    // On again: nobody has agreed, so everyone is asked and the observer, once chosen, sees no one.
+    expect((await setCourse(owner, ws, true)).statusCode).toBe(200);
+    const mine = (await request(`${ws}/course`, { actor: ada })).json();
+    expect(mine.me).toMatchObject({ asked: true, answer: null });
+    expect(mine.people.every((p: { standing: string }) => p.standing === 'not_yet')).toBe(true);
+    expect((await setObserver(owner, ws, obs.id, true)).statusCode).toBe(200);
+    expect((await request(`${ws}/observer`, { actor: obs })).json().agreed).toEqual([]);
+  });
+
+  test('asked for the state it is in: check ins back on if they were turned off, else nothing', async () => {
+    const { owner, workspace, ws } = await team();
+    await setCourse(owner, ws, true);
+    const { ownerDb } = await getHarness();
+    const courseEvents = async () =>
+      (
+        await ownerDb
+          .select({ type: auditEvents.eventType })
+          .from(auditEvents)
+          .where(eq(auditEvents.workspaceId, workspace.id))
+      ).filter((event) => /^workspace\.(course_mode|checkins_set)$/.test(event.type)).length;
+    const schedule = async () =>
+      (
+        await ownerDb
+          .select({ every: workspaces.checkinEveryWeeks, zone: workspaces.checkinTimeZone })
+          .from(workspaces)
+          .where(eq(workspaces.id, workspace.id))
+      )[0];
+
+    // Still on, check ins on: the zone sent changes nothing, and nothing is written.
+    const before = await courseEvents();
+    const same = await request(`${ws}/course`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { on: true, timeZone: 'Asia/Tokyo' },
+    });
+    expect(same.statusCode).toBe(200);
+    expect(same.json()).toMatchObject({ on: true, checkinsOn: true });
+    expect(await schedule()).toEqual({ every: 4, zone: 'Europe/London' });
+    expect(await courseEvents()).toBe(before);
+
+    // Check ins turned off by hand while course mode stays on: on again turns them back on.
+    const off = await request(`${ws}/checkins/settings`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { everyWeeks: null, weekday: 1, timeZone: 'Europe/London' },
+    });
+    expect(off.statusCode).toBe(200);
+    const again = await request(`${ws}/course`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { on: true, timeZone: 'Europe/Madrid' },
+    });
+    expect(again.json()).toMatchObject({ on: true, checkinsOn: true });
+    expect(await schedule()).toEqual({ every: 4, zone: 'Europe/Madrid' });
+
+    // Off when off: nothing is written.
+    await setCourse(owner, ws, false);
+    const offEvents = await courseEvents();
+    expect((await setCourse(owner, ws, false)).json()).toMatchObject({ on: false });
+    expect(await courseEvents()).toBe(offEvents);
   });
 });
 
@@ -290,6 +374,33 @@ describe('each member’s answer', () => {
   });
 });
 
+describe('a new role asks again', () => {
+  test('a member whose role changes loses their answer and is asked again', async () => {
+    const { owner, ada, ben, workspace, ws } = await course();
+    const promoted = await request(`${ws}/members/${ada.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { role: 'ADMIN' },
+    });
+    expect(promoted.statusCode).toBe(200);
+    // The same role again changes nothing.
+    await request(`${ws}/members/${ben.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { role: 'MEMBER' },
+    });
+    const { ownerDb } = await getHarness();
+    const kept = await ownerDb
+      .select({ userId: courseConsents.userId })
+      .from(courseConsents)
+      .where(eq(courseConsents.workspaceId, workspace.id));
+    expect(kept.map((row) => row.userId)).not.toContain(ada.id);
+    expect(kept.map((row) => row.userId)).toContain(ben.id);
+    const mine = (await request(`${ws}/course`, { actor: ada })).json();
+    expect(mine.me).toMatchObject({ asked: true, answer: null });
+  });
+});
+
 describe('choosing the observer', () => {
   test('only a guest who is a person, only while on, only by an admin', async () => {
     const { owner, ada, gus, obs, workspace, ws } = await team();
@@ -312,6 +423,39 @@ describe('choosing the observer', () => {
     }[];
     expect(members.find((m) => m.userId === obs.id)?.observer).toBe(true);
 
+    // One at a time: choosing another guest takes their place, and both are in the trail.
+    const replaced = await setObserver(owner, ws, gus.id, true);
+    expect(replaced.statusCode).toBe(200);
+    expect(replaced.json().observers).toEqual([{ userId: gus.id, name: gus.name }]);
+    expect((await request(`${ws}/observer`, { actor: obs })).statusCode).toBe(403);
+    expect((await request(`${ws}/observer`, { actor: gus })).statusCode).toBe(200);
+    const { ownerDb } = await getHarness();
+    const marks = await ownerDb
+      .select({ entityId: auditEvents.entityId, payload: auditEvents.payload })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          eq(auditEvents.eventType, 'course.observer_set'),
+        ),
+      )
+      .orderBy(auditEvents.seq);
+    expect(marks.map((mark) => [mark.entityId, JSON.parse(mark.payload).observer])).toEqual([
+      [obs.id, true],
+      [obs.id, false],
+      [gus.id, true],
+    ]);
+    // The database holds to one, whatever the API does.
+    const second = ownerDb
+      .update(workspaceMembers)
+      .set({ observerSince: new Date() })
+      .where(
+        and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, obs.id)),
+      );
+    expect(await refusal(Promise.resolve(second))).toContain('workspace_members_one_observer');
+    await setObserver(owner, ws, gus.id, false);
+    await setObserver(owner, ws, obs.id, true);
+
     // Made a member, they stop observing in the same change.
     const promoted = await request(`${ws}/members/${obs.id}`, {
       method: 'PATCH',
@@ -329,12 +473,24 @@ describe('what the observer reads', () => {
     const people = await course();
     const { ada, di, eli, obs, ws } = people;
     await ratedRound(people);
+    // One event of one kind: under ten, it must read as none does.
+    const proposed = await request(`${ws}/decisions`, {
+      method: 'POST',
+      actor: ada,
+      payload: { title: 'Meet on Mondays', statement: 'We meet on Mondays' },
+    });
+    expect(proposed.statusCode).toBe(201);
+    const own = (await request(`${ws}/contribution`, { actor: ada })).json().categories as {
+      items: unknown[];
+    }[];
+    expect(own.some((category) => category.items.length > 0)).toBe(true);
+    expect(own.some((category) => category.items.length === 0)).toBe(true);
 
     const overview = await request(`${ws}/observer`, { actor: obs });
     expect(overview.statusCode).toBe(200);
     const seen = overview.json();
     expect(seen.agreed.map((p: { userId: string }) => p.userId).sort()).toEqual(
-      [ada.id, people.ben.id, people.cy.id].sort(),
+      [ada.id, people.ben.id, people.cy.id, people.fay.id, people.gil.id].sort(),
     );
     expect(seen.notYet.map((p: { name: string }) => p.name).sort()).toEqual(
       [di.name, eli.name, people.owner.name].sort(),
@@ -343,22 +499,33 @@ describe('what the observer reads', () => {
 
     const record = await request(`${ws}/observer/people/${ada.id}`, { actor: obs });
     expect(record.statusCode).toBe(200);
-    for (const category of record.json().categories) {
-      expect(Object.keys(category).sort()).toEqual(['any', 'category', 'count']);
+    // None and some under ten are the same answer: no figure and no presence bit.
+    for (const { category, ...rest } of record.json().categories) {
+      expect({ category, ...rest }).toEqual({ category, count: null, fewerThanTen: true });
     }
+    // A single day, and an odd window, widen to whole weeks, Monday to Sunday.
+    const oneDay = await request(`${ws}/observer/people/${ada.id}?from=2026-12-23&to=2026-12-23`, {
+      actor: obs,
+    });
+    expect(oneDay.json()).toMatchObject({ from: '2026-12-21', to: '2026-12-27' });
+    const odd = await request(`${ws}/observer/people/${ada.id}?from=2026-12-02&to=2026-12-15`, {
+      actor: obs,
+    });
+    expect(odd.json()).toMatchObject({ from: '2026-11-30', to: '2026-12-20' });
     for (const hidden of [di, eli]) {
       const refused = await request(`${ws}/observer/people/${hidden.id}`, { actor: obs });
       expect(refused.statusCode).toBe(404);
     }
 
-    // Only the three who agreed count: three answers, and their six ratings of each other.
+    // Only the five who agreed count: five answers, and their twenty ratings of each other.
     const rounds = await request(`${ws}/observer/checkins`, { actor: obs });
     expect(rounds.statusCode).toBe(200);
     expect(rounds.json().rounds).toEqual([
       expect.objectContaining({
-        agreed: 3,
-        answered: 3,
-        ratings: { yes: 0, partly: 6, no: 0 },
+        agreed: 5,
+        tooFewToShow: false,
+        answered: 5,
+        ratings: { yes: 0, partly: 20, no: 0 },
       }),
     ]);
 
@@ -366,20 +533,29 @@ describe('what the observer reads', () => {
     expect(decisions.statusCode).toBe(200);
   });
 
-  test('with fewer than three raters who agreed, the ratings are not shown', async () => {
+  test('in a small team, a round shows its dates and no numbers', async () => {
     const people = await team();
-    const { owner, ada, ben, obs, ws } = people;
+    const { owner, ada, ben, cy, fay, obs, ws } = people;
     await setCourse(owner, ws, true);
-    for (const person of [ada, ben]) await answerCourse(person, ws, 'yes');
+    for (const person of [ada, ben, cy, fay]) await answerCourse(person, ws, 'yes');
     await setObserver(owner, ws, obs.id, true);
     await ratedRound(people);
     const rounds = (await request(`${ws}/observer/checkins`, { actor: obs })).json().rounds;
-    expect(rounds).toEqual([expect.objectContaining({ agreed: 2, answered: 2, ratings: null })]);
+    expect(rounds).toEqual([
+      {
+        opensOn: expect.any(String),
+        closesAt: expect.any(String),
+        agreed: 4,
+        tooFewToShow: true,
+        answered: null,
+        ratings: null,
+      },
+    ]);
   });
 
   test('no route gives the observer a rating, who rated whom, a note or an answer’s words', async () => {
     const people = await course();
-    const { ada, ben, cy, di, eli, obs, workspace, ws } = people;
+    const { ada, ben, cy, di, eli, fay, gil, obs, workspace, ws } = people;
     const roundId = await ratedRound(people);
     const decided = await request(`${ws}/decisions`, {
       method: 'POST',
@@ -405,7 +581,9 @@ describe('what the observer reads', () => {
     };
     // The observer's own reads.
     await read(`${ws}/observer`);
-    for (const person of [ada, ben, cy, di, eli]) await read(`${ws}/observer/people/${person.id}`);
+    for (const person of [ada, ben, cy, di, eli, fay, gil]) {
+      await read(`${ws}/observer/people/${person.id}`);
+    }
     await read(`${ws}/observer/checkins`);
     await read(`${ws}/observer/decisions`);
     await read(`${ws}/course`);
@@ -439,8 +617,10 @@ describe('what the observer reads', () => {
       await read(`${ws}/people/${person.id}`);
       await read(`${ws}/people/${person.id}/activity-days`);
     }
-    // The same, as the observer's own token.
-    reads.push(['token: observer', await request(`${ws}/observer/checkins`, { headers: bearer })]);
+    // The same, as the observer's own token, which never observes.
+    const byToken = await request(`${ws}/observer/checkins`, { headers: bearer });
+    expect(byToken.statusCode).toBe(403);
+    reads.push(['token: observer', byToken]);
     reads.push(['token: search', await request(`${ws}/search?q=Canary`, { headers: bearer })]);
 
     // The MCP server takes agent tokens only: the observer's own is refused,
@@ -474,7 +654,7 @@ describe('what the observer reads', () => {
     }
     // The team counts name nobody at all.
     const counts = reads.find(([url]) => url === `${ws}/observer/checkins`)![1].body;
-    for (const person of [ada, ben, cy, di, eli]) {
+    for (const person of [ada, ben, cy, di, eli, fay, gil]) {
       expect(counts).not.toContain(person.id);
       expect(counts).not.toContain(person.name);
     }
@@ -522,7 +702,8 @@ describe('every look is in the audit trail', () => {
     const events = await observedEvents(workspace.id, obs.id);
     expect(events.map((event) => JSON.parse(event.payload))).toEqual([
       { view: 'overview' },
-      { view: 'record', from: '2026-11-01', to: '2026-11-30' },
+      // Asked from a Sunday to a Monday: widened to the weeks they fall in.
+      { view: 'record', from: '2026-10-26', to: '2026-12-06' },
       { view: 'checkins' },
       { view: 'decisions' },
     ]);
@@ -564,8 +745,12 @@ describe('refused', () => {
       });
       expect(byAgent.statusCode).toBe(403);
     }
-    // Even an agent whose seat was marked behind the API's back.
+    // Even an agent whose seat was marked behind the API's back, in the observer's place.
     const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(workspaceMembers)
+      .set({ observerSince: null })
+      .where(eq(workspaceMembers.workspaceId, workspace.id));
     await ownerDb
       .update(workspaceMembers)
       .set({ observerSince: new Date() })
@@ -580,6 +765,32 @@ describe('refused', () => {
     expect((await request(`${ws}/contribution?user=${ada.id}`, { actor: gus })).statusCode).toBe(
       403,
     );
+  });
+
+  test('the observer’s own personal access token is refused, read only or not', async () => {
+    const { obs, ws } = await course();
+    for (const write of [false, true]) {
+      const token = await request('/me/tokens', {
+        method: 'POST',
+        actor: obs,
+        payload: { name: `Reader ${write}`, write, lifetimeDays: 30, password: ACTOR_PASSWORD },
+      });
+      expect(token.statusCode).toBe(201);
+      const headers = { authorization: `Bearer ${token.json().secret}` };
+      for (const path of ['', '/checkins', '/decisions']) {
+        const refused = await request(`${ws}/observer${path}`, { headers });
+        expect(refused.statusCode).toBe(403);
+        expect(refused.json().message).toBe('A token never observes');
+      }
+    }
+    // Signed in themselves, they read.
+    expect((await request(`${ws}/observer`, { actor: obs })).statusCode).toBe(200);
+    const { ownerDb } = await getHarness();
+    const looks = await ownerDb
+      .select({ type: auditEvents.eventType })
+      .from(auditEvents)
+      .where(and(eq(auditEvents.actorId, obs.id), eq(auditEvents.eventType, 'observer.viewed')));
+    expect(looks).toHaveLength(1);
   });
 
   test('the database keeps the observer to guests', async () => {

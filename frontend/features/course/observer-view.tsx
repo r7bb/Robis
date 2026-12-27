@@ -1,6 +1,11 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import {
+  contracts,
+  OBSERVER_MIN_AGREED,
+  OBSERVER_MIN_ANSWERED,
+  OBSERVER_MIN_RATERS,
+} from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
@@ -223,9 +228,7 @@ function Record({ workspaceId, userId }: { workspaceId: string; userId: string }
                       <dd className="text-right text-sm tabular-nums text-muted">
                         {words.kind === 'count'
                           ? plural(CATEGORY_COUNT[name], words.count)
-                          : words.kind === 'under'
-                            ? t('observer.under')
-                            : t('observer.none')}
+                          : t('observer.under')}
                       </dd>
                     </div>
                   );
@@ -234,7 +237,15 @@ function Record({ workspaceId, userId }: { workspaceId: string; userId: string }
             </div>
           ))
         : null}
-      <p className="mt-4 max-w-[65ch] text-xs leading-relaxed text-faint">
+      {record.data ? (
+        <p className="mt-4 text-xs tabular-nums text-muted">
+          {t('observer.period', {
+            from: formatDay(`${record.data.from}T12:00:00Z`),
+            to: formatDay(`${record.data.to}T12:00:00Z`),
+          })}
+        </p>
+      ) : null}
+      <p className="mt-2 max-w-[65ch] text-xs leading-relaxed text-faint">
         {t('observer.tenRule')}
       </p>
     </section>
@@ -265,12 +276,24 @@ function Checkins({ workspaceId }: { workspaceId: string }) {
               <p className="text-sm font-medium text-content">
                 {t('observer.round', { day: formatDay(`${round.opensOn}T12:00:00Z`) })}
               </p>
-              <p className="mt-1 text-sm tabular-nums text-muted">
-                {t('observer.answered', { answered: round.answered, agreed: round.agreed })}
-              </p>
-              <p className="mt-1 text-sm tabular-nums text-muted">
-                {round.ratings ? t('observer.ratings', round.ratings) : t('observer.fewRaters')}
-              </p>
+              {round.answered !== null && round.ratings ? (
+                <>
+                  <p className="mt-1 text-sm tabular-nums text-muted">
+                    {t('observer.answered', { answered: round.answered, agreed: round.agreed })}
+                  </p>
+                  <p className="mt-1 text-sm tabular-nums text-muted">
+                    {t('observer.ratings', round.ratings)}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 max-w-[65ch] text-sm text-muted">
+                  {t('observer.tooFew', {
+                    agreed: OBSERVER_MIN_AGREED,
+                    answered: OBSERVER_MIN_ANSWERED,
+                    raters: OBSERVER_MIN_RATERS,
+                  })}
+                </p>
+              )}
             </li>
           ))}
         </ul>
