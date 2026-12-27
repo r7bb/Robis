@@ -57,6 +57,9 @@ export const ACCOUNT_EVENT_TYPES = [
   'auth.email_changed',
   // A new profile picture over one already chosen (the first, at sign-up, is not recorded).
   'auth.picture_changed',
+  // Another provider (Google, GitHub, a company's own sign-in) linked or unlinked.
+  'auth.sign_in_linked',
+  'auth.sign_in_unlinked',
 ] as const;
 
 export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];
@@ -65,7 +68,8 @@ export type AccountEventType = (typeof ACCOUNT_EVENT_TYPES)[number];
  * The changes to how an account signs in that its owner is also told of by
  * email, with a way back if it was not them: each one is a new way in, or
  * one fewer lock. Taking a way in away (a passkey removed, a token revoked)
- * is not mailed; nor is anything the owner only reads.
+ * is not mailed; nor is anything the owner only reads. A provider unlinked
+ * is the exception: it can leave the account on one way in only.
  */
 function changeMailOf(
   userId: string,
@@ -90,6 +94,8 @@ export const MAILED_ACCOUNT_CHANGES: ReadonlySet<AccountEventType> = new Set([
   'auth.recovery_codes_replaced',
   'auth.passkey_added',
   'auth.token_created',
+  'auth.sign_in_linked',
+  'auth.sign_in_unlinked',
 ]);
 
 const HASH_TAG = 'acct-v1';

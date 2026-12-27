@@ -71,6 +71,7 @@ export * from './sapha.ts';
 export * from './sapha-agent.ts';
 export * from './schemas.ts';
 export * from './scopes.ts';
+export * from './sign-in-providers.ts';
 export * from './slug.ts';
 export * from './standup.ts';
 export * from './stats.ts';

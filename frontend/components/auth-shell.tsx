@@ -38,6 +38,8 @@ export function AuthField({
   error?: string;
   autoComplete?: string;
   required?: boolean;
+  /** Shown but not changed here, as an address a provider vouched for. */
+  readOnly?: boolean;
 }) {
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
     .filter(Boolean)

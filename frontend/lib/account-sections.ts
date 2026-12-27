@@ -55,6 +55,11 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
       { id: 'password', title: 'Password', keywords: ['change password'] },
       { id: 'two-factor', title: 'Two-factor sign-in', keywords: ['2fa', 'authenticator', 'totp'] },
       { id: 'passkeys', title: 'Passkeys', keywords: ['webauthn', 'fingerprint', 'face'] },
+      {
+        id: 'sign-in-methods',
+        title: 'Sign-in methods',
+        keywords: ['google', 'github', 'single sign-on', 'sso', 'link', 'unlink'],
+      },
       { id: 'sessions', title: 'Active sessions', keywords: ['sign out', 'devices', 'browsers'] },
       {
         id: 'tokens',

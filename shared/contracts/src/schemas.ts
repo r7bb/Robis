@@ -710,7 +710,8 @@ export type AuditEventsQuery = z.infer<typeof auditEventsQuerySchema>;
  * workspace you alone own, whether to hand it to a member or delete it.
  */
 export const deleteAccountSchema = z.object({
-  password: z.string().min(1, 'Enter your password to confirm').max(1024),
+  /** Empty when this session has just confirmed with a linked provider instead. */
+  password: z.string().max(1024).default(''),
   workspaces: z
     .array(
       z.discriminatedUnion('action', [

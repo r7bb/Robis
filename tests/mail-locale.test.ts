@@ -115,7 +115,7 @@ describe('the account mails in Spanish', () => {
     );
     expect(mail.subject).toBe('Se desactivó la verificación en dos pasos');
     expect(mail.text).toContain(
-      'revocar todos los tokens de API y quitar todas las llaves de acceso:',
+      'revocar todos los tokens de API, quitar todas las llaves de acceso y desvincular',
     );
     expect(mail.text).toContain(
       'Después restablece tu contraseña, y vuelve a activar la verificación en dos pasos.',

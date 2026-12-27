@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sign in with Google, GitHub or your company’s own sign-in**
+  (2026-12-26). Where the people who run Robis turn them on, Continue with
+  Google, GitHub or your company’s own sign-in sits on the sign-in and
+  sign-up pages, and Account has a Sign-in methods section to link and
+  unlink them.
 - **Feedback page votes need a pass from the page, and new ideas always
   reach the team** (2026-12-26). A vote on a feedback page now needs a pass
   the page gives the browser, and each idea and page takes only so many new

@@ -88,6 +88,22 @@ const envSchema = z.object({
     .string()
     .default('')
     .transform((v) => v === '1' || v.toLowerCase() === 'true'),
+  /**
+   * Signing in with Google, GitHub or one OpenID Connect provider of the
+   * operator's choosing (a company's own sign-in). Each is off unless its
+   * client id and secret are set; half of a pair stops the API at start-up.
+   * See `signInProvidersFrom` and docs/DEPLOY.md.
+   */
+  SIGN_IN_GOOGLE_CLIENT_ID: z.string().max(512).default(''),
+  SIGN_IN_GOOGLE_CLIENT_SECRET: z.string().max(512).default(''),
+  SIGN_IN_GITHUB_CLIENT_ID: z.string().max(512).default(''),
+  SIGN_IN_GITHUB_CLIENT_SECRET: z.string().max(512).default(''),
+  /** The provider's issuer URL, from which its discovery document is read. */
+  SIGN_IN_OIDC_ISSUER: z.string().max(512).default(''),
+  SIGN_IN_OIDC_CLIENT_ID: z.string().max(512).default(''),
+  SIGN_IN_OIDC_CLIENT_SECRET: z.string().max(512).default(''),
+  /** What its button says after "Continue with", such as the company's name. */
+  SIGN_IN_OIDC_NAME: z.string().max(512).default(''),
   API_LOG: z
     .string()
     .default('1')

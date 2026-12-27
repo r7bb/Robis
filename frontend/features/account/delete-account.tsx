@@ -3,10 +3,15 @@
 import { contracts } from '@robis/shared';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { ApiError, call, type Me } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { getSyncEngine } from '../../lib/sync.ts';
+import {
+  ConfirmWithProvider,
+  isReturningTo,
+  useConfirmationMode,
+} from './confirm-with-provider.tsx';
 
 type Choice = { action: 'transfer'; to: string } | { action: 'delete' };
 
@@ -25,6 +30,13 @@ export function DeleteAccount({ me }: { me: Me }) {
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const mode = useConfirmationMode();
+  const asksPassword = mode === 'password';
+
+  // Back from confirming with a provider: open again where the person was.
+  useEffect(() => {
+    if (isReturningTo('delete-account')) setOpen(true);
+  }, []);
 
   const workspaces = useQuery({
     queryKey: ['workspaces'],
@@ -147,18 +159,21 @@ export function DeleteAccount({ me }: { me: Me }) {
           );
         })}
 
-        <label className="block text-sm text-muted">
-          {t('deleteAccount.password')}
-          <input
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content"
-          />
-        </label>
+        {asksPassword ? null : <ConfirmWithProvider section="delete-account" />}
+        {asksPassword ? (
+          <label className="block text-sm text-muted">
+            {t('deleteAccount.password')}
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content"
+            />
+          </label>
+        ) : null}
 
         {error && (
           <p role="alert" className="text-sm text-danger-soft">
@@ -169,7 +184,7 @@ export function DeleteAccount({ me }: { me: Me }) {
         <div className="flex gap-3">
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || !(asksPassword || mode === 'confirmed')}
             className="rounded-md bg-danger px-4 py-2 text-sm font-medium text-danger-contrast hover:bg-danger-hover disabled:opacity-50"
           >
             {pending ? t('deleteAccount.deleting') : t('deleteAccount.confirm')}

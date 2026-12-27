@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-571 routes.
+579 routes.
 
 ## activity
 
@@ -273,7 +273,7 @@ Sign out of this browser.
 
 Delete your account, with your password and a decision for every workspace you alone own (409 lists the undecided).
 
-- Body: `password` (required), `workspaces`
+- Body: `password`, `workspaces`
 - Answers: 204
 - Name: `auth.deleteAccount`
 
@@ -499,6 +499,36 @@ Set a new password from a reset link; every session ends.
 - Answers: 200
 - Name: `auth.resetPassword`
 
+### `GET /auth/providers/{provider}/callback`
+
+Where the provider sends the browser back: on to the app, the sign-up form, or the page it came from.
+
+- Query: `code`, `state`, `error`
+- Answers: 302
+- Name: `auth.providerCallback`
+
+### `POST /auth/providers/{provider}/start`
+
+Start signing in with a provider: a short-lived cookie ties the answer to this browser.
+
+- Answers: 200
+- Name: `auth.providerStart`
+
+### `GET /auth/providers/sign-up`
+
+Who a provider said a new person is, for the sign-up form this browser was sent to.
+
+- Answers: 200
+- Name: `auth.providerSignup`
+
+### `POST /auth/providers/sign-up`
+
+Make an account for someone new from a provider, after the age and terms question, and sign in.
+
+- Body: `termsVersion` (required), `ageConfirmed` (required), `name` (required), `username` (required)
+- Answers: 201
+- Name: `auth.providerRegister`
+
 ### `POST /auth/register`
 
 Make an account from a sign-up link, and sign in.
@@ -549,6 +579,35 @@ Sign out one of your other sessions, such as a lost phone. Not this one, nor any
 
 - Answers: 200
 - Name: `auth.revokeSession`
+
+### `GET /auth/sign-in-methods`
+
+How you sign in: whether you have a password, how many passkeys, and the providers linked.
+
+- Answers: 200
+- Name: `signInMethods.list`
+
+### `DELETE /auth/sign-in-methods/{provider}`
+
+Unlink a provider, while another way to sign in remains.
+
+- Answers: 200
+- Name: `signInMethods.unlink`
+
+### `POST /auth/sign-in-methods/{provider}`
+
+Start linking a provider to your account: asks for the password again, and a code too when two-factor is on.
+
+- Body: `password`, `code`
+- Answers: 200
+- Name: `signInMethods.link`
+
+### `POST /auth/sign-in-methods/{provider}/confirm`
+
+Confirm it is you by signing in again with a provider linked to your account: for ten minutes this session may delete the account, take a copy of it or link another provider without the password.
+
+- Answers: 200
+- Name: `signInMethods.confirm`
 
 ### `POST /auth/signup`
 
@@ -2350,7 +2409,7 @@ Make your calendar feed, replacing any other; its address is shown this once.
 
 A copy of your account details, settings, workspaces, sign-ins, tokens and trail, as JSON, after your password: never a password, hash or secret. Workspace content leaves in its workspace export.
 
-- Body: `password` (required)
+- Body: `password`
 - Answers: 200
 - Name: `account.export`
 

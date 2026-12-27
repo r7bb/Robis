@@ -67,6 +67,16 @@ services:
       MAIL_FROM: ${MAIL_FROM:?}
       SIGNUP_INVITE_CODES: ${SIGNUP_INVITE_CODES:?}
       HEALTH_OPERATORS: ${HEALTH_OPERATORS:-}
+      # Signing in with Google, GitHub or a company's own sign-in: each off
+      # unless set (docs/DEPLOY.md, "Signing in with Google, GitHub...").
+      SIGN_IN_GOOGLE_CLIENT_ID: ${SIGN_IN_GOOGLE_CLIENT_ID:-}
+      SIGN_IN_GOOGLE_CLIENT_SECRET: ${SIGN_IN_GOOGLE_CLIENT_SECRET:-}
+      SIGN_IN_GITHUB_CLIENT_ID: ${SIGN_IN_GITHUB_CLIENT_ID:-}
+      SIGN_IN_GITHUB_CLIENT_SECRET: ${SIGN_IN_GITHUB_CLIENT_SECRET:-}
+      SIGN_IN_OIDC_ISSUER: ${SIGN_IN_OIDC_ISSUER:-}
+      SIGN_IN_OIDC_CLIENT_ID: ${SIGN_IN_OIDC_CLIENT_ID:-}
+      SIGN_IN_OIDC_CLIENT_SECRET: ${SIGN_IN_OIDC_CLIENT_SECRET:-}
+      SIGN_IN_OIDC_NAME: ${SIGN_IN_OIDC_NAME:-}
     restart: unless-stopped
 
   realtime:

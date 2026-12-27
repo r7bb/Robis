@@ -9,9 +9,7 @@ import {
   renamePasskey,
   savePasskey,
   savePasskeyChallenge,
-  spendSecondFactor,
   takePasskeyChallenge,
-  UnreadableSecret,
   waitingSignInChallenges,
 } from '@robis/auth';
 import {
@@ -38,10 +36,10 @@ import { serve } from '../contract.ts';
 import type { Env } from '../env.ts';
 import { ApiError } from '../errors.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
-import { rateLimit, strike, strikes } from '../plugins/rate-limit.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
+import { secondFactorCheck } from '../second-factor.ts';
 import { startSession } from '../session-cookie.ts';
-import { twoFactorKeyOf, twoFactorUnavailable } from '../two-factor-key.ts';
-import { STRIKES, WRONG_CODE_WINDOW_MS, WRONG_CODES_ALLOWED } from './two-factor.ts';
+import { twoFactorKeyOf } from '../two-factor-key.ts';
 
 /**
  * Passkeys (C4), with @simplewebauthn/server: add one, list and remove
@@ -89,38 +87,8 @@ export async function passkeyRoutes(
     rateLimit({ name, limit: limits.authPerMinute, windowMs: 60_000 });
   const key = twoFactorKeyOf(env);
 
-  /**
-   * With two-factor on, adding a passkey needs a code as well as the
-   * password (C4): a passkey goes straight in, so whoever adds one must
-   * have both factors the account already asks for, or a stolen session
-   * and password would buy a way round the code for good. Wrong codes count
-   * towards the same per-account wait as everywhere else.
-   */
-  async function assertSecondFactor(userId: string, hasTwoFactor: boolean, code?: string) {
-    if (!hasTwoFactor) return;
-    if (!code) {
-      throw ApiError.badRequest(
-        'Two-factor sign-in is on: give a code from your app as well.',
-        'code_required',
-      );
-    }
-    if ((await strikes(app.rateStore, STRIKES, userId)).count >= WRONG_CODES_ALLOWED) {
-      throw new ApiError(
-        429,
-        'too_many_codes',
-        'Too many wrong codes. Wait a while and try again.',
-      );
-    }
-    if (!key) throw twoFactorUnavailable();
-    const used = await spendSecondFactor(db, key, userId, code).catch((error) => {
-      if (error instanceof UnreadableSecret) throw twoFactorUnavailable();
-      throw error;
-    });
-    if (!used) {
-      await strike(app.rateStore, STRIKES, userId, WRONG_CODE_WINDOW_MS);
-      throw ApiError.badRequest('That code did not work', 'bad_code');
-    }
-  }
+  /** With two-factor on, adding a passkey needs a code as well as the password (C4). */
+  const assertSecondFactor = secondFactorCheck(app, db, key);
 
   async function record(
     request: FastifyRequest,

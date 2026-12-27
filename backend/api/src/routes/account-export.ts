@@ -2,7 +2,7 @@ import { type Database, recordAccountEvent } from '@robis/database';
 import { contracts } from '@robis/shared';
 import type { FastifyInstance } from 'fastify';
 import { accountCopy } from '../account/export.ts';
-import { confirmPassword } from '../confirm-password.ts';
+import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
@@ -30,7 +30,7 @@ export async function accountExportRoutes(app: FastifyInstance, opts: { db: Data
     },
     async (request, { body }, reply) => {
       const user = currentUser(request);
-      await confirmPassword(db, user.id, body.password);
+      await confirmItIsYou(db, request, user.id, body.password);
       await db.transaction((tx) =>
         recordAccountEvent(tx, user.id, 'auth.account_exported', {
           requestId: request.id,

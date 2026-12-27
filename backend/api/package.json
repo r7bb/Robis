@@ -64,7 +64,9 @@
     "./suggestions": "./src/suggestions.ts",
     "./tracing": "./src/plugins/tracing.ts",
     "./sync-lag": "./src/plugins/sync-lag.ts",
-    "./idea-votes": "./src/ideas/voter.ts"
+    "./idea-votes": "./src/ideas/voter.ts",
+    "./sign-in-providers": "./src/sign-in/providers.ts",
+    "./sign-in-client": "./src/sign-in/client.ts"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "2.11.1",

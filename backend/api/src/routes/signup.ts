@@ -8,7 +8,7 @@ import {
   users,
   workspaceInvitations,
 } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { contracts, type SignInProvider } from '@robis/shared';
 import { and, eq, gte } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { RateLimits } from '../app.ts';
@@ -77,6 +77,25 @@ function knownCode(codes: readonly string[], given: string | undefined): boolean
   return codes.reduce((found, code) => timingSafeEqual(digest(code), mine) || found, false);
 }
 
+/**
+ * Whether a workspace invited the address lately, which counts as an
+ * invitation to Robis while sign-up is by invitation: so the gate is as
+ * tight as who may invite to a workspace.
+ */
+export async function invitedLately(db: Database, email: string): Promise<boolean> {
+  const [invited] = await db
+    .select({ id: workspaceInvitations.id })
+    .from(workspaceInvitations)
+    .where(
+      and(
+        eq(workspaceInvitations.email, email),
+        gte(workspaceInvitations.createdAt, new Date(Date.now() - INVITATION_DAYS * DAY_MS)),
+      ),
+    )
+    .limit(1);
+  return Boolean(invited);
+}
+
 export async function signupRoutes(
   app: FastifyInstance,
   opts: {
@@ -87,9 +106,18 @@ export async function signupRoutes(
     inviteCodes?: readonly string[];
     /** Whether visitors may try Robis in a sandbox (`SANDBOX_ENABLED`). */
     sandbox?: boolean;
+    /** The other providers people may sign in with, for the form's buttons. */
+    providers?: readonly { id: SignInProvider; label: string }[];
   },
 ) {
-  const { db, limits, floorMs = FORGOT_FLOOR_MS, inviteCodes = [], sandbox = false } = opts;
+  const {
+    db,
+    limits,
+    floorMs = FORGOT_FLOOR_MS,
+    inviteCodes = [],
+    sandbox = false,
+    providers = [],
+  } = opts;
   const inviteOnly = inviteCodes.length > 0;
 
   /**
@@ -118,22 +146,14 @@ export async function signupRoutes(
   /** Whether a new account may be started for this address now. */
   async function mayStart(request: FastifyRequest, email: string, code: string | undefined) {
     if (!inviteOnly || (await codeCounts(request, code))) return true;
-    // A workspace that invited the address lately counts as an invitation to
-    // Robis: so the gate is as tight as who may invite to a workspace.
-    const [invited] = await db
-      .select({ id: workspaceInvitations.id })
-      .from(workspaceInvitations)
-      .where(
-        and(
-          eq(workspaceInvitations.email, email),
-          gte(workspaceInvitations.createdAt, new Date(Date.now() - INVITATION_DAYS * DAY_MS)),
-        ),
-      )
-      .limit(1);
-    return Boolean(invited);
+    return invitedLately(db, email);
   }
 
-  serve(app, contracts['auth.signupMode'], {}, async () => ({ inviteOnly, sandbox }));
+  serve(app, contracts['auth.signupMode'], {}, async () => ({
+    inviteOnly,
+    sandbox,
+    providers: [...providers],
+  }));
 
   const perCaller = rateLimit({ name: 'signup', limit: limits.authPerMinute, windowMs: 60_000 });
   const perAddress = rateLimit({

@@ -67,6 +67,8 @@ export const SANDBOX_REFUSED = [
   'agents.issueToken',
   'passkeys.registerOptions',
   'passkeys.register',
+  'signInMethods.link',
+  'signInMethods.confirm',
   'twoFactor.setup',
   'twoFactor.enable',
   'pushSubscriptions.add',

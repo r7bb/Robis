@@ -87,6 +87,21 @@ const accountCopy = z.object({
   ),
   passkeys: z.array(z.object({ name: z.string(), createdAt: timestamp, lastUsedAt: when })),
   twoFactor: z.object({ on: z.boolean(), since: when }),
+  /**
+   * Other providers linked for signing in (Google, GitHub, a company's own):
+   * which, the provider's own id for you, and the address it gave.
+   */
+  signInLinks: z
+    .array(
+      z.object({
+        provider: z.string(),
+        subject: z.string(),
+        email: z.string(),
+        createdAt: timestamp,
+        lastUsedAt: when,
+      }),
+    )
+    .default([]),
   notificationSettings: z.array(
     z.object({ kind: z.string(), channel: z.string(), enabled: z.boolean() }),
   ),
@@ -190,7 +205,8 @@ export const accountExportContracts = {
     path: '/me/export',
     summary:
       'A copy of your account details, settings, workspaces, sign-ins, tokens and trail, as JSON, after your password: never a password, hash or secret. Workspace content leaves in its workspace export.',
-    body: z.object({ password: z.string().min(1).max(1024) }).strict(),
+    // Empty when this session has just confirmed with a linked provider instead.
+    body: z.object({ password: z.string().max(1024).default('') }).strict(),
     response: accountCopy,
   }),
 } as const;

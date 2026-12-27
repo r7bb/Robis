@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Security',
+    title: 'Sign in with Google, GitHub or your company’s own sign-in',
+    brief:
+      'Where the people who run Robis turn them on, Continue with Google, GitHub or your company’s own sign-in sits on the sign-in and sign-up pages, and Account has a Sign-in methods section to link and unlink them.',
+    summary:
+      'Each provider is off until its client id and secret are set on the server, with free setup steps for Google, GitHub and any OpenID Connect provider in the deploy guide. Signing in uses the authorization code flow with S256 PKCE, a state and a nonce kept on the server for ten minutes and tied to the browser by an HttpOnly cookie, and the exact return address. Robis checks the ID token itself against the provider’s published keys, fetched and kept for an hour (fetched again for a key it does not have, at most once a minute): RS256 or ES256 only, never none or a shared-secret signature, with its issuer, audience, times (a minute either way) and nonce, and only an address the provider says it verified. From GitHub it uses the primary address, and only if GitHub verified it. A provider account reaches only the Robis account it was linked to. If its address already has an account, nothing is linked: the person signs in the usual way and links it from Account, Sign-in methods, which asks for the password again (and a code with two-factor on). Someone new answers the age and terms question before an account is made; while sign-up is by invitation, only an invited address can. Such an account has no password until one is set from Forgot your password; to delete itself, take a copy of itself or link another provider it signs in again with a provider already linked to it instead, which counts for ten minutes in that browser only, and only when the provider answers for that very account. Two-factor still asks for its code after a provider. A provider is unlinked only while another way in remains. Linking and unlinking are in the sign-in history and emailed with the usual “not me” link, which now also unlinks every provider. The id the provider uses for you and the address it gave are kept with the link, are in the copy of your account, and are deleted with it. No new dependencies: Node’s crypto and fetch. In English and Spanish.',
+    checked:
+      'New tests without a database check PKCE against the RFC 7636 example, state and nonce matching, the authorization address, and ID tokens against keys made in the test: RS256 and ES256 accepted; wrong audience, several audiences without ours as the party, wrong issuer, expired past the skew, issued in the future, not yet valid, wrong or missing nonce, a changed payload, a forged signature, alg none, HS256 signed with the public key, an unknown key id and ES256 over an RSA key all refused. They also check when a provider may stand in for the password and what the account page offers, the key cache (kept, fetched again for an unknown key no more than once a minute, and after its hour; private and encryption keys ignored), the discovery checks, which addresses count, GitHub’s address choice, the provider settings, and whole Google and GitHub sign-ins against a stand-in fetch. A new database test checks that an address with an account is never linked silently, that a link signs in to its own account only, at its own issuer, that a provider account linked to one account cannot be linked to another, one link per provider, the unlink guard and its 409, that unlinking is recorded, that an account without a password is told so, that it can take a copy of itself and delete itself after confirming with its linked provider, that another account at the same provider, another browser or an old confirmation does not count, that an account with a password is still asked for it, that links are in the account copy and go with a deleted account, and that a sign-in under way is spent once, in its own browser, within ten minutes; it runs in CI. Not tried against the real Google, GitHub or a company provider from this machine. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Sign in with Google, GitHub or your company',
+      where:
+        'The sign-in and sign-up pages (Continue with ...); Account, Sign-in methods; the sign-up form at /signup?with=<provider>',
+      layers: [
+        'Screen: Continue with buttons, the provider sign-up form, Account, Sign-in methods with link and unlink',
+        'API: /auth/providers/:provider/start and /callback, /auth/providers/sign-up, /auth/sign-in-methods, /auth/sign-in-methods/:provider and /auth/sign-in-methods/:provider/confirm',
+        'Database: sign_in_links, sign_in_flows, users.passwordless, sessions.confirmed_until',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'Feedback page votes need a pass from the page, and new ideas always reach the team',
     brief:
       'A vote on a feedback page now needs a pass the page gives the browser, and each idea and page takes only so many new votes an hour, so a script cannot stuff the count. The team’s list shows votes in the last 24 hours and every new idea, newest first.',

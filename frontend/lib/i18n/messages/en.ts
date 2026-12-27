@@ -3789,6 +3789,7 @@ export const en = {
   'account.section.password': 'Password',
   'account.section.two-factor': 'Two-factor sign-in',
   'account.section.passkeys': 'Passkeys',
+  'account.section.sign-in-methods': 'Sign-in methods',
   'account.section.sessions': 'Active sessions',
   'account.section.tokens': 'API tokens',
   'account.section.history': 'Sign-in history',
@@ -3902,6 +3903,36 @@ export const en = {
   'passkeys.renameLabel': 'Rename {name}',
   'passkeys.remove': 'Remove',
   'passkeys.removeLabel': 'Remove {name}',
+  'signInMethods.lead':
+    'The ways into your account. Linking Google, GitHub or your company’s sign-in asks for your password again, and you are emailed about every change.',
+  'signInMethods.password': 'Password',
+  'signInMethods.hasPassword': 'You have a password.',
+  'signInMethods.noPassword':
+    'No password yet. To set one, sign out and use Forgot your password on the sign-in page.',
+  'signInMethods.passkeys.one': '{count} passkey',
+  'signInMethods.passkeys.other': '{count} passkeys',
+  'signInMethods.noPasskeys': 'No passkeys',
+  'signInMethods.linkedUsed': '{email}, linked {date}, last used {used}',
+  'signInMethods.linkedUnused': '{email}, linked {date}, not used yet',
+  'signInMethods.unlink': 'Unlink',
+  'signInMethods.unlinkLabel': 'Unlink {name}',
+  'signInMethods.linkHeading': 'Link another way to sign in',
+  'signInMethods.yourPassword': 'Your password',
+  'signInMethods.code': 'Code from your authenticator app',
+  'signInMethods.link': 'Link {name}',
+  'signInMethods.going': 'Taking you to {name}…',
+  'signInMethods.linked': '{name} is linked. You can sign in with it from now on.',
+  'signInMethods.needsPassword':
+    'Linking another way to sign in asks for your password, and this account has none yet.',
+  'signInMethods.failed': 'That did not work. Try again.',
+  'confirmWith.lead':
+    'This account has no password of its own. Confirm it’s you by signing in again with the account you linked; that counts for ten minutes in this browser.',
+  'confirmWith.button': 'Confirm with {name}',
+  'confirmWith.going': 'Taking you to {name}…',
+  'confirmWith.done': 'You confirmed it’s you. That counts for ten minutes in this browser.',
+  'confirmWith.none':
+    'This account has no password yet. Set one with Forgot password on the sign-in page, then come back.',
+  'confirmWith.failed': 'That did not work. Try again.',
   'tokens.lead':
     'A token lets a script use the API as you, in your workspaces or only the ones you choose, with your role. Send it as {header}. It can only read unless you let it write, and it can never change these settings. Changing your password or signing out everywhere revokes every token.',
   'tokens.failed': 'That did not work. Try again.',
@@ -3967,6 +3998,10 @@ export const en = {
   'signIns.passkeyAddedNamed': 'Passkey added: {name}',
   'signIns.passkeyAdded': 'Passkey added',
   'signIns.passkeyRemoved': 'Passkey removed',
+  'signIns.signInLinked': 'Another sign-in linked',
+  'signIns.signInLinkedNamed': 'Signing in with {name} linked',
+  'signIns.signInUnlinked': 'Another sign-in unlinked',
+  'signIns.signInUnlinkedNamed': 'Signing in with {name} unlinked',
   'signIns.passkeyRenamedFrom': 'Passkey {from} renamed to {name}',
   'signIns.passkeyRenamedTo': 'Passkey renamed to {name}',
   'signIns.passkeyRenamed': 'Passkey renamed',
@@ -4260,6 +4295,31 @@ export const en = {
   'passkeyLogin.or': 'or',
   'passkeyLogin.waiting': 'Waiting for your passkey…',
   'passkeyLogin.signIn': 'Sign in with a passkey',
+  'login.continueWith': 'Continue with {name}',
+  'login.goingTo': 'Taking you to {name}…',
+  'signInProblem.theProvider': 'the provider',
+  'signInProblem.expired':
+    'That sign-in took too long, or came back to another browser. Try again.',
+  'signInProblem.cancelled': 'Signing in with {name} was cancelled.',
+  'signInProblem.providerFailed':
+    'Robis could not check the answer from {name}. Try again in a minute.',
+  'signInProblem.unverifiedEmail':
+    '{name} did not give an email address it has confirmed. Confirm one there, then try again.',
+  'signInProblem.linkFirst':
+    'An account already uses this email address. Sign in the usual way, then link {name} from your account page.',
+  'signInProblem.addressKept':
+    'That address left another Robis account this week and is kept for it for now. Try again in a few days.',
+  'signInProblem.inviteOnly':
+    'Signing up is by invitation for now, and this address has no invitation.',
+  'signInProblem.linkedElsewhere':
+    'That {name} account is already linked to another Robis account.',
+  'signInProblem.alreadyLinked': '{name} is linked already. Unlink it first to link another.',
+  'signInProblem.signedOut':
+    'You were signed out, or signed in as someone else, before {name} answered. Sign in and try again.',
+  'signInProblem.twoFactorUnavailable':
+    'Two-factor sign-in is not set up on this server yet. Try again later, or ask whoever runs it.',
+  'signInProblem.wrongAccount':
+    'That {name} account is not the one linked here. Sign in to {name} with the linked account and try again.',
   'codeStep.lead':
     'Type the six-digit code from your authenticator app, or one of your recovery codes.',
   'codeStep.label': 'Code',
@@ -4285,6 +4345,10 @@ export const en = {
   'signup.name': 'Name',
   'signup.create': 'Create account',
   'signup.newLink': 'Send a new link',
+  'providerSignup.subtitle': 'Finish creating your account with {name}.',
+  'providerSignup.emailHint':
+    'From {name}. You sign in with {name}; you can set a password later from Forgot your password.',
+  'providerSignup.gone': 'That sign-up took too long or was already used.',
   'forgot.title': 'Reset your password',
   'forgot.subtitle': 'We’ll email you a link.',
   'forgot.checkEmail': 'Check your email',

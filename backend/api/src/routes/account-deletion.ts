@@ -1,4 +1,4 @@
-import { generateSessionToken, hashPassword } from '@robis/auth';
+import { generateSessionToken, hashPassword, removeAllSignInLinks } from '@robis/auth';
 import {
   attachments,
   authTokens,
@@ -47,7 +47,7 @@ import {
 import { contracts } from '@robis/shared';
 import { and, eq, isNotNull, like, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { confirmPassword } from '../confirm-password.ts';
+import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { forgetPersonInFields } from '../issues/field-values.ts';
@@ -182,6 +182,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   // The calendar feed's address stops working with the account (B8).
   await tx.delete(calendarFeeds).where(eq(calendarFeeds.userId, userId));
   await tx.delete(authTokens).where(eq(authTokens.userId, userId));
+  // The Google, GitHub or company sign-ins linked to it: each names the
+  // person (the provider's id for them, and the address it gave).
+  await removeAllSignInLinks(tx, userId);
   await tx.delete(workspaceMembers).where(eq(workspaceMembers.userId, userId));
   await tx.delete(workspaceInvitations).where(eq(workspaceInvitations.userId, userId));
   await tx
@@ -249,7 +252,7 @@ export async function accountDeletionRoutes(
     },
     async (request, { body: input }, reply) => {
       const user = currentUser(request);
-      await confirmPassword(db, user.id, input.password);
+      await confirmItIsYou(db, request, user.id, input.password);
 
       const owned = await soleOwnedWorkspaces(db, user.id);
       const decisions = new Map(input.workspaces.map((d) => [d.id, d as Decision]));

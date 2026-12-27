@@ -3,7 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useEffect, useId, useState } from 'react';
 import {
   AUTH_LINK,
   AuthButton,
@@ -14,11 +14,18 @@ import {
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import {
+  type ReturnedProblem,
+  returnedProblem,
+  twoFactorChallengeIn,
+  withoutReturn,
+} from '../../lib/sign-in-problems.ts';
 import { getSyncEngine } from '../../lib/sync.ts';
 import { doorTitle } from '../../lib/tab-title.ts';
 import { AskInvite } from './ask-invite.tsx';
 import { CodeStep } from './code-step.tsx';
 import { PasskeyButton } from './passkey-button.tsx';
+import { ProviderButtons } from './provider-buttons.tsx';
 
 export type Mode = 'login' | 'register';
 
@@ -41,7 +48,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
-  const { inviteOnly, sandbox } = useSignupMode(mode === 'register');
+  const { inviteOnly, sandbox, providers } = useSignupMode(mode === 'register');
   const [password, setPassword] = useState('');
   /** The address a sign-up link went to, once one has. */
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -49,7 +56,19 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
   const [submitting, setSubmitting] = useState(false);
   /** The password was right and the account asks for a code too (C4). */
   const [challenge, setChallenge] = useState<string | null>(null);
+  /** Why a sign-in with Google, GitHub or a company's sign-in came back unfinished. */
+  const [returned, setReturned] = useState<ReturnedProblem | null>(null);
   const ids = useId();
+
+  useReturnFromProvider(setReturned, setChallenge);
+
+  /** A message of this page's own, in place of one the provider's return brought. */
+  function showError(message: string | null) {
+    setReturned(null);
+    setError(message);
+  }
+
+  const shownError = error ?? returnedMessage(returned, providers, t);
 
   /** Signed in: the same next steps whether it took one step or two. */
   async function enter(userId: string) {
@@ -76,7 +95,7 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setError(null);
+    showError(null);
     setSubmitting(true);
 
     try {
@@ -91,6 +110,16 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  /** From signing in to asking for an account, or back. */
+  function switchMode() {
+    const next = mode === 'login' ? 'register' : 'login';
+    setMode(next);
+    showModeInAddress(next);
+    document.title = doorTitle(next);
+    setError(null);
+    setSentTo(null);
   }
 
   // The password was right and a code is owed: that is all the page asks.
@@ -114,6 +143,11 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
       door="signin"
       subtitle={mode === 'login' ? t('login.subtitle') : t('login.registerSubtitle')}
     >
+      <ProviderButtons
+        providers={mode === 'register' && sentTo ? [] : providers}
+        onError={showError}
+      />
+
       {mode === 'register' && sentTo ? (
         <SentPanel to={sentTo} onAgain={() => setSentTo(null)} />
       ) : (
@@ -147,21 +181,15 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
             />
           )}
 
-          {error && <AuthError message={error} />}
+          {shownError && <AuthError message={shownError} />}
 
-          <AuthButton disabled={submitting}>
-            {submitting
-              ? t('auth.working')
-              : mode === 'login'
-                ? t('auth.signIn')
-                : t('login.sendLink')}
-          </AuthButton>
+          <AuthButton disabled={submitting}>{submitLabel(mode, submitting, t)}</AuthButton>
         </form>
       )}
 
       {mode === 'register' && !sentTo && <AskInvite shown={inviteOnly} email={email} />}
 
-      {mode === 'login' && <PasskeyButton onSignedIn={enter} onError={setError} />}
+      {mode === 'login' && <PasskeyButton onSignedIn={enter} onError={showError} />}
 
       {mode === 'login' && (
         <p className="mt-4 text-sm">
@@ -169,24 +197,50 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
         </p>
       )}
 
-      <button
-        type="button"
-        onClick={() => {
-          const next = mode === 'login' ? 'register' : 'login';
-          setMode(next);
-          showModeInAddress(next);
-          document.title = doorTitle(next);
-          setError(null);
-          setSentTo(null);
-        }}
-        className={`mt-4 text-sm ${AUTH_LINK}`}
-      >
+      <button type="button" onClick={switchMode} className={`mt-4 text-sm ${AUTH_LINK}`}>
         {mode === 'login' ? t('login.needAccount') : t('login.haveAccount')}
       </button>
 
       <TryFirst shown={sandbox} />
     </FrontDoor>
   );
+}
+
+/** The main button's words: busy, sign in, or send the sign-up link. */
+function submitLabel(mode: Mode, submitting: boolean, t: ReturnType<typeof useT>['t']): string {
+  if (submitting) return t('auth.working');
+  return mode === 'login' ? t('auth.signIn') : t('login.sendLink');
+}
+
+/** What the page says about a provider's unfinished sign-in, naming the provider. */
+function returnedMessage(
+  returned: ReturnedProblem | null,
+  providers: readonly { id: string; label: string }[],
+  t: ReturnType<typeof useT>['t'],
+): string | null {
+  if (!returned) return null;
+  const label = providers.find((provider) => provider.id === returned.provider)?.label;
+  return t(returned.key, { name: label ?? t('signInProblem.theProvider') });
+}
+
+/**
+ * Back from a provider: a problem in the query, or the code step's
+ * challenge in the fragment. Read once, then taken out of the address.
+ */
+function useReturnFromProvider(
+  onProblem: (problem: ReturnedProblem) => void,
+  onChallenge: (challenge: string) => void,
+) {
+  useEffect(() => {
+    const problem = returnedProblem(window.location.search);
+    const waiting = twoFactorChallengeIn(window.location.hash);
+    if (problem) onProblem(problem);
+    if (waiting) onChallenge(waiting);
+    if (problem || waiting) {
+      const clean = withoutReturn(window.location.href);
+      window.history.replaceState(null, '', waiting ? clean.replace(/#.*$/, '') : clean);
+    }
+  }, [onProblem, onChallenge]);
 }
 
 /**
@@ -243,6 +297,7 @@ function useSignupMode(registering: boolean) {
   return {
     inviteOnly: registering && mode.data?.inviteOnly === true,
     sandbox: mode.data?.sandbox === true,
+    providers: mode.data?.providers ?? [],
   };
 }
 

@@ -84,9 +84,9 @@ function NotMe() {
         <div className="mt-3 space-y-4" role="status">
           <AuthNotice>
             Every browser signed in to this account has been signed out, whoever was using it, and
-            its passkeys and API tokens have stopped working. A change of email address still
-            waiting has been stopped, and one made in the last week undone. Now choose a new
-            password: whoever did this knows the old one.
+            its passkeys, API tokens and other linked sign-ins have stopped working. A change of
+            email address still waiting has been stopped, and one made in the last week undone. Now
+            choose a new password: whoever did this knows the old one.
           </AuthNotice>
           <Link
             href="/forgot-password"
@@ -109,8 +109,9 @@ function NotMe() {
       <div className="mt-3 space-y-3">
         <AuthNotice>
           This signs out every browser signed in to your account, this one included, and anyone else
-          with it. It also removes every passkey, revokes every API token, and stops or undoes a
-          recent change of email address. You can then choose a new password.
+          with it. It also removes every passkey, revokes every API token, unlinks every other
+          sign-in (such as Google or GitHub), and stops or undoes a recent change of email address.
+          You can then choose a new password.
         </AuthNotice>
         {error && <AuthError message={error} />}
         <AuthButton type="button" onClick={signOutEverywhere} disabled={submitting}>

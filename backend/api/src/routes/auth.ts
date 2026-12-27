@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
 import {
-  addressKeptForLastOwner,
   changeStillWaiting,
   createSignInChallenge,
   hashPassword,
@@ -46,6 +45,7 @@ import {
 import { and, eq, gt, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RateLimits } from '../app.ts';
+import { noPasswordYet } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
 import { assertPasswordAllowed, isRefusedDemoPassword } from '../demo-password.ts';
 import type { Env } from '../env.ts';
@@ -55,38 +55,12 @@ import { currentUser, requireAuth, sessionToken } from '../plugins/authz.ts';
 import { networkOf } from '../plugins/client-network.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { admitSignInAttempt, clearSignInFailures } from '../plugins/sign-in-waits.ts';
+import { RegistrationRefused, refuseIfKept } from '../registration.ts';
 import { sessionCookieOptions, startSession } from '../session-cookie.ts';
 import { twoFactorKeyOf, twoFactorUnavailable } from '../two-factor-key.ts';
 
 /** Failed sign-ins for one account within this window are one history entry. */
 const FAILED_SIGN_IN_WINDOW_MS = 5 * 60_000;
-
-/**
- * A sign-up refused inside its transaction, thrown so the link it claimed
- * is given back. Carries the address for the 409 the caller is shown.
- */
-/**
- * Before a new account is made: an address another account left this week
- * is kept for it (its warning may yet put it back), and a username let go
- * recently is held for its last owner. A taken name (or a lookalike of one)
- * is left to the unique indexes, which cannot lose a race.
- */
-async function refuseIfKept(tx: Tx, email: string, username: string) {
-  if (await addressKeptForLastOwner(tx, email)) throw new RegistrationRefused('kept', email);
-  await lockUsername(tx, username);
-  if ((await usernameClaim(tx, username, null)) === 'held') {
-    throw new RegistrationRefused('held', email);
-  }
-}
-
-class RegistrationRefused extends Error {
-  constructor(
-    readonly reason: 'held' | 'taken' | 'kept',
-    readonly email: string,
-  ) {
-    super(`registration refused: ${reason}`);
-  }
-}
 
 /**
  * Let a sign-in try through, counted, or refuse it while its address is
@@ -684,12 +658,14 @@ export async function authRoutes(
       const user = currentUser(request);
 
       const [row] = await db
-        .select({ passwordHash: users.passwordHash })
+        .select({ passwordHash: users.passwordHash, passwordless: users.passwordless })
         .from(users)
         .where(eq(users.id, user.id))
         .limit(1);
 
       if (!row) throw ApiError.unauthorized('Not signed in');
+      // Made with another provider: there is no current password to give.
+      if (row.passwordless) throw noPasswordYet();
 
       if (!(await verifyPassword(row.passwordHash, input.currentPassword))) {
         throw ApiError.badRequest('Current password is incorrect', 'bad_password');

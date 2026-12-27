@@ -79,6 +79,7 @@ import { saphaChatContracts } from './sapha-chat.ts';
 import { savedReplyContracts } from './saved-replies.ts';
 import { savedViewContracts } from './saved-views.ts';
 import { scheduledMessageContracts } from './scheduled-messages.ts';
+import { signInProviderContracts } from './sign-in-providers.ts';
 import { signalContracts } from './signals.ts';
 import { spaceContracts } from './spaces.ts';
 import { starContracts } from './stars.ts';
@@ -389,6 +390,7 @@ export const contracts = {
   ...authContracts,
   ...twoFactorContracts,
   ...passkeyContracts,
+  ...signInProviderContracts,
   ...storyContracts,
   ...profileContracts,
   ...feedContracts,

@@ -133,6 +133,8 @@ const TABLES = [
   'workspace_members',
   'workspaces',
   'sessions',
+  'sign_in_flows',
+  'sign_in_links',
   'signups',
   'invite_requests',
   'erasures',

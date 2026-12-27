@@ -7,6 +7,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { saveFile } from '../../lib/save-file.ts';
 import { ACCOUNT_EVENTS_KEY } from './account-activity.tsx';
+import { ConfirmWithProvider, useConfirmationMode } from './confirm-with-provider.tsx';
 
 /**
  * Download a copy of your account: the details Robis keeps on the account
@@ -27,6 +28,9 @@ export function AccountCopy() {
   const client = useQueryClient();
   const [password, setPassword] = useState('');
   const [saved, setSaved] = useState(false);
+  const mode = useConfirmationMode();
+  const asksPassword = mode === 'password';
+  const ready = asksPassword ? password.length > 0 : mode === 'confirmed';
 
   const download = useMutation({
     onMutate: () => setSaved(false),
@@ -42,26 +46,29 @@ export function AccountCopy() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!password || download.isPending) return;
+    if (!ready || download.isPending) return;
     download.mutate();
   }
 
   return (
     <div className="space-y-4">
       <p className="max-w-prose text-sm text-muted">{t('accountCopy.lead')}</p>
+      {asksPassword ? null : <ConfirmWithProvider section="copy" />}
       <form onSubmit={submit} className="space-y-3" aria-label={t('accountCopy.form')}>
-        <label className="block max-w-sm text-xs text-faint">
-          {t('delete.password')}
-          <input
-            className={`${FIELD} mt-1`}
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        <button type="submit" className={BUTTON} disabled={download.isPending || !password}>
+        {asksPassword ? (
+          <label className="block max-w-sm text-xs text-faint">
+            {t('delete.password')}
+            <input
+              className={`${FIELD} mt-1`}
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+        ) : null}
+        <button type="submit" className={BUTTON} disabled={download.isPending || !ready}>
           {download.isPending ? t('accountCopy.gathering') : t('accountCopy.download')}
         </button>
       </form>

@@ -3824,6 +3824,7 @@ export const es: Record<MessageKey, string> = {
   'account.section.password': 'Contraseña',
   'account.section.two-factor': 'Verificación en dos pasos',
   'account.section.passkeys': 'Llaves de acceso',
+  'account.section.sign-in-methods': 'Formas de iniciar sesión',
   'account.section.sessions': 'Sesiones activas',
   'account.section.tokens': 'Tokens de API',
   'account.section.history': 'Historial de inicios de sesión',
@@ -3938,6 +3939,36 @@ export const es: Record<MessageKey, string> = {
   'passkeys.renameLabel': 'Cambiar el nombre de {name}',
   'passkeys.remove': 'Quitar',
   'passkeys.removeLabel': 'Quitar {name}',
+  'signInMethods.lead':
+    'Las formas de entrar en tu cuenta. Vincular Google, GitHub o el inicio de sesión de tu empresa te pide de nuevo la contraseña, y te avisamos por correo de cada cambio.',
+  'signInMethods.password': 'Contraseña',
+  'signInMethods.hasPassword': 'Tienes una contraseña.',
+  'signInMethods.noPassword':
+    'Todavía no tienes contraseña. Para crear una, cierra la sesión y usa ¿Olvidaste tu contraseña? en la página de inicio de sesión.',
+  'signInMethods.passkeys.one': '{count} llave de acceso',
+  'signInMethods.passkeys.other': '{count} llaves de acceso',
+  'signInMethods.noPasskeys': 'Ninguna llave de acceso',
+  'signInMethods.linkedUsed': '{email}, vinculado el {date}, usado por última vez el {used}',
+  'signInMethods.linkedUnused': '{email}, vinculado el {date}, sin usar todavía',
+  'signInMethods.unlink': 'Desvincular',
+  'signInMethods.unlinkLabel': 'Desvincular {name}',
+  'signInMethods.linkHeading': 'Vincular otra forma de iniciar sesión',
+  'signInMethods.yourPassword': 'Tu contraseña',
+  'signInMethods.code': 'Código de tu aplicación de autenticación',
+  'signInMethods.link': 'Vincular {name}',
+  'signInMethods.going': 'Te llevamos a {name}…',
+  'signInMethods.linked': '{name} está vinculado. Desde ahora puedes iniciar sesión con él.',
+  'signInMethods.needsPassword':
+    'Vincular otra forma de iniciar sesión pide tu contraseña, y esta cuenta todavía no tiene una.',
+  'signInMethods.failed': 'No funcionó. Inténtalo de nuevo.',
+  'confirmWith.lead':
+    'Esta cuenta no tiene contraseña propia. Confirma que eres tú iniciando sesión de nuevo con la cuenta que vinculaste; vale durante diez minutos en este navegador.',
+  'confirmWith.button': 'Confirmar con {name}',
+  'confirmWith.going': 'Te llevamos a {name}…',
+  'confirmWith.done': 'Has confirmado que eres tú. Vale durante diez minutos en este navegador.',
+  'confirmWith.none':
+    'Esta cuenta aún no tiene contraseña. Crea una con ¿Olvidaste tu contraseña? en la página de inicio de sesión y vuelve.',
+  'confirmWith.failed': 'No funcionó. Inténtalo de nuevo.',
   'tokens.lead':
     'Un token permite que un script use la API en tu nombre, en tus espacios de trabajo o solo en los que elijas, con tu rol. Envíalo como {header}. Solo puede leer salvo que le permitas escribir, y nunca puede cambiar estos ajustes. Cambiar tu contraseña o cerrar sesión en todas partes revoca todos los tokens.',
   'tokens.failed': 'No funcionó. Inténtalo de nuevo.',
@@ -4003,6 +4034,10 @@ export const es: Record<MessageKey, string> = {
   'signIns.passkeyAddedNamed': 'Llave de acceso añadida: {name}',
   'signIns.passkeyAdded': 'Llave de acceso añadida',
   'signIns.passkeyRemoved': 'Llave de acceso quitada',
+  'signIns.signInLinked': 'Otro inicio de sesión vinculado',
+  'signIns.signInLinkedNamed': 'Inicio de sesión con {name} vinculado',
+  'signIns.signInUnlinked': 'Otro inicio de sesión desvinculado',
+  'signIns.signInUnlinkedNamed': 'Inicio de sesión con {name} desvinculado',
   'signIns.passkeyRenamedFrom': 'Llave de acceso {from} renombrada como {name}',
   'signIns.passkeyRenamedTo': 'Llave de acceso renombrada como {name}',
   'signIns.passkeyRenamed': 'Llave de acceso renombrada',
@@ -4303,6 +4338,31 @@ export const es: Record<MessageKey, string> = {
   'passkeyLogin.or': 'o',
   'passkeyLogin.waiting': 'Esperando a tu llave de acceso…',
   'passkeyLogin.signIn': 'Iniciar sesión con una llave de acceso',
+  'login.continueWith': 'Continuar con {name}',
+  'login.goingTo': 'Te llevamos a {name}…',
+  'signInProblem.theProvider': 'el proveedor',
+  'signInProblem.expired':
+    'Ese inicio de sesión tardó demasiado o volvió a otro navegador. Inténtalo de nuevo.',
+  'signInProblem.cancelled': 'Se canceló el inicio de sesión con {name}.',
+  'signInProblem.providerFailed':
+    'Robis no pudo comprobar la respuesta de {name}. Inténtalo de nuevo en un minuto.',
+  'signInProblem.unverifiedEmail':
+    '{name} no dio una dirección de correo que haya confirmado. Confirma una allí y vuelve a intentarlo.',
+  'signInProblem.linkFirst':
+    'Ya hay una cuenta con esta dirección de correo. Inicia sesión como siempre y después vincula {name} desde la página de tu cuenta.',
+  'signInProblem.addressKept':
+    'Esa dirección dejó otra cuenta de Robis esta semana y se guarda para ella por ahora. Vuelve a intentarlo en unos días.',
+  'signInProblem.inviteOnly':
+    'Por ahora el registro es solo por invitación, y esta dirección no tiene ninguna.',
+  'signInProblem.linkedElsewhere': 'Esa cuenta de {name} ya está vinculada a otra cuenta de Robis.',
+  'signInProblem.alreadyLinked':
+    '{name} ya está vinculado. Desvincúlalo primero para vincular otro.',
+  'signInProblem.signedOut':
+    'Se cerró tu sesión, o entraste como otra persona, antes de que {name} respondiera. Inicia sesión y vuelve a intentarlo.',
+  'signInProblem.twoFactorUnavailable':
+    'La verificación en dos pasos aún no está configurada en este servidor. Inténtalo más tarde o pregunta a quien lo gestiona.',
+  'signInProblem.wrongAccount':
+    'Esa cuenta de {name} no es la vinculada aquí. Inicia sesión en {name} con la cuenta vinculada y vuelve a intentarlo.',
   'codeStep.lead':
     'Escribe el código de seis cifras de tu app de autenticación o uno de tus códigos de recuperación.',
   'codeStep.label': 'Código',
@@ -4329,6 +4389,10 @@ export const es: Record<MessageKey, string> = {
   'signup.name': 'Nombre',
   'signup.create': 'Crear cuenta',
   'signup.newLink': 'Enviar un enlace nuevo',
+  'providerSignup.subtitle': 'Termina de crear tu cuenta con {name}.',
+  'providerSignup.emailHint':
+    'De {name}. Inicias sesión con {name}; más adelante puedes crear una contraseña desde ¿Olvidaste tu contraseña?',
+  'providerSignup.gone': 'Ese registro tardó demasiado o ya se usó.',
   'forgot.title': 'Restablece tu contraseña',
   'forgot.subtitle': 'Te enviaremos un enlace por correo.',
   'forgot.checkEmail': 'Revisa tu correo',

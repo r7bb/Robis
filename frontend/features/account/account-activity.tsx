@@ -74,6 +74,19 @@ const LABELS: Record<string, Label> = {
     },
   },
   'auth.passkey_removed': { text: (_, { t }) => t('signIns.passkeyRemoved') },
+  'auth.sign_in_linked': {
+    text: (payload, { t }) => {
+      const name = named(payload, 'name');
+      return name ? t('signIns.signInLinkedNamed', { name }) : t('signIns.signInLinked');
+    },
+    flag: true,
+  },
+  'auth.sign_in_unlinked': {
+    text: (payload, { t }) => {
+      const name = named(payload, 'name');
+      return name ? t('signIns.signInUnlinkedNamed', { name }) : t('signIns.signInUnlinked');
+    },
+  },
   'auth.passkey_renamed': { text: passkeyRenamed },
   'auth.token_created': { text: tokenMade },
   'auth.token_revoked': { text: tokenRevoked },

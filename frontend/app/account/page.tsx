@@ -20,6 +20,7 @@ import { NotificationSettings } from '../../features/account/notification-settin
 import { PasskeySettings } from '../../features/account/passkeys.tsx';
 import { PushPauseSetting } from '../../features/account/push-pause-setting.tsx';
 import { QuietHoursSetting } from '../../features/account/quiet-hours-setting.tsx';
+import { SignInMethods } from '../../features/account/sign-in-methods.tsx';
 import { TabOrderSetting } from '../../features/account/tab-order-setting.tsx';
 import { TimeOffSetting } from '../../features/account/time-off-setting.tsx';
 import { TwoFactorSettings } from '../../features/account/two-factor.tsx';
@@ -165,6 +166,9 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       </Section>
       <Section id="passkeys">
         <PasskeySettings />
+      </Section>
+      <Section id="sign-in-methods">
+        <SignInMethods />
       </Section>
       <SessionsSection />
       <Section id="tokens">

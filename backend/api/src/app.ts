@@ -147,6 +147,8 @@ import { savedReplyRoutes } from './routes/saved-replies.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
 import { scheduledMessageRoutes } from './routes/scheduled-messages.ts';
 import { searchRoutes } from './routes/search.ts';
+import { signInMethodRoutes } from './routes/sign-in-methods.ts';
+import { signInProviderRoutes } from './routes/sign-in-providers.ts';
 import { signalRoutes } from './routes/signals.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
 import { spaceRoutes } from './routes/spaces.ts';
@@ -169,6 +171,8 @@ import { weekRoutes } from './routes/week.ts';
 import { workflowRoutes } from './routes/workflows.ts';
 import { workloadRoutes } from './routes/workload.ts';
 import { workspaceRoutes } from './routes/workspaces.ts';
+import { ProviderClient } from './sign-in/client.ts';
+import { signInProvidersFrom } from './sign-in/providers.ts';
 import { createSuggestionClient, type SuggestionClient } from './suggestions.ts';
 
 /**
@@ -426,12 +430,34 @@ export function buildApp({
   app.register(passkeyRoutes, { db, env, limits });
   app.register(authRecoveryRoutes, { db, env, limits });
   app.register(emailChangeRoutes, { db, limits });
+  // Google, GitHub and a company's own sign-in, each off unless configured;
+  // a half-configured one stops the API here, at start-up.
+  const signInProviders = signInProvidersFrom(env);
+  const inviteCodes = inviteCodesFrom(env.SIGNUP_INVITE_CODES);
   app.register(signupRoutes, {
     db,
     limits,
     floorMs: signupFloorMs,
-    inviteCodes: inviteCodesFrom(env.SIGNUP_INVITE_CODES),
+    inviteCodes,
     sandbox: env.SANDBOX_ENABLED,
+    providers: signInProviders.map(({ id, label }) => ({ id, label })),
+  });
+  // A provider on this machine may be plain http in development, never in production.
+  const providerClient = new ProviderClient(fetch, env.NODE_ENV !== 'production');
+  app.register(signInProviderRoutes, {
+    db,
+    env,
+    limits,
+    providers: signInProviders,
+    client: providerClient,
+    inviteOnly: inviteCodes.length > 0,
+  });
+  app.register(signInMethodRoutes, {
+    db,
+    env,
+    limits,
+    providers: signInProviders,
+    client: providerClient,
   });
   // The same attributes the cookie was set with, so the browser drops it.
   const clearSession = (reply: FastifyReply) =>

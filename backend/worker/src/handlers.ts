@@ -3,6 +3,7 @@ import {
   deleteExpiredChallenges,
   deleteExpiredPasskeyChallenges,
   deleteExpiredSessions,
+  deleteExpiredSignInFlows,
   deleteStaleDevices,
   forgetStaleEmailChanges,
 } from '@robis/auth';
@@ -63,6 +64,8 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await deleteStaleDevices(db);
   // And passkey challenges nobody answered (C4).
   await deleteExpiredPasskeyChallenges(db);
+  // And sign-ins with another provider nobody finished, which may name an address.
+  await deleteExpiredSignInFlows(db);
   // So do username holds, once their 90 days are up.
   await deleteExpiredUsernameHolds(db);
   // And sign-ups nobody finished, which would otherwise name an address forever.

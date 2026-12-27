@@ -63,7 +63,9 @@ async function personalTrace(values: readonly string[]): Promise<string[]> {
 describe('deleting your account', () => {
   test('asks for the password, and refuses a wrong one', async () => {
     const actor = await createActor('Leaving');
-    expect((await deleteAccount(actor, {})).statusCode).toBe(400);
+    const empty = await deleteAccount(actor, {});
+    expect(empty.statusCode).toBe(403);
+    expect(empty.json().error).toBe('password_required');
     const wrong = await deleteAccount(actor, { password: 'not the password', workspaces: [] });
     expect(wrong.statusCode).toBe(403);
     expect(wrong.json().error).toBe('password_incorrect');

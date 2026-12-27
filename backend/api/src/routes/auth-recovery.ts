@@ -4,6 +4,7 @@ import {
   forgetDevices,
   hashPassword,
   removeAllPasskeys,
+  removeAllSignInLinks,
   revokeAllSessions,
   revokeAuthTokens,
   revokeSignInChallenges,
@@ -165,10 +166,11 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
         const userId = await consumeAuthToken(tx, input.token, 'password_reset');
         if (!userId) return null;
 
-        // Chosen by the person, from their own mailbox.
+        // Chosen by the person, from their own mailbox: an account made
+        // with another provider has a password of its own from now on.
         await tx
           .update(users)
-          .set({ passwordHash, passwordGivenAt: null })
+          .set({ passwordHash, passwordGivenAt: null, passwordless: false })
           .where(eq(users.id, userId));
 
         // Whoever did this may be recovering from a compromise, so every session
@@ -223,6 +225,8 @@ export async function authRecoveryRoutes(app: FastifyInstance, opts: RecoveryDep
         await forgetDevices(tx, userId);
         // A passkey may be the stranger's, added with the password they had.
         await removeAllPasskeys(tx, userId);
+        // And a Google, GitHub or company sign-in linked by the stranger.
+        await removeAllSignInLinks(tx, userId);
         // As may a new email address: stopped if waiting and, from a change
         // warning's own link, the address before it put back.
         const emailRestored = await undoEmailChange(tx, userId, {

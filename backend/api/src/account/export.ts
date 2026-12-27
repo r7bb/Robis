@@ -1,3 +1,4 @@
+import { listSignInLinks } from '@robis/auth';
 import {
   accountEvents,
   answerReminders,
@@ -35,7 +36,8 @@ import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
  * A copy of the account details Robis keeps about one person, gathered for
  * the account holder. Each read names its columns, so nothing secret can come along by
  * accident: no password hash, token or session hash, sealed two-factor
- * secret, recovery code, passkey key or calendar link. What the person wrote
+ * secret, recovery code, passkey key or calendar link. Providers linked for
+ * signing in come with the id each gave the person and the address it gave. What the person wrote
  * inside a workspace belongs to that workspace and leaves in its export,
  * apart from their drafts, which are theirs alone.
  */
@@ -181,7 +183,13 @@ async function securityOf(db: Executor, userId: string) {
       .limit(1),
   ]);
   const since = second?.confirmedAt ?? null;
-  return { passkeys: keys, twoFactor: { on: since !== null, since } };
+  return {
+    passkeys: keys,
+    twoFactor: { on: since !== null, since },
+    // Google, GitHub or company sign-ins linked: the provider's id for the
+    // person and the address it gave are theirs, so both are in the copy.
+    signInLinks: (await listSignInLinks(db, userId)).slice(0, LIST_MAX),
+  };
 }
 
 /**

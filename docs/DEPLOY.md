@@ -283,6 +283,109 @@ The full list, and what each refuses without, is in
 [GETTING_STARTED.md](GETTING_STARTED.md) and
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Signing in with Google, GitHub or your company's own sign-in
+
+Off unless you turn it on. Each provider below is free to set up and
+needs no new software: the API speaks to the provider over HTTPS itself.
+Set only the ones you want; each shows its own "Continue with" button on
+the sign-in and sign-up pages, and in Account, Sign-in methods. Half of a
+pair (an id without its secret) stops the API at start-up. The API needs
+outbound HTTPS to the provider: `accounts.google.com` and the Google hosts
+its discovery document names (`oauth2.googleapis.com`,
+`www.googleapis.com`); `github.com` and `api.github.com`; or your own
+provider's hosts.
+
+**Steps for you (the operator).** In each, `<host>` is the address Robis
+is served at (`ROBIS_HOST`, the host of `WEB_ORIGIN`). The return address
+must be pasted exactly, `https://` and all, with no slash at the end.
+Consoles move their menus around; if a name below is not where it says,
+look for the same words nearby.
+
+Google (`SIGN_IN_GOOGLE_CLIENT_ID`, `SIGN_IN_GOOGLE_CLIENT_SECRET`):
+
+1. Open the Google Cloud console (`console.cloud.google.com`) and create
+   a project, or pick one.
+2. Set up the consent screen: APIs & Services, OAuth consent screen (in
+   newer consoles, Google Auth Platform, Branding and Audience). Choose
+   External, give the app a name and a support address, add your domain
+   under authorised domains, and publish it, so anyone with a Google
+   account can sign in (while it is in testing, only the test users you
+   list can). Robis asks only for `openid`, `email` and `profile`.
+3. Make the client: APIs & Services, Credentials, Create credentials,
+   OAuth client ID (in newer consoles, Google Auth Platform, Clients),
+   with application type Web application. Under Authorised redirect URIs
+   add:
+
+   ```text
+   https://<host>/api/auth/providers/google/callback
+   ```
+
+4. Copy the client ID and the client secret into the API's environment
+   as `SIGN_IN_GOOGLE_CLIENT_ID` and `SIGN_IN_GOOGLE_CLIENT_SECRET`.
+
+GitHub (`SIGN_IN_GITHUB_CLIENT_ID`, `SIGN_IN_GITHUB_CLIENT_SECRET`):
+
+1. On GitHub: Settings, Developer settings, OAuth Apps, New OAuth App
+   (for an organisation, the same under the organisation's settings). An
+   OAuth App, not a GitHub App.
+2. Homepage URL `https://<host>`, and Authorization callback URL:
+
+   ```text
+   https://<host>/api/auth/providers/github/callback
+   ```
+
+   Leave Enable Device Flow off, and register the application.
+3. Generate a new client secret, and copy the client ID and the secret
+   into `SIGN_IN_GITHUB_CLIENT_ID` and `SIGN_IN_GITHUB_CLIENT_SECRET`.
+   Robis asks for `read:user` and `user:email`, and uses only the
+   person's primary address, and only when GitHub has verified it.
+
+Your company's own sign-in, any OpenID Connect provider
+(`SIGN_IN_OIDC_ISSUER`, `SIGN_IN_OIDC_CLIENT_ID`,
+`SIGN_IN_OIDC_CLIENT_SECRET`, `SIGN_IN_OIDC_NAME`, all four or none):
+
+1. In your identity provider, make a web application (a confidential
+   client) that uses the authorization code flow, with PKCE allowed and
+   the scopes `openid`, `email` and `profile`.
+2. Its redirect (sign-in return) address:
+
+   ```text
+   https://<host>/api/auth/providers/oidc/callback
+   ```
+
+3. `SIGN_IN_OIDC_ISSUER` is the provider's issuer address, the part
+   before `/.well-known/openid-configuration`; it must be `https://`.
+   Robis reads that document when a sign-in starts, keeps it for an hour,
+   and refuses one that names another issuer, an endpoint that is not
+   HTTPS, or no S256 PKCE. `SIGN_IN_OIDC_NAME` is what the button says
+   after "Continue with", 40 characters at most, such as your company's
+   name. The client secret is sent the way the document says the
+   provider takes it (a Basic header, or the form).
+4. The provider must say the address is verified: `email_verified` true
+   in the ID token, or from its userinfo endpoint. One that does not is
+   refused, so nobody can type someone else's address at a provider and
+   arrive in their account.
+
+Then restart the API. With `deploy/compose.server.yaml`, put the values
+in `deploy/.env.server`, which passes them through. Keep the secrets in
+the same place as the other keys, never in the repository.
+
+How accounts and providers meet: a provider account signs in only to the
+account it was linked to. If its verified address already has an account,
+it is not linked silently: the person signs in the usual way and links it
+from Account, Sign-in methods, which asks for the password (and a code,
+with two-factor on). Someone new answers the age and terms question on
+the sign-up form before the account is made, and while
+`SIGNUP_INVITE_CODES` is set, only an address a workspace has invited
+can sign up this way. Such an account has no password until its owner
+sets one with Forgot your password; until then, what asks for the
+password (downloading a copy, deleting the account, adding a passkey,
+linking another provider) says so. A provider is unlinked only while
+another way in remains. Linking and unlinking are in the account's trail
+and mailed to its owner. The provider's id for the person and the
+address it gave are kept with the link, are in the account copy, and are
+deleted with the account.
+
 ## Search engines
 
 The public pages are open to crawlers and the rest is not: `robots.txt`

@@ -57,9 +57,15 @@ const en = {
   'change.tokenCreated.subject': 'An API token was made for your Robis account',
   'change.tokenCreated.said': 'An API token was made for your Robis account',
   'change.tokenCreated.named': 'An API token called "{name}" was made for your Robis account',
+  'change.signInLinked.subject': 'A new way to sign in to Robis was linked',
+  'change.signInLinked.said': 'Another sign-in was linked to your Robis account',
+  'change.signInLinked.named': 'Signing in with {name} was linked to your Robis account',
+  'change.signInUnlinked.subject': 'A way to sign in to Robis was unlinked',
+  'change.signInUnlinked.said': 'Another sign-in was unlinked from your Robis account',
+  'change.signInUnlinked.named': 'Signing in with {name} was unlinked from your Robis account',
   'change.when': '{said}, on {when}.',
   'change.notYou':
-    'If it was not, open this link to sign out of Robis everywhere, revoke every\nAPI token and remove every passkey:',
+    'If it was not, open this link to sign out of Robis everywhere, revoke every\nAPI token, remove every passkey and unlink every other sign-in:',
 
   'emailLink.subject': 'Confirm your new Robis email address',
   'emailLink.intro': 'Someone asked to make this the email address of their Robis account.',
@@ -248,9 +254,16 @@ const es: Record<WordKey, string> = {
   'change.tokenCreated.subject': 'Se creó un token de API para tu cuenta de Robis',
   'change.tokenCreated.said': 'Se creó un token de API para tu cuenta de Robis',
   'change.tokenCreated.named': 'Se creó para tu cuenta de Robis un token de API llamado “{name}”',
+  'change.signInLinked.subject': 'Se vinculó una nueva forma de iniciar sesión en Robis',
+  'change.signInLinked.said': 'Se vinculó otro inicio de sesión a tu cuenta de Robis',
+  'change.signInLinked.named': 'Se vinculó a tu cuenta de Robis el inicio de sesión con {name}',
+  'change.signInUnlinked.subject': 'Se desvinculó una forma de iniciar sesión en Robis',
+  'change.signInUnlinked.said': 'Se desvinculó otro inicio de sesión de tu cuenta de Robis',
+  'change.signInUnlinked.named':
+    'Se desvinculó de tu cuenta de Robis el inicio de sesión con {name}',
   'change.when': '{said}, el {when}.',
   'change.notYou':
-    'Si no fuiste tú, abre este enlace para cerrar la sesión de Robis en todas partes,\nrevocar todos los tokens de API y quitar todas las llaves de acceso:',
+    'Si no fuiste tú, abre este enlace para cerrar la sesión de Robis en todas partes,\nrevocar todos los tokens de API, quitar todas las llaves de acceso y desvincular\ncualquier otro inicio de sesión:',
 
   'emailLink.subject': 'Confirma tu nueva dirección de correo de Robis',
   'emailLink.intro': 'Alguien pidió que esta sea la dirección de correo de su cuenta de Robis.',

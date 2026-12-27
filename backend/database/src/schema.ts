@@ -234,6 +234,13 @@ export const users = pgTable(
      */
     passwordGivenAt: timestamp('password_given_at', { withTimezone: true }),
     /**
+     * True for an account made by signing in with another provider (Google,
+     * GitHub, a company's own sign-in): it has no password of its own yet,
+     * and `password_hash` holds the hash of random bytes nobody was told.
+     * Setting one through a reset link clears it.
+     */
+    passwordless: boolean('passwordless').notNull().default(false),
+    /**
      * A visitor's sandbox: an account made in one click to try Robis, with
      * no address anyone reads and only its own demo workspace, removed with
      * everything in it at this time. Null for every real account. While it
@@ -405,6 +412,12 @@ export const sessions = pgTable(
     createdAt: createdAt(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }).notNull().defaultNow(),
     userAgent: text('user_agent'),
+    /**
+     * Until when this session counts as just confirmed by signing in again
+     * with a provider linked to the account, in place of the password, for
+     * deleting the account, a copy of it, or linking another provider.
+     */
+    confirmedUntil: timestamp('confirmed_until', { withTimezone: true }),
   },
   (t) => [
     uniqueIndex('sessions_token_hash_key').on(t.tokenHash),
@@ -528,6 +541,76 @@ export const passkeyChallenges = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('passkey_challenges_expires_at_idx').on(t.expiresAt)],
+);
+
+/**
+ * Another way into an account: a Google, GitHub or company sign-in linked
+ * to it. Found by the provider's own id for the person (`subject`), which
+ * never changes, at its `issuer`, so a provider swapped for another cannot
+ * hand one person's id to someone else's account. `email` is the address
+ * the provider gave at the last sign-in, shown only to the account's owner.
+ * Both are personal data: in the account copy, and deleted with the
+ * account. One link per provider per account.
+ */
+export const signInLinks = pgTable(
+  'sign_in_links',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** `google`, `github` or `oidc` (`SIGN_IN_PROVIDERS`). */
+    provider: text('provider').notNull(),
+    issuer: text('issuer').notNull(),
+    subject: text('subject').notNull(),
+    email: text('email').notNull(),
+    createdAt: createdAt(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (t) => [
+    check('sign_in_links_provider_known', sql`${t.provider} in ('google', 'github', 'oidc')`),
+    uniqueIndex('sign_in_links_issuer_subject_key').on(t.issuer, t.subject),
+    uniqueIndex('sign_in_links_user_provider_key').on(t.userId, t.provider),
+  ],
+);
+
+/**
+ * A sign-in with another provider under way, for ten minutes at most, and
+ * spent once. Found by the hash of a random value in an HttpOnly cookie,
+ * so the answer counts only in the browser that asked. Before the
+ * provider answers it holds the PKCE verifier, `state` and `nonce`; for a
+ * new person it then holds who the provider said they are (`sign_up`),
+ * until the sign-up form with the age and terms question is sent.
+ */
+export const signInFlows = pgTable(
+  'sign_in_flows',
+  {
+    id: id(),
+    browserHash: text('browser_hash').notNull(),
+    provider: text('provider').notNull(),
+    /** `sign_in`, `link` (from the account page) or `sign_up`. */
+    purpose: text('purpose').notNull(),
+    /** For a link: whose account, so the answer must come back signed in as them. */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    state: text('state'),
+    nonce: text('nonce'),
+    codeVerifier: text('code_verifier'),
+    issuer: text('issuer'),
+    subject: text('subject'),
+    email: text('email'),
+    name: text('name'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check('sign_in_flows_provider_known', sql`${t.provider} in ('google', 'github', 'oidc')`),
+    check(
+      'sign_in_flows_purpose_known',
+      sql`${t.purpose} in ('sign_in', 'link', 'sign_up', 'confirm')`,
+    ),
+    uniqueIndex('sign_in_flows_browser_hash_key').on(t.browserHash),
+    index('sign_in_flows_expires_at_idx').on(t.expiresAt),
+  ],
 );
 
 export const signInChallenges = pgTable(

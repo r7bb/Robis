@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Sign in with Google, GitHub or your company’s own sign-in.** Where the
+  people who run Robis turn them on, Continue with Google, GitHub or your
+  company’s own sign-in sits on the sign-in and sign-up pages, and Account
+  has a Sign-in methods section to link and unlink them.
 - **Feedback page votes need a pass from the page, and new ideas always
   reach the team.** A vote on a feedback page now needs a pass the page
   gives the browser, and each idea and page takes only so many new votes an
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   address at your domain: a new email becomes an issue, and a reply to it
   becomes a comment, through Cloudflare’s free Email Routing and no paid
   mail service.
-- **Issue types, such as bug, feature and task.** An issue can now be a
-  Task, a Bug, a Feature or a type of your own, shown by a small icon on its
-  card. A board can use only some types, a board’s field can apply to only
-  some, and a type can start each new issue from a template.
 
 <!-- latest:end -->
 

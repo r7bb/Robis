@@ -282,6 +282,8 @@ export const WORKER_GRANTS: TableGrants = {
   known_devices: ['select', 'delete'],
   // Passkey challenges nobody answered are removed (C4).
   passkey_challenges: ['select', 'delete'],
+  // And sign-ins with another provider nobody finished.
+  sign_in_flows: ['select', 'delete'],
   // Stories past their 24 hours are removed; their files go by key (B2).
   stories: ['select', 'delete'],
   // Their replies and reactions go at the end of the day, even on a story

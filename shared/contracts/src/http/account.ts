@@ -12,6 +12,7 @@ import {
 } from '../schemas.ts';
 import { avatar } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { offeredProvider } from './sign-in-providers.ts';
 
 const ok = z.object({ ok: z.literal(true) });
 
@@ -34,6 +35,8 @@ export const accountContracts = {
       inviteOnly: z.boolean(),
       /** Whether a visitor may try Robis in a sandbox, without a code. */
       sandbox: z.boolean().default(false),
+      /** The other providers this server lets people sign in with, for their buttons. */
+      providers: z.array(offeredProvider).default([]),
     }),
   }),
   'auth.startSandbox': contract({

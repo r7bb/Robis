@@ -21,6 +21,18 @@ export default function PrivacyPage() {
         its public key, the name you give it, and when it was added and last used; its private key
         stays on your device.
       </p>
+      <h2>Signing in with Google, GitHub or your company</h2>
+      <p>
+        Where the people who run this server have turned it on, you can sign in with Google, GitHub
+        or your company’s own sign-in. Linking one keeps which provider it is, the id that provider
+        uses for you, the email address it gave (updated each time you sign in with it), and when it
+        was linked and last used. Nothing else from the provider is kept: no password, no token and
+        no list of contacts. While a sign-in with a provider is under way, the id and address it
+        gave wait for at most ten minutes, then go. These details are in the copy of your account
+        you can download, and are deleted when you unlink the provider or delete your account. The
+        provider itself learns that you signed in to this server; what it keeps is under its own
+        privacy notice.
+      </p>
       <h2>Asking for an invite code</h2>
       <p>
         While signing up takes an invite code, the sign-up page lets you ask for one. It keeps the

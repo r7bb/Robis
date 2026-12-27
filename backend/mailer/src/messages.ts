@@ -149,6 +149,16 @@ const ACCOUNT_CHANGES: Readonly<Record<string, AccountChangeWords>> = {
     said: 'change.tokenCreated.said',
     named: 'change.tokenCreated.named',
   },
+  'auth.sign_in_linked': {
+    subject: 'change.signInLinked.subject',
+    said: 'change.signInLinked.said',
+    named: 'change.signInLinked.named',
+  },
+  'auth.sign_in_unlinked': {
+    subject: 'change.signInUnlinked.subject',
+    said: 'change.signInUnlinked.said',
+    named: 'change.signInUnlinked.named',
+  },
 };
 
 /** Whether there is a mail for this change. */
@@ -158,7 +168,8 @@ export function isMailedAccountChange(change: string): boolean {
 
 /**
  * How an account signs in just changed. If it was not its owner, the link
- * signs out everywhere, revokes every API token and removes every passkey;
+ * signs out everywhere, revokes every API token, removes every passkey and
+ * unlinks every other sign-in;
  * like the new-browser mail's, it leads to a page that asks first.
  */
 export function accountChangeMail(
