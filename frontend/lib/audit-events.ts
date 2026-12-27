@@ -565,6 +565,10 @@ const PHRASES: Record<string, Phrase> = {
       ? say(l, 'audit.issue.closed_untouched', { subject: issueKey(p, l), days: p.afterDays })
       : moved(p, l, 'audit.issue.status_changed', issueKey(p, l)),
   'issue.updated': (p, l) => say(l, 'audit.issue.updated', { issue: issueKey(p, l) }),
+  'handoff.created': (p, l) => issue(p, l, 'audit.handoff.created'),
+  'handoff.cancelled': (p, l) => issue(p, l, 'audit.handoff.cancelled'),
+  'handoff.picked_up': (p, l) => issue(p, l, 'audit.handoff.picked_up'),
+  'handoff.finished': (p, l) => issue(p, l, 'audit.handoff.finished'),
   'issue.field_set': (p, l) => issueField(p, l, 'audit.issue.field_set'),
   'issue.field_cleared': (p, l) => issueField(p, l, 'audit.issue.field_cleared'),
   'issue.deleted': (p, l) => issue(p, l, 'audit.issue.deleted'),

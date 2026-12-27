@@ -1,5 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  HANDOFF_NOTE_MAX,
+  HANDOFF_SUMMARY_MAX,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
   PROPOSAL_LABELS_MAX,
@@ -16,7 +18,9 @@ import { type ApiClient, ApiRefusal } from './api-client.ts';
  * on and holds up), create one, update
  * one, comment, and two reads besides: suggestions for a title (the hints
  * the composer shows a person) and the list of projects (an issue belongs
- * to one), and a project's triage inbox. Every tool is a call to the API as the agent; the
+ * to one), and a project's triage inbox. And the four for work a person
+ * handed to this agent: list it, pick one up for its brief, report
+ * progress, finish. Every tool is a call to the API as the agent; the
  * fixed list is also the label set for the server's metrics.
  */
 export const TOOL_NAMES = [
@@ -30,6 +34,10 @@ export const TOOL_NAMES = [
   'comment',
   'post_shot',
   'propose_change',
+  'handoffs_list',
+  'handoff_pick_up',
+  'handoff_report',
+  'handoff_finish',
 ] as const;
 export type ToolName = (typeof TOOL_NAMES)[number];
 
@@ -294,6 +302,79 @@ export function createToolServer(
           tool: 'propose_change',
           params: { ...params, issueId },
           body: { step, change },
+          idempotencyKey: key,
+        }),
+      ),
+  );
+
+  server.registerTool(
+    'handoffs_list',
+    {
+      description:
+        'The issues people in this workspace handed to you, oldest first: each with its key, title, instructions, suggested branch and whether you picked it up yet. Work through them one at a time.',
+    },
+    () =>
+      run('handoffs_list', observe, () =>
+        api.call('handoffs.mine', { tool: 'handoffs_list', params }),
+      ),
+  );
+
+  server.registerTool(
+    'handoff_pick_up',
+    {
+      description:
+        'Take a hand-off and get its full brief: the issue, acceptance criteria, comments, linked issues, pull requests, repositories and the branch to use, as JSON with a Markdown version in `text`. Safe to call again for one you already picked up.',
+      inputSchema: { handoffId: uuid },
+    },
+    ({ handoffId }) =>
+      run('handoff_pick_up', observe, () =>
+        api.call('handoffs.pickUp', {
+          tool: 'handoff_pick_up',
+          params: { ...params, handoffId },
+        }),
+      ),
+  );
+
+  server.registerTool(
+    'handoff_report',
+    {
+      description:
+        'A short progress note on a hand-off you picked up, posted on the issue as your comment, so the person who asked can follow along.',
+      inputSchema: {
+        handoffId: uuid,
+        note: z.string().min(1).max(HANDOFF_NOTE_MAX),
+        idempotencyKey,
+      },
+    },
+    ({ handoffId, note, idempotencyKey: key }) =>
+      run('handoff_report', observe, () =>
+        api.call('handoffs.report', {
+          tool: 'handoff_report',
+          params: { ...params, handoffId },
+          body: { note },
+          idempotencyKey: key,
+        }),
+      ),
+  );
+
+  server.registerTool(
+    'handoff_finish',
+    {
+      description:
+        'Finish a hand-off you picked up: a summary of what you did, posted on the issue, and the pull request address if you opened one (a GitHub one shows on the issue). A person reviews it and decides when the issue is done.',
+      inputSchema: {
+        handoffId: uuid,
+        summary: z.string().min(1).max(HANDOFF_SUMMARY_MAX),
+        pullRequestUrl: z.string().url().startsWith('https://').max(500).optional(),
+        idempotencyKey,
+      },
+    },
+    ({ handoffId, summary, pullRequestUrl, idempotencyKey: key }) =>
+      run('handoff_finish', observe, () =>
+        api.call('handoffs.finish', {
+          tool: 'handoff_finish',
+          params: { ...params, handoffId },
+          body: { summary, ...(pullRequestUrl ? { pullRequestUrl } : {}) },
           idempotencyKey: key,
         }),
       ),

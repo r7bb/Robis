@@ -125,6 +125,15 @@ export default function PrivacyPage() {
         open question for review.
       </p>
       <p>
+        A member can hand an issue to a coding agent the workspace added. Robis keeps who asked,
+        their instructions, and what the agent reported and finished with, as workspace content: in
+        the export, and kept as the issue is. If the account of the person who asked is deleted, the
+        hand-off stays and no longer says who asked. Robis runs no model for this. The agent is a
+        program someone in the workspace runs themselves, and what it reads through its token (the
+        issue, its comments and linked issues) goes to wherever that program runs, under the terms
+        of whoever provides it.
+      </p>
+      <p>
         A deleted issue is kept in the workspace’s Trash for 30 days, with its comments, files and
         the rest that went with it, so a member who may delete issues can bring it back. After 30
         days, or sooner if someone deletes it for good or empties the Trash, it is removed with its

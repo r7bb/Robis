@@ -45,6 +45,27 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Product',
+    title: 'Hand an issue to your own coding agent',
+    brief:
+      'An issue can now be handed to a coding agent you run yourself: it picks the work up through Robis’s MCP server, reports progress as comments and finishes with a summary and its pull request. Robis calls no model and charges nothing for it.',
+    summary:
+      'On an issue, Hand to agent opens a short dialog: choose one of the workspace’s agents, add instructions if you like, and hand it over. The agent becomes the issue’s delegate and the assignee stays a person. A strip above the issue shows where it stands (waiting for the agent, the agent is working on it, or finished), who asked and when, the suggested branch such as robis/WEB-12-fix-the-login-redirect with a copy button, and Cancel while the agent has it. Admins can add a coding agent from the same dialog, and its token is shown once, already filled in below. Connect your coding agent, in the dialog and under Agents on the People page, gives this workspace’s MCP address, configuration to paste for clients that connect to an address and for those that only start a command, a curl line to check the token, and a prompt that tells the agent to work through its hand-offs. The agent’s side is four new MCP tools: handoffs_list, handoff_pick_up (which returns a brief with the issue, acceptance criteria read from the description, comments, linked issues, pull requests, repositories seen on this workspace’s GitHub pull requests and the branch, as JSON and as Markdown), handoff_report (a progress note posted as the agent’s comment) and handoff_finish (a summary, and a pull request address; a GitHub one shows on the issue as one the webhook linked would). An agent sees only hand-offs to itself in its own workspace; agents cannot hand work to agents, and a person cannot use the agent’s side. Who asked and their instructions are in the workspace export; deleting the asker’s account keeps the hand-off and forgets who asked. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the branch a hand-off suggests (accents, punctuation, long titles cut between words, and that the webhook finds its key), acceptance criteria read from a heading, a bold line or a checklist, GitHub pull request addresses, the brief and its Markdown (sections left out when empty, long comments clipped, the most recent thirty kept, agents’ comments marked), and the configuration snippets with a placeholder or a new token. New database tests check the whole lifecycle with the agent as delegate, one open hand-off per issue, calling one off, a retried report posted once, the pull request linked, the trail, that an agent cannot hand off, cancel, or reach another agent’s or another workspace’s hand-off, that a person cannot use the agent’s routes, that a deleted asker is forgotten, and the export; and a test drives the four tools through the MCP server with its own client. They run in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. A real coding agent connecting over the network was not tried here.',
+    feature: {
+      name: 'Hand to a coding agent',
+      where: 'An issue’s actions: Hand to agent; People page: Agents, Connect your coding agent',
+      layers: [
+        'Screen: a dialog to choose an agent and add instructions, a status strip with the branch and Cancel, and a connect panel with copyable configuration and a prompt',
+        'API: GET and POST /workspaces/:workspaceId/issues/:issueId/handoffs, POST /workspaces/:workspaceId/handoffs/:handoffId/cancel, and for agents GET /workspaces/:workspaceId/agent/handoffs with pick-up, report and finish',
+        'MCP: handoffs_list, handoff_pick_up, handoff_report and handoff_finish, each a call to the API with the agent’s own token',
+        'Database: agent_handoffs, one open per issue, asked_by set to null when that account goes',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
     area: 'Security',
     title: 'Sign in with Google, GitHub or your company’s own sign-in',
     brief:

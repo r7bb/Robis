@@ -38,6 +38,8 @@ export const ACTIONS = {
   startDirect: 'direct:create',
   /** Draw a meeting on the calendar, or make one from its button. */
   scheduleMeeting: 'meeting:create',
+  /** Add an agent, and see its token once: from the hand-off dialog, an admin's. */
+  manageAgents: 'agent:manage',
 } as const satisfies Record<string, Permission>;
 
 export type Action = keyof typeof ACTIONS;

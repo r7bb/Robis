@@ -31,13 +31,14 @@ describe('may', () => {
     expect(may('GUEST', 'describeBoard')).toBe(false);
   });
 
-  test('a member does all of it but set up approval, the check on their own work, and email in, which takes mail from outside', () => {
-    const adminsOnly: Action[] = ['setApproval', 'setEmailIn'];
+  test('a member does all of it but set up approval, the check on their own work, email in, which takes mail from outside, and add agents', () => {
+    const adminsOnly: Action[] = ['setApproval', 'setEmailIn', 'manageAgents'];
     for (const action of Object.keys(ACTIONS) as Action[]) {
       expect(may('MEMBER', action), action).toBe(!adminsOnly.includes(action));
     }
     expect(may('ADMIN', 'setApproval')).toBe(true);
     expect(may('OWNER', 'setApproval')).toBe(true);
     expect(may('ADMIN', 'setEmailIn')).toBe(true);
+    expect(may('ADMIN', 'manageAgents')).toBe(true);
   });
 });

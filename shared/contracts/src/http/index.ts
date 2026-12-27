@@ -38,6 +38,7 @@ import { feedHighlightContracts } from './feed-highlights.ts';
 import { feedbackContracts } from './feedback.ts';
 import { forecastContracts } from './forecasts.ts';
 import { githubContracts } from './github.ts';
+import { handoffContracts } from './handoffs.ts';
 import { hillChartContracts } from './hill-charts.ts';
 import { homeLayoutContracts } from './home-layout.ts';
 import { ideaContracts } from './ideas.ts';
@@ -178,6 +179,7 @@ export {
   type ForecastState,
 } from './forecasts.ts';
 export { PULL_REQUEST_STATES } from './github.ts';
+export { HANDOFF_LINK_KINDS, type HandoffBrief } from './handoffs.ts';
 export type { MemberIdea } from './ideas.ts';
 export {
   IMPORT_CSV_MAX_BYTES,
@@ -413,6 +415,7 @@ export const contracts = {
   ...personalTokenContracts,
   ...githubContracts,
   ...emailInContracts,
+  ...handoffContracts,
   ...workflowContracts,
   ...planContracts,
   ...publicDemoContracts,

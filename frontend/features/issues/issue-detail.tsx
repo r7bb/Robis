@@ -30,6 +30,8 @@ import { useBoxSize } from '../../lib/use-box-size.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useBoardStates } from '../board/use-board-states.ts';
 import { useCommands } from '../command/command-provider.tsx';
+import { HandToAgent } from '../handoffs/hand-to-agent.tsx';
+import { HandoffStrip } from '../handoffs/handoff-strip.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { noteTrashed } from '../trash/trashed-store.ts';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
@@ -198,6 +200,12 @@ export function IssueDetail({
               />
               <DuplicateIssue workspaceId={workspaceId} issueId={issueId} allowed={canEdit} />
               <MarkDuplicateAction marking={marking} issue={data} canEdit={canEdit} />
+              <HandToAgent
+                workspaceId={workspaceId}
+                issueId={issueId}
+                canEdit={canEdit}
+                canManageAgents={may(role, 'manageAgents')}
+              />
               <CopyBranch issueKey={data.key} title={data.title} />
               <CopyMarkdown
                 workspaceId={workspaceId}
@@ -239,6 +247,8 @@ export function IssueDetail({
       ) : null}
 
       <IssueProposals workspaceId={workspaceId} issueId={issueId} />
+
+      <HandoffStrip workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
 
       {data && isAwaitingApproval(data) ? (
         <AwaitingApproval

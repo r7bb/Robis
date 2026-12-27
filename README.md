@@ -268,6 +268,10 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Hand an issue to your own coding agent.** An issue can now be handed to
+  a coding agent you run yourself: it picks the work up through Robis’s MCP
+  server, reports progress as comments and finishes with a summary and its
+  pull request. Robis calls no model and charges nothing for it.
 - **Sign in with Google, GitHub or your company’s own sign-in.** Where the
   people who run Robis turn them on, Continue with Google, GitHub or your
   company’s own sign-in sits on the sign-in and sign-up pages, and Account
@@ -277,10 +281,6 @@ no write lost and nothing done twice.
   gives the browser, and each idea and page takes only so many new votes an
   hour, so a script cannot stuff the count. The team’s list shows votes in
   the last 24 hours and every new idea, newest first.
-- **Email a board to file an issue.** A board can now have its own email
-  address at your domain: a new email becomes an issue, and a reply to it
-  becomes a comment, through Cloudflare’s free Email Routing and no paid
-  mail service.
 
 <!-- latest:end -->
 

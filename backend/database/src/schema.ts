@@ -6,6 +6,7 @@ import {
   FAVOURITE_KINDS,
   type FieldOption,
   type FieldValue,
+  HANDOFF_STATUSES,
   IDEA_STATES,
   INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
@@ -4980,6 +4981,75 @@ export const issuePullRequests = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.issueId, t.repo, t.number] })],
+);
+
+/**
+ * An issue handed to a person's own coding agent: the agent, a workspace
+ * member with a token, lists what waits for it through the MCP server,
+ * picks it up, reports and finishes. Robis makes no model call for it.
+ * Who asked and their instructions are workspace content, in its export;
+ * the asker's account going leaves the hand-off and forgets who asked.
+ * At most one waiting or picked-up hand-off per issue.
+ */
+export const agentHandoffs = pgTable(
+  'agent_handoffs',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    agentId: uuid('agent_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    askedBy: uuid('asked_by').references(() => users.id, { onDelete: 'set null' }),
+    instructions: text('instructions'),
+    status: text('status', { enum: HANDOFF_STATUSES }).notNull().default('queued'),
+    /** The branch suggested to the agent, such as `robis/WEB-12-fix-the-login`. */
+    branch: text('branch').notNull(),
+    /** What the agent said it did, when it finished. */
+    summary: text('summary'),
+    pullRequestUrl: text('pull_request_url'),
+    createdAt: createdAt(),
+    pickedUpAt: timestamp('picked_up_at', { withTimezone: true }),
+    /** When it was finished or called off. */
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('agent_handoffs_one_open_key')
+      .on(t.issueId)
+      .where(sql`${t.status} in ('queued', 'picked_up')`),
+    // What waits for one agent here, oldest first; also its account's cascade.
+    index('agent_handoffs_agent_idx').on(t.agentId, t.workspaceId, t.status, t.createdAt),
+    index('agent_handoffs_issue_idx').on(t.issueId, t.createdAt),
+    index('agent_handoffs_workspace_idx').on(t.workspaceId),
+    index('agent_handoffs_asked_by_idx').on(t.askedBy),
+    check(
+      'agent_handoffs_status',
+      sql`${t.status} in ('queued', 'picked_up', 'done', 'cancelled')`,
+    ),
+    check(
+      'agent_handoffs_instructions_len',
+      sql`${t.instructions} is null or char_length(${t.instructions}) <= 4000`,
+    ),
+    check(
+      'agent_handoffs_summary_len',
+      sql`${t.summary} is null or char_length(${t.summary}) <= 9000`,
+    ),
+    check(
+      'agent_handoffs_pull_request_url',
+      sql`${t.pullRequestUrl} is null or (${t.pullRequestUrl} like 'https://%' and char_length(${t.pullRequestUrl}) <= 500)`,
+    ),
+    check('agent_handoffs_branch_len', sql`char_length(${t.branch}) between 1 and 120`),
+    // Finished or called off means a time it ended, and only then.
+    check(
+      'agent_handoffs_finished_whole',
+      sql`(${t.status} in ('done', 'cancelled')) = (${t.finishedAt} is not null)`,
+    ),
+  ],
 );
 
 /**

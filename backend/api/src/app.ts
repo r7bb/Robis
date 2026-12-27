@@ -91,6 +91,7 @@ import { feedbackRoutes } from './routes/feedback.ts';
 import { followRoutes } from './routes/follows.ts';
 import { forecastRoutes } from './routes/forecasts.ts';
 import { githubRoutes } from './routes/github.ts';
+import { handoffRoutes } from './routes/handoffs.ts';
 import { hillChartRoutes } from './routes/hill-charts.ts';
 import { homeLayoutRoutes } from './routes/home-layout.ts';
 import { ideaRoutes } from './routes/ideas.ts';
@@ -603,6 +604,7 @@ export function buildApp({
   app.register(githubRoutes, { db });
   app.register(emailInRoutes, { db });
   app.register(emailHookRoutes, { db, storage });
+  app.register(handoffRoutes, { db });
   app.register(searchRoutes, { db, limits });
 
   return app;

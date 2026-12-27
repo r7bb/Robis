@@ -59,6 +59,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['board-dependencies', event.workspaceId],
         // Which open parent issues stand on a board's hill, and their names.
         ['hill', event.workspaceId, event.projectId],
+        // Where an issue's hand-off to a coding agent stands.
+        ['handoffs', event.workspaceId],
       ];
     case 'project.created':
     case 'project.deleted':

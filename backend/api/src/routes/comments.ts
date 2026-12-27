@@ -1,4 +1,5 @@
 import {
+  type AuditActor,
   attachments,
   commentMentions,
   comments,
@@ -102,6 +103,64 @@ async function mentionsFor(db: Database, workspaceId: string, commentIds: string
   return byComment;
 }
 
+/**
+ * A new comment on an issue, in the caller's transaction: its mentions, the
+ * notification job, the author watching (a person only), an agent's change
+ * recorded to judge later (B6), and the trail. The issue must already be
+ * known to be in this workspace.
+ */
+export async function insertComment(
+  tx: Tx,
+  actor: AuditActor,
+  user: { id: string; kind: string },
+  { workspaceId, issueId, body }: { workspaceId: string; issueId: string; body: string },
+) {
+  const [row] = await tx
+    .insert(comments)
+    .values({ workspaceId, issueId, authorId: user.id, body })
+    .returning();
+
+  const mentions = await recordMentions(tx, workspaceId, row!.id, body);
+  // The insert and the notification job commit together: no window where
+  // the comment exists but nobody is told, and no job for a comment that
+  // rolled back. This is the reason the queue lives in Postgres.
+  await enqueue(tx, 'notify.mentions', { commentId: row!.id });
+  // Whoever comments watches from then on, to hear the replies; Watching undoes it.
+  // An agent does not: its comments are its work, not a conversation it follows.
+  if (user.kind !== 'agent') {
+    await tx
+      .insert(issueWatchers)
+      .values({ userId: user.id, issueId, workspaceId })
+      .onConflictDoNothing();
+  }
+  // An agent's comment, to see later whether people kept it (B6).
+  if (user.kind === 'agent') {
+    await recordAgentChanges(tx, [
+      {
+        workspaceId,
+        agentId: user.id,
+        entityType: 'comment',
+        entityId: row!.id,
+        field: 'created',
+        before: null,
+        after: null,
+      },
+    ]);
+  }
+
+  // Which issue, not what was said: the comment is the record of its
+  // own words, and the trail outlives a deleted comment.
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'comment',
+    entityId: row!.id,
+    eventType: 'comment.created',
+    payload: { issueId },
+  });
+
+  return { ...row!, mentions };
+}
+
 /** Whoever pinned a comment, beside its author in the same read. */
 const pinner = alias(users, 'pinner');
 
@@ -177,52 +236,13 @@ export async function commentRoutes(app: FastifyInstance, opts: { db: Database }
       // Through the ledger when the caller sends a key, so a retried comment
       // (an agent's call that timed out, say) is posted once (B5).
       return withIdempotency(db, request, reply, 201, async () => {
-        // The insert and the notification job commit together: no window where
-        // the comment exists but nobody is told, and no job for a comment that
-        // rolled back. This is the reason the queue lives in Postgres.
-        const created = await db.transaction(async (tx) => {
-          const [row] = await tx
-            .insert(comments)
-            .values({ workspaceId, issueId, authorId: user.id, body: input.body })
-            .returning();
-
-          const mentions = await recordMentions(tx, workspaceId, row!.id, input.body);
-          await enqueue(tx, 'notify.mentions', { commentId: row!.id });
-          // Whoever comments watches from then on, to hear the replies; Watching undoes it.
-          // An agent does not: its comments are its work, not a conversation it follows.
-          if (user.kind !== 'agent') {
-            await tx
-              .insert(issueWatchers)
-              .values({ userId: user.id, issueId, workspaceId })
-              .onConflictDoNothing();
-          }
-          // An agent's comment, to see later whether people kept it (B6).
-          if (user.kind === 'agent') {
-            await recordAgentChanges(tx, [
-              {
-                workspaceId,
-                agentId: user.id,
-                entityType: 'comment',
-                entityId: row!.id,
-                field: 'created',
-                before: null,
-                after: null,
-              },
-            ]);
-          }
-
-          // Which issue, not what was said: the comment is the record of its
-          // own words, and the trail outlives a deleted comment.
-          await recordAudit(tx, auditActor(request), {
+        const created = await db.transaction((tx) =>
+          insertComment(tx, auditActor(request), user, {
             workspaceId,
-            entityType: 'comment',
-            entityId: row!.id,
-            eventType: 'comment.created',
-            payload: { issueId },
-          });
-
-          return { ...row!, mentions };
-        });
+            issueId,
+            body: input.body,
+          }),
+        );
 
         await publishEvent(db, {
           type: 'comment.created',

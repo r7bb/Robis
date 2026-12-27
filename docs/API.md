@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-579 routes.
+586 routes.
 
 ## activity
 
@@ -29,6 +29,38 @@ The last 100 things that happened in a workspace, newest first.
 
 - Answers: 200
 - Name: `workspaces.activity`
+
+## agent
+
+### `GET /workspaces/{workspaceId}/agent/handoffs`
+
+For an agent: the hand-offs to it here that are waiting or picked up, oldest first. Agents only.
+
+- Answers: 200
+- Name: `handoffs.mine`
+
+### `POST /workspaces/{workspaceId}/agent/handoffs/{handoffId}/finish`
+
+For an agent: finish a hand-off with a summary, posted on the issue, and the pull request if there is one. A GitHub pull request shows on the issue as a linked one does. Agents only.
+
+- Body: `summary` (required), `pullRequestUrl`
+- Answers: 200
+- Name: `handoffs.finish`
+
+### `POST /workspaces/{workspaceId}/agent/handoffs/{handoffId}/pick-up`
+
+For an agent: take a hand-off to it, and get the full brief. Asking again for one already picked up gives the brief again. Agents only.
+
+- Answers: 200
+- Name: `handoffs.pickUp`
+
+### `POST /workspaces/{workspaceId}/agent/handoffs/{handoffId}/report`
+
+For an agent: a progress note on a hand-off it picked up, posted on the issue as its comment. Agents only.
+
+- Body: `note` (required)
+- Answers: 201
+- Name: `handoffs.report`
 
 ## agents
 
@@ -1747,6 +1779,15 @@ Connect to GitHub, or make a new secret: the secret for the repository webhook i
 - Answers: 201
 - Name: `github.connect`
 
+## handoffs
+
+### `POST /workspaces/{workspaceId}/handoffs/{handoffId}/cancel`
+
+Call off a hand-off that is still waiting or being worked on. People only.
+
+- Answers: 200
+- Name: `handoffs.cancel`
+
 ## initiatives
 
 ### `GET /workspaces/{workspaceId}/initiatives`
@@ -2124,6 +2165,21 @@ Mark an issue a duplicate of another in the workspace and close it as Cancelled;
 - Body: `duplicateOfId` (required)
 - Answers: 200
 - Name: `issues.markDuplicate`
+
+### `GET /workspaces/{workspaceId}/issues/{issueId}/handoffs`
+
+The hand-offs of this issue to coding agents, newest first, and the agents it may be handed to.
+
+- Answers: 200
+- Name: `handoffs.forIssue`
+
+### `POST /workspaces/{workspaceId}/issues/{issueId}/handoffs`
+
+Hand this issue to one of the workspace’s agents, with instructions if you like. The agent becomes its delegate. People only; one open hand-off per issue.
+
+- Body: `agentId` (required), `instructions`
+- Answers: 201
+- Name: `handoffs.create`
 
 ### `GET /workspaces/{workspaceId}/issues/{issueId}/history`
 

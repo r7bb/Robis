@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { keysIn } from '@robis/api/github-pull-requests';
-import { branchName } from '@robis/web/features/issues/branch-name.ts';
+import { branchName } from '@robis/shared';
 
 /** The branch name an issue offers to copy, and that it links back. */
 describe('branch names', () => {

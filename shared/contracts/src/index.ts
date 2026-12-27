@@ -34,6 +34,7 @@ export * from './estimate-filter.ts';
 export * from './estimate-scale.ts';
 export * from './events.ts';
 export * from './follow-ups.ts';
+export * from './handoffs.ts';
 export * from './hidden-marks.ts';
 export * from './hill-chart.ts';
 export * from './home-layout.ts';

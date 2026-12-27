@@ -10,6 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
+import { ConnectAgentPanel } from '../features/handoffs/connect-agent.tsx';
 import { call } from '../lib/api.ts';
 import { formatDate } from '../lib/i18n/format.ts';
 import { useT } from '../lib/i18n/locale-context.tsx';
@@ -270,6 +271,16 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
           </div>
         </div>
       )}
+
+      {/* How a person's own coding agent reaches this workspace, with a token just made filled in. */}
+      <details className="mt-3 rounded-lg border border-line px-3 py-2">
+        <summary className="cursor-pointer select-none text-sm font-medium text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
+          {t('handoff.connect.title')}
+        </summary>
+        <div className="mt-2">
+          <ConnectAgentPanel workspaceId={workspaceId} token={issued?.secret ?? null} />
+        </div>
+      </details>
 
       {list.length === 0 && agents.isSuccess && (
         <div className="mt-3 -mx-2">

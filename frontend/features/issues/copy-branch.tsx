@@ -1,8 +1,8 @@
 'use client';
 
+import { branchName } from '@robis/shared';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
-import { branchName } from './branch-name.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
 
 /**

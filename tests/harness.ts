@@ -94,6 +94,7 @@ const TABLES = [
   'workspace_webhooks',
   'personal_access_tokens',
   'issue_pull_requests',
+  'agent_handoffs',
   'issue_relations',
   'initiative_projects',
   'board_dependencies',

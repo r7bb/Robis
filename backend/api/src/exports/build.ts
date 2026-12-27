@@ -1,4 +1,5 @@
 import {
+  agentHandoffs,
   attachments,
   automationRules,
   boardFields,
@@ -249,6 +250,11 @@ async function collect(db: Executor, workspaceId: string) {
       })
       .from(ideas)
       .where(eq(ideas.workspaceId, workspaceId)),
+    // Issues handed to coding agents: who asked, what they asked for, and how it ended.
+    'agent-handoffs.jsonl': await db
+      .select()
+      .from(agentHandoffs)
+      .where(eq(agentHandoffs.workspaceId, workspaceId)),
   };
   return { workspace, rows, files };
 }
@@ -285,7 +291,8 @@ const README = `A Robis workspace export.
 manifest.json says what is here and how many of each. Every other .jsonl
 file holds one JSON object per line, one file per kind: projects, issues,
 issues in the Trash, comments, documents (with their text), comments on
-documents, channels, messages, meetings and the rest. Ids connect them: an issue's projectId is a project's id.
+documents, channels, messages, meetings, issues handed to coding agents
+and the rest. Ids connect them: an issue's projectId is a project's id.
 Attached images and chat pictures are under files/, named by the id of
 the row that points at them.
 

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hand an issue to your own coding agent** (2026-12-26). An issue can now
+  be handed to a coding agent you run yourself: it picks the work up through
+  Robis’s MCP server, reports progress as comments and finishes with a
+  summary and its pull request. Robis calls no model and charges nothing for
+  it.
 - **Sign in with Google, GitHub or your company’s own sign-in**
   (2026-12-26). Where the people who run Robis turn them on, Continue with
   Google, GitHub or your company’s own sign-in sits on the sign-in and
