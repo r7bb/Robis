@@ -67,9 +67,10 @@
   display: none;
 }
 
-/* Without the choreography the opening's ways in scroll away with it. */
+/* Without the choreography the opening's ways in scroll away with it,
+   under the header by about the time they pass behind it. */
 [data-opening-ways-span] {
-  height: 70svh;
+  height: 40svh;
 }
 
 [data-opening-stage] {

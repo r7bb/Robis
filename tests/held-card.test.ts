@@ -43,10 +43,12 @@ describe('deleting a card on a phone (UI review 2, finding G)', () => {
   const board = read('frontend/features/board/project-board.tsx');
   const menu = read('frontend/features/board/card-menu.tsx');
 
-  test('the bin is not on the card on a touch screen, where a thumb could slip on it', () => {
+  test('the bin is not seen on the card on a touch screen, but stays for a screen reader and focus', () => {
     const header = board.slice(board.indexOf('function CardHeader'));
     const bin = header.slice(header.lastIndexOf('<span', header.indexOf('<DeleteButton')));
-    expect(bin).toMatch(/^<span className=\{`\$\{QUIET\} \[@media\(hover:none\)\]:hidden`\}>/);
+    // Visually hidden, not removed: a screen reader or keyboard still reaches
+    // it, and the dialog can hand focus back to it.
+    expect(bin).toMatch(/^<span className=\{`\$\{QUIET\} \[@media\(hover:none\)\]:sr-only`\}>/);
   });
 
   test('the held card’s menu offers Delete, set apart, for someone who may delete', () => {

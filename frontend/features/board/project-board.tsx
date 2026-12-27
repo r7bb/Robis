@@ -873,9 +873,11 @@ function CardHeader({
         )}
         {/* Deleting goes through the same offline queue as every other
             board write, so it works with no connection. On a touch screen it
-            is not on the card, where a thumb could slip on it, but in the
-            held card's menu, which presses this unseen one. */}
-        <span className={`${QUIET} [@media(hover:none)]:hidden`}>
+            is not seen on the card, where a thumb could slip on it, but in
+            the held card's menu, which presses this one. It stays in the
+            page for a screen reader or a keyboard, and for the dialog to
+            hand focus back to. */}
+        <span className={`${QUIET} [@media(hover:none)]:sr-only`}>
           <DeleteButton
             allowed={canDelete}
             kind="issue"

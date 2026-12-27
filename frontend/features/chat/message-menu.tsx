@@ -127,10 +127,16 @@ export function MenuTip() {
     const words = messageMenuTip(touch, locale);
     const seen = () => setText(null);
     let timer = 0;
+    let shownHere = false;
+    let spent = false;
     const show = () => {
       shownThisPage = true;
+      shownHere = true;
       setText(words);
-      timer = window.setTimeout(() => setText(null), REMINDER_MS);
+      timer = window.setTimeout(() => {
+        spent = true;
+        setText(null);
+      }, REMINDER_MS);
     };
     const onOver = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
@@ -146,13 +152,19 @@ export function MenuTip() {
       window.removeEventListener(TIP_SEEN_EVENT, seen);
       document.removeEventListener('pointerover', onOver);
       window.clearTimeout(timer);
+      // Cut short before its time (a remount, or React running effects twice
+      // in development): it has not really been shown, so it may show again.
+      if (shownHere && !spent) shownThisPage = false;
     };
   }, [locale]);
   if (!text) return null;
   return (
     // No height of its own: it floats over the foot of the list, so nothing moves.
     <div className="relative h-0">
-      <p className="pop-in absolute inset-x-0 bottom-2 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised py-1 pl-3 pr-1.5 text-[11px] text-muted shadow-pop">
+      <p
+        role="status"
+        className="pop-in absolute inset-x-0 bottom-2 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised py-1 pl-3 pr-1.5 text-[11px] text-muted shadow-pop"
+      >
         <span className="min-w-0 truncate" title={text}>
           {text}
         </span>

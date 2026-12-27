@@ -112,6 +112,12 @@ describe('the arrows at a wide board’s edge (UI review 2, finding C)', () => {
     expect(arrows).not.toMatch(/window\.(addEventListener|onscroll|scroll)/);
   });
 
+  test('are named for voice control and screen readers, though out of the tab order', () => {
+    expect(arrows).toContain('aria-label={label}');
+    expect(arrows).not.toContain('aria-hidden');
+    expect(arrows).toContain('tabIndex={-1}');
+  });
+
   test('glides a column along, unless less motion is asked for', () => {
     expect(arrows).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
     expect(arrows).toContain("behavior: still ? 'auto' : 'smooth'");

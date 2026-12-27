@@ -53,7 +53,7 @@ function Arrow({
     <button
       type="button"
       tabIndex={-1}
-      aria-hidden="true"
+      aria-label={label}
       title={label}
       onClick={onPress}
       data-column-arrow={side}
