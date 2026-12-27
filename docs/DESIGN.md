@@ -149,6 +149,16 @@ with quiet rows rather than a grid of boxes.
   (a shared page, History, a template's preview, paper) is drawn by one
   renderer from the same line shapes, so it reads the same.
 
+- **Formatting in what people say.** A message, a direct message or a
+  comment draws its marks with the documents' own reader: bold in
+  `font-semibold`, code in the mono on a faint `content/10` wash, links in
+  `accent-soft` with an underline, and a link whose words show another
+  site followed by the real one in `faint`. Fenced code is a bordered
+  `surface` block that scrolls sideways inside the bubble, a quote has a
+  2 px `line` rule on the left in `muted`, and lists are indented with
+  `muted` markers. A message with none of these draws exactly as plain
+  words did. No toolbar: Mod+B and Mod+I in the box are enough.
+
 - **Open against unread.** Whatever is open (a room's tab, its row in the
   list of rooms) gets the strongest look: the selection fill, `accent/15`,
   with its name in `content`, and on a tab the bar under it. Something

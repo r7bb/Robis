@@ -9,6 +9,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { personHref } from '../../lib/links.ts';
 import { memberNameClass } from '../../lib/member-colour.ts';
+import { hasMessageBlocks } from '../../lib/message-marks.ts';
 import { type PersonFacts, personTitle } from '../../lib/person-title.ts';
 import { formatExact, formatTime } from '../../lib/time.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
@@ -204,22 +205,24 @@ export function BubbleWords({
   /** The time to tuck in after the last line; null when it has a line of its own. */
   meta: ReactNode | null;
 }) {
+  const Words = hasMessageBlocks(body) ? 'div' : 'p';
   return (
     <>
       {/*
        * Rendered as text, never as markup (MessageBody). Message bodies are
        * the most directly attacker-controlled strings in the product, and
        * `whitespace-pre-wrap break-words` keeps the author's line breaks
-       * and stops a pasted address widening the column.
+       * and stops a pasted address widening the column. Code, a quote or
+       * a list is a block of its own, so words with one are not a `<p>`.
        */}
-      <p className={messageWordsLook(body, 'text-content')}>
+      <Words className={messageWordsLook(body, 'text-content')}>
         <MessageBody workspaceId={workspaceId} body={body} />
         {meta ? (
           <span aria-hidden="true" className="invisible ml-2 inline-block align-baseline">
             {meta}
           </span>
         ) : null}
-      </p>
+      </Words>
       {meta ? <span className="absolute right-3 bottom-1.5">{meta}</span> : null}
     </>
   );

@@ -14,7 +14,13 @@ import {
   spaceReplies,
   spaceThreads,
 } from '@robis/database';
-import { can, type DecisionSourceKind, type Permission, type Role } from '@robis/shared';
+import {
+  can,
+  type DecisionSourceKind,
+  type Permission,
+  plainWords,
+  type Role,
+} from '@robis/shared';
 import { and, asc, eq, inArray, or } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -71,6 +77,8 @@ const NOTHING_ELSE = {
 } as const;
 
 const excerptOf = (body: string) => body.slice(0, EXCERPT_LENGTH);
+/** A message's or a comment's opening, as it reads without its formatting marks. */
+const wordsOf = (body: string) => excerptOf(plainWords(body));
 
 /** The things these ids point at, of one kind, in this workspace only. */
 async function findAll(
@@ -99,7 +107,7 @@ async function findAll(
           {
             ...NOTHING_ELSE,
             title: `#${r.name}`,
-            excerpt: excerptOf(r.body),
+            excerpt: wordsOf(r.body),
             channelId: r.channelId,
           },
         ]),
@@ -212,7 +220,7 @@ async function findAll(
           {
             ...NOTHING_ELSE,
             title: r.title,
-            excerpt: excerptOf(r.body),
+            excerpt: wordsOf(r.body),
             issueId: r.issueId,
             projectId: r.projectId,
           },

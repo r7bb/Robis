@@ -1,25 +1,10 @@
 'use client';
 
-import {
-  COMMENT_MAX_LENGTH,
-  contracts,
-  isAudioType,
-  splitDecisionKeys,
-  splitMentions,
-} from '@robis/shared';
+import { COMMENT_MAX_LENGTH, contracts, isAudioType } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  type ClipboardEvent,
-  type FormEvent,
-  Fragment,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ClipboardEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Summarise } from '../features/assist/summarise.tsx';
 import { isEditLastKey, lastOwnMessage } from '../features/chat/chat-place.ts';
-import { DecisionKeyLink } from '../features/decisions/decision-key-link.tsx';
 import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
@@ -38,7 +23,7 @@ import {
 import { commentWords, secondsFromName, voiceNoteName } from '../features/voice/voice-note.ts';
 import { VoicePlayer } from '../features/voice/voice-player.tsx';
 import { VoiceButton, VoicePanel } from '../features/voice/voice-recorder.tsx';
-import { BASE_URL, type CommentMention, call } from '../lib/api.ts';
+import { BASE_URL, call } from '../lib/api.ts';
 import { fileBadge } from '../lib/attachable.ts';
 import { combineSuggest } from '../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../lib/emoji/use-emoji-suggest.tsx';
@@ -50,17 +35,18 @@ import { personTitle } from '../lib/person-title.ts';
 import { quotePreview } from '../lib/quote-preview.ts';
 import { remembered } from '../lib/remembered.ts';
 import { isSubmitKey } from '../lib/submit-key.ts';
+import { MARK_SHORTCUTS, wrapOnMarkKey } from '../lib/text-box-marks.ts';
 import { useKeptDraft } from '../lib/use-kept-draft.ts';
 import { useMemberAvatars, useMemberFacts, useMemberStatuses } from '../lib/use-member-avatars.ts';
 import { usePendingComments } from '../lib/use-pending-comments.ts';
 import { useMyId, usePeople } from '../lib/use-people.ts';
 import { useScrollToHash } from '../lib/use-scroll-to-hash.ts';
 import { CommentReactions } from './comment-reactions.tsx';
+import { CommentBody, Mentions } from './comment-words.tsx';
 import { CopyCommentLink, CopyCommentText } from './copy-comment-link.tsx';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { InlineEdit } from './inline-edit.tsx';
-import { LinkedText } from './linked-text.tsx';
 import { OverflowBar } from './overflow-bar.tsx';
 import { Avatar } from './ui/avatar.tsx';
 import { Kbd, useModKey } from './ui/kbd.tsx';
@@ -415,7 +401,7 @@ export function CommentThread({
                 }}
               />
             ) : (
-              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
+              <CommentBody body={comment.body}>
                 <Mentions
                   workspaceId={workspaceId}
                   text={comment.body}
@@ -429,7 +415,7 @@ export function CommentThread({
                     {t('comment.edited')}
                   </span>
                 ) : null}
-              </p>
+              </CommentBody>
             )}
 
             <CommentImages
@@ -518,6 +504,8 @@ export function CommentThread({
               }}
               onKeyDown={(event) => {
                 if (mention.onKeyDown(event)) return;
+                // Mod+B and Mod+I mark the selected words bold or italic.
+                if (wrapOnMarkKey(event, setBody)) return;
                 // Up in the empty box edits your last comment here, as in chat.
                 if (isEditLastKey(event, body)) {
                   const last = lastOwnMessage(items, me.data?.user.id ?? null);
@@ -540,6 +528,7 @@ export function CommentThread({
               onClick={mention.track}
               onBlur={() => requestAnimationFrame(mention.track)}
               aria-autocomplete="list"
+              aria-keyshortcuts={MARK_SHORTCUTS}
               {...mention.field}
               onPaste={onPasteImage}
               placeholder={t('comment.placeholder')}
@@ -588,14 +577,6 @@ export function CommentThread({
 }
 
 /**
- * Highlight each `@handle` that meant someone, as written, and say who it
- * is now when they have changed their name since.
- *
- * The split comes from `@robis/shared` rather than a regex here, and only
- * handles the server resolved when the comment was written are marked, so
- * what is highlighted is exactly who was notified.
- */
-/**
  * The words selected on this issue (its page, or its peek over the board),
  * or none: a selection in the chat or the board behind is not what R answers.
  */
@@ -605,70 +586,6 @@ function selectedOnIssue(box: HTMLElement | null): string {
   if (!selection || selection.isCollapsed || !issue) return '';
   const inside = (node: Node | null) => node !== null && issue.contains(node);
   return inside(selection.anchorNode) && inside(selection.focusNode) ? selection.toString() : '';
-}
-
-/**
- * A comment's words with its `@handles` marked, and each decision key
- * (DEC-12) a link to the decision: on an issue, and on a document.
- */
-export function Mentions({
-  workspaceId,
-  text,
-  mentions,
-}: {
-  workspaceId: string;
-  text: string;
-  mentions: readonly CommentMention[];
-}) {
-  const { t } = useT();
-  const byHandle = new Map(mentions.map((mention) => [mention.handle, mention]));
-  const nowHandle = (name: string) => t('comment.nowHandle', { name });
-  const withKeys = (words: string) =>
-    splitDecisionKeys(words).map((piece, index) =>
-      'decisionKey' in piece ? (
-        <DecisionKeyLink
-          // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered wholesale, so the index is the only identity available.
-          key={index}
-          workspaceId={workspaceId}
-          decisionKey={piece.decisionKey}
-        />
-      ) : (
-        piece.text
-      ),
-    );
-  // Web addresses first, so a handle inside one stays part of it.
-  return (
-    <LinkedText text={text} renderText={(words) => marked(words, byHandle, nowHandle, withKeys)} />
-  );
-}
-
-function marked(
-  text: string,
-  byHandle: ReadonlyMap<string, CommentMention>,
-  nowHandle: (name: string) => string,
-  withKeys: (words: string) => ReactNode,
-) {
-  return (
-    <>
-      {splitMentions(text).map((segment, index) => {
-        const mention = segment.handle ? byHandle.get(segment.handle) : undefined;
-        if (!mention) {
-          // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered wholesale, so the index is the only identity available.
-          return <Fragment key={index}>{withKeys(segment.text)}</Fragment>;
-        }
-        const renamed = mention.username !== mention.handle;
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered wholesale, so the index is the only identity available.
-          <span key={index} className="rounded bg-accent/15 px-1 text-accent-soft">
-            {segment.text}
-            {renamed ? (
-              <span className="ml-1 text-xs text-muted">{nowHandle(mention.username)}</span>
-            ) : null}
-          </span>
-        );
-      })}
-    </>
-  );
 }
 
 /** A comment's own images, small, each opening full size in a new tab. */

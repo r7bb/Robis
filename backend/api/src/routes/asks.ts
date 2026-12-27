@@ -17,6 +17,7 @@ import {
   can,
   contracts,
   isUuid,
+  plainWords,
 } from '@robis/shared';
 import { and, asc, desc, eq, inArray, isNull, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -199,7 +200,7 @@ export async function askRoutes(app: FastifyInstance, opts: { db: Database }) {
               channelId: message.channelId,
               messageId,
               title: `#${message.channelName}`,
-              excerpt: message.body.slice(0, EXCERPT_LENGTH),
+              excerpt: plainWords(message.body).slice(0, EXCERPT_LENGTH),
               dueOn: ask.dueOn,
             },
           },
@@ -308,7 +309,7 @@ export async function askRoutes(app: FastifyInstance, opts: { db: Database }) {
           workspaceId: row.ask.workspaceId,
           workspaceName: row.workspaceName,
           channelName: row.channelName,
-          excerpt: row.body.slice(0, EXCERPT_LENGTH),
+          excerpt: plainWords(row.body).slice(0, EXCERPT_LENGTH),
           replied: Boolean(row.replied),
         })),
       };

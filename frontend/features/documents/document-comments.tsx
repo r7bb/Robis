@@ -3,7 +3,7 @@
 import { COMMENT_MAX_LENGTH, contracts, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useRef, useState } from 'react';
-import { Mentions } from '../../components/comment-thread.tsx';
+import { CommentBody, Mentions } from '../../components/comment-words.tsx';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { InlineEdit } from '../../components/inline-edit.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
@@ -197,7 +197,7 @@ function CommentItem({
           }}
         />
       ) : (
-        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
+        <CommentBody body={comment.body}>
           <Mentions workspaceId={workspaceId} text={comment.body} mentions={comment.mentions} />
           {comment.editedAt ? (
             <span
@@ -207,7 +207,7 @@ function CommentItem({
               {t('comment.edited')}
             </span>
           ) : null}
-        </p>
+        </CommentBody>
       )}
     </li>
   );

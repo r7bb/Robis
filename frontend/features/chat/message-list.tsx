@@ -1,6 +1,6 @@
 'use client';
 
-import type { Avatar as AvatarRef, MessageReaction } from '@robis/shared';
+import { type Avatar as AvatarRef, type MessageReaction, plainWords } from '@robis/shared';
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -465,7 +465,7 @@ function ArrivalLog({
       {fresh.map((message) => (
         <p key={message.id}>
           {message.body
-            ? `${message.authorName}: ${message.body}`
+            ? `${message.authorName}: ${plainWords(message.body)}`
             : t('chat.preview.picture', { who: message.authorName })}
         </p>
       ))}

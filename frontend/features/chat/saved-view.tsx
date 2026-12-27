@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, plainWords } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
@@ -68,7 +68,7 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
             </span>
             {item.replyTo ? <ReplyQuoteLine quote={item.replyTo} /> : null}
             <span className="mt-0.5 line-clamp-3 block whitespace-pre-wrap break-words text-sm text-muted">
-              {item.body || t('saved.picture')}
+              {plainWords(item.body) || t('saved.picture')}
             </span>
           </Link>
           <button
@@ -77,7 +77,7 @@ export function SavedView({ workspaceId }: { workspaceId: string }) {
             disabled={unsave.isPending}
             className="shrink-0 rounded px-2 py-1 text-xs text-faint transition-colors hover:text-content disabled:opacity-50"
             aria-label={t('saved.removeLabel', {
-              excerpt: item.body.slice(0, 40) || t('saved.aPicture'),
+              excerpt: plainWords(item.body).slice(0, 40) || t('saved.aPicture'),
             })}
           >
             {t('saved.remove')}

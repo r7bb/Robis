@@ -13,7 +13,7 @@ import {
   pushSubscriptions,
   spaceThreads,
 } from '@robis/database';
-import { contracts, isWithinSnooze, type REMINDER_SUBJECTS } from '@robis/shared';
+import { contracts, isWithinSnooze, plainWords, type REMINDER_SUBJECTS } from '@robis/shared';
 import { and, count, eq, gt, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -64,7 +64,7 @@ async function aboutMessage(db: Database, workspaceId: string, id: string) {
     channelId: row.channelId,
     messageId: id,
     title: `#${row.room}`,
-    excerpt: row.body.slice(0, EXCERPT_LENGTH),
+    excerpt: plainWords(row.body).slice(0, EXCERPT_LENGTH),
   };
 }
 

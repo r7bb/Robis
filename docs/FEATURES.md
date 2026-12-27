@@ -126,7 +126,12 @@ and meetings. Right-click a message, or hold it on a phone, for every
 reaction and action in one menu; right-click a room to mark it read or mute
 it. Rest the pointer on an issue key in a message, such as REL-4, for a
 small card with its title, status, assignee, due day and whether it is
-blocked. Spaces hold questions, ideas and tips as threads, with the answer
+blocked. Messages, direct messages and comments take light formatting:
+**bold**, *italic*, `code` and [links](https://example.com) in a line
+(Mod+B and Mod+I mark the selected words), and fenced code, `> ` quotes and
+`- ` or `1. ` lists as blocks; a link whose words show another site names
+the real one beside it, and previews, notifications and mail read without
+the marks. Spaces hold questions, ideas and tips as threads, with the answer
 marked and the issues a thread raised linked to it.
 
 ### Search filters

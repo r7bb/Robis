@@ -41,6 +41,24 @@ export function LinkedText({
   );
 }
 
+/**
+ * One address found in words the caller has already split: shown the way
+ * the workspace around it shows its own links, or as an ordinary link.
+ */
+export function BareLink({
+  href,
+  text,
+  linksBefore,
+}: {
+  href: string;
+  text: string;
+  /** How many addresses come before it in the same text. */
+  linksBefore: number;
+}) {
+  const scoped = useContext(OwnLinksContext);
+  return scoped?.(href, text, linksBefore) ?? <WebLink href={href} text={text} />;
+}
+
 /** How many addresses come before this part. */
 function linksBefore(parts: readonly LinkPart[], index: number): number {
   return parts.slice(0, index).filter((part) => 'href' in part).length;

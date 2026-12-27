@@ -1,5 +1,6 @@
 'use client';
 
+import { plainWords } from '@robis/shared';
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { revealBriefly } from '../../lib/use-scroll-to-hash.ts';
@@ -105,7 +106,7 @@ export function ReplyBar({
   message: Pick<ChatMessage, 'authorName' | 'body'> & { image: object | null };
   onCancel: () => void;
 }) {
-  const firstLine = message.body.split('\n', 1)[0] ?? '';
+  const firstLine = plainWords(message.body).trim().split('\n', 1)[0] ?? '';
   const { t } = useT();
   return (
     <div

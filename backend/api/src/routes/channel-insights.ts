@@ -1,5 +1,5 @@
 import { type Database, messageReactions, messages, users } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { contracts, plainWords } from '@robis/shared';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -25,9 +25,9 @@ function lastDays(count: number, now: Date): string[] {
   );
 }
 
-/** "Opening words…", one line. */
+/** "Opening words…", one line, as they read without their formatting marks. */
 function excerptOf(body: string): string {
-  const flat = body.replace(/\s+/g, ' ').trim();
+  const flat = plainWords(body).replace(/\s+/g, ' ').trim();
   return flat.length > EXCERPT ? `${flat.slice(0, EXCERPT - 1)}…` : flat;
 }
 

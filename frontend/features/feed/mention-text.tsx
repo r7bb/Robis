@@ -2,7 +2,7 @@
 
 import { splitMentions } from '@robis/shared';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
 import type { Member } from '../../lib/api.ts';
 import { personHref } from '../../lib/links.ts';
@@ -26,13 +26,24 @@ export function MentionText({
   /** The reader: their own name stands out a little more. */
   me?: string | null;
 }) {
+  const mentions = useMentionMarks(workspaceId, people, me);
+  return <LinkedText text={text} renderText={mentions} />;
+}
+
+/**
+ * Marks each @username of a member in words already split from any web
+ * address, as `MentionText` does, for text that finds its addresses itself.
+ */
+export function useMentionMarks(
+  workspaceId: string,
+  people: ReadonlyMap<string, Member>,
+  me: string | null = null,
+): (words: string) => ReactNode {
   const byHandle = useMemo(
     () => new Map([...people.values()].map((member) => [member.username.toLowerCase(), member])),
     [people],
   );
-  return (
-    <LinkedText text={text} renderText={(words) => marked(words, byHandle, workspaceId, me)} />
-  );
+  return (words) => marked(words, byHandle, workspaceId, me);
 }
 
 function marked(

@@ -9,6 +9,7 @@ import {
   NOTIFY_DOCUMENT_COMMENT_JOB,
   notify,
 } from '@robis/database';
+import { plainWords } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import { peopleIn } from './people-in.ts';
 import type { JobHandler } from './runner.ts';
@@ -74,7 +75,7 @@ export const notifyDocumentComment: JobHandler = async (payload, { db }: { db: D
       // So the inbox and the email open the document at this comment.
       commentId: comment.id,
       title: comment.title,
-      excerpt: comment.body.slice(0, 140),
+      excerpt: plainWords(comment.body).slice(0, 140),
     },
   };
   await notify(

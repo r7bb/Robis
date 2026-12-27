@@ -16,6 +16,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { combineSuggest } from '../../lib/emoji/combine-suggest.tsx';
 import { useEmojiSuggest } from '../../lib/emoji/use-emoji-suggest.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { MARK_SHORTCUTS, wrapOnMarkKey } from '../../lib/text-box-marks.ts';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useMentionSuggest } from '../feed/mention-suggest.tsx';
@@ -180,6 +181,8 @@ export function Composer({
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (suggest.onKeyDown(event)) return;
+    // Mod+B and Mod+I mark the selected words bold or italic.
+    if (wrapOnMarkKey(event, setBody, resize)) return;
     if (event.key === 'Escape' && !event.shiftKey && onEscape) {
       event.preventDefault();
       onEscape();
@@ -227,6 +230,7 @@ export function Composer({
               suggest.track();
             }}
             onKeyDown={onKeyDown}
+            aria-keyshortcuts={MARK_SHORTCUTS}
             onKeyUp={(event) => {
               if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') {
                 suggest.track();

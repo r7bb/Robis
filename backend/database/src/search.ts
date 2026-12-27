@@ -1,3 +1,4 @@
+import { plainWords } from '@robis/shared';
 import { type SQL, sql } from 'drizzle-orm';
 import { boardVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
@@ -40,6 +41,9 @@ export const HEADLINE_OPTIONS = `StartSel=${START}, StopSel=${STOP}, MaxFragment
 
 /** The two marks a headline uses, to strip from text before it is excerpted. */
 export const HEADLINE_MARKS = START + STOP;
+
+/** Kinds whose words may carry light formatting, taken off their excerpt so no `**` shows. */
+const FORMATTED: ReadonlySet<SearchKind> = new Set(['message', 'comment']);
 
 /** A headline split into its plain and matched pieces. */
 export function headlineParts(headline: string): HighlightPart[] {
@@ -466,7 +470,7 @@ export async function searchWorkspace(
     kind: row.kind,
     id: row.id,
     title: row.title,
-    parts: headlineParts(row.snippet),
+    parts: headlineParts(FORMATTED.has(row.kind) ? plainWords(row.snippet) : row.snippet),
     rank: Number(row.rank),
     issueId: row.issue_id,
     projectId: row.project_id,

@@ -66,6 +66,7 @@ export * from './nudges.ts';
 export * from './ordering.ts';
 export * from './origin.ts';
 export * from './parent-close.ts';
+export * from './plain-words.ts';
 export * from './plan-order.ts';
 export * from './project-templates.ts';
 export * from './push.ts';

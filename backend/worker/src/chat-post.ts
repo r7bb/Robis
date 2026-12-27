@@ -17,6 +17,7 @@ import {
   type ChatProvider,
   can,
   isChatWebhookUrl,
+  plainWords,
 } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import { type ChatPostFacts, chatMessage, statusLabel } from './chat-messages.ts';
@@ -134,7 +135,8 @@ async function factsOf(
     status: statusLabel(payload.to ?? issue.status, payload.state),
     excerpt:
       kind === 'comment'
-        ? (comment?.body ?? null)
+        ? // As it reads, without the `**` of its formatting.
+          plainWords(comment?.body ?? '')
         : kind === 'issue_created'
           ? issue.description
           : null,

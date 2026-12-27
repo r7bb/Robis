@@ -3,62 +3,60 @@
 import { splitDecisionKeys } from '@robis/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { LinkedText } from '../../components/linked-text.tsx';
-import { splitIssueKeys } from '../../lib/issue-keys.ts';
+import { Fragment, useState } from 'react';
+import { FormattedText } from '../../components/formatted-text.tsx';
 import { boardHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
 import { useBoardPrefixes } from '../../lib/use-board-prefixes.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { DecisionKeyLink } from '../decisions/decision-key-link.tsx';
-import { MentionText } from '../feed/mention-text.tsx';
+import { useMentionMarks } from '../feed/mention-text.tsx';
 import { IssueHoverCard, issueKeyQuery, useIssueHoverCard } from './issue-hover-card.tsx';
 
 /**
- * A message's text, with each web address a link, each issue key in it
- * (REL-4) a link that opens the issue over its board, each decision key
- * (DEC-12) a link to the decision (a board's own key wins, should a board
- * be called DEC), and each @name of a
- * member marked. Text only, never markup: a message is the most
- * attacker-controlled string in the product, so it is split, not parsed.
+ * A message's text, its light formatting drawn (bold, italic, code,
+ * links, and fenced code, quotes and lists), with each web address a
+ * link, each issue key in it (REL-4) a link that opens the issue over its
+ * board, each decision key (DEC-12) a link to the decision (a board's own
+ * key wins, should a board be called DEC), and each @name of a member
+ * marked. Text only, never markup: a message is the most
+ * attacker-controlled string in the product, so it is split into React
+ * elements (`formatted-text.tsx`), never handed over as HTML.
  */
-export function MessageBody({ workspaceId, body }: { workspaceId: string; body: string }) {
+export function MessageBody({
+  workspaceId,
+  body,
+  blocks = true,
+}: {
+  workspaceId: string;
+  body: string;
+  /** False inside a `<p>` (a poll's question): lists, quotes and code stay as typed. */
+  blocks?: boolean;
+}) {
   const prefixes = useBoardPrefixes(workspaceId);
   // Each @name of a member marked and linked, as on the feed.
   const { people } = usePeople(workspaceId);
   const me = useMyId();
+  const mentions = useMentionMarks(workspaceId, people, me);
 
-  // Web addresses first, so a key or a handle inside one stays part of it.
+  // Addresses and marks first, so a key or a handle inside a link stays part of it.
   return (
-    <LinkedText
+    <FormattedText
       text={body}
-      renderText={(words) =>
-        splitIssueKeys(words, prefixes).map((part, index) =>
-          'key' in part ? (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
-            <IssueKeyLink key={index} workspaceId={workspaceId} issueKey={part.key} />
+      prefixes={prefixes}
+      blocks={blocks}
+      renderIssue={(key) => <IssueKeyLink workspaceId={workspaceId} issueKey={key} />}
+      renderWords={(words) =>
+        splitDecisionKeys(words).map((piece, at) =>
+          'decisionKey' in piece ? (
+            <DecisionKeyLink
+              // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
+              key={at}
+              workspaceId={workspaceId}
+              decisionKey={piece.decisionKey}
+            />
           ) : (
             // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
-            <span key={index}>
-              {splitDecisionKeys(part.text).map((piece, at) =>
-                'decisionKey' in piece ? (
-                  <DecisionKeyLink
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
-                    key={at}
-                    workspaceId={workspaceId}
-                    decisionKey={piece.decisionKey}
-                  />
-                ) : (
-                  <MentionText
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
-                    key={at}
-                    text={piece.text}
-                    workspaceId={workspaceId}
-                    people={people}
-                    me={me}
-                  />
-                ),
-              )}
-            </span>
+            <Fragment key={at}>{mentions(piece.text)}</Fragment>
           ),
         )
       }

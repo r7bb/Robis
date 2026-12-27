@@ -32,6 +32,18 @@ export type Inline =
 
 type Found = Exclude<Inline, { kind: 'text' }>;
 
+/** A bare web address found by the caller: where it sits in the line and where it goes. */
+type AddressSpan = { start: number; end: number; href: string };
+
+export type InlineOptions = {
+  /**
+   * Finds the bare web addresses in a line in place of the reading here
+   * (http and https only), for text that links them its own way: chat
+   * links `www.` too, and keeps a closing bracket an address opened.
+   */
+  addresses?: (text: string) => readonly AddressSpan[];
+};
+
 /** The address part of a link, read where the label's `](` leaves off. */
 const LINK_URL = /[^()\s]+\)/y;
 const BARE_URL = /https?:\/\/[^\s<>()[\]]+/y;
@@ -54,6 +66,10 @@ type Scan = {
   text: string;
   base: number;
   keys: ReadonlyMap<number, KeyMatch>;
+  /** The caller's addresses by where they start, or null to read http and https here. */
+  addresses: ReadonlyMap<number, AddressSpan> | null;
+  /** Where the address of a link whose label ends at `labelTo` ends, or -1. */
+  linkEnd: (labelTo: number) => number;
   /** The next `needle` at or after `from`, or -1. */
   next: (needle: string, from: number) => number;
   /** The next place `mark` may close a run, at or after `from`, or -1. */
@@ -65,12 +81,24 @@ export function parseInline(
   text: string,
   prefixes: ReadonlySet<string> = new Set(),
   base = 0,
+  { addresses }: InlineOptions = {},
 ): Inline[] {
   const keys = new Map(findIssueKeys(text, prefixes).map((key) => [key.start, key]));
+  const linkEnds = new Map<number, number>();
   const scan: Scan = {
     text,
     base,
     keys,
+    addresses: addresses ? new Map(addresses(text).map((span) => [span.start, span])) : null,
+    // Many `[` can share one `](address)`: it is read once, not once for each.
+    linkEnd: (labelTo) => {
+      const known = linkEnds.get(labelTo);
+      if (known !== undefined) return known;
+      LINK_URL.lastIndex = labelTo + 2;
+      const found = LINK_URL.exec(text) ? LINK_URL.lastIndex : -1;
+      linkEnds.set(labelTo, found);
+      return found;
+    },
     next: remembered((needle, from) => text.indexOf(needle, from)),
     closer: remembered((mark, from) => closingMark(text, from, mark)),
   };
@@ -126,10 +154,12 @@ function markAt(scan: Scan, at: number, end: number, depth: number, keys: boolea
   if (char === '*' || char === '_') {
     return depth < NESTING_MAX ? emphasisAt(scan, at, end, depth, keys) : null;
   }
-  if (char === 'h') {
-    const url = urlAt(scan, at, end);
-    if (url) return url;
-  }
+  const url = scan.addresses
+    ? addressAt(scan, at, end)
+    : char === 'h'
+      ? urlAt(scan, at, end)
+      : null;
+  if (url) return url;
   const key = keys ? scan.keys.get(at) : undefined;
   return key && key.end <= end
     ? { kind: 'issue', from: at + scan.base, to: key.end + scan.base, key: key.key }
@@ -148,15 +178,14 @@ function linkAt(scan: Scan, at: number, end: number, depth: number): Found | nul
   const { text, base } = scan;
   const labelTo = scan.next(']', at + 1);
   if (labelTo === -1 || labelTo === at + 1 || text[labelTo + 1] !== '(') return null;
-  LINK_URL.lastIndex = labelTo + 2;
-  const match = LINK_URL.exec(text);
-  if (!match || LINK_URL.lastIndex > end) return null;
-  const url = match[0].slice(0, -1);
+  const linkEnd = scan.linkEnd(labelTo);
+  if (linkEnd === -1 || linkEnd > end) return null;
+  const url = text.slice(labelTo + 2, linkEnd - 1);
   const labelFrom = at + 1;
   return {
     kind: 'link',
     from: at + base,
-    to: LINK_URL.lastIndex + base,
+    to: linkEnd + base,
     labelFrom: labelFrom + base,
     labelTo: labelTo + base,
     url,
@@ -167,6 +196,20 @@ function linkAt(scan: Scan, at: number, end: number, depth: number): Found | nul
 }
 
 const isNotLink = (piece: Inline) => piece.kind !== 'link';
+
+/** An address the caller found starting here, when it ends by `end`. */
+function addressAt(scan: Scan, at: number, end: number): Found | null {
+  const span = scan.addresses?.get(at);
+  if (!span || span.end > end) return null;
+  const { text, base } = scan;
+  return {
+    kind: 'url',
+    from: at + base,
+    to: span.end + base,
+    url: text.slice(at, span.end),
+    href: span.href,
+  };
+}
 
 function urlAt(scan: Scan, at: number, end: number): Found | null {
   const { text, base } = scan;

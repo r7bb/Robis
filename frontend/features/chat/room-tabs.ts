@@ -1,4 +1,4 @@
-import { UNREAD_SHOWN_MAX } from '@robis/shared';
+import { plainWords, UNREAD_SHOWN_MAX } from '@robis/shared';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 
@@ -174,7 +174,7 @@ export function previewOf(
   const who = mine
     ? translate(locale, 'chat.preview.you')
     : message.authorName.trim().split(/\s+/)[0] || translate(locale, 'chat.preview.someone');
-  const words = message.body.replace(/\s+/g, ' ').trim();
+  const words = plainWords(message.body).replace(/\s+/g, ' ').trim();
   if (!words) {
     // Your own reads as one phrase, since a language may say it with the verb alone.
     if (mine) {

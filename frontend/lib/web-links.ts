@@ -58,18 +58,30 @@ function hrefOf(address: string): string | null {
   }
 }
 
-export function splitWebLinks(text: string): LinkPart[] {
-  const parts: LinkPart[] = [];
-  let last = 0;
+/** Where a web address sits in a text, and the link it makes. */
+export type WebLinkSpan = { start: number; end: number; href: string };
+
+/** Every web address in `text` worth a link, in order. */
+export function findWebLinks(text: string): WebLinkSpan[] {
+  const spans: WebLinkSpan[] = [];
   for (const match of text.matchAll(ADDRESS)) {
     const address = trimAddress(match[0]);
     const href = hrefOf(address);
     // "https://" alone, or a host with no dot: a word, not a link.
     if (!href || address.length <= 'https://'.length) continue;
     const start = match.index!;
+    spans.push({ start, end: start + address.length, href });
+  }
+  return spans;
+}
+
+export function splitWebLinks(text: string): LinkPart[] {
+  const parts: LinkPart[] = [];
+  let last = 0;
+  for (const { start, end, href } of findWebLinks(text)) {
     if (start > last) parts.push({ text: text.slice(last, start) });
-    parts.push({ text: address, href });
-    last = start + address.length;
+    parts.push({ text: text.slice(start, end), href });
+    last = end;
   }
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts.length > 0 ? parts : [{ text }];

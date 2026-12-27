@@ -99,7 +99,7 @@ export function PollCard({
         tabIndex={-1}
         className="whitespace-pre-wrap break-words text-sm font-semibold text-content focus:outline-none"
       >
-        <MessageBody workspaceId={workspaceId} body={question} />
+        <MessageBody workspaceId={workspaceId} body={question} blocks={false} />
       </p>
       <ul className="mt-2 space-y-1.5">
         {poll.options.map((option) => (

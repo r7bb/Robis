@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, plainWords } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { call } from '../../lib/api.ts';
@@ -172,7 +172,7 @@ export function ScheduledStrip({
           <span className="shrink-0 text-accent-soft">
             {sendsLine(item.sendAt, now, formatTagInUse(), locale)}
           </span>
-          <span className="min-w-0 flex-1 truncate text-muted">{item.body}</span>
+          <span className="min-w-0 flex-1 truncate text-muted">{plainWords(item.body)}</span>
           <button
             type="button"
             disabled={busy}

@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, plainWords } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 import { call } from '../../lib/api.ts';
@@ -165,7 +165,7 @@ export function PinsDialog({
               </span>
               {pin.replyTo ? <ReplyQuoteLine quote={pin.replyTo} /> : null}
               <span className="mt-0.5 line-clamp-3 block whitespace-pre-wrap break-words text-sm text-muted">
-                {pin.body || t('chat.aPicture')}
+                {plainWords(pin.body) || t('chat.aPicture')}
               </span>
             </button>
           </li>

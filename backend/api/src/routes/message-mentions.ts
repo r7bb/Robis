@@ -1,4 +1,5 @@
 import { type Database, notify } from '@robis/database';
+import { plainWords } from '@robis/shared';
 import { mentionedMembers } from '../mentioned.ts';
 
 /**
@@ -49,7 +50,8 @@ export async function notifyMessageMentions(
         channelId: input.channelId,
         messageId: input.messageId,
         title: mentionPlace(input.channelName, input.alsoIn ?? 0),
-        excerpt: input.text.slice(0, EXCERPT_LENGTH),
+        // As it reads, without the `**` of its formatting.
+        excerpt: plainWords(input.text).slice(0, EXCERPT_LENGTH),
       },
     })),
   );

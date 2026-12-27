@@ -1,5 +1,5 @@
 import { type Database, messages, users } from '@robis/database';
-import { isUuid, REPLY_EXCERPT_MAX } from '@robis/shared';
+import { isUuid, plainWords, REPLY_EXCERPT_MAX } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -15,9 +15,12 @@ export type ReplyQuote = { id: string; authorName: string; excerpt: string; pict
 /** Characters as a reader counts them: a joined emoji such as a family is one. */
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
-/** The start of a message for its quote: the first line, cut to the limit with "…" when there is more. */
+/**
+ * The start of a message for its quote: the first line as it reads (its
+ * formatting marks off), cut to the limit with "…" when there is more.
+ */
 export function excerptOf(body: string): string {
-  const lines = body.trim().split('\n');
+  const lines = plainWords(body).trim().split('\n');
   const first = [...graphemes.segment((lines[0] ?? '').trim())].map((part) => part.segment);
   const cut = first.length > REPLY_EXCERPT_MAX;
   const text = cut ? first.slice(0, REPLY_EXCERPT_MAX).join('').trimEnd() : first.join('');

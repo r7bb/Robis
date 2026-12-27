@@ -24,6 +24,7 @@ import {
   projects,
   users,
 } from '@robis/database';
+import { plainWords } from '@robis/shared';
 import { and, eq, ne } from 'drizzle-orm';
 import { notifyBoardIssue } from './notify-board-issue.ts';
 import { notifyDocumentComment } from './notify-document-comment.ts';
@@ -137,7 +138,8 @@ const notifyComment = async (payload: unknown, { db }: { db: Database }) => {
     commentId: comment.id,
     issueKey: issue?.issueKey ?? null,
     issueTitle: issue?.title ?? null,
-    excerpt: comment.body.slice(0, 140),
+    // As it reads, without the `**` of its formatting.
+    excerpt: plainWords(comment.body).slice(0, 140),
   };
   const base = {
     workspaceId: comment.workspaceId,
