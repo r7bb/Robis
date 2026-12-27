@@ -217,7 +217,10 @@ on every screen.
   before it is filed as issues.
 - **Talk:** direct messages, Spaces, a week calendar, the Feed and
   stories.
-- **Know:** documents with contents that download as Markdown, a command
+- **Know:** documents that read as the page while you write them
+  (headings, lists, checklists you tick, links, quotes, code, and issue
+  keys as chips that open the issue), with a `/` menu and a formatting bar,
+  contents, and a download as Markdown; a command
   palette for going anywhere from the keyboard, an inbox with snooze,
   Insights on where work waits and how long each status takes, and a
   contribution record for each person: separate counts with the events

@@ -138,11 +138,16 @@ with quiet rows rather than a grid of boxes.
 - **A document** sits in the workspace frame like every other page. Above
   its title only the pages it sits inside, when it is nested (the frame
   already names the workspace); beside the title one More menu holds every
-  action on it. The editor is a plain text box with a copy of its words
-  drawn behind it: a `#` line reads as a heading through colour, a hairline
-  stroke and a rule in the margin, never a bigger size or weight, which
-  would move the letters away from the caret. Larger headings wait for the
-  rich text editor.
+  action on it. The editor reads as the finished page while it is written:
+  headings at heading size, bullets as dots, checklist items as real
+  checkboxes, quotes with a rule on the left, code in the mono, links in
+  `accent-soft`, and issue keys as lime chips with the issue's title. The
+  Markdown marks are tucked away on every line but the one being edited,
+  where they show in `faint`. A bar of tools sits above the text, sticky
+  under the frosted top bar, and on a phone just above the keyboard; `/` at
+  the start of a line opens the same list as a menu. Every read-only copy
+  (a shared page, History, a template's preview, paper) is drawn by one
+  renderer from the same line shapes, so it reads the same.
 
 - **Open against unread.** Whatever is open (a room's tab, its row in the
   list of rooms) gets the strongest look: the selection fill, `accent/15`,
