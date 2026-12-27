@@ -1457,6 +1457,13 @@
       "when": 1798341018470,
       "tag": "0207_agent_handoffs",
       "breakpoints": true
+    },
+    {
+      "idx": 208,
+      "version": "7",
+      "when": 1798341287432,
+      "tag": "0208_chat_bridges",
+      "breakpoints": true
     }
   ]
 }
