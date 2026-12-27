@@ -26,8 +26,8 @@ const BUTTON =
  * motion, the two states follow one another down the page: the night
  * screen with the mark assembling once, then the task screen on paper.
  *
- * Trying needs no account, so it is the filled button; Get started, which
- * needs an invite code for now, is the quieter one (`ways-in.ts`). The
+ * Trying needs no account, so it is the filled button; Sign in, for those
+ * who already have an account, is the quieter one (`ways-in.ts`). The
  * giant name is decoration: the header names the page.
  */
 export function Hero({

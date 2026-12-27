@@ -306,7 +306,7 @@ screen at a time; on every other page it shows at full strength.
 
 While signing up needs an invite code, trying Robis without an account is
 the main way in: Try it first is the filled button in the hero, the header
-and the closing band, and Get started is the outlined one beside it
+and the closing band, and Sign in is the outlined one beside it
 (`features/landing/ways-in.ts`). A visitor already signed in gets one
 button, back to their workspaces.
 

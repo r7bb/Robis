@@ -12,8 +12,8 @@ import {
   TILE_COUNT,
 } from '@robis/web/features/landing/tile-board-model.ts';
 import {
-  GET_STARTED,
   OPEN_WORKSPACES,
+  SIGN_IN,
   TRY_IT,
   waysIn,
 } from '@robis/web/features/landing/ways-in.ts';
@@ -86,11 +86,11 @@ describe('the first screen', () => {
 });
 
 describe('the ways in', () => {
-  test('a visitor is offered Try it first, then Get started; signed in, the workspaces', () => {
-    expect(waysIn(false)).toEqual({ main: TRY_IT, second: GET_STARTED });
+  test('a visitor is offered Try it first, then Sign in; signed in, the workspaces', () => {
+    expect(waysIn(false)).toEqual({ main: TRY_IT, second: SIGN_IN });
     expect(waysIn(true)).toEqual({ main: OPEN_WORKSPACES, second: null });
     expect(TRY_IT.href).toBe('/try');
-    expect(GET_STARTED.href).toBe('/start');
+    expect(SIGN_IN).toEqual({ href: '/login', label: 'Sign in' });
   });
 
   test('the main way in is the filled button in the hero, the header and the closing band', () => {
