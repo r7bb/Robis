@@ -32,8 +32,10 @@ type ContractKey = keyof typeof contracts;
 /**
  * What a sandbox may not do, by contract: anything that reaches people
  * outside it (invitations, either way), sends to an address or a URL
- * (webhooks, automations, GitHub, push), makes something public (release
- * notes, the changelog, a calendar feed, a request form), outlives it (tokens, agents,
+ * (webhooks, automations, GitHub, push, Slack or Discord), receives from
+ * outside (a board’s email address), makes something public (release
+ * notes, the changelog, a calendar feed, a request form, a document shared
+ * by link, a feedback page), outlives it (tokens, agents,
  * passkeys, two-factor, more workspaces), stores a lot (exports, imports,
  * uploaded pictures of yourself) or costs money (assistance and Sapha). Each is answered 403 `sandbox_refused`; `tests/sandbox.test.ts`
  * checks every one. Its other writes are counted, `SANDBOX_WRITES_PER_HOUR`
@@ -59,6 +61,15 @@ export const SANDBOX_REFUSED = [
   'calendar.createFeed',
   'releases.publish',
   'releases.publishChangelog',
+  'documents.share',
+  'ideas.enable',
+  'ideas.rotate',
+  'emailIn.enable',
+  'emailIn.rotate',
+  'emailIn.setDomain',
+  'chat.connect',
+  'chat.feeds.create',
+  'chat.feeds.update',
   'requestForms.enable',
   'requestForms.rotate',
   'tokens.create',
