@@ -46,7 +46,8 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Security',
-    title: 'The database keeps each workspace’s rows apart, and background jobs read no document’s words',
+    title:
+      'The database keeps each workspace’s rows apart, and background jobs read no document’s words',
     brief:
       'Wherever one thing in a workspace points at another, the database itself now refuses a pointer into another workspace, and the background worker reads what a document is (its title, board and dates) but never what it says.',
     summary:
