@@ -15,10 +15,9 @@ import {
   dayIn,
   isRoundOpen,
   isUuid,
-  ratingsProblem,
   shiftDay,
 } from '@robis/shared';
-import { and, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import {
   myAnswer,
@@ -29,8 +28,8 @@ import {
   scheduleOf,
   settingsOf,
   settingsRowOf,
-  teammatesOf,
 } from '../checkins/store.ts';
+import { storeCheckinAnswer } from '../checkins/write.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
@@ -60,12 +59,6 @@ const DEFAULT_LOOK_BACK_WEEKS = 4;
 const DAYS_IN_WEEK = 7;
 /** Rounds the results compare: the last one over and the one before it. */
 const RESULT_ROUNDS = 2;
-
-/** A note as kept: none for an empty one. */
-function noteOf(note: string | null): string | null {
-  const trimmed = note?.trim();
-  return trimmed ? trimmed : null;
-}
 
 export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database }) {
   const readLimit = rateLimit({ name: 'checkins', limit: READS_PER_MINUTE, windowMs: 60_000 });
@@ -223,50 +216,12 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
           if (!isRoundOpen(round, new Date())) {
             throw ApiError.conflict('This check in is closed', 'round_closed');
           }
-          const problem = ratingsProblem(
-            body.ratings,
-            userId,
-            await teammatesOf(tx, workspaceId, userId),
+          await storeCheckinAnswer(
+            tx,
+            { ...auditActor(request), id: userId },
+            { workspaceId, roundId },
+            body,
           );
-          if (problem) {
-            throw ApiError.badRequest('Rate each teammate in the team once', problem);
-          }
-          await tx
-            .insert(checkinResponses)
-            .values({ roundId, workspaceId, userId, did: body.did, blockedBy: body.blockedBy })
-            .onConflictDoUpdate({
-              target: [checkinResponses.roundId, checkinResponses.userId],
-              set: { did: body.did, blockedBy: body.blockedBy, updatedAt: sql`now()` },
-            });
-          await tx
-            .delete(checkinRatings)
-            .where(
-              and(
-                eq(checkinRatings.workspaceId, workspaceId),
-                eq(checkinRatings.roundId, roundId),
-                eq(checkinRatings.raterId, userId),
-              ),
-            );
-          if (body.ratings.length > 0) {
-            await tx.insert(checkinRatings).values(
-              body.ratings.map((rating) => ({
-                roundId,
-                workspaceId,
-                raterId: userId,
-                rateeId: rating.rateeId,
-                answer: rating.answer,
-                note: noteOf(rating.note),
-              })),
-            );
-          }
-          // That someone answered, never what they said or about whom.
-          await recordAudit(tx, auditActor(request), {
-            workspaceId,
-            entityType: 'checkin_round',
-            entityId: roundId,
-            eventType: 'checkin.answered',
-            payload: {},
-          });
         });
         const answer = await myAnswer(db, workspaceId, roundId, userId);
         if (!answer) throw ApiError.notFound('Round not found');

@@ -1,25 +1,9 @@
-import {
-  courseConsents,
-  type Database,
-  holdLock,
-  recordAccountEvent,
-  recordAudit,
-  type Tx,
-  users,
-  workspaceMembers,
-  workspaces,
-} from '@robis/database';
-import {
-  COURSE_CHECKIN_WEEKS,
-  COURSE_CONSENT_VERSION,
-  canonicalZone,
-  contracts,
-  dayIn,
-} from '@robis/shared';
-import { and, eq, inArray, isNotNull } from 'drizzle-orm';
+import type { Database } from '@robis/database';
+import { COURSE_CONSENT_VERSION, canonicalZone, contracts } from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
-import { courseRowOf, courseStateFor, viewerOf } from '../course/store.ts';
+import { courseStateFor, viewerOf } from '../course/store.ts';
+import { answerCourse, markObserver, setCourseMode } from '../course/write.ts';
 import { ApiError } from '../errors.ts';
 import { auditActor, currentMembership, requireAuth, requireMembership } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
@@ -82,28 +66,9 @@ export async function courseRoutes(app: FastifyInstance, { db }: { db: Database 
       if (body.timeZone !== undefined && !asked) {
         throw ApiError.badRequest('That is not a time zone Robis knows', 'bad_time_zone');
       }
-      await db.transaction(async (tx) => {
-        // The same lock as the check in settings, so the two never cross.
-        await holdLock(tx, `checkins:${workspaceId}`);
-        const [before] = await tx
-          .select({
-            on: workspaces.courseMode,
-            everyWeeks: workspaces.checkinEveryWeeks,
-            weekday: workspaces.checkinWeekday,
-            timeZone: workspaces.checkinTimeZone,
-          })
-          .from(workspaces)
-          .where(eq(workspaces.id, workspaceId));
-        if (!before) throw ApiError.notFound('Workspace not found');
-        if (before.on === body.on) {
-          if (body.on && before.everyWeeks === null) {
-            await checkinsOn(tx, request, workspaceId, before, asked);
-          }
-          return;
-        }
-        if (body.on) await turnOn(tx, request, workspaceId, before, asked);
-        else await turnOff(tx, request, workspaceId);
-      });
+      await db.transaction((tx) =>
+        setCourseMode(tx, auditActor(request), workspaceId, { on: body.on, zone: asked }),
+      );
       return stateOf(request);
     },
   );
@@ -128,34 +93,15 @@ export async function courseRoutes(app: FastifyInstance, { db }: { db: Database 
         );
       }
       return withIdempotency(db, request, reply, 200, async () => {
-        await db.transaction(async (tx) => {
-          await holdLock(tx, `course-answer:${workspaceId}:${viewer.id}`);
-          const row = await courseRowOf(tx, workspaceId);
-          if (!row) throw ApiError.notFound('Workspace not found');
-          if (!row.on) throw ApiError.conflict('This team is not for a course', 'course_off');
-          const [stored] = await tx
-            .select({ answer: courseConsents.answer, version: courseConsents.version })
-            .from(courseConsents)
-            .where(
-              and(
-                eq(courseConsents.workspaceId, workspaceId),
-                eq(courseConsents.userId, viewer.id),
-              ),
-            );
-          // The same answer to the same words again is not news.
-          if (stored?.answer === body.answer && stored.version === body.version) return;
-          await tx
-            .insert(courseConsents)
-            .values({ workspaceId, userId: viewer.id, answer: body.answer, version: body.version })
-            .onConflictDoUpdate({
-              target: [courseConsents.workspaceId, courseConsents.userId],
-              set: { answer: body.answer, version: body.version, answeredAt: new Date() },
-            });
-          await recordAccountEvent(tx, viewer.id, 'auth.course_answered', {
-            payload: { workspace: row.name, answer: body.answer, version: body.version },
+        await db.transaction((tx) =>
+          answerCourse(tx, {
+            workspaceId,
+            userId: viewer.id,
+            answer: body.answer,
+            version: body.version,
             requestId: request.id,
-          });
-        });
+          }),
+        );
         return stateOf(request);
       });
     },
@@ -173,166 +119,9 @@ export async function courseRoutes(app: FastifyInstance, { db }: { db: Database 
     async (request, { params: { userId }, body }) => {
       const { workspaceId } = currentMembership(request);
       await db.transaction((tx) =>
-        markObserver(tx, request, { workspaceId, userId, observer: body.observer }),
+        markObserver(tx, auditActor(request), { workspaceId, userId, observer: body.observer }),
       );
       return stateOf(request);
     },
   );
-}
-
-/** The seat to mark, in this workspace, or a 404. */
-async function seatOf(tx: Tx, workspaceId: string, userId: string) {
-  const [target] = await tx
-    .select({
-      role: workspaceMembers.role,
-      since: workspaceMembers.observerSince,
-      kind: users.kind,
-      username: users.username,
-    })
-    .from(workspaceMembers)
-    .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)));
-  if (!target) throw ApiError.notFound('That user is not a member of this workspace');
-  return target;
-}
-
-/** Why this seat cannot be made the observer, refused; nothing when it can. */
-function refuseObserver(courseOn: boolean, target: { kind: string; role: string }) {
-  if (!courseOn) throw ApiError.conflict('Turn on course mode first', 'course_off');
-  if (target.kind !== 'human') throw new ApiError(403, 'agent_observer', 'An agent never observes');
-  if (target.role !== 'GUEST') {
-    throw ApiError.badRequest('Only a guest can be the observer', 'not_guest');
-  }
-}
-
-/** Mark a guest's seat as the observer's, or clear it, with an audit event when it changes. */
-async function markObserver(
-  tx: Tx,
-  request: FastifyRequest,
-  asked: { workspaceId: string; userId: string; observer: boolean },
-) {
-  const { workspaceId, userId, observer } = asked;
-  await holdLock(tx, `checkins:${workspaceId}`);
-  const row = await courseRowOf(tx, workspaceId);
-  if (!row) throw ApiError.notFound('Workspace not found');
-  const target = await seatOf(tx, workspaceId, userId);
-  if (observer) refuseObserver(row.on, target);
-  if ((target.since !== null) === observer) return;
-  // One observer at a time: a new one takes the place of whoever it was.
-  const replaced = observer ? await endObservers(tx, workspaceId) : [];
-  await tx
-    .update(workspaceMembers)
-    .set({ observerSince: observer ? new Date() : null })
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)));
-  const actor = auditActor(request);
-  for (const seat of [...replaced, { userId, username: target.username, observer }]) {
-    await recordAudit(tx, actor, {
-      workspaceId,
-      entityType: 'member',
-      entityId: seat.userId,
-      eventType: 'course.observer_set',
-      payload: { observer: seat.observer },
-      personal: { subjectId: seat.userId, fields: { username: seat.username } },
-    });
-  }
-}
-
-/** Clear every observer's seat here, returning whose, for the audit trail. */
-async function endObservers(tx: Tx, workspaceId: string) {
-  const ended = await tx
-    .update(workspaceMembers)
-    .set({ observerSince: null })
-    .where(
-      and(eq(workspaceMembers.workspaceId, workspaceId), isNotNull(workspaceMembers.observerSince)),
-    )
-    .returning({ userId: workspaceMembers.userId });
-  if (ended.length === 0) return [];
-  const names = await tx
-    .select({ userId: users.id, username: users.username })
-    .from(users)
-    .where(
-      inArray(
-        users.id,
-        ended.map((seat) => seat.userId),
-      ),
-    );
-  return names.map((seat) => ({ ...seat, observer: false }));
-}
-
-type Before = { everyWeeks: number | null; weekday: number; timeZone: string };
-
-/** Course mode on, and check ins with it if they were off. */
-async function turnOn(
-  tx: Tx,
-  request: FastifyRequest,
-  workspaceId: string,
-  before: Before,
-  askedZone: string | null,
-) {
-  await tx
-    .update(workspaces)
-    .set({ courseMode: true, updatedAt: new Date() })
-    .where(eq(workspaces.id, workspaceId));
-  const checkinsTurnedOn = before.everyWeeks === null;
-  if (checkinsTurnedOn) await checkinsOn(tx, request, workspaceId, before, askedZone);
-  await recordAudit(tx, auditActor(request), {
-    workspaceId,
-    entityType: 'workspace',
-    entityId: workspaceId,
-    eventType: 'workspace.course_mode',
-    payload: { enabled: true, checkinsTurnedOn },
-  });
-}
-
-/** Check ins every four weeks from today, in the zone asked for or the one kept. */
-async function checkinsOn(
-  tx: Tx,
-  request: FastifyRequest,
-  workspaceId: string,
-  before: Before,
-  askedZone: string | null,
-) {
-  const now = new Date();
-  const zone = askedZone ?? before.timeZone;
-  await tx
-    .update(workspaces)
-    .set({
-      checkinEveryWeeks: COURSE_CHECKIN_WEEKS,
-      checkinTimeZone: zone,
-      checkinSince: dayIn(now, zone),
-      updatedAt: now,
-    })
-    .where(eq(workspaces.id, workspaceId));
-  await recordAudit(tx, auditActor(request), {
-    workspaceId,
-    entityType: 'workspace',
-    entityId: workspaceId,
-    eventType: 'workspace.checkins_set',
-    payload: {
-      enabled: true,
-      everyWeeks: COURSE_CHECKIN_WEEKS,
-      weekday: before.weekday,
-      timeZone: zone,
-    },
-  });
-}
-
-/**
- * Course mode off: every observer stops at once, and every answer is
- * forgotten, so turning it on again asks everyone afresh. Check ins stay.
- */
-async function turnOff(tx: Tx, request: FastifyRequest, workspaceId: string) {
-  await tx
-    .update(workspaces)
-    .set({ courseMode: false, updatedAt: new Date() })
-    .where(eq(workspaces.id, workspaceId));
-  const ended = await endObservers(tx, workspaceId);
-  await tx.delete(courseConsents).where(eq(courseConsents.workspaceId, workspaceId));
-  await recordAudit(tx, auditActor(request), {
-    workspaceId,
-    entityType: 'workspace',
-    entityId: workspaceId,
-    eventType: 'workspace.course_mode',
-    payload: { enabled: false, observersEnded: ended.length },
-  });
 }

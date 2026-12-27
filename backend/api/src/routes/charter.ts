@@ -1,6 +1,5 @@
 import {
   askTeamToAgree,
-  charterAgreements,
   charterOf,
   charterPeople,
   currentCharterVersion,
@@ -12,9 +11,10 @@ import {
   users,
   workspaceCharters,
 } from '@robis/database';
-import { agreementIsCurrent, can, contracts, isUuid, mayAgreeToCharter } from '@robis/shared';
+import { can, contracts, isUuid, mayAgreeToCharter } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { agreeToCharter, chooseCharter } from '../charter/write.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
@@ -127,36 +127,9 @@ export async function charterRoutes(app: FastifyInstance, opts: { db: Database }
         throw ApiError.badRequest('Publish the document before making it the charter', 'draft');
       }
       const version = await currentCharterVersion(db, doc.id);
-      const chosen = await db.transaction(async (tx) => {
-        const before = await charterOf(tx, workspaceId);
-        if (before?.documentId === doc.id) return false;
-        const now = new Date();
-        const values = {
-          documentId: doc.id,
-          chosenBy: user.id,
-          chosenAt: now,
-          askedVersion: version,
-          askedAt: now,
-          checkedAt: now,
-        };
-        await tx
-          .insert(workspaceCharters)
-          .values({ workspaceId, ...values })
-          .onConflictDoUpdate({ target: workspaceCharters.workspaceId, set: values });
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'document',
-          entityId: doc.id,
-          eventType: 'charter.chosen',
-          payload: {
-            title: doc.title,
-            projectId: doc.projectId,
-            version,
-            ...(before ? { replaces: before.documentId } : {}),
-          },
-        });
-        return true;
-      });
+      const chosen = await db.transaction((tx) =>
+        chooseCharter(tx, { ...auditActor(request), id: user.id }, workspaceId, doc, version),
+      );
       if (chosen) {
         try {
           await askTeamToAgree(db, {
@@ -225,40 +198,9 @@ export async function charterRoutes(app: FastifyInstance, opts: { db: Database }
           'charter_changed',
         );
       }
-      await db.transaction(async (tx) => {
-        const [mine] = await tx
-          .select({ version: charterAgreements.documentVersion })
-          .from(charterAgreements)
-          .where(
-            and(
-              eq(charterAgreements.documentId, doc.id),
-              eq(charterAgreements.userId, user.id),
-              eq(charterAgreements.workspaceId, workspaceId),
-            ),
-          );
-        // Already agreed to these words: nothing new to record.
-        if (agreementIsCurrent(mine?.version, version)) return;
-        const agreedAt = new Date();
-        await tx
-          .insert(charterAgreements)
-          .values({ workspaceId, documentId: doc.id, userId: user.id, documentVersion: version })
-          .onConflictDoUpdate({
-            target: [charterAgreements.documentId, charterAgreements.userId],
-            set: { documentVersion: version, agreedAt },
-          });
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'document',
-          entityId: doc.id,
-          eventType: 'charter.agreed',
-          payload: {
-            title: doc.title,
-            projectId: doc.projectId,
-            version,
-            ...(mine ? { again: true } : {}),
-          },
-        });
-      });
+      await db.transaction((tx) =>
+        agreeToCharter(tx, { ...auditActor(request), id: user.id }, workspaceId, doc, version),
+      );
       return charterState(db, request, doc);
     },
   );
