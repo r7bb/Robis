@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import robots from '@robis/web/app/robots.ts';
 import sitemap from '@robis/web/app/sitemap.ts';
+import { NEWER_PARTS } from '@robis/web/features/how-it-works/newer-copy.ts';
 import { CHANGELOG } from '@robis/web/features/landing/changelog.ts';
 
 /**
@@ -28,6 +29,18 @@ describe('the sitemap', () => {
     process.env.WEB_ORIGIN = 'https://robis.example';
     const whatsNew = sitemap().find((entry) => entry.url.endsWith('/whats-new'));
     expect(whatsNew?.lastModified).toBe(CHANGELOG[0]!.date);
+  });
+
+  test('How it works is dated by the newest entry among the parts it lists', () => {
+    process.env.WEB_ORIGIN = 'https://robis.example';
+    const named = new Set(NEWER_PARTS.map((part) => part.entry));
+    const newest = CHANGELOG.filter((entry) => named.has(entry.title))
+      .map((entry) => entry.date)
+      .sort()
+      .at(-1);
+    const page = sitemap().find((entry) => entry.url.endsWith('/how-it-works'));
+    expect(newest).toBeDefined();
+    expect(page?.lastModified).toBe(newest);
   });
 
   test('never a private page, nor one whose address is a secret', () => {

@@ -2,6 +2,7 @@
 
 import { contracts, type SignInProvider } from '@robis/shared';
 import { useState } from 'react';
+import { AUTH_SECONDARY_BUTTON } from '../../components/auth-shell.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 
@@ -48,7 +49,8 @@ export function ProviderButtons({
             type="button"
             onClick={() => go(provider)}
             disabled={going !== null}
-            className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-content transition hover:bg-raised active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none disabled:opacity-50"
+            data-door-button=""
+            className={AUTH_SECONDARY_BUTTON}
           >
             {going === provider.id
               ? t('login.goingTo', { name: provider.label })

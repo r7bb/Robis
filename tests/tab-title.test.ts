@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { HOW_IT_WORKS_DESCRIPTION } from '@robis/web/lib/seo.ts';
 import {
   doorTitle,
   FINISH_SIGNUP_TITLE,
@@ -32,7 +33,8 @@ describe('page titles', () => {
 
   test('the pages that name themselves also say what they hold when shared', () => {
     expect(source('whats-new/page.tsx')).toMatch(/description: '[^']+'/);
-    expect(source('how-it-works/layout.tsx')).toMatch(/description:\s+'[^']+'/);
+    expect(source('how-it-works/layout.tsx')).toContain('description: HOW_IT_WORKS_DESCRIPTION');
+    expect(HOW_IT_WORKS_DESCRIPTION.length).toBeGreaterThan(40);
   });
 
   test('switching between sign in and create an account retitles the tab', () => {

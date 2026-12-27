@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import {
   canonical,
+  HOW_IT_WORKS_DESCRIPTION,
+  howItWorksStructuredData,
   SITE_DESCRIPTION,
   SITE_TITLE,
   searchVerification,
@@ -57,9 +59,31 @@ describe('the home page’s schema.org data', () => {
   });
 });
 
+describe('How it works’ schema.org data', () => {
+  test('names the page and lists the app’s parts under the home page’s app', () => {
+    const data = JSON.parse(
+      howItWorksStructuredData(new URL('https://robis.me'), ['Board fields', 'Signals']),
+    );
+    const [page, app] = data['@graph'];
+    expect(page['@type']).toBe('WebPage');
+    expect(page.url).toBe('https://robis.me/how-it-works');
+    expect(page.about['@id']).toBe('https://robis.me/#app');
+    expect(app['@id']).toBe('https://robis.me/#app');
+    expect(app.featureList).toEqual(['Board fields', 'Signals']);
+    const text = JSON.stringify(data);
+    expect(text).not.toContain('offers');
+    expect(text).not.toContain('aggregateRating');
+  });
+
+  test('cannot close its script tag early', () => {
+    expect(howItWorksStructuredData(new URL('https://robis.me'), ['</script>'])).not.toContain('<');
+  });
+});
+
 describe('the words a search result shows', () => {
   test('stay within what a result shows without cutting them', () => {
     expect(SITE_TITLE.length).toBeLessThanOrEqual(60);
     expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+    expect(HOW_IT_WORKS_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 });

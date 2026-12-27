@@ -44,6 +44,12 @@ const JUMPS: readonly { href: string; label: string; about: string; tint: Tint }
     tint: 'sage',
   },
   {
+    href: '#newer',
+    label: 'Newer parts',
+    about: 'Plan, talk, bring work in and connect your tools.',
+    tint: 'amber',
+  },
+  {
     href: '#under-the-hood',
     label: 'Under the hood',
     about: 'The services, the decisions and the gaps still open.',

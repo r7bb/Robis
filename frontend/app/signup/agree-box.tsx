@@ -27,7 +27,7 @@ export function AgreeBox({
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         required
-        className="mt-0.5 h-4 w-4 accent-[var(--accent,currentColor)]"
+        className="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]"
       />
       <span>
         {/* Spaces inside the words, not whitespace-only text between

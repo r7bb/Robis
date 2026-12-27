@@ -232,7 +232,8 @@ hands-on parts are on How it works: cut the network while editing a card
 and watch both edits merge, make an automation rule and watch it act on
 sample issues, try the duplicate finder and the planner against the live
 models (rate limited per network address, text not stored), the rest of
-the app at a glance, and the engineering questions. The public pages share a search
+the app at a glance, the newer parts grouped by the job they do, each
+linked to its What's new entry, and the engineering questions. The public pages share a search
 (Cmd K, Ctrl K or a slash), and the not-found page offers the page a
 mistyped address meant. Its
 motion pauses off screen and in hidden tabs and stops under reduced

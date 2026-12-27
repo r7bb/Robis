@@ -16,6 +16,10 @@ export const SITE_TITLE = 'Robis: issues, docs, chat and meetings for your team'
 export const SITE_DESCRIPTION =
   'Issues, docs, chat and meetings in one place. Everything about a piece of work stays on it, even offline. Try it in your browser without signing up.';
 
+/** How it works in a search result: what the page holds, newest parts named plainly. */
+export const HOW_IT_WORKS_DESCRIPTION =
+  'Demos to try, every part of Robis from board fields and hill charts to voice huddles and Linear or Jira import, and how it is built.';
+
 /** A verification code is letters, digits, dashes and underscores; anything else is ignored. */
 const CODE = /^[A-Za-z0-9_-]{8,128}$/;
 
@@ -83,6 +87,44 @@ export function structuredData(origin: URL): string {
       },
     ],
   };
-  // Inside a <script>, a closing tag in the text would end it early.
+  return asScript(data);
+}
+
+/**
+ * How it works as schema.org data: the page, and the app it describes with
+ * the parts the page lists as its feature list. The app's id is the home
+ * page's, so a reader joins the two. Only what the page itself shows.
+ */
+export function howItWorksStructuredData(origin: URL, features: readonly string[]): string {
+  const home = new URL('/', origin).toString();
+  const page = new URL('/how-it-works', origin).toString();
+  return asScript({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${page}#page`,
+        url: page,
+        name: 'How Robis works',
+        description: HOW_IT_WORKS_DESCRIPTION,
+        inLanguage: 'en-GB',
+        isPartOf: { '@id': `${home}#website` },
+        about: { '@id': `${home}#app` },
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': `${home}#app`,
+        name: SITE_NAME,
+        url: home,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Any, in a web browser',
+        featureList: [...features],
+      },
+    ],
+  });
+}
+
+/** JSON for a <script> tag: inside one, a closing tag in the text would end it early. */
+function asScript(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }

@@ -271,6 +271,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **How it works shows the newer parts, and the sign-in buttons read
+  clearly.** How it works has a new section of the newer parts in four tiles
+  by the job they do, each linked to its entry here. On the sign-in and
+  sign-up pages, the Google, GitHub, company sign-in and passkey buttons are
+  edged and filled like the fields, in light and dark.
 - **A contribution record for each person, in counts, never a score.** A new
   Contribution page, beside Insights, shows what someone did over a period:
   issues finished and filed, reviews, unblocking, documents, decisions,
@@ -282,10 +287,6 @@ no write lost and nothing done twice.
   aside, from a message, a Space thread, a meeting, an issue or a document.
   Once its owner decides it, its words are fixed, and the page checks them
   against the activity trail.
-- **Linking Slack or Discord takes a code, and each app answers one team.**
-  A link from /robis link now needs the short code shown beside it, so a
-  link someone else sends you cannot tie their chat account to you, and each
-  app answers only the Slack team or Discord server it was first used from.
 
 <!-- latest:end -->
 
@@ -307,8 +308,10 @@ in. It is kept short on purpose; the hands-on parts are on
 **[How it works](https://robis.me/how-it-works)**: a card you can edit
 offline and watch merge when you reconnect, a rule you can build and
 watch act on sample issues, the duplicate finder and the planner to try
-on your own words, everything Robis does at a glance, and the
-engineering questions. Cmd K,
+on your own words, everything Robis does at a glance, the newer
+parts in four groups by the job they do (plan and track, talk and
+decide, bring work in, connect your tools), and the engineering
+questions. Cmd K,
 Ctrl K or a slash searches every public page, part and question. It is a
 web app, so there is no app store:
 open it in a browser, on a computer or a phone, or install it from the

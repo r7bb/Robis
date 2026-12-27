@@ -10,6 +10,7 @@ import {
 } from '../../features/how-it-works/engineering.tsx';
 import { KeyPath } from '../../features/how-it-works/key-path.tsx';
 import { KeysDemo } from '../../features/how-it-works/keys-demo.tsx';
+import { Newer } from '../../features/how-it-works/newer.tsx';
 import { OnTheBoard, Opening } from '../../features/how-it-works/opening.tsx';
 import { Everything } from '../../features/landing/everything.tsx';
 import { Faq } from '../../features/landing/faq.tsx';
@@ -41,7 +42,7 @@ import { useUnderHeader } from '../../features/landing/use-scroll.ts';
  * 4. A small board that answers the real board's keys.
  * 5. The smart parts to try (a rule, the duplicate finder, the planner)
  *    and everything Robis does, moved here from the landing to keep that
- *    page short.
+ *    page short, then the newer parts in four tiles by the job they do.
  * 6. The engineering, kept because it is checkable: the pieces over one
  *    database, the 404 that is not a 403, the decisions, the stack, and
  *    the gaps still open.
@@ -113,6 +114,7 @@ export default function HowItWorks() {
           <LazyPlanAProject />
         </WhenNear>
         <Everything />
+        <Newer />
         <Pieces />
         <Roles />
         <Decisions />

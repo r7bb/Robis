@@ -1,5 +1,6 @@
 import { isPaletteShortcut } from '../../lib/commands.ts';
 import { fold } from '../../lib/fold.ts';
+import { NEWER_ANCHOR, NEWER_PARTS } from '../how-it-works/newer-copy.ts';
 import { PARTS } from './everything-copy.ts';
 import { ENGINEERING_FAQ, FAQ } from './faq-copy.ts';
 import LATEST_SHIPPED from './latest-shipped.json';
@@ -107,6 +108,14 @@ export const SITE_ITEMS: readonly SiteItem[] = [
     hint: part.group,
     body: part.line,
     href: `/how-it-works#${PART_ANCHOR}${entrySlug(part.title)}`,
+  })),
+  ...NEWER_PARTS.map((part) => ({
+    id: `part-${entrySlug(part.title)}`,
+    group: 'Parts of Robis' as const,
+    title: part.title,
+    hint: part.group,
+    body: `${part.line} ${part.entry}`,
+    href: `/how-it-works#${NEWER_ANCHOR}${entrySlug(part.title)}`,
   })),
   ...FAQ.map((question) => ({
     id: `question-${entrySlug(question.q)}`,

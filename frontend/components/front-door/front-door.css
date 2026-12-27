@@ -41,6 +41,11 @@
   --border: var(--field-edge);
 }
 
+/* The quieter ways in (a provider, a passkey) take the same edge, so they read as buttons. */
+[data-front-door] [data-door-button] {
+  --border: var(--field-edge);
+}
+
 /*
  * The rings arrive once, spreading from their centre, and then hold still.
  * Transform and opacity only; nothing moves when motion is turned down.

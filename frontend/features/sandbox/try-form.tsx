@@ -112,7 +112,7 @@ export function TryForm() {
             // anyone touched it. Start trying stays disabled until it is
             // ticked, so the form is never sent without it.
             aria-required="true"
-            className="mt-0.5 h-4 w-4 accent-[var(--accent,currentColor)]"
+            className="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]"
           />
           {/* The spaces sit inside the words, not in whitespace-only text
               between the links, which some name readers drop ("thetermsand"). */}

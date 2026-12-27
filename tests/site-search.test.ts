@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { NEWER_ANCHOR, NEWER_PARTS } from '@robis/web/features/how-it-works/newer-copy.ts';
 import { PARTS } from '@robis/web/features/landing/everything-copy.ts';
 import { ENGINEERING_FAQ, FAQ } from '@robis/web/features/landing/faq-copy.ts';
 import LATEST from '@robis/web/features/landing/latest-shipped.json';
@@ -33,7 +34,7 @@ describe('what the site palette holds', () => {
     expect(sections.map((section) => section.group)).toEqual([...SITE_GROUPS]);
     const count = sections.reduce((sum, section) => sum + section.items.length, 0);
     expect(count).toBe(SITE_ITEMS.length);
-    expect(groupOf('', 'Parts of Robis')).toHaveLength(PARTS.length);
+    expect(groupOf('', 'Parts of Robis')).toHaveLength(PARTS.length + NEWER_PARTS.length);
     expect(groupOf('', 'Questions')).toHaveLength(FAQ.length + ENGINEERING_FAQ.length);
     expect(groupOf('', 'Shipped lately')).toHaveLength(LATEST.length);
   });
@@ -73,11 +74,12 @@ describe('what the site palette holds', () => {
     }
   });
 
-  test('a part goes to its place in Everything on How it works, a question to its tab on its page', () => {
+  test('a part goes to its place on How it works, a question to its tab on its page', () => {
     const parts = groupOf('', 'Parts of Robis');
-    expect(parts.map((part) => part.href)).toEqual(
-      PARTS.map((part) => `/how-it-works#${PART_ANCHOR}${entrySlug(part.title)}`),
-    );
+    expect(parts.map((part) => part.href)).toEqual([
+      ...PARTS.map((part) => `/how-it-works#${PART_ANCHOR}${entrySlug(part.title)}`),
+      ...NEWER_PARTS.map((part) => `/how-it-works#${NEWER_ANCHOR}${entrySlug(part.title)}`),
+    ]);
     const questions = groupOf('', 'Questions');
     expect(questions.map((question) => question.href)).toEqual([
       ...FAQ.map((question) => `/#${QUESTION_ANCHOR}${entrySlug(question.q)}`),

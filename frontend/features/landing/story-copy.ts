@@ -47,7 +47,7 @@ export const FEATURES: readonly Feature[] = [
       'Rooms beside every page',
       'Mentions that reach people',
       'Replies, pins and reactions',
-      'Send later, or undo a send',
+      'Quick voice calls in any chat',
     ],
     tint: 'coral',
   },

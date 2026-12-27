@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **How it works shows the newer parts, and the sign-in buttons read
+  clearly** (2026-12-26). How it works has a new section of the newer parts
+  in four tiles by the job they do, each linked to its entry here. On the
+  sign-in and sign-up pages, the Google, GitHub, company sign-in and passkey
+  buttons are edged and filled like the fields, in light and dark.
 - **A contribution record for each person, in counts, never a score**
   (2026-12-26). A new Contribution page, beside Insights, shows what someone
   did over a period: issues finished and filed, reviews, unblocking,

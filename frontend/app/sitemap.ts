@@ -1,12 +1,14 @@
 import type { MetadataRoute } from 'next';
+import { NEWER_PARTS } from '../features/how-it-works/newer-copy.ts';
 import { CHANGELOG } from '../features/landing/changelog.ts';
 import { siteOrigin } from '../lib/site-origin.ts';
 
 /**
  * The public pages, for search engines: the ones robots.txt lets them read,
  * and none whose address is a secret someone shared (a reset link, release
- * notes by token). What's new is dated by its newest entry, so a crawler
- * knows when it changed; the rest change with the site itself.
+ * notes by token). What's new is dated by its newest entry, and How it
+ * works by the newest entry among the parts it lists, so a crawler knows
+ * when each changed; the rest change with the site itself.
  */
 const PAGES: readonly { path: string; priority: number }[] = [
   { path: '/', priority: 1 },
@@ -28,12 +30,23 @@ const PAGES: readonly { path: string; priority: number }[] = [
  */
 export const dynamic = 'force-dynamic';
 
+/** The newest date among the entries How it works names, or none. Dates are ISO days, so they sort as text. */
+function howItWorksDate(): string | undefined {
+  const named = new Set(NEWER_PARTS.map((part) => part.entry));
+  return CHANGELOG.filter((entry) => named.has(entry.title))
+    .map((entry) => entry.date)
+    .sort()
+    .at(-1);
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteOrigin().origin;
-  const newest = CHANGELOG[0]?.date;
-  return PAGES.map(({ path, priority }) => ({
-    url: `${origin}${path}`,
-    priority,
-    ...(path === '/whats-new' && newest ? { lastModified: newest } : {}),
-  }));
+  const dated: Record<string, string | undefined> = {
+    '/whats-new': CHANGELOG[0]?.date,
+    '/how-it-works': howItWorksDate(),
+  };
+  return PAGES.map(({ path, priority }) => {
+    const lastModified = dated[path];
+    return { url: `${origin}${path}`, priority, ...(lastModified ? { lastModified } : {}) };
+  });
 }

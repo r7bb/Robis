@@ -45,6 +45,17 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Site',
+    title: 'How it works shows the newer parts, and the sign-in buttons read clearly',
+    brief:
+      'How it works has a new section of the newer parts in four tiles by the job they do, each linked to its entry here. On the sign-in and sign-up pages, the Google, GitHub, company sign-in and passkey buttons are edged and filled like the fields, in light and dark.',
+    summary:
+      'Eighteen parts shipped lately (board fields, issue types, hill charts, the dependency graph, time blocks, resolve targets per board, voice huddles, voice notes, doc share links and drafts, approval before done, Linear and Jira import, emailing a board, the feedback page and widget, Signals, scheduled automations, Slack and Discord, signing in with Google, GitHub or a company’s own sign-in, and handing an issue to your own coding agent) sit on How it works in four tiles: plan and track, talk and decide, bring work in, connect your tools. Each says in one line what it does and where to find it in the app, and its name opens the What’s new entry that shipped it; signing in with a provider also links its setup notes for whoever runs Robis. The page’s contents list leads to the section, the site search finds each part, the page’s description names a few of them plainly, its schema.org data lists every part the page shows, and the sitemap dates the page by the newest of those entries. On the landing, the chat tile now mentions quick voice calls. On the sign-in and sign-up pages the provider and passkey buttons had a faint edge on a page of the same colour; they now take the fields’ edge and fill. The age and terms box on sign-up, on Try it and on the consent step took the browser’s own blue when ticked, because its colour was read as bare numbers; it now takes the page’s accent.',
+    checked:
+      'New tests check that every newer part names a group, an icon drawn for it and a What’s new entry that exists, that its words are short with no dashes and no promises, that no part is listed twice, that the section follows the full list and the contents lead to it, the site search’s parts and their anchors, the page’s schema.org data and description length, the sitemap’s date for the page, that the provider and passkey buttons share one style with the fields’ edge, that the age boxes take the accent as a colour, and that sign-up keeps the age question with its terms and privacy links. The pages were built and served locally and checked in headless Chrome at phone and desktop widths, sign-in and sign-up in light and dark, with the provider list stood in for the server. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. Not checked against a live sign-in provider.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Product',
     title: 'A contribution record for each person, in counts, never a score',
     brief:

@@ -122,6 +122,21 @@ export function AuthButton({
   );
 }
 
+/**
+ * A way in beside the main one (a provider, a passkey): a quieter button
+ * filled like a field and edged like one (`data-door-button` in
+ * front-door.css), so it reads as a button on Paper and on dark alike
+ * rather than a faint outline on the page.
+ */
+export const AUTH_SECONDARY_BUTTON = [
+  'w-full rounded-md border border-line bg-raised px-3 py-2 text-sm font-medium text-content',
+  'transition hover:border-content/50 active:translate-y-px',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+  'focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+  'motion-reduce:transition-none motion-reduce:active:translate-y-0',
+  'disabled:opacity-50 disabled:active:translate-y-0',
+].join(' ');
+
 /** A form-level failure. `role="alert"` so it is announced, not merely shown. */
 export function AuthError({ message }: { message: string }) {
   return (

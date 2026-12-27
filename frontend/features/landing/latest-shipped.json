@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-26",
+    "area": "Site",
+    "title": "How it works shows the newer parts, and the sign-in buttons read clearly",
+    "brief": "How it works has a new section of the newer parts in four tiles by the job they do, each linked to its entry here. On the sign-in and sign-up pages, the Google, GitHub, company sign-in and passkey buttons are edged and filled like the fields, in light and dark.",
+    "slug": "how-it-works-shows-the-newer-parts-and-the-sign-in-buttons-read-clearly"
+  },
+  {
+    "date": "2026-12-26",
     "area": "Product",
     "title": "A contribution record for each person, in counts, never a score",
     "brief": "A new Contribution page, beside Insights, shows what someone did over a period: issues finished and filed, reviews, unblocking, documents, decisions, answers, meetings said yes to, meeting notes and time logged, each with the events behind it. Nothing is added up or ranked, and documents now keep who wrote what.",
@@ -12,12 +19,5 @@
     "title": "Decisions: what was chosen, why, and where it came from",
     "brief": "A team can now record a decision, DEC-12, with its reasons and the options it set aside, from a message, a Space thread, a meeting, an issue or a document. Once its owner decides it, its words are fixed, and the page checks them against the activity trail.",
     "slug": "decisions-what-was-chosen-why-and-where-it-came-from"
-  },
-  {
-    "date": "2026-12-26",
-    "area": "Security",
-    "title": "Linking Slack or Discord takes a code, and each app answers one team",
-    "brief": "A link from /robis link now needs the short code shown beside it, so a link someone else sends you cannot tie their chat account to you, and each app answers only the Slack team or Discord server it was first used from.",
-    "slug": "linking-slack-or-discord-takes-a-code-and-each-app-answers-one-team"
   }
 ]

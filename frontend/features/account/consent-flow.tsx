@@ -56,7 +56,7 @@ function TermsStep({ me, onDone }: { me: Me; onDone: () => void }) {
           checked={confirmed}
           onChange={(event) => setConfirmed(event.target.checked)}
           required
-          className="mt-0.5 h-4 w-4 accent-[var(--accent,currentColor)]"
+          className="mt-0.5 h-4 w-4 accent-[rgb(var(--accent))]"
         />
         <span>
           {words.before}
