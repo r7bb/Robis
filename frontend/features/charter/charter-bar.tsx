@@ -71,12 +71,10 @@ export function CharterBar({
       className="mt-4 rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {/* The title's Team charter badge already names it; the box leads with where the team stands. */}
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-sm font-medium text-content">
+          <p className="flex items-center gap-2 text-sm font-medium tabular-nums text-content">
             <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-            {t('charter.label')}
-          </p>
-          <p className="mt-0.5 text-xs tabular-nums text-muted">
             {charter.people.length === 0
               ? t('charter.nobodyAsked')
               : t('charter.tally', {
