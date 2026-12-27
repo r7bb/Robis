@@ -136,7 +136,8 @@ function DocumentView() {
 
       {hasComments && comments.shown === true ? (
         <DocumentComments
-          key={documentId}
+          // Its own key: the body beside it is keyed by the document too, and siblings need different ones.
+          key={`comments-${documentId}`}
           workspaceId={workspaceId}
           documentId={documentId}
           canComment={canComment}
