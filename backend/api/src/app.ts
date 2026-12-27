@@ -152,6 +152,7 @@ import { savedReplyRoutes } from './routes/saved-replies.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
 import { scheduledMessageRoutes } from './routes/scheduled-messages.ts';
 import { searchRoutes } from './routes/search.ts';
+import { sidebarGroupsRoutes } from './routes/sidebar-groups.ts';
 import { signInMethodRoutes } from './routes/sign-in-methods.ts';
 import { signInProviderRoutes } from './routes/sign-in-providers.ts';
 import { signalRoutes } from './routes/signals.ts';
@@ -476,6 +477,7 @@ export function buildApp({
   app.register(workspaceRoutes, { db });
   app.register(overviewRoutes, { db });
   app.register(homeLayoutRoutes, { db });
+  app.register(sidebarGroupsRoutes, { db });
   app.register(catchUpRoutes, { db });
   app.register(accountDeletionRoutes, { db, env, clearSession });
   app.register(memberRoutes, { db });

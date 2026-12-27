@@ -3,6 +3,7 @@
 import { can } from '@robis/shared';
 import { TrashView } from '../../../../../features/trash/trash-view.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
+import { SettingsTabs } from '../../../../../features/workspace/page-tabs.tsx';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 import { may } from '../../../../../lib/permissions.ts';
 
@@ -11,7 +12,7 @@ export default function TrashPage() {
   const { workspaceId, role } = useWorkspaceRole();
   const { t } = useT();
   return (
-    <PageFrame title={t('nav.trash')} lead={t('trash.lead')}>
+    <PageFrame title={t('nav.trash')} lead={t('trash.lead')} tabs={<SettingsTabs role={role} />}>
       {role ? (
         <TrashView
           workspaceId={workspaceId}

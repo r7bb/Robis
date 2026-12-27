@@ -1,33 +1,38 @@
 'use client';
 
-import { CaretDownIcon, PlusIcon } from '@phosphor-icons/react';
+import {
+  ArrowsInSimpleIcon,
+  ArrowsOutSimpleIcon,
+  CaretDownIcon,
+  PlusIcon,
+} from '@phosphor-icons/react';
 import type { Role } from '@robis/shared';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { NotificationBell } from '../../components/notification-bell.tsx';
 import { SearchBox } from '../../components/search-box.tsx';
-import { Avatar } from '../../components/ui/avatar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { DemoBadge } from '../../components/ui/primitives.tsx';
-import type { Me } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { may } from '../../lib/permissions.ts';
+import { AccountMenu } from '../account/account-menu.tsx';
 import { PushPausedMark } from '../account/push-paused-mark.tsx';
 import { openCapture } from '../capture/capture.ts';
 import { PaletteButton } from '../command/palette-button.tsx';
-import { StatusButton } from '../status/status-button.tsx';
 import { NextMeetingChip } from './next-meeting-chip.tsx';
 import { useCollapsedTitle } from './use-collapsed-title.ts';
+import { WorkspaceMenu } from './workspace-menu.tsx';
 
-/** Breadcrumb, search, notifications, and the way out to /account. */
+/**
+ * Breadcrumb, search, notifications, and you: the workspace's name opens
+ * its settings, and your picture a menu of Account, Set status and Sign
+ * out (account-menu.tsx), so the bar keeps to search, New and the Inbox.
+ */
 export function TopBar({
   workspaceId,
   workspaceName,
   role,
   demo,
-  userName,
-  userId,
-  userAvatar,
   chatOpen,
   onToggleChat,
   menuOpen,
@@ -40,9 +45,6 @@ export function TopBar({
   role: Role | undefined;
   /** A demo workspace (C5), labelled as one. */
   demo: boolean;
-  userName: string | null;
-  userId: string | null;
-  userAvatar: Me['user']['avatar'];
   /** Whether the chat is out; when it is not, a button brings it back. */
   chatOpen: boolean;
   onToggleChat: () => void;
@@ -125,9 +127,7 @@ export function TopBar({
             className="shrink-0 text-muted"
           />
         </button>
-        <span className="hidden truncate font-medium text-content md:inline" title={workspaceName}>
-          {workspaceName}
-        </span>
+        <WorkspaceMenu workspaceId={workspaceId} name={workspaceName} role={role} />
         {/* Only where there is room beside the name; the banner above says a demo is a demo. */}
         {demo ? (
           <span className="crumb-badge hidden shrink-0 lg:inline-flex">
@@ -148,22 +148,23 @@ export function TopBar({
       <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 whitespace-nowrap md:col-start-3 [&>*]:shrink-0">
         {/* Who is here is shown once, at the top of the chat; this only
             brings the chat back when it is hidden. */}
+        {/* An icon, its key in the tooltip: a way to put the rails away, not a word to read. */}
         <button
           type="button"
           onClick={onToggleFocus}
           aria-pressed={focusOn}
+          aria-label={t('top.focusIcon')}
           aria-keyshortcuts={'\\'}
           title={focusOn ? t('top.focusOff') : t('top.focusOn')}
-          className={`hidden items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:inline-flex ${
+          className={`hidden size-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft lg:inline-flex ${
             focusOn ? 'bg-accent/15 text-content' : 'text-muted hover:bg-raised hover:text-content'
           }`}
         >
-          {t('top.focus')}
-          {/* The keycap is seen, not read: aria-keyshortcuts names the key, so the
-              button is called "Focus", which is the word on it. */}
-          <span aria-hidden="true" className="inline-flex">
-            <Kbd>{'\\'}</Kbd>
-          </span>
+          {focusOn ? (
+            <ArrowsOutSimpleIcon size={16} weight="bold" aria-hidden="true" />
+          ) : (
+            <ArrowsInSimpleIcon size={16} weight="bold" aria-hidden="true" />
+          )}
         </button>
         {chatOpen ? null : (
           <button
@@ -183,10 +184,17 @@ export function TopBar({
             onClick={() => openCapture(projectId ?? null)}
             title={t('top.newIssue')}
             aria-keyshortcuts="C"
-            className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-card transition-[color,background-color,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-raised md:px-2.5 md:text-xs md:font-medium md:text-content md:hover:border-muted/50 md:motion-safe:active:scale-[0.98]"
+            className="inline-flex size-11 items-center justify-center rounded-full transition-[color,background-color,border-color,transform] duration-[var(--micro)] ease-[var(--ease)] motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:size-auto md:min-h-8 md:gap-1.5 md:rounded-md md:border md:border-line md:bg-raised md:px-2.5 md:text-xs md:font-medium md:text-content md:hover:border-muted/50 md:motion-safe:active:scale-[0.98]"
           >
-            {/* A plus on a phone, at the top, as work apps now put Create. */}
-            <PlusIcon size={20} weight="bold" aria-hidden="true" className="md:hidden" />
+            {/* A plus on a phone, at the top, as work apps now put Create: still
+                lime, drawn the size of the bar's other controls (the picture
+                beside it), on a finger-sized target. */}
+            <span
+              aria-hidden="true"
+              className="grid size-8 place-items-center rounded-full bg-accent text-accent-contrast md:hidden"
+            >
+              <PlusIcon size={16} weight="bold" />
+            </span>
             {/* Read aloud everywhere, seen from md up: the name always holds the visible word. */}
             <span className="sr-only md:not-sr-only">{t('top.new')}</span>
             <span aria-hidden="true" className="hidden md:inline">
@@ -194,18 +202,10 @@ export function TopBar({
             </span>
           </button>
         ) : null}
-        <StatusButton className="hidden sm:inline-flex sm:items-center" />
         <PushPausedMark />
         <NotificationBell />
 
-        <Link
-          href="/account"
-          className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-          aria-label={t('top.account')}
-          title={userName ?? t('top.account')}
-        >
-          <Avatar name={userName ?? '?'} seed={userId ?? undefined} avatar={userAvatar} size="sm" />
-        </Link>
+        <AccountMenu />
       </div>
     </header>
   );

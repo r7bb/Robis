@@ -1,17 +1,17 @@
-'use client';
+import { redirect } from 'next/navigation';
+import { movedPageHref } from '../../../../../lib/page-tabs.ts';
 
-import { useParams } from 'next/navigation';
-import { WeekView } from '../../../../../features/calendar/week-view.tsx';
-import { PageFrame } from '../../../../../features/workspace/page-frame.tsx';
-import { useT } from '../../../../../lib/i18n/locale-context.tsx';
-
-/** The week (B8): meetings in your own time zone, and what is due each day. */
-export default function CalendarPage() {
-  const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { t } = useT();
-  return (
-    <PageFrame wide title={t('calendar.title')} lead={t('calendar.lead')}>
-      <WeekView workspaceId={workspaceId} />
-    </PageFrame>
-  );
+/**
+ * Calendar is a view inside Meetings now. The old address still works: links and bookmarks
+ * land on the new one, with whatever they asked for kept.
+ */
+export default async function Moved({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ workspaceId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { workspaceId } = await params;
+  redirect(movedPageHref(workspaceId, 'meetings/calendar', await searchParams));
 }

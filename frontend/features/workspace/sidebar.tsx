@@ -8,7 +8,6 @@ import {
   documentTree,
   type Role,
   type ThemeId,
-  UNREAD_SHOWN_MAX,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -19,18 +18,15 @@ import { ThemePicker } from '../../components/theme-picker.tsx';
 import { SectionLabel } from '../../components/ui/primitives.tsx';
 import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { ApiError, call } from '../../lib/api.ts';
-import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { boardHref, documentHref } from '../../lib/links.ts';
+import { boardHref, documentHref, settingsHref } from '../../lib/links.ts';
 import { type BoardStart, newBoardBody } from '../../lib/new-board.ts';
+import { isAt } from '../../lib/sidebar-nav.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { useOverlay } from '../../lib/use-overlay.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useSwipeAway } from '../../lib/use-swipe-away.ts';
-import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useWatchedBoards } from '../board/use-watched-boards.ts';
-import { waitingCount } from '../direct/direct-model.ts';
-import { useConversations } from '../direct/use-direct.ts';
 import { DocTemplateChoice } from '../doc-templates/doc-template-choice.tsx';
 import { useDocTemplates, useStartFromTemplate } from '../doc-templates/use-doc-templates.ts';
 import { documentsQuery } from '../documents/documents-query.ts';
@@ -38,13 +34,16 @@ import { BoardStartChoice } from './board-start-choice.tsx';
 import { DocumentKindChoice, DraftChoice } from './document-kind-choice.tsx';
 import { FavouritesSection } from './favourites-section.tsx';
 import { HereStack } from './here-stack.tsx';
+import { SidebarGroupChoice, SidebarGroups } from './sidebar-groups.tsx';
 import { StarredIssues } from './starred-issues.tsx';
 
 /**
- * The left rail, and the only list of where things are: the ways to each
- * page at the top, then the boards and the docs. Rooms and people are in the chat
- * on the right, so nothing here repeats them. Dimmer than the board, which
- * is what the eye is for.
+ * The left rail, and the only list of where things are: favourites, the
+ * boards and the docs first, as what is opened most, then the folding
+ * groups Talk, Plan and Know (sidebar-groups.tsx). The workspace's own
+ * settings (People, Automations, Trash) open from its name in the top bar.
+ * Rooms and people are in the chat on the right, so nothing here repeats
+ * them. Dimmer than the board, which is what the eye is for.
  */
 
 const ROW =
@@ -361,116 +360,6 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   );
 }
 
-/**
- * Direct messages, once an owner has turned them on: a way in, never a
- * preview of what anyone said.
- */
-function DirectLink({ workspaceId }: { workspaceId: string }) {
-  const pathname = usePathname();
-  const { t } = useT();
-  const workspace = useQuery({
-    ...workspaceQuery(workspaceId),
-  });
-  const on = workspace.data?.workspace.directMessagesEnabled ?? false;
-  const conversations = useConversations(workspaceId, on);
-  if (!on) return null;
-  const href = `/workspaces/${workspaceId}/direct`;
-  const here = pathname === href;
-  const waiting = waitingCount(conversations.data?.conversations ?? []);
-  return (
-    <Link
-      href={href}
-      aria-current={here ? 'page' : undefined}
-      aria-keyshortcuts={keyshortcutFor('direct')}
-      title={`G ${t('keys.then')} D`}
-      className={`${ROW} ${rowTone(here)}`}
-    >
-      <span className={`min-w-0 flex-1 truncate ${waiting > 0 ? 'font-medium text-content' : ''}`}>
-        {t('nav.direct')}
-      </span>
-      {waiting > 0 ? (
-        <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
-          {Math.min(waiting, UNREAD_SHOWN_MAX)}
-          <span className="sr-only"> {t('inbox.unread')}</span>
-        </span>
-      ) : null}
-    </Link>
-  );
-}
-
-/** The quiet ways to the rest, each a page in the middle. */
-function MoreLinks({ workspaceId, role }: { workspaceId: string; role: Role | undefined }) {
-  const pathname = usePathname();
-  const { t } = useT();
-  // Contribution records are the team's: a guest has none to open.
-  const records = role !== undefined && can(role, 'contribution:read_own');
-  const links = (
-    [
-      ['feed', 'nav.feed'],
-      ['chat', 'nav.chat'],
-      ['spaces', 'nav.spaces'],
-      ['meetings', 'nav.meetings'],
-      ['calendar', 'nav.calendar'],
-      ['plan', 'nav.plan'],
-      ['activity', 'nav.activity'],
-      ['saved', 'nav.saved'],
-      ['initiatives', 'nav.initiatives'],
-      ['decisions', 'nav.decisions'],
-      ['customers', 'nav.customers'],
-      ['signals', 'nav.signals'],
-      ['insights', 'nav.insights'],
-      ...(records ? ([['contribution', 'nav.contribution']] as const) : []),
-      ['dashboards', 'nav.dashboards'],
-      ['releases', 'nav.releases'],
-      ['automations', 'nav.automations'],
-      ['people', 'nav.people'],
-    ] as const
-  ).map(([path, label]) => ({
-    href: `/workspaces/${workspaceId}/${path}`,
-    label: t(label),
-    keys: keyshortcutFor(path),
-  }));
-  return (
-    <ul className="space-y-px">
-      {links.map((link) => (
-        <li key={link.href}>
-          <Link
-            href={link.href}
-            aria-current={pathname === link.href ? 'page' : undefined}
-            aria-keyshortcuts={link.keys}
-            title={
-              link.keys ? `G ${t('keys.then')} ${link.keys.slice(2).toUpperCase()}` : undefined
-            }
-            className={`${ROW} ${rowTone(pathname === link.href || pathname.startsWith(`${link.href}/`))}`}
-          >
-            {link.label}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/**
- * The Trash, down by the theme: a place visited after a mistake, not every
- * day, so it stays out of the way. Only for whoever may delete issues.
- */
-function TrashLink({ workspaceId }: { workspaceId: string }) {
-  const pathname = usePathname();
-  const { t } = useT();
-  const href = `/workspaces/${workspaceId}/trash`;
-  const here = pathname === href;
-  return (
-    <Link
-      href={href}
-      aria-current={here ? 'page' : undefined}
-      className={`block rounded px-2 text-xs transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${here ? 'text-content' : 'text-faint'}`}
-    >
-      {t('nav.trash')}
-    </Link>
-  );
-}
-
 export function Sidebar({
   workspaceId,
   projectId,
@@ -520,17 +409,17 @@ export function Sidebar({
           {t('nav.close')}
         </button>
       ) : null}
-      <div className="space-y-px">
-        <DirectLink workspaceId={workspaceId} />
-        <MoreLinks workspaceId={workspaceId} role={role} />
-      </div>
+      {/* What a person opens most comes first: their own, then the boards and docs. */}
       <FavouritesSection workspaceId={workspaceId} />
       <StarredIssues workspaceId={workspaceId} />
       <Boards workspaceId={workspaceId} activeId={projectId} role={role} />
       <Docs workspaceId={workspaceId} role={role} />
+      <SidebarGroups workspaceId={workspaceId} role={role} />
 
       <div className="mt-auto space-y-1.5 pt-2">
-        {role && can(role, 'issue:delete') ? <TrashLink workspaceId={workspaceId} /> : null}
+        {/* On a phone the workspace's name opens this drawer, so its settings are here too. */}
+        {open ? <SettingsLink workspaceId={workspaceId} /> : null}
+        <SidebarGroupChoice />
         {role ? (
           // Collapsed: six labelled buttons for something changed once per workspace.
           <details className="px-2">
@@ -562,5 +451,22 @@ export function Sidebar({
       />
       {rail}
     </>
+  );
+}
+
+/** The workspace's settings, from the phone's drawer, where the top bar has no room for its name's menu. */
+function SettingsLink({ workspaceId }: { workspaceId: string }) {
+  const pathname = usePathname();
+  const { t } = useT();
+  const href = settingsHref(workspaceId);
+  return (
+    <Link
+      href={href}
+      aria-current={pathname === href ? 'page' : undefined}
+      // A finger's height: it shows only in the phone's drawer.
+      className={`flex h-11 w-full items-center rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden ${rowTone(isAt(pathname, href))}`}
+    >
+      {t('settings.title')}
+    </Link>
   );
 }

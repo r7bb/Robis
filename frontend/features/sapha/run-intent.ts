@@ -310,7 +310,7 @@ export async function placeOf(
   if (intent.kind === 'search') return searchHref(workspaceId, intent.query);
   const places = {
     day: `${base}/feed`,
-    calendar: `${base}/calendar`,
+    calendar: `${base}/meetings/calendar`,
     feed: `${base}/feed`,
     spaces: `${base}/spaces`,
     meetings: `${base}/meetings`,

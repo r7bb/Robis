@@ -86,3 +86,26 @@ export function planDay<I extends PlanIssue>(
   slots.push(...fillGap(cursor, dayEnd, waiting));
   return slots;
 }
+
+/** The line above the plan before the working day starts. */
+export type EarlyNote = { kind: 'meeting-now'; title: string } | { kind: 'starts-at' } | null;
+
+/**
+ * What to say above the plan while it is early: a meeting under way now
+ * comes first ("Before your day: Release planning, now"), so the note never
+ * says the day starts later above an entry marked Now; otherwise when the
+ * day starts. Once the day has started there is nothing to say.
+ */
+export function earlyNote<I extends PlanIssue>(
+  slots: readonly DaySlot<I>[],
+  now: Date,
+  dayStart: Date,
+): EarlyNote {
+  if (now >= dayStart) return null;
+  const underWay = slots.find(
+    (slot) => slot.kind === 'meeting' && slot.start <= now && now < slot.end,
+  );
+  return underWay?.kind === 'meeting'
+    ? { kind: 'meeting-now', title: underWay.meeting.title }
+    : { kind: 'starts-at' };
+}

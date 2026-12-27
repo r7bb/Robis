@@ -9,7 +9,9 @@ import { InsightsView } from '../../../../../features/insights/insights-view.tsx
 import { TriageInsightSection } from '../../../../../features/insights/triage-insight-view.tsx';
 import { WorkloadSection } from '../../../../../features/insights/workload-view.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
+import { PageTabs } from '../../../../../features/workspace/page-tabs.tsx';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
+import { INSIGHTS_TABS } from '../../../../../lib/page-tabs.ts';
 
 /** How long work takes and how much gets done, and for admins how the server runs (Phase 6). */
 export default function InsightsPage() {
@@ -20,7 +22,11 @@ export default function InsightsPage() {
     <AddToDashboard workspaceId={workspaceId} widget={widget} />
   );
   return (
-    <PageFrame title={t('nav.insights')} lead={t('insights.lead')}>
+    <PageFrame
+      title={t('nav.insights')}
+      lead={t('insights.lead')}
+      tabs={<PageTabs tabs={INSIGHTS_TABS} label={t('insights.tabs')} />}
+    >
       <InsightsView workspaceId={workspaceId} action={pin({ kind: 'flow', options: {} })} />
       <CyclesNowSection workspaceId={workspaceId} action={pin({ kind: 'cycles', options: {} })} />
       <WorkloadSection workspaceId={workspaceId} action={pin({ kind: 'workload', options: {} })} />

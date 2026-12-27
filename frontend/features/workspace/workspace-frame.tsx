@@ -31,6 +31,7 @@ import { StoriesProvider } from '../stories/stories-context.tsx';
 import { AppTabs } from './app-tabs.tsx';
 import { type ChatControls, ChatControlsProvider, type ChatDraft } from './chat-controls.tsx';
 import { ChatPanel } from './chat-panel.tsx';
+import { chatPlace } from './chat-panel-model.ts';
 import { type FrameChat, FrameChatProvider } from './frame-chat.tsx';
 import { type Live, LiveProvider } from './live.tsx';
 import { PullToRefresh } from './pull-to-refresh.tsx';
@@ -42,6 +43,7 @@ import { useFocusMode } from './use-focus-mode.ts';
 import { useOpenRoom } from './use-open-room.ts';
 import { useTabSwipe } from './use-tab-swipe.ts';
 import { WorkspaceShortcuts } from './workspace-shortcuts.tsx';
+import './chat-beside.css';
 
 /**
  * The workspace, in three parts and each thing in one place: where things
@@ -212,7 +214,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   );
   const live = useFrameLive(workspaceId, projectId, channelId, issueIds, location);
 
-  const chat = useChatPanel();
+  const chat = useChatPanel(chatPlace(pathname, workspaceId));
   const showChat = useShowChat(workspaceId, chat.setOpen);
   const focus = useFocusMode();
   const { leave: leaveFocus } = focus;
@@ -292,7 +294,14 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
           <OwnLinksProvider workspaceId={workspaceId}>
             <ChatControlsProvider value={controls}>
               <FrameChatProvider value={frameChat}>
-                <div data-app-frame="" className="flex h-dvh flex-col overflow-hidden bg-surface">
+                <div
+                  data-app-frame=""
+                  // Beside the open chat, a board lets its empty columns go narrow (chat-beside.css).
+                  data-chat-beside={
+                    chat.open && !chat.overlay && !focus.on && sheetChat ? '' : undefined
+                  }
+                  className="flex h-dvh flex-col overflow-hidden bg-surface"
+                >
                   <a
                     href="#main"
                     className="sr-only rounded-md bg-accent px-3 py-1.5 text-sm text-accent-contrast focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50"
@@ -307,9 +316,6 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                       workspaceName={workspace.data?.workspace.name ?? '…'}
                       role={role}
                       demo={workspace.data?.workspace.demo === true}
-                      userName={me.data?.user.name ?? null}
-                      userId={me.data?.user.id ?? null}
-                      userAvatar={me.data?.user.avatar ?? null}
                       chatOpen={chat.open && !focus.on}
                       onToggleChat={() => {
                         // In focus mode the chat is put away, not shut: leave it and show the chat.

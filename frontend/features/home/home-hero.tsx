@@ -61,9 +61,8 @@ export function HomeHero({
   return (
     <section className="bg-surface">
       <div className="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6">
-        <nav aria-label={t('home.account')} className="flex items-center justify-end gap-4">
-          {actions}
-        </nav>
+        {/* Search, the Inbox and you, as a workspace's top bar ends. */}
+        <div className="flex items-center justify-end gap-2 sm:gap-3">{actions}</div>
 
         <div className="mt-4 grid items-end gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
           <div>

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-614 routes.
+616 routes.
 
 ## activity
 
@@ -423,6 +423,21 @@ Choose the language Robis speaks to you, on every device you sign in on, or foll
 - Body: `locale` (required)
 - Answers: 200
 - Name: `auth.setLocale`
+
+### `GET /auth/me/sidebar-groups`
+
+Which of the sidebar’s groups (Talk, Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.
+
+- Answers: 200
+- Name: `sidebarGroups.get`
+
+### `PUT /auth/me/sidebar-groups`
+
+Choose which of the sidebar’s groups are open and which are hidden. A group left out of both is folded and shown.
+
+- Body: `open` (required), `hidden` (required)
+- Answers: 200
+- Name: `sidebarGroups.set`
 
 ### `DELETE /auth/me/status`
 

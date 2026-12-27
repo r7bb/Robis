@@ -169,8 +169,47 @@ the same tint on every screen, `tintAt(n)` colours a list in order, and
 - **Boards and spaces** wear a tinted square with their first letter, in
   the sidebar, at the top of a board, on the home's boards card and on
   Spaces.
-- **Home cards** each have a title band in their own tint.
+- **Home cards** sit on `raised` with a small dot in their own tint by
+  the title. Only a card that needs action fills its title band with its
+  tint: Needs you, while something waits. Every time on Home is
+  `HOME_TIME` (`whitespace-nowrap text-xs tabular-nums text-muted`); a
+  time never wraps, and "Now" is a word beside it, not another style.
 - **Calendar meetings** are solid tint blocks.
+
+## The frame
+
+Three parts, each in one place: the rail on the left, the page in the
+middle, the chat on the right.
+
+- **The rail** lists, in order: Favourites (and starred issues), Boards,
+  Docs, then three folding groups, Talk (Chat, Spaces, Direct, Meetings,
+  Feed), Plan (Initiatives, Releases, Customers, Decisions, Signals, Plan
+  my week) and Know (Insights, Saved, Dashboards, Contribution). Groups
+  start folded, so a new rail shows three rows besides its lists; which
+  are open and which hidden is kept with the account
+  (`/auth/me/sidebar-groups`), like Edit home. A folded group's heading is
+  marked while you are on one of its pages and carries Talk's waiting
+  messages. `lib/sidebar-nav.ts` holds the list.
+- **Pages with views** are tabs under the page's lead (`PageTabs`), each
+  its own address: Meetings and its Calendar (`/meetings/calendar`),
+  Insights and its Activity (`/insights/activity`). The old `/calendar`
+  and `/activity` redirect. The tab showing is marked in `content` with a
+  rule under it, not in the accent.
+- **Workspace settings** (General, People, Automations, Trash) open from
+  the workspace's name in the top bar, and on a phone from the foot of the
+  drawer the name opens. They are tabs of one another
+  (`lib/page-tabs.ts`).
+- **The top bar** keeps to search (Ctrl K), New and the Inbox. Focus is an
+  icon with its key in the tooltip. Account, Set status and Sign out are
+  in the menu on your picture, on Home as in a workspace. On a phone New
+  is drawn at the size of the bar's other controls, still lime, on a 44px
+  target.
+- **The chat panel** opens by itself only beside a board or an issue, and
+  starts shut on every other page; a person's own open or shut, kept on
+  the device for each of those two kinds of place, wins. It starts 360px
+  wide below a 1600px window and 480px from it. Beside a board, empty
+  columns narrow to about their heading so cards keep at least 240px
+  (`features/workspace/chat-beside.css`).
 
 ## Priority and red
 

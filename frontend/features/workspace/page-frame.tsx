@@ -21,12 +21,15 @@ export function PageFrame({
   lead,
   children,
   wide = false,
+  tabs,
 }: {
   title: string;
   lead: string;
   children: ReactNode;
   /** For a page that is a grid, such as the week: the room it needs. */
   wide?: boolean;
+  /** Pages beside this one under the same heading, as tabs under the lead (page-tabs.tsx). */
+  tabs?: ReactNode;
 }) {
   usePageTitle(title);
   return (
@@ -35,7 +38,8 @@ export function PageFrame({
     >
       <h1 className="text-balance text-xl font-semibold tracking-tight text-content">{title}</h1>
       <p className="mt-1.5 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted">{lead}</p>
-      <div className="mt-7">{children}</div>
+      {tabs ? <div className="mt-5">{tabs}</div> : null}
+      <div className={tabs ? 'mt-6' : 'mt-7'}>{children}</div>
     </div>
   );
 }

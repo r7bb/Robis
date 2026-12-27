@@ -63,7 +63,7 @@ export function hrefFor(item: NotificationItem): string {
 
   // A workspace export is ready (C6): downloaded from the People page.
   if (item.kind === 'export' && item.workspaceId) {
-    return `/workspaces/${item.workspaceId}/people#exports`;
+    return `/workspaces/${item.workspaceId}/settings#exports`;
   }
 
   return notificationHref(item);

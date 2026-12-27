@@ -7,7 +7,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatDay } from '../../lib/time.ts';
 import { decisionHref, revisitIsDue } from '../decisions/decision-model.ts';
 import { useRevisitDecisions } from '../decisions/use-decisions.ts';
-import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
+import { CardLoading, HOME_TIME, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
 
 /** As many as fit a card at a glance; the rest on asking. */
@@ -56,11 +56,16 @@ export function DecisionsCard() {
                         {decision.key}
                       </span>
                       <span className="min-w-0 truncate text-content">{decision.title}</span>
-                      <span
-                        className={`ml-auto shrink-0 text-xs tabular-nums ${isDue ? 'font-medium text-content' : 'text-faint'}`}
-                      >
-                        {decision.revisitOn ? formatDay(`${decision.revisitOn}T12:00:00`) : null}
-                        {isDue ? <span className="sr-only">{t('home.commaDue')}</span> : null}
+                      {/* A date due is marked by the word, not by a style of its own. */}
+                      <span className="ml-auto shrink-0 whitespace-nowrap">
+                        <span className={HOME_TIME}>
+                          {decision.revisitOn ? formatDay(`${decision.revisitOn}T12:00:00`) : null}
+                        </span>
+                        {isDue ? (
+                          <span className="text-xs font-medium text-content">
+                            {t('home.commaDue')}
+                          </span>
+                        ) : null}
                       </span>
                     </span>
                     <span className="mt-0.5 block truncate text-xs text-faint">

@@ -6,8 +6,8 @@ import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
-import { type DaySlot, planDay, todayAt } from './day-plan.ts';
-import { CardLoading, HomeCard, MoreToggle } from './home-card.tsx';
+import { type DaySlot, earlyNote, planDay, todayAt } from './day-plan.ts';
+import { CardLoading, HOME_TIME, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
 import type { AssignedIssue } from './use-overview.ts';
 import { type TodayMeeting, useTodayMeetings } from './use-today-meetings.ts';
@@ -94,16 +94,19 @@ function DayBody({
     return <p className="text-sm leading-relaxed text-faint">{t('day.open')}</p>;
   }
   const dayStart = todayAt(now, START_HOUR);
-  const early = now < dayStart;
+  const note = earlyNote(slots, now, dayStart);
+  const early = note !== null;
   // Before the day starts the bar runs from the first thing in it.
   const first = slots[0]?.start ?? dayStart;
   const from = early ? (first < dayStart ? first : dayStart) : now;
   const shown = all ? slots : slots.slice(0, SHOWN);
   return (
     <>
-      {early ? (
+      {note ? (
         <p className="mb-3 text-sm text-muted">
-          {t('day.startsAt', { time: formatClock(dayStart) })}
+          {note.kind === 'meeting-now'
+            ? t('day.beforeYourDay', { title: note.title })
+            : t('day.startsAt', { time: formatClock(dayStart) })}
         </p>
       ) : null}
       <DayBar slots={slots} from={from} fromLabel={early ? formatClock(from) : t('day.now')} />
@@ -111,12 +114,15 @@ function DayBody({
         {shown.map((slot, index) => (
           <li
             key={`${slot.kind}-${slot.kind === 'focus' ? slot.issue.id : slot.meeting.id}`}
-            className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3"
+            // Wide enough for the longest clock ("10:45 a. m.") on one line.
+            className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-3"
           >
-            <span className="grid pt-2 font-mono text-xs text-faint">
-              <time dateTime={slot.start.toISOString()}>{formatClock(slot.start)}</time>
+            <span className="grid pt-2">
+              <time dateTime={slot.start.toISOString()} className={HOME_TIME}>
+                {formatClock(slot.start)}
+              </time>
               {index === 0 ? (
-                <span className="mt-0.5 font-sans font-medium text-content">
+                <span className="mt-0.5 text-xs font-medium text-content">
                   {t(slot.start <= now ? 'day.now' : 'day.next')}
                 </span>
               ) : null}
@@ -184,12 +190,9 @@ function DayBar({
           );
         })}
       </div>
-      <div
-        aria-hidden="true"
-        className="mt-1 flex justify-between font-mono text-[10px] text-faint"
-      >
-        <span>{fromLabel}</span>
-        <span>{formatClock(end)}</span>
+      <div aria-hidden="true" className="mt-1 flex justify-between">
+        <span className={HOME_TIME}>{fromLabel}</span>
+        <span className={HOME_TIME}>{formatClock(end)}</span>
       </div>
     </div>
   );

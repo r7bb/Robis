@@ -7,6 +7,7 @@ import { RulesView } from '../../../../../features/automations/rules-view.tsx';
 import { WebhooksPanel } from '../../../../../features/automations/webhooks-panel.tsx';
 import { WorkflowsPanel } from '../../../../../features/workflows/workflows-panel.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
+import { SettingsTabs } from '../../../../../features/workspace/page-tabs.tsx';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
 
 /**
@@ -18,7 +19,11 @@ export default function AutomationsPage() {
   const manages = role ? can(role, 'automation:manage') : false;
   const { t } = useT();
   return (
-    <PageFrame title={t('nav.automations')} lead={t('automations.lead')}>
+    <PageFrame
+      title={t('nav.automations')}
+      lead={t('automations.lead')}
+      tabs={<SettingsTabs role={role} />}
+    >
       <div className="space-y-12">
         {role ? <WorkflowsPanel workspaceId={workspaceId} canManage={manages} /> : null}
         {role && !manages ? (

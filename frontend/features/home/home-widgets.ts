@@ -18,11 +18,13 @@ export const WIDGET_NAMES: Record<HomeWidget, { name: MessageKey; about: Message
 };
 
 /**
- * Each card's own tint, worn by its title band, so the home reads as a set
- * of coloured tiles and a card is found by its colour as well as its name.
- * There are more cards than tints, so a card shares only with one far from
- * it in the usual order (Decisions to revisit, last, with Catch up, first);
- * none means anything: Needs you is not red.
+ * Each card's own tint, worn by a small dot beside its title, so a card is
+ * found by its colour as well as its name. Only a card that needs action
+ * (Needs you, with something waiting) fills its header with the tint, so
+ * the home has at most one coloured band (`HomeCard`). There are more
+ * cards than tints, so a card shares only with one far from it in the
+ * usual order (Decisions to revisit, last, with Catch up, first); none
+ * means anything: Needs you is not red.
  */
 export const WIDGET_TINTS: Record<HomeWidget, Tint> = {
   'catch-up': 'lilac',

@@ -1,0 +1,59 @@
+'use client';
+
+import { can, type Permission } from '@robis/shared';
+import { AssistPolicy } from '../../../../../features/assist/assist-policy.tsx';
+import { DirectPolicy } from '../../../../../features/direct/direct-policy.tsx';
+import { DirectReports } from '../../../../../features/direct/direct-safety.tsx';
+import { SharedDocumentLinks } from '../../../../../features/documents/shared-links-admin.tsx';
+import { StoriesPolicy } from '../../../../../features/stories/stories-policy.tsx';
+import { ResolveTargetsSetting } from '../../../../../features/work-days/resolve-targets.tsx';
+import { WorkspaceDaysOff } from '../../../../../features/work-days/workspace-days-off.tsx';
+import { ExportsPanel } from '../../../../../features/workspace/exports-panel.tsx';
+import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
+import { SettingsTabs } from '../../../../../features/workspace/page-tabs.tsx';
+import { TwoFactorPolicy } from '../../../../../features/workspace/two-factor-policy.tsx';
+import { useT } from '../../../../../lib/i18n/locale-context.tsx';
+
+/**
+ * The workspace's own settings, opened from its name: the switches, for
+ * those who may change them, and the export. People, Automations and Trash
+ * are tabs beside it.
+ */
+export default function WorkspaceSettingsPage() {
+  const { workspaceId, role } = useWorkspaceRole();
+  const { t } = useT();
+  const may = (permission: Permission) => Boolean(role && can(role, permission));
+  const settings = [
+    may('workspace:update') ? <TwoFactorPolicy key="two-factor" workspaceId={workspaceId} /> : null,
+    may('workspace:update') ? <AssistPolicy key="assist" workspaceId={workspaceId} /> : null,
+    may('workspace:update') ? <WorkspaceDaysOff key="days-off" workspaceId={workspaceId} /> : null,
+    may('workspace:update') ? (
+      <ResolveTargetsSetting key="resolve-targets" workspaceId={workspaceId} />
+    ) : null,
+    may('workspace:update') ? (
+      <SharedDocumentLinks key="document-links" workspaceId={workspaceId} />
+    ) : null,
+    may('story:configure') ? <StoriesPolicy key="stories" workspaceId={workspaceId} /> : null,
+    may('direct:configure') ? <DirectPolicy key="direct" workspaceId={workspaceId} /> : null,
+    may('direct:reports') ? <DirectReports key="reports" workspaceId={workspaceId} /> : null,
+  ].filter(Boolean);
+  const exports = may('workspace:export');
+
+  return (
+    <PageFrame
+      title={t('settings.title')}
+      lead={t('settings.lead')}
+      tabs={<SettingsTabs role={role} />}
+    >
+      {role && settings.length === 0 && !exports ? (
+        <p className="text-sm text-muted">{t('settings.nothingForYou')}</p>
+      ) : null}
+      {settings.length > 0 ? <div className="space-y-3">{settings}</div> : null}
+      {exports ? (
+        <div className={settings.length > 0 ? 'mt-12' : undefined}>
+          <ExportsPanel workspaceId={workspaceId} />
+        </div>
+      ) : null}
+    </PageFrame>
+  );
+}

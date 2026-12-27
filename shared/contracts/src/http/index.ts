@@ -83,6 +83,7 @@ import { saphaChatContracts } from './sapha-chat.ts';
 import { savedReplyContracts } from './saved-replies.ts';
 import { savedViewContracts } from './saved-views.ts';
 import { scheduledMessageContracts } from './scheduled-messages.ts';
+import { sidebarGroupsContracts } from './sidebar-groups.ts';
 import { signInProviderContracts } from './sign-in-providers.ts';
 import { signalContracts } from './signals.ts';
 import { spaceContracts } from './spaces.ts';
@@ -397,6 +398,7 @@ export const contracts = {
   ...auditContracts,
   ...overviewContracts,
   ...homeLayoutContracts,
+  ...sidebarGroupsContracts,
   ...catchUpContracts,
   ...attachmentContracts,
   ...authContracts,

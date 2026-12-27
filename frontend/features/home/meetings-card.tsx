@@ -7,7 +7,7 @@ import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import type { Vars } from '../../lib/i18n/translate.ts';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
-import { CardLoading, HomeCard } from './home-card.tsx';
+import { CardLoading, HOME_TIME, HomeCard } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
 import { type TodayMeeting, useTodayMeetings } from './use-today-meetings.ts';
 
@@ -103,10 +103,7 @@ function MeetingRow({ meeting, state, now }: { meeting: TodayMeeting; state: Sta
     <li
       className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-content/5 ${faded ? 'opacity-60' : ''}`}
     >
-      <time
-        dateTime={start.toISOString()}
-        className={`w-16 shrink-0 whitespace-nowrap font-mono text-xs ${state === 'now' ? 'text-accent' : 'text-faint'}`}
-      >
+      <time dateTime={start.toISOString()} className={`w-[4.5rem] shrink-0 ${HOME_TIME}`}>
         {formatClock(start)}
       </time>
       <Link
@@ -115,7 +112,10 @@ function MeetingRow({ meeting, state, now }: { meeting: TodayMeeting; state: Sta
       >
         <span className="block truncate text-sm text-content">{meeting.title}</span>
         <span className="mt-0.5 flex min-w-0 gap-2 text-xs text-muted">
-          <span className="shrink-0">{standing(meeting, state, now, t)}</span>
+          {/* The one under way is marked by its words ("Under way until"), not its time. */}
+          <span className={`shrink-0 ${state === 'now' ? 'font-medium text-content' : ''}`}>
+            {standing(meeting, state, now, t)}
+          </span>
           <span className="min-w-0 truncate text-faint">{meeting.workspaceName}</span>
         </span>
       </Link>

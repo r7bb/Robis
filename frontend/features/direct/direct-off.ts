@@ -16,7 +16,7 @@ export function directPage(enabled: boolean | undefined, failed = false): Direct
   return enabled ? 'on' : 'off';
 }
 
-/** The switch itself, under the workspace's settings on the People page. */
+/** The switch itself, in the workspace’s settings (General). */
 export function directSwitchHref(workspaceId: string): string {
-  return `/workspaces/${workspaceId}/people#direct-policy`;
+  return `/workspaces/${workspaceId}/settings#direct-policy`;
 }

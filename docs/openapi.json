@@ -54784,6 +54784,131 @@
         }
       }
     },
+    "/auth/me/sidebar-groups": {
+      "get": {
+        "operationId": "sidebarGroups.get",
+        "summary": "Which of the sidebar’s groups (Talk, Plan, Know) you keep open and which you hid. Both empty until you change them. Nobody else reads it.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "open": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 20
+                      }
+                    },
+                    "hidden": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 20
+                      }
+                    }
+                  },
+                  "required": [
+                    "open",
+                    "hidden"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "sidebarGroups.set",
+        "summary": "Choose which of the sidebar’s groups are open and which are hidden. A group left out of both is folded and shown.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "talk",
+                        "plan",
+                        "know"
+                      ]
+                    }
+                  },
+                  "hidden": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "talk",
+                        "plan",
+                        "know"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "open",
+                  "hidden"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "open": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 20
+                      }
+                    },
+                    "hidden": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 20
+                      }
+                    }
+                  },
+                  "required": [
+                    "open",
+                    "hidden"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspaces/catch-up": {
       "get": {
         "operationId": "workspaces.catchUp",

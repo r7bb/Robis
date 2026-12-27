@@ -14,7 +14,7 @@ const list = read('features/chat/message-list.tsx');
 const rail = read('features/chat/room-rail.tsx');
 const body = read('features/workspace/chat-body.tsx');
 const screen = read('features/workspace/chat-screen.tsx');
-const sidebar = read('features/workspace/sidebar.tsx');
+const sidebar = read('lib/sidebar-nav.ts');
 
 describe('a run of bubbles', () => {
   test('the face sits by the first bubble, at its top, with the name and the point', () => {
@@ -63,7 +63,7 @@ describe('the Chat page on a wide screen', () => {
   });
 
   test('the sidebar leads to it', () => {
-    expect(sidebar).toContain("['chat', 'nav.chat']");
+    expect(sidebar).toContain("{ path: 'chat', label: 'nav.chat' }");
     expect(read('lib/i18n/messages/en.ts')).toContain("'nav.chat': 'Chat'");
     expect(read('lib/i18n/messages/es.ts')).toContain("'nav.chat': 'Chat'");
   });

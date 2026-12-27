@@ -98,6 +98,11 @@ export function documentHref(workspaceId: string, documentId: string): string {
   return `/workspaces/${workspaceId}/documents/${documentId}`;
 }
 
+/** The workspace's own settings, opened from its name; People, Automations and Trash sit beside them. */
+export function settingsHref(workspaceId: string): string {
+  return `/workspaces/${workspaceId}/settings`;
+}
+
 export function spacesHref(workspaceId: string): string {
   return `/workspaces/${workspaceId}/spaces`;
 }

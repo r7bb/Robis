@@ -66,6 +66,7 @@ export function NeedsYou({
     <HomeCard
       id="home-needs-you"
       tint={WIDGET_TINTS.assigned}
+      filled={waiting > 0}
       title={t('home.needsYou')}
       aside={
         waiting > 0 ? (

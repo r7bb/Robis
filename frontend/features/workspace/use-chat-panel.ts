@@ -1,22 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import {
+  type ChatPlace,
+  chatOpenIn,
+  chooseIn,
+  defaultChatWidth,
+  type KeptChatPanel,
+  readKeptChatPanel,
+  WIDE_WIDTH,
+  writeKeptChatPanel,
+} from './chat-panel-model.ts';
 
 /**
  * The chat panel's width and whether it is open: kept on this device, so
- * the workspace opens the way it was left. Read after the first paint, as
- * the server cannot know it; until then the panel stays shut, so one left
- * closed never flashes open.
+ * the workspace opens the way it was left. Open by itself beside a board
+ * or an issue only, shut elsewhere, until a person chooses otherwise
+ * (chat-panel-model.ts). Read after the first paint, as the server cannot
+ * know it; until then the panel stays shut, so one left closed never
+ * flashes open.
  */
 
 const STORAGE_KEY = 'robis.chat-panel';
-/**
- * A large phone's width, all of it the conversation's (the rooms are tabs
- * along the top), so the chat reads as it does on a phone until it is dragged.
- */
-const DEFAULT_WIDTH = 480;
-/** Widths the panel opened at before; kept by every device that opened it then. */
-const EARLIER_DEFAULT_WIDTHS: ReadonlySet<number> = new Set([360, 432]);
 export const CHAT_MIN_WIDTH = 300;
 /** The board keeps at least this share of the window. */
 const MAX_SHARE = 0.5;
@@ -30,24 +35,11 @@ const PAGE_MIN_WIDTH = 480;
 /** One arrow press on the edge. */
 export const CHAT_STEP = 24;
 
-type PanelState = { open: boolean; width: number };
-
-const DEFAULT_STATE: PanelState = { open: true, width: DEFAULT_WIDTH };
-
-function read(): PanelState {
+function read(): KeptChatPanel {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<PanelState>;
-    if (!parsed || typeof parsed !== 'object') return DEFAULT_STATE;
-    return {
-      open: typeof parsed.open === 'boolean' ? parsed.open : DEFAULT_STATE.open,
-      // The earlier default was never a choice: it moves to the new one.
-      width:
-        typeof parsed.width === 'number' && !EARLIER_DEFAULT_WIDTHS.has(parsed.width)
-          ? parsed.width
-          : DEFAULT_STATE.width,
-    };
+    return readKeptChatPanel(localStorage.getItem(STORAGE_KEY));
   } catch {
-    return DEFAULT_STATE;
+    return readKeptChatPanel(null);
   }
 }
 
@@ -83,8 +75,8 @@ function useViewportWidth(): number | null {
 /** Below this the panel covers the board instead of sitting beside it. */
 const SIDE_BY_SIDE = 1024;
 
-export function useChatPanel() {
-  const [state, setState] = useState<PanelState | null>(null);
+export function useChatPanel(place: ChatPlace) {
+  const [kept, setKept] = useState<KeptChatPanel | null>(null);
   // On a narrow screen open or shut is for now, held apart from the saved
   // choice, so a visit on a small window does not change the wide one. It
   // starts shut there, as open it would cover the board. Null: as saved.
@@ -92,38 +84,52 @@ export function useChatPanel() {
   const viewport = useViewportWidth();
 
   useEffect(() => {
-    setState(read());
+    setKept(read());
     if (window.innerWidth < SIDE_BY_SIDE) setForNow(false);
   }, []);
 
   // Saved after each change rather than while making it: a drag is many
-  // changes, and a state updater should not write anywhere.
+  // changes, and a state updater should not write anywhere. Nothing is
+  // written until a person chooses, so a visit alone keeps no choice.
+  const [chosen, setChosen] = useState(false);
   useEffect(() => {
-    if (!state) return;
+    if (!kept || !chosen) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, writeKeptChatPanel(kept));
     } catch {
       // Private mode: the panel still works, it is just not remembered.
     }
-  }, [state]);
+  }, [kept, chosen]);
 
-  const setOpen = useCallback((open: boolean) => {
-    if (window.innerWidth < SIDE_BY_SIDE) return setForNow(open);
-    setForNow(null);
-    setState((previous) => ({ ...(previous ?? DEFAULT_STATE), open }));
-  }, []);
+  const setOpen = useCallback(
+    (open: boolean) => {
+      if (window.innerWidth < SIDE_BY_SIDE) return setForNow(open);
+      setForNow(null);
+      setChosen(true);
+      setKept((previous) => chooseIn(previous ?? read(), place, open));
+    },
+    [place],
+  );
   const setWidth = useCallback(
-    (width: number) =>
-      setState(() => ({ open: true, width: clampChatWidth(width, window.innerWidth) })),
-    [],
+    (width: number) => {
+      setChosen(true);
+      setKept((previous) => ({
+        ...chooseIn(previous ?? read(), place, true),
+        width: clampChatWidth(width, window.innerWidth),
+      }));
+    },
+    [place],
   );
 
+  const wanted = kept?.width ?? (viewport ? defaultChatWidth(viewport) : WIDE_WIDTH);
   return {
     /** False until the saved state is read, so the frame can keep the panel's room. */
-    ready: state !== null,
-    open: state !== null && (forNow ?? state.open),
-    width: state && viewport ? clampChatWidth(state.width, viewport) : DEFAULT_WIDTH,
-    maxWidth: viewport ? chatMaxWidth(viewport) : DEFAULT_WIDTH,
+    ready: kept !== null,
+    /** Whether the panel's room is kept while that is read: beside the work, where it opens by itself. */
+    reserve: place === 'work',
+    open: kept !== null && (forNow ?? chatOpenIn(kept, place)),
+    width: viewport ? clampChatWidth(wanted, viewport) : wanted,
+    maxWidth: viewport ? chatMaxWidth(viewport) : WIDE_WIDTH,
     /** Beside the board, or over it on a narrow screen. */
     overlay: viewport !== null && viewport < SIDE_BY_SIDE,
     setOpen,

@@ -145,7 +145,7 @@ function TipRow({
   }
   return (
     <Link
-      href={`/workspaces/${s.id}/activity`}
+      href={`/workspaces/${s.id}/insights/activity`}
       onClick={(event) => event.stopPropagation()}
       title={t('river.itsActivity', { name: s.name })}
       className="-mx-1.5 mt-0.5 flex items-center gap-2 rounded px-1.5 py-0.5 text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"

@@ -185,6 +185,13 @@ export const users = pgTable(
      * leniently: a card since removed is ignored.
      */
     homeLayout: jsonb('home_layout'),
+    /**
+     * Which of the workspace sidebar's groups (Talk, Plan, Know) the person
+     * keeps open and which they hid (`SidebarGroupsState` in the contracts).
+     * Null until they change it: every group shown, folded. Read leniently:
+     * a group since removed is ignored.
+     */
+    sidebarGroups: jsonb('sidebar_groups'),
     passwordHash: text('password_hash').notNull(),
     /**
      * When the account was deleted (stage 1, item 10). The row stays, emptied

@@ -1,27 +1,17 @@
-'use client';
+import { redirect } from 'next/navigation';
+import { movedPageHref } from '../../../../../lib/page-tabs.ts';
 
-import { can } from '@robis/shared';
-import Link from 'next/link';
-import { ActivityFeed } from '../../../../../components/activity-feed.tsx';
-import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
-import { useT } from '../../../../../lib/i18n/locale-context.tsx';
-
-/** What has changed across the workspace, newest first. */
-export default function ActivityPage() {
-  const { workspaceId, role } = useWorkspaceRole();
-  const { t } = useT();
-
-  return (
-    <PageFrame title={t('nav.activity')} lead={t('activity.lead')}>
-      {role && can(role, 'audit:read') ? (
-        <Link
-          href={`/workspaces/${workspaceId}/security`}
-          className="inline-block rounded-md text-sm text-accent-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
-          {t('activity.fullTrail')}
-        </Link>
-      ) : null}
-      <ActivityFeed workspaceId={workspaceId} />
-    </PageFrame>
-  );
+/**
+ * Activity is a tab inside Insights now. The old address still works: links and bookmarks
+ * land on the new one, with whatever they asked for kept.
+ */
+export default async function Moved({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ workspaceId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { workspaceId } = await params;
+  redirect(movedPageHref(workspaceId, 'insights/activity', await searchParams));
 }

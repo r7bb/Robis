@@ -100,7 +100,7 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
     title: 'nav.signals',
     keywords: ['themes', 'feedback', 'requests', 'trends', 'patterns'],
   },
-  { path: 'calendar', title: 'nav.calendar', keywords: ['dates', 'due', 'schedule'] },
+  { path: 'meetings/calendar', title: 'nav.calendar', keywords: ['dates', 'due', 'schedule'] },
   {
     path: 'plan',
     title: 'nav.plan',
@@ -110,7 +110,12 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
   { path: 'releases', title: 'nav.releases', keywords: ['ship', 'changelog', 'version'] },
   { path: 'spaces', title: 'nav.spaces', keywords: ['threads', 'discussion', 'forum'] },
   { path: 'people', title: 'nav.people', keywords: ['team', 'members', 'directory'] },
-  { path: 'activity', title: 'nav.activity', keywords: ['history', 'log', 'trail'] },
+  {
+    path: 'settings',
+    title: 'settings.title',
+    keywords: ['preferences', 'admin', 'two-factor', 'export', 'days off', 'workspace'],
+  },
+  { path: 'insights/activity', title: 'nav.activity', keywords: ['history', 'log', 'trail'] },
   { path: 'saved', title: 'palette.page.saved', keywords: ['bookmarks', 'kept', 'later'] },
   {
     path: 'automations',

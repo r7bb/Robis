@@ -135,9 +135,11 @@ export function ChatPanel({ panel, ...chat }: FrameChat & { panel: Panel }) {
     returnFocus: chatToggle,
   });
 
-  // Until the saved state is read, a wide screen keeps the panel's room, so
-  // the board does not jump sideways when it arrives.
+  // Until the saved state is read, a wide screen keeps the panel's room
+  // beside the work, where it opens by itself, so the board does not jump
+  // sideways when it arrives. Elsewhere it starts shut, so nothing is kept.
   if (!panel.ready) {
+    if (!panel.reserve) return null;
     return (
       <div
         aria-hidden="true"

@@ -3,17 +3,44 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { TINT_CLASSES, type Tint } from '../../lib/tints.ts';
 
 /**
- * The frame of each Today card on the home: a band in the card's own tint
- * holding its title and something beside it (a count, a link), then the
- * card's rows on the plain panel. Only the band is coloured: the title and
- * the aside take its ink, and nothing else is written in a tint. The card
- * is as tall as its rows, so none is ever cut in half; a long list shows
- * its first few and offers the rest (`MoreToggle`).
+ * Every time shown on Home, in one style: the body face, small, muted, with
+ * even-width figures and never broken over two lines. A time that matters
+ * more (a meeting under way) says so with a word beside it, not a style of
+ * its own.
+ */
+export const HOME_TIME = 'whitespace-nowrap text-xs tabular-nums text-muted';
+
+/**
+ * The dot that gives a quiet header its card's colour: the tint's name
+ * colour, bright on dark schemes and a mid-tone on light ones, so it shows
+ * on the raised surface in every theme. Written out in full so Tailwind's
+ * scanner finds every class.
+ */
+const TINT_DOTS: Record<Tint, string> = {
+  lime: 'bg-tint-lime-name',
+  coral: 'bg-tint-coral-name',
+  sky: 'bg-tint-sky-name',
+  sage: 'bg-tint-sage-name',
+  amber: 'bg-tint-amber-name',
+  lilac: 'bg-tint-lilac-name',
+};
+
+/**
+ * The frame of each Today card on the home: a header holding its title and
+ * something beside it (a count, a link), then the card's rows. The header
+ * sits on the card's own raised surface, the title in the content colour
+ * after a small dot in the card's tint, and the aside muted. Only a card
+ * that needs action is filled: its header becomes a band in its tint, with
+ * the title and aside in the band's ink, so at most one card on the page
+ * calls for attention. The card is as tall as its rows, so none is ever
+ * cut in half; a long list shows its first few and offers the rest
+ * (`MoreToggle`).
  */
 export function HomeCard({
   id,
   title,
   tint,
+  filled = false,
   aside,
   children,
 }: {
@@ -21,20 +48,32 @@ export function HomeCard({
   title: string;
   /** The card's colour, from `WIDGET_TINTS`. */
   tint: Tint;
-  /** Beside the title: a count, a link. Written in the band's ink, so it sets no colour of its own. */
+  /** Something waits on you here: the header is a band in the card's tint. */
+  filled?: boolean;
+  /** Beside the title: a count, a link. Takes the header's colour, so it sets none of its own. */
   aside?: ReactNode;
   children: ReactNode;
 }) {
   const { block, ink } = TINT_CLASSES[tint];
+  const header = filled ? `${block} ${ink}` : 'text-muted';
   return (
     <section
       aria-labelledby={id}
       className="min-w-0 overflow-hidden rounded-xl border border-line/70 bg-raised"
     >
       <div
-        className={`flex min-h-11 min-w-0 items-center justify-between gap-3 px-4 py-2.5 ${block} ${ink}`}
+        className={`flex min-h-11 min-w-0 items-center justify-between gap-3 px-4 py-2.5 ${header}`}
       >
-        <h2 id={id} className="shrink-0 text-sm font-semibold">
+        <h2
+          id={id}
+          className={`flex shrink-0 items-center gap-2 text-sm font-semibold ${filled ? '' : 'text-content'}`}
+        >
+          {filled ? null : (
+            <span
+              aria-hidden="true"
+              className={`size-2 shrink-0 rounded-full ${TINT_DOTS[tint]}`}
+            />
+          )}
           {title}
         </h2>
         {aside}

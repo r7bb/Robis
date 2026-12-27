@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title: 'A calmer frame: boards first in the sidebar, the chat out of the way, a quieter Home',
+    brief:
+      'The sidebar now starts with your favourites, boards and docs, and folds everything else into Talk, Plan and Know, which you can open, fold or hide. The chat panel opens by itself only beside a board or an issue, narrower on a laptop, and Home’s cards and top bar are calmer.',
+    summary:
+      'The sidebar lists Favourites, Boards and Docs first, then three groups that fold: Talk (Chat, Spaces, Direct messages, Meetings, Feed), Plan (Initiatives, Releases, Customers, Decisions, Signals, Plan my week) and Know (Insights, Saved, Dashboards, Contribution). They start folded; which you open and which you hide (under Sidebar groups at the foot of the sidebar) is kept with your account, so every device shows the same. A folded group is marked while you are on one of its pages and shows waiting direct messages. Calendar is now a view inside Meetings and Activity a tab inside Insights; the old addresses still work and take you there. Automations, People and the Trash moved into the workspace’s settings, opened from the workspace’s name at the top (on a phone, from the foot of the menu the name opens), with a new General tab holding the workspace’s switches and its export, which used to sit on the People page. The chat panel opens by itself only beside a board or an issue and starts shut on every other page; once you open or shut it, that choice is kept on the device, one for boards and issues and one for everything else. It starts 360 pixels wide in a window under 1600 pixels and 480 above, and beside it a board’s empty columns narrow so cards keep at least 240 pixels. The top bar keeps to search, New and the Inbox: Focus is an icon whose key shows when you point at it, and Account, Set status and Sign out are in the menu on your picture, which shows your status’s emoji. On a phone New is the size of the other controls, still lime. Home’s top bar has Search (Ctrl K or Cmd K) to open a workspace or search inside one, the Inbox and the same menu. Home’s cards now sit on a plain header with a small dot in their colour; only Needs you fills its header, and only while something waits. Every time on Home has one style and never wraps, and a meeting under way before your day begins reads “Before your day: the meeting, now”. In English and Spanish.',
+    checked:
+      'New tests without a database check where the chat panel opens by itself, its starting widths, reading an older saved choice (an open panel was saved on every visit, so it is not a choice; a shut one is), the rule that keeps cards at 240 pixels beside it, the three groups and what each holds, that Calendar, Activity, Automations, People and Trash have no row of their own, that a new sidebar shows three rows besides its lists, opening, folding and hiding groups and reading a stored choice leniently, the settings tabs each role sees, the old Calendar and Activity addresses redirecting with what they asked for, G then C and G then A, the sidebar’s order, Home’s search, the meeting before the day and which Home card fills its header. A new database test checks your groups are yours alone, read leniently, limited and kept as nothing when usual; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The signed-in pages need the API, so they were not opened in a browser here.',
+    feature: {
+      name: 'Sidebar groups and workspace settings',
+      where:
+        'The sidebar: Talk, Plan and Know, and Sidebar groups at its foot; the workspace’s name in the top bar: Workspace settings',
+      layers: [
+        'Screen: folding groups in the sidebar, settings tabs (General, People, Automations, Trash), Meetings and Calendar, Insights and Activity as tabs, the menu on your picture',
+        'API: GET and PUT /auth/me/sidebar-groups, yours alone',
+        'Database: users.sidebar_groups, emptied when the account is deleted',
+      ],
+    },
+  },
+  {
+    date: '2026-12-27',
+    area: 'Product',
     title: 'Documents sit in the app, and # lines read as headings',
     brief:
       'A document now opens inside the app like every other page, with the sidebar, the top bar, search and, on a phone, the tab bar. A line starting with # reads as a heading as you type it, and the actions on a document sit in one More menu beside its title.',

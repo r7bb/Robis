@@ -8,7 +8,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { describeNotification, notificationHref } from '../../lib/notification-text.ts';
 import { formatRelative } from '../../lib/time.ts';
 import { useInbox } from '../../lib/use-inbox.ts';
-import { CardLoading, HomeCard } from './home-card.tsx';
+import { CardLoading, HOME_TIME, HomeCard } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
 
 /** As many as fit a card at a glance; the inbox has the rest. */
@@ -90,7 +90,7 @@ function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
             <span className="font-mono text-xs">{text.subject ?? t('home.anIssue')}</span>
             <span className="sr-only">{item.readAt ? '' : t('home.commaUnread')}</span>
           </span>
-          <span className="ml-auto shrink-0 text-xs text-faint">
+          <span className={`ml-auto shrink-0 ${HOME_TIME}`}>
             {formatRelative(new Date(item.createdAt))}
           </span>
         </span>

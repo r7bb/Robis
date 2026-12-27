@@ -2,7 +2,6 @@
 
 import { contracts, resolveTheme } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MyInvitations } from '../../components/my-invitations.tsx';
@@ -19,10 +18,10 @@ import { useHomeLive } from '../../features/home/use-home-live.ts';
 import { OVERVIEW_KEY, useOverview } from '../../features/home/use-overview.ts';
 import { WorkspaceGrid } from '../../features/home/workspace-grid.tsx';
 import { call, type WorkspaceSummary } from '../../lib/api.ts';
-import { getSyncEngine } from '../../lib/sync.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 import './home.css';
-import { forgetThisDevice } from '../../features/account/push-device.tsx';
+import { AccountMenu } from '../../features/account/account-menu.tsx';
+import { HomeSearch } from '../../features/home/home-search.tsx';
 import { SandboxBanner } from '../../features/sandbox/sandbox-banner.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
@@ -84,24 +83,6 @@ export default function WorkspacesPage() {
     onSuccess: refreshAll,
   });
 
-  const signOut = useMutation({
-    mutationFn: async () => {
-      // While still signed in, so the server will take it (C3).
-      await forgetThisDevice();
-      await call(contracts['auth.logout']);
-      // A shared or borrowed computer must not keep this account's cached
-      // issues, queued edits or waiting images for the next person.
-      await getSyncEngine().clearLocal();
-    },
-    onSuccess: () => {
-      // Navigate before clearing: dropping the cache first makes this still
-      // mounted page refetch `/auth/me`, get a 401, and bounce through the
-      // unauthenticated redirect below for no reason.
-      router.replace('/login');
-      queryClient.clear();
-    },
-  });
-
   const list = workspaces.data?.workspaces ?? NONE;
   const workspaceNames = useMemo(() => new Map(list.map((w) => [w.id, w.name])), [list]);
   const myId = me.data?.user.id ?? '';
@@ -155,21 +136,11 @@ export default function WorkspacesPage() {
           </div>
         }
         actions={
+          // Search and the Inbox; Account, your status and Sign out are in your picture's menu.
           <>
+            <HomeSearch workspaces={list} />
             <NotificationBell />
-            <Link
-              href="/account"
-              className="whitespace-nowrap text-sm text-muted hover:text-content"
-            >
-              {t('home.account')}
-            </Link>
-            <button
-              type="button"
-              onClick={() => signOut.mutate()}
-              className="whitespace-nowrap text-sm text-muted hover:text-content"
-            >
-              {t('home.signOut')}
-            </button>
+            <AccountMenu />
           </>
         }
       />

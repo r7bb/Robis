@@ -6,6 +6,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatRelative } from '../../lib/time.ts';
 import { usePanelPlace } from '../../lib/use-panel-place.ts';
 import { type FeedItem, feedLineText } from './describe.ts';
+import { HOME_TIME } from './home-card.tsx';
 
 /** How often the "2m" labels move on, so a quiet strip does not go stale. */
 const TICK_MS = 30_000;
@@ -38,7 +39,7 @@ function FeedLine({ item, accentBy }: { item: FeedItem; accentBy: ReadonlyMap<st
       <time
         aria-hidden="true"
         dateTime={new Date(item.at).toISOString()}
-        className="ml-auto shrink-0 text-xs text-faint"
+        className={`ml-auto shrink-0 ${HOME_TIME}`}
       >
         {formatRelative(new Date(item.at))}
       </time>

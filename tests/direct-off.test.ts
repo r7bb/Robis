@@ -26,7 +26,7 @@ describe('what the Direct page shows', () => {
 });
 
 describe('the way to the switch', () => {
-  test('leads to the direct messages switch on the People page', () => {
-    expect(directSwitchHref('ws-1')).toBe('/workspaces/ws-1/people#direct-policy');
+  test('leads to the direct messages switch in the workspace settings', () => {
+    expect(directSwitchHref('ws-1')).toBe('/workspaces/ws-1/settings#direct-policy');
   });
 });

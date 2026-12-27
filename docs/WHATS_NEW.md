@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A calmer frame: boards first in the sidebar, the chat out of the way, a
+  quieter Home** (2026-12-27). The sidebar now starts with your favourites,
+  boards and docs, and folds everything else into Talk, Plan and Know, which
+  you can open, fold or hide. The chat panel opens by itself only beside a
+  board or an issue, narrower on a laptop, and Home’s cards and top bar are
+  calmer.
 - **Documents sit in the app, and # lines read as headings** (2026-12-27). A
   document now opens inside the app like every other page, with the sidebar,
   the top bar, search and, on a phone, the tab bar. A line starting with #
