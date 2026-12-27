@@ -15,6 +15,10 @@ what each layer does. Back to the [README](../README.md).
   own email address at your domain: a new email becomes an issue, and a
   reply to it becomes a comment, through Cloudflare’s free Email Routing and
   no paid mail service.
+- **Issue types, such as bug, feature and task** (2026-12-26). An issue can
+  now be a Task, a Bug, a Feature or a type of your own, shown by a small
+  icon on its card. A board can use only some types, a board’s field can
+  apply to only some, and a type can start each new issue from a template.
 - **A board can set its own response times** (2026-12-26). A board can now
   set how long an open issue of each priority may stay open, instead of
   using the workspace’s times. Cards, the issue page and the reminder to the

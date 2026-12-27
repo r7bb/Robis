@@ -152,6 +152,13 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['board-fields', event.workspaceId, event.projectId],
         ['issues', event.workspaceId, event.projectId],
       ];
+    case 'issue_types.changed':
+      // Every picker, card mark, filter and the Types page read the types; the
+      // boards' list says which types each board uses.
+      return [
+        ['issue-types', event.workspaceId],
+        ['projects', event.workspaceId],
+      ];
     case 'cycle.changed':
       // Robis made the board's cycles or moved work on: its cycle line and cards.
       return [

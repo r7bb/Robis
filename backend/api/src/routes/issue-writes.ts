@@ -24,6 +24,7 @@ import { tellApprovers, withApproval } from '../issues/approval.ts';
 import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
 import { assertRequiredFilled, writeFieldValues } from '../issues/field-values.ts';
 import { moveToTrash } from '../issues/trash-snapshot.ts';
+import { heldType, typeNameOf } from '../issues/types.ts';
 import { heldState, stateNameOf } from './board-states.ts';
 
 /**
@@ -247,6 +248,22 @@ async function stateMoveFacts(
 }
 
 /**
+ * A change of type, checked (one in use that the board takes; none is
+ * always allowed), and named on the change's record as it was then, with
+ * the one it had. Nothing for an edit that leaves the type alone.
+ */
+async function typeChangeFacts(
+  tx: Tx,
+  workspaceId: string,
+  current: { projectId: string; typeId: string | null },
+  typeId: string | null | undefined,
+) {
+  if (typeId === undefined || typeId === current.typeId) return {};
+  const type = typeId ? await heldType(tx, workspaceId, current.projectId, typeId) : null;
+  return { type: type?.name ?? null, fromType: await typeNameOf(tx, workspaceId, current.typeId) };
+}
+
+/**
  * Apply an edit and record it, in the caller's transaction.
  *
  * The status being moved *from* is read again here, under a row lock: a copy
@@ -268,6 +285,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
       triageEnteredAt: issues.triageEnteredAt,
       parentId: issues.parentId,
       approvalAskedAt: issues.approvalAskedAt,
+      typeId: issues.typeId,
     })
     .from(issues)
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
@@ -298,6 +316,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
     await assertReleaseMove(tx, workspaceId, current.releaseId, input.releaseId);
   }
   const statusChanged = input.status !== undefined && input.status !== current.status;
+  const typed = await typeChangeFacts(tx, workspaceId, current, input.typeId);
 
   const [row] = await tx
     .update(issues)
@@ -323,6 +342,7 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
         fields: Object.keys(input),
         ...(statusChanged ? { from: current.status, to: input.status } : {}),
         ...(await stateMoveFacts(tx, workspaceId, current, moved, statusChanged)),
+        ...typed,
         ...(approval.held ? { reason: APPROVAL_REASON } : {}),
         ...(update.approved ? { approved: true } : {}),
         ...update.why,

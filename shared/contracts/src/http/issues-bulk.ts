@@ -21,6 +21,8 @@ export const BULK_SKIP_REASONS = [
   'too_many_labels',
   /** A move to Done while one of its board's required fields is empty. */
   'field_required',
+  /** A type its board does not use. */
+  'type_not_on_board',
 ] as const;
 
 const bulkChange = z.discriminatedUnion('kind', [
@@ -29,6 +31,8 @@ const bulkChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('assignee'), assigneeId: uuid.nullable() }),
   z.object({ kind: z.literal('addLabel'), labelId: uuid }),
   z.object({ kind: z.literal('removeLabel'), labelId: uuid }),
+  /** A type in use, or null to take each one's type off. */
+  z.object({ kind: z.literal('type'), typeId: uuid.nullable() }),
   z.object({ kind: z.literal('delete') }),
 ]);
 
@@ -39,7 +43,7 @@ export const bulkIssueContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/issues/bulk',
     summary:
-      'Apply one change to many issues: a status, priority, assignee, a label on or off, or delete. Issues the caller may not change are skipped and reported with the reason.',
+      'Apply one change to many issues: a status, priority, assignee, a label on or off, a type, or delete. Issues the caller may not change are skipped and reported with the reason.',
     params: workspaceParams,
     body: z.object({
       // Plain strings, like ids in paths: one that is not an issue here,

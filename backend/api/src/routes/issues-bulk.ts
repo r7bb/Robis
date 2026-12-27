@@ -5,6 +5,7 @@ import {
   type Issue,
   issueLabels,
   issues,
+  issueTypes,
   labels,
   projects,
   publishEvent,
@@ -13,6 +14,7 @@ import {
 import {
   type BULK_SKIP_REASONS,
   type BulkChange,
+  boardTakesType,
   can,
   contracts,
   ISSUE_LABELS_MAX,
@@ -47,7 +49,7 @@ import { replaceLabels } from './labels.ts';
  */
 
 type SkipReason = (typeof BULK_SKIP_REASONS)[number];
-type Target = { issue: Issue; projectKey: string; labelIds: string[] };
+type Target = { issue: Issue; projectKey: string; labelIds: string[]; boardTypeIds: string[] };
 type Outcome = {
   changed: { id: string; projectId: string }[];
   skipped: { id: string; reason: SkipReason }[];
@@ -101,6 +103,8 @@ function isNoOp(change: BulkChange, { issue, labelIds }: Target): boolean {
       return labelIds.includes(change.labelId);
     case 'removeLabel':
       return !labelIds.includes(change.labelId);
+    case 'type':
+      return issue.typeId === change.typeId;
     case 'delete':
       return false;
   }
@@ -118,6 +122,16 @@ async function assertChangeValid(db: Executor, workspaceId: string, change: Bulk
       .where(and(eq(labels.id, change.labelId), eq(labels.workspaceId, workspaceId)));
     if (!label) throw ApiError.badRequest('A label is not one of this workspace’s', 'bad_label');
   }
+  if (change.kind === 'type' && change.typeId) {
+    const [type] = await db
+      .select({ archived: issueTypes.archived })
+      .from(issueTypes)
+      .where(and(eq(issueTypes.id, change.typeId), eq(issueTypes.workspaceId, workspaceId)));
+    if (!type) throw ApiError.badRequest('That type is not one of this workspace’s', 'bad_type');
+    if (type.archived) {
+      throw ApiError.badRequest('That type is archived: put it back to use it', 'bad_type');
+    }
+  }
 }
 
 /**
@@ -127,7 +141,7 @@ async function assertChangeValid(db: Executor, workspaceId: string, change: Bulk
 async function lockTargets(tx: Tx, workspaceId: string, ids: string[]): Promise<Target[]> {
   if (ids.length === 0) return [];
   const rows = await tx
-    .select({ issue: issues, projectKey: projects.key })
+    .select({ issue: issues, projectKey: projects.key, boardTypeIds: projects.typeIds })
     .from(issues)
     .innerJoin(projects, eq(projects.id, issues.projectId))
     .where(and(eq(issues.workspaceId, workspaceId), inArray(issues.id, ids)))
@@ -155,6 +169,7 @@ function fieldsOf(change: BulkChange): UpdateIssueInput {
   if (change.kind === 'status') return { status: change.status };
   if (change.kind === 'priority') return { priority: change.priority };
   if (change.kind === 'assignee') return { assigneeId: change.assigneeId };
+  if (change.kind === 'type') return { typeId: change.typeId };
   return {};
 }
 
@@ -189,6 +204,12 @@ async function applyOne(
     title: issue.title,
     previous: issue,
   });
+}
+
+/** A type the issue's board does not use: the rest still take it. */
+function notOnBoard(change: BulkChange, { boardTypeIds }: Target): boolean {
+  if (change.kind !== 'type' || !change.typeId) return false;
+  return !boardTakesType(boardTypeIds, change.typeId);
 }
 
 /** A move to Done of an issue one of whose board's required fields is empty. */
@@ -233,6 +254,7 @@ async function applyBulk(
     else if (job.change.kind === 'addLabel' && target.labelIds.length >= ISSUE_LABELS_MAX) {
       reason = 'too_many_labels';
     } else if (await missesRequired(tx, job.change, target)) reason = 'field_required';
+    else if (notOnBoard(job.change, target)) reason = 'type_not_on_board';
 
     if (reason || !target) {
       outcome.skipped.push({ id, reason: reason ?? 'not_found' });

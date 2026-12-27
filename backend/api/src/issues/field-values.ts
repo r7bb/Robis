@@ -3,6 +3,7 @@ import {
   boardFields,
   type Executor,
   issueFieldValues,
+  issues,
   recordAudit,
   type Tx,
   workspaceMembers,
@@ -12,6 +13,7 @@ import {
   FILTERABLE_FIELD_KINDS,
   type FieldValue,
   type FieldValues,
+  fieldsForType,
   fieldValueWords,
   isFieldValue,
   missingRequired,
@@ -229,15 +231,23 @@ export async function writeFieldValues(
   return changed.length;
 }
 
-/** The first of the board's required fields the issue has no value for, or null. */
+/**
+ * The first of the board's required fields the issue has no value for, or
+ * null. A field only for other types than the issue's is not asked for.
+ */
 export async function firstMissingRequired(
   tx: Executor,
   at: { workspaceId: string; projectId: string; issueId: string },
 ): Promise<string | null> {
   const fields = await fieldsOfBoard(tx, at.workspaceId, at.projectId);
   if (!fields.some((field) => field.required)) return null;
+  const [issue] = await tx
+    .select({ typeId: issues.typeId })
+    .from(issues)
+    .where(and(eq(issues.id, at.issueId), eq(issues.workspaceId, at.workspaceId)));
   const values = await fieldValuesOf(tx, at.workspaceId, at.issueId);
-  const [first] = missingRequired(fields.map(fieldLike), values);
+  const asked = fieldsForType(fields, issue?.typeId ?? null);
+  const [first] = missingRequired(asked.map(fieldLike), values);
   return first?.name ?? null;
 }
 

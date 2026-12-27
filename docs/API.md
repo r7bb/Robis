@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-565 routes.
+571 routes.
 
 ## activity
 
@@ -1629,7 +1629,7 @@ Delete a board’s field, and every issue’s value for it.
 
 Change a board’s field: its name, description, choices (send each to keep with its id; one left out is taken off every issue), bounds, whether it is required or on the cards. Its kind stays.
 
-- Body: `name`, `description`, `options`, `min`, `max`, `required`, `onCard`
+- Body: `name`, `description`, `options`, `min`, `max`, `required`, `onCard`, `typeIds`
 - Answers: 200
 - Name: `boardFields.update`
 
@@ -1875,6 +1875,47 @@ File an issue from a template onto a board: its title (or the one given), descri
 - Answers: 201
 - Name: `issueTemplates.file`
 
+## issue-types
+
+### `GET /workspaces/{workspaceId}/issue-types`
+
+The workspace’s issue types in their order, archived ones too, each with how many issues have it. None until someone first opens the types or makes one.
+
+- Answers: 200
+- Name: `issueTypes.list`
+
+### `POST /workspaces/{workspaceId}/issue-types`
+
+Add a type, last in the order; a workspace with none gets the starting three first. Names are unique whatever their case; at most 20 in use and 50 kept.
+
+- Body: `locale`, `name` (required), `icon` (required), `colour` (required), `description`, `templateId`
+- Answers: 201
+- Name: `issueTypes.create`
+
+### `PATCH /workspaces/{workspaceId}/issue-types/{typeId}`
+
+Rename a type, change its icon, colour, description or starting template, or archive it or put it back. An archived type stays on its issues but cannot be picked.
+
+- Body: `name`, `icon`, `colour`, `description`, `templateId`, `archived`
+- Answers: 200
+- Name: `issueTypes.update`
+
+### `PUT /workspaces/{workspaceId}/issue-types/order`
+
+Put the workspace’s types in a new order: every one of them, each once, first to last.
+
+- Body: `typeIds` (required)
+- Answers: 200
+- Name: `issueTypes.reorder`
+
+### `POST /workspaces/{workspaceId}/issue-types/start`
+
+Give a workspace with no types yet the starting three, Task, Bug and Feature, in the language asked for; a workspace that has types keeps them as they are. No issue is given a type.
+
+- Body: `locale`
+- Answers: 200
+- Name: `issueTypes.start`
+
 ## issues
 
 ### `DELETE /workspaces/{workspaceId}/issues/{issueId}`
@@ -1895,7 +1936,7 @@ One issue, with its labels, the issue it is part of, and its sub-issues.
 
 Change an issue: its title, description, status, priority, assignee, place on the board, due day, estimate (minutes, or points 1, 2, 3, 5, 8 or 13; other points are refused with 400 on any board, and both are kept whatever the board shows) or parent.
 
-- Body: `title`, `description`, `status`, `stateId`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `cycleId`, `milestoneId`, `releaseId`, `fields`
+- Body: `title`, `description`, `status`, `stateId`, `priority`, `assigneeId`, `position`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `typeId`, `cycleId`, `milestoneId`, `releaseId`, `fields`
 - Answers: 200
 - Name: `issues.update`
 
@@ -2206,7 +2247,7 @@ Watch an issue: be told of each new comment on it, as its filer and assignee are
 
 ### `POST /workspaces/{workspaceId}/issues/bulk`
 
-Apply one change to many issues: a status, priority, assignee, a label on or off, or delete. Issues the caller may not change are skipped and reported with the reason.
+Apply one change to many issues: a status, priority, assignee, a label on or off, a type, or delete. Issues the caller may not change are skipped and reported with the reason.
 
 - Body: `issueIds` (required), `change` (required)
 - Answers: 200
@@ -3116,7 +3157,7 @@ A board’s own fields in their order, each with how many of its issues have a v
 
 Add a field to a board, last in its order: text, number, select, multi select, date, person, checkbox or link. Names are unique on a board whatever their case; at most 25 a board, 2 of them on its cards. A required field must have a value before an issue moves to Done (400 field_required).
 
-- Body: `name` (required), `kind` (required), `description`, `options`, `min`, `max`, `required`, `onCard`
+- Body: `name` (required), `kind` (required), `description`, `options`, `min`, `max`, `required`, `onCard`, `typeIds`
 - Answers: 201
 - Name: `boardFields.create`
 
@@ -3206,11 +3247,19 @@ Import the issues of a Robis workspace export, with their labels and comments, i
 - Answers: 200
 - Name: `imports.robis`
 
+### `PUT /workspaces/{workspaceId}/projects/{projectId}/issue-types`
+
+Say which types a board uses: those named, or every type for none. Issues already there keep the type they have.
+
+- Body: `typeIds` (required)
+- Answers: 200
+- Name: `issueTypes.forBoard`
+
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/issues`
 
 A page of a project's issues, newest first, with a cursor for the next.
 
-- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `customerId`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `awaiting`, `today`, `limit`, `cursor`, `field`, `fieldValue`
+- Query: `status`, `assigneeId`, `priority`, `labelId`, `cycleId`, `releaseId`, `milestoneId`, `customerId`, `type`, `carried`, `stuck`, `blocked`, `due`, `estimate`, `awaiting`, `today`, `limit`, `cursor`, `field`, `fieldValue`
 - Answers: 200
 - Name: `issues.list`
 
@@ -3218,7 +3267,7 @@ A page of a project's issues, newest first, with a cursor for the next.
 
 File an issue; it takes the next number in its project.
 
-- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `position`, `triage`, `fields`
+- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `typeId`, `position`, `triage`, `fields`
 - Answers: 201
 - Name: `issues.create`
 

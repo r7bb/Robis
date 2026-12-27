@@ -16,6 +16,7 @@ import { DUE_FILTERS } from './due-filter.ts';
 import { ESTIMATE_MINUTES_MAX } from './durations.ts';
 import { ESTIMATE_FILTERS } from './estimate-filter.ts';
 import { ESTIMATE_POINTS, ESTIMATE_SCALES } from './estimate-scale.ts';
+import { NO_TYPE } from './issue-types.ts';
 import {
   BROADCAST_ROOMS_MAX,
   CHANNEL_NAME_MAX_LENGTH,
@@ -342,6 +343,11 @@ export const createIssueSchema = z.object({
   /** Filed as a sub-issue of this one, in the same project (C1). */
   parentId: uuid.nullable().optional(),
   /**
+   * Its type (issue-types.ts): one of the workspace's in use that its board
+   * takes. Its starting template, if it has one, fills what was left empty.
+   */
+  typeId: uuid.nullable().optional(),
+  /**
    * Where the card sits on the board, when it is added in a gap between two
    * others (see `ordering.ts`); left out, it goes to the top.
    */
@@ -387,6 +393,8 @@ export const updateIssueSchema = z
     estimatePoints: estimatePointsSchema.nullable(),
     /** The issue it is part of, or null to stand alone (C1). */
     parentId: uuid.nullable(),
+    /** Its type, one in use that its board takes, or null for none. */
+    typeId: uuid.nullable(),
     /** The cycle it is planned for, one of its board's, or null for none. */
     cycleId: uuid.nullable(),
     /** The milestone it counts towards, one of its board's, or null for none. */
@@ -438,6 +446,8 @@ export const boardFilterSchema = z.object({
   milestoneId: z.union([uuid, z.literal(NO_MILESTONE)]).optional(),
   /** Only issues this customer asked for. */
   customerId: uuid.optional(),
+  /** Only issues of this type, or `none` for those with no type. */
+  type: z.union([uuid, z.literal(NO_TYPE)]).optional(),
   /** Only unfinished-then-moved work: issues carried on from an earlier cycle. */
   carried: z.enum(['yes']).optional(),
   /** Only work a week or more in progress or in review: what has stalled. */

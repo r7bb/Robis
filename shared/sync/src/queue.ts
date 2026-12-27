@@ -24,6 +24,8 @@ export type QueuedMutation =
         /** Where on the board it goes, when added in a gap between cards. */
         position?: string;
         triage?: boolean;
+        /** Its type, one the board takes. */
+        typeId?: string;
       };
       queuedAt: number;
       attempts: number;
@@ -41,6 +43,8 @@ export type QueuedMutation =
         stateId: string | null;
         priority: IssuePriority;
         position: string;
+        /** Its type, or null for none. */
+        typeId: string | null;
         /** Values for its board's own fields, by field id; null clears one. */
         fields: FieldChanges;
       }>;

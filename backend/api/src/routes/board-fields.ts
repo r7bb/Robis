@@ -25,6 +25,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { dropGoneChoices, fieldLike } from '../issues/field-values.ts';
+import { assertTypesHere } from '../issues/types.ts';
 import {
   auditActor,
   currentMembership,
@@ -62,6 +63,7 @@ const FIELD_ROW = {
   required: boardFields.required,
   onCard: boardFields.onCard,
   position: boardFields.position,
+  typeIds: boardFields.typeIds,
   createdAt: boardFields.createdAt,
   issues: sql<number>`(select count(*) from ${issueFieldValues} v where v.field_id = ${boardFields}.id)::int`,
 };
@@ -198,6 +200,8 @@ export async function boardFieldRoutes(app: FastifyInstance, opts: { db: Databas
     const project = await loadProject(db, workspaceId, params.projectId);
     const options = choicesFor(body.kind, body.options, []) ?? [];
     const bounds = boundsFor(body.kind, body);
+    const typeIds = (body.typeIds ?? []).map((typeId) => typeId.toLowerCase());
+    await assertTypesHere(db, workspaceId, typeIds);
     const id = await db
       .transaction(async (tx) => {
         // One at a time per board, so two added at once cannot both pass
@@ -227,6 +231,7 @@ export async function boardFieldRoutes(app: FastifyInstance, opts: { db: Databas
             ...bounds,
             required: body.required ?? false,
             onCard: body.onCard ?? false,
+            typeIds,
             position: last === null ? 0 : last + 1,
           })
           .returning({ id: boardFields.id });
@@ -245,7 +250,10 @@ export async function boardFieldRoutes(app: FastifyInstance, opts: { db: Databas
   serve(app, contracts['boardFields.update'], manage, async (request, { params, body }) => {
     const { workspaceId } = currentMembership(request);
     const before = await fieldIn(request, params.fieldId);
-    const { min: _min, max: _max, options: sentOptions, ...plain } = body;
+    const { min: _min, max: _max, options: sentOptions, typeIds: sentTypes, ...rest } = body;
+    const typeIds = sentTypes?.map((typeId) => typeId.toLowerCase());
+    if (typeIds) await assertTypesHere(db, workspaceId, typeIds);
+    const plain = { ...rest, ...(typeIds ? { typeIds } : {}) };
     await db
       .transaction(async (tx) => {
         await holdLock(tx, lockKey(before.projectId));

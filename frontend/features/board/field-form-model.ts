@@ -24,6 +24,8 @@ export type FieldDraft = {
   max: string;
   required: boolean;
   onCard: boolean;
+  /** The issue types it is only for; none for every issue. */
+  typeIds: string[];
 };
 
 /** A field as it is kept, as far as its form reads it. */
@@ -36,6 +38,7 @@ export type FieldShape = {
   max: number | null;
   required: boolean;
   onCard: boolean;
+  typeIds?: readonly string[];
 };
 
 export const offersChoices = (kind: BoardFieldKind) => CHOICE_FIELD_KINDS.includes(kind);
@@ -51,6 +54,7 @@ export function blankDraft(): FieldDraft {
     max: '',
     required: false,
     onCard: false,
+    typeIds: [],
   };
 }
 
@@ -65,6 +69,7 @@ export function draftOf(field: FieldShape): FieldDraft {
     max: field.max === null ? '' : String(field.max),
     required: field.required,
     onCard: field.onCard,
+    typeIds: [...(field.typeIds ?? [])],
   };
 }
 
@@ -116,20 +121,38 @@ function settingsOf(draft: FieldDraft) {
   };
 }
 
-/** A new field, to send. */
+/** A new field, to send: only for some types when it says so. */
 export function createBody(draft: FieldDraft) {
-  return { kind: draft.kind, ...settingsOf(draft) };
+  return {
+    kind: draft.kind,
+    ...settingsOf(draft),
+    ...(draft.typeIds.length > 0 ? { typeIds: draft.typeIds } : {}),
+  };
 }
 
-type Settings = ReturnType<typeof settingsOf>;
+type Settings = ReturnType<typeof settingsOf> & { typeIds: string[] };
+
+/** The same types, whatever their order. */
+const sameTypes = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id));
 
 /** Only what changed, to send; empty when nothing did. */
 export function updateBody(field: FieldShape, draft: FieldDraft): Partial<Settings> {
   const next = settingsOf(draft);
   const before = settingsOf(draftOf(field));
-  return Object.fromEntries(
+  const changed = Object.fromEntries(
     Object.entries(next).filter(
-      ([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key as keyof Settings]),
+      ([key, value]) =>
+        JSON.stringify(value) !== JSON.stringify(before[key as keyof typeof before]),
     ),
   ) as Partial<Settings>;
+  return sameTypes(field.typeIds ?? [], draft.typeIds)
+    ? changed
+    : { ...changed, typeIds: draft.typeIds };
+}
+
+/** The draft with a type ticked or not. */
+export function withType(draft: FieldDraft, typeId: string, on: boolean): FieldDraft {
+  const rest = draft.typeIds.filter((id) => id !== typeId);
+  return { ...draft, typeIds: on ? [...rest, typeId] : rest };
 }

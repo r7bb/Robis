@@ -10,6 +10,7 @@ import {
   INITIATIVE_STATUSES,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
+  ISSUE_TYPE_ICONS,
   type IssueSnapshot,
   type IssueStatus,
   LABEL_COLOURS,
@@ -909,6 +910,11 @@ export const projects = pgTable(
      * those still here who are not guests count, as for the triage rota.
      */
     approverIds: uuid('approver_ids').array().notNull().default(sql`'{}'::uuid[]`),
+    /**
+     * The issue types it uses (issue-types.ts), by id; none for every type.
+     * Issues already on it keep a type taken off.
+     */
+    typeIds: uuid('issue_type_ids').array().notNull().default(sql`'{}'::uuid[]`),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -1241,6 +1247,49 @@ export const boardStates = pgTable(
   ],
 );
 
+/**
+ * An issue type, Bug or Feature (issue-types.ts): kept for the workspace,
+ * an icon from a small set and a label colour. Never deleted, only
+ * archived: its issues keep it, but it is not offered again. Names are
+ * unique in a workspace whatever their case.
+ */
+export const issueTypes = pgTable(
+  'issue_types',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    icon: text('icon', { enum: ISSUE_TYPE_ICONS }).notNull(),
+    colour: labelColour('colour').notNull(),
+    description: text('description'),
+    /** Its place among the workspace's, lowest first. */
+    position: integer('position').notNull().default(0),
+    /** Kept on its issues, but not offered. */
+    archived: boolean('archived').notNull().default(false),
+    /** The template an issue of this type starts from when filed; removing it clears this. */
+    templateId: uuid('template_id').references((): AnyPgColumn => issueTemplates.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('issue_types_workspace_name_key').on(t.workspaceId, sql`lower(${t.name})`),
+    index('issue_types_workspace_position_idx').on(t.workspaceId, t.position),
+    // ISSUE_TYPE_NAME_MAX and ISSUE_TYPE_DESCRIPTION_MAX, as the contracts hold them.
+    check('issue_types_name_length', sql`char_length(${t.name}) between 1 and 40`),
+    check(
+      'issue_types_description_length',
+      sql`${t.description} is null or char_length(${t.description}) <= 200`,
+    ),
+    check(
+      'issue_types_icon',
+      sql`${t.icon} in ('check', 'bug', 'sparkle', 'lightning', 'book', 'wrench', 'flask', 'question', 'shield', 'paintbrush', 'lifebuoy', 'rocket')`,
+    ),
+  ],
+);
+
 export const issues = pgTable(
   'issues',
   {
@@ -1302,6 +1351,13 @@ export const issues = pgTable(
      * itself or its own descendant. Deleting the parent leaves its
      * sub-issues standing on their own. */
     parentId: uuid('parent_id').references((): AnyPgColumn => issues.id, {
+      onDelete: 'set null',
+    }),
+    /**
+     * Its type, one of its workspace's (the API checks that), or null for
+     * none, as every issue filed before types were made stays.
+     */
+    typeId: uuid('type_id').references((): AnyPgColumn => issueTypes.id, {
       onDelete: 'set null',
     }),
     /** The cycle it is planned for, one of its own board's; none when unplanned. */
@@ -1394,6 +1450,8 @@ export const issues = pgTable(
     index('issues_release_idx').on(t.releaseId),
     // Clearing a deleted status off its issues, and counting a status's issues.
     index('issues_state_idx').on(t.stateId).where(sql`${t.stateId} is not null`),
+    // A type's count of issues, and a board listed by type.
+    index('issues_type_idx').on(t.typeId).where(sql`${t.typeId} is not null`),
     // A milestone's progress, and clearing it when the milestone goes.
     index('issues_milestone_idx').on(t.milestoneId).where(sql`${t.milestoneId} is not null`),
     // The week view (B8): the issues due on the dates it shows.
@@ -4352,6 +4410,8 @@ export const boardFields = pgTable(
     required: boolean('required').notNull().default(false),
     /** Shown on the board's cards (at most two a board, held by the API). */
     onCard: boolean('on_card').notNull().default(false),
+    /** Only for issues of these types (issue-types.ts), by id; none for every issue. */
+    typeIds: uuid('type_ids').array().notNull().default(sql`'{}'::uuid[]`),
     /** Its place among the board's, lowest first. */
     position: integer('position').notNull().default(0),
     createdAt: createdAt(),

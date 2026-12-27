@@ -78,6 +78,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
     area: 'Product',
+    title: 'Issue types, such as bug, feature and task',
+    brief:
+      'An issue can now be a Task, a Bug, a Feature or a type of your own, shown by a small icon on its card. A board can use only some types, a board’s field can apply to only some, and a type can start each new issue from a template.',
+    summary:
+      'Issue types, in the command palette or a board’s actions, start as Task, Bug and Feature the first time someone who may set boards’ rules opens them, and no issue is given one. They can add a type with a name, one of twelve icons, a colour and a short description, rename it, move it up or down, and archive it: an archived type stays on the issues that have it but cannot be picked again until it is put back. A workspace uses at most twenty at once. The type is picked beside the title when adding an issue and at the top of an issue’s details, and shows as a small icon on cards and in the table. A board can be filtered by type, or to the issues with none, and so can the issues list in the API. Several issues can be given a type at once, and an issue on a board that does not use it is skipped and said so. A board’s Types panel says which types it uses, every one until changed. A board’s field can be kept for some types: issues of other types do not show it or need it. A type can have a starting template, whose description, priority and labels fill a new issue of that type wherever the person left them empty. Imports from Jira bring each issue’s type, imports from Linear take a Bug or Feature label as the type, and a Robis export carries the types by name. Every change is recorded, a type change shows in the issue’s history, and an edit made offline keeps its type. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, the starting types in both languages, matching a type by name from an import, which types a board offers and which it refuses, which fields apply to a type, the order and the room left, the starting template, what the API takes, the filter, how each change reads, the refresh, an offline edit whose type went, and Linear labels. A new database test checks starting, making, renaming, ordering and archiving types and the record of each, the limit, who may change them, another workspace’s types, filtering, the history, archived types, a board’s own types, bulk changes, the starting template and fields for one type; it runs in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The screens were not checked in a browser here.',
+    feature: {
+      name: 'Issue types',
+      where: 'Command palette: Issue types; a board’s actions: Types',
+      layers: [
+        'Screen: an Issue types page to add, edit, order and archive types; a type picker in the composer and on the issue; a type icon on cards and table rows; a type filter; a bulk Set type; a board panel for its types; a field’s types in its form',
+        'API: /workspaces/:workspaceId/issue-types (list, start, create, update, order), PUT /workspaces/:workspaceId/projects/:projectId/issue-types; issues take typeId and the list takes type (an id, or none); the bulk change takes kind type',
+        'Database: issue_types (one name per workspace whatever its case), issues.type_id, board_fields.type_ids and projects.issue_type_ids',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
+    area: 'Product',
     title: 'A board can set its own response times',
     brief:
       'A board can now set how long an open issue of each priority may stay open, instead of using the workspace’s times. Cards, the issue page and the reminder to the assignee follow the board’s own.',

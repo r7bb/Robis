@@ -4,6 +4,7 @@ import {
   BOARD_STATE_NAME_MAX,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
+  ISSUE_TYPE_NAME_MAX,
 } from '@robis/shared';
 import { readZip, ZipError } from '@robis/storage';
 import { z } from 'zod';
@@ -38,7 +39,12 @@ const issueLine = z.object({
   status: z.enum(ISSUE_STATUSES),
   priority: z.enum(ISSUE_PRIORITIES),
   stateId: z.string().nullable().optional(),
+  typeId: z.string().nullable().optional(),
   createdAt: z.string().optional(),
+});
+const typeLine = z.object({
+  id: z.string(),
+  name: z.string().trim().min(1).max(ISSUE_TYPE_NAME_MAX),
 });
 const stateLine = z.object({
   id: z.string(),
@@ -183,6 +189,10 @@ export function robisIssues(archive: Uint8Array): {
       : null;
   };
   const fieldsOf = issueFieldValues(files, problems);
+  // The workspace's types, which an issue keeps by name.
+  const typeNames = new Map(
+    lines(files, 'issue-types.jsonl', typeLine, problems).map((type) => [type.id, type.name]),
+  );
   const commentsOf = new Map<string, { body: string; at: string }[]>();
   for (const comment of lines(files, 'comments.jsonl', commentLine, problems)) {
     const list = commentsOf.get(comment.issueId) ?? [];
@@ -200,6 +210,7 @@ export function robisIssues(archive: Uint8Array): {
       priority: issue.priority,
       labels: labelsOf.get(issue.id) ?? [],
       state: stateOf(issue),
+      type: issue.typeId ? (typeNames.get(issue.typeId) ?? null) : null,
       fields: fieldsOf.get(issue.id) ?? [],
       comments: (commentsOf.get(issue.id) ?? [])
         .sort((a, b) => a.at.localeCompare(b.at))

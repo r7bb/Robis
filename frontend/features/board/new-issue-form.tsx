@@ -4,12 +4,14 @@ import type { IssuePriority } from '@robis/shared';
 import type { FormEvent, RefObject } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { may } from '../../lib/permissions.ts';
+import { TypePicker } from '../issue-types/type-picker.tsx';
 import { DuplicateHints } from '../issues/duplicate-hints.tsx';
 import { PriorityHint } from '../issues/priority-hint.tsx';
 import { SOLID_DISABLED } from './board-classes.ts';
 
 /**
- * The board's quick way to add an issue: a title, Add issue, and the hints
+ * The board's quick way to add an issue: a title, its type where the
+ * workspace has types, Add issue, and the hints
  * under it (a priority the words suggest, issues it may repeat). Shown,
  * still, while who you are here loads: most people may add issues, and a
  * form arriving late pushed the whole board down. Gone for those who may not.
@@ -25,6 +27,9 @@ export function NewIssueForm({
   titleField,
   priority,
   onChoosePriority,
+  projectId,
+  typeId,
+  onType,
 }: {
   workspaceId: string;
   /** Your role here; undefined while it loads. */
@@ -35,6 +40,10 @@ export function NewIssueForm({
   titleField: RefObject<HTMLInputElement | null>;
   priority: IssuePriority | null;
   onChoosePriority: (priority: IssuePriority | null) => void;
+  projectId: string;
+  /** The type it is added with, or none. */
+  typeId: string | null;
+  onType: (typeId: string | null) => void;
 }) {
   const { t } = useT();
   const known = role !== undefined;
@@ -60,6 +69,14 @@ export function NewIssueForm({
           onChange={(event) => onTitle(event.target.value)}
           placeholder={t('board.newIssuePlaceholder')}
           className="h-11 min-w-0 flex-1 rounded-md border border-line bg-raised px-2.5 text-sm shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-[13px]"
+        />
+        <TypePicker
+          workspaceId={workspaceId}
+          projectId={projectId}
+          value={typeId}
+          canEdit={allowed}
+          onChange={onType}
+          className="h-11 w-24 min-w-0 rounded-md border border-line bg-raised px-1.5 text-sm text-content shadow-card outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:w-28 sm:text-[13px]"
         />
         <button
           type="submit"

@@ -15,6 +15,7 @@ import {
   issueFieldValues,
   issueLabels,
   issues,
+  issueTypes,
   labels,
   loadDocument,
   meetings,
@@ -151,6 +152,11 @@ async function collect(db: Executor, workspaceId: string) {
     'members.jsonl': members,
     'projects.jsonl': await db.select().from(projects).where(eq(projects.workspaceId, workspaceId)),
     'labels.jsonl': await db.select().from(labels).where(eq(labels.workspaceId, workspaceId)),
+    // The workspace's issue types, which its issues' `typeId` names.
+    'issue-types.jsonl': await db
+      .select()
+      .from(issueTypes)
+      .where(eq(issueTypes.workspaceId, workspaceId)),
     // Each board's own statuses, which its issues' `stateId` names.
     'board-states.jsonl': await db
       .select()

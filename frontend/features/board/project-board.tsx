@@ -10,6 +10,7 @@ import {
   cardFields,
   columnKeyOf,
   contracts,
+  fieldsForType,
   type IssuePriority,
   type IssueStatus,
 } from '@robis/shared';
@@ -71,6 +72,8 @@ import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
 import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
 import { HillChart } from '../hill/hill-chart.tsx';
+import { TypeIcon } from '../issue-types/type-icon.tsx';
+import { type IssueType, useIssueTypes } from '../issue-types/use-issue-types.ts';
 import { usePeek } from '../issues/issue-peek.tsx';
 import { milestoneName } from '../milestones/milestone-model.ts';
 import { MilestonesLine } from '../milestones/milestones-line.tsx';
@@ -162,6 +165,8 @@ export function ProjectBoard({
   // Picked from the priority hint, never guessed; kept with the title it was
   // picked for, so rewriting the title drops it rather than filing it stale.
   const [chosen, setChosen] = useState<{ priority: IssuePriority; forTitle: string } | null>(null);
+  // The type new issues are added with; kept for the next, as several of a kind often come together.
+  const [newType, setNewType] = useState<string | null>(null);
   const priority = chosen && chosen.forTitle === title ? chosen.priority : null;
 
   // Read from IndexedDB: it renders offline and survives a reload mid-edit.
@@ -212,6 +217,7 @@ export function ProjectBoard({
   const ownFields = useBoardFields(workspaceId, projectId).fields;
   const onCards = useMemo(() => cardFields(ownFields), [ownFields]);
   const memberNames = useMemberNames();
+  const types = useIssueTypes(workspaceId).byId;
   const columns = allColumns.filter((column) => !filter.status || column.status === filter.status);
   const columnKeys = columns.map((column) => column.key);
   const keyOf = (issue: { status: IssueStatus; stateId?: string | null }) =>
@@ -429,7 +435,11 @@ export function ProjectBoard({
 
     setTitle('');
     setChosen(null);
-    void board.createIssue({ title: trimmed, ...(priority ? { priority } : {}) });
+    void board.createIssue({
+      title: trimmed,
+      ...(priority ? { priority } : {}),
+      ...(newType ? { typeId: newType } : {}),
+    });
   }
 
   return (
@@ -482,6 +492,9 @@ export function ProjectBoard({
           titleField={titleField}
           priority={priority}
           onChoosePriority={(next) => setChosen(next ? { priority: next, forTitle: title } : null)}
+          projectId={projectId}
+          typeId={newType}
+          onType={setNewType}
         />
         <BoardFilters
           workspaceId={workspaceId}
@@ -595,6 +608,7 @@ export function ProjectBoard({
           online={board.online}
           canDelete={canDelete}
           labels={labels.data?.labels ?? []}
+          boardTypeIds={thisProject?.typeIds ?? []}
           copyText={selectedAsLines(onShow.filter((i) => selection.has(i.id)))}
           onTrashed={(ids) => trashed(onShow.filter((issue) => ids.includes(issue.id)))}
           onDone={() => {
@@ -703,6 +717,7 @@ export function ProjectBoard({
                             >
                               <CardHeader
                                 issue={issue}
+                                type={issue.typeId ? types.get(issue.typeId) : undefined}
                                 canEdit={movable}
                                 canDelete={canDelete}
                                 lifted={drag.lifted?.id === issue.id}
@@ -736,7 +751,7 @@ export function ProjectBoard({
                               )}
 
                               <CardFields
-                                fields={onCards}
+                                fields={fieldsForType(onCards, issue.typeId)}
                                 values={issue.fields}
                                 names={memberNames}
                               />
@@ -805,6 +820,7 @@ const QUIET =
  */
 function CardHeader({
   issue,
+  type,
   canEdit,
   canDelete,
   lifted,
@@ -816,6 +832,8 @@ function CardHeader({
   onSelect,
 }: {
   issue: { key: string; title: string; pending: boolean; priority: IssuePriority };
+  /** Its type, shown by its icon before the key. */
+  type: IssueType | undefined;
   canEdit: boolean;
   canDelete: boolean;
   lifted: boolean;
@@ -839,6 +857,7 @@ function CardHeader({
             className="accent-accent"
           />
         )}
+        {type ? <TypeIcon type={type} size={12} label={type.name} /> : null}
         <span className="whitespace-nowrap font-mono text-[10.5px] tracking-tight text-faint">
           {issue.key}
         </span>

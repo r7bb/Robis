@@ -9,6 +9,7 @@ import {
 } from '../board-fields.ts';
 import { LABEL_COLOURS } from '../domain.ts';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
+import { ISSUE_TYPES_KEPT_MAX } from '../issue-types.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -61,6 +62,8 @@ const boardField = z.object({
   onCard: z.boolean(),
   /** Its place among the board's, lowest first. */
   position: z.number().int(),
+  /** The issue types it applies to (issue-types.ts); none for every issue. */
+  typeIds: z.array(uuid).default([]),
   /** How many of the board's issues have a value for it. */
   issues: z.number().int().nonnegative().default(0),
   createdAt: timestamp,
@@ -73,6 +76,11 @@ const settings = {
   max: bound,
   required: z.boolean(),
   onCard: z.boolean(),
+  /** Only for issues of these types, each one of the workspace's; none for every issue. */
+  typeIds: z
+    .array(uuid)
+    .max(ISSUE_TYPES_KEPT_MAX)
+    .refine((ids) => new Set(ids).size === ids.length, 'Name each type once'),
 };
 
 const boundsInOrder = (v: { min?: number | null; max?: number | null }) =>

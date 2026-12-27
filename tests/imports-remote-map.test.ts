@@ -345,6 +345,7 @@ describe('a Linear issue', () => {
       parentKey: sourceKey('linear', 'lin-1'),
       blocksKeys: [sourceKey('linear', 'lin-3')],
       relatedKeys: [sourceKey('linear', 'lin-4')],
+      type: 'Bug',
     });
   });
 
@@ -363,6 +364,7 @@ describe('a Linear issue', () => {
       blocksKeys: [],
       relatedKeys: [],
       comments: [],
+      type: null,
     });
   });
 
@@ -421,6 +423,7 @@ const jiraFixture = {
     status: { name: 'Code Review', statusCategory: { key: 'indeterminate' } },
     resolution: null,
     priority: { name: 'Highest' },
+    issuetype: { name: 'Bug' },
     labels: ['payments', 'bug'],
     assignee: { emailAddress: 'Bo@Example.com', displayName: 'Bo' },
     duedate: '2026-05-01',
@@ -478,6 +481,7 @@ describe('a Jira issue', () => {
       parentKey: keyOf('10001'),
       blocksKeys: [keyOf('10003')],
       relatedKeys: [keyOf('10005')],
+      type: 'Bug',
     });
   });
 

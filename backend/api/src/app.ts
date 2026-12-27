@@ -109,6 +109,7 @@ import { issueGraphRoutes } from './routes/issue-graph.ts';
 import { issueHistoryRoutes } from './routes/issue-history.ts';
 import { issueRelationRoutes } from './routes/issue-relations.ts';
 import { issueTemplateRoutes } from './routes/issue-templates.ts';
+import { issueTypeRoutes } from './routes/issue-types.ts';
 import { issueRoutes } from './routes/issues.ts';
 import { bulkIssueRoutes } from './routes/issues-bulk.ts';
 import { labelRoutes } from './routes/labels.ts';
@@ -507,6 +508,7 @@ export function buildApp({
   app.register(cycleBurnUpRoutes, { db });
   app.register(forecastRoutes, { db });
   app.register(issueTemplateRoutes, { db });
+  app.register(issueTypeRoutes, { db });
   app.register(releaseRoutes, { db });
   app.register(releasePublicationRoutes, { db });
   app.register(requestFormRoutes, { db });

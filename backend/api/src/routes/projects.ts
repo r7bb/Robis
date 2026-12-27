@@ -373,6 +373,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Database }
           resolveTargets: projects.resolveTargets,
           requireApproval: projects.requireApproval,
           approverIds: projects.approverIds,
+          typeIds: projects.typeIds,
           createdAt: projects.createdAt,
           openIssues: sql<number>`coalesce(${openCounts.open}, 0)::int`,
           triagePending: sql<number>`coalesce(${triageCounts.pending}, 0)::int`,

@@ -103,6 +103,11 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
     keywords: ['rules', 'when', 'auto', 'triggers'],
   },
   { path: 'labels', title: 'palette.page.labels', keywords: ['tags', 'categories', 'describe'] },
+  {
+    path: 'types',
+    title: 'palette.page.types',
+    keywords: ['issue types', 'bug', 'feature', 'task', 'kinds'],
+  },
   { path: 'trash', title: 'nav.trash', keywords: ['deleted', 'restore', 'undo', 'bin'] },
 ];
 

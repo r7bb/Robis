@@ -111,6 +111,18 @@ export function linearPriority(value: number | null | undefined): IssuePriority 
 
 const keyOf = (id: string) => sourceKey('linear', id);
 
+/** The labels Linear marks a kind of work with, as the type they mean. */
+const TYPE_LABELS: Readonly<Record<string, string>> = { bug: 'Bug', feature: 'Feature' };
+
+/** The type a Linear issue's labels mark it as: the first named Bug or Feature, or none. */
+export function typeFromLabels(labels: readonly { name: string }[]): string | null {
+  for (const label of labels) {
+    const type = TYPE_LABELS[label.name.trim().toLowerCase()];
+    if (type) return type;
+  }
+  return null;
+}
+
 /** One Linear issue as it comes in. */
 export function linearIssueFrom(issue: LinearIssue): ImportedIssue {
   const related = issue.relations?.nodes ?? [];
@@ -131,6 +143,8 @@ export function linearIssueFrom(issue: LinearIssue): ImportedIssue {
     state: issue.state?.name ? { name: issue.state.name, colour: null } : null,
     priority: linearPriority(issue.priority),
     labels: (issue.labels?.nodes ?? []).map((label) => ({ name: label.name, colour: null })),
+    // Linear marks a bug or a feature with a label: it becomes the type too.
+    type: typeFromLabels(issue.labels?.nodes ?? []),
     comments,
     assigneeEmail: issue.assignee?.email?.trim().toLowerCase() || null,
     dueOn: dayFrom(issue.dueDate),

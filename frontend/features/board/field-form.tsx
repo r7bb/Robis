@@ -14,12 +14,15 @@ import {
 import { type FormEvent, type ReactNode, useId } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { TypeIcon } from '../issue-types/type-icon.tsx';
+import { useIssueTypes } from '../issue-types/use-issue-types.ts';
 import {
   type ChoiceDraft,
   draftProblem,
   type FieldDraft,
   nextChoice,
   offersChoices,
+  withType,
 } from './field-form-model.ts';
 import { STATE_FIELD } from './state-row.tsx';
 
@@ -29,6 +32,7 @@ import { STATE_FIELD } from './state-row.tsx';
  * has them, and whether it is required or shown on the cards.
  */
 export function FieldForm({
+  workspaceId,
   draft,
   onDraft,
   kindFixed,
@@ -38,6 +42,7 @@ export function FieldForm({
   onSubmit,
   extra,
 }: {
+  workspaceId: string;
   draft: FieldDraft;
   onDraft: (next: FieldDraft) => void;
   /** Changing a field keeps its kind. */
@@ -106,6 +111,7 @@ export function FieldForm({
         <ChoiceList options={draft.options} onOptions={(options) => set({ options })} />
       ) : null}
       {draft.kind === 'number' ? <Bounds draft={draft} onDraft={onDraft} /> : null}
+      <ForTypes workspaceId={workspaceId} draft={draft} onDraft={onDraft} />
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <label className="inline-flex min-h-11 items-center gap-1.5 sm:min-h-7">
           <input
@@ -140,6 +146,47 @@ export function FieldForm({
         {error ? <InlineError>{error.message}</InlineError> : null}
       </div>
     </form>
+  );
+}
+
+/**
+ * Which issue types the field is for: every type when none is ticked.
+ * Only where the workspace has types; one archived since stays listed
+ * while the field is for it, so it can be taken off.
+ */
+function ForTypes({
+  workspaceId,
+  draft,
+  onDraft,
+}: {
+  workspaceId: string;
+  draft: FieldDraft;
+  onDraft: (next: FieldDraft) => void;
+}) {
+  const { t } = useT();
+  const shown = useIssueTypes(workspaceId).types.filter(
+    (type) => !type.archived || draft.typeIds.includes(type.id),
+  );
+  if (shown.length === 0) return null;
+  return (
+    <fieldset className="min-w-0">
+      <legend className="text-xs text-muted">{t('fields.forTypes')}</legend>
+      <p className="text-xs text-faint">{t('fields.forTypesHint')}</p>
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+        {shown.map((type) => (
+          <label key={type.id} className="inline-flex min-h-11 items-center gap-1.5 sm:min-h-7">
+            <input
+              type="checkbox"
+              checked={draft.typeIds.includes(type.id)}
+              onChange={(event) => onDraft(withType(draft, type.id, event.target.checked))}
+              className="accent-accent"
+            />
+            <TypeIcon type={type} size={12} />
+            {type.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

@@ -44,6 +44,7 @@ export * from './images.ts';
 export * from './initiative-rollup.ts';
 export * from './issue-graph.ts';
 export * from './issue-trash.ts';
+export * from './issue-types.ts';
 export * from './limits.ts';
 export * from './list-items.ts';
 export * from './locales.ts';

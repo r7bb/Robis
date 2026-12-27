@@ -37,6 +37,9 @@ export type HistoryEvent = {
   fieldKind?: string | null;
   /** What it was set to in words, for a choice, a number or a day. */
   value?: string | null;
+  /** For a change of type: its name then, and the one it had; null for none. */
+  type?: string | null;
+  fromType?: string | null;
 };
 
 /** Fields by the words people use; the board order is said apart, as it is not news. */
@@ -54,6 +57,7 @@ const FIELD_WORDS: Readonly<Record<string, MessageKey>> = {
   parentId: 'history.field.parentId',
   labelIds: 'history.field.labelIds',
   stateId: 'history.field.stateId',
+  typeId: 'history.field.typeId',
 };
 
 const isStatus = (value: string | null): value is IssueStatus =>
@@ -92,6 +96,20 @@ function movedWithin(event: HistoryEvent, locale: Locale): string | null {
 }
 
 /**
+ * A change of type alone, by name: "changed the type from Bug to Feature",
+ * "set the type to Bug", "took the type off". Null for any other edit, or
+ * one recorded before types were named.
+ */
+function typeChanged(event: HistoryEvent, locale: Locale): string | null {
+  if (event.fields.length !== 1 || event.fields[0] !== 'typeId') return null;
+  const { type, fromType } = event;
+  if (type && fromType)
+    return translate(locale, 'history.typeChanged', { from: fromType, to: type });
+  if (type) return translate(locale, 'history.typeSet', { type });
+  return fromType ? translate(locale, 'history.typeCleared', { type: fromType }) : null;
+}
+
+/**
  * One of its board's own fields set: "set Customer tier to Gold", "ticked
  * Signed off", or for a person, text or a link only "changed Owner".
  */
@@ -126,7 +144,9 @@ export function historyLine(event: HistoryEvent, locale: Locale = 'en'): string 
           })
         : translate(locale, 'history.moved');
     case 'issue.updated':
-      return movedWithin(event, locale) ?? edited(event.fields, locale);
+      return (
+        movedWithin(event, locale) ?? typeChanged(event, locale) ?? edited(event.fields, locale)
+      );
     case 'comment.created':
       return translate(locale, 'history.commented');
     case 'comment.edited':

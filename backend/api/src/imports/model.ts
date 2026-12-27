@@ -39,6 +39,12 @@ export type ImportedIssue = {
   relatedKeys?: string[];
   /** Its values for its board's own fields (a Robis export), each with its field. */
   fields?: ImportedFieldValue[];
+  /**
+   * Its type by name (Jira's issue type, a Linear label named Bug or
+   * Feature, a Robis export's type): matched to the workspace's, made while
+   * there is room. None leaves it without one.
+   */
+  type?: string | null;
 };
 
 /**

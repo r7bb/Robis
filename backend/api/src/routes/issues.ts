@@ -41,6 +41,7 @@ import {
   NO_LABEL,
   NO_MILESTONE,
   NO_RELEASE,
+  NO_TYPE,
   positionBetween,
   TRIAGE_JOB,
   type TriageJob,
@@ -81,6 +82,7 @@ import {
 } from '../issues/field-values.ts';
 import { statusSinceSql, stuckCondition } from '../issues/status-since.ts';
 import { statusHistory } from '../issues/status-times.ts';
+import { labelFromType, typeOnFiling } from '../issues/types.ts';
 import { waitingSql } from '../issues/waiting.ts';
 import {
   auditActor,
@@ -176,11 +178,12 @@ export async function fileIssue(
     user,
     workspaceId,
     projectId,
-    input,
+    input: asked,
     toTriage = false,
     onlyTriage = false,
     quiet = false,
     requestFormId = null,
+    fromTemplate = false,
   }: {
     user: { id: string; kind: string };
     workspaceId: string;
@@ -194,8 +197,12 @@ export async function fileIssue(
     quiet?: boolean;
     /** Sent through this project's public request form, by someone without an account. */
     requestFormId?: string | null;
+    /** Filled from its type's starting template, as a person's new issue is. */
+    fromTemplate?: boolean;
   },
 ) {
+  const typed = await typeOnFiling(tx, { workspaceId, projectId }, asked, fromTemplate);
+  const input = typed.input;
   // The tree lock before the project row, the order every parent change takes.
   if (input.parentId) {
     await assertParentAllowed(tx, {
@@ -256,6 +263,7 @@ export async function fileIssue(
       estimateMinutes: input.estimateMinutes ?? null,
       estimatePoints: input.estimatePoints ?? null,
       parentId: input.parentId ?? null,
+      typeId: typed.typeId,
       delegateId: delegateOf(user),
       position,
       requestFormId,
@@ -293,6 +301,7 @@ export async function fileIssue(
       askedAt: filed.approvalAskedAt,
     });
   }
+  await labelFromType(tx, actor, { workspaceId, issueId: created!.id }, typed.labelIds);
   await queueTriage(tx, { workspaceId, issueId: created!.id }, user.id, bumped.triageEnabled);
   await queueArrival(tx, { issueId: created!.id, projectId, actorId: user.id, waits, quiet });
   await queueAssignment(tx, actor, created!.id, created!.assigneeId);
@@ -441,6 +450,7 @@ function listFilters(
   if (query.milestoneId) {
     filters.push(idOrNone(issues.milestoneId, query.milestoneId, NO_MILESTONE));
   }
+  if (query.type) filters.push(idOrNone(issues.typeId, query.type, NO_TYPE));
   if (query.carried) filters.push(gt(issues.carriedOver, 0));
   if (query.stuck) filters.push(stuckCondition());
   if (query.blocked) filters.push(blockedCondition(query.blocked));
@@ -619,6 +629,7 @@ export async function issueRoutes(
           estimateMinutes: issues.estimateMinutes,
           estimatePoints: issues.estimatePoints,
           parentId: issues.parentId,
+          typeId: issues.typeId,
           cycleId: issues.cycleId,
           milestoneId: issues.milestoneId,
           releaseId: issues.releaseId,
@@ -704,6 +715,7 @@ export async function issueRoutes(
             input,
             toTriage,
             onlyTriage: suggesting,
+            fromTemplate: true,
           });
           // Its fields' values, set as it is filed: its filing is their history.
           const at = { workspaceId, projectId: filed.projectId, issueId: filed.id };

@@ -113,6 +113,7 @@ function AddField({ workspaceId, projectId }: { workspaceId: string; projectId: 
         {t('fields.addHeading')}
       </h3>
       <FieldForm
+        workspaceId={workspaceId}
         draft={draft}
         onDraft={setDraft}
         kindFixed={false}

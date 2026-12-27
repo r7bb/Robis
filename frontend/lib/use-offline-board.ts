@@ -34,6 +34,7 @@ export type BoardState = {
       stateId: string | null;
       priority: IssuePriority;
       position: string;
+      typeId: string | null;
     }>,
   ) => Promise<void>;
   deleteIssue: (issueId: string) => Promise<void>;
@@ -42,14 +43,16 @@ export type BoardState = {
 };
 
 /**
- * A new issue from the board: its title, and a priority; added in a gap
- * between two cards, also its column's status and its place there.
+ * A new issue from the board: its title, a priority and a type; added in a
+ * gap between two cards, also its column's status and its place there.
  */
 type NewIssue = {
   title: string;
   priority?: IssuePriority;
   status?: IssueStatus;
   position?: string;
+  /** Its type, chosen as it is added. */
+  typeId?: string;
 };
 
 /**
@@ -183,6 +186,7 @@ export function useOfflineBoard(workspaceId: string, projectId: string): BoardSt
         stateId: string | null;
         priority: IssuePriority;
         position: string;
+        typeId: string | null;
       }>,
     ) => {
       await engine.updateIssue(workspaceId, issueId, input);

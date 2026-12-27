@@ -220,6 +220,14 @@ function issueField(p: Payload, locale: Locale, key: MessageKey): string {
     : say(locale, 'audit.issue.updated', { issue: issueKey(p, locale) });
 }
 
+/** "renamed the issue type A to B", or that one was changed. */
+function issueTypeUpdated(p: Payload, locale: Locale): string {
+  const name = text(p, 'name');
+  const from = text(p, 'from');
+  if (name && from && from !== name) return say(locale, 'audit.issue_type.renamed', { from, name });
+  return named(locale, 'audit.issue_type.edited', name);
+}
+
 /** "renamed the status A to B", or that one of a board's own statuses was changed. */
 function boardStateUpdated(p: Payload, locale: Locale): string {
   const name = text(p, 'name');
@@ -384,6 +392,13 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'board_field.updated': boardFieldUpdated,
   'board_field.reordered': fixed('audit.board_field.reordered'),
   'board_field.deleted': naming('audit.board_field.deleted'),
+  'issue_type.started': fixed('audit.issue_type.started'),
+  'issue_type.created': naming('audit.issue_type.created'),
+  'issue_type.updated': issueTypeUpdated,
+  'issue_type.archived': naming('audit.issue_type.archived'),
+  'issue_type.restored': naming('audit.issue_type.restored'),
+  'issue_type.reordered': fixed('audit.issue_type.reordered'),
+  'project.issue_types_set': (p, l) => formChange(p, l, 'audit.project.issueTypesSet'),
   'automation.created': naming('audit.automation.created'),
   'automation.updated': naming('audit.automation.updated'),
   'automation.deleted': naming('audit.automation.deleted'),

@@ -55,6 +55,8 @@ const project = z.object({
   requireApproval: z.boolean().default(false),
   /** Who approves its work, by user id; none for any admin. */
   approverIds: z.array(uuid).default([]),
+  /** The issue types it uses (issue-types.ts); none for every type. */
+  typeIds: z.array(uuid).default([]),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -91,6 +93,7 @@ export const projectContracts = {
             resolveTargets: true,
             requireApproval: true,
             approverIds: true,
+            typeIds: true,
             createdAt: true,
           })
           .extend({

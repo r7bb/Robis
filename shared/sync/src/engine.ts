@@ -58,6 +58,8 @@ export type LocalIssue = {
   customerIds?: string[];
   /** The issue it is part of (C1); absent for a card made offline. */
   parentId?: string | null;
+  /** Its type, as the server last said or an edit made here. */
+  typeId?: string | null;
   /** The cycle it is planned for, as the server last said; absent for a card made offline. */
   cycleId?: string | null;
   /** The milestone it counts towards, as the server last said; absent for a card made offline. */
@@ -122,6 +124,7 @@ export interface SyncTransport {
       status?: IssueStatus;
       priority?: IssuePriority;
       position?: string;
+      typeId?: string;
     },
     idempotencyKey: string,
     queuedForMs?: number,
@@ -136,6 +139,7 @@ export interface SyncTransport {
       stateId: string | null;
       priority: IssuePriority;
       position: string;
+      typeId: string | null;
       fields: FieldChanges;
     }>,
     idempotencyKey: string,
@@ -216,11 +220,24 @@ function isPermanent(error: unknown): boolean {
   return error.status >= 400 && error.status < 500;
 }
 
-/** The same issue edit less its board status, when that status was what the server refused. */
+/** What a refusal names as gone, and the part of an edit that named it. */
+const GONE_PARTS = { bad_state: 'stateId', bad_type: 'typeId' } as const;
+
+/**
+ * The same issue edit less its board status or its type, when that was
+ * what the server refused (deleted, archived, or not the board's since).
+ */
 export function withoutGoneState(mutation: QueuedMutation, error: unknown): QueuedMutation | null {
-  if (!(error instanceof SyncError) || error.code !== 'bad_state') return null;
-  if (mutation.kind !== 'issue.update' || !mutation.input.stateId) return null;
-  const { stateId: _gone, ...rest } = mutation.input;
+  if (!(error instanceof SyncError) || !error.code || !Object.hasOwn(GONE_PARTS, error.code)) {
+    return null;
+  }
+  const part = GONE_PARTS[error.code as keyof typeof GONE_PARTS];
+  if (mutation.kind === 'issue.create' && part === 'typeId' && mutation.input.typeId) {
+    const { typeId: _gone, ...rest } = mutation.input;
+    return { ...mutation, input: rest };
+  }
+  if (mutation.kind !== 'issue.update' || !mutation.input[part]) return null;
+  const { [part]: _gone, ...rest } = mutation.input;
   return { ...mutation, input: rest };
 }
 
@@ -480,6 +497,8 @@ export class SyncEngine {
       /** Its place on the board, when added in a gap between two cards. */
       position?: string;
       triage?: boolean;
+      /** Its type, one the board takes. */
+      typeId?: string;
     },
   ): Promise<LocalIssue> {
     const id = this.newId();
@@ -498,6 +517,7 @@ export class SyncEngine {
       projectId,
       // Added in a gap, it sits there at once; otherwise it has no key until it syncs.
       position: input.position ?? null,
+      ...(input.typeId ? { typeId: input.typeId } : {}),
       updatedAt: null,
       pending: true,
     };
@@ -525,6 +545,8 @@ export class SyncEngine {
       stateId: string | null;
       priority: IssuePriority;
       position: string;
+      /** Its type, or null for none. */
+      typeId: string | null;
       /** Values for its board's own fields, by field id; null clears one. */
       fields: FieldChanges;
     }>,

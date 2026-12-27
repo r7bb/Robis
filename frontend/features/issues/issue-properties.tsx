@@ -23,6 +23,8 @@ import { statusLabel } from '../../lib/status-names.ts';
 import { pickerName } from '../../lib/time-off.ts';
 import { useBoardStates } from '../board/use-board-states.ts';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
+import { TypePicker } from '../issue-types/type-picker.tsx';
+import { usePickableTypes } from '../issue-types/use-issue-types.ts';
 import { MilestonePicker } from '../milestones/milestone-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
@@ -75,12 +77,27 @@ export function IssueProperties({
   const scale = useProjectEstimateScale(workspaceId, issue.projectId);
   // The board's columns: the usual ones, and its own statuses beside their categories.
   const columns = boardColumns(useBoardStates(workspaceId, issue.projectId).states);
+  // Its type, where the workspace has types and the board uses some.
+  const typed = usePickableTypes(workspaceId, issue.projectId, issue.typeId).pickable.length > 0;
   const delegate = issue.delegateId
     ? (members?.find((m) => m.userId === issue.delegateId)?.name ?? t('issue.removedAgent'))
     : null;
 
   return (
     <dl className={`grid gap-x-6 gap-y-0.5 ${twoUp ? 'grid-cols-2' : ''}`}>
+      {typed ? (
+        <Row label={t('types.field')}>
+          <TypePicker
+            workspaceId={workspaceId}
+            projectId={issue.projectId}
+            value={issue.typeId}
+            canEdit={canEdit}
+            onChange={(typeId) => onPatch({ typeId })}
+            className={VALUE_SELECT}
+          />
+        </Row>
+      ) : null}
+
       <Row label={t('issue.prop.status')}>
         <Select
           label={t('issue.prop.status')}

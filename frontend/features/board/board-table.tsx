@@ -25,6 +25,7 @@ import { cardEstimate } from '../../lib/estimate.ts';
 import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useBoxSize } from '../../lib/use-box-size.ts';
+import { TypeMark } from '../issue-types/type-icon.tsx';
 import { fieldValueText } from '../issues/field-words.ts';
 import { BoardStatusBadge } from './board-status-badge.tsx';
 import { groupEstimate } from './folded-groups.ts';
@@ -431,7 +432,10 @@ function Cell({
     case 'key':
       return (
         <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-faint">
-          {issue.key}
+          <span className="inline-flex items-center gap-1.5">
+            <TypeMark workspaceId={workspaceId} typeId={issue.typeId} />
+            {issue.key}
+          </span>
         </td>
       );
     case 'title':
@@ -748,7 +752,10 @@ function PhoneRow({
   const body = (
     <>
       <span className="min-w-0 flex-1">
-        <span className="block font-mono text-[10px] text-faint">{issue.key}</span>
+        <span className="flex items-center gap-1 font-mono text-[10px] text-faint">
+          <TypeMark workspaceId={workspaceId} typeId={issue.typeId} size={11} />
+          {issue.key}
+        </span>
         <span data-morph-title className="block truncate text-sm text-content">
           {issue.title}
         </span>

@@ -1,6 +1,6 @@
 'use client';
 
-import type { FieldValue, FieldValues, Role } from '@robis/shared';
+import { type FieldValue, type FieldValues, fieldsForType, type Role } from '@robis/shared';
 import { useId } from 'react';
 import type { Member } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -11,12 +11,14 @@ import { VALUE_CELL } from './property-look.ts';
 
 /**
  * An issue's values for its board's own fields, under its properties, each
- * changed where it stands. A board with none shows nothing here; one
- * required before Done says so beside its name.
+ * changed where it stands. A board with none shows nothing here, nor one
+ * only for other types than the issue's; one required before Done says so
+ * beside its name.
  */
 export function IssueFields({
   workspaceId,
   projectId,
+  typeId,
   values,
   role,
   members,
@@ -24,6 +26,8 @@ export function IssueFields({
 }: {
   workspaceId: string;
   projectId: string;
+  /** Its type: a field only for other types is not shown. */
+  typeId: string | null;
   values: FieldValues;
   role: Role | undefined;
   members: readonly Member[] | undefined;
@@ -31,7 +35,7 @@ export function IssueFields({
 }) {
   const { t } = useT();
   const headingId = useId();
-  const { fields } = useBoardFields(workspaceId, projectId);
+  const fields = fieldsForType(useBoardFields(workspaceId, projectId).fields, typeId);
   if (fields.length === 0) return null;
   const canEdit = may(role, 'editIssue');
   return (

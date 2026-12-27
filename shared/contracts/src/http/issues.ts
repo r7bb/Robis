@@ -49,6 +49,8 @@ const issue = z.object({
   estimatePoints: z.number().int().nullable().default(null),
   /** The issue it is part of, or null (C1). */
   parentId: uuid.nullable(),
+  /** Its type (issue-types.ts), or null for none. */
+  typeId: uuid.nullable().default(null),
   /** The cycle it is planned for, or null. */
   cycleId: uuid.nullable().default(null),
   /** The milestone it counts towards, one of its board's, or null. */
@@ -164,6 +166,7 @@ export const issueContracts = {
             estimateMinutes: true,
             estimatePoints: true,
             parentId: true,
+            typeId: true,
             cycleId: true,
             milestoneId: true,
             releaseId: true,

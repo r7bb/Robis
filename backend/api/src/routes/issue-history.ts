@@ -30,6 +30,9 @@ function readPayload(payload: string) {
       field: text(parsed.field),
       fieldKind: text(parsed.kind),
       value: text(parsed.value),
+      // A change of type: what it is now, and what it was.
+      type: text(parsed.type),
+      fromType: text(parsed.fromType),
     };
   } catch {
     return {
@@ -42,6 +45,8 @@ function readPayload(payload: string) {
       field: null,
       fieldKind: null,
       value: null,
+      type: null,
+      fromType: null,
     };
   }
 }

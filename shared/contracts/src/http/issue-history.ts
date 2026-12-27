@@ -37,6 +37,9 @@ const change = z.object({
    * a tick, a person, text or a link, whose values history never copies.
    */
   value: z.string().nullable().default(null),
+  /** For a change of type: its name then, and the one it had before; null for none. */
+  type: z.string().nullable().default(null),
+  fromType: z.string().nullable().default(null),
 });
 
 export const issueHistoryContracts = {

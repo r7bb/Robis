@@ -89,6 +89,11 @@ export type ServerEvent =
    * deletion, or a choice taken off, changes its issues' values). Ids only.
    */
   | { type: 'board_fields.changed'; workspaceId: string; projectId: string; actorId: string }
+  /**
+   * The workspace's issue types made, changed, ordered, archived or put
+   * back, or the types a board uses changed. Ids only.
+   */
+  | { type: 'issue_types.changed'; workspaceId: string; actorId: string }
   /** A board's cycles changed by Robis itself (automatic cycles): made, or work moved on. */
   | { type: 'cycle.changed'; workspaceId: string; projectId: string; actorId: string | null }
   | { type: 'document.created'; workspaceId: string; documentId: string; actorId: string }

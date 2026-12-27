@@ -25,6 +25,7 @@ import { fileIssue } from '../routes/issues.ts';
 import { importedValues, importFields } from './fields.ts';
 import { IMPORT_MAX_ISSUES, type ImportedIssue } from './model.ts';
 import { importStateIds, stateKey } from './states.ts';
+import { importedTypeName, importTypeIds } from './types.ts';
 
 /**
  * Put imported issues on a board (C6), all in one transaction, so an import
@@ -148,19 +149,32 @@ type Target = {
   points: boolean;
   /** The board's own fields by lower-case name. */
   fields: Map<string, BoardFieldLike>;
+  /** The workspace's types by the imported name, lower case. */
+  typeIds: Map<string, string>;
 };
 
 /** A due day the board can hold. */
 const dueOf = (day: string | null | undefined) =>
   day && dueDateSchema.safeParse(day).success ? day : null;
 
-/** What is set on a filed issue after it is made: its status inside the category and its assignee. */
+/**
+ * What is set on a filed issue after it is made: its status inside the
+ * category, its assignee and its type (history coming in, so whatever the
+ * board uses now).
+ */
 function afterFiling(target: Target, issue: ImportedIssue) {
   const stateId = issue.state && target.stateIds.get(stateKey(issue.status, issue.state.name));
   const assigneeId = issue.assigneeEmail
     ? target.members.get(issue.assigneeEmail.toLowerCase())
     : undefined;
-  return { ...(stateId ? { stateId } : {}), ...(assigneeId ? { assigneeId } : {}) };
+  const typeId = issue.type
+    ? target.typeIds.get(importedTypeName(issue.type).toLowerCase())
+    : undefined;
+  return {
+    ...(stateId ? { stateId } : {}),
+    ...(assigneeId ? { assigneeId } : {}),
+    ...(typeId ? { typeId } : {}),
+  };
 }
 
 /** File one issue with its labels and comments; how many comments it brought. */
@@ -272,6 +286,7 @@ export async function applyImport(
       make: options.makeStates ?? true,
     });
     const fields = await importFields(tx, { workspaceId, projectId }, fresh);
+    const typeIds = await importTypeIds(tx, workspaceId, fresh);
     const target: Target = {
       workspaceId,
       projectId,
@@ -281,6 +296,7 @@ export async function applyImport(
       members: options.members ?? new Map(),
       points: options.points ?? false,
       fields,
+      typeIds,
     };
     let commentCount = 0;
     // Last first, so the board reads them in the source's order from the top.

@@ -285,6 +285,7 @@ export function IssueDetail({
             <IssueFields
               workspaceId={workspaceId}
               projectId={data.projectId}
+              typeId={data.typeId}
               values={data.fields}
               role={role}
               members={members.data?.members}

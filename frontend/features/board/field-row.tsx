@@ -210,6 +210,7 @@ function EditField({
   });
   return (
     <FieldForm
+      workspaceId={workspaceId}
       draft={draft}
       onDraft={setDraft}
       kindFixed

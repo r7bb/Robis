@@ -51,6 +51,7 @@ import { issueGraphContracts } from './issue-graph.ts';
 import { issueHistoryContracts } from './issue-history.ts';
 import { issueRelationContracts } from './issue-relations.ts';
 import { issueTemplateContracts } from './issue-templates.ts';
+import { issueTypeContracts } from './issue-types.ts';
 import { issueContracts } from './issues.ts';
 import { bulkIssueContracts } from './issues-bulk.ts';
 import { labelContracts } from './labels.ts';
@@ -368,6 +369,7 @@ export const contracts = {
   ...reminderContracts,
   ...repeatContracts,
   ...issueTemplateContracts,
+  ...issueTypeContracts,
   ...releaseContracts,
   ...forecastContracts,
   ...triageContracts,

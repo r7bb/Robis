@@ -7,6 +7,8 @@ import {
   ISSUE_PRIORITIES,
   type IssuePriority,
   type IssueStatus,
+  NO_TYPE,
+  pickableTypes,
 } from '@robis/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { DeleteButton } from '../../components/delete-button.tsx';
@@ -15,6 +17,7 @@ import { call } from '../../lib/api.ts';
 import { describeResult } from '../../lib/bulk-result.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useCopy } from '../../lib/use-copy.ts';
+import { useIssueTypes } from '../issue-types/use-issue-types.ts';
 
 /**
  * Actions for the cards picked on the board (C1): one change to all of
@@ -31,6 +34,7 @@ export function BulkBar({
   online,
   canDelete,
   labels,
+  boardTypeIds,
   copyText,
   onDone,
   onTrashed,
@@ -40,6 +44,8 @@ export function BulkBar({
   online: boolean;
   canDelete: boolean;
   labels: readonly { id: string; name: string }[];
+  /** The issue types the board uses; none for every type. */
+  boardTypeIds: readonly string[];
   /** The picked cards as lines to paste (key and title); copying needs no connection. */
   copyText: string;
   onDone: () => void;
@@ -53,6 +59,8 @@ export function BulkBar({
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
   });
   const people = (members.data?.members ?? []).filter((m) => m.kind !== 'agent');
+  // Types in use that this board takes; one it does not is not offered.
+  const types = pickableTypes(useIssueTypes(workspaceId).types, boardTypeIds);
 
   const apply = useMutation({
     mutationFn: (change: BulkChange) =>
@@ -118,6 +126,18 @@ export function BulkBar({
               const [how, labelId] = v.split(':') as ['add' | 'remove', string];
               act({ kind: how === 'add' ? 'addLabel' : 'removeLabel', labelId });
             }}
+          />
+        )}
+        {types.length > 0 && (
+          <ActionSelect
+            label={t('bulk.typeLabel')}
+            prompt={t('bulk.typePrompt')}
+            disabled={disabled}
+            options={[
+              { value: NO_TYPE, label: t('bulk.noType') },
+              ...types.map((type) => ({ value: type.id, label: type.name })),
+            ]}
+            onPick={(v) => act({ kind: 'type', typeId: v === NO_TYPE ? null : v })}
           />
         )}
         {copyText && (

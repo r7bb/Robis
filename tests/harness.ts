@@ -122,6 +122,7 @@ const TABLES = [
   'issues',
   'board_fields',
   'board_states',
+  'issue_types',
   'idea_votes',
   'ideas',
   'idea_pages',

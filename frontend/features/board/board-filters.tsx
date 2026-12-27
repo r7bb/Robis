@@ -4,6 +4,7 @@ import {
   BOARD_COLUMNS,
   type BoardFilter,
   type BoardLayout,
+  boardTakesType,
   contracts,
   ISSUE_PRIORITIES,
   type IssuePriority,
@@ -13,6 +14,8 @@ import {
   NO_LABEL,
   NO_MILESTONE,
   NO_RELEASE,
+  NO_TYPE,
+  typesInOrder,
 } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
@@ -25,6 +28,7 @@ import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { useMyId } from '../../lib/use-people.ts';
 import { useCustomers } from '../customers/use-customers.ts';
 import { useCycles } from '../cycles/use-cycles.ts';
+import { useBoardTypeIds, useIssueTypes } from '../issue-types/use-issue-types.ts';
 import { useMilestones } from '../milestones/use-milestones.ts';
 import { useReleases } from '../releases/use-releases.ts';
 import { FIELD_CLASS, TOOL_BUTTON } from './board-classes.ts';
@@ -238,6 +242,12 @@ function useFilterFields(
     value: m.id,
     label: m.name,
   }));
+  // The types this board uses, archived ones too: old issues keep them.
+  const types = useIssueTypes(workspaceId).types;
+  const boardTypes = useBoardTypeIds(workspaceId, projectId);
+  const typeOptions = typesInOrder(
+    types.filter((type) => boardTakesType(boardTypes, type.id) || type.archived),
+  ).map((type) => ({ value: type.id, label: type.name }));
   const customers = useCustomers(workspaceId);
   const customerOptions = (customers.data?.customers ?? []).map((c) => ({
     value: c.id,
@@ -354,6 +364,16 @@ function useFilterFields(
               { value: NO_MILESTONE, label: t('board.filter.noMilestone') },
               ...milestoneOptions,
             ],
+          },
+        ] as FilterChoice[])
+      : []),
+    ...(typeOptions.length > 0
+      ? ([
+          {
+            field: 'type',
+            name: t('board.filter.type'),
+            any: t('board.filter.anyType'),
+            options: [{ value: NO_TYPE, label: t('board.filter.noType') }, ...typeOptions],
           },
         ] as FilterChoice[])
       : []),
