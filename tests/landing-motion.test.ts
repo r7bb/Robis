@@ -138,12 +138,19 @@ describe('what the choice holds', () => {
     expect(page).toContain("'data-motion-paused':");
   });
 
-  test('the control is a named toggle with room for a finger, gone under reduced motion', () => {
+  test('the control is a named text toggle with room for a finger, gone under reduced motion', () => {
     const toggle = read('motion-toggle.tsx');
     expect(toggle).toContain('aria-pressed={paused}');
     expect(toggle).toContain('Pause motion');
     expect(toggle).toContain('motion-reduce:hidden');
     expect(toggle).toContain('focus-visible:ring-2');
-    expect(toggle).toMatch(/\bsize-(9|10|11)\b/);
+    expect(toggle).toContain('py-3');
+    expect(toggle).not.toContain('PauseIcon');
+  });
+
+  test('it sits in the footer on the home page, and the header stays clean', () => {
+    expect(read('public-header.tsx')).not.toContain('MotionToggle');
+    expect(read('footer.tsx')).toContain('{pauseMotion ? <MotionToggle /> : null}');
+    expect(read('site-frame.tsx')).toContain('<SiteFooter pauseMotion={home} />');
   });
 });

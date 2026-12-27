@@ -34,7 +34,7 @@ describe('one header and one footer for the whole site', () => {
     expect(read('app/layout.tsx')).toContain('<SiteFrame>{children}</SiteFrame>');
     const frame = read('features/landing/site-frame.tsx');
     expect(frame).toContain('<PublicHeader');
-    expect(frame).toContain('<SiteFooter />');
+    expect(frame).toContain('<SiteFooter pauseMotion={home} />');
   });
 
   test('no site page draws a header or footer of its own, so neither is drawn twice', () => {

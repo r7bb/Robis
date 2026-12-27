@@ -114,13 +114,12 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         <PublicHeader
           current={currentLink(path)}
           overlay={home}
-          pauseMotion={home}
           cta={own?.header.cta}
           ctaHidden={own?.header.ctaHidden ?? false}
           dark={own?.header.dark ?? false}
         />
         {children}
-        <SiteFooter />
+        <SiteFooter pauseMotion={home} />
       </div>
     </SetFrame.Provider>
   );

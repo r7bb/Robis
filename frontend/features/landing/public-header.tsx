@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Logo } from '../../components/brand/logo.tsx';
-import { MotionToggle } from './motion-toggle.tsx';
 import { REPO } from './repo.ts';
 import { SiteSearch } from './site-palette.tsx';
 import { TRY_IT, type WayIn } from './ways-in.ts';
@@ -41,7 +40,6 @@ export function PublicHeader({
   current,
   overlay = false,
   dark = false,
-  pauseMotion = false,
 }: {
   /**
    * The button at the end: Try it first, which needs no account, while
@@ -61,8 +59,6 @@ export function PublicHeader({
   overlay?: boolean;
   /** Dark glass and light words, for while a dark section is behind it. */
   dark?: boolean;
-  /** Offer Pause motion, on the page whose parts move by themselves. */
-  pauseMotion?: boolean;
 }) {
   const place = overlay ? 'fixed inset-x-0' : 'sticky';
   // Light glass, so the page shows through it blurred; solid where the
@@ -93,7 +89,6 @@ export function PublicHeader({
         </Link>
 
         <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">
-          {pauseMotion ? <MotionToggle dark={dark} /> : null}
           {LINKS.map((link) => {
             // The narrowest phones keep only the button: Download is in the footer.
             const shown = link.phone ? 'hidden min-[420px]:block' : 'hidden sm:block';

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Logo } from '../../components/brand/logo.tsx';
 import { call } from '../../lib/api.ts';
 import { footerGroups } from './footer-links.ts';
+import { MotionToggle } from './motion-toggle.tsx';
 
 /**
  * A grouped footer, drawn once for the whole public site (`site-frame.tsx`).
@@ -27,7 +28,8 @@ import { footerGroups } from './footer-links.ts';
 const LINK =
   'inline-block rounded py-3 text-sm text-faint transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
-export function SiteFooter() {
+/** `pauseMotion`: the home page, whose parts move by themselves, offers Pause motion here. */
+export function SiteFooter({ pauseMotion = false }: { pauseMotion?: boolean }) {
   // The same question the landing asks, from the same cache: signed in or not.
   const { data } = useQuery({
     queryKey: ['session'],
@@ -94,6 +96,7 @@ export function SiteFooter() {
           <Link href="/terms" className={LINK}>
             Terms
           </Link>
+          {pauseMotion ? <MotionToggle /> : null}
         </nav>
       </div>
     </footer>

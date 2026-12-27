@@ -6,7 +6,7 @@
  * the feature scenes and the lines that move a part on).
  *
  * Two things stop it. The system's reduced motion setting, and the visitor
- * pressing Pause motion in the header (`motion-toggle.tsx`), which is kept
+ * pressing Pause motion in the footer (`motion-toggle.tsx`), which is kept
  * on this device so the page stays still on the next visit too. Pointer
  * feedback, such as the light under the mouse, a tile leaning away from it
  * or a card picked up and dragged, is not motion of its own and keeps
