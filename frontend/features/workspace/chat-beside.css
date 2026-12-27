@@ -1,10 +1,12 @@
 /*
  * A board beside the open chat panel (`data-chat-beside` on the frame,
- * workspace-frame.tsx). The columns share what room is left, which beside
- * a 360 panel on a laptop left four columns of 150px cards with titles on
- * three lines. Here an empty column narrows to about its heading, so the
- * columns holding cards keep cards at least 240px wide; when even that
- * does not fit, the row scrolls sideways within itself as it always has.
+ * workspace-frame.tsx). An empty column narrows to about its heading, and
+ * the columns holding cards share what room is left, none narrower than a
+ * 170px card: beside the 360 panel a 1440 window leaves the row about
+ * 808px, room for four such columns (UI review 2, finding C). When even
+ * that does not fit (a wider panel, more columns) the row scrolls sideways
+ * within itself, faded at the edge with an arrow to the next column
+ * (column-arrows.tsx).
  *
  * Only from the width where the panel sits beside the page (1024px, as in
  * use-chat-panel.ts); on a phone the board shows a column at a time.
@@ -17,18 +19,20 @@
   }
 
   [data-chat-beside] :has(> .board-column) > .board-column {
-    /* A card's 240px, the column's padding (p-2) either side, and its border. */
-    flex: 1 0 calc(240px + 1rem + 2px);
-    min-width: 0;
+    /* Shares the room evenly, down to a card's 170px, the column's padding (p-2) either side and its border. */
+    flex: 1 1 0;
+    min-width: calc(170px + 1rem + 2px);
   }
 
   [data-chat-beside] :has(> .board-column) > .board-column:not(:has(.board-card)) {
     /* About its name, its count and the options button: the heading's width. */
     flex: 0 0 9.5rem;
+    min-width: 0;
   }
 
   [data-chat-beside] :has(> .board-column) > .board-column:has([data-folded]) {
     /* A folded column stays its slim strip, as the grid had it. */
     flex: 0 0 3rem;
+    min-width: 0;
   }
 }

@@ -1823,6 +1823,8 @@ export const es: Record<MessageKey, string> = {
   'board.cancel': 'Cancelar',
   'board.notSaved': 'No se guardó. Inténtalo de nuevo.',
   'board.columns': 'Columnas',
+  'board.nextColumn': 'Mostrar la columna siguiente',
+  'board.previousColumn': 'Mostrar la columna anterior',
   'board.overLimit': ', por encima de su límite de {limit}',
   'board.columnOptions': 'Opciones de la columna {name}',
   'board.columnOptionsTitle': 'Opciones de la columna',

@@ -108,6 +108,7 @@ import { CardFields } from './card-fields.tsx';
 import { CardFooter } from './card-footer.tsx';
 import { HeldCardMenu } from './card-menu.tsx';
 import { flashChanged } from './card-motion.ts';
+import { ColumnArrows } from './column-arrows.tsx';
 import { ColumnHeading, ColumnOptions } from './column-head.tsx';
 import { ColumnJump } from './column-jump.tsx';
 import { columnHeadClass } from './column-strip.ts';
@@ -608,155 +609,159 @@ export function ProjectBoard({
             {/* Columns never narrower than a card's title needs, the board scrolling
               sideways instead; on a phone, a column at a time (columnsClass). */}
             <ColumnJump columns={columns} counts={columnCounts} strip={strip} />
-            <div
-              ref={strip}
-              onScroll={stripEdges.measure}
-              className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)] md:[mask-image:var(--edge-fade)]`}
-              style={
-                {
-                  '--columns': columnTemplate(columnKeys, fold.folded),
-                  '--edge-fade': edgeFade(stripEdges),
-                } as CSSProperties
-              }
-            >
-              {columns.map((column) => {
-                const columnIssues = shown.filter((issue) => keyOf(issue) === column.key);
-                const columnCards = onShow.filter((issue) => keyOf(issue) === column.key);
-                const folded = fold.folded.includes(column.key);
-                const head = headOf(column, wip, columnIssues.length, { canLimit, gapAdd });
+            {/* Around the row only so its edge arrows have a place to sit (column-arrows.tsx). */}
+            <div className="relative">
+              <ColumnArrows strip={strip} edges={stripEdges} />
+              <div
+                ref={strip}
+                onScroll={stripEdges.measure}
+                className={`${columnsClass(drag.dragging !== null)} md:[grid-template-columns:var(--columns)] md:[mask-image:var(--edge-fade)]`}
+                style={
+                  {
+                    '--columns': columnTemplate(columnKeys, fold.folded),
+                    '--edge-fade': edgeFade(stripEdges),
+                  } as CSSProperties
+                }
+              >
+                {columns.map((column) => {
+                  const columnIssues = shown.filter((issue) => keyOf(issue) === column.key);
+                  const columnCards = onShow.filter((issue) => keyOf(issue) === column.key);
+                  const folded = fold.folded.includes(column.key);
+                  const head = headOf(column, wip, columnIssues.length, { canLimit, gapAdd });
 
-                return (
-                  <section
-                    key={column.key}
-                    {...drag.columnProps(column.key)}
-                    className={`${columnClass(drag.isOver(column.key))} ${folded ? 'md:px-1' : ''}`}
-                  >
-                    {folded ? (
-                      <FoldedStrip
-                        column={column}
-                        count={columnIssues.length}
-                        onShow={() => fold.toggle(column.key)}
-                      />
-                    ) : null}
-                    {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
-                    <div className={folded ? 'contents md:hidden' : 'contents'}>
-                      <div
-                        data-column-head
-                        className={columnHeadClass({
-                          columns: columns.length,
-                          limited: head.limit !== undefined,
-                        })}
-                      >
-                        <ColumnHeading
-                          status={column.status}
-                          own={head.own}
-                          count={head.count}
-                          limit={head.limit}
+                  return (
+                    <section
+                      key={column.key}
+                      {...drag.columnProps(column.key)}
+                      className={`${columnClass(drag.isOver(column.key))} ${folded ? 'md:px-1' : ''}`}
+                    >
+                      {folded ? (
+                        <FoldedStrip
+                          column={column}
+                          count={columnIssues.length}
+                          onShow={() => fold.toggle(column.key)}
                         />
-                        <ColumnOptions status={column.status} ownName={column.name}>
-                          {head.limitable ? (
-                            <WipLimitControl
-                              workspaceId={workspaceId}
-                              projectId={projectId}
-                              status={column.status}
-                              limits={wip.limits}
-                            />
-                          ) : null}
-                          <FoldButton column={column} onFold={() => foldColumn(column.key)} />
-                        </ColumnOptions>
-                      </div>
-
-                      <GapList
-                        status={column.status}
-                        cards={columnCards}
-                        offered={head.gapAdd}
-                        onAdd={board.createIssue}
-                        end={
-                          <>
-                            <DropSlot shown={drag.slotAt(column.key, columnCards.length)} />
-                            {head.builtIn ? (
-                              <DoneFoldFoot status={column.status} fold={doneFold} />
+                      ) : null}
+                      {/* Folded, from a wide screen up only its strip shows; on a phone it is as ever. */}
+                      <div className={folded ? 'contents md:hidden' : 'contents'}>
+                        <div
+                          data-column-head
+                          className={columnHeadClass({
+                            columns: columns.length,
+                            limited: head.limit !== undefined,
+                          })}
+                        >
+                          <ColumnHeading
+                            status={column.status}
+                            own={head.own}
+                            count={head.count}
+                            limit={head.limit}
+                          />
+                          <ColumnOptions status={column.status} ownName={column.name}>
+                            {head.limitable ? (
+                              <WipLimitControl
+                                workspaceId={workspaceId}
+                                projectId={projectId}
+                                status={column.status}
+                                limits={wip.limits}
+                              />
                             ) : null}
-                          </>
-                        }
-                        items={columnCards.map((issue, index) => (
-                          <Fragment key={issue.id}>
-                            <DropSlot shown={drag.slotAt(column.key, index)} />
-                            <li
-                              {...drag.cardProps(issue.id, index, movable, touchFirst)}
-                              // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
-                              data-card={issue.id}
-                              data-status={issue.status}
-                              tabIndex={-1}
-                              aria-label={`${issue.key} ${issue.title}`}
-                              onKeyDown={(event) => openOnEnter(event, issue)}
-                              className={cardClass(issue.pending, drag.cardState(issue.id))}
-                            >
-                              <CardHeader
-                                issue={issue}
-                                type={issue.typeId ? types.get(issue.typeId) : undefined}
-                                canEdit={movable}
-                                canDelete={canDelete}
-                                lifted={drag.lifted?.id === issue.id}
-                                onMoveKey={(event) => moveByKey(event, issue)}
-                                onMoveBlur={() => drag.putBack(issue)}
-                                onDelete={() => deleteCard(issue)}
-                                selecting={selection.on}
-                                selected={selection.has(issue.id)}
-                                onSelect={() => selection.toggle(issue.id)}
-                              />
+                            <FoldButton column={column} onFold={() => foldColumn(column.key)} />
+                          </ColumnOptions>
+                        </div>
 
-                              {/* Offline-created issues have no server row yet, so
+                        <GapList
+                          status={column.status}
+                          cards={columnCards}
+                          offered={head.gapAdd}
+                          onAdd={board.createIssue}
+                          end={
+                            <>
+                              <DropSlot shown={drag.slotAt(column.key, columnCards.length)} />
+                              {head.builtIn ? (
+                                <DoneFoldFoot status={column.status} fold={doneFold} />
+                              ) : null}
+                            </>
+                          }
+                          items={columnCards.map((issue, index) => (
+                            <Fragment key={issue.id}>
+                              <DropSlot shown={drag.slotAt(column.key, index)} />
+                              <li
+                                {...drag.cardProps(issue.id, index, movable, touchFirst)}
+                                // Focused whole by the J, K, H and L keys (C2); Enter on it opens it.
+                                data-card={issue.id}
+                                data-status={issue.status}
+                                tabIndex={-1}
+                                aria-label={`${issue.key} ${issue.title}`}
+                                onKeyDown={(event) => openOnEnter(event, issue)}
+                                className={cardClass(issue.pending, drag.cardState(issue.id))}
+                              >
+                                <CardHeader
+                                  issue={issue}
+                                  type={issue.typeId ? types.get(issue.typeId) : undefined}
+                                  canEdit={movable}
+                                  canDelete={canDelete}
+                                  lifted={drag.lifted?.id === issue.id}
+                                  onMoveKey={(event) => moveByKey(event, issue)}
+                                  onMoveBlur={() => drag.putBack(issue)}
+                                  onDelete={() => deleteCard(issue)}
+                                  selecting={selection.on}
+                                  selected={selection.has(issue.id)}
+                                  onSelect={() => selection.toggle(issue.id)}
+                                />
+
+                                {/* Offline-created issues have no server row yet, so
                             there is nothing to open until they sync. */}
-                              {issue.pending ? (
-                                <p className="mt-1 break-words text-[13px] leading-[18px] text-content">
-                                  {issue.title}
-                                </p>
-                              ) : (
-                                <Link
-                                  href={`/workspaces/${workspaceId}/issues/${issue.id}`}
-                                  // A plain click peeks; Cmd, Ctrl or a middle click
-                                  // still opens the issue's own page, as a link does.
-                                  onClick={(event) => peekOnPlainClick(event, issue.id)}
-                                  aria-current={peek.peeked === issue.id || undefined}
-                                  // What flies to the heading as the card opens (issue-morph.ts).
-                                  data-morph-title
-                                  className="mt-1 block break-words text-pretty text-[13px] font-medium leading-[18px] text-content decoration-muted/50 underline-offset-2 hover:underline"
-                                >
-                                  {issue.title}
-                                </Link>
-                              )}
+                                {issue.pending ? (
+                                  <p className="mt-1 break-words text-[13px] leading-[18px] text-content">
+                                    {issue.title}
+                                  </p>
+                                ) : (
+                                  <Link
+                                    href={`/workspaces/${workspaceId}/issues/${issue.id}`}
+                                    // A plain click peeks; Cmd, Ctrl or a middle click
+                                    // still opens the issue's own page, as a link does.
+                                    onClick={(event) => peekOnPlainClick(event, issue.id)}
+                                    aria-current={peek.peeked === issue.id || undefined}
+                                    // What flies to the heading as the card opens (issue-morph.ts).
+                                    data-morph-title
+                                    className="mt-1 block break-words text-pretty text-[13px] font-medium leading-[18px] text-content decoration-muted/50 underline-offset-2 hover:underline"
+                                  >
+                                    {issue.title}
+                                  </Link>
+                                )}
 
-                              <CardFields
-                                fields={fieldsForType(onCards, issue.typeId)}
-                                values={issue.fields}
-                                names={memberNames}
-                              />
+                                <CardFields
+                                  fields={fieldsForType(onCards, issue.typeId)}
+                                  values={issue.fields}
+                                  names={memberNames}
+                                />
 
-                              <CardFooter
-                                issue={issue}
-                                labels={labelById}
-                                milestone={milestoneName(milestoneNames, issue.milestoneId)}
-                                avatars={avatars}
-                                statuses={statuses}
-                                timeOff={timeOff}
-                                blocked={blocked.blocked.has(issue.id)}
-                                waitingOn={blocked.waitingOn.get(issue.id)}
-                                holdingUp={blocked.holdingUp.get(issue.id)}
-                                askedFor={askedFor.get(issue.id) ?? 0}
-                                progress={progress.get(issue.id)}
-                                drafted={commentDrafts.has(commentDraftBox(issue.id))}
-                                targets={resolveTargets}
-                                now={minute}
-                              />
-                            </li>
-                          </Fragment>
-                        ))}
-                      />
-                    </div>
-                  </section>
-                );
-              })}
+                                <CardFooter
+                                  issue={issue}
+                                  labels={labelById}
+                                  milestone={milestoneName(milestoneNames, issue.milestoneId)}
+                                  avatars={avatars}
+                                  statuses={statuses}
+                                  timeOff={timeOff}
+                                  blocked={blocked.blocked.has(issue.id)}
+                                  waitingOn={blocked.waitingOn.get(issue.id)}
+                                  holdingUp={blocked.holdingUp.get(issue.id)}
+                                  askedFor={askedFor.get(issue.id) ?? 0}
+                                  progress={progress.get(issue.id)}
+                                  drafted={commentDrafts.has(commentDraftBox(issue.id))}
+                                  targets={resolveTargets}
+                                  now={minute}
+                                />
+                              </li>
+                            </Fragment>
+                          ))}
+                        />
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
             </div>
           </>
         ) : (

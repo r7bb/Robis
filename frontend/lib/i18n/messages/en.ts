@@ -1811,6 +1811,8 @@ export const en = {
   'board.cancel': 'Cancel',
   'board.notSaved': 'That did not save. Try again.',
   'board.columns': 'Columns',
+  'board.nextColumn': 'Show the next column',
+  'board.previousColumn': 'Show the previous column',
   'board.overLimit': ', over its limit of {limit}',
   'board.columnOptions': '{name} column options',
   'board.columnOptionsTitle': 'Column options',

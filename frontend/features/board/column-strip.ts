@@ -16,6 +16,24 @@ export function scrollFor(index: number, step: number): number {
   return Math.max(0, index) * step;
 }
 
+/** A pixel or two of rounding at a column's start is not another column. */
+const ROUNDING = 2;
+
+/**
+ * Where an arrow at a wide board's edge scrolls the strip (column-arrows.tsx):
+ * forward, to the start of the next column past the left edge; back, to the
+ * start of the column before the one there. `starts` are where each column
+ * begins along the strip, in order. The browser stops it at either end.
+ */
+export function columnScrollTarget(
+  starts: readonly number[],
+  scrollLeft: number,
+  forward: boolean,
+): number {
+  if (forward) return starts.find((start) => start > scrollLeft + ROUNDING) ?? scrollLeft;
+  return starts.filter((start) => start < scrollLeft - ROUNDING).at(-1) ?? 0;
+}
+
 /** Whether the tabs naming each column show above the strip: from two columns. */
 export function showsColumnJump(columns: number): boolean {
   return columns >= 2;

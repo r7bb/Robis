@@ -105,10 +105,26 @@ describe('a board beside the open panel', () => {
     expect(frame).toContain('chat.open && !chat.overlay && !focus.on && sheetChat');
   });
 
-  test('keeps cards at least 240px wide and lets empty columns narrow to their heading', () => {
-    expect(css).toContain('flex: 1 0 calc(240px + 1rem + 2px)');
-    expect(css).toMatch(/\.board-column:not\(:has\(\.board-card\)\)\s*\{[^}]*flex: 0 0 9\.5rem/);
+  test('shares the room among columns of cards and lets empty columns narrow to their heading', () => {
+    expect(css).toContain('flex: 1 1 0;');
+    expect(css).toMatch(
+      /\.board-column:not\(:has\(\.board-card\)\)\s*\{[^}]*flex: 0 0 9\.5rem;\s*min-width: 0;/,
+    );
+    expect(css).toMatch(
+      /\.board-column:has\(\[data-folded\]\)\s*\{[^}]*flex: 0 0 3rem;\s*min-width: 0;/,
+    );
     expect(css).toContain('@media (min-width: 1024px)');
+  });
+
+  test('four columns of cards fit beside the panel at 1440 wide (UI review 2, finding C)', () => {
+    // 1440, less the sidebar (224), the panel as it opens there (360) and the board's padding (48).
+    const room = 1440 - 224 - defaultChatWidth(1440) - 48;
+    const card = Number(/min-width: calc\((\d+)px \+ 1rem \+ 2px\)/.exec(css)?.[1]);
+    const column = card + 16 + 2;
+    // With room to spare for a scroll bar that takes space (15px), and the gaps (12px).
+    expect(column * 4 + 12 * 3 + 15).toBeLessThanOrEqual(room);
+    // And still a card a title reads on.
+    expect(card).toBeGreaterThanOrEqual(160);
   });
 });
 
