@@ -8,6 +8,7 @@ import {
   contracts,
   type IssueStatus,
   isAwaitingApproval,
+  type ResponseOf,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -38,24 +39,19 @@ import { noteTrashed } from '../trash/trashed-store.ts';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
 import { IssueAttachments } from './attachments.tsx';
 import { AwaitingApproval } from './awaiting-approval.tsx';
-import { BlockedBy } from './blocked-by.tsx';
 import { CopyBranch } from './copy-branch.tsx';
 import { CopyKey } from './copy-key.tsx';
 import { CopyMarkdown } from './copy-markdown.tsx';
-import { CustomerRequests } from './customer-requests.tsx';
 import { ChecklistDescription } from './description-checklist.tsx';
 import { DescriptionEditor } from './description-editor.tsx';
 import { DuplicateIssue, useDuplicateIssue } from './duplicate-issue.tsx';
-import { IssueFields } from './issue-fields.tsx';
 import { IssueHistory } from './issue-history.tsx';
 import { IssueInChat } from './issue-in-chat.tsx';
-import { IssueProperties } from './issue-properties.tsx';
-import { SubIssues } from './issue-tree.tsx';
+import { IssueRelations } from './issue-relations.tsx';
 import { DuplicateNotes, MarkDuplicateAction, useMarkDuplicate } from './mark-duplicate.tsx';
-import { PropertiesFold } from './properties-fold.tsx';
 import { FOLD_PROPERTIES_BELOW } from './properties-summary.ts';
+import { PropertyRail } from './property-rail.tsx';
 import { PullRequests } from './pull-requests.tsx';
-import { RelatedIssues } from './related-issues.tsx';
 import { copyIssueLink, ShareIssue } from './share-issue.tsx';
 import { StarIssue } from './star-issue.tsx';
 import { TimeSpent } from './time-spent.tsx';
@@ -68,24 +64,28 @@ import { WatchIssue } from './watch-issue.tsx';
  * The issue's two columns once it has the room: the title, its words and
  * the conversation on the left, its properties in a rail on the right that
  * stays in view while the left scrolls. Measured by the room the issue has,
- * not the window, so beside an open chat, and in the peek, it is one column
- * with the properties above the description, two to a line where they fit.
+ * not the window, so beside an open chat, and in the peek, it is one
+ * column: the title, the words, then the properties two to a line where
+ * they fit (UI review, finding 7). Too narrow for that (a phone), the
+ * properties fold into one line between the title and the words.
  */
 const WIDE_FROM = 768;
 const TWO_UP_FROM = FOLD_PROPERTIES_BELOW;
 
 const WIDE = {
-  layout: 'mt-3 grid grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_1fr] gap-x-10',
+  layout: 'mt-3 grid grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_auto_1fr] gap-x-10',
   title: 'min-w-0 col-start-1 row-start-1',
   // Above the words beside it, so a menu opened in the rail (a reminder) is not drawn under them.
-  rail: 'sticky top-6 z-10 col-start-2 row-span-2 row-start-1 self-start border-l border-line/60 pl-5',
-  body: 'min-w-0 col-start-1 row-start-2',
+  rail: 'sticky top-6 z-10 col-start-2 row-span-3 row-start-1 self-start border-l border-line/60 pl-5',
+  words: 'min-w-0 col-start-1 row-start-2',
+  rest: 'min-w-0 col-start-1 row-start-3',
 };
 const STACKED = {
   layout: 'mt-3',
   title: 'min-w-0',
-  rail: 'mt-4 border-y border-line/60 py-2',
-  body: 'min-w-0',
+  rail: 'mt-6 border-y border-line/60 py-2',
+  words: 'min-w-0',
+  rest: 'min-w-0',
 };
 
 /**
@@ -102,6 +102,7 @@ export function IssueDetail({
   toolbar,
   actions,
   closer,
+  actionsShown = 0,
   showKey = false,
   onDeleted,
 }: {
@@ -115,6 +116,8 @@ export function IssueDetail({
   actions?: ReactNode;
   /** At the very end, after the actions (the peek's close). */
   closer?: ReactNode;
+  /** How many of `actions` show beside Star; the rest wait in More with the issue's own. */
+  actionsShown?: number;
   /** The key at the head of the toolbar, where nothing else shows it (the peek). */
   showKey?: boolean;
   /** The issue was deleted from here; its project, if known. */
@@ -180,6 +183,25 @@ export function IssueDetail({
 
   if (issue.isError) return <ErrorState message={(issue.error as Error).message} locale={locale} />;
 
+  const { folded, twoUp, className: railClass } = railShape(look, width);
+  const rail = data ? (
+    <section aria-label={t('issue.properties')} className={railClass}>
+      <PropertyRail
+        workspaceId={workspaceId}
+        issueId={issueId}
+        issue={data}
+        role={role}
+        members={members.data?.members}
+        folded={folded}
+        twoUp={twoUp}
+        onPatch={(patch) => update.mutate(patch)}
+        onDue={(dueOn) => update.mutateAsync({ dueOn })}
+        onField={(fieldId, value) => update.mutate({ fields: { [fieldId]: value } })}
+      />
+      <UpdateFailed error={update.error} />
+    </section>
+  ) : null;
+
   return (
     // The room the issue has decides its columns (see WIDE_FROM).
     <div ref={room}>
@@ -187,12 +209,18 @@ export function IssueDetail({
         {lead ? <div className="min-w-0 shrink">{lead}</div> : null}
         {showKey && data ? <CopyKey issueKey={data.key} /> : null}
         {toolbar}
-        <OverflowBar label={t('issue.actions')} moreLabel={t('issue.moreActions')}>
+        {/* Star, the place's own actions, then one More menu for the rest (UI review, finding 7). */}
+        <OverflowBar
+          label={t('issue.actions')}
+          moreLabel={t('issue.moreActions')}
+          atMost={1 + actionsShown}
+          pinned={1}
+        >
+          {data ? <StarIssue workspaceId={workspaceId} issueId={issueId} /> : null}
           {actions}
           {data ? (
             <>
               <WatchIssue workspaceId={workspaceId} issueId={issueId} />
-              <StarIssue workspaceId={workspaceId} issueId={issueId} />
               <ShareIssue
                 workspaceId={workspaceId}
                 issueId={issueId}
@@ -217,7 +245,7 @@ export function IssueDetail({
             </>
           ) : null}
           {askThis ? <AskSaphaAbout onAsk={askThis} /> : null}
-          {/* Last, so it is the first to fold into More when room is short. */}
+          {/* Last in the menu, away from the everyday ones. */}
           {data ? (
             <DeleteButton
               allowed={canDelete}
@@ -233,31 +261,13 @@ export function IssueDetail({
         {closer}
       </div>
 
-      {data ? (
-        <DuplicateNotes
-          workspaceId={workspaceId}
-          issueId={issueId}
-          issue={data}
-          canEdit={canEdit}
-          marking={marking}
-        />
-      ) : null}
-
-      {data?.triageEnteredAt ? (
-        <WaitingInTriage workspaceId={workspaceId} projectId={data.projectId} />
-      ) : null}
-
-      <IssueProposals workspaceId={workspaceId} issueId={issueId} />
-
-      <HandoffStrip workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
-
-      {data && isAwaitingApproval(data) ? (
-        <AwaitingApproval
-          workspaceId={workspaceId}
-          issueId={issueId}
-          askedAt={String(data.approvalAskedAt)}
-        />
-      ) : null}
+      <IssueNotices
+        workspaceId={workspaceId}
+        issueId={issueId}
+        issue={data}
+        canEdit={canEdit}
+        marking={marking}
+      />
 
       {data && (
         <div className={look.layout}>
@@ -276,97 +286,34 @@ export function IssueDetail({
             />
           </div>
 
-          <section aria-label={t('issue.properties')} className={look.rail}>
-            <PropertiesFold
-              folded={look === STACKED && width < FOLD_PROPERTIES_BELOW}
-              issue={data}
-              members={members.data?.members}
-            >
-              <IssueProperties
-                workspaceId={workspaceId}
-                issueId={issueId}
-                issue={data}
-                role={role}
-                members={members.data?.members}
-                twoUp={look === STACKED && width >= TWO_UP_FROM}
-                onPatch={(patch) => update.mutate(patch)}
-                onDue={(dueOn) => update.mutateAsync({ dueOn })}
-              />
-            </PropertiesFold>
-            <IssueFields
-              workspaceId={workspaceId}
-              projectId={data.projectId}
-              typeId={data.typeId}
-              values={data.fields}
-              role={role}
-              members={members.data?.members}
-              onChange={(fieldId, value) => update.mutate({ fields: { [fieldId]: value } })}
-            />
-            {update.isError && (
-              <p role="alert" className="mt-2 px-2 text-sm text-danger-soft">
-                {(update.error as Error).message}
-              </p>
-            )}
-          </section>
+          {/* Folded into a line on a phone, the properties come before the words; otherwise after them. */}
+          {folded ? rail : null}
 
-          <div className={look.body}>
+          <div className={look.words}>
             <Description
               value={data.description}
               canEdit={canEdit}
               onSave={(next) => update.mutate({ description: next })}
             />
+          </div>
 
-            <SubIssues
-              workspaceId={workspaceId}
-              projectId={data.projectId}
-              issueId={issueId}
-              parent={data.parent}
-              items={data.children}
-              canEdit={may(role, 'newIssue')}
-              description={data.description}
-              canMakeFromList={may(role, 'newIssue')}
-            />
+          {folded ? null : rail}
 
-            <section aria-labelledby={blockedById(issueId)} className="mt-6">
-              <h2 id={blockedById(issueId)} className="mb-2 text-sm font-semibold text-content">
-                {t('issue.blockedBy')}
-              </h2>
-              <BlockedBy
-                workspaceId={workspaceId}
-                issueId={issueId}
-                projectId={data.projectId}
-                canEdit={canEdit}
-                dueOn={data.dueOn}
-                ownKey={data.key}
-              />
-            </section>
-
-            <section aria-labelledby={`issue-related-${issueId}`} className="mt-6">
-              <h2
-                id={`issue-related-${issueId}`}
-                className="mb-2 text-sm font-semibold text-content"
-              >
-                {t('issue.relatedTo')}
-              </h2>
-              <RelatedIssues
-                workspaceId={workspaceId}
-                issueId={issueId}
-                canEdit={canEdit}
-                ownKey={data.key}
-              />
-            </section>
-
-            <section aria-labelledby={`issue-customers-${issueId}`} className="mt-6">
-              <h2
-                id={`issue-customers-${issueId}`}
-                className="mb-2 text-sm font-semibold text-content"
-              >
-                {t('issue.requestedBy')}
-              </h2>
-              <CustomerRequests workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
-            </section>
+          <div className={look.rest}>
+            <IssueRelations workspaceId={workspaceId} issueId={issueId} issue={data} role={role} />
 
             <AlsoAskedFor workspaceId={workspaceId} copies={data.copies} />
+
+            <PullRequests workspaceId={workspaceId} issueId={issueId} />
+
+            <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
+
+            <CommentThread
+              workspaceId={workspaceId}
+              issueId={issueId}
+              canComment={role !== undefined}
+              canPin={canEdit}
+            />
 
             <TimeSpent
               workspaceId={workspaceId}
@@ -375,22 +322,11 @@ export function IssueDetail({
               estimateMinutes={shownMinutes}
             />
 
-            <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
-
-            <PullRequests workspaceId={workspaceId} issueId={issueId} />
-
             <LinkedDecisions
               workspaceId={workspaceId}
               kind="issue"
               refId={issueId}
               mayRecord={may(role, 'recordDecision')}
-            />
-
-            <CommentThread
-              workspaceId={workspaceId}
-              issueId={issueId}
-              canComment={role !== undefined}
-              canPin={canEdit}
             />
 
             <IssueInChat workspaceId={workspaceId} issueId={issueId} issueKey={data.key} />
@@ -403,9 +339,73 @@ export function IssueDetail({
   );
 }
 
-/** The Blocked by heading's id: the peek and the page may both hold one. */
-function blockedById(issueId: string): string {
-  return `issue-blocked-by-${issueId}`;
+/** How the properties sit: folded into a line, two to a row, or a rail beside the words. */
+function railShape(look: typeof WIDE | typeof STACKED, width: number) {
+  const stacked = look === STACKED;
+  const folded = stacked && width < FOLD_PROPERTIES_BELOW;
+  return {
+    folded,
+    twoUp: stacked && width >= TWO_UP_FROM,
+    className: `${look.rail} ${folded ? '!mt-4' : ''}`,
+  };
+}
+
+/** Why a change to the issue did not save, under its properties. */
+function UpdateFailed({ error }: { error: Error | null }) {
+  if (!error) return null;
+  return (
+    <p role="alert" className="mt-2 px-2 text-sm text-danger-soft">
+      {error.message}
+    </p>
+  );
+}
+
+/**
+ * What is said about the issue above its title: its copies, triage, what a
+ * workflow proposes, its hand-off to an agent and an approval it waits on.
+ */
+function IssueNotices({
+  workspaceId,
+  issueId,
+  issue,
+  canEdit,
+  marking,
+}: {
+  workspaceId: string;
+  issueId: string;
+  issue: ResponseOf<(typeof contracts)['issues.get']>['issue'] | undefined;
+  canEdit: boolean;
+  marking: ReturnType<typeof useMarkDuplicate>;
+}) {
+  return (
+    <>
+      {issue ? (
+        <DuplicateNotes
+          workspaceId={workspaceId}
+          issueId={issueId}
+          issue={issue}
+          canEdit={canEdit}
+          marking={marking}
+        />
+      ) : null}
+
+      {issue?.triageEnteredAt ? (
+        <WaitingInTriage workspaceId={workspaceId} projectId={issue.projectId} />
+      ) : null}
+
+      <IssueProposals workspaceId={workspaceId} issueId={issueId} />
+
+      <HandoffStrip workspaceId={workspaceId} issueId={issueId} canEdit={canEdit} />
+
+      {issue && isAwaitingApproval(issue) ? (
+        <AwaitingApproval
+          workspaceId={workspaceId}
+          issueId={issueId}
+          askedAt={String(issue.approvalAskedAt)}
+        />
+      ) : null}
+    </>
+  );
 }
 
 /** The title heading's id, so a dialog showing the issue can be named by it. */

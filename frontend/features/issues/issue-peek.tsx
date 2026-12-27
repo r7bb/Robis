@@ -228,6 +228,8 @@ export function IssuePeek() {
           issueId={peeked}
           onDeleted={shut}
           showKey
+          // Discuss and Open as page stay beside Star: they are what the peek is for.
+          actionsShown={2}
           actions={
             <>
               <DiscussButton issueId={peeked} />

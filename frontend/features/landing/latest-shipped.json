@@ -15,9 +15,9 @@
   },
   {
     "date": "2026-12-26",
-    "area": "Site",
-    "title": "How it works shows the newer parts, and the sign-in buttons read clearly",
-    "brief": "How it works has a new section of the newer parts in four tiles by the job they do, each linked to its entry here. On the sign-in and sign-up pages, the Google, GitHub, company sign-in and passkey buttons are edged and filled like the fields, in light and dark.",
-    "slug": "how-it-works-shows-the-newer-parts-and-the-sign-in-buttons-read-clearly"
+    "area": "Product",
+    "title": "Boards and issues get to the work sooner",
+    "brief": "A board’s header is now two short rows, so its cards start near the top, and on a phone it opens on a column with cards in it. A card shows at most three marks, the most urgent first. An issue reads title, description, then comments, with fewer empty rows around them.",
+    "slug": "boards-and-issues-get-to-the-work-sooner"
   }
 ]

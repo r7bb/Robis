@@ -2,19 +2,21 @@
 
 import type { ResolveTargets, Role } from '@robis/shared';
 import Link from 'next/link';
-import type { RefObject } from 'react';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { importHref, planHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
 import { type AutoCycleSettings, AutoCyclesPanel } from '../cycles/auto-cycles-panel.tsx';
+import { CycleChip } from '../cycles/cycle-bar.tsx';
+import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
 import { IdeasPanel } from '../ideas/ideas-panel.tsx';
 import { BoardTypesPanel } from '../issue-types/board-types-panel.tsx';
 import { TemplatesPanel } from '../templates/templates-panel.tsx';
 import { TriageLink } from '../triage/triage-link.tsx';
 import { ApprovalPanel } from './approval-panel.tsx';
 import { AutoClosePanel } from './auto-close-panel.tsx';
+import { EditDescription } from './board-about.tsx';
 import { TOOL_BUTTON } from './board-classes.ts';
 import { CloseParentPanel } from './close-parent-panel.tsx';
 import { DeleteBoard } from './delete-board.tsx';
@@ -28,20 +30,21 @@ import { SaveBoardTemplate } from './save-board-template.tsx';
 import { StatesPanel } from './states-panel.tsx';
 import { WatchBoard } from './watch-board.tsx';
 
-/** The everyday actions that show in the row: Triage, Select issues and Watch. */
-const IN_THE_ROW = 3;
-/**
- * Triage and Select issues never fold away: once a bulk change is done,
- * focus goes back to Select issues, which must be on the screen to take it.
- */
-const NEVER_FOLDED = 2;
+/** The id the More button carries, so focus can come back to it (a bulk change done, the description saved). */
+const BOARD_ACTIONS = 'data-board-actions';
+
+/** Focus the board's More button, where focus goes once something it opened is done with. */
+export function focusBoardActions() {
+  document.querySelector<HTMLElement>(`[${BOARD_ACTIONS}] button[aria-haspopup="menu"]`)?.focus();
+}
 
 /**
- * The board's own actions, at the end of its row of controls: the everyday
- * ones (Triage, Select issues, Watch) in the row, the rarer ones under More.
- * Each slot is always a component, drawing nothing when it is not yours to
- * use, so the everyday three keep their places whatever your role. The
- * panels these open are dialogs, so they show from under More as well.
+ * The board's own actions, all in one More menu at the end of its row of
+ * controls (UI review, finding 5): Triage, Select issues, Watch, Favourite
+ * and the description first, then the rarer ones. Each slot is always a
+ * component, drawing nothing when it is not yours to use. The panels these
+ * open are dialogs, so they show from the menu as well. On a phone the
+ * menu also holds the cycle, whose chip is left out of the row there.
  */
 export function BoardToolbar({
   workspaceId,
@@ -51,13 +54,15 @@ export function BoardToolbar({
   boardName,
   selecting,
   onToggleSelecting,
-  selectToggle,
   onShowShortcuts,
   onPlanCycle,
   onOpenMilestones,
   onWriteUpdate,
   onOpenDependencies,
   onOpenHill,
+  described,
+  onEditDescription,
+  cycle,
 }: {
   workspaceId: string;
   projectId: string;
@@ -79,8 +84,6 @@ export function BoardToolbar({
   boardName: string;
   selecting: boolean;
   onToggleSelecting: () => void;
-  /** Where focus goes back to once a bulk change is done. */
-  selectToggle: RefObject<HTMLButtonElement | null>;
   onShowShortcuts: () => void;
   /** Opens the form for a new cycle, above the board. */
   onPlanCycle: () => void;
@@ -92,20 +95,24 @@ export function BoardToolbar({
   onOpenDependencies: () => void;
   /** Opens the board's hill chart, above it, to read or move its dots. */
   onOpenHill: () => void;
+  /** Whether the board has words saying what it is for. */
+  described: boolean;
+  /** Opens the box under the board's name to write them. */
+  onEditDescription: () => void;
+  /** The cycle's details, which its entry opens on a phone (see CycleChip). */
+  cycle: { open: boolean; onToggle: () => void; controls: string; showingOnly: string | undefined };
 }) {
   const { t } = useT();
   const canCreate = may(role, 'newIssue');
   const canEdit = may(role, 'editIssue');
+  const attribute = { [BOARD_ACTIONS]: '' };
   return (
-    // Its own line on a phone; beside the filters from a small screen up,
-    // wrapping under them before it would squeeze its everyday actions.
-    <div className="flex min-w-48 flex-1 basis-full text-xs sm:min-h-8 sm:basis-0">
-      <OverflowBar
-        label={t('board.actions')}
-        moreLabel={t('board.moreActions')}
-        atMost={IN_THE_ROW}
-        pinned={NEVER_FOLDED}
-      >
+    // Only More shows; on a phone it is a thumb's size, as the pills beside it are.
+    <div
+      {...attribute}
+      className="ml-auto flex shrink-0 items-center self-center text-xs [@media(max-width:767px)]:[&_button[aria-haspopup=menu]]:size-11"
+    >
+      <OverflowBar label={t('board.actions')} moreLabel={t('board.moreActions')} atMost={0}>
         <TriageLink
           workspaceId={workspaceId}
           projectId={projectId}
@@ -113,13 +120,23 @@ export function BoardToolbar({
           canSwitch={canEdit}
           canRead={canCreate}
         />
-        <SelectIssues
-          allowed={canEdit}
-          selecting={selecting}
-          onToggle={onToggleSelecting}
-          button={selectToggle}
-        />
+        <SelectIssues allowed={canEdit} selecting={selecting} onToggle={onToggleSelecting} />
         <WatchBoard workspaceId={workspaceId} projectId={projectId} />
+        <FavouriteToggle workspaceId={workspaceId} kind="project" targetId={projectId} />
+        <EditDescription
+          allowed={may(role, 'describeBoard')}
+          described={described}
+          onEdit={onEditDescription}
+        />
+        <CycleChip
+          workspaceId={workspaceId}
+          projectId={projectId}
+          variant="menu"
+          open={cycle.open}
+          onToggle={cycle.onToggle}
+          controls={cycle.controls}
+          showingOnly={cycle.showingOnly}
+        />
         <BoardLink allowed={canCreate} href={importHref(workspaceId, projectId)}>
           {t('board.import')}
         </BoardLink>
@@ -220,28 +237,20 @@ export function BoardToolbar({
   );
 }
 
-/** Select issues, or Done selecting: where focus goes back to after a bulk change. */
+/** Select issues, or Done selecting; while selecting, the row shows Done selecting too (board-header.tsx). */
 function SelectIssues({
   allowed,
   selecting,
   onToggle,
-  button,
 }: {
   allowed: boolean;
   selecting: boolean;
   onToggle: () => void;
-  button: RefObject<HTMLButtonElement | null>;
 }) {
   const { t } = useT();
   if (!allowed) return null;
   return (
-    <button
-      type="button"
-      ref={button}
-      aria-pressed={selecting}
-      onClick={onToggle}
-      className={TOOL_BUTTON}
-    >
+    <button type="button" aria-pressed={selecting} onClick={onToggle} className={TOOL_BUTTON}>
       {t(selecting ? 'board.doneSelecting' : 'board.selectIssues')}
     </button>
   );

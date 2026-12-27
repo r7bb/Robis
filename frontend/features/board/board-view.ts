@@ -8,6 +8,7 @@ import {
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 import { GRAPH_FOCUS_PARAM } from '../../lib/links.ts';
+import { COLUMN_PARAM } from './column-strip.ts';
 
 /**
  * How a board is shown: as columns (the board), as a table of rows, on a
@@ -29,13 +30,20 @@ type Params = { get(key: string): string | null };
 
 /** The address keys each view keeps for itself. */
 const OWN_KEYS: Record<BoardView, readonly string[]> = {
-  board: [],
+  // The column a phone shows (use-opening-column.ts).
+  board: [COLUMN_PARAM],
   table: ['by', 'dir', 'grouped'],
   timeline: ['group'],
   graph: [GRAPH_FOCUS_PARAM],
 };
 const VIEW_KEY = 'view';
-const ALL_KEYS = [VIEW_KEY, ...OWN_KEYS.table, ...OWN_KEYS.timeline, ...OWN_KEYS.graph];
+const ALL_KEYS = [
+  VIEW_KEY,
+  ...OWN_KEYS.board,
+  ...OWN_KEYS.table,
+  ...OWN_KEYS.timeline,
+  ...OWN_KEYS.graph,
+];
 
 /** The view the address asks for, or the board. */
 export function viewFromParams(params: Params): BoardView {

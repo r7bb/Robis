@@ -77,6 +77,17 @@ export const CHANGELOG: readonly Entry[] = [
   },
   {
     date: '2026-12-26',
+    area: 'Product',
+    title: 'Boards and issues get to the work sooner',
+    brief:
+      'A board’s header is now two short rows, so its cards start near the top, and on a phone it opens on a column with cards in it. A card shows at most three marks, the most urgent first. An issue reads title, description, then comments, with fewer empty rows around them.',
+    summary:
+      'On a board, the first row is its name, a small green dot when everything is saved, and the choice of columns, table or timeline. The board’s description now shows when you rest on its name. The second row is the box for a new issue, Mine, Filter, Order and the current cycle as a chip, such as “Cycle 1, 6 days left”, which opens its progress. Triage, Select issues, Watch, Favourite and the description wait in one More menu. On a phone the lime New button adds the issue to this board, so the row keeps to Mine, Filter and Order, and the board opens on the column with your own work, or else the first with any; the column you are on is kept in the address, so Back and a shared link open on it again. On a card, the marks below the title are cut to three, overdue first, then blocked, then due, and the rest show as “+2” with their names when you rest on it. The time a card has sat in its column is a small clock and “10d”, and resting on it says “In progress for 10 days”. On an issue, the description comes straight after the title and the comments after it. Status, Priority, Assignee and Due always show; other properties show once they have a value, and the rest are under Add property. Cycle and Milestone are left out on a board that has none. Sub-issues, Blocked by, Related and Requested by, when empty, are one row of small buttons that open their box where they are. At the top, the star stays and the other actions are in one More menu. In English and Spanish.',
+    checked:
+      'New tests check the order of a card’s marks and the cap at three with the names of the rest, the clock’s short and full words in English and Spanish, which column a phone board opens on (the one in the address, then where you left it, then your own work, then any card), that the column is kept with the board’s other choices in the address, which properties and fields show or wait under Add property, which relations show and which become buttons, the issue page’s order, that every part added lately (types, fields, hand to agent, linked decisions, approval, time and voice notes) still has a place, and the two rows of the board’s header. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass. The pages were not opened in a browser here, so the heights above the first card and the description were worked out from the layout, not measured.',
+  },
+  {
+    date: '2026-12-26',
     area: 'Site',
     title: 'How it works shows the newer parts, and the sign-in buttons read clearly',
     brief:

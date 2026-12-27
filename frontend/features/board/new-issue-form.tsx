@@ -15,8 +15,11 @@ import { SOLID_DISABLED } from './board-classes.ts';
  * under it (a priority the words suggest, issues it may repeat). Shown,
  * still, while who you are here loads: most people may add issues, and a
  * form arriving late pushed the whole board down. Gone for those who may not.
- * It leads the board's row of controls: a line of its own on a phone, a
- * field of a comfortable width beside the filters from a small screen up.
+ * It leads the board's row of controls, a field of a comfortable width
+ * beside the filters. On a phone the lime New button at the top stands in
+ * for it (it opens on this board), so the row is Mine, Filter and Order;
+ * the field stays in the page, unseen, as the sign a board is here
+ * (key-guard.ts). An empty board shows it on a phone too, as its first step.
  */
 export function NewIssueForm({
   workspaceId,
@@ -30,6 +33,7 @@ export function NewIssueForm({
   projectId,
   typeId,
   onType,
+  onPhone = false,
 }: {
   workspaceId: string;
   /** Your role here; undefined while it loads. */
@@ -44,13 +48,18 @@ export function NewIssueForm({
   /** The type it is added with, or none. */
   typeId: string | null;
   onType: (typeId: string | null) => void;
+  /** Shown on a phone as well: on an empty board, where it is the way to start. */
+  onPhone?: boolean;
 }) {
   const { t } = useT();
   const known = role !== undefined;
   const allowed = may(role, 'newIssue');
   if (known && !allowed) return null;
   return (
-    <div className="min-w-0 flex-1 basis-full sm:max-w-md sm:basis-60">
+    <div
+      data-new-issue-form=""
+      className={`min-w-0 flex-1 basis-full md:max-w-md md:basis-52 ${onPhone ? '' : 'hidden md:block'}`}
+    >
       <form onSubmit={onCreate} className="flex gap-1.5">
         <input
           ref={titleField}

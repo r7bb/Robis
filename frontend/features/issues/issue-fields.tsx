@@ -8,12 +8,14 @@ import { may } from '../../lib/permissions.ts';
 import { useBoardFields } from '../board/use-board-fields.ts';
 import { FieldEditor } from './field-editors.tsx';
 import { VALUE_CELL } from './property-look.ts';
+import { fieldKey, fieldRows } from './property-rows.ts';
 
 /**
  * An issue's values for its board's own fields, under its properties, each
- * changed where it stands. A board with none shows nothing here, nor one
- * only for other types than the issue's; one required before Done says so
- * beside its name.
+ * changed where it stands: those with a value, those required before Done
+ * (marked beside their names) and those just added; the rest wait behind
+ * Add property (property-rows.ts). A board with none shows nothing here,
+ * nor one only for other types than the issue's.
  */
 export function IssueFields({
   workspaceId,
@@ -22,6 +24,7 @@ export function IssueFields({
   values,
   role,
   members,
+  added,
   onChange,
 }: {
   workspaceId: string;
@@ -31,11 +34,13 @@ export function IssueFields({
   values: FieldValues;
   role: Role | undefined;
   members: readonly Member[] | undefined;
+  /** What Add property has shown on this issue (`fieldKey`). */
+  added: ReadonlySet<string>;
   onChange: (fieldId: string, value: FieldValue | null) => void;
 }) {
   const { t } = useT();
   const headingId = useId();
-  const fields = fieldsForType(useBoardFields(workspaceId, projectId).fields, typeId);
+  const { shown: fields } = useIssueFieldRows(workspaceId, projectId, typeId, values, added);
   if (fields.length === 0) return null;
   const canEdit = may(role, 'editIssue');
   return (
@@ -47,6 +52,7 @@ export function IssueFields({
         {fields.map((field) => (
           <div
             key={field.id}
+            data-property={fieldKey(field.id)}
             className="grid min-h-8 grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-2"
           >
             <dt
@@ -75,4 +81,16 @@ export function IssueFields({
       </dl>
     </section>
   );
+}
+
+/** The board's fields for this issue's type, split into those shown and those Add property offers. */
+export function useIssueFieldRows(
+  workspaceId: string,
+  projectId: string,
+  typeId: string | null,
+  values: FieldValues,
+  added: ReadonlySet<string>,
+) {
+  const fields = fieldsForType(useBoardFields(workspaceId, projectId).fields, typeId);
+  return fieldRows(fields, values, added);
 }

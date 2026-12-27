@@ -33,3 +33,63 @@ export function columnHeadClass(at: { columns: number; limited: boolean }): stri
     ? `${base} [@media(max-width:767px)]:sr-only`
     : base;
 }
+
+/**
+ * The address key naming the column a phone board shows, as `view=` names
+ * the view: `column=IN_PROGRESS`, so a link or Back opens on the same one.
+ */
+export const COLUMN_PARAM = 'column';
+
+/**
+ * Which column a phone board opens on, by index: the one asked for (the
+ * address, or where this browser left it), when the board has it; else the
+ * first holding your own open work; else the first with open work; else
+ * the first with any card; else the first. Never an empty column while
+ * cards wait off to the right (UI review, finding 6).
+ */
+export function openingColumn(
+  columns: readonly { key: string; closed: boolean }[],
+  cards: readonly { column: string; mine: boolean }[],
+  asked: readonly (string | null)[] = [],
+): number {
+  for (const key of asked) {
+    const at = key ? columns.findIndex((column) => column.key === key) : -1;
+    if (at >= 0) return at;
+  }
+  const holding = (wanted: (card: { column: string; mine: boolean }) => boolean, open: boolean) =>
+    columns.findIndex(
+      (column) =>
+        (!open || !column.closed) &&
+        cards.some((card) => card.column === column.key && wanted(card)),
+    );
+  for (const [wanted, open] of [
+    [(card: { mine: boolean }) => card.mine, true],
+    [() => true, true],
+    [() => true, false],
+  ] as const) {
+    const at = holding(wanted, open);
+    if (at >= 0) return at;
+  }
+  return 0;
+}
+
+type Shelf = Pick<Storage, 'getItem' | 'setItem'>;
+const SHELF_PREFIX = 'robis:board-column:';
+
+/** The column this browser last showed on a board, for this session; null for none or no storage. */
+export function keptColumn(shelf: Shelf | null, projectId: string): string | null {
+  try {
+    return shelf?.getItem(SHELF_PREFIX + projectId) || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keep the column shown; storage refused (private browsing) costs only the convenience. */
+export function keepColumn(shelf: Shelf | null, projectId: string, key: string): void {
+  try {
+    shelf?.setItem(SHELF_PREFIX + projectId, key);
+  } catch {
+    // Nowhere to keep it: the board opens on the column its cards suggest next time.
+  }
+}

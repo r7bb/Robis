@@ -2,7 +2,6 @@
 
 import {
   BOARD_COLUMNS,
-  BOARD_SORTS,
   type BoardColumn,
   type BoardFilter,
   type BoardLayout,
@@ -13,6 +12,7 @@ import {
   fieldsForType,
   type IssuePriority,
   type IssueStatus,
+  isClosed,
 } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -29,10 +29,8 @@ import {
 } from 'react';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { EmptyView } from '../../components/empty-view.tsx';
-import { SyncStatus } from '../../components/sync-status.tsx';
 import { PriorityBadge } from '../../components/ui/badges.tsx';
 import { ErrorState } from '../../components/ui/primitives.tsx';
-import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { call } from '../../lib/api.ts';
 import {
   filterFromParams,
@@ -41,7 +39,7 @@ import {
   matchesFilter,
   withField,
 } from '../../lib/board-filter.ts';
-import { type BoardSort, sortCards, sortFromParams, sortName } from '../../lib/board-sort.ts';
+import { type BoardSort, sortCards, sortFromParams } from '../../lib/board-sort.ts';
 import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { commentDraftBox } from '../../lib/kept-draft.ts';
@@ -51,7 +49,6 @@ import { usePageTitle } from '../../lib/page-title.ts';
 import { may } from '../../lib/permissions.ts';
 import { useCoalesced } from '../../lib/realtime.ts';
 import { concernsBoard } from '../../lib/realtime-events.ts';
-import { useRememberedScroll } from '../../lib/remembered-scroll.ts';
 import { edgeFade } from '../../lib/scroll-edges.ts';
 import { useCoarsePointer } from '../../lib/use-coarse-pointer.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
@@ -67,10 +64,9 @@ import { useMyId } from '../../lib/use-people.ts';
 import { useResolveTargets } from '../../lib/use-resolve-targets.ts';
 import { useScrollEdges } from '../../lib/use-scroll-edges.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
+import { openCapture } from '../capture/capture.ts';
 import { useCommands, useOpenPalette } from '../command/command-provider.tsx';
-import { CycleBar } from '../cycles/cycle-bar.tsx';
 import { useCycles } from '../cycles/use-cycles.ts';
-import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
 import { HillChart } from '../hill/hill-chart.tsx';
 import { TypeIcon } from '../issue-types/type-icon.tsx';
 import { type IssueType, useIssueTypes } from '../issue-types/use-issue-types.ts';
@@ -86,7 +82,6 @@ import { noteTrashed } from '../trash/trashed-store.ts';
 import { SuggestIssue } from '../triage/suggest-issue.tsx';
 import { useTriageOpener } from '../triage/triage-link.tsx';
 import { useLive, useLiveEvents } from '../workspace/live.tsx';
-import { BoardAbout } from './board-about.tsx';
 import {
   canMoveCards,
   cardClass,
@@ -96,8 +91,8 @@ import {
   keyColumns,
 } from './board-classes.ts';
 import { useBoardDrag } from './board-drag.ts';
-import { BoardFilters } from './board-filters.tsx';
-import { BoardToolbar } from './board-toolbar.tsx';
+import { BoardHeader } from './board-header.tsx';
+import { focusBoardActions } from './board-toolbar.tsx';
 import {
   keepView,
   layoutFromParams,
@@ -122,7 +117,6 @@ import { columnTemplate, useFoldedColumns } from './folded-columns.ts';
 import { offersGapAdd } from './gap-add.ts';
 import { GapList } from './gap-list.tsx';
 import { MoveUndo } from './move-undo-toast.tsx';
-import { NewIssueForm } from './new-issue-form.tsx';
 import { OtherView } from './other-view.tsx';
 import { selectedAsLines } from './selected-keys.ts';
 import { ShortcutHelp } from './shortcut-help.tsx';
@@ -137,9 +131,10 @@ import { useBoardUndo } from './use-board-undo.ts';
 import { useBoardView } from './use-board-view.ts';
 import { useCardFlip } from './use-card-flip.ts';
 import { useDoneFold } from './use-done-fold.ts';
+import { useOpeningColumn } from './use-opening-column.ts';
 import { useSavedViews } from './use-saved-views.ts';
 import { useSelection } from './use-selection.ts';
-import { VIEW_PANEL_ID, ViewSwitch } from './view-switch.tsx';
+import { VIEW_PANEL_ID } from './view-switch.tsx';
 import { useBoardWatch } from './watch-board.tsx';
 import { useColumnLimits, WipLimitControl } from './wip-limit-control.tsx';
 
@@ -257,8 +252,6 @@ export function ProjectBoard({
   const boardRoot = useRef<HTMLDivElement>(null);
   // The row of columns, which a phone scrolls sideways (column-jump.tsx).
   const strip = useRef<HTMLDivElement>(null);
-  // On a phone, the column you were on is there again when you come back.
-  useRememberedScroll(strip, `board:${projectId}`, !board.loading);
   // Measured again whenever the columns drawn change width, so a row with more to the right fades there.
   const stripEdges = useScrollEdges(
     strip,
@@ -283,6 +276,14 @@ export function ProjectBoard({
   // hears this project's issues); a burst of events is one pull.
   const { state: realtimeState } = useLive();
   const myId = useMyId();
+  // On a phone, open on a column worth seeing, kept in the address as it is swiped.
+  useOpeningColumn(strip, {
+    ready: !board.loading,
+    projectId,
+    columns: columns.map((column) => ({ key: column.key, closed: isClosed(column.status) })),
+    cards: shown.map((issue) => ({ column: keyOf(issue), assigneeId: issue.assigneeId })),
+    me: myId,
+  });
   useLiveEvents((event) => {
     if (!concernsBoard(event, projectId)) return;
     pullBoard();
@@ -322,9 +323,15 @@ export function ProjectBoard({
   // Cards with a comment started and not sent, on this device.
   const commentDrafts = useKeptDraftBoxes(board.issues.map((issue) => commentDraftBox(issue.id)));
   const canLimit = may(role, 'saveView');
+  // The add box, or on a phone, where the lime New button stands in for it, quick capture on this board.
   const compose = () => {
-    titleField.current?.scrollIntoView({ block: 'nearest' });
-    titleField.current?.focus();
+    const field = titleField.current;
+    if (!field || field.getClientRects().length === 0) {
+      openCapture(projectId);
+      return;
+    }
+    field.scrollIntoView({ block: 'nearest' });
+    field.focus();
   };
   const [helpOpen, setHelpOpen] = useState(false);
   // Opened from the board's actions, kept here so they open above the board.
@@ -396,7 +403,7 @@ export function ProjectBoard({
     selecting: selection.on,
     stopSelecting: () => {
       selection.toggleOn();
-      selectToggle.current?.focus();
+      requestAnimationFrame(focusBoardActions);
     },
   });
 
@@ -448,94 +455,64 @@ export function ProjectBoard({
       <p className="sr-only" aria-live="assertive">
         {drag.said}
       </p>
-      {/* The board's name and what it is for, then how it syncs and how it is shown. */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="flex min-w-0 items-center gap-2.5">
-          {/* Its colour from the id, so it holds still while the name loads. */}
-          <TintMark id={projectId} name={thisProject?.name} />
-          <h1 className="min-w-0 truncate text-lg font-medium tracking-tight text-content">
-            {projectName}
-          </h1>
-          <FavouriteToggle workspaceId={workspaceId} kind="project" targetId={projectId} />
-        </span>
-        <BoardAbout
-          workspaceId={workspaceId}
-          projectId={projectId}
-          description={thisProject?.description}
-          canEdit={may(role, 'describeBoard')}
-        />
-        <span className="ml-auto flex shrink-0 items-center gap-3">
-          <SyncStatus online={board.online} pending={board.pending} />
-          <ViewSwitch view={views.view} onChange={views.setView} />
-        </span>
-      </div>
-
-      {/* Only on a demo workspace: an invitation to watch a change arrive in a second window. */}
-      <TwoWindowsPrompt projectId={projectId} demo={workspace.data?.workspace.demo} myId={myId} />
-
-      <SuggestIssue
+      <BoardHeader
         workspaceId={workspaceId}
         projectId={projectId}
+        project={thisProject}
+        projectName={projectName}
         role={role}
-        triageOn={thisProject?.triageEnabled === true}
-      />
-
-      {/* One row of controls: add an issue, narrow and order the board, then
-          its own actions. The filter panel hangs from this row. */}
-      <div className="relative mt-3 flex flex-wrap items-start gap-2">
-        <NewIssueForm
-          workspaceId={workspaceId}
-          role={role}
-          title={title}
-          onTitle={setTitle}
-          onCreate={onCreate}
-          titleField={titleField}
-          priority={priority}
-          onChoosePriority={(next) => setChosen(next ? { priority: next, forTitle: title } : null)}
-          projectId={projectId}
-          typeId={newType}
-          onType={setNewType}
-        />
-        <BoardFilters
-          workspaceId={workspaceId}
-          projectId={projectId}
-          filter={filter}
-          onChange={setFilter}
-          layout={layoutFromParams(params)}
-          onPickView={pickView}
-          canEdit={may(role, 'saveView')}
-          labels={labels.data?.labels ?? []}
-        >
-          {/* The table sorts by its headers, and the timeline by day. */}
-          <SortChoice sort={sort} onChange={(next) => go(filter, next)} hidden={!onBoard} />
-        </BoardFilters>
-        <BoardToolbar
-          workspaceId={workspaceId}
-          projectId={projectId}
-          project={thisProject}
-          role={role}
-          boardName={projectName}
-          selecting={selection.on}
-          onToggleSelecting={selection.toggleOn}
-          selectToggle={selectToggle}
-          onShowShortcuts={() => setHelpOpen(true)}
-          onPlanCycle={() => setPlanningCycle(true)}
-          onOpenMilestones={() => setMilestonesOpen(true)}
-          onWriteUpdate={() => setUpdatesOpen(true)}
-          onOpenDependencies={() => setDependenciesOpen(true)}
-          onOpenHill={() => setHillOpen(true)}
-        />
-      </div>
-      <FilterSummary filter={filter} shown={shown.length} total={board.issues.length} />
-
-      <CycleBar
-        workspaceId={workspaceId}
-        projectId={projectId}
-        canPlan={canEdit}
-        showingOnly={filter.cycleId}
-        onShowOnly={(cycleId) => setFilter(withField(filter, 'cycleId', cycleId ?? ''))}
-        planning={planningCycle}
-        onPlanned={() => setPlanningCycle(false)}
+        sync={{ online: board.online, pending: board.pending }}
+        view={views.view}
+        onView={views.setView}
+        between={
+          <>
+            {/* Only on a demo workspace: an invitation to watch a change arrive in a second window. */}
+            <TwoWindowsPrompt
+              projectId={projectId}
+              demo={workspace.data?.workspace.demo}
+              myId={myId}
+            />
+            <SuggestIssue
+              workspaceId={workspaceId}
+              projectId={projectId}
+              role={role}
+              triageOn={thisProject?.triageEnabled === true}
+            />
+          </>
+        }
+        compose={{
+          title,
+          onTitle: setTitle,
+          onCreate,
+          titleField,
+          priority,
+          onChoosePriority: (next) => setChosen(next ? { priority: next, forTitle: title } : null),
+          typeId: newType,
+          onType: setNewType,
+        }}
+        filter={filter}
+        onFilter={setFilter}
+        layout={layoutFromParams(params)}
+        onPickView={pickView}
+        sort={sort}
+        onSort={(next) => go(filter, next)}
+        labels={labels.data?.labels ?? []}
+        counts={{
+          shown: shown.length,
+          total: board.issues.length,
+          loaded: !board.loading,
+        }}
+        selection={{ on: selection.on, toggle: selection.toggleOn, button: selectToggle }}
+        actions={{
+          onShowShortcuts: () => setHelpOpen(true),
+          onPlanCycle: () => setPlanningCycle(true),
+          onOpenMilestones: () => setMilestonesOpen(true),
+          onWriteUpdate: () => setUpdatesOpen(true),
+          onOpenDependencies: () => setDependenciesOpen(true),
+          onOpenHill: () => setHillOpen(true),
+          planningCycle,
+          onPlanned: () => setPlanningCycle(false),
+        }}
       />
 
       <MilestonesLine
@@ -928,82 +905,6 @@ function MoveButton({
     >
       {t('board.move')}
     </button>
-  );
-}
-
-/** What a filter leaves showing, said once; nothing when there is no filter. */
-function filterSummary(
-  filter: BoardFilter,
-  shown: number,
-  total: number,
-  { t, plural }: Pick<ReturnType<typeof useT>, 't' | 'plural'>,
-): string {
-  if (!isFiltered(filter)) return '';
-  if (shown === 0) return t('board.noMatch');
-  return plural('board.showing', total, { shown, total });
-}
-
-/**
- * Under the filter bar, what the filter leaves showing. Always mounted, so
- * a change of count is announced, not just shown; with no filter it is
- * empty and takes no room.
- */
-function FilterSummary({
-  filter,
-  shown,
-  total,
-}: {
-  filter: BoardFilter;
-  shown: number;
-  total: number;
-}) {
-  const words = useT();
-  const said = filterSummary(filter, shown, total, words);
-  return (
-    <p className={`text-xs text-faint ${said ? 'mt-2' : ''}`} aria-live="polite">
-      {said}
-    </p>
-  );
-}
-
-/** How the columns are ordered, and, when sorted, why cards cannot be dragged. */
-function SortChoice({
-  sort,
-  onChange,
-  hidden,
-}: {
-  sort: BoardSort;
-  onChange: (next: BoardSort) => void;
-  /** Shown as a table or a timeline, whose own orders stand in for it. */
-  hidden: boolean;
-}) {
-  const { t, locale } = useT();
-  if (hidden) return null;
-  // At the end of the filter bar; the note, when sorted, on a line below.
-  // On a phone the list is held narrower than its longest choice, so it
-  // shares a line with Mine and Filter instead of taking one of its own.
-  return (
-    <>
-      <label className="flex items-center gap-2 text-sm text-muted sm:text-xs">
-        <span>{t('board.order')}</span>
-        <select
-          value={sort}
-          onChange={(event) => onChange(event.target.value as BoardSort)}
-          className="h-11 max-w-40 rounded-full border border-line bg-raised px-3.5 text-sm text-content shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:h-8 sm:max-w-none sm:px-3 sm:text-xs"
-        >
-          {BOARD_SORTS.map((option) => (
-            <option key={option} value={option}>
-              {sortName(option, locale)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {sort === 'manual' ? null : (
-        <span className="basis-full text-right text-xs text-faint">
-          {t('board.sortedBy', { sort: sortName(sort, locale).toLowerCase() })}
-        </span>
-      )}
-    </>
   );
 }
 

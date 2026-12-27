@@ -6,13 +6,7 @@ import { statusLabel } from '../../components/ui/badges.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { columnAt, scrollFor, showsColumnJump } from './column-strip.ts';
-
-/** How far apart two columns sit in the strip: a column's width and the gap after it. */
-function stepOf(strip: HTMLElement): number {
-  const [first, second] = strip.querySelectorAll<HTMLElement>('[data-column]');
-  if (!first) return 0;
-  return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
-}
+import { stepOf } from './use-opening-column.ts';
 
 /**
  * Above a board's columns on a phone, where they sit side by side: each

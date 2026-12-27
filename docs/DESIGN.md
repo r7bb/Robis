@@ -111,6 +111,25 @@ with quiet rows rather than a grid of boxes.
   (`bg-raised/40`, `border-line/50`, `rounded-xl`), each card lifted off it
   (`bg-raised`, `shadow-card`, `rounded-lg`), rising a pixel under the
   pointer when nothing is being carried.
+- **A board's header** is two rows, so the first card starts high. Row one
+  is the name (its description in the name's hint), a green dot for Synced
+  (the full words only when offline or waiting) and the view switch. Row
+  two is the add box, Mine, Filter, Order, the cycle as a chip ("Cycle 1,
+  6 days left") that opens its details, and one More menu for the rarer
+  board actions (Triage, Select issues, Watch, Favourite, the description).
+  On a phone the add box gives way to the lime New button, unless the board
+  is empty, and the board opens on the column with your work, kept in the
+  address as `column=`.
+- **A card says at most three things** below its title besides its labels,
+  in order of urgency: overdue, blocked, due, then the rest. Anything more
+  is a quiet "+N" whose hint names them. Time in a column is a clock and
+  "10d", its hint the sentence ("In progress for 10 days").
+- **An issue page** reads title, description, then comments, with the
+  properties in a rail beside them. Status, Priority, Assignee and Due
+  always show; the others show once set, and the rest wait behind Add
+  property. Empty relations are one row of quiet buttons (Add sub-issue,
+  Blocked by, Related, Requested by), each opening its box in place. The
+  header is Star and one More menu.
 - **Settings** are grouped: a plain `h2` over one raised panel per group,
   with lists and fields inside sat in recessed `bg-surface` wells.
 - **Trails** (the path above an issue or a document) are `faint` links that

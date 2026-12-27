@@ -3,69 +3,40 @@
 import { contracts, PROJECT_DESCRIPTION_MAX } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { LinkedText } from '../../components/linked-text.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { TOOL_BUTTON } from './board-classes.ts';
 import { descriptionChange, isSaveKey } from './board-description.ts';
 
-const LINK_BUTTON =
-  'rounded-sm text-xs text-faint underline-offset-4 transition-colors hover:text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
-
 /**
- * What a board is for, in one quiet line beside its name, so someone new
- * to it knows what belongs here; the whole of it shows on hover. Whoever
- * may change the board can add it, edit it, or clear it, in a box on a
- * line of its own; everyone else reads it, or sees nothing when there is none.
+ * Add or edit what a board is for: an action in the board's More menu, for
+ * whoever may change the board. The words show in the name's hint
+ * (board-header.tsx); this opens the box under the name to write them.
  */
-export function BoardAbout({
-  workspaceId,
-  projectId,
-  description,
-  canEdit,
+export function EditDescription({
+  allowed,
+  described,
+  onEdit,
 }: {
-  workspaceId: string;
-  projectId: string;
-  description: string | null | undefined;
-  canEdit: boolean;
+  allowed: boolean;
+  /** Whether the board has words already: Edit them, or Add some. */
+  described: boolean;
+  onEdit: () => void;
 }) {
-  const [editing, setEditing] = useState(false);
   const { t } = useT();
-  if (editing) {
-    return (
-      <DescriptionForm
-        workspaceId={workspaceId}
-        projectId={projectId}
-        description={description}
-        onDone={() => setEditing(false)}
-      />
-    );
-  }
-  if (!description) {
-    return canEdit ? (
-      <button type="button" onClick={() => setEditing(true)} className={`shrink-0 ${LINK_BUTTON}`}>
-        {t('board.addDescription')}
-      </button>
-    ) : null;
-  }
+  if (!allowed) return null;
   return (
-    <div className="flex min-w-0 max-w-[65ch] flex-1 basis-40 items-baseline gap-2">
-      <p title={description} className="min-w-0 truncate text-sm text-faint">
-        <LinkedText text={description} />
-      </p>
-      {canEdit ? (
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className={`shrink-0 ${LINK_BUTTON}`}
-        >
-          {t('board.edit')}
-        </button>
-      ) : null}
-    </div>
+    <button type="button" onClick={onEdit} className={TOOL_BUTTON}>
+      {t(described ? 'board.editDescription' : 'board.addDescription')}
+    </button>
   );
 }
 
-function DescriptionForm({
+/**
+ * What a board is for, written in a box on a line of its own under its
+ * name: saved, cleared, or let go of with Escape.
+ */
+export function DescriptionForm({
   workspaceId,
   projectId,
   description,
@@ -107,8 +78,8 @@ function DescriptionForm({
         if (isSaveKey(event)) submit();
       }}
       aria-label={t('board.describe')}
-      // A line of its own under the board's name, however the row around it wraps.
-      className="order-last mt-2 max-w-[65ch] basis-full"
+      // A line of its own under the board's name.
+      className="mt-2 max-w-[65ch]"
     >
       <label htmlFor="board-description" className="sr-only">
         {t('board.describeLabel')}

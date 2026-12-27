@@ -1,5 +1,6 @@
 'use client';
 
+import { ClockIcon } from '@phosphor-icons/react';
 import type {
   Avatar as AvatarRef,
   IssuePriority,
@@ -9,16 +10,17 @@ import type {
   UserStatus,
 } from '@robis/shared';
 import { isAwaitingApproval, isClosed, targetMark } from '@robis/shared';
+import { Fragment, type ReactNode } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { LabelTag } from '../../components/ui/badges.tsx';
 import { BlockedChip } from '../../components/ui/blocked-chip.tsx';
 import { DueChip } from '../../components/ui/due-chip.tsx';
-import { StuckChip } from '../../components/ui/stuck-chip.tsx';
 import { TargetChip } from '../../components/ui/target-chip.tsx';
+import { describeDue, localToday } from '../../lib/due-date.ts';
 import { cardEstimate, type EstimateLine } from '../../lib/estimate.ts';
 import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { type StuckMark, stuckMark } from '../../lib/time-in-status.ts';
+import { targetChip } from '../../lib/target-words.ts';
 import { cardAwayLine } from '../../lib/time-off.ts';
 import { carriedChip } from '../cycles/cycle-days.ts';
 import { StatusEmoji } from '../status/status-emoji.tsx';
@@ -26,13 +28,15 @@ import { blockedTitle, holdsUpChip } from './board-blocks.ts';
 import { cardChecklist } from './card-checklist.ts';
 import { customerChip } from './card-customers.ts';
 import { cardLabels } from './card-labels.ts';
+import { cardMarks, type MarkKind, timeInColumn } from './card-marks.ts';
 import type { Progress } from './sub-issue-progress.ts';
 
 /**
- * A card's last line, the same height on every card: a dot for each label,
- * its milestone and the due date on the left, the assignee's face on the
- * right. The names are in the dots' and the face's titles and read aloud,
- * and written out in full in the issue itself.
+ * A card's last line, the same height on every card: its labels by name,
+ * then at most three marks (past due, blocked and the due day first; see
+ * card-marks.ts) and "+N" for the rest, the assignee's face on the right.
+ * Each mark says itself in full in its hint and aloud, and the issue
+ * writes everything out.
  */
 export function CardFooter({
   issue,
@@ -101,67 +105,43 @@ export function CardFooter({
   /** The minute it is, for those marks; none yet on the first paint. */
   now?: Date | null;
 }) {
-  const { t, locale } = useT();
-  const scale = useEstimateScale();
+  const { t } = useT();
   const shown = (issue.labelIds ?? []).flatMap((id) => {
     const label = labels.get(id);
     return label ? [{ id, ...label }] : [];
   });
-  const finished = isClosed(issue.status);
-  const carried = carriedChip(issue.carriedOver ?? 0, finished, locale);
-  // Logged against estimated on a time board; "3 pts" or "M" on a points or sizes board.
-  const time = cardEstimate(scale, issue, locale);
-  const comments = issue.commentCount ?? 0;
-  const customers = customerChip(issue.customerCount ?? 0, locale);
-  const checklist = cardChecklist(issue);
-  const stuck = stuckMark(issue.status, issue.statusSince, undefined, locale);
-  const target = cardTarget(issue, targets, now);
-  const holds = finished ? null : holdsUpChip(holdingUp, locale);
-  const awaiting = isAwaitingApproval(issue);
-  const quiet = nothingToSay([
-    awaiting,
+  const marks = useCardMarks(issue, {
     milestone,
-    holds,
-    issue.dueOn,
-    carried,
-    time,
-    askedFor,
-    customers,
     blocked,
-    comments,
+    waitingOn,
+    holdingUp,
+    askedFor,
     progress,
-    checklist,
+    timeOff,
     drafted,
-    stuck,
-    target,
-  ]);
-  if (shown.length === 0 && !issue.assigneeName && quiet) return null;
+    targets,
+    now,
+  });
+  if (shown.length === 0 && !issue.assigneeName && marks.shown.length === 0) return null;
 
   return (
     <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
-      {/* Each chip on one line; a narrow card wraps between them, not inside one. */}
+      {/* Each mark on one line; a narrow card wraps between them, not inside one. */}
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
         {shown.length > 0 ? <CardLabelTags labels={shown} /> : null}
-        <AwaitingMark on={awaiting} />
-        <MilestoneMark name={milestone} />
-        <ProgressChip progress={progress} said="board.subIssuesDone" />
-        <DraftMark on={drafted} />
-        <ProgressChip progress={checklist} said="board.checklistDone" mark="☑" />
-        <CardChips
-          dueOn={issue.dueOn ?? null}
-          time={time}
-          finished={finished}
-          carriedOver={issue.carriedOver ?? 0}
-          blocked={blocked}
-          waitingOn={waitingOn}
-          holds={holds}
-          askedFor={askedFor}
-          customers={customers}
-          comments={comments}
-          stuck={stuck}
-          target={target ? { mark: target, priority: issue.priority ?? 'NONE' } : null}
-          away={cardAwayLine(issue, timeOff, finished, locale)}
-        />
+        {marks.shown.map((mark) => (
+          <Fragment key={mark.kind}>{mark.node}</Fragment>
+        ))}
+        {marks.more.count > 0 ? (
+          <span
+            title={marks.more.names}
+            data-more-marks=""
+            className="text-[10px] font-medium tabular-nums text-faint"
+          >
+            +{marks.more.count}
+            <span className="sr-only">{t('board.moreMarks', { names: marks.more.names })}</span>
+          </span>
+        ) : null}
       </span>
       <Assignee
         name={issue.assigneeName}
@@ -172,6 +152,139 @@ export function CardFooter({
       />
     </div>
   );
+}
+
+type Mark = { kind: MarkKind; said: string; node: ReactNode };
+type AddMark = (kind: MarkKind, said: string, node: ReactNode) => void;
+type Words = ReturnType<typeof useT>;
+type CardIssue = Parameters<typeof CardFooter>[0]['issue'];
+type MarkContext = {
+  milestone: string | null;
+  blocked: boolean;
+  waitingOn?: readonly string[];
+  holdingUp?: readonly string[];
+  askedFor: number;
+  progress?: Progress;
+  timeOff?: ReadonlyMap<string, readonly string[]>;
+  drafted: boolean;
+  targets?: ResolveTargets;
+  now: Date | null;
+};
+
+/**
+ * Every mark the card has, each with the sentence that names it (for the
+ * "+N" hint), ordered and cut to three by `cardMarks`.
+ */
+function useCardMarks(issue: CardIssue, context: MarkContext) {
+  const words = useT();
+  const scale = useEstimateScale();
+  const marks: Mark[] = [];
+  const add: AddMark = (kind, said, node) => marks.push({ kind, said, node });
+  addUrgentMarks(issue, context, words, add);
+  addWaitingMarks(issue, context, words, add);
+  addCountMarks(issue, context, words, add, scale);
+  return cardMarks(marks);
+}
+
+/** Overdue or due, blocked, past its resolve target, waiting on approval, and time in its column. */
+function addUrgentMarks(issue: CardIssue, context: MarkContext, words: Words, add: AddMark) {
+  const { t, locale } = words;
+  const finished = isClosed(issue.status);
+  if (issue.dueOn) {
+    const due = describeDue(issue.dueOn, localToday(), finished);
+    add(
+      due.tone === 'overdue' ? 'overdue' : 'due',
+      due.text,
+      <DueChip dueOn={issue.dueOn} finished={finished} />,
+    );
+  }
+  if (context.blocked && !finished) {
+    const title = blockedTitle(context.waitingOn, locale);
+    add('blocked', title, <BlockedChip title={title} />);
+  }
+  const target = cardTarget(issue, context.targets, context.now);
+  if (target) {
+    const priority = issue.priority ?? 'NONE';
+    add(
+      'target',
+      targetChip(target, priority, new Date(), locale).title,
+      <TargetChip mark={target} priority={priority} />,
+    );
+  }
+  if (isAwaitingApproval(issue)) add('awaiting', t('board.awaitingTitle'), <AwaitingMark />);
+  const clock = timeInColumn(issue.status, issue.statusSince, undefined, locale);
+  if (clock) add('stuck', clock.title, <ClockMark clock={clock} />);
+}
+
+/** What the card holds up, its assignee away, sprints carried over, and its milestone. */
+function addWaitingMarks(issue: CardIssue, context: MarkContext, words: Words, add: AddMark) {
+  const { t, plural, locale } = words;
+  const finished = isClosed(issue.status);
+  const holds = finished ? null : holdsUpChip(context.holdingUp, locale);
+  if (holds) add('holds', holds.title, <QuietMark text={holds.text} title={holds.title} />);
+  const away = cardAwayLine(issue, context.timeOff, finished, locale);
+  if (away) add('away', away, <QuietMark text={t('board.away')} title={away} />);
+  const carriedOver = issue.carriedOver ?? 0;
+  const carried = carriedChip(carriedOver, finished, locale);
+  if (carried) {
+    const title = plural('board.carriedTitle', carriedOver);
+    add('carried', title, <CarriedMark text={carried} title={title} />);
+  }
+  if (context.milestone) {
+    add(
+      'milestone',
+      t('milestone.cardMark', { name: context.milestone }),
+      <MilestoneMark name={context.milestone} />,
+    );
+  }
+}
+
+/** Progress, estimate, customers, requests, comments and the draft mark. */
+function addCountMarks(
+  issue: CardIssue,
+  context: MarkContext,
+  words: Words,
+  add: AddMark,
+  scale: ReturnType<typeof useEstimateScale>,
+) {
+  const { t, plural, locale } = words;
+  progressMark(context.progress, 'board.subIssuesDone', plural, (said, node) =>
+    add('subIssues', said, node),
+  );
+  progressMark(
+    cardChecklist(issue),
+    'board.checklistDone',
+    plural,
+    (said, node) => add('checklist', said, node),
+    '☑',
+  );
+  const time = cardEstimate(scale, issue, locale);
+  if (time) add('estimate', time.title, <TimeChip time={time} />);
+  const customers = customerChip(issue.customerCount ?? 0, locale);
+  if (customers) {
+    add(
+      'customers',
+      customers.sentence,
+      <QuietMark text={customers.text} title={customers.sentence} tone="text-sky-200" />,
+    );
+  }
+  if (context.askedFor > 0) {
+    add(
+      'asked',
+      plural('board.askedTitle', context.askedFor),
+      <AskedChip askedFor={context.askedFor} />,
+    );
+  }
+  const comments = issue.commentCount ?? 0;
+  if (comments > 0) {
+    const said = plural('board.comments', comments);
+    add(
+      'comments',
+      said,
+      <span className="text-[10px] font-medium tabular-nums text-faint">{said}</span>,
+    );
+  }
+  if (context.drafted) add('draft', t('board.draftTitle'), <DraftMark />);
 }
 
 /** A card's resolve target mark, once the clock and the targets are known. */
@@ -195,91 +308,6 @@ function TimeChip({ time }: { time: EstimateLine }) {
     >
       <span aria-hidden="true">{time.text}</span>
       <span className="sr-only">{time.title}</span>
-    </span>
-  );
-}
-
-/** The small words on a card: when it is due, how long it has been carried, how often and by how many customers it was asked for, how much it is talked about, and whether it waits. */
-function CardChips({
-  dueOn,
-  time,
-  finished,
-  carriedOver,
-  blocked,
-  waitingOn,
-  holds,
-  askedFor,
-  customers,
-  comments,
-  stuck,
-  target,
-  away,
-}: {
-  dueOn: string | null;
-  /** Logged against estimated, when either is set. */
-  time: EstimateLine | null;
-  finished: boolean;
-  carriedOver: number;
-  blocked: boolean;
-  waitingOn?: readonly string[];
-  /** Others waiting on it, as its chip says. */
-  holds: { text: string; title: string } | null;
-  askedFor: number;
-  /** How many customers asked for it, in words; none without any. */
-  customers: { text: string; sentence: string } | null;
-  /** How many comments it has. */
-  comments: number;
-  /** A week or more in progress or in review. */
-  stuck: StuckMark | null;
-  /** Near or past the time its priority allows. */
-  target: { mark: TargetMark; priority: IssuePriority } | null;
-  /** Said when the assignee is away on the due day. */
-  away: string | null;
-}) {
-  const { t, locale } = useT();
-  return (
-    <>
-      {target ? <TargetChip mark={target.mark} priority={target.priority} /> : null}
-      {dueOn ? <DueChip dueOn={dueOn} finished={finished} /> : null}
-      {away ? (
-        <span title={away} className="text-[10px] font-medium text-muted">
-          <span aria-hidden="true">{t('board.away')}</span>
-          <span className="sr-only">{away}</span>
-        </span>
-      ) : null}
-      {time ? <TimeChip time={time} /> : null}
-      {stuck ? <StuckChip stuck={stuck} /> : null}
-      <CarriedChip carriedOver={carriedOver} finished={finished} />
-      <AskedChip askedFor={askedFor} />
-      {customers ? (
-        <span title={customers.sentence} className="text-[10px] font-medium text-sky-200">
-          <span aria-hidden="true">{customers.text}</span>
-          <span className="sr-only">{customers.sentence}</span>
-        </span>
-      ) : null}
-      <CommentChip comments={comments} />
-      {blocked && !finished ? <BlockedChip title={blockedTitle(waitingOn, locale)} /> : null}
-      {holds ? (
-        <span title={holds.title} className="text-[10px] font-medium text-muted">
-          <span aria-hidden="true">{holds.text}</span>
-          <span className="sr-only">{holds.title}</span>
-        </span>
-      ) : null}
-    </>
-  );
-}
-
-/** How many cycles it has been carried on from unfinished; nothing once done or never carried. */
-function CarriedChip({ carriedOver, finished }: { carriedOver: number; finished: boolean }) {
-  const { plural, locale } = useT();
-  const carried = carriedChip(carriedOver, finished, locale);
-  if (!carried) return null;
-  return (
-    <span
-      title={plural('board.carriedTitle', carriedOver)}
-      className="text-[10px] font-medium text-amber-200"
-    >
-      {carried}
     </span>
   );
 }
@@ -329,13 +357,57 @@ function Assignee({
   );
 }
 
+/** How many cycles it has been carried on from unfinished. */
+function CarriedMark({ text, title }: { text: string; title: string }) {
+  return (
+    <span title={title} className="text-[10px] font-medium text-amber-200">
+      {text}
+    </span>
+  );
+}
+
+/** A short word on the card (Away, "Holds up 2", "2 customers"), the sentence in its hint and read aloud. */
+function QuietMark({
+  text,
+  title,
+  tone = 'text-muted',
+}: {
+  text: string;
+  title: string;
+  tone?: string;
+}) {
+  return (
+    <span title={title} className={`text-[10px] font-medium ${tone}`}>
+      <span aria-hidden="true">{text}</span>
+      <span className="sr-only">{title}</span>
+    </span>
+  );
+}
+
+/**
+ * A week or more in progress or in review: a clock and "10d", and "In
+ * progress for 10 days" in its hint and read aloud.
+ */
+function ClockMark({ clock }: { clock: { text: string; title: string } }) {
+  return (
+    <span
+      title={clock.title}
+      data-card-clock=""
+      className="inline-flex items-center gap-0.5 text-[10px] font-medium tabular-nums text-muted"
+    >
+      <ClockIcon aria-hidden="true" size={11} weight="bold" />
+      <span aria-hidden="true">{clock.text}</span>
+      <span className="sr-only">{clock.title}</span>
+    </span>
+  );
+}
+
 /**
  * The milestone it counts towards, by name, cut short on a narrow card: a
  * small flag drawn before it and the whole of it in the title and read aloud.
  */
-function MilestoneMark({ name }: { name: string | null }) {
+function MilestoneMark({ name }: { name: string }) {
   const { t } = useT();
-  if (!name) return null;
   const said = t('milestone.cardMark', { name });
   return (
     <span
@@ -353,9 +425,8 @@ function MilestoneMark({ name }: { name: string | null }) {
 }
 
 /** A comment started on this card's issue and not sent, kept on this device. */
-function DraftMark({ on }: { on: boolean }) {
+function DraftMark() {
   const { t } = useT();
-  if (!on) return null;
   return (
     <span title={t('board.draftTitle')} className="text-[10px] text-accent-soft">
       {t('board.draft')}
@@ -364,9 +435,8 @@ function DraftMark({ on }: { on: boolean }) {
 }
 
 /** Moved to Done on a board that asks for approval: it waits for an approver. */
-function AwaitingMark({ on }: { on: boolean }) {
+function AwaitingMark() {
   const { t } = useT();
-  if (!on) return null;
   return (
     <span
       title={t('board.awaitingTitle')}
@@ -378,27 +448,22 @@ function AwaitingMark({ on }: { on: boolean }) {
   );
 }
 
-/** Whether every part a footer could show is empty: no date, chip, count or progress. */
-function nothingToSay(parts: readonly unknown[]): boolean {
-  return parts.every((part) => !part);
-}
-
-/** Its sub-issues on this board, or its checklist, done of all; quiet until they are all done. */
-function ProgressChip({
-  progress,
-  said,
-  mark,
-}: {
-  progress: Progress | null | undefined;
-  /** What it counts, as a sentence: "2 of 5 sub-issues done". */
-  said: 'board.subIssuesDone' | 'board.checklistDone';
-  mark?: string;
-}) {
-  const { plural } = useT();
-  if (!progress) return null;
+/**
+ * Its sub-issues on this board, or its checklist, done of all, handed to
+ * `add` with the sentence that names it; quiet until they are all done.
+ */
+function progressMark(
+  progress: Progress | null | undefined,
+  said: 'board.subIssuesDone' | 'board.checklistDone',
+  plural: ReturnType<typeof useT>['plural'],
+  add: (sentence: string, node: ReactNode) => void,
+  mark?: string,
+) {
+  if (!progress) return;
   const all = progress.done === progress.total;
   const sentence = plural(said, progress.total, { done: progress.done, total: progress.total });
-  return (
+  add(
+    sentence,
     <span
       title={sentence}
       className={`text-[10px] font-medium tabular-nums ${all ? 'text-emerald-300' : 'text-faint'}`}
@@ -408,18 +473,7 @@ function ProgressChip({
         {progress.done}/{progress.total}
       </span>
       <span className="sr-only">{sentence}</span>
-    </span>
-  );
-}
-
-/** How much it is talked about: its comments, counted. */
-function CommentChip({ comments }: { comments: number }) {
-  const { plural } = useT();
-  if (comments === 0) return null;
-  return (
-    <span className="text-[10px] font-medium tabular-nums text-faint">
-      {plural('board.comments', comments)}
-    </span>
+    </span>,
   );
 }
 

@@ -281,11 +281,11 @@ no write lost and nothing done twice.
   search and, on a phone, the tab bar. A line starting with # reads as a
   heading as you type it, and the actions on a document sit in one More menu
   beside its title.
-- **How it works shows the newer parts, and the sign-in buttons read
-  clearly.** How it works has a new section of the newer parts in four tiles
-  by the job they do, each linked to its entry here. On the sign-in and
-  sign-up pages, the Google, GitHub, company sign-in and passkey buttons are
-  edged and filled like the fields, in light and dark.
+- **Boards and issues get to the work sooner.** A board’s header is now two
+  short rows, so its cards start near the top, and on a phone it opens on a
+  column with cards in it. A card shows at most three marks, the most urgent
+  first. An issue reads title, description, then comments, with fewer empty
+  rows around them.
 
 <!-- latest:end -->
 

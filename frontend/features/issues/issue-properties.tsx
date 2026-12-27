@@ -24,11 +24,8 @@ import { pickerName } from '../../lib/time-off.ts';
 import { useBoardStates } from '../board/use-board-states.ts';
 import { CyclePicker } from '../cycles/cycle-picker.tsx';
 import { TypePicker } from '../issue-types/type-picker.tsx';
-import { usePickableTypes } from '../issue-types/use-issue-types.ts';
 import { MilestonePicker } from '../milestones/milestone-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
-import { RemindMe } from '../reminders/remind-me.tsx';
-import { SaveAsTemplate } from '../templates/save-as-template.tsx';
 import { AssignMeKey, PriorityKey } from './assign-me-key.tsx';
 import { DueAndWaiting } from './due-and-waiting.tsx';
 import { EstimateField } from './estimate-field.tsx';
@@ -36,6 +33,7 @@ import { EstimatePointsField } from './estimate-points-field.tsx';
 import { ParentPicker } from './issue-tree.tsx';
 import { LabelPicker } from './label-picker.tsx';
 import { VALUE_CELL, VALUE_SELECT } from './property-look.ts';
+import type { PropertyName } from './property-rows.ts';
 import { ResolveTargetLine } from './resolve-target-line.tsx';
 import { StatusSince } from './status-since.tsx';
 
@@ -45,10 +43,11 @@ type Patch = BodyOf<(typeof contracts)['issues.update']>;
 /**
  * An issue's properties as a rail of rows, a name on the left and its value
  * on the right, each changed where it stands: status, priority, who has it,
- * when it is due, how long or how big it should be (as its board estimates), its cycle, milestone, release, parent and
- * labels, then a reminder and saving it as a template. Beside the issue on
- * a wide page; above its description on a phone and in the peek, two rows
- * to a line where there is room for them.
+ * when it is due, how long or how big it should be (as its board
+ * estimates), its cycle, milestone, release, parent and labels. Only those
+ * `rows` shows are seen (property-rows.ts); the rest wait for Add property.
+ * Beside the issue on a wide page; under its description where narrower,
+ * two rows to a line where there is room for them.
  */
 export function IssueProperties({
   workspaceId,
@@ -57,6 +56,7 @@ export function IssueProperties({
   role,
   members,
   twoUp = false,
+  rows,
   onPatch,
   onDue,
 }: {
@@ -67,6 +67,12 @@ export function IssueProperties({
   members: readonly Member[] | undefined;
   /** Two rows to a line: above the description, where there is room. */
   twoUp?: boolean;
+  /**
+   * Which rows show, and which wait behind Add property (property-rows.ts).
+   * Those waiting stay in the page, unseen, so a key (L for labels) still
+   * reaches them; a property not offered here is left out.
+   */
+  rows: { shown: readonly PropertyName[]; addable: readonly PropertyName[] };
   onPatch: (patch: Patch) => void;
   /** Saves the due day; rejects when it could not, which the page shows. */
   onDue: (dueOn: string | null) => Promise<unknown>;
@@ -77,16 +83,18 @@ export function IssueProperties({
   const scale = useProjectEstimateScale(workspaceId, issue.projectId);
   // The board's columns: the usual ones, and its own statuses beside their categories.
   const columns = boardColumns(useBoardStates(workspaceId, issue.projectId).states);
-  // Its type, where the workspace has types and the board uses some.
-  const typed = usePickableTypes(workspaceId, issue.projectId, issue.typeId).pickable.length > 0;
+  const shown = new Set(rows.shown);
+  const waiting = new Set(rows.addable);
+  // A row drawn at all: shown, or waiting unseen for Add property.
+  const offered = (name: PropertyName) => shown.has(name) || waiting.has(name);
   const delegate = issue.delegateId
     ? (members?.find((m) => m.userId === issue.delegateId)?.name ?? t('issue.removedAgent'))
     : null;
 
   return (
     <dl className={`grid gap-x-6 gap-y-0.5 ${twoUp ? 'grid-cols-2' : ''}`}>
-      {typed ? (
-        <Row label={t('types.field')}>
+      {offered('type') ? (
+        <Row name="type" hidden={!shown.has('type')} label={t('types.field')}>
           <TypePicker
             workspaceId={workspaceId}
             projectId={issue.projectId}
@@ -98,7 +106,7 @@ export function IssueProperties({
         </Row>
       ) : null}
 
-      <Row label={t('issue.prop.status')}>
+      <Row name="status" label={t('issue.prop.status')}>
         <Select
           label={t('issue.prop.status')}
           value={columnKeyOf(issue, columns)}
@@ -121,7 +129,7 @@ export function IssueProperties({
         </div>
       </Row>
 
-      <Row label={t('issue.prop.priority')}>
+      <Row name="priority" label={t('issue.prop.priority')}>
         <PriorityKey
           canEdit={canEdit}
           priority={issue.priority}
@@ -140,7 +148,7 @@ export function IssueProperties({
         <ResolveTargetLine workspaceId={workspaceId} issue={issue} />
       </Row>
 
-      <Row label={t('issue.prop.assignee')}>
+      <Row name="assignee" label={t('issue.prop.assignee')}>
         <AssignMeKey
           canEdit={canEdit}
           assigneeId={issue.assigneeId}
@@ -165,7 +173,7 @@ export function IssueProperties({
       </Row>
 
       {delegate !== null && (
-        <Row label={t('issue.prop.delegate')}>
+        <Row name="delegate" label={t('issue.prop.delegate')}>
           <span className="flex min-h-8 items-center gap-2 px-2 text-sm text-content">
             <span className="min-w-0 truncate">{delegate}</span>
             <AgentBadge />
@@ -173,7 +181,7 @@ export function IssueProperties({
         </Row>
       )}
 
-      <Row label={t('issue.prop.due')}>
+      <Row name="due" label={t('issue.prop.due')}>
         <DueAndWaiting
           workspaceId={workspaceId}
           issueId={issueId}
@@ -185,7 +193,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label={t('issue.prop.estimate')}>
+      <Row name="estimate" hidden={!shown.has('estimate')} label={t('issue.prop.estimate')}>
         {scale === 'time' ? (
           <EstimateField
             estimateMinutes={issue.estimateMinutes}
@@ -202,27 +210,31 @@ export function IssueProperties({
         )}
       </Row>
 
-      <Row label={t('issue.prop.cycle')}>
-        <CyclePicker
-          workspaceId={workspaceId}
-          projectId={issue.projectId}
-          value={issue.cycleId}
-          canEdit={canEdit}
-          onChange={(cycleId) => onPatch({ cycleId })}
-        />
-      </Row>
+      {offered('cycle') ? (
+        <Row name="cycle" hidden={!shown.has('cycle')} label={t('issue.prop.cycle')}>
+          <CyclePicker
+            workspaceId={workspaceId}
+            projectId={issue.projectId}
+            value={issue.cycleId}
+            canEdit={canEdit}
+            onChange={(cycleId) => onPatch({ cycleId })}
+          />
+        </Row>
+      ) : null}
 
-      <Row label={t('issue.prop.milestone')}>
-        <MilestonePicker
-          workspaceId={workspaceId}
-          projectId={issue.projectId}
-          value={issue.milestoneId}
-          canEdit={canEdit}
-          onChange={(milestoneId) => onPatch({ milestoneId })}
-        />
-      </Row>
+      {offered('milestone') ? (
+        <Row name="milestone" hidden={!shown.has('milestone')} label={t('issue.prop.milestone')}>
+          <MilestonePicker
+            workspaceId={workspaceId}
+            projectId={issue.projectId}
+            value={issue.milestoneId}
+            canEdit={canEdit}
+            onChange={(milestoneId) => onPatch({ milestoneId })}
+          />
+        </Row>
+      ) : null}
 
-      <Row label={t('issue.prop.release')}>
+      <Row name="release" hidden={!shown.has('release')} label={t('issue.prop.release')}>
         <ReleasePicker
           workspaceId={workspaceId}
           value={issue.releaseId}
@@ -231,7 +243,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label={t('issue.prop.partOf')}>
+      <Row name="partOf" hidden={!shown.has('partOf')} label={t('issue.prop.partOf')}>
         <ParentPicker
           workspaceId={workspaceId}
           projectId={issue.projectId}
@@ -243,7 +255,7 @@ export function IssueProperties({
         />
       </Row>
 
-      <Row label={t('issue.prop.labels')}>
+      <Row name="labels" hidden={!shown.has('labels')} label={t('issue.prop.labels')}>
         <LabelPicker
           workspaceId={workspaceId}
           issueId={issueId}
@@ -251,24 +263,31 @@ export function IssueProperties({
           canEdit={canEdit}
         />
       </Row>
-
-      <Row label={t('issue.prop.reminder')}>
-        <RemindMe workspaceId={workspaceId} about="issue" id={issueId} />
-      </Row>
-
-      {may(role, 'newIssue') ? (
-        <Row label={t('issue.prop.template')}>
-          <SaveAsTemplate workspaceId={workspaceId} issue={issue} />
-        </Row>
-      ) : null}
     </dl>
   );
 }
 
-/** One property: its name, lined up with the first line of its value, and the value. */
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * One property: its name, lined up with the first line of its value, and
+ * the value. One waiting behind Add property is in the page but unseen.
+ */
+function Row({
+  name,
+  label,
+  hidden = false,
+  children,
+}: {
+  name: PropertyName;
+  label: string;
+  hidden?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="grid min-h-8 grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-2">
+    <div
+      data-property={name}
+      hidden={hidden}
+      className="grid min-h-8 grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-2"
+    >
       <dt className="flex h-8 items-center text-xs text-muted">{label}</dt>
       <dd className={`min-w-0 ${VALUE_CELL}`}>{children}</dd>
     </div>

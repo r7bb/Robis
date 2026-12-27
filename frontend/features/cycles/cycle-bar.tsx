@@ -27,23 +27,160 @@ import { type Cycle, currentCycle, cyclesKey, useCycles } from './use-cycles.ts'
 /** A new cycle is this long unless changed. */
 const DEFAULT_DAYS = 14;
 
+/** The chip: one height with the board's Mine and Filter beside it (board-filters.tsx). */
+const CHIP =
+  'h-11 max-w-64 items-center gap-2 rounded-full border bg-raised px-3.5 text-sm text-muted shadow-card transition-colors hover:border-muted/40 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 aria-expanded:text-content sm:h-8 sm:px-3 sm:text-xs';
+
+/** The board's cycle running now, or the next, with every cycle and today; pending while they load. */
+function useShownCycle(workspaceId: string, projectId: string) {
+  const cycles = useCycles(workspaceId, projectId);
+  const today = localToday();
+  const all = cycles.data?.cycles ?? [];
+  return { pending: cycles.isPending, all, cycle: currentCycle(all, today), today };
+}
+
+/** "Cycle 1, 6 days left", or "Cycle 2, starts Mon 5 Jan" for one still to come. */
+function chipWords(
+  cycle: NonNullable<ReturnType<typeof currentCycle>>,
+  today: string,
+  { t, locale }: Pick<ReturnType<typeof useT>, 't' | 'locale'>,
+): string {
+  const when =
+    cycle.startsOn <= today
+      ? daysLeftLine(today, cycle.endsOn, locale)
+      : t('cycle.starts', { day: dayLine(cycle.startsOn) });
+  return t('cycle.chip', { name: cycle.name, when });
+}
+
 /**
- * The board's current cycle (or the next), in one quiet line: its name, a
- * thin bar of what is done, the days left, and a way to show only its
- * issues, with the chart and forecast a press away. With no cycle there is
- * no line; Plan a cycle, among the board's actions, opens the form here.
+ * The board's current cycle (or the next) as a chip in its row of
+ * controls: its name, a thin bar of what is done and the days left. It
+ * opens the cycle's details under the row (`CycleDetails`). Room is kept
+ * while the cycles load; with no cycle there is no chip. On a phone the
+ * chip waits in the board's More menu instead (`variant="menu"`).
  */
-export function CycleBar({
+export function CycleChip({
   workspaceId,
   projectId,
+  open,
+  onToggle,
+  controls,
+  showingOnly,
+  variant = 'chip',
+}: {
+  workspaceId: string;
+  projectId: string;
+  /** Whether its details are open under the row. */
+  open: boolean;
+  onToggle: () => void;
+  /** The id of the details it opens. */
+  controls: string;
+  /** The cycle the board is filtered to, if any. */
+  showingOnly: string | undefined;
+  /** A chip in the row (from a wide screen up), or an entry in the More menu (on a phone). */
+  variant?: 'chip' | 'menu';
+}) {
+  const { pending, cycle, today } = useShownCycle(workspaceId, projectId);
+  const words = useT();
+  if (variant === 'menu') {
+    if (!cycle) return null;
+    return (
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={controls}
+        onClick={onToggle}
+        className={`${TOOL_BUTTON} md:hidden`}
+      >
+        {chipWords(cycle, today, words)}
+      </button>
+    );
+  }
+  if (pending) {
+    return <span aria-hidden="true" className="hidden h-8 w-36 rounded-full bg-surface md:block" />;
+  }
+  if (!cycle) return null;
+  return (
+    <CycleChipButton
+      cycle={cycle}
+      words={chipWords(cycle, today, words)}
+      open={open}
+      onToggle={onToggle}
+      controls={controls}
+      filtered={showingOnly === cycle.id}
+    />
+  );
+}
+
+function CycleChipButton({
+  cycle,
+  words,
+  open,
+  onToggle,
+  controls,
+  filtered,
+}: {
+  cycle: NonNullable<ReturnType<typeof currentCycle>>;
+  words: string;
+  open: boolean;
+  onToggle: () => void;
+  controls: string;
+  filtered: boolean;
+}) {
+  const { t } = useT();
+  const counted = cycle.total - cycle.canceled;
+  const share = counted > 0 ? Math.round((cycle.done / counted) * 100) : 0;
+  const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={controls}
+        onClick={onToggle}
+        data-cycle-chip=""
+        title={words}
+        className={`${CHIP} hidden md:inline-flex ${filtered || open ? 'border-accent/60' : 'border-line'}`}
+      >
+        <span aria-hidden="true" className="h-1 w-6 shrink-0 rounded-full bg-surface">
+          <span
+            className={`block h-full rounded-full bg-accent ${cheering ? 'cycle-bar-cheer' : ''}`}
+            style={{ width: `${share}%` }}
+          />
+        </span>
+        <span className="min-w-0 truncate tabular-nums">{words}</span>
+      </button>
+      {/* Always there, so finishing the cycle is said aloud as well as shown on the bar. */}
+      <span aria-live="polite" className="sr-only">
+        {cheering ? t('cycle.allDone', { name: cycle.name }) : ''}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Under the board's row of controls: the cycle's details when its chip is
+ * open (how much is done, the days, the burn-up chart and forecast, and a
+ * way to show only its issues), the line about work left over from the
+ * last cycle, and the form for a new cycle when Plan a cycle opened it.
+ */
+export function CycleDetails({
+  id,
+  workspaceId,
+  projectId,
+  open,
   canPlan,
   showingOnly,
   onShowOnly,
   planning,
   onPlanned,
 }: {
+  /** What the chip's aria-controls names. */
+  id: string;
   workspaceId: string;
   projectId: string;
+  /** Whether the chip has opened the details. */
+  open: boolean;
   canPlan: boolean;
   /** The cycle the board is filtered to, if any. */
   showingOnly: string | undefined;
@@ -53,34 +190,11 @@ export function CycleBar({
   /** The form is done with: planned, or let go of. */
   onPlanned: () => void;
 }) {
-  const cycles = useCycles(workspaceId, projectId);
-  const today = localToday();
-  const all = cycles.data?.cycles ?? [];
-  const cycle = currentCycle(all, today);
-  // The line's room kept while the cycles load, so the board below does not jump.
-  if (cycles.isPending) {
-    return (
-      <div aria-hidden="true" className="mt-1 flex h-8 items-center">
-        <span className="h-1 w-28 rounded-full bg-surface" />
-      </div>
-    );
-  }
-  const form =
-    canPlan && planning ? (
-      <PlanCycle
-        workspaceId={workspaceId}
-        projectId={projectId}
-        firstDay={firstFreeDay(all, today)}
-        planned={all}
-        count={all.length}
-        onDone={onPlanned}
-      />
-    ) : null;
-  if (!cycle && !form) return null;
-
+  const { pending, all, cycle, today } = useShownCycle(workspaceId, projectId);
+  if (pending) return <div id={id} hidden />;
   return (
-    <div className="mt-1">
-      {cycle ? (
+    <div id={id}>
+      {open && cycle ? (
         <CycleProgress
           workspaceId={workspaceId}
           cycle={cycle}
@@ -96,7 +210,16 @@ export function CycleBar({
         today={today}
         canPlan={canPlan}
       />
-      {form}
+      {canPlan && planning ? (
+        <PlanCycle
+          workspaceId={workspaceId}
+          projectId={projectId}
+          firstDay={firstFreeDay(all, today)}
+          planned={all}
+          count={all.length}
+          onDone={onPlanned}
+        />
+      ) : null}
     </div>
   );
 }
@@ -117,21 +240,16 @@ function CycleProgress({
   const counted = cycle.total - cycle.canceled;
   const share = counted > 0 ? Math.round((cycle.done / counted) * 100) : 0;
   const running = cycle.startsOn <= today;
-  const [charting, setCharting] = useState(false);
-  const cheering = useCycleCheer({ id: cycle.id, done: cycle.done, counted });
   const { t, plural, locale } = useT();
   // Hours on a time board; points on a points or sizes board.
   const timed = useEstimateScale() === 'time';
   return (
-    <div>
-      {/* One line from a small screen up; on a phone its buttons wrap under it. */}
+    <div className="cycle-details mt-2 rounded-xl border border-line/60 bg-raised/40 px-3 py-2">
+      {/* One line from a small screen up; on a phone its button wraps under it. */}
       <div className="flex min-h-8 flex-wrap items-center gap-x-3 text-xs">
         <span className="font-medium text-content">{cycle.name}</span>
         <span aria-hidden="true" className="h-1 w-20 shrink-0 rounded-full bg-surface sm:w-28">
-          <span
-            className={`block h-full rounded-full bg-accent ${cheering ? 'cycle-bar-cheer' : ''}`}
-            style={{ width: `${share}%` }}
-          />
+          <span className="block h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
         </span>
         <span className="tabular-nums text-faint">
           {running
@@ -143,16 +261,6 @@ function CycleProgress({
           {running ? addedLine(cycle.added, locale) : ''}
         </span>
         <span className={ROW_OF_TOOLS}>
-          {running ? (
-            <button
-              type="button"
-              aria-expanded={charting}
-              onClick={() => setCharting((was) => !was)}
-              className={TOOL_BUTTON}
-            >
-              {t(charting ? 'cycle.hideDetails' : 'cycle.details')}
-            </button>
-          ) : null}
           <button
             type="button"
             aria-pressed={showingOnly}
@@ -163,16 +271,8 @@ function CycleProgress({
           </button>
         </span>
       </div>
-      {/* Always there, so finishing the cycle is said aloud as well as shown. */}
-      <p aria-live="polite" className="text-xs">
-        {cheering ? (
-          <span className="cycle-cheer mb-1 inline-flex font-medium text-content">
-            {t('cycle.allDone', { name: cycle.name })}
-          </span>
-        ) : null}
-      </p>
-      {charting ? (
-        <div className="mb-2">
+      {running ? (
+        <div className="mb-1">
           {counted > cycle.done ? (
             <CycleForecast
               workspaceId={workspaceId}
