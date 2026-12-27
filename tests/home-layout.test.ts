@@ -64,7 +64,7 @@ describe('merging with the cards the home knows', () => {
       { id: 'meetings', shown: true },
       { id: 'mentions', shown: true },
     ]);
-    // `assigned` usually follows `catch-up`, so it lands after it.
+    // `assigned` usually follows `catch-up`, so it lands after it; `decisions`, the last usual card, lands last.
     expect(ids(merged)).toEqual([
       'boards',
       'catch-up',
@@ -72,6 +72,7 @@ describe('merging with the cards the home knows', () => {
       'your-day',
       'meetings',
       'mentions',
+      'decisions',
     ]);
     expect(merged.find((entry) => entry.id === 'assigned')?.shown).toBe(true);
     expect(merged.find((entry) => entry.id === 'catch-up')?.shown).toBe(false);
@@ -91,7 +92,7 @@ describe('arranging', () => {
     expect(ids(moveWidget(usual, 'assigned', -1)).slice(0, 2)).toEqual(['assigned', 'catch-up']);
     expect(ids(moveWidget(usual, 'assigned', 1)).slice(1, 3)).toEqual(['your-day', 'assigned']);
     expect(moveWidget(usual, 'catch-up', -1)).toBe(usual);
-    expect(moveWidget(usual, 'boards', 1)).toBe(usual);
+    expect(moveWidget(usual, 'decisions', 1)).toBe(usual);
   });
 
   test('moves a card to a place, held within the list, without changing the original', () => {
@@ -139,10 +140,11 @@ describe('the width of each column', () => {
 });
 
 describe('card tints', () => {
-  test('every card has a tint of the family, and no two share one', () => {
+  test('every card has a tint of the family, every tint is worn, and no neighbours share one', () => {
     const tints = HOME_WIDGETS.map((id) => WIDGET_TINTS[id]);
 
     for (const tint of tints) expect(TINTS).toContain(tint);
-    expect(new Set(tints).size).toBe(HOME_WIDGETS.length);
+    expect(new Set(tints).size).toBe(Math.min(HOME_WIDGETS.length, TINTS.length));
+    for (let at = 1; at < tints.length; at++) expect(tints[at]).not.toBe(tints[at - 1]);
   });
 });

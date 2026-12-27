@@ -21,7 +21,8 @@ import {
  * A canary: a direct message holding a word written nowhere else, and an
  * issue's key. Then every other surface is read, as an admin and as the
  * owner, and none may hold the word or mention the message: search,
- * exports, the trail and activity, an issue's In chat list, the year in
+ * exports, the trail and activity, the Decisions page, its search and a
+ * decision (which refuses the message as a source), an issue's In chat list, the year in
  * review, catch-up, rooms' insights, the inbox, mail, webhook deliveries.
  * Last, every table but the direct ones is read row by row as text, which
  * catches a surface nobody thought to list.
@@ -141,8 +142,47 @@ describe('a direct message never shows anywhere else', () => {
       expect((await request(directSearch, { actor: reader })).json().results).toEqual([]);
     }
 
+    // A decision never takes the direct message, or its conversation, as where it came from.
+    const decisions = `/workspaces/${workspace.id}/decisions`;
+    for (const refId of [message.id, id]) {
+      for (const kind of ['message', 'thread', 'reply', 'comment'] as const) {
+        const tried = await request(decisions, {
+          method: 'POST',
+          actor: sam,
+          payload: {
+            title: 'From a direct message',
+            statement: 'We will',
+            sources: [{ kind, refId }],
+          },
+        });
+        expect({ kind, status: tried.statusCode }).toEqual({ kind, status: 400 });
+      }
+    }
+    const decided = await request(decisions, {
+      method: 'POST',
+      actor: sam,
+      payload: { title: 'Ship on Fridays', statement: 'We ship on Fridays', ownerId: sam.id },
+    });
+    expect(decided.statusCode).toBe(201);
+    const decisionId = decided.json().decision.id as string;
+    const addDirect = await request(`${decisions}/${decisionId}/sources`, {
+      method: 'POST',
+      actor: sam,
+      payload: { kind: 'message', refId: message.id },
+    });
+    expect(addDirect.statusCode).toBe(400);
+    expect(
+      (await request(`${decisions}/${decisionId}/decide`, { method: 'POST', actor: sam }))
+        .statusCode,
+    ).toBe(200);
+
     const since = new Date(Date.now() - 86_400_000).toISOString();
     const surfaces = [
+      decisions,
+      `${decisions}?q=${CANARY}`,
+      `${decisions}/${decisionId}`,
+      `${decisions}/${decisionId}/sources`,
+      `/workspaces/${workspace.id}/decisions-linked?kind=message&refId=${message.id}`,
       `/workspaces/${workspace.id}/search?q=${CANARY}`,
       `/workspaces/${workspace.id}/audit/events`,
       `/workspaces/${workspace.id}/activity`,

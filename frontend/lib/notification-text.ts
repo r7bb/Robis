@@ -59,6 +59,11 @@ type Item = {
     endsAt?: string;
     /** Set on a heads-up once its meeting is called off or moved. */
     overtaken?: 'canceled' | 'moved';
+    /** A decision, for a revisit day come or one replaced (`title` is then its key and title). */
+    decisionId?: string;
+    decisionKey?: string;
+    /** The day its owner set to look at a decision again (YYYY-MM-DD). */
+    revisitOn?: string;
   };
 };
 
@@ -167,6 +172,14 @@ function robisSays(
       did: '',
       subject: payload.issueKey ?? null,
       body: payload.issueTitle ?? undefined,
+    };
+  }
+  if (item.kind === 'decision_revisit') {
+    return {
+      actor: say('note.decisionRevisit'),
+      did: '',
+      subject: payload.title ?? payload.decisionKey ?? say('note.aDecision'),
+      body: undefined,
     };
   }
   if (item.kind === 'issue_due') {
@@ -322,6 +335,15 @@ export function describeNotification(
         subject: payload.title ?? say('note.yourQuestion'),
         body: firstAsked(payload.body, say),
       };
+    case 'decision_replaced':
+      return {
+        actor,
+        did: say(
+          payload.change === 'reversed' ? 'note.decisionReversed' : 'note.decisionSuperseded',
+        ),
+        subject: payload.title ?? payload.decisionKey ?? say('note.aDecision'),
+        body: undefined,
+      };
     case 'space_answer':
       return {
         actor,
@@ -405,6 +427,8 @@ export function notificationHref(item: Item): string {
     item.kind === 'update_draft' && payload.projectId
       ? `${ws}/projects/${payload.projectId}`
       : null,
+    // A decision to look at again, or one replaced: its own page.
+    payload.decisionId ? `${ws}/decisions/${payload.decisionId}` : null,
     issuePlace(ws, payload),
     documentPlace(ws, payload),
     payload.channelId && payload.messageId

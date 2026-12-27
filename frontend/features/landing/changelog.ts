@@ -45,6 +45,29 @@ export type Entry = {
 export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-26',
+    area: 'Product',
+    title: 'Decisions: what was chosen, why, and where it came from',
+    brief:
+      'A team can now record a decision, DEC-12, with its reasons and the options it set aside, from a message, a Space thread, a meeting, an issue or a document. Once its owner decides it, its words are fixed, and the page checks them against the activity trail.',
+    summary:
+      'A new Decisions page lists every decision in the workspace, newest first, with search over titles, statements and reasons, and filters by state, board, owner and a revisit day that has come. A decision has a title, what was decided, why, the options weighed (each chosen or set aside, with a reason), how sure the team was, an owner, a board and a day to look at it again. Anyone who may propose starts one from the page, or from Record as decision on a chat message, a Space thread or its marked answer, and from the decisions section on an issue, a document or a meeting card; it keeps where it came from as its first source. A direct message is never a source, and a source the reader cannot open shows only its kind. It stays proposed, and its words may change, until its owner or an admin decides it; then its words never change, and the page says whether they still match the hash written into the activity trail when it was decided, naming that event if not. A correction supersedes or reverses it: the old one stands until the new one is decided, and then the two link both ways and its followers hear. Its owner hears on the revisit day, from nine on their own clock, and a new Home card, Decisions to revisit, lists them. DEC-12 written in chat or a comment becomes a link with a card showing the title, state, owner and confidence. Guests read decisions as they read issues; agents may list, read and propose them over MCP but never decide; and when assistance is on, Sapha can draft one from a thread or a message as a card to use or set aside, writing nothing until the person proposes it. Decisions travel in the workspace export, come back with the Robis import (with issue sources; decided only when an admin imports, otherwise proposed), and send signed webhooks. Only its owner or an admin hands a decision to someone else, so nobody takes one over to decide it. In English and Spanish.',
+    checked:
+      'A new test checks, without a database, every state and who may take each action (agents never), that decided words cannot change while the owner and revisit day can, the canonical text that is hashed, DEC keys in text, revisit days on the owner’s clock, the page’s filters and links, the decision permissions per role, and Sapha’s draft kept within limits. A new database test checks proposing, search, a stranger told nothing, a guest reading but not proposing, numbering without gaps under eight proposals at once, deciding by the owner or an admin only, an agent refused, words changed in the database caught and the decided event named, a draft document hidden from others as a source, a source from another workspace refused, reversing with followers told, the revisit notice once at nine in the owner’s zone, webhooks queued and the account copy; the direct message canary test now also reads the Decisions page, its search, a decision and its sources, and checks a direct message is refused as a source; an MCP test proposes, lists and reads one and is refused deciding; a browser journey files, decides and supersedes one; these run in CI. The rest of the tests that need no database pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Decisions',
+      where:
+        'Decisions in the sidebar; Record as decision on a message or Space thread; the decisions section on an issue, a document or a meeting',
+      layers: [
+        'Screen: the Decisions list and a decision’s page (options, sources, history and the check of its words), the new decision form with a draft from Sapha, Record as decision, DEC key cards, and the Decisions to revisit Home card',
+        'API: /workspaces/:workspaceId/decisions (list, propose, read, edit while proposed, decide, supersede, reverse, follow, verify, sources), decision-keys/:key, decisions-linked, /decisions/revisit and assist/decision',
+        'Database: decisions (numbered per workspace, with a generated search vector), decision_options, decision_sources and decision_follows',
+        'Worker: a revisit pass each hour, and Sapha’s draft from a conversation',
+        'MCP: list_decisions, read_decision and propose_decision',
+      ],
+    },
+  },
+  {
+    date: '2026-12-26',
     area: 'Security',
     title: 'Linking Slack or Discord takes a code, and each app answers one team',
     brief:

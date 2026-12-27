@@ -125,6 +125,18 @@ export const PERMISSIONS = [
   'post:delete_own',
   /** Take down anyone's post or comment (moderation). */
   'post:delete_any',
+
+  /** Read the workspace's decisions, and follow one. */
+  'decision:read',
+  /** Propose a decision, change its words while proposed, and add where it came from. */
+  'decision:propose',
+  /**
+   * Mark a proposed decision decided. The route also asks that the person be
+   * its owner or an admin; agents never hold it.
+   */
+  'decision:decide',
+  /** Start a decision that supersedes or reverses a decided one. */
+  'decision:supersede',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -137,6 +149,8 @@ const READ_ONLY: readonly Permission[] = [
   'comment:read',
   'channel:read',
   'meeting:read',
+  // Decisions read as issues do: a guest on the work sees what was decided about it.
+  'decision:read',
 ];
 
 /*
@@ -183,6 +197,10 @@ const MEMBER: readonly Permission[] = [
   'post:create',
   // Guests answer a direct message but do not start one.
   'direct:create',
+  // A member proposes; who decides is checked on the decision (its owner or an admin).
+  'decision:propose',
+  'decision:decide',
+  'decision:supersede',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -245,8 +263,19 @@ const MATRIX: Record<Role, ReadonlySet<Permission>> = {
 export const AGENT_ROLES = ['MEMBER', 'GUEST'] as const satisfies readonly Role[];
 export type AgentRole = (typeof AGENT_ROLES)[number];
 
+/**
+ * What an agent never does, whatever its role: deciding is a person's
+ * call. An agent reads decisions and proposes them, and that is all.
+ */
+export const AGENT_WITHHELD: readonly Permission[] = ['decision:decide', 'decision:supersede'];
+
 export function can(role: Role, permission: Permission): boolean {
   return MATRIX[role].has(permission);
+}
+
+/** Whether an agent holding `role` may use `permission`: as `can`, less what agents never do. */
+export function agentCan(role: Role, permission: Permission): boolean {
+  return can(role, permission) && !AGENT_WITHHELD.includes(permission);
 }
 
 export function permissionsFor(role: Role): Permission[] {

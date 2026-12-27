@@ -6,6 +6,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { DeleteButton } from '../../../../../components/delete-button.tsx';
 import { ErrorState } from '../../../../../components/ui/primitives.tsx';
+import { LinkedDecisions } from '../../../../../features/decisions/decision-parts.tsx';
 import { DocTemplatesPanel } from '../../../../../features/doc-templates/doc-templates-panel.tsx';
 import { SaveDocAsTemplate } from '../../../../../features/doc-templates/save-doc-as-template.tsx';
 import { DocumentComments } from '../../../../../features/documents/document-comments.tsx';
@@ -39,6 +40,7 @@ function rightsOf(role: Role | undefined) {
     canCreate: may('project:create'),
     canComment: may('comment:create'),
     canRemoveAnyComment: may('comment:delete_any'),
+    canRecordDecision: may('decision:propose'),
   };
 }
 
@@ -69,9 +71,8 @@ function DocumentView() {
     },
   });
 
-  const { canDelete, canMove, canCreate, canComment, canRemoveAnyComment } = rightsOf(
-    workspace.data?.workspace.role,
-  );
+  const { canDelete, canMove, canCreate, canComment, canRemoveAnyComment, canRecordDecision } =
+    rightsOf(workspace.data?.workspace.role);
 
   if (meta.isError) return <ErrorState message={(meta.error as Error).message} />;
 
@@ -150,6 +151,16 @@ function DocumentView() {
 
       {meta.isPending ? null : (
         <DocumentPages workspaceId={workspaceId} documentId={documentId} canCreate={canCreate} />
+      )}
+
+      {meta.isPending ? null : (
+        <LinkedDecisions
+          workspaceId={workspaceId}
+          kind="document"
+          refId={documentId}
+          // A draft is its writer's alone: a decision drawn from it waits until it is shared.
+          mayRecord={canRecordDecision && !isDraft}
+        />
       )}
 
       {showComments ? (

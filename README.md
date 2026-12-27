@@ -268,6 +268,11 @@ no write lost and nothing done twice.
 
 <!-- latest:start -->
 
+- **Decisions: what was chosen, why, and where it came from.** A team can
+  now record a decision, DEC-12, with its reasons and the options it set
+  aside, from a message, a Space thread, a meeting, an issue or a document.
+  Once its owner decides it, its words are fixed, and the page checks them
+  against the activity trail.
 - **Linking Slack or Discord takes a code, and each app answers one team.**
   A link from /robis link now needs the short code shown beside it, so a
   link someone else sends you cannot tie their chat account to you, and each
@@ -276,10 +281,6 @@ no write lost and nothing done twice.
   a coding agent you run yourself: it picks the work up through Robis’s MCP
   server, reports progress as comments and finishes with a summary and its
   pull request. Robis calls no model and charges nothing for it.
-- **Sign in with Google, GitHub or your company’s own sign-in.** Where the
-  people who run Robis turn them on, Continue with Google, GitHub or your
-  company’s own sign-in sits on the sign-in and sign-up pages, and Account
-  has a Sign-in methods section to link and unlink them.
 
 <!-- latest:end -->
 

@@ -10,6 +10,7 @@ import {
   commentReactions,
   type Database,
   dashboards,
+  decisionFollows,
   deleteStories,
   documentLinks,
   documentWatchers,
@@ -162,6 +163,7 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx.delete(issueWatchers).where(eq(issueWatchers.userId, userId));
   await tx.delete(boardWatchers).where(eq(boardWatchers.userId, userId));
   await tx.delete(documentWatchers).where(eq(documentWatchers.userId, userId));
+  await tx.delete(decisionFollows).where(eq(decisionFollows.userId, userId));
   await tx.delete(spaceThreadFollows).where(eq(spaceThreadFollows.userId, userId));
   // Every kind of reaction goes: each says who reacted, and none is anyone's words.
   for (const table of [

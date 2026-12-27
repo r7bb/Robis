@@ -7,6 +7,8 @@ import {
   channels,
   chatIdentities,
   dashboards,
+  decisionFollows,
+  decisions,
   documents,
   documentText,
   documentWatchers,
@@ -30,7 +32,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { type ChatProvider, readDashboardWidgets } from '@robis/shared';
+import { type ChatProvider, decisionKey, readDashboardWidgets } from '@robis/shared';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 
 /**
@@ -308,69 +310,84 @@ async function dashboardsOf(db: Executor, userId: string) {
 }
 
 async function settingsOf(db: Executor, userId: string) {
-  const [settings, replies, watches, follows, reminders, [feed], kept] = await Promise.all([
-    db
-      .select({
-        kind: notificationSettings.kind,
-        channel: notificationSettings.channel,
-        enabled: notificationSettings.enabled,
-      })
-      .from(notificationSettings)
-      .where(eq(notificationSettings.userId, userId))
-      .limit(LIST_MAX),
-    db
-      .select({
-        title: savedReplies.title,
-        body: savedReplies.body,
-        createdAt: savedReplies.createdAt,
-      })
-      .from(savedReplies)
-      .where(eq(savedReplies.userId, userId))
-      .orderBy(asc(savedReplies.createdAt))
-      .limit(LIST_MAX),
-    db
-      .select({ workspace: workspaces.name, board: projects.name })
-      .from(boardWatchers)
-      .innerJoin(projects, eq(projects.id, boardWatchers.projectId))
-      .innerJoin(workspaces, eq(workspaces.id, boardWatchers.workspaceId))
-      .where(eq(boardWatchers.userId, userId))
-      .limit(LIST_MAX),
-    db
-      .select({ workspace: workspaces.name, document: documents.title })
-      .from(documentWatchers)
-      .innerJoin(documents, eq(documents.id, documentWatchers.documentId))
-      .innerJoin(workspaces, eq(workspaces.id, documentWatchers.workspaceId))
-      .where(eq(documentWatchers.userId, userId))
-      .limit(LIST_MAX),
-    answerRemindersOf(db, userId),
-    db
-      .select({
-        createdAt: calendarFeeds.createdAt,
-        dueIssues: calendarFeeds.dueIssues,
-        plannedTime: calendarFeeds.plannedTime,
-      })
-      .from(calendarFeeds)
-      .where(eq(calendarFeeds.userId, userId))
-      .limit(1),
-    db
-      .select({
-        workspace: workspaces.name,
-        kind: favourites.kind,
-        targetId: favourites.targetId,
-        position: favourites.position,
-        createdAt: favourites.createdAt,
-      })
-      .from(favourites)
-      .innerJoin(workspaces, eq(workspaces.id, favourites.workspaceId))
-      .where(eq(favourites.userId, userId))
-      .orderBy(asc(workspaces.name), asc(favourites.position))
-      .limit(LIST_MAX),
-  ]);
+  const [settings, replies, watches, follows, reminders, [feed], kept, decided] = await Promise.all(
+    [
+      db
+        .select({
+          kind: notificationSettings.kind,
+          channel: notificationSettings.channel,
+          enabled: notificationSettings.enabled,
+        })
+        .from(notificationSettings)
+        .where(eq(notificationSettings.userId, userId))
+        .limit(LIST_MAX),
+      db
+        .select({
+          title: savedReplies.title,
+          body: savedReplies.body,
+          createdAt: savedReplies.createdAt,
+        })
+        .from(savedReplies)
+        .where(eq(savedReplies.userId, userId))
+        .orderBy(asc(savedReplies.createdAt))
+        .limit(LIST_MAX),
+      db
+        .select({ workspace: workspaces.name, board: projects.name })
+        .from(boardWatchers)
+        .innerJoin(projects, eq(projects.id, boardWatchers.projectId))
+        .innerJoin(workspaces, eq(workspaces.id, boardWatchers.workspaceId))
+        .where(eq(boardWatchers.userId, userId))
+        .limit(LIST_MAX),
+      db
+        .select({ workspace: workspaces.name, document: documents.title })
+        .from(documentWatchers)
+        .innerJoin(documents, eq(documents.id, documentWatchers.documentId))
+        .innerJoin(workspaces, eq(workspaces.id, documentWatchers.workspaceId))
+        .where(eq(documentWatchers.userId, userId))
+        .limit(LIST_MAX),
+      answerRemindersOf(db, userId),
+      db
+        .select({
+          createdAt: calendarFeeds.createdAt,
+          dueIssues: calendarFeeds.dueIssues,
+          plannedTime: calendarFeeds.plannedTime,
+        })
+        .from(calendarFeeds)
+        .where(eq(calendarFeeds.userId, userId))
+        .limit(1),
+      db
+        .select({
+          workspace: workspaces.name,
+          kind: favourites.kind,
+          targetId: favourites.targetId,
+          position: favourites.position,
+          createdAt: favourites.createdAt,
+        })
+        .from(favourites)
+        .innerJoin(workspaces, eq(workspaces.id, favourites.workspaceId))
+        .where(eq(favourites.userId, userId))
+        .orderBy(asc(workspaces.name), asc(favourites.position))
+        .limit(LIST_MAX),
+      db
+        .select({
+          workspace: workspaces.name,
+          number: decisions.number,
+          decision: decisions.title,
+        })
+        .from(decisionFollows)
+        .innerJoin(decisions, eq(decisions.id, decisionFollows.decisionId))
+        .innerJoin(workspaces, eq(workspaces.id, decisionFollows.workspaceId))
+        .where(eq(decisionFollows.userId, userId))
+        .orderBy(asc(workspaces.name), asc(decisions.number))
+        .limit(LIST_MAX),
+    ],
+  );
   return {
     notificationSettings: settings,
     savedReplies: replies,
     boardWatches: watches,
     documentFollows: follows,
+    decisionFollows: decided.map(({ number, ...row }) => ({ ...row, key: decisionKey(number) })),
     favourites: kept,
     answerReminders: reminders,
     calendarFeed: feed ?? null,

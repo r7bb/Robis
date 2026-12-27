@@ -30,11 +30,19 @@ export type AgendaIssue = {
 };
 export type AgendaItem = { text: string; issueIds: string[] };
 export type IssueDraft = { title: string; priority: IssuePriority };
+export type DecisionDraft = {
+  title: string;
+  statement: string;
+  rationale: string | null;
+  options: { label: string; chosen: boolean; reason: string | null }[];
+};
 
 export type Assistant = {
   summarise(subject: string, snippets: readonly Snippet[]): Promise<SummaryPoint[] | null>;
   agenda(meeting: string, issues: readonly AgendaIssue[]): Promise<AgendaItem[] | null>;
   draftIssue(message: string): Promise<IssueDraft | null>;
+  /** A decision drafted from a conversation, for a person to check, change and confirm. */
+  draftDecision(subject: string, snippets: readonly Snippet[]): Promise<DecisionDraft | null>;
   /** Sapha, tier 1: a request read into parts; the browser checks and confirms them. */
   interpret(request: string): Promise<SaphaParts | null>;
 };
@@ -88,6 +96,35 @@ export function keepDraft(draft: { title: string; priority: string }): IssueDraf
   return { title, priority };
 }
 
+/** As `decisions.create` would take them: the most options one decision weighs. */
+const MAX_DECISION_OPTIONS = 10;
+
+/**
+ * A decision draft within what a decision may hold: a title, a statement,
+ * reasons if any, and options with words, at most ten. Null when it says
+ * nothing a decision could.
+ */
+export function keepDecisionDraft(draft: {
+  title: string;
+  statement: string;
+  rationale?: string | null;
+  options?: readonly { label: string; chosen: boolean; reason?: string | null }[];
+}): DecisionDraft | null {
+  const title = line(draft.title, 120);
+  const statement = draft.statement.trim().slice(0, 2000);
+  if (!title || !statement) return null;
+  const rationale = draft.rationale?.trim().slice(0, 5000) || null;
+  const options = (draft.options ?? [])
+    .map((option) => ({
+      label: line(option.label, 200),
+      chosen: option.chosen === true,
+      reason: option.reason?.trim().slice(0, 1000) || null,
+    }))
+    .filter((option) => option.label.length > 0)
+    .slice(0, MAX_DECISION_OPTIONS);
+  return { title, statement, rationale, options };
+}
+
 /** Quoted data stays quoted: an `</item>` written by someone cannot close the tag. */
 export const quoted = (text: string, max: number) =>
   text.slice(0, max).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -113,6 +150,13 @@ export const PROMPTS = {
     'You turn one chat message into an issue for a work tracker.',
     'Give a short title saying what needs doing, at most 12 words, and a priority:',
     'URGENT only for something broken for many people now, HIGH, MEDIUM, LOW, or NONE when it is not clear.',
+    DATA_RULE,
+  ].join(' '),
+  draftDecision: [
+    'You draft the record of a decision from a conversation in a work tracker, for a person to check before it is kept.',
+    'Give a short title (at most 12 words), what was chosen in one or two plain sentences, and why, as it was said.',
+    `List the options that were weighed, at most ${MAX_DECISION_OPTIONS}, each marked chosen or not, with the reason given for setting it aside.`,
+    'Use only what the conversation says; if no choice was made, say what is being proposed. Never invent reasons, names or options.',
     DATA_RULE,
   ].join(' '),
   interpret: [

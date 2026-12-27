@@ -10,6 +10,7 @@ import {
   ADMISSION_REFUSALS,
   type AdmissionCode,
   admissionRefusal,
+  agentCan,
   can,
   type Permission,
   type Role,
@@ -295,6 +296,10 @@ export function requireMembership(
     // member is told why they cannot go in yet.
     if (!allowUnsettled) await assertSettledIn(db, request, user, workspaceId);
     if (!can(member.role, permission)) throw ApiError.forbidden();
+    // What agents never do (deciding), whatever role their token carries.
+    if (user.kind === 'agent' && !agentCan(member.role, permission)) {
+      throw ApiError.forbidden('Agents may read and propose this, not decide it');
+    }
     assertTokenMayDo(request);
 
     request.membership = { workspaceId, role: member.role };

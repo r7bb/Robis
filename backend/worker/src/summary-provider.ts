@@ -6,6 +6,7 @@ import { z } from 'zod';
 import {
   type Assistant,
   keepAgenda,
+  keepDecisionDraft,
   keepDraft,
   keepParts,
   keepPoints,
@@ -125,6 +126,14 @@ const AgendaShape = z.object({
   items: z.array(z.object({ text: z.string(), issueIds: z.array(z.string()) })),
 });
 const DraftShape = z.object({ title: z.string(), priority: z.enum(ISSUE_PRIORITIES) });
+const DecisionShape = z.object({
+  title: z.string(),
+  statement: z.string(),
+  rationale: z.string().nullable(),
+  options: z.array(
+    z.object({ label: z.string(), chosen: z.boolean(), reason: z.string().nullable() }),
+  ),
+});
 /** A request is a line typed in the command bar. */
 const MAX_REQUEST_CHARS = 300;
 
@@ -204,6 +213,22 @@ export function providerAssistant(options: {
         DraftShape,
       );
       return answer ? keepDraft(answer) : null;
+    },
+    async draftDecision(subject, snippets) {
+      const body = snippets
+        .slice(-MAX_SNIPPETS)
+        .map(
+          (s) =>
+            `<message author="${quoted(s.author, 80)}">${quoted(s.text, MAX_SNIPPET_CHARS)}</message>`,
+        )
+        .join('\n');
+      const answer = await ask(
+        'decision',
+        PROMPTS.draftDecision,
+        `<conversation subject="${quoted(subject, 200)}">\n${body}\n</conversation>`,
+        DecisionShape,
+      );
+      return answer ? keepDecisionDraft(answer) : null;
     },
     async interpret(request) {
       const answer = await ask(

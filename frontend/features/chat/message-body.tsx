@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, splitDecisionKeys } from '@robis/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -9,12 +9,15 @@ import { call } from '../../lib/api.ts';
 import { splitIssueKeys } from '../../lib/issue-keys.ts';
 import { boardHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { DecisionKeyLink } from '../decisions/decision-key-link.tsx';
 import { MentionText } from '../feed/mention-text.tsx';
 import { IssueHoverCard, issueKeyQuery, useIssueHoverCard } from './issue-hover-card.tsx';
 
 /**
  * A message's text, with each web address a link, each issue key in it
- * (REL-4) a link that opens the issue over its board, and each @name of a
+ * (REL-4) a link that opens the issue over its board, each decision key
+ * (DEC-12) a link to the decision (a board's own key wins, should a board
+ * be called DEC), and each @name of a
  * member marked. Text only, never markup: a message is the most
  * attacker-controlled string in the product, so it is split, not parsed.
  */
@@ -44,7 +47,25 @@ export function MessageBody({ workspaceId, body }: { workspaceId: string; body: 
           ) : (
             // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
             <span key={index}>
-              <MentionText text={part.text} workspaceId={workspaceId} people={people} me={me} />
+              {splitDecisionKeys(part.text).map((piece, at) =>
+                'decisionKey' in piece ? (
+                  <DecisionKeyLink
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
+                    key={at}
+                    workspaceId={workspaceId}
+                    decisionKey={piece.decisionKey}
+                  />
+                ) : (
+                  <MentionText
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one message never reorder
+                    key={at}
+                    text={piece.text}
+                    workspaceId={workspaceId}
+                    people={people}
+                    me={me}
+                  />
+                ),
+              )}
             </span>
           ),
         )

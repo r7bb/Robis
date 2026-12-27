@@ -183,6 +183,21 @@ owner's decisions are in
 the threats in [THREAT_MODEL.md](THREAT_MODEL.md). The retention, report
 and deletion rules are a draft for legal review.
 
+**Decisions.** What a team chose, why, and what it set aside, keyed
+`DEC-12` per workspace with no gaps, linked to the room message, Space
+thread or reply, meeting, issue, document or comment it came from, and
+never to a direct message. Proposed by members and agents, decided by its
+owner or an admin and never by an agent; once decided its words do not
+change, and the decision page checks them against the hash its audit event
+holds and names that event when they differ. A correction supersedes or
+reverses it. Guests read decisions as they read issues; a source the
+reader cannot open shows only its kind. Followers hear when one is
+replaced, its owner on the day set to look again, on a Home card too.
+Search, filters, `DEC-12` links with a card in chat and comments, the
+export, the Robis import, webhooks, three MCP tools (list, read, propose)
+and a draft from Sapha when assistance is on
+([proposal](proposals/decisions-and-contribution.md), Part 1).
+
 **Security checks (E3).** Trivy scans the repository and the images, an
 OWASP ZAP baseline scan of the stack runs in CI against triaged rules, and
 a threat model covers uploads, stories, agents, outbound calls, tokens and direct messages

@@ -27,6 +27,7 @@ import { a11yJourney } from './a11y.ts';
 import { accountJourney } from './account.ts';
 import { awayJourney } from './away.ts';
 import { Checks } from './checks.ts';
+import { decisionsJourney } from './decisions.ts';
 import { demoWorkspaceJourney, emptyViewsJourney } from './empty-views.ts';
 import { exportJourney } from './export.ts';
 import { followingJourney } from './following.ts';
@@ -76,6 +77,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   sandbox: (checks) => sandboxJourney(checks, FIRST_PORT + 33),
   'issue-files': (checks) => issueFilesJourney(checks, FIRST_PORT + 34),
   away: (checks) => awayJourney(checks, [FIRST_PORT + 35, FIRST_PORT + 36]),
+  decisions: (checks) => decisionsJourney(checks, FIRST_PORT + 37),
 };
 
 async function main() {

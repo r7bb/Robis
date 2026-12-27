@@ -44,7 +44,13 @@ import { runMigrations } from '@robis/database/migrate';
 import { MemoryMailer } from '@robis/mailer';
 import { type SaphaParts, TERMS_VERSION } from '@robis/shared';
 import { localDiskStorage } from '@robis/storage';
-import type { AgendaItem, Assistant, IssueDraft, SummaryPoint } from '@robis/worker/assist';
+import type {
+  AgendaItem,
+  Assistant,
+  DecisionDraft,
+  IssueDraft,
+  SummaryPoint,
+} from '@robis/worker/assist';
 import { assistHandler } from '@robis/worker/assist-job';
 import { mailHandlers } from '@robis/worker/mail';
 import { Runner } from '@robis/worker/runner';
@@ -96,6 +102,10 @@ const TABLES = [
   'issue_pull_requests',
   'agent_handoffs',
   'issue_relations',
+  'decision_follows',
+  'decision_sources',
+  'decision_options',
+  'decisions',
   'initiative_projects',
   'board_dependencies',
   'hill_positions',
@@ -342,11 +352,19 @@ let assistAnswers: {
   summarise: SummaryPoint[] | null;
   agenda: AgendaItem[] | null;
   draftIssue: IssueDraft | null;
+  draftDecision: DecisionDraft | null;
   interpret: SaphaParts | null;
-} = { summarise: [], agenda: [], draftIssue: null, interpret: null };
+} = { summarise: [], agenda: [], draftIssue: null, draftDecision: null, interpret: null };
 
 export function setAssist(answers: Partial<typeof assistAnswers>) {
-  assistAnswers = { summarise: [], agenda: [], draftIssue: null, interpret: null, ...answers };
+  assistAnswers = {
+    summarise: [],
+    agenda: [],
+    draftIssue: null,
+    draftDecision: null,
+    interpret: null,
+    ...answers,
+  };
   assistCalls.length = 0;
 }
 
@@ -368,6 +386,10 @@ const assistStub: Assistant = {
   async draftIssue(message) {
     assistCalls.push({ kind: 'draftIssue', input: { message } });
     return assistAnswers.draftIssue;
+  },
+  async draftDecision(subject, snippets) {
+    assistCalls.push({ kind: 'draftDecision', input: { subject, snippets } });
+    return assistAnswers.draftDecision;
   },
   async interpret(request) {
     assistCalls.push({ kind: 'interpret', input: { request } });

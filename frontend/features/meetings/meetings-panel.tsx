@@ -10,6 +10,7 @@ import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { formatDay, formatTime, formatUntil } from '../../lib/time.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DraftAgenda } from '../assist/draft-agenda.tsx';
+import { LinkedDecisions } from '../decisions/decision-parts.tsx';
 import { ImportCalendar } from './import-calendar.tsx';
 import { MeetingNotes } from './meeting-notes.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
@@ -70,6 +71,7 @@ function MeetingCard({
   meeting,
   currentUserId,
   canCancel,
+  canRecordDecision,
   onRespond,
   onCancel,
 }: {
@@ -77,6 +79,8 @@ function MeetingCard({
   meeting: Meeting;
   currentUserId: string | null;
   canCancel: boolean;
+  /** Whether you can record a decision taken in this meeting. */
+  canRecordDecision: boolean;
   onRespond: (response: MeetingAnswer) => void;
   onCancel: () => void;
 }) {
@@ -171,6 +175,15 @@ function MeetingCard({
         ) : null}
       </div>
       {workspaceId ? <MeetingNotes workspaceId={workspaceId} meetingId={meeting.id} /> : null}
+      {workspaceId ? (
+        <LinkedDecisions
+          workspaceId={workspaceId}
+          kind="meeting"
+          refId={meeting.id}
+          mayRecord={canRecordDecision}
+          compact
+        />
+      ) : null}
     </article>
   );
 }
@@ -238,6 +251,7 @@ export function MeetingsPanel({
                     ? can(role, 'meeting:manage_own')
                     : can(role, 'meeting:manage_any')
                 }
+                canRecordDecision={can(role, 'decision:propose')}
                 onRespond={(response) => respond.mutate({ meetingId: meeting.id, response })}
                 onCancel={() => cancel.mutate(meeting.id)}
               />

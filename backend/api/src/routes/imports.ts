@@ -17,6 +17,7 @@ import type { ImportedIssue, ImportProblem } from '../imports/model.ts';
 import { RemoteRefused } from '../imports/remote.ts';
 import { applyRemoteImport } from '../imports/remote-apply.ts';
 import { NotAnExport, robisIssues } from '../imports/robis.ts';
+import { landDecisions, robisDecisions } from '../imports/robis-decisions.ts';
 import {
   auditActor,
   currentMembership,
@@ -234,13 +235,31 @@ export async function importRoutes(app: FastifyInstance, opts: { db: Database })
         throw ApiError.badRequest('Send the export as application/zip', 'not_zip');
       }
       let read: ReturnType<typeof robisIssues>;
+      let decided: ReturnType<typeof robisDecisions>;
       try {
         read = robisIssues(new Uint8Array(request.body));
+        decided = robisDecisions(new Uint8Array(request.body));
       } catch (error) {
         if (error instanceof NotAnExport) throw ApiError.badRequest(error.message, 'not_an_export');
         throw error;
       }
-      return land(request, params.projectId, 'robis', read);
+      const landed = await land(request, params.projectId, 'robis', read);
+      // After the issues, so a decision made from one of them points at the issue made here.
+      const membership = currentMembership(request);
+      const decisions = await landDecisions(
+        db,
+        auditActor(request),
+        { workspaceId: membership.workspaceId, projectId: params.projectId },
+        decided,
+        // Landing one decided is deciding it: an admin's call, and never an agent's.
+        currentUser(request).kind === 'human' &&
+          (membership.role === 'ADMIN' || membership.role === 'OWNER'),
+      );
+      return {
+        ...landed,
+        decisions,
+        problems: [...landed.problems, ...decided.problems].slice(0, IMPORT_PROBLEMS_SHOWN),
+      };
     },
   );
 }

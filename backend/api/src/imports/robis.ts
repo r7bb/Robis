@@ -113,7 +113,7 @@ function issueFieldValues(files: Map<string, string>, problems: ImportProblem[])
   return out;
 }
 
-function lines<T>(
+export function lines<T>(
   files: Map<string, string>,
   name: string,
   schema: z.ZodType<T>,
@@ -142,9 +142,10 @@ function lines<T>(
   return out;
 }
 
-export function robisIssues(archive: Uint8Array): {
-  issues: ImportedIssue[];
-  problems: ImportProblem[];
+/** An export's manifest and its JSON files by name, or NotAnExport. */
+export function readExport(archive: Uint8Array): {
+  head: z.infer<typeof manifest>;
+  files: Map<string, string>;
 } {
   let entries: ReturnType<typeof readZip>;
   try {
@@ -165,7 +166,14 @@ export function robisIssues(archive: Uint8Array): {
   } catch {
     throw new NotAnExport('That zip is not a Robis workspace export');
   }
+  return { head, files };
+}
 
+export function robisIssues(archive: Uint8Array): {
+  issues: ImportedIssue[];
+  problems: ImportProblem[];
+} {
+  const { head, files } = readExport(archive);
   const problems: ImportProblem[] = [];
   const labelsById = new Map(
     lines(files, 'labels.jsonl', labelLine, problems).map((l) => [

@@ -26,6 +26,12 @@ const EVENT_TEXT: Record<WebhookEvent, MessageKey> = {
   'meeting.created': 'webhooks.event.meetingCreated',
   'member.joined': 'webhooks.event.memberJoined',
   'member.removed': 'webhooks.event.memberRemoved',
+  'decision.proposed': 'webhooks.event.decisionProposed',
+  'decision.edited': 'webhooks.event.decisionEdited',
+  'decision.decided': 'webhooks.event.decisionDecided',
+  'decision.superseded': 'webhooks.event.decisionSuperseded',
+  'decision.reversed': 'webhooks.event.decisionReversed',
+  'decision.source_added': 'webhooks.event.decisionSourceAdded',
 };
 
 /** An event as words, or as the server named it when this page does not know it. */

@@ -1,0 +1,112 @@
+/**
+ * Decisions (A6): a person files a decision from the Decisions page,
+ * decides it, sees the check that its words are as decided, then
+ * supersedes it with a second one, which marks the first superseded and
+ * links the two both ways. Last, the list at a phone's width fits.
+ */
+
+import { WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
+import { WEB } from '../smoke/browser-session.ts';
+import type { Checks } from './checks.ts';
+import { api, leave, type Person, person } from './people.ts';
+
+const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
+const FORM = 'form[aria-label="The decision"]';
+
+const hasText = (text: string) => `document.body.innerText.includes(${JSON.stringify(text)})`;
+
+/** A button or link whose words are exactly `label`, pressed. */
+const press = (label: string) =>
+  `(() => {
+    const el = [...document.querySelectorAll('button, a')].find((n) => n.textContent.trim() === ${JSON.stringify(label)});
+    if (!el) return false;
+    el.click();
+    return true;
+  })()`;
+
+/** Fill in the decision form and propose it; the new decision's page opens. */
+async function fileDecision(page: Person['page'], title: string, statement: string) {
+  await page.waitFor(`!!document.querySelector(${JSON.stringify(FORM)})`, WAIT_MS);
+  await page.fill(`${FORM} input[id$="-title"]`, title);
+  await page.fill(`${FORM} textarea[id$="-statement"]`, statement);
+  await page.eval(press('Propose'));
+}
+
+export async function decisionsJourney(checks: Checks, port: number) {
+  process.stdout.write('Decisions: file, decide and supersede\n');
+  let someone: Person | undefined;
+  try {
+    someone = await person(port, 'decider');
+    const { page, workspaceId } = someone;
+    const ws = `${WEB}/workspaces/${workspaceId}`;
+
+    await page.goto(`${ws}/decisions`);
+    checks.check(
+      'the Decisions page says there are none yet',
+      await waitUntil(page, hasText('No decisions yet')),
+    );
+    await page.eval(press('New decision'));
+    await fileDecision(page, 'Ship on Fridays', 'We ship on Fridays');
+    checks.check(
+      'proposing opens the decision, DEC-1, proposed',
+      await waitUntil(
+        page,
+        `location.pathname.includes('/decisions/') && !location.pathname.endsWith('/new') && ${hasText('DEC-1')} && ${hasText('Proposed')}`,
+        WAIT_MS * 2,
+      ),
+    );
+
+    await page.eval(press('Decide'));
+    checks.check(
+      'its owner decides it, and the page says the words are as decided',
+      await waitUntil(page, hasText('The words are as they were decided.'), WAIT_MS * 2),
+    );
+    const firstPath = await page.eval<string>('location.pathname');
+
+    await page.eval(press('Supersede'));
+    checks.check(
+      'Supersede starts a new decision naming the one it replaces',
+      await waitUntil(page, hasText('This supersedes DEC-1')),
+    );
+    await fileDecision(page, 'Ship on Thursdays', 'We ship on Thursdays');
+    checks.check(
+      'the new one is DEC-2, and says what it supersedes',
+      await waitUntil(page, `${hasText('DEC-2')} && ${hasText('Supersedes')}`, WAIT_MS * 2),
+    );
+    await page.eval(press('Decide'));
+    await waitUntil(page, hasText('The words are as they were decided.'), WAIT_MS * 2);
+
+    await page.goto(`${WEB}${firstPath}`);
+    checks.check(
+      'deciding it marks the first superseded, linked to the second',
+      await waitUntil(
+        page,
+        `${hasText('Superseded')} && ${hasText('Superseded by')} && ${hasText('DEC-2')}`,
+      ),
+    );
+
+    const { decisions } = await api<{ decisions: { key: string; status: string }[] }>(
+      page,
+      `/workspaces/${workspaceId}/decisions`,
+    );
+    checks.check(
+      'the API agrees: DEC-2 decided, DEC-1 superseded',
+      JSON.stringify(decisions.map((d) => [d.key, d.status]).sort()) ===
+        JSON.stringify([
+          ['DEC-1', 'superseded'],
+          ['DEC-2', 'decided'],
+        ]),
+      JSON.stringify(decisions),
+    );
+
+    await page.send('Emulation.setDeviceMetricsOverride', PHONE);
+    await page.goto(`${ws}/decisions`);
+    await waitUntil(page, hasText('DEC-2'));
+    const spill = await page.eval<number>(
+      'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+    );
+    checks.check('the list fits a phone', spill <= 1, `${spill}px wider than the screen`);
+  } finally {
+    leave([someone]);
+  }
+}

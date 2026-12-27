@@ -11,6 +11,7 @@ import { quotePreview } from '../../lib/quote-preview.ts';
 import { AskFromMessage } from '../asks/ask-from-message.tsx';
 import { AskMark } from '../asks/ask-mark.tsx';
 import { IssueFromMessage } from '../assist/issue-from-message.tsx';
+import { RecordDecisionLink } from '../decisions/decision-parts.tsx';
 import { NoAnswerButton, NoAnswerMark } from '../reminders/no-answer.tsx';
 import { RemindMe } from '../reminders/remind-me.tsx';
 import { messageWordsLook } from './big-emoji.ts';
@@ -62,6 +63,7 @@ export function MessageRow({
   onEditDone,
   canReact,
   canPin,
+  canRecordDecision = false,
   onDelete,
   status,
   facts,
@@ -91,6 +93,8 @@ export function MessageRow({
   onEditDone: () => void;
   canReact: boolean;
   canPin: boolean;
+  /** May record this message as where a decision came from. */
+  canRecordDecision?: boolean;
   onDelete: () => void;
   /** The author's status, beside their name. */
   status: UserStatus | null;
@@ -133,6 +137,14 @@ export function MessageRow({
             <AskFromMessage workspaceId={workspaceId} message={message} myId={myId} />
             {message.body ? (
               <IssueFromMessage workspaceId={workspaceId} messageId={message.id} />
+            ) : null}
+            {canRecordDecision && message.body ? (
+              <RecordDecisionLink
+                workspaceId={workspaceId}
+                kind="message"
+                refId={message.id}
+                className="self-start whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] text-faint opacity-0 transition-opacity hover:text-content focus-visible:opacity-100"
+              />
             ) : null}
           </div>
           <MessageActions

@@ -107,6 +107,8 @@ function placeLinkOf(base: string, payload: Record<string, unknown>): string | n
   if (channelId && messageId) {
     return `${base}?channel=${encodeURIComponent(channelId)}#message-${messageId}`;
   }
+  const decisionId = id('decisionId');
+  if (decisionId) return `${base}/decisions/${decisionId}`;
   const threadId = id('threadId');
   if (threadId) {
     const reply = id('replyId');

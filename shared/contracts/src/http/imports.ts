@@ -135,9 +135,12 @@ export const importContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/projects/:projectId/import/robis',
     summary:
-      'Import the issues of a Robis workspace export, with their labels and comments, into this board.',
+      'Import the issues of a Robis workspace export, with their labels and comments, into this board, and its decisions, with their options, into this workspace.',
     params: projectParams,
     rawBody: 'application/zip',
-    response: importResult,
+    response: importResult.extend({
+      /** Decisions made from the export; none for ones an earlier import already brought. */
+      decisions: z.number().int().nonnegative(),
+    }),
   }),
 };

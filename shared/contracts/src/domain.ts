@@ -76,6 +76,8 @@ export const NOTIFICATION_KINDS = [
   'review_chase',
   'update_draft',
   'approval_asked',
+  'decision_revisit',
+  'decision_replaced',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

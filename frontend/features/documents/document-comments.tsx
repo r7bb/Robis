@@ -198,7 +198,7 @@ function CommentItem({
         />
       ) : (
         <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
-          <Mentions text={comment.body} mentions={comment.mentions} />
+          <Mentions workspaceId={workspaceId} text={comment.body} mentions={comment.mentions} />
           {comment.editedAt ? (
             <span
               className="ml-1.5 text-xs text-faint"

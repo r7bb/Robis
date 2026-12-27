@@ -167,6 +167,10 @@ const en = {
   'line.approvalAsked': '{actor} moved {issue} to Done, and it waits for your approval{said}',
   'line.updateDraft': '{actor} drafted the weekly update for {title}{said}',
   'line.aBoard': 'a board',
+  'line.decisionRevisit': 'It is the day to look again at {title}',
+  'line.decisionSuperseded': '{actor} superseded {title}, a decision you follow',
+  'line.decisionReversed': '{actor} reversed {title}, a decision you follow',
+  'line.aDecision': 'a decision',
   'line.mention': '{actor} mentioned you on {place}{said}',
 
   'footer.mentions': 'You get this because mentions by email is on.',
@@ -369,6 +373,10 @@ const es: Record<WordKey, string> = {
   'line.approvalAsked': '{actor} movió {issue} a Hecho, y espera tu aprobación{said}',
   'line.updateDraft': '{actor} redactó la actualización semanal de {title}{said}',
   'line.aBoard': 'un tablero',
+  'line.decisionRevisit': 'Hoy toca volver a mirar {title}',
+  'line.decisionSuperseded': '{actor} sustituyó {title}, una decisión que sigues',
+  'line.decisionReversed': '{actor} revirtió {title}, una decisión que sigues',
+  'line.aDecision': 'una decisión',
   'line.mention': '{actor} te mencionó en {place}{said}',
 
   'footer.mentions': 'Recibes esto porque tienes activadas las menciones por correo.',

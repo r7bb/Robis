@@ -302,6 +302,8 @@ export const WORKER_GRANTS: TableGrants = {
   channels: ['select (id, name)'],
   // The pictures agent looks for today's post before making one (Phase 2c).
   posts: ['select'],
+  // A decision's revisit day, told to its owner: never its words beyond the title.
+  decisions: ['select (id, workspace_id, number, title, revisit_on, owner_id, status)'],
   workspaces: ['select'],
   workspace_members: ['select'],
   workspace_invitations: ['select'],

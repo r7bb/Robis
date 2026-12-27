@@ -25,6 +25,7 @@ import { type Contract, statusesOf } from './contract.ts';
 import { customerContracts } from './customers.ts';
 import { cycleContracts } from './cycles.ts';
 import { dashboardContracts } from './dashboards.ts';
+import { decisionContracts } from './decisions.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
 import { documentCommentContracts } from './document-comments.ts';
@@ -143,6 +144,12 @@ export {
   CUSTOMERS_PER_ISSUE_MAX,
 } from './customers.ts';
 export { CYCLE_DAYS_MAX } from './cycles.ts';
+export {
+  DECISION_VERIFY_STATES,
+  DECISIONS_LIST_MAX,
+  decisionInput,
+  decisionSourceInput,
+} from './decisions.ts';
 export {
   DIRECT_DOWNLOAD_MAX_MESSAGES,
   DIRECT_DOWNLOAD_MINUTES,
@@ -343,6 +350,7 @@ export const contracts = {
   ...customerContracts,
   ...signalContracts,
   ...initiativeContracts,
+  ...decisionContracts,
   ...boardDependencyContracts,
   ...hillChartContracts,
   ...approvalContracts,

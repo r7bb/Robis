@@ -68,6 +68,16 @@ export const assistContracts = {
     status: 201,
     response: requested,
   }),
+  'assist.decision': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/assist/decision',
+    summary:
+      'Sapha drafts a decision from a Space thread or a room message and its replies: a title, what was chosen, why, and the options weighed. Only a draft: nothing is recorded until the person confirms it.',
+    params: workspaceParams,
+    body: z.object({ kind: z.enum(['thread', 'message']), id: uuid }),
+    status: 201,
+    response: requested,
+  }),
   'assist.interpret': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/assist/interpret',
@@ -100,6 +110,15 @@ export const assistContracts = {
             priority: z.enum(ISSUE_PRIORITIES),
           }),
           z.object({ kind: z.literal('intent'), parts: saphaPartsSchema }),
+          z.object({
+            kind: z.literal('decision'),
+            title: z.string(),
+            statement: z.string(),
+            rationale: z.string().nullable(),
+            options: z.array(
+              z.object({ label: z.string(), chosen: z.boolean(), reason: z.string().nullable() }),
+            ),
+          }),
         ])
         .nullable(),
     }),

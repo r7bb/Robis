@@ -30,6 +30,7 @@ import { useBoxSize } from '../../lib/use-box-size.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { useBoardStates } from '../board/use-board-states.ts';
 import { useCommands } from '../command/command-provider.tsx';
+import { LinkedDecisions } from '../decisions/decision-parts.tsx';
 import { HandToAgent } from '../handoffs/hand-to-agent.tsx';
 import { HandoffStrip } from '../handoffs/handoff-strip.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
@@ -377,6 +378,13 @@ export function IssueDetail({
             <IssueAttachments workspaceId={workspaceId} issueId={issueId} role={role} />
 
             <PullRequests workspaceId={workspaceId} issueId={issueId} />
+
+            <LinkedDecisions
+              workspaceId={workspaceId}
+              kind="issue"
+              refId={issueId}
+              mayRecord={may(role, 'recordDecision')}
+            />
 
             <CommentThread
               workspaceId={workspaceId}

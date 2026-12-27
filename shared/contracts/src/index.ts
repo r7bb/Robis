@@ -22,6 +22,7 @@ export * from './chat-bridge.ts';
 export * from './checklist.ts';
 export * from './consent.ts';
 export * from './dashboards.ts';
+export * from './decisions.ts';
 export * from './demo.ts';
 export * from './demo-workspace.ts';
 export * from './document-links.ts';

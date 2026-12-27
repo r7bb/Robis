@@ -61,6 +61,8 @@ export const PRIORITY_KINDS: ReadonlySet<string> = new Set([
   'issue_unblocked',
   // A message of yours nobody has answered, as you asked to hear.
   'no_answer',
+  // A decision you own, on the day you set to look at it again.
+  'decision_revisit',
 ]);
 
 /** How loud a reason is: now (red for overdue), today, or in good time. */
@@ -226,6 +228,9 @@ function baseReason(
     case 'approval_asked':
       // It does not count as done until you approve it or send it back.
       return ['your_call', 'why.toApprove'];
+    case 'decision_revisit':
+      // Yours to keep, change or replace.
+      return ['your_call', 'why.toRevisit'];
     case 'invitation':
       return ['invited', 'why.invited'];
     case 'meeting':

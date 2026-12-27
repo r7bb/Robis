@@ -114,6 +114,40 @@ describe('the MCP server', () => {
     await client.close();
   });
 
+  test('proposes a decision that stays proposed, lists it and reads it, and cannot decide it', async () => {
+    const { owner, workspace, token } = await setUp();
+    const client = await connect(workspace.id, token.secret);
+    const made = parsed(
+      await client.callTool({
+        name: 'propose_decision',
+        arguments: {
+          title: 'Ship on Fridays',
+          statement: 'We ship on Fridays',
+          ownerId: owner.id,
+          idempotencyKey: 'mcp-decision-1',
+        },
+      }),
+    );
+    expect(made.decision).toMatchObject({ key: 'DEC-1', status: 'proposed' });
+    expect(made.may.decide).toBe(false);
+
+    const listed = parsed(await client.callTool({ name: 'list_decisions', arguments: {} }));
+    expect(listed.decisions.map((d: { id: string }) => d.id)).toEqual([made.decision.id]);
+    const read = parsed(
+      await client.callTool({ name: 'read_decision', arguments: { decisionId: made.decision.id } }),
+    );
+    expect(read.decision.title).toBe('Ship on Fridays');
+
+    // No tool decides, and the API refuses the agent's token if asked directly.
+    expect(TOOL_NAMES.some((name) => /decide|supersede|reverse/.test(name))).toBe(false);
+    const refused = await request(
+      `/workspaces/${workspace.id}/decisions/${made.decision.id}/decide`,
+      { method: 'POST', headers: { authorization: `Bearer ${token.secret}` } },
+    );
+    expect(refused.statusCode).toBe(403);
+    await client.close();
+  });
+
   test('reading an issue says what it waits on, as far back as the chain goes', async () => {
     const { owner, workspace, project, token } = await setUp();
     const ws = `/workspaces/${workspace.id}`;

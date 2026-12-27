@@ -12,6 +12,8 @@ import {
   messages,
   projects,
   recordAudit,
+  spaceReplies,
+  spaceThreads,
   users,
   workspaces,
 } from '@robis/database';
@@ -261,6 +263,75 @@ export async function assistRoutes(app: FastifyInstance, opts: { db: Database; k
         .where(and(eq(messages.id, messageId), eq(messages.workspaceId, workspaceId)));
       if (!message?.body.trim()) throw ApiError.notFound('Message not found');
       return ask(request, { kind: 'issue', message: message.body });
+    },
+  );
+
+  /** A Space thread and its replies still up, oldest first, as snippets. */
+  async function threadSnippets(workspaceId: string, threadId: string) {
+    const [thread] = await db
+      .select({
+        id: spaceThreads.id,
+        title: spaceThreads.title,
+        body: spaceThreads.body,
+        author: users.name,
+      })
+      .from(spaceThreads)
+      .innerJoin(users, eq(users.id, spaceThreads.authorId))
+      .where(and(eq(spaceThreads.id, threadId), eq(spaceThreads.workspaceId, workspaceId)));
+    if (!thread) throw ApiError.notFound('Thread not found');
+    const rows = await db
+      .select({ id: spaceReplies.id, author: users.name, text: spaceReplies.body })
+      .from(spaceReplies)
+      .innerJoin(users, eq(users.id, spaceReplies.authorId))
+      .where(
+        and(
+          eq(spaceReplies.threadId, thread.id),
+          eq(spaceReplies.workspaceId, workspaceId),
+          sql`${spaceReplies.deletedAt} is null`,
+        ),
+      )
+      .orderBy(desc(spaceReplies.createdAt))
+      .limit(MESSAGES_READ);
+    const first: AssistSnippet[] = thread.body.trim()
+      ? [{ id: thread.id, author: thread.author, text: thread.body }]
+      : [];
+    return { subject: thread.title, snippets: [...first, ...(rows.reverse() as AssistSnippet[])] };
+  }
+
+  /** A room message and the replies quoting it, oldest first, as snippets. */
+  async function messageSnippets(workspaceId: string, messageId: string) {
+    const rows = await db
+      .select({ id: messages.id, author: users.name, text: messages.body })
+      .from(messages)
+      .innerJoin(users, eq(users.id, messages.authorId))
+      .where(
+        and(
+          eq(messages.workspaceId, workspaceId),
+          or(eq(messages.id, messageId), eq(messages.replyToId, messageId)),
+          sql`${messages.body} <> ''`,
+        ),
+      )
+      .orderBy(asc(messages.createdAt))
+      .limit(MESSAGES_READ);
+    if (!rows.some((row) => row.id === messageId)) throw ApiError.notFound('Message not found');
+    return { subject: 'a room message', snippets: rows as AssistSnippet[] };
+  }
+
+  serve(
+    app,
+    contracts['assist.decision'],
+    { preHandler: [requireAuth, requireMembership(db, 'decision:propose'), askLimit] },
+    async (request, { body: { kind, id } }) => {
+      await assertAvailable(request);
+      const { workspaceId, role } = currentMembership(request);
+      if (kind === 'message' && !can(role, 'channel:read')) throw ApiError.forbidden();
+      // A direct message is never sent: its id is not a room message, so it is not found.
+      const { subject, snippets } =
+        kind === 'thread'
+          ? await threadSnippets(workspaceId, id)
+          : await messageSnippets(workspaceId, id);
+      if (snippets.length === 0) throw ApiError.badRequest('Nothing to draft from yet', 'empty');
+      return ask(request, { kind: 'decision', subject, snippets });
     },
   );
 

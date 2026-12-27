@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Decisions: what was chosen, why, and where it came from** (2026-12-26).
+  A team can now record a decision, DEC-12, with its reasons and the options
+  it set aside, from a message, a Space thread, a meeting, an issue or a
+  document. Once its owner decides it, its words are fixed, and the page
+  checks them against the activity trail.
 - **Linking Slack or Discord takes a code, and each app answers one team**
   (2026-12-26). A link from /robis link now needs the short code shown
   beside it, so a link someone else sends you cannot tie their chat account

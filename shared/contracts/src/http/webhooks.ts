@@ -23,6 +23,12 @@ export const WEBHOOK_EVENTS = {
   'meeting.created': 'meeting:read',
   'member.joined': 'member:read',
   'member.removed': 'member:read',
+  'decision.proposed': 'decision:read',
+  'decision.edited': 'decision:read',
+  'decision.decided': 'decision:read',
+  'decision.superseded': 'decision:read',
+  'decision.reversed': 'decision:read',
+  'decision.source_added': 'decision:read',
 } as const satisfies Record<string, Permission>;
 
 export type WebhookEvent = keyof typeof WEBHOOK_EVENTS;

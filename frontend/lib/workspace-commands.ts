@@ -76,6 +76,16 @@ const PAGES: readonly { path: string; title: MessageKey; keywords: readonly stri
     keywords: ['goals', 'objectives', 'roadmap', 'progress'],
   },
   {
+    path: 'decisions',
+    title: 'nav.decisions',
+    keywords: ['decided', 'choices', 'why', 'record', 'adr'],
+  },
+  {
+    path: 'decisions/new',
+    title: 'decision.newTitle',
+    keywords: ['decide', 'record a decision', 'propose', 'choice'],
+  },
+  {
     path: 'customers',
     title: 'nav.customers',
     keywords: ['clients', 'requests', 'accounts', 'asked'],

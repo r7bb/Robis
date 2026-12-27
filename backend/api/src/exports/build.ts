@@ -8,6 +8,9 @@ import {
   comments,
   type Database,
   dashboards,
+  decisionOptions,
+  decisionSources,
+  decisions,
   documentComments,
   documents,
   type Executor,
@@ -255,6 +258,19 @@ async function collect(db: Executor, workspaceId: string) {
       .select()
       .from(agentHandoffs)
       .where(eq(agentHandoffs.workspaceId, workspaceId)),
+    // Decisions with what they weighed and where they came from. Who follows
+    // one is that person's own, in their account copy, not the workspace's.
+    'decisions.jsonl': (
+      await db.select().from(decisions).where(eq(decisions.workspaceId, workspaceId))
+    ).map((d) => without(d, 'searchVector')),
+    'decision-options.jsonl': await db
+      .select()
+      .from(decisionOptions)
+      .where(eq(decisionOptions.workspaceId, workspaceId)),
+    'decision-sources.jsonl': await db
+      .select()
+      .from(decisionSources)
+      .where(eq(decisionSources.workspaceId, workspaceId)),
   };
   return { workspace, rows, files };
 }
@@ -299,6 +315,8 @@ the row that points at them.
 Members are named by name and username; email addresses are not included.
 Ideas from a board's feedback page keep the email address their sender
 left for updates, if any, and their number of votes.
+Decisions keep their options and the sources they came from, by kind and
+id; who follows a decision is not included.
 Webhook rules keep only the origin of their address, and never their secret.
 Meeting join links are included as members see them in the app.
 `;

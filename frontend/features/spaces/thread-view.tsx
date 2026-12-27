@@ -17,6 +17,7 @@ import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { openCapture, threadIssueStart } from '../capture/capture.ts';
+import { LinkedDecisions, RecordDecisionLink } from '../decisions/decision-parts.tsx';
 import type { Reaction } from '../feed/feed-model.ts';
 import { MentionText } from '../feed/mention-text.tsx';
 import { ReactionBar } from '../feed/reaction-bar.tsx';
@@ -99,6 +100,7 @@ function ThreadArticle({
   mayRemove,
   mayFile,
   mayPin,
+  mayRecordDecision,
   onMarkDuplicate,
 }: {
   workspaceId: string;
@@ -110,6 +112,8 @@ function ThreadArticle({
   mayFile: boolean;
   /** Whether you moderate spaces, so can pin a thread to the top of its own. */
   mayPin: boolean;
+  /** Whether you can propose decisions, so can record one from this thread. */
+  mayRecordDecision: boolean;
   /** Opens the finder for the thread that asked this first; null when you may not. */
   onMarkDuplicate: (() => void) | null;
 }) {
@@ -222,6 +226,9 @@ function ThreadArticle({
               {t('thread.makeIssue')}
             </button>
           ) : null}
+          {mayRecordDecision ? (
+            <RecordDecisionLink workspaceId={workspaceId} kind="thread" refId={thread.id} />
+          ) : null}
           {mayRemove ? (
             <button
               type="button"
@@ -289,6 +296,7 @@ function Loaded({
   const { thread, replies, truncated } = page;
   const tree = useMemo(() => nestReplies(replies), [replies]);
   const { mayRemove, mayMarkDuplicate, ...may } = permissionsOn(thread, me, role);
+  const mayRecordDecision = role ? can(role, 'decision:propose') : false;
   const [markingDuplicate, setMarkingDuplicate] = useState(false);
   // Replies with a half-written answer waiting beneath them on this device.
   const drafts = useKeptDraftBoxes(replies.map((reply) => replyDraftBox(thread.id, reply.id)));
@@ -325,6 +333,7 @@ function Loaded({
         mayRemove={mayRemove}
         mayFile={role ? can(role, 'issue:create') : false}
         mayPin={may.mayModerate}
+        mayRecordDecision={mayRecordDecision}
         onMarkDuplicate={
           mayMarkDuplicate && !thread.duplicateOfId && !markingDuplicate
             ? () => setMarkingDuplicate(true)
@@ -357,6 +366,17 @@ function Loaded({
         mayModerate={may.mayModerate}
       />
       {answer ? <AnswerCard answer={answer} people={people} /> : null}
+      {answer && mayRecordDecision ? (
+        <div className="mt-1 flex justify-end">
+          <RecordDecisionLink workspaceId={workspaceId} kind="reply" refId={answer.id} />
+        </div>
+      ) : null}
+      <LinkedDecisions
+        workspaceId={workspaceId}
+        kind="thread"
+        refId={thread.id}
+        mayRecord={false}
+      />
       {ctx.mayReply ? (
         <div className="mt-5">
           <ReplyBox ctx={ctx} label={t('thread.replyTo')} />

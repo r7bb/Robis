@@ -76,6 +76,7 @@ import { cycleBurnUpRoutes } from './routes/cycle-burnup.ts';
 import { cycleRoutes } from './routes/cycles.ts';
 import { currentCycleRoutes } from './routes/cycles-current.ts';
 import { dashboardRoutes } from './routes/dashboards.ts';
+import { decisionRoutes } from './routes/decisions.ts';
 import { discussionRoutes } from './routes/discussion.ts';
 import { documentCommentRoutes } from './routes/document-comments.ts';
 import { documentLinkRoutes } from './routes/document-links.ts';
@@ -563,6 +564,7 @@ export function buildApp({
   app.register(customerRoutes, { db });
   app.register(signalRoutes, { db, suggestions: suggest });
   app.register(initiativeRoutes, { db });
+  app.register(decisionRoutes, { db });
   app.register(boardDependencyRoutes, { db });
   app.register(hillChartRoutes, { db });
   app.register(approvalRoutes, { db });

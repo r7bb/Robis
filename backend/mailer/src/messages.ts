@@ -633,6 +633,11 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
   approval_asked: (p) => say(p, 'line.approvalAsked', { said: said(p.c.issueTitle) }),
   update_draft: (p) =>
     say(p, 'line.updateDraft', { title: titled(p, 'line.aBoard'), said: said(p.c.body) }),
+  decision_revisit: (p) => say(p, 'line.decisionRevisit', { title: titled(p, 'line.aDecision') }),
+  decision_replaced: (p) =>
+    say(p, p.c.change === 'reversed' ? 'line.decisionReversed' : 'line.decisionSuperseded', {
+      title: titled(p, 'line.aDecision'),
+    }),
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

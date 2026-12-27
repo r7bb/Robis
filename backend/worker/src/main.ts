@@ -38,6 +38,7 @@ import { assistHandler } from './assist-job.ts';
 import { auditStreamConfig, httpSink, streamAuditEvents } from './audit-stream.ts';
 import { chatPostHandlers } from './chat-post.ts';
 import { CYCLE_ENDING_JOB } from './cycle-ending.ts';
+import { DECISION_REVISIT_JOB } from './decision-revisit.ts';
 import { DIRECT_RETENTION_JOB, directRetentionHandler } from './direct-retention.ts';
 import { handlers } from './handlers.ts';
 import { DEFAULT_HEARTBEAT_FILE, heartbeat } from './heartbeat.ts';
@@ -164,6 +165,8 @@ async function scheduleMaintenance() {
     { kind: RELEASE_DUE_JOB, delayMs: HOUR_MS },
     // And an issue's, to its assignee, the morning before it is due.
     { kind: ISSUE_DUE_JOB, delayMs: HOUR_MS },
+    // And a decision's owner, on the morning of its revisit day.
+    { kind: DECISION_REVISIT_JOB, delayMs: HOUR_MS },
     // And an open issue's, to its assignee, once it passes its resolve target.
     { kind: ISSUE_TARGET_JOB, delayMs: HOUR_MS },
     // And everyone in a meeting, about ten minutes before it starts: each minute.
@@ -305,6 +308,7 @@ reschedule(STORY_EXPIRY_JOB, STORY_EXPIRY_INTERVAL_MS);
 reschedule(CYCLE_ENDING_JOB, HOUR_MS);
 reschedule(RELEASE_DUE_JOB, HOUR_MS);
 reschedule(ISSUE_DUE_JOB, HOUR_MS);
+reschedule(DECISION_REVISIT_JOB, HOUR_MS);
 reschedule(ISSUE_TARGET_JOB, HOUR_MS);
 reschedule(MEETING_SOON_JOB, MEETING_SOON_INTERVAL_MS);
 reschedule(TOKEN_EXPIRY_JOB, HOUR_MS);

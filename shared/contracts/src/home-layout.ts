@@ -14,6 +14,7 @@ export const HOME_WIDGETS = [
   'mentions',
   'meetings',
   'boards',
+  'decisions',
 ] as const;
 
 export type HomeWidget = (typeof HOME_WIDGETS)[number];

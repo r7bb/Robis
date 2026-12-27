@@ -28,6 +28,8 @@ export type AssistInput =
   | { kind: 'summary'; subject: string; snippets: AssistSnippet[] }
   | { kind: 'agenda'; meeting: string; issues: AssistIssue[] }
   | { kind: 'issue'; message: string }
+  /** A decision drafted from a Space thread or a room message and its replies. */
+  | { kind: 'decision'; subject: string; snippets: AssistSnippet[] }
   /** Sapha, tier 1: a request tier 0 could not read. */
   | { kind: 'intent'; request: string };
 
@@ -39,4 +41,11 @@ export type AssistResult =
       issues: { id: string; key: string; title: string }[];
     }
   | { kind: 'issue'; title: string; priority: 'NONE' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' }
-  | { kind: 'intent'; parts: SaphaParts };
+  | { kind: 'intent'; parts: SaphaParts }
+  | {
+      kind: 'decision';
+      title: string;
+      statement: string;
+      rationale: string | null;
+      options: { label: string; chosen: boolean; reason: string | null }[];
+    };

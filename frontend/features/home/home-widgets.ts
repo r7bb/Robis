@@ -14,12 +14,15 @@ export const WIDGET_NAMES: Record<HomeWidget, { name: MessageKey; about: Message
   mentions: { name: 'home.mentions', about: 'widget.mentions.about' },
   meetings: { name: 'meetings.title', about: 'widget.meetings.about' },
   boards: { name: 'home.yoursByBoard', about: 'widget.boards.about' },
+  decisions: { name: 'home.decisions', about: 'widget.decisions.about' },
 };
 
 /**
  * Each card's own tint, worn by its title band, so the home reads as a set
  * of coloured tiles and a card is found by its colour as well as its name.
- * No two share one, and none means anything: Needs you is not red.
+ * There are more cards than tints, so a card shares only with one far from
+ * it in the usual order (Decisions to revisit, last, with Catch up, first);
+ * none means anything: Needs you is not red.
  */
 export const WIDGET_TINTS: Record<HomeWidget, Tint> = {
   'catch-up': 'lilac',
@@ -28,6 +31,7 @@ export const WIDGET_TINTS: Record<HomeWidget, Tint> = {
   mentions: 'amber',
   meetings: 'sage',
   boards: 'coral',
+  decisions: 'lilac',
 };
 
 /** Columns on a wide screen: three at most. */

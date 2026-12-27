@@ -40,6 +40,8 @@ export const ACTIONS = {
   scheduleMeeting: 'meeting:create',
   /** Add an agent, and see its token once: from the hand-off dialog, an admin's. */
   manageAgents: 'agent:manage',
+  /** Record a decision from a message, thread, meeting, issue or document; an agent proposes only. */
+  recordDecision: 'decision:propose',
 } as const satisfies Record<string, Permission>;
 
 export type Action = keyof typeof ACTIONS;

@@ -211,6 +211,13 @@ export default function PrivacyPage() {
         disconnects that app. The workspace also keeps the id of the one Slack team or Discord
         server its app answers. Whether that is the right line is for review.
       </p>
+      <p>
+        A decision recorded in a workspace keeps who proposed it, who owns it and who decided it, as
+        part of the workspace’s content: its members see them, its export includes them, and if you
+        delete your account they stay without your name. Which decisions you follow is yours: it is
+        in the copy of your account you can download, not in the workspace’s export, and it goes
+        when you leave the workspace or delete your account.
+      </p>
       <h2>Your account history</h2>
       <p>
         Robis records when your account is signed in to, a sign-in fails, you sign out, your

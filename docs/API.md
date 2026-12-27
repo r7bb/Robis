@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-596 routes.
+611 routes.
 
 ## activity
 
@@ -187,6 +187,14 @@ A draft agenda for a meeting from the issues its title and agenda name by key, f
 - Body: `meetingId` (required)
 - Answers: 201
 - Name: `assist.agenda`
+
+### `POST /workspaces/{workspaceId}/assist/decision`
+
+Sapha drafts a decision from a Space thread or a room message and its replies: a title, what was chosen, why, and the options weighed. Only a draft: nothing is recorded until the person confirms it.
+
+- Body: `kind` (required), `id` (required)
+- Answers: 201
+- Name: `assist.decision`
 
 ### `POST /workspaces/{workspaceId}/assist/interpret`
 
@@ -1204,6 +1212,118 @@ Set the days nobody in the workspace works besides weekends, such as public holi
 - Body: `days` (required)
 - Answers: 200
 - Name: `workspaces.setDaysOff`
+
+## decision-keys
+
+### `GET /workspaces/{workspaceId}/decision-keys/{key}`
+
+A decision by its key, as `DEC-12`, for a card where the key is written.
+
+- Answers: 200
+- Name: `decisions.byKey`
+
+## decisions
+
+### `GET /decisions/revisit`
+
+The decided decisions you own that have a day to look again, across your workspaces, soonest first.
+
+- Answers: 200
+- Name: `decisions.revisitMine`
+
+### `GET /workspaces/{workspaceId}/decisions`
+
+A workspace’s decisions, newest first, filtered by board, status, owner or a revisit day that has come; with `q`, the ones whose title, statement or reasons match, best first.
+
+- Query: `projectId`, `status`, `ownerId`, `revisitBy`, `q`
+- Answers: 200
+- Name: `decisions.list`
+
+### `POST /workspaces/{workspaceId}/decisions`
+
+Propose a decision: a title and a statement, and if wanted the reasons, the options weighed, an owner, a board, a day to look again and where it came from. Never a direct message as a source.
+
+- Body: `title` (required), `statement` (required), `rationale`, `confidence`, `ownerId`, `projectId`, `revisitOn`, `options`, `sources`
+- Answers: 201
+- Name: `decisions.create`
+
+### `GET /workspaces/{workspaceId}/decisions/{decisionId}`
+
+One decision with its options, the sources the reader may read, its history and whether its words still match what was decided.
+
+- Answers: 200
+- Name: `decisions.get`
+
+### `PATCH /workspaces/{workspaceId}/decisions/{decisionId}`
+
+Change a proposed decision’s words, options, confidence or board; its owner and revisit day change at any time. Once decided its words never change.
+
+- Body: `title`, `statement`, `rationale`, `confidence`, `ownerId`, `projectId`, `revisitOn`, `options`
+- Answers: 200
+- Name: `decisions.update`
+
+### `POST /workspaces/{workspaceId}/decisions/{decisionId}/decide`
+
+Mark a proposed decision decided: its owner or an admin, never an agent. Its words are fixed from here, and a decision it replaces is superseded or reversed.
+
+- Answers: 200
+- Name: `decisions.decide`
+
+### `PUT /workspaces/{workspaceId}/decisions/{decisionId}/follow`
+
+Follow a decision, to hear when it is superseded or reversed, or stop.
+
+- Body: `following` (required)
+- Answers: 200
+- Name: `decisions.follow`
+
+### `POST /workspaces/{workspaceId}/decisions/{decisionId}/reverse`
+
+Propose a decision that reverses a decided one, linked both ways. The old one stands until the new one is decided.
+
+- Body: `title` (required), `statement` (required), `rationale`, `confidence`, `ownerId`, `projectId`, `revisitOn`, `options`, `sources`
+- Answers: 201
+- Name: `decisions.reverse`
+
+### `GET /workspaces/{workspaceId}/decisions/{decisionId}/sources`
+
+Where a decision came from, as the reader may see it.
+
+- Answers: 200
+- Name: `decisions.sources`
+
+### `POST /workspaces/{workspaceId}/decisions/{decisionId}/sources`
+
+Link a decision to where it came from: a room message, a Space thread or reply, a meeting, an issue, a document or a comment. A direct message is refused. Adding one already there changes nothing.
+
+- Body: `kind` (required), `refId` (required)
+- Answers: 201
+- Name: `decisions.addSource`
+
+### `POST /workspaces/{workspaceId}/decisions/{decisionId}/supersede`
+
+Propose a decision that supersedes a decided one. The old one stands until the new one is decided.
+
+- Body: `title` (required), `statement` (required), `rationale`, `confidence`, `ownerId`, `projectId`, `revisitOn`, `options`, `sources`
+- Answers: 201
+- Name: `decisions.supersede`
+
+### `GET /workspaces/{workspaceId}/decisions/{decisionId}/verify`
+
+Check a decided decision’s words against the hash its `decision.decided` audit event holds, and that event against its own hash.
+
+- Answers: 200
+- Name: `decisions.verify`
+
+## decisions-linked
+
+### `GET /workspaces/{workspaceId}/decisions-linked`
+
+The decisions that name one issue, document, meeting or thread as a source, for its page.
+
+- Query: `kind` (required), `refId` (required)
+- Answers: 200
+- Name: `decisions.linked`
 
 ## direct
 
@@ -3433,7 +3553,7 @@ The Linear teams a personal API key can read, each with how many issues it has. 
 
 ### `POST /workspaces/{workspaceId}/projects/{projectId}/import/robis`
 
-Import the issues of a Robis workspace export, with their labels and comments, into this board.
+Import the issues of a Robis workspace export, with their labels and comments, into this board, and its decisions, with their options, into this workspace.
 
 - Body: the file itself, as `application/zip`
 - Answers: 200

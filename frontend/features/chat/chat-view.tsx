@@ -151,6 +151,7 @@ export function ChatView({
               canModerate={can(role, 'message:delete_any')}
               canReact={can(role, 'message:create')}
               canPin={can(role, 'message:pin')}
+              canRecordDecision={can(role, 'decision:propose')}
               newSince={place.since}
               onDelete={(messageId) => remove.mutate(messageId)}
               // Never a second request for a page already on its way.

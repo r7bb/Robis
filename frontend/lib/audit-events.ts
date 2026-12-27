@@ -293,6 +293,14 @@ const fixed =
   (_p, locale) =>
     say(locale, key);
 
+/** A decision by its key, with its title when known: "decided DEC-3 · Use Postgres". */
+const deciding =
+  (key: MessageKey): Phrase =>
+  (p, locale) => {
+    const title = text(p, 'title');
+    return `${named(locale, key, text(p, 'key'))}${title ? ` · ${title}` : ''}`;
+  };
+
 /** A line naming what it acted on by one payload field, when there is one. */
 const naming =
   (key: MessageKey, field = 'name'): Phrase =>
@@ -331,6 +339,12 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'initiative.deleted': naming('audit.initiative.deleted'),
   'initiative.project_added': (p, l) => initiativeBoard(p, l, 'audit.initiative.boardAdded'),
   'initiative.project_removed': (p, l) => initiativeBoard(p, l, 'audit.initiative.boardRemoved'),
+  'decision.proposed': deciding('audit.decision.proposed'),
+  'decision.edited': deciding('audit.decision.edited'),
+  'decision.decided': deciding('audit.decision.decided'),
+  'decision.superseded': deciding('audit.decision.superseded'),
+  'decision.reversed': deciding('audit.decision.reversed'),
+  'decision.source_added': deciding('audit.decision.sourceAdded'),
   'issue.time_logged': timeLogged,
   'issue.time_removed': timeRemoved,
   'issue.proposal_made': (p, l) => say(l, 'audit.issue.proposal_made', { issue: issueKey(p, l) }),

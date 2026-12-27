@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  DECISION_CONFIDENCE,
+  DECISION_OPTIONS_MAX,
+  DECISION_SOURCE_KINDS,
+  DECISION_STATES,
   githubPullRequest,
   HANDOFF_NOTE_MAX,
   HANDOFF_SUMMARY_MAX,
@@ -22,7 +26,8 @@ import { type ApiClient, ApiRefusal } from './api-client.ts';
  * the composer shows a person) and the list of projects (an issue belongs
  * to one), and a project's triage inbox. And the four for work a person
  * handed to this agent: list it, pick one up for its brief, report
- * progress, finish. Every tool is a call to the API as the agent; the
+ * progress, finish. Decisions it lists, reads and
+ * proposes, and never decides: a person does. Every tool is a call to the API as the agent; the
  * fixed list is also the label set for the server's metrics.
  */
 export const TOOL_NAMES = [
@@ -40,6 +45,9 @@ export const TOOL_NAMES = [
   'handoff_pick_up',
   'handoff_report',
   'handoff_finish',
+  'list_decisions',
+  'read_decision',
+  'propose_decision',
 ] as const;
 export type ToolName = (typeof TOOL_NAMES)[number];
 
@@ -315,6 +323,84 @@ export function createToolServer(
           tool: 'propose_change',
           params: { ...params, issueId },
           body: { step, change },
+          idempotencyKey: key,
+        }),
+      ),
+  );
+
+  server.registerTool(
+    'list_decisions',
+    {
+      description:
+        'The workspace’s decisions, newest first, each with its key (DEC-12), title, statement and state (proposed, decided, superseded or reversed). With a query, the ones whose words match, best first.',
+      inputSchema: {
+        query: z.string().min(1).max(200).optional(),
+        status: z.enum(DECISION_STATES).optional(),
+        projectId: uuid.optional(),
+      },
+    },
+    ({ query, status, projectId }) =>
+      run('list_decisions', observe, () =>
+        api.call('decisions.list', {
+          tool: 'list_decisions',
+          params,
+          query: {
+            ...(query ? { q: query } : {}),
+            ...(status ? { status } : {}),
+            ...(projectId ? { projectId } : {}),
+          },
+        }),
+      ),
+  );
+
+  server.registerTool(
+    'read_decision',
+    {
+      description:
+        'One decision: what was chosen and why, the options weighed and why each was set aside, where it came from (the sources you may read), its history, and whether its words still match what was decided.',
+      inputSchema: { decisionId: uuid },
+    },
+    ({ decisionId }) =>
+      run('read_decision', observe, () =>
+        api.call('decisions.get', { tool: 'read_decision', params: { ...params, decisionId } }),
+      ),
+  );
+
+  server.registerTool(
+    'propose_decision',
+    {
+      description:
+        'Propose a decision: a title, what is proposed, why, and the options weighed. It stays proposed: only a person (its owner or an admin) decides it. Sources may name an issue, a document, a meeting, a room message or a Space thread or reply; never a direct message.',
+      inputSchema: {
+        title: z.string().min(1).max(120),
+        statement: z.string().min(1).max(2000),
+        rationale: z.string().max(5000).optional(),
+        confidence: z.enum(DECISION_CONFIDENCE).optional(),
+        ownerId: uuid.optional(),
+        projectId: uuid.optional(),
+        options: z
+          .array(
+            z.object({
+              label: z.string().min(1).max(200),
+              chosen: z.boolean(),
+              reason: z.string().max(1000).optional(),
+            }),
+          )
+          .max(DECISION_OPTIONS_MAX)
+          .optional(),
+        sources: z
+          .array(z.object({ kind: z.enum(DECISION_SOURCE_KINDS), refId: uuid }))
+          .max(20)
+          .optional(),
+        idempotencyKey,
+      },
+    },
+    ({ idempotencyKey: key, ...decision }) =>
+      run('propose_decision', observe, () =>
+        api.call('decisions.create', {
+          tool: 'propose_decision',
+          params,
+          body: decision,
           idempotencyKey: key,
         }),
       ),

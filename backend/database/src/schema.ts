@@ -1,6 +1,10 @@
 import {
   BOARD_FIELD_KINDS,
   type DashboardWidget,
+  DECISION_CONFIDENCE,
+  DECISION_REPLACE_KINDS,
+  DECISION_SOURCE_KINDS,
+  DECISION_STATES,
   DOCUMENT_KINDS,
   type EstimateScale,
   FAVOURITE_KINDS,
@@ -2193,6 +2197,183 @@ export const boardDependencies = pgTable(
   ],
 );
 
+/**
+ * A decision: what a team chose, why, and what it set aside, keyed `DEC-12`
+ * per workspace. Proposed, then decided by its owner or an admin, after
+ * which its statement, rationale and options never change through the app:
+ * `content_hash` is the SHA-256 the `decision.decided` audit event carries
+ * too, so a change made behind the app's back shows when it is checked. A
+ * newer decision that names it in `replaces_id` supersedes or reverses it
+ * once that one is decided, and `superseded_by_id` then points forward.
+ *
+ * The people it names are workspace content: an account deleted leaves the
+ * decision, with the name gone (`set null`), as other authored rows do.
+ */
+export const decisions = pgTable(
+  'decisions',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** The board it is about, if one; gone with the board's link, not the decision. */
+    projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
+    /** Sequential within the workspace, without gaps: taken under a lock per workspace. */
+    number: integer('number').notNull(),
+    title: text('title').notNull(),
+    statement: text('statement').notNull(),
+    rationale: text('rationale'),
+    confidence: text('confidence', { enum: DECISION_CONFIDENCE }).notNull().default('medium'),
+    /** Mirrors what `decisionState` reads from the row, kept for filtering. */
+    status: text('status', { enum: DECISION_STATES }).notNull().default('proposed'),
+    ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'set null' }),
+    proposedById: uuid('proposed_by_id').references(() => users.id, { onDelete: 'set null' }),
+    decidedById: uuid('decided_by_id').references(() => users.id, { onDelete: 'set null' }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    /** The day its owner hears of it again; a calendar day, the same wherever read. */
+    revisitOn: date('revisit_on', { mode: 'string' }),
+    /** The decision this one replaces, and how, when it was started as a correction. */
+    replacesId: uuid('replaces_id').references((): AnyPgColumn => decisions.id, {
+      onDelete: 'set null',
+    }),
+    replaceKind: text('replace_kind', { enum: DECISION_REPLACE_KINDS }),
+    /** The decision that replaced this one, once that one was decided. */
+    supersededById: uuid('superseded_by_id').references((): AnyPgColumn => decisions.id, {
+      onDelete: 'set null',
+    }),
+    /** SHA-256 (hex) of `decisionContent` when it was decided; null while proposed. */
+    contentHash: text('content_hash'),
+    /**
+     * Where an imported decision came from (a Robis export's workspace and
+     * decision id), so importing the same export again creates nothing new.
+     */
+    importKey: text('import_key'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    /** Title first, then the statement, then the reasons, as issue search weighs them. */
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`setweight(to_tsvector('english', coalesce(title, '')), 'A') || setweight(to_tsvector('english', coalesce(statement, '')), 'B') || setweight(to_tsvector('english', coalesce(rationale, '')), 'C')`,
+    ),
+  },
+  (t) => [
+    uniqueIndex('decisions_workspace_number_key').on(t.workspaceId, t.number),
+    uniqueIndex('decisions_workspace_import_key')
+      .on(t.workspaceId, t.importKey)
+      .where(sql`${t.importKey} is not null`),
+    index('decisions_workspace_status_idx').on(t.workspaceId, t.status),
+    index('decisions_owner_revisit_idx')
+      .on(t.ownerId, t.revisitOn)
+      .where(sql`${t.revisitOn} is not null`),
+    index('decisions_replaces_idx').on(t.replacesId).where(sql`${t.replacesId} is not null`),
+    index('decisions_search_idx').using('gin', t.searchVector),
+    check('decisions_number_positive', sql`${t.number} > 0`),
+    check(
+      'decisions_status_known',
+      sql`${t.status} in ('proposed', 'decided', 'superseded', 'reversed')`,
+    ),
+    check('decisions_confidence_known', sql`${t.confidence} in ('low', 'medium', 'high')`),
+    check(
+      'decisions_replace_kind_known',
+      sql`${t.replaceKind} is null or ${t.replaceKind} in ('supersede', 'reverse')`,
+    ),
+    check(
+      'decisions_replaces_with_kind',
+      // A correction always says how it corrects; the kind outlives the link.
+      sql`${t.replacesId} is null or ${t.replaceKind} is not null`,
+    ),
+    check('decisions_not_self', sql`${t.replacesId} is distinct from ${t.id}`),
+    check(
+      'decisions_decided_has_hash',
+      sql`${t.status} = 'proposed' or (${t.decidedAt} is not null and ${t.contentHash} is not null)`,
+    ),
+    // DECISION_TITLE_MAX, DECISION_STATEMENT_MAX and DECISION_RATIONALE_MAX, as the contracts hold them.
+    check('decisions_title_length', sql`char_length(${t.title}) between 1 and 120`),
+    check('decisions_statement_length', sql`char_length(${t.statement}) between 1 and 2000`),
+    check('decisions_rationale_length', sql`char_length(${t.rationale}) <= 5000`),
+  ],
+);
+
+/** One option a decision weighed: chosen or set aside, with the reason for it. */
+export const decisionOptions = pgTable(
+  'decision_options',
+  {
+    id: id(),
+    decisionId: uuid('decision_id')
+      .notNull()
+      .references(() => decisions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    label: text('label').notNull(),
+    chosen: boolean('chosen').notNull().default(false),
+    reason: text('reason'),
+  },
+  (t) => [
+    uniqueIndex('decision_options_position_key').on(t.decisionId, t.position),
+    // DECISION_OPTION_LABEL_MAX and DECISION_OPTION_REASON_MAX.
+    check('decision_options_label_length', sql`char_length(${t.label}) between 1 and 200`),
+    check('decision_options_reason_length', sql`char_length(${t.reason}) <= 1000`),
+  ],
+);
+
+/**
+ * Where a decision came from: a room message, a Space thread or reply, a
+ * meeting, an issue, a document or an issue comment, by id. Never a direct
+ * message (the API refuses one, and nothing here can name one). Shown only
+ * to people who may read what it points at; a source deleted since shows
+ * as gone.
+ */
+export const decisionSources = pgTable(
+  'decision_sources',
+  {
+    decisionId: uuid('decision_id')
+      .notNull()
+      .references(() => decisions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: DECISION_SOURCE_KINDS }).notNull(),
+    refId: uuid('ref_id').notNull(),
+    addedById: uuid('added_by_id').references(() => users.id, { onDelete: 'set null' }),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.decisionId, t.kind, t.refId] }),
+    // The decisions an issue, document or meeting links to, read from its page.
+    index('decision_sources_ref_idx').on(t.workspaceId, t.kind, t.refId),
+    check(
+      'decision_sources_kind_known',
+      sql`${t.kind} in ('message', 'thread', 'reply', 'meeting', 'issue', 'document', 'comment')`,
+    ),
+  ],
+);
+
+/**
+ * Someone following a decision: told when it is superseded or reversed.
+ * Theirs alone; in their account copy, and gone with the account, with
+ * leaving the workspace, and with the decision.
+ */
+export const decisionFollows = pgTable(
+  'decision_follows',
+  {
+    decisionId: uuid('decision_id')
+      .notNull()
+      .references(() => decisions.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.decisionId, t.userId] }),
+    index('decision_follows_user_idx').on(t.userId),
+  ],
+);
+
 export const comments = pgTable(
   'comments',
   {
@@ -2621,7 +2802,7 @@ export const assistRequests = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    kind: text('kind', { enum: ['summary', 'agenda', 'issue', 'intent'] }).notNull(),
+    kind: text('kind', { enum: ['summary', 'agenda', 'issue', 'intent', 'decision'] }).notNull(),
     /** What to ask: emptied once answered. */
     input: jsonb('input'),
     status: text('status', { enum: ['pending', 'done', 'failed'] })
@@ -3541,7 +3722,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],

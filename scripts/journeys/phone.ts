@@ -263,6 +263,8 @@ export async function phoneJourney(checks: Checks, port: number) {
       ['activity', `${ws}/activity`],
       ['insights', `${ws}/insights`],
       ['releases', `${ws}/releases`],
+      ['decisions', `${ws}/decisions`],
+      ['new decision', `${ws}/decisions/new`],
       ['automations', `${ws}/automations`],
       ['people', `${ws}/people`],
       ['import', `${ws}/projects/${projectId}/import`],

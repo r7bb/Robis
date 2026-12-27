@@ -53,6 +53,7 @@ export function MessageList({
   canModerate,
   canReact,
   canPin = false,
+  canRecordDecision = false,
   newSince,
   onDelete,
   onLoadOlder,
@@ -70,6 +71,8 @@ export function MessageList({
   canReact: boolean;
   /** May pin and unpin messages here: members and up. */
   canPin?: boolean;
+  /** May record a message as a decision's source: members and up. */
+  canRecordDecision?: boolean;
   /** How far the reader had read on opening the room; null when nothing was new. */
   newSince: string | null;
   onDelete: (messageId: string) => void;
@@ -336,6 +339,7 @@ export function MessageList({
                       onEditDone={stopEditing}
                       canReact={canReact}
                       canPin={canPin}
+                      canRecordDecision={canRecordDecision}
                       onDelete={() => onDelete(message.id)}
                       mentionsMe={!mine && namesMe(message.body, myHandle)}
                     />

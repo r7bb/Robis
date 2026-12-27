@@ -1,10 +1,25 @@
 'use client';
 
-import { COMMENT_MAX_LENGTH, contracts, isAudioType, splitMentions } from '@robis/shared';
+import {
+  COMMENT_MAX_LENGTH,
+  contracts,
+  isAudioType,
+  splitDecisionKeys,
+  splitMentions,
+} from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ClipboardEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import {
+  type ClipboardEvent,
+  type FormEvent,
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Summarise } from '../features/assist/summarise.tsx';
 import { isEditLastKey, lastOwnMessage } from '../features/chat/chat-place.ts';
+import { DecisionKeyLink } from '../features/decisions/decision-key-link.tsx';
 import { useMentionSuggest } from '../features/feed/mention-suggest.tsx';
 import { AttachmentFiles } from '../features/issues/attachment-files.tsx';
 import { type Attachment, uploadable } from '../features/issues/attachments.tsx';
@@ -401,7 +416,11 @@ export function CommentThread({
               />
             ) : (
               <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
-                <Mentions text={comment.body} mentions={comment.mentions ?? []} />
+                <Mentions
+                  workspaceId={workspaceId}
+                  text={comment.body}
+                  mentions={comment.mentions ?? []}
+                />
                 {comment.editedAt ? (
                   <span
                     className="ml-1.5 text-xs text-faint"
@@ -588,31 +607,55 @@ function selectedOnIssue(box: HTMLElement | null): string {
   return inside(selection.anchorNode) && inside(selection.focusNode) ? selection.toString() : '';
 }
 
-/** A comment's words with its `@handles` marked: on an issue, and on a document. */
+/**
+ * A comment's words with its `@handles` marked, and each decision key
+ * (DEC-12) a link to the decision: on an issue, and on a document.
+ */
 export function Mentions({
+  workspaceId,
   text,
   mentions,
 }: {
+  workspaceId: string;
   text: string;
   mentions: readonly CommentMention[];
 }) {
   const { t } = useT();
   const byHandle = new Map(mentions.map((mention) => [mention.handle, mention]));
   const nowHandle = (name: string) => t('comment.nowHandle', { name });
+  const withKeys = (words: string) =>
+    splitDecisionKeys(words).map((piece, index) =>
+      'decisionKey' in piece ? (
+        <DecisionKeyLink
+          // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered wholesale, so the index is the only identity available.
+          key={index}
+          workspaceId={workspaceId}
+          decisionKey={piece.decisionKey}
+        />
+      ) : (
+        piece.text
+      ),
+    );
   // Web addresses first, so a handle inside one stays part of it.
-  return <LinkedText text={text} renderText={(words) => marked(words, byHandle, nowHandle)} />;
+  return (
+    <LinkedText text={text} renderText={(words) => marked(words, byHandle, nowHandle, withKeys)} />
+  );
 }
 
 function marked(
   text: string,
   byHandle: ReadonlyMap<string, CommentMention>,
   nowHandle: (name: string) => string,
+  withKeys: (words: string) => ReactNode,
 ) {
   return (
     <>
       {splitMentions(text).map((segment, index) => {
         const mention = segment.handle ? byHandle.get(segment.handle) : undefined;
-        if (!mention) return segment.text;
+        if (!mention) {
+          // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered wholesale, so the index is the only identity available.
+          return <Fragment key={index}>{withKeys(segment.text)}</Fragment>;
+        }
         const renamed = mention.username !== mention.handle;
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: split output is positional and re-rendered wholesale, so the index is the only identity available.

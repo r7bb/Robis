@@ -2,6 +2,7 @@ import type { HomeWidget } from '@robis/shared';
 import type { ReactNode } from 'react';
 import { BoardsCard } from './boards-card.tsx';
 import { CatchUpCard } from './catch-up-card.tsx';
+import { DecisionsCard } from './decisions-card.tsx';
 import { MeetingsCard } from './meetings-card.tsx';
 import { MentionsCard } from './mentions-card.tsx';
 import { NeedsYou } from './needs-you.tsx';
@@ -42,6 +43,7 @@ export function todayCards({
     'your-day': <YourDay issues={assigned} loading={loading} accentBy={accentBy} />,
     mentions: <MentionsCard />,
     meetings: <MeetingsCard />,
+    decisions: <DecisionsCard />,
     boards: (
       <BoardsCard
         boards={overview?.assignedByBoard ?? []}
