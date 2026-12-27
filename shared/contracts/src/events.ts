@@ -53,6 +53,13 @@ export type ServerEvent =
    * list, and each gateway checks its open documents again.
    */
   | { type: 'board.access_changed'; workspaceId: string; projectId: string; actorId: string }
+  /**
+   * Some board's readers changed, sent to everyone in the workspace when the
+   * event above goes to a private board's people only: those who just lost
+   * the board (or never had it) re-read their boards list. Names no board
+   * and no one, so it tells nobody which private board it was.
+   */
+  | { type: 'boards.changed'; workspaceId: string; actorId: null }
   | { type: 'comment.created'; workspaceId: string; issueId: string; actorId: string }
   /** A comment's words were changed by its author. Ids only. */
   | { type: 'comment.updated'; workspaceId: string; issueId: string; actorId: string }

@@ -382,6 +382,16 @@ export async function createGateway(options: GatewayOptions) {
       return;
     }
     broadcastEvent(event, meta, audience);
+    // A private board's readers changed: its people heard which board, and
+    // everyone else, the people just taken off it among them, hears only
+    // that their boards may have changed, so their lists drop it now.
+    if (event.type === 'board.access_changed' && audience !== null) {
+      broadcastEvent(
+        { type: 'boards.changed', workspaceId: event.workspaceId, actorId: null },
+        meta,
+        null,
+      );
+    }
   }
 
   function broadcastEvent(event: ServerEvent, meta: EventMeta, audience: Set<string> | null) {

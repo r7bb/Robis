@@ -81,6 +81,13 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['board-people', event.workspaceId, event.projectId],
         ['documents', event.workspaceId],
       ];
+    case 'boards.changed':
+      // Some private board's readers changed, which one unsaid: the boards
+      // list and the documents, which may now hold one fewer board's.
+      return [
+        ['projects', event.workspaceId],
+        ['documents', event.workspaceId],
+      ];
     case 'comment.created':
     case 'comment.updated':
     case 'comment.reacted':
@@ -212,6 +219,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
 export function concernsBoard(event: ServerEvent, projectId: string): boolean {
   // A label merged or deleted changes which labels its cards carry; rare, so a pull.
   if (event.type === 'label.changed') return true;
+  // Some board's readers changed, perhaps this one's and perhaps to leave
+  // the viewer out: a pull finds out, and shows the board gone if it is.
+  if (event.type === 'boards.changed') return true;
   // A milestone deleted takes itself off its issues; rare too, so a pull.
   if (event.type === 'milestone.changed') return event.projectId === projectId;
   // A status of the board's own deleted moves its cards to their category's own.

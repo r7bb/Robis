@@ -150,6 +150,29 @@ describe('live events about a private board', () => {
     for (const listener of [...outsiders, ...insiders]) listener.close();
   });
 
+  test('someone taken off it hears that their boards changed, never which', async () => {
+    const world = await privateBoardWorld();
+    const { workspace, board, owner } = world;
+    const { insider } = world.insiders;
+    const { member } = world.outsiders;
+    const taken = await Listener.open(insider, workspace.id);
+    const bystander = await Listener.open(member, workspace.id);
+    const removed = await request(
+      `/workspaces/${workspace.id}/projects/${board.id}/people/${insider.id}`,
+      { method: 'DELETE', actor: owner },
+    );
+    expect(removed.statusCode).toBe(200);
+    const changed = (m: ServerMessage) => m.type === 'event' && m.event.type === 'boards.changed';
+    for (const listener of [taken, bystander]) {
+      await listener.until(changed);
+      // Neither hears which board, now that neither may read it.
+      expectNothingOf(world, listener.events(), 'boards changed');
+      expect(listener.events()).not.toContain(board.id);
+    }
+    taken.close();
+    bystander.close();
+  });
+
   test('an admin who joins hears it from then on', async () => {
     const world = await privateBoardWorld();
     const { workspace, board, owner, open } = world;
