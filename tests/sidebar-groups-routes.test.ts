@@ -83,8 +83,6 @@ describe('what is accepted', () => {
     const alice = await createActor('Alice');
     const refusals = [
       { open: ['retired'], hidden: [] },
-      // Talk is a group no more.
-      { open: ['talk'], hidden: [] },
       { open: ['plan', 'plan'], hidden: [] },
       { open: ['plan'] },
       { open: 'plan', hidden: [] },
@@ -94,6 +92,14 @@ describe('what is accepted', () => {
       expect((await save(alice, payload)).statusCode).toBe(400);
     }
     expect((await read(alice)).json() as unknown).toEqual(NONE);
+  });
+
+  test('Talk, a group no more, is taken from a page open from before and dropped', async () => {
+    const alice = await createActor('Alice');
+    const saved = await save(alice, { open: ['talk', 'know'], hidden: ['talk'] });
+    expect(saved.statusCode).toBe(200);
+    expect(saved.json() as unknown).toEqual({ open: ['know'], hidden: [] });
+    expect((await read(alice)).json() as unknown).toEqual({ open: ['know'], hidden: [] });
   });
 
   test('saves are rate limited', async () => {

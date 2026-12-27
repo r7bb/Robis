@@ -55930,24 +55930,26 @@
                 "type": "object",
                 "properties": {
                   "open": {
-                    "maxItems": 2,
+                    "maxItems": 3,
                     "type": "array",
                     "items": {
                       "type": "string",
                       "enum": [
                         "plan",
-                        "know"
+                        "know",
+                        "talk"
                       ]
                     }
                   },
                   "hidden": {
-                    "maxItems": 2,
+                    "maxItems": 3,
                     "type": "array",
                     "items": {
                       "type": "string",
                       "enum": [
                         "plan",
-                        "know"
+                        "know",
+                        "talk"
                       ]
                     }
                   }

@@ -6,14 +6,21 @@ import { contract } from './contract.ts';
 const GROUP_ID_MAX = 20;
 
 /**
- * As saved: groups the API knows, each once. As read back, any short
+ * Groups since folded into the rail's main list. A page open from before
+ * may still save one; it is taken and dropped (`readSidebarGroups`), so
+ * the save does not fail.
+ */
+const RETIRED_GROUPS = ['talk'] as const;
+
+/**
+ * As saved: groups the API knows (or once knew), each once. As read back, any short
  * name, so a page open from before a group was added or removed still
  * reads the answer; the sidebar keeps only the groups it knows
  * (`readSidebarGroups`).
  */
 const savedList = z
-  .array(z.enum(SIDEBAR_GROUPS))
-  .max(SIDEBAR_GROUPS.length)
+  .array(z.enum([...SIDEBAR_GROUPS, ...RETIRED_GROUPS]))
+  .max(SIDEBAR_GROUPS.length + RETIRED_GROUPS.length)
   .refine((list) => new Set(list).size === list.length, {
     message: 'Each group can be listed once',
   });
