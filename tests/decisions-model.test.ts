@@ -163,7 +163,15 @@ describe('the decision permissions', () => {
     expect(agentCan('MEMBER', 'decision:propose')).toBe(true);
     expect(agentCan('MEMBER', 'decision:decide')).toBe(false);
     expect(agentCan('MEMBER', 'decision:supersede')).toBe(false);
-    expect(AGENT_WITHHELD).toEqual(['decision:decide', 'decision:supersede']);
+    expect(AGENT_WITHHELD).toEqual([
+      'decision:decide',
+      'decision:supersede',
+      'contribution:read_own',
+      'contribution:read_team',
+    ]);
+    // A contribution record is for people, never read through a token.
+    expect(agentCan('MEMBER', 'contribution:read_own')).toBe(false);
+    expect(agentCan('MEMBER', 'contribution:read_team')).toBe(false);
     // Nothing else an agent's role allows is withheld.
     expect(agentCan('MEMBER', 'issue:create')).toBe(can('MEMBER', 'issue:create'));
   });
