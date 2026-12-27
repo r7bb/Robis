@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Fixes from the second look round: the first screen, the board, issues
+  and contribution.** The front page’s first screen now says what Robis is
+  and offers Try it first and Sign in under the name. Four board columns fit
+  beside the chat, issue details move above the words when space is short,
+  and the contribution page leads with its counts. Try Robis now arrives
+  with decisions to look at.
 - **Search filters, and light formatting in messages and comments.** Search
   understands from:@name, in:#room, on:BOARD, is:open, assignee:me and
   dates, each shown as a chip you can remove. Messages, direct messages and
@@ -174,12 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   and issue chips as you type, with a toolbar and a / menu, while the words
   stay plain Markdown underneath. Someone who joins a workspace gets a short
   list of first steps that ticks itself as they do them.
-- **Quick capture reads the whole line: a date, @person, +board, #label and
-  !priority.** Type “Fix login fri @ana +Web #bug !high” into quick capture
-  and the issue is filed on Web, due Friday, for Ana, labelled bug, at high
-  priority. Each piece shows as a chip under the line, and its × puts it
-  back into the title. The team charter names itself once, and calendar
-  lines scroll under the glass top bar.
 
 <!-- latest:end -->
 

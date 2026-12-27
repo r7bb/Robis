@@ -2,7 +2,7 @@
 
 Where Robis is, what is left, and what is deliberately not being built.
 
-Status (2026-12-27): **8019 TypeScript tests, 230 Python tests (two of
+Status (2026-12-27): **8133 TypeScript tests, 230 Python tests (two of
 them skipped in CI), lint and typecheck clean, production build passing.** This is the one place test counts are kept; a
 test (`tests/doc-links.test.ts`) refuses a count anywhere else, so the other
 documents point here instead of drifting.

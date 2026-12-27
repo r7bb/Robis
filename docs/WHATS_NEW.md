@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Fixes from the second look round: the first screen, the board, issues
+  and contribution** (2026-12-27). The front page’s first screen now says
+  what Robis is and offers Try it first and Sign in under the name. Four
+  board columns fit beside the chat, issue details move above the words when
+  space is short, and the contribution page leads with its counts. Try Robis
+  now arrives with decisions to look at.
 - **Search filters, and light formatting in messages and comments**
   (2026-12-27). Search understands from:@name, in:#room, on:BOARD, is:open,
   assignee:me and dates, each shown as a chip you can remove. Messages,
