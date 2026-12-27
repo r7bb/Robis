@@ -444,6 +444,37 @@ describe('an issue’s type', () => {
     expect(errorOf(refused)).toBe('bad_template');
   });
 
+  test('over the label limit, the labels the person chose are kept and the template’s give way', async () => {
+    const { ws, owner, start, filed, change } = await setUp();
+    const bug = byName(await start(), 'Bug');
+    const make = async (name: string) =>
+      (
+        await request(`${ws}/labels`, {
+          method: 'POST',
+          actor: owner,
+          payload: { name, colour: 'sky' },
+        })
+      ).json<{ label: { id: string } }>().label.id;
+    const fromTemplate: string[] = [];
+    for (let n = 0; n < 20; n += 1) fromTemplate.push(await make(`t${n}`));
+    const chosen = await make('chosen');
+    const template = (
+      await request(`${ws}/issue-templates`, {
+        method: 'POST',
+        actor: owner,
+        payload: { name: 'Full', title: 'Full:', labelIds: fromTemplate },
+      })
+    ).json<{ template: { id: string } }>().template;
+    expect((await change(bug.id, { templateId: template.id })).statusCode).toBe(200);
+
+    const issue = await filed({ title: 'Many', typeId: bug.id, labelIds: [chosen] });
+    const read = (await request(`${ws}/issues/${issue.id}`, { actor: owner })).json<{
+      issue: Issue;
+    }>().issue;
+    expect(read.labelIds).toHaveLength(20);
+    expect(read.labelIds).toContain(chosen);
+  });
+
   test('a board’s field for one type only is required only of that type', async () => {
     const { ws, owner, project, start, filed, patch } = await setUp();
     const types = await start();

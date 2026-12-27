@@ -3789,7 +3789,7 @@ A page of a project's issues, newest first, with a cursor for the next.
 
 File an issue; it takes the next number in its project.
 
-- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `typeId`, `position`, `triage`, `fields`
+- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `typeId`, `position`, `triage`, `fields`, `labelIds`
 - Answers: 201
 - Name: `issues.create`
 

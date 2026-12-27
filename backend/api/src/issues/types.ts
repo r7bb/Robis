@@ -195,7 +195,11 @@ export async function typeOnFiling(
   };
 }
 
-/** Labels on a new issue (its type's template's, and any asked for), recorded as any labels set. */
+/**
+ * Labels on a new issue (any asked for, then its type's template's),
+ * recorded as any labels set. Over the limit, the template's give way: the
+ * labels the person chose are kept.
+ */
 export async function labelFromType(
   tx: Tx,
   actor: AuditActor,
@@ -203,7 +207,7 @@ export async function labelFromType(
   labelIds: readonly string[],
   asked: readonly string[] = [],
 ) {
-  const wanted = [...new Set([...labelIds, ...asked])];
+  const wanted = [...new Set([...asked, ...labelIds])];
   if (wanted.length === 0) return;
   await replaceLabels(tx, actor, {
     workspaceId: at.workspaceId,
