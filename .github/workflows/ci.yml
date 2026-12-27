@@ -452,23 +452,26 @@ jobs:
         run: |
           for image in api worker; do
             # Bounded: a regression that let it start would otherwise run
-            # until the job's timeout.
+            # until the job's timeout. With an audit key, so the refusal
+            # tested is the mail driver's.
             if timeout 60 docker run --rm -e NODE_ENV=production -e DATABASE_URL=postgres://none@none/none \
                  -e WEB_ORIGIN=https://robis.example -e MEDIA_DIR=/tmp/media \
+                 -e AUDIT_HMAC_KEYS="$CI_AUDIT_HMAC_KEYS" \
                  "robis-${image}:stack" > "refusal-${image}.log" 2>&1; then
               echo "robis-${image} started in production with no mail driver" && exit 1
             fi
             grep -q "no production mail driver is configured" "refusal-${image}.log" \
               || { cat "refusal-${image}.log"; exit 1; }
+            # With mail configured, each still refuses without an audit key:
+            # the worker keys the mail stop list with it.
+            if timeout 60 docker run --rm -e NODE_ENV=production -e DATABASE_URL=postgres://none@none/none \
+                 -e WEB_ORIGIN=https://robis.example -e MEDIA_DIR=/tmp/media -e SMTP_HOST=smtp.example.com \
+                 "robis-${image}:stack" > "refusal-audit-key-${image}.log" 2>&1; then
+              echo "robis-${image} started in production with no audit key" && exit 1
+            fi
+            grep -q "AUDIT_HMAC_KEYS is not set" "refusal-audit-key-${image}.log" \
+              || { cat "refusal-audit-key-${image}.log"; exit 1; }
           done
-          # With mail configured, the API still refuses without an audit key.
-          if timeout 60 docker run --rm -e NODE_ENV=production -e DATABASE_URL=postgres://none@none/none \
-               -e WEB_ORIGIN=https://robis.example -e MEDIA_DIR=/tmp/media -e SMTP_HOST=smtp.example.com \
-               robis-api:stack > refusal-audit-key.log 2>&1; then
-            echo "robis-api started in production with no audit key" && exit 1
-          fi
-          grep -q "AUDIT_HMAC_KEYS is not set" refusal-audit-key.log \
-            || { cat refusal-audit-key.log; exit 1; }
 
       # The browser bundle must not ship source maps, and no image may hold
       # an env file, whatever .dockerignore says.
