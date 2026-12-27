@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Quick capture reads the whole line: a date, @person, +board, #label and
+  !priority.** Type “Fix login fri @ana +Web #bug !high” into quick capture
+  and the issue is filed on Web, due Friday, for Ana, labelled bug, at high
+  priority. Each piece shows as a chip under the line, and its × puts it
+  back into the title. The team charter names itself once, and calendar
+  lines scroll under the glass top bar.
 - **The sidebar shows the everyday pages up front, and the top bar is
   frosted glass.** Feed, Chat, Direct messages, Meetings and Spaces now sit
   at the top of the sidebar, always open, with their counts, so nothing
@@ -174,12 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   the server’s operator turns it on, Robis listens to Brevo, its mail
   provider: an address whose mail bounces for good or is marked as spam is
   no longer mailed, and its owner can turn mail back on from Account.
-- **The landing opens on the black Robis screen again, and scrolls into the
-  task screen.** The landing opens on the dark screen with the Robis name
-  and its loose coloured tiles again. Scrolling gathers the tiles into the
-  mark, sends the name up into the header and turns the page to day, onto
-  the headline, Try it first and the board of cards. The header’s glass is
-  lighter, so the page shows through it blurred.
 
 <!-- latest:end -->
 

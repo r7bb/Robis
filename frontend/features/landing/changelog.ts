@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-27',
     area: 'Product',
+    title: 'Quick capture reads the whole line: a date, @person, +board, #label and !priority',
+    brief:
+      'Type “Fix login fri @ana +Web #bug !high” into quick capture and the issue is filed on Web, due Friday, for Ana, labelled bug, at high priority. Each piece shows as a chip under the line, and its × puts it back into the title. The team charter names itself once, and calendar lines scroll under the glass top bar.',
+    summary:
+      'Quick capture used to read only a priority. Now it reads the line the way a to-do app’s quick add does. A date at the end in plain words: today, tomorrow, a weekday, next week, in 3 days, 30 dec, 30/12 in your region’s order, and in Spanish for people who use Robis in Spanish. @ and a name for who it is for, matched by username, full name or first name, with a choice offered when two people share it. + and a board’s name or key. # and an existing label (labels are never made this way). ! and a priority, as before. Each piece shows as a chip under the field, read out to screen readers as one line, and tapping its × turns it back into title text, so a title that really says “#3” or “meet @ the cafe” is never mangled. A backslash keeps a sign as it is. Names, boards and labels only match what you can see, and the server checks them again. Filed offline, the issue keeps its date, person and labels in the queue. Also: a team charter made from the template names itself once, in its title, and the calendar’s now lines scroll under the frosted top bar instead of over it.',
+    checked:
+      'Forty unit tests cover the reader: each sign alone and together in any order, names and labels it does not know left as text, two people with one name, escapes, emails that are not people, dates in English and Spanish, numbers in titles, and a removed chip giving its text back. Database tests check labels asked for are set and audited as the issue is filed, another workspace’s label refuses the whole filing, a guest’s suggestion drops them, and, after a review, that labels a person chose are kept when a template’s labels would pass the limit (this one failed before the fix). A security review of the change found nothing critical or high. Other tests hold the charter’s title once and every in-page layer under the top bar. Lint, typecheck, knip and the docs link check pass. Not yet looked at in a browser; checked live after the deploy.',
+  },
+  {
+    date: '2026-12-27',
+    area: 'Product',
     title: 'The sidebar shows the everyday pages up front, and the top bar is frosted glass',
     brief:
       'Feed, Chat, Direct messages, Meetings and Spaces now sit at the top of the sidebar, always open, with their counts, so nothing everyday hides behind a folded heading. Plan and Know still fold below your boards and docs. The top bar is see-through glass that the page scrolls under, blurred.',

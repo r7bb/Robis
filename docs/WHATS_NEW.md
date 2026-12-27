@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Quick capture reads the whole line: a date, @person, +board, #label and
+  !priority** (2026-12-27). Type “Fix login fri @ana +Web #bug !high” into
+  quick capture and the issue is filed on Web, due Friday, for Ana, labelled
+  bug, at high priority. Each piece shows as a chip under the line, and its
+  × puts it back into the title. The team charter names itself once, and
+  calendar lines scroll under the glass top bar.
 - **The sidebar shows the everyday pages up front, and the top bar is
   frosted glass** (2026-12-27). Feed, Chat, Direct messages, Meetings and
   Spaces now sit at the top of the sidebar, always open, with their counts,
