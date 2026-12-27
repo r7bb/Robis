@@ -1,5 +1,6 @@
 import { dateFormat } from '../../lib/i18n/format.ts';
 import type { PublicDocument } from '../../lib/server-api.ts';
+import { MarkdownView } from './markdown-view.tsx';
 
 /** "26 December 2026": read by people outside the team, perhaps much later, so with the year. */
 function updatedLine(at: string): string {
@@ -10,9 +11,11 @@ function updatedLine(at: string): string {
 
 /**
  * A document shared by link, as anyone with the address sees it: its
- * title, when it last changed, its text as plain words, and the
- * workspace's name only if its editors chose to show it. No people, no
- * comments, no other documents, and nothing in the text is a link.
+ * title, when it last changed, its text laid out as it reads (headings,
+ * lists, checklists, quotes, code), and the workspace's name only if its
+ * editors chose to show it. No people, no comments, no other documents,
+ * and still nothing in the text is a link: an address reads as words
+ * beside the words it was under, and an issue key is only its key.
  */
 export function PublicDocumentPage({ document }: { document: PublicDocument }) {
   const updated = new Date(document.updatedAt).toISOString();
@@ -29,9 +32,12 @@ export function PublicDocumentPage({ document }: { document: PublicDocument }) {
       </p>
 
       {document.text ? (
-        <div className="mt-10 max-w-[70ch] whitespace-pre-wrap break-words text-[15px] leading-7 text-content">
-          {document.text}
-        </div>
+        <MarkdownView
+          text={document.text}
+          title={document.title}
+          links="inert"
+          className="mt-10 max-w-[70ch]"
+        />
       ) : (
         <p className="mt-10 text-sm text-muted">This document is empty for now.</p>
       )}

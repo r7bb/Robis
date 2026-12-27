@@ -9,16 +9,21 @@ import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
 import { api, join, leave, type Person, person } from './people.ts';
 
-const EDITOR = 'textarea[aria-label="Document content"]';
+/** The editor's writing surface: CodeMirror's content element, named as the box was. */
+const EDITOR = '[data-document-editor] .cm-content[aria-label="Document content"]';
 const holds = (text: string) =>
-  `document.querySelector('${EDITOR}')?.value.includes(${JSON.stringify(text)})`;
+  `document.querySelector('${EDITOR}')?.textContent.includes(${JSON.stringify(text)})`;
 
 /** Put the cursor at the end of the document and type. */
 async function typeAtEnd(someone: Person, text: string) {
   await someone.page.eval(`(() => {
     const el = document.querySelector('${EDITOR}');
     el.focus();
-    el.setSelectionRange(el.value.length, el.value.length);
+    const end = document.createRange();
+    end.selectNodeContents(el.lastElementChild ?? el);
+    end.collapse(false);
+    getSelection().removeAllRanges();
+    getSelection().addRange(end);
   })()`);
   await typeText(someone.page, text);
 }

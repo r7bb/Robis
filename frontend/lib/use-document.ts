@@ -1,10 +1,13 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
+import type * as Y from 'yjs';
 import { type Collaborator, useSharedDoc } from './use-shared-doc.ts';
 
 export type DocumentState = {
   text: string;
+  /** The shared text itself, for an editor to bind to; null until the document is made. */
+  content: Y.Text | null;
   collaborators: Collaborator[];
   connected: boolean;
   /** Replace the range [from, to) with `insert`. */
@@ -25,6 +28,7 @@ export function useDocument(workspaceId: string, documentId: string): DocumentSt
   // Read again whenever the document changes, local or remote.
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision is the change signal
   const text = useMemo(() => doc?.getText('content').toString() ?? '', [doc, revision]);
+  const content = useMemo(() => doc?.getText('content') ?? null, [doc]);
 
   /**
    * Apply a text change as a delete plus an insert on the shared type.
@@ -48,5 +52,5 @@ export function useDocument(workspaceId: string, documentId: string): DocumentSt
 
   const reportCursor = useCallback((cursor: number | null) => report({ cursor }), [report]);
 
-  return { text, collaborators, connected, edit, reportCursor };
+  return { text, content, collaborators, connected, edit, reportCursor };
 }

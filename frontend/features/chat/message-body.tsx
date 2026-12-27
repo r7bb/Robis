@@ -1,13 +1,13 @@
 'use client';
 
-import { contracts, splitDecisionKeys } from '@robis/shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { splitDecisionKeys } from '@robis/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { LinkedText } from '../../components/linked-text.tsx';
-import { call } from '../../lib/api.ts';
 import { splitIssueKeys } from '../../lib/issue-keys.ts';
 import { boardHref, PEEK_PARAM, withParam } from '../../lib/links.ts';
+import { useBoardPrefixes } from '../../lib/use-board-prefixes.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { DecisionKeyLink } from '../decisions/decision-key-link.tsx';
 import { MentionText } from '../feed/mention-text.tsx';
@@ -22,15 +22,7 @@ import { IssueHoverCard, issueKeyQuery, useIssueHoverCard } from './issue-hover-
  * attacker-controlled string in the product, so it is split, not parsed.
  */
 export function MessageBody({ workspaceId, body }: { workspaceId: string; body: string }) {
-  const projects = useQuery({
-    queryKey: ['projects', workspaceId],
-    queryFn: () => call(contracts['projects.list'], { params: { workspaceId } }),
-    staleTime: 60_000,
-  });
-  const prefixes = useMemo(
-    () => new Set((projects.data?.projects ?? []).map((project) => project.key.toUpperCase())),
-    [projects.data],
-  );
+  const prefixes = useBoardPrefixes(workspaceId);
   // Each @name of a member marked and linked, as on the feed.
   const { people } = usePeople(workspaceId);
   const me = useMyId();

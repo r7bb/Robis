@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatDay, formatTime } from '../../lib/time.ts';
+import { WorkspaceMarkdown } from './workspace-markdown.tsx';
 
 /**
  * History: how the document read at moments while it changed, newest first.
@@ -114,6 +115,7 @@ export function DocumentHistory({
         </ul>
       </div>
       <VersionView
+        workspaceId={workspaceId}
         chosen={chosen !== null}
         text={text}
         current={current}
@@ -126,12 +128,14 @@ export function DocumentHistory({
 
 /** One version, whole, with Put this back when it differs from the document. */
 function VersionView({
+  workspaceId,
   chosen,
   text,
   current,
   canRestore,
   onRestore,
 }: {
+  workspaceId: string;
   chosen: boolean;
   text: string | undefined;
   current: string;
@@ -143,9 +147,13 @@ function VersionView({
   if (text === undefined) return <p className="text-xs text-faint">{t('doc.loading')}</p>;
   return (
     <div className="min-w-0">
-      <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line/70 bg-surface p-3 text-sm leading-relaxed text-muted">
-        {text || t('doc.historyEmpty')}
-      </pre>
+      <div className="max-h-72 overflow-auto rounded-lg border border-line/70 bg-surface p-3">
+        {text ? (
+          <WorkspaceMarkdown workspaceId={workspaceId} text={text} headingStart={3} compact />
+        ) : (
+          <p className="text-sm text-muted">{t('doc.historyEmpty')}</p>
+        )}
+      </div>
       <div className="mt-2 flex items-center gap-2">
         {text === current ? (
           <span className="text-xs text-faint">{t('doc.historySame')}</span>

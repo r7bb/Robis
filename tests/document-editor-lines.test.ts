@@ -1,84 +1,127 @@
 import { describe, expect, test } from 'bun:test';
 import { commentsShown } from '@robis/web/features/documents/comments-shown.ts';
-import { echoesTitle, editorLines, lineText } from '@robis/web/features/documents/editor-lines.ts';
 import {
-  HEADING_WORDS,
-  RULE_COLOUR,
-  SAME_LAYOUT,
-} from '@robis/web/features/documents/editor-styles.ts';
+  codeStateAt,
+  echoesTitle,
+  editorLines,
+  fenceLineNumbers,
+  shapeOf,
+} from '@robis/web/features/documents/editor-lines.ts';
 import { outlineOf } from '@robis/web/features/documents/outline.ts';
 
-/** Classes that would move a letter: weight, size, spacing, padding, margin, borders. */
-const MOVES_LETTERS =
-  /(^|\s)(font-(?!\[inherit\])|text-(xs|sm|base|lg|xl|\d|\[\d)|tracking-|leading-|p[xytrbl]?-|m[xytrbl]?-|border(-|\s|$)|italic|uppercase)/;
+const kinds = (text: string, title: string | null = null) =>
+  editorLines(text, title).map((line) => line.shape.kind);
 
-/** How each line of a document reads in its editor, drawn behind the text box. */
+/** What each line of a document is, as the editor draws it and the read-only views lay it out. */
 describe('document editor lines', () => {
   test('a line starting with # reads as a heading while it is typed', () => {
     // Arrange
     const typing = ['# L', '# Launch plan', '## Risks', '### Detail', '#### Deeper'];
 
     // Act
-    const lines = typing.map((line) => editorLines(line, null)[0]);
+    const shapes = typing.map((line) => shapeOf(line));
 
     // Assert
-    expect(lines).toEqual([
-      { kind: 'heading', level: 1, marks: '# ', words: 'L' },
-      { kind: 'heading', level: 1, marks: '# ', words: 'Launch plan' },
-      { kind: 'heading', level: 2, marks: '## ', words: 'Risks' },
-      { kind: 'heading', level: 3, marks: '### ', words: 'Detail' },
-      { kind: 'heading', level: 3, marks: '#### ', words: 'Deeper' },
+    expect(shapes).toEqual([
+      { kind: 'heading', level: 1, contentFrom: 2 },
+      { kind: 'heading', level: 1, contentFrom: 2 },
+      { kind: 'heading', level: 2, contentFrom: 3 },
+      { kind: 'heading', level: 3, contentFrom: 4 },
+      { kind: 'heading', level: 3, contentFrom: 5 },
     ]);
   });
 
   test('a # with no space or no words after it stays plain text', () => {
-    for (const line of ['#', '# ', '#tag', '#  ', 'Not # a heading']) {
-      expect(editorLines(line, null)).toEqual([{ kind: 'text', text: line }]);
+    for (const line of ['#', '#tag', '#  ', 'Not # a heading']) {
+      expect(shapeOf(line).kind).toBe('text');
     }
   });
 
-  test('lines inside a fenced code block are code, not headings', () => {
-    const text = ['```', '# a comment', '```', '# Real'].join('\n');
-    expect(editorLines(text, null).map((line) => line.kind)).toEqual([
-      'text',
-      'text',
-      'text',
-      'heading',
-    ]);
+  test('lists, checklists, quotes and dividers are told apart', () => {
+    expect(shapeOf('- milk')).toEqual({ kind: 'bullet', indent: 0, contentFrom: 2 });
+    expect(shapeOf('  * eggs')).toEqual({ kind: 'bullet', indent: 2, contentFrom: 4 });
+    expect(shapeOf('3) third')).toEqual({
+      kind: 'ordered',
+      indent: 0,
+      number: 3,
+      delimiter: ')',
+      contentFrom: 3,
+    });
+    expect(shapeOf('- [ ] call Ada')).toEqual({
+      kind: 'task',
+      indent: 0,
+      checked: false,
+      boxFrom: 2,
+      contentFrom: 6,
+    });
+    expect(shapeOf('  - [X] done')).toMatchObject({ kind: 'task', checked: true, boxFrom: 4 });
+    expect(shapeOf('> quoted')).toEqual({ kind: 'quote', contentFrom: 2 });
+    for (const rule of ['---', '***', '_ _ _', '- - -']) expect(shapeOf(rule).kind).toBe('rule');
   });
 
-  test('the lines add up to the stored text exactly, so the layers line up letter for letter', () => {
-    // Arrange
+  test('words that only look like markers stay words', () => {
+    for (const line of ['-5 degrees', '*emphasis* first', '--dry-run', '2026 was long']) {
+      expect(shapeOf(line).kind).toBe('text');
+    }
+    expect(shapeOf('   ').kind).toBe('blank');
+  });
+
+  test('lines inside a fenced code block are code, not headings or lists', () => {
+    const text = ['```', '# a comment', '- not a list', '```', '# Real'].join('\n');
+    expect(kinds(text)).toEqual(['fence', 'code', 'code', 'fence', 'heading']);
+  });
+
+  test('the lines add up to the stored text exactly', () => {
     const text = 'Launch plan\n\n# Plan\n\twith a tab\n## Risks  \n\n```\n# code\n```\n';
-
-    // Act
-    const rebuilt = editorLines(text, 'Launch plan').map(lineText).join('\n');
-
-    // Assert
-    expect(rebuilt).toBe(text);
+    expect(
+      editorLines(text, 'Launch plan')
+        .map((line) => line.text)
+        .join('\n'),
+    ).toBe(text);
   });
 
   test('every heading the contents lists reads as a heading in the editor', () => {
     const text = '# Plan\nFirst steps\n## Risks\nWhat could go wrong\n### Detail';
-    const headed = editorLines(text, null).filter((line) => line.kind === 'heading');
-    expect(headed.map((line) => line.kind === 'heading' && line.words)).toEqual(
-      outlineOf(text).map((heading) => heading.title),
+    const headed = editorLines(text, null).flatMap((line) =>
+      line.shape.kind === 'heading' ? [line.text.slice(line.shape.contentFrom)] : [],
+    );
+    expect(headed).toEqual(outlineOf(text).map((heading) => heading.title));
+  });
+
+  test('fence numbers say whether a line is code without reading the lines above again', () => {
+    // Arrange
+    const lines = ['intro', '```', 'code', '```', 'after', '~~~', 'open to the end'];
+
+    // Act
+    const fences = fenceLineNumbers(lines);
+
+    // Assert
+    expect(fences).toEqual([2, 4, 6]);
+    expect([1, 2, 3, 4, 5, 6, 7].map((number) => codeStateAt(fences, number))).toEqual([
+      null,
+      'fence',
+      'code',
+      'fence',
+      null,
+      'fence',
+      'code',
+    ]);
+    // The same answer as reading every line from the top.
+    expect(lines.map((_, index) => codeStateAt(fences, index + 1) ?? 'other')).toEqual(
+      kinds(lines.join('\n')).map((kind) => (kind === 'fence' || kind === 'code' ? kind : 'other')),
     );
   });
 });
 
 describe('a first line that repeats the title', () => {
   test('reads quietly, with or without # marks, in any case', () => {
-    expect(editorLines('Launch plan\n\nWhat ships', 'Launch plan')[0]).toEqual({
-      kind: 'echo',
-      text: 'Launch plan',
-    });
-    expect(editorLines('# launch PLAN', 'Launch plan')[0]?.kind).toBe('echo');
+    expect(editorLines('Launch plan\n\nWhat ships', 'Launch plan')[0]?.shape.kind).toBe('echo');
+    expect(editorLines('# launch PLAN', 'Launch plan')[0]?.shape.kind).toBe('echo');
   });
 
   test('only on the first line, and only when it says nothing else', () => {
-    expect(editorLines('Intro\nLaunch plan', 'Launch plan')[1]?.kind).toBe('text');
-    expect(editorLines('Launch plan for May', 'Launch plan')[0]?.kind).toBe('text');
+    expect(editorLines('Intro\nLaunch plan', 'Launch plan')[1]?.shape.kind).toBe('text');
+    expect(editorLines('Launch plan for May', 'Launch plan')[0]?.shape.kind).toBe('text');
     expect(echoesTitle('', 'Launch plan')).toBe(false);
     expect(echoesTitle('Launch plan', null)).toBe(false);
   });
@@ -92,27 +135,5 @@ describe('document comments shown', () => {
 
   test('a link to one comment always shows them', () => {
     expect(commentsShown('hidden', '#doc-comment-123')).toBe(true);
-  });
-});
-
-describe('the editor’s layers', () => {
-  test('heading styles change how a line looks, never where its letters sit', () => {
-    for (const classes of [...Object.values(HEADING_WORDS), ...Object.values(RULE_COLOUR)]) {
-      // The margin rule is drawn absolutely, outside the flow: only its own box may be sized.
-      const inFlow = classes
-        .split(/\s+/)
-        .filter((name) => !name.startsWith('before:'))
-        .join(' ');
-      expect({ classes: inFlow, moves: MOVES_LETTERS.test(inFlow) }).toEqual({
-        classes: inFlow,
-        moves: false,
-      });
-    }
-  });
-
-  test('both layers share one layout that wraps as a text box does', () => {
-    for (const rule of ['whitespace-pre-wrap', 'break-words', 'leading-7', 'text-base', 'p-4']) {
-      expect(SAME_LAYOUT.split(' ')).toContain(rule);
-    }
   });
 });

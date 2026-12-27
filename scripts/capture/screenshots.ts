@@ -51,6 +51,8 @@ const WEB = 'http://localhost:3000';
 const API = 'http://localhost:4000';
 const REALTIME = 'http://localhost:4001';
 const CDP_PORT = 9333;
+/** The document editor's writing surface (CodeMirror's content element). */
+const DOC_EDITOR = '[data-document-editor] .cm-content[aria-label="Document content"]';
 const SHOTS = new URL('../../imgs/', import.meta.url).pathname;
 
 /** Where the landing page reads its screenshots from. */
@@ -440,13 +442,13 @@ async function captureDocuments(page: Page, workspaceUrl: string) {
 
   await page.waitFor('document.querySelector(\'a[href*="/documents/"]\')');
   await page.click('a[href*="/documents/"]');
-  await page.waitFor('document.querySelector(\'textarea[aria-label="Document content"]\')');
+  await page.waitFor(`document.querySelector('${DOC_EDITOR}')`);
 
   const documentUrl = await page.eval<string>('location.href');
   const other = await openTab(cdp, documentUrl);
 
   try {
-    await other.waitFor('document.querySelector(\'textarea[aria-label="Document content"]\')');
+    await other.waitFor(`document.querySelector('${DOC_EDITOR}')`);
 
     // Both windows edit. The CRDT merges rather than picking a winner.
     /*
@@ -455,8 +457,8 @@ async function captureDocuments(page: Page, workspaceUrl: string) {
      * which proved the merge but made every screenshot of this screen look
      * like an unfinished product.
      */
-    await page.fill(
-      'textarea[aria-label="Document content"]',
+    await writeDocument(
+      page,
       [
         '# Sync protocol',
         '',
@@ -483,18 +485,48 @@ async function captureDocuments(page: Page, workspaceUrl: string) {
       'server first, which is why a document still merges after an hour offline.',
       '',
     ].join('\n');
-    await other.fill('textarea[aria-label="Document content"]', merged);
+    await writeDocument(other, merged);
     await Bun.sleep(1200);
 
-    // A textarea's value is not part of `innerText`, so read the field.
     await page.waitFor(
-      `document.querySelector('textarea[aria-label="Document content"]').value.includes('Exactly-once')`,
+      `document.querySelector('${DOC_EDITOR}').textContent.includes('Exactly-once')`,
       15_000,
     );
     await page.shot('08-document-collab.webp');
   } finally {
     await closeTab(cdp, other);
   }
+}
+
+/**
+ * Replace everything in the document editor with `text`, typed a line at a
+ * time with Enter between, as a person (and an input method) would.
+ */
+async function writeDocument(page: Page, text: string) {
+  await page.eval(`(() => {
+    const el = document.querySelector('${DOC_EDITOR}');
+    el.focus();
+    const all = document.createRange();
+    all.selectNodeContents(el);
+    getSelection().removeAllRanges();
+    getSelection().addRange(all);
+  })()`);
+  await Bun.sleep(100);
+  for (const [index, line] of text.split('\n').entries()) {
+    if (index > 0) {
+      for (const type of ['keyDown', 'keyUp'] as const) {
+        await page.send('Input.dispatchKeyEvent', {
+          type,
+          key: 'Enter',
+          code: 'Enter',
+          windowsVirtualKeyCode: 13,
+          ...(type === 'keyDown' ? { text: '\r' } : {}),
+        });
+      }
+    }
+    if (line) await page.send('Input.insertText', { text: line });
+  }
+  await Bun.sleep(300);
 }
 
 async function captureThemes(page: Page, workspaceUrl: string, boardUrl: string) {

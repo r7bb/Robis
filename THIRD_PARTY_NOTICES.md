@@ -91,6 +91,19 @@ as given; whether a picture is fit for a given workplace, and any rights
 beyond copyright (people shown in a photo, trademarks), are for whoever
 runs Robis to judge. Robis claims no licence of its own over these pictures.
 
+## Document editor
+
+Documents are written in CodeMirror 6, bound to the document's shared text
+with `y-codemirror.next`, all pinned exactly and released under the MIT
+licence: `@codemirror/state` 6.7.6, `@codemirror/view` 6.44.5 and
+`@codemirror/commands` 6.11.2 by Marijn Haverbeke and others, and
+`y-codemirror.next` 0.3.6 by Kevin Jahns. They bring in, at the versions in
+`bun.lock` and all MIT: `@codemirror/language`, `@codemirror/streamparser`,
+`@lezer/common`, `@lezer/highlight`, `@lezer/lr`, `@marijn/find-cluster-break`,
+`crelt`, `style-mod` and `w3c-keyname`; `lib0` and `yjs` were already here.
+The stored text is unchanged: the Markdown is read and drawn by Robis's own
+code (`frontend/features/documents/`), with no Markdown library.
+
 ## Board ordering
 
 Card positions use `fractional-indexing` 4.0.0, pinned exactly, released

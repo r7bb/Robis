@@ -1,9 +1,10 @@
 'use client';
 
-import { can, contracts, diffEdit, type Permission, type Role } from '@robis/shared';
+import { EditorView } from '@codemirror/view';
+import { can, contracts, type Permission, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { memo, Suspense, useEffect, useRef, useState } from 'react';
 import { ErrorState } from '../../../../../../components/ui/primitives.tsx';
 import { CharterBar } from '../../../../../../features/charter/charter-bar.tsx';
 import { LinkedDecisions } from '../../../../../../features/decisions/decision-parts.tsx';
@@ -17,14 +18,19 @@ import { DocumentPages } from '../../../../../../features/documents/document-pag
 import { documentFileName } from '../../../../../../features/documents/download-name.ts';
 import { DraftBanner } from '../../../../../../features/documents/draft-banner.tsx';
 import { LiveStatus } from '../../../../../../features/documents/live-status.tsx';
+import { MarkdownView } from '../../../../../../features/documents/markdown-view.tsx';
 import { textStats } from '../../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../../lib/api.ts';
 import { useT } from '../../../../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../../../../lib/page-title.ts';
 import { saveFile } from '../../../../../../lib/save-file.ts';
+import { useDebounced } from '../../../../../../lib/use-debounced.ts';
 import { useDocument } from '../../../../../../lib/use-document.ts';
 import { workspaceQuery } from '../../../../../../lib/workspace-query.ts';
+
+/** How long typing rests before the paper copy is laid out again. */
+const PRINT_COPY_PAUSE_MS = 800;
 
 /** What this person may do with the document and its comments; nothing while their role is unknown. */
 function rightsOf(role: Role | undefined) {
@@ -178,7 +184,7 @@ function TextBody({
   title: string | null;
 }) {
   const { t, locale } = useT();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<EditorView | null>(null);
   const doc = useDocument(workspaceId, documentId);
   // Where the caret is, so the contents can mark the section being read.
   const [caret, setCaret] = useState<number | null>(null);
@@ -206,26 +212,20 @@ function TextBody({
     doc.edit(0, 0, seed);
   }, [seed, doc.connected, doc.text, doc.edit]);
 
-  /**
-   * A textarea reports its whole new value, but the CRDT needs the actual
-   * change. `diffEdit` recovers it so two people typing in different paragraphs
-   * merge instead of overwriting each other.
-   */
-  function onChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
-    const { from, to, insert } = diffEdit(doc.text, event.target.value);
-    if (to === from && !insert) return;
-
-    // Remember where the caret should sit; the value comes back from the CRDT,
-    // which would otherwise push it to the end on every keystroke.
-    const caret = event.target.selectionStart;
-    doc.edit(from, to, insert);
-
-    queueMicrotask(() => {
-      const element = textareaRef.current;
-      if (element) element.setSelectionRange(caret, caret);
+  /** The contents' jump: the caret at the heading, scrolled clear of the bars above. */
+  function goTo(offset: number) {
+    const view = editorRef.current;
+    if (!view) return;
+    const at = Math.min(offset, view.state.doc.length);
+    view.dispatch({
+      selection: { anchor: at },
+      effects: EditorView.scrollIntoView(at, { y: 'start' }),
     });
+    view.focus();
   }
 
+  // Laid out again only once typing rests, so a long document stays quick to type in.
+  const printed = useDebounced(doc.text, PRINT_COPY_PAUSE_MS);
   const others = doc.collaborators.filter((user) => user.cursor !== null);
 
   return (
@@ -257,29 +257,20 @@ function TextBody({
       )}
 
       <div data-print-hide="" className="contents">
-        <DocumentOutline text={doc.text} caret={caret} box={textareaRef} />
+        <DocumentOutline text={doc.text} caret={caret} onGo={goTo} />
       </div>
 
-      {/* On paper, the whole text: the editor below is left off. */}
-      <div
-        data-print-only=""
-        className="mt-6 whitespace-pre-wrap break-words text-[15px] leading-7"
-      >
-        {doc.text}
-      </div>
+      <PrintCopy text={printed} title={title} />
 
       <DocumentEditor
-        text={doc.text}
+        content={doc.content}
+        workspaceId={workspaceId}
         title={title}
-        boxRef={textareaRef}
-        label={t('doc.contentLabel')}
-        placeholder={t('doc.placeholder')}
-        onChange={onChange}
-        onSelect={(event) => {
-          doc.reportCursor(event.currentTarget.selectionStart);
-          setCaret(event.currentTarget.selectionStart);
+        viewRef={editorRef}
+        onCaret={(at) => {
+          doc.reportCursor(at);
+          if (at !== null) setCaret(at);
         }}
-        onBlur={() => doc.reportCursor(null)}
       />
 
       <p
@@ -305,6 +296,15 @@ function TextBody({
     </>
   );
 }
+
+/** On paper, the whole text as it reads: the editor is left off. */
+const PrintCopy = memo(function PrintCopy({ text, title }: { text: string; title: string | null }) {
+  return (
+    <div data-print-only="" className="mt-6">
+      <MarkdownView text={text} title={title} />
+    </div>
+  );
+});
 
 /** `useSearchParams` needs a boundary so the route can still be prerendered. */
 export default function DocumentPage() {

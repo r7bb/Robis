@@ -16,6 +16,7 @@ import { useMyId } from '../../lib/use-people.ts';
 import { TOOL_BUTTON } from '../board/board-classes.ts';
 import { ToolDialog } from '../board/tool-dialog.tsx';
 import { charterTemplate } from '../charter/charter-model.ts';
+import { WorkspaceMarkdown } from '../documents/workspace-markdown.tsx';
 import { RemoveTemplate } from '../templates/templates-panel.tsx';
 import {
   type DocTemplate,
@@ -319,6 +320,16 @@ function TemplateForm({
           className={`${FIELD} resize-y leading-5`}
         />
       </label>
+      {content.trim() ? (
+        <details className="rounded-md border border-line/70 bg-surface/60 px-2 py-1">
+          <summary className="cursor-pointer text-xs text-faint">
+            {t('docTemplates.preview')}
+          </summary>
+          <div className="max-h-60 overflow-auto py-2">
+            <WorkspaceMarkdown workspaceId={workspaceId} text={content} headingStart={3} compact />
+          </div>
+        </details>
+      ) : null}
       <div className="flex items-center justify-end gap-2">
         {save.isError ? (
           <p role="alert" className="mr-auto text-xs text-danger-soft">

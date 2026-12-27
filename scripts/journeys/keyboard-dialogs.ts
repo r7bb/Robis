@@ -12,7 +12,8 @@ import type { Checks } from './checks.ts';
 import { api, leave, type Person, person, project } from './people.ts';
 
 /** The document's own text box, not the chat's or a comment's, now that a document sits in the app's frame. */
-const DOC_BOX = 'textarea[aria-label="Document content"]';
+/** The document editor's writing surface: CodeMirror's content element, named as the box was. */
+const DOC_BOX = '[data-document-editor] .cm-content[aria-label="Document content"]';
 const OPEN = `[...document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]')].filter((d) => d.open || d.getClientRects().length > 0)`;
 const TAB_PRESSES = 14;
 /** Longer than a text box takes to keep its draft (DRAFT_SAVE_DELAY_MS, 400 ms). */
@@ -678,7 +679,7 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       named &&
         (await waitUntil(
           page,
-          `document.querySelector('${DOC_BOX}').value.includes('Written without a mouse')`,
+          `document.querySelector('${DOC_BOX}').textContent.includes('Written without a mouse')`,
         )),
     );
     checks.check(
@@ -686,8 +687,12 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       await waitUntil(page, `document.body.innerText.includes('4 words')`),
     );
 
-    // Headings become contents; choosing one puts the caret at it.
-    await typeText(page, '\n# Plan\nFirst steps\n## Risks\nWhat could go wrong');
+    // Headings become contents; choosing one puts the caret at it. Enter between
+    // lines, as a person types them.
+    for (const line of ['# Plan', 'First steps', '## Risks', 'What could go wrong']) {
+      await press(page, 'Enter');
+      await typeText(page, line);
+    }
     const listed = await waitUntil(
       page,
       `document.querySelectorAll('nav[aria-label="Contents"] button').length === 2`,
@@ -695,13 +700,17 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
     // A # line reads as a heading in the editor itself, as it is typed.
     const headed = await waitUntil(
       page,
-      `[...document.querySelectorAll('[data-editor-backdrop] [data-heading-level]')].map((h) => h.dataset.headingLevel).join() === '1,2'`,
+      `[...document.querySelectorAll('[data-document-editor] [data-heading-level]')].map((h) => h.dataset.headingLevel).join() === '1,2'`,
     );
     checks.check('a # line reads as a heading while it is typed', headed);
     await page.clickText('nav[aria-label="Contents"] button', 'Risks');
     const caretAtRisks = await waitUntil(
       page,
-      `(() => { const t = document.querySelector('${DOC_BOX}'); return t.selectionStart === t.value.indexOf('## Risks') && document.activeElement === t; })()`,
+      `(() => {
+        const node = getSelection().focusNode;
+        const line = (node?.nodeType === 1 ? node : node?.parentElement)?.closest('.cm-line');
+        return line?.textContent === '## Risks' && document.activeElement?.matches('${DOC_BOX}');
+      })()`,
     );
     // Download .md: the browser is handed a Markdown file named after the title.
     await page.eval(`(() => {
@@ -741,15 +750,16 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       const drawn = (el) => (el ? (el.getClientRects().length > 0 ? 'block' : 'none') : 'missing');
       const whole = document.querySelector('[data-print-only]');
       return {
-        box: drawn(document.querySelector('textarea[aria-label="Document content"]')),
+        box: drawn(document.querySelector('[data-document-editor]')),
         text: shown(whole),
         chrome: shown(document.querySelector('[data-print-hide]')),
-        words: !!whole && whole.textContent.includes('## Risks'),
+        // On paper the text reads as it does on screen: ## Risks is a heading.
+        words: !!whole && [...whole.querySelectorAll('h3')].some((h) => h.textContent === 'Risks'),
       };
     })()`);
     await page.send('Emulation.setEmulatedMedia', { media: '' });
     checks.check(
-      'printed, a document is its whole text, without its box or the app around it',
+      'printed, a document is its whole text as it reads, without its box or the app around it',
       printed.box === 'none' &&
         printed.text === 'block' &&
         printed.chrome === 'none' &&

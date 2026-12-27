@@ -12,6 +12,9 @@
     "start": "next start"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
     "@mediapipe/tasks-vision": "1.2.3",
     "@phosphor-icons/react": "2.1.10",
     "@robis/shared": "workspace:*",
@@ -24,6 +27,7 @@
     "qrcode-generator": "2.0.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "y-codemirror.next": "0.3.6",
     "yjs": "^13.6.32"
   },
   "devDependencies": {
