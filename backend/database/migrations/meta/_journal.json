@@ -1513,6 +1513,13 @@
       "when": 1798366642846,
       "tag": "0215_charter",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1798368692509,
+      "tag": "0216_course_mode",
+      "breakpoints": true
     }
   ]
 }
