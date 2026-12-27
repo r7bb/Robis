@@ -39,6 +39,8 @@
     "./feed-health": "./src/feed/health.ts",
     "./feed-week": "./src/feed/week.ts",
     "./workload": "./src/routes/workload.ts",
+    "./demo-decisions": "./src/workspaces/demo-decisions.ts",
+    "./demo-course": "./src/workspaces/demo-course.ts",
     "./status-stretches": "./src/issues/status-stretches.ts",
     "./duplicate-rules": "./src/issues/duplicate-rules.ts",
     "./message-replies": "./src/routes/message-replies.ts",

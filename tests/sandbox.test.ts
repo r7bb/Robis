@@ -2,10 +2,16 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { buildApp } from '@robis/api/app';
 import { loadEnv } from '@robis/api/env';
 import {
+  decisionFollows,
+  decisionOptions,
+  decisionSources,
+  decisions,
   issues,
   liveSandboxes,
+  messages,
   projects,
   removeExpiredSandboxes,
+  removeSandbox,
   SANDBOX_STORAGE_QUOTA_BYTES,
   sessions,
   users,
@@ -340,6 +346,28 @@ describe('removing sandboxes', () => {
       .where(eq(issues.workspaceId, expired.workspaceId));
     expect(orphans).toEqual([]);
     expect(await liveSandboxes(db)).toBe(1);
+  });
+
+  test('its decisions, their options, sources and followers, and its messages go with it', async () => {
+    const { db, ownerDb } = await getHarness();
+    const sandbox = await startSandbox();
+    const w = sandbox.workspaceId;
+    /** How many rows of each it holds: decisions, options, sources, followers, messages. */
+    const held = async () =>
+      (
+        await Promise.all([
+          ownerDb.select().from(decisions).where(eq(decisions.workspaceId, w)),
+          ownerDb.select().from(decisionOptions).where(eq(decisionOptions.workspaceId, w)),
+          ownerDb.select().from(decisionSources).where(eq(decisionSources.workspaceId, w)),
+          ownerDb.select().from(decisionFollows).where(eq(decisionFollows.workspaceId, w)),
+          ownerDb.select().from(messages).where(eq(messages.workspaceId, w)),
+        ])
+      ).map((rows) => rows.length);
+    expect((await held()).every((count) => count > 0)).toBe(true);
+
+    await removeSandbox(db, sandbox.id);
+
+    expect(await held()).toEqual([0, 0, 0, 0, 0]);
   });
 
   test('one that cannot be removed stays signed out and is given no more time', async () => {

@@ -38,6 +38,7 @@ import { insertMeeting } from '../meetings/create.ts';
 import { fileIssue } from '../routes/issues.ts';
 import { insertProject } from '../routes/projects.ts';
 import { insertWorkspace } from './create.ts';
+import { addDemoDecisions, RELAUNCH_DECISIONS } from './demo-decisions.ts';
 import { addDemoSpace } from './demo-space.ts';
 
 /**
@@ -391,6 +392,20 @@ async function fillDemo(
     .update(meetings)
     .set({ notes: meeting.notes, notesUpdatedAt: now, notesUpdatedBy: owner.id })
     .where(eq(meetings.id, made.id));
+
+  await addDemoDecisions(
+    tx,
+    {
+      workspaceId,
+      projectId: board.projectId,
+      channelId: channel!.id,
+      decider: { id: owner.id, role: 'OWNER' },
+      messageAuthorId: owner.id,
+      today: dayOf(wallOf(now, zone)),
+      requestId: actor.requestId ?? null,
+    },
+    RELAUNCH_DECISIONS,
+  );
 
   return board.projectId;
 }

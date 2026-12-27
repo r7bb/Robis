@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { runAutomationJobs } from '@robis/api/automation-runner';
+import { RELAUNCH_DECISIONS } from '@robis/api/demo-decisions';
 import { loadDocument } from '@robis/database';
 import {
   checklistProgress,
@@ -380,5 +381,77 @@ describe("the demo's automation rule", () => {
       await request(`${base}/issues/${acted[0]!.issue!.id}/comments`, { actor: owner })
     ).json().comments as { body: string }[];
     expect(comments.map((c) => c.body).join('\n')).toContain(DEMO_WORKSPACE.rule.action.body);
+  });
+});
+
+describe("the demo's decisions", () => {
+  type Summary = {
+    id: string;
+    key: string;
+    title: string;
+    status: string;
+    revisitOn: string | null;
+    ownerId: string | null;
+    projectId: string | null;
+  };
+
+  test('one standing, one superseded by another, one to look at again, one from a message', async () => {
+    const now = new Date();
+    const { owner, made } = await makeDemo('Europe/London');
+    const base = `/workspaces/${made.workspace.id}`;
+    const listed = (await request(`${base}/decisions`, { actor: owner })).json()
+      .decisions as Summary[];
+    const byTitle = new Map(listed.map((decision) => [decision.title, decision]));
+    const set = RELAUNCH_DECISIONS;
+    expect(listed).toHaveLength(5);
+    expect(byTitle.get(set.decided.title)?.status).toBe('decided');
+    expect(byTitle.get(set.superseded.title)?.status).toBe('superseded');
+    expect(byTitle.get(set.replacement.title)?.status).toBe('decided');
+    expect(byTitle.get(set.revisit.title)).toMatchObject({
+      status: 'decided',
+      revisitOn: expect.any(String),
+    });
+    expect(byTitle.get(set.revisit.title)!.revisitOn! > wallDay(now)).toBe(true);
+    expect(byTitle.get(set.fromMessage.title)?.status).toBe('proposed');
+    for (const decision of listed) {
+      expect(decision).toMatchObject({ ownerId: owner.id, projectId: made.projectId });
+    }
+
+    const replaced = (
+      await request(`${base}/decisions/${byTitle.get(set.superseded.title)!.id}`, { actor: owner })
+    ).json();
+    expect(JSON.stringify(replaced)).toContain(byTitle.get(set.replacement.title)!.id);
+
+    const sources = (
+      await request(`${base}/decisions/${byTitle.get(set.fromMessage.title)!.id}/sources`, {
+        actor: owner,
+      })
+    ).json().sources as { kind: string; state: string; title: string | null }[];
+    expect(sources).toEqual([
+      expect.objectContaining({ kind: 'message', state: 'shown', title: '#relaunch' }),
+    ]);
+  });
+
+  test('every decided one verifies against its signed record', async () => {
+    const { owner, made } = await makeDemo('Europe/London');
+    const base = `/workspaces/${made.workspace.id}`;
+    const listed = (await request(`${base}/decisions`, { actor: owner })).json()
+      .decisions as Summary[];
+    const decided = listed.filter((decision) => decision.status !== 'proposed');
+    expect(decided).toHaveLength(4);
+    for (const decision of decided) {
+      const verified = (
+        await request(`${base}/decisions/${decision.id}/verify`, { actor: owner })
+      ).json();
+      expect(verified.state).toBe('intact');
+    }
+    const events = (await request(`${base}/audit/events`, { actor: owner })).json().events as {
+      type: string;
+    }[];
+    expect(events.map((event) => event.type)).toContain('decision.superseded');
+    const chain = (
+      await request(`${base}/audit/verify?full=1`, { method: 'POST', actor: owner })
+    ).json();
+    expect(chain).toMatchObject({ ok: true, broken: null });
   });
 });
