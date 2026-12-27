@@ -30,6 +30,12 @@ type MenuProps = {
   me: string | null;
   /** Peek at the card, once the menu has gone. */
   onOpen: (id: string) => void;
+  /**
+   * Ask to delete the card, once the menu has gone (the same confirmation
+   * as ever); null for someone who may not. On a phone this is the card's
+   * only Delete, kept off the card itself where a thumb could slip on it.
+   */
+  onDelete: ((id: string) => void) | null;
   onClose: () => void;
 };
 
@@ -42,7 +48,7 @@ const FOOT =
  * The menu of a board card held still on a phone and let go (held-card.ts):
  * it rises from the bottom, in reach of the thumb that held the card, with
  * the board's columns to move it to in one tap, its priority, taking it
- * (or giving it back), and the card to open.
+ * (or giving it back), the card to open, and Delete, set apart below.
  * Swiped down, tapped above, Cancel or Escape put it away.
  * Shown while `issue` is set.
  */
@@ -58,6 +64,7 @@ function CardMenu({
   onTake,
   me,
   onOpen,
+  onDelete,
   onClose,
 }: MenuProps & { issue: HeldIssue }) {
   // What to do once it has gone: opening the card waits for the menu to leave.
@@ -115,6 +122,21 @@ function CardMenu({
           leave();
         }}
       />
+      {onDelete ? (
+        <div className="border-t border-line px-2 py-2">
+          <button
+            type="button"
+            data-card-delete=""
+            onClick={() => {
+              then.current = () => onDelete(issue.id);
+              leave();
+            }}
+            className={`${ROW} text-danger-soft`}
+          >
+            {t('card.delete')}
+          </button>
+        </div>
+      ) : null}
       <div className="flex gap-2 border-t border-line px-4 py-3">
         {/* Yours in one tap, as I does from the keyboard; given back the same way. */}
         {onTake && !issue.pending ? (

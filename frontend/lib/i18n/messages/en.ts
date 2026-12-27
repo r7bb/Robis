@@ -2860,6 +2860,7 @@ export const en = {
   'card.takeIt': 'Take it',
   'card.open': 'Open',
   'card.cancel': 'Cancel',
+  'card.delete': 'Delete',
   'card.openNewTab': 'Open in a new tab',
   'card.copyLink': 'Copy link',
   'card.linkCopied': 'Link copied',

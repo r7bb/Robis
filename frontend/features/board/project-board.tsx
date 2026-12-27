@@ -253,6 +253,11 @@ export function ProjectBoard({
   const boardRoot = useRef<HTMLDivElement>(null);
   // The row of columns, which a phone scrolls sideways (column-jump.tsx).
   const strip = useRef<HTMLDivElement>(null);
+  // From the held card's menu on a phone: its own Delete, unseen there, asks as ever.
+  const confirmDelete = (id: string) =>
+    strip.current
+      ?.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"] [data-delete-kind="issue"]`)
+      ?.click();
   // Measured again whenever the columns drawn change width, so a row with more to the right fades there.
   const stripEdges = useScrollEdges(
     strip,
@@ -562,6 +567,7 @@ export function ProjectBoard({
         onTake={assignToMe}
         me={myId}
         onOpen={peek.open}
+        onDelete={canDelete ? confirmDelete : null}
         onClose={drag.letGoOfHeld}
       />
       <CardContextMenu
@@ -798,7 +804,7 @@ const QUIET =
 
 /**
  * A card's top line: its pick box while selecting, its key and Move on the
- * left; its priority (or Unsynced) and Delete on the right.
+ * left; its priority (or Unsynced) and, with a pointer, Delete on the right.
  */
 function CardHeader({
   issue,
@@ -866,8 +872,10 @@ function CardHeader({
           <PriorityBadge priority={issue.priority} />
         )}
         {/* Deleting goes through the same offline queue as every other
-            board write, so it works with no connection. */}
-        <span className={QUIET}>
+            board write, so it works with no connection. On a touch screen it
+            is not on the card, where a thumb could slip on it, but in the
+            held card's menu, which presses this unseen one. */}
+        <span className={`${QUIET} [@media(hover:none)]:hidden`}>
           <DeleteButton
             allowed={canDelete}
             kind="issue"

@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { moveChoices, priorityChoices } from '@robis/web/features/board/held-card.ts';
 
 /*
@@ -33,5 +35,29 @@ describe('a held card’s priorities', () => {
       { priority: 'LOW', here: false },
       { priority: 'NONE', here: false },
     ]);
+  });
+});
+
+describe('deleting a card on a phone (UI review 2, finding G)', () => {
+  const read = (path: string) => readFileSync(join(import.meta.dir, '..', path), 'utf8');
+  const board = read('frontend/features/board/project-board.tsx');
+  const menu = read('frontend/features/board/card-menu.tsx');
+
+  test('the bin is not on the card on a touch screen, where a thumb could slip on it', () => {
+    const header = board.slice(board.indexOf('function CardHeader'));
+    const bin = header.slice(header.lastIndexOf('<span', header.indexOf('<DeleteButton')));
+    expect(bin).toMatch(/^<span className=\{`\$\{QUIET\} \[@media\(hover:none\)\]:hidden`\}>/);
+  });
+
+  test('the held card’s menu offers Delete, set apart, for someone who may delete', () => {
+    expect(menu).toContain("{t('card.delete')}");
+    expect(menu).toContain('text-danger-soft');
+    expect(board).toContain('onDelete={canDelete ? confirmDelete : null}');
+  });
+
+  test('which asks first, as ever: it presses the card’s own Delete once the menu has gone', () => {
+    expect(menu).toContain('then.current = () => onDelete(issue.id);');
+    expect(board).toContain('[data-delete-kind="issue"]');
+    expect(board).toMatch(/confirmDelete = \(id: string\) =>[\s\S]{0,200}\?\.click\(\)/);
   });
 });

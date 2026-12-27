@@ -2896,6 +2896,7 @@ export const es: Record<MessageKey, string> = {
   'card.takeIt': 'Quedármela',
   'card.open': 'Abrir',
   'card.cancel': 'Cancelar',
+  'card.delete': 'Borrar',
   'card.openNewTab': 'Abrir en una pestaña nueva',
   'card.copyLink': 'Copiar enlace',
   'card.linkCopied': 'Enlace copiado',
