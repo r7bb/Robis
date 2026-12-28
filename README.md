@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Third design review: phone board, comments, files, check ins and
+  decision badges.** A phone board opens on the column with work in it, a
+  comment’s name and time no longer overlap on a phone, quieter comments and
+  an issue with no files, the board’s name shown in full on a phone, check
+  ins say the time the next round opens, and decided decisions stand out.
 - **Courses: many teams under one instructor, teams formed from a roster,
   and each team’s health.** An instructor can now make a course, link the
   teams in it with each team owner’s yes, and read every team the way a
@@ -176,11 +181,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   open, to print, save as a PDF or download as Markdown. Leaving a workspace
   now offers to hand your open work to a teammate with a note, and newcomers
   get a Catch up page.
-- **Publish a signed proof of your work that anyone can check.** From your
-  contribution page you can publish a public page of your own counts in one
-  workspace, for a CV or an application. Robis signs it with a published
-  key, so anyone can check a downloaded copy without asking Robis. It is off
-  until you publish, and you can take it down at any time.
 
 <!-- latest:end -->
 

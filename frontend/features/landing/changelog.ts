@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Third design review: phone board, comments, files, check ins and decision badges',
+    brief:
+      'A phone board opens on the column with work in it, a comment’s name and time no longer overlap on a phone, quieter comments and an issue with no files, the board’s name shown in full on a phone, check ins say the time the next round opens, and decided decisions stand out.',
+    summary:
+      'On a phone a board opened on an empty To do while the cards sat in the next column: on a first visit it chose its column before the cards had come from the server. It now waits for them, then opens on your own work or the first column with any. On a phone a comment’s header wraps, so the time drops under a long name instead of being drawn over it. Copy link and Pin on each comment moved into its ⋯ menu; Edit stays on your own, and a pinned comment keeps its mark. An issue with nothing attached shows Add file and one quiet line instead of a large empty box, and dropping or pasting a file anywhere on the page still attaches it. On a phone a board’s name has its own row, with the Board, Table, Timeline and Graph switch under it. Check ins said the next round opened on a day that was already today: rounds open at nine on the workspace’s clock, so before nine it was right but read as wrong. It now says later today at, tomorrow at, or the day and time, on your own clock. Decision badges: Decided is filled with the accent, Proposed is an outline, Superseded and Reversed step back, and the course observer’s list uses the same badges.',
+    checked:
+      'Unit tests cover when a phone board picks its column (not before the cards, never after you have swiped), the comment header and actions, the empty files section, the board header on a phone, the next round worded with a frozen clock a minute before, at and after nine in Auckland and Los Angeles, the badges, and the API sending the moment the next round opens. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title:
       'Courses: many teams under one instructor, teams formed from a roster, and each team’s health',
     brief:

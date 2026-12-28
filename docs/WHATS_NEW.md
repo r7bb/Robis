@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Third design review: phone board, comments, files, check ins and
+  decision badges** (2026-12-28). A phone board opens on the column with
+  work in it, a comment’s name and time no longer overlap on a phone,
+  quieter comments and an issue with no files, the board’s name shown in
+  full on a phone, check ins say the time the next round opens, and decided
+  decisions stand out.
 - **Courses: many teams under one instructor, teams formed from a roster,
   and each team’s health** (2026-12-28). An instructor can now make a
   course, link the teams in it with each team owner’s yes, and read every
