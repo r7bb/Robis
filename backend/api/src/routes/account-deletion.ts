@@ -126,6 +126,19 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
 
 /** Empty the account of everything personal; the row stays for its work. */
 async function emptyAccount(tx: Tx, userId: string) {
+  // Their proof of work pages are held still in every workspace first,
+  // before anything here touches a membership row (a publish takes the same
+  // lock, then the membership row FOR SHARE; the other order could
+  // deadlock), in one order so two erasures cannot cross. A publish under
+  // way either finishes first and is deleted below, or waits and finds no
+  // membership.
+  for (const { workspaceId } of await tx
+    .select({ workspaceId: workspaceMembers.workspaceId })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.userId, userId))
+    .orderBy(workspaceMembers.workspaceId)) {
+    await holdProofs(tx, workspaceId, userId);
+  }
   // Deleted issues waiting in the Trash lose the same marks first, their rows
   // held, so a restore under way finishes before the live tables are emptied
   // and one after reads the emptied copy. (A restore also leaves out what a
@@ -239,16 +252,6 @@ async function emptyAccount(tx: Tx, userId: string) {
   // And the covers on their profiles, before the memberships go.
   await queueCoverPurge(tx, eq(workspaceMembers.userId, userId));
   await tx.delete(sessions).where(eq(sessions.userId, userId));
-  // Their proof of work pages are held still in every workspace before the
-  // memberships go (a publish takes the same lock, then the membership row
-  // FOR SHARE), so one under way either finishes first and is deleted below
-  // or waits and finds no membership.
-  for (const { workspaceId } of await tx
-    .select({ workspaceId: workspaceMembers.workspaceId })
-    .from(workspaceMembers)
-    .where(eq(workspaceMembers.userId, userId))) {
-    await holdProofs(tx, workspaceId, userId);
-  }
   // The calendar feed's address stops working with the account (B8).
   await tx.delete(calendarFeeds).where(eq(calendarFeeds.userId, userId));
   // Their Slack and Discord accounts are no longer linked to anyone here.

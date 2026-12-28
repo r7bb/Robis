@@ -484,6 +484,23 @@ describe('racing the account’s deletion', () => {
     expect(pages).toBeGreaterThan(membership);
   });
 
+  test('the proof lock comes before any membership row, as a publish takes them', async () => {
+    // A publish holds the proof lock and then the membership row; a path
+    // taking the row first and the lock second could deadlock against it.
+    const deletion = await Bun.file('backend/api/src/routes/account-deletion.ts').text();
+    const body = deletion.slice(deletion.indexOf('async function emptyAccount'));
+    expect(body.indexOf('await holdProofs(')).toBeGreaterThan(0);
+    expect(body.indexOf('await holdProofs(')).toBeLessThan(body.indexOf('queueCoverPurge('));
+    expect(body.indexOf('await holdProofs(')).toBeLessThan(body.indexOf('await forgetInTrash('));
+
+    const members = await Bun.file('backend/api/src/routes/members.ts').text();
+    for (const who of ['userId', 'actor.id']) {
+      const takeDown = members.indexOf(`await takeDownProofs(tx, ${who}, workspaceId);`);
+      const media = members.indexOf(`await clearMembershipMedia(tx, workspaceId, ${who});`);
+      expect({ who, first: takeDown > 0 && takeDown < media }).toEqual({ who, first: true });
+    }
+  });
+
   test('the public read says gone if the account is deleted or the membership is not there', async () => {
     const { ada, ws, workspace } = await setUp();
     const page = await published(ada, ws);

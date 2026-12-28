@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { proofDescription, proofTitle } from '../../../features/proof/proof-words.ts';
 import { PublicProofPage } from '../../../features/proof/public-proof.tsx';
 import { publicProof } from '../../../lib/server-api.ts';
@@ -17,9 +18,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 const UNLISTED = { index: false, follow: false };
 
+/** One read per view: the metadata and the page share it, so a view costs one of the reader's network allowance. */
+const proofFor = cache(async (slug: string) =>
+  publicProof(slug, (await headers()).get('x-forwarded-for')),
+);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const proof = await publicProof(slug, (await headers()).get('x-forwarded-for')).catch(() => null);
+  const proof = await proofFor(slug).catch(() => null);
   if (!proof || proof === 'gone') {
     return { title: 'Proof of work', robots: UNLISTED, referrer: 'no-referrer' };
   }
@@ -38,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProofPage({ params }: Props) {
   const { slug } = await params;
-  const proof = await publicProof(slug, (await headers()).get('x-forwarded-for'));
+  const proof = await proofFor(slug);
   if (!proof || proof === 'gone') notFound();
   return <PublicProofPage proof={proof} />;
 }

@@ -261,6 +261,10 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
       }
 
       await db.transaction(async (tx) => {
+        // Their proof of work page here goes: it names the workspace. First,
+        // so its lock is taken before the membership row's, as a publish
+        // takes them; the other way round the two could deadlock.
+        await takeDownProofs(tx, userId, workspaceId);
         // Their stories and cover go with them (B2): no longer one of the team here.
         await clearMembershipMedia(tx, workspaceId, userId);
         // Their direct conversations end for them, and stay ended if they come back.
@@ -271,8 +275,6 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDrafts(tx, userId, workspaceId);
         await forgetTokenWorkspace(tx, userId, workspaceId);
         await forgetChatLinks(tx, workspaceId, userId);
-        // Their proof of work page here goes: it names the workspace.
-        await takeDownProofs(tx, userId, workspaceId);
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -336,6 +338,8 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
       }
 
       await db.transaction(async (tx) => {
+        // Proof pages first, their lock before the membership row's (see remove).
+        await takeDownProofs(tx, actor.id, workspaceId);
         await clearMembershipMedia(tx, workspaceId, actor.id);
         await leaveAllConversations(tx, workspaceId, actor.id);
         await forgetWatches(tx, workspaceId, actor.id);
@@ -344,7 +348,6 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDrafts(tx, actor.id, workspaceId);
         await forgetTokenWorkspace(tx, actor.id, workspaceId);
         await forgetChatLinks(tx, workspaceId, actor.id);
-        await takeDownProofs(tx, actor.id, workspaceId);
         const left = await tx
           .delete(workspaceMembers)
           .where(
