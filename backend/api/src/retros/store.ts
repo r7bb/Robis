@@ -271,3 +271,28 @@ export async function retroDetail(
     },
   };
 }
+
+/**
+ * The Try next cards of each of these retrospectives, in the order written:
+ * what a team said it would try. One query for them all; the caller has
+ * checked the retrospectives are the reader's.
+ */
+export async function tryNextOf(db: Executor, workspaceId: string, retroIds: readonly string[]) {
+  const cards = new Map<string, { id: string; body: string }[]>();
+  if (retroIds.length === 0) return cards;
+  const rows = await db
+    .select({ id: retroCards.id, retroId: retroCards.retroId, body: retroCards.body })
+    .from(retroCards)
+    .where(
+      and(
+        eq(retroCards.workspaceId, workspaceId),
+        inArray(retroCards.retroId, [...retroIds]),
+        eq(retroCards.column, 'try_next'),
+      ),
+    )
+    .orderBy(asc(retroCards.createdAt), asc(retroCards.id));
+  for (const { retroId, ...card } of rows) {
+    cards.set(retroId, [...(cards.get(retroId) ?? []), card]);
+  }
+  return cards;
+}

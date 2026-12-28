@@ -1973,6 +1973,50 @@ select:not([multiple]):not([size]):disabled {
   }
 }
 
+/*
+ * A board's report on paper (features/report): A4 sheets, black on white
+ * whatever the theme, a section to a sheet after the first, and no card
+ * shadows or fills. A section longer than a sheet runs on; a row of a
+ * table or a list never splits across two.
+ */
+@page report {
+  size: A4;
+  margin: 18mm 16mm;
+}
+@media print {
+  [data-report] {
+    page: report;
+    margin-top: 0;
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+  }
+  [data-report] * {
+    color: #000;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-report] [data-report-section] {
+    border: 0;
+    padding: 0;
+  }
+  [data-report] [data-report-section] + [data-report-section] {
+    break-before: page;
+  }
+  [data-report] h2,
+  [data-report] h3,
+  [data-report] h4 {
+    break-after: avoid;
+  }
+  [data-report] tr,
+  [data-report] li {
+    break-inside: avoid;
+  }
+  [data-report] a {
+    text-decoration: none;
+  }
+}
+
 /* An action menu grows out of where it was opened: the pointer, or its button. */
 @media (prefers-reduced-motion: no-preference) {
   .action-menu:popover-open {

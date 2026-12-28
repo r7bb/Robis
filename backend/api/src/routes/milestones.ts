@@ -53,7 +53,12 @@ const withProgress = <T extends Counted>(row: T) => ({
 });
 
 /** A board's milestones in its order, or only the one named, each with its progress. */
-async function milestonesOf(db: Executor, workspaceId: string, projectId: string, onlyId?: string) {
+export async function milestonesOf(
+  db: Executor,
+  workspaceId: string,
+  projectId: string,
+  onlyId?: string,
+) {
   const rows = await db
     .select(MILESTONE_COUNTS)
     .from(milestones)

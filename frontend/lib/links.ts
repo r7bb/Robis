@@ -78,6 +78,11 @@ export function graphHref(workspaceId: string, projectId: string, issueId?: stri
   return `/workspaces/${workspaceId}/projects/${projectId}?${params}`;
 }
 
+/** A board's report: a period of its work, to print or download. */
+export function reportHref(workspaceId: string, projectId: string): string {
+  return `/workspaces/${workspaceId}/projects/${projectId}/report`;
+}
+
 /** A board's triage: what was filed and waits for a decision. */
 export function triageHref(workspaceId: string, projectId: string): string {
   return `/workspaces/${workspaceId}/projects/${projectId}/triage`;

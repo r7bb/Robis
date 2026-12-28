@@ -143,6 +143,7 @@ import { personalTokenRoutes } from './routes/personal-tokens.ts';
 import { planRoutes } from './routes/plans.ts';
 import { postRoutes } from './routes/posts.ts';
 import { profileRoutes } from './routes/profiles.ts';
+import { projectReportRoutes } from './routes/project-report.ts';
 import { projectUpdateRoutes } from './routes/project-updates.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { proofRoutes } from './routes/proofs.ts';
@@ -578,6 +579,7 @@ export function buildApp({
   });
   app.register(checkinRoutes, { db });
   app.register(projectUpdateRoutes, { db });
+  app.register(projectReportRoutes, { db });
   app.register(updateDraftRoutes, { db });
   app.register(proposalRoutes, { db });
   app.register(workflowRoutes, { db, keyed: env.SUMMARY_API_KEY !== '' });

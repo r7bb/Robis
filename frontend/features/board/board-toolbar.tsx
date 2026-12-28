@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { Kbd } from '../../components/ui/kbd.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { importHref, planHref } from '../../lib/links.ts';
+import { importHref, planHref, reportHref } from '../../lib/links.ts';
 import { may } from '../../lib/permissions.ts';
 import { type AutoCycleSettings, AutoCyclesPanel } from '../cycles/auto-cycles-panel.tsx';
 import { CycleChip } from '../cycles/cycle-bar.tsx';
@@ -148,6 +148,9 @@ export function BoardToolbar({
         </BoardLink>
         <BoardLink allowed={canCreate} href={planHref(workspaceId, projectId)}>
           {t('board.planProject')}
+        </BoardLink>
+        <BoardLink allowed={role !== undefined} href={reportHref(workspaceId, projectId)}>
+          {t('report.menu')}
         </BoardLink>
         <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
         <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />

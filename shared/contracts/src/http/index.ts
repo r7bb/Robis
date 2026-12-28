@@ -75,6 +75,7 @@ import { passkeyContracts } from './passkeys.ts';
 import { personalTokenContracts } from './personal-tokens.ts';
 import { planContracts } from './plans.ts';
 import { profileContracts } from './profiles.ts';
+import { projectReportContracts } from './project-report.ts';
 import { projectUpdateContracts } from './project-updates.ts';
 import { projectContracts } from './projects.ts';
 import { proofContracts } from './proofs.ts';
@@ -265,6 +266,13 @@ export {
   type PlanRole,
 } from './plans.ts';
 export {
+  type ProjectReport,
+  REPORT_CYCLES_MAX,
+  REPORT_DECISIONS_MAX,
+  REPORT_OPEN_SHOWN,
+  REPORT_RETROS_MAX,
+} from './project-report.ts';
+export {
   PROJECT_UPDATE_FRESH_DAYS,
   PROJECT_UPDATE_HEALTH,
   PROJECT_UPDATE_MAX_LENGTH,
@@ -345,6 +353,7 @@ export const contracts = {
   ...workloadContracts,
   ...projectContracts,
   ...projectUpdateContracts,
+  ...projectReportContracts,
   ...memberContracts,
   ...agentContracts,
   ...feedbackContracts,
