@@ -295,3 +295,16 @@ describe('search on Home', () => {
     expect(results.at(-1)).toEqual({ kind: 'open', workspace: list[1]! });
   });
 });
+
+describe('the folded choices at the foot of the rail', () => {
+  const read = (path: string) => readFileSync(join(import.meta.dir, '..', path), 'utf8');
+
+  test('are a full 24px to press (Lighthouse target size), both from one class', () => {
+    const groups = read('frontend/features/workspace/sidebar-groups.tsx');
+    expect(groups).toMatch(/export const FOOT_TOGGLE =\s*'cursor-pointer rounded py-1 text-xs/);
+    expect(groups).toContain('<summary className={FOOT_TOGGLE}>');
+    expect(read('frontend/features/workspace/sidebar.tsx')).toContain(
+      '<summary className={FOOT_TOGGLE}>',
+    );
+  });
+});

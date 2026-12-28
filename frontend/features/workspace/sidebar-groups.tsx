@@ -107,15 +107,20 @@ export function SidebarGroups({
   );
 }
 
+/**
+ * A folded choice at the foot of the rail (Sidebar groups, Theme): small
+ * words, but a full 24px to press (Lighthouse target size).
+ */
+export const FOOT_TOGGLE =
+  'cursor-pointer rounded py-1 text-xs text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
 /** At the foot of the rail: which groups show, a choice made now and then, so it is folded away. */
 export function SidebarGroupChoice() {
   const { state, change } = useSidebarGroups();
   const { t } = useT();
   return (
     <details className="px-2">
-      <summary className="cursor-pointer rounded text-xs text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
-        {t('sidebar.groups')}
-      </summary>
+      <summary className={FOOT_TOGGLE}>{t('sidebar.groups')}</summary>
       <fieldset className="mt-2 space-y-1">
         <legend className="sr-only">{t('sidebar.groupsShown')}</legend>
         {SIDEBAR_GROUPS.map((group) => (

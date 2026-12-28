@@ -36,7 +36,7 @@ import { FavouritesSection } from './favourites-section.tsx';
 import { HereStack } from './here-stack.tsx';
 import { PrivateChoice } from './private-choice.tsx';
 import { rowTone } from './rail-link.tsx';
-import { SidebarGroupChoice, SidebarGroups } from './sidebar-groups.tsx';
+import { FOOT_TOGGLE, SidebarGroupChoice, SidebarGroups } from './sidebar-groups.tsx';
 import { SidebarMain } from './sidebar-main.tsx';
 import { StarredIssues } from './starred-issues.tsx';
 
@@ -438,9 +438,7 @@ export function Sidebar({
         {role ? (
           // Collapsed: six labelled buttons for something changed once per workspace.
           <details className="px-2">
-            <summary className="cursor-pointer rounded text-xs text-faint transition-colors hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft">
-              {t('nav.theme')}
-            </summary>
+            <summary className={FOOT_TOGGLE}>{t('nav.theme')}</summary>
             <div className="mt-2">
               <ThemePicker
                 workspaceId={workspaceId}
