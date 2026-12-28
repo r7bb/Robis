@@ -9,7 +9,7 @@ import { usePinnedRooms } from '../../lib/pinned-rooms.ts';
 import { formatDaySeparator, formatTime, isSameDay } from '../../lib/time.ts';
 import { useKeptDraftBoxes } from '../../lib/use-kept-draft.ts';
 import { useMyId } from '../../lib/use-people.ts';
-import { railLook } from './room-look.ts';
+import { railLook, railRowName } from './room-look.ts';
 import { NewRoom } from './room-tab-tools.tsx';
 import { previewOf, type RoomTab, roomsMatching, roomTabs, tabOrder } from './room-tabs.ts';
 import { Badge, tabMenuChoices, useLatestMessage } from './room-tabs.tsx';
@@ -200,19 +200,15 @@ function whenListed(at: string, now: Date): string {
 }
 
 /** What a row says under the name: a draft waiting, else the newest message, else the topic. */
-function SecondLine({
-  drafted,
-  last,
-  topic,
-}: {
-  drafted: boolean;
-  last: { authorId: string; authorName: string; body: string; image: unknown } | null;
-  topic: string | null;
-}) {
+function useSecondLine(
+  drafted: boolean,
+  last: { authorId: string; authorName: string; body: string; image: unknown } | null,
+  topic: string | null,
+): string {
   const myId = useMyId();
   const { t, locale } = useT();
-  if (drafted) return <span className="font-medium text-accent-soft">{t('chat.fact.draft')}</span>;
-  return <>{last ? previewOf(last, myId, locale) : (topic ?? t('chat.noMessages'))}</>;
+  if (drafted) return t('chat.fact.draft');
+  return last ? previewOf(last, myId, locale) : (topic ?? t('chat.noMessages'));
 }
 
 /** One room in the list: its mark, name and newest message, and on the right when and how many wait. */
@@ -237,14 +233,15 @@ function RailRow({
   const latest = useLatestMessage(workspaceId, tab.id);
   const last = latest.data?.messages[0] ?? null;
   const look = railLook(tab);
-  const { t } = useT();
+  const line = useSecondLine(drafted, last, tab.topic);
+  const when = last ? whenListed(last.createdAt, new Date()) : '';
   return (
     <button
       type="button"
       data-room-row={tab.id}
       tabIndex={stop ? 0 : -1}
       aria-current={tab.here ? 'true' : undefined}
-      aria-label={drafted ? `${tab.label}, ${t('chat.tab.draft')}` : tab.label}
+      aria-label={railRowName(tab, when, line)}
       onClick={onPick}
       onContextMenu={(event) => {
         if (event.shiftKey) return;
@@ -270,10 +267,10 @@ function RailRow({
         ) : null}
       </span>
       <span aria-hidden="true" className={`text-[11px] tabular-nums ${look.when}`}>
-        {last ? whenListed(last.createdAt, new Date()) : ''}
+        {when}
       </span>
       <span aria-hidden="true" className={`min-w-0 truncate text-xs ${look.line}`}>
-        <SecondLine drafted={drafted} last={last} topic={tab.topic} />
+        {drafted ? <span className="font-medium text-accent-soft">{line}</span> : line}
       </span>
       <span aria-hidden="true" className="flex justify-end">
         <Badge tab={tab} />

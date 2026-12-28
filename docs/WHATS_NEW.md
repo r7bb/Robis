@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The list of rooms in Chat reads the way it looks** (2026-12-28). A
+  screen reader now hears each room in the list as it shows: its name, when
+  its newest message came, that message, the unread count and whether it is
+  open, pinned or muted. The open room’s time and preview are easier to
+  read.
 - **Small controls are easier to press, and the accessibility check now
   covers WCAG 2.2** (2026-12-28). The sidebar group and theme toggles, the
   quick due days, Clear, Edit labels, the quick time buttons and Saved

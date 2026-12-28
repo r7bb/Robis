@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'The list of rooms in Chat reads the way it looks',
+    brief:
+      'A screen reader now hears each room in the list as it shows: its name, when its newest message came, that message, the unread count and whether it is open, pinned or muted. The open room’s time and preview are easier to read.',
+    summary:
+      'Each row in the list of rooms showed the room, a time, the newest message and a count, but a screen reader heard only the room and its state, so the words on the row were not in its name (WCAG 2.5.3, label in name) and someone speaking to their computer could not say what they saw. The row’s name now follows what it shows, in the same order, ending with whether it is open, pinned or muted. On the open room the time and preview were in the faint grey on the selection tint, about 4.1:1 in the dark theme; they are now in the muted grey, which passes 4.5:1, and so is a muted room’s name when it is the open one.',
+    checked:
+      'New tests pin the order of the name (room, time, line, unread, state), the muted grey on the open row and that the list uses the shared name. Lighthouse found both on Chat in a try-it workspace. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Small controls are easier to press, and the accessibility check now covers WCAG 2.2',
     brief:
       'The sidebar group and theme toggles, the quick due days, Clear, Edit labels, the quick time buttons and Saved replies are now at least 24px to press with a mouse, and meeting cards use headings in order.',

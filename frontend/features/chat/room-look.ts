@@ -24,8 +24,27 @@ export function railLook(tab: Pick<RoomTab, 'here' | 'waiting' | 'muted'>) {
   return {
     row: tab.here ? 'bg-accent/15' : 'hover:bg-content/[0.04]',
     mark: tab.here ? 'bg-accent/20 text-content' : 'bg-content/[0.06] text-faint',
-    name: tab.muted && !news ? 'text-faint' : name,
-    when: news ? 'font-medium text-content' : 'text-faint',
-    line: news ? 'text-muted' : 'text-faint',
+    // Faint on the selection tint is under 4.5:1, so the open room steps up to muted.
+    name: tab.muted && !news && !tab.here ? 'text-faint' : name,
+    when: news ? 'font-medium text-content' : tab.here ? 'text-muted' : 'text-faint',
+    line: news || tab.here ? 'text-muted' : 'text-faint',
   };
+}
+
+/**
+ * A row's name for a screen reader, in the order the row shows it: the
+ * room, when its newest message came, that message (or the draft or
+ * topic), then the unread count its badge shows, then the rest of its
+ * state. Every word the row shows is in its name, in order (WCAG 2.5.3).
+ */
+export function railRowName(
+  tab: Pick<RoomTab, 'label' | 'name' | 'badge'>,
+  when: string,
+  line: string,
+): string {
+  const facts = tab.label.slice(`#${tab.name}`.length).split(', ').filter(Boolean);
+  const unread = tab.badge ? facts.pop() : undefined;
+  return [`#${tab.name}`, when, line, unread, ...facts]
+    .filter((part): part is string => Boolean(part))
+    .join(', ');
 }

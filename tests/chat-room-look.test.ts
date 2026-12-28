@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { railLook, tabInk } from '@robis/web/features/chat/room-look.ts';
+import { railLook, railRowName, tabInk } from '@robis/web/features/chat/room-look.ts';
 import { roomTabs } from '@robis/web/features/chat/room-tabs.ts';
 import { MESSAGE_MENU_KEYS, stageOf, tipShows } from '@robis/web/lib/tips.ts';
 
@@ -69,6 +69,38 @@ describe('the open room against a room with news', () => {
     expect(tabsFile).toContain('tabInk(tab)');
     expect(tabsFile).toContain('<Badge tab={tab} />');
     expect(read('features/chat/room-rail.tsx')).toContain('railLook(tab)');
+  });
+});
+
+/**
+ * Lighthouse on Chat (2026-12-28): the open room's time and preview were
+ * `faint` on the selection tint, 4.1:1; and each row's name was only the
+ * room and its state, so the preview a sighted person reads was not in it
+ * (WCAG 2.5.3, label in name). The row's name now follows what it shows.
+ */
+describe('a row in the list of rooms, heard and seen', () => {
+  test('the open room’s time, preview and muted name are never faint on the tint', () => {
+    const open = railLook({ here: true, waiting: 0, muted: true });
+    expect(open.when).not.toContain('text-faint');
+    expect(open.line).not.toContain('text-faint');
+    expect(open.name).not.toContain('text-faint');
+    const quiet = railLook({ here: false, waiting: 0, muted: false });
+    expect(quiet.line).toContain('text-faint');
+  });
+
+  test('the name says the room, when, the newest line, then the count and the rest of its state', () => {
+    expect(railRowName(tab('general'), '10:47 AM', 'You: shipped it')).toBe(
+      '#general, 10:47 AM, You: shipped it, open',
+    );
+    expect(railRowName(tab('offline-sync'), 'Yesterday', 'Ana: one more')).toBe(
+      '#offline-sync, Yesterday, Ana: one more, 4 unread',
+    );
+    expect(railRowName(tab('muted'), '', 'Nothing yet')).toBe('#muted, Nothing yet, muted');
+  });
+
+  test('the list uses that name and keeps every part of the row in it', () => {
+    const rail = read('features/chat/room-rail.tsx');
+    expect(rail).toContain('aria-label={railRowName(tab, when, line)}');
   });
 });
 

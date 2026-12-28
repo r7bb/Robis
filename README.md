@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The list of rooms in Chat reads the way it looks.** A screen reader now
+  hears each room in the list as it shows: its name, when its newest message
+  came, that message, the unread count and whether it is open, pinned or
+  muted. The open room’s time and preview are easier to read.
 - **Small controls are easier to press, and the accessibility check now
   covers WCAG 2.2.** The sidebar group and theme toggles, the quick due
   days, Clear, Edit labels, the quick time buttons and Saved replies are now
@@ -174,11 +178,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   already happened, its notes, the decision recorded in them and the issue
   made from them, and a retrospective with cards, votes and one card turned
   into a decision.
-- **Third design review: phone board, comments, files, check ins and
-  decision badges.** A phone board opens on the column with work in it, a
-  comment’s name and time no longer overlap on a phone, quieter comments and
-  an issue with no files, the board’s name shown in full on a phone, check
-  ins say the time the next round opens, and decided decisions stand out.
 
 <!-- latest:end -->
 
