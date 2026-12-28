@@ -16,6 +16,7 @@ import { ErrorState } from '../../../components/ui/primitives.tsx';
 import { stepParts } from '../../../features/guide/step-parts.ts';
 import '../../../features/guide/guide.css';
 import { call } from '../../../lib/api.ts';
+import { usePageTitle } from '../../../lib/page-title.ts';
 import { lastTheme, useApplyTheme } from '../../../lib/theme.ts';
 
 /**
@@ -35,6 +36,7 @@ function Guide() {
   // Guides are rendered outside any workspace, so there is no theme to load;
   // reuse whichever one the reader last saw.
   useApplyTheme(lastTheme());
+  usePageTitle(isNudgeKind(topic) ? NUDGE_GUIDES[topic].title : null);
 
   const createSample = useMutation({
     mutationFn: async () => {

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-28",
     "area": "Product",
+    "title": "Every page names its browser tab",
+    "brief": "Account, Share, the guides, first run, an empty Boards page and the steps such as resetting a password or verifying an email now name the tab, so you can tell your tabs apart and a screen reader says where you are.",
+    "slug": "every-page-names-its-browser-tab"
+  },
+  {
+    "date": "2026-12-28",
+    "area": "Product",
     "title": "The list of rooms in Chat reads the way it looks",
     "brief": "A screen reader now hears each room in the list as it shows: its name, when its newest message came, that message, the unread count and whether it is open, pinned or muted. The open room’s time and preview are easier to read.",
     "slug": "the-list-of-rooms-in-chat-reads-the-way-it-looks"
@@ -12,12 +19,5 @@
     "title": "Small controls are easier to press, and the accessibility check now covers WCAG 2.2",
     "brief": "The sidebar group and theme toggles, the quick due days, Clear, Edit labels, the quick time buttons and Saved replies are now at least 24px to press with a mouse, and meeting and space cards use headings in order.",
     "slug": "small-controls-are-easier-to-press-and-the-accessibility-check-now-covers-wcag-2-2"
-  },
-  {
-    "date": "2026-12-28",
-    "area": "Product",
-    "title": "The try-it workspace now has a held meeting and a retrospective to look through",
-    "brief": "Try it first now opens on a workspace with a meeting that already happened, its notes, the decision recorded in them and the issue made from them, and a retrospective with cards, votes and one card turned into a decision.",
-    "slug": "the-try-it-workspace-now-has-a-held-meeting-and-a-retrospective-to-look-through"
   }
 ]

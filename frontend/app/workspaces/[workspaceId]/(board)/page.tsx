@@ -10,6 +10,7 @@ import { call } from '../../../../lib/api.ts';
 import { useT } from '../../../../lib/i18n/locale-context.tsx';
 import { boardToOpen, lastBoard } from '../../../../lib/last-board.ts';
 import { boardHref } from '../../../../lib/links.ts';
+import { usePageTitle } from '../../../../lib/page-title.ts';
 import { workspaceQuery } from '../../../../lib/workspace-query.ts';
 
 /**
@@ -31,6 +32,8 @@ export default function WorkspacePage() {
     ...workspaceQuery(workspaceId),
   });
   const target = projects.data ? boardToOpen(projects.data.projects, lastBoard(workspaceId)) : null;
+  // Named only when there is no board to open; otherwise the board names it.
+  usePageTitle(projects.isSuccess && !target ? t('empty.boards') : null);
 
   useEffect(() => {
     if (!target) return;

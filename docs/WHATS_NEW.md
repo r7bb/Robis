@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every page names its browser tab** (2026-12-28). Account, Share, the
+  guides, first run, an empty Boards page and the steps such as resetting a
+  password or verifying an email now name the tab, so you can tell your tabs
+  apart and a screen reader says where you are.
 - **The list of rooms in Chat reads the way it looks** (2026-12-28). A
   screen reader now hears each room in the list as it shows: its name, when
   its newest message came, that message, the unread count and whether it is

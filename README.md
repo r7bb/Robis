@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Every page names its browser tab.** Account, Share, the guides, first
+  run, an empty Boards page and the steps such as resetting a password or
+  verifying an email now name the tab, so you can tell your tabs apart and a
+  screen reader says where you are.
 - **The list of rooms in Chat reads the way it looks.** A screen reader now
   hears each room in the list as it shows: its name, when its newest message
   came, that message, the unread count and whether it is open, pinned or
@@ -173,11 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   days, Clear, Edit labels, the quick time buttons and Saved replies are now
   at least 24px to press with a mouse, and meeting and space cards use
   headings in order.
-- **The try-it workspace now has a held meeting and a retrospective to look
-  through.** Try it first now opens on a workspace with a meeting that
-  already happened, its notes, the decision recorded in them and the issue
-  made from them, and a retrospective with cards, votes and one card turned
-  into a decision.
 
 <!-- latest:end -->
 

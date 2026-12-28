@@ -23,6 +23,7 @@ import {
   templateDescription,
   templateLabel,
 } from '../../lib/new-board.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
 
 /**
@@ -60,6 +61,7 @@ export function FirstRunFlow() {
   // A picture first, as everywhere else in the app.
   useRequireAvatar(me.data);
   const [step, setStep] = useState<Step>('workspace');
+  usePageTitle(t(TITLES[step]));
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);

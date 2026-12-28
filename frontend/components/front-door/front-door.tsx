@@ -2,6 +2,7 @@
 
 import { GeistSans } from 'geist/font/sans';
 import Link from 'next/link';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { Logo } from '../brand/logo.tsx';
 import { DoorPanel } from './door-panel.tsx';
 import type { Door } from './doors.ts';
@@ -66,6 +67,7 @@ export function FrontDoor({
 }) {
   return (
     <FrontDoorFrame door={door}>
+      {title ? <StepTitle title={title} /> : null}
       <h1>
         <Link
           href="/"
@@ -103,6 +105,17 @@ export function FrontDoor({
       </div>
     </FrontDoorFrame>
   );
+}
+
+/**
+ * The tab named after the step's heading ("Reset your password · Robis").
+ * Only a step with a heading renders it: signing in and signing up are
+ * named by their pages on the server, and the hook with nothing to say
+ * would put plain "Robis" over that.
+ */
+function StepTitle({ title }: { title: string }) {
+  usePageTitle(title);
+  return null;
 }
 
 /** The page's ground before a step is known, so nothing flashes dark then light. */

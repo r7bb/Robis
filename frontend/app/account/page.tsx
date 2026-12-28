@@ -37,6 +37,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import type { Vars } from '../../lib/i18n/translate.ts';
 import { meQuery } from '../../lib/me-query.ts';
+import { usePageTitle } from '../../lib/page-title.ts';
 import { lastTheme, useApplyTheme } from '../../lib/theme.ts';
 
 /**
@@ -57,6 +58,7 @@ export default function AccountPage() {
   const { t } = useT();
 
   useApplyTheme(lastTheme());
+  usePageTitle(t('account.title'));
 
   const me = useQuery({
     ...meQuery(),

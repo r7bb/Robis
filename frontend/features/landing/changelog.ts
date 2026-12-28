@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Every page names its browser tab',
+    brief:
+      'Account, Share, the guides, first run, an empty Boards page and the steps such as resetting a password or verifying an email now name the tab, so you can tell your tabs apart and a screen reader says where you are.',
+    summary:
+      'A sweep of every page found a few that left the browser tab at plain Robis: Account, Share, the short guides opened from a nudge, the first run steps, a workspace with no boards yet, and the front-door steps (reset or forgot password, verify email, change email, unsubscribe, the was this not you page, consent and welcome). Each now names the tab after its heading, for example Reset your password, then Robis, in the language you use. Signing in and signing up keep the names their pages already gave them. A new check walks every page and fails if one is left unnamed, apart from the three that only send you somewhere else.',
+    checked:
+      'The new check (tab-titles) lists any page that names no tab and found these thirteen before the change and none after; it also checks that only a step with its own heading claims the tab, so signing in keeps Sign in. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'The list of rooms in Chat reads the way it looks',
     brief:
       'A screen reader now hears each room in the list as it shows: its name, when its newest message came, that message, the unread count and whether it is open, pinned or muted. The open room’s time and preview are easier to read.',
