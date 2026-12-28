@@ -232,6 +232,8 @@ export async function createGateway(options: GatewayOptions) {
   const instanceId = options.instanceId ?? crypto.randomUUID();
 
   const presence = new PresenceRegistry();
+  /** Set once close() starts, so leaving sockets do not tell peers again. */
+  let closing = false;
   // Each stored batch of edits is announced to the other gateways, by id
   // (stage 3, item 25); see `relayStoredUpdate`.
   const rooms = new DocumentRooms(db, (documentId, seq) =>
@@ -639,7 +641,16 @@ export async function createGateway(options: GatewayOptions) {
 
     presence.remove(connectionId);
     broadcastPresence(workspaceId);
-    await publishPresence(db, { kind: 'remove', instanceId, connectionId, workspaceId });
+    // While shutting down, the bye already told peers to drop every entry of
+    // ours, and the database may be gone: saying it again per socket would
+    // only fail. Otherwise a failed telling is logged, not thrown from a
+    // closing socket; peers drop the entry when its time runs out anyway.
+    if (closing) return;
+    await publishPresence(db, { kind: 'remove', instanceId, connectionId, workspaceId }).catch(
+      (error: unknown) => {
+        log.warn('gateway: presence removal not told to peers', { err: error });
+      },
+    );
   }
 
   /** Why someone may not watch a workspace now, or null when they may. */
@@ -1133,6 +1144,7 @@ export async function createGateway(options: GatewayOptions) {
     fanOut,
 
     async close() {
+      closing = true;
       clearInterval(reannounce);
       clearInterval(sweeper);
       clearInterval(recheck);
