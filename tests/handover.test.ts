@@ -273,6 +273,48 @@ describe('handing it on', () => {
     ]);
   });
 
+  test('a piece on a private board the asker is not on answers as missing, whoever holds it', async () => {
+    const { owner, leo, ana, workspace, base } = await team();
+    const hidden = await made<{ id: string }>(
+      leo,
+      `${base}/projects`,
+      { name: 'Leo Private', private: true },
+      'project',
+    );
+    const theirs = await fileFor(leo, base, hidden.id, 'Leo’s hidden', leo.id);
+    const notTheirs = await fileFor(leo, base, hidden.id, 'Nobody’s hidden', owner.id);
+    const revisitOn = new Date(Date.now() + 30 * DAY_MS).toISOString().slice(0, 10);
+    const decision = await made<{ id: string }>(
+      leo,
+      `${base}/decisions`,
+      {
+        title: 'Hidden call',
+        statement: 'Words',
+        ownerId: owner.id,
+        projectId: hidden.id,
+        revisitOn,
+      },
+      'decision',
+    );
+    const admin = await createActor('Admin');
+    await addMember(owner, workspace.id, admin, 'ADMIN');
+    const outcome = (
+      await handOver(admin, workspace.id, leo.id, {
+        issues: [
+          { id: theirs.id, to: ana.id },
+          { id: notTheirs.id, to: ana.id },
+        ],
+        decisions: [{ id: decision.id, to: ana.id }],
+      })
+    ).json() as Outcome;
+    expect(outcome.changed).toEqual({ issues: 0, decisions: 0, meetings: 0 });
+    expect(outcome.skipped).toEqual([
+      { kind: 'issue', id: theirs.id, reason: 'not_found' },
+      { kind: 'issue', id: notTheirs.id, reason: 'not_found' },
+      { kind: 'decision', id: decision.id, reason: 'not_found' },
+    ]);
+  });
+
   test('handing to someone outside the workspace, or back to themselves, moves nothing', async () => {
     const { leo, workspace, first } = await team();
     const stranger = await createActor('Stranger');
@@ -305,6 +347,26 @@ describe('handing it on', () => {
 });
 
 describe('the handover note', () => {
+  test('sent again with the same key, the handover is answered once and the note posted once', async () => {
+    const { leo, workspace } = await team();
+    const send = () =>
+      request(`${ws(workspace.id)}/members/${leo.id}/handover`, {
+        method: 'POST',
+        actor: leo,
+        payload: { note: 'Only once, please.' },
+        headers: { 'idempotency-key': 'handover-retry-1' },
+      });
+    const first = (await send()).json() as Outcome;
+    const again = (await send()).json() as Outcome;
+    expect(again.noteId).toBe(first.noteId);
+    const { ownerDb } = await getHarness();
+    const notes = await ownerDb
+      .select({ id: posts.id })
+      .from(posts)
+      .where(and(eq(posts.workspaceId, workspace.id), eq(posts.kind, 'handover')));
+    expect(notes).toHaveLength(1);
+  });
+
   test('is a post on the team’s feed, named as from its writer after they have left', async () => {
     const { leo, ana, guest, workspace, elsewhere } = await team();
     const outcome = (

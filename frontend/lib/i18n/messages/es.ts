@@ -7386,6 +7386,8 @@ export const es: Record<MessageKey, string> = {
   'report.openCount.other': '{count} tareas abiertas',
   'report.oldest': 'Las más antiguas',
   'handover.leaveButton': 'Salir del espacio',
+  'handover.handedOn':
+    'Lo elegido ya se ha traspasado, con la nota si había una. Salir o quitar no ha terminado; inténtalo de nuevo.',
   'handover.leaveTitle': '¿Salir de este espacio?',
   'handover.leaveLead':
     'Antes de irte, puedes pasar lo que tienes a tu cargo y dejar una nota al equipo. Nada de esto es obligatorio: puedes salir ya si quieres.',

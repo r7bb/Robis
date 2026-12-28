@@ -4,6 +4,8 @@ import {
   choose,
   chooseAll,
   handoverBody,
+  handoverKeyFor,
+  handoverOwed,
   handsAnythingOn,
   heldCount,
   joinedRecently,
@@ -102,5 +104,43 @@ describe('who Home offers the catch-up to', () => {
     expect(joinedRecently('2026-12-13T12:00:00Z', now)).toBe(false);
     expect(joinedRecently(undefined, now)).toBe(false);
     expect(joinedRecently('2026-12-28T12:00:00Z', now)).toBe(false);
+  });
+});
+
+describe('a retry after the handover went through', () => {
+  const body = handoverBody(choose(NO_CHOICES, 'issues', 'i1', 'ana'), 'Over to Ana');
+
+  test('the handover is owed only until it has gone through once', () => {
+    expect(handoverOwed(body, false)).toBe(true);
+    expect(handoverOwed(body, true)).toBe(false);
+  });
+
+  test('nothing chosen and no note owes no handover', () => {
+    expect(handoverOwed(handoverBody(NO_CHOICES, '  '), false)).toBe(false);
+  });
+
+  test('the same choices keep one key, so the server answers a retry from the first', () => {
+    let made = 0;
+    const make = () => `key-${++made}`;
+    const first = handoverKeyFor(null, body, make);
+    const again = handoverKeyFor(
+      first,
+      handoverBody(choose(NO_CHOICES, 'issues', 'i1', 'ana'), ' Over to Ana '),
+      make,
+    );
+    expect(again.key).toBe(first.key);
+    expect(made).toBe(1);
+  });
+
+  test('changed choices are a new request with a new key', () => {
+    let made = 0;
+    const make = () => `key-${++made}`;
+    const first = handoverKeyFor(null, body, make);
+    const changed = handoverKeyFor(
+      first,
+      handoverBody(choose(NO_CHOICES, 'issues', 'i1', NOBODY), 'Over to Ana'),
+      make,
+    );
+    expect(changed.key).not.toBe(first.key);
   });
 });

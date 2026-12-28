@@ -2,6 +2,8 @@ import {
   type AuditActor,
   decisions,
   issues,
+  projectRowVisibleTo,
+  projects,
   type Tx,
   users,
   workspaceMembers,
@@ -15,6 +17,7 @@ import {
   type Role,
 } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
+import { decisionVisibleTo } from '../decisions/store.ts';
 import { ApiError } from '../errors.ts';
 import { insertPost } from '../feed/post-insert.ts';
 import { applyDecisionUpdate } from '../routes/decisions.ts';
@@ -28,7 +31,8 @@ import { handOverMeeting } from '../routes/meetings.ts';
  * decision through its edit, a meeting through its own change. A piece
  * that is no longer theirs, or that the person handing over may not
  * change, is skipped and reported; the rest still move. A note, if
- * written, is a post on the team's feed in the writer's name.
+ * written, is a post on the team's feed in the writer's name (read live
+ * from their account when shown, so "Deleted user" once it is erased).
  */
 
 type Kind = (typeof HANDOVER_KINDS)[number];
@@ -109,7 +113,15 @@ async function handOnIssues(tx: Tx, ask: HandoverAsk, done: HandoverDone) {
       : await tx
           .select({ id: issues.id, assigneeId: issues.assigneeId })
           .from(issues)
-          .where(and(eq(issues.workspaceId, ask.workspaceId), inArray(issues.id, ids)));
+          .innerJoin(projects, eq(projects.id, issues.projectId))
+          .where(
+            and(
+              eq(issues.workspaceId, ask.workspaceId),
+              inArray(issues.id, ids),
+              // A piece the asker may not see answers as a missing one does.
+              projectRowVisibleTo(ask.asker.id),
+            ),
+          );
   const holder = new Map(rows.map((row) => [row.id, row.assigneeId]));
   const groups = new Map<string | null, string[]>();
   for (const item of asked) {
@@ -144,24 +156,31 @@ function refusal(error: unknown): Reason {
   throw error;
 }
 
+/** The owners of the decisions asked for, here and visible to the asker; the rest answer as missing. */
+async function decisionOwners(tx: Tx, ask: HandoverAsk, ids: string[]) {
+  if (ids.length === 0) return new Map<string, string | null>();
+  const rows = await tx
+    .select({ id: decisions.id, ownerId: decisions.ownerId })
+    .from(decisions)
+    .where(
+      and(
+        eq(decisions.workspaceId, ask.workspaceId),
+        inArray(decisions.id, ids),
+        decisionVisibleTo(ask.asker.id),
+      ),
+    );
+  return new Map(rows.map((row) => [row.id, row.ownerId]));
+}
+
 async function handOnDecisions(tx: Tx, ask: HandoverAsk, done: HandoverDone) {
   const reader: DecisionActor = ask.asker;
-  for (const item of once(ask.decisions)) {
+  const asked = once(ask.decisions);
+  const owners = await decisionOwners(tx, ask, asked.map((item) => item.id).filter(isUuid));
+  for (const item of asked) {
     const skip = (reason: Reason) => done.skipped.push({ kind: 'decision', id: item.id, reason });
-    if (!isUuid(item.id)) {
-      skip('not_found');
-      continue;
-    }
-    if (!can(reader.role, 'decision:propose')) {
-      skip('forbidden');
-      continue;
-    }
-    const [row] = await tx
-      .select({ ownerId: decisions.ownerId })
-      .from(decisions)
-      .where(and(eq(decisions.id, item.id), eq(decisions.workspaceId, ask.workspaceId)));
-    if (!row) skip('not_found');
-    else if (row.ownerId !== ask.subjectId) skip('not_theirs');
+    if (!owners.has(item.id)) skip('not_found');
+    else if (owners.get(item.id) !== ask.subjectId) skip('not_theirs');
+    else if (!can(reader.role, 'decision:propose')) skip('forbidden');
     else {
       try {
         await applyDecisionUpdate(tx, ask.actor, reader, {

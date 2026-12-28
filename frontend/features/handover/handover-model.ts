@@ -62,10 +62,41 @@ export function handoverBody(choices: Choices, note: string) {
 }
 
 /** Whether there is anything to send at all, or leaving can go straight ahead. */
-export function handsAnythingOn(body: ReturnType<typeof handoverBody>): boolean {
+export function handsAnythingOn(body: HandoverBody): boolean {
   return (
     body.issues.length + body.decisions.length + body.meetings.length > 0 || body.note !== undefined
   );
+}
+
+type HandoverBody = ReturnType<typeof handoverBody>;
+
+/**
+ * Whether the handover call is still owed: something is chosen and it has
+ * not gone through yet. Once it has, a retry (say leaving failed after it)
+ * goes straight to leaving, so the note is never posted twice.
+ */
+export function handoverOwed(body: HandoverBody, handedOn: boolean): boolean {
+  return !handedOn && handsAnythingOn(body);
+}
+
+/** The Idempotency-Key a handover is sent with, and the choices it was made for. */
+export interface HandoverKey {
+  readonly print: string;
+  readonly key: string;
+}
+
+/**
+ * One key per handover asked for: the same choices keep their key, so the
+ * server answers a retry from the first try; changed choices are a new
+ * request with a new key (the server refuses one key for two bodies).
+ */
+export function handoverKeyFor(
+  previous: HandoverKey | null,
+  body: HandoverBody,
+  makeKey: () => string,
+): HandoverKey {
+  const print = JSON.stringify(body);
+  return previous?.print === print ? previous : { print, key: makeKey() };
 }
 
 /** How many pieces they hold, of every kind. */

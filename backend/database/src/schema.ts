@@ -2570,6 +2570,8 @@ export const decisions = pgTable(
     index('decisions_owner_revisit_idx')
       .on(t.ownerId, t.revisitOn)
       .where(sql`${t.revisitOn} is not null`),
+    // What someone owns here, for the handover when they leave.
+    index('decisions_workspace_owner_idx').on(t.workspaceId, t.ownerId),
     index('decisions_replaces_idx').on(t.replacesId).where(sql`${t.replacesId} is not null`),
     index('decisions_search_idx').using('gin', t.searchVector),
     check('decisions_number_positive', sql`${t.number} > 0`),
@@ -4855,6 +4857,8 @@ export const meetings = pgTable(
     index('meetings_workspace_last_starts_idx').on(t.workspaceId, t.lastStartsAt),
     // The minutely sweep for meetings about to start, across workspaces.
     index('meetings_live_last_starts_idx').on(t.lastStartsAt).where(sql`${t.canceledAt} is null`),
+    // What someone organises here, for the handover when they leave.
+    index('meetings_workspace_organizer_idx').on(t.workspaceId, t.organizerId),
     check(
       'meetings_repeat_count',
       sql`${t.repeatCount} is null or ${t.repeatCount} between 2 and 52`,

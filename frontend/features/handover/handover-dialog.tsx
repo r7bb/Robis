@@ -2,7 +2,7 @@
 
 import { contracts, HANDOVER_NOTE_MAX, type Holdings } from '@robis/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
@@ -15,10 +15,12 @@ import {
   type Choices,
   choose,
   chooseAll,
+  type HandoverKey,
   HOLDING_KINDS,
   type HoldingKind,
   handoverBody,
-  handsAnythingOn,
+  handoverKeyFor,
+  handoverOwed,
   heldCount,
   KEEP,
   NO_CHOICES,
@@ -210,6 +212,56 @@ function HoldingsBody({
   );
 }
 
+const CONFIRM_KEYS: Record<HandoverMode, { handing: MessageKey; plain: MessageKey }> = {
+  leave: { handing: 'handover.handAndLeave', plain: 'handover.leave' },
+  remove: { handing: 'handover.handAndRemove', plain: 'handover.remove' },
+};
+
+/**
+ * Hand on what was chosen, then leave or remove. The handover is remembered
+ * once it has gone through, so a retry after leaving or removing failed goes
+ * straight to that and never posts the note twice; it is also sent with one
+ * Idempotency-Key per set of choices, so the server answers a resent request
+ * from the first.
+ */
+function useHandOverThenGo({
+  workspaceId,
+  subject,
+  mode,
+  body,
+  onDone,
+}: {
+  workspaceId: string;
+  subject: { userId: string };
+  mode: HandoverMode;
+  body: ReturnType<typeof handoverBody>;
+  onDone: () => void;
+}) {
+  const [handedOn, setHandedOn] = useState(false);
+  const handoverKey = useRef<HandoverKey | null>(null);
+  const handing = handoverOwed(body, handedOn);
+  const go = useMutation({
+    mutationFn: async () => {
+      if (handing) {
+        handoverKey.current = handoverKeyFor(handoverKey.current, body, () => crypto.randomUUID());
+        await call(contracts['members.handover'], {
+          params: { workspaceId, userId: subject.userId },
+          body,
+          headers: { 'idempotency-key': handoverKey.current.key },
+        });
+        setHandedOn(true);
+      }
+      if (mode === 'leave') await call(contracts['members.leave'], { params: { workspaceId } });
+      else
+        await call(contracts['members.remove'], {
+          params: { workspaceId, userId: subject.userId },
+        });
+    },
+    onSuccess: onDone,
+  });
+  return { go, handing, handedOn };
+}
+
 export function HandoverDialog({
   workspaceId,
   subject,
@@ -237,33 +289,8 @@ export function HandoverDialog({
       call(contracts['members.holdings'], { params: { workspaceId, userId: subject.userId } }),
   });
   const body = handoverBody(choices, note);
-  const handing = handsAnythingOn(body);
-
-  const go = useMutation({
-    mutationFn: async () => {
-      if (handing) {
-        await call(contracts['members.handover'], {
-          params: { workspaceId, userId: subject.userId },
-          body,
-        });
-      }
-      if (mode === 'leave') await call(contracts['members.leave'], { params: { workspaceId } });
-      else
-        await call(contracts['members.remove'], {
-          params: { workspaceId, userId: subject.userId },
-        });
-    },
-    onSuccess: onDone,
-  });
-
-  const confirmKey: MessageKey =
-    mode === 'leave'
-      ? handing
-        ? 'handover.handAndLeave'
-        : 'handover.leave'
-      : handing
-        ? 'handover.handAndRemove'
-        : 'handover.remove';
+  const { go, handing, handedOn } = useHandOverThenGo({ workspaceId, subject, mode, body, onDone });
+  const confirmKey = CONFIRM_KEYS[mode][handing ? 'handing' : 'plain'];
 
   return (
     <dialog
@@ -287,6 +314,8 @@ export function HandoverDialog({
         </p>
         {holdings.isError ? (
           <InlineError>{t('handover.readFailed')}</InlineError>
+        ) : handedOn ? (
+          <p className="mt-3 text-sm text-content">{t('handover.handedOn')}</p>
         ) : holdings.data ? (
           <HoldingsBody
             holdings={holdings.data}

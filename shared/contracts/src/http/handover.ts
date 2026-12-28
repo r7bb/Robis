@@ -116,7 +116,10 @@ const catchUp = z.object({
   ),
   /** Meetings still to come, soonest first. */
   meetings: z.array(z.object({ id: uuid, title: z.string(), nextStartsAt: timestamp })),
-  /** Handover notes from the last 60 days, newest first, each named as from who wrote it. */
+  /**
+   * Handover notes from the last 60 days, newest first, each named as from
+   * who wrote it: the name is read live, so "Deleted user" once erased.
+   */
   handovers: z.array(
     z.object({ id: uuid, authorName: z.string(), body: z.string(), createdAt: timestamp }),
   ),

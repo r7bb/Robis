@@ -42,7 +42,8 @@ const post = z.object({
   body: z.string(),
   /**
    * A handover note's writer by name, so the note still says who it is from
-   * once they have left the workspace; null for every other post.
+   * once they have left the workspace; read live from their account (so
+   * "Deleted user" once it is erased), not stored. Null for every other post.
    */
   authorName: z.string().nullable().default(null),
   photo: image.nullable(),

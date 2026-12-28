@@ -7296,6 +7296,8 @@ export const en = {
   'report.oldest': 'The oldest',
   // Leaving or being removed: what someone holds, handed on, and a note for the team.
   'handover.leaveButton': 'Leave workspace',
+  'handover.handedOn':
+    'Everything chosen has been handed on, with the note if there was one. Leaving or removing did not finish; try again.',
   'handover.leaveTitle': 'Leave this workspace?',
   'handover.leaveLead':
     'Before you go, you can hand on what you hold and leave the team a note. Nothing here is required: leave straight away if you like.',

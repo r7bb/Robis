@@ -112,7 +112,9 @@ async function savedBy(
 /**
  * The writers of the handover notes among these posts, by id: a note says
  * who it is from after they have left, when the workspace no longer lists
- * them. Only for those, so no other post carries a name it does not need.
+ * them. The name is read live from their account, never stored on the
+ * post, so once an account is erased the note reads "Deleted user". Only
+ * for handover notes, so no other post carries a name it does not need.
  */
 async function handoverWriters(db: Database, rows: PostRow[]): Promise<Map<string, string>> {
   const ids = [
