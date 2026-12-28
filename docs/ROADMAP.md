@@ -386,6 +386,17 @@ new account does still works before the address is confirmed.
 
 ---
 
+## A quality fix each week
+
+From the fourth UI review ([ui-review-4.md](proposals/ui-review-4.md)):
+alongside whatever else a week holds, ship one small fix to something
+that already works, a rough edge or a paper cut rather than a feature.
+Issues for it carry the `quality` label on GitHub (made 2026-12-28), and
+each week takes one from there. The craft pass of 2026-12-28 (menu keys,
+one tooltip, a picker that keeps still, a quieter sidebar, calmer motion)
+is the first batch; its rules are under Craft rules in
+[DESIGN.md](DESIGN.md).
+
 ## Remaining backlog
 
 **Operations.** A5 is done: traces join every service, logs are JSON
