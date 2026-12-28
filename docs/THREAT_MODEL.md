@@ -382,9 +382,9 @@ and emails everyone on it.
 | Threat | In the way today | Where |
 | --- | --- | --- |
 | "Form teams" used to send mail in bulk | An account makes teams only from 72 hours old; 100 course invitations a day while under 14 days old, 400 after, counted from a record of every one sent and checked under the account's lock (the whole run refused with 429 and what is left); one run a day per course; 200 live teams made through courses per account; the number of invitations confirmed in the request; 5 runs an hour per person | `backend/api/src/courses/sends.ts`, `backend/api/src/courses/roster.ts`, `tests/course-teams.test.ts` |
-| The mail provider's daily quota used up | Course invitation mail is paced across all courses (`COURSE_INVITES_PER_DAY`, default 200), the rest queued for later days; an address gets two course invitation mails a week at most from everyone together, further invitations made but not mailed | `backend/api/src/courses/sends.ts` |
-| An instructor owning a team they observe | Roster rows with an instructor's address are refused; the first person into an empty team owns it, never someone who teaches the course; everyone in the team sees whose team it is | `backend/api/src/courses/invites.ts`, `backend/api/src/courses/roster.ts` |
-| Invitations and empty teams left behind | Course invitations stand on the course while the team is linked to it, for 30 days; an hourly sweep deletes lapsed ones, rosters older than 7 days and teams a course made with nobody in them and nobody invited; the course owner may delete a team nobody joined | `backend/api/src/courses/sweep.ts`, `backend/api/src/courses/write.ts` |
+| The mail provider's daily quota used up | Course invitation mail is paced across all courses (`COURSE_INVITES_PER_DAY`, default 200), the rest queued for later days; a mailbox gets two course invitation mails a week at most from everyone together (its address lowercased, without a +tag, Gmail dots and domains folded), further invitations made but not mailed; addresses kept only as an HMAC-SHA256 under a key derived from the audit keys | `backend/api/src/courses/sends.ts` |
+| An instructor owning a team they observe | Roster rows with an instructor's address are refused; the first person into an empty team owns it, never someone who teaches the course; nobody in one of a course's teams, or invited to one, can accept teaching it; everyone in the team sees whose team it is | `backend/api/src/courses/invites.ts`, `backend/api/src/courses/roster.ts` |
+| Invitations and empty teams left behind | Course invitations stand on the course while the team is linked to it, for 30 days; an hourly sweep deletes lapsed ones, rosters older than 7 days and teams a course made that nobody ever joined and nobody is invited to; deleting a course, taking a team off it, or its last instructor leaving removes the teams it made that nobody ever joined; the course owner may delete one too. A team anyone ever joined is its people's and is never removed this way, even once everyone has left | `backend/api/src/courses/sweep.ts`, `backend/api/src/courses/write.ts`, `tests/course-teams.test.ts` |
 | Someone made an instructor without saying yes | Adding someone asks them; they become an instructor only by accepting, matched by their confirmed address; the asking answers the same for any address | `backend/api/src/courses/instructor-invites.ts`, `tests/courses.test.ts` |
 | Team health pointing at one person | Only people who said yes to course mode are counted; every signal reads too few to show below five of them; days, never times; no names or counts | `shared/contracts/src/team-health.ts`, `backend/api/src/courses/health.ts`, `tests/course-health.test.ts` |
 | Asking teams to join as a way to pester them | Five requests wait on a team at most; 20 asks a day per person; course mode off takes the team off its course | `backend/api/src/courses/write.ts`, `backend/api/src/courses/link.ts` |
@@ -393,8 +393,17 @@ Before a roster is read, the instructor ticks: "I am allowed to share these
 students’ names and addresses with Robis for forming teams, and they are 16
 or older." **That wording is a draft for lawyer review.**
 
-**Left open.** A team made through a course and then taken off it no longer
-counts toward the 200, and is not swept if it is left empty.
+**Left open.**
+
+- A team made through a course, joined, and then taken off it no longer
+  counts toward the 200.
+- The weekly limit per mailbox is shared by every sender, so someone else
+  can use it up and an instructor's invitation then goes unmailed; the
+  invitation still waits for the student in Robis when they sign in.
+- Pacing is shared too: when many accounts send on one day, course mail
+  can wait several days for room in the daily budget.
+- An invitation to teach keeps the invited address for up to 30 days,
+  until it is accepted, declined, withdrawn or swept.
 
 ## The demo
 

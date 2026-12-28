@@ -7,7 +7,7 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import { COURSE_INVITATION_DAYS, type Role } from '@robis/shared';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { and, count, eq, isNull, sql } from 'drizzle-orm';
 import { senderStillStands } from '../routes/invitation-helpers.ts';
 
 /**
@@ -66,7 +66,7 @@ async function courseInvitationStands(tx: Tx, invitation: Invitation, courseId: 
 /**
  * The place someone joining a course's team takes: its owner's when nobody
  * is in the team yet and they do not teach the course; a member's
- * otherwise.
+ * otherwise. The team is marked as joined.
  */
 async function courseJoinRole(
   tx: Tx,
@@ -75,6 +75,18 @@ async function courseJoinRole(
   joinerId: string,
 ): Promise<Role> {
   await holdLock(tx, `course-team-owner:${invitation.workspaceId}`);
+  // Joined once, the team is its people's for good: never removed as one
+  // nobody joined, even if everyone later leaves.
+  await tx
+    .update(courseTeams)
+    .set({ joinedAt: new Date() })
+    .where(
+      and(
+        eq(courseTeams.workspaceId, invitation.workspaceId),
+        eq(courseTeams.courseId, courseId),
+        isNull(courseTeams.joinedAt),
+      ),
+    );
   const [members] = await tx
     .select({ n: count() })
     .from(workspaceMembers)

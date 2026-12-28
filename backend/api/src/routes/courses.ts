@@ -233,8 +233,9 @@ export async function courseInstructorRoutes(
       const { user } = await teacher(request, params.courseId);
       await db.transaction(async (tx) => {
         const removed = await removeTeam(tx, { ...params, actorId: user.id });
-        // The team sees in its activity that it left the course.
-        if (removed.state === 'linked') {
+        // The team sees in its activity that it left the course (unless the
+        // course made it, nobody joined, and it went).
+        if (removed.state === 'linked' && !removed.removed) {
           await recordLink(
             tx,
             auditActor(request),

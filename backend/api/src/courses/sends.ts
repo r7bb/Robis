@@ -1,5 +1,7 @@
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import {
+  type AuditKeyring,
+  auditKeyring,
   courseInviteSends,
   courses,
   courseTeams,
@@ -34,9 +36,57 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const WEEK_MS = 7 * DAY_MS;
 
-/** The fingerprint an address is kept as here: never the address itself. */
-function recipientKey(email: string): string {
-  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+/** Tags the derived key, so these fingerprints match no other keyed hash. */
+const RECIPIENT_PURPOSE = 'robis-course-invite-recipient-v1';
+const GMAIL = new Set(['gmail.com', 'googlemail.com']);
+
+/**
+ * An address as the mailbox it reaches, so one person counts once under
+ * the weekly limit: trimmed and lowercased, without a +tag, and for Gmail
+ * without dots, its two domains one.
+ */
+export function courseRecipient(address: string): string {
+  const lower = address.trim().toLowerCase();
+  const at = lower.lastIndexOf('@');
+  if (at <= 0) return lower;
+  const domain = lower.slice(at + 1);
+  const local = lower.slice(0, at).split('+')[0]!;
+  if (GMAIL.has(domain)) return `${local.replaceAll('.', '')}@gmail.com`;
+  return `${local}@${domain}`;
+}
+
+const purposeKeys = new WeakMap<Buffer, Buffer>();
+
+/** The key for these fingerprints, made from one of the audit keys for this purpose alone. */
+function purposeKeyOf(secret: Buffer): Buffer {
+  let key = purposeKeys.get(secret);
+  if (!key) {
+    key = createHmac('sha256', secret).update(RECIPIENT_PURPOSE, 'utf8').digest();
+    purposeKeys.set(secret, key);
+  }
+  return key;
+}
+
+/**
+ * The fingerprint an address is kept as here, never the address itself:
+ * an HMAC-SHA256 of its mailbox under a key from the audit keys, which are
+ * held outside the database. Written under the current key and looked up
+ * under every key held, so rotating keys forgets nothing within the week.
+ */
+export function courseRecipientKeys(
+  address: string,
+  keyring: AuditKeyring = auditKeyring(),
+): { current: string; all: string[] } {
+  const mailbox = courseRecipient(address);
+  const hash = (secret: Buffer) =>
+    createHmac('sha256', purposeKeyOf(secret)).update(mailbox, 'utf8').digest('hex');
+  const currentSecret = keyring.keys.get(keyring.currentId);
+  if (!currentSecret) throw new Error(`audit key "${keyring.currentId}" is not configured`);
+  const current = hash(currentSecret);
+  const others = [...keyring.keys]
+    .filter(([id]) => id !== keyring.currentId)
+    .map(([, secret]) => hash(secret));
+  return { current, all: [current, ...others] };
 }
 
 /** A moment as people read it in a refusal: day and minute, in UTC. */
@@ -144,7 +194,7 @@ export async function planMail(
   const { courseId, senderId, emails, perDay } = asked;
   await holdLock(tx, 'course-invite-mail');
   const today = dayOf(now);
-  const keys = emails.map(recipientKey);
+  const keys = emails.map((email) => courseRecipientKeys(email));
   const [booked, recent] = await Promise.all([
     tx
       .select({ day: courseInviteSends.mailOn, n: count() })
@@ -156,7 +206,10 @@ export async function planMail(
       .from(courseInviteSends)
       .where(
         and(
-          inArray(courseInviteSends.recipient, keys),
+          inArray(
+            courseInviteSends.recipient,
+            keys.flatMap((key) => key.all),
+          ),
           isNotNull(courseInviteSends.mailOn),
           gt(courseInviteSends.createdAt, new Date(now.getTime() - WEEK_MS)),
         ),
@@ -164,12 +217,19 @@ export async function planMail(
       .groupBy(courseInviteSends.recipient),
   ]);
   const perDayBooked = new Map(booked.map((row) => [row.day ?? '', row.n]));
-  const mailed = new Map(recent.map((row) => [row.recipient, row.n]));
+  const byHash = new Map(recent.map((row) => [row.recipient, row.n]));
+  // Counted per mailbox, under every key held; this run's own sends added as they go.
+  const mailed = new Map(
+    keys.map((key) => [
+      key.current,
+      key.all.reduce((sum, hash) => sum + (byHash.get(hash) ?? 0), 0),
+    ]),
+  );
   const plan = new Map<string, Date | null>();
   const rows: (typeof courseInviteSends.$inferInsert)[] = [];
   let day = today;
   for (const [at, email] of emails.entries()) {
-    const recipient = keys[at]!;
+    const recipient = keys[at]!.current;
     const already = mailed.get(recipient) ?? 0;
     if (already >= COURSE_INVITE_MAILS_PER_ADDRESS_WEEK) {
       plan.set(email, null);

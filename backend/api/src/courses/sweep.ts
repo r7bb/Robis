@@ -21,7 +21,7 @@ import { invitationNotice } from '../routes/invitation-helpers.ts';
  * course invitations and invitations to teach past their 30 days; rosters
  * never made into teams after 7 days (they hold names and addresses); the
  * record of course invitations sent, once no limit reads it; and teams a
- * course made that nobody joined and nobody is still invited to.
+ * course made that nobody ever joined and nobody is still invited to.
  */
 
 export const COURSE_SWEEP_JOB = 'courses.sweep';
@@ -60,7 +60,11 @@ async function expireInvitations(db: Database, now: Date) {
   });
 }
 
-/** Teams a course made that are empty with nobody invited: removed, files and all. */
+/**
+ * Teams a course made that nobody ever joined and nobody is invited to:
+ * removed, files and all. A team someone joined is never removed, even
+ * once everyone has left it.
+ */
 async function removeEmptyTeams(db: Database) {
   const empty = await db
     .select({ workspaceId: courseTeams.workspaceId })
@@ -68,6 +72,7 @@ async function removeEmptyTeams(db: Database) {
     .where(
       and(
         eq(courseTeams.made, true),
+        isNull(courseTeams.joinedAt),
         sql`not exists (select 1 from ${workspaceMembers}
           where ${workspaceMembers.workspaceId} = ${courseTeams}.workspace_id)`,
         sql`not exists (select 1 from ${workspaceInvitations}
@@ -85,6 +90,8 @@ async function removeEmptyTeams(db: Database) {
         .where(
           and(
             eq(courseTeams.workspaceId, workspaceId),
+            eq(courseTeams.made, true),
+            isNull(courseTeams.joinedAt),
             sql`not exists (select 1 from ${workspaceMembers}
               where ${workspaceMembers.workspaceId} = ${workspaceId})`,
             sql`not exists (select 1 from ${workspaceInvitations}

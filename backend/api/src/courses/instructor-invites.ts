@@ -2,14 +2,22 @@ import {
   courseInstructorInvitations,
   courseInstructors,
   courses,
+  courseTeams,
   type Executor,
   holdLock,
   type Tx,
   users,
+  workspaceInvitations,
+  workspaceMembers,
 } from '@robis/database';
-import { COURSE_INSTRUCTORS_MAX, COURSE_INVITATION_DAYS } from '@robis/shared';
-import { and, asc, count, eq, gt } from 'drizzle-orm';
+import {
+  COURSE_INSTRUCTORS_MAX,
+  COURSE_INVITATION_DAYS,
+  COURSES_PER_PERSON_MAX,
+} from '@robis/shared';
+import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { addressedTo, addresseeOf } from '../routes/invitation-helpers.ts';
 import { mayTeach } from './store.ts';
 import { courseLock, lockAs } from './write.ts';
 
@@ -127,31 +135,94 @@ async function mine(tx: Tx, invitationId: string, email: string) {
   return row ?? null;
 }
 
-/** Yes: the person becomes one of the course's instructors. */
+/**
+ * Yes: the person becomes one of the course's instructors. The invitation
+ * is read again under the course's lock and taken by its delete, so two
+ * yeses at once make one instructor; within the caps on a course's
+ * instructors and the courses one person teaches.
+ */
 export async function acceptInstructor(tx: Tx, userId: string, invitationId: string) {
   const email = await teachingAddress(tx, userId);
-  const found = email ? await mine(tx, invitationId, email) : null;
-  if (!found) throw ApiError.notFound('Invitation not found');
-  await holdLock(tx, courseLock(found.courseId));
-  await tx
+  const seen = email ? await mine(tx, invitationId, email) : null;
+  if (!email || !seen) throw ApiError.notFound('Invitation not found');
+  await holdLock(tx, courseLock(seen.courseId));
+  await holdLock(tx, `courses-of:${userId}`);
+  const [taken] = await tx
     .delete(courseInstructorInvitations)
-    .where(eq(courseInstructorInvitations.id, invitationId));
+    .where(
+      and(
+        eq(courseInstructorInvitations.id, invitationId),
+        eq(courseInstructorInvitations.courseId, seen.courseId),
+        eq(courseInstructorInvitations.email, email),
+        current(),
+      ),
+    )
+    .returning({ courseId: courseInstructorInvitations.courseId });
+  if (!taken) throw ApiError.notFound('Invitation not found');
+  await assertNotStudent(tx, taken.courseId, userId);
+  await assertRoomToTeach(tx, taken.courseId, userId);
+  await tx
+    .insert(courseInstructors)
+    .values({ courseId: taken.courseId, userId, role: 'instructor' })
+    .onConflictDoNothing();
+  return taken.courseId;
+}
+
+/**
+ * Nobody both studies and teaches a course: someone in one of its teams,
+ * or invited into one, would read their classmates as an instructor.
+ */
+async function assertNotStudent(tx: Tx, courseId: string, userId: string) {
+  const addressee = await addresseeOf(tx, userId);
+  const [[member], [invited]] = await Promise.all([
+    tx
+      .select({ one: sql<number>`1` })
+      .from(workspaceMembers)
+      .innerJoin(courseTeams, eq(courseTeams.workspaceId, workspaceMembers.workspaceId))
+      .where(
+        and(
+          eq(workspaceMembers.userId, userId),
+          eq(courseTeams.courseId, courseId),
+          eq(courseTeams.state, 'linked'),
+        ),
+      )
+      .limit(1),
+    tx
+      .select({ one: sql<number>`1` })
+      .from(workspaceInvitations)
+      .where(and(eq(workspaceInvitations.courseId, courseId), addressedTo(addressee)))
+      .limit(1),
+  ]);
+  if (member || invited) {
+    throw ApiError.conflict(
+      'You are in one of this course’s teams, or invited to one, so you cannot also teach it',
+      'student_of_course',
+    );
+  }
+}
+
+/** Room on the course for one more instructor, and in this person's courses. */
+async function assertRoomToTeach(tx: Tx, courseId: string, userId: string) {
+  const [[teaching], [taught]] = await Promise.all([
+    tx
+      .select({ n: count() })
+      .from(courseInstructors)
+      .where(eq(courseInstructors.courseId, courseId)),
+    tx.select({ n: count() }).from(courseInstructors).where(eq(courseInstructors.userId, userId)),
+  ]);
   // Their own seat was counted while they were asked; it is theirs now.
-  const [teaching] = await tx
-    .select({ n: count() })
-    .from(courseInstructors)
-    .where(eq(courseInstructors.courseId, found.courseId));
   if ((teaching?.n ?? 0) >= COURSE_INSTRUCTORS_MAX) {
     throw ApiError.conflict(
       `This course has ${COURSE_INSTRUCTORS_MAX} instructors already`,
       'too_many_instructors',
     );
   }
-  await tx
-    .insert(courseInstructors)
-    .values({ courseId: found.courseId, userId, role: 'instructor' })
-    .onConflictDoNothing();
-  return found.courseId;
+  if ((taught?.n ?? 0) >= COURSES_PER_PERSON_MAX) {
+    throw ApiError.conflict(
+      `You teach ${COURSES_PER_PERSON_MAX} courses already; leave one first`,
+      'too_many_courses',
+    );
+  }
 }
 
 /** No: the invitation goes. */

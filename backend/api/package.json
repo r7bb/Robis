@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./app": "./src/app.ts",
+    "./course-sends": "./src/courses/sends.ts",
     "./course-sweep": "./src/courses/sweep.ts",
     "./message-post": "./src/routes/message-post.ts",
     "./message-mentions": "./src/routes/message-mentions.ts",

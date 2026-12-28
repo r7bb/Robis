@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { auditEvents, courseInstructors, courses, courseTeams, users } from '@robis/database';
-import { COURSE_CONSENT_VERSION } from '@robis/shared';
+import { COURSE_CONSENT_VERSION, COURSES_PER_PERSON_MAX } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
@@ -162,6 +162,46 @@ describe('making a course', () => {
 });
 
 describe('co-instructors', () => {
+  test('an invitation to teach is taken once, and not by someone teaching their most courses', async () => {
+    const ines = await createActor('Ines');
+    const cora = await createActor('Cora Co');
+    const courseId = await courseOf(ines);
+    const ask = () =>
+      request(`/courses/${courseId}/instructors`, {
+        method: 'POST',
+        actor: ines,
+        payload: { email: cora.email },
+      });
+    await ask();
+    const [asked] = (await request('/courses', { actor: cora })).json().invitations;
+    const { ownerDb } = await getHarness();
+    // Cora already teaches as many courses as anyone may.
+    const theirs = await ownerDb
+      .insert(courses)
+      .values(
+        Array.from({ length: COURSES_PER_PERSON_MAX }, (_, i) => ({
+          name: `Other ${i}`,
+          term: 'Spring 2027',
+          createdBy: cora.id,
+        })),
+      )
+      .returning({ id: courses.id });
+    await ownerDb
+      .insert(courseInstructors)
+      .values(theirs.map((row) => ({ courseId: row.id, userId: cora.id, role: 'owner' as const })));
+    const full = await request(`/courses/invitations/${asked.id}`, { method: 'POST', actor: cora });
+    expect(full.statusCode).toBe(409);
+    expect(full.json().error).toBe('too_many_courses');
+    await ownerDb.delete(courseInstructors).where(eq(courseInstructors.userId, cora.id));
+    const yes = await request(`/courses/invitations/${asked.id}`, { method: 'POST', actor: cora });
+    expect(yes.statusCode).toBe(200);
+    const again = await request(`/courses/invitations/${asked.id}`, {
+      method: 'POST',
+      actor: cora,
+    });
+    expect(again.statusCode).toBe(404);
+  });
+
   test('asking is answered the same for any address; only their own yes makes them an instructor', async () => {
     const ines = await createActor('Ines');
     const cora = await createActor('Cora Co');

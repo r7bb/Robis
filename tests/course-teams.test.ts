@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
+import { courseRecipient, courseRecipientKeys } from '@robis/api/course-sends';
 import { sweepCourses } from '@robis/api/course-sweep';
 import {
   courseInviteSends,
@@ -15,6 +16,7 @@ import {
 import { ROSTER_MAX } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import {
+  ACTOR_PASSWORD,
   type Actor,
   closeHarness,
   createActor,
@@ -54,7 +56,7 @@ async function teacher(name = 'Ines', days = 30) {
   return actor;
 }
 
-const fingerprint = (email: string) => createHash('sha256').update(email).digest('hex');
+const fingerprint = (email: string) => courseRecipientKeys(email).current;
 
 /** Course invitations already on the record, as earlier runs would leave them. */
 async function sent(rows: { senderId: string; recipient?: string; mailOn?: string | null }[]) {
@@ -343,9 +345,11 @@ describe('making the teams', () => {
   test('it lapses once the team leaves the course, or after thirty days', async () => {
     const ines = await teacher();
     const courseId = await course(ines);
-    const { made } = await formed(ines, courseId);
+    const { made, proposal } = await formed(ines, courseId);
     const [one, two] = made.json().teams as { workspaceId: string }[];
     const { ownerDb } = await getHarness();
+    // Someone joins the first team, so taking it off the course keeps it.
+    await joinFirst(proposal, 0);
     await request(`/courses/${courseId}/teams/${one!.workspaceId}`, {
       method: 'DELETE',
       actor: ines,
@@ -354,8 +358,10 @@ describe('making the teams', () => {
       .update(workspaceInvitations)
       .set({ createdAt: new Date(Date.now() - 31 * DAY_MS) })
       .where(eq(workspaceInvitations.workspaceId, two!.workspaceId));
-    for (let i = 0; i < 6; i++) {
-      const person = await createActor(`Late ${i}`, { email: student(i) });
+    const waiting = [...emailsOf(proposal, 0).slice(1), ...emailsOf(proposal, 1)];
+    expect(waiting).toHaveLength(5);
+    for (const [i, email] of waiting.entries()) {
+      const person = await createActor(`Late ${i}`, { email });
       const [invitation] = (await request('/invitations', { actor: person })).json().invitations;
       const accepted = await request(`/invitations/${invitation.id}/accept`, {
         method: 'POST',
@@ -374,17 +380,17 @@ describe('making the teams', () => {
     const [firstEmail, secondEmail] = (proposal.people as { id: string; email: string }[])
       .filter((person) => team.includes(person.id))
       .map((person) => person.email);
-    // Someone with a student's address is made an instructor after the teams.
+    // An instructor who later takes a student's address (changed after saying yes).
     const teaches = await teacher('Tess', 30);
-    const { ownerDb } = await getHarness();
-    await ownerDb.update(users).set({ email: firstEmail! }).where(eq(users.id, teaches.id));
     await request(`/courses/${courseId}/instructors`, {
       method: 'POST',
       actor: ines,
-      payload: { email: firstEmail },
+      payload: { email: teaches.email },
     });
     const [asked] = (await request('/courses', { actor: teaches })).json().invitations;
     await request(`/courses/invitations/${asked.id}`, { method: 'POST', actor: teaches });
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(users).set({ email: firstEmail! }).where(eq(users.id, teaches.id));
     const join = async (actor: Actor) => {
       const [invitation] = (await request('/invitations', { actor })).json().invitations;
       const accepted = await request(`/invitations/${invitation.id}/accept`, {
@@ -525,8 +531,9 @@ describe('the limits on sending', () => {
     const other = await teacher('Other');
     const courseId = await course(ines);
     await sent([
-      { senderId: other.id, recipient: fingerprint(student(0)) },
-      { senderId: other.id, recipient: fingerprint(student(0)) },
+      // The same mailbox, written two other ways.
+      { senderId: other.id, recipient: fingerprint('Student0+spring@UNI.test') },
+      { senderId: other.id, recipient: fingerprint(` ${student(0)}`) },
     ]);
     const { made } = await formed(ines, courseId);
     expect(made.json().mail).toEqual({ sent: 5, waiting: 0, held: 1 });
@@ -535,6 +542,18 @@ describe('the limits on sending', () => {
     expect(mailer.lastTo(student(1))).toBeDefined();
     const person = await createActor('Held', { email: student(0) });
     expect((await request('/invitations', { actor: person })).json().invitations).toHaveLength(1);
+  });
+
+  test('an address is kept as a keyed fingerprint of its mailbox, never a bare hash', () => {
+    expect(courseRecipient(' Jo.Ann+course@Uni.TEST ')).toBe('jo.ann@uni.test');
+    expect(courseRecipient('J.o.Ann+x@GoogleMail.com')).toBe('joann@gmail.com');
+    expect(courseRecipient('joann@gmail.com')).toBe('joann@gmail.com');
+    expect(courseRecipient('plain@uni.test')).toBe('plain@uni.test');
+    const keys = courseRecipientKeys('J.o.Ann+x@GoogleMail.com');
+    expect(keys.current).toBe(courseRecipientKeys('joann@gmail.com').current);
+    expect(keys.current).toMatch(/^[0-9a-f]{64}$/);
+    expect(keys.current).not.toBe(createHash('sha256').update('joann@gmail.com').digest('hex'));
+    expect(keys.all[0]).toBe(keys.current);
   });
 
   test('course invitations do not count toward the cap on waiting invitations', async () => {
@@ -621,5 +640,153 @@ describe('teams nobody joined', () => {
     expect(
       await ownerDb.select().from(workspaces).where(eq(workspaces.id, two!.workspaceId)),
     ).toHaveLength(1);
+  });
+});
+
+type Proposal = { teams: string[][]; people: { id: string; email: string }[] };
+
+/** The addresses proposed for one team. */
+const emailsOf = (proposal: Proposal, team: number) =>
+  proposal.people
+    .filter((person) => proposal.teams[team]!.includes(person.id))
+    .map((person) => person.email);
+
+/** The first person of a proposed team joins it; their actor and the team. */
+async function joinFirst(proposal: Proposal, team: number) {
+  const email = emailsOf(proposal, team)[0]!;
+  const person = await createActor(`Joiner ${team}`, { email });
+  const [invitation] = (await request('/invitations', { actor: person })).json().invitations;
+  const accepted = await request(`/invitations/${invitation.id}/accept`, {
+    method: 'POST',
+    actor: person,
+  });
+  expect(accepted.statusCode).toBe(200);
+  return { person, workspaceId: accepted.json().workspace.id as string };
+}
+
+async function workspaceThere(workspaceId: string) {
+  const { ownerDb } = await getHarness();
+  const rows = await ownerDb.select().from(workspaces).where(eq(workspaces.id, workspaceId));
+  return rows.length === 1;
+}
+
+describe('teams nobody joined, when the course goes', () => {
+  test('deleting the course removes its teams nobody joined; a joined one stays its members’', async () => {
+    const ines = await teacher();
+    const courseId = await course(ines);
+    const { made, proposal } = await formed(ines, courseId);
+    const [one, two] = made.json().teams as { workspaceId: string }[];
+    const joined = await joinFirst(proposal, 1);
+    expect(joined.workspaceId).toBe(two!.workspaceId);
+    const gone = await request(`/courses/${courseId}`, { method: 'DELETE', actor: ines });
+    expect(gone.statusCode).toBe(204);
+    expect(await workspaceThere(one!.workspaceId)).toBe(false);
+    expect(await workspaceThere(two!.workspaceId)).toBe(true);
+    const { ownerDb } = await getHarness();
+    const members = await ownerDb
+      .select({ userId: workspaceMembers.userId })
+      .from(workspaceMembers)
+      .where(eq(workspaceMembers.workspaceId, two!.workspaceId));
+    expect(members.map((member) => member.userId)).toEqual([joined.person.id]);
+  });
+
+  test('taking a team nobody joined off the course removes it; a joined one only leaves', async () => {
+    const ines = await teacher();
+    const courseId = await course(ines);
+    const { made, proposal } = await formed(ines, courseId);
+    const [one, two] = made.json().teams as { workspaceId: string }[];
+    await joinFirst(proposal, 1);
+    for (const team of [one!, two!]) {
+      const off = await request(`/courses/${courseId}/teams/${team.workspaceId}`, {
+        method: 'DELETE',
+        actor: ines,
+      });
+      expect(off.statusCode).toBe(204);
+    }
+    expect(await workspaceThere(one!.workspaceId)).toBe(false);
+    expect(await workspaceThere(two!.workspaceId)).toBe(true);
+    const { ownerDb } = await getHarness();
+    expect(
+      await ownerDb.select().from(courseTeams).where(eq(courseTeams.courseId, courseId)),
+    ).toEqual([]);
+  });
+
+  test('the last instructor leaving Robis takes the teams nobody joined with the course', async () => {
+    const ines = await teacher();
+    const courseId = await course(ines);
+    const { made, proposal } = await formed(ines, courseId);
+    const [one, two] = made.json().teams as { workspaceId: string }[];
+    await joinFirst(proposal, 1);
+    const left = await request('/auth/me', {
+      method: 'DELETE',
+      actor: ines,
+      payload: { password: ACTOR_PASSWORD, workspaces: [] },
+    });
+    expect(left.statusCode).toBe(204);
+    const { ownerDb } = await getHarness();
+    expect(await ownerDb.select().from(courses).where(eq(courses.id, courseId))).toEqual([]);
+    expect(await workspaceThere(one!.workspaceId)).toBe(false);
+    expect(await workspaceThere(two!.workspaceId)).toBe(true);
+  });
+
+  test('a team someone joined is never swept, even once everyone has left', async () => {
+    const ines = await teacher();
+    const courseId = await course(ines);
+    const { proposal } = await formed(ines, courseId);
+    const joined = await joinFirst(proposal, 0);
+    const { ownerDb, db } = await getHarness();
+    await ownerDb
+      .delete(workspaceMembers)
+      .where(eq(workspaceMembers.workspaceId, joined.workspaceId));
+    await ownerDb
+      .delete(workspaceInvitations)
+      .where(eq(workspaceInvitations.workspaceId, joined.workspaceId));
+    await sweepCourses(db);
+    expect(await workspaceThere(joined.workspaceId)).toBe(true);
+    // Nor deleted by the course's owner, nor with the course.
+    const kept = await request(`/courses/${courseId}/teams/${joined.workspaceId}/workspace`, {
+      method: 'DELETE',
+      actor: ines,
+    });
+    expect(kept.statusCode).toBe(409);
+    await request(`/courses/${courseId}`, { method: 'DELETE', actor: ines });
+    expect(await workspaceThere(joined.workspaceId)).toBe(true);
+  });
+});
+
+describe('teaching and studying one course', () => {
+  test('someone a course has invited as a student cannot say yes to teaching it', async () => {
+    const ines = await teacher();
+    const courseId = await course(ines);
+    await formed(ines, courseId);
+    const pupil = await createActor('Pupil', { email: student(0) });
+    await request(`/courses/${courseId}/instructors`, {
+      method: 'POST',
+      actor: ines,
+      payload: { email: student(0) },
+    });
+    const [asked] = (await request('/courses', { actor: pupil })).json().invitations;
+    const yes = await request(`/courses/invitations/${asked.id}`, { method: 'POST', actor: pupil });
+    expect(yes.statusCode).toBe(409);
+    expect(yes.json().error).toBe('student_of_course');
+  });
+
+  test('nor can someone in one of its teams', async () => {
+    const ines = await teacher();
+    const courseId = await course(ines);
+    const { proposal } = await formed(ines, courseId);
+    const { person } = await joinFirst(proposal, 0);
+    await request(`/courses/${courseId}/instructors`, {
+      method: 'POST',
+      actor: ines,
+      payload: { email: person.email },
+    });
+    const [asked] = (await request('/courses', { actor: person })).json().invitations;
+    const yes = await request(`/courses/invitations/${asked.id}`, {
+      method: 'POST',
+      actor: person,
+    });
+    expect(yes.statusCode).toBe(409);
+    expect(yes.json().error).toBe('student_of_course');
   });
 });

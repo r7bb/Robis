@@ -1047,9 +1047,15 @@ export const courseTeams = pgTable(
     linkedAt: timestamp('linked_at', { withTimezone: true }),
     /**
      * Made by the course ("Form teams") rather than an existing team that
-     * joined: such a team with nobody in it and nobody invited is removed.
+     * joined: such a team that nobody ever joined and nobody is invited to
+     * is removed.
      */
     made: boolean('made').notNull().default(false),
+    /**
+     * When the first person joined a made team. A team anyone ever joined
+     * is theirs: never removed with the course, nor swept once emptied.
+     */
+    joinedAt: timestamp('joined_at', { withTimezone: true }),
   },
   (t) => [
     primaryKey({ columns: [t.courseId, t.workspaceId] }),

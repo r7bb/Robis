@@ -70,7 +70,7 @@ const courseDetail = z.object({
       courseMode: z.boolean(),
       /** Made by this course ("Form teams") rather than joined. */
       made: z.boolean(),
-      /** Nobody has joined it yet: the course's owner may delete a team it made. */
+      /** Nobody has ever joined it: the course's owner may delete a team it made. */
       empty: z.boolean(),
     }),
   ),

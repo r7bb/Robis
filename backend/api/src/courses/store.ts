@@ -128,7 +128,8 @@ export async function courseDetail(db: Executor, courseId: string, role: CourseR
         name: workspaces.name,
         courseMode: workspaces.courseMode,
         made: courseTeams.made,
-        empty: sql<boolean>`not exists (select 1 from ${workspaceMembers}
+        // Nobody ever joined: only such a made team may be deleted.
+        empty: sql<boolean>`${courseTeams.joinedAt} is null and not exists (select 1 from ${workspaceMembers}
           where ${workspaceMembers.workspaceId} = ${courseTeams.workspaceId})`,
       })
       .from(courseTeams)
