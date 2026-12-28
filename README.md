@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The sidebar steps back so the page stands out.** The workspace sidebar
+  is now a shade darker than the page, and its small marks sit back until
+  you point at them, so what you are working on is what catches the eye.
 - **The label picker keeps still and finds by typing.** An issue’s label
   picker now lists the labels it has first, decided as it opens, and never
   moves a row while you tick. Typing finds a label, and Enter ticks the one
@@ -172,9 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   with one timing: the first waits a moment, and the next ones show at once
   as you move along a row of buttons. They also show for keyboard focus, and
   Escape puts them away.
-- **Menus show the key that does the same.** A card’s right-click menu and
-  the command palette now print the keyboard shortcut beside each action
-  that has one, so the slow way teaches the fast one.
 
 <!-- latest:end -->
 

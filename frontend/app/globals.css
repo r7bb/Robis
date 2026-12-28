@@ -2017,6 +2017,20 @@ select:not([multiple]):not([size]):disabled {
   }
 }
 
+/*
+ * The workspace rail sits a shade back from the page, so the page is what
+ * stands out: a little darker on a light theme, darker still on a dark one,
+ * where a shade alone does not show. Words there keep their contrast
+ * (tests/rail-dim.test.ts works it out for every theme).
+ */
+[data-rail] {
+  background-color: color-mix(in srgb, rgb(var(--surface)) 96%, black);
+}
+
+[data-scheme="dark"] [data-rail] {
+  background-color: color-mix(in srgb, rgb(var(--surface)) 70%, black);
+}
+
 /* The first tooltip fades in; the next ones, shown at once along a row, do not. */
 @media (prefers-reduced-motion: no-preference) {
   .tip-layer:popover-open:not([data-instant]) {

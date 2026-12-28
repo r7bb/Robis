@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The sidebar steps back so the page stands out** (2026-12-28). The
+  workspace sidebar is now a shade darker than the page, and its small marks
+  sit back until you point at them, so what you are working on is what
+  catches the eye.
 - **The label picker keeps still and finds by typing** (2026-12-28). An
   issue’s label picker now lists the labels it has first, decided as it
   opens, and never moves a row while you tick. Typing finds a label, and

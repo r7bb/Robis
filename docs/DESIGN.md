@@ -364,3 +364,8 @@ Each rule has a test that holds it.
   `!high`), with the board and Keep adding beside it; a board's own new
   issue is a title. Everything else waits on the issue page, one click
   away. `tests/craft-rules.test.ts` holds both.
+- **The rail sits back.** The workspace rail is the page's colour mixed
+  with black, 4% on a light theme and 30% on a dark one, and its marks
+  rest at 70% until pointed at, focused or on the page you are on, so the
+  page is what stands out. Its words keep 4.5:1 in every theme
+  (`tests/rail-dim.test.ts`).

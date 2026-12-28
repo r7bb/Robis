@@ -25,6 +25,9 @@ export const rowTone = (active: boolean) =>
     ? 'bg-content/[0.06] font-medium text-content'
     : 'text-muted hover:bg-raised hover:text-content';
 
+/** A mark in the rail at rest: a step back from its words, full again on hover or focus. */
+const RAIL_MARK_REST = 'opacity-70 group-hover:opacity-100 group-focus-visible:opacity-100';
+
 /** The size every mark in the rail is drawn at, so the main pages line up. */
 const MARK_PX = 16;
 
@@ -82,9 +85,16 @@ export function RailLink({
         aria-current={pathname === href ? 'page' : undefined}
         aria-keyshortcuts={keys}
         title={keys ? `G ${t('keys.then')} ${keys.slice(2).toUpperCase()}` : undefined}
-        className={`${RAIL_ROW} ${rowTone(here)}`}
+        className={`group ${RAIL_ROW} ${rowTone(here)}`}
       >
-        {Mark ? <Mark size={MARK_PX} aria-hidden="true" className="shrink-0" /> : null}
+        {/* Marks sit back, but for the page you are on or the row under the pointer. */}
+        {Mark ? (
+          <Mark
+            size={MARK_PX}
+            aria-hidden="true"
+            className={`shrink-0 transition-opacity ${here ? '' : RAIL_MARK_REST}`}
+          />
+        ) : null}
         <span
           className={`min-w-0 flex-1 truncate ${waiting > 0 || dot ? 'font-medium text-content' : ''}`}
         >

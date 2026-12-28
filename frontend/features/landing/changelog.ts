@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'The sidebar steps back so the page stands out',
+    brief:
+      'The workspace sidebar is now a shade darker than the page, and its small marks sit back until you point at them, so what you are working on is what catches the eye.',
+    summary:
+      'The sidebar and the page used to share one colour, so a long list of boards and links competed with the work itself. The sidebar is now a shade darker than the page: a little on a light theme and more on a dark one, where a small change does not show. Its marks are a step quieter than their words, and come back to full strength on the page you are on and on the row you point at or move to with the keyboard. Every word in it still reads at the 4.5:1 contrast WCAG AA asks for, in all nine themes.',
+    checked:
+      'A new test works out the contrast of every kind of word on the darker sidebar in every theme, and pins the stylesheet and the marks. Lint, typecheck, knip, the docs link check and the full suite pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'The label picker keeps still and finds by typing',
     brief:
       'An issue’s label picker now lists the labels it has first, decided as it opens, and never moves a row while you tick. Typing finds a label, and Enter ticks the one left.',

@@ -408,7 +408,9 @@ export function Sidebar({
       ref={drawer}
       id="workspace-menu"
       aria-label={t('sidebar.workspace')}
-      className={`w-56 shrink-0 flex-col gap-5 overflow-y-auto bg-surface px-3 py-4 ${
+      // A shade back from the page, so the page stands out (globals.css).
+      data-rail=""
+      className={`w-56 shrink-0 flex-col gap-5 overflow-y-auto px-3 py-4 ${
         open
           ? 'drawer-panel fixed inset-y-0 left-0 z-30 flex overscroll-contain border-r border-line pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-2xl shadow-black/30 md:static md:z-auto md:border-r-0 md:shadow-none'
           : 'hidden md:flex'
