@@ -9,6 +9,7 @@ import {
   readOverview,
   readRecord,
 } from '../course/observer-reads.ts';
+import { courseHealth } from '../courses/health.ts';
 import { recordLink } from '../courses/link.ts';
 import { createTeams, discardRoster, proposalOf, proposeTeams } from '../courses/roster.ts';
 import {
@@ -100,6 +101,11 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
   serve(app, contracts['courses.get'], { preHandler: read }, async (request, { params }) => {
     const { role } = await teacher(request, params.courseId);
     return courseDetail(db, params.courseId, role);
+  });
+
+  serve(app, contracts['courses.health'], { preHandler: read }, async (request, { params }) => {
+    await teacher(request, params.courseId);
+    return courseHealth(db, params.courseId);
   });
 
   serve(app, contracts['courses.delete'], { preHandler: change }, async (request, { params }) => {

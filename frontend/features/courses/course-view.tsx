@@ -10,9 +10,16 @@ import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 import { formatDay } from '../../lib/time.ts';
-import { type CourseDetail, coursesKeys, refusalText, shortId } from './courses-model.ts';
+import {
+  type CourseDetail,
+  coursesKeys,
+  refusalText,
+  shortId,
+  type TeamHealthSignals,
+} from './courses-model.ts';
 import { CARD, FIELD, LINK } from './courses-view.tsx';
 import { FormTeams } from './form-teams.tsx';
+import { HealthSignals } from './team-health.tsx';
 
 /** The course's detail, read once for every section of the page. */
 export function useCourseDetail(courseId: string) {
@@ -64,12 +71,22 @@ function Teams({ data }: { data: CourseDetail }) {
       call(contracts['courses.removeTeam'], { params: { courseId, workspaceId } }),
     onSuccess: refresh,
   });
+  const health = useQuery({
+    queryKey: coursesKeys.health(courseId),
+    enabled: data.teams.length > 0,
+    queryFn: () => call(contracts['courses.health'], { params: { courseId } }),
+  });
+  const healthOf = (workspaceId: string) =>
+    health.data?.teams.find((row) => row.workspaceId === workspaceId)?.health;
   return (
     <section aria-labelledby="course-teams">
       <h2 id="course-teams" className="text-sm font-semibold text-content">
         {t('coursePage.teams')}
       </h2>
       <p className="mt-1 text-xs text-muted">{t('coursePage.teamsLead')}</p>
+      {data.teams.length > 0 ? (
+        <p className="mt-1 text-xs text-muted">{t('teamHealth.courseLead')}</p>
+      ) : null}
       {data.teams.length === 0 ? (
         <p className="mt-3 text-sm text-muted">{t('coursePage.noTeams')}</p>
       ) : (
@@ -99,6 +116,7 @@ function Teams({ data }: { data: CourseDetail }) {
               >
                 {t('coursePage.remove')}
               </Button>
+              <TeamSignals health={healthOf(team.workspaceId)} />
             </li>
           ))}
         </ul>
@@ -109,8 +127,23 @@ function Teams({ data }: { data: CourseDetail }) {
             <InlineError>{refusalText(remove.error, t('courses.failed'))}</InlineError>
           </div>
         ) : null}
+        {health.isError ? (
+          <div className="mt-2">
+            <InlineError>{t('teamHealth.failed')}</InlineError>
+          </div>
+        ) : null}
       </div>
     </section>
+  );
+}
+
+/** A team's health under its name, the whole row wide; nothing for a team not in course mode. */
+function TeamSignals({ health }: { health: TeamHealthSignals | undefined }) {
+  if (!health) return null;
+  return (
+    <div className="basis-full">
+      <HealthSignals health={health} />
+    </div>
   );
 }
 

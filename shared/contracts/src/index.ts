@@ -101,6 +101,7 @@ export * from './stats.ts';
 export * from './status.ts';
 export * from './stuck.ts';
 export * from './team-formation.ts';
+export * from './team-health.ts';
 export * from './text.ts';
 export * from './themes.ts';
 export * from './time-blocks.ts';

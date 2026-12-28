@@ -7507,6 +7507,29 @@ export const es: Record<MessageKey, string> = {
   'courseLink.accept': 'Unirse al curso',
   'courseLink.decline': 'Decir que no',
   'courseLink.failed': 'No se cambió. Inténtalo de nuevo.',
+  'teamHealth.title': 'Lo que ve el profesorado',
+  'teamHealth.lead':
+    'Cuatro señales sencillas sobre el equipo en conjunto, con una fecha y sin nombres. El profesorado del curso ve lo mismo en la página del curso.',
+  'teamHealth.courseLead':
+    'Cada equipo de un vistazo: cuatro señales sencillas con una fecha, sobre el equipo en conjunto y nunca sobre nadie por su nombre. Cada equipo ve las suyas.',
+  'teamHealth.flagged': 'Conviene revisar:',
+  'teamHealth.checkin.answered': 'La mitad o más respondió a la puesta en común que cerró el {day}',
+  'teamHealth.checkin.missed':
+    'Menos de la mitad respondió a la puesta en común que cerró el {day}',
+  'teamHealth.checkin.too_few':
+    'Demasiado pocos han dicho que sí para mostrar la puesta en común que cerró el {day}',
+  'teamHealth.checkin.no_round': 'Todavía no ha cerrado ninguna puesta en común',
+  'teamHealth.charter.agreed': 'Carta del equipo acordada por todos, {day}',
+  'teamHealth.charter.not_agreed':
+    'La carta del equipo aún no está acordada por todos, pedida el {day}',
+  'teamHealth.charter.none': 'Todavía no se ha elegido una carta del equipo',
+  'teamHealth.board.moving': 'Una tarjeta se movió en el tablero por última vez el {day}',
+  'teamHealth.board.quiet': 'Nada se ha movido en el tablero desde el {day}',
+  'teamHealth.board.never': 'Todavía no se ha movido nada en el tablero',
+  'teamHealth.decisions.recent': 'Última decisión el {day}',
+  'teamHealth.decisions.quiet': 'Ninguna decisión desde el {day}',
+  'teamHealth.decisions.never': 'Todavía no hay decisiones',
+  'teamHealth.failed': 'No se pudo leer la salud del equipo. Inténtalo de nuevo.',
   'audit.course.linked': 'puso el equipo en el curso',
   'audit.course.unlinked': 'quitó el equipo del curso',
   'audit.course.declined': 'dijo que no a unirse al curso',

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { workspaceIdIn } from '@robis/shared';
-import { namesLine, shortId } from '@robis/web/features/courses/courses-model.ts';
+import { healthLines, namesLine, shortId } from '@robis/web/features/courses/courses-model.ts';
 import {
   coverage,
   defaultNames,
@@ -76,5 +76,24 @@ describe('arranging proposed teams by hand', () => {
     expect(coverage(['a', 'c'], people).alone).toBe(2);
     expect(outsideSizes(2, { min: 3, max: 4 })).toBe(true);
     expect(outsideSizes(3, { min: 3, max: 4 })).toBe(false);
+  });
+});
+
+describe('team health lines', () => {
+  test('four lines in order, quiet with no date reads as never, the rest flagged as sent', () => {
+    const day = '2027-03-01T09:00:00.000Z';
+    expect(
+      healthLines({
+        checkin: { state: 'missed', on: day },
+        charter: { state: 'agreed', on: day },
+        board: { state: 'quiet', on: null },
+        decisions: { state: 'quiet', on: day },
+      }),
+    ).toEqual([
+      { key: 'teamHealth.checkin.missed', on: day, flagged: true },
+      { key: 'teamHealth.charter.agreed', on: day, flagged: false },
+      { key: 'teamHealth.board.never', on: null, flagged: true },
+      { key: 'teamHealth.decisions.quiet', on: day, flagged: true },
+    ]);
   });
 });

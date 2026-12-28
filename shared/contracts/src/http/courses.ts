@@ -10,6 +10,12 @@ import {
 import { ROSTER_PROBLEMS, ROSTER_TEXT_MAX } from '../roster.ts';
 import { uuid } from '../schemas.ts';
 import { TEAM_SIZE_MAX, TEAM_SIZE_MIN } from '../team-formation.ts';
+import {
+  BOARD_SIGNALS,
+  CHARTER_SIGNALS,
+  CHECKIN_SIGNALS,
+  DECISION_SIGNALS,
+} from '../team-health.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 import {
@@ -77,9 +83,28 @@ const courseForTeam = z.object({
   instructors: z.array(person),
 });
 
+const signal = <S extends readonly [string, ...string[]]>(states: S) =>
+  z.object({ state: z.enum(states), on: timestamp.nullable() });
+
+/**
+ * A team's health (`team-health.ts`): four signals about the team as a
+ * whole, each a state and a date, never a name or a count. The same for
+ * the instructors and for the team itself.
+ */
+const teamHealth = z.object({
+  checkin: signal(CHECKIN_SIGNALS),
+  charter: signal(CHARTER_SIGNALS),
+  board: signal(BOARD_SIGNALS),
+  decisions: signal(DECISION_SIGNALS),
+});
+
 const linkView = z.object({
-  /** The course this team is linked to, if any; its instructors read it as observers. */
-  course: courseForTeam.extend({ linkedAt: timestamp }).nullable(),
+  /**
+   * The course this team is linked to, if any; its instructors read it as
+   * observers. `health` is what they see of the team at a glance, shown
+   * to the team as well; null while course mode is off.
+   */
+  course: courseForTeam.extend({ linkedAt: timestamp, health: teamHealth.nullable() }).nullable(),
   /** Courses asking this team to join; for its owners only (empty to anyone else). */
   requests: z.array(courseForTeam.extend({ requestedAt: timestamp })),
   /** Whether the reader may say yes or no, or leave the course: an owner. */
@@ -177,6 +202,15 @@ export const courseInstructorContracts = {
     summary: 'Take a team off the course, or withdraw the request to join. The team stays.',
     params: courseTeamParams,
     response: null,
+  }),
+
+  'courses.health': contract({
+    method: 'GET',
+    path: '/courses/:courseId/health',
+    summary:
+      'For an instructor: each linked team’s health at a glance, four plain signals with a date and no names (check in round missed, charter not agreed, board quiet, no decisions lately). Each team sees its own. Teams not in course mode are left out.',
+    params: courseParams,
+    response: z.object({ teams: z.array(z.object({ workspaceId: uuid, health: teamHealth })) }),
   }),
 
   'courses.team.overview': contract({

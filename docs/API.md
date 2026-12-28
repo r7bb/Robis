@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-673 routes.
+674 routes.
 
 ## activity
 
@@ -1277,6 +1277,13 @@ A course you teach: its instructors, its linked teams and the teams asked to joi
 
 - Answers: 200
 - Name: `courses.get`
+
+### `GET /courses/{courseId}/health`
+
+For an instructor: each linked team’s health at a glance, four plain signals with a date and no names (check in round missed, charter not agreed, board quiet, no decisions lately). Each team sees its own. Teams not in course mode are left out.
+
+- Answers: 200
+- Name: `courses.health`
 
 ### `POST /courses/{courseId}/instructors`
 

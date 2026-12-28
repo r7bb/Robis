@@ -7,6 +7,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { type CourseLink, coursesKeys, namesLine, refusalText } from '../courses/courses-model.ts';
+import { HealthSignals } from '../courses/team-health.tsx';
 
 const CARD = 'rounded-xl border border-line/70 bg-raised p-4 shadow-card';
 
@@ -67,6 +68,15 @@ function Linked({ workspaceId, data }: { workspaceId: string; data: CourseLink }
         <p className="mt-2 text-sm text-content">
           {t('courseLink.instructors', { names: namesLine(course.instructors) })}
         </p>
+      ) : null}
+      {course.health ? (
+        <section aria-labelledby={`${id}-health`} className="mt-3 border-t border-line/60 pt-3">
+          <h3 id={`${id}-health`} className="text-xs font-medium text-content">
+            {t('teamHealth.title')}
+          </h3>
+          <p className="mt-0.5 mb-2 max-w-[65ch] text-xs text-muted">{t('teamHealth.lead')}</p>
+          <HealthSignals health={course.health} />
+        </section>
       ) : null}
       {data.mayAnswer ? (
         <div className="mt-3 flex flex-wrap gap-2">

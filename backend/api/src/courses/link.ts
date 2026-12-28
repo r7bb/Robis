@@ -8,8 +8,10 @@ import {
   type Tx,
   workspaces,
 } from '@robis/database';
+import type { TeamHealth } from '@robis/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { teamHealth } from './health.ts';
 import { instructorsOf } from './store.ts';
 
 /**
@@ -38,10 +40,14 @@ export async function linkView(db: Executor, workspaceId: string, owner: boolean
   const linked = rows.find((row) => row.state === 'linked');
   const asking = owner ? rows.filter((row) => row.state === 'requested') : [];
   const shown = [...(linked ? [linked] : []), ...asking];
-  const teaching = await instructorsOf(
-    db,
-    shown.map((row) => row.id),
-  );
+  const [teaching, health] = await Promise.all([
+    instructorsOf(
+      db,
+      shown.map((row) => row.id),
+    ),
+    // What the course's instructors see of the team, shown to the team too.
+    linked ? teamHealth(db, [workspaceId]) : new Map<string, TeamHealth>(),
+  ]);
   const teachersOf = (courseId: string) =>
     teaching
       .filter((person) => person.courseId === courseId)
@@ -54,7 +60,9 @@ export async function linkView(db: Executor, workspaceId: string, owner: boolean
     instructors: teachersOf(row.id),
   });
   return {
-    course: linked?.linkedAt ? { ...plain(linked), linkedAt: linked.linkedAt } : null,
+    course: linked?.linkedAt
+      ? { ...plain(linked), linkedAt: linked.linkedAt, health: health.get(workspaceId) ?? null }
+      : null,
     requests: asking.map((row) => ({ ...plain(row), requestedAt: row.requestedAt })),
     mayAnswer: owner,
   };

@@ -29,7 +29,7 @@ import { currentMembership, currentUser } from '../plugins/authz.ts';
  */
 
 /** The roles asked about course mode: the team, as the contribution record has it. */
-const TEAM_ROLES = ROLES.filter((role) => can(role, 'contribution:read_own'));
+export const TEAM_ROLES = ROLES.filter((role) => can(role, 'contribution:read_own'));
 
 /** Whether a workspace is for a course, its name, and whether check ins are on. */
 export async function courseRowOf(db: Executor, workspaceId: string) {
