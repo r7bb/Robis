@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Download is back in the site’s header, and the palette’s box is no
+  longer cut off** (2026-12-28). The Download link in the public pages’
+  header had been hidden at every width, and the command palette’s search
+  box drew a focus outline its edge cut off. Both are fixed, with checks so
+  neither returns.
 - **An accessibility page: what works, how it is checked and what is
   missing** (2026-12-28). A new page, linked from every footer, says what
   Robis does for people who see, move and read in different ways, how that

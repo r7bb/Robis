@@ -204,7 +204,7 @@ export function CommandPalette({
           autoComplete="off"
           spellCheck={false}
           placeholder={parent ? t('palette.choose') : t('palette.placeholder')}
-          className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-[0.9375rem] text-content outline-none placeholder:text-faint"
+          className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-[0.9375rem] text-content outline-none placeholder:text-faint focus-visible:outline-none"
         />
       </div>
 

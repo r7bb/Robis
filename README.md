@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Download is back in the site’s header, and the palette’s box is no
+  longer cut off.** The Download link in the public pages’ header had been
+  hidden at every width, and the command palette’s search box drew a focus
+  outline its edge cut off. Both are fixed, with checks so neither returns.
 - **An accessibility page: what works, how it is checked and what is
   missing.** A new page, linked from every footer, says what Robis does for
   people who see, move and read in different ways, how that is checked on
@@ -174,10 +178,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   record that mention it, each with what was decided, why, who and when,
   linked to the decision and to where it was said. When none mentions it,
   Sapha says so.
-- **Proofs of work can go on LinkedIn and into a README as a badge.** A
-  published proof of work page now has a Share section: copy its link, add
-  it to LinkedIn as a certification, or copy a small README badge that links
-  to it and shows the months it covers.
 
 <!-- latest:end -->
 

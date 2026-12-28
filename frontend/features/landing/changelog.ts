@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Download is back in the site’s header, and the palette’s box is no longer cut off',
+    brief:
+      'The Download link in the public pages’ header had been hidden at every width, and the command palette’s search box drew a focus outline its edge cut off. Both are fixed, with checks so neither returns.',
+    summary:
+      'The public header showed Download only from 420 pixels wide, written as a breakpoint the site’s styles silently drop, so it never showed at all; it now uses a media query written out, and shows from 420 pixels up as meant. In the app, the command palette’s search box drew the app’s focus outline two pixels outside itself, where the palette’s rounded edge cut it off along the top; the box now draws none, its caret showing where typing goes. The page for course teams also sits a little tighter between its sections.',
+    checked:
+      'A test now fails on any arbitrary min or max breakpoint anywhere in the web app, as one already did for max breakpoints, and found only this header. A craft rule test pins the palette box without an outline. Found while checking the new pages and features on the live site. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'An accessibility page: what works, how it is checked and what is missing',
     brief:
       'A new page, linked from every footer, says what Robis does for people who see, move and read in different ways, how that is checked on every change, and what is not there yet, such as captions in live calls.',

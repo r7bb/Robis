@@ -99,7 +99,7 @@ export function PublicHeader({
           {LINKS.map((link) => {
             // The narrowest phones keep only the button: Download is in the footer.
             const shown = link.phone
-              ? 'hidden min-[420px]:block'
+              ? 'hidden [@media(min-width:420px)]:block'
               : link.wide
                 ? 'hidden lg:block'
                 : 'hidden sm:block';

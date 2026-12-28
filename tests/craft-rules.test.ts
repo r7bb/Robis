@@ -58,3 +58,15 @@ describe('in the app, motion explains or it goes', () => {
     expect(bar).toContain("cheering ? 'bg-emerald-400' : 'bg-accent'");
   });
 });
+
+describe('focus marks are never cut off', () => {
+  // The app's own focus outline (`:where([data-app]) :focus-visible`) is as
+  // specific as `outline-none` and comes later, so it wins over it. The
+  // palette's field sits flush with the dialog's rounded edge, which cut the
+  // outline off along the top; it opts out with the stronger
+  // `focus-visible:outline-none`, its caret showing where typing goes.
+  test('the command palette’s field draws no outline for the dialog to clip', () => {
+    const palette = read('frontend/features/command/command-palette.tsx');
+    expect(palette).toContain('placeholder:text-faint focus-visible:outline-none');
+  });
+});

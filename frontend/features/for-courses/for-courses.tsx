@@ -157,7 +157,10 @@ export function Term() {
 
 export function Sight() {
   return (
-    <section aria-labelledby="sight-title" className={`${CHAPTER_FRAME} py-[clamp(3rem,9vh,6rem)]`}>
+    <section
+      aria-labelledby="sight-title"
+      className={`${CHAPTER_FRAME} pb-[clamp(3rem,9vh,6rem)] pt-[clamp(1rem,3vh,2rem)]`}
+    >
       <h2 id="sight-title" className={`${H2} max-w-[20ch]`}>
         {SIGHT_TITLE}
       </h2>
