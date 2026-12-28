@@ -7442,4 +7442,72 @@ export const es: Record<MessageKey, string> = {
   'joining.linkTitle': '¿Acabas de llegar?',
   'joining.linkLead': 'Ponte al día con lo que el equipo ha decidido, probado y tiene pendiente.',
   'joining.link': 'Ponerse al día',
+  // Un curso por encima de los espacios de los equipos: el lado del docente.
+  'courses.title': 'Cursos que impartes',
+  'courses.lead':
+    'Un curso reúne a sus equipos de estudiantes en un solo lugar. Lees cada equipo como lo lee su observador: solo recuentos, de quienes aceptaron, y el equipo ve cada consulta en su Actividad.',
+  'courses.home': 'Cursos que impartes',
+  'courses.none': 'Todavía no impartes ningún curso.',
+  'courses.new': 'Nuevo curso',
+  'courses.name': 'Nombre',
+  'courses.term': 'Periodo',
+  'courses.code': 'Código (opcional)',
+  'courses.create': 'Crear curso',
+  'courses.creating': 'Creando…',
+  'courses.mayNot':
+    'Confirma tu dirección de correo para crear un curso. Un entorno de prueba no puede crearlo.',
+  'courses.teams.one': '{count} equipo',
+  'courses.teams.other': '{count} equipos',
+  'courses.role.owner': 'Propietario',
+  'courses.role.instructor': 'Docente',
+  'courses.failed': 'No se hizo. Inténtalo de nuevo.',
+  'courses.loadFailed': 'No se pudo cargar. Inténtalo de nuevo.',
+  'courses.back': 'Todos los cursos',
+  'coursePage.teams': 'Equipos',
+  'coursePage.teamsLead':
+    'Cada equipo tiene su propio espacio. Abre uno para leerlo como lo lee su observador.',
+  'coursePage.noTeams':
+    'Todavía no hay equipos. Forma equipos abajo, o pide a un equipo que ya esté en modo curso que se una.',
+  'coursePage.open': 'Leer como observador',
+  'coursePage.off': 'El modo curso está desactivado en este equipo, así que no hay nada que leer.',
+  'coursePage.remove': 'Quitar del curso',
+  'coursePage.ask': 'Pedir a un equipo que se una',
+  'coursePage.askLead':
+    'Pega la dirección de un equipo en modo curso, o su id. Su propietario dice sí o no, y no se comparte nada hasta que diga sí.',
+  'coursePage.askField': 'Dirección del equipo',
+  'coursePage.askSend': 'Pedir',
+  'coursePage.asked':
+    'Pedido. Si es un equipo en modo curso, su propietario ve tu petición en los ajustes del equipo.',
+  'coursePage.waiting': 'Esperando respuesta',
+  'coursePage.waitingFor': 'Equipo {id}, pedido {when}',
+  'coursePage.withdraw': 'Retirar',
+  'coursePage.instructors': 'Docentes',
+  'coursePage.instructorsLead':
+    'Cada uno lee todos los equipos como lo hace su observador, y nada más.',
+  'coursePage.addField': 'Correo de su cuenta de Robis',
+  'coursePage.add': 'Añadir docente',
+  'coursePage.leave': 'Dejar el curso',
+  'coursePage.removeInstructor': 'Quitar a {name}',
+  'coursePage.delete': 'Eliminar curso',
+  'coursePage.deleteLead': 'Los equipos siguen como están, ya fuera del curso.',
+  'coursePage.deleteSure': 'Sí, eliminarlo',
+  'coursePage.cancel': 'Cancelar',
+  'courseTeam.lead':
+    'Lo que este equipo comparte con los docentes de su curso, como recuentos. Cada vez que abres una parte de esta página, el equipo puede ver que lo hiciste.',
+  // El lado del equipo en su curso.
+  'courseLink.title': 'Tu curso',
+  'courseLink.on':
+    'Este equipo está en {course}, {term}. Sus docentes leen lo que lee un observador: registros de contribución como recuentos de quienes aceptaron, revisiones sumadas para el equipo y las decisiones. Cada consulta aparece en Actividad.',
+  'courseLink.instructors': 'Impartido por {names}',
+  'courseLink.leave': 'Dejar el curso',
+  'courseLink.leaveSure': 'Sí, dejarlo',
+  'courseLink.cancel': 'Cancelar',
+  'courseLink.requestLead':
+    '{course}, {term}, impartido por {names}, pide a este equipo que se una. Si dices que sí, sus docentes leen este equipo como lo hace un observador.',
+  'courseLink.accept': 'Unirse al curso',
+  'courseLink.decline': 'Decir que no',
+  'courseLink.failed': 'No se cambió. Inténtalo de nuevo.',
+  'audit.course.linked': 'puso el equipo en el curso',
+  'audit.course.unlinked': 'quitó el equipo del curso',
+  'audit.course.declined': 'dijo que no a unirse al curso',
 };

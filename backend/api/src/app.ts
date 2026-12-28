@@ -77,6 +77,8 @@ import { commentRoutes } from './routes/comments.ts';
 import { consentRoutes } from './routes/consent.ts';
 import { contributionRoutes } from './routes/contribution.ts';
 import { courseRoutes } from './routes/course.ts';
+import { courseLinkRoutes } from './routes/course-link.ts';
+import { courseInstructorRoutes } from './routes/courses.ts';
 import { customerRoutes } from './routes/customers.ts';
 import { cycleBurnUpRoutes } from './routes/cycle-burnup.ts';
 import { cycleRoutes } from './routes/cycles.ts';
@@ -596,6 +598,8 @@ export function buildApp({
   app.register(decisionRoutes, { db });
   app.register(charterRoutes, { db });
   app.register(courseRoutes, { db });
+  app.register(courseLinkRoutes, { db });
+  app.register(courseInstructorRoutes, { db });
   app.register(observerRoutes, { db });
   app.register(boardDependencyRoutes, { db });
   app.register(hillChartRoutes, { db });

@@ -63,6 +63,7 @@ import { and, eq, isNotNull, like, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
+import { forgetInstructor } from '../courses/write.ts';
 import type { Env } from '../env.ts';
 import { ApiError } from '../errors.ts';
 import { forgetPersonInFields } from '../issues/field-values.ts';
@@ -218,6 +219,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx.delete(charterAgreements).where(eq(charterAgreements.userId, userId));
   // Their answers to course mode go too: each says what they agreed to.
   await tx.delete(courseConsents).where(eq(courseConsents.userId, userId));
+  // They stop teaching every course: each they owned passes to another
+  // instructor or, with nobody left, goes; its teams stay as they are.
+  await forgetInstructor(tx, userId);
   await tx
     .update(workspaceCharters)
     .set({ chosenBy: null })

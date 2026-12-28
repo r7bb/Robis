@@ -1,5 +1,7 @@
 import {
   BOARD_FIELD_KINDS,
+  COURSE_ROLES,
+  COURSE_TEAM_STATES,
   type DashboardWidget,
   DECISION_CONFIDENCE,
   DECISION_REPLACE_KINDS,
@@ -964,6 +966,83 @@ export const courseConsents = pgTable(
     index('course_consents_user_idx').on(t.userId),
     check('course_consents_answer', sql`${t.answer} in ('yes', 'no')`),
     check('course_consents_version_length', sql`char_length(${t.version}) between 1 and 32`),
+  ],
+);
+
+/**
+ * A course above team workspaces: an instructor's name for it, the term
+ * and an optional code. Not in any workspace: every read is kept to the
+ * course's own instructors (`course_instructors`). Its teams are course
+ * mode workspaces, linked only with each team owner's yes (`course_teams`).
+ */
+export const courses = pgTable(
+  'courses',
+  {
+    id: id(),
+    name: text('name').notNull(),
+    term: text('term').notNull(),
+    code: text('code'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check('courses_name_length', sql`char_length(${t.name}) between 1 and 120`),
+    check('courses_term_length', sql`char_length(${t.term}) between 1 and 60`),
+    check('courses_code_length', sql`${t.code} is null or char_length(${t.code}) between 1 and 32`),
+  ],
+);
+
+/**
+ * Who teaches a course: its owner, who made it and adds the others, and
+ * instructors. Each reads every linked team as that team's observer would,
+ * and nothing more. Gone when they leave Robis; a course left with nobody
+ * goes too, its teams staying as they are.
+ */
+export const courseInstructors = pgTable(
+  'course_instructors',
+  {
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: COURSE_ROLES }).notNull().default('instructor'),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.courseId, t.userId] }),
+    index('course_instructors_user_idx').on(t.userId),
+    check('course_instructors_role_known', sql`${t.role} in ('owner', 'instructor')`),
+  ],
+);
+
+/**
+ * A team workspace on a course: asked to join, waiting for the team
+ * owner's yes, or linked. A workspace is linked to one course at most.
+ * Made teams ("Form teams") are linked when they are made, as the course
+ * made them; an existing team is linked only when its owner accepts.
+ */
+export const courseTeams = pgTable(
+  'course_teams',
+  {
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    state: text('state', { enum: COURSE_TEAM_STATES }).notNull().default('requested'),
+    requestedBy: uuid('requested_by').references(() => users.id, { onDelete: 'set null' }),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    linkedAt: timestamp('linked_at', { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.courseId, t.workspaceId] }),
+    index('course_teams_workspace_idx').on(t.workspaceId),
+    uniqueIndex('course_teams_one_course').on(t.workspaceId).where(sql`state = 'linked'`),
+    check('course_teams_state_known', sql`${t.state} in ('requested', 'linked')`),
+    check('course_teams_linked_when', sql`(${t.state} = 'linked') = (${t.linkedAt} is not null)`),
   ],
 );
 

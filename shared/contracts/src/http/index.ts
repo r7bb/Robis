@@ -27,6 +27,7 @@ import { checkinContracts } from './checkins.ts';
 import { type Contract, statusesOf } from './contract.ts';
 import { contributionContracts } from './contribution.ts';
 import { courseContracts } from './course.ts';
+import { courseInstructorContracts } from './courses.ts';
 import { customerContracts } from './customers.ts';
 import { cycleContracts } from './cycles.ts';
 import { dashboardContracts } from './dashboards.ts';
@@ -454,6 +455,7 @@ export const contracts = {
   ...checkinContracts,
   ...charterContracts,
   ...courseContracts,
+  ...courseInstructorContracts,
   ...dashboardContracts,
   ...calendarContracts,
   ...automationContracts,

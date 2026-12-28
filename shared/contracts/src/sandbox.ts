@@ -42,6 +42,9 @@ type ContractKey = keyof typeof contracts;
  * an hour, so it cannot fill the database either.
  */
 export const SANDBOX_REFUSED = [
+  'courses.create',
+  'courses.addInstructor',
+  'courses.askTeam',
   'members.invite',
   'invitations.accept',
   'webhooks.create',

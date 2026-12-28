@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-665 routes.
+669 routes.
 
 ## activity
 
@@ -827,15 +827,6 @@ The workspace's meeting occurrences in a window of at most nine days, and the is
 - Answers: 200
 - Name: `calendar.week`
 
-## catch-up
-
-### `GET /workspaces/{workspaceId}/catch-up`
-
-Catching up as someone new: the team charter, the last decisions, the last retrospective’s Try next cards, open issues with nobody on them, meetings to come and handover notes from the last 60 days. Read only, as the reader may read each.
-
-- Answers: 200
-- Name: `joining.catchUp`
-
 ## changelog
 
 ### `DELETE /workspaces/{workspaceId}/changelog`
@@ -1226,6 +1217,28 @@ Your answer, as a person in the team: yes, the observer may read your record as 
 - Answers: 200
 - Name: `course.answer`
 
+### `DELETE /workspaces/{workspaceId}/course/link`
+
+An owner takes the team off its course; its instructors stop reading it at once.
+
+- Answers: 200
+- Name: `course.link.leave`
+
+### `GET /workspaces/{workspaceId}/course/link`
+
+For the team: the course it is linked to and who teaches it, and, for its owners, courses asking it to join.
+
+- Answers: 200
+- Name: `course.link.get`
+
+### `PUT /workspaces/{workspaceId}/course/link/{courseId}`
+
+An owner’s yes or no to a course asking this team to join. Yes needs course mode on, and the team on no other course.
+
+- Body: `accept` (required)
+- Answers: 200
+- Name: `course.link.answer`
+
 ### `PUT /workspaces/{workspaceId}/course/observers/{userId}`
 
 Make a guest the observer, or stop (member:set_role). Only a guest who is a person, only while course mode is on.
@@ -1233,6 +1246,96 @@ Make a guest the observer, or stop (member:set_role). Only a guest who is a pers
 - Body: `observer` (required)
 - Answers: 200
 - Name: `course.setObserver`
+
+## courses
+
+### `GET /courses`
+
+The courses you teach, with how many teams each has.
+
+- Answers: 200
+- Name: `courses.list`
+
+### `POST /courses`
+
+Make a course (a name, a term, an optional code); you are its owner. A person with a confirmed address only, never a sandbox or an agent; at most 40 at once.
+
+- Body: `name` (required), `term` (required), `code`
+- Answers: 201
+- Name: `courses.create`
+
+### `DELETE /courses/{courseId}`
+
+Delete a course (its owner). Its teams stay as they are, no longer linked to anything.
+
+- Answers: 204
+- Name: `courses.delete`
+
+### `GET /courses/{courseId}`
+
+A course you teach: its instructors, its linked teams and the teams asked to join.
+
+- Answers: 200
+- Name: `courses.get`
+
+### `POST /courses/{courseId}/instructors`
+
+Add a co-instructor by the confirmed address of their existing account (the course’s owner).
+
+- Body: `email` (required)
+- Answers: 200
+- Name: `courses.addInstructor`
+
+### `DELETE /courses/{courseId}/instructors/{userId}`
+
+Remove an instructor (the owner), or leave the course yourself. An owner who leaves hands the course to the instructor there longest; the last to leave deletes it.
+
+- Answers: 204
+- Name: `courses.removeInstructor`
+
+### `POST /courses/{courseId}/teams`
+
+Ask a course mode team to join, by its address or id. The team’s owner says yes or no; nothing is linked until they do. Answered the same whatever the address names.
+
+- Body: `workspace` (required)
+- Answers: 202
+- Name: `courses.askTeam`
+
+### `DELETE /courses/{courseId}/teams/{workspaceId}`
+
+Take a team off the course, or withdraw the request to join. The team stays.
+
+- Answers: 204
+- Name: `courses.removeTeam`
+
+### `GET /courses/{courseId}/teams/{workspaceId}/observer`
+
+For an instructor, on a linked team in course mode: what the team’s observer reads, the people who agreed by name and the rest only as not yet agreed. In the team’s activity.
+
+- Answers: 200
+- Name: `courses.team.overview`
+
+### `GET /courses/{courseId}/teams/{workspaceId}/observer/checkins`
+
+For an instructor: the team’s check in rounds as counts for the whole team, as the observer reads them. In the team’s activity.
+
+- Answers: 200
+- Name: `courses.team.checkins`
+
+### `GET /courses/{courseId}/teams/{workspaceId}/observer/decisions`
+
+For an instructor: the team’s decisions without who made them, as the observer reads them. In the team’s activity.
+
+- Answers: 200
+- Name: `courses.team.decisions`
+
+### `GET /courses/{courseId}/teams/{workspaceId}/observer/people/{userId}`
+
+For an instructor: one agreed member’s record as counts, as the team’s observer reads it. In the team’s activity.
+
+- Query: `from`, `to`
+- Answers: 200
+- Name: `courses.team.record`
 
 ## customers
 
@@ -3109,21 +3212,6 @@ Change a member's role, within your own authority.
 - Answers: 200
 - Name: `members.setRole`
 
-### `POST /workspaces/{workspaceId}/members/{userId}/handover`
-
-Hand on what a member holds, each piece to a teammate or to nobody, through the usual write paths, and post an optional handover note on the feed. Pieces the asker may not change, or that are no longer theirs, are skipped and reported.
-
-- Body: `issues`, `decisions`, `meetings`, `note`
-- Answers: 200
-- Name: `members.handover`
-
-### `GET /workspaces/{workspaceId}/members/{userId}/holdings`
-
-What a member holds here before they leave or are removed: their open issues, the decisions they own with a day to look again, and the meetings they organise. For the member, or an admin who may remove them.
-
-- Answers: 200
-- Name: `members.holdings`
-
 ### `DELETE /workspaces/{workspaceId}/members/me`
 
 Leave a workspace; the last owner cannot.
@@ -3924,14 +4012,6 @@ File an issue on this board on a schedule: daily, on weekdays, weekly on a day o
 - Answers: 201
 - Name: `repeats.create`
 
-### `GET /workspaces/{workspaceId}/projects/{projectId}/report`
-
-A board’s report for a period (its life so far unless from and to are given): milestones, decisions made, issues finished counted by label and type, cycles planned against finished, retrospectives with their Try next cards, and what is open now. Never a count per person.
-
-- Query: `from`, `to`
-- Answers: 200
-- Name: `projects.report`
-
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/request-form`
 
 A project's public request form, for its admins: its words, whether it is on and its address, or null before it was first turned on. While the project's triage is off or it is archived, the form is closed whatever this says.
@@ -4088,40 +4168,6 @@ Watch a board: be told of each issue filed straight onto it or accepted from its
 - Answers: 200
 - Name: `projects.watch`
 
-## proof
-
-### `DELETE /workspaces/{workspaceId}/proof`
-
-Take your page down: its address answers 410 from then on, and the summary and signature are deleted.
-
-- Answers: 204
-- Name: `proofs.unpublish`
-
-### `GET /workspaces/{workspaceId}/proof`
-
-Your own proof of work page in this workspace while it is up, or null; and whether this server can sign one (publishing is off until it has a signing key).
-
-- Answers: 200
-- Name: `proofs.mine`
-
-### `POST /workspaces/{workspaceId}/proof`
-
-Publish a signed summary of your own contribution record for a period as a public page: your name and handle, the workspace’s name, the period and each category’s count, never a title or a teammate. Stored as it is now, so the page never shows later work. Publishing again replaces your page, at a new address. 503 proof_signing_off without a signing key; 403 proof_off_here where the workspace has turned pages off; 422 proof_not_valid when the summary would not read back (a name too long).
-
-- Body: `from` (required), `to` (required), `timeZone` (required), `listed`
-- Answers: 201
-- Name: `proofs.publish`
-
-## proof-pages-enabled
-
-### `PUT /workspaces/{workspaceId}/proof-pages-enabled`
-
-Let members publish proof of work pages naming this workspace, or not; admins and owners. Off takes every page here down (they answer 410) and refuses new ones.
-
-- Body: `enabled` (required)
-- Answers: 200
-- Name: `workspaces.setProofPagesEnabled`
-
 ## proposals
 
 ### `GET /proposals/mine`
@@ -4215,28 +4261,6 @@ Try the project planner without an account: a draft plan from a short descriptio
 - Body: `description` (required)
 - Answers: 200
 - Name: `public.plan`
-
-### `GET /public/proof-keys`
-
-The public keys that check proof of work files, by key id: the one new pages are signed with and any retired ones still listed. Also served at /.well-known/robis-proof-keys.json.
-
-- Answers: 200
-- Name: `proofs.keys`
-
-### `GET /public/proofs/{slug}`
-
-A published proof of work page, for anyone with the address: the summary as it was signed, and the file to download. 404 for an address that never was a page, 410 for one taken down.
-
-- Answers: 200
-- Name: `proofs.public`
-
-### `POST /public/proofs/check`
-
-Check a downloaded proof of work file: whether its summary is exactly what one of this server’s keys signed. Says nothing about the work beyond what the summary says. key_retired: signed by a retired key after its notAfter.
-
-- Body: `file`
-- Answers: 200
-- Name: `proofs.check`
 
 ### `GET /public/release-notes/{token}`
 

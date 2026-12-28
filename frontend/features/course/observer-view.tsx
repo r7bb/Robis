@@ -1,14 +1,8 @@
 'use client';
 
-import {
-  contracts,
-  OBSERVER_MIN_AGREED,
-  OBSERVER_MIN_ANSWERED,
-  OBSERVER_MIN_RATERS,
-} from '@robis/shared';
+import { OBSERVER_MIN_AGREED, OBSERVER_MIN_ANSWERED, OBSERVER_MIN_RATERS } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { call } from '../../lib/api.ts';
+import { useMemo, useState } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { formatDay } from '../../lib/time.ts';
@@ -21,7 +15,8 @@ import {
   periodDates,
   utcToday,
 } from '../contribution/contribution-model.ts';
-import { courseKeys, observedWords } from './course-model.ts';
+import { observedWords } from './course-model.ts';
+import { type ObserverReads, teamObserverReads } from './observer-reads.ts';
 import { useCourse } from './use-course.ts';
 
 const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
@@ -43,11 +38,21 @@ type Part = (typeof PARTS)[number]['id'];
 export function ObserverView({ workspaceId }: { workspaceId: string }) {
   const { t } = useT();
   const course = useCourse(workspaceId);
-  const [part, setPart] = useState<Part>('team');
+  const reads = useMemo(() => teamObserverReads(workspaceId), [workspaceId]);
   if (course.isPending) return null;
   if (!course.data?.me.observer) {
     return <p className="text-sm text-muted">{t('observer.notObserver')}</p>;
   }
+  return <ObserverParts reads={reads} />;
+}
+
+/**
+ * The page's parts, read from wherever the reader reads: the team's own
+ * observer, or an instructor of the course the team is linked to.
+ */
+export function ObserverParts({ reads }: { reads: ObserverReads }) {
+  const { t } = useT();
+  const [part, setPart] = useState<Part>('team');
   return (
     <div>
       <Segmented
@@ -57,9 +62,9 @@ export function ObserverView({ workspaceId }: { workspaceId: string }) {
         onChange={setPart}
       />
       <div className="mt-6">
-        {part === 'team' ? <Team workspaceId={workspaceId} /> : null}
-        {part === 'checkins' ? <Checkins workspaceId={workspaceId} /> : null}
-        {part === 'decisions' ? <Decisions workspaceId={workspaceId} /> : null}
+        {part === 'team' ? <Team reads={reads} /> : null}
+        {part === 'checkins' ? <Checkins reads={reads} /> : null}
+        {part === 'decisions' ? <Decisions reads={reads} /> : null}
       </div>
     </div>
   );
@@ -118,13 +123,10 @@ function Failed() {
 }
 
 /** Who agreed, to open their record, and who has not, by name alone. */
-function Team({ workspaceId }: { workspaceId: string }) {
+function Team({ reads }: { reads: ObserverReads }) {
   const { t } = useT();
   const [chosen, setChosen] = useState<string | null>(null);
-  const overview = useQuery({
-    queryKey: courseKeys.observer(workspaceId, 'overview'),
-    queryFn: () => call(contracts['observer.overview'], { params: { workspaceId } }),
-  });
+  const overview = useQuery({ queryKey: reads.key('overview'), queryFn: reads.overview });
   if (overview.isError) return <Failed />;
   if (!overview.data) return null;
   const { agreed, notYet } = overview.data;
@@ -158,7 +160,7 @@ function Team({ workspaceId }: { workspaceId: string }) {
           </ul>
         ) : null}
       </section>
-      {chosen ? <Record workspaceId={workspaceId} userId={chosen} /> : null}
+      {chosen ? <Record reads={reads} userId={chosen} /> : null}
       {notYet.length > 0 ? (
         <section aria-labelledby="observer-not-yet" className={CARD}>
           <h2 id="observer-not-yet" className="text-sm font-medium text-content">
@@ -181,17 +183,13 @@ function Team({ workspaceId }: { workspaceId: string }) {
 }
 
 /** One agreed member's record, as counts over a period ending today. */
-function Record({ workspaceId, userId }: { workspaceId: string; userId: string }) {
+function Record({ reads, userId }: { reads: ObserverReads; userId: string }) {
   const { t, plural } = useT();
   const [period, setPeriod] = useState<PeriodId>('30d');
   const { from, to } = periodDates(period, utcToday());
   const record = useQuery({
-    queryKey: [...courseKeys.observer(workspaceId, 'record'), userId, from, to],
-    queryFn: () =>
-      call(contracts['observer.record'], {
-        params: { workspaceId, userId },
-        query: { from, to },
-      }),
+    queryKey: [...reads.key('record'), userId, from, to],
+    queryFn: () => reads.record(userId, from, to),
   });
   return (
     <section aria-labelledby="observer-record" className={CARD}>
@@ -253,12 +251,9 @@ function Record({ workspaceId, userId }: { workspaceId: string; userId: string }
 }
 
 /** Each round that is over, for the whole team, never one person. */
-function Checkins({ workspaceId }: { workspaceId: string }) {
+function Checkins({ reads }: { reads: ObserverReads }) {
   const { t } = useT();
-  const rounds = useQuery({
-    queryKey: courseKeys.observer(workspaceId, 'checkins'),
-    queryFn: () => call(contracts['observer.checkins'], { params: { workspaceId } }),
-  });
+  const rounds = useQuery({ queryKey: reads.key('checkins'), queryFn: reads.checkins });
   if (rounds.isError) return <Failed />;
   if (!rounds.data) return null;
   return (
@@ -303,12 +298,9 @@ function Checkins({ workspaceId }: { workspaceId: string }) {
 }
 
 /** The decisions, newest first, without who proposed or made them. */
-function Decisions({ workspaceId }: { workspaceId: string }) {
+function Decisions({ reads }: { reads: ObserverReads }) {
   const { t } = useT();
-  const list = useQuery({
-    queryKey: courseKeys.observer(workspaceId, 'decisions'),
-    queryFn: () => call(contracts['observer.decisions'], { params: { workspaceId } }),
-  });
+  const list = useQuery({ queryKey: reads.key('decisions'), queryFn: reads.decisions });
   if (list.isError) return <Failed />;
   if (!list.data) return null;
   if (list.data.decisions.length === 0) {

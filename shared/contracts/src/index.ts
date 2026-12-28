@@ -25,6 +25,7 @@ export * from './checklist.ts';
 export * from './consent.ts';
 export * from './contribution.ts';
 export * from './course.ts';
+export * from './courses.ts';
 export * from './dashboards.ts';
 export * from './decisions.ts';
 export * from './demo.ts';

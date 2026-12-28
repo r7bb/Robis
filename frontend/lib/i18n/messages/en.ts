@@ -7352,6 +7352,72 @@ export const en = {
   'joining.linkTitle': 'New here?',
   'joining.linkLead': 'Catch up on what the team has decided, tried and has waiting.',
   'joining.link': 'Catch up',
+  // A course above team workspaces: the instructor's side.
+  'courses.title': 'Courses you teach',
+  'courses.lead':
+    'A course gathers its student teams in one place. You read each team as its observer does: counts only, for those who agreed, and the team sees each look in its Activity.',
+  'courses.home': 'Courses you teach',
+  'courses.none': 'You teach no course yet.',
+  'courses.new': 'New course',
+  'courses.name': 'Name',
+  'courses.term': 'Term',
+  'courses.code': 'Code (optional)',
+  'courses.create': 'Create course',
+  'courses.creating': 'Creating…',
+  'courses.mayNot': 'Confirm your email address to make a course. A sandbox cannot make one.',
+  'courses.teams.one': '{count} team',
+  'courses.teams.other': '{count} teams',
+  'courses.role.owner': 'Owner',
+  'courses.role.instructor': 'Instructor',
+  'courses.failed': 'That was not done. Try again.',
+  'courses.loadFailed': 'This could not be loaded. Try again.',
+  'courses.back': 'All courses',
+  'coursePage.teams': 'Teams',
+  'coursePage.teamsLead':
+    'Each team has its own workspace. Open one to read it as its observer does.',
+  'coursePage.noTeams':
+    'No teams yet. Form teams below, or ask a team already in course mode to join.',
+  'coursePage.open': 'Read as observer',
+  'coursePage.off': 'Course mode is off in this team, so there is nothing to read.',
+  'coursePage.remove': 'Take off the course',
+  'coursePage.ask': 'Ask a team to join',
+  'coursePage.askLead':
+    'Paste the address of a team in course mode, or its id. Its owner says yes or no, and nothing is shared until they say yes.',
+  'coursePage.askField': 'Team address',
+  'coursePage.askSend': 'Ask',
+  'coursePage.asked':
+    'Asked. If that is a team in course mode, its owner sees your request in the team’s settings.',
+  'coursePage.waiting': 'Waiting for an answer',
+  'coursePage.waitingFor': 'Team {id}, asked {when}',
+  'coursePage.withdraw': 'Withdraw',
+  'coursePage.instructors': 'Instructors',
+  'coursePage.instructorsLead': 'Each reads every team as its observer does, and nothing more.',
+  'coursePage.addField': 'Email address of their Robis account',
+  'coursePage.add': 'Add instructor',
+  'coursePage.leave': 'Leave course',
+  'coursePage.removeInstructor': 'Remove {name}',
+  'coursePage.delete': 'Delete course',
+  'coursePage.deleteLead': 'The teams stay as they are, no longer on the course.',
+  'coursePage.deleteSure': 'Yes, delete it',
+  'coursePage.cancel': 'Cancel',
+  'courseTeam.lead':
+    'What this team shares with its course’s instructors, as counts. Each time you open part of this page, the team can see that you did.',
+  // The team's side of its course.
+  'courseLink.title': 'Your course',
+  'courseLink.on':
+    'This team is on {course}, {term}. Its instructors read what an observer reads: contribution records as counts for those who agreed, check ins added up for the team, and the decisions. Each look is in Activity.',
+  'courseLink.instructors': 'Taught by {names}',
+  'courseLink.leave': 'Leave the course',
+  'courseLink.leaveSure': 'Yes, leave',
+  'courseLink.cancel': 'Cancel',
+  'courseLink.requestLead':
+    '{course}, {term}, taught by {names}, asks this team to join. If you say yes, its instructors read this team as an observer does.',
+  'courseLink.accept': 'Join the course',
+  'courseLink.decline': 'Say no',
+  'courseLink.failed': 'That was not changed. Try again.',
+  'audit.course.linked': 'put the team on the course',
+  'audit.course.unlinked': 'took the team off the course',
+  'audit.course.declined': 'said no to joining the course',
 };
 
 export type MessageKey = keyof typeof en;

@@ -11,6 +11,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
 import { charterTemplate } from '../charter/charter-model.ts';
 import { CourseExplainer } from './course-consent.tsx';
+import { CourseLinkCard } from './course-link.tsx';
 import { type CourseState, splitTeam } from './course-model.ts';
 import { useCourse, useSetCourse, useSetObserver } from './use-course.ts';
 
@@ -73,6 +74,7 @@ function CourseOn({ workspaceId, state }: { workspaceId: string; state: CourseSt
   const { agreed, notYet } = splitTeam(state.people);
   return (
     <div className="mt-4 space-y-5 border-t border-line pt-4">
+      <CourseLinkCard workspaceId={workspaceId} />
       <CourseExplainer />
       <div>
         <p className="text-sm tabular-nums text-content">

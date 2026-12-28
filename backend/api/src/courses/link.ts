@@ -1,0 +1,142 @@
+import {
+  type AuditActor,
+  courses,
+  courseTeams,
+  type Executor,
+  holdLock,
+  recordAudit,
+  type Tx,
+  workspaces,
+} from '@robis/database';
+import { and, desc, eq } from 'drizzle-orm';
+import { ApiError } from '../errors.ts';
+import { instructorsOf } from './store.ts';
+
+/**
+ * A course as a team sees it, and the team's own say: the course it is
+ * linked to and who teaches it, for everyone in the team; the courses
+ * asking it to join, for its owners, who say yes or no; and leaving. Every
+ * change is in the team's own activity.
+ */
+
+/** The team's course and the courses asking it, as the reader may see them. */
+export async function linkView(db: Executor, workspaceId: string, owner: boolean) {
+  const rows = await db
+    .select({
+      id: courses.id,
+      name: courses.name,
+      term: courses.term,
+      code: courses.code,
+      state: courseTeams.state,
+      requestedAt: courseTeams.requestedAt,
+      linkedAt: courseTeams.linkedAt,
+    })
+    .from(courseTeams)
+    .innerJoin(courses, eq(courses.id, courseTeams.courseId))
+    .where(eq(courseTeams.workspaceId, workspaceId))
+    .orderBy(desc(courseTeams.requestedAt));
+  const linked = rows.find((row) => row.state === 'linked');
+  const asking = owner ? rows.filter((row) => row.state === 'requested') : [];
+  const shown = [...(linked ? [linked] : []), ...asking];
+  const teaching = await instructorsOf(
+    db,
+    shown.map((row) => row.id),
+  );
+  const teachersOf = (courseId: string) =>
+    teaching
+      .filter((person) => person.courseId === courseId)
+      .map(({ userId, name }) => ({ userId, name }));
+  const plain = (row: (typeof rows)[number]) => ({
+    id: row.id,
+    name: row.name,
+    term: row.term,
+    code: row.code,
+    instructors: teachersOf(row.id),
+  });
+  return {
+    course: linked?.linkedAt ? { ...plain(linked), linkedAt: linked.linkedAt } : null,
+    requests: asking.map((row) => ({ ...plain(row), requestedAt: row.requestedAt })),
+    mayAnswer: owner,
+  };
+}
+
+/**
+ * An owner's answer to a course asking. Yes needs course mode on and the
+ * team on no other course; no forgets the request. Either is in the trail.
+ */
+export async function answerRequest(
+  tx: Tx,
+  actor: AuditActor,
+  asked: { workspaceId: string; courseId: string; accept: boolean },
+) {
+  const { workspaceId, courseId, accept } = asked;
+  await holdLock(tx, `course-link:${workspaceId}`);
+  const [request] = await tx
+    .select({ name: courses.name })
+    .from(courseTeams)
+    .innerJoin(courses, eq(courses.id, courseTeams.courseId))
+    .where(
+      and(
+        eq(courseTeams.workspaceId, workspaceId),
+        eq(courseTeams.courseId, courseId),
+        eq(courseTeams.state, 'requested'),
+      ),
+    );
+  if (!request) throw ApiError.notFound('No course asked this team to join');
+  if (!accept) {
+    await tx
+      .delete(courseTeams)
+      .where(and(eq(courseTeams.workspaceId, workspaceId), eq(courseTeams.courseId, courseId)));
+    await recordLink(tx, actor, workspaceId, 'course.request_declined', request.name);
+    return;
+  }
+  const [team] = await tx
+    .select({ courseMode: workspaces.courseMode })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId));
+  if (!team?.courseMode) throw ApiError.conflict('Turn on course mode first', 'course_off');
+  const [linked] = await tx
+    .select({ courseId: courseTeams.courseId })
+    .from(courseTeams)
+    .where(and(eq(courseTeams.workspaceId, workspaceId), eq(courseTeams.state, 'linked')));
+  if (linked) {
+    throw ApiError.conflict('This team is on a course already; leave it first', 'on_a_course');
+  }
+  await tx
+    .update(courseTeams)
+    .set({ state: 'linked', linkedAt: new Date() })
+    .where(and(eq(courseTeams.workspaceId, workspaceId), eq(courseTeams.courseId, courseId)));
+  await recordLink(tx, actor, workspaceId, 'course.linked', request.name);
+}
+
+/** An owner takes the team off its course; its instructors stop reading at once. */
+export async function leaveCourse(tx: Tx, actor: AuditActor, workspaceId: string) {
+  await holdLock(tx, `course-link:${workspaceId}`);
+  const [left] = await tx
+    .delete(courseTeams)
+    .where(and(eq(courseTeams.workspaceId, workspaceId), eq(courseTeams.state, 'linked')))
+    .returning({ courseId: courseTeams.courseId });
+  if (!left) throw ApiError.notFound('This team is on no course');
+  const [course] = await tx
+    .select({ name: courses.name })
+    .from(courses)
+    .where(eq(courses.id, left.courseId));
+  await recordLink(tx, actor, workspaceId, 'course.unlinked', course?.name ?? '');
+}
+
+/** A change to the team's course, in its own trail, naming the course. */
+export async function recordLink(
+  tx: Tx,
+  actor: AuditActor,
+  workspaceId: string,
+  eventType: 'course.linked' | 'course.unlinked' | 'course.request_declined',
+  course: string,
+) {
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'workspace',
+    entityId: workspaceId,
+    eventType,
+    payload: { course },
+  });
+}

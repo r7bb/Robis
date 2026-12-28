@@ -667,6 +667,10 @@ const PHRASES: Record<string, Phrase> = {
     }),
   // What a course's observer looked at (D5), so the team sees each look.
   'observer.viewed': observerViewed,
+  // The team's course, and who asked: the course by name.
+  'course.linked': naming('audit.course.linked', 'course'),
+  'course.unlinked': naming('audit.course.unlinked', 'course'),
+  'course.request_declined': naming('audit.course.declined', 'course'),
   'workspace.direct_messages_enabled': turned('audit.direct.on', 'audit.direct.off'),
   'workspace.direct_retention': (p, l) =>
     typeof p.days === 'number'

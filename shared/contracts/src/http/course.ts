@@ -52,6 +52,68 @@ const course = z.object({
 
 const categoryName = z.enum(CONTRIBUTION_CATEGORIES);
 
+/** The period of a record an observer asks for; widened to whole weeks. */
+export const observerPeriodQuery = z.object({ from: day.optional(), to: day.optional() });
+
+/** What an observer reads, the same for a team's own observer and a linked course's instructors. */
+export const observerOverview = z.object({
+  workspace: z.string(),
+  agreed: z.array(z.object({ userId: uuid, name: z.string() })),
+  /** Not yet agreed: a name, and nothing more. */
+  notYet: z.array(z.object({ name: z.string() })),
+});
+
+export const observerRecord = z.object({
+  user: z.object({ id: uuid, name: z.string() }),
+  from: day,
+  to: day,
+  minCount: z.literal(CONTRIBUTION_MIN_COUNT),
+  categories: z.array(
+    z.object({
+      category: categoryName,
+      /** Null below the ten. */
+      count: z.number().int().nonnegative().nullable(),
+      /** True for every count under ten, none included. */
+      fewerThanTen: z.boolean(),
+    }),
+  ),
+});
+
+export const observerCheckins = z.object({
+  rounds: z.array(
+    z.object({
+      opensOn: day,
+      closesAt: timestamp,
+      agreed: z.number().int().nonnegative(),
+      /** True when the round is below the floors: then answered and ratings are null. */
+      tooFewToShow: z.boolean(),
+      answered: z.number().int().nonnegative().nullable(),
+      ratings: z
+        .object({
+          yes: z.number().int().nonnegative(),
+          partly: z.number().int().nonnegative(),
+          no: z.number().int().nonnegative(),
+        })
+        .nullable(),
+    }),
+  ),
+});
+
+export const observerDecisions = z.object({
+  decisions: z.array(
+    z.object({
+      id: uuid,
+      key: z.string(),
+      title: z.string(),
+      statement: z.string(),
+      status: z.enum(DECISION_STATES),
+      confidence: z.enum(DECISION_CONFIDENCE),
+      decidedAt: timestamp.nullable(),
+      createdAt: timestamp,
+    }),
+  ),
+});
+
 export const courseContracts = {
   'course.get': contract({
     method: 'GET',
@@ -99,59 +161,22 @@ export const courseContracts = {
     summary:
       'For the observer: the people in the team, those who agreed by name with a way to their record, the rest only as not yet agreed. Written to the audit trail.',
     params: workspaceParams,
-    response: z.object({
-      workspace: z.string(),
-      agreed: z.array(z.object({ userId: uuid, name: z.string() })),
-      /** Not yet agreed: a name, and nothing more. */
-      notYet: z.array(z.object({ name: z.string() })),
-    }),
+    response: observerOverview,
   }),
   'observer.record': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/observer/people/:userId',
     summary: `For the observer: one agreed member's contribution record as counts per category, in whole weeks (Monday to Sunday by UTC, the period asked for widened to them), below ${CONTRIBUTION_MIN_COUNT} events only that there were fewer, never the events. 404 for anyone who has not agreed. Written to the audit trail.`,
     params: workspaceParams.extend({ userId: uuid }),
-    query: z.object({ from: day.optional(), to: day.optional() }),
-    response: z.object({
-      user: z.object({ id: uuid, name: z.string() }),
-      from: day,
-      to: day,
-      minCount: z.literal(CONTRIBUTION_MIN_COUNT),
-      categories: z.array(
-        z.object({
-          category: categoryName,
-          /** Null below the ten. */
-          count: z.number().int().nonnegative().nullable(),
-          /** True for every count under ten, none included. */
-          fewerThanTen: z.boolean(),
-        }),
-      ),
-    }),
+    query: observerPeriodQuery,
+    response: observerRecord,
   }),
   'observer.checkins': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/observer/checkins',
     summary: `For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up. Shown only with at least ${OBSERVER_MIN_AGREED} agreed, ${OBSERVER_MIN_ANSWERED} answers and ${OBSERVER_MIN_RATERS} raters; below that the round is its dates and tooFewToShow. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.`,
     params: workspaceParams,
-    response: z.object({
-      rounds: z.array(
-        z.object({
-          opensOn: day,
-          closesAt: timestamp,
-          agreed: z.number().int().nonnegative(),
-          /** True when the round is below the floors: then answered and ratings are null. */
-          tooFewToShow: z.boolean(),
-          answered: z.number().int().nonnegative().nullable(),
-          ratings: z
-            .object({
-              yes: z.number().int().nonnegative(),
-              partly: z.number().int().nonnegative(),
-              no: z.number().int().nonnegative(),
-            })
-            .nullable(),
-        }),
-      ),
-    }),
+    response: observerCheckins,
   }),
   'observer.decisions': contract({
     method: 'GET',
@@ -159,19 +184,6 @@ export const courseContracts = {
     summary:
       'For the observer: the team’s decisions, newest first, without who proposed, owns or decided each. Written to the audit trail.',
     params: workspaceParams,
-    response: z.object({
-      decisions: z.array(
-        z.object({
-          id: uuid,
-          key: z.string(),
-          title: z.string(),
-          statement: z.string(),
-          status: z.enum(DECISION_STATES),
-          confidence: z.enum(DECISION_CONFIDENCE),
-          decidedAt: timestamp.nullable(),
-          createdAt: timestamp,
-        }),
-      ),
-    }),
+    response: observerDecisions,
   }),
 } as const;
