@@ -29,7 +29,7 @@ describe('focus mode', () => {
 
     expect(off.title).toBe('Focus mode');
     expect(on.title).toBe('Leave focus mode');
-    expect(off.hint).toBe('\\');
+    expect(off.keys).toEqual(['\\']);
     off.run?.();
     expect(turned).toBe(1);
   });

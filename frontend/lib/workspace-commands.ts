@@ -213,7 +213,7 @@ function newIssueCommand(s: WorkspaceSources, open: readonly Project[], locale: 
         ...titled(locale, 'palette.newIssue', undefined, ['create', 'add', 'capture', 'file']),
         group: 'Actions',
         action: 'newIssue',
-        hint: 'C',
+        keys: ['C'],
         run: () => capture(s.currentProjectId),
       },
     ];
@@ -360,7 +360,7 @@ export function workspaceCommands(s: WorkspaceSources): { local: Command[]; foun
             // Not "keys": a board called Keys would find this before itself.
             ...titled(locale, 'keys.title', undefined, ['help', 'hotkey', 'cheat sheet']),
             group: 'Actions' as const,
-            hint: '?',
+            keys: ['?'],
             run: s.help,
           },
         ]

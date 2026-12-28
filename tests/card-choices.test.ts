@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { type CardActs, cardChoices } from '@robis/web/features/board/card-choices.ts';
+import { boardKeyFor, priorityAfterP } from '@robis/web/lib/board-keys.ts';
 
 const card = { id: 'i1', status: 'TODO', priority: 'HIGH', assigneeId: null } as const;
 const names = { status: (s: string) => s.toLowerCase(), priority: (p: string) => p.toLowerCase() };
@@ -66,5 +68,65 @@ describe('a card’s menu', () => {
     const unsaved = cardChoices({ ...card, pending: true }, ['TODO'], 'me', names, acts([]));
     expect(unsaved.map((c) => c.label)).not.toContain('Take it');
     expect(unsaved.map((c) => c.label)).not.toContain('Copy link');
+  });
+});
+
+describe('a card’s menu prints the board key beside each choice', () => {
+  const NO_MODS = { ctrlKey: false, metaKey: false, altKey: false };
+  const choices = cardChoices(
+    { ...card, status: 'IN_REVIEW' },
+    ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'],
+    'me',
+    names,
+    acts([]),
+  );
+
+  test('every column and priority has its key, and opening and taking have theirs', () => {
+    expect(choices.map((c) => [c.label, c.keys?.join(' ') ?? ''])).toEqual([
+      ['Open', 'Enter'],
+      ['Open in a new tab', ''],
+      ['Take it', 'I'],
+      ['Copy link', ''],
+      ['todo', '1'],
+      ['in_progress', '2'],
+      ['in_review', '3'],
+      ['done', '4'],
+      ['urgent', 'P 1'],
+      ['high', 'P 2'],
+      ['medium', 'P 3'],
+      ['low', 'P 4'],
+      ['none', 'P 0'],
+    ]);
+  });
+
+  test('each key printed does on the board what the choice does', () => {
+    for (const choice of choices.filter((c) => c.group === 'Move to')) {
+      const [key] = choice.keys ?? [];
+      expect(boardKeyFor({ key: key ?? '', ...NO_MODS })?.status?.toLowerCase()).toBe(choice.label);
+    }
+    for (const choice of choices.filter((c) => c.group === 'Priority')) {
+      const [first, second] = choice.keys ?? [];
+      expect(boardKeyFor({ key: first ?? '', ...NO_MODS })?.id).toBe('priority');
+      expect(priorityAfterP(second ?? '')?.toLowerCase()).toBe(choice.label);
+    }
+    const take = choices.find((c) => c.label === 'Take it');
+    expect(boardKeyFor({ key: take?.keys?.[0] ?? '', ...NO_MODS })?.id).toBe('assign-me');
+  });
+
+  test('Canceled, which has no number key, prints none', () => {
+    expect(
+      cardChoices(card, ['CANCELED', 'TODO'], 'me', names, acts([])).find(
+        (c) => c.label === 'canceled',
+      )?.keys,
+    ).toBeUndefined();
+  });
+
+  test('the menu draws the keys as keycaps, and names a single key to assistive tech', () => {
+    const menu = readFileSync('frontend/components/action-menu.tsx', 'utf8');
+    expect(menu).toContain('aria-keyshortcuts={shortcut}');
+    expect(menu).toContain('<Kbd key={index}>{keyCap(key, locale)}</Kbd>');
+    const palette = readFileSync('frontend/features/command/command-palette.tsx', 'utf8');
+    expect(palette).toContain('aria-keyshortcuts={command.keys?.length === 1');
+    expect(palette).toContain('<Kbd key={key}>{key}</Kbd>');
   });
 });

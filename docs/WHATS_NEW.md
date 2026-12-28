@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Menus show the key that does the same** (2026-12-28). A card’s
+  right-click menu and the command palette now print the keyboard shortcut
+  beside each action that has one, so the slow way teaches the fast one.
 - **Pages load less: the Spanish words come only to people who read in
   Spanish** (2026-12-28). Every page used to download the app’s words in
   both English and Spanish. Spanish now comes in its own file the first time

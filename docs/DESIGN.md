@@ -323,3 +323,17 @@ button, back to their workspaces.
 Figures on the public pages come from the repository's own documents
 (`features/landing/open-figures.ts`, held to them by
 `tests/landing-hero.test.ts`), never written in by hand.
+
+## Craft rules
+
+From the fourth UI review ([ui-review-4.md](proposals/ui-review-4.md)).
+Each rule has a test that holds it.
+
+- **Shortcuts are printed where the slow way is.** A menu action or a
+  palette command that a key also does shows that key as a keycap on the
+  right (`MenuAction.keys`, `Command.keys`), and a single key is named to
+  assistive tech with `aria-keyshortcuts`. The key printed is the one the
+  page answers to, from the same table: on the board, Enter opens, I
+  takes, 1 to 4 move to the four built-in columns, P then 0 to 4 sets the
+  priority (`tests/card-choices.test.ts` presses each one). The held-card
+  sheet on a phone prints none, because a phone has no keys.

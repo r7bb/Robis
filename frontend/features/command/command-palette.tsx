@@ -329,6 +329,7 @@ function Option({
       role="option"
       tabIndex={-1}
       aria-selected={selected}
+      aria-keyshortcuts={command.keys?.length === 1 ? command.keys[0] : undefined}
       data-index={index}
       onMouseMove={selected ? undefined : onPoint}
       // Keep focus in the field, where the keys are handled.
@@ -346,6 +347,13 @@ function Option({
       )}
       <span className="min-w-0 flex-1 truncate">{command.title}</span>
       {command.hint && <span className="shrink-0 text-xs text-faint">{command.hint}</span>}
+      {command.keys ? (
+        <span aria-hidden="true" className="flex shrink-0 items-center gap-0.5">
+          {command.keys.map((key) => (
+            <Kbd key={key}>{key}</Kbd>
+          ))}
+        </span>
+      ) : null}
       {command.children && (
         <span aria-hidden="true" className="shrink-0 text-faint">
           ›

@@ -17,6 +17,11 @@ export type MenuAction = {
   done?: string;
   /** And what it says if that did not work (Could not copy). */
   failed?: string;
+  /**
+   * The keyboard shortcut that does the same, printed beside it so the slow
+   * way teaches the fast one: one key, or a key then another (P, then 1).
+   */
+  keys?: readonly string[];
 };
 
 /** Controls inside these belong to something already open, not to the row. */

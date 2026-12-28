@@ -83,6 +83,7 @@ export function issueCommands({
             issueKey,
           ]),
           group: 'Actions',
+          keys: ['Y'],
           run: copyLink,
         },
       ]
@@ -183,7 +184,7 @@ export function issueLabelCommands({
       ...titled(locale, 'palette.labelsOf', { key: issueKey }, ['label', 'labels', 'tag']),
       group: 'Actions',
       action: 'editIssue',
-      hint: 'L',
+      keys: ['L'],
       flatten: true,
       children,
     },
@@ -247,7 +248,7 @@ export function savedViewCommands(
         'layout',
       ]),
       group: 'Actions',
-      hint: 'V',
+      keys: ['V'],
       flatten: true,
       children: views.map((view) => ({
         id: `saved-view:${view.id}`,
@@ -305,7 +306,7 @@ export function boardCommands({
       ...titled(locale, 'palette.newIssueIn', name, ['create', 'add', 'file']),
       group: 'Actions',
       action: 'newIssue',
-      hint: 'C',
+      keys: ['C'],
       run: compose,
     },
     {
@@ -317,14 +318,14 @@ export function boardCommands({
       ]),
       group: 'Actions',
       action: 'editIssue',
-      hint: 'X',
+      keys: ['X'],
       run: toggleSelecting,
     },
     {
       id: 'board-shortcuts',
       ...titled(locale, 'keys.title', undefined, ['keys', 'help', 'hotkeys']),
       group: 'Actions',
-      hint: '?',
+      keys: ['?'],
       run: showShortcuts,
     },
     ...(planProject

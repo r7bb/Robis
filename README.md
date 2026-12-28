@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Menus show the key that does the same.** A card’s right-click menu and
+  the command palette now print the keyboard shortcut beside each action
+  that has one, so the slow way teaches the fast one.
 - **Pages load less: the Spanish words come only to people who read in
   Spanish.** Every page used to download the app’s words in both English and
   Spanish. Spanish now comes in its own file the first time someone reads in
@@ -173,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   highlighted choice in the issue picker and slash menu now show their small
   grey words a shade darker, so they stay readable on the selection colour
   in every theme.
-- **Every page names its browser tab.** Account, Share, the guides, first
-  run, an empty Boards page and the steps such as resetting a password or
-  verifying an email now name the tab, so you can tell your tabs apart and a
-  screen reader says where you are.
 
 <!-- latest:end -->
 

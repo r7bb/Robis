@@ -2,6 +2,13 @@
   {
     "date": "2026-12-28",
     "area": "Product",
+    "title": "Menus show the key that does the same",
+    "brief": "A card’s right-click menu and the command palette now print the keyboard shortcut beside each action that has one, so the slow way teaches the fast one.",
+    "slug": "menus-show-the-key-that-does-the-same"
+  },
+  {
+    "date": "2026-12-28",
+    "area": "Product",
     "title": "Pages load less: the Spanish words come only to people who read in Spanish",
     "brief": "Every page used to download the app’s words in both English and Spanish. Spanish now comes in its own file the first time someone reads in it, so everyone else loads less on every first visit.",
     "slug": "pages-load-less-the-spanish-words-come-only-to-people-who-read-in-spanish"
@@ -12,12 +19,5 @@
     "title": "Small grey words stay readable on the row you have chosen",
     "brief": "The open direct message, the version picked in a document’s history and the highlighted choice in the issue picker and slash menu now show their small grey words a shade darker, so they stay readable on the selection colour in every theme.",
     "slug": "small-grey-words-stay-readable-on-the-row-you-have-chosen"
-  },
-  {
-    "date": "2026-12-28",
-    "area": "Product",
-    "title": "Every page names its browser tab",
-    "brief": "Account, Share, the guides, first run, an empty Boards page and the steps such as resetting a password or verifying an email now name the tab, so you can tell your tabs apart and a screen reader says where you are.",
-    "slug": "every-page-names-its-browser-tab"
   }
 ]

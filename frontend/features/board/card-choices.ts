@@ -1,4 +1,5 @@
-import type { IssuePriority, IssueStatus } from '@robis/shared';
+import { BOARD_COLUMNS, type IssuePriority, type IssueStatus } from '@robis/shared';
+import { PRIORITY_KEY } from '../../lib/board-keys.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 import { moveChoices, priorityChoices } from './held-card.ts';
@@ -33,8 +34,16 @@ export type CardChoice = {
   /** What it says, a moment, once done (Link copied), or if it could not be. */
   done?: string;
   failed?: string;
+  /** The board key that does the same, printed beside it (I, 2, P then 1). */
+  keys?: readonly string[];
   run: () => unknown;
 };
+
+/** The number key that moves a card to a column, for the four built-in ones. */
+function statusKeys(status: IssueStatus): readonly string[] | undefined {
+  const at = BOARD_COLUMNS.indexOf(status);
+  return at < 0 ? undefined : [String(at + 1)];
+}
 
 const NOTHING = () => {};
 
@@ -57,10 +66,16 @@ export function cardChoices(
   const saved = !card.pending;
   const say = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const first: CardChoice[] = [
-    { label: say('card.open'), run: acts.open },
+    { label: say('card.open'), keys: ['Enter'], run: acts.open },
     ...(saved ? [{ label: say('card.openNewTab'), run: acts.openNewTab }] : []),
     ...(saved && me && editable
-      ? [{ label: say(card.assigneeId === me ? 'card.giveBack' : 'card.takeIt'), run: acts.take }]
+      ? [
+          {
+            label: say(card.assigneeId === me ? 'card.giveBack' : 'card.takeIt'),
+            keys: ['I'],
+            run: acts.take,
+          },
+        ]
       : []),
     ...(saved
       ? [
@@ -77,12 +92,14 @@ export function cardChoices(
     label: names.status(status),
     group: say('card.moveTo'),
     pressed: here,
+    keys: statusKeys(status),
     run: here ? NOTHING : () => acts.move(status),
   }));
   const priorities = priorityChoices(card.priority).map(({ priority, here }) => ({
     label: names.priority(priority),
     group: say('card.priority'),
     pressed: here,
+    keys: ['P', PRIORITY_KEY[priority]],
     run: here ? NOTHING : () => acts.priority(priority),
   }));
   return editable ? [...first, ...moves, ...priorities] : first;

@@ -8,8 +8,11 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useT } from '../lib/i18n/locale-context.tsx';
+import { keyCap } from '../lib/key-lines.ts';
 import { placeMenu, stepMenu } from '../lib/overflow-fit.ts';
 import { labelOf, type MenuAction } from '../lib/proxy-actions.ts';
+import { Kbd } from './ui/kbd.tsx';
 
 /** Where a menu opens: a point, with the menu starting there or ending there. */
 export type MenuPoint = { x: number; y: number; align?: 'start' | 'end' };
@@ -213,6 +216,9 @@ function MenuRow({
       {flash ?? action.label}
     </span>
   );
+  // One key is a shortcut assistive tech can name; a key then another (P, 1) is not.
+  const shortcut = action.keys?.length === 1 ? action.keys[0] : undefined;
+  const keys = action.keys?.length ? <MenuKeys keys={action.keys} /> : null;
   return (
     <>
       {after ? <hr className="my-1 border-line/60" /> : null}
@@ -226,29 +232,49 @@ function MenuRow({
           type="button"
           role="menuitemcheckbox"
           aria-checked={action.pressed}
+          aria-keyshortcuts={shortcut}
           tabIndex={-1}
           onClick={onChoose}
           className={className}
         >
           {words}
-          {action.pressed ? (
-            <span aria-hidden="true" className="ml-auto pl-3 text-accent-soft">
-              ✓
-            </span>
-          ) : null}
+          <span aria-hidden="true" className="ml-auto flex items-center gap-2 pl-4">
+            {keys}
+            {/* Kept as wide when not ticked, so the keys line up down the menu. */}
+            <span className="w-3 text-accent-soft">{action.pressed ? '✓' : null}</span>
+          </span>
         </button>
       ) : (
         <button
           type="button"
           role="menuitem"
+          aria-keyshortcuts={shortcut}
           tabIndex={-1}
           onClick={onChoose}
           className={className}
         >
           {words}
+          {keys ? (
+            <span aria-hidden="true" className="ml-auto pl-4">
+              {keys}
+            </span>
+          ) : null}
         </button>
       )}
     </>
+  );
+}
+
+/** An action's shortcut as keycaps, in the reader's language (Mayús for Shift). */
+function MenuKeys({ keys }: { keys: readonly string[] }) {
+  const { locale } = useT();
+  return (
+    <span className="flex items-center gap-0.5">
+      {keys.map((key, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a sequence can repeat a key, and never reorders
+        <Kbd key={index}>{keyCap(key, locale)}</Kbd>
+      ))}
+    </span>
   );
 }
 

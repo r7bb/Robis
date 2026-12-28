@@ -79,8 +79,10 @@ export type Command = {
   action?: Action;
   /** Other words it answers to, weighed below the title. */
   keywords?: readonly string[];
-  /** Quiet text on the right: a shortcut, or where it leads. */
+  /** Quiet text on the right: where it leads, or what it is now. */
   hint?: string;
+  /** The key that does the same outside the palette, drawn as a keycap beside it. */
+  keys?: readonly string[];
   run?: () => void;
   /** Run with the palette left open: it shows what comes next (Sapha's card). */
   keepOpen?: boolean;

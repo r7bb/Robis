@@ -26,7 +26,7 @@ export function focusCommand(on: boolean, toggle: () => void, locale: Locale = '
       'zen',
     ]),
     group: 'Actions',
-    hint: FOCUS_KEY,
+    keys: [FOCUS_KEY],
     run: toggle,
   };
 }

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Menus show the key that does the same',
+    brief:
+      'A card’s right-click menu and the command palette now print the keyboard shortcut beside each action that has one, so the slow way teaches the fast one.',
+    summary:
+      'Right-click a card on the board and each choice shows its key: Enter to open, I to take it, 1 to 4 for the four columns, and P then a number for the priority. The command palette does the same for New issue (C), Select (X), Saved views (V), Labels (L), Copy link (Y), Focus and the shortcut list (?), drawn as keycaps instead of plain letters. A single key is also named to screen readers. The keys are the ones the page already answers to, taken from the same table as the ? list, so a menu cannot print a key that does nothing.',
+    checked:
+      'A new test reads every key the card menu prints and presses it through the board’s own key table, checking each one moves the card to that column, sets that priority or takes it. Lint, typecheck, knip, the docs link check and the full suite pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Pages load less: the Spanish words come only to people who read in Spanish',
     brief:
       'Every page used to download the app’s words in both English and Spanish. Spanish now comes in its own file the first time someone reads in it, so everyone else loads less on every first visit.',

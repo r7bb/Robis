@@ -146,6 +146,11 @@ const PRIORITY_KEYS: Record<string, IssuePriority> = {
   '4': 'LOW',
 };
 
+/** The number that names each priority after P, as the menus print it. */
+export const PRIORITY_KEY: Readonly<Record<IssuePriority, string>> = Object.fromEntries(
+  Object.entries(PRIORITY_KEYS).map(([key, priority]) => [priority, key]),
+) as Record<IssuePriority, string>;
+
 /** The priority a number names just after P, or null for a key that names none. */
 export function priorityAfterP(key: string): IssuePriority | null {
   return PRIORITY_KEYS[key] ?? null;
