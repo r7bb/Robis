@@ -31,6 +31,12 @@ describe('the first row', () => {
     expect(board).not.toContain('<BoardAbout');
   });
 
+  test('on a phone the name has the row to itself and the view switch sits under it', () => {
+    // UI review 3: the switch beside it cut a name to "Usability s...".
+    expect(header).toContain('<div className="flex flex-wrap items-center gap-x-3 gap-y-2">');
+    expect(header).toContain('grow basis-full items-center gap-2.5 sm:basis-0');
+  });
+
   test('the dot says Synced aloud; offline or waiting, the full words show', () => {
     const mark = between(header, 'function SyncMark', 'function filterSummary');
     expect(mark).toContain('<span className="sr-only">{t(\'sync.synced\')}</span>');

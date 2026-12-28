@@ -30,7 +30,7 @@ type Project = Parameters<typeof BoardToolbar>[0]['project'] & {
  * starts high on the screen:
  *
  * 1. its name (what it is for in the name's hint), a dot for Synced, and
- *    the view switch;
+ *    the view switch (under the name on a phone);
  * 2. the add box, Mine, Filter and Order, the cycle as a chip, and one More
  *    menu for everything else (Triage, Select issues, Watch, Favourite, the
  *    description and the rarer actions).
@@ -125,8 +125,10 @@ export function BoardHeader({
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      {/* On a phone the name has the row to itself and the view switch sits
+          under it, so a long name is not cut to a few letters (UI review 3). */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex min-w-0 grow basis-full items-center gap-2.5 sm:basis-0">
           {/* Its colour from the id, so it holds still while the name loads. */}
           <TintMark id={projectId} name={project?.name} />
           <h1
