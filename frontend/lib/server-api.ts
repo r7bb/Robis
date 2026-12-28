@@ -1,4 +1,4 @@
-import { contracts, isDocumentLinkToken, PUBLIC_PAGE_TOKEN } from '@robis/shared';
+import { contracts, isDocumentLinkToken, PROOF_SLUG, PUBLIC_PAGE_TOKEN } from '@robis/shared';
 
 /**
  * The API as the web app's own server reaches it, for the few pages rendered
@@ -220,4 +220,53 @@ export async function publicStatus(): Promise<PublicStatus | null> {
   } catch {
     return null;
   }
+}
+
+const proofSchema = contracts['proofs.public'].response;
+export type PublicProof = ReturnType<typeof proofSchema.parse>;
+
+/**
+ * A published proof of work page, `gone` for one its owner took down, or
+ * null for an address that never was a page; anything else is thrown, as
+ * above. Read fresh every time, so a page taken down ends at once.
+ */
+export async function publicProof(slug: string): Promise<PublicProof | 'gone' | null> {
+  if (!PROOF_SLUG.test(slug)) return null;
+  const base = apiBase();
+  if (!base) {
+    console.error('proof page: API_INTERNAL_URL is not set, so no page can be read');
+    throw new Error('Proof of work pages are not set up on this server');
+  }
+  const response = await fetch(`${base}/public/proofs/${slug}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: { accept: 'application/json' },
+  });
+  if (response.status === 404) return null;
+  if (response.status === 410) return 'gone';
+  if (!response.ok) {
+    console.warn(`proof page: the API answered ${response.status}`);
+    throw new Error('The page could not be read just now');
+  }
+  const parsed = proofSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error('proof page: the API answered in an unexpected shape');
+    throw new Error('The page could not be read just now');
+  }
+  return parsed.data;
+}
+
+const proofKeysSchema = contracts['proofs.keys'].response;
+
+/** The keys that check proof of work files, as the API lists them. */
+export async function proofKeys(): Promise<ReturnType<typeof proofKeysSchema.parse>> {
+  const base = apiBase();
+  if (!base) throw new Error('Proof of work keys are not set up on this server');
+  const response = await fetch(`${base}/public/proof-keys`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: { accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error(`The key list could not be read: ${response.status}`);
+  return proofKeysSchema.parse(await response.json());
 }

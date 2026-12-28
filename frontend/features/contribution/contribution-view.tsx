@@ -8,6 +8,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { segmentedStyle } from '../../lib/segmented.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { useTimeZone } from '../../lib/use-time-zone.ts';
+import { PublishProof } from '../proof/publish-proof.tsx';
 import { CategoryCard } from './contribution-card.tsx';
 import { CheckRecord, DownloadRecord } from './contribution-file.tsx';
 import {
@@ -96,6 +97,14 @@ export function ContributionView({ workspaceId, role }: { workspaceId: string; r
           <p className="mt-3 max-w-[65ch] text-pretty text-xs leading-relaxed text-faint">
             {t('contribution.fileNote')}
           </p>
+          {/* Your own record alone: a page is published by the person it is about. */}
+          {subject === me ? (
+            <PublishProof
+              workspaceId={workspaceId}
+              period={{ from, to, timeZone }}
+              categories={record.data.categories}
+            />
+          ) : null}
         </>
       ) : null}
     </div>

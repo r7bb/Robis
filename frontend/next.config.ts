@@ -59,6 +59,9 @@ const TOKEN_PAGES = [
   '/r',
   '/d',
   '/f',
+  // A proof of work page's address is its owner's to share; the page asks
+  // search engines itself whether to list it (see app/proof/[slug]).
+  '/proof',
 ];
 
 /** Pages whose address is a secret someone shared on purpose: never for search engines. */

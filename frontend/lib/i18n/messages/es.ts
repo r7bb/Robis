@@ -6996,6 +6996,37 @@ export const es: Record<MessageKey, string> = {
     'No se pudo hacer la comprobación. Inténtalo de nuevo en un momento.',
   'contribution.fileNote':
     'El archivo contiene el registro, una huella de él y la parte del registro de auditoría de la que salió. La comprobación dice si el registro sigue coincidiendo con su huella y si algún hecho de esa parte cambió desde entonces. Eso cubre las incidencias terminadas, creadas y revisadas, las decisiones y las notas de reuniones. Los documentos, el tiempo, las reuniones, las respuestas, quién esperaba una incidencia, los títulos y a quién está asignada una incidencia salen de datos que pueden cambiar, así que la comprobación no dice nada de ellos. Quien edite el archivo también puede escribir una huella nueva, así que detecta un cambio hecho por error, no uno hecho a propósito.',
+  // Proof of work pages.
+  'proof.heading': 'Una página para tu currículum',
+  'proof.lead':
+    'Publica un resumen firmado de tus propias cifras aquí como una página con su propio enlace. Desactivado hasta que lo publiques.',
+  'proof.off': 'Publicar una página aún no está configurado en este servidor.',
+  'proof.publish': 'Publicar una página',
+  'proof.live': 'Tu página está publicada, del {from} al {to}.',
+  'proof.listed': 'Los buscadores pueden mostrarla.',
+  'proof.unlisted': 'Se pide a los buscadores que no la muestren.',
+  'proof.open': 'Abrir la página',
+  'proof.copy': 'Copiar el enlace',
+  'proof.copied': 'Enlace copiado',
+  'proof.takeDown': 'Retirar la página',
+  'proof.takingDown': 'Retirándola…',
+  'proof.takeDownFailed': 'No se pudo retirar la página. Inténtalo de nuevo.',
+  'proof.dialog.title': 'Publicar una página',
+  'proof.dialog.preview': 'Lo que mostrará la página',
+  'proof.dialog.period': 'Del {from} al {to}',
+  'proof.dialog.public':
+    'Esto hace públicos datos personales. Cualquiera con el enlace verá tu nombre y tu nombre de usuario, el nombre de este espacio de trabajo, el periodo y la cifra de cada categoría, y la fecha en que la publicaste. No incluye títulos de incidencias, nombres de documentos, decisiones ni nombres de compañeros.',
+  'proof.dialog.stays':
+    'La página guarda estas cifras tal como están hoy. Sigue publicada hasta que la retires, salgas de este espacio de trabajo o elimines tu cuenta. Publicar de nuevo la sustituye con un enlace nuevo.',
+  'proof.dialog.signed':
+    'Robis firma el resumen, así que cualquiera puede comprobar que Robis lo emitió sin cambios en esa fecha. Las cifras Verificables salen del registro de auditoría; las Editables salen de datos que los miembros pueden cambiar.',
+  'proof.dialog.listed': 'Permitir que los buscadores muestren esta página',
+  'proof.dialog.cancel': 'Cancelar',
+  'proof.dialog.confirm': 'Publicar',
+  'proof.dialog.publishing': 'Publicando…',
+  'proof.dialog.failed': 'No se pudo publicar la página. Inténtalo de nuevo.',
+  'proof.dialog.close': 'Cerrar sin publicar',
+  'proof.logged': '{time} registrado',
   // La carta del equipo (D4).
   'charter.label': 'Carta del equipo',
   'charter.tally': '{agreed} de {asked} están de acuerdo con el texto actual',

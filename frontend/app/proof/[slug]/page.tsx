@@ -1,0 +1,43 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { proofDescription, proofTitle } from '../../../features/proof/proof-words.ts';
+import { PublicProofPage } from '../../../features/proof/public-proof.tsx';
+import { publicProof } from '../../../lib/server-api.ts';
+
+/**
+ * A proof of work page, at the address its owner shared. Rendered on the
+ * server on every request, never cached, so taking it down ends it at once;
+ * an address that never was a page, or one taken down, is not found.
+ * Search engines are asked to stay away unless the owner said otherwise.
+ */
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ slug: string }> };
+
+const UNLISTED = { index: false, follow: false };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const proof = await publicProof(slug).catch(() => null);
+  if (!proof || proof === 'gone') {
+    return { title: 'Proof of work', robots: UNLISTED, referrer: 'no-referrer' };
+  }
+  const title = proofTitle(proof.summary);
+  const description = proofDescription(proof.summary);
+  return {
+    title,
+    description,
+    robots: proof.listed ? { index: true, follow: false } : UNLISTED,
+    referrer: 'no-referrer',
+    formatDetection: { telephone: false, email: false, address: false },
+    openGraph: { title, description, type: 'profile' },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
+
+export default async function ProofPage({ params }: Props) {
+  const { slug } = await params;
+  const proof = await publicProof(slug);
+  if (!proof || proof === 'gone') notFound();
+  return <PublicProofPage proof={proof} />;
+}

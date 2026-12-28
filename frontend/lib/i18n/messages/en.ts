@@ -6910,6 +6910,37 @@ export const en = {
   'contribution.check.failed': 'The check could not run. Try again in a moment.',
   'contribution.fileNote':
     'The file holds the record, a fingerprint of it and the part of the audit trail it was built from. A check says whether the record still matches its fingerprint and whether any event in that part of the trail changed since. That covers issues finished, filed and reviewed, decisions and meeting notes. Documents, time, meetings, answers, who was waiting on an issue, titles and who an issue is assigned to come from records that can change, so the check says nothing about them. Anyone who edits the file can also write a new fingerprint, so it catches a change made by mistake, not one made on purpose.',
+  // Proof of work pages.
+  'proof.heading': 'A page for your CV',
+  'proof.lead':
+    'Publish a signed summary of your own counts here as a page with its own link. Off until you publish it.',
+  'proof.off': 'Publishing a page is not set up on this server yet.',
+  'proof.publish': 'Publish a page',
+  'proof.live': 'Your page is up, for {from} to {to}.',
+  'proof.listed': 'Search engines may list it.',
+  'proof.unlisted': 'Search engines are asked not to list it.',
+  'proof.open': 'Open the page',
+  'proof.copy': 'Copy the link',
+  'proof.copied': 'Link copied',
+  'proof.takeDown': 'Take the page down',
+  'proof.takingDown': 'Taking it down…',
+  'proof.takeDownFailed': 'The page could not be taken down. Try again.',
+  'proof.dialog.title': 'Publish a page',
+  'proof.dialog.preview': 'What the page will show',
+  'proof.dialog.period': '{from} to {to}',
+  'proof.dialog.public':
+    'This makes personal data public. Anyone with the link will see your name and username, this workspace’s name, the period and the count for each category, and the date you published it. No issue titles, document names, decisions or teammates’ names are on it.',
+  'proof.dialog.stays':
+    'The page keeps these counts as they are today. It stays up until you take it down, leave this workspace or delete your account. Publishing again replaces it at a new link.',
+  'proof.dialog.signed':
+    'Robis signs the summary, so anyone can check that Robis issued it unchanged on that date. Verifiable counts come from the audit trail; Editable counts come from things members can change.',
+  'proof.dialog.listed': 'Let search engines list this page',
+  'proof.dialog.cancel': 'Cancel',
+  'proof.dialog.confirm': 'Publish',
+  'proof.dialog.publishing': 'Publishing…',
+  'proof.dialog.failed': 'The page could not be published. Try again.',
+  'proof.dialog.close': 'Close without publishing',
+  'proof.logged': '{time} logged',
   // The team charter (D4).
   'charter.label': 'Team charter',
   'charter.tally': '{agreed} of {asked} agreed to it as it reads now',
