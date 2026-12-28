@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Publish a signed proof of your work that anyone can check',
+    brief:
+      'From your contribution page you can publish a public page of your own counts in one workspace, for a CV or an application. Robis signs it with a published key, so anyone can check a downloaded copy without asking Robis. It is off until you publish, and you can take it down at any time.',
+    summary:
+      'Publish a page on your contribution page shows a preview first and says plainly what becomes public: your name and handle, the workspace’s name and how many people are in it, the period, and each kind of work with its count and whether it comes from the signed record (Verifiable) or from things members can edit (Editable). No titles, no documents or decisions by name and no teammates. The page is fixed at the moment you publish, so later work never appears, and it lives at a long random address that search engines are asked to stay away from unless you tick Let search engines list this page. Take it down and the address answers Gone at once; leave the workspace, become a guest there, or delete your account and it goes too. Owners and admins can turn these pages off for a workspace in its settings, which takes any published there down. Each page offers its signed file to download. Robis signs it with an Ed25519 key whose public half is listed at /.well-known/robis-proof-keys.json, and How to check this explains how to check it with OpenSSL or a few lines of Node, or by dropping the file onto /proof/verify. The signature shows Robis issued this summary unchanged on that date; names on it are chosen by the person and are not checked by Robis, and the page says so. A copy you downloaded stays checkable after the page is taken down. Publishing is off on a server until its operator sets a signing key; the docs explain how to make one, rotate it and what to do if it may have leaked. Separately, documents several people write in at once are now tested with seeded random runs: edits arriving late, out of order or twice, stored, compacted and loaded back, always read the same.',
+    checked:
+      'Tests sign and check files, including a changed count, a wrong or unknown key, a rotated key and a retired key past its end date. Database tests cover publishing and taking down, who may publish (members with a confirmed email, never agents or sandboxes), another workspace refused, the stored snapshot never growing, Gone after taking down, leaving, removal, becoming a guest, the workspace switch and account deletion, including a publish racing the account’s deletion on two connections. Two security reviews found nothing critical; a race that could leave a page up after the account was deleted, and a lock order that could make leaving and publishing at the same moment fail, were fixed with tests. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Decisions from meeting notes, retrospectives, and your own answer in a check in',
     brief:
       'Record a decision straight from a line in a meeting’s notes. Look back on a cycle or milestone with a retrospective whose cards become issues or decisions. In a check in, answer about yourself too and see it beside your teammates’ counts, after an optional practice round.',

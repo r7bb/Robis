@@ -7228,6 +7228,10 @@ export const en = {
   'retro.makeDecision': 'Make a decision',
   'audit.retro.started': 'started the retrospective for',
   'audit.retro.closed': 'closed a retrospective',
+  'audit.proof.published': 'published a proof of work page',
+  'audit.proof.unpublished': 'took a proof of work page down',
+  'audit.proofPages.on': 'let members publish proof of work pages',
+  'audit.proofPages.off': 'turned proof of work pages off for this workspace',
   'audit.retro.card_to_issue': 'made a retrospective card into the issue',
   'audit.retro.card_to_decision': 'made a retrospective card into a decision',
 };

@@ -418,6 +418,8 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'retro.closed': fixed('audit.retro.closed'),
   'retro.card_to_issue': naming('audit.retro.card_to_issue', 'key'),
   'retro.card_to_decision': fixed('audit.retro.card_to_decision'),
+  'proof.published': fixed('audit.proof.published'),
+  'proof.unpublished': fixed('audit.proof.unpublished'),
   'board_state.created': naming('audit.board_state.created'),
   'board_state.updated': boardStateUpdated,
   'board_state.reordered': fixed('audit.board_state.reordered'),
@@ -653,6 +655,7 @@ const PHRASES: Record<string, Phrase> = {
       ? say(l, 'audit.resolveTargets.set')
       : say(l, 'audit.resolveTargets.cleared'),
   'workspace.stories_enabled': turned('audit.stories.on', 'audit.stories.off'),
+  'workspace.proof_pages_enabled': turned('audit.proofPages.on', 'audit.proofPages.off'),
   'workspace.checkins_set': turned('audit.checkins.on', 'audit.checkins.off'),
   'workspace.checkins_cleared': fixed('audit.checkins.cleared'),
   // That someone answered, never what they said or about whom.

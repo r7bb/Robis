@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Publish a signed proof of your work that anyone can check.** From your
+  contribution page you can publish a public page of your own counts in one
+  workspace, for a CV or an application. Robis signs it with a published
+  key, so anyone can check a downloaded copy without asking Robis. It is off
+  until you publish, and you can take it down at any time.
 - **Decisions from meeting notes, retrospectives, and your own answer in a
   check in.** Record a decision straight from a line in a meeting’s notes.
   Look back on a cycle or milestone with a retrospective whose cards become
@@ -174,11 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   signed in or not. Four board columns fit beside the chat, issue details
   move above the words when space is short, and the contribution page leads
   with its counts. Try Robis now arrives with decisions to look at.
-- **Search filters, and light formatting in messages and comments.** Search
-  understands from:@name, in:#room, on:BOARD, is:open, assignee:me and
-  dates, each shown as a chip you can remove. Messages, direct messages and
-  comments show bold, italic, code, quotes and lists. The front page leads
-  with Try it first, with Sign in beside it.
 
 <!-- latest:end -->
 

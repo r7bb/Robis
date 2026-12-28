@@ -7320,6 +7320,10 @@ export const es: Record<MessageKey, string> = {
   'retro.makeDecision': 'Crear una decisión',
   'audit.retro.started': 'empezó la retrospectiva de',
   'audit.retro.closed': 'cerró una retrospectiva',
+  'audit.proof.published': 'publicó una página de prueba de trabajo',
+  'audit.proof.unpublished': 'retiró una página de prueba de trabajo',
+  'audit.proofPages.on': 'permitió a los miembros publicar páginas de prueba de trabajo',
+  'audit.proofPages.off': 'desactivó las páginas de prueba de trabajo en este espacio',
   'audit.retro.card_to_issue': 'convirtió una tarjeta de retrospectiva en la tarea',
   'audit.retro.card_to_decision': 'convirtió una tarjeta de retrospectiva en una decisión',
 };

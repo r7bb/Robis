@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Publish a signed proof of your work that anyone can check**
+  (2026-12-28). From your contribution page you can publish a public page of
+  your own counts in one workspace, for a CV or an application. Robis signs
+  it with a published key, so anyone can check a downloaded copy without
+  asking Robis. It is off until you publish, and you can take it down at any
+  time.
 - **Decisions from meeting notes, retrospectives, and your own answer in a
   check in** (2026-12-28). Record a decision straight from a line in a
   meeting’s notes. Look back on a cycle or milestone with a retrospective
