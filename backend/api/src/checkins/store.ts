@@ -126,6 +126,7 @@ export async function myAnswer(db: Executor, workspaceId: string, roundId: strin
     .select({
       did: checkinResponses.did,
       blockedBy: checkinResponses.blockedBy,
+      selfAnswer: checkinResponses.selfAnswer,
       submittedAt: checkinResponses.submittedAt,
       updatedAt: checkinResponses.updatedAt,
     })
@@ -138,6 +139,7 @@ export async function myAnswer(db: Executor, workspaceId: string, roundId: strin
       ),
     );
   if (!response) return null;
+  const { selfAnswer, ...rest } = response;
   const given = await db
     .select({
       rateeId: checkinRatings.rateeId,
@@ -154,7 +156,8 @@ export async function myAnswer(db: Executor, workspaceId: string, roundId: strin
     )
     .orderBy(checkinRatings.rateeId);
   return {
-    ...response,
+    ...rest,
+    selfAnswer: selfAnswer as CheckinAnswer | null,
     ratings: given.map((row) => ({ ...row, answer: row.answer as CheckinAnswer })),
   };
 }
@@ -180,6 +183,39 @@ export async function resultFor(
       ),
     );
   return resultOf(about.map((row) => ({ answer: row.answer as CheckinAnswer, note: row.note })));
+}
+
+/** One person's own answer about themselves in one round, or null when they gave none. */
+export async function selfAnswerIn(
+  db: Executor,
+  workspaceId: string,
+  roundId: string,
+  userId: string,
+): Promise<CheckinAnswer | null> {
+  const [row] = await db
+    .select({ selfAnswer: checkinResponses.selfAnswer })
+    .from(checkinResponses)
+    .where(
+      and(
+        eq(checkinResponses.workspaceId, workspaceId),
+        eq(checkinResponses.roundId, roundId),
+        eq(checkinResponses.userId, userId),
+      ),
+    );
+  return (row?.selfAnswer as CheckinAnswer | null | undefined) ?? null;
+}
+
+/** Whether a person has done the rater practice in a workspace. */
+export async function hasPractised(
+  db: Executor,
+  workspaceId: string,
+  userId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ at: workspaceMembers.checkinPractisedAt })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)));
+  return row?.at != null;
 }
 
 /**

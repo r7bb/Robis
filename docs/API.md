@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-653 routes.
+654 routes.
 
 ## activity
 
@@ -1079,9 +1079,9 @@ The check in round open now, if any, with your own answer to it, and the first d
 
 ### `PUT /workspaces/{workspaceId}/checkins/{roundId}/answer`
 
-Answer the open round, or change your answer while it is open: what you did, what got in your way, and for each teammate yes, partly or no with an optional note. Members only; send an Idempotency-Key so a retry lands once.
+Answer the open round, or change your answer while it is open: what you did, what got in your way, for each teammate yes, partly or no with an optional note, and the same question about yourself (kept apart from the ratings; left out, it is cleared). Members only; send an Idempotency-Key so a retry lands once.
 
-- Body: `did` (required), `blockedBy` (required), `ratings` (required)
+- Body: `did` (required), `blockedBy` (required), `ratings` (required), `selfAnswer`
 - Answers: 200
 - Name: `checkins.answer`
 
@@ -1092,9 +1092,16 @@ Delete every check in answer and rating in the workspace; the rounds stay, so on
 - Answers: 200
 - Name: `checkins.clear`
 
+### `PUT /workspaces/{workspaceId}/checkins/practice`
+
+Say you finished the rater practice (three made-up teammates) in this workspace. Only that it was done is kept, never the practice answers. Members only; doing it again is fine.
+
+- Answers: 200
+- Name: `checkins.practised`
+
 ### `GET /workspaces/{workspaceId}/checkins/results`
 
-Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; and how the counts moved since the round before. Ratings are readable only here, and only one's own.
+Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; how the counts moved since the round before; and your own answer about yourself, with how your teammates' answers compare once their counts are shown. Ratings are readable only here, and only one's own.
 
 - Answers: 200
 - Name: `checkins.results`

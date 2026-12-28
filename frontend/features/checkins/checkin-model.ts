@@ -45,21 +45,26 @@ export type CheckinDraft = {
   did: string;
   blockedBy: string;
   ratings: Readonly<Record<string, DraftRating>>;
+  /** Your answer to the same question about yourself, kept apart from the ratings. */
+  selfAnswer: CheckinAnswer | null;
 };
 
 export type CheckinAnswerBody = {
   did: string;
   blockedBy: string;
   ratings: { rateeId: string; answer: CheckinAnswer; note: string | null }[];
+  /** Absent on an answer queued before there was one. */
+  selfAnswer?: CheckinAnswer | null;
 };
 
-export const EMPTY_DRAFT: CheckinDraft = { did: '', blockedBy: '', ratings: {} };
+export const EMPTY_DRAFT: CheckinDraft = { did: '', blockedBy: '', ratings: {}, selfAnswer: null };
 
 /** A draft from an answer already sent (or waiting to send). */
 export function draftFromAnswer(answer: CheckinAnswerBody): CheckinDraft {
   return {
     did: answer.did,
     blockedBy: answer.blockedBy,
+    selfAnswer: answer.selfAnswer ?? null,
     ratings: Object.fromEntries(
       answer.ratings.map((rating) => [
         rating.rateeId,
@@ -80,6 +85,7 @@ export function answerFromDraft(
   return {
     did: draft.did.slice(0, CHECKIN_DID_MAX),
     blockedBy: draft.blockedBy.slice(0, CHECKIN_BLOCKED_MAX),
+    selfAnswer: draft.selfAnswer,
     ratings: teammates.flatMap(({ userId }) => {
       const rating = draft.ratings[userId];
       if (!rating?.answer) return [];
@@ -107,17 +113,8 @@ export function draftText(draft: CheckinDraft): string {
 const isAnswer = (value: unknown): value is CheckinAnswer =>
   typeof value === 'string' && (CHECKIN_ANSWERS as readonly string[]).includes(value);
 
-/** A kept draft read back, or null when it is not one (an older shape, or damaged). */
-export function readDraft(text: string): CheckinDraft | null {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (typeof raw !== 'object' || raw === null) return null;
-  const { did, blockedBy, ratings } = raw as Record<string, unknown>;
-  if (typeof did !== 'string' || typeof blockedBy !== 'string') return null;
+/** A draft's ratings read back, each answer checked; null when they are not a map of them. */
+function readRatings(ratings: unknown): Record<string, DraftRating> | null {
   if (typeof ratings !== 'object' || ratings === null || Array.isArray(ratings)) return null;
   const kept: Record<string, DraftRating> = {};
   for (const [rateeId, value] of Object.entries(ratings as Record<string, unknown>)) {
@@ -128,7 +125,23 @@ export function readDraft(text: string): CheckinDraft | null {
       note: typeof note === 'string' ? note : '',
     };
   }
-  return { did, blockedBy, ratings: kept };
+  return kept;
+}
+
+/** A kept draft read back, or null when it is not one (an older shape, or damaged). */
+export function readDraft(text: string): CheckinDraft | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { did, blockedBy, ratings, selfAnswer } = raw as Record<string, unknown>;
+  if (typeof did !== 'string' || typeof blockedBy !== 'string') return null;
+  const kept = readRatings(ratings);
+  if (!kept) return null;
+  return { did, blockedBy, ratings: kept, selfAnswer: isAnswer(selfAnswer) ? selfAnswer : null };
 }
 
 type Member = { userId: string; name: string; kind: string; role: string };

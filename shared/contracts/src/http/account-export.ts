@@ -271,7 +271,8 @@ const accountCopy = z.object({
   ),
   /**
    * Your answers to team check ins: what you did, what got in your way,
-   * and the ratings you gave, with the teammate each was about.
+   * your answer about yourself, and the ratings you gave, with the
+   * teammate each was about.
    */
   checkinAnswers: z
     .array(
@@ -280,6 +281,8 @@ const accountCopy = z.object({
         opensOn: z.string(),
         did: z.string(),
         blockedBy: z.string(),
+        /** Your answer about yourself; absent from a copy made before there was one. */
+        selfAnswer: z.enum(CHECKIN_ANSWERS).nullable().optional(),
         submittedAt: timestamp,
         updatedAt: timestamp,
         ratingsGiven: z.array(

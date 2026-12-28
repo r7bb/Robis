@@ -148,7 +148,8 @@ async function ratedRound(people: Team) {
     const answered = await request(`${people.ws}/checkins/${roundId}/answer`, {
       method: 'PUT',
       actor: rater,
-      payload: { did: DID, blockedBy: BLOCKED, ratings },
+      // Each says yes about themselves: never counted among the ratings below.
+      payload: { did: DID, blockedBy: BLOCKED, ratings, selfAnswer: 'yes' },
     });
     expect(answered.statusCode).toBe(200);
   }
@@ -517,7 +518,8 @@ describe('what the observer reads', () => {
       expect(refused.statusCode).toBe(404);
     }
 
-    // Only the five who agreed count: five answers, and their twenty ratings of each other.
+    // Only the five who agreed count: five answers, and their twenty ratings of each other;
+    // everyone's yes about themselves is not among them.
     const rounds = await request(`${ws}/observer/checkins`, { actor: obs });
     expect(rounds.statusCode).toBe(200);
     expect(rounds.json().rounds).toEqual([

@@ -335,7 +335,7 @@ describe('results', () => {
 
     // While the round is open, nothing about it is shown at all.
     const open = (await request(`${ws}/checkins/results`, { actor: ben })).json();
-    expect(open).toEqual({ round: null, result: null, previous: null, moved: null });
+    expect(open).toEqual({ round: null, result: null, previous: null, moved: null, self: null });
 
     await closeRound(roundId);
     const results = await request(`${ws}/checkins/results`, { actor: ben });

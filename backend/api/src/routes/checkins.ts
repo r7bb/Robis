@@ -5,6 +5,7 @@ import {
   type Database,
   holdLock,
   recordAudit,
+  workspaceMembers,
   workspaces,
 } from '@robis/database';
 import {
@@ -15,17 +16,20 @@ import {
   dayIn,
   isRoundOpen,
   isUuid,
+  selfViewOf,
   shiftDay,
 } from '@robis/shared';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import {
+  hasPractised,
   myAnswer,
   openRound,
   resultFor,
   roundBefore,
   roundsOver,
   scheduleOf,
+  selfAnswerIn,
   settingsOf,
   settingsRowOf,
 } from '../checkins/store.ts';
@@ -163,6 +167,7 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
     const schedule = scheduleOf(row);
     const round = await openRound(db, workspaceId, now);
     const settings = settingsOf(row, now);
+    const practised = await hasPractised(db, workspaceId, userId);
     if (!round) {
       return {
         on: schedule !== null,
@@ -170,6 +175,7 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
         answer: null,
         coversFrom: null,
         nextOpensOn: settings.nextOpensOn,
+        practised,
       };
     }
     const before = await roundBefore(db, workspaceId, round.opensAt);
@@ -185,8 +191,30 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
       answer: await myAnswer(db, workspaceId, round.id, userId),
       coversFrom: before?.opensOn ?? shiftDay(round.opensOn, -weeks * DAYS_IN_WEEK),
       nextOpensOn: settings.nextOpensOn,
+      practised,
     };
   });
+
+  /**
+   * Rater practice done: only that, and when, on the person's own
+   * membership here. The practice answers are never sent.
+   */
+  serve(
+    app,
+    contracts['checkins.practised'],
+    { preHandler: [...member, settingsLimit] },
+    async (request) => {
+      const { workspaceId } = currentMembership(request);
+      const userId = currentUser(request).id;
+      await db
+        .update(workspaceMembers)
+        .set({ checkinPractisedAt: new Date() })
+        .where(
+          and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)),
+        );
+      return { practised: true as const };
+    },
+  );
 
   /**
    * Your answer, new or changed, while the round is open. Through the
@@ -231,10 +259,11 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
   );
 
   /**
-   * Your own results: the last round that is over, and how your counts
-   * moved since the one before. Only rounds that are over, so counts never
-   * change under someone's eyes as each teammate answers, which could say
-   * who gave which.
+   * Your own results: the last round that is over, how your counts moved
+   * since the one before, and your own answer about yourself beside them.
+   * Only rounds that are over, so counts never change under someone's eyes
+   * as each teammate answers, which could say who gave which. Your own
+   * answer is read for you alone and is never one of the counts.
    */
   serve(
     app,
@@ -244,14 +273,16 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
       const { workspaceId } = currentMembership(request);
       const userId = currentUser(request).id;
       const [latest, previous] = await roundsOver(db, workspaceId, new Date(), RESULT_ROUNDS);
-      if (!latest) return { round: null, result: null, previous: null, moved: null };
+      if (!latest) return { round: null, result: null, previous: null, moved: null, self: null };
       const result = await resultFor(db, workspaceId, latest.id, userId);
       const before = previous ? await resultFor(db, workspaceId, previous.id, userId) : null;
+      const selfAnswer = await selfAnswerIn(db, workspaceId, latest.id, userId);
       return {
         round: { id: latest.id, opensOn: latest.opensOn },
         result,
         previous: previous ? { opensOn: previous.opensOn } : null,
         moved: before ? countsMoved(result, before) : null,
+        self: selfViewOf(selfAnswer, result),
       };
     },
   );

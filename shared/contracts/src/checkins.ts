@@ -228,3 +228,47 @@ export function ratingsProblem(
   }
   return null;
 }
+
+/**
+ * How your teammates' answers about you compare with your own answer to
+ * the same question: they rated you higher than you did, lower, or about
+ * the same.
+ */
+export const CHECKIN_VERDICTS = ['same', 'higher', 'lower'] as const;
+export type CheckinVerdict = (typeof CHECKIN_VERDICTS)[number];
+
+/** The answers as a scale, lowest first. */
+const SCALE_ORDER: readonly CheckinAnswer[] = ['no', 'partly', 'yes'];
+
+/**
+ * The rule for the comparison. Put the teammates' answers in order on the
+ * scale no, partly, yes and take the middle one; with an even number,
+ * the two middle ones. Your own answer below the middle: they rated you
+ * higher than you did. Above it: lower. At it, or between the two middle
+ * answers: about the same. Null with no teammates' answers to compare.
+ */
+export function compareSelf(self: CheckinAnswer, counts: CheckinCounts): CheckinVerdict | null {
+  const ordered = SCALE_ORDER.flatMap((answer) =>
+    Array.from({ length: counts[answer] }, () => SCALE_ORDER.indexOf(answer)),
+  );
+  if (ordered.length === 0) return null;
+  const low = ordered[Math.floor((ordered.length - 1) / 2)]!;
+  const high = ordered[Math.floor(ordered.length / 2)]!;
+  const mine = SCALE_ORDER.indexOf(self);
+  if (mine < low) return 'higher';
+  if (mine > high) return 'lower';
+  return 'same';
+}
+
+/** Your own answer as you see it beside your results, and the line, when counts are shown. */
+export type CheckinSelfView = { answer: CheckinAnswer | null; verdict: CheckinVerdict | null };
+
+/**
+ * What one person sees of their own answer in a round's results: always
+ * their answer, and the comparison only when their teammates' counts are
+ * shown, so the line never says more than the counts would.
+ */
+export function selfViewOf(self: CheckinAnswer | null, result: CheckinResult): CheckinSelfView {
+  if (!self || result.state !== 'shown') return { answer: self, verdict: null };
+  return { answer: self, verdict: compareSelf(self, result.counts) };
+}

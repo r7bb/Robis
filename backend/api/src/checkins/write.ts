@@ -26,12 +26,14 @@ export type CheckinAnswerInput = {
   did: string;
   blockedBy: string;
   ratings: readonly { rateeId: string; answer: CheckinAnswer; note?: string | null }[];
+  /** Their answer about themselves, kept on the answer and never as a rating. */
+  selfAnswer?: CheckinAnswer | null;
 };
 
 /**
  * Store this person's answer, new or changed: what they did and what got
- * in their way, and their ratings of each teammate, replacing any given
- * before. Ratings name only teammates, once each and never themselves.
+ * in their way, their answer about themselves, and their ratings of each
+ * teammate, replacing any given before. Ratings name only teammates, once each and never themselves.
  * The audit trail says that someone answered, never what or about whom.
  */
 export async function storeCheckinAnswer(
@@ -42,14 +44,22 @@ export async function storeCheckinAnswer(
 ) {
   const { workspaceId, roundId } = where;
   const userId = actor.id;
+  const selfAnswer = input.selfAnswer ?? null;
   const problem = ratingsProblem(input.ratings, userId, await teammatesOf(tx, workspaceId, userId));
   if (problem) throw ApiError.badRequest('Rate each teammate in the team once', problem);
   await tx
     .insert(checkinResponses)
-    .values({ roundId, workspaceId, userId, did: input.did, blockedBy: input.blockedBy })
+    .values({
+      roundId,
+      workspaceId,
+      userId,
+      did: input.did,
+      blockedBy: input.blockedBy,
+      selfAnswer,
+    })
     .onConflictDoUpdate({
       target: [checkinResponses.roundId, checkinResponses.userId],
-      set: { did: input.did, blockedBy: input.blockedBy, updatedAt: sql`now()` },
+      set: { did: input.did, blockedBy: input.blockedBy, selfAnswer, updatedAt: sql`now()` },
     });
   await tx
     .delete(checkinRatings)

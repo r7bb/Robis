@@ -1,18 +1,13 @@
 'use client';
 
-import {
-  CHECKIN_ANSWERS,
-  CHECKIN_BLOCKED_MAX,
-  CHECKIN_DID_MAX,
-  CHECKIN_NOTE_MAX,
-  type CheckinAnswer,
-} from '@robis/shared';
+import { CHECKIN_BLOCKED_MAX, CHECKIN_DID_MAX, CHECKIN_NOTE_MAX } from '@robis/shared';
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useKeptDraft } from '../../lib/use-kept-draft.ts';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
+import { AnswerChoice } from './answer-choice.tsx';
 import {
   answerFromDraft,
   type CheckinAnswerBody,
@@ -136,6 +131,27 @@ export function CheckinAnswerForm({
           className={`${FIELD} mt-2 resize-y leading-relaxed`}
         />
       </div>
+      <fieldset>
+        <legend className={LABEL}>{t('checkins.self.question')}</legend>
+        <p className={HINT}>{t('checkins.self.lead')}</p>
+        <div className="mt-3 flex items-center gap-2">
+          <AnswerChoice
+            value={draft.selfAnswer}
+            onChange={(selfAnswer) => edit({ ...draft, selfAnswer })}
+            className="flex-1 sm:flex-none"
+          />
+          {draft.selfAnswer ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => edit({ ...draft, selfAnswer: null })}
+              className="min-h-11 sm:min-h-0"
+            >
+              {t('checkins.rating.clear')}
+            </Button>
+          ) : null}
+        </div>
+      </fieldset>
       <section aria-labelledby={`${id}-team`}>
         <h3 id={`${id}-team`} className={LABEL}>
           {t('checkins.team.question')}
@@ -181,12 +197,6 @@ export function dayWords(day: string, locale: string): string {
   });
 }
 
-const ANSWER_WORDS = {
-  yes: 'checkins.answer.yes',
-  partly: 'checkins.answer.partly',
-  no: 'checkins.answer.no',
-} as const;
-
 /** One teammate: yes, partly or no, and a note once an answer is picked. */
 function TeammateRating({
   mate,
@@ -209,28 +219,11 @@ function TeammateRating({
             <span className="truncate text-sm font-medium text-content">{mate.name}</span>
           </span>
           <div className="flex items-center gap-2">
-            <div className="grid flex-1 grid-cols-3 gap-1 rounded-lg border border-line bg-surface p-1 sm:flex-none">
-              {CHECKIN_ANSWERS.map((answer: CheckinAnswer) => (
-                <label
-                  key={answer}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-md px-3 text-xs font-medium transition-colors duration-[var(--micro)] ease-[var(--ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-soft motion-reduce:transition-none sm:min-h-8 ${
-                    rating.answer === answer
-                      ? 'bg-raised text-content shadow-card'
-                      : 'text-muted hover:text-content'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={`${id}-answer`}
-                    value={answer}
-                    checked={rating.answer === answer}
-                    onChange={() => onChange({ answer })}
-                    className="sr-only"
-                  />
-                  {t(ANSWER_WORDS[answer])}
-                </label>
-              ))}
-            </div>
+            <AnswerChoice
+              value={rating.answer}
+              onChange={(answer) => onChange({ answer })}
+              className="flex-1 sm:flex-none"
+            />
             {rating.answer ? (
               <Button
                 variant="ghost"

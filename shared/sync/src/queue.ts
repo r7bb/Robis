@@ -136,6 +136,8 @@ export type CheckinAnswerInput = {
   did: string;
   blockedBy: string;
   ratings: { rateeId: string; answer: 'yes' | 'partly' | 'no'; note: string | null }[];
+  /** Their answer about themselves; absent on an answer queued before there was one. */
+  selfAnswer?: 'yes' | 'partly' | 'no' | null;
 };
 
 /** The kinds whose bytes wait in the `blobs` store under the mutation's id. */

@@ -87,6 +87,7 @@ describe('the half-written answer', () => {
       did: '',
       blockedBy: '',
       ratings: { ben: { answer: null, note: '' } },
+      selfAnswer: null,
     });
     expect(checkinDraftBox('r1')).toBe('checkin:r1');
   });
@@ -98,6 +99,7 @@ describe('the half-written answer', () => {
     expect(answerFromDraft(draft, [ben, cy])).toEqual({
       did: '',
       blockedBy: '',
+      selfAnswer: null,
       ratings: [{ rateeId: 'ben', answer: 'yes', note: 'Thanks' }],
     });
     const sent = answerFromDraft(withRating(draft, 'cy', { answer: 'partly', note: ' ' }), [

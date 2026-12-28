@@ -1,6 +1,7 @@
 'use client';
 
 import { CHECKIN_OPEN_DAYS, can, mayAnswerCheckin, type Role, shiftDay } from '@robis/shared';
+import Link from 'next/link';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { CheckinAnswerForm, dayWords } from './checkin-answer.tsx';
 import { CheckinResults } from './checkin-results.tsx';
@@ -12,9 +13,14 @@ function lastDay(opensOn: string): string {
   return shiftDay(opensOn, CHECKIN_OPEN_DAYS - 1);
 }
 
+const QUIET_LINK =
+  'inline-flex min-h-11 items-center rounded-sm text-sm text-muted underline decoration-line underline-offset-4 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:min-h-0';
+
 /**
  * The Check ins page: the round open now, to answer, and your own results
  * from the last one. Members only; a guest or anyone else is told so.
+ * Until someone has done the rater practice here, a quiet link offers it;
+ * after, a quieter one at the foot lets them go again.
  */
 export function CheckinsView({ workspaceId, role }: { workspaceId: string; role: Role }) {
   const { t, locale } = useT();
@@ -23,6 +29,7 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
     return <p className="text-sm text-muted">{t('checkins.notAllowed')}</p>;
   }
   const data = round.data;
+  const practice = `/workspaces/${workspaceId}/checkins/practice`;
   return (
     <div>
       {round.isError ? (
@@ -36,6 +43,7 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
           on={data.on}
           nextOpensOn={data.nextOpensOn}
           mayTurnOn={can(role, 'checkin:configure')}
+          practice={data.practised ? null : practice}
         />
       ) : null}
       {data?.round ? (
@@ -48,6 +56,13 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
               {t('checkins.open.until', { day: dayWords(lastDay(data.round.opensOn), locale) })}
             </p>
           </div>
+          {data.practised ? null : (
+            <p className="-mt-2 mb-5 text-sm text-muted">
+              <Link href={practice} className={QUIET_LINK}>
+                {t('checkins.practice.first')}
+              </Link>
+            </p>
+          )}
           <CheckinAnswerForm
             // A new round starts a new form, with its own kept draft.
             key={data.round.id}
@@ -59,6 +74,13 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
         </section>
       ) : null}
       <CheckinResults workspaceId={workspaceId} />
+      {data?.practised ? (
+        <p className="mt-10">
+          <Link href={practice} className={QUIET_LINK}>
+            {t('checkins.practice.again')}
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -72,11 +94,14 @@ function NoRound({
   on,
   nextOpensOn,
   mayTurnOn,
+  practice,
 }: {
   workspaceId: string;
   on: boolean;
   nextOpensOn: string | null;
   mayTurnOn: boolean;
+  /** Where to practise, while the person has not yet. */
+  practice: string | null;
 }) {
   const { t, locale } = useT();
   if (!on) {
@@ -95,6 +120,14 @@ function NoRound({
       {nextOpensOn ? (
         <p className="mt-1 text-sm text-muted">
           {t('checkins.nextOn', { day: dayWords(nextOpensOn, locale) })}
+        </p>
+      ) : null}
+      {practice ? (
+        <p className="mt-3 text-sm text-muted">
+          {t('checkins.practice.offer')}{' '}
+          <Link href={practice} className={QUIET_LINK}>
+            {t('checkins.practice.first')}
+          </Link>
         </p>
       ) : null}
     </div>

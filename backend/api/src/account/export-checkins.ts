@@ -12,7 +12,11 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 /** More rounds than any account answers; a bound all the same. */
 const ROUNDS_MAX = 1_000;
 
-/** The answers you gave to team check ins, with the ratings you gave in each. */
+/**
+ * The answers you gave to team check ins, with your answer about yourself
+ * and the ratings you gave in each. Your answer about yourself is yours:
+ * it is here, and never among what teammates said about you below.
+ */
 async function answersOf(db: Executor, userId: string) {
   const answers = await db
     .select({
@@ -21,6 +25,7 @@ async function answersOf(db: Executor, userId: string) {
       opensOn: checkinRounds.opensOn,
       did: checkinResponses.did,
       blockedBy: checkinResponses.blockedBy,
+      selfAnswer: checkinResponses.selfAnswer,
       submittedAt: checkinResponses.submittedAt,
       updatedAt: checkinResponses.updatedAt,
     })
@@ -45,8 +50,9 @@ async function answersOf(db: Executor, userId: string) {
           .innerJoin(users, eq(users.id, checkinRatings.rateeId))
           .where(and(eq(checkinRatings.raterId, userId), inArray(checkinRatings.roundId, rounds)))
           .orderBy(asc(users.name));
-  return answers.map(({ roundId, ...answer }) => ({
+  return answers.map(({ roundId, selfAnswer, ...answer }) => ({
     ...answer,
+    selfAnswer: selfAnswer as CheckinAnswer | null,
     ratingsGiven: given
       .filter((rating) => rating.roundId === roundId)
       .map(({ roundId: _round, ...rating }) => ({

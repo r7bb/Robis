@@ -74558,6 +74558,21 @@
                                 "additionalProperties": false
                               }
                             },
+                            "selfAnswer": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "yes",
+                                    "partly",
+                                    "no"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "submittedAt": {
                               "anyOf": [
                                 {
@@ -74589,6 +74604,7 @@
                             "did",
                             "blockedBy",
                             "ratings",
+                            "selfAnswer",
                             "submittedAt",
                             "updatedAt"
                           ],
@@ -74622,6 +74638,9 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "practised": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -74629,7 +74648,8 @@
                     "round",
                     "answer",
                     "coversFrom",
-                    "nextOpensOn"
+                    "nextOpensOn",
+                    "practised"
                   ],
                   "additionalProperties": false
                 }
@@ -74642,7 +74662,7 @@
     "/workspaces/{workspaceId}/checkins/{roundId}/answer": {
       "put": {
         "operationId": "checkins.answer",
-        "summary": "Answer the open round, or change your answer while it is open: what you did, what got in your way, and for each teammate yes, partly or no with an optional note. Members only; send an Idempotency-Key so a retry lands once.",
+        "summary": "Answer the open round, or change your answer while it is open: what you did, what got in your way, for each teammate yes, partly or no with an optional note, and the same question about yourself (kept apart from the ratings; left out, it is cleared). Members only; send an Idempotency-Key so a retry lands once.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -74716,6 +74736,22 @@
                         "note"
                       ]
                     }
+                  },
+                  "selfAnswer": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "yes",
+                          "partly",
+                          "no"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -74783,6 +74819,21 @@
                             "additionalProperties": false
                           }
                         },
+                        "selfAnswer": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "yes",
+                                "partly",
+                                "no"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "submittedAt": {
                           "anyOf": [
                             {
@@ -74814,6 +74865,7 @@
                         "did",
                         "blockedBy",
                         "ratings",
+                        "selfAnswer",
                         "submittedAt",
                         "updatedAt"
                       ],
@@ -74834,7 +74886,7 @@
     "/workspaces/{workspaceId}/checkins/results": {
       "get": {
         "operationId": "checkins.results",
-        "summary": "Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; and how the counts moved since the round before. Ratings are readable only here, and only one's own.",
+        "summary": "Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; how the counts moved since the round before; and your own answer about yourself, with how your teammates' answers compare once their counts are shown. Ratings are readable only here, and only one's own.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -75038,13 +75090,114 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "self": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "answer": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "yes",
+                                    "partly",
+                                    "no"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "verdict": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "same",
+                                    "higher",
+                                    "lower"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "answer",
+                            "verdict"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
                     "round",
                     "result",
                     "previous",
-                    "moved"
+                    "moved",
+                    "self"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/checkins/practice": {
+      "put": {
+        "operationId": "checkins.practised",
+        "summary": "Say you finished the rater practice (three made-up teammates) in this workspace. Only that it was done is kept, never the practice answers. Members only; doing it again is fine.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "practised": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "practised"
                   ],
                   "additionalProperties": false
                 }
@@ -89811,6 +89964,21 @@
                           },
                           "blockedBy": {
                             "type": "string"
+                          },
+                          "selfAnswer": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "yes",
+                                  "partly",
+                                  "no"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "submittedAt": {
                             "anyOf": [

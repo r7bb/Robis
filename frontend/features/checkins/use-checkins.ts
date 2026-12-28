@@ -1,7 +1,7 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { remembered } from '../../lib/remembered.ts';
@@ -27,6 +27,18 @@ export function useCheckinResults(workspaceId: string) {
   return useQuery({
     queryKey: checkinKeys.results(workspaceId),
     queryFn: () => call(contracts['checkins.results'], { params: { workspaceId } }),
+  });
+}
+
+/**
+ * Saying rater practice is done here: only that, never the practice
+ * answers. The round's data carries it, so that is read again after.
+ */
+export function useFinishPractice(workspaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => call(contracts['checkins.practised'], { params: { workspaceId }, body: {} }),
+    onSuccess: () => client.invalidateQueries({ queryKey: checkinKeys.round(workspaceId) }),
   });
 }
 

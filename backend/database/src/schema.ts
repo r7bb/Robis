@@ -892,6 +892,12 @@ export const workspaceMembers = pgTable(
     /** When they last reached the end of the feed (Phase 2c): what is new is after it. */
     feedSeenAt: timestamp('feed_seen_at', { withTimezone: true }),
     /**
+     * When they last finished rater practice for check ins here: three
+     * made-up teammates rated before a first real round. Only that it was
+     * done is kept; the practice answers never leave their screen.
+     */
+    checkinPractisedAt: timestamp('checkin_practised_at', { withTimezone: true }),
+    /**
      * Whether the Feed may celebrate them here (Phase 2c): a milestone, an
      * anniversary, a welcome. On unless they turn it off; theirs alone.
      */
@@ -2668,6 +2674,13 @@ export const checkinResponses = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     did: text('did').notNull().default(''),
     blockedBy: text('blocked_by').notNull().default(''),
+    /**
+     * Their answer to the same question about themselves: did they do what
+     * they agreed? Kept here, on their own answer, and never in
+     * `checkinRatings`, so it is never counted among teammates' ratings;
+     * shown back only to them, beside those counts. Null when not given.
+     */
+    selfAnswer: text('self_answer'),
     submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: updatedAt(),
   },
@@ -2677,6 +2690,10 @@ export const checkinResponses = pgTable(
     index('checkin_responses_workspace_idx').on(t.workspaceId),
     check('checkin_responses_did_length', sql`char_length(${t.did}) <= 4000`),
     check('checkin_responses_blocked_length', sql`char_length(${t.blockedBy}) <= 2000`),
+    check(
+      'checkin_responses_self_answer',
+      sql`${t.selfAnswer} is null or ${t.selfAnswer} in ('yes', 'partly', 'no')`,
+    ),
   ],
 );
 
