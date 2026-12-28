@@ -1,4 +1,5 @@
 import { DECISION_STATEMENT_MAX, DECISION_TITLE_MAX } from './decisions.ts';
+import { lineMarks } from './follow-ups.ts';
 
 /**
  * Recording a decision from a meeting's notes. The line the caret is on,
@@ -24,13 +25,9 @@ export type DecisionLine = {
 const LEAD = /^\s*(?:[-*+]\s*(?:\[[ xX]\]\s*)?|\d{1,3}[.)]\s+)?/;
 /** A label saying what the line is: `Decision:`, `Decided:`, `Agreed:`. */
 const LABEL = /^(?:decision|decided|agreed|todo|action|follow[- ]?up)\s*:\s*/i;
-/** Keys in brackets at the end of a line: an issue's, a decision's, or both. */
-const TRAILING_KEYS = /(?:\s*\([A-Za-z][A-Za-z0-9]{0,9}-\d{1,9}\))+\s*$/;
-const DECISION_MARK = /\((DEC-\d{1,9})\)/i;
-
 /** A line's words without its bullet, label or keys. */
 function wordsOf(raw: string): string {
-  return raw.replace(LEAD, '').replace(LABEL, '').replace(TRAILING_KEYS, '').trim();
+  return lineMarks(raw.replace(LEAD, '').replace(LABEL, '')).body;
 }
 
 /** Cut to `max` characters at most, ending with an ellipsis when cut. */
@@ -71,14 +68,28 @@ export function decisionLineAt(notes: string, start: number, end: number): Decis
     raw,
     title: cut(words, DECISION_TITLE_MAX),
     statement: cut(words, DECISION_STATEMENT_MAX),
-    key: DECISION_MARK.exec(raw)?.[1]?.toUpperCase() ?? null,
+    key: lineMarks(raw).decisionKey,
   };
+}
+
+/**
+ * Where a line is now: where it was, or if the notes moved since, the
+ * identical line nearest that place; -1 when it is gone.
+ */
+function lineNow(lines: readonly string[], at: { line: number; raw: string }): number {
+  if (lines[at.line] === at.raw) return at.line;
+  let nearest = -1;
+  lines.forEach((text, index) => {
+    if (text !== at.raw) return;
+    if (nearest < 0 || Math.abs(index - at.line) < Math.abs(nearest - at.line)) nearest = index;
+  });
+  return nearest;
 }
 
 /**
  * The notes with a decision's key at the end of its line. The line is
  * looked for where it was and, if the notes moved since, where it went;
- * notes without it, or a line already carrying the key, come back as they were.
+ * notes without it, or a line already marked with the key, come back as they were.
  */
 export function markDecisionLine(
   notes: string,
@@ -86,9 +97,8 @@ export function markDecisionLine(
   key: string,
 ): string {
   const lines = notes.split('\n');
-  const index = lines[at.line] === at.raw ? at.line : lines.indexOf(at.raw);
+  const index = lineNow(lines, at);
   if (index < 0) return notes;
-  const raw = lines[index]!;
-  if (raw.toUpperCase().includes(`(${key.toUpperCase()})`)) return notes;
+  if (lineMarks(lines[index]!).decisionKey === key) return notes;
   return lines.map((text, i) => (i === index ? `${text.trimEnd()} (${key})` : text)).join('\n');
 }

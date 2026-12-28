@@ -414,6 +414,18 @@ describe('recorded from a meeting’s notes', () => {
     expect(ours.json().decisions).toEqual([]);
   });
 
+  test('a board named for decisions is not keyed DEC, so its issues never read as decisions', async () => {
+    const { owner, workspace, ws } = await team();
+    const derived = await createProject(owner, workspace.id, 'Decisions');
+    expect(derived.key).toBe('DEC2');
+    const asked = await request(`${ws}/projects`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Choices', key: 'DEC' },
+    });
+    expect(asked.statusCode).toBe(400);
+  });
+
   test('a guest cannot record one from a meeting', async () => {
     const { owner, guest, workspace, ws } = await team();
     const meeting = await meetingIn(owner, workspace.id, 'Review');

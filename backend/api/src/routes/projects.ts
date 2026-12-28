@@ -25,6 +25,7 @@ import {
   deriveProjectKey,
   ISSUE_PRIORITIES,
   type IssuePriority,
+  isReservedProjectKey,
   isUuid,
   setsApproval,
   TEMPLATE_DETAILS,
@@ -174,6 +175,8 @@ export async function loadProject(
 async function availableKey(db: Executor, workspaceId: string, base: string): Promise<string> {
   for (let suffix = 1; suffix <= 50; suffix++) {
     const candidate = suffix === 1 ? base : `${base}${suffix}`;
+    // A reserved key is passed over as a taken one is: `Decisions` becomes DEC2.
+    if (isReservedProjectKey(candidate)) continue;
     const [taken] = await db
       .select({ id: projects.id })
       .from(projects)

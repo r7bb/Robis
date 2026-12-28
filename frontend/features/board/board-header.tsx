@@ -226,6 +226,7 @@ export function BoardHeader({
         projectId={projectId}
         open={cycleOpen}
         canPlan={canEdit}
+        canStartRetro={may(role, 'editIssue')}
         showingOnly={filter.cycleId}
         onShowOnly={onCycleOnly}
         planning={actions.planningCycle}

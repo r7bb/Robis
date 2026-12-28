@@ -172,6 +172,7 @@ export function CycleDetails({
   projectId,
   open,
   canPlan,
+  canStartRetro,
   showingOnly,
   onShowOnly,
   planning,
@@ -184,6 +185,8 @@ export function CycleDetails({
   /** Whether the chip has opened the details. */
   open: boolean;
   canPlan: boolean;
+  /** Whether the reader may start a retrospective: whoever may edit the board's issues, as the server asks. */
+  canStartRetro: boolean;
   /** The cycle the board is filtered to, if any. */
   showingOnly: string | undefined;
   onShowOnly: (cycleId: string | undefined) => void;
@@ -202,7 +205,7 @@ export function CycleDetails({
           projectId={projectId}
           cycle={cycle}
           ended={lastEnded(all, today)}
-          canPlan={canPlan}
+          canStartRetro={canStartRetro}
           today={today}
           showingOnly={showingOnly === cycle.id}
           onToggle={() => onShowOnly(showingOnly === cycle.id ? undefined : cycle.id)}
@@ -234,7 +237,7 @@ function CycleProgress({
   projectId,
   cycle,
   ended,
-  canPlan,
+  canStartRetro,
   today,
   showingOnly,
   onToggle,
@@ -244,8 +247,7 @@ function CycleProgress({
   cycle: NonNullable<ReturnType<typeof currentCycle>>;
   /** The cycle that ended last, whose retrospective is the one usually wanted. */
   ended: Cycle | null;
-  /** Whoever plans cycles starts their retrospectives too. */
-  canPlan: boolean;
+  canStartRetro: boolean;
   today: string;
   showingOnly: boolean;
   onToggle: () => void;
@@ -289,7 +291,7 @@ function CycleProgress({
               subjectKind="cycle"
               subjectId={ended.id}
               subjectName={ended.name}
-              canStart={canPlan}
+              canStart={canStartRetro}
               named
             />
           ) : null}
@@ -301,7 +303,7 @@ function CycleProgress({
               subjectKind="cycle"
               subjectId={cycle.id}
               subjectName={cycle.name}
-              canStart={canPlan}
+              canStart={canStartRetro}
             />
           ) : null}
         </span>

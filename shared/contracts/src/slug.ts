@@ -10,6 +10,17 @@ export function slugify(input: string): string {
 }
 
 /**
+ * Keys no new board takes: `DEC` is a decision's (`DEC-12`), so an issue
+ * keyed so would read as a decision wherever keys are written.
+ */
+const RESERVED_PROJECT_KEYS: ReadonlySet<string> = new Set(['DEC']);
+
+/** Whether a new board may not take this key. */
+export function isReservedProjectKey(key: string): boolean {
+  return RESERVED_PROJECT_KEYS.has(key.toUpperCase());
+}
+
+/**
  * Project key used to build human-readable issue identifiers (`REL-104`).
  * Derived from the project name: initials for multi-word names, otherwise the
  * first letters. Callers must still resolve collisions within a workspace.

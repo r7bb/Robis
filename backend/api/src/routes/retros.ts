@@ -214,8 +214,9 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
       const reader = await readerOf(db, request);
       const { workspaceId } = currentMembership(request);
       const retro = await db.transaction(async (tx) => {
-        // Shared with other cards and +1s; closing waits for them, and they for it.
-        const row = await retroIn(tx, workspaceId, params.retroId, reader.id, { lock: 'share' });
+        // Held for the insert, so two cards added at once cannot both pass the
+        // count; closing waits for it, and +1s (which share the row) too, briefly.
+        const row = await retroIn(tx, workspaceId, params.retroId, reader.id, { lock: 'update' });
         demand(reader, row.closedAt !== null, 'write');
         const [{ n } = { n: 0 }] = await tx
           .select({ n: count() })

@@ -33,6 +33,7 @@ import { positionSchema } from './ordering.ts';
 import { PROJECT_TEMPLATES } from './project-templates.ts';
 import { ROLES } from './rbac.ts';
 import { resolveTargetsSchema } from './resolve-target.ts';
+import { isReservedProjectKey } from './slug.ts';
 import { THEME_IDS } from './themes.ts';
 import { TRIAGE_ROTA_MAX } from './triage-rota.ts';
 import { usernameSchema } from './usernames.ts';
@@ -219,6 +220,10 @@ export const createProjectSchema = z
       .min(2)
       .max(6)
       .regex(/^[A-Z][A-Z0-9]*$/, 'Key must be uppercase letters and digits, starting with a letter')
+      .refine(
+        (key) => !isReservedProjectKey(key),
+        'DEC is kept for decisions (DEC-12): choose another key',
+      )
       .optional(),
     description: z.string().max(PROJECT_DESCRIPTION_MAX).trim().optional(),
     /** Start it with a template's issues (C5). */

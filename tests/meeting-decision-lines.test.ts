@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  createProjectSchema,
   DECISION_TITLE_MAX,
   decisionLineAt,
+  deriveProjectKey,
   followUpsIn,
+  isReservedProjectKey,
   markDecisionLine,
   markFollowUp,
 } from '@robis/shared';
@@ -141,5 +144,61 @@ describe('a decided follow-up is still a follow-up', () => {
     const filed = markFollowUp(notes, 3, 'OPS-2');
     expect(filed.split('\n')[3]).toBe('- [x] Send the budget to finance (OPS-2) (DEC-4)');
     expect(followUpsIn(filed)[0]).toMatchObject({ done: true, key: 'OPS-2' });
+  });
+});
+
+describe('a board keyed DEC', () => {
+  test('its issue key, written first, stays the issue’s; the mark after it is the decision', () => {
+    const notes = '- [ ] Ship the export';
+    const filed = markFollowUp(notes, 0, 'DEC-12');
+    expect(filed).toBe('- [x] Ship the export (DEC-12)');
+    // Filed, so never offered as an issue again.
+    expect(followUpsIn(filed)[0]).toMatchObject({ done: true });
+    const decided = markDecisionLine(filed, { line: 0, raw: filed }, 'DEC-4');
+    expect(decided).toBe('- [x] Ship the export (DEC-12) (DEC-4)');
+    expect(followUpsIn(decided)).toEqual([
+      { line: 0, text: 'Ship the export', done: true, key: 'DEC-12' },
+    ]);
+    expect(decisionLineAt(decided, 0, 0)).toMatchObject({
+      title: 'Ship the export',
+      key: 'DEC-4',
+    });
+  });
+
+  test('a DEC key before an issue key is no decision mark', () => {
+    const line = '- [x] Ship the export (DEC-12) (OPS-2)';
+    expect(followUpsIn(line)[0]).toMatchObject({ key: 'OPS-2', done: true });
+    expect(decisionLineAt(line, 0, 0)?.key).toBeNull();
+  });
+
+  test('a mark is a decision’s only as written, in capitals', () => {
+    const line = '- [ ] Ship the export (dec-4)';
+    expect(decisionLineAt(line, 0, 0)?.key).toBeNull();
+    expect(followUpsIn(line)[0]).toMatchObject({ key: 'DEC-4', done: true });
+  });
+
+  test('a new board is never keyed DEC: refused when asked for, passed over when derived', () => {
+    expect(isReservedProjectKey('DEC')).toBe(true);
+    expect(isReservedProjectKey('DECK')).toBe(false);
+    expect(createProjectSchema.safeParse({ name: 'Decisions', key: 'DEC' }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ name: 'Decks', key: 'DECK' }).success).toBe(true);
+    // Derived as before; the server then passes over a reserved key as over a taken one.
+    expect(deriveProjectKey('Decisions')).toBe('DEC');
+  });
+});
+
+describe('a line marked after it moved', () => {
+  test('of two identical lines, the one nearest where it was', () => {
+    const notes = ['Agreed: ship', 'a', 'b', 'c', 'New', 'Agreed: ship'].join('\n');
+    // It was line 4; a line was added above it, so it is line 5 now.
+    const marked = markDecisionLine(notes, { line: 4, raw: 'Agreed: ship' }, 'DEC-2');
+    expect(marked.split('\n')).toEqual([
+      'Agreed: ship',
+      'a',
+      'b',
+      'c',
+      'New',
+      'Agreed: ship (DEC-2)',
+    ]);
   });
 });

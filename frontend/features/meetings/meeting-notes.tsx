@@ -121,11 +121,14 @@ function NotesEditor({
   }
 
   // Made: its line carries the key, saved with the notes as they are now.
+  // Read from the field, not this render: words typed while the decision
+  // was being made are kept.
   function recorded(from: DecisionLine, key: string) {
     setRecording(null);
     if (!canEdit) return;
-    const marked = markDecisionLine(text, from, key);
-    if (marked === text) return;
+    const now = field.current?.value ?? text;
+    const marked = markDecisionLine(now, from, key);
+    if (marked === now) return;
     setDraft(marked);
     save.mutate(marked);
   }
