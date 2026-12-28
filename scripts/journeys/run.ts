@@ -31,6 +31,7 @@ import { decisionsJourney } from './decisions.ts';
 import { demoWorkspaceJourney, emptyViewsJourney } from './empty-views.ts';
 import { exportJourney } from './export.ts';
 import { followingJourney } from './following.ts';
+import { handoverJourney } from './handover.ts';
 import { importJourney } from './import.ts';
 import { issueFilesJourney } from './issue-files.ts';
 import { keyboardDialogsJourney } from './keyboard-dialogs.ts';
@@ -78,6 +79,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   'issue-files': (checks) => issueFilesJourney(checks, FIRST_PORT + 34),
   away: (checks) => awayJourney(checks, [FIRST_PORT + 35, FIRST_PORT + 36]),
   decisions: (checks) => decisionsJourney(checks, FIRST_PORT + 37),
+  handover: (checks) => handoverJourney(checks, [FIRST_PORT + 38, FIRST_PORT + 39]),
 };
 
 async function main() {
