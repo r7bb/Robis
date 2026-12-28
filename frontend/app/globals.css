@@ -259,9 +259,14 @@ body {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--border)) transparent;
 }
-:where([data-app]) :focus-visible {
+/* Wrapped whole in :where(), so `outline-none` and any ring of its own win. */
+:where([data-app] :focus-visible) {
   outline: 2px solid rgb(var(--accent-soft));
   outline-offset: 2px;
+}
+/* A sideways strip, or words cut short, clip what leaves their box: drawn inward there. */
+:where([data-app] :is(.overflow-x-auto, .truncate, .room-tabs) :focus-visible) {
+  outline-offset: -2px;
 }
 :where([data-app]) :where(input, textarea, select) {
   transition:

@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Focus outlines are no longer cut off or drawn twice** (2026-12-28).
+  Moving through Robis by keyboard, the outline around tabs on Meetings,
+  Insights and Search, a space’s title, the first room tab and the chat
+  panel’s width handle had edges cut off. They now show whole, and things
+  with a focus ring of their own no longer get a second outline around it.
 - **The pattern behind chat is back, for those who want it** (2026-12-28).
   Chat stays plain by default. Account, Appearance now has Pattern behind
   chat, which brings back the faint Robis marks behind the messages on that

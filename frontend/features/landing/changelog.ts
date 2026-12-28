@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Focus outlines are no longer cut off or drawn twice',
+    brief:
+      'Moving through Robis by keyboard, the outline around tabs on Meetings, Insights and Search, a space’s title, the first room tab and the chat panel’s width handle had edges cut off. They now show whole, and things with a focus ring of their own no longer get a second outline around it.',
+    summary:
+      'The app draws an outline in the accent around whatever has keyboard focus, unless the thing draws its own ring. That rule weighed as much as the setting meant to turn it off, and came later, so it won: about a hundred controls with their own ring showed an outline around it as well, and where they sat against an edge, as the chat panel’s width handle does, the edge cut it. The outline now gives way to any setting on the control. Strips of tabs that scroll sideways, and words cut short with an ellipsis, clip whatever leaves their box, so inside them the outline is drawn just inside the control instead of just outside it.',
+    checked:
+      'Found by a check run on the live site that focuses every control on twenty screens and measures its outline against whatever clips it. Tests fail if the outline weighs anything again, if strips stop drawing it inward, or if any control turns the outline off without showing focus some other way (three show none on purpose, named in the test). Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'The pattern behind chat is back, for those who want it',
     brief:
       'Chat stays plain by default. Account, Appearance now has Pattern behind chat, which brings back the faint Robis marks behind the messages on that device, drawn fainter than before.',

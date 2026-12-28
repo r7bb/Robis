@@ -295,7 +295,12 @@ battery.
 
 Interactive things carry `focus-visible:ring-2 focus-visible:ring-accent-soft`.
 Anything that does not gets a 2px `accent-soft` outline from the base layer
-instead of the browser's own, so focus looks the same everywhere.
+instead of the browser's own, so focus looks the same everywhere. That
+outline weighs nothing (`:where`), so `outline-none` on an element that
+draws its own ring takes it away, and a test fails on any `outline-none`
+that shows focus no other way. Inside a strip that scrolls sideways, or
+words cut short with an ellipsis, it is drawn 2px inward, since those clip
+whatever leaves their box (`tests/craft-rules.test.ts`).
 
 ## Empty states
 

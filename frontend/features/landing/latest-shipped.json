@@ -2,6 +2,13 @@
   {
     "date": "2026-12-28",
     "area": "Product",
+    "title": "Focus outlines are no longer cut off or drawn twice",
+    "brief": "Moving through Robis by keyboard, the outline around tabs on Meetings, Insights and Search, a space’s title, the first room tab and the chat panel’s width handle had edges cut off. They now show whole, and things with a focus ring of their own no longer get a second outline around it.",
+    "slug": "focus-outlines-are-no-longer-cut-off-or-drawn-twice"
+  },
+  {
+    "date": "2026-12-28",
+    "area": "Product",
     "title": "The pattern behind chat is back, for those who want it",
     "brief": "Chat stays plain by default. Account, Appearance now has Pattern behind chat, which brings back the faint Robis marks behind the messages on that device, drawn fainter than before.",
     "slug": "the-pattern-behind-chat-is-back-for-those-who-want-it"
@@ -12,12 +19,5 @@
     "title": "Download is back in the site’s header, and the palette’s box is no longer cut off",
     "brief": "The Download link in the public pages’ header had been hidden at every width, and the command palette’s search box drew a focus outline its edge cut off. Both are fixed, with checks so neither returns.",
     "slug": "download-is-back-in-the-sites-header-and-the-palettes-box-is-no-longer-cut-off"
-  },
-  {
-    "date": "2026-12-28",
-    "area": "Product",
-    "title": "Course setup from a syllabus: the term’s dates, added by each team that wants them",
-    "brief": "An instructor can paste the term’s dates, or read a calendar file, and publish them as the course’s schedule. Each team’s owners or admins see it and choose to add it: its milestones go on a board they pick and their check ins follow its rhythm. Nothing in a team changes until they do.",
-    "slug": "course-setup-from-a-syllabus-the-terms-dates-added-by-each-team-that-wants-them"
   }
 ]

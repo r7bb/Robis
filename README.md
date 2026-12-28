@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Focus outlines are no longer cut off or drawn twice.** Moving through
+  Robis by keyboard, the outline around tabs on Meetings, Insights and
+  Search, a space’s title, the first room tab and the chat panel’s width
+  handle had edges cut off. They now show whole, and things with a focus
+  ring of their own no longer get a second outline around it.
 - **The pattern behind chat is back, for those who want it.** Chat stays
   plain by default. Account, Appearance now has Pattern behind chat, which
   brings back the faint Robis marks behind the messages on that device,
@@ -172,12 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   longer cut off.** The Download link in the public pages’ header had been
   hidden at every width, and the command palette’s search box drew a focus
   outline its edge cut off. Both are fixed, with checks so neither returns.
-- **Course setup from a syllabus: the term’s dates, added by each team that
-  wants them.** An instructor can paste the term’s dates, or read a calendar
-  file, and publish them as the course’s schedule. Each team’s owners or
-  admins see it and choose to add it: its milestones go on a board they pick
-  and their check ins follow its rhythm. Nothing in a team changes until
-  they do.
 
 <!-- latest:end -->
 
