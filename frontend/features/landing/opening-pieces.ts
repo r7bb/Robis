@@ -4,12 +4,9 @@
  *
  * Each tile is drawn across the whole mark's box, so moving it means moving
  * its own centre: `centre` is that point on the mark's 32-unit grid. `at`
- * is where on the screen it waits, in percent of the viewport: the top two
- * above the mark, the lower two below the name and to the right of the line
- * and the ways in under it, so nothing sits on words and the eye lands on
- * the name, the pieces reading as its R about to come together. The name
- * stands a little above the middle now, to leave room for that line, so
- * `at` is measured as if it were in the middle and the pieces ride up with it. Written
+ * is where on the screen it waits, in percent of the viewport: loosely
+ * round the mark itself, above and below the name's line, so the eye lands
+ * on the name and the pieces read as its R about to come together. Written
  * as CSS lengths from the name's own size (`em`), the viewport's and the
  * gutter the name stands in (`--gutter`), so the scatter is right before
  * any script has run and the tiles never jump on load.
@@ -31,10 +28,10 @@ type Piece = {
 
 /** In the order of `MARK_TILES`: stem top, bowl, stem foot, leg. */
 const LAYOUT: readonly Piece[] = [
-  { centre: [8, 8], at: [6, 36], turn: -14, grow: 1.15, wander: [1, -0.6, 6, 9], depth: 0.5 },
-  { centre: [23, 8], at: [25, 34], turn: 16, grow: 1.3, wander: [-0.7, 0.8, -8, 11], depth: 0.8 },
-  { centre: [8, 23], at: [46, 72], turn: 10, grow: 1.1, wander: [0.8, 0.7, 5, 10], depth: 0.6 },
-  { centre: [23, 22], at: [60, 79], turn: -12, grow: 1.2, wander: [-0.9, -0.5, -7, 8], depth: 0.9 },
+  { centre: [8, 8], at: [6, 29], turn: -14, grow: 1.15, wander: [1, -0.6, 6, 9], depth: 0.5 },
+  { centre: [23, 8], at: [25, 27], turn: 16, grow: 1.3, wander: [-0.7, 0.8, -8, 11], depth: 0.8 },
+  { centre: [8, 23], at: [8, 73], turn: 10, grow: 1.1, wander: [0.8, 0.7, 5, 10], depth: 0.6 },
+  { centre: [23, 22], at: [26, 72], turn: -12, grow: 1.2, wander: [-0.9, -0.5, -7, 8], depth: 0.9 },
 ];
 
 /** Half the mark's height, in `em`: the name's line runs through the screen's middle. */

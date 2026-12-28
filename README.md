@@ -164,12 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
-- **Fixes from the second look round: the first screen, the board, issues
-  and contribution.** The front page’s first screen now says what Robis is
-  and offers Try it first and Sign in under the name. Four board columns fit
-  beside the chat, issue details move above the words when space is short,
-  and the contribution page leads with its counts. Try Robis now arrives
-  with decisions to look at.
+- **Fixes from the second look round: the board, issues, contribution and
+  Try it first.** Try it first is now the website’s button for everyone,
+  signed in or not. Four board columns fit beside the chat, issue details
+  move above the words when space is short, and the contribution page leads
+  with its counts. Try Robis now arrives with decisions to look at.
 - **Search filters, and light formatting in messages and comments.** Search
   understands from:@name, in:#room, on:BOARD, is:open, assignee:me and
   dates, each shown as a chip you can remove. Messages, direct messages and

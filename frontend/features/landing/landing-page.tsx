@@ -54,14 +54,11 @@ export function LandingPage() {
   const [closingRef, underClosing] = useUnderHeader<HTMLElement>();
   // One way in on screen at a time: the header's button steps aside while
   // the hero's or the closing band's own buttons are in view. Not during the
-  // opening, though, when the hero's buttons are on the stage but not shown:
-  // then the opening's own pair stands in for them.
+  // opening, though, when the hero's buttons are on the stage but not shown.
   const [openingRef, inOpening] = useUnderHeader<HTMLSpanElement>();
   const [heroCtaRef, heroCtaShown] = useOnScreen<HTMLDivElement>();
   const [closingCtaRef, closingCtaShown] = useOnScreen<HTMLDivElement>();
-  // The opening's own ways in, under the giant name, until they leave.
-  const [openingWaysRef, openingWaysShown] = useUnderHeader<HTMLSpanElement>();
-  const ctaHidden = openingWaysShown || (heroCtaShown && !inOpening) || closingCtaShown;
+  const ctaHidden = (heroCtaShown && !inOpening) || closingCtaShown;
   // The page opens dark, so the header is dark over it until day comes.
   const [duskRef, underDusk] = useUnderHeader<HTMLSpanElement>();
   // One name on screen: the header's logo stays away while the giant one
@@ -95,7 +92,6 @@ export function LandingPage() {
         openingRef={openingRef}
         duskRef={duskRef}
         nameRef={nameRef}
-        openingWaysRef={openingWaysRef}
       />
       <Pulled stageRef={pulledRef} />
       <Answers />

@@ -29,6 +29,12 @@ export function TryForm() {
     queryFn: () => call(contracts['auth.signupMode']),
     staleTime: Number.POSITIVE_INFINITY,
   });
+  // Someone already signed in is told first that trying signs them out here.
+  const session = useQuery({
+    queryKey: ['session'],
+    queryFn: () => call(contracts['auth.session']),
+    retry: false,
+  });
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -97,6 +103,7 @@ export function TryForm() {
         ))}
       </ul>
       {carried ? <CarriedNote carried={carried} /> : null}
+      {session.data?.signedIn ? <SignedInNote /> : null}
       <p className="mt-4 text-sm text-muted">
         After {SANDBOX_HOURS} hours the sandbox and everything in it is removed. You can end it
         sooner, and some things, such as inviting people, need a real account.
@@ -146,5 +153,24 @@ function CarriedNote({ carried }: { carried: Carried }) {
       <p className="mt-1 line-clamp-3 break-words text-muted">{note.body}</p>
       <p className="mt-2 text-muted">{note.next}</p>
     </div>
+  );
+}
+
+/**
+ * For someone already signed in: a sandbox is its own account, so starting
+ * one signs this browser out of theirs. Said before they start, with the way
+ * back to their own workspaces instead.
+ */
+const SIGNED_IN_NOTE =
+  'You are signed in. Trying starts a separate sandbox and signs you out of your account on this browser; sign in again afterwards to get back.';
+
+function SignedInNote() {
+  return (
+    <p
+      data-try-signed-in=""
+      className="mt-4 rounded-lg border border-line bg-raised p-3 text-sm text-muted"
+    >
+      {SIGNED_IN_NOTE} <AuthLink href="/workspaces">Open your workspaces</AuthLink>
+    </p>
   );
 }

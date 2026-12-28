@@ -49,8 +49,7 @@
 }
 
 [data-opening-span],
-[data-opening-dusk],
-[data-opening-ways-span] {
+[data-opening-dusk] {
   position: absolute;
   top: 0;
   left: 0;
@@ -65,12 +64,6 @@
 
 [data-opening-span] {
   display: none;
-}
-
-/* Without the choreography the opening's ways in scroll away with it,
-   under the header by about the time they pass behind it. */
-[data-opening-ways-span] {
-  height: 40svh;
 }
 
 [data-opening-stage] {
@@ -304,7 +297,6 @@
  * On a screen big enough, the stage holds still while the page scrolls
  * under it, and the scroll plays the change, backwards too:
  *
- *   0 to 12%    the line and the ways in under the name step back
  *   0 to 15%    the loose tiles gather into the mark, their drift dying away
  *   15 to 32%   the name travels up and shrinks onto the header's logo
  *   32%         the header's own logo takes over, still at night
@@ -331,11 +323,6 @@
     [data-opening-span] {
       display: block;
       height: 48svh;
-    }
-
-    /* The opening's ways in are gone by 12% of the 70svh the stage is held for. */
-    [data-opening-ways-span] {
-      height: 8svh;
     }
 
     /* Day reaches the header at 60% of the 70svh the stage is held for. */
@@ -447,18 +434,6 @@
       animation-range: contain 0% contain 15%;
     }
 
-    /* The line and the ways in step back first, so the name travels alone. */
-    [data-opening-ways] {
-      animation: ways-out linear both;
-      animation-timeline: --opening;
-      animation-range: contain 0% contain 12%;
-    }
-
-    /* Tabbed to before the scroll took them: shown at once. */
-    [data-opening-ways]:focus-within {
-      animation: none;
-    }
-
     /* The small tiles leave as the four come home. */
     [data-sparks] {
       animation: sparks-out linear both;
@@ -525,14 +500,6 @@
         calc(var(--wx) * var(--drift) * 0.22em)
       )
       rotate(calc(var(--wr) * var(--drift) * -0.6deg));
-  }
-}
-
-@keyframes ways-out {
-  to {
-    translate: 0 -2rem;
-    opacity: 0;
-    visibility: hidden;
   }
 }
 

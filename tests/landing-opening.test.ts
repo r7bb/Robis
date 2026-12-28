@@ -155,17 +155,14 @@ describe('the loose tiles', () => {
     }
   });
 
-  test('they frame the name, above the mark or below and right of the line, never on words', () => {
+  test('they frame the mark at the left, above and below the name, never across it', () => {
     for (const piece of PIECES) {
       const [x, y] = piece.at;
-      const above = x <= 40 && y <= 36;
-      // The line and the ways in under the name reach about 40% across a laptop.
-      const belowRight = x >= 44 && y >= 70;
-      expect(above || belowRight).toBe(true);
+      expect(x).toBeLessThanOrEqual(40);
+      expect(Math.abs(y - 50)).toBeGreaterThanOrEqual(18);
       // Measured from the gutter the name stands in, not the screen's middle.
       expect(piece.style['--sx']).toContain('var(--gutter)');
     }
-    expect(PIECES.filter((piece) => piece.at[1] <= 36)).toHaveLength(2);
   });
 
   test('they stay near the size they are in the mark, so the eye lands on the name', () => {
@@ -214,53 +211,16 @@ describe('the giant name', () => {
 });
 
 /*
- * The first screen is never the logo alone (second UI review, finding B):
- * under the giant name, what Robis is in one line and the ways in, Try
- * filled while signing up needs an invite; they step back before the name
- * travels, and the header's own button waits while they show.
+ * The owner's call (2026-12-28): the first screen is the name and nothing
+ * else; what Robis is and the ways in wait for the task screen and the
+ * header.
  */
-describe('the ways in under the name', () => {
-  const opening = read('frontend/features/landing/opening.tsx');
-  const hero = read('frontend/features/landing/hero.tsx');
-  const css = read('frontend/features/landing/hero.css');
-  const page = read('frontend/features/landing/landing-page.tsx');
-
-  test('the opening is handed the same ways in as the task screen', () => {
-    expect(hero).toContain('<Opening nameRef={nameRef} ways={ways} />');
-  });
-
-  test('come after the name, the line first and then the buttons, the main one filled', () => {
-    const name = opening.indexOf('data-dock-big');
-    const ways = opening.indexOf('<OpeningWays');
-    expect(name).toBeGreaterThan(-1);
-    expect(ways).toBeGreaterThan(name);
-    const body = opening.slice(opening.indexOf('function OpeningWays'));
-    const line = body.indexOf('{OPENING_LINE}');
-    const main = body.indexOf('{ways.main.label}');
-    const second = body.indexOf('{ways.second.label}');
-    expect(line).toBeGreaterThan(-1);
-    expect(main).toBeGreaterThan(line);
-    expect(second).toBeGreaterThan(main);
-    expect(body.slice(0, main)).toContain('bg-[rgb(250_250_248)]');
-  });
-
-  test('the line is plain and short, with no dashes', async () => {
-    const { OPENING_LINE } = await import('@robis/web/features/landing/opening-line.ts');
-    expect(OPENING_LINE.split(/\s+/).length).toBeLessThanOrEqual(20);
-    expect(OPENING_LINE).not.toMatch(/[\u2013\u2014]/);
-    expect(OPENING_LINE.toLowerCase()).toContain('decision');
-  });
-
-  test('they step back before the name travels, and come back at once when tabbed to', () => {
-    expect(css).toMatch(
-      /\[data-opening-ways\] \{\s*animation: ways-out linear both;\s*animation-timeline: --opening;\s*animation-range: contain 0% contain 12%;/,
-    );
-    expect(css).toMatch(/\[data-opening-ways\]:focus-within \{\s*animation: none;/);
-    expect(css).toMatch(/@keyframes ways-out \{[^}]*visibility: hidden;/);
-  });
-
-  test("the header's button waits while they show, so one way in is on screen at a time", () => {
-    expect(page).toContain('openingWaysShown ||');
-    expect(hero).toContain('data-opening-ways-span');
+describe('the first screen', () => {
+  test('is the name alone: no line and no buttons on the night screen', () => {
+    const opening = read('frontend/features/landing/opening.tsx');
+    expect(opening).not.toContain('<Link');
+    expect(opening).not.toMatch(/<p[\s>]/);
+    expect(opening).not.toContain('href=');
+    expect(read('frontend/features/landing/hero.tsx')).toContain('<Opening nameRef={nameRef} />');
   });
 });

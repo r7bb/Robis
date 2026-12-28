@@ -1,12 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { type CSSProperties, type RefObject, useEffect, useRef } from 'react';
 import { MARK_TILES } from '../../components/brand/mark.ts';
 import { wordmarkFont } from '../../components/brand/wordmark-font.ts';
-import { OPENING_LINE } from './opening-line.ts';
 import { PIECES, SPARKS } from './opening-pieces.ts';
-import type { WaysIn } from './ways-in.ts';
 
 /** The name, a letter at a time, so each can wake under the pointer. */
 const NAME_LETTERS = ['R', 'o', 'b', 'i', 's'];
@@ -16,9 +13,6 @@ const LETTER_REACH = 1.1;
 const SPARK_REACH = 240;
 /** How far a spark shies from the pointer at the closest, in pixels. */
 const SPARK_SHY = 72;
-
-const BUTTON =
-  'rounded-full px-6 py-3 text-base font-medium transition-colors duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(200_242_74)] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgb(14_14_16)]';
 
 /** The part of the mark's 32-unit box each tile fills, to draw it alone. */
 const CUT_BOX = ['2 2 12 12', '16 2 13 12', '2 16 12 12', '16 16 14 12'];
@@ -39,19 +33,8 @@ const CUT_BOX = ['2 2 12 12', '16 2 13 12', '2 16 12 12', '16 16 14 12'];
  * is that logo at a larger size and shrinks onto it without a seam. Where
  * the header's logo sits is measured here, once and on every resize, and
  * handed to the stylesheet as the distance and the scale to travel.
- *
- * Under the name, what Robis is in one line and the ways in, so the first
- * screen never shows the logo alone. They leave as the tiles gather, before
- * the name travels (`hero.css`), and the task screen brings its own.
  */
-export function Opening({
-  nameRef,
-  ways,
-}: {
-  nameRef?: RefObject<HTMLSpanElement | null>;
-  /** The ways in, the same pair the task screen offers (`ways-in.ts`). */
-  ways?: WaysIn;
-}) {
+export function Opening({ nameRef }: { nameRef?: RefObject<HTMLSpanElement | null> }) {
   const ownRef = useRef<HTMLSpanElement>(null);
   const lockup = nameRef ?? ownRef;
   const intro = useRef<HTMLDivElement>(null);
@@ -63,7 +46,7 @@ export function Opening({
     <div
       ref={intro}
       data-opening-intro=""
-      className="grid min-h-[100svh] content-center justify-items-start gap-[clamp(1.5rem,4svh,2.75rem)] px-[var(--gutter)] pb-[clamp(4rem,12svh,9rem)] pt-[clamp(5rem,12svh,8rem)] [--gutter:clamp(1.25rem,6vw,7rem)]"
+      className="grid min-h-[100svh] items-center justify-items-start px-[var(--gutter)] [--gutter:clamp(1.25rem,6vw,7rem)]"
     >
       <div
         aria-hidden="true"
@@ -99,7 +82,7 @@ export function Opening({
         ref={lockup}
         data-dock-big=""
         aria-hidden="true"
-        className="inline-flex items-center gap-[0.45em] text-[clamp(3.2rem,min(12.5vw,22svh),14rem)] leading-none"
+        className="inline-flex items-center gap-[0.45em] text-[clamp(3.2rem,12.5vw,14rem)] leading-none"
       >
         <span className="relative h-[1.5em] w-[1.5em] shrink-0">
           {MARK_TILES.map((tile, index) => (
@@ -133,39 +116,6 @@ export function Opening({
           ))}
         </span>
       </span>
-      {ways ? <OpeningWays ways={ways} /> : null}
-    </div>
-  );
-}
-
-/** The line and the ways in, light on the night screen; Try is the filled one. */
-function OpeningWays({ ways }: { ways: WaysIn }) {
-  return (
-    <div
-      data-opening-ways=""
-      className="relative z-[2] grid max-w-[46rem] gap-[clamp(1.25rem,3svh,2rem)]"
-    >
-      <p className="text-balance text-[clamp(1.1rem,1.6vw,1.45rem)] font-medium leading-snug tracking-[-0.015em] text-[rgb(250_250_248/0.86)]">
-        {OPENING_LINE}
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          href={ways.main.href}
-          data-press=""
-          className={`${BUTTON} bg-[rgb(250_250_248)] text-[rgb(20_20_20)] hover:bg-[rgb(230_230_226)]`}
-        >
-          {ways.main.label}
-        </Link>
-        {ways.second ? (
-          <Link
-            href={ways.second.href}
-            data-press=""
-            className={`${BUTTON} border border-[rgb(250_250_248/0.35)] text-[rgb(250_250_248)] hover:border-[rgb(250_250_248/0.8)]`}
-          >
-            {ways.second.label}
-          </Link>
-        ) : null}
-      </div>
     </div>
   );
 }

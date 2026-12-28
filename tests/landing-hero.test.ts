@@ -81,9 +81,9 @@ describe('the first screen', () => {
 });
 
 describe('the ways in', () => {
-  test('a visitor is offered Try it first, then Sign in; signed in, the workspaces', () => {
+  test('everyone is offered Try it first; then Sign in, or signed in, their workspaces', () => {
     expect(waysIn(false)).toEqual({ main: TRY_IT, second: SIGN_IN });
-    expect(waysIn(true)).toEqual({ main: OPEN_WORKSPACES, second: null });
+    expect(waysIn(true)).toEqual({ main: TRY_IT, second: OPEN_WORKSPACES });
     expect(TRY_IT.href).toBe('/try');
     expect(SIGN_IN).toEqual({ href: '/login', label: 'Sign in' });
   });

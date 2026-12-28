@@ -2,9 +2,9 @@
   {
     "date": "2026-12-27",
     "area": "Product",
-    "title": "Fixes from the second look round: the first screen, the board, issues and contribution",
-    "brief": "The front page’s first screen now says what Robis is and offers Try it first and Sign in under the name. Four board columns fit beside the chat, issue details move above the words when space is short, and the contribution page leads with its counts. Try Robis now arrives with decisions to look at.",
-    "slug": "fixes-from-the-second-look-round-the-first-screen-the-board-issues-and-contribution"
+    "title": "Fixes from the second look round: the board, issues, contribution and Try it first",
+    "brief": "Try it first is now the website’s button for everyone, signed in or not. Four board columns fit beside the chat, issue details move above the words when space is short, and the contribution page leads with its counts. Try Robis now arrives with decisions to look at.",
+    "slug": "fixes-from-the-second-look-round-the-board-issues-contribution-and-try-it-first"
   },
   {
     "date": "2026-12-27",
