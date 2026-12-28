@@ -286,7 +286,7 @@ function LinkOut({ url, iconOnly = false }: { url: string; iconOnly?: boolean })
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t('fields.openLink', { place })}
-      className={`${VALUE_CHIP} inline-flex items-center gap-1`}
+      className={`${VALUE_CHIP} gap-1`}
     >
       {iconOnly ? null : (
         <span className="truncate" title={place}>

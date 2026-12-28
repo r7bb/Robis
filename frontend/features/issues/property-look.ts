@@ -21,6 +21,10 @@ export const VALUE_FIELD =
 export const VALUE_CELL =
   '[&>select]:h-8 [&>select]:border-transparent [&>select]:bg-transparent [&>select]:py-0 [&>select:enabled:hover]:bg-content/5 [&>select:disabled]:!bg-none [&>select:disabled]:!opacity-100 [&>p]:flex [&>p]:min-h-8 [&>p]:items-center [&>p]:px-2';
 
-/** A small action among the values (quick due days, Clear). */
+/**
+ * A small action among the values (quick due days, Clear): small words, but
+ * at least 24px to press with a mouse (WCAG 2.2 target size) and finger-sized
+ * on a touch screen.
+ */
 export const VALUE_CHIP =
-  'rounded px-1.5 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+  'inline-flex min-h-6 items-center rounded px-1.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';

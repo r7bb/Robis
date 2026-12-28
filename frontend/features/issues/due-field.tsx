@@ -81,7 +81,7 @@ function QuickDays({
           aria-pressed={dueOn === day}
           title={day}
           onClick={() => onChange(day)}
-          // Finger-sized on a touch screen; as small as the words with a mouse.
+          // Finger-sized on a touch screen; 24px with a mouse (WCAG 2.2 target size).
           className={`${VALUE_CHIP} aria-pressed:bg-accent/15 aria-pressed:text-content`}
         >
           {label}
