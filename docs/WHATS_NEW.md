@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Small grey words stay readable on the row you have chosen**
+  (2026-12-28). The open direct message, the version picked in a document’s
+  history and the highlighted choice in the issue picker and slash menu now
+  show their small grey words a shade darker, so they stay readable on the
+  selection colour in every theme.
 - **Every page names its browser tab** (2026-12-28). Account, Share, the
   guides, first run, an empty Boards page and the steps such as resetting a
   password or verifying an email now name the tab, so you can tell your tabs

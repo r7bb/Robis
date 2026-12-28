@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Small grey words stay readable on the row you have chosen.** The open
+  direct message, the version picked in a document’s history and the
+  highlighted choice in the issue picker and slash menu now show their small
+  grey words a shade darker, so they stay readable on the selection colour
+  in every theme.
 - **Every page names its browser tab.** Account, Share, the guides, first
   run, an empty Boards page and the steps such as resetting a password or
   verifying an email now name the tab, so you can tell your tabs apart and a
@@ -172,11 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   hears each room in the list as it shows: its name, when its newest message
   came, that message, the unread count and whether it is open, pinned or
   muted. The open room’s time and preview are easier to read.
-- **Small controls are easier to press, and the accessibility check now
-  covers WCAG 2.2.** The sidebar group and theme toggles, the quick due
-  days, Clear, Edit labels, the quick time buttons and Saved replies are now
-  at least 24px to press with a mouse, and meeting and space cards use
-  headings in order.
 
 <!-- latest:end -->
 

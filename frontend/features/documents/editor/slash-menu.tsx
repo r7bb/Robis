@@ -3,6 +3,7 @@
 import type { EditorState } from '@codemirror/state';
 import { createPortal } from 'react-dom';
 import type { MessageKey } from '../../../lib/i18n/messages/en.ts';
+import { ON_TINT_FAINT } from '../../../lib/selection-ink.ts';
 import type { CardPlace } from '../../chat/issue-hover-card.ts';
 import { codeStateAt, fenceLineNumbers } from '../editor-lines.ts';
 import { type SlashItem, slashQuery } from '../markdown-edits.ts';
@@ -95,12 +96,12 @@ export function SlashMenu({
             event.preventDefault();
             onChoose(item);
           }}
-          className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm ${
+          className={`group flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm ${
             index === active ? 'bg-accent/15 text-content' : 'text-muted hover:bg-content/5'
           }`}
         >
           <span>{wordsOf(item)}</span>
-          <span aria-hidden="true" className="font-mono text-xs text-faint">
+          <span aria-hidden="true" className={`font-mono text-xs ${ON_TINT_FAINT}`}>
             {MARKS[item]}
           </span>
         </div>

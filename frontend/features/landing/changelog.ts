@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Small grey words stay readable on the row you have chosen',
+    brief:
+      'The open direct message, the version picked in a document’s history and the highlighted choice in the issue picker and slash menu now show their small grey words a shade darker, so they stay readable on the selection colour in every theme.',
+    summary:
+      'A row you choose sits on the selection colour, the accent at 15% over the page. Working out every theme found that the faintest grey used for small details fell under the 4.5:1 contrast WCAG AA asks for there, while the next grey up passes in all nine themes. Four lists put faint words on a chosen row: when a direct message was last active, the start of a version in a document’s history, an issue’s key in the issue picker and the shortcut beside a slash command. On the chosen row those words now use the darker grey, and on the others they stay as they were. The rooms in Chat had the same fix earlier today.',
+    checked:
+      'A new test works out the contrast on the selection colour for every theme, on the page and on a card, and pins that each of the four lists marks its chosen row and uses the shared rule. The Tailwind build was checked to produce all three ways a row can say it is chosen. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Every page names its browser tab',
     brief:
       'Account, Share, the guides, first run, an empty Boards page and the steps such as resetting a password or verifying an email now name the tab, so you can tell your tabs apart and a screen reader says where you are.',

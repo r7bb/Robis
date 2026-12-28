@@ -6,6 +6,7 @@ import { type KeyboardEvent, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { call } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
+import { ON_TINT_FAINT } from '../../../lib/selection-ink.ts';
 import { useDebounced } from '../../../lib/use-debounced.ts';
 import type { CardPlace } from '../../chat/issue-hover-card.ts';
 import { type IssueChoice, issueChoices, looksLikeIssueKey } from '../../spaces/spaces-model.ts';
@@ -149,12 +150,12 @@ export function IssuePicker({
               event.preventDefault();
               void pick(choice);
             }}
-            className={`flex cursor-pointer items-baseline gap-2 rounded-lg px-2.5 py-2 text-sm ${
+            className={`group flex cursor-pointer items-baseline gap-2 rounded-lg px-2.5 py-2 text-sm ${
               index === active ? 'bg-accent/15 text-content' : 'text-content hover:bg-content/5'
             }`}
           >
             {choice.key ? (
-              <span className="shrink-0 font-mono text-xs text-faint">{choice.key}</span>
+              <span className={`shrink-0 font-mono text-xs ${ON_TINT_FAINT}`}>{choice.key}</span>
             ) : null}
             <span className="min-w-0 truncate">{choice.title}</span>
           </div>

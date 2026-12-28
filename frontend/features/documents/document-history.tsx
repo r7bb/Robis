@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { ON_TINT_FAINT } from '../../lib/selection-ink.ts';
 import { formatDay, formatTime } from '../../lib/time.ts';
 import { WorkspaceMarkdown } from './workspace-markdown.tsx';
 
@@ -99,14 +100,14 @@ export function DocumentHistory({
                 type="button"
                 aria-pressed={chosen === item.id}
                 onClick={() => setChosen(item.id)}
-                className={`w-full rounded-md px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                className={`group w-full rounded-md px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                   chosen === item.id ? 'bg-accent/15' : 'hover:bg-content/5'
                 }`}
               >
                 <span className="block text-xs tabular-nums text-content">
                   {formatDay(item.createdAt)}, {formatTime(item.createdAt)}
                 </span>
-                <span className="block truncate text-[11px] text-faint">
+                <span className={`block truncate text-[11px] ${ON_TINT_FAINT}`}>
                   {item.preview || t('doc.historyEmpty')}
                 </span>
               </button>

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { ON_TINT_FAINT } from '../../lib/selection-ink.ts';
 import { ago } from '../../lib/time.ts';
 import { useMemberAvatars } from '../../lib/use-member-avatars.ts';
 import { type Conversation, conversationName, unreadIds } from './direct-model.ts';
@@ -200,7 +201,7 @@ function ConversationList({
               type="button"
               onClick={() => onSelect(conversation.id)}
               aria-current={active ? 'page' : undefined}
-              className={`flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+              className={`group flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                 active
                   ? 'bg-accent/15 text-content'
                   : 'text-muted hover:bg-raised hover:text-content'
@@ -222,7 +223,7 @@ function ConversationList({
                 >
                   {conversationName(conversation, locale)}
                 </span>
-                <span className="block truncate text-[11px] text-faint">
+                <span className={`block truncate text-[11px] ${ON_TINT_FAINT}`}>
                   {conversation.readOnly ? `${t('direct.readOnly')} · ` : ''}
                   {ago(conversation.lastMessageAt)}
                 </span>
