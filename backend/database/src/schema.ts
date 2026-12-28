@@ -31,6 +31,7 @@ import {
   RETRO_COLUMNS,
   type ResolveTargets,
   ROLES,
+  type ScheduleEntry,
   SPACE_THREAD_KINDS,
   STORY_REACTIONS,
   SUGGESTION_ACTIONS,
@@ -1160,6 +1161,62 @@ export const courseInstructorInvitations = pgTable(
       'course_instructor_invitations_email_length',
       sql`char_length(${t.email}) between 3 and 254`,
     ),
+  ],
+);
+
+/**
+ * A course's schedule (milestones and check in rounds on dates), as its
+ * instructors published it: one a course, replaced whole by each publish,
+ * which counts `version` up. Nothing here writes into any team: each
+ * linked team's owners or admins see it and choose to add it to their own
+ * board and check ins (`course_schedule_adds`).
+ */
+export const courseSchedules = pgTable(
+  'course_schedules',
+  {
+    courseId: uuid('course_id')
+      .primaryKey()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull().default(1),
+    /** In date order: `{ on, kind, title }`, as `syllabus.ts` read them. */
+    items: jsonb('items').$type<ScheduleEntry[]>().notNull(),
+    publishedBy: uuid('published_by').references(() => users.id, { onDelete: 'set null' }),
+    publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('course_schedules_published_by_idx').on(t.publishedBy),
+    check('course_schedules_version', sql`${t.version} >= 1`),
+    // SYLLABUS_ITEMS_MAX, as the contracts hold it.
+    check(
+      'course_schedules_items_count',
+      sql`jsonb_typeof(${t.items}) = 'array' and jsonb_array_length(${t.items}) between 1 and 60`,
+    ),
+  ],
+);
+
+/**
+ * A team's yes to its course's schedule: which version its owners or
+ * admins added, so adding the same one again changes nothing and a newer
+ * one is offered, never applied by itself. Gone with the team or the course.
+ */
+export const courseScheduleAdds = pgTable(
+  'course_schedule_adds',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    addedBy: uuid('added_by').references(() => users.id, { onDelete: 'set null' }),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.courseId] }),
+    index('course_schedule_adds_course_idx').on(t.courseId),
+    index('course_schedule_adds_added_by_idx').on(t.addedBy),
+    check('course_schedule_adds_version', sql`${t.version} >= 1`),
   ],
 );
 

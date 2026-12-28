@@ -1604,6 +1604,13 @@
       "when": 1798437589620,
       "tag": "0228_report_handover_and_courses",
       "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1798493478825,
+      "tag": "0229_course_schedules",
+      "breakpoints": true
     }
   ]
 }

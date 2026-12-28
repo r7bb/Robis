@@ -101,6 +101,8 @@ export * from './standup.ts';
 export * from './stats.ts';
 export * from './status.ts';
 export * from './stuck.ts';
+export * from './syllabus.ts';
+export * from './syllabus-ics.ts';
 export * from './team-formation.ts';
 export * from './team-health.ts';
 export * from './text.ts';

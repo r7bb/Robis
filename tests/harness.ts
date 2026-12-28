@@ -146,6 +146,8 @@ const TABLES = [
   'course_instructor_invitations',
   'course_roster',
   'course_teams',
+  'course_schedules',
+  'course_schedule_adds',
   'course_instructors',
   'courses',
   'charter_agreements',

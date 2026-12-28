@@ -7579,6 +7579,79 @@ export const en = {
   'sapha.why.proposedBy': 'Proposed by {name} on {when}, not decided yet',
   'sapha.why.proposedOn': 'Proposed on {when}, not decided yet',
   'sapha.why.sources': 'Where it was said',
+  // A course's schedule from its syllabus (instructors), and adding it (a team's owners or admins).
+  'courseSchedule.title': 'Schedule',
+  'courseSchedule.lead':
+    'Paste the term’s dates, one a line: a date, then what happens that day. A line starting “Check in” is a check in round; any other line is a milestone. Lines starting # are notes and are skipped.',
+  'courseSchedule.consent':
+    'Publishing changes no team. Each team’s owners or admins see the schedule and choose whether to add it to one of their boards and to their check ins.',
+  'courseSchedule.published': 'Version {version} published on {when}.',
+  'courseSchedule.teamsAdded.one': '{added} of {count} team has added it.',
+  'courseSchedule.teamsAdded.other': '{added} of {count} teams have added it.',
+  'courseSchedule.paste': 'Dates, one a line',
+  'courseSchedule.upload': 'Or read a calendar file (.ics)',
+  'courseSchedule.check': 'Check schedule',
+  'courseSchedule.checking': 'Checking…',
+  'courseSchedule.publish': 'Publish to teams',
+  'courseSchedule.publishing': 'Publishing…',
+  'courseSchedule.icsLeft': 'The calendar file was read into the box above. Left out or changed:',
+  'courseSchedule.icsLine': 'Line {line} of the file: {note}',
+  'courseSchedule.ics.too_long': 'the file is too long to read',
+  'courseSchedule.ics.not_a_calendar': 'this is not a calendar file',
+  'courseSchedule.ics.no_start': 'an event whose date could not be read, left out',
+  'courseSchedule.ics.cancelled': 'a cancelled event, left out',
+  'courseSchedule.ics.repeats':
+    'a repeating event: only its first date is read, so add the others as lines',
+  'courseSchedule.ics.too_many_events': 'more than {items} events; the rest were left out',
+  'courseSchedule.problems':
+    'Some lines could not be read. Nothing is published until they are fixed:',
+  'courseSchedule.problemLine': 'Line {line}: {problem}',
+  'courseSchedule.problem.too_long': 'the schedule is too long',
+  'courseSchedule.problem.line_too_long': 'the line is too long',
+  'courseSchedule.problem.no_date': 'no date at the start (write 2027-02-03, 3 Feb 2027 or Feb 3)',
+  'courseSchedule.problem.bad_date': 'that date does not exist',
+  'courseSchedule.problem.no_title': 'a date with nothing after it',
+  'courseSchedule.problem.title_too_long': 'the title is longer than {max} characters',
+  'courseSchedule.problem.too_many_items':
+    'more than {items} items; this line and the rest were not read',
+  'courseSchedule.problem.too_many_milestones':
+    'more than {boardMax} milestones, more than one board keeps',
+  'courseSchedule.problem.too_many_problems':
+    'more than {problems} lines could not be read; this line and the rest were not read',
+  'courseSchedule.problem.same_title': 'a second milestone with the same name',
+  'courseSchedule.problem.same_day': 'a second check in round on the same day',
+  'courseSchedule.found.one': '{count} item, in date order:',
+  'courseSchedule.found.other': '{count} items, in date order:',
+  'courseSchedule.nothing': 'Nothing to publish yet: no line has a date and a title.',
+  'courseSchedule.rhythm.one': 'Check in rounds open every week on {weekday}, from {day}.',
+  'courseSchedule.rhythm.other':
+    'Check in rounds open every {count} weeks on {weekday}, from {day}.',
+  'courseSchedule.rhythmNearest':
+    'Robis opens rounds at an even rhythm and these dates are not evenly spaced, so this is the nearest to them.',
+  'courseSchedule.rhythmKeeps': 'Rounds go on at this rhythm until the team turns check ins off.',
+  'courseSchedule.kind.checkin': 'Check in round',
+  'courseSchedule.kind.milestone': 'Milestone',
+  'courseSchedule.team.title': 'Your course has a schedule',
+  'courseSchedule.team.changed': 'Your course changed its schedule',
+  'courseSchedule.team.added': 'Course schedule added',
+  'courseSchedule.team.lead.one': '{course} published {count} date for the term.',
+  'courseSchedule.team.lead.other': '{course} published {count} dates for the term.',
+  'courseSchedule.team.addedOn':
+    'Added on {when}. If the course changes it, you are asked again here.',
+  'courseSchedule.team.consent':
+    'Adding puts its milestones on the board you choose and sets your check ins. A milestone with the same name moves to the new date; nothing is removed. Nothing changes until you add it.',
+  'courseSchedule.team.noBoard': 'Make a board first, then add the schedule to it.',
+  'courseSchedule.team.board': 'Board',
+  'courseSchedule.team.add': 'Add to this team',
+  'courseSchedule.team.update': 'Add the changes',
+  'courseSchedule.team.failed': 'The schedule could not be added. Try again in a moment.',
+  'courseSchedule.team.rhythmSets': 'Adding sets your team’s check ins to this.',
+  'courseSchedule.change.new': 'New',
+  'courseSchedule.change.same': 'Already there',
+  'courseSchedule.change.moves': 'Moves from {from}',
+  'courseSchedule.change.gainsDay': 'Gets this date',
+  'audit.course.schedulePublished': 'published a schedule for the course',
+  'audit.course.scheduleAdded': 'added the course’s schedule to the board',
 };
 
 export type MessageKey = keyof typeof en;

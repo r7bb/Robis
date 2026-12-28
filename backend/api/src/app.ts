@@ -78,6 +78,7 @@ import { consentRoutes } from './routes/consent.ts';
 import { contributionRoutes } from './routes/contribution.ts';
 import { courseRoutes } from './routes/course.ts';
 import { courseLinkRoutes } from './routes/course-link.ts';
+import { courseScheduleRoutes } from './routes/course-schedule.ts';
 import { courseInstructorRoutes } from './routes/courses.ts';
 import { customerRoutes } from './routes/customers.ts';
 import { cycleBurnUpRoutes } from './routes/cycle-burnup.ts';
@@ -599,6 +600,7 @@ export function buildApp({
   app.register(charterRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(courseLinkRoutes, { db });
+  app.register(courseScheduleRoutes, { db });
   app.register(courseInstructorRoutes, { db, invitesPerDay: env.COURSE_INVITES_PER_DAY });
   app.register(observerRoutes, { db });
   app.register(boardDependencyRoutes, { db });

@@ -10,6 +10,7 @@ import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { formatDay } from '../../lib/time.ts';
 import { Instructors } from './course-instructors.tsx';
+import { CourseScheduleSection } from './course-schedule.tsx';
 import {
   type CourseDetail,
   coursesKeys,
@@ -30,7 +31,7 @@ export function useCourseDetail(courseId: string) {
   });
 }
 
-/** A course's page: its teams, asking a team to join, its instructors, and deleting it. */
+/** A course's page: its teams, forming them, its schedule, asking a team to join, its instructors, and deleting it. */
 export function CourseView({ courseId }: { courseId: string }) {
   const { t } = useT();
   const detail = useCourseDetail(courseId);
@@ -47,6 +48,7 @@ export function CourseView({ courseId }: { courseId: string }) {
     <div className="space-y-8">
       <Teams data={data} />
       <FormTeams data={data} />
+      <CourseScheduleSection data={data} />
       <AskTeam data={data} />
       <Instructors data={data} />
       {data.course.role === 'owner' ? <DeleteCourse data={data} /> : null}

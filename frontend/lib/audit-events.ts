@@ -671,6 +671,9 @@ const PHRASES: Record<string, Phrase> = {
   'course.linked': naming('audit.course.linked', 'course'),
   'course.unlinked': naming('audit.course.unlinked', 'course'),
   'course.request_declined': naming('audit.course.declined', 'course'),
+  // The course's schedule: published by its instructors, added by the team's owners or admins.
+  'course.schedule_published': naming('audit.course.schedulePublished', 'course'),
+  'course.schedule_added': naming('audit.course.scheduleAdded', 'board'),
   'workspace.direct_messages_enabled': turned('audit.direct.on', 'audit.direct.off'),
   'workspace.direct_retention': (p, l) =>
     typeof p.days === 'number'

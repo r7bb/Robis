@@ -68,6 +68,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Course setup from a syllabus: the term’s dates, added by each team that wants them',
+    brief:
+      'An instructor can paste the term’s dates, or read a calendar file, and publish them as the course’s schedule. Each team’s owners or admins see it and choose to add it: its milestones go on a board they pick and their check ins follow its rhythm. Nothing in a team changes until they do.',
+    summary:
+      'Schedule, on a course’s page, takes one item a line: a date (2027-02-03, 3 Feb 2027 or Feb 3, English or Spanish months) and then what happens that day. A line starting Check in (or Revisión) is a check in round and any other is a milestone. A calendar file (.ics) is read in the browser into the same lines, each event’s first day and title, with anything left out named by its line in the file. Check schedule lists the items in date order and names every line it could not read, with the reason; nothing is published while one has a problem, and a schedule holds 60 items, 50 of them milestones (as many as a board keeps). Publishing changes no team: each linked team’s activity says the course published a schedule (once in a few hours, however often it is fixed), and its owners and admins see Your course has a schedule beside the course, with what adding would do to a board they choose (each milestone new, moved to its date when one of the same name is there, or already there). Add to this team puts the milestones on that board and sets the team’s check ins. Robis opens check in rounds at an even rhythm, not on a list of days, so evenly spaced dates are kept exactly and uneven ones become the nearest rhythm, and both pages say which. Adding the same version again changes nothing; a newer version is offered as Your course changed its schedule and never applied by itself. The course page shows how many teams added the current version. docs/COURSE_GUIDE.md has the steps.',
+    checked:
+      'Unit tests cover reading dates in each form, years left out, Spanish months and weekdays, check in lines, problems named by line, the item, line, title and text caps, hidden marks removed, calendar files (dates, times in UTC placed on the reader’s day, folded lines, reminders inside events, cancelled and repeating events, files that are not calendars or are too long) and hostile input staying fast; the check in rhythm, exact and nearest; and what adding does to a board. Database tests cover previewing without keeping anything, publishing (refused with a problem, the same items kept as one version, a change counting up), each linked team told and no other, owners and admins adding while members cannot, adding twice making no duplicates, a changed schedule refused at the old version and then moving and adding without duplicates, a full board refused whole, an instructor with no way to add into a team, a team only asked refused, another course’s team and another workspace’s board refused, and leaving the course taking the schedule away and joining again offering it afresh. A security review found nothing critical or high; its findings (republishing filling teams’ activity, an unbounded list of problems, a schedule with more milestones than a board keeps, a re-joined team unable to add again, the check in settings lock, more hidden characters, a huge file read whole in the browser) were fixed with tests. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Course schedule',
+      where:
+        'A course’s page, Schedule; for a team, its settings and Contribution page, beside the course',
+      layers: [
+        'Screen: the schedule box with a calendar file reader and a checked list on the course page; for a team, the schedule with what adding does to a chosen board, and Add to this team',
+        'Browser: a calendar file turned into schedule lines before anything is sent',
+        'API: GET, POST /preview and PUT /courses/:id/schedule for instructors; GET and POST /workspaces/:id/course/schedule for the team, its owners and admins adding',
+        'Database: course_schedules (one versioned schedule a course) and course_schedule_adds (the version each team added)',
+      ],
+    },
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'An accessibility page: what works, how it is checked and what is missing',
     brief:
       'A new page, linked from every footer, says what Robis does for people who see, move and read in different ways, how that is checked on every change, and what is not there yet, such as captions in live calls.',

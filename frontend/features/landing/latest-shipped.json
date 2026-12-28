@@ -16,8 +16,8 @@
   {
     "date": "2026-12-28",
     "area": "Product",
-    "title": "An accessibility page: what works, how it is checked and what is missing",
-    "brief": "A new page, linked from every footer, says what Robis does for people who see, move and read in different ways, how that is checked on every change, and what is not there yet, such as captions in live calls.",
-    "slug": "an-accessibility-page-what-works-how-it-is-checked-and-what-is-missing"
+    "title": "Course setup from a syllabus: the term’s dates, added by each team that wants them",
+    "brief": "An instructor can paste the term’s dates, or read a calendar file, and publish them as the course’s schedule. Each team’s owners or admins see it and choose to add it: its milestones go on a board they pick and their check ins follow its rhythm. Nothing in a team changes until they do.",
+    "slug": "course-setup-from-a-syllabus-the-terms-dates-added-by-each-team-that-wants-them"
   }
 ]

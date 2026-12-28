@@ -172,10 +172,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   longer cut off.** The Download link in the public pages’ header had been
   hidden at every width, and the command palette’s search box drew a focus
   outline its edge cut off. Both are fixed, with checks so neither returns.
-- **An accessibility page: what works, how it is checked and what is
-  missing.** A new page, linked from every footer, says what Robis does for
-  people who see, move and read in different ways, how that is checked on
-  every change, and what is not there yet, such as captions in live calls.
+- **Course setup from a syllabus: the term’s dates, added by each team that
+  wants them.** An instructor can paste the term’s dates, or read a calendar
+  file, and publish them as the course’s schedule. Each team’s owners or
+  admins see it and choose to add it: its milestones go on a board they pick
+  and their check ins follow its rhythm. Nothing in a team changes until
+  they do.
 
 <!-- latest:end -->
 
