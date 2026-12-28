@@ -1,7 +1,8 @@
 /**
  * Accessibility on every page the screenshot script captures (C9), checked
  * with axe-core (MPL 2.0, see THIRD_PARTY_NOTICES.md): the WCAG 2.1 A and AA
- * rules, and any serious or critical finding fails the check, naming the
+ * rules and WCAG 2.2 AA (target size: a sidebar toggle 16px high got past
+ * without it), and any serious or critical finding fails the check, naming the
  * rule and where it was found. Pages are checked signed out, signed in, and
  * on the light and a dark theme, since contrast is a matter of theme.
  */
@@ -22,7 +23,7 @@ async function audit(page: Page): Promise<Finding[]> {
   if (!loaded) await page.eval(`${AXE};true`);
   return page.eval<Finding[]>(`(async () => {
     const result = await axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
       resultTypes: ['violations'],
     });
     return result.violations
