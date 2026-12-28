@@ -47,6 +47,7 @@ import { firstWeekContracts } from './first-week.ts';
 import { forecastContracts } from './forecasts.ts';
 import { githubContracts } from './github.ts';
 import { handoffContracts } from './handoffs.ts';
+import { handoverContracts } from './handover.ts';
 import { hillChartContracts } from './hill-charts.ts';
 import { homeLayoutContracts } from './home-layout.ts';
 import { ideaContracts } from './ideas.ts';
@@ -199,6 +200,19 @@ export {
 } from './forecasts.ts';
 export { PULL_REQUEST_STATES } from './github.ts';
 export { HANDOFF_LINK_KINDS, type HandoffBrief } from './handoffs.ts';
+export {
+  CATCH_UP_DECISIONS,
+  CATCH_UP_MEETINGS,
+  CATCH_UP_NOTES,
+  CATCH_UP_UNASSIGNED,
+  HANDOVER_ITEMS_MAX,
+  HANDOVER_KINDS,
+  HANDOVER_NOTE_MAX,
+  HANDOVER_NOTES_DAYS,
+  HANDOVER_SKIP_REASONS,
+  type Holdings,
+  type NewcomerCatchUp,
+} from './handover.ts';
 export type { MemberIdea } from './ideas.ts';
 export {
   IMPORT_CSV_MAX_BYTES,
@@ -355,6 +369,7 @@ export const contracts = {
   ...projectUpdateContracts,
   ...projectReportContracts,
   ...memberContracts,
+  ...handoverContracts,
   ...agentContracts,
   ...feedbackContracts,
   ...labelContracts,

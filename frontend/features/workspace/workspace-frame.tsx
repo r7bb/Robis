@@ -28,6 +28,7 @@ import { CoursePrompt } from '../course/course-consent.tsx';
 import { FirstWeekCard } from '../first-week/first-week-card.tsx';
 import { HuddleProvider } from '../huddles/huddle-provider.tsx';
 import { IssuePeek } from '../issues/issue-peek.tsx';
+import { CatchUpLink } from '../joining/catch-up-link.tsx';
 import { SandboxBanner } from '../sandbox/sandbox-banner.tsx';
 import { StoriesProvider } from '../stories/stories-context.tsx';
 import { AppTabs } from './app-tabs.tsx';
@@ -373,7 +374,12 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                       >
                         <CoursePrompt workspaceId={workspaceId} role={role} />
                         {/* For someone who joined: on the boards, where coming in lands. */}
-                        {screen === 'boards' ? <FirstWeekCard workspaceId={workspaceId} /> : null}
+                        {screen === 'boards' ? (
+                          <>
+                            <CatchUpLink workspaceId={workspaceId} />
+                            <FirstWeekCard workspaceId={workspaceId} />
+                          </>
+                        ) : null}
                         {children}
                       </main>
                       <PullToRefresh page={middle} />

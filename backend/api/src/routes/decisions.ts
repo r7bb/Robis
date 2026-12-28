@@ -1,8 +1,10 @@
 import {
+  type AuditActor,
   type Database,
   decisionFollows,
   decisions,
   recordAudit,
+  type Tx,
   workspaces,
 } from '@robis/database';
 import {
@@ -132,6 +134,67 @@ function refuseChange(
   ) {
     throw ApiError.forbidden('Only its owner or an admin may change when to look again');
   }
+}
+
+/** The fields a decision's edit may change, as its contract has them. */
+export type DecisionEdit = Readonly<{
+  title?: string;
+  statement?: string;
+  rationale?: string | null;
+  confidence?: (typeof decisions.$inferInsert)['confidence'];
+  ownerId?: string | null;
+  projectId?: string | null;
+  revisitOn?: string | null;
+  options?: Parameters<typeof replaceOptions>[3];
+}>;
+
+/**
+ * Change a decision, as its edit route does and as a handover does when it
+ * hands a decision to someone else: refused as the route refuses it, its
+ * row held for the change, recorded in the trail with the fields named.
+ */
+export async function applyDecisionUpdate(
+  tx: Tx,
+  actor: AuditActor,
+  reader: DecisionActor,
+  { workspaceId, id, body }: { workspaceId: string; id: string; body: DecisionEdit },
+) {
+  const row = await decisionIn(tx, workspaceId, id, reader.id, { lock: true });
+  if (editRefusal(row.state, body) === 'decided') {
+    throw ApiError.conflict(
+      'A decided decision’s words never change; supersede it with a new one',
+      'decided',
+    );
+  }
+  refuseChange(row, body, reader);
+  await checkOwner(tx, workspaceId, body.ownerId);
+  const project = body.projectId
+    ? await loadProject(tx, workspaceId, body.projectId, reader.id)
+    : null;
+  const { options, ...fields } = body;
+  await tx
+    .update(decisions)
+    .set({
+      ...fields,
+      ...(body.projectId !== undefined ? { projectId: project?.id ?? null } : {}),
+      updatedAt: new Date(),
+    })
+    .where(and(eq(decisions.id, row.id), eq(decisions.workspaceId, workspaceId)));
+  if (options) await replaceOptions(tx, workspaceId, row.id, options);
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'decision',
+    entityId: row.id,
+    eventType: 'decision.edited',
+    // Which fields, never the words themselves: those are on the decision.
+    payload: {
+      number: row.number,
+      key: decisionKey(row.number),
+      title: body.title ?? row.title,
+      fields: Object.keys(body).sort(),
+    },
+  });
+  return row;
 }
 
 export async function decisionRoutes(app: FastifyInstance, opts: { db: Database }) {
@@ -274,43 +337,9 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       const { workspaceId } = currentMembership(request);
       const reader = readerOf(request);
       const id = decisionIdOf(decisionId);
-      await db.transaction(async (tx) => {
-        const row = await decisionIn(tx, workspaceId, id, currentUser(request).id, { lock: true });
-        if (editRefusal(row.state, body) === 'decided') {
-          throw ApiError.conflict(
-            'A decided decision’s words never change; supersede it with a new one',
-            'decided',
-          );
-        }
-        refuseChange(row, body, reader);
-        await checkOwner(tx, workspaceId, body.ownerId);
-        const project = body.projectId
-          ? await loadProject(tx, workspaceId, body.projectId, currentUser(request).id)
-          : null;
-        const { options, ...fields } = body;
-        await tx
-          .update(decisions)
-          .set({
-            ...fields,
-            ...(body.projectId !== undefined ? { projectId: project?.id ?? null } : {}),
-            updatedAt: new Date(),
-          })
-          .where(and(eq(decisions.id, row.id), eq(decisions.workspaceId, workspaceId)));
-        if (options) await replaceOptions(tx, workspaceId, row.id, options);
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'decision',
-          entityId: row.id,
-          eventType: 'decision.edited',
-          // Which fields, never the words themselves: those are on the decision.
-          payload: {
-            number: row.number,
-            key: decisionKey(row.number),
-            title: body.title ?? row.title,
-            fields: Object.keys(body).sort(),
-          },
-        });
-      });
+      await db.transaction((tx) =>
+        applyDecisionUpdate(tx, auditActor(request), reader, { workspaceId, id, body }),
+      );
       return decisionDetail(db, workspaceId, id, reader);
     },
   );

@@ -50,7 +50,7 @@ async function ownerCount(db: Executor, workspaceId: string): Promise<number> {
  * what. The trail names them by username, never by email or real name, and
  * stores it as it was, so the entry stays truthful after a rename.
  */
-async function findMember(db: Executor, workspaceId: string, userId: string) {
+export async function findMember(db: Executor, workspaceId: string, userId: string) {
   const [row] = await db
     .select({ role: workspaceMembers.role, username: users.username, kind: users.kind })
     .from(workspaceMembers)
@@ -76,7 +76,7 @@ export function assertCanGrant(actor: Role, target: Role) {
  * manage their peers, otherwise a workspace with two owners could never remove
  * either of them.
  */
-function assertCanManage(actor: Role, target: Role) {
+export function assertCanManage(actor: Role, target: Role) {
   if (actor === 'OWNER') return;
   if (!outranks(actor, target)) {
     throw ApiError.forbidden(`You cannot manage a member with the ${target} role`);

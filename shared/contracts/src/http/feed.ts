@@ -38,8 +38,13 @@ export const reactions = z.object(
 const post = z.object({
   id: uuid,
   authorId: uuid,
-  kind: z.enum(['text', 'photo', 'checkin']),
+  kind: z.enum(['text', 'photo', 'checkin', 'handover']),
   body: z.string(),
+  /**
+   * A handover note's writer by name, so the note still says who it is from
+   * once they have left the workspace; null for every other post.
+   */
+  authorName: z.string().nullable().default(null),
   photo: image.nullable(),
   createdAt: timestamp,
   editedAt: timestamp.nullable(),

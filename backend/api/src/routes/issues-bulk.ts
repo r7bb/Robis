@@ -234,7 +234,7 @@ async function missesRequired(tx: Tx, change: BulkChange, target: Target): Promi
   return (await firstMissingRequired(tx, at)) !== null;
 }
 
-async function applyBulk(
+export async function applyBulk(
   tx: Tx,
   actor: AuditActor,
   job: {

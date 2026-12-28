@@ -46,7 +46,8 @@ export function PostCard({
 }) {
   const { t, plural, locale } = useT();
   const author = people.get(post.authorId);
-  const name = author?.name ?? t('post.someone');
+  // A handover note names its writer even once they have left (and are no longer listed).
+  const name = author?.name ?? post.authorName ?? t('post.someone');
   const [open, setOpen] = useState(false);
   const react = usePostReaction(workspaceId, post.id);
 
@@ -76,6 +77,7 @@ export function PostCard({
             </time>
             {post.editedAt ? ` · ${t('chat.edited')}` : ''}
             {post.kind === 'checkin' ? ` · ${t('post.checkin')}` : ''}
+            {post.kind === 'handover' ? ` · ${t('post.handover')}` : ''}
           </p>
         </div>
         {me && post.authorId !== me ? (

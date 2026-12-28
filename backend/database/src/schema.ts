@@ -3006,8 +3006,12 @@ export const storyReactions = pgTable(
   ],
 );
 
-/** What a feed post is (Phase 2c): words, a photo (with words or not), or a check-in answer. */
-export const POST_KINDS = ['text', 'photo', 'checkin'] as const;
+/**
+ * What a feed post is (Phase 2c): words, a photo (with words or not), a
+ * check-in answer, or a handover note left by someone leaving the team (or
+ * by the admin removing them), which a newcomer's catch-up reads back.
+ */
+export const POST_KINDS = ['text', 'photo', 'checkin', 'handover'] as const;
 
 /**
  * A post on the workspace's feed (Phase 2c). Kept like a message: it stays

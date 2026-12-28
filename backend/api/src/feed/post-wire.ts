@@ -6,6 +6,7 @@ import {
   postReactions,
   postSaves,
   posts,
+  users,
 } from '@robis/database';
 import { isUuid, noReactions, type PostReaction } from '@robis/shared';
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
@@ -108,18 +109,37 @@ async function savedBy(
   return new Set(rows.map((row) => row.postId));
 }
 
+/**
+ * The writers of the handover notes among these posts, by id: a note says
+ * who it is from after they have left, when the workspace no longer lists
+ * them. Only for those, so no other post carries a name it does not need.
+ */
+async function handoverWriters(db: Database, rows: PostRow[]): Promise<Map<string, string>> {
+  const ids = [
+    ...new Set(rows.filter((row) => row.kind === 'handover').map((row) => row.authorId)),
+  ];
+  if (ids.length === 0) return new Map();
+  const found = await db
+    .select({ id: users.id, name: users.name })
+    .from(users)
+    .where(inArray(users.id, ids));
+  return new Map(found.map((user) => [user.id, user.name]));
+}
+
 function wireOf(
   row: PostRow,
   reactions: Reactions,
   commentCount: number,
   poll: Poll | null,
   saved: boolean,
+  authorName: string | null,
 ) {
   return {
     id: row.id,
     authorId: row.authorId,
     kind: row.kind,
     body: row.body,
+    authorName,
     photo:
       row.photoKey && row.photoWidth && row.photoHeight
         ? {
@@ -140,10 +160,11 @@ function wireOf(
 /** A page of posts as the API shows them to `viewer`, in the order given. */
 export async function postsWire(db: Database, rows: PostRow[], viewer: string | null = null) {
   const ids = rows.map((row) => row.id);
-  const [{ reactions, comments }, polls, saved] = await Promise.all([
+  const [{ reactions, comments }, polls, saved, writers] = await Promise.all([
     extrasOf(db, ids),
     pollsOf(db, ids),
     savedBy(db, ids, viewer),
+    handoverWriters(db, rows),
   ]);
   return rows.map((row) =>
     wireOf(
@@ -152,6 +173,7 @@ export async function postsWire(db: Database, rows: PostRow[], viewer: string | 
       comments.get(row.id) ?? 0,
       polls.get(row.id) ?? null,
       saved.has(row.id),
+      row.kind === 'handover' ? (writers.get(row.authorId) ?? null) : null,
     ),
   );
 }

@@ -2,6 +2,7 @@
 
 import { AGENT_ROLES, contracts, ROLES, type Role, rankOf } from '@robis/shared';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const isAgentRole = (role: Role) => (AGENT_ROLES as readonly Role[]).includes(role);
 
@@ -9,6 +10,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { MessageButton } from '../features/direct/message-button.tsx';
 import { FollowButton } from '../features/feed/follow-button.tsx';
+import { HandoverDialog, type HandoverMode } from '../features/handover/handover-dialog.tsx';
+import { teammatesOf } from '../features/handover/handover-model.ts';
 import { StatusEmoji } from '../features/status/status-emoji.tsx';
 import { StoryRing } from '../features/stories/story-ring.tsx';
 import { call, type Member } from '../lib/api.ts';
@@ -21,11 +24,10 @@ import { filterMembers } from '../lib/member-filter.ts';
 import { roleLabel } from '../lib/role-label.ts';
 import { shownEmail } from '../lib/shown-email.ts';
 import { awayLine } from '../lib/time-off.ts';
-import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { SentInvitations } from './sent-invitations.tsx';
 import { Avatar } from './ui/avatar.tsx';
-import { AgentBadge, RoleBadge } from './ui/primitives.tsx';
+import { AgentBadge, Button, RoleBadge } from './ui/primitives.tsx';
 
 /** From this many members, the list offers a box to find someone. */
 const FIND_FROM = 6;
@@ -84,11 +86,9 @@ export function MemberList({
     onSuccess: invalidate,
   });
 
-  const remove = useMutation({
-    mutationFn: (userId: string) =>
-      call(contracts['members.remove'], { params: { workspaceId, userId } }),
-    onSuccess: invalidate,
-  });
+  // Removing someone, or leaving: what they hold handed on first, if wanted.
+  const [handing, setHanding] = useState<{ member: Member; mode: HandoverMode } | null>(null);
+  const router = useRouter();
 
   const canManage = viewerRole === 'OWNER' || viewerRole === 'ADMIN';
   const owners = (members.data?.members ?? []).filter((m) => m.role === 'OWNER').length;
@@ -118,7 +118,7 @@ export function MemberList({
     );
   }
 
-  const error = invite.error ?? setMemberRole.error ?? remove.error;
+  const error = invite.error ?? setMemberRole.error;
 
   return (
     <section>
@@ -291,13 +291,11 @@ export function MemberList({
                   <RoleBadge role={member.role} locale={locale} />
                 )}
 
-                <DeleteButton
-                  allowed={editable}
-                  kind="member"
-                  name={member.name}
-                  cascade={t('people.removeNote')}
-                  onConfirm={() => remove.mutateAsync(member.userId)}
-                  className="-my-1"
+                <LeaveOrRemove
+                  member={member}
+                  mayRemove={editable}
+                  mayLeave={member.userId === me.data?.user.id && !lastOwner}
+                  onPick={(mode) => setHanding({ member, mode })}
                 />
               </span>
             </li>
@@ -314,7 +312,62 @@ export function MemberList({
       {canManage && (
         <SentInvitations workspaceId={workspaceId} focusAfter={`members-heading-${workspaceId}`} />
       )}
+
+      {handing ? (
+        <HandoverDialog
+          workspaceId={workspaceId}
+          subject={{ userId: handing.member.userId, name: handing.member.name }}
+          mode={handing.mode}
+          teammates={teammatesOf(all, handing.member.userId)}
+          onClose={() => setHanding(null)}
+          onDone={() => {
+            setHanding(null);
+            if (handing.mode === 'leave') {
+              void queryClient.invalidateQueries();
+              router.replace('/workspaces');
+            } else invalidate();
+          }}
+        />
+      ) : null}
     </section>
+  );
+}
+
+/**
+ * Remove someone you may manage, or leave yourself: either opens the
+ * handover first, where what they hold can be handed on (or not).
+ */
+function LeaveOrRemove({
+  member,
+  mayRemove,
+  mayLeave,
+  onPick,
+}: {
+  member: Member;
+  mayRemove: boolean;
+  /** Your own row, unless you are the last owner (an agent never leaves itself). */
+  mayLeave: boolean;
+  onPick: (mode: HandoverMode) => void;
+}) {
+  const { t } = useT();
+  if (mayRemove) {
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onPick('remove')}
+        aria-label={t('handover.removeLabel', { name: member.name })}
+        className="-my-1 min-h-9"
+      >
+        {t('handover.remove')}
+      </Button>
+    );
+  }
+  if (!mayLeave || member.kind !== 'human') return null;
+  return (
+    <Button variant="ghost" size="sm" onClick={() => onPick('leave')} className="-my-1 min-h-9">
+      {t('handover.leaveButton')}
+    </Button>
   );
 }
 

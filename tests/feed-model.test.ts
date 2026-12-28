@@ -17,6 +17,7 @@ function postAt(id: string, createdAt: string): FeedItem {
       authorId: 'a',
       kind: 'text',
       body: id,
+      authorName: null,
       photo: null,
       createdAt,
       editedAt: null,

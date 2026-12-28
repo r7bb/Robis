@@ -1,4 +1,5 @@
 import {
+  type AuditActor,
   type Database,
   type Executor,
   enqueue,
@@ -10,10 +11,11 @@ import {
   noticeWindow,
   publishEvent,
   recordAudit,
+  type Tx,
   users,
   workspaceMembers,
 } from '@robis/database';
-import { can, contracts, isUuid } from '@robis/shared';
+import { can, contracts, isUuid, type Role } from '@robis/shared';
 import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -55,7 +57,7 @@ type MeetingRow = {
 };
 
 async function loadMeeting(
-  db: Database,
+  db: Executor,
   workspaceId: string,
   meetingId: string,
 ): Promise<MeetingRow> {
@@ -93,6 +95,53 @@ function assertCanManage(meeting: MeetingRow, userId: string, role: Parameters<t
   const allowed = isOrganizer ? can(role, 'meeting:manage_own') : can(role, 'meeting:manage_any');
 
   if (!allowed) throw ApiError.forbidden();
+}
+
+/**
+ * Hand a meeting to someone else to organise, or to nobody (then only an
+ * admin manages it), as a handover on leaving does: by whoever may manage
+ * it, only while `from` still organises it, the new organiser asked along
+ * if not already, and recorded as any change to the meeting is. Live
+ * pages hear of it from the caller, once the change is in.
+ */
+export async function handOverMeeting(
+  tx: Tx,
+  actor: AuditActor,
+  change: {
+    workspaceId: string;
+    meetingId: string;
+    from: string;
+    to: string | null;
+    by: { id: string; role: Role };
+  },
+): Promise<'changed' | 'not_theirs'> {
+  const { workspaceId, meetingId, from, to, by } = change;
+  const meeting = await loadMeeting(tx, workspaceId, meetingId);
+  if (meeting.canceledAt) throw ApiError.notFound('Meeting not found');
+  assertCanManage(meeting, by.id, by.role);
+  const [moved] = await tx
+    .update(meetings)
+    .set({ organizerId: to, updatedAt: new Date() })
+    .where(
+      and(
+        eq(meetings.id, meetingId),
+        eq(meetings.workspaceId, workspaceId),
+        eq(meetings.organizerId, from),
+      ),
+    )
+    .returning({ title: meetings.title });
+  if (!moved) return 'not_theirs';
+  if (to) {
+    await tx.insert(meetingAttendees).values({ meetingId, userId: to }).onConflictDoNothing();
+  }
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'meeting',
+    entityId: meetingId,
+    eventType: 'meeting.updated',
+    payload: { title: moved.title, fields: ['organizerId'] },
+  });
+  return 'changed';
 }
 
 type Shape = Pick<MeetingRow, 'title' | 'startsAt' | 'durationMinutes' | 'joinUrl'>;

@@ -18,6 +18,7 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { insertPost } from '../feed/post-insert.ts';
 import { notifyFeedMentions } from '../feed/post-mentions.ts';
 import { postIn, postWire } from '../feed/post-wire.ts';
 import {
@@ -110,25 +111,14 @@ export async function postRoutes(
   ) {
     const { workspaceId } = currentMembership(request);
     const user = currentUser(request);
-    const row = await db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(posts)
-        .values({ ...values, workspaceId, authorId: user.id })
-        .returning();
-      if (pollOptions.length > 0) {
-        await tx
-          .insert(postPollOptions)
-          .values(pollOptions.map((label, position) => ({ postId: created!.id, position, label })));
-      }
-      await recordAudit(tx, auditActor(request), {
+    const row = await db.transaction((tx) =>
+      insertPost(tx, auditActor(request), {
         workspaceId,
-        entityType: 'post',
-        entityId: created!.id,
-        eventType: 'post.created',
-        payload: { kind: created!.kind, bytes: created!.photoBytes },
-      });
-      return created!;
-    });
+        authorId: user.id,
+        values,
+        pollOptions,
+      }),
+    );
     await notifyChanged(workspaceId, row.id, user.id);
     await notifyFeedMentions(db, {
       workspaceId,

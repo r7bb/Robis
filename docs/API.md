@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-662 routes.
+665 routes.
 
 ## activity
 
@@ -826,6 +826,15 @@ The workspace's meeting occurrences in a window of at most nine days, and the is
 - Query: `from` (required), `to` (required), `firstDay` (required), `lastDay` (required)
 - Answers: 200
 - Name: `calendar.week`
+
+## catch-up
+
+### `GET /workspaces/{workspaceId}/catch-up`
+
+Catching up as someone new: the team charter, the last decisions, the last retrospective’s Try next cards, open issues with nobody on them, meetings to come and handover notes from the last 60 days. Read only, as the reader may read each.
+
+- Answers: 200
+- Name: `joining.catchUp`
 
 ## changelog
 
@@ -3099,6 +3108,21 @@ Change a member's role, within your own authority.
 - Body: `role` (required)
 - Answers: 200
 - Name: `members.setRole`
+
+### `POST /workspaces/{workspaceId}/members/{userId}/handover`
+
+Hand on what a member holds, each piece to a teammate or to nobody, through the usual write paths, and post an optional handover note on the feed. Pieces the asker may not change, or that are no longer theirs, are skipped and reported.
+
+- Body: `issues`, `decisions`, `meetings`, `note`
+- Answers: 200
+- Name: `members.handover`
+
+### `GET /workspaces/{workspaceId}/members/{userId}/holdings`
+
+What a member holds here before they leave or are removed: their open issues, the decisions they own with a day to look again, and the meetings they organise. For the member, or an admin who may remove them.
+
+- Answers: 200
+- Name: `members.holdings`
 
 ### `DELETE /workspaces/{workspaceId}/members/me`
 
