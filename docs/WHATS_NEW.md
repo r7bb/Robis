@@ -6,6 +6,18 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Courses: many teams under one instructor, teams formed from a roster,
+  and each team’s health** (2026-12-28). An instructor can now make a
+  course, link the teams in it with each team owner’s yes, and read every
+  team the way a course observer does. Form teams from a roster by skills
+  and free times alone, and see four plain signals per team, with no names,
+  that the team sees too.
+- **A board’s report to hand in, and handing on your work when you join or
+  leave** (2026-12-28). Report in a board’s menu makes a printable summary
+  of a period: milestones, decisions, finished work, cycles, retrospectives
+  and what is open, to print, save as a PDF or download as Markdown. Leaving
+  a workspace now offers to hand your open work to a teammate with a note,
+  and newcomers get a Catch up page.
 - **Publish a signed proof of your work that anyone can check**
   (2026-12-28). From your contribution page you can publish a public page of
   your own counts in one workspace, for a CV or an application. Robis signs

@@ -46,6 +46,29 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title:
+      'Courses: many teams under one instructor, teams formed from a roster, and each team’s health',
+    brief:
+      'An instructor can now make a course, link the teams in it with each team owner’s yes, and read every team the way a course observer does. Form teams from a roster by skills and free times alone, and see four plain signals per team, with no names, that the team sees too.',
+    summary:
+      'Courses you teach, on the workspaces page, makes a course with a name, a term and an optional code. Co-instructors are asked by address and say yes themselves. A team joins a course only when its owner accepts the course’s request, and from then on the instructors read it exactly as a course observer does, team level only, with each look in the team’s activity; turning course mode off takes the team off the course. Form teams takes a roster (name, address, optional skills and free times) and proposes teams within the sizes you choose, spreading skills and finding shared free hours; it never reads any other column, and says so. You can move people between teams by hand, then create them: one workspace per team, each student invited by address, and the first to join owns it (never an instructor). The roster is personal data and is deleted once the teams are made, or after seven days. Invitations go out within daily limits, so a course cannot flood anyone’s inbox, and a team nobody joined goes with the course. Each team’s row on the course page shows four signals, each with a day: a check in round most of the team missed, a charter not agreed, a board with nothing moved in a week, and no decisions in two weeks. Below the course’s privacy floor a signal reads too few to show, and the team sees exactly what its instructors see. docs/COURSE_GUIDE.md walks an instructor through a term.',
+    checked:
+      'Database tests cover making a course and who may, co-instructors saying yes, linking only with the owner’s yes, instructors seeing only what an observer sees and only while linked, another course refused, reading a roster with problems named by line, forming teams within the sizes and from skills and free times only, creating teams and their invitations, the daily and per-address limits, the roster deleted, teams nobody joined removed with the course and teams someone joined kept, the health signals true and false with no names, and account deletion. Two security reviews found nothing critical; their findings (invitation limits, owner rules, co-instructor consent, the privacy floor for every signal, a cleanup that could have removed a team people had joined) were fixed with tests. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
+    title: 'A board’s report to hand in, and handing on your work when you join or leave',
+    brief:
+      'Report in a board’s menu makes a printable summary of a period: milestones, decisions, finished work, cycles, retrospectives and what is open, to print, save as a PDF or download as Markdown. Leaving a workspace now offers to hand your open work to a teammate with a note, and newcomers get a Catch up page.',
+    summary:
+      'Report, in a board’s menu, opens a page for the board’s whole life, this cycle, the last 30 days or days you choose. It lists the milestones with their dates and whether each is done, the decisions made in the period, the issues finished counted by label and by type, each cycle’s planned and finished counts, the Try next cards from retrospectives held, and what is open now with the ten oldest. People appear only as a number, never by name or ranked. Print or Save as PDF gives clean A4 pages with a break between sections, and Download as Markdown gives the same words as a file. A private board’s report is for the people on it. On the Members page there is now a Leave workspace button on your own row. Leaving, or removing someone you manage, first shows what they hold: open issues assigned to them, decisions they own with a day to revisit, and meetings they organise. Each can go to a teammate, all at once or one by one, or be left with nobody, and a short handover note can go to the workspace’s feed. None of it is required. Someone new to a workspace sees a Catch up link on Home in their first two weeks: the team’s charter, the last five decisions, the last retrospective’s Try next cards, open issues nobody has taken, upcoming meetings and recent handover notes.',
+    checked:
+      'Database tests cover the report’s sections and periods, a private board refused to people off it, and no names in the counts; holdings listed only for yourself or someone you may manage, only from this workspace and only what you can see; handing on through the usual issue, decision and meeting changes, to teammates only; one note on the feed even when the leave is retried; and the catch-up page filtered by what the reader may see. Unit tests cover the Markdown report and the handover choices. A code review found nothing critical; its findings (a note posted twice on a retry, hidden items answering differently, two indexes) were fixed with tests. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Publish a signed proof of your work that anyone can check',
     brief:
       'From your contribution page you can publish a public page of your own counts in one workspace, for a CV or an application. Robis signs it with a published key, so anyone can check a downloaded copy without asking Robis. It is off until you publish, and you can take it down at any time.',

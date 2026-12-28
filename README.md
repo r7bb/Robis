@@ -164,21 +164,23 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Courses: many teams under one instructor, teams formed from a roster,
+  and each team’s health.** An instructor can now make a course, link the
+  teams in it with each team owner’s yes, and read every team the way a
+  course observer does. Form teams from a roster by skills and free times
+  alone, and see four plain signals per team, with no names, that the team
+  sees too.
+- **A board’s report to hand in, and handing on your work when you join or
+  leave.** Report in a board’s menu makes a printable summary of a period:
+  milestones, decisions, finished work, cycles, retrospectives and what is
+  open, to print, save as a PDF or download as Markdown. Leaving a workspace
+  now offers to hand your open work to a teammate with a note, and newcomers
+  get a Catch up page.
 - **Publish a signed proof of your work that anyone can check.** From your
   contribution page you can publish a public page of your own counts in one
   workspace, for a CV or an application. Robis signs it with a published
   key, so anyone can check a downloaded copy without asking Robis. It is off
   until you publish, and you can take it down at any time.
-- **Decisions from meeting notes, retrospectives, and your own answer in a
-  check in.** Record a decision straight from a line in a meeting’s notes.
-  Look back on a cycle or milestone with a retrospective whose cards become
-  issues or decisions. In a check in, answer about yourself too and see it
-  beside your teammates’ counts, after an optional practice round.
-- **Fixes from the second look round: the board, issues, contribution and
-  Try it first.** Try it first is now the website’s button for everyone,
-  signed in or not. Four board columns fit beside the chat, issue details
-  move above the words when space is short, and the contribution page leads
-  with its counts. Try Robis now arrives with decisions to look at.
 
 <!-- latest:end -->
 
@@ -197,6 +199,7 @@ Every picture above is captured from the running app by
 Where it stands, and what needs a legal review before real users, is in
 <a href="docs/HOW_IT_WORKS.md">How it works</a>; what comes next is in
 <a href="docs/ROADMAP.md">the roadmap</a>; adding a language is in
-<a href="docs/LANGUAGES.md">Languages</a>; working on the code is in
+<a href="docs/LANGUAGES.md">Languages</a>; running a course is in
+<a href="docs/COURSE_GUIDE.md">the course guide</a>; working on the code is in
 <a href="docs/GETTING_STARTED.md">Developing Robis</a>.
 </sub>
