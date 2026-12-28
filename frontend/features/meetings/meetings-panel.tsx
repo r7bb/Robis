@@ -7,11 +7,12 @@ import { Button, InlineError, Pill } from '../../components/ui/primitives.tsx';
 import { ApiError, type Member } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
-import { formatDay, formatTime, formatUntil } from '../../lib/time.ts';
+import { formatDay, formatExact, formatTime } from '../../lib/time.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DraftAgenda } from '../assist/draft-agenda.tsx';
 import { LinkedDecisions } from '../decisions/decision-parts.tsx';
 import { ImportCalendar } from './import-calendar.tsx';
+import { meetingBadge } from './meeting-badge.ts';
 import { MeetingNotes } from './meeting-notes.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
 import type { Meeting, MeetingAnswer } from './types.ts';
@@ -24,6 +25,17 @@ import {
   useRespondToMeeting,
   useScheduleMeeting,
 } from './use-meetings.ts';
+
+/** How long until it starts, now while it runs, then how long ago it was held. */
+function MeetingPill({ startsAt, minutes }: { startsAt: string; minutes: number }) {
+  const badge = meetingBadge(startsAt, minutes);
+  if (!badge.ended) return <Pill tone="accent">{badge.text}</Pill>;
+  return (
+    <span title={formatExact(startsAt)}>
+      <Pill>{badge.text}</Pill>
+    </span>
+  );
+}
 
 /** Upcoming or Recent, as two tabs over the list. */
 function ScopeTabs({
@@ -94,7 +106,7 @@ function MeetingCard({
         <h4 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">
           {meeting.title}
         </h4>
-        <Pill tone="accent">{formatUntil(meeting.nextStartsAt)}</Pill>
+        <MeetingPill startsAt={meeting.nextStartsAt} minutes={meeting.durationMinutes} />
       </div>
 
       <p className="mt-0.5 text-xs tabular-nums text-muted">
