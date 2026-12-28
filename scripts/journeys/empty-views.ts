@@ -86,7 +86,8 @@ export async function demoWorkspaceJourney(checks: Checks, port: number) {
       'one click from the first run opens a board of example issues',
       await waitUntil(
         page,
-        `document.querySelectorAll('[data-card]').length === ${DEMO_WORKSPACE.issues.length}`,
+        // The example issues, and the one made from last week's meeting notes.
+        `document.querySelectorAll('[data-card]').length === ${DEMO_WORKSPACE.issues.length + 1}`,
       ),
     );
     checks.check(
