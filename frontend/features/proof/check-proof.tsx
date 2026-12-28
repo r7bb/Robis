@@ -4,7 +4,15 @@ import { contracts, PROOF_KEYS_PATH, type ResponseOf } from '@robis/shared';
 import { type ChangeEvent, useId, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
-import { categoryName, proofDay, proofFigure, proofTitle, sourceWords } from './proof-words.ts';
+import {
+  categoryName,
+  NAMES_NOTE,
+  proofDay,
+  proofFigure,
+  proofTitle,
+  sourceWords,
+  workspaceSize,
+} from './proof-words.ts';
 
 type Answer = ResponseOf<(typeof contracts)['proofs.check']>;
 type Outcome =
@@ -23,6 +31,8 @@ const REASONS: Record<Extract<Answer, { ok: false }>['reason'], string> = {
   unknown_key: 'This file names a key this site does not list, so it cannot be checked here.',
   bad_signature:
     'The signature does not match the summary: the file was changed after it was signed.',
+  key_retired:
+    'The key that signed this file was retired before the date the file names, so this site no longer vouches for it.',
 };
 
 /**
@@ -143,8 +153,10 @@ function Signed({ answer }: { answer: Extract<Answer, { ok: true }> }) {
       </p>
       <p className="mt-3 text-sm text-content">{proofTitle(summary)}</p>
       <p className="text-xs text-muted">
-        {proofDay(summary.period.from)} to {proofDay(summary.period.to)}
+        {proofDay(summary.period.from)} to {proofDay(summary.period.to)}, in{' '}
+        {workspaceSize(summary.workspace.members)}
       </p>
+      <p className="mt-1 text-xs text-faint">{NAMES_NOTE}</p>
       <ul className="mt-3 divide-y divide-line/50">
         {summary.categories.map((entry) => (
           <li

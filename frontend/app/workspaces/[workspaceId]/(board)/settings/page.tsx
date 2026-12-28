@@ -7,6 +7,7 @@ import { CoursePolicy } from '../../../../../features/course/course-policy.tsx';
 import { DirectPolicy } from '../../../../../features/direct/direct-policy.tsx';
 import { DirectReports } from '../../../../../features/direct/direct-safety.tsx';
 import { SharedDocumentLinks } from '../../../../../features/documents/shared-links-admin.tsx';
+import { ProofPolicy } from '../../../../../features/proof/proof-policy.tsx';
 import { StoriesPolicy } from '../../../../../features/stories/stories-policy.tsx';
 import { ResolveTargetsSetting } from '../../../../../features/work-days/resolve-targets.tsx';
 import { WorkspaceDaysOff } from '../../../../../features/work-days/workspace-days-off.tsx';
@@ -35,6 +36,7 @@ export default function WorkspaceSettingsPage() {
         <ResolveTargetsSetting key="resolve-targets" workspaceId={workspaceId} />,
         <SharedDocumentLinks key="document-links" workspaceId={workspaceId} />,
         <CoursePolicy key="course" workspaceId={workspaceId} />,
+        <ProofPolicy key="proof" workspaceId={workspaceId} />,
       ]
     : [];
   const settings = [

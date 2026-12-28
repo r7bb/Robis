@@ -44,7 +44,15 @@ export function proofTitle(summary: ProofSummary): string {
   return `${summary.person.name}’s work in ${summary.workspace.name}`;
 }
 
-/** One line for link previews: the period and the first three counts above none, nothing more. */
+/** Said wherever a name is shown: the person typed it, Robis did not check it. */
+export const NAMES_NOTE = 'Names are chosen by the person and are not checked by Robis.';
+
+/** "a workspace of 5 people": so a workspace of one is plain to see. */
+export function workspaceSize(members: number): string {
+  return `a workspace of ${members} ${members === 1 ? 'person' : 'people'}`;
+}
+
+/** One line for link previews: the period, the workspace's size, the first three counts above none, and the names note. */
 export function proofDescription(summary: ProofSummary): string {
   const shown = summary.categories
     .filter((entry) => entry.count > 0)
@@ -52,5 +60,5 @@ export function proofDescription(summary: ProofSummary): string {
     .map((entry) => `${categoryName(entry.category)}: ${proofFigure(entry)}`);
   const period = `${proofDay(summary.period.from)} to ${proofDay(summary.period.to)}`;
   const counts = shown.length > 0 ? ` ${shown.join(', ')}.` : '';
-  return `A signed summary from Robis, ${period}.${counts}`;
+  return `A signed summary from Robis, ${period}, in ${workspaceSize(summary.workspace.members)}.${counts} ${NAMES_NOTE}`;
 }

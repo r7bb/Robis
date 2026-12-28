@@ -8,9 +8,9 @@ export const dynamic = 'force-dynamic';
  * the site itself, so a file can be checked without asking Robis anything
  * but this. Others may keep it for five minutes.
  */
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   try {
-    return Response.json(await proofKeys(), {
+    return Response.json(await proofKeys(request.headers.get('x-forwarded-for')), {
       headers: { 'cache-control': 'public, max-age=300' },
     });
   } catch (error) {

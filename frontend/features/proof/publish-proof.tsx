@@ -50,7 +50,7 @@ export function PublishProof({
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   });
   if (!mine.data) return null;
-  const { page, signing } = mine.data;
+  const { page, signing, allowed } = mine.data;
   return (
     <section aria-labelledby="proof-heading" className="mt-10 border-t border-line/60 pt-5">
       <h2 id="proof-heading" className="text-sm font-semibold text-content">
@@ -66,6 +66,8 @@ export function PublishProof({
           failed={takeDown.isError}
           onTakeDown={() => takeDown.mutate()}
         />
+      ) : !allowed ? (
+        <p className="mt-3 text-xs text-faint">{t('proof.notHere')}</p>
       ) : signing ? (
         <Button size="sm" className="mt-3" onClick={() => setOpen(true)}>
           {t('proof.publish')}
@@ -256,8 +258,9 @@ function PublishDialog({
 
         {publish.isError ? (
           <p role="alert" className="mt-3 text-sm text-danger-soft">
-            {/* A refusal says why (a sandbox, an address to confirm); anything else, try again. */}
-            {publish.error instanceof ApiError && publish.error.status === 403
+            {/* A refusal says why (a sandbox, an address to confirm, pages off, a name too long); anything else, try again. */}
+            {publish.error instanceof ApiError &&
+            (publish.error.status === 403 || publish.error.status === 422)
               ? publish.error.message
               : t('proof.dialog.failed')}
           </p>

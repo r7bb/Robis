@@ -4791,6 +4791,11 @@ export const en = {
     'Off. Nothing anyone writes here is sent anywhere. On, people can ask for summaries, draft agendas and issue drafts, each marked as generated.',
   'policy.assistNoKey':
     'This server has no provider key yet (SUMMARY_API_KEY), so nothing is asked even when on.',
+  'policy.proofTitle': 'Members may publish proof of work pages',
+  'policy.proofOn':
+    'On. A member may publish a page with their own counts, which names this workspace in public. Turning it off takes every page here down.',
+  'policy.proofOff':
+    'Off. No one can publish a page naming this workspace, and the ones there were are down. Files people downloaded can still be checked.',
   'policy.storiesTitle': 'Stories',
   'policy.storiesOn':
     'On: members can share a photo or a few words that this workspace sees for 24 hours.',
@@ -6915,6 +6920,7 @@ export const en = {
   'proof.lead':
     'Publish a signed summary of your own counts here as a page with its own link. Off until you publish it.',
   'proof.off': 'Publishing a page is not set up on this server yet.',
+  'proof.notHere': 'This workspace’s admins have turned these pages off.',
   'proof.publish': 'Publish a page',
   'proof.live': 'Your page is up, for {from} to {to}.',
   'proof.listed': 'Search engines may list it.',
@@ -6929,9 +6935,9 @@ export const en = {
   'proof.dialog.preview': 'What the page will show',
   'proof.dialog.period': '{from} to {to}',
   'proof.dialog.public':
-    'This makes personal data public. Anyone with the link will see your name and username, this workspace’s name, the period and the count for each category, and the date you published it. No issue titles, document names, decisions or teammates’ names are on it.',
+    'This makes personal data public. Anyone with the link will see your name and username, this workspace’s name and how many members it has, the period and the count for each category, and the date you published it. No issue titles, document names, decisions or teammates’ names are on it. The page says that names are chosen by the person and not checked by Robis.',
   'proof.dialog.stays':
-    'The page keeps these counts as they are today. It stays up until you take it down, leave this workspace or delete your account. Publishing again replaces it at a new link.',
+    'The page keeps these counts as they are today. It stays up until you take it down, leave this workspace, its admins turn these pages off or you delete your account. Publishing again replaces it at a new link. A file someone downloaded from it can still be checked after the page is down.',
   'proof.dialog.signed':
     'Robis signs the summary, so anyone can check that Robis issued it unchanged on that date. Verifiable counts come from the audit trail; Editable counts come from things members can change.',
   'proof.dialog.listed': 'Let search engines list this page',

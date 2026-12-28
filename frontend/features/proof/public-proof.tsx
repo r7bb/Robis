@@ -6,7 +6,15 @@ import {
 } from '@robis/shared';
 import type { PublicProof } from '../../lib/server-api.ts';
 import { DownloadProof } from './download-proof.tsx';
-import { categoryName, proofDay, proofFigure, proofTitle, sourceWords } from './proof-words.ts';
+import {
+  categoryName,
+  NAMES_NOTE,
+  proofDay,
+  proofFigure,
+  proofTitle,
+  sourceWords,
+  workspaceSize,
+} from './proof-words.ts';
 
 /**
  * A published proof of work page, as anyone with the link sees it: whose,
@@ -26,8 +34,10 @@ export function PublicProofPage({ proof }: { proof: PublicProof }) {
       <p className="mt-3 text-sm text-muted">
         {summary.person.username ? <>@{summary.person.username} · </> : null}
         <time dateTime={summary.period.from}>{proofDay(summary.period.from)}</time> to{' '}
-        <time dateTime={summary.period.to}>{proofDay(summary.period.to)}</time>
+        <time dateTime={summary.period.to}>{proofDay(summary.period.to)}</time> · in{' '}
+        {workspaceSize(summary.workspace.members)}
       </p>
+      <p className="mt-2 text-xs text-faint">{NAMES_NOTE}</p>
 
       <ul className="mt-10 divide-y divide-line/60 rounded-xl border border-line/70 bg-raised px-4 shadow-card">
         {summary.categories.map((entry) => (
@@ -46,10 +56,12 @@ export function PublicProofPage({ proof }: { proof: PublicProof }) {
         </h2>
         <p className="max-w-[65ch] text-pretty text-sm leading-relaxed text-muted">
           The person published this summary themself. Robis signed it when it was published, so the
-          signature shows that Robis issued these counts, unchanged, on that date. Verifiable counts
-          come from the workspace’s audit trail, which members cannot edit; Editable counts come
-          from things members can edit, such as documents and time logged. The counts say how much
-          of each kind of work there was, not how good it was.
+          signature shows that Robis issued these counts, unchanged, on that date. It does not show
+          who the person is: the names are the ones they and their workspace chose. The workspace’s
+          size is the number of members, guests aside, when it was published. Verifiable counts come
+          from the workspace’s audit trail, which members cannot edit; Editable counts come from
+          things members can edit, such as documents and time logged. The counts say how much of
+          each kind of work there was, not how good it was.
         </p>
       </section>
 

@@ -4839,6 +4839,11 @@ export const es: Record<MessageKey, string> = {
     'Desactivada. Nada de lo que se escribe aquí se envía a ningún sitio. Activada, se pueden pedir resúmenes, órdenes del día en borrador y borradores de tareas, cada uno marcado como generado.',
   'policy.assistNoKey':
     'Este servidor aún no tiene clave del proveedor (SUMMARY_API_KEY), así que no se pide nada aunque esté activada.',
+  'policy.proofTitle': 'Los miembros pueden publicar páginas de prueba de trabajo',
+  'policy.proofOn':
+    'Activado. Un miembro puede publicar una página con sus propias cifras, que nombra este espacio de trabajo en público. Al desactivarlo se retiran todas las páginas de aquí.',
+  'policy.proofOff':
+    'Desactivado. Nadie puede publicar una página que nombre este espacio de trabajo, y las que había están retiradas. Los archivos que se descargaron se pueden seguir comprobando.',
   'policy.storiesTitle': 'Historias',
   'policy.storiesOn':
     'Activadas: los miembros pueden compartir una foto o unas palabras que este espacio de trabajo ve durante 24 horas.',
@@ -7001,6 +7006,7 @@ export const es: Record<MessageKey, string> = {
   'proof.lead':
     'Publica un resumen firmado de tus propias cifras aquí como una página con su propio enlace. Desactivado hasta que lo publiques.',
   'proof.off': 'Publicar una página aún no está configurado en este servidor.',
+  'proof.notHere': 'Los administradores de este espacio de trabajo han desactivado estas páginas.',
   'proof.publish': 'Publicar una página',
   'proof.live': 'Tu página está publicada, del {from} al {to}.',
   'proof.listed': 'Los buscadores pueden mostrarla.',
@@ -7015,9 +7021,9 @@ export const es: Record<MessageKey, string> = {
   'proof.dialog.preview': 'Lo que mostrará la página',
   'proof.dialog.period': 'Del {from} al {to}',
   'proof.dialog.public':
-    'Esto hace públicos datos personales. Cualquiera con el enlace verá tu nombre y tu nombre de usuario, el nombre de este espacio de trabajo, el periodo y la cifra de cada categoría, y la fecha en que la publicaste. No incluye títulos de incidencias, nombres de documentos, decisiones ni nombres de compañeros.',
+    'Esto hace públicos datos personales. Cualquiera con el enlace verá tu nombre y tu nombre de usuario, el nombre de este espacio de trabajo y cuántos miembros tiene, el periodo y la cifra de cada categoría, y la fecha en que la publicaste. No incluye títulos de incidencias, nombres de documentos, decisiones ni nombres de compañeros. La página indica que los nombres los elige la persona y Robis no los comprueba.',
   'proof.dialog.stays':
-    'La página guarda estas cifras tal como están hoy. Sigue publicada hasta que la retires, salgas de este espacio de trabajo o elimines tu cuenta. Publicar de nuevo la sustituye con un enlace nuevo.',
+    'La página guarda estas cifras tal como están hoy. Sigue publicada hasta que la retires, salgas de este espacio de trabajo, sus administradores desactiven estas páginas o elimines tu cuenta. Publicar de nuevo la sustituye con un enlace nuevo. Un archivo descargado de ella se puede seguir comprobando después de retirarla.',
   'proof.dialog.signed':
     'Robis firma el resumen, así que cualquiera puede comprobar que Robis lo emitió sin cambios en esa fecha. Las cifras Verificables salen del registro de auditoría; las Editables salen de datos que los miembros pueden cambiar.',
   'proof.dialog.listed': 'Permitir que los buscadores muestren esta página',

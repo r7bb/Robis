@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { proofDescription, proofTitle } from '../../../features/proof/proof-words.ts';
 import { PublicProofPage } from '../../../features/proof/public-proof.tsx';
@@ -18,7 +19,7 @@ const UNLISTED = { index: false, follow: false };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const proof = await publicProof(slug).catch(() => null);
+  const proof = await publicProof(slug, (await headers()).get('x-forwarded-for')).catch(() => null);
   if (!proof || proof === 'gone') {
     return { title: 'Proof of work', robots: UNLISTED, referrer: 'no-referrer' };
   }
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProofPage({ params }: Props) {
   const { slug } = await params;
-  const proof = await publicProof(slug);
+  const proof = await publicProof(slug, (await headers()).get('x-forwarded-for'));
   if (!proof || proof === 'gone') notFound();
   return <PublicProofPage proof={proof} />;
 }

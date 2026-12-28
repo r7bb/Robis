@@ -230,7 +230,10 @@ export type PublicProof = ReturnType<typeof proofSchema.parse>;
  * null for an address that never was a page; anything else is thrown, as
  * above. Read fresh every time, so a page taken down ends at once.
  */
-export async function publicProof(slug: string): Promise<PublicProof | 'gone' | null> {
+export async function publicProof(
+  slug: string,
+  forwardedFor: string | null,
+): Promise<PublicProof | 'gone' | null> {
   if (!PROOF_SLUG.test(slug)) return null;
   const base = apiBase();
   if (!base) {
@@ -240,10 +243,14 @@ export async function publicProof(slug: string): Promise<PublicProof | 'gone' | 
   const response = await fetch(`${base}/public/proofs/${slug}`, {
     cache: 'no-store',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    headers: { accept: 'application/json' },
+    headers: {
+      accept: 'application/json',
+      ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}),
+    },
   });
   if (response.status === 404) return null;
   if (response.status === 410) return 'gone';
+  if (response.status === 429) throw new Error('Too many pages read from here just now');
   if (!response.ok) {
     console.warn(`proof page: the API answered ${response.status}`);
     throw new Error('The page could not be read just now');
@@ -259,13 +266,18 @@ export async function publicProof(slug: string): Promise<PublicProof | 'gone' | 
 const proofKeysSchema = contracts['proofs.keys'].response;
 
 /** The keys that check proof of work files, as the API lists them. */
-export async function proofKeys(): Promise<ReturnType<typeof proofKeysSchema.parse>> {
+export async function proofKeys(
+  forwardedFor: string | null,
+): Promise<ReturnType<typeof proofKeysSchema.parse>> {
   const base = apiBase();
   if (!base) throw new Error('Proof of work keys are not set up on this server');
   const response = await fetch(`${base}/public/proof-keys`, {
     cache: 'no-store',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    headers: { accept: 'application/json' },
+    headers: {
+      accept: 'application/json',
+      ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}),
+    },
   });
   if (!response.ok) throw new Error(`The key list could not be read: ${response.status}`);
   return proofKeysSchema.parse(await response.json());
