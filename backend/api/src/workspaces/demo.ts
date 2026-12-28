@@ -30,6 +30,7 @@ import {
   DEMO_WORKSPACE,
   demoDueDays,
   demoMeetingStart,
+  demoPastMeetingStart,
   nextRunAfter,
   wallOf,
 } from '@robis/shared';
@@ -39,6 +40,8 @@ import { fileIssue } from '../routes/issues.ts';
 import { insertProject } from '../routes/projects.ts';
 import { insertWorkspace } from './create.ts';
 import { addDemoDecisions, RELAUNCH_DECISIONS } from './demo-decisions.ts';
+import { addDemoPastMeeting } from './demo-meeting.ts';
+import { addDemoRetro } from './demo-retro.ts';
 import { addDemoSpace } from './demo-space.ts';
 
 /**
@@ -149,6 +152,7 @@ async function planDemoCycle(
   if (planned.length > 0) {
     await tx.update(issues).set({ cycleId: current }).where(inArray(issues.id, planned));
   }
+  return { id: past, name: previous.name };
 }
 
 /** A release three weeks out on the maker's clock, carrying some of the board's work. */
@@ -281,7 +285,7 @@ async function fillBoardExtras(
   if (mine.length > 0) {
     await tx.update(issues).set({ assigneeId: owner.id }).where(inArray(issues.id, mine));
   }
-  await planDemoCycle(tx, owner, workspaceId, board, zone, now);
+  const pastCycle = await planDemoCycle(tx, owner, workspaceId, board, zone, now);
   await planDemoRelease(tx, owner, workspaceId, board, zone, now);
   await fillDemoTriage(tx, actor, owner, workspaceId, board.projectId, dayOf(wallOf(now, zone)));
   await tx
@@ -302,6 +306,7 @@ async function fillBoardExtras(
       triage: DEMO_WORKSPACE.triage.waiting.length,
     },
   });
+  return { pastCycle };
 }
 
 /** The demo's one automation rule, before any issue exists for it to meet. */
@@ -337,7 +342,7 @@ async function fillDemo(
 ) {
   await addDemoRule(tx, actor, owner, workspaceId);
   const board = await fillBoard(tx, actor, owner, workspaceId);
-  await fillBoardExtras(tx, actor, owner, workspaceId, board, zone, now);
+  const { pastCycle } = await fillBoardExtras(tx, actor, owner, workspaceId, board, zone, now);
 
   const { title, body } = DEMO_WORKSPACE.document;
   const [document] = await tx
@@ -406,8 +411,56 @@ async function fillDemo(
     },
     RELAUNCH_DECISIONS,
   );
+  await addPastMeetingAndRetro(tx, actor, owner, { workspaceId, board, pastCycle, zone, now });
 
   return board.projectId;
+}
+
+/**
+ * Last week's kick-off, held, with a decision and an issue from its notes;
+ * and a retrospective on the cycle just ended. After the decisions, so
+ * theirs are the first numbers.
+ */
+async function addPastMeetingAndRetro(
+  tx: Tx,
+  actor: AuditActor,
+  owner: Owner,
+  at: {
+    workspaceId: string;
+    board: Awaited<ReturnType<typeof fillBoard>>;
+    pastCycle: { id: string; name: string };
+    zone: string;
+    now: Date;
+  },
+) {
+  const { workspaceId, board, zone, now } = at;
+  const person = { id: owner.id, role: 'OWNER' as const };
+  await addDemoPastMeeting(
+    tx,
+    {
+      workspaceId,
+      projectId: board.projectId,
+      organizer: person,
+      attendeeIds: [],
+      startsAt: demoPastMeetingStart(now, zone),
+      timeZone: zone,
+      now,
+      requestId: actor.requestId ?? null,
+    },
+    DEMO_WORKSPACE.pastMeeting,
+  );
+  await addDemoRetro(
+    tx,
+    {
+      workspaceId,
+      projectId: board.projectId,
+      cycle: at.pastCycle,
+      starter: person,
+      people: new Map([['you', owner.id]]),
+      requestId: actor.requestId ?? null,
+    },
+    DEMO_WORKSPACE.retro.cards,
+  );
 }
 
 export async function createDemoWorkspace(

@@ -1,13 +1,30 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { type DemoDecisionSet, RELAUNCH_DECISIONS } from '@robis/api/demo-decisions';
-import { checkinResponses, checkinRounds } from '@robis/database';
-import { COURSE_ANSWERS, COURSE_CHARTER, COURSE_WORKSPACE } from '@robis/scripts/db/seed-course.ts';
+import {
+  checkinResponses,
+  checkinRounds,
+  meetings,
+  projects,
+  publishedProofs,
+  retros,
+  workspaces,
+} from '@robis/database';
+import {
+  COURSE_ANSWERS,
+  COURSE_CHARTER,
+  COURSE_CYCLE,
+  COURSE_MEETING,
+  COURSE_RETRO_CARDS,
+  COURSE_WORKSPACE,
+  publishCourseProof,
+} from '@robis/scripts/db/seed-course.ts';
 import {
   COURSE_DECISIONS,
   DECISIONS_BY_SLUG,
   ENGINEERING_DECISIONS,
   LAUNCH_DECISIONS,
 } from '@robis/scripts/db/seed-decisions.ts';
+import { type SeedEnv, seedExtraWorkspaces } from '@robis/scripts/db/seed-extra.ts';
 import { type Caller, courseDay, makeDecisions } from '@robis/scripts/demo/day-decisions.ts';
 import {
   DECISION_OPTION_LABEL_MAX,
@@ -15,8 +32,12 @@ import {
   DECISION_RATIONALE_MAX,
   DECISION_STATEMENT_MAX,
   DECISION_TITLE_MAX,
+  DEMO_WORKSPACE,
+  RETRO_CARD_MAX,
+  slugify,
 } from '@robis/shared';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
+import { expectPastMeeting, expectRetro } from './demo-past-checks.ts';
 import {
   type Actor,
   addMember,
@@ -27,6 +48,7 @@ import {
   getHarness,
   request,
   resetDatabase,
+  TEST_PROOF_SIGNING_KEY,
 } from './harness.ts';
 
 /**
@@ -119,16 +141,23 @@ async function decisionsIn(actor: Actor, workspaceId: string) {
   return { byTitle: new Map(listed.map((d) => [d.title, d])), count: listed.length, verified };
 }
 
-/** Each part of the set in the state it plays, and every decided one intact. */
-function expectStates(found: Awaited<ReturnType<typeof decisionsIn>>, set: DemoDecisionSet) {
-  expect(found.count).toBe(5);
+/**
+ * Each part of the set in the state it plays, and every decided one intact;
+ * `more` decisions beside the set, of which `moreDecided` are decided.
+ */
+function expectStates(
+  found: Awaited<ReturnType<typeof decisionsIn>>,
+  set: DemoDecisionSet,
+  { more, moreDecided }: { more: number; moreDecided: number } = { more: 0, moreDecided: 0 },
+) {
+  expect(found.count).toBe(5 + more);
   expect(found.byTitle.get(set.decided.title)?.status).toBe('decided');
   expect(found.byTitle.get(set.superseded.title)?.status).toBe('superseded');
   expect(found.byTitle.get(set.replacement.title)?.status).toBe('decided');
   expect(found.byTitle.get(set.revisit.title)?.status).toBe('decided');
   expect(found.byTitle.get(set.revisit.title)?.revisitOn).toEqual(expect.any(String));
   expect(found.byTitle.get(set.fromMessage.title)?.status).toBe('proposed');
-  expect(found.verified).toEqual(['intact', 'intact', 'intact', 'intact']);
+  expect(found.verified).toEqual(Array(4 + moreDecided).fill('intact'));
 }
 
 describe("the seed's course workspace", () => {
@@ -188,11 +217,15 @@ describe("the seed's course workspace", () => {
 
   test('the team has its decisions, each decided one intact, and the trail verifies', async () => {
     const { owner, mia, made } = await seedCourse();
-    expectStates(await decisionsIn(owner, made.workspaceId), COURSE_DECISIONS);
+    // Beside the set: one recorded and decided at the meeting, one from the retrospective.
+    expectStates(await decisionsIn(owner, made.workspaceId), COURSE_DECISIONS, {
+      more: 2,
+      moreDecided: 1,
+    });
     const observed = (
       await request(`/workspaces/${made.workspaceId}/observer/decisions`, { actor: mia })
     ).json();
-    expect(observed.decisions).toHaveLength(5);
+    expect(observed.decisions).toHaveLength(7);
     const chain = (
       await request(`/workspaces/${made.workspaceId}/audit/verify?full=1`, {
         method: 'POST',
@@ -202,6 +235,132 @@ describe("the seed's course workspace", () => {
     expect(chain).toMatchObject({ ok: true, broken: null });
   });
 });
+
+const WITH_KEY: SeedEnv = {
+  webOrigin: 'http://localhost:3000',
+  proofSigningKey: TEST_PROOF_SIGNING_KEY,
+};
+
+/** What the seed prints while the test runs, kept rather than shown. */
+async function printed<T>(run: () => Promise<T>): Promise<{ result: T; lines: string[] }> {
+  const lines: string[] = [];
+  const log = console.log;
+  console.log = (...words: unknown[]) => lines.push(words.join(' '));
+  try {
+    return { result: await run(), lines };
+  } finally {
+    console.log = log;
+  }
+}
+
+describe("the course workspace's meeting, retrospective and proof", () => {
+  test('the meeting two days ago recorded a decision and made an issue from its notes', async () => {
+    const { owner, made } = await seedCourse();
+    await expectPastMeeting(owner, made.workspaceId, COURSE_MEETING, 3);
+  });
+
+  test('the fortnight just ended has a retrospective, one card a decision waiting to be decided', async () => {
+    const { owner, made } = await seedCourse();
+    const cycles = (
+      await request(`/workspaces/${made.workspaceId}/projects/${made.projectId}/cycles`, {
+        actor: owner,
+      })
+    ).json().cycles as { name: string; endsOn: string }[];
+    expect(cycles.map((cycle) => cycle.name)).toEqual([COURSE_CYCLE.name]);
+    await expectRetro(owner, made.workspaceId, made.projectId, COURSE_RETRO_CARDS, made.idByEmail);
+  });
+
+  test('pages are on; with a key the owner’s page is published, opens and checks', async () => {
+    const { owner, made } = await seedCourse();
+    const mine = await request(`/workspaces/${made.workspaceId}/proof`, { actor: owner });
+    expect(mine.json()).toMatchObject({ page: null, allowed: true });
+    const { db } = await getHarness();
+    expect((await printed(() => publishCourseProof(db, made, WITH_KEY))).result).toBe(true);
+
+    const page = (await request(`/workspaces/${made.workspaceId}/proof`, { actor: owner })).json()
+      .page as { slug: string; path: string };
+    expect(page.path).toBe(`/proof/${page.slug}`);
+    const open = await request(`/public/proofs/${page.slug}`);
+    expect(open.statusCode).toBe(200);
+    const shown = open.json() as {
+      summary: { person: { name: string }; workspace: { name: string }; categories: unknown[] };
+      file: unknown;
+    };
+    expect(shown.summary.workspace.name).toBe('Group project');
+    expect(shown.summary.categories.length).toBeGreaterThan(0);
+    const checked = await request('/public/proofs/check', {
+      method: 'POST',
+      payload: { file: shown.file },
+    });
+    expect(checked.json()).toMatchObject({ ok: true });
+  });
+
+  test('without a key, or with one that is not a key, it says so and publishes nothing', async () => {
+    const { made } = await seedCourse();
+    const { db, ownerDb } = await getHarness();
+    for (const proofSigningKey of ['', 'not-a-key']) {
+      const run = await printed(() =>
+        publishCourseProof(db, made, { ...WITH_KEY, proofSigningKey }),
+      );
+      expect(run.result).toBe(false);
+      expect(run.lines).toEqual([
+        expect.stringContaining('Group project: no proof of work page published'),
+      ]);
+      expect(run.lines.join('')).not.toContain(proofSigningKey || 'unset');
+    }
+    const pages = await ownerDb
+      .select({ n: count() })
+      .from(publishedProofs)
+      .where(eq(publishedProofs.workspaceId, made.workspaceId));
+    expect(pages[0]!.n).toBe(0);
+  });
+
+  test('seeding again adds nothing: one meeting, one retrospective, one page', async () => {
+    const owner = await createActor('Rohit');
+    const alex = await createActor('Alex');
+    const idByEmail = new Map([
+      ['rohit@robis.test', owner.id],
+      ['alex@robis.test', alex.id],
+    ]);
+    const { db, ownerDb } = await getHarness();
+    const first = await printed(() => seedExtraWorkspaces(db, owner.id, idByEmail, WITH_KEY));
+    expect(first.result).toContain(COURSE_WORKSPACE.name);
+    const again = await printed(() => seedExtraWorkspaces(db, owner.id, idByEmail, WITH_KEY));
+    expect(again.result).toEqual([]);
+
+    const [course] = await ownerDb
+      .select({ id: workspaces.id, proofs: workspaces.proofPagesEnabled })
+      .from(workspaces)
+      .where(eq(workspaces.slug, slugify(COURSE_WORKSPACE.name)));
+    expect(course!.proofs).toBe(true);
+    const howMany = async (table: typeof meetings | typeof retros | typeof publishedProofs) =>
+      (
+        await ownerDb.select({ n: count() }).from(table).where(eq(table.workspaceId, course!.id))
+      )[0]!.n;
+    expect(await howMany(meetings)).toBe(1);
+    expect(await howMany(retros)).toBe(1);
+    expect(await howMany(publishedProofs)).toBe(1);
+    // Only the owner and Alex seeded: John's cards and +1s are left out, and the trail verifies.
+    await expectRetro(owner, course!.id, await boardOf(course!.id), COURSE_RETRO_CARDS, idByEmail);
+    const chain = (
+      await request(`/workspaces/${course!.id}/audit/verify?full=1`, {
+        method: 'POST',
+        actor: owner,
+      })
+    ).json();
+    expect(chain).toMatchObject({ ok: true, broken: null });
+  });
+});
+
+/** A workspace's one board. */
+async function boardOf(workspaceId: string) {
+  const { ownerDb } = await getHarness();
+  const [row] = await ownerDb
+    .select({ id: projects.id })
+    .from(projects)
+    .where(eq(projects.workspaceId, workspaceId));
+  return row!.id;
+}
 
 describe("demo:day's decisions and course day", () => {
   test('records a set through the API once: running again adds none', async () => {
@@ -280,6 +439,7 @@ describe('the demo decisions’ words', () => {
   });
 
   test('fit the limits and keep the house rules: no long dashes, curly apostrophes', () => {
+    // With the meetings' notes and the retrospectives' cards beside them.
     const words: string[] = [COURSE_CHARTER.body];
     for (const set of Object.values(sets)) {
       for (const decision of Object.values(set)) {
@@ -302,6 +462,12 @@ describe('the demo decisions’ words', () => {
         ...Object.values(answer.ratings).map((r) => r.note ?? ''),
       );
     }
+    const cards = [...COURSE_RETRO_CARDS, ...DEMO_WORKSPACE.retro.cards];
+    for (const card of cards) expect(card.body.length).toBeLessThanOrEqual(RETRO_CARD_MAX);
+    for (const meeting of [COURSE_MEETING, DEMO_WORKSPACE.pastMeeting]) {
+      words.push(meeting.title, meeting.agenda, ...meeting.notes);
+    }
+    words.push(...cards.map((card) => card.body));
     for (const line of words) {
       expect(line).not.toMatch(/[–—]/);
       expect(line).not.toContain("'");

@@ -159,6 +159,64 @@ This is a demo document. Edit it freely, or open it in a second window and type 
       'TODO: List every old address that needs a redirect',
     ].join('\n'),
   },
+  /**
+   * The kick-off a week ago, held: its notes record one decision and made
+   * one follow-up an issue, each line ending with its key. Lines from 0.
+   */
+  pastMeeting: {
+    title: 'Relaunch kick-off',
+    agenda: 'What the new site must do, who does what, and when it goes out. A demo meeting.',
+    durationMinutes: 45,
+    /** Days before the demo is made; a weekend day moves back to the Friday. */
+    daysAgo: 7,
+    hour: 10,
+    notes: [
+      'Everyone agreed the old site is hard to use on a phone.',
+      '- Navigation: five items at most, the same on every page.',
+      'Decision: The new site goes out in one go, not page by page',
+      '- [ ] Collect the analytics for the old site’s top pages',
+      'TODO: Book a review of the home page copy',
+    ],
+    decisionLine: 2,
+    issueLine: 3,
+  },
+  /**
+   * A retrospective on the cycle just ended, by the person who made the
+   * demo (`you`): a card in each column, two +1s, one card turned into a
+   * decision waiting to be decided.
+   */
+  retro: {
+    cards: [
+      {
+        column: 'went_well',
+        body: 'The navigation draft was ready early, so everyone could try it.',
+        author: 'you',
+        votes: ['you'],
+      },
+      {
+        column: 'went_well',
+        body: 'Short check-ins kept everyone on the same page.',
+        author: 'you',
+      },
+      {
+        column: 'went_badly',
+        body: 'The contact form bug only showed up on a real phone, and late.',
+        author: 'you',
+        votes: ['you'],
+      },
+      {
+        column: 'try_next',
+        body: 'Write down who owns each page before the work on it starts.',
+        author: 'you',
+        toDecision: true,
+      },
+      {
+        column: 'try_next',
+        body: 'Keep a list of old addresses as pages move.',
+        author: 'you',
+      },
+    ],
+  },
   /** The team's word on the board, beside what its issues say. */
   update: {
     health: 'at_risk',
@@ -243,6 +301,17 @@ This is a demo document. Edit it freely, or open it in a second window and type 
 export function demoMeetingStart(now: Date, zone: string): Date {
   const day = onWeekday(addDays(wallOf(now, zone), 1));
   return instantOf({ ...day, hour: DEMO_WORKSPACE.meeting.hour, minute: 0 }, zone);
+}
+
+/**
+ * When the demo's past meeting started: `daysAgo` before `now` at its hour
+ * in `zone`, moved back to the Friday when that is a weekend day.
+ */
+export function demoPastMeetingStart(now: Date, zone: string): Date {
+  const { daysAgo, hour } = DEMO_WORKSPACE.pastMeeting;
+  let day: Wall = addDays(wallOf(now, zone), -daysAgo);
+  while (isWeekend(day)) day = addDays(day, -1);
+  return instantOf({ ...day, hour, minute: 0 }, zone);
 }
 
 const isWeekend = (day: Wall) =>

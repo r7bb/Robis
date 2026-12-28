@@ -9,8 +9,11 @@ import {
   DEMO_WORKSPACE,
   demoDueDays,
   demoMeetingStart,
+  demoPastMeetingStart,
+  followUpsIn,
   wallOf,
 } from '@robis/shared';
+import { expectPastMeeting, expectRetro } from './demo-past-checks.ts';
 import { closeHarness, createActor, getHarness, request, resetDatabase } from './harness.ts';
 
 /**
@@ -23,6 +26,11 @@ import { closeHarness, createActor, getHarness, request, resetDatabase } from '.
 
 beforeEach(resetDatabase);
 afterAll(closeHarness);
+
+/** The follow-up line of last week's notes that became an issue. */
+const PAST_FOLLOW_UP = followUpsIn(DEMO_WORKSPACE.pastMeeting.notes.join('\n')).find(
+  (item) => item.line === DEMO_WORKSPACE.pastMeeting.issueLine,
+)!.text;
 
 /** Today in London, as the demo below is made there. */
 const wallDay = (now: Date) => {
@@ -56,7 +64,11 @@ describe('the demo workspace', () => {
       await request(`${base}/projects/${made.projectId}/issues`, { actor: owner })
     ).json().issues as { title: string; status: string; position: string }[];
     const byBoard = [...issues].sort((a, b) => (a.position < b.position ? -1 : 1));
-    expect(byBoard.map((i) => i.title)).toEqual(DEMO_WORKSPACE.issues.map((i) => i.title));
+    // The follow-up made an issue from last week's notes went on top, as new issues do.
+    expect(byBoard.map((i) => i.title)).toEqual([
+      PAST_FOLLOW_UP,
+      ...DEMO_WORKSPACE.issues.map((i) => i.title),
+    ]);
     expect(new Set(issues.map((i) => i.status))).toEqual(
       new Set(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE']),
     );
@@ -370,7 +382,8 @@ describe("the demo's automation rule", () => {
     const urgent = DEMO_WORKSPACE.issues.filter((i) => i.priority === 'URGENT');
     expect(rules[0]!.runs).toMatchObject({
       applied: urgent.length,
-      unmatched: DEMO_WORKSPACE.issues.length - urgent.length,
+      // The follow-up from last week's notes is filed after the rule too.
+      unmatched: DEMO_WORKSPACE.issues.length + 1 - urgent.length,
     });
     const runs = (
       await request(`${base}/automations/${rules[0]!.id}/runs`, { actor: owner })
@@ -403,7 +416,8 @@ describe("the demo's decisions", () => {
       .decisions as Summary[];
     const byTitle = new Map(listed.map((decision) => [decision.title, decision]));
     const set = RELAUNCH_DECISIONS;
-    expect(listed).toHaveLength(5);
+    // The set, the decision recorded at the kick-off and the retrospective's card.
+    expect(listed).toHaveLength(7);
     expect(byTitle.get(set.decided.title)?.status).toBe('decided');
     expect(byTitle.get(set.superseded.title)?.status).toBe('superseded');
     expect(byTitle.get(set.replacement.title)?.status).toBe('decided');
@@ -413,7 +427,8 @@ describe("the demo's decisions", () => {
     });
     expect(byTitle.get(set.revisit.title)!.revisitOn! > wallDay(now)).toBe(true);
     expect(byTitle.get(set.fromMessage.title)?.status).toBe('proposed');
-    for (const decision of listed) {
+    const setTitles = new Set(Object.values(set).map((decision) => decision.title));
+    for (const decision of listed.filter((d) => setTitles.has(d.title))) {
       expect(decision).toMatchObject({ ownerId: owner.id, projectId: made.projectId });
     }
 
@@ -438,7 +453,8 @@ describe("the demo's decisions", () => {
     const listed = (await request(`${base}/decisions`, { actor: owner })).json()
       .decisions as Summary[];
     const decided = listed.filter((decision) => decision.status !== 'proposed');
-    expect(decided).toHaveLength(4);
+    // The set's four and the one recorded at the kick-off.
+    expect(decided).toHaveLength(5);
     for (const decision of decided) {
       const verified = (
         await request(`${base}/decisions/${decision.id}/verify`, { actor: owner })
@@ -453,5 +469,50 @@ describe("the demo's decisions", () => {
       await request(`${base}/audit/verify?full=1`, { method: 'POST', actor: owner })
     ).json();
     expect(chain).toMatchObject({ ok: true, broken: null });
+  });
+});
+
+describe("the demo's kick-off and retrospective", () => {
+  test('last week’s kick-off was held: its notes recorded a decision and made an issue', async () => {
+    const { owner, made } = await makeDemo('Europe/London');
+    const { issueId, startsAt } = await expectPastMeeting(
+      owner,
+      made.workspace.id,
+      DEMO_WORKSPACE.pastMeeting,
+      1,
+    );
+    const wall = wallOf(startsAt, 'Europe/London');
+    expect(wall).toMatchObject({ hour: DEMO_WORKSPACE.pastMeeting.hour, minute: 0 });
+    const weekday = new Date(Date.UTC(wall.year, wall.month - 1, wall.day)).getUTCDay();
+    expect([0, 6]).not.toContain(weekday);
+    // The issue is on the demo's board, not waiting in its triage.
+    const board = (
+      await request(`/workspaces/${made.workspace.id}/projects/${made.projectId}/issues`, {
+        actor: owner,
+      })
+    ).json().issues as { id: string }[];
+    expect(board.map((issue) => issue.id)).toContain(issueId);
+  });
+
+  test('the cycle just ended has a retrospective, one card a decision waiting to be decided', async () => {
+    const { owner, made } = await makeDemo('Europe/London');
+    await expectRetro(
+      owner,
+      made.workspace.id,
+      made.projectId,
+      DEMO_WORKSPACE.retro.cards,
+      new Map([['you', owner.id]]),
+    );
+  });
+
+  test('a past meeting on a weekend moves back to the Friday', () => {
+    // Monday 14 December 2026, 08:00 in London: a week back is a Monday.
+    expect(
+      demoPastMeetingStart(new Date('2026-12-14T08:00:00Z'), 'Europe/London').toISOString(),
+    ).toBe('2026-12-07T10:00:00.000Z');
+    // Sunday 20 December: a week back is a Sunday, so the Friday before it.
+    expect(
+      demoPastMeetingStart(new Date('2026-12-20T08:00:00Z'), 'Europe/London').toISOString(),
+    ).toBe('2026-12-11T10:00:00.000Z');
   });
 });

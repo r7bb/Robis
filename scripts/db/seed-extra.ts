@@ -48,6 +48,14 @@ export type SeededWorkspace = {
   idByEmail: ReadonlyMap<string, string>;
 };
 
+/** What the seed was started with, for work done once a workspace is made. */
+export type SeedEnv = {
+  /** The web app's origin: a published page names it as its issuer. */
+  webOrigin: string;
+  /** The proof of work signing seed, or '' when the seed was not given one. */
+  proofSigningKey: string;
+};
+
 export type ExtraWorkspace = {
   name: string;
   theme: ThemeId;
@@ -56,6 +64,8 @@ export type ExtraWorkspace = {
   project: { key: string; name: string; description: string; issues: ExtraIssue[] };
   /** More of its own, in the same transaction, once the rest is made. */
   fill?: (tx: Tx, made: SeededWorkspace) => Promise<void>;
+  /** More of its own once the workspace is committed: what reads it in its own transaction. */
+  after?: (db: Database, made: SeededWorkspace, env: SeedEnv) => Promise<void>;
 };
 
 export const EXTRA_WORKSPACES: readonly ExtraWorkspace[] = [
@@ -181,7 +191,7 @@ async function seedOne(
   spec: ExtraWorkspace,
   ownerId: string,
   idByEmail: ReadonlyMap<string, string>,
-): Promise<number> {
+): Promise<SeededWorkspace> {
   const [workspace] = await db
     .insert(workspaces)
     .values({ name: spec.name, slug: slugify(spec.name), theme: spec.theme, createdBy: ownerId })
@@ -261,14 +271,15 @@ async function seedOne(
   for (const entry of entries) {
     await recordAudit(db, actor, { ...entry, workspaceId: workspace!.id });
   }
-  await spec.fill?.(db, {
+  const made = {
     workspaceId: workspace!.id,
     projectId: project!.id,
     channelId: general!.id,
     ownerId,
     idByEmail,
-  });
-  return created.length;
+  };
+  await spec.fill?.(db, made);
+  return made;
 }
 
 /**
@@ -279,6 +290,7 @@ export async function seedExtraWorkspaces(
   db: Database,
   ownerId: string,
   idByEmail: ReadonlyMap<string, string>,
+  env: SeedEnv,
 ): Promise<string[]> {
   const made: string[] = [];
   for (const spec of EXTRA_WORKSPACES) {
@@ -290,11 +302,12 @@ export async function seedExtraWorkspaces(
         .from(workspaces)
         .where(eq(workspaces.slug, slugify(spec.name)))
         .limit(1);
-      if (existing) return false;
-      await seedOne(tx, spec, ownerId, idByEmail);
-      return true;
+      if (existing) return null;
+      return seedOne(tx, spec, ownerId, idByEmail);
     });
-    if (created) made.push(spec.name);
+    if (!created) continue;
+    await spec.after?.(db, created, env);
+    made.push(spec.name);
   }
   return made;
 }

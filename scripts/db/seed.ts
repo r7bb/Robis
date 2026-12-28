@@ -49,10 +49,14 @@ import {
 import { loadConfig } from '@robis/shared/config';
 import { and, eq, inArray } from 'drizzle-orm';
 import { ENGINEERING_DECISIONS } from './seed-decisions.ts';
-import { EXTRA_SLUGS, seedExtraWorkspaces } from './seed-extra.ts';
+import { EXTRA_SLUGS, type SeedEnv, seedExtraWorkspaces } from './seed-extra.ts';
 
 // Before anything else, and failing closed: see `loadConfig`.
-const { databaseUrl: DATABASE_URL, nodeEnv } = loadConfig();
+const {
+  databaseUrl: DATABASE_URL,
+  nodeEnv,
+  webOrigin,
+} = loadConfig(process.env, { webOrigin: true });
 
 const FIXTURE_CONSENT = {
   ageConfirmedAt: new Date(),
@@ -68,6 +72,12 @@ if (nodeEnv === 'production') {
 }
 
 const PASSWORD = process.env.SEED_PASSWORD ?? DEMO_PASSWORD;
+
+/** For the course workspace's proof of work page: read here, never made or written anywhere. */
+const SEED_ENV: SeedEnv = {
+  webOrigin,
+  proofSigningKey: process.env.PROOF_SIGNING_KEY ?? '',
+};
 
 const WITH_TEAM = process.argv.includes('--team');
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -256,6 +266,7 @@ try {
         db,
         existing.id,
         new Map(roster.map((r) => [r.email, r.id])),
+        SEED_ENV,
       );
       console.log(
         added.length > 0
@@ -543,7 +554,7 @@ try {
     ),
   );
 
-  const extra = await seedExtraWorkspaces(db, ownerId, idByEmail);
+  const extra = await seedExtraWorkspaces(db, ownerId, idByEmail, SEED_ENV);
 
   const who = WITH_TEAM ? `${PEOPLE.length} users` : '1 user';
   console.log(

@@ -118,7 +118,8 @@ describe('starting a sandbox', () => {
       { actor: sandbox },
     );
     expect(board.statusCode).toBe(200);
-    expect(board.json().issues.length).toBe(DEMO_WORKSPACE.issues.length);
+    // And the follow-up made an issue from last week's meeting notes.
+    expect(board.json().issues.length).toBe(DEMO_WORKSPACE.issues.length + 1);
   });
 
   test('the cookie ends when the sandbox does', async () => {
