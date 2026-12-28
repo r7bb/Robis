@@ -16,6 +16,7 @@ import {
   dayIn,
   isRoundOpen,
   isUuid,
+  roundWindow,
   selfViewOf,
   shiftDay,
 } from '@robis/shared';
@@ -167,6 +168,9 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
     const schedule = scheduleOf(row);
     const round = await openRound(db, workspaceId, now);
     const settings = settingsOf(row, now);
+    const nextOpensAt = settings.nextOpensOn
+      ? roundWindow(settings.nextOpensOn, row.timeZone).opensAt
+      : null;
     const practised = await hasPractised(db, workspaceId, userId);
     if (!round) {
       return {
@@ -175,6 +179,7 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
         answer: null,
         coversFrom: null,
         nextOpensOn: settings.nextOpensOn,
+        nextOpensAt,
         practised,
       };
     }
@@ -191,6 +196,7 @@ export async function checkinRoutes(app: FastifyInstance, { db }: { db: Database
       answer: await myAnswer(db, workspaceId, round.id, userId),
       coversFrom: before?.opensOn ?? shiftDay(round.opensOn, -weeks * DAYS_IN_WEEK),
       nextOpensOn: settings.nextOpensOn,
+      nextOpensAt,
       practised,
     };
   });

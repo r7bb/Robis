@@ -115,6 +115,8 @@ export const checkinContracts = {
       /** The first day the round looks back to: the round before it opened, or as many weeks back. */
       coversFrom: day.nullable(),
       nextOpensOn: day.nullable(),
+      /** The moment the next round opens (nine on the workspace's clock), for the reader's own; null while off. */
+      nextOpensAt: timestamp.nullable(),
       /** Whether you have done the rater practice in this workspace. */
       practised: z.boolean(),
     }),

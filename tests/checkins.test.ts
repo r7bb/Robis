@@ -7,6 +7,7 @@ import {
   notifications,
   workspaces,
 } from '@robis/database';
+import { roundWindow } from '@robis/shared';
 import { runCheckinRounds } from '@robis/worker/checkin-rounds';
 import { and, eq } from 'drizzle-orm';
 import {
@@ -144,6 +145,14 @@ describe('settings', () => {
       timeZone: 'Europe/Madrid',
     });
     expect(set.json().settings.nextOpensOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // The moment it opens comes too, so a reader is told the time on their own clock.
+    const waiting = (await request(`${ws}/checkins`, { actor: ada })).json();
+    if (!waiting.round) {
+      expect(waiting.nextOpensOn).toBe(set.json().settings.nextOpensOn);
+      expect(new Date(waiting.nextOpensAt).getTime()).toBe(
+        roundWindow(waiting.nextOpensOn, 'Europe/Madrid').opensAt.getTime(),
+      );
+    }
     const seen = await request(ws, { actor: ada });
     expect(seen.json().workspace.checkinEveryWeeks).toBe(4);
 

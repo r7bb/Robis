@@ -2,10 +2,12 @@
 
 import { CHECKIN_OPEN_DAYS, can, mayAnswerCheckin, type Role, shiftDay } from '@robis/shared';
 import Link from 'next/link';
+import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { CheckinAnswerForm, dayWords } from './checkin-answer.tsx';
 import { CheckinResults } from './checkin-results.tsx';
 import { TurnOnCheckins } from './checkins-turn-on.tsx';
+import { nextOpening } from './next-opening.ts';
 import { useCheckinRound } from './use-checkins.ts';
 
 /** The last day a round takes answers, on the workspace's clock: its fifth. */
@@ -42,6 +44,7 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
           workspaceId={workspaceId}
           on={data.on}
           nextOpensOn={data.nextOpensOn}
+          nextOpensAt={data.nextOpensAt}
           mayTurnOn={can(role, 'checkin:configure')}
           practice={data.practised ? null : practice}
         />
@@ -86,6 +89,31 @@ export function CheckinsView({ workspaceId, role }: { workspaceId: string; role:
 }
 
 /**
+ * When the next round opens: later today, tomorrow or on a day, at the
+ * time on the reader's clock (UI review 3, finding 4). Without the moment,
+ * only the day, as before.
+ */
+function NextOpening({
+  day,
+  at,
+  locale,
+}: {
+  day: string;
+  at: string | Date | null;
+  locale: string;
+}) {
+  const { t } = useT();
+  if (!at) return <>{t('checkins.nextOn', { day: dayWords(day, locale) })}</>;
+  const opensAt = new Date(at);
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const next = nextOpening(opensAt, new Date(), zone);
+  const time = formatClock(opensAt);
+  if (next.when === 'today') return <>{t('checkins.nextToday', { time })}</>;
+  if (next.when === 'tomorrow') return <>{t('checkins.nextTomorrow', { time })}</>;
+  return <>{t('checkins.nextOnAt', { day: dayWords(next.day, locale), time })}</>;
+}
+
+/**
  * No round open: when the next opens, or that check ins are off, with a
  * button to turn them on for whoever may (an owner or admin).
  */
@@ -93,12 +121,15 @@ function NoRound({
   workspaceId,
   on,
   nextOpensOn,
+  nextOpensAt,
   mayTurnOn,
   practice,
 }: {
   workspaceId: string;
   on: boolean;
   nextOpensOn: string | null;
+  /** The moment it opens, said on the reader's own clock. */
+  nextOpensAt: string | Date | null;
   mayTurnOn: boolean;
   /** Where to practise, while the person has not yet. */
   practice: string | null;
@@ -119,7 +150,7 @@ function NoRound({
       <p className="text-sm text-content">{t('checkins.noRound')}</p>
       {nextOpensOn ? (
         <p className="mt-1 text-sm text-muted">
-          {t('checkins.nextOn', { day: dayWords(nextOpensOn, locale) })}
+          <NextOpening day={nextOpensOn} at={nextOpensAt} locale={locale} />
         </p>
       ) : null}
       {practice ? (
