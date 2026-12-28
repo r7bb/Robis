@@ -3,10 +3,13 @@ import {
   COURSE_CODE_MAX,
   COURSE_NAME_MAX,
   COURSE_ROLES,
+  COURSE_TEAMS_MAX,
   COURSE_TERM_MAX,
   COURSES_PER_PERSON_MAX,
 } from '../courses.ts';
+import { ROSTER_PROBLEMS, ROSTER_TEXT_MAX } from '../roster.ts';
 import { uuid } from '../schemas.ts';
+import { TEAM_SIZE_MAX, TEAM_SIZE_MIN } from '../team-formation.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 import {
@@ -81,6 +84,30 @@ const linkView = z.object({
   requests: z.array(courseForTeam.extend({ requestedAt: timestamp })),
   /** Whether the reader may say yes or no, or leave the course: an owner. */
   mayAnswer: z.boolean(),
+});
+
+const teamSize = z.number().int().min(TEAM_SIZE_MIN).max(TEAM_SIZE_MAX);
+
+/**
+ * The teams proposed from a roster, kept until they are made. It holds
+ * names and addresses, for the course's instructors only.
+ */
+const proposal = z.object({
+  min: teamSize,
+  max: teamSize,
+  people: z.array(
+    z.object({
+      id: uuid,
+      line: z.number().int().positive(),
+      name: z.string(),
+      email: z.string(),
+      skills: z.array(z.string()),
+      /** Hours of the week free, 0 (Monday 0:00) to 167. */
+      free: z.array(z.number().int().min(0).max(167)),
+    }),
+  ),
+  /** Each team's people by id, in roster order. */
+  teams: z.array(z.array(uuid)),
 });
 
 export const courseInstructorContracts = {
@@ -184,6 +211,63 @@ export const courseInstructorContracts = {
       'For an instructor: the team’s decisions without who made them, as the observer reads them. In the team’s activity.',
     params: courseTeamParams,
     response: observerDecisions,
+  }),
+
+  'courses.roster.get': contract({
+    method: 'GET',
+    path: '/courses/:courseId/roster',
+    summary: 'The teams proposed from a roster, if one is waiting to be made into teams.',
+    params: courseParams,
+    response: z.object({ proposal: proposal.nullable() }),
+  }),
+  'courses.roster.propose': contract({
+    method: 'POST',
+    path: '/courses/:courseId/roster',
+    summary:
+      'Read a roster (CSV: name, email, optional skills and free times) and propose teams within the sizes, from skills and free hours alone. Any bad line is reported by number and nothing is kept; otherwise the roster replaces any before it until teams are made.',
+    params: courseParams,
+    body: z
+      .object({ csv: z.string().max(ROSTER_TEXT_MAX), min: teamSize, max: teamSize })
+      .refine((sizes) => sizes.min <= sizes.max, {
+        message: 'The smallest size is above the largest',
+      }),
+    response: z.object({
+      proposal: proposal.nullable(),
+      problems: z.array(z.object({ line: z.number().int(), problem: z.enum(ROSTER_PROBLEMS) })),
+      /** Columns the roster had that were not read. */
+      ignored: z.array(z.string()),
+      /** Why no teams were proposed from a roster that read well: none in it, or no count fits the sizes. */
+      unformed: z.enum(['empty', 'sizes']).nullable(),
+    }),
+  }),
+  'courses.roster.discard': contract({
+    method: 'DELETE',
+    path: '/courses/:courseId/roster',
+    summary: 'Delete the roster and its proposal without making teams.',
+    params: courseParams,
+    response: null,
+  }),
+  'courses.roster.createTeams': contract({
+    method: 'POST',
+    path: '/courses/:courseId/roster/teams',
+    summary:
+      'Make the teams as finally arranged: one course mode workspace each, linked to the course, every person invited by email. The roster is then deleted; only the invitations remain.',
+    params: courseParams,
+    body: z.object({
+      teams: z
+        .array(
+          z.object({
+            name: z.string().trim().min(1).max(COURSE_NAME_MAX),
+            people: z.array(uuid).min(1).max(TEAM_SIZE_MAX),
+          }),
+        )
+        .min(1)
+        .max(COURSE_TEAMS_MAX),
+      /** The clock the teams' check ins open on. */
+      timeZone: z.string().max(64).optional(),
+    }),
+    status: 201,
+    response: courseDetail,
   }),
 
   'course.link.get': contract({

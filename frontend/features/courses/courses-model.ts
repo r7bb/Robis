@@ -8,10 +8,14 @@ import { ApiError } from '../../lib/api.ts';
 
 export type CourseDetail = ResponseOf<(typeof contracts)['courses.get']>;
 export type CourseLink = ResponseOf<(typeof contracts)['course.link.get']>;
+export type Proposal = NonNullable<
+  ResponseOf<(typeof contracts)['courses.roster.get']>['proposal']
+>;
 
 export const coursesKeys = {
   list: ['courses'] as const,
   detail: (courseId: string) => ['courses', courseId] as const,
+  roster: (courseId: string) => ['courses', courseId, 'roster'] as const,
   link: (workspaceId: string) => ['course-link', workspaceId] as const,
 };
 

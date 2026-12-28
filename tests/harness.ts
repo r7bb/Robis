@@ -142,6 +142,7 @@ const TABLES = [
   'chat_bridges',
   'notifications',
   'course_consents',
+  'course_roster',
   'course_teams',
   'course_instructors',
   'courses',

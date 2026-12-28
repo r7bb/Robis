@@ -982,10 +982,17 @@ export const courses = pgTable(
     name: text('name').notNull(),
     term: text('term').notNull(),
     code: text('code'),
+    /** The team sizes asked for when a roster was last proposed; null without one. */
+    formMin: smallint('form_min'),
+    formMax: smallint('form_max'),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
   (t) => [
+    check(
+      'courses_form_sizes',
+      sql`(${t.formMin} is null) = (${t.formMax} is null) and (${t.formMin} is null or ${t.formMin} between 2 and ${t.formMax})`,
+    ),
     check('courses_name_length', sql`char_length(${t.name}) between 1 and 120`),
     check('courses_term_length', sql`char_length(${t.term}) between 1 and 60`),
     check('courses_code_length', sql`${t.code} is null or char_length(${t.code}) between 1 and 32`),
@@ -1043,6 +1050,43 @@ export const courseTeams = pgTable(
     uniqueIndex('course_teams_one_course').on(t.workspaceId).where(sql`state = 'linked'`),
     check('course_teams_state_known', sql`${t.state} in ('requested', 'linked')`),
     check('course_teams_linked_when', sql`(${t.state} = 'linked') = (${t.linkedAt} is not null)`),
+  ],
+);
+
+/**
+ * A roster an instructor gave to form teams from ("Form teams"), one row a
+ * person, with the team proposed for them. It holds names and email
+ * addresses, so it is kept only until the teams are made (each person is
+ * then invited by address, and these rows are deleted) or the instructor
+ * discards it. Nothing else of a person is kept: only skills and free
+ * hours, which are all the forming reads. Not in a workspace yet: kept to
+ * the course's instructors.
+ */
+export const courseRoster = pgTable(
+  'course_roster',
+  {
+    id: id(),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** The line of the roster it came from. */
+    line: integer('line').notNull(),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    skills: text('skills').array().notNull().default(sql`'{}'::text[]`),
+    /** Hours of the week free, 0 (Monday 0:00) to 167. */
+    free: smallint('free').array().notNull().default(sql`'{}'::smallint[]`),
+    /** The team proposed, from 0. */
+    team: smallint('team').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('course_roster_course_idx').on(t.courseId, t.team, t.line),
+    uniqueIndex('course_roster_course_email_key').on(t.courseId, t.email),
+    check('course_roster_name_length', sql`char_length(${t.name}) between 1 and 120`),
+    check('course_roster_email_length', sql`char_length(${t.email}) between 3 and 254`),
+    check('course_roster_skills_max', sql`cardinality(${t.skills}) <= 12`),
+    check('course_roster_team', sql`${t.team} >= 0`),
   ],
 );
 

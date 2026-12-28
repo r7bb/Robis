@@ -10,6 +10,7 @@ import {
   readRecord,
 } from '../course/observer-reads.ts';
 import { recordLink } from '../courses/link.ts';
+import { createTeams, discardRoster, proposalOf, proposeTeams } from '../courses/roster.ts';
 import {
   assertReadableTeam,
   courseDetail,
@@ -43,6 +44,10 @@ const READS_PER_MINUTE = 60;
 const CHANGES_PER_MINUTE = 20;
 /** Courses one person may make in an hour: a term's worth, not a script's. */
 const COURSES_PER_HOUR = 10;
+/** Rosters read in an hour: enough to fix one a few times over. */
+const ROSTERS_PER_HOUR = 30;
+/** Rounds of teams made in an hour: each makes many workspaces and sends many invitations. */
+const TEAM_MAKING_PER_HOUR = 5;
 const HOUR_MS = 60 * 60_000;
 
 export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db: Database }) {
@@ -57,6 +62,14 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
   const making = [
     requireAuth,
     rateLimit({ name: 'courses-create', limit: COURSES_PER_HOUR, windowMs: HOUR_MS }),
+  ];
+  const reading = [
+    requireAuth,
+    rateLimit({ name: 'courses-roster', limit: ROSTERS_PER_HOUR, windowMs: HOUR_MS }),
+  ];
+  const forming = [
+    requireAuth,
+    rateLimit({ name: 'courses-teams', limit: TEAM_MAKING_PER_HOUR, windowMs: HOUR_MS }),
   ];
 
   /** The person asking and their place on this course, or a 404. */
@@ -163,6 +176,55 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
         }
       });
       return undefined;
+    },
+  );
+
+  serve(app, contracts['courses.roster.get'], { preHandler: read }, async (request, { params }) => {
+    await teacher(request, params.courseId);
+    return { proposal: await proposalOf(db, params.courseId) };
+  });
+
+  serve(
+    app,
+    contracts['courses.roster.propose'],
+    { preHandler: reading },
+    async (request, { params, body }) => {
+      await teacher(request, params.courseId);
+      return db.transaction((tx) => proposeTeams(tx, params.courseId, body));
+    },
+  );
+
+  serve(
+    app,
+    contracts['courses.roster.discard'],
+    { preHandler: change },
+    async (request, { params }) => {
+      await teacher(request, params.courseId);
+      await db.transaction((tx) => discardRoster(tx, params.courseId));
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['courses.roster.createTeams'],
+    { preHandler: forming },
+    async (request, { params, body }, reply) => {
+      const { user, role } = await teacher(request, params.courseId);
+      return withIdempotency(db, request, reply, 201, async () => {
+        await db.transaction((tx) =>
+          createTeams(
+            tx,
+            { ...auditActor(request), id: user.id },
+            {
+              courseId: params.courseId,
+              teams: body.teams,
+              timeZone: body.timeZone,
+            },
+          ),
+        );
+        return courseDetail(db, params.courseId, role);
+      });
     },
   );
 

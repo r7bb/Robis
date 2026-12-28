@@ -1,12 +1,15 @@
 import {
+  type AuditActor,
   type Database,
   notifications,
+  queueInvitationMail,
+  recordAudit,
   type Tx,
   users,
   workspaceInvitations,
   workspaceMembers,
 } from '@robis/database';
-import { can, isUuid, rankOf } from '@robis/shared';
+import { can, isUuid, type Role, rankOf } from '@robis/shared';
 import { and, eq, or, type SQL, sql } from 'drizzle-orm';
 
 /**
@@ -144,11 +147,55 @@ export async function memberHasEmail(tx: Tx, workspaceId: string, email: string)
 }
 
 /** The account, if any, whose confirmed address this is: for an inbox notice. */
-export async function confirmedAccountFor(tx: Tx, email: string) {
+async function confirmedAccountFor(tx: Tx, email: string) {
   const [row] = await tx
     .select({ id: users.id })
     .from(users)
     .where(and(eq(users.email, email), sql`${users.emailVerifiedAt} is not null`))
     .limit(1);
   return row?.id ?? null;
+}
+
+/**
+ * Ask an address in: the invitation, an inbox notice for an account that
+ * has confirmed the address (an unconfirmed one is only a claim to it),
+ * the mail, and the trail, all in the caller's transaction. Asked already,
+ * the waiting invitation and its mail stand, and nothing is returned. The
+ * trail names people by username, never by address, and this is nobody
+ * yet: the invitation is the entity.
+ */
+export async function sendAddressInvitation(
+  tx: Tx,
+  actor: AuditActor,
+  asked: { workspaceId: string; email: string; role: Role; workspaceName: string | null },
+) {
+  const { workspaceId, email, role } = asked;
+  const [row] = await tx
+    .insert(workspaceInvitations)
+    .values({ workspaceId, email, role, invitedBy: actor.id })
+    .onConflictDoNothing()
+    .returning();
+  if (!row) return null;
+  const accountId = await confirmedAccountFor(tx, email);
+  if (accountId) {
+    await tx.insert(notifications).values({
+      workspaceId,
+      userId: accountId,
+      actorId: actor.id,
+      kind: 'invitation',
+      entityType: 'invitation',
+      entityId: row.id,
+      dedupeKey: invitationNotice(row.id),
+      payload: JSON.stringify({ workspaceName: asked.workspaceName, role: row.role }),
+    });
+  }
+  await queueInvitationMail(tx, row.id);
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'invitation',
+    entityId: row.id,
+    eventType: 'member.invited',
+    payload: { role: row.role, by: 'email' },
+  });
+  return row;
 }

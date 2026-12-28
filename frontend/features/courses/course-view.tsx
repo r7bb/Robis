@@ -12,6 +12,7 @@ import { meQuery } from '../../lib/me-query.ts';
 import { formatDay } from '../../lib/time.ts';
 import { type CourseDetail, coursesKeys, refusalText, shortId } from './courses-model.ts';
 import { CARD, FIELD, LINK } from './courses-view.tsx';
+import { FormTeams } from './form-teams.tsx';
 
 /** The course's detail, read once for every section of the page. */
 export function useCourseDetail(courseId: string) {
@@ -46,6 +47,7 @@ export function CourseView({ courseId }: { courseId: string }) {
   return (
     <div className="space-y-8">
       <Teams data={data} />
+      <FormTeams data={data} />
       <AskTeam data={data} />
       <Instructors data={data} />
       {data.course.role === 'owner' ? <DeleteCourse data={data} /> : null}

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-669 routes.
+673 routes.
 
 ## activity
 
@@ -1292,6 +1292,36 @@ Remove an instructor (the owner), or leave the course yourself. An owner who lea
 
 - Answers: 204
 - Name: `courses.removeInstructor`
+
+### `DELETE /courses/{courseId}/roster`
+
+Delete the roster and its proposal without making teams.
+
+- Answers: 204
+- Name: `courses.roster.discard`
+
+### `GET /courses/{courseId}/roster`
+
+The teams proposed from a roster, if one is waiting to be made into teams.
+
+- Answers: 200
+- Name: `courses.roster.get`
+
+### `POST /courses/{courseId}/roster`
+
+Read a roster (CSV: name, email, optional skills and free times) and propose teams within the sizes, from skills and free hours alone. Any bad line is reported by number and nothing is kept; otherwise the roster replaces any before it until teams are made.
+
+- Body: `csv` (required), `min` (required), `max` (required)
+- Answers: 200
+- Name: `courses.roster.propose`
+
+### `POST /courses/{courseId}/roster/teams`
+
+Make the teams as finally arranged: one course mode workspace each, linked to the course, every person invited by email. The roster is then deleted; only the invitations remain.
+
+- Body: `teams` (required), `timeZone`
+- Answers: 201
+- Name: `courses.roster.createTeams`
 
 ### `POST /courses/{courseId}/teams`
 

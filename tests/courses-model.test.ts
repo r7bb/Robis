@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { workspaceIdIn } from '@robis/shared';
 import { namesLine, shortId } from '@robis/web/features/courses/courses-model.ts';
+import {
+  coverage,
+  defaultNames,
+  movePerson,
+  outsideSizes,
+  teamsToMake,
+} from '@robis/web/features/courses/form-teams-model.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
 
 /** The pure pieces of courses above team workspaces. */
@@ -32,5 +39,42 @@ describe('a course on screen', () => {
     expect(describeEvent('course.request_declined', { course: 'Studio' })).toBe(
       'said no to joining the course Studio',
     );
+  });
+});
+
+describe('arranging proposed teams by hand', () => {
+  const people = [
+    { id: 'a', line: 2, name: 'Ada', email: 'a@x.edu', skills: ['design'], free: [9, 10] },
+    { id: 'b', line: 3, name: 'Ben', email: 'b@x.edu', skills: ['code'], free: [10, 11] },
+    { id: 'c', line: 4, name: 'Cy', email: 'c@x.edu', skills: [], free: [30] },
+  ];
+
+  test('a move takes someone out of one team and into another, places kept', () => {
+    const teams = [['a', 'b'], ['c']];
+    expect(movePerson(teams, 'c', 0)).toEqual([['a', 'b', 'c'], []]);
+    expect(movePerson(teams, 'a', 1)).toEqual([['b'], ['c', 'a']]);
+    // Nothing changed in place.
+    expect(teams).toEqual([['a', 'b'], ['c']]);
+  });
+
+  test('teams made with their names, empty ones left out', () => {
+    expect(defaultNames('Studio', 2)).toEqual(['Studio Team 1', 'Studio Team 2']);
+    expect(teamsToMake([['a'], [], ['b']], ['One ', 'Two', 'Three'])).toEqual([
+      { name: 'One', people: ['a'] },
+      { name: 'Three', people: ['b'] },
+    ]);
+  });
+
+  test('what a team covers, and who shares no hour', () => {
+    expect(coverage(['a', 'b'], people)).toEqual({
+      skills: ['code', 'design'],
+      shared: [10],
+      alone: 0,
+      runs: [{ day: 0, from: 10, to: 11 }],
+      size: 2,
+    });
+    expect(coverage(['a', 'c'], people).alone).toBe(2);
+    expect(outsideSizes(2, { min: 3, max: 4 })).toBe(true);
+    expect(outsideSizes(3, { min: 3, max: 4 })).toBe(false);
   });
 });

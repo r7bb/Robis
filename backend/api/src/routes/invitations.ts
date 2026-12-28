@@ -2,7 +2,6 @@ import {
   type Database,
   notifications,
   publishEvent,
-  queueInvitationMail,
   recordAudit,
   type Tx,
   users,
@@ -14,6 +13,7 @@ import { contracts, type InviteMemberInput, isUuid, MAX_PENDING_INVITATIONS } fr
 import { and, asc, count, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
+import { joiningRole } from '../courses/invites.ts';
 import { ApiError } from '../errors.ts';
 import {
   assertHasAgreed,
@@ -30,11 +30,10 @@ import {
   addresseeOf,
   closeInvitation,
   closeTheRest,
-  confirmedAccountFor,
   findMine,
   invitationNotice,
   memberHasEmail,
-  senderStillStands,
+  sendAddressInvitation,
   usernameOf,
 } from './invitation-helpers.ts';
 import { assertCanGrant } from './members.ts';
@@ -196,44 +195,12 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
       if (await memberHasEmail(tx, workspaceId, email)) return null;
       await assertSenderHasRoom(tx, actor.id);
 
-      const [row] = await tx
-        .insert(workspaceInvitations)
-        .values({ workspaceId, email, role: input.role, invitedBy: actor.id })
-        // Asked already: the waiting invitation and its mail stand.
-        .onConflictDoNothing()
-        .returning();
-      if (!row) return null;
-
-      // An inbox notice too, but only for an account that has confirmed
-      // this address; an unconfirmed one is only a claim to it.
-      const accountId = await confirmedAccountFor(tx, email);
-      if (accountId) {
-        await tx.insert(notifications).values({
-          workspaceId,
-          userId: accountId,
-          actorId: actor.id,
-          kind: 'invitation',
-          entityType: 'invitation',
-          entityId: row.id,
-          dedupeKey: invitationNotice(row.id),
-          payload: JSON.stringify({
-            workspaceName: await workspaceNameOf(tx, workspaceId),
-            role: row.role,
-          }),
-        });
-      }
-      await queueInvitationMail(tx, row.id);
-
-      // The trail names people by username, never by address, and this is
-      // nobody yet: the invitation is the entity.
-      await recordAudit(tx, auditActor(request), {
+      return sendAddressInvitation(tx, auditActor(request), {
         workspaceId,
-        entityType: 'invitation',
-        entityId: row.id,
-        eventType: 'member.invited',
-        payload: { role: row.role, by: 'email' },
+        email,
+        role: input.role,
+        workspaceName: await workspaceNameOf(tx, workspaceId),
       });
-      return row;
     });
 
     if (created) await publishEvent(db, { type: 'member.changed', workspaceId, actorId: actor.id });
@@ -402,7 +369,8 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
           if (!invitation) throw ApiError.notFound('Invitation not found');
 
           const personal = { subjectId: user.id, fields: { username: user.username } };
-          if (!(await senderStillStands(tx, invitation))) {
+          const role = await joiningRole(tx, invitation);
+          if (!role) {
             // Closed, and said so in the trail, but nobody joins on it.
             await recordAudit(tx, auditActor(request), {
               workspaceId: invitation.workspaceId,
@@ -417,7 +385,7 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
 
           const [added] = await tx
             .insert(workspaceMembers)
-            .values({ workspaceId: invitation.workspaceId, userId: user.id, role: invitation.role })
+            .values({ workspaceId: invitation.workspaceId, userId: user.id, role })
             .onConflictDoNothing({
               target: [workspaceMembers.workspaceId, workspaceMembers.userId],
             })
@@ -439,11 +407,11 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
               entityType: 'member',
               entityId: user.id,
               eventType: 'member.joined',
-              payload: { role: invitation.role },
+              payload: { role },
               personal,
             });
           }
-          return { workspace: workspace!, role: added?.role ?? invitation.role };
+          return { workspace: workspace!, role: added?.role ?? role };
         });
 
         if (!joined) {
