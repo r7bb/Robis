@@ -2,6 +2,13 @@
   {
     "date": "2026-12-28",
     "area": "Product",
+    "title": "Tooltips wait once, then keep up",
+    "brief": "Tooltips now come from one place with one timing: the first waits a moment, and the next ones show at once as you move along a row of buttons. They also show for keyboard focus, and Escape puts them away.",
+    "slug": "tooltips-wait-once-then-keep-up"
+  },
+  {
+    "date": "2026-12-28",
+    "area": "Product",
     "title": "Menus show the key that does the same",
     "brief": "A card’s right-click menu and the command palette now print the keyboard shortcut beside each action that has one, so the slow way teaches the fast one.",
     "slug": "menus-show-the-key-that-does-the-same"
@@ -12,12 +19,5 @@
     "title": "Pages load less: the Spanish words come only to people who read in Spanish",
     "brief": "Every page used to download the app’s words in both English and Spanish. Spanish now comes in its own file the first time someone reads in it, so everyone else loads less on every first visit.",
     "slug": "pages-load-less-the-spanish-words-come-only-to-people-who-read-in-spanish"
-  },
-  {
-    "date": "2026-12-28",
-    "area": "Product",
-    "title": "Small grey words stay readable on the row you have chosen",
-    "brief": "The open direct message, the version picked in a document’s history and the highlighted choice in the issue picker and slash menu now show their small grey words a shade darker, so they stay readable on the selection colour in every theme.",
-    "slug": "small-grey-words-stay-readable-on-the-row-you-have-chosen"
   }
 ]

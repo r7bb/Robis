@@ -337,3 +337,13 @@ Each rule has a test that holds it.
   takes, 1 to 4 move to the four built-in columns, P then 0 to 4 sets the
   priority (`tests/card-choices.test.ts` presses each one). The held-card
   sheet on a phone prints none, because a phone has no keys.
+- **One tooltip, one timing.** Every `title` shows through the one
+  tooltip in the root layout (`components/tip-layer.tsx`), not the
+  browser's own. The first waits 450ms; the next shows at once while one
+  is showing or went less than 400ms ago, so a pointer moving along a
+  toolbar reads each button without waiting (`lib/tip-timing.ts`). It
+  shows for a mouse and for keyboard focus, never for a finger; Escape, a
+  press, scrolling or leaving the window put it away, and the pointer can
+  move onto it. A title that was a control's only name stays its name
+  while it shows, and one that says more becomes its description. Mark
+  anything that draws its own tooltip `data-no-tip`.

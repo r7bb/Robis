@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Tooltips wait once, then keep up.** Tooltips now come from one place
+  with one timing: the first waits a moment, and the next ones show at once
+  as you move along a row of buttons. They also show for keyboard focus, and
+  Escape puts them away.
 - **Menus show the key that does the same.** A card’s right-click menu and
   the command palette now print the keyboard shortcut beside each action
   that has one, so the slow way teaches the fast one.
@@ -171,11 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   Spanish.** Every page used to download the app’s words in both English and
   Spanish. Spanish now comes in its own file the first time someone reads in
   it, so everyone else loads less on every first visit.
-- **Small grey words stay readable on the row you have chosen.** The open
-  direct message, the version picked in a document’s history and the
-  highlighted choice in the issue picker and slash menu now show their small
-  grey words a shade darker, so they stay readable on the selection colour
-  in every theme.
 
 <!-- latest:end -->
 

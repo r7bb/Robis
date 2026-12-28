@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Tooltips wait once, then keep up** (2026-12-28). Tooltips now come from
+  one place with one timing: the first waits a moment, and the next ones
+  show at once as you move along a row of buttons. They also show for
+  keyboard focus, and Escape puts them away.
 - **Menus show the key that does the same** (2026-12-28). A card’s
   right-click menu and the command palette now print the keyboard shortcut
   beside each action that has one, so the slow way teaches the fast one.

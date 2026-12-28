@@ -2017,6 +2017,19 @@ select:not([multiple]):not([size]):disabled {
   }
 }
 
+/* The first tooltip fades in; the next ones, shown at once along a row, do not. */
+@media (prefers-reduced-motion: no-preference) {
+  .tip-layer:popover-open:not([data-instant]) {
+    animation: tip-in 120ms var(--ease) both;
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* An action menu grows out of where it was opened: the pointer, or its button. */
 @media (prefers-reduced-motion: no-preference) {
   .action-menu:popover-open {

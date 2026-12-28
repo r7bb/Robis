@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Tooltips wait once, then keep up',
+    brief:
+      'Tooltips now come from one place with one timing: the first waits a moment, and the next ones show at once as you move along a row of buttons. They also show for keyboard focus, and Escape puts them away.',
+    summary:
+      'Before, every tooltip was the browser’s own, which waits about a second each time, never shows for keyboard focus and cannot be put away with Escape. Now one tooltip for the whole app shows each button’s name: the first after a short rest, and the next ones at once while you move across a toolbar, until you stop for a moment. Pressing, scrolling or Escape puts it away, and it stays put away until you move to something else. A finger never brings one up. Screen readers hear the same as before, because the words stay the button’s name or description while the tooltip shows them.',
+    checked:
+      'New tests pin the timing (the first waits, the next shows at once, the wait comes back after a pause), where it goes (under, above when there is no room, inside the window) and what a screen reader hears. It was also driven in headless Chrome: the first tooltip waited, the next showed at once, Escape and a press put it away and kept it away, and the title came back each time. Lint, typecheck, knip, the docs link check and the full suite pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Menus show the key that does the same',
     brief:
       'A card’s right-click menu and the command palette now print the keyboard shortcut beside each action that has one, so the slow way teaches the fast one.',

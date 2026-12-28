@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { ServiceWorker } from '../components/service-worker.tsx';
+import { TipLayer } from '../components/tip-layer.tsx';
 import { UpdateReady } from '../components/update-ready.tsx';
 import { SiteFrame } from '../features/landing/site-frame.tsx';
 import { SITE_DESCRIPTION, SITE_NAME, searchVerification } from '../lib/seo.ts';
@@ -74,6 +75,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <SiteFrame>{children}</SiteFrame>
         </Providers>
         <UpdateReady />
+        {/* Every title's tooltip, with one timing (components/tip-layer.tsx). */}
+        <TipLayer />
       </body>
     </html>
   );
