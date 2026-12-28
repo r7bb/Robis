@@ -302,8 +302,10 @@ export function CommentThread({
           >
             {/* Centred, not on the baseline: the Agent badge's own box moved
                 an agent's line, and the time with it, out of step with the rest. */}
-            <div className="flex items-center justify-between gap-3">
-              <span className="flex min-w-0 items-center gap-2">
+            {/* Wraps rather than squeezes: on a phone the time and actions
+                drop under a long name instead of being drawn over it. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <span className="flex min-w-0 max-w-full items-center gap-2">
                 <Avatar
                   name={comment.authorName}
                   seed={comment.authorId}
@@ -326,7 +328,7 @@ export function CommentThread({
                 {comment.authorKind === 'agent' && <AgentBadge />}
               </span>
 
-              <span className="flex min-w-0 flex-1 items-center justify-end gap-3">
+              <span className="flex grow items-center justify-end gap-3">
                 <PinnedMark pinnedAt={comment.pinnedAt} />
                 {/* The time is the comment's own link, as on GitHub. */}
                 <a

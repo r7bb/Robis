@@ -264,10 +264,18 @@ describe('a comment’s actions (UI review 2, finding D)', () => {
     );
     for (const at of before) expect(at).toBeGreaterThan(-1);
     for (const at of before) expect(at).toBeLessThan(bar.indexOf('<CopyCommentText'));
-    // Copy link and Pin always count (Pin draws nothing for some), Edit on your own.
+    // Only Edit shows, on your own; Copy link and Pin wait in More (UI review 3, finding 6).
     expect(actions).toMatch(
-      /function inRow\(editable: boolean\): number \{\s*return editable \? 3 : 2;/,
+      /function inRow\(editable: boolean\): number \{\s*return editable \? 1 : 0;/,
     );
+    expect(bar.indexOf("t('comment.edit')")).toBeLessThan(bar.indexOf('<CopyCommentLink'));
+  });
+
+  test('a comment header wraps on a phone instead of drawing the time over the name', () => {
+    expect(thread).toContain('flex flex-wrap items-center justify-between gap-x-3 gap-y-1');
+    // Grows from its own width, so it is what wraps; a zero basis never would.
+    expect(thread).toContain('flex grow items-center justify-end gap-3');
+    expect(thread).not.toContain('flex min-w-0 flex-1 items-center justify-end gap-3');
   });
 
   test('React is a face beside the actions, shown on a hover or focus, always on touch', () => {

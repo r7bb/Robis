@@ -9,17 +9,17 @@ import { DeleteButton } from './delete-button.tsx';
 import { OverflowBar } from './overflow-bar.tsx';
 
 /**
- * How many of a comment's actions may show in its row: Copy link and Pin
- * (which draws nothing for someone who may not pin), and Edit on your own.
- * Copy text, after them, always waits in More (UI review 2, finding D).
+ * How many of a comment's actions show in its row: only Edit, on your own.
+ * Copy link, Pin and Copy text wait in More, so a thread is not a column
+ * of the same small words on every comment (UI review 3, finding 6). A
+ * pinned comment still says so by its mark beside the time.
  */
 function inRow(editable: boolean): number {
-  return editable ? 3 : 2;
+  return editable ? 1 : 0;
 }
 
 /**
- * A comment's actions, after its time: as many as fit, the rest and Copy
- * text in More; React as a face (CommentReact); then Delete on your own.
+ * A comment's actions, after its time: Edit on your own, the rest in More; React as a face (CommentReact); then Delete on your own.
  */
 export function CommentActions({
   workspaceId,
@@ -57,13 +57,6 @@ export function CommentActions({
         moreLabel={t('comment.moreActions')}
         atMost={inRow(editable)}
       >
-        <CopyCommentLink workspaceId={workspaceId} issueId={issueId} commentId={comment.id} />
-        <PinToggle
-          allowed={canPin}
-          pinned={Boolean(comment.pinnedAt)}
-          busy={pinning}
-          onToggle={onPin}
-        />
         {/* Own comments only; the API also refuses others unless you
             are an admin, so this just avoids offering a dead control. */}
         {editable ? (
@@ -76,7 +69,14 @@ export function CommentActions({
             {t('comment.edit')}
           </button>
         ) : null}
-        {/* Last, past `atMost`: only ever in More. */}
+        <CopyCommentLink workspaceId={workspaceId} issueId={issueId} commentId={comment.id} />
+        <PinToggle
+          allowed={canPin}
+          pinned={Boolean(comment.pinnedAt)}
+          busy={pinning}
+          onToggle={onPin}
+        />
+        {/* Past `atMost`: always in More. */}
         <CopyCommentText body={comment.body} />
       </OverflowBar>
       {canReact ? (
