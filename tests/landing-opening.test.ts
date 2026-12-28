@@ -155,14 +155,17 @@ describe('the loose tiles', () => {
     }
   });
 
-  test('they frame the mark at the left, above and below the name, never across it', () => {
+  test('they frame the name, above the mark or below and right of the line, never on words', () => {
     for (const piece of PIECES) {
       const [x, y] = piece.at;
-      expect(x).toBeLessThanOrEqual(40);
-      expect(Math.abs(y - 50)).toBeGreaterThanOrEqual(18);
+      const above = x <= 40 && y <= 36;
+      // The line and the ways in under the name reach about 40% across a laptop.
+      const belowRight = x >= 44 && y >= 70;
+      expect(above || belowRight).toBe(true);
       // Measured from the gutter the name stands in, not the screen's middle.
       expect(piece.style['--sx']).toContain('var(--gutter)');
     }
+    expect(PIECES.filter((piece) => piece.at[1] <= 36)).toHaveLength(2);
   });
 
   test('they stay near the size they are in the mark, so the eye lands on the name', () => {
