@@ -322,7 +322,7 @@ function FollowUps({
   return (
     <section className="border-t border-line/60 pt-2">
       <div className="flex items-center justify-between gap-2">
-        <h5 className="text-xs font-medium text-muted">{t('meeting.followUps')}</h5>
+        <h3 className="text-xs font-medium text-muted">{t('meeting.followUps')}</h3>
         {canFile && boards.length > 1 ? (
           <select
             aria-label={t('meeting.boardForIssues')}

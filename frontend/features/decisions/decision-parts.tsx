@@ -125,7 +125,7 @@ export function LinkedDecisions({
   mayRecord: boolean;
   /** The section's name where Decisions says less than it could, as a meeting's Decided here. */
   heading?: string;
-  /** On a card: no heading of its own, just the list and the link. */
+  /** On a card: a small h3 under the card's title, the list and the link. */
   compact?: boolean;
 }) {
   const { t } = useT();
@@ -133,17 +133,19 @@ export function LinkedDecisions({
   const decisions = linked.data?.decisions ?? [];
   if (decisions.length === 0 && !mayRecord) return null;
   const headingId = `decisions-${kind}-${refId}`;
+  const Heading = compact ? 'h3' : 'h2';
   return (
     <section aria-labelledby={headingId} className={compact ? 'mt-3' : 'mt-6'}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2
+        {/* On a card the card's title is the h2, so its part is an h3. */}
+        <Heading
           id={headingId}
           className={
             compact ? 'text-xs font-medium text-muted' : 'text-sm font-semibold text-content'
           }
         >
           {heading ?? t('decision.linkedHeading')}
-        </h2>
+        </Heading>
         {mayRecord ? (
           <Link href={newDecisionHref(workspaceId, { kind, refId })} className={QUIET_LINK}>
             {t('decision.recordFromHere')}

@@ -103,9 +103,10 @@ function MeetingCard({
   return (
     <article className="rounded-lg border border-line/70 bg-raised p-4 shadow-card">
       <div className="flex items-start justify-between gap-2">
-        <h4 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">
+        {/* Under the page's h1; its parts (Decided here, Follow-ups) are h3. */}
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">
           {meeting.title}
-        </h4>
+        </h2>
         <MeetingPill startsAt={meeting.nextStartsAt} minutes={meeting.durationMinutes} />
       </div>
 
