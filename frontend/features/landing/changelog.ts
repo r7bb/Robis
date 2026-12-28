@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'The label picker keeps still and finds by typing',
+    brief:
+      'An issue’s label picker now lists the labels it has first, decided as it opens, and never moves a row while you tick. Typing finds a label, and Enter ticks the one left.',
+    summary:
+      'Opening Edit labels on an issue, with a click or with L, now lists the labels the issue already has first, so you can see and change them without hunting. The order is decided as it opens and kept while it is open, so ticking or unticking one never pulls the next row out from under the pointer. Focus goes into a new filter at the top: typing narrows the list by name, every word anywhere in any case, and Enter ticks or unticks the one label left. A label made while it is open joins at the end.',
+    checked:
+      'New tests pin the order on opening, that it holds while you tick, where a new or deleted label goes, and how the filter matches. Lint, typecheck, knip, the docs link check and the full suite pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Tooltips wait once, then keep up',
     brief:
       'Tooltips now come from one place with one timing: the first waits a moment, and the next ones show at once as you move along a row of buttons. They also show for keyboard focus, and Escape puts them away.',

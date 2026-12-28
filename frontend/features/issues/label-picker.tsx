@@ -7,6 +7,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { LabelChip } from '../../components/ui/badges.tsx';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { keepOrder, nameMatches, orderOnOpen } from '../../lib/picker-order.ts';
 import { SOLID_DISABLED } from '../board/board-classes.ts';
 import { useOnIssueKey } from './use-issue-keys.ts';
 
@@ -30,7 +31,10 @@ export function LabelPicker({
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [colour, setColour] = useState<LabelColour>('sky');
-  const { panel, toggleButton, closeOnEscape } = usePickerKeys(open, setOpen, canEdit);
+  const [find, setFind] = useState('');
+  const { panel, toggleButton, closeOnEscape } = usePickerKeys(open, setOpen, canEdit, () =>
+    setFind(''),
+  );
 
   const labels = useQuery({
     queryKey: ['labels', workspaceId],
@@ -60,6 +64,7 @@ export function LabelPicker({
 
   const all = labels.data?.labels ?? [];
   const mine = all.filter((label) => current.includes(label.id));
+  const shown = useShownLabels(open, all, current, find);
   const toggle = (id: string) =>
     set.mutate(current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
 
@@ -103,8 +108,27 @@ export function LabelPicker({
           onKeyDown={closeOnEscape}
           className="mt-2 rounded-lg border border-line bg-raised p-3"
         >
+          <input
+            type="search"
+            value={find}
+            onChange={(event) => setFind(event.target.value)}
+            onKeyDown={(event) => {
+              // Enter ticks (or unticks) the one label left, as a click on it would.
+              if (event.key !== 'Enter' || shown.length !== 1 || !shown[0]) return;
+              event.preventDefault();
+              toggle(shown[0].id);
+            }}
+            name="label-find"
+            autoComplete="off"
+            aria-label={t('labels.find')}
+            placeholder={t('labels.find')}
+            className="mb-2.5 w-full min-w-0 rounded-md border border-line bg-surface px-2 py-1 text-xs outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+          />
+          {find.trim() && shown.length === 0 ? (
+            <p className="text-xs text-faint">{t('labels.noMatch')}</p>
+          ) : null}
           <ul className="flex flex-wrap gap-2">
-            {all.map((label) => (
+            {shown.map((label) => (
               <li key={label.id}>
                 <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted">
                   <input
@@ -176,21 +200,25 @@ export function LabelPicker({
  * first label, and Escape from inside closes it and hands focus back to
  * its button. Only for those who may edit, as the button is.
  */
-function usePickerKeys(open: boolean, setOpen: (open: boolean) => void, canEdit: boolean) {
+function usePickerKeys(
+  open: boolean,
+  setOpen: (open: boolean) => void,
+  canEdit: boolean,
+  onOpen: () => void,
+) {
   const panel = useRef<HTMLDivElement>(null);
   const toggleButton = useRef<HTMLButtonElement>(null);
-  // Set by L, so the panel takes focus once open; a click leaves focus be.
-  const [focusOnOpen, setFocusOnOpen] = useState(false);
   useOnIssueKey('labels', () => {
-    if (!canEdit) return;
-    setOpen(true);
-    setFocusOnOpen(true);
+    if (canEdit) setOpen(true);
   });
+  const opened = useRef(onOpen);
+  opened.current = onOpen;
+  // However it opens, typing finds a label: the filter takes focus, empty.
   useEffect(() => {
-    if (!open || !focusOnOpen) return;
-    setFocusOnOpen(false);
-    panel.current?.querySelector<HTMLElement>('input')?.focus();
-  }, [open, focusOnOpen]);
+    if (!open) return;
+    opened.current();
+    panel.current?.querySelector<HTMLElement>('input[name="label-find"]')?.focus();
+  }, [open]);
   const closeOnEscape = (event: KeyboardEvent) => {
     if (event.key !== 'Escape') return;
     event.stopPropagation();
@@ -198,4 +226,27 @@ function usePickerKeys(open: boolean, setOpen: (open: boolean) => void, canEdit:
     toggleButton.current?.focus();
   };
   return { panel, toggleButton, closeOnEscape };
+}
+
+type Label = { id: string; name: string; colour: LabelColour; description?: string | null };
+
+/**
+ * The labels as the open picker lists them: ticked first, decided as it
+ * opens and kept while it stays open, so ticking one never moves a row;
+ * narrowed to those whose name answers the filter.
+ */
+function useShownLabels(
+  open: boolean,
+  all: readonly Label[],
+  current: readonly string[],
+  find: string,
+): Label[] {
+  const order = useRef<string[] | null>(null);
+  const ids = all.map((label) => label.id);
+  if (!open) order.current = null;
+  else if (order.current === null && ids.length > 0) order.current = orderOnOpen(ids, current);
+  const byId = new Map(all.map((label) => [label.id, label]));
+  return keepOrder(order.current ?? ids, ids)
+    .map((id) => byId.get(id))
+    .filter((label): label is Label => label !== undefined && nameMatches(label.name, find));
 }

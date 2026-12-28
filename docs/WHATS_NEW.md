@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The label picker keeps still and finds by typing** (2026-12-28). An
+  issue’s label picker now lists the labels it has first, decided as it
+  opens, and never moves a row while you tick. Typing finds a label, and
+  Enter ticks the one left.
 - **Tooltips wait once, then keep up** (2026-12-28). Tooltips now come from
   one place with one timing: the first waits a moment, and the next ones
   show at once as you move along a row of buttons. They also show for

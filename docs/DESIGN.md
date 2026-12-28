@@ -347,3 +347,10 @@ Each rule has a test that holds it.
   move onto it. A title that was a control's only name stays its name
   while it shows, and one that says more becomes its description. Mark
   anything that draws its own tooltip `data-no-tip`.
+- **A list in use never reorders.** A picker of several choices (an
+  issue's labels) puts the ticked ones first only as it opens; ticking or
+  unticking leaves every row where it was until it closes
+  (`lib/picker-order.ts`). Opening it, by click or by its key, puts focus
+  in its filter, and Enter ticks the one choice left. Pickers of one
+  choice (assignee, board, cycle, release) are the browser's own select,
+  which never reorders.

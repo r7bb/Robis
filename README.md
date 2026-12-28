@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The label picker keeps still and finds by typing.** An issue’s label
+  picker now lists the labels it has first, decided as it opens, and never
+  moves a row while you tick. Typing finds a label, and Enter ticks the one
+  left.
 - **Tooltips wait once, then keep up.** Tooltips now come from one place
   with one timing: the first waits a moment, and the next ones show at once
   as you move along a row of buttons. They also show for keyboard focus, and
@@ -171,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **Menus show the key that does the same.** A card’s right-click menu and
   the command palette now print the keyboard shortcut beside each action
   that has one, so the slow way teaches the fast one.
-- **Pages load less: the Spanish words come only to people who read in
-  Spanish.** Every page used to download the app’s words in both English and
-  Spanish. Spanish now comes in its own file the first time someone reads in
-  it, so everyone else loads less on every first visit.
 
 <!-- latest:end -->
 
