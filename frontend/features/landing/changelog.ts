@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Small controls are easier to press, and the accessibility check now covers WCAG 2.2',
+    brief:
+      'The sidebar group and theme toggles, the quick due days and Clear on an issue are now at least 24px to press with a mouse, and meeting cards use headings in order.',
+    summary:
+      'A Lighthouse pass over the newer screens found a few controls smaller than the 24px WCAG 2.2 asks for when pressed with a mouse: the Sidebar groups and Theme toggles at the foot of the sidebar, and the chips on an issue’s properties such as the quick due days and Clear. Each is now at least 24px tall, and still 44px on a touch screen. Meeting cards on the Meetings page now head their own section with a level two heading and their parts with level three, so a screen reader’s list of headings no longer skips a level. The browser accessibility check that runs on every change now includes the WCAG 2.2 AA rules, so a control that is too small to press fails the build.',
+    checked:
+      'New tests pin the 24px minimum on the shared chip style and the sidebar toggles and the heading levels on meeting cards. The browser accessibility check with the WCAG 2.2 AA rules passes in CI on every screen it visits. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy, and Lighthouse gives the Meetings page full marks for accessibility.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'The try-it workspace now has a held meeting and a retrospective to look through',
     brief:
       'Try it first now opens on a workspace with a meeting that already happened, its notes, the decision recorded in them and the issue made from them, and a retrospective with cards, votes and one card turned into a decision.',
