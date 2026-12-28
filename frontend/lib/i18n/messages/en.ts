@@ -6950,6 +6950,19 @@ export const en = {
   'proof.dialog.failed': 'The page could not be published. Try again.',
   'proof.dialog.close': 'Close without publishing',
   'proof.logged': '{time} logged',
+  // Sharing a published proof page: shown on the page itself, in English for everyone.
+  'proofShare.heading': 'Share',
+  'proofShare.copyLink': 'Copy link',
+  'proofShare.copied': 'Copied',
+  'proofShare.failed': 'Could not copy',
+  'proofShare.linkedIn': 'Add to LinkedIn',
+  'proofShare.newTab': '(opens in a new tab)',
+  'proofShare.linkedInNote':
+    'Opens LinkedIn’s form for adding a certification, filled in with this page, for you to check and save.',
+  'proofShare.badge': 'Badge for a README',
+  'proofShare.badgeNote':
+    'Paste this into a README to show a small badge that links here. It shows the months this page covers, and says so if the page is taken down.',
+  'proofShare.copyMarkdown': 'Copy Markdown',
   // The team charter (D4).
   'charter.label': 'Team charter',
   'charter.tally': '{agreed} of {asked} agreed to it as it reads now',

@@ -6,6 +6,7 @@ import {
 } from '@robis/shared';
 import type { PublicProof } from '../../lib/server-api.ts';
 import { DownloadProof } from './download-proof.tsx';
+import { ProofShareArea } from './proof-share-area.tsx';
 import {
   categoryName,
   NAMES_NOTE,
@@ -20,9 +21,10 @@ import {
  * A published proof of work page, as anyone with the link sees it: whose,
  * where, the period and each category's count with where it comes from.
  * No titles and no teammates. It says what the signature shows and no
- * more: that Robis issued this summary, unchanged, on that date.
+ * more: that Robis issued this summary, unchanged, on that date. `origin`
+ * is the site's public address, for the links it shares.
  */
-export function PublicProofPage({ proof }: { proof: PublicProof }) {
+export function PublicProofPage({ proof, origin }: { proof: PublicProof; origin: URL }) {
   const { summary, file } = proof;
   const publishedOn = summary.publishedAt.slice(0, 10);
   return (
@@ -94,6 +96,8 @@ export function PublicProofPage({ proof }: { proof: PublicProof }) {
           </pre>
         </details>
       </section>
+
+      <ProofShareArea proof={proof} origin={origin} />
 
       <p className="mt-16 border-t border-line pt-5 text-xs text-faint">
         Published with Robis by the person named above, who can take it down at any time.

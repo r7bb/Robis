@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Proofs of work can go on LinkedIn and into a README as a badge.** A
+  published proof of work page now has a Share section: copy its link, add
+  it to LinkedIn as a certification, or copy a small README badge that links
+  to it and shows the months it covers.
 - **Pages load less: the Spanish words come only to people who read in
   Spanish.** Every page used to download the app’s words in both English and
   Spanish. Spanish now comes in its own file the first time someone reads in
@@ -173,10 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   highlighted choice in the issue picker and slash menu now show their small
   grey words a shade darker, so they stay readable on the selection colour
   in every theme.
-- **Every page names its browser tab.** Account, Share, the guides, first
-  run, an empty Boards page and the steps such as resetting a password or
-  verifying an email now name the tab, so you can tell your tabs apart and a
-  screen reader says where you are.
 
 <!-- latest:end -->
 

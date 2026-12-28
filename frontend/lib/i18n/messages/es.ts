@@ -7036,6 +7036,19 @@ export const es: Record<MessageKey, string> = {
   'proof.dialog.failed': 'No se pudo publicar la página. Inténtalo de nuevo.',
   'proof.dialog.close': 'Cerrar sin publicar',
   'proof.logged': '{time} registrado',
+  // Compartir una página publicada con un resumen firmado.
+  'proofShare.heading': 'Compartir',
+  'proofShare.copyLink': 'Copiar enlace',
+  'proofShare.copied': 'Copiado',
+  'proofShare.failed': 'No se pudo copiar',
+  'proofShare.linkedIn': 'Añadir a LinkedIn',
+  'proofShare.newTab': '(se abre en una pestaña nueva)',
+  'proofShare.linkedInNote':
+    'Abre el formulario de LinkedIn para añadir una certificación, ya rellenado con esta página, para que lo revises y lo guardes.',
+  'proofShare.badge': 'Insignia para un README',
+  'proofShare.badgeNote':
+    'Pega esto en un README para mostrar una pequeña insignia que enlaza aquí. Muestra los meses que abarca esta página y lo indica si la página se retira.',
+  'proofShare.copyMarkdown': 'Copiar Markdown',
   // La carta del equipo (D4).
   'charter.label': 'Carta del equipo',
   'charter.tally': '{agreed} de {asked} están de acuerdo con el texto actual',
