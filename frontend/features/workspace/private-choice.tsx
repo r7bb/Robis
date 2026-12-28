@@ -32,7 +32,7 @@ export function PrivateChoice({
         />
         {t('newBoard.private')}
       </label>
-      <p id={explainId} className="px-1 text-[11px] text-faint">
+      <p id={explainId} className="px-1 text-[0.6875rem] text-faint">
         {t(checked ? 'newBoard.privateOn' : 'newBoard.privateOff')}
       </p>
     </div>

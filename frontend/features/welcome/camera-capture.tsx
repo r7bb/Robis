@@ -228,7 +228,7 @@ function FilterChoice({
         ))}
       </div>
       {filter !== 'none' ? (
-        <p aria-live="polite" className="mt-1.5 text-center text-[11px] text-faint">
+        <p aria-live="polite" className="mt-1.5 text-center text-[0.6875rem] text-faint">
           {t(filterNote(state, found))}
         </p>
       ) : null}

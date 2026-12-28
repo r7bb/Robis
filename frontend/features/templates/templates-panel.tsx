@@ -107,7 +107,7 @@ function TemplateList({
               className="min-w-0 flex-1 rounded text-left hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
             >
               <span className="block truncate text-sm text-content">{template.name}</span>
-              <span className="block truncate text-[11px] text-faint">{template.title}</span>
+              <span className="block truncate text-[0.6875rem] text-faint">{template.title}</span>
             </button>
             {admin || template.createdBy === me ? (
               <RemoveTemplate
@@ -188,7 +188,7 @@ function FileFromTemplate({
         className={FIELD}
       />
       {template.description ? (
-        <p className="line-clamp-3 whitespace-pre-wrap text-[11px] text-faint">
+        <p className="line-clamp-3 whitespace-pre-wrap text-[0.6875rem] text-faint">
           {template.description}
         </p>
       ) : null}
@@ -253,7 +253,7 @@ export function RemoveTemplate({
   }
   return (
     <span className="flex shrink-0 items-center gap-1.5">
-      <span aria-live="polite" className="text-[11px] text-muted">
+      <span aria-live="polite" className="text-[0.6875rem] text-muted">
         {t('templates.removeAsk', { name })}
       </span>
       <button

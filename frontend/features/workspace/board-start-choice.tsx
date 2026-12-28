@@ -16,7 +16,7 @@ import {
 import { useMyId } from '../../lib/use-people.ts';
 
 const PILL =
-  'cursor-pointer rounded-full border border-line px-2 py-1 text-[11px] text-muted transition-colors hover:text-content has-[:checked]:border-accent-soft has-[:checked]:bg-accent/15 has-[:checked]:text-content has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-soft';
+  'cursor-pointer rounded-full border border-line px-2 py-1 text-[0.6875rem] text-muted transition-colors hover:text-content has-[:checked]:border-accent-soft has-[:checked]:bg-accent/15 has-[:checked]:text-content has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-soft';
 
 /**
  * How a new board begins: empty, a built-in template's starter issues, or
@@ -94,7 +94,7 @@ export function BoardStartChoice({
           </label>
         ))}
       </div>
-      <p className="px-1 text-[11px] text-faint">
+      <p className="px-1 text-[0.6875rem] text-faint">
         {boardStartLine(value, chosen, locale)}
         {mayRemove && chosen ? (
           <button
@@ -110,7 +110,7 @@ export function BoardStartChoice({
         ) : null}
       </p>
       {remove.isError ? (
-        <p role="alert" className="px-1 text-[11px] text-danger-soft">
+        <p role="alert" className="px-1 text-[0.6875rem] text-danger-soft">
           {(remove.error as Error).message}
         </p>
       ) : null}

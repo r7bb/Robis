@@ -114,7 +114,7 @@ function FlowCard({
           >
             {project.name}
           </Link>
-          <span className="font-mono text-[11px] font-normal text-faint">{project.key}</span>
+          <span className="font-mono text-[0.6875rem] font-normal text-faint">{project.key}</span>
         </p>
         <p className="shrink-0 text-xs tabular-nums text-muted">
           {plural('insights.flow.finished', project.finished, {

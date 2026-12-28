@@ -73,7 +73,7 @@ export function ColumnJump({
           type="button"
           aria-current={index === inView ? 'true' : undefined}
           onClick={() => jumpTo(index)}
-          className={`min-w-0 truncate rounded-lg px-1 py-1.5 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+          className={`min-w-0 truncate rounded-lg px-1 py-1.5 text-[0.6875rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
             index === inView ? 'font-medium text-content' : 'text-muted hover:text-content'
           }`}
         >

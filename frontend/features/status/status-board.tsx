@@ -64,7 +64,7 @@ function Row({ item }: { item: Component }) {
       <div>
         <Bars days={item.days} />
         <div aria-hidden="true" data-status-scale="" className="mt-1.5 h-1.5" />
-        <div className="mt-1 flex justify-between font-mono text-[11px] text-faint">
+        <div className="mt-1 flex justify-between font-mono text-[0.6875rem] text-faint">
           <span>90 days ago</span>
           <span>Today</span>
         </div>

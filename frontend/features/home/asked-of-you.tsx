@@ -118,7 +118,7 @@ function AskRow({
         href={messageHref(ask.workspaceId, ask.channelId, ask.messageId)}
         className="min-w-0 flex-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
-        <span className="line-clamp-2 text-[15px] leading-snug text-content">{what}</span>
+        <span className="line-clamp-2 text-[0.9375rem] leading-snug text-content">{what}</span>
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           <span>
             {asker} {t('home.askedIn')} <span className="text-faint">#{ask.channelName}</span>
@@ -126,7 +126,7 @@ function AskRow({
           <span className="truncate text-faint">{ask.workspaceName}</span>
           {due ? (
             <span
-              className={`rounded border px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+              className={`rounded border px-1.5 py-0.5 text-[0.625rem] font-medium tabular-nums ${
                 due.late
                   ? 'border-rose-400/40 bg-rose-400/10 text-rose-300'
                   : 'border-amber-400/35 bg-amber-400/10 text-amber-300'

@@ -16,7 +16,7 @@ export function DueChip({ dueOn, finished }: { dueOn: string; finished: boolean 
   return (
     <time
       dateTime={dueOn}
-      className={`inline-flex rounded py-0.5 text-[10px] font-medium tabular-nums ${DUE_TONES[tone]}`}
+      className={`inline-flex rounded py-0.5 text-[0.625rem] font-medium tabular-nums ${DUE_TONES[tone]}`}
     >
       {text}
     </time>

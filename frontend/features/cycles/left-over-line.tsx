@@ -40,7 +40,7 @@ export function LeftOverLine({
   const { from, to, unfinished } = found;
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-[11px]">
+    <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-[0.6875rem]">
       <span className="text-muted">
         {plural('cycle.leftOver', unfinished, { name: from.name })}
       </span>

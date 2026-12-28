@@ -266,7 +266,7 @@ function RailRow({
           <BellSlashIcon aria-hidden="true" size={11} className="shrink-0 text-faint" />
         ) : null}
       </span>{' '}
-      <span aria-hidden="true" className={`text-[11px] tabular-nums ${look.when}`}>
+      <span aria-hidden="true" className={`text-[0.6875rem] tabular-nums ${look.when}`}>
         {when}
       </span>{' '}
       <span aria-hidden="true" className={`min-w-0 truncate text-xs ${look.line}`}>

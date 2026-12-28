@@ -9,7 +9,7 @@ import { useCloseAsk } from './use-asks.ts';
 type Ask = NonNullable<ChatMessage['ask']>;
 
 const PILL =
-  'inline-flex min-w-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4';
+  'inline-flex min-w-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem] font-medium leading-4';
 
 /** How loudly a mark reads: yours to answer, late, waiting on someone else, or done. */
 function toneOf(ask: Ask, myId: string | null, today: string): string {
@@ -66,14 +66,14 @@ export function AskMark({
               })
             }
             // A finger's height on a phone without making the row taller.
-            className="-my-3 inline-flex min-h-11 items-center rounded-full px-2 text-[11px] font-medium text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 sm:my-0 sm:min-h-0 sm:py-0.5"
+            className="-my-3 inline-flex min-h-11 items-center rounded-full px-2 text-[0.6875rem] font-medium text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50 sm:my-0 sm:min-h-0 sm:py-0.5"
           >
             {action.label}
           </button>
         </span>
       ) : null}
       {close.isError ? (
-        <span role="alert" className="text-[11px] text-danger-soft">
+        <span role="alert" className="text-[0.6875rem] text-danger-soft">
           {(close.error as Error).message}
         </span>
       ) : null}

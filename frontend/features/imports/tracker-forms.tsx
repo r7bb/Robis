@@ -82,7 +82,7 @@ function Step({ n, text, children }: { n: number; text: string; children: ReactN
     <li className="flex gap-3">
       <span
         aria-hidden="true"
-        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-line text-[11px] tabular-nums text-muted"
+        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-line text-[0.6875rem] tabular-nums text-muted"
       >
         {n}
       </span>

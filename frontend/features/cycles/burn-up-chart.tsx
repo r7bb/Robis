@@ -126,7 +126,7 @@ export function BurnUpChart({ workspaceId, cycleId }: { workspaceId: string; cyc
           />
         ) : null}
       </div>
-      <figcaption className="mt-1 flex flex-wrap justify-between gap-x-3 text-[11px] text-faint">
+      <figcaption className="mt-1 flex flex-wrap justify-between gap-x-3 text-[0.6875rem] text-faint">
         <span>
           {hovered === null
             ? line

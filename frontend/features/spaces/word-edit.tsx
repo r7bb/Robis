@@ -32,7 +32,7 @@ export function EditedMark({ at }: { at: string | null }) {
   if (!at) return null;
   return (
     <span
-      className="ml-1.5 text-[10px] text-faint"
+      className="ml-1.5 text-[0.625rem] text-faint"
       title={t('comment.editedAt', { when: formatExact(at) })}
     >
       {t('comment.edited')}

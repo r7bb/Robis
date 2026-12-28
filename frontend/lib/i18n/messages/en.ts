@@ -262,6 +262,20 @@ export const en = {
 
   // The account page's language picker.
   'account.language': 'Language',
+  'display.lead':
+    'How Robis looks for you on this device. It is kept in this browser, changes nothing for anyone else and is sent nowhere.',
+  'display.theme': 'Theme',
+  'display.theme.workspace': 'The workspace’s',
+  'display.theme.light': 'Light',
+  'display.theme.dark': 'Dark',
+  'display.theme.system': 'As the system',
+  'display.text': 'Text size',
+  'display.text.default': 'Default',
+  'display.text.larger': 'Larger',
+  'display.text.largest': 'Largest',
+  'display.contrast': 'Increase contrast',
+  'display.contrastHint':
+    'Grey words and lines are drawn closer to the main text colour. It also comes on by itself when your system asks for more contrast.',
   'account.languageLead':
     'Robis in your language, with dates, times and numbers written the way your browser writes them. Parts not yet translated stay in English.',
   'account.languageFollow': 'As my browser',
@@ -3904,6 +3918,7 @@ export const en = {
   'account.section.saved-replies': 'Saved replies',
   'account.section.local-time': 'Local time',
   'account.section.language': 'Language',
+  'account.section.appearance': 'Appearance',
   'account.section.phone-tabs': 'Phone tabs',
   'account.section.time-off': 'Time off',
   'account.section.password': 'Password',

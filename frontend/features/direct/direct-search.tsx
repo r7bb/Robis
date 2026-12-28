@@ -84,7 +84,7 @@ export function DirectSearchResults({
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="truncate text-sm font-medium text-content">{hit.authorName}</span>
-                <span className="shrink-0 text-[11px] text-faint">{ago(hit.createdAt)}</span>
+                <span className="shrink-0 text-[0.6875rem] text-faint">{ago(hit.createdAt)}</span>
               </span>
               <Highlight parts={hit.parts} className="mt-0.5 line-clamp-2 text-sm text-muted" />
             </button>

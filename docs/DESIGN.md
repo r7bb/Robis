@@ -377,3 +377,14 @@ Each rule has a test that holds it.
   and the landing's strip, which stops out of view
   (`tests/craft-rules.test.ts`). The public pages keep their livelier
   curves.
+- **Your look, on your device.** Account has an Appearance section
+  (`lib/display-prefs.ts`), kept in this browser and sent nowhere: the
+  theme (the workspace's, Light, Dark or As the system, where the other
+  side is the workspace theme's counterpart, as Forest's is Meadow), the
+  text size in three steps (100%, 112.5%, 125% of the root, which every
+  size follows because all text is in rem; a test fails on any `px`
+  text size), and Increase contrast, which pulls grey words and lines
+  toward the main text and comes on by itself under
+  `prefers-contrast: more`. Under `forced-colors: active` focus and chosen
+  rows draw outlines in the system's own colours, since rings drawn as
+  shadows vanish there (`tests/display-prefs.test.ts`).

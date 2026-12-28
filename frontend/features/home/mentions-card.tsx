@@ -103,7 +103,7 @@ function MentionRow({ item, onOpen }: { item: Mention; onOpen: () => void }) {
           </span>
         </span>
         {text.body ? (
-          <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-muted">
+          <span className="mt-1 line-clamp-2 block text-[0.8125rem] leading-snug text-muted">
             {text.body}
           </span>
         ) : null}

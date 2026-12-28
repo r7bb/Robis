@@ -38,7 +38,7 @@ export function AskFromMessage({
         onClick={() => setOpen(true)}
         // Out of the row's flow, so it never narrows the words on a phone;
         // seen when a keyboard reaches it, pressed by the menu otherwise.
-        className="pointer-events-none absolute bottom-0 right-1 z-10 whitespace-nowrap rounded border border-line bg-raised px-1.5 py-0.5 text-[10px] text-muted opacity-0 transition-opacity focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="pointer-events-none absolute bottom-0 right-1 z-10 whitespace-nowrap rounded border border-line bg-raised px-1.5 py-0.5 text-[0.625rem] text-muted opacity-0 transition-opacity focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         {t('ask.someone')}
       </button>

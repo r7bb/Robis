@@ -124,7 +124,9 @@ export function StatusDialog({
 
         <div className="space-y-4 px-5 py-4">
           <fieldset>
-            <legend className="text-[11px] font-medium text-faint">{t('myStatus.emoji')}</legend>
+            <legend className="text-[0.6875rem] font-medium text-faint">
+              {t('myStatus.emoji')}
+            </legend>
             <div className="mt-2 grid grid-cols-8 gap-1">
               {EMOJI_CHOICES.map((choice) => (
                 <button
@@ -183,7 +185,7 @@ export function StatusDialog({
           </label>
 
           <div>
-            <p className="text-[11px] font-medium text-faint">{t('myStatus.readyMade')}</p>
+            <p className="text-[0.6875rem] font-medium text-faint">{t('myStatus.readyMade')}</p>
             <ul className="mt-1.5 space-y-0.5">
               {STATUS_PRESETS.map((preset) => (
                 <li key={preset.text}>

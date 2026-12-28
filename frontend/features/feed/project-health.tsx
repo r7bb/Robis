@@ -90,7 +90,7 @@ function HealthCard({
       <div className="flex items-start justify-between gap-3">
         <p className="min-w-0 text-sm font-medium leading-tight text-content">
           <span className="block truncate">{project.name}</span>
-          <span className="font-mono text-[11px] font-normal text-faint">{project.key}</span>
+          <span className="font-mono text-[0.6875rem] font-normal text-faint">{project.key}</span>
         </p>
         <HealthBadge state={project.state} label={label} />
       </div>
@@ -104,7 +104,7 @@ function HealthCard({
             style={{ width: `${Math.max(progress, 2)}%` }}
           />
         </div>
-        <span className="shrink-0 text-[11px] tabular-nums text-faint">
+        <span className="shrink-0 text-[0.6875rem] tabular-nums text-faint">
           {t('health.progress', { percent: progress })}
         </span>
       </div>

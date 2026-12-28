@@ -40,7 +40,7 @@ function StateMark({ workflow, allPaused }: { workflow: WorkflowView; allPaused:
       ? [t('workflows.paused'), 'border-line bg-surface text-muted']
       : [t('workflows.on'), 'border-accent-soft/40 bg-accent/10 text-accent-soft'];
   return (
-    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}>
+    <span className={`rounded-full border px-2 py-0.5 text-[0.6875rem] font-medium ${tone}`}>
       {text}
     </span>
   );

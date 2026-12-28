@@ -35,7 +35,7 @@ export function ReplyButton({ message }: { message: ChatMessage }) {
       type="button"
       onClick={() => replyTo(message)}
       aria-label={t('chat.replyTo', { name: message.authorName })}
-      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      className="rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       {t('chat.reply')}
     </button>

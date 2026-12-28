@@ -25,7 +25,7 @@ function Rank({ place }: { place: number }) {
   }
   return (
     <span
-      className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold text-zinc-900 ${medal}`}
+      className={`grid h-5 w-5 place-items-center rounded-full text-[0.625rem] font-bold text-zinc-900 ${medal}`}
     >
       {place + 1}
     </span>
@@ -68,7 +68,7 @@ export function MostHelpful({
         <h2 id="most-helpful-heading" className="text-sm font-semibold text-content">
           {t('spaces.helpful')}
         </h2>
-        <fieldset className="grid grid-cols-3 rounded-lg bg-surface p-0.5 text-[11px]">
+        <fieldset className="grid grid-cols-3 rounded-lg bg-surface p-0.5 text-[0.6875rem]">
           <legend className="sr-only">{t('spaces.over')}</legend>
           {(Object.keys(PERIODS) as LeaderPeriod[]).map((id) => (
             <button
@@ -128,7 +128,7 @@ export function MostHelpful({
                   className="block rounded-lg border border-line bg-surface p-2.5 transition-colors hover:border-accent-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                 >
                   <p className="line-clamp-2 text-xs text-content">{top.excerpt}</p>
-                  <p className="mt-1 truncate text-[11px] text-faint">
+                  <p className="mt-1 truncate text-[0.6875rem] text-faint">
                     {[
                       t('spaces.inSpace', {
                         name: people.get(top.authorId)?.name ?? t('spaces.someone'),

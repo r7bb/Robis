@@ -223,7 +223,7 @@ function TileStorage({ storage }: { storage: { used: number; quota: number } }) 
     // Always in the layout, faded in on hover: appearing must not push the tile's
     // contents about. Room on the right for the delete button in that corner.
     <div className="relative z-10 mt-4 transition-opacity duration-300 motion-reduce:transition-none">
-      <div className="flex justify-between text-[11px] text-faint">
+      <div className="flex justify-between text-[0.6875rem] text-faint">
         <span>{t('tile.storage')}</span>
         <span>{t('tile.storageOf', { used: size(storage.used), quota: size(storage.quota) })}</span>
       </div>

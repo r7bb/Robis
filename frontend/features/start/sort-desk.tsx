@@ -97,11 +97,11 @@ export function SortDesk() {
               data-desk-place={place}
               className="absolute w-[calc(33.333%-6px)] rounded-lg border border-white/10 bg-[#161922] px-3 py-2 text-left shadow-lg shadow-black/30 transition-[left,top,rotate,background-color,border-color] duration-[560ms] ease-[var(--ease)] hover:border-accent-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft aria-disabled:cursor-default data-[desk-place=3]:border-emerald-400/30 data-[desk-place=3]:bg-emerald-500/10 motion-reduce:transition-none"
             >
-              <span translate="no" className="block font-mono text-[10px] text-faint">
+              <span translate="no" className="block font-mono text-[0.625rem] text-faint">
                 {note.key}
               </span>{' '}
               {/* The space keeps the key and the words apart when read as text. */}
-              <span className="mt-0.5 block text-[13px] leading-snug text-content">
+              <span className="mt-0.5 block text-[0.8125rem] leading-snug text-content">
                 {note.text}
               </span>
             </button>

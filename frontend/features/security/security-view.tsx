@@ -98,7 +98,7 @@ function EventRow({ event }: { event: AuditEvent }) {
       <span className="min-w-0">
         <span className="font-medium text-content">{event.actorName ?? t('security.someone')}</span>
         {event.actor.kind !== 'human' ? (
-          <span className="ml-1.5 rounded bg-raised px-1 py-0.5 text-[10px] text-faint">
+          <span className="ml-1.5 rounded bg-raised px-1 py-0.5 text-[0.625rem] text-faint">
             {t(`security.actor.${event.actor.kind}`)}
           </span>
         ) : null}{' '}
@@ -112,7 +112,7 @@ function EventRow({ event }: { event: AuditEvent }) {
             locale,
           )}
         </span>
-        <span className="mt-0.5 block font-mono text-[11px] text-faint">
+        <span className="mt-0.5 block font-mono text-[0.6875rem] text-faint">
           {event.type}
           {event.requestId ? (
             <span title={t('security.requestId')}> · {event.requestId}</span>

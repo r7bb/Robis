@@ -107,7 +107,7 @@ export function DocumentHistory({
                 <span className="block text-xs tabular-nums text-content">
                   {formatDay(item.createdAt)}, {formatTime(item.createdAt)}
                 </span>
-                <span className={`block truncate text-[11px] ${ON_TINT_FAINT}`}>
+                <span className={`block truncate text-[0.6875rem] ${ON_TINT_FAINT}`}>
                   {item.preview || t('doc.historyEmpty')}
                 </span>
               </button>

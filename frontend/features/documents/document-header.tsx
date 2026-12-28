@@ -27,7 +27,7 @@ export type HeaderRights = {
 };
 
 const MARK =
-  'shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[11px] font-medium text-muted';
+  'shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[0.6875rem] font-medium text-muted';
 
 /**
  * The More button's place to press grows to a finger's 44px on every side

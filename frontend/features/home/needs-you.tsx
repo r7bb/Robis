@@ -190,7 +190,9 @@ function IssueRow({ issue, accent }: { issue: AssignedIssue; accent: string | un
         style={{ backgroundColor: accent ? `rgb(${accent})` : undefined }}
       />
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-[15px] leading-snug text-content">{issue.title}</span>
+        <span className="line-clamp-2 text-[0.9375rem] leading-snug text-content">
+          {issue.title}
+        </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           <span className="font-mono text-faint">{issue.key}</span>
           <span className="truncate">{issue.workspaceName}</span>

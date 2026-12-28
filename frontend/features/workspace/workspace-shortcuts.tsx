@@ -59,7 +59,7 @@ function ShortcutSheet({
       <div className="grid gap-5 px-5 py-4">
         {page ? (
           <section>
-            <h3 className="text-[11px] font-medium text-faint">{page.title}</h3>
+            <h3 className="text-[0.6875rem] font-medium text-faint">{page.title}</h3>
             <dl className="mt-2 space-y-2">
               {page.shortcuts.map((shortcut) => (
                 <div key={shortcut.does} className="flex items-start justify-between gap-3 text-sm">
@@ -75,7 +75,7 @@ function ShortcutSheet({
           </section>
         ) : null}
         <section>
-          <h3 className="text-[11px] font-medium text-faint">{t('keys.anyPage')}</h3>
+          <h3 className="text-[0.6875rem] font-medium text-faint">{t('keys.anyPage')}</h3>
           <dl className="mt-2 space-y-2">
             {anywhereShortcuts(role, locale).map((shortcut) => (
               <div key={shortcut.does} className="flex items-start justify-between gap-3 text-sm">
@@ -90,12 +90,12 @@ function ShortcutSheet({
           </dl>
         </section>
         <section>
-          <h3 className="text-[11px] font-medium text-faint">{t('keys.goToShort')}</h3>
+          <h3 className="text-[0.6875rem] font-medium text-faint">{t('keys.goToShort')}</h3>
           <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {GO_TO.map((target) => (
               <div key={target.key} className="flex items-start justify-between gap-3 text-sm">
                 <dt className="text-muted">{goToName(target, locale)}</dt>
-                <dd className="flex shrink-0 items-center gap-1 text-[11px] text-faint">
+                <dd className="flex shrink-0 items-center gap-1 text-[0.6875rem] text-faint">
                   <Kbd>G</Kbd>
                   {t('keys.then')}
                   <Kbd>{target.key.toUpperCase()}</Kbd>
@@ -105,7 +105,7 @@ function ShortcutSheet({
           </dl>
         </section>
       </div>
-      <p className="border-t border-line px-5 py-2.5 text-[11px] text-faint">
+      <p className="border-t border-line px-5 py-2.5 text-[0.6875rem] text-faint">
         {t('keys.boardHasMore')}
       </p>
     </dialog>

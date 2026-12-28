@@ -176,7 +176,7 @@ function SmallMonth({
               <th
                 key={dateKey(day)}
                 scope="col"
-                className="pb-1 text-[11px] font-medium text-faint"
+                className="pb-1 text-[0.6875rem] font-medium text-faint"
               >
                 {weekdayLabel(day).slice(0, 2)}
               </th>

@@ -79,7 +79,7 @@ export function ActivitySpark({ days }: { days: readonly number[] }) {
         })}
       </svg>
       {hovered !== null && (
-        <span className="pointer-events-none absolute -top-6 left-0 whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-[11px] text-content shadow-[0_0_0_1px_rgb(var(--border))]">
+        <span className="pointer-events-none absolute -top-6 left-0 whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-[0.6875rem] text-content shadow-[0_0_0_1px_rgb(var(--border))]">
           {dayOf(hovered, days.length, locale)}: {days[hovered]}
         </span>
       )}

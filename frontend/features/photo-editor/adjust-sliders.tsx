@@ -35,7 +35,7 @@ export function AdjustSliders({
           />
           <output
             htmlFor={`${baseId}-${id}`}
-            className={`text-right font-mono text-[11px] tabular-nums ${value[id] === 0 ? 'text-faint' : 'text-content'}`}
+            className={`text-right font-mono text-[0.6875rem] tabular-nums ${value[id] === 0 ? 'text-faint' : 'text-content'}`}
           >
             {value[id] > 0 ? `+${value[id]}` : value[id]}
           </output>

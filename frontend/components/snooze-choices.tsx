@@ -98,7 +98,7 @@ export function SnoozeChoices({
           {action ?? t('entry.snooze')}
         </button>
       </form>
-      <p id={`${fieldId}-reads`} aria-live="polite" className="text-[11px] text-faint">
+      <p id={`${fieldId}-reads`} aria-live="polite" className="text-[0.6875rem] text-faint">
         {typed.trim()
           ? parsed
             ? t(action ? 'snooze.at' : 'snooze.back', { when: formatWhen(parsed) })

@@ -39,7 +39,7 @@ export function IssueProposals({ workspaceId, issueId }: { workspaceId: string; 
             <span className="text-sm text-muted">{t('proposal.proposes')}</span>
           </div>
           <p className="mt-1 text-pretty text-sm text-content">{proposal.summary}</p>
-          <p className="mt-0.5 text-[11px] text-faint">
+          <p className="mt-0.5 text-[0.6875rem] text-faint">
             {proposal.approverName
               ? t('proposal.forName', { name: proposal.approverName })
               : t('proposal.forAnyone')}

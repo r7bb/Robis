@@ -35,7 +35,7 @@ export function FavouritesSection({ workspaceId }: { workspaceId: string }) {
   const move = (id: string, step: -1 | 1) => reorder.mutate(moveFavourite(ids, id, step));
   return (
     <section className="space-y-1.5" aria-labelledby="favourites-heading">
-      <h2 id="favourites-heading" className="px-2 text-[11px] font-medium text-faint">
+      <h2 id="favourites-heading" className="px-2 text-[0.6875rem] font-medium text-faint">
         {t('sidebar.favourites')}
       </h2>
       <ul className="space-y-px">
@@ -49,7 +49,9 @@ export function FavouritesSection({ workspaceId }: { workspaceId: string }) {
                 aria-current={here ? 'page' : undefined}
                 className={`${ROW} ${here ? 'bg-raised text-content' : 'text-muted hover:bg-raised hover:text-content'}`}
               >
-                <span className="shrink-0 text-[11px] text-faint">{t(KIND_LABEL[row.kind])}</span>
+                <span className="shrink-0 text-[0.6875rem] text-faint">
+                  {t(KIND_LABEL[row.kind])}
+                </span>
                 <span className="min-w-0 flex-1 truncate">{row.name}</span>
               </Link>
               <span className="flex shrink-0 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">

@@ -87,7 +87,7 @@ export function Pill({
 
   return (
     <span
-      className={`rounded-full border px-1.5 py-px text-[10px] font-medium tabular-nums ${styles}`}
+      className={`rounded-full border px-1.5 py-px text-[0.625rem] font-medium tabular-nums ${styles}`}
     >
       {children}
     </span>
@@ -97,7 +97,7 @@ export function Pill({
 /** `locale` from the caller's useT, since this file has no hooks; English without it. */
 export function RoleBadge({ role, locale = 'en' }: { role: string; locale?: Locale }) {
   return (
-    <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-muted">
+    <span className="rounded-full border border-line px-2 py-0.5 text-[0.6875rem] font-medium text-muted">
       {roleLabel(role, locale)}
     </span>
   );
@@ -111,7 +111,7 @@ export function DemoBadge({ locale = 'en' }: { locale?: Locale }) {
   return (
     <span
       title={translate(locale, 'badge.demoTitle')}
-      className="rounded-full border border-accent-soft/50 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-soft"
+      className="rounded-full border border-accent-soft/50 bg-accent/10 px-2 py-0.5 text-[0.6875rem] font-medium text-accent-soft"
     >
       {translate(locale, 'badge.demo')}
     </span>
@@ -127,7 +127,7 @@ export function AgentBadge({ locale = 'en' }: { locale?: Locale }) {
   return (
     <span
       title={translate(locale, 'badge.agentTitle')}
-      className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-soft"
+      className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[0.6875rem] font-medium text-accent-soft"
     >
       {translate(locale, 'badge.agent')}
     </span>
@@ -139,7 +139,7 @@ export function RuleBadge({ locale = 'en' }: { locale?: Locale }) {
   return (
     <span
       title={translate(locale, 'badge.ruleTitle')}
-      className="rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted"
+      className="rounded-full border border-line bg-surface px-2 py-0.5 text-[0.6875rem] font-medium text-muted"
     >
       {translate(locale, 'badge.rule')}
     </span>

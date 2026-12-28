@@ -47,7 +47,7 @@ function Points({
             <a
               key={source}
               href={sourceHref(source)}
-              className="ml-0.5 align-super text-[10px] text-accent-soft hover:underline"
+              className="ml-0.5 align-super text-[0.625rem] text-accent-soft hover:underline"
               aria-label={t('assist.source', { number: order.get(source) ?? 0 })}
             >
               [{order.get(source)}]

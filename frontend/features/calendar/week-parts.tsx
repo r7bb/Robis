@@ -131,7 +131,7 @@ function MeetingBlock({
       onClick={(event) => onOpen?.(meeting, event.currentTarget)}
       onKeyDown={stepToMeeting}
       title={`${meeting.title}, ${t('calendar.span', { start: time.format(new Date(meeting.startsAt)), end: time.format(ends) })}`}
-      className={`absolute cursor-pointer overflow-hidden rounded-md px-2 py-1 text-left text-[11px] leading-tight shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${tone.block} ${tone.ink} ${standing(meeting)}`}
+      className={`absolute cursor-pointer overflow-hidden rounded-md px-2 py-1 text-left text-[0.6875rem] leading-tight shadow-card ring-1 ring-line/50 transition hover:z-10 hover:shadow-pop focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${tone.block} ${tone.ink} ${standing(meeting)}`}
       style={{
         top: `calc(${at.top * 100}% + 1px)`,
         height: `max(calc(${at.height * 100}% - 2px), 1.25rem)`,
@@ -175,7 +175,7 @@ function DraftBlock({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0.5 z-10 overflow-hidden rounded-md border border-dashed border-accent-soft bg-accent/15 px-2 py-1 text-[11px] leading-tight text-content shadow-pop"
+      className="pointer-events-none absolute inset-x-0.5 z-10 overflow-hidden rounded-md border border-dashed border-accent-soft bg-accent/15 px-2 py-1 text-[0.6875rem] leading-tight text-content shadow-pop"
       style={{ top: `${at.top * 100}%`, height: `max(${at.height * 100}%, 1.25rem)` }}
     >
       <p className="truncate font-medium tabular-nums">
@@ -210,7 +210,7 @@ function PickBlock({
     <div
       aria-hidden="true"
       data-free-pick
-      className="pointer-events-none absolute inset-x-1 z-[6] overflow-hidden rounded-md border-2 border-accent-soft bg-tint-lime/30 px-1.5 py-0.5 text-[10px] leading-tight text-content"
+      className="pointer-events-none absolute inset-x-1 z-[6] overflow-hidden rounded-md border-2 border-accent-soft bg-tint-lime/30 px-1.5 py-0.5 text-[0.625rem] leading-tight text-content"
       style={{ top: `${at.top * 100}%`, height: `max(${at.height * 100}%, 0.75rem)` }}
     >
       {at.height * 24 < 0.75 ? null : (
@@ -235,7 +235,7 @@ function HoverHint({ day, zone, at, edges }: { day: Day; zone: string; at: Date;
       className="pointer-events-none absolute inset-x-0 z-[5] border-t border-accent-soft/50"
       style={{ top: `${place.top * 100}%` }}
     >
-      <span className="absolute left-1 top-0.5 rounded bg-raised/90 px-1 text-[10px] tabular-nums text-muted shadow-card">
+      <span className="absolute left-1 top-0.5 rounded bg-raised/90 px-1 text-[0.625rem] tabular-nums text-muted shadow-card">
         {time.format(at)}
       </span>
     </div>
@@ -375,7 +375,7 @@ export function HourRail({
     <div className="relative h-full" aria-hidden="true">
       {shownAt === null ? null : (
         <span
-          className="absolute right-0 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-rose-600 px-1 text-[10px] font-semibold leading-4 tabular-nums text-danger-contrast"
+          className="absolute right-0 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-rose-600 px-1 text-[0.625rem] font-semibold leading-4 tabular-nums text-danger-contrast"
           style={{ top: `${shownAt * 100}%` }}
         >
           {time.format(now)}
@@ -386,7 +386,7 @@ export function HourRail({
         .map((hour) => (
           <span
             key={hour}
-            className="absolute right-2 -translate-y-1/2 whitespace-nowrap text-[10px] tabular-nums text-faint"
+            className="absolute right-2 -translate-y-1/2 whitespace-nowrap text-[0.625rem] tabular-nums text-faint"
             style={{ top: `${((hour - hours.start) / length) * 100}%` }}
             // Said by the reader's clock, which the server may not share.
             suppressHydrationWarning
@@ -427,7 +427,7 @@ export function DueStrip({
         >
           <Link
             href={`/workspaces/${workspaceId}/issues/${issue.id}`}
-            className={`flex items-center gap-1 truncate rounded-md bg-surface px-1.5 py-0.5 text-[11px] text-content ring-1 ring-line transition hover:ring-accent-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${issue.status === 'DONE' ? 'line-through opacity-60' : ''}`}
+            className={`flex items-center gap-1 truncate rounded-md bg-surface px-1.5 py-0.5 text-[0.6875rem] text-content ring-1 ring-line transition hover:ring-accent-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${issue.status === 'DONE' ? 'line-through opacity-60' : ''}`}
           >
             <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
             <span className="font-mono text-faint">{issue.key}</span>
@@ -441,7 +441,7 @@ export function DueStrip({
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((now) => !now)}
-            className="w-full rounded-md px-1.5 py-0.5 text-left text-[11px] text-muted transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            className="w-full rounded-md px-1.5 py-0.5 text-left text-[0.6875rem] text-muted transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
           >
             {open ? t('calendar.dueFewer') : t('calendar.dueMore', { count: folded })}
           </button>

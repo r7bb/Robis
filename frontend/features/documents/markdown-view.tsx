@@ -53,7 +53,7 @@ export function MarkdownView({
   return (
     <div
       data-markdown=""
-      className={`min-w-0 break-words text-content ${compact ? 'space-y-2 text-sm leading-6' : 'space-y-3 text-[15px] leading-7'} ${className}`}
+      className={`min-w-0 break-words text-content ${compact ? 'space-y-2 text-sm leading-6' : 'space-y-3 text-[0.9375rem] leading-7'} ${className}`}
     >
       {blocks.map((block, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: blocks are laid out afresh from the text each time
@@ -87,7 +87,7 @@ function BlockView({
       );
     case 'code':
       return (
-        <pre className="overflow-x-auto rounded-lg border border-line/70 bg-surface px-3 py-2 font-mono text-[13px] leading-6">
+        <pre className="overflow-x-auto rounded-lg border border-line/70 bg-surface px-3 py-2 font-mono text-[0.8125rem] leading-6">
           <code>{block.text}</code>
         </pre>
       );

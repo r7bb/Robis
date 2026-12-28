@@ -232,7 +232,7 @@ function StepLine({ guide, number }: { guide: GuideStep; number: number }) {
     >
       <span
         aria-hidden="true"
-        className={`mt-px grid size-4 shrink-0 place-items-center rounded-full border text-[10px] font-medium tabular-nums transition-colors duration-[var(--micro)] ease-[var(--ease)] ${mark}`}
+        className={`mt-px grid size-4 shrink-0 place-items-center rounded-full border text-[0.625rem] font-medium tabular-nums transition-colors duration-[var(--micro)] ease-[var(--ease)] ${mark}`}
       >
         {guide.state === 'done' ? <CheckIcon size={9} weight="bold" /> : number}
       </span>

@@ -18,7 +18,7 @@ const COLUMN_NAMES: Record<RetroColumn, MessageKey> = {
 
 /** Small beside a card's words, but a finger's height on a phone. */
 const SMALL_ACTION =
-  'inline-flex min-h-9 items-center rounded px-1.5 py-0.5 text-[11px] sm:min-h-6 text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'inline-flex min-h-9 items-center rounded px-1.5 py-0.5 text-[0.6875rem] sm:min-h-6 text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 type Actions = ReturnType<typeof useRetroActions>;
 
@@ -146,7 +146,7 @@ function CardView({
   return (
     <article className="rounded-lg border border-line/70 bg-raised px-3 py-2 shadow-card">
       <p className="whitespace-pre-wrap break-words text-sm text-content">{card.body}</p>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-faint">
         <span className="min-w-0 truncate">{card.authorName ?? t('retro.someone')}</span>
         <button
           type="button"
@@ -197,7 +197,7 @@ function Made({
       {card.issue ? (
         <Link
           href={issueHref(workspaceId, card.issue.id)}
-          className="rounded px-1.5 py-0.5 font-mono text-[11px] text-accent-soft hover:underline"
+          className="rounded px-1.5 py-0.5 font-mono text-[0.6875rem] text-accent-soft hover:underline"
         >
           {card.issue.key}
         </Link>
@@ -205,7 +205,7 @@ function Made({
       {card.decision ? (
         <Link
           href={decisionHref(workspaceId, card.decision.id)}
-          className="rounded px-1.5 py-0.5 font-mono text-[11px] text-accent-soft hover:underline"
+          className="rounded px-1.5 py-0.5 font-mono text-[0.6875rem] text-accent-soft hover:underline"
         >
           {card.decision.key}
         </Link>

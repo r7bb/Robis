@@ -143,7 +143,7 @@ export function MessageRow({
                 workspaceId={workspaceId}
                 kind="message"
                 refId={message.id}
-                className="self-start whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] text-faint opacity-0 transition-opacity hover:text-content focus-visible:opacity-100"
+                className="self-start whitespace-nowrap rounded px-1.5 py-0.5 text-[0.625rem] text-faint opacity-0 transition-opacity hover:text-content focus-visible:opacity-100"
               />
             ) : null}
           </div>
@@ -278,7 +278,7 @@ export function ReadReceipt({
     <p
       data-read-receipt
       title={t('chat.readBy', { names: names.join(', ') })}
-      className="mt-1 flex items-center gap-1.5 rounded-full bg-surface/80 py-0.5 pr-2 pl-0.5 text-[11px] text-faint"
+      className="mt-1 flex items-center gap-1.5 rounded-full bg-surface/80 py-0.5 pr-2 pl-0.5 text-[0.6875rem] text-faint"
     >
       <span aria-hidden="true" className="flex -space-x-1.5">
         {readers.slice(0, FACES_SHOWN).map((reader) => (
@@ -307,7 +307,7 @@ export function SendingBubble({ body }: { body: string }) {
       <div className="relative max-w-[85%] rounded-2xl bg-bubble-mine px-3 pt-1.5 pb-1.5 text-content shadow-sm sm:max-w-[75%]">
         <p className={messageWordsLook(body, 'text-content')}>
           {body}
-          <span className="ml-2 inline-flex translate-y-0.5 text-[10px] text-faint">
+          <span className="ml-2 inline-flex translate-y-0.5 text-[0.625rem] text-faint">
             <Ticks delivery="sending" />
           </span>
         </p>
@@ -360,7 +360,7 @@ function MessageActions({
         <button
           type="button"
           onClick={onEdit}
-          className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+          className="rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
         >
           {t('chat.edit')}
         </button>

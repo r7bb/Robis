@@ -127,7 +127,7 @@ function MeetingCard({
         </p>
       ) : null}
 
-      <p className="mt-2 text-[11px] tabular-nums text-faint">
+      <p className="mt-2 text-[0.6875rem] tabular-nums text-faint">
         {meeting.organizerName ? `${meeting.organizerName} · ` : ''}
         {plural('meeting.going', accepted, { total: meeting.attendees.length })}
       </p>
@@ -166,7 +166,7 @@ function MeetingCard({
               type="button"
               onClick={() => onRespond(option.value)}
               aria-pressed={mine === option.value}
-              className={`rounded px-2 py-0.5 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+              className={`rounded px-2 py-0.5 text-[0.6875rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                 mine === option.value
                   ? 'bg-accent/20 font-medium text-accent-soft'
                   : 'text-faint hover:text-content'
@@ -181,7 +181,7 @@ function MeetingCard({
           <button
             type="button"
             onClick={onCancel}
-            className="-mr-1.5 ml-auto rounded px-1.5 py-0.5 text-[11px] text-faint transition-colors hover:text-danger-soft"
+            className="-mr-1.5 ml-auto rounded px-1.5 py-0.5 text-[0.6875rem] text-faint transition-colors hover:text-danger-soft"
           >
             {t('meeting.cancel')}
           </button>

@@ -8,6 +8,7 @@ import { type FormEvent, useEffect, useId, useState } from 'react';
 import { ACCOUNT_EVENTS_KEY, AccountActivity } from '../../features/account/account-activity.tsx';
 import { AccountCopy } from '../../features/account/account-copy.tsx';
 import { ApiTokens } from '../../features/account/api-tokens.tsx';
+import { AppearanceSetting } from '../../features/account/appearance-setting.tsx';
 import { BoardsYouWatch } from '../../features/account/boards-you-watch.tsx';
 import { CalendarFeed } from '../../features/account/calendar-feed.tsx';
 import { DeleteAccount } from '../../features/account/delete-account.tsx';
@@ -121,6 +122,9 @@ function SandboxAccount({ user }: { user: Me['user'] }) {
       <Section id="language">
         <LanguagePicker />
       </Section>
+      <Section id="appearance">
+        <AppearanceSetting />
+      </Section>
       {/* Kept on the device, not the account, so a visitor on a phone can set it too. */}
       <Section id="phone-tabs">
         <TabOrderSetting />
@@ -156,6 +160,9 @@ function FullAccount({ user, onSaved }: { user: Me['user']; onSaved: () => void 
       </Section>
       <Section id="language">
         <LanguagePicker />
+      </Section>
+      <Section id="appearance">
+        <AppearanceSetting />
       </Section>
       <Section id="phone-tabs">
         <TabOrderSetting />
@@ -462,7 +469,7 @@ function SessionsSection() {
             </span>
 
             {session.current ? (
-              <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent-soft">
+              <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[0.625rem] font-semibold text-accent-soft">
                 {t('account.thisDevice')}
               </span>
             ) : (

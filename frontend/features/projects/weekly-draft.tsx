@@ -142,7 +142,7 @@ function WordingChoice({
           </button>
         ))}
       </fieldset>
-      <p className="text-[11px] text-faint">
+      <p className="text-[0.6875rem] text-faint">
         {value === 'generated' ? t('weeklyDraft.generatedNote') : t('weeklyDraft.templateNote')}
       </p>
     </div>
@@ -202,7 +202,7 @@ function DraftForm({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <p className="text-sm font-medium text-content">{t('weeklyDraft.heading')}</p>
-        <p className="text-[11px] text-faint">
+        <p className="text-[0.6875rem] text-faint">
           {preparedLine(draft, formatRelative(draft.preparedAt), locale)}
         </p>
       </div>

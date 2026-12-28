@@ -195,7 +195,10 @@ function HillDrawing({
           />
         ))}
       </svg>
-      <div className="flex justify-between gap-3 px-1 text-[11px] text-faint" aria-hidden="true">
+      <div
+        className="flex justify-between gap-3 px-1 text-[0.6875rem] text-faint"
+        aria-hidden="true"
+      >
         <span>{t('hill.uphill')}</span>
         <span>{t('hill.downhill')}</span>
       </div>
@@ -322,7 +325,7 @@ function Dot({
         <text
           y={-DOT_RADIUS - 6}
           textAnchor="middle"
-          className="fill-muted text-[13px] font-medium tabular-nums"
+          className="fill-muted text-[0.8125rem] font-medium tabular-nums"
         >
           {number}
         </text>

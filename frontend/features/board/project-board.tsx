@@ -719,7 +719,7 @@ export function ProjectBoard({
                                 {/* Offline-created issues have no server row yet, so
                             there is nothing to open until they sync. */}
                                 {issue.pending ? (
-                                  <p className="mt-1 break-words text-[13px] leading-[18px] text-content">
+                                  <p className="mt-1 break-words text-[0.8125rem] leading-[18px] text-content">
                                     {issue.title}
                                   </p>
                                 ) : (
@@ -731,7 +731,7 @@ export function ProjectBoard({
                                     aria-current={peek.peeked === issue.id || undefined}
                                     // What flies to the heading as the card opens (issue-morph.ts).
                                     data-morph-title
-                                    className="mt-1 block break-words text-pretty text-[13px] font-medium leading-[18px] text-content decoration-muted/50 underline-offset-2 hover:underline"
+                                    className="mt-1 block break-words text-pretty text-[0.8125rem] font-medium leading-[18px] text-content decoration-muted/50 underline-offset-2 hover:underline"
                                   >
                                     {issue.title}
                                   </Link>
@@ -846,7 +846,7 @@ function CardHeader({
           />
         )}
         {type ? <TypeIcon type={type} size={12} label={type.name} /> : null}
-        <span className="whitespace-nowrap font-mono text-[10.5px] tracking-tight text-faint">
+        <span className="whitespace-nowrap font-mono text-[0.65625rem] tracking-tight text-faint">
           {issue.key}
         </span>
         {canEdit && (
@@ -864,7 +864,7 @@ function CardHeader({
         {issue.pending ? (
           <span
             title={t('board.unsyncedTitle')}
-            className="text-[11px] font-medium text-amber-500/90"
+            className="text-[0.6875rem] font-medium text-amber-500/90"
           >
             {t('board.unsynced')}
           </span>
@@ -916,7 +916,7 @@ function MoveButton({
       aria-label={t('board.moveLabel', { key: label })}
       aria-pressed={lifted}
       // A larger, unseen place to press, so a finger finds it (2.5.8).
-      className="relative cursor-grab rounded px-1 text-[10px] text-faint after:absolute after:-inset-2 after:content-[''] transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
+      className="relative cursor-grab rounded px-1 text-[0.625rem] text-faint after:absolute after:-inset-2 after:content-[''] transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-soft"
     >
       {t('board.move')}
     </button>

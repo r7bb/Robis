@@ -38,7 +38,7 @@ export function PublicNotes({ notes }: { notes: PublicReleaseNotes }) {
 export function NoteBody({ notes, className = '' }: { notes: string; className?: string }) {
   const blocks = noteBlocks(notes);
   return (
-    <div className={`space-y-5 text-[15px] leading-relaxed text-content ${className}`}>
+    <div className={`space-y-5 text-[0.9375rem] leading-relaxed text-content ${className}`}>
       {blocks.length === 0 ? <p className="text-muted">No notes for this release.</p> : null}
       {blocks.map((block, at) =>
         block.kind === 'list' ? (

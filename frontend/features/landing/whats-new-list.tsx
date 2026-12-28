@@ -187,7 +187,7 @@ function FilterChip({
       ) : null}
       {label}
       <span
-        className={`font-mono text-[11px] tabular-nums transition-colors duration-[var(--micro)] ${selected ? 'text-surface/75' : 'text-faint'}`}
+        className={`font-mono text-[0.6875rem] tabular-nums transition-colors duration-[var(--micro)] ${selected ? 'text-surface/75' : 'text-faint'}`}
       >
         {count}
       </span>

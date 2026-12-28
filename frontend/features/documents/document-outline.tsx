@@ -32,7 +32,7 @@ export function DocumentOutline({
       aria-label={t('doc.contents')}
       className="mt-4 rounded-xl border border-line/60 bg-raised/60 px-3 py-2.5"
     >
-      <p className="px-1.5 text-[11px] font-medium text-faint">{t('doc.contents')}</p>
+      <p className="px-1.5 text-[0.6875rem] font-medium text-faint">{t('doc.contents')}</p>
       <ol className="mt-1 space-y-px">
         {headings.map((heading, index) => (
           <li

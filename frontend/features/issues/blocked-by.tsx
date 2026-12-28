@@ -237,7 +237,7 @@ function RelatedRow({
             day: dayName(issue.dueOn ?? ''),
             own: dayName(ownDueOn ?? ''),
           })}
-          className="shrink-0 rounded-full bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
+          className="shrink-0 rounded-full bg-amber-400/10 px-1.5 py-0.5 text-[0.625rem] font-medium text-amber-200"
         >
           {t('issue.dueLater')}
           <span className="sr-only">

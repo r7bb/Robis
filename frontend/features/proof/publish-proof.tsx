@@ -299,7 +299,7 @@ function PreviewLine({ entry }: { entry: ProofCategory }) {
       <span className="flex min-w-0 items-center gap-2">
         <span className="truncate text-muted">{t(CATEGORY_TITLE[entry.category])}</span>
         <span
-          className={`shrink-0 rounded-full border px-1.5 py-px text-[11px] font-medium leading-4 ${
+          className={`shrink-0 rounded-full border px-1.5 py-px text-[0.6875rem] font-medium leading-4 ${
             verifiable ? 'border-accent/40 text-accent-soft' : 'border-line text-muted'
           }`}
         >

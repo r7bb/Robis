@@ -116,10 +116,10 @@ function BoardRow({
           {board.name}
         </Link>
         {board.archived ? (
-          <span className="text-[11px] text-faint">{t('initiative.archived')}</span>
+          <span className="text-[0.6875rem] text-faint">{t('initiative.archived')}</span>
         ) : null}
         {board.waitsOn.length > 0 ? (
-          <span className="inline-flex min-w-0 items-center gap-1 text-[11px] text-amber-300">
+          <span className="inline-flex min-w-0 items-center gap-1 text-[0.6875rem] text-amber-300">
             <HourglassIcon size={12} aria-hidden="true" className="shrink-0" />
             <span className="truncate">
               {t('initiative.waitsOn', {
@@ -132,7 +132,7 @@ function BoardRow({
           {board.health ? (
             <UpdateHealth health={board.health} />
           ) : (
-            <span className="text-[11px] text-faint">{t('initiative.noRecentUpdate')}</span>
+            <span className="text-[0.6875rem] text-faint">{t('initiative.noRecentUpdate')}</span>
           )}
           {canEdit ? (
             <button

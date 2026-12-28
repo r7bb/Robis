@@ -28,7 +28,7 @@ export function DocTemplateChoice({
   return (
     <div className="space-y-1 px-0.5">
       <div className="flex items-center gap-2">
-        <span id={label} className="shrink-0 text-[11px] text-faint">
+        <span id={label} className="shrink-0 text-[0.6875rem] text-faint">
           {t('docTemplates.startFrom')}
         </span>
         <select
@@ -48,7 +48,7 @@ export function DocTemplateChoice({
         </select>
       </div>
       {chosen?.description ? (
-        <p className="px-1 text-[11px] text-faint">{chosen.description}</p>
+        <p className="px-1 text-[0.6875rem] text-faint">{chosen.description}</p>
       ) : null}
     </div>
   );

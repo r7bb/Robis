@@ -2,6 +2,13 @@
   {
     "date": "2026-12-28",
     "area": "Product",
+    "title": "Your own theme, text size and contrast",
+    "brief": "Account has a new Appearance section: keep the workspace’s theme or always use light, dark or your system’s, make the text larger in two steps, and turn on more contrast. It is kept on this device and goes nowhere.",
+    "slug": "your-own-theme-text-size-and-contrast"
+  },
+  {
+    "date": "2026-12-28",
+    "area": "Product",
     "title": "Calmer motion: only what explains something moves",
     "brief": "Motion in the app now settles without a bounce, and the bits that moved only for show are gone. A finished cycle’s bar turns green instead of shimmering.",
     "slug": "calmer-motion-only-what-explains-something-moves"
@@ -12,12 +19,5 @@
     "title": "The sidebar steps back so the page stands out",
     "brief": "The workspace sidebar is now a shade darker than the page, and its small marks sit back until you point at them, so what you are working on is what catches the eye.",
     "slug": "the-sidebar-steps-back-so-the-page-stands-out"
-  },
-  {
-    "date": "2026-12-28",
-    "area": "Product",
-    "title": "The label picker keeps still and finds by typing",
-    "brief": "An issue’s label picker now lists the labels it has first, decided as it opens, and never moves a row while you tick. Typing finds a label, and Enter ticks the one left.",
-    "slug": "the-label-picker-keeps-still-and-finds-by-typing"
   }
 ]

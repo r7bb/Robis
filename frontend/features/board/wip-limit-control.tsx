@@ -127,7 +127,7 @@ export function WipLimitControl({
           setTyped(limits[status] ? String(limits[status]) : '');
           setOpen((was) => !was);
         }}
-        className="rounded px-1.5 py-0.5 text-[10px] text-faint"
+        className="rounded px-1.5 py-0.5 text-[0.625rem] text-faint"
       >
         {t('board.limit')}
       </button>

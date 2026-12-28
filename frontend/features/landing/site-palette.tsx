@@ -173,7 +173,7 @@ function SitePalette({ onClose }: { onClose: () => void }) {
           autoComplete="off"
           spellCheck={false}
           placeholder="Search pages, parts, questions and what shipped"
-          className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-[15px] text-content outline-none placeholder:text-faint"
+          className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-[0.9375rem] text-content outline-none placeholder:text-faint"
         />
       </div>
 
@@ -197,7 +197,7 @@ function SitePalette({ onClose }: { onClose: () => void }) {
         {`${items.length} ${items.length === 1 ? 'result' : 'results'}`}
       </p>
 
-      <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-content/10 px-4 py-2 text-[11px] text-muted [@media(pointer:coarse)]:hidden">
+      <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-content/10 px-4 py-2 text-[0.6875rem] text-muted [@media(pointer:coarse)]:hidden">
         <span className="flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd> to move
@@ -243,7 +243,10 @@ function ResultList({
       {sections.map((section) => (
         // biome-ignore lint/a11y/useSemanticElements: options in a listbox are grouped by role="group"; a fieldset groups form controls.
         <div key={section.group} role="group" aria-label={section.group} className="pb-1">
-          <p aria-hidden="true" className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted">
+          <p
+            aria-hidden="true"
+            className="px-2.5 pb-1 pt-2 text-[0.6875rem] font-medium text-muted"
+          >
             {section.group}
           </p>
           {section.items.map((item) => {

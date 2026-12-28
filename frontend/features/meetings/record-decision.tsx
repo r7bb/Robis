@@ -114,7 +114,7 @@ export function RecordDecisionForm({
           className={`${FIELD} resize-y`}
         />
       </div>
-      <p className="text-[11px] text-faint">{t('meeting.recordDecisionHint')}</p>
+      <p className="text-[0.6875rem] text-faint">{t('meeting.recordDecisionHint')}</p>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="submit"

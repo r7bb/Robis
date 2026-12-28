@@ -103,7 +103,7 @@ function IssueList({
   const more = group.count - group.issues.length;
   return (
     <div>
-      <p className="text-[11px] font-medium text-faint">{heading}</p>
+      <p className="text-[0.6875rem] font-medium text-faint">{heading}</p>
       <ul className="mt-1 space-y-1">
         {group.issues.map((issue) => (
           <li key={issue.id} className="text-sm">

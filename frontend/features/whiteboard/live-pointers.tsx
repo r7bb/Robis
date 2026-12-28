@@ -55,7 +55,7 @@ export function LivePointers({
                 strokeWidth="1.2"
               />
             </svg>
-            <span className="ml-3 block w-max rounded-full bg-current px-2 py-0.5 text-[11px] font-medium">
+            <span className="ml-3 block w-max rounded-full bg-current px-2 py-0.5 text-[0.6875rem] font-medium">
               <span className="text-zinc-900">{person.name}</span>
             </span>
           </div>

@@ -77,7 +77,7 @@ export function NewIssueForm({
           disabled={!allowed}
           onChange={(event) => onTitle(event.target.value)}
           placeholder={t('board.newIssuePlaceholder')}
-          className="h-11 min-w-0 flex-1 rounded-md border border-line bg-raised px-2.5 text-sm shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-[13px]"
+          className="h-11 min-w-0 flex-1 rounded-md border border-line bg-raised px-2.5 text-sm shadow-card outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:text-[0.8125rem]"
         />
         <TypePicker
           workspaceId={workspaceId}
@@ -85,12 +85,12 @@ export function NewIssueForm({
           value={typeId}
           canEdit={allowed}
           onChange={onType}
-          className="h-11 w-24 min-w-0 rounded-md border border-line bg-raised px-1.5 text-sm text-content shadow-card outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:w-28 sm:text-[13px]"
+          className="h-11 w-24 min-w-0 rounded-md border border-line bg-raised px-1.5 text-sm text-content shadow-card outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-8 sm:w-28 sm:text-[0.8125rem]"
         />
         <button
           type="submit"
           disabled={!allowed || !title.trim()}
-          className={`h-11 shrink-0 rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover motion-safe:active:scale-[0.98] sm:h-8 sm:text-[13px] ${SOLID_DISABLED}`}
+          className={`h-11 shrink-0 rounded-md bg-accent px-3 text-sm font-medium text-accent-contrast shadow-card transition-[background-color,transform] duration-[var(--micro)] ease-[var(--ease)] hover:bg-accent-hover motion-safe:active:scale-[0.98] sm:h-8 sm:text-[0.8125rem] ${SOLID_DISABLED}`}
         >
           {t('board.addIssue')}
         </button>

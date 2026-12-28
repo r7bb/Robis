@@ -66,12 +66,12 @@ export function AccountMenu() {
           seed={user?.id}
           avatar={user?.avatar ?? null}
           size="md"
-          className="md:h-6 md:w-6 md:text-[10px]"
+          className="md:h-6 md:w-6 md:text-[0.625rem]"
         />
         {status?.emoji ? (
           <span
             aria-hidden="true"
-            className="absolute bottom-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-surface text-[10px] leading-none ring-1 ring-line md:-bottom-0.5 md:-right-0.5"
+            className="absolute bottom-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-surface text-[0.625rem] leading-none ring-1 ring-line md:-bottom-0.5 md:-right-0.5"
           >
             {status.emoji}
           </span>

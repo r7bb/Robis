@@ -110,7 +110,7 @@ export function StartDirect({
                 <span className="truncate text-xs text-faint">@{member.username}</span>
                 <span
                   aria-hidden="true"
-                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border text-[10px] transition-colors ${
+                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border text-[0.625rem] transition-colors ${
                     on ? 'border-accent bg-accent text-accent-contrast' : 'border-line'
                   }`}
                 >

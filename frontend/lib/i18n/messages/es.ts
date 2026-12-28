@@ -261,6 +261,20 @@ export const es: Record<MessageKey, string> = {
   'tabOrder.reset': 'Las pestañas vuelven a su orden habitual.',
 
   'account.language': 'Idioma',
+  'display.lead':
+    'Cómo se ve Robis para ti en este dispositivo. Se guarda en este navegador, no cambia nada para nadie más y no se envía a ningún sitio.',
+  'display.theme': 'Tema',
+  'display.theme.workspace': 'El del espacio de trabajo',
+  'display.theme.light': 'Claro',
+  'display.theme.dark': 'Oscuro',
+  'display.theme.system': 'Como el sistema',
+  'display.text': 'Tamaño del texto',
+  'display.text.default': 'Normal',
+  'display.text.larger': 'Más grande',
+  'display.text.largest': 'El más grande',
+  'display.contrast': 'Aumentar el contraste',
+  'display.contrastHint':
+    'Las palabras y líneas grises se dibujan más cerca del color del texto principal. También se activa sola cuando tu sistema pide más contraste.',
   'account.languageLead':
     'Robis en tu idioma, con fechas, horas y números escritos como los escribe tu navegador. Lo que aún no está traducido sigue en inglés.',
   'account.languageFollow': 'Como mi navegador',
@@ -3941,6 +3955,7 @@ export const es: Record<MessageKey, string> = {
   'account.section.saved-replies': 'Respuestas guardadas',
   'account.section.local-time': 'Hora local',
   'account.section.language': 'Idioma',
+  'account.section.appearance': 'Apariencia',
   'account.section.phone-tabs': 'Pestañas en el teléfono',
   'account.section.time-off': 'Días fuera',
   'account.section.password': 'Contraseña',

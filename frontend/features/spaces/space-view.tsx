@@ -41,7 +41,7 @@ export function KindChip({ kind }: { kind: ThreadSummary['kind'] }) {
   const { t } = useT();
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${KINDS[kind].tone}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ring-1 ${KINDS[kind].tone}`}
     >
       {t(KINDS[kind].label)}
     </span>
@@ -83,7 +83,7 @@ function ThreadRow({
         {thread.solved ? <SolvedChip /> : null}
         {thread.duplicateOfId ? <DuplicateChip /> : null}
       </div>
-      <h3 className="mt-2 text-pretty text-[15px] font-semibold leading-snug text-content">
+      <h3 className="mt-2 text-pretty text-[0.9375rem] font-semibold leading-snug text-content">
         {thread.title}
       </h3>
       {thread.excerpt ? (

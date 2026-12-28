@@ -163,7 +163,7 @@ export function MenuTip() {
     <div className="relative h-0">
       <p
         role="status"
-        className="pop-in absolute inset-x-0 bottom-2 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised py-1 pl-3 pr-1.5 text-[11px] text-muted shadow-pop"
+        className="pop-in absolute inset-x-0 bottom-2 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised py-1 pl-3 pr-1.5 text-[0.6875rem] text-muted shadow-pop"
       >
         <span className="min-w-0 truncate" title={text}>
           {text}

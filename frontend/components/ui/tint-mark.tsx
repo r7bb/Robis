@@ -2,7 +2,7 @@ import { markLetter, TINT_CLASSES, tintOf } from '../../lib/tints.ts';
 import { LETTERS } from './avatar.tsx';
 
 const SIZES = {
-  xs: 'h-4 w-4 rounded text-[9px]',
+  xs: 'h-4 w-4 rounded text-[0.5625rem]',
   md: 'h-6 w-6 rounded-md text-xs',
   lg: 'h-10 w-10 rounded-xl text-base',
   xl: 'h-11 w-11 rounded-xl text-lg',

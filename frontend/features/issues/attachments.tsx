@@ -251,7 +251,7 @@ function ImageGrid({
             alt=""
             className="aspect-square w-full rounded-lg border border-dashed border-line object-cover opacity-60"
           />
-          <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-surface/85 px-1.5 py-0.5 text-center text-[11px] text-muted backdrop-blur">
+          <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-surface/85 px-1.5 py-0.5 text-center text-[0.6875rem] text-muted backdrop-blur">
             {t('files.waiting')}
           </span>
         </li>

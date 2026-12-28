@@ -52,17 +52,17 @@ function Column({
             key={note.id}
             className={
               tone === 'waiting'
-                ? 'rounded-lg border border-amber-300/25 bg-amber-300/5 px-2.5 py-1.5 text-[13px] text-amber-100'
-                : 'rounded-lg border border-emerald-400/20 bg-emerald-500/5 px-2.5 py-1.5 text-[13px] text-content'
+                ? 'rounded-lg border border-amber-300/25 bg-amber-300/5 px-2.5 py-1.5 text-[0.8125rem] text-amber-100'
+                : 'rounded-lg border border-emerald-400/20 bg-emerald-500/5 px-2.5 py-1.5 text-[0.8125rem] text-content'
             }
           >
             {note.line}
             {tone === 'waiting' ? (
-              <span className="ml-2 font-mono text-[10px] text-amber-200/70">waiting</span>
+              <span className="ml-2 font-mono text-[0.625rem] text-amber-200/70">waiting</span>
             ) : null}
           </li>
         ))}
-        {notes.length === 0 ? <li className="text-[13px] text-faint">{empty}</li> : null}
+        {notes.length === 0 ? <li className="text-[0.8125rem] text-faint">{empty}</li> : null}
       </ul>
     </section>
   );

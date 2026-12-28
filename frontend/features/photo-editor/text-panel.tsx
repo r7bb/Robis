@@ -138,7 +138,7 @@ export function TextPanel({
           </div>
         </div>
       ) : overlays.length > 0 ? (
-        <p className="text-[11px] text-faint">{t('photo.tapToChange')}</p>
+        <p className="text-[0.6875rem] text-faint">{t('photo.tapToChange')}</p>
       ) : null}
     </div>
   );

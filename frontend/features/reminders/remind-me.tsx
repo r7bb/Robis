@@ -55,14 +55,14 @@ export function RemindMe({
         onClick={() => setOpen((value) => !value)}
         className={
           subtle
-            ? 'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content'
+            ? 'rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content'
             : 'rounded-md px-2 py-1 text-xs text-muted hover:bg-surface hover:text-content'
         }
       >
         {t('chat.remindMe')}
       </button>
       {set && !open ? (
-        <span role="status" className="ml-1 text-[11px] text-accent-soft">
+        <span role="status" className="ml-1 text-[0.6875rem] text-accent-soft">
           {t('chat.reminderAt', { when: formatWhen(set) })}
         </span>
       ) : null}

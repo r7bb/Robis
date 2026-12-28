@@ -136,7 +136,7 @@ function TemplateList({
             >
               <div className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-content">{template.name}</span>
-                <span className="block truncate text-[11px] text-faint">
+                <span className="block truncate text-[0.6875rem] text-faint">
                   {template.description ||
                     (template.content
                       ? plural('docTemplates.lines', template.content.split('\n').length)
@@ -176,7 +176,7 @@ function TemplateList({
       ) : null}
       {starters.shown.length > 0 ? (
         <section aria-labelledby="doc-template-starters" className="space-y-1 pt-1">
-          <h3 id="doc-template-starters" className="text-[11px] font-medium text-faint">
+          <h3 id="doc-template-starters" className="text-[0.6875rem] font-medium text-faint">
             {t('docTemplates.starters')}
           </h3>
           <ul className="divide-y divide-line">
@@ -188,7 +188,7 @@ function TemplateList({
               >
                 <div className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-content">{starter.name}</span>
-                  <span className="block text-[11px] text-faint">{starter.description}</span>
+                  <span className="block text-[0.6875rem] text-faint">{starter.description}</span>
                 </div>
                 <button
                   type="button"

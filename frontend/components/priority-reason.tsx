@@ -45,7 +45,7 @@ export function PriorityReasonLine({ why }: { why: PriorityWhy }) {
   return (
     <span
       data-priority-reason={why.reason}
-      className={`mb-1 flex items-center gap-1 text-[11px] font-medium ${TONE_CLASSES[why.tone]}`}
+      className={`mb-1 flex items-center gap-1 text-[0.6875rem] font-medium ${TONE_CLASSES[why.tone]}`}
     >
       <Glyph aria-hidden="true" className="h-3.5 w-3.5 shrink-0" weight="bold" />
       <span className="truncate">{why.label}</span>

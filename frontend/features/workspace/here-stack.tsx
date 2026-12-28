@@ -32,13 +32,13 @@ export function HereStack({ location, me }: { location: string; me: string | nul
               seed={user.userId}
               avatar={avatars.get(user.userId) ?? null}
               size="sm"
-              className="!h-4 !w-4 !text-[7px]"
+              className="!h-4 !w-4 !text-[0.4375rem]"
             />
           </span>
         ))}
       </span>
       {here.length > FACES ? (
-        <span aria-hidden="true" className="ml-1 text-[10px] text-faint">
+        <span aria-hidden="true" className="ml-1 text-[0.625rem] text-faint">
           +{here.length - FACES}
         </span>
       ) : null}

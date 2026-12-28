@@ -48,7 +48,7 @@ import { noteTabMove } from './use-tab-swipe.ts';
  */
 
 const TAB =
-  'relative z-10 flex select-none [-webkit-touch-callout:none] min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+  'relative z-10 flex select-none [-webkit-touch-callout:none] min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.625rem] font-medium transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 /** Each tab's mark; its name, in the reader's language, is `TAB_NAMES`. */
 const ICONS: Record<AppTab, Icon> = {
@@ -84,7 +84,7 @@ function Face({
           className="tab-icon"
         />
         {badge ? (
-          <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-accent-contrast">
+          <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-accent px-1 text-center text-[0.625rem] font-semibold leading-4 text-accent-contrast">
             {badge}
           </span>
         ) : null}

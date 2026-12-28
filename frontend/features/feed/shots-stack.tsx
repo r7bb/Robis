@@ -118,7 +118,7 @@ export function ShotsStack({ people }: { people: ReadonlyMap<string, Member> }) 
         <h2 id="shots-heading" className="text-sm font-medium text-muted">
           {t('shots.title')}
         </h2>
-        <p className="text-[11px] text-faint">{t('shots.how')}</p>
+        <p className="text-[0.6875rem] text-faint">{t('shots.how')}</p>
       </div>
       {top ? (
         <fieldset onKeyDown={onKeyDown} className="relative mt-3 min-w-0 border-0 p-0">

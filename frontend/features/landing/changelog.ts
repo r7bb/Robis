@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Your own theme, text size and contrast',
+    brief:
+      'Account has a new Appearance section: keep the workspace’s theme or always use light, dark or your system’s, make the text larger in two steps, and turn on more contrast. It is kept on this device and goes nowhere.',
+    summary:
+      'Under Account, Appearance, choose the theme you see: the workspace’s own, or always light, always dark, or following your system. Light or dark picks the workspace theme’s counterpart, so a Forest workspace shows Meadow when you want light. Text size has three steps, Default, Larger and Largest, and everything grows with it: every text size in the app is now in rem, so none is left behind. Increase contrast draws grey words and lines closer to the main text colour, and comes on by itself when your system asks for more contrast. In Windows’ high contrast mode, focus and the chosen row now show an outline in the system’s own colours, where before the rings drawn as shadows disappeared. The choices are kept in this browser only, so they change nothing for anyone else and nothing about them is sent anywhere.',
+    checked:
+      'New tests check what is kept and that anything unreadable falls back to the defaults, that every theme has a counterpart on the other side, that more contrast raises every grey in every theme with muted words reaching 7:1 and lines 3:1, that the stylesheet’s values match the same sums, that no text is sized in pixels, and the forced-colours outlines. Lint, typecheck, knip, the docs link check and the full suite pass. Checked live in the sandbox after the deploy.',
+    feature: {
+      name: 'Appearance',
+      where: 'Account, Appearance',
+      layers: [
+        'Screen: theme, text size and contrast choices on the account page, applied on every page at once and in every open tab',
+        'Browser: kept in local storage on this device; the theme hook and the root size read it',
+        'Server: nothing; no choice is sent',
+      ],
+    },
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Calmer motion: only what explains something moves',
     brief:
       'Motion in the app now settles without a bounce, and the bits that moved only for show are gone. A finished cycle’s bar turns green instead of shimmering.',

@@ -20,7 +20,7 @@ import type { useDirectChanges } from './use-direct.ts';
 type Changes = ReturnType<typeof useDirectChanges>;
 
 const TOOL =
-  'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 export function DirectTools({
   workspaceId,

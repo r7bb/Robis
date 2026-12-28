@@ -91,7 +91,7 @@ export function Lost() {
             <li key={way.href}>
               <Link
                 href={way.href}
-                className={`group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-[15px] font-medium transition-[background-color,border-color,transform] duration-[var(--quick)] ease-[var(--ease)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
+                className={`group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-[0.9375rem] font-medium transition-[background-color,border-color,transform] duration-[var(--quick)] ease-[var(--ease)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${
                   index === 0
                     ? 'border-transparent bg-content text-surface hover:bg-content/90'
                     : 'border-content/15 text-content hover:border-content/30 hover:bg-content/[0.03]'

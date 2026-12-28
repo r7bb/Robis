@@ -29,13 +29,13 @@ function BranchLine({ branch }: { branch: string }) {
   return (
     <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
       <span>{t('handoff.branch')}</span>
-      <code className="min-w-0 truncate rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-content">
+      <code className="min-w-0 truncate rounded bg-surface px-1.5 py-0.5 font-mono text-[0.6875rem] text-content">
         {branch}
       </code>
       <button
         type="button"
         onClick={() => void copy(branch)}
-        className="rounded px-1.5 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <span aria-live="polite">
           {said === 'copied'

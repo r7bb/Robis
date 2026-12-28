@@ -384,7 +384,7 @@ function Comments({
                   type="button"
                   onClick={() => remove.mutate(comment.id)}
                   aria-label={t('post.deleteComment', { name: by?.name ?? t('post.someone') })}
-                  className="self-start rounded px-1.5 py-0.5 text-[10px] text-faint opacity-0 transition-opacity hover:text-danger-soft focus-visible:opacity-100 group-hover:opacity-100"
+                  className="self-start rounded px-1.5 py-0.5 text-[0.625rem] text-faint opacity-0 transition-opacity hover:text-danger-soft focus-visible:opacity-100 group-hover:opacity-100"
                 >
                   {t('post.delete')}
                 </button>

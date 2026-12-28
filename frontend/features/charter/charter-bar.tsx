@@ -190,7 +190,7 @@ function PeopleList({
   const { people: members } = usePeople(workspaceId);
   return (
     <div className="min-w-0">
-      <h3 className="text-[11px] font-medium text-faint">
+      <h3 className="text-[0.6875rem] font-medium text-faint">
         {title} <span className="tabular-nums">{people.length}</span>
       </h3>
       {people.length === 0 ? (
@@ -207,7 +207,9 @@ function PeopleList({
               />
               <span className="min-w-0 truncate text-sm text-content">{person.name}</span>
               {person.changed ? (
-                <span className="shrink-0 text-[11px] text-faint">{t('charter.changedMark')}</span>
+                <span className="shrink-0 text-[0.6875rem] text-faint">
+                  {t('charter.changedMark')}
+                </span>
               ) : null}
             </li>
           ))}

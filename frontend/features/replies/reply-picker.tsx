@@ -15,7 +15,7 @@ const PLAIN =
   'inline-flex min-h-6 items-center rounded px-1.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 /** Framed, beside a post box. */
 const FRAMED =
-  'inline-flex min-h-6 items-center rounded-md border border-line px-2 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'inline-flex min-h-6 items-center rounded-md border border-line px-2 text-[0.6875rem] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 /** A 28px icon, like the Photo and Camera buttons it sits beside in chat. */
 const ICON =
   'inline-flex size-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
@@ -90,7 +90,7 @@ export function ReplyPicker({
             above ? 'bottom-full mb-2' : 'top-full mt-1'
           }`}
         >
-          <p className="px-2.5 pb-1 pt-0.5 text-[11px] font-medium text-faint">
+          <p className="px-2.5 pb-1 pt-0.5 text-[0.6875rem] font-medium text-faint">
             {t('replies.title')}
           </p>
           {list.length === 0 ? (

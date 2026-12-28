@@ -292,7 +292,7 @@ function Preview({ layout }: { layout: HomeLayout }) {
                 <span
                   key={id}
                   // In the card's own tint, as its title band is on the home.
-                  className={`home-expand flex min-h-14 flex-1 items-start rounded-lg p-2 text-[11px] font-medium leading-tight ${TINT_CLASSES[WIDGET_TINTS[id]].block} ${TINT_CLASSES[WIDGET_TINTS[id]].ink}`}
+                  className={`home-expand flex min-h-14 flex-1 items-start rounded-lg p-2 text-[0.6875rem] font-medium leading-tight ${TINT_CLASSES[WIDGET_TINTS[id]].block} ${TINT_CLASSES[WIDGET_TINTS[id]].ink}`}
                 >
                   {t(WIDGET_NAMES[id].name)}
                 </span>

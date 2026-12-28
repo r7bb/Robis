@@ -28,7 +28,9 @@ export function MonthRail({ months }: { months: readonly Month[] }) {
               }`}
             >
               {month.label}
-              <span className="font-mono text-[11px] tabular-nums text-faint">{month.count}</span>
+              <span className="font-mono text-[0.6875rem] tabular-nums text-faint">
+                {month.count}
+              </span>
             </a>
           </li>
         ))}

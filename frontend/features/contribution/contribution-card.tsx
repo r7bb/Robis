@@ -70,14 +70,14 @@ export function CategoryCard({
         <div id={listId}>
           <ItemList workspaceId={workspaceId} entry={entry} />
           {entry.more ? (
-            <p className="mt-2 text-[11px] text-faint">
+            <p className="mt-2 text-[0.6875rem] text-faint">
               {t('contribution.newest', { count: entry.items.length })}
             </p>
           ) : null}
         </div>
       ) : null}
       {entry.partial ? (
-        <p className="mt-2 text-[11px] text-faint">{t('contribution.partial')}</p>
+        <p className="mt-2 text-[0.6875rem] text-faint">{t('contribution.partial')}</p>
       ) : null}
     </section>
   );
@@ -107,7 +107,7 @@ function CardHead({ entry, headingId }: { entry: RecordCategory; headingId: stri
           <span
             title={t(sourceLabel(entry.category))}
             aria-describedby={sourceId}
-            className={`rounded-full border px-1.5 py-px text-[11px] font-medium leading-4 ${
+            className={`rounded-full border px-1.5 py-px text-[0.6875rem] font-medium leading-4 ${
               verifiable ? 'border-accent/40 text-accent-soft' : 'border-line text-muted'
             }`}
           >
@@ -210,7 +210,7 @@ function ItemRow({
         ) : (
           <span className="block truncate text-sm text-content">{label}</span>
         )}
-        {kind ? <span className="text-[11px] text-faint">{t(kind)}</span> : null}
+        {kind ? <span className="text-[0.6875rem] text-faint">{t(kind)}</span> : null}
       </div>
       <div className="shrink-0 text-right text-xs tabular-nums text-faint">
         {detail ? <div className="text-muted">{detail}</div> : null}

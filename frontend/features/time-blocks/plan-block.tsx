@@ -164,7 +164,7 @@ export function PlanBlockCard({
         }}
         className="flex h-full w-full cursor-grab flex-col items-start px-1.5 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent active:cursor-grabbing"
       >
-        <span className="flex w-full min-w-0 items-baseline gap-1 text-[11px] leading-tight">
+        <span className="flex w-full min-w-0 items-baseline gap-1 text-[0.6875rem] leading-tight">
           <span className="shrink-0 font-mono text-muted">{block.issueKey}</span>
           {quarterHours < 3 ? <span className="truncate">{block.issueTitle}</span> : null}
         </span>
@@ -172,7 +172,10 @@ export function PlanBlockCard({
           <span className="line-clamp-2 text-xs leading-snug">{block.issueTitle}</span>
         ) : null}
         {quarterHours >= 4 ? (
-          <span className="mt-auto text-[10px] tabular-nums text-muted" suppressHydrationWarning>
+          <span
+            className="mt-auto text-[0.625rem] tabular-nums text-muted"
+            suppressHydrationWarning
+          >
             {timeWords}
           </span>
         ) : null}

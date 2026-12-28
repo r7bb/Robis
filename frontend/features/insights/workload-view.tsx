@@ -127,7 +127,7 @@ const SCOPES: { value: Scope; label: MessageKey }[] = [
 function ScopeSwitch({ scope, onChange }: { scope: Scope; onChange: (scope: Scope) => void }) {
   const { t } = useT();
   return (
-    <fieldset className="flex rounded-md border border-line p-0.5 text-[11px]">
+    <fieldset className="flex rounded-md border border-line p-0.5 text-[0.6875rem]">
       <legend className="sr-only">{t('workload.count')}</legend>
       {SCOPES.map(({ value, label }) => (
         <button
@@ -197,7 +197,7 @@ function Notes({
   ].filter(Boolean);
   if (said.length === 0 && !person.heavy) return null;
   return (
-    <p className="mt-1 text-[11px] text-faint">
+    <p className="mt-1 text-[0.6875rem] text-faint">
       {said.join(' · ')}
       {person.heavy ? (
         <span className="text-amber-300">

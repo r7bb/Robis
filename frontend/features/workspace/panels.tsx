@@ -124,10 +124,12 @@ export function ProjectsPanel({ workspaceId, role }: { workspaceId: string; role
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-sm font-medium text-content">{project.name}</span>
-                  <span className="shrink-0 font-mono text-[10px] text-faint">{project.key}</span>
+                  <span className="shrink-0 font-mono text-[0.625rem] text-faint">
+                    {project.key}
+                  </span>
                 </span>
 
-                <span className="mt-0.5 block text-[11px] text-faint">
+                <span className="mt-0.5 block text-[0.6875rem] text-faint">
                   {translatePlural(locale, 'newBoard.openIssues', project.openIssues)}
                 </span>
               </Link>

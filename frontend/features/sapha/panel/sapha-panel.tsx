@@ -325,7 +325,7 @@ function Composer({
           Ask
         </button>
       </div>
-      <p className="text-[11px] text-faint">
+      <p className="text-[0.6875rem] text-faint">
         Uses the assistant, which reads what it looks up. Kept {SAPHA_KEPT_DAYS} days.
       </p>
     </form>
@@ -364,13 +364,13 @@ function History({
               <time
                 dateTime={row.updatedAt}
                 title={new Date(row.updatedAt).toLocaleString()}
-                className="block text-[11px] text-faint"
+                className="block text-[0.6875rem] text-faint"
               >
                 {ago(row.updatedAt)}
               </time>
             </button>
             {clearing === row.id ? (
-              <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted">
+              <span className="flex shrink-0 items-center gap-1 text-[0.6875rem] text-muted">
                 Clear it?
                 <button
                   type="button"

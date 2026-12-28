@@ -183,7 +183,7 @@ function PersonRow({
         {person.name}
         {isMe ? <span className="text-faint"> ({t('boardPeople.you')})</span> : null}
         {badge ? (
-          <span className="ml-2 rounded-full border border-line px-1.5 text-[11px] text-muted">
+          <span className="ml-2 rounded-full border border-line px-1.5 text-[0.6875rem] text-muted">
             {t(badge)}
           </span>
         ) : null}

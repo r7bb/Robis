@@ -128,7 +128,7 @@ function SnoozeForm({
 
 function KeyHint({ letter }: { letter: string }) {
   return (
-    <span aria-hidden="true" className="ml-1 font-mono text-[11px] opacity-60">
+    <span aria-hidden="true" className="ml-1 font-mono text-[0.6875rem] opacity-60">
       {letter}
     </span>
   );

@@ -431,7 +431,7 @@ function Cell({
   switch (column) {
     case 'key':
       return (
-        <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-faint">
+        <td className="whitespace-nowrap px-3 py-2 font-mono text-[0.6875rem] text-faint">
           <span className="inline-flex items-center gap-1.5">
             <TypeMark workspaceId={workspaceId} typeId={issue.typeId} />
             {issue.key}
@@ -580,7 +580,7 @@ function Title({
     return (
       <span className="flex min-w-0 items-center gap-2">
         <span className="truncate text-content">{issue.title}</span>
-        <span className="shrink-0 text-[11px] font-medium text-amber-500/90">
+        <span className="shrink-0 text-[0.6875rem] font-medium text-amber-500/90">
           {t('board.unsynced')}
         </span>
       </span>
@@ -752,7 +752,7 @@ function PhoneRow({
   const body = (
     <>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 font-mono text-[10px] text-faint">
+        <span className="flex items-center gap-1 font-mono text-[0.625rem] text-faint">
           <TypeMark workspaceId={workspaceId} typeId={issue.typeId} size={11} />
           {issue.key}
         </span>

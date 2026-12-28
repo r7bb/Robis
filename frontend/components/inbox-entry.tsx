@@ -233,10 +233,10 @@ function EntryNotes({ more, backAt }: { more: number; backAt: string | null }) {
   return (
     <>
       {more > 0 ? (
-        <p className="mt-1 text-[11px] text-muted">{plural('entry.moreComments', more)}</p>
+        <p className="mt-1 text-[0.6875rem] text-muted">{plural('entry.moreComments', more)}</p>
       ) : null}
       {backAt ? (
-        <p className="mt-1 text-[11px] text-accent-soft">
+        <p className="mt-1 text-[0.6875rem] text-accent-soft">
           {t('entry.back', { when: formatWhen(backAt) })}
         </p>
       ) : null}
@@ -372,7 +372,7 @@ function ReplyButton({ open, onToggle }: { open: boolean; onToggle: () => void }
       onClick={onToggle}
       aria-expanded={open}
       title={t('inboxReply.replyKey')}
-      className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content md:h-7 md:min-w-0 md:px-1.5"
+      className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[0.6875rem] text-faint transition-colors hover:bg-surface hover:text-content md:h-7 md:min-w-0 md:px-1.5"
     >
       <ArrowBendUpLeftIcon aria-hidden="true" className="h-3.5 w-3.5" />
       <span className="sr-only md:not-sr-only">{t('inboxReply.reply')}</span>
@@ -560,7 +560,7 @@ export function InboxEntry({
             aria-expanded={waiting ? undefined : choosing}
             disabled={snooze.isPending}
             title={waiting ? undefined : t('entry.snoozeKey')}
-            className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[11px] text-faint transition-colors hover:bg-surface hover:text-content disabled:opacity-50 md:h-7 md:min-w-0 md:px-1.5"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-[0.6875rem] text-faint transition-colors hover:bg-surface hover:text-content disabled:opacity-50 md:h-7 md:min-w-0 md:px-1.5"
           >
             {waiting ? (
               t('entry.bringBack')

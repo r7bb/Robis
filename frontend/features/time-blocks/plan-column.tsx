@@ -108,7 +108,7 @@ export function PlanColumn({
         />
       ))}
       {mark ? (
-        <p className="absolute inset-x-1 top-1 rounded bg-surface/80 px-1 text-center text-[10px] text-muted">
+        <p className="absolute inset-x-1 top-1 rounded bg-surface/80 px-1 text-center text-[0.625rem] text-muted">
           {mark === 'dayOff' ? t('myPlan.dayOff') : t('myPlan.away')}
         </p>
       ) : null}
@@ -132,7 +132,7 @@ export function PlanColumn({
       {preview && previewAt ? (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-1 z-[12] rounded-lg border-2 border-dashed px-1.5 py-0.5 text-[10px] tabular-nums ${clashes ? 'border-danger bg-danger/10 text-danger-soft' : 'border-accent bg-accent/10 text-content'}`}
+          className={`pointer-events-none absolute inset-x-1 z-[12] rounded-lg border-2 border-dashed px-1.5 py-0.5 text-[0.625rem] tabular-nums ${clashes ? 'border-danger bg-danger/10 text-danger-soft' : 'border-accent bg-accent/10 text-content'}`}
           style={{ top: `${previewAt.top * 100}%`, height: `${previewAt.height * 100}%` }}
         >
           {formatClock(new Date(preview.start))}

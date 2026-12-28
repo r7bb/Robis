@@ -136,7 +136,7 @@ export function CardFooter({
           <span
             title={marks.more.names}
             data-more-marks=""
-            className="text-[10px] font-medium tabular-nums text-faint"
+            className="text-[0.625rem] font-medium tabular-nums text-faint"
           >
             +{marks.more.count}
             <span className="sr-only">{t('board.moreMarks', { names: marks.more.names })}</span>
@@ -281,7 +281,7 @@ function addCountMarks(
     add(
       'comments',
       said,
-      <span className="text-[10px] font-medium tabular-nums text-faint">{said}</span>,
+      <span className="text-[0.625rem] font-medium tabular-nums text-faint">{said}</span>,
     );
   }
   if (context.drafted) add('draft', t('board.draftTitle'), <DraftMark />);
@@ -302,7 +302,7 @@ function TimeChip({ time }: { time: EstimateLine }) {
   return (
     <span
       title={time.title}
-      className={`text-[10px] font-medium tabular-nums ${
+      className={`text-[0.625rem] font-medium tabular-nums ${
         time.over ? 'text-amber-200' : 'text-faint'
       }`}
     >
@@ -319,7 +319,7 @@ function AskedChip({ askedFor }: { askedFor: number }) {
   return (
     <span
       title={plural('board.askedTitle', askedFor)}
-      className="text-[10px] font-medium text-sky-200"
+      className="text-[0.625rem] font-medium text-sky-200"
     >
       <span aria-hidden="true">{t('board.asked', { count: askedFor })}</span>
       <span className="sr-only">{plural('board.askedSaid', askedFor)}</span>
@@ -360,7 +360,7 @@ function Assignee({
 /** How many cycles it has been carried on from unfinished. */
 function CarriedMark({ text, title }: { text: string; title: string }) {
   return (
-    <span title={title} className="text-[10px] font-medium text-amber-200">
+    <span title={title} className="text-[0.625rem] font-medium text-amber-200">
       {text}
     </span>
   );
@@ -377,7 +377,7 @@ function QuietMark({
   tone?: string;
 }) {
   return (
-    <span title={title} className={`text-[10px] font-medium ${tone}`}>
+    <span title={title} className={`text-[0.625rem] font-medium ${tone}`}>
       <span aria-hidden="true">{text}</span>
       <span className="sr-only">{title}</span>
     </span>
@@ -393,7 +393,7 @@ function ClockMark({ clock }: { clock: { text: string; title: string } }) {
     <span
       title={clock.title}
       data-card-clock=""
-      className="inline-flex items-center gap-0.5 text-[10px] font-medium tabular-nums text-muted"
+      className="inline-flex items-center gap-0.5 text-[0.625rem] font-medium tabular-nums text-muted"
     >
       <ClockIcon aria-hidden="true" size={11} weight="bold" />
       <span aria-hidden="true">{clock.text}</span>
@@ -413,7 +413,7 @@ function MilestoneMark({ name }: { name: string }) {
     <span
       title={said}
       data-card-milestone=""
-      className="inline-flex max-w-32 items-center gap-1 text-[10px] font-medium text-muted"
+      className="inline-flex max-w-32 items-center gap-1 text-[0.625rem] font-medium text-muted"
     >
       <span aria-hidden="true">⚑</span>
       <span aria-hidden="true" className="min-w-0 truncate">
@@ -428,7 +428,7 @@ function MilestoneMark({ name }: { name: string }) {
 function DraftMark() {
   const { t } = useT();
   return (
-    <span title={t('board.draftTitle')} className="text-[10px] text-accent-soft">
+    <span title={t('board.draftTitle')} className="text-[0.625rem] text-accent-soft">
       {t('board.draft')}
     </span>
   );
@@ -440,7 +440,7 @@ function AwaitingMark() {
   return (
     <span
       title={t('board.awaitingTitle')}
-      className="rounded-full border border-accent/40 bg-accent/10 px-1.5 text-[10px] font-medium text-accent-soft"
+      className="rounded-full border border-accent/40 bg-accent/10 px-1.5 text-[0.625rem] font-medium text-accent-soft"
     >
       <span aria-hidden="true">{t('board.awaiting')}</span>
       <span className="sr-only">{t('board.awaitingTitle')}</span>
@@ -466,7 +466,7 @@ function progressMark(
     sentence,
     <span
       title={sentence}
-      className={`text-[10px] font-medium tabular-nums ${all ? 'text-emerald-300' : 'text-faint'}`}
+      className={`text-[0.625rem] font-medium tabular-nums ${all ? 'text-emerald-300' : 'text-faint'}`}
     >
       <span aria-hidden="true">
         {mark ? `${mark} ` : ''}
@@ -496,7 +496,7 @@ function CardLabelTags({
         />
       ))}
       {more.count > 0 ? (
-        <span title={more.names} className="text-[11px] text-faint">
+        <span title={more.names} className="text-[0.6875rem] text-faint">
           +{more.count}
           <span className="sr-only">{t('board.moreLabels', { names: more.names })}</span>
         </span>

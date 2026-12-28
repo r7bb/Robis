@@ -141,7 +141,7 @@ function AwayLine({ names }: { names: readonly string[] }) {
       ? t('calendar.awayOne', { name: names[0]! })
       : t('calendar.awayMany', { count: names.length });
   return (
-    <p className="truncate text-[11px] text-muted" title={names.join(', ')}>
+    <p className="truncate text-[0.6875rem] text-muted" title={names.join(', ')}>
       {words}
       {names.length > 1 ? <span className="sr-only">: {names.join(', ')}</span> : null}
     </p>
@@ -177,7 +177,7 @@ function DayHeading({
         {today ? <span className="sr-only">{t('calendar.today')}</span> : null}
       </p>
       {/* Its own line, so a narrow column shows the words, not a clipped mark. */}
-      {off ? <p className="truncate text-[11px] text-muted">{t('calendar.dayOff')}</p> : null}
+      {off ? <p className="truncate text-[0.6875rem] text-muted">{t('calendar.dayOff')}</p> : null}
       <AwayLine names={away} />
     </div>
   );
@@ -263,7 +263,7 @@ function PhoneDay({
           {shortDay(day)}
         </p>
         <p className="text-xl font-semibold tabular-nums text-content">{day.day}</p>
-        {off ? <p className="text-[11px] text-muted">{t('calendar.dayOff')}</p> : null}
+        {off ? <p className="text-[0.6875rem] text-muted">{t('calendar.dayOff')}</p> : null}
         <AwayLine names={away} />
       </div>
       <ul className="min-w-0 flex-1 space-y-1.5 text-sm">

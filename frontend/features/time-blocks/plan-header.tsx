@@ -128,7 +128,7 @@ export function DaySwitcher({
             type="button"
             aria-pressed={on}
             onClick={() => onSelect(index)}
-            className={`flex min-h-11 flex-col items-center justify-center rounded-lg border text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${on ? 'border-accent bg-accent/15 text-content' : 'border-line bg-raised text-muted'}`}
+            className={`flex min-h-11 flex-col items-center justify-center rounded-lg border text-[0.6875rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${on ? 'border-accent bg-accent/15 text-content' : 'border-line bg-raised text-muted'}`}
           >
             <span>{weekdayLabel(day)}</span>
             <span className={`text-sm tabular-nums ${today ? 'font-semibold text-content' : ''}`}>

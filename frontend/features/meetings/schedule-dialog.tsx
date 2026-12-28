@@ -308,7 +308,7 @@ export function ScheduleDialog({
            * public Jitsi instance; Robis does not run it, does not book it,
            * and cannot promise it will be there.
            */}
-          <p className="mt-1 text-[10px] text-faint">{t('meeting.generateNote')}</p>
+          <p className="mt-1 text-[0.625rem] text-faint">{t('meeting.generateNote')}</p>
         </Field>
 
         {invitable.length > 0 ? (

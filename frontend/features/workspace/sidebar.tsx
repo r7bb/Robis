@@ -54,7 +54,7 @@ import { StarredIssues } from './starred-issues.tsx';
  */
 
 const ROW =
-  'flex h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+  'flex h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[0.8125rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 /** How far a page sits in from the page it is inside, in the docs list. */
 const DOC_INDENT_REM = 0.75;
 
@@ -253,12 +253,12 @@ function Boards({
                 </span>
               ) : null}
               {project.triagePending > 0 ? (
-                <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[11px] font-medium tabular-nums text-accent-soft">
+                <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[0.6875rem] font-medium tabular-nums text-accent-soft">
                   {project.triagePending}
                   <span className="sr-only"> {t('sidebar.inTriageComma')}</span>
                 </span>
               ) : null}
-              <span className="shrink-0 text-[11px] tabular-nums text-faint">
+              <span className="shrink-0 text-[0.6875rem] tabular-nums text-faint">
                 {project.openIssues}
                 <span className="sr-only"> {t('sidebar.openIssues')}</span>
               </span>
@@ -354,10 +354,12 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
               >
                 <span className="min-w-0 flex-1 truncate">{document.title}</span>
                 {document.draft ? (
-                  <span className="shrink-0 text-[11px] text-faint">{t('sidebar.draftMark')}</span>
+                  <span className="shrink-0 text-[0.6875rem] text-faint">
+                    {t('sidebar.draftMark')}
+                  </span>
                 ) : null}
                 {document.kind === 'whiteboard' ? (
-                  <span className="shrink-0 text-[11px] text-faint">
+                  <span className="shrink-0 text-[0.6875rem] text-faint">
                     {t('sidebar.whiteboardMark')}
                   </span>
                 ) : null}
@@ -479,7 +481,7 @@ function SettingsLink({ workspaceId }: { workspaceId: string }) {
       href={href}
       aria-current={pathname === href ? 'page' : undefined}
       // A finger's height: it shows only in the phone's drawer.
-      className={`flex h-11 w-full items-center rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden ${rowTone(isAt(pathname, href))}`}
+      className={`flex h-11 w-full items-center rounded-md px-2 text-[0.8125rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft md:hidden ${rowTone(isAt(pathname, href))}`}
     >
       {t('settings.title')}
     </Link>

@@ -12,7 +12,7 @@ export function TargetChip({ mark, priority }: { mark: TargetMark; priority: Iss
   return (
     <span
       title={title}
-      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+      className={`rounded-full px-1.5 py-0.5 text-[0.625rem] font-medium tabular-nums ${
         mark.state === 'past' ? 'bg-danger/10 text-danger-soft' : 'bg-amber-400/10 text-amber-200'
       }`}
     >

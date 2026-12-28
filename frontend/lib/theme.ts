@@ -2,6 +2,13 @@
 
 import { DEFAULT_THEME, resolveTheme, type ThemeId, themeVariables } from '@robis/shared';
 import { useEffect, useSyncExternalStore } from 'react';
+import { chooseTheme, strengthen } from './display-prefs.ts';
+import {
+  SYSTEM_DARK,
+  SYSTEM_MORE_CONTRAST,
+  useDisplayPrefs,
+  useMedia,
+} from './use-display-prefs.ts';
 
 /**
  * Apply a workspace's theme to the document.
@@ -10,10 +17,19 @@ import { useEffect, useSyncExternalStore } from 'react';
  * background is painted by `body` and a scoped wrapper would leave the area
  * outside it unthemed. `globals.css` ships the default inline, so the first
  * paint is already correct and switching only ever overwrites.
+ *
+ * The person's own choices on this device come first (lib/display-prefs.ts):
+ * always light, always dark or as the system is takes the workspace theme's
+ * counterpart when it is the other side, and more contrast, chosen or asked
+ * for by the system, strengthens its words and lines.
  */
 export function useApplyTheme(themeId: ThemeId | string | null | undefined) {
+  const prefs = useDisplayPrefs();
+  const systemDark = useMedia(SYSTEM_DARK);
+  const moreContrast = useMedia(SYSTEM_MORE_CONTRAST) || prefs.contrast;
   useEffect(() => {
-    const theme = resolveTheme(themeId);
+    const chosen = chooseTheme(prefs.theme, themeId, systemDark);
+    const theme = moreContrast ? { ...chosen, tokens: strengthen(chosen.tokens) } : chosen;
     const root = document.documentElement;
 
     for (const [property, value] of Object.entries(themeVariables(theme))) {
@@ -34,7 +50,7 @@ export function useApplyTheme(themeId: ThemeId | string | null | undefined) {
     // workspace to a public page does not paint that page in its theme.
     // A page that keeps one applies it again in the same pass.
     return () => clearTheme(root);
-  }, [themeId]);
+  }, [themeId, prefs.theme, systemDark, moreContrast]);
 }
 
 /** What applying a theme writes on the document, as far as undoing it needs. */

@@ -111,7 +111,7 @@ export function ActivityGrid({
             <span
               key={first.day}
               aria-hidden="true"
-              className="h-3 overflow-visible whitespace-nowrap text-[9px] leading-3 text-faint"
+              className="h-3 overflow-visible whitespace-nowrap text-[0.5625rem] leading-3 text-faint"
               style={{ gridColumn: column + 1, gridRow: 1 }}
             >
               {showMonth ? monthName(Number(first.day.slice(5, 7)), locale) : ''}
@@ -190,7 +190,7 @@ function endOf(weeks: readonly Cell[][]): GridSpot {
 function Legend() {
   const { t } = useT();
   return (
-    <p aria-hidden="true" className="flex items-center gap-1 text-[10px] text-faint">
+    <p aria-hidden="true" className="flex items-center gap-1 text-[0.625rem] text-faint">
       {t('profile.less')}
       {SHADES.map((shade) => (
         <span key={shade} className={`h-2.5 w-2.5 rounded-[2px] ${shade}`} />

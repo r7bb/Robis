@@ -69,7 +69,7 @@ export function PublicRequestFormPage({
         ) : (
           <>
             {form.intro ? (
-              <p className="mt-4 max-w-[65ch] whitespace-pre-line break-words text-[15px] leading-relaxed text-muted">
+              <p className="mt-4 max-w-[65ch] whitespace-pre-line break-words text-[0.9375rem] leading-relaxed text-muted">
                 {form.intro}
               </p>
             ) : null}
@@ -100,7 +100,7 @@ export function PublicRequestFormPage({
 function SentNote({ onAnother }: { onAnother: () => void }) {
   return (
     <div role="status" className="mt-4 space-y-4">
-      <p className="max-w-[65ch] text-[15px] leading-relaxed text-muted">
+      <p className="max-w-[65ch] text-[0.9375rem] leading-relaxed text-muted">
         Your request is with the team. If you left your email, they can reply to you there.
       </p>
       <button type="button" onClick={onAnother} className={`${AUTH_LINK} text-sm`}>

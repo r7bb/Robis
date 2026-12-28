@@ -116,7 +116,7 @@ export function ReplyBox({
             {t('spaces.cancel')}
           </button>
         ) : null}
-        <span className="ml-auto text-[11px] text-faint">{t('reply.keys')}</span>
+        <span className="ml-auto text-[0.6875rem] text-faint">{t('reply.keys')}</span>
       </div>
       {send.error ? (
         <p role="alert" className="text-xs text-danger-soft">
@@ -172,7 +172,7 @@ function ReplyHeader({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
       </span>
       <span className="text-faint">{ago(node.createdAt)}</span>
       {ctx.solvedReplyId === node.id ? (
-        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[0.6875rem] font-medium text-emerald-300">
           {t('reply.theAnswer')}
         </span>
       ) : null}
@@ -203,7 +203,7 @@ function ReplyActions({
         <button type="button" className={QUIET} onClick={onReply}>
           {t('reply.reply')}
           {ctx.drafts.has(replyDraftBox(ctx.threadId, node.id)) ? (
-            <span className="ml-1 text-[10px] text-accent-soft">{t('reply.draft')}</span>
+            <span className="ml-1 text-[0.625rem] text-accent-soft">{t('reply.draft')}</span>
           ) : null}
         </button>
       ) : null}
@@ -298,7 +298,7 @@ function Branch({ node, ctx }: { node: ReplyNode; ctx: TreeContext }) {
         type="button"
         aria-expanded={!hidden}
         onClick={() => setHidden(!hidden)}
-        className="mb-1 mt-0.5 text-[11px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="mb-1 mt-0.5 text-[0.6875rem] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         {hidden
           ? plural('reply.showMore', under, { count: String(under) })

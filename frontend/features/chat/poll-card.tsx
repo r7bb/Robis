@@ -51,7 +51,7 @@ function failureOf(error: unknown, offline: string): string | null {
 }
 
 const ACTION =
-  'rounded text-[11px] text-muted underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'rounded text-[0.6875rem] text-muted underline-offset-2 hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 export function PollCard({
   workspaceId,
@@ -89,7 +89,7 @@ export function PollCard({
       data-poll
       className="m-0 w-[min(18rem,68vw)] min-w-0 max-w-full border-0 p-0 sm:w-80"
     >
-      <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-muted">
+      <p className="mb-0.5 flex items-center gap-1 text-[0.6875rem] font-medium text-muted">
         <ChartBarHorizontalIcon size={13} aria-hidden="true" />
         {poll.multiple ? t('poll.pickAny') : t('poll.pickOne')}
       </p>
@@ -118,7 +118,7 @@ export function PollCard({
           </li>
         ))}
       </ul>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-faint">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.6875rem] text-faint">
         {/* Said again as votes arrive, politely. */}
         <span role="status">{pollCountLine(poll.voters, closed, locale)}</span>
         {poll.closesAt && !closed ? (
@@ -140,7 +140,7 @@ export function PollCard({
         ) : null}
       </div>
       {failure ? (
-        <p role="alert" className="mt-1 text-[11px] text-danger-soft">
+        <p role="alert" className="mt-1 text-[0.6875rem] text-danger-soft">
           {failure}
         </p>
       ) : null}

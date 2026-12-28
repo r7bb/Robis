@@ -75,7 +75,7 @@ export function LookStrip({
                 />
               ) : null}
             </span>
-            <span className={`text-[11px] ${chosen ? 'text-content' : 'text-muted'}`}>
+            <span className={`text-[0.6875rem] ${chosen ? 'text-content' : 'text-muted'}`}>
               {lookName(look, locale)}
             </span>
           </button>

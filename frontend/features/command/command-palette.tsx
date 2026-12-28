@@ -204,7 +204,7 @@ export function CommandPalette({
           autoComplete="off"
           spellCheck={false}
           placeholder={parent ? t('palette.choose') : t('palette.placeholder')}
-          className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-[15px] text-content outline-none placeholder:text-faint"
+          className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-[0.9375rem] text-content outline-none placeholder:text-faint"
         />
       </div>
 
@@ -284,7 +284,7 @@ function PaletteKeys({
   const { t } = useT();
   return (
     <footer
-      className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[11px] text-faint ${searching ? '' : '[@media(pointer:coarse)]:hidden'}`}
+      className={`flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-[0.6875rem] text-faint ${searching ? '' : '[@media(pointer:coarse)]:hidden'}`}
     >
       <span className="flex items-center gap-1 [@media(pointer:coarse)]:hidden">
         <Kbd>↑</Kbd>
@@ -439,7 +439,10 @@ function PaletteList({
             aria-label={groupName(section.group, locale)}
             className="pb-1"
           >
-            <p aria-hidden="true" className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-faint">
+            <p
+              aria-hidden="true"
+              className="px-2.5 pb-1 pt-2 text-[0.6875rem] font-medium text-faint"
+            >
               {groupName(section.group, locale)}
             </p>
             {section.commands.map((command) => {

@@ -22,14 +22,14 @@ function CopyBlock({ label, text }: { label: string; text: string }) {
         // Scrolls sideways for long lines, so a keyboard can reach it.
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must take focus to scroll by keyboard
         tabIndex={0}
-        className="max-h-56 overflow-auto whitespace-pre rounded-lg border border-line bg-surface px-3 py-2 pr-16 font-mono text-[11px] leading-relaxed text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="max-h-56 overflow-auto whitespace-pre rounded-lg border border-line bg-surface px-3 py-2 pr-16 font-mono text-[0.6875rem] leading-relaxed text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         {text}
       </pre>
       <button
         type="button"
         onClick={() => void copy(text)}
-        className="absolute right-1.5 top-1.5 rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        className="absolute right-1.5 top-1.5 rounded-md border border-line bg-raised px-2 py-0.5 text-[0.6875rem] text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
       >
         <span aria-live="polite">
           {said === 'copied'

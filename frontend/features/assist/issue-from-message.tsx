@@ -70,7 +70,7 @@ export function IssueFromMessage({
           setOpen(true);
           ask.mutate();
         }}
-        className="self-start whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] text-faint opacity-0 transition-opacity hover:text-content focus-visible:opacity-100"
+        className="self-start whitespace-nowrap rounded px-1.5 py-0.5 text-[0.625rem] text-faint opacity-0 transition-opacity hover:text-content focus-visible:opacity-100"
       >
         {t('assist.makeIssue')}
       </button>

@@ -321,7 +321,7 @@ function RoomTitle({
         #
       </span>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[15px] font-semibold text-content">
+        <h1 className="truncate text-[0.9375rem] font-semibold text-content">
           {name ? `#${name}` : t('nav.chat')}
         </h1>
         {topic ? <p className="truncate text-xs text-faint">{topic}</p> : null}

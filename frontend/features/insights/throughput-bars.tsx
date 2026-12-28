@@ -73,12 +73,15 @@ export function ThroughputBars({
           <li key={line}>{line}</li>
         ))}
       </ol>
-      <figcaption className="mt-1.5 flex justify-between text-[11px] text-faint" aria-hidden="true">
+      <figcaption
+        className="mt-1.5 flex justify-between text-[0.6875rem] text-faint"
+        aria-hidden="true"
+      >
         <span>{translate(locale, 'insights.weeksAgo', { count: counts.length })}</span>
         <span>{translate(locale, 'insights.last7')}</span>
       </figcaption>
       {hovered !== null && (
-        <span className="pointer-events-none absolute -top-7 left-0 whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-[11px] tabular-nums text-content shadow-[0_0_0_1px_rgb(var(--border))]">
+        <span className="pointer-events-none absolute -top-7 left-0 whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-[0.6875rem] tabular-nums text-content shadow-[0_0_0_1px_rgb(var(--border))]">
           {weekLine(counts[hovered] ?? 0, since, hovered, locale)}
         </span>
       )}

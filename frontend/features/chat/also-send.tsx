@@ -284,7 +284,7 @@ function AlsoSendButton({
               </ul>
             )}
           </fieldset>
-          <p className="mt-1 border-t border-line px-2.5 pt-1.5 text-[11px] leading-snug text-faint">
+          <p className="mt-1 border-t border-line px-2.5 pt-1.5 text-[0.6875rem] leading-snug text-faint">
             {t('chat.also.note', { max: BROADCAST_ROOMS_MAX })}
           </p>
         </div>

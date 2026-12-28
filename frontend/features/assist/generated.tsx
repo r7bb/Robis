@@ -26,7 +26,7 @@ export function Generated({
     >
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-semibold text-content">{title}</h3>
-        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent-soft">
+        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[0.6875rem] font-medium text-accent-soft">
           {t('assist.generated')}
         </span>
         <button

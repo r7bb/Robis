@@ -24,7 +24,7 @@ export function IdeasBusyPage() {
         <h1 className="mt-12 text-balance text-[clamp(1.75rem,4.5vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-content">
           {t('ideasPage.busyHeading')}
         </h1>
-        <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-muted">
+        <p className="mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted">
           {t('ideasPage.busyNote')}
         </p>
         <button

@@ -74,7 +74,7 @@ export function ReactionBar({
                 : 'border-line/80 text-muted hover:bg-content/5 hover:text-content'
             }`}
           >
-            <span aria-hidden="true" data-pop-target="" className="text-[13px] leading-none">
+            <span aria-hidden="true" data-pop-target="" className="text-[0.8125rem] leading-none">
               {REACTION_MARKS[reaction]}
             </span>
             {t(NAME_KEYS[reaction])}
@@ -87,7 +87,7 @@ export function ReactionBar({
                       seed={id}
                       avatar={people.get(id)?.avatar ?? null}
                       size="sm"
-                      className="!h-4 !w-4 !text-[7px]"
+                      className="!h-4 !w-4 !text-[0.4375rem]"
                     />
                   </span>
                 ))}

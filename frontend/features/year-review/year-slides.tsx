@@ -218,7 +218,7 @@ function Rhythm({ stats }: Props) {
                 animationDelay: `${260 + index * 30}ms`,
               }}
             />
-            <span className="text-center text-[10px] text-white/50">
+            <span className="text-center text-[0.625rem] text-white/50">
               {monthName(index, locale).charAt(0)}
             </span>
           </div>

@@ -26,7 +26,7 @@ export function CardFields({
   });
   if (shown.length === 0) return null;
   return (
-    <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] leading-4">
+    <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.6875rem] leading-4">
       {shown.map((item) => (
         <div key={item.id} className="flex min-w-0 max-w-full items-baseline gap-1">
           <dt className="shrink-0 text-faint">{item.name}</dt>

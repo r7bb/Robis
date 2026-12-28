@@ -101,7 +101,7 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
             {GO_TO.map((target) => (
               <div key={target.key} className="flex items-start justify-between gap-3 text-sm">
                 <dt className="text-muted">{goToName(target, locale)}</dt>
-                <dd className="flex shrink-0 items-center gap-1 text-[11px] text-faint">
+                <dd className="flex shrink-0 items-center gap-1 text-[0.6875rem] text-faint">
                   <Kbd>G</Kbd>
                   {t('keys.then')}
                   <Kbd>{target.key.toUpperCase()}</Kbd>
@@ -111,7 +111,9 @@ export function ShortcutHelp({ role, onClose }: { role: Role | undefined; onClos
           </dl>
         </section>
       </div>
-      <p className="border-t border-line px-5 py-2.5 text-[11px] text-faint">{t('keys.rest')}</p>
+      <p className="border-t border-line px-5 py-2.5 text-[0.6875rem] text-faint">
+        {t('keys.rest')}
+      </p>
     </dialog>
   );
 }

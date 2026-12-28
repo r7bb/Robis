@@ -9,7 +9,7 @@ export function StuckChip({ stuck }: { stuck: StuckMark }) {
   return (
     <span
       title={stuck.title}
-      className="rounded-full border border-line/60 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted"
+      className="rounded-full border border-line/60 px-1.5 py-0.5 text-[0.625rem] font-medium tabular-nums text-muted"
     >
       <span aria-hidden="true">{stuck.text}</span>
       <span className="sr-only">{stuck.title}</span>

@@ -29,7 +29,7 @@ export function HomeScreen() {
                 height={48}
                 className="aspect-square w-full rounded-[0.85rem] shadow-[0_6px_16px_-6px_rgb(20_20_20/0.5)]"
               />
-              <span className="text-[10px] font-medium leading-none text-content">Robis</span>
+              <span className="text-[0.625rem] font-medium leading-none text-content">Robis</span>
             </div>
           ) : (
             // biome-ignore lint/suspicious/noArrayIndexKey: the places are blank and never move

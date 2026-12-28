@@ -172,7 +172,7 @@ export function SubIssues({
                   href={`/workspaces/${workspaceId}/issues/${item.id}`}
                   className="flex items-center gap-3 px-3 py-2 text-sm transition-colors hover:bg-surface"
                 >
-                  <span className="shrink-0 font-mono text-[10px] text-faint">{item.key}</span>
+                  <span className="shrink-0 font-mono text-[0.625rem] text-faint">{item.key}</span>
                   <span className="min-w-0 flex-1 truncate text-content">{item.title}</span>
                   {item.dueOn ? (
                     <span className="hidden shrink-0 sm:inline-flex">

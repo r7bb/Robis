@@ -164,16 +164,16 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Your own theme, text size and contrast.** Account has a new Appearance
+  section: keep the workspace’s theme or always use light, dark or your
+  system’s, make the text larger in two steps, and turn on more contrast. It
+  is kept on this device and goes nowhere.
 - **Calmer motion: only what explains something moves.** Motion in the app
   now settles without a bounce, and the bits that moved only for show are
   gone. A finished cycle’s bar turns green instead of shimmering.
 - **The sidebar steps back so the page stands out.** The workspace sidebar
   is now a shade darker than the page, and its small marks sit back until
   you point at them, so what you are working on is what catches the eye.
-- **The label picker keeps still and finds by typing.** An issue’s label
-  picker now lists the labels it has first, decided as it opens, and never
-  moves a row while you tick. Typing finds a label, and Enter ticks the one
-  left.
 
 <!-- latest:end -->
 

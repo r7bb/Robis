@@ -148,7 +148,7 @@ function BubbleTail({ mine }: { mine: boolean }) {
 export function BubbleMeta({ message, delivery }: { message: Stamped; delivery: Delivery | null }) {
   const { t } = useT();
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] leading-none text-faint">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[0.625rem] leading-none text-faint">
       {message.editedAt ? (
         <span data-edited title={t('chat.editedAt', { when: formatExact(message.editedAt) })}>
           {t('chat.edited')}
@@ -248,7 +248,7 @@ export function AuthorLine({
         href={personHref(workspaceId, author.authorId)}
         // What they do, their bio and their local time on a hover, so a late message is seen as one.
         title={personTitle(author.authorName, facts, new Date(), locale)}
-        className={`rounded text-[13px] font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${memberNameClass(author.authorId, avatar)}`}
+        className={`rounded text-[0.8125rem] font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${memberNameClass(author.authorId, avatar)}`}
       >
         {author.authorName}
       </Link>

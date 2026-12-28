@@ -99,7 +99,7 @@ export function StateBadge({ state }: { state: DecisionState }) {
   const { t } = useT();
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATE_TONES[state]}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ring-1 ring-inset ${STATE_TONES[state]}`}
     >
       {t(STATE_WORDS[state])}
     </span>

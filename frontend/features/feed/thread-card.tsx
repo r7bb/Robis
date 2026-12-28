@@ -37,7 +37,7 @@ export function ThreadCard({
         <span className="block truncate text-sm font-medium text-content">{thread.title}</span>
       </span>
       <span
-        className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${KINDS[thread.kind].tone}`}
+        className={`shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ring-1 ${KINDS[thread.kind].tone}`}
       >
         {t(`thread.kind.${thread.kind}`)}
       </span>

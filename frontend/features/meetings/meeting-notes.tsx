@@ -227,7 +227,7 @@ function DecisionFromLine({
       >
         {t('meeting.recordDecision')}
       </button>
-      <span role="status" className="text-[11px] text-faint">
+      <span role="status" className="text-[0.6875rem] text-faint">
         {recording === 'none' ? t('meeting.recordDecisionBlank') : ''}
       </span>
     </div>
@@ -256,7 +256,7 @@ function SaveBar({
   const conflict = error instanceof ApiError && error.code === 'notes_changed';
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-faint">
+      <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-faint">
         {canEdit ? (
           <button
             type="button"
@@ -356,7 +356,7 @@ function FollowUps({
                 type="button"
                 disabled={file.isPending}
                 onClick={() => file.mutate(item)}
-                className="shrink-0 rounded px-1.5 py-0.5 text-[11px] text-muted transition-colors hover:bg-content/5 hover:text-content disabled:opacity-50"
+                className="shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem] text-muted transition-colors hover:bg-content/5 hover:text-content disabled:opacity-50"
               >
                 {t('meeting.makeIssue')}
               </button>
@@ -381,11 +381,11 @@ function IssueKeyLink({ workspaceId, issueKey }: { workspaceId: string; issueKey
     retry: false,
   });
   if (!issue.data)
-    return <span className="shrink-0 font-mono text-[11px] text-faint">{issueKey}</span>;
+    return <span className="shrink-0 font-mono text-[0.6875rem] text-faint">{issueKey}</span>;
   return (
     <Link
       href={issueHref(workspaceId, issue.data.issue.id)}
-      className="shrink-0 font-mono text-[11px] text-accent-soft hover:underline"
+      className="shrink-0 font-mono text-[0.6875rem] text-accent-soft hover:underline"
     >
       {issueKey}
     </Link>

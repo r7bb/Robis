@@ -120,7 +120,7 @@ function CourseOn({ workspaceId, state }: { workspaceId: string; state: CourseSt
 function Names({ title, empty, names }: { title: string; empty: string; names: string[] }) {
   return (
     <div className="min-w-0">
-      <h3 className="text-[11px] font-medium text-faint">
+      <h3 className="text-[0.6875rem] font-medium text-faint">
         {title} <span className="tabular-nums">{names.length}</span>
       </h3>
       {names.length === 0 ? (

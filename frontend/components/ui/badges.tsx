@@ -56,7 +56,7 @@ export function PriorityBadge({ priority }: { priority: IssuePriority }) {
   if (!style) return null;
 
   return (
-    <span className={`whitespace-nowrap text-[11px] font-medium ${style}`}>
+    <span className={`whitespace-nowrap text-[0.6875rem] font-medium ${style}`}>
       {priorityIn(priority, locale)}
     </span>
   );
@@ -122,7 +122,7 @@ export function LabelTag({
   return (
     <span
       title={labelTitle(name, description)}
-      className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted"
+      className="inline-flex min-w-0 items-center gap-1 text-[0.6875rem] text-muted"
     >
       <span
         aria-hidden="true"
@@ -145,7 +145,7 @@ export function LabelChip({
   return (
     <span
       title={description ? labelTitle(name, description) : undefined}
-      className={`inline-flex max-w-[12rem] items-center truncate rounded-full border px-2 py-0.5 text-[10px] font-medium ${LABEL_STYLES[colour] ?? LABEL_STYLES.slate}`}
+      className={`inline-flex max-w-[12rem] items-center truncate rounded-full border px-2 py-0.5 text-[0.625rem] font-medium ${LABEL_STYLES[colour] ?? LABEL_STYLES.slate}`}
     >
       {name}
     </span>
@@ -177,7 +177,7 @@ export function HealthBadge({ state, label }: { state: ProjectHealthState; label
   const style = HEALTH_STYLES[state];
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${style.className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.6875rem] font-medium ${style.className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
       {label}

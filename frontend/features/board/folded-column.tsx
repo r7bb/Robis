@@ -55,7 +55,7 @@ export function FoldButton({
         name: column.name ?? statusLabel(column.status, locale),
       })}
       data-menu-label={t('board.foldMenu')}
-      className="hidden rounded px-1.5 py-0.5 text-[10px] text-faint md:inline-flex"
+      className="hidden rounded px-1.5 py-0.5 text-[0.625rem] text-faint md:inline-flex"
     >
       {t('board.fold')}
     </button>

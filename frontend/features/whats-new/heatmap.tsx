@@ -58,7 +58,7 @@ export function Heatmap({ weeks }: { weeks: readonly ShippingWeek[] }) {
               key={`month-${week.start}`}
               aria-hidden="true"
               style={{ gridColumn: column + 2, gridRow: 1 }}
-              className="whitespace-nowrap pb-1 font-mono text-[11px] text-faint"
+              className="whitespace-nowrap pb-1 font-mono text-[0.6875rem] text-faint"
             >
               {week.month}
             </span>
@@ -70,7 +70,7 @@ export function Heatmap({ weeks }: { weeks: readonly ShippingWeek[] }) {
               key={name}
               aria-hidden="true"
               style={{ gridColumn: 1, gridRow: row + 2 }}
-              className="self-center pr-2 font-mono text-[11px] leading-none text-faint"
+              className="self-center pr-2 font-mono text-[0.6875rem] leading-none text-faint"
             >
               {name}
             </span>
@@ -132,7 +132,7 @@ export function Heatmap({ weeks }: { weeks: readonly ShippingWeek[] }) {
         </p>
         <p
           aria-hidden="true"
-          className="flex items-center gap-1.5 font-mono text-[11px] text-faint"
+          className="flex items-center gap-1.5 font-mono text-[0.6875rem] text-faint"
         >
           Fewer
           {[0, 1, 2, 3, 4].map((level) => (

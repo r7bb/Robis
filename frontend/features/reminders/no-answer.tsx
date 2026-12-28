@@ -23,7 +23,7 @@ import {
  */
 
 const TOOL =
-  'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 const CHOICE =
   'block w-full rounded-md px-2.5 py-1.5 text-left text-sm text-muted transition-colors hover:bg-surface hover:text-content focus-visible:bg-surface focus-visible:outline-none disabled:opacity-50';
 
@@ -147,7 +147,7 @@ export function NoAnswerMark({
   const { t } = useT();
   if (!reminder) return null;
   return (
-    <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-accent-soft">
+    <p className="mt-0.5 flex items-center gap-1.5 text-[0.6875rem] text-accent-soft">
       <BellRingingIcon size={12} aria-hidden="true" />
       <span title={t('chat.noAnswer.when', { when: formatWhen(reminder.dueAt) })}>
         {t('chat.noAnswer.set')}
@@ -209,7 +209,7 @@ export function NoAnswerChoice({
         <span className="sr-only">{t('chat.noAnswer.title')}</span>
       </button>
       {value ? (
-        <span className="flex items-center gap-0.5 whitespace-nowrap text-[11px] text-accent-soft">
+        <span className="flex items-center gap-0.5 whitespace-nowrap text-[0.6875rem] text-accent-soft">
           {/* "Reminder in 1 hour if no answer", for the box's choice once made. */}
           <span role="status">{t(`chat.noAnswer.note.${value}`)}</span>
           <button

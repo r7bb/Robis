@@ -154,7 +154,7 @@ export function Picker<V extends string>({
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[11px] text-faint">
+      <label htmlFor={id} className="text-[0.6875rem] text-faint">
         {label}
       </label>
       <select
@@ -196,7 +196,7 @@ function BreakdownTable({ breakdown }: { breakdown: Breakdown }) {
           })}
         </caption>
         <thead>
-          <tr className="text-left text-[11px] text-faint">
+          <tr className="text-left text-[0.6875rem] text-faint">
             <th scope="col" className="pb-1.5 font-normal">
               {sliceName}
             </th>
@@ -231,7 +231,7 @@ function BreakdownTable({ breakdown }: { breakdown: Breakdown }) {
       {/* Said aloud when a new choice is worked out, not the whole table again. */}
       <p
         role="status"
-        className="mt-2 border-t border-line/50 pt-2 text-[11px] tabular-nums text-faint"
+        className="mt-2 border-t border-line/50 pt-2 text-[0.6875rem] tabular-nums text-faint"
       >
         {plural('insights.breakdown.total', total, { count: String(total) })}
       </p>
@@ -260,5 +260,5 @@ function Bar({ share, quiet }: { share: number; quiet: boolean }) {
 
 function RowNote({ text }: { text: string | null }) {
   if (!text) return null;
-  return <span className="mt-1 block text-[11px] font-normal text-faint">{text}</span>;
+  return <span className="mt-1 block text-[0.6875rem] font-normal text-faint">{text}</span>;
 }

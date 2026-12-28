@@ -74,7 +74,7 @@ export function PriorityHint({
       {t('hint.readsLike')} <PriorityBadge priority={priority} />
       {/* The score is shown so a weak suggestion looks weak. It is a ranking
           signal from an uncalibrated model, not a probability to trust. */}
-      <span className="font-mono text-[10px] text-faint">{Math.round(score * 100)}%</span>
+      <span className="font-mono text-[0.625rem] text-faint">{Math.round(score * 100)}%</span>
       <button
         type="button"
         onClick={() => {

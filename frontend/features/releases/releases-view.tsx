@@ -128,7 +128,7 @@ function ReleaseIssues({
           </Link>
           <Link
             href={boardHref(workspaceId, issue.projectId, { filter: { releaseId } })}
-            className="ml-auto shrink-0 text-[11px] text-faint hover:text-content hover:underline"
+            className="ml-auto shrink-0 text-[0.6875rem] text-faint hover:text-content hover:underline"
           >
             {issue.projectName}
           </Link>
@@ -369,7 +369,7 @@ function ReleaseNotes({ notes }: { notes: string }) {
               () => setCopied(false),
             )
           }
-          className="rounded px-1.5 text-[11px] text-muted hover:text-content"
+          className="rounded px-1.5 text-[0.6875rem] text-muted hover:text-content"
         >
           {copied ? t('copy.copied') : t('webhooks.copy')}
         </button>

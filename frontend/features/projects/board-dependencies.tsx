@@ -241,7 +241,7 @@ function LinkRow({
           <span className="mr-1.5 font-mono text-xs font-normal text-faint">{board.key}</span>
           {board.name}
         </Link>
-        <span className="text-[11px] tabular-nums text-faint">
+        <span className="text-[0.6875rem] tabular-nums text-faint">
           {board.archived
             ? t('dependency.archived')
             : isFinished(board)
@@ -252,7 +252,7 @@ function LinkRow({
           {board.health ? (
             <UpdateHealth health={board.health} />
           ) : (
-            <span className="text-[11px] text-faint">{t('dependency.noUpdate')}</span>
+            <span className="text-[0.6875rem] text-faint">{t('dependency.noUpdate')}</span>
           )}
           {canEdit ? (
             <button

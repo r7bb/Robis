@@ -116,16 +116,16 @@ export function GraphNode({
             className="fill-rose-400"
           />
         ) : null}
-        <text x={16} y={20} className="fill-faint font-mono text-[11px]">
+        <text x={16} y={20} className="fill-faint font-mono text-[0.6875rem]">
           {issue.key}
         </text>
-        <text x={NODE_WIDTH - 10} y={20} textAnchor="end" className="fill-muted text-[11px]">
+        <text x={NODE_WIDTH - 10} y={20} textAnchor="end" className="fill-muted text-[0.6875rem]">
           {status}
         </text>
         <text
           x={16}
           y={38}
-          className={`text-[13px] font-medium ${finished ? 'fill-muted line-through' : 'fill-content'}`}
+          className={`text-[0.8125rem] font-medium ${finished ? 'fill-muted line-through' : 'fill-content'}`}
         >
           {clipTitle(issue.title, TITLE_CHARS)}
         </text>

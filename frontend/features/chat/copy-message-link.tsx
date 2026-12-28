@@ -33,7 +33,7 @@ export function CopyMessageLink({
     <button
       type="button"
       onClick={() => void share(link())}
-      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content"
+      className="rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content"
     >
       <span aria-live="polite">{label}</span>
     </button>
@@ -49,7 +49,7 @@ export function CopyMessageText({ message }: { message: ChatMessage }) {
     <button
       type="button"
       onClick={() => void copy(message.body)}
-      className="rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      className="rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
     >
       <span aria-live="polite">
         {said === 'copied'

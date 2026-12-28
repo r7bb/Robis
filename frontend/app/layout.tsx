@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { DisplayApplier } from '../components/display-applier.tsx';
 import { ServiceWorker } from '../components/service-worker.tsx';
 import { TipLayer } from '../components/tip-layer.tsx';
 import { UpdateReady } from '../components/update-ready.tsx';
@@ -77,6 +78,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <UpdateReady />
         {/* Every title's tooltip, with one timing (components/tip-layer.tsx). */}
         <TipLayer />
+        {/* This person's text size and contrast, on every page. */}
+        <DisplayApplier />
       </body>
     </html>
   );

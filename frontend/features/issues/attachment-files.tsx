@@ -22,7 +22,7 @@ export type FileRow = {
 const ROW =
   'group flex min-h-11 items-center gap-3 rounded-lg border border-line bg-raised/40 px-3 py-2';
 const BADGE =
-  'grid h-8 w-8 shrink-0 place-items-center rounded-md bg-surface text-[10px] font-semibold tracking-wide text-muted ring-1 ring-line';
+  'grid h-8 w-8 shrink-0 place-items-center rounded-md bg-surface text-[0.625rem] font-semibold tracking-wide text-muted ring-1 ring-line';
 
 function Name({ row }: { row: FileRow }) {
   const { t } = useT();

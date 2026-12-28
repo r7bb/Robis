@@ -12,7 +12,7 @@ export function BlockedChip({ title }: { title: string }) {
   return (
     <span
       title={title}
-      className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-300"
+      className="rounded-full border border-rose-400/40 bg-rose-400/10 px-1.5 py-0.5 text-[0.625rem] font-medium text-rose-300"
     >
       {t('board.blocked')}
       <span className="sr-only">: {title}</span>

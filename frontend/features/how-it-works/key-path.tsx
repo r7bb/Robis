@@ -152,7 +152,7 @@ function Stage({ active }: { active: number }) {
                   <StopIcon className="size-[1.1rem]" weight="bold" />
                 </span>
                 <span
-                  className={`absolute top-12 whitespace-nowrap text-[11px] font-medium sm:text-xs ${
+                  className={`absolute top-12 whitespace-nowrap text-[0.6875rem] font-medium sm:text-xs ${
                     state === 'here' ? 'text-content' : 'text-faint'
                   }`}
                 >

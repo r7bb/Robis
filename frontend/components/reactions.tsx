@@ -66,7 +66,7 @@ export function ReactionChips({
  */
 export function ReactionPicker({
   onPick,
-  className = 'rounded px-1.5 py-0.5 text-[10px] text-faint hover:text-content',
+  className = 'rounded px-1.5 py-0.5 text-[0.625rem] text-faint hover:text-content',
   icon = false,
 }: {
   onPick: (reaction: MessageReaction) => void;

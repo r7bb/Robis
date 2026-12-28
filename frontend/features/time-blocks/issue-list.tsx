@@ -73,10 +73,10 @@ export function IssueList({
                 className="group flex cursor-grab items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2 shadow-card transition-colors hover:border-muted/50 active:cursor-grabbing"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block font-mono text-[11px] text-faint">{issue.key}</span>
+                  <span className="block font-mono text-[0.6875rem] text-faint">{issue.key}</span>
                   <span className="block truncate text-sm text-content">{issue.title}</span>
                   {planned > 0 ? (
-                    <span className="block text-[11px] text-muted">
+                    <span className="block text-[0.6875rem] text-muted">
                       {t('myPlan.plannedThisWeek', { time: durationText(planned) })}
                     </span>
                   ) : null}

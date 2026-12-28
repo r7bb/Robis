@@ -191,7 +191,7 @@ function WeekHeader({
           coversLabel(todayAt, index) ? null : (
             <span
               key={week}
-              className="absolute top-2 whitespace-nowrap pl-2 text-[11px] tabular-nums text-faint"
+              className="absolute top-2 whitespace-nowrap pl-2 text-[0.6875rem] tabular-nums text-faint"
               style={{ left: index * WEEK_PX }}
             >
               {weekLabel(week)}
@@ -200,7 +200,7 @@ function WeekHeader({
         )}
         {todayAt >= 0 && todayAt < span.days ? (
           <span
-            className="absolute top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-contrast"
+            className="absolute top-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-2 py-0.5 text-[0.625rem] font-medium text-accent-contrast"
             style={{ left: (todayAt + 0.5) * DAY_PX }}
           >
             {t('time.today')}
@@ -213,7 +213,7 @@ function WeekHeader({
             <span
               key={band.id}
               title={band.name}
-              className="absolute top-0.5 truncate rounded bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent-soft"
+              className="absolute top-0.5 truncate rounded bg-accent/15 px-2 py-0.5 text-[0.6875rem] font-medium text-accent-soft"
               style={{ left: band.from * DAY_PX + 1, width: band.length * DAY_PX - 2 }}
             >
               {band.name}
@@ -293,7 +293,7 @@ function Pill({ item, workspaceId, peeked, onOpen }: Peeking & { item: Placed<Lo
           <span className={`h-2 w-2 rounded-full ring-2 ring-surface ${statusDot(issue.status)}`} />
         )}
       </span>
-      <span className="shrink-0 font-mono text-[10px] text-faint">{issue.key}</span>
+      <span className="shrink-0 font-mono text-[0.625rem] text-faint">{issue.key}</span>
       <span className="truncate text-content">{issue.title}</span>
     </>
   );
@@ -350,7 +350,7 @@ function Undated({
           const name = issue.assigneeName;
           const body = (
             <>
-              <span className="shrink-0 font-mono text-[10px] text-faint">{issue.key}</span>
+              <span className="shrink-0 font-mono text-[0.625rem] text-faint">{issue.key}</span>
               <span className="min-w-0 flex-1 truncate text-sm text-content">{issue.title}</span>
               <StatusBadge status={issue.status} />
               {name ? (

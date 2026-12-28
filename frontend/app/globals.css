@@ -370,7 +370,7 @@ select:not([multiple]):not([size]):disabled {
 
 /*
  * Safari on a phone zooms the page into any field whose text is under 16px
- * and leaves it zoomed. Every field on a touch screen is 16px, so nothing
+ * and leaves it zoomed. Every field on a touch screen is at least 16px, so nothing
  * zooms. (A `maximum-scale` would stop it too, and stop pinch-zoom with it.)
  */
 @media (hover: none) and (pointer: coarse) {
@@ -378,7 +378,7 @@ select:not([multiple]):not([size]):disabled {
   textarea,
   select {
     /* biome-ignore lint/complexity/noImportantStyles: each field's own text-sm class must lose to this on a touch screen */
-    font-size: 16px !important;
+    font-size: max(16px, 1rem) !important;
   }
 }
 
@@ -2142,5 +2142,81 @@ select:not([multiple]):not([size]):disabled {
   /* Two classes, so it outranks the badge's own lg: and xl: display. */
   .crumb-bar .crumb-badge {
     display: none;
+  }
+}
+
+/*
+ * More contrast, asked for in Account or by the system, where no workspace
+ * theme is applied (the public pages and the doors in). A theme applied in
+ * the app strengthens itself (lib/theme.ts) and outranks these. The values
+ * are `strengthen()` in lib/display-prefs.ts; tests/display-prefs.test.ts
+ * checks they match.
+ */
+:root[data-contrast="more"] {
+  --muted: 205 202 199;
+  --faint: 184 181 177;
+  --border: 126 125 126;
+}
+
+:root[data-contrast="more"] [data-paper] {
+  --muted: 35 35 34;
+  --faint: 54 54 52;
+  --border: 120 120 116;
+}
+
+:root[data-contrast="more"] [data-on-dark] {
+  --muted: 226 226 221;
+  --faint: 202 202 197;
+  --border: 138 138 138;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: 205 202 199;
+    --faint: 184 181 177;
+    --border: 126 125 126;
+  }
+
+  [data-paper] {
+    --muted: 35 35 34;
+    --faint: 54 54 52;
+    --border: 120 120 116;
+  }
+
+  [data-on-dark] {
+    --muted: 226 226 221;
+    --faint: 202 202 197;
+    --border: 138 138 138;
+  }
+}
+
+/*
+ * Text size, chosen in Account (lib/display-prefs.ts). Every size in the
+ * app is in rem, so the root's size carries all of it.
+ */
+:root[data-text="larger"] {
+  font-size: 112.5%;
+}
+
+:root[data-text="largest"] {
+  font-size: 125%;
+}
+
+/*
+ * Forced colours (Windows High Contrast and the like) drop backgrounds and
+ * shadows, and with them the focus rings drawn as shadows and the tint on
+ * a chosen row. An outline in the system's own colours stands in for both.
+ */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  [aria-current="page"],
+  [aria-selected="true"],
+  [aria-pressed="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
   }
 }

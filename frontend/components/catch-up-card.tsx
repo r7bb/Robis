@@ -89,7 +89,7 @@ export function CatchUpCardFace({
       ) : null}
       {body ? (
         <span className="mt-3 block min-h-0 overflow-hidden">
-          <span className="line-clamp-[9] block border-l-2 border-line pl-3 text-[15px] leading-relaxed text-content/90">
+          <span className="line-clamp-[9] block border-l-2 border-line pl-3 text-[0.9375rem] leading-relaxed text-content/90">
             {body}
           </span>
         </span>

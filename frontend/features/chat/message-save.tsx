@@ -38,7 +38,7 @@ export function SaveButton({
       disabled={toggle.isPending}
       aria-pressed={message.saved}
       title={toggle.error ? (toggle.error as Error).message : undefined}
-      className={`rounded px-1.5 py-0.5 text-[10px] hover:text-content disabled:opacity-50 ${
+      className={`rounded px-1.5 py-0.5 text-[0.625rem] hover:text-content disabled:opacity-50 ${
         toggle.error ? 'text-danger-soft' : message.saved ? 'text-accent-soft' : 'text-faint'
       }`}
     >

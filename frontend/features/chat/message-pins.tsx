@@ -46,7 +46,7 @@ export function PinButton({ workspaceId, message }: { workspaceId: string; messa
       onClick={() => toggle.mutate()}
       disabled={toggle.isPending}
       title={toggle.error ? (toggle.error as Error).message : undefined}
-      className={`rounded px-1.5 py-0.5 text-[10px] hover:text-content disabled:opacity-50 ${
+      className={`rounded px-1.5 py-0.5 text-[0.625rem] hover:text-content disabled:opacity-50 ${
         toggle.error ? 'text-danger-soft' : 'text-faint'
       }`}
     >
@@ -60,7 +60,7 @@ export function PinnedMark({ at }: { at: string }) {
   const { t } = useT();
   return (
     <span
-      className="ml-1.5 text-[10px] text-accent-soft"
+      className="ml-1.5 text-[0.625rem] text-accent-soft"
       title={t('chat.pinnedAt', { when: formatExact(at) })}
     >
       {t('chat.pinned')}

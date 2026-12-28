@@ -282,7 +282,7 @@ export function Badge({ tab }: { tab: RoomTab }) {
       aria-hidden="true"
       data-bump={bump.on ? 'true' : undefined}
       onAnimationEnd={bump.done}
-      className="count-bump min-w-[1.125rem] rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 tabular-nums text-accent-contrast"
+      className="count-bump min-w-[1.125rem] rounded-full bg-accent px-1 text-center text-[0.625rem] font-semibold leading-4 tabular-nums text-accent-contrast"
     >
       {tab.badge}
     </span>
@@ -333,7 +333,7 @@ function TabButton({
         if (event.currentTarget.matches(':focus-visible')) onFocusTab(event.currentTarget);
       }}
       onBlur={onAway}
-      className={`my-1.5 flex h-8 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft ${ink}`}
+      className={`my-1.5 flex h-8 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[0.8125rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft ${ink}`}
     >
       <span className="text-faint">#</span>
       {tab.name}
@@ -399,7 +399,7 @@ function RoomPreview({ workspaceId, peek }: { workspaceId: string; peek: Peek })
       <div className="mt-2 rounded-lg bg-surface/70 px-2.5 py-2">
         {last ? (
           <>
-            <p className="line-clamp-2 text-[13px] leading-snug text-content">
+            <p className="line-clamp-2 text-[0.8125rem] leading-snug text-content">
               {previewOf(last, myId, locale)}
             </p>
             <p className="mt-1 tabular-nums text-faint">{formatClock(new Date(last.createdAt))}</p>

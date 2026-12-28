@@ -148,7 +148,7 @@ function RepeatRow({
             type="button"
             disabled={pause.isPending}
             onClick={() => pause.mutate(!repeat.paused)}
-            className="rounded px-1.5 py-0.5 text-[11px] text-muted hover:text-content disabled:opacity-50"
+            className="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:text-content disabled:opacity-50"
           >
             {repeat.paused ? t('repeats.resume') : t('repeats.pause')}
           </button>
@@ -156,13 +156,13 @@ function RepeatRow({
             type="button"
             disabled={remove.isPending}
             onClick={() => remove.mutate()}
-            className="rounded px-1.5 py-0.5 text-[11px] text-faint hover:text-danger-soft disabled:opacity-50"
+            className="rounded px-1.5 py-0.5 text-[0.6875rem] text-faint hover:text-danger-soft disabled:opacity-50"
           >
             {t('repeats.remove')}
           </button>
         </span>
       </div>
-      <p className="text-[11px] text-faint">
+      <p className="text-[0.6875rem] text-faint">
         {t('repeats.meta', {
           schedule: scheduleLine(repeat, locale),
           zone: zoneNote(repeat.timeZone, HERE, locale),

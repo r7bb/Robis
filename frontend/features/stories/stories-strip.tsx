@@ -41,7 +41,7 @@ export function StoriesStrip({ members }: { members: readonly Member[] }) {
   );
 }
 
-const LABEL = 'w-full truncate text-center text-[11px]';
+const LABEL = 'w-full truncate text-center text-[0.6875rem]';
 
 /** Your picture: ringed if you have a story, with a + to add one. */
 function YourStory({ me }: { me: Member }) {

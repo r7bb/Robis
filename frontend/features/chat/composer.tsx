@@ -306,7 +306,7 @@ export function Composer({
           poll={poll}
           tools={tools}
         />
-        <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[10px] text-faint">
+        <p className="composer-keys min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[0.625rem] text-faint">
           {withKeyCaps(t('chat.box.keys'), {
             enter: t('chat.key.enter'),
             shift: t('chat.key.shift'),
@@ -315,7 +315,7 @@ export function Composer({
         </p>
 
         {body.length > COUNTER_VISIBLE_FROM ? (
-          <span className={`text-[10px] ${remaining < 0 ? 'text-danger-soft' : 'text-faint'}`}>
+          <span className={`text-[0.625rem] ${remaining < 0 ? 'text-danger-soft' : 'text-faint'}`}>
             {plural('chat.box.left', remaining)}
           </span>
         ) : null}

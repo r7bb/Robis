@@ -54,7 +54,7 @@ function RuleSummary({ rule, nameOf }: { rule: Rule; nameOf: (id: string) => str
       </p>
       {runs ? <p className="mt-1 text-xs text-faint">{runs}</p> : null}
       {rule.action.kind === 'webhook' && rule.action.secret ? (
-        <p className="mt-1 break-all font-mono text-[11px] text-faint">
+        <p className="mt-1 break-all font-mono text-[0.6875rem] text-faint">
           {t('rules.signingSecret', { secret: rule.action.secret })}
         </p>
       ) : null}

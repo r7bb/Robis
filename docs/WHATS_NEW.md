@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your own theme, text size and contrast** (2026-12-28). Account has a new
+  Appearance section: keep the workspace’s theme or always use light, dark
+  or your system’s, make the text larger in two steps, and turn on more
+  contrast. It is kept on this device and goes nowhere.
 - **Calmer motion: only what explains something moves** (2026-12-28). Motion
   in the app now settles without a bounce, and the bits that moved only for
   show are gone. A finished cycle’s bar turns green instead of shimmering.

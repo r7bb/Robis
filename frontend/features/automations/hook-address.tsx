@@ -38,11 +38,11 @@ export function HookAddress({
       <p className="max-w-[65ch] text-pretty text-xs leading-relaxed text-muted">
         {t('hook.once')}
       </p>
-      <p className="break-all rounded-md bg-raised px-2 py-1.5 font-mono text-[11px] text-content">
+      <p className="break-all rounded-md bg-raised px-2 py-1.5 font-mono text-[0.6875rem] text-content">
         {url}
       </p>
       <p className="text-xs text-faint">{t('hook.curl')}</p>
-      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-raised px-2 py-1.5 font-mono text-[11px] text-muted">
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-raised px-2 py-1.5 font-mono text-[0.6875rem] text-muted">
         {hookCurl(url)}
       </pre>
       <div className="flex flex-wrap items-center gap-2">

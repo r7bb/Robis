@@ -83,7 +83,7 @@ export function ProjectUpdates({
             onClick={() => onOpenChange(true)}
             className="group inline-flex min-h-11 shrink-0 items-center rounded-full focus-visible:outline-none sm:min-h-7"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-content transition-colors group-hover:bg-accent/20 group-focus-visible:ring-2 group-focus-visible:ring-accent-soft">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-content transition-colors group-hover:bg-accent/20 group-focus-visible:ring-2 group-focus-visible:ring-accent-soft">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
               {t('updates.draftToReview')}
             </span>
@@ -117,7 +117,7 @@ function UpdateItem({ update }: { update: Update }) {
   const { t } = useT();
   return (
     <li className="py-2">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-faint">
         <UpdateHealth health={update.health} />
         {update.approvedByName ? (
           <span className="inline-flex items-center gap-1">

@@ -53,7 +53,7 @@ export function DuplicateHints({ workspaceId, title }: { workspaceId: string; ti
               {/* The score is shown rather than hidden behind a threshold,
                   so a reader can tell a near-certain duplicate from a loose
                   match instead of trusting the ranking blindly. */}
-              <span className="shrink-0 font-mono text-[10px] text-faint">
+              <span className="shrink-0 font-mono text-[0.625rem] text-faint">
                 {t('hint.match', { percent: Math.round(issue.score * 100) })}
               </span>
             </Link>

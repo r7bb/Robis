@@ -26,7 +26,7 @@ import { useMentionSuggest } from './mention-suggest.tsx';
 
 /** Photo, Poll and Story, framed and sized as Replies beside them (and as chat's Photo and Camera). */
 const FRAMED =
-  'rounded-md border border-line/80 px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'rounded-md border border-line/80 px-2 py-0.5 text-[0.6875rem] text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 /**
  * Post to the feed (Phase 2c): a few words, a photo, or both. A photo goes

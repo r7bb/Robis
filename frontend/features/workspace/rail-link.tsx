@@ -14,7 +14,7 @@ import { isAt, type SidebarLink } from '../../lib/sidebar-nav.ts';
  * from `md` up.
  */
 export const RAIL_ROW =
-  'flex h-11 md:h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+  'flex h-11 md:h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[0.8125rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 /**
  * The page you are on is marked by weight and a faint wash, not the
@@ -35,7 +35,7 @@ function WaitingCount({ count }: { count: number }) {
   const { t } = useT();
   if (count <= 0) return null;
   return (
-    <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
+    <span className="shrink-0 rounded-full bg-accent px-1.5 text-[0.6875rem] font-medium tabular-nums text-accent-contrast">
       {Math.min(count, UNREAD_SHOWN_MAX)}
       <span className="sr-only"> {t('inbox.unread')}</span>
     </span>

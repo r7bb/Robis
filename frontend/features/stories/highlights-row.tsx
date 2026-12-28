@@ -102,7 +102,7 @@ function Thumb({ story }: { story: Story }) {
   }
   return (
     <span
-      className={`${frame} grid place-items-center p-2 text-center text-[11px] font-semibold leading-tight text-white`}
+      className={`${frame} grid place-items-center p-2 text-center text-[0.6875rem] font-semibold leading-tight text-white`}
       style={{ background: story.tone ? TONE_BACKGROUNDS[story.tone] : undefined }}
     >
       <span className="line-clamp-5">{story.body}</span>

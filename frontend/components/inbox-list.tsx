@@ -272,7 +272,10 @@ function InboxFooter({
         </p>
       ) : null}
       {listed && held === 0 ? (
-        <p aria-hidden="true" className="border-t border-line px-4 py-1.5 text-[10px] text-faint">
+        <p
+          aria-hidden="true"
+          className="border-t border-line px-4 py-1.5 text-[0.625rem] text-faint"
+        >
           <span className="md:hidden">{t('inbox.swipes')}</span>
           <span className="hidden md:inline">{t('inbox.keys')}</span>
         </p>

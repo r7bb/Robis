@@ -43,7 +43,7 @@ function Person({ id }: { id: string | null }) {
   return (
     <span
       title={person.name}
-      className={`grid size-6 place-items-center rounded-full text-[11px] font-semibold ${tint.block} ${tint.ink}`}
+      className={`grid size-6 place-items-center rounded-full text-[0.6875rem] font-semibold ${tint.block} ${tint.ink}`}
     >
       <span aria-hidden="true">{markLetter(person.name)}</span>
       <span className="sr-only">Assigned to {person.name}</span>
@@ -86,9 +86,9 @@ function RuleCard({
       className="rounded-2xl border border-line bg-raised p-3.5 shadow-[0_1px_0_rgb(0_0_0/0.04)] transition-shadow duration-300 ease-[var(--ease)] data-[acted]:shadow-[0_0_0_2px_rgb(var(--tint-lime-name)/0.9)]"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] tracking-tight text-faint">{issue.key}</span>
+        <span className="font-mono text-[0.6875rem] tracking-tight text-faint">{issue.key}</span>
         {acted ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-tint-lime px-2 py-0.5 text-[11px] font-medium text-tint-lime-ink">
+          <span className="inline-flex items-center gap-1 rounded-full bg-tint-lime px-2 py-0.5 text-[0.6875rem] font-medium text-tint-lime-ink">
             <LightningIcon aria-hidden="true" weight="fill" className="size-3" />
             Rule
           </span>
@@ -100,13 +100,16 @@ function RuleCard({
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <Changed on={acted && issue.priority !== was.priority} value={issue.priority}>
           <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${SHOWN_PRIORITY[issue.priority]}`}
+            className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ${SHOWN_PRIORITY[issue.priority]}`}
           >
             {PRIORITY_NAMES[issue.priority]}
           </span>
         </Changed>
         {issue.labels.map((label) => (
-          <span key={label} className="rounded-md bg-surface px-1.5 py-0.5 text-[11px] text-muted">
+          <span
+            key={label}
+            className="rounded-md bg-surface px-1.5 py-0.5 text-[0.6875rem] text-muted"
+          >
             {label}
           </span>
         ))}
@@ -149,7 +152,7 @@ function Column({
       aria-label={`${STATUS_NAMES[status]}, ${here.length} ${here.length === 1 ? 'issue' : 'issues'}`}
       className="flex min-w-0 flex-col rounded-[1.25rem] bg-surface p-2.5"
     >
-      <h4 className="flex items-center justify-between px-1.5 pb-2.5 pt-1 text-[13px] font-medium text-content">
+      <h4 className="flex items-center justify-between px-1.5 pb-2.5 pt-1 text-[0.8125rem] font-medium text-content">
         {STATUS_NAMES[status]}
         <span className="tabular-nums text-faint" aria-hidden="true">
           {here.length}

@@ -58,7 +58,7 @@ const START: Choice = {
 };
 
 const FIELD_CLASS =
-  'block w-full appearance-none rounded-xl border border-line bg-surface py-2.5 pl-3.5 pr-9 text-[15px] font-medium text-content transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:border-content/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:text-faint disabled:hover:border-line';
+  'block w-full appearance-none rounded-xl border border-line bg-surface py-2.5 pl-3.5 pr-9 text-[0.9375rem] font-medium text-content transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:border-content/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:text-faint disabled:hover:border-line';
 
 const BUTTON =
   'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-[var(--micro)] ease-[var(--ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-raised aria-disabled:opacity-60';
@@ -66,7 +66,7 @@ const BUTTON =
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-[13px] text-muted">
+      <label htmlFor={id} className="mb-1.5 block text-[0.8125rem] text-muted">
         {label}
       </label>
       <div className="relative">
@@ -122,8 +122,8 @@ function RuleFields({
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_repeat(4,minmax(0,1fr))]">
       <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-        <span className="mb-1.5 block text-[13px] text-muted">When</span>
-        <span className="flex items-center gap-2.5 rounded-xl border border-transparent bg-content px-3.5 py-2.5 text-[15px] font-medium text-raised">
+        <span className="mb-1.5 block text-[0.8125rem] text-muted">When</span>
+        <span className="flex items-center gap-2.5 rounded-xl border border-transparent bg-content px-3.5 py-2.5 text-[0.9375rem] font-medium text-raised">
           <span className="grid size-5 place-items-center rounded-md bg-tint-lime text-tint-lime-ink">
             <LightningIcon aria-hidden="true" weight="fill" className="size-3" />
           </span>
@@ -178,7 +178,7 @@ function ActionValue({
   if (choice.action === 'comment') {
     return (
       <div className="min-w-0">
-        <label htmlFor={id} className="mb-1.5 block text-[13px] text-muted">
+        <label htmlFor={id} className="mb-1.5 block text-[0.8125rem] text-muted">
           Saying
         </label>
         <input
@@ -325,7 +325,7 @@ export function MakeARule() {
             </div>
           </form>
 
-          <h3 className="mb-3 mt-8 text-[13px] text-muted">Sample board</h3>
+          <h3 className="mb-3 mt-8 text-[0.8125rem] text-muted">Sample board</h3>
           <RuleBoard key={round} issues={issues} outcomes={run?.outcomes ?? []} stage={stage} />
 
           <div className="mt-6 min-h-[3rem]">

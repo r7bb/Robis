@@ -121,7 +121,7 @@ export function PalettePeekPane({
           <p className="text-faint">{t('peek.nothing')}</p>
         )}
       </div>
-      <p className="flex items-center gap-1 border-t border-line px-4 py-2 text-[11px] text-faint">
+      <p className="flex items-center gap-1 border-t border-line px-4 py-2 text-[0.6875rem] text-faint">
         <Kbd>←</Kbd> {t('peek.back')}
       </p>
     </section>

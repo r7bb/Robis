@@ -60,7 +60,7 @@ export function SaphaTurnView({
   return (
     <li className="mr-8 space-y-2">
       {turn.steps.length > 0 ? (
-        <p className="text-[11px] text-faint">{turn.steps.join(' · ')}</p>
+        <p className="text-[0.6875rem] text-faint">{turn.steps.join(' · ')}</p>
       ) : null}
       <p className="whitespace-pre-wrap break-words text-sm text-content">
         {linkIssues(turn.text, turn.issues).map((segment, i) =>
@@ -139,7 +139,7 @@ function AnswerFooter({
     }
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-faint">
       {shown.length > 0 ? (
         <>
           <span>Looked at</span>

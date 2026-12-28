@@ -466,7 +466,7 @@ function DeckFooter({
       ) : anyLeft ? (
         <p
           aria-hidden="true"
-          className="flex min-h-11 items-center justify-center text-[11px] text-faint"
+          className="flex min-h-11 items-center justify-center text-[0.6875rem] text-faint"
         >
           <span className="md:hidden">{t('deck.swipes')}</span>
           <span className="hidden md:inline">{t('deck.keys')}</span>

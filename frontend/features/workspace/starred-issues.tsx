@@ -21,7 +21,7 @@ export function StarredIssues({ workspaceId }: { workspaceId: string }) {
   if (rows.length === 0) return null;
   return (
     <section className="space-y-1.5" aria-labelledby="starred-heading">
-      <h2 id="starred-heading" className="px-2 text-[11px] font-medium text-faint">
+      <h2 id="starred-heading" className="px-2 text-[0.6875rem] font-medium text-faint">
         {t('sidebar.starred')}
       </h2>
       <ul className="space-y-px">
@@ -35,7 +35,7 @@ export function StarredIssues({ workspaceId }: { workspaceId: string }) {
                 aria-current={here ? 'page' : undefined}
                 className={`${ROW} ${here ? 'bg-raised text-content' : 'text-muted hover:bg-raised hover:text-content'}`}
               >
-                <span className="shrink-0 font-mono text-[11px] text-faint">{star.key}</span>
+                <span className="shrink-0 font-mono text-[0.6875rem] text-faint">{star.key}</span>
                 <span
                   className={`min-w-0 flex-1 truncate ${isClosed(star.status) ? 'line-through decoration-faint' : ''}`}
                 >

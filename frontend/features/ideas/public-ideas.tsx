@@ -58,7 +58,7 @@ export function PublicIdeasPage({
         <h1 className="mt-2 text-balance break-words text-[clamp(1.75rem,4.5vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-content">
           {t('ideasPage.heading')}
         </h1>
-        <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-muted">
+        <p className="mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted">
           {t('ideasPage.lead')}
         </p>
 
@@ -260,7 +260,7 @@ function PostIdea({ token, startedAt }: { token: string; startedAt: number }) {
       </h2>
       {sent ? (
         <div role="status" className="mt-3 space-y-4">
-          <p className="max-w-[60ch] text-[15px] leading-relaxed text-muted">
+          <p className="max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted">
             {t('ideasPage.sentNote')}
           </p>
           <button type="button" onClick={() => setSent(false)} className={`${AUTH_LINK} text-sm`}>

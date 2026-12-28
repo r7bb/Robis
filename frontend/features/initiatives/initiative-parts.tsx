@@ -95,7 +95,7 @@ export function StatusBadge({ status }: { status: InitiativeStatus }) {
   const { locale } = useT();
   return (
     <span
-      className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${STATUS_TONES[status]}`}
+      className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[0.6875rem] font-medium ${STATUS_TONES[status]}`}
     >
       {statusWord(status, locale)}
     </span>

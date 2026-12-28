@@ -35,7 +35,7 @@ export function ChangesToApprove({
             />
             <div className="min-w-0 flex-1 space-y-2">
               <div>
-                <p className="text-[15px] leading-snug text-content">{proposal.summary}</p>
+                <p className="text-[0.9375rem] leading-snug text-content">{proposal.summary}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                   <Link
                     href={issueHref(proposal.workspaceId, proposal.issueId)}

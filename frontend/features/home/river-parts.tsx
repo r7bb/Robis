@@ -103,7 +103,7 @@ export function RiverTooltip({
         {series.map((s) => (
           <TipRow key={s.id} series={s} index={index} lit={lit === s.id} pinned={pinned} />
         ))}
-        <p className="mt-1.5 text-[10px] text-faint">
+        <p className="mt-1.5 text-[0.625rem] text-faint">
           {t(pinned ? 'river.pinned' : 'river.clickToPin')}
         </p>
       </div>
@@ -191,7 +191,7 @@ export function PeakMarks({
         strokeDasharray="3 5"
         vectorEffect="non-scaling-stroke"
       />
-      <text x={textX} y={y - 8} className="fill-current text-[11px] font-medium text-muted">
+      <text x={textX} y={y - 8} className="fill-current text-[0.6875rem] font-medium text-muted">
         {label}
       </text>
     </g>

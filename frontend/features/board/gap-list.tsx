@@ -275,13 +275,13 @@ function GapField({
         aria-describedby={`${id}-hint`}
         aria-invalid={error ? true : undefined}
         placeholder={t('board.newIssuePlaceholder')}
-        className="h-9 w-full min-w-0 rounded-lg border border-accent bg-raised px-2.5 text-[13px] text-content shadow-card outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="h-9 w-full min-w-0 rounded-lg border border-accent bg-raised px-2.5 text-[0.8125rem] text-content shadow-card outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent/60"
       />
-      <p id={`${id}-hint`} className="mt-1 px-0.5 text-[11px] leading-4 text-faint">
+      <p id={`${id}-hint`} className="mt-1 px-0.5 text-[0.6875rem] leading-4 text-faint">
         {t('gap.hint')}
       </p>
       {error ? (
-        <p role="alert" className="mt-1 px-0.5 text-[11px] leading-4 text-danger-soft">
+        <p role="alert" className="mt-1 px-0.5 text-[0.6875rem] leading-4 text-danger-soft">
           {error}
         </p>
       ) : null}

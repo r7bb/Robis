@@ -20,7 +20,7 @@ export function UpdateHealth({ health }: { health: ProjectUpdateHealth }) {
   const { t } = useT();
   return (
     <span
-      className={`inline-flex shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${TONES[health]}`}
+      className={`inline-flex shrink-0 rounded-full border px-1.5 py-0.5 text-[0.625rem] font-medium ${TONES[health]}`}
     >
       {t(UPDATE_HEALTH_NAMES[health])}
     </span>

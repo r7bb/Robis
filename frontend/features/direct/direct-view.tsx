@@ -223,13 +223,13 @@ function ConversationList({
                 >
                   {conversationName(conversation, locale)}
                 </span>
-                <span className={`block truncate text-[11px] ${ON_TINT_FAINT}`}>
+                <span className={`block truncate text-[0.6875rem] ${ON_TINT_FAINT}`}>
                   {conversation.readOnly ? `${t('direct.readOnly')} · ` : ''}
                   {ago(conversation.lastMessageAt)}
                 </span>
               </span>
               {waiting ? (
-                <span className="shrink-0 rounded-full bg-accent px-1.5 text-[11px] font-medium tabular-nums text-accent-contrast">
+                <span className="shrink-0 rounded-full bg-accent px-1.5 text-[0.6875rem] font-medium tabular-nums text-accent-contrast">
                   {conversation.unread}
                   <span className="sr-only"> {t('inbox.unread')}</span>
                 </span>
