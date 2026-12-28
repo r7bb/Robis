@@ -168,7 +168,7 @@ function Sources({
   if (shown.length === 0) return null;
   return (
     <div>
-      <p className="text-[11px] font-medium text-faint">{t('sapha.why.sources')}</p>
+      <p className="text-[0.6875rem] font-medium text-faint">{t('sapha.why.sources')}</p>
       <ul className="mt-1 space-y-1">
         {shown.map(({ source, href }) => (
           <li key={`${source.kind}-${source.refId}`} className="text-sm">
