@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-652 routes.
+661 routes.
 
 ## activity
 
@@ -1079,9 +1079,9 @@ The check in round open now, if any, with your own answer to it, and the first d
 
 ### `PUT /workspaces/{workspaceId}/checkins/{roundId}/answer`
 
-Answer the open round, or change your answer while it is open: what you did, what got in your way, and for each teammate yes, partly or no with an optional note. Members only; send an Idempotency-Key so a retry lands once.
+Answer the open round, or change your answer while it is open: what you did, what got in your way, for each teammate yes, partly or no with an optional note, and the same question about yourself (kept apart from the ratings: a value sets it, null clears it, and left out it stays as stored, so an older client or an answer queued offline never wipes it). Members only; send an Idempotency-Key so a retry lands once.
 
-- Body: `did` (required), `blockedBy` (required), `ratings` (required)
+- Body: `did` (required), `blockedBy` (required), `ratings` (required), `selfAnswer`
 - Answers: 200
 - Name: `checkins.answer`
 
@@ -1092,9 +1092,16 @@ Delete every check in answer and rating in the workspace; the rounds stay, so on
 - Answers: 200
 - Name: `checkins.clear`
 
+### `PUT /workspaces/{workspaceId}/checkins/practice`
+
+Say you finished the rater practice (three made-up teammates) in this workspace. Only that it was done is kept, never the practice answers. Members only; doing it again is fine.
+
+- Answers: 200
+- Name: `checkins.practised`
+
 ### `GET /workspaces/{workspaceId}/checkins/results`
 
-Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; and how the counts moved since the round before. Ratings are readable only here, and only one's own.
+Your own results from the last round that is over: counts of yes, partly and no with the notes, never who gave which, and only from three ratings; how the counts moved since the round before; and your own answer about yourself, with how your teammates' answers compare once their counts are shown. Ratings are readable only here, and only one's own.
 
 - Answers: 200
 - Name: `checkins.results`
@@ -3929,6 +3936,21 @@ Give the form a new address. The old one stops working at once.
 - Answers: 200
 - Name: `requestForms.rotate`
 
+### `GET /workspaces/{workspaceId}/projects/{projectId}/retros`
+
+A board’s retrospectives, one per cycle or milestone, newest first.
+
+- Answers: 200
+- Name: `retros.list`
+
+### `POST /workspaces/{workspaceId}/projects/{projectId}/retros`
+
+Start the retrospective for one of the board’s cycles or milestones. A second for the same one is refused.
+
+- Body: `subjectKind` (required), `subjectId` (required)
+- Answers: 201
+- Name: `retros.create`
+
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/states`
 
 A board’s own statuses, by category and then their order, each with how many issues are in it.
@@ -4335,6 +4357,52 @@ Set how long an open issue of each priority may take to resolve, in hours; a pri
 - Body: `targets` (required)
 - Answers: 200
 - Name: `workspaces.setResolveTargets`
+
+## retros
+
+### `GET /workspaces/{workspaceId}/retros/{retroId}`
+
+One retrospective with its cards, their +1s and what each became.
+
+- Answers: 200
+- Name: `retros.get`
+
+### `POST /workspaces/{workspaceId}/retros/{retroId}/cards`
+
+Add a card to a column of an open retrospective.
+
+- Body: `column` (required), `body` (required)
+- Answers: 201
+- Name: `retros.addCard`
+
+### `POST /workspaces/{workspaceId}/retros/{retroId}/cards/{cardId}/decision`
+
+Propose a decision from a card, which then links to it.
+
+- Answers: 201
+- Name: `retros.cardToDecision`
+
+### `POST /workspaces/{workspaceId}/retros/{retroId}/cards/{cardId}/issue`
+
+File an issue on the retrospective’s board from a card, which then links to it.
+
+- Answers: 201
+- Name: `retros.cardToIssue`
+
+### `PUT /workspaces/{workspaceId}/retros/{retroId}/cards/{cardId}/vote`
+
++1 a card, once per person, or take the +1 back, while the retrospective is open.
+
+- Body: `voted` (required)
+- Answers: 200
+- Name: `retros.vote`
+
+### `POST /workspaces/{workspaceId}/retros/{retroId}/close`
+
+Close a retrospective: from then on it is read only.
+
+- Answers: 200
+- Name: `retros.close`
 
 ## sapha
 
