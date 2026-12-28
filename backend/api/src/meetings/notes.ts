@@ -1,6 +1,6 @@
-import { type Database, meetingAttendees, meetings, recordAudit, users } from '@robis/database';
+import { type Database, meetingAttendees, meetings, users } from '@robis/database';
 import { can, contracts, isUuid } from '@robis/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -12,6 +12,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { storeMeetingNotes } from './write.ts';
 
 /** Saves a person may make in a minute: notes are saved as they are written. */
 const SAVES_PER_MINUTE = 30;
@@ -76,31 +77,25 @@ export async function meetingNotesRoutes(app: FastifyInstance, opts: { db: Datab
       if (!current.wire.canEdit) {
         throw ApiError.forbidden('Only people in this meeting write its notes');
       }
-      const now = new Date();
-      // The check and the save are one statement: of two saves made at once
-      // from the same notes, the second finds them changed.
-      const unchanged = sql`${meetings.notesUpdatedAt} is not distinct from ${body.basedOn}`;
-      await db.transaction(async (tx) => {
-        const saved = await tx
-          .update(meetings)
-          .set({ notes: body.notes, notesUpdatedAt: now, notesUpdatedBy: currentUser(request).id })
-          .where(and(eq(meetings.id, current.id), unchanged))
-          .returning({ id: meetings.id });
-        if (saved.length === 0) {
-          throw ApiError.conflict(
-            'These notes changed since you opened them. Copy what you wrote, reload and add it again.',
-            'notes_changed',
-          );
-        }
-        // What changed, not what it says: the notes stay in the meeting.
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'meeting',
-          entityId: current.id,
-          eventType: 'meeting.notes_saved',
-          payload: { length: body.notes.length },
-        });
-      });
+      const saved = await db.transaction((tx) =>
+        storeMeetingNotes(
+          tx,
+          { ...auditActor(request), id: currentUser(request).id },
+          {
+            workspaceId,
+            meetingId: current.id,
+            notes: body.notes,
+            basedOn: body.basedOn,
+            at: new Date(),
+          },
+        ),
+      );
+      if (!saved) {
+        throw ApiError.conflict(
+          'These notes changed since you opened them. Copy what you wrote, reload and add it again.',
+          'notes_changed',
+        );
+      }
       return (await notesOf(request, meetingId)).wire;
     },
   );

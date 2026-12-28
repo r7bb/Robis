@@ -1,15 +1,5 @@
-import { randomBytes } from 'node:crypto';
-import {
-  type Database,
-  holdProofs,
-  publishedProofs,
-  recordAudit,
-  type Tx,
-  users,
-  workspaceMembers,
-  workspaces,
-} from '@robis/database';
-import { can, contracts, proofPathOf, proofSignedText } from '@robis/shared';
+import { type Database, publishedProofs, recordAudit, users, workspaces } from '@robis/database';
+import { contracts, proofPathOf } from '@robis/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
@@ -22,8 +12,14 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
-import { type ProofKeys, signProofText } from '../proofs/signing.ts';
-import { summaryOf } from '../proofs/summary.ts';
+import {
+  offHere,
+  type ProofRow,
+  publishProof,
+  setProofPages,
+  takeDownPages,
+} from '../proofs/publish.ts';
+import type { ProofKeys } from '../proofs/signing.ts';
 import { proofPublicRoutes } from './proofs-public.ts';
 
 /**
@@ -39,12 +35,7 @@ import { proofPublicRoutes } from './proofs-public.ts';
 /** Pages one person may publish in an hour: far more than anyone needs. */
 const PUBLISHES_PER_HOUR = 10;
 const HOUR_MS = 60 * 60 * 1000;
-/** Bytes of randomness in a page's address. */
-const SLUG_BYTES = 16;
-
-type Row = typeof publishedProofs.$inferSelect;
-
-const mineOf = (row: Row) => ({
+const mineOf = (row: ProofRow) => ({
   slug: row.slug,
   path: proofPathOf(row.slug),
   from: row.periodFrom,
@@ -66,13 +57,6 @@ async function assertMayPublish(db: Database, request: FastifyRequest) {
   }
 }
 
-const offHere = () =>
-  new ApiError(
-    403,
-    'proof_off_here',
-    'This workspace’s admins have turned proof of work pages off.',
-  );
-
 /** Whether the workspace lets members publish pages. */
 async function allowedIn(db: Database, workspaceId: string): Promise<boolean> {
   const [row] = await db
@@ -80,46 +64,6 @@ async function allowedIn(db: Database, workspaceId: string): Promise<boolean> {
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId));
   return row?.on ?? false;
-}
-
-/**
- * Inside the publish: the workspace still allows pages and the person is
- * still a member who may publish, each row held FOR SHARE, so a deletion,
- * a removal or the setting turned off that is under way finishes first and
- * is then seen, and one that starts later waits for the page to be saved
- * and then takes it down.
- */
-async function assertStillMay(tx: Tx, workspaceId: string, userId: string) {
-  const [workspace] = await tx
-    .select({ on: workspaces.proofPagesEnabled })
-    .from(workspaces)
-    .where(eq(workspaces.id, workspaceId))
-    .for('share');
-  if (!workspace) throw ApiError.notFound('Workspace not found');
-  if (!workspace.on) throw offHere();
-  const [member] = await tx
-    .select({ role: workspaceMembers.role })
-    .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
-    .for('share');
-  if (!member || !can(member.role, 'contribution:read_own')) {
-    throw ApiError.notFound('Workspace not found');
-  }
-}
-
-/** Every live page in the workspace, or one person's, taken down: tombstones, answering 410. */
-function takeDown(tx: Tx, workspaceId: string, now: Date, userId?: string) {
-  return tx
-    .update(publishedProofs)
-    .set({ summary: null, signature: null, unpublishedAt: now })
-    .where(
-      and(
-        eq(publishedProofs.workspaceId, workspaceId),
-        userId ? eq(publishedProofs.userId, userId) : undefined,
-        isNull(publishedProofs.unpublishedAt),
-      ),
-    )
-    .returning({ id: publishedProofs.id });
 }
 
 export async function proofRoutes(
@@ -169,55 +113,14 @@ export async function proofRoutes(
       }
       const { workspaceId } = currentMembership(request);
       if (!(await allowedIn(db, workspaceId))) throw offHere();
-      const userId = currentUser(request).id;
-      const now = new Date();
-      const slug = randomBytes(SLUG_BYTES).toString('base64url');
-      const summary = await summaryOf(db, {
+      const row = await publishProof(db, {
         workspaceId,
-        userId,
-        period: body,
-        slug,
+        actor: { ...auditActor(request), id: currentUser(request).id },
+        period: { from: body.from, to: body.to, timeZone: body.timeZone },
+        listed: body.listed,
+        signer,
         issuer,
-        now,
-      });
-      const text = proofSignedText(summary);
-      const signature = signProofText(signer.key, text);
-
-      const row = await db.transaction(async (tx) => {
-        // One publish at a time per person per workspace: the page before
-        // goes, and the new one takes its place.
-        await holdProofs(tx, workspaceId, userId);
-        await assertStillMay(tx, workspaceId, userId);
-        const replaced = await takeDown(tx, workspaceId, now, userId);
-        const [saved] = await tx
-          .insert(publishedProofs)
-          .values({
-            workspaceId,
-            userId,
-            slug,
-            periodFrom: summary.period.from,
-            periodTo: summary.period.to,
-            summary: text,
-            signature,
-            keyId: signer.keyId,
-            listed: body.listed,
-            publishedAt: now,
-          })
-          .returning();
-        // The period and the choices, never the address: the address is the secret.
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'member',
-          entityId: userId,
-          eventType: 'proof.published',
-          payload: {
-            from: summary.period.from,
-            to: summary.period.to,
-            listed: body.listed,
-            replaced: replaced.length > 0,
-          },
-        });
-        return saved!;
+        now: new Date(),
       });
       return { page: mineOf(row) };
     },
@@ -227,7 +130,7 @@ export async function proofRoutes(
     const { workspaceId } = currentMembership(request);
     const userId = currentUser(request).id;
     await db.transaction(async (tx) => {
-      const gone = await takeDown(tx, workspaceId, new Date(), userId);
+      const gone = await takeDownPages(tx, workspaceId, new Date(), userId);
       if (gone.length === 0) throw ApiError.notFound('You have no page up in this workspace');
       await recordAudit(tx, auditActor(request), {
         workspaceId,
@@ -250,22 +153,7 @@ export async function proofRoutes(
     { preHandler: [requireAuth, requireMembership(db, 'workspace:update')] },
     async (request, { body: { enabled } }) => {
       const { workspaceId } = currentMembership(request);
-      await db.transaction(async (tx) => {
-        const [row] = await tx
-          .update(workspaces)
-          .set({ proofPagesEnabled: enabled, updatedAt: new Date() })
-          .where(eq(workspaces.id, workspaceId))
-          .returning({ id: workspaces.id });
-        if (!row) throw ApiError.notFound('Workspace not found');
-        const gone = enabled ? [] : await takeDown(tx, workspaceId, new Date());
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'workspace',
-          entityId: workspaceId,
-          eventType: 'workspace.proof_pages_enabled',
-          payload: { enabled, takenDown: gone.length },
-        });
-      });
+      await db.transaction((tx) => setProofPages(tx, auditActor(request), workspaceId, enabled));
       return { proofPagesEnabled: enabled };
     },
   );

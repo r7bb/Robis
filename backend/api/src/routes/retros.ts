@@ -18,14 +18,12 @@ import {
   RETRO_WRITES_PER_MINUTE,
   type RetroAction,
   type RetroSubjectKind,
-  retroDecisionTitle,
   retroIssueTitle,
 } from '@robis/shared';
 import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { isObserverSeat } from '../course/store.ts';
-import { proposeDecision } from '../decisions/write.ts';
 import { ApiError } from '../errors.ts';
 import {
   auditActor,
@@ -42,6 +40,13 @@ import {
   retroIn,
   retrosOfBoard,
 } from '../retros/store.ts';
+import {
+  aboutRetro,
+  addRetroCard,
+  retroCardToDecision,
+  startRetro,
+  voteOnCard,
+} from '../retros/write.ts';
 import { fileIssue } from './issues.ts';
 import { loadProject } from './projects.ts';
 import { goesToTriage } from './triage-rules.ts';
@@ -122,13 +127,6 @@ async function cardIn(db: Executor, retro: RetroRow, cardId: string, lock = fals
   return card;
 }
 
-/** Who an audit entry is about. Each payload names the board, so a private one's entries stay its people's. */
-const about = (retro: Pick<RetroRow, 'id' | 'workspaceId' | 'projectId'>) => ({
-  workspaceId: retro.workspaceId,
-  entityType: 'retro',
-  entityId: retro.id,
-});
-
 export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const writes = rateLimit({ name: 'retros', limit: RETRO_WRITES_PER_MINUTE, windowMs: 60_000 });
@@ -168,25 +166,20 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
       const project = await loadProject(db, workspaceId, params.projectId, reader.id);
       const name = await subjectName(db, workspaceId, project.id, body);
       const retro = await db.transaction(async (tx) => {
-        const [made] = await tx
-          .insert(retros)
-          .values({
+        const made = await startRetro(
+          tx,
+          { ...auditActor(request), id: reader.id },
+          {
             workspaceId,
             projectId: project.id,
-            cycleId: body.subjectKind === 'cycle' ? body.subjectId : null,
-            milestoneId: body.subjectKind === 'milestone' ? body.subjectId : null,
-            createdBy: reader.id,
-          })
-          .onConflictDoNothing()
-          .returning();
+            subjectKind: body.subjectKind,
+            subjectId: body.subjectId,
+            name,
+          },
+        );
         if (!made) {
           throw ApiError.conflict('This already has a retrospective', 'retro_exists');
         }
-        await recordAudit(tx, auditActor(request), {
-          ...about(made),
-          eventType: 'retro.started',
-          payload: { projectId: project.id, kind: body.subjectKind, name },
-        });
         return made;
       });
       await tell(request, retro);
@@ -228,7 +221,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
             'too_many',
           );
         }
-        await tx.insert(retroCards).values({
+        await addRetroCard(tx, {
           workspaceId,
           retroId: row.id,
           column: body.column,
@@ -255,10 +248,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
         const card = await cardIn(tx, row, params.cardId);
         if (body.voted) {
           // Once per person: a second +1 is the first.
-          await tx
-            .insert(retroVotes)
-            .values({ cardId: card.id, userId: reader.id, workspaceId })
-            .onConflictDoNothing();
+          await voteOnCard(tx, { cardId: card.id, userId: reader.id, workspaceId });
         } else {
           await tx
             .delete(retroVotes)
@@ -313,7 +303,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
           .set({ issueId: filed.id })
           .where(and(eq(retroCards.id, card.id), eq(retroCards.workspaceId, workspaceId)));
         await recordAudit(tx, auditActor(request), {
-          ...about(row),
+          ...aboutRetro(row),
           eventType: 'retro.card_to_issue',
           payload: { projectId: row.projectId, issueId: filed.id, key: filed.key },
         });
@@ -350,21 +340,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
           reader: { id: reader.id, role, agent: reader.actor.agent },
           agent: reader.actor.agent,
         };
-        const decisionId = await proposeDecision(tx, workspaceId, writer, {
-          title: retroDecisionTitle(card.body),
-          statement: card.body,
-          ownerId: reader.id,
-          projectId: row.projectId,
-        });
-        await tx
-          .update(retroCards)
-          .set({ decisionId })
-          .where(and(eq(retroCards.id, card.id), eq(retroCards.workspaceId, workspaceId)));
-        await recordAudit(tx, auditActor(request), {
-          ...about(row),
-          eventType: 'retro.card_to_decision',
-          payload: { projectId: row.projectId, decisionId },
-        });
+        await retroCardToDecision(tx, writer, row, card);
         return row;
       });
       await tell(request, retro);
@@ -383,7 +359,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
         .set({ closedAt: new Date(), closedBy: reader.id })
         .where(and(eq(retros.id, row.id), eq(retros.workspaceId, workspaceId)));
       await recordAudit(tx, auditActor(request), {
-        ...about(row),
+        ...aboutRetro(row),
         eventType: 'retro.closed',
         payload: { projectId: row.projectId },
       });

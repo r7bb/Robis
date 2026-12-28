@@ -23,6 +23,7 @@ import { ApiError } from '../errors.ts';
 import { insertMeeting } from '../meetings/create.ts';
 import { overtakeHeadsUps } from '../meetings/heads-up.ts';
 import { lastStartOf, withNext } from '../meetings/schedule.ts';
+import { storeMeetingResponse } from '../meetings/write.ts';
 import {
   auditActor,
   currentMembership,
@@ -514,28 +515,15 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
         throw ApiError.conflict('That meeting was cancelled', 'meeting_canceled');
       }
 
-      await db.transaction(async (tx) => {
-        await tx
-          .insert(meetingAttendees)
-          .values({
-            meetingId,
-            userId: user.id,
-            response: input.response,
-            respondedAt: new Date(),
-          })
-          .onConflictDoUpdate({
-            target: [meetingAttendees.meetingId, meetingAttendees.userId],
-            set: { response: input.response, respondedAt: new Date() },
-          });
-
-        await recordAudit(tx, auditActor(request), {
+      await db.transaction((tx) =>
+        storeMeetingResponse(tx, auditActor(request), {
           workspaceId,
-          entityType: 'meeting',
-          entityId: meetingId,
-          eventType: 'meeting.responded',
-          payload: { title: meeting.title, response: input.response },
-        });
-      });
+          meeting: { id: meetingId, title: meeting.title },
+          userId: user.id,
+          response: input.response,
+          at: new Date(),
+        }),
+      );
 
       return { ok: true as const, response: input.response };
     },
