@@ -27,7 +27,7 @@ type IssueTime = ResponseOf<(typeof contracts)['time.forIssue']>;
 const QUICK = [15, 30, 60] as const;
 /** A quick amount: finger-sized on a touch screen, as small as the words with a mouse. */
 const QUICK_BUTTON =
-  'rounded-full border border-line px-2 py-0.5 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'inline-flex min-h-6 items-center rounded-full border border-line px-2 text-xs text-muted transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 const FIELD =
   'rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';

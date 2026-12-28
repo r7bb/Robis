@@ -165,9 +165,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 <!-- latest:start -->
 
 - **Small controls are easier to press, and the accessibility check now
-  covers WCAG 2.2.** The sidebar group and theme toggles, the quick due days
-  and Clear on an issue are now at least 24px to press with a mouse, and
-  meeting cards use headings in order.
+  covers WCAG 2.2.** The sidebar group and theme toggles, the quick due
+  days, Clear, Edit labels, the quick time buttons and Saved replies are now
+  at least 24px to press with a mouse, and meeting cards use headings in
+  order.
 - **The try-it workspace now has a held meeting and a retrospective to look
   through.** Try it first now opens on a workspace with a meeting that
   already happened, its notes, the decision recorded in them and the issue

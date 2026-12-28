@@ -12,10 +12,10 @@ import { useSavedReplies } from './use-saved-replies.ts';
  * it. `above` opens it over the button, for a box at the foot of the screen.
  */
 const PLAIN =
-  'rounded px-1.5 py-0.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'inline-flex min-h-6 items-center rounded px-1.5 text-xs text-faint transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 /** Framed, beside a post box. */
 const FRAMED =
-  'rounded-md border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+  'inline-flex min-h-6 items-center rounded-md border border-line px-2 text-[11px] text-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 /** A 28px icon, like the Photo and Camera buttons it sits beside in chat. */
 const ICON =
   'inline-flex size-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
