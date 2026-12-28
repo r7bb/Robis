@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'The try-it workspace now has a held meeting and a retrospective to look through',
+    brief:
+      'Try it first now opens on a workspace with a meeting that already happened, its notes, the decision recorded in them and the issue made from them, and a retrospective with cards, votes and one card turned into a decision.',
+    summary:
+      'The demo workspace behind Try it first gains a Relaunch kick-off meeting held a week ago (moved to the Friday when that falls on a weekend), with an agenda, attendees, notes, one line recorded as a decision and one follow-up made an issue, each line ending with its key as the notes screen writes them. It also gains a retrospective on the Groundwork cycle with cards under went well, did not and try next, two votes and one card proposed as a decision, so a visitor can see how a retrospective feeds the decision log. The demo data for development (db:seed) gets the same in its Group project course workspace, plus a proof of work page for one teammate when a signing key is set; without one it says so and goes on. To make this possible the meeting, retrospective and proof publishing writes moved into shared functions that the routes now call with the same checks, locks and audit events, and saving meeting notes now also checks the workspace in the same statement.',
+    checked:
+      'Database tests follow every link both ways (notes keys to the issue and decision, the decision back to the meeting, the retrospective card to its decision) with their audit events, check the published proof opens and checks, the seed with no key or a bad key, seeding twice adding nothing, and the sandbox counts. A review of the refactor compared each route before and after and found nothing above low; its low finding (the seed now refuses production before reading any other setting) was fixed with a test. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Third design review: phone board, comments, files, check ins and decision badges',
     brief:
       'A phone board opens on the column with work in it, a comment’s name and time no longer overlap on a phone, quieter comments and an issue with no files, the board’s name shown in full on a phone, check ins say the time the next round opens, and decided decisions stand out.',

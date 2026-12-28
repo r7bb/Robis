@@ -51,12 +51,16 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { ENGINEERING_DECISIONS } from './seed-decisions.ts';
 import { EXTRA_SLUGS, type SeedEnv, seedExtraWorkspaces } from './seed-extra.ts';
 
-// Before anything else, and failing closed: see `loadConfig`.
-const {
-  databaseUrl: DATABASE_URL,
-  nodeEnv,
-  webOrigin,
-} = loadConfig(process.env, { webOrigin: true });
+// The seed is demo data with a public password; it has no business near a
+// real deployment, and the API would refuse that password there anyway.
+// Checked first, so production is refused in so many words, before any
+// other setting is read.
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('db:seed refuses to run with NODE_ENV=production.');
+}
+
+// Then the rest, failing closed: see `loadConfig`.
+const { databaseUrl: DATABASE_URL, webOrigin } = loadConfig(process.env, { webOrigin: true });
 
 const FIXTURE_CONSENT = {
   ageConfirmedAt: new Date(),
@@ -64,12 +68,6 @@ const FIXTURE_CONSENT = {
   termsAcceptedAt: new Date(),
   usernameConfirmedAt: new Date(),
 };
-
-// The seed is demo data with a public password; it has no business near a
-// real deployment, and the API would refuse that password there anyway.
-if (nodeEnv === 'production') {
-  throw new Error('db:seed refuses to run with NODE_ENV=production.');
-}
 
 const PASSWORD = process.env.SEED_PASSWORD ?? DEMO_PASSWORD;
 

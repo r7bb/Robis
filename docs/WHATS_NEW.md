@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The try-it workspace now has a held meeting and a retrospective to look
+  through** (2026-12-28). Try it first now opens on a workspace with a
+  meeting that already happened, its notes, the decision recorded in them
+  and the issue made from them, and a retrospective with cards, votes and
+  one card turned into a decision.
 - **Third design review: phone board, comments, files, check ins and
   decision badges** (2026-12-28). A phone board opens on the column with
   work in it, a comment’s name and time no longer overlap on a phone,

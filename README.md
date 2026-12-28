@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The try-it workspace now has a held meeting and a retrospective to look
+  through.** Try it first now opens on a workspace with a meeting that
+  already happened, its notes, the decision recorded in them and the issue
+  made from them, and a retrospective with cards, votes and one card turned
+  into a decision.
 - **Third design review: phone board, comments, files, check ins and
   decision badges.** A phone board opens on the column with work in it, a
   comment’s name and time no longer overlap on a phone, quieter comments and
@@ -175,12 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   course observer does. Form teams from a roster by skills and free times
   alone, and see four plain signals per team, with no names, that the team
   sees too.
-- **A board’s report to hand in, and handing on your work when you join or
-  leave.** Report in a board’s menu makes a printable summary of a period:
-  milestones, decisions, finished work, cycles, retrospectives and what is
-  open, to print, save as a PDF or download as Markdown. Leaving a workspace
-  now offers to hand your open work to a teammate with a note, and newcomers
-  get a Catch up page.
 
 <!-- latest:end -->
 
