@@ -766,6 +766,12 @@ export const workspaces = pgTable(
      */
     directMessagesEnabled: boolean('direct_messages_enabled').notNull().default(false),
     /**
+     * Whether members may publish proof of work pages naming this
+     * workspace. On unless an admin turns it off, which takes every page
+     * here down.
+     */
+    proofPagesEnabled: boolean('proof_pages_enabled').notNull().default(true),
+    /**
      * Days a direct message is kept, if an owner set a limit: older ones are
      * deleted within the hour after they pass it, pictures and all. Null
      * keeps them until their authors delete them.

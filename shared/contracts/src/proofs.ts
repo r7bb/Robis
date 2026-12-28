@@ -63,7 +63,8 @@ export type ProofSummary = {
   issuer: string;
   slug: string;
   person: { name: string; username: string | null };
-  workspace: { name: string };
+  /** Its name, and how many people (not guests, not agents) were in it when published. */
+  workspace: { name: string; members: number };
   period: { from: string; to: string; timeZone: string };
   categories: ProofCategory[];
   /** When it was signed, as an ISO 8601 instant. */
@@ -113,6 +114,17 @@ export function proofCategoriesOf(categories: readonly RecordCategory[]): ProofC
         : null;
     return [{ category: name, count, minutes, source: proofSourceOf(name) }];
   });
+}
+
+/**
+ * Characters that change the direction text is shown in (U+202A to U+202E,
+ * U+2066 to U+2069, U+200E and U+200F): taken out of names before signing,
+ * so a name cannot make the page read differently from what was signed.
+ */
+const BIDI_CONTROLS = /[\u202A-\u202E\u2066-\u2069\u200E\u200F]/g;
+
+export function withoutBidi(text: string): string {
+  return text.replace(BIDI_CONTROLS, '');
 }
 
 /** The exact text a summary is signed as. */

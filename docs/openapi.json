@@ -158,6 +158,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "proofPagesEnabled": {
+                          "default": true,
+                          "type": "boolean"
+                        },
                         "directRetentionDays": {
                           "default": null,
                           "anyOf": [
@@ -275,6 +279,7 @@
                         "requireTwoFactor",
                         "storiesEnabled",
                         "directMessagesEnabled",
+                        "proofPagesEnabled",
                         "directRetentionDays",
                         "demo",
                         "daysOff",
@@ -360,6 +365,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "proofPagesEnabled": {
+                          "default": true,
+                          "type": "boolean"
+                        },
                         "directRetentionDays": {
                           "default": null,
                           "anyOf": [
@@ -477,6 +486,7 @@
                         "requireTwoFactor",
                         "storiesEnabled",
                         "directMessagesEnabled",
+                        "proofPagesEnabled",
                         "directRetentionDays",
                         "demo",
                         "daysOff",
@@ -562,6 +572,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "proofPagesEnabled": {
+                          "default": true,
+                          "type": "boolean"
+                        },
                         "directRetentionDays": {
                           "default": null,
                           "anyOf": [
@@ -679,6 +693,7 @@
                         "requireTwoFactor",
                         "storiesEnabled",
                         "directMessagesEnabled",
+                        "proofPagesEnabled",
                         "directRetentionDays",
                         "demo",
                         "daysOff",
@@ -788,6 +803,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "proofPagesEnabled": {
+                          "default": true,
+                          "type": "boolean"
+                        },
                         "directRetentionDays": {
                           "default": null,
                           "anyOf": [
@@ -896,6 +915,7 @@
                         "requireTwoFactor",
                         "storiesEnabled",
                         "directMessagesEnabled",
+                        "proofPagesEnabled",
                         "directRetentionDays",
                         "demo",
                         "daysOff",
@@ -1207,6 +1227,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "proofPagesEnabled": {
+                          "default": true,
+                          "type": "boolean"
+                        },
                         "directRetentionDays": {
                           "default": null,
                           "anyOf": [
@@ -1315,6 +1339,7 @@
                         "requireTwoFactor",
                         "storiesEnabled",
                         "directMessagesEnabled",
+                        "proofPagesEnabled",
                         "directRetentionDays",
                         "demo",
                         "daysOff",
@@ -74306,11 +74331,15 @@
                     },
                     "signing": {
                       "type": "boolean"
+                    },
+                    "allowed": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "page",
-                    "signing"
+                    "signing",
+                    "allowed"
                   ],
                   "additionalProperties": false
                 }
@@ -74321,7 +74350,7 @@
       },
       "post": {
         "operationId": "proofs.publish",
-        "summary": "Publish a signed summary of your own contribution record for a period as a public page: your name and handle, the workspace’s name, the period and each category’s count, never a title or a teammate. Stored as it is now, so the page never shows later work. Publishing again replaces your page, at a new address. 503 proof_signing_off without a signing key.",
+        "summary": "Publish a signed summary of your own contribution record for a period as a public page: your name and handle, the workspace’s name, the period and each category’s count, never a title or a teammate. Stored as it is now, so the page never shows later work. Publishing again replaces your page, at a new address. 503 proof_signing_off without a signing key; 403 proof_off_here where the workspace has turned pages off; 422 proof_not_valid when the summary would not read back (a name too long).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -74532,10 +74561,16 @@
                             "name": {
                               "type": "string",
                               "maxLength": 200
+                            },
+                            "members": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
-                            "name"
+                            "name",
+                            "members"
                           ],
                           "additionalProperties": false
                         },
@@ -74746,6 +74781,12 @@
                           },
                           "current": {
                             "type": "boolean"
+                          },
+                          "notAfter": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -74753,7 +74794,8 @@
                           "algorithm",
                           "publicKey",
                           "publicKeyPem",
-                          "current"
+                          "current",
+                          "notAfter"
                         ],
                         "additionalProperties": false
                       }
@@ -74774,7 +74816,7 @@
     "/public/proofs/check": {
       "post": {
         "operationId": "proofs.check",
-        "summary": "Check a downloaded proof of work file: whether its summary is exactly what one of this server’s keys signed. Says nothing about the work beyond what the summary says.",
+        "summary": "Check a downloaded proof of work file: whether its summary is exactly what one of this server’s keys signed. Says nothing about the work beyond what the summary says. key_retired: signed by a retired key after its notAfter.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -74861,10 +74903,16 @@
                                 "name": {
                                   "type": "string",
                                   "maxLength": 200
+                                },
+                                "members": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
                                 }
                               },
                               "required": [
-                                "name"
+                                "name",
+                                "members"
                               ],
                               "additionalProperties": false
                             },
@@ -74989,7 +75037,8 @@
                             "not_canonical",
                             "not_summary",
                             "unknown_key",
-                            "bad_signature"
+                            "bad_signature",
+                            "key_retired"
                           ]
                         }
                       },
@@ -75000,6 +75049,65 @@
                       "additionalProperties": false
                     }
                   ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/proof-pages-enabled": {
+      "put": {
+        "operationId": "workspaces.setProofPagesEnabled",
+        "summary": "Let members publish proof of work pages naming this workspace, or not; admins and owners. Off takes every page here down (they answer 410) and refuses new ones.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "proofPagesEnabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "proofPagesEnabled"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -90946,6 +91054,73 @@
                         "additionalProperties": false
                       }
                     },
+                    "proofPages": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "workspace": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "to": {
+                            "type": "string"
+                          },
+                          "publishedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              }
+                            ]
+                          },
+                          "takenDownAt": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "live": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "workspace",
+                          "path",
+                          "from",
+                          "to",
+                          "publishedAt",
+                          "takenDownAt",
+                          "live"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "trail": {
                       "type": "array",
                       "items": {
@@ -91023,6 +91198,7 @@
                     "chatLinks",
                     "checkinAnswers",
                     "checkinResults",
+                    "proofPages",
                     "trail",
                     "trailComplete"
                   ],

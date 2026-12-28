@@ -26,6 +26,7 @@ import {
   erasureRequests,
   favourites,
   forgetDrafts,
+  holdProofs,
   issueStars,
   issueWatchers,
   meetingAttendees,
@@ -238,8 +239,16 @@ async function emptyAccount(tx: Tx, userId: string) {
   // And the covers on their profiles, before the memberships go.
   await queueCoverPurge(tx, eq(workspaceMembers.userId, userId));
   await tx.delete(sessions).where(eq(sessions.userId, userId));
-  // Their proof of work pages go, tombstones and all: each named them.
-  await deleteProofsOf(tx, userId);
+  // Their proof of work pages are held still in every workspace before the
+  // memberships go (a publish takes the same lock, then the membership row
+  // FOR SHARE), so one under way either finishes first and is deleted below
+  // or waits and finds no membership.
+  for (const { workspaceId } of await tx
+    .select({ workspaceId: workspaceMembers.workspaceId })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.userId, userId))) {
+    await holdProofs(tx, workspaceId, userId);
+  }
   // The calendar feed's address stops working with the account (B8).
   await tx.delete(calendarFeeds).where(eq(calendarFeeds.userId, userId));
   // Their Slack and Discord accounts are no longer linked to anyone here.
@@ -249,6 +258,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   // person (the provider's id for them, and the address it gave).
   await removeAllSignInLinks(tx, userId);
   await tx.delete(workspaceMembers).where(eq(workspaceMembers.userId, userId));
+  // Their proof of work pages go, tombstones and all: each named them.
+  await deleteProofsOf(tx, userId);
   await tx.delete(workspaceInvitations).where(eq(workspaceInvitations.userId, userId));
   await tx
     .update(workspaceInvitations)

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-651 routes.
+652 routes.
 
 ## activity
 
@@ -4052,11 +4052,21 @@ Your own proof of work page in this workspace while it is up, or null; and wheth
 
 ### `POST /workspaces/{workspaceId}/proof`
 
-Publish a signed summary of your own contribution record for a period as a public page: your name and handle, the workspace’s name, the period and each category’s count, never a title or a teammate. Stored as it is now, so the page never shows later work. Publishing again replaces your page, at a new address. 503 proof_signing_off without a signing key.
+Publish a signed summary of your own contribution record for a period as a public page: your name and handle, the workspace’s name, the period and each category’s count, never a title or a teammate. Stored as it is now, so the page never shows later work. Publishing again replaces your page, at a new address. 503 proof_signing_off without a signing key; 403 proof_off_here where the workspace has turned pages off; 422 proof_not_valid when the summary would not read back (a name too long).
 
 - Body: `from` (required), `to` (required), `timeZone` (required), `listed`
 - Answers: 201
 - Name: `proofs.publish`
+
+## proof-pages-enabled
+
+### `PUT /workspaces/{workspaceId}/proof-pages-enabled`
+
+Let members publish proof of work pages naming this workspace, or not; admins and owners. Off takes every page here down (they answer 410) and refuses new ones.
+
+- Body: `enabled` (required)
+- Answers: 200
+- Name: `workspaces.setProofPagesEnabled`
 
 ## proposals
 
@@ -4168,7 +4178,7 @@ A published proof of work page, for anyone with the address: the summary as it w
 
 ### `POST /public/proofs/check`
 
-Check a downloaded proof of work file: whether its summary is exactly what one of this server’s keys signed. Says nothing about the work beyond what the summary says.
+Check a downloaded proof of work file: whether its summary is exactly what one of this server’s keys signed. Says nothing about the work beyond what the summary says. key_retired: signed by a retired key after its notAfter.
 
 - Body: `file`
 - Answers: 200

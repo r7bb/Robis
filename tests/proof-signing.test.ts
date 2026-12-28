@@ -18,6 +18,7 @@ import {
   proofFileName,
   proofSignedText,
   proofSourceOf,
+  withoutBidi,
 } from '@robis/shared';
 
 /**
@@ -28,6 +29,8 @@ import {
 
 const SEED_A = Buffer.alloc(32, 1).toString('base64');
 const SEED_B = Buffer.alloc(32, 2).toString('base64');
+/** When the test summary says it was published. */
+const AT = '2026-12-01T09:00:00.000Z';
 
 function publicOf(seed: string): string {
   return proofKeysFrom(seed, '').known[0]!.raw.toString('base64');
@@ -39,7 +42,7 @@ const SUMMARY: ProofSummary = {
   issuer: 'https://robis.example',
   slug: 'AAAAAAAAAAAAAAAAAAAAAA',
   person: { name: 'Ada Lovelace', username: 'ada' },
-  workspace: { name: 'Course team 4' },
+  workspace: { name: 'Course team 4', members: 5 },
   period: { from: '2026-11-01', to: '2026-11-30', timeZone: 'Europe/London' },
   categories: [{ category: 'finished', count: 12, minutes: null, source: 'audit_trail' }],
   publishedAt: '2026-12-01T09:00:00.000Z',
@@ -101,7 +104,7 @@ describe('signing and checking', () => {
 
   test('an Ed25519 signature is 64 bytes and checks against the summary as signed', () => {
     expect(Buffer.from(signature, 'base64')).toHaveLength(64);
-    expect(checkProofText(keys, text, keyId, signature)).toEqual({ ok: true, keyId });
+    expect(checkProofText(keys, text, keyId, signature, AT)).toEqual({ ok: true, keyId });
   });
 
   test('anyone can check it with node:crypto and the published PEM alone', () => {
@@ -118,7 +121,7 @@ describe('signing and checking', () => {
   test('a changed summary fails, even by one count', () => {
     const tampered = text.replace('"count":12', '"count":13');
     expect(tampered).not.toBe(text);
-    expect(checkProofText(keys, tampered, keyId, signature)).toEqual({
+    expect(checkProofText(keys, tampered, keyId, signature, AT)).toEqual({
       ok: false,
       reason: 'bad_signature',
     });
@@ -127,15 +130,15 @@ describe('signing and checking', () => {
   test('a signature made by another key, or cut short, fails', () => {
     const other = proofKeysFrom(SEED_B, '');
     const forged = signProofText(other.signer!.key, text);
-    expect(checkProofText(keys, text, keyId, forged).ok).toBe(false);
-    expect(checkProofText(keys, text, keyId, signature.slice(0, 40))).toEqual({
+    expect(checkProofText(keys, text, keyId, forged, AT).ok).toBe(false);
+    expect(checkProofText(keys, text, keyId, signature.slice(0, 40), AT)).toEqual({
       ok: false,
       reason: 'bad_signature',
     });
   });
 
   test('a key id the server does not list is unknown, not a bad signature', () => {
-    expect(checkProofText(keys, text, '0123456789abcdef', signature)).toEqual({
+    expect(checkProofText(keys, text, '0123456789abcdef', signature, AT)).toEqual({
       ok: false,
       reason: 'unknown_key',
     });
@@ -144,12 +147,24 @@ describe('signing and checking', () => {
   test('after a rotation the retired key still checks its pages and signs nothing new', () => {
     const rotated = proofKeysFrom(SEED_B, publicOf(SEED_A));
     expect(rotated.signer!.keyId).not.toBe(keyId);
-    expect(checkProofText(rotated, text, keyId, signature)).toEqual({ ok: true, keyId });
+    expect(checkProofText(rotated, text, keyId, signature, AT)).toEqual({ ok: true, keyId });
     const listed = proofKeysDocument(rotated, 'https://robis.example').keys;
     expect(listed.map((key) => [key.keyId, key.current])).toEqual([
       [rotated.signer!.keyId, true],
       [keyId, false],
     ]);
+  });
+
+  test('a retired key with an end date checks files published up to it, and refuses later ones', () => {
+    const until = proofKeysFrom(SEED_B, `${publicOf(SEED_A)}@2026-12-01T09:00:00Z`);
+    expect(checkProofText(until, text, keyId, signature, AT)).toEqual({ ok: true, keyId });
+    expect(checkProofText(until, text, keyId, signature, '2026-12-01T09:00:01.000Z')).toEqual({
+      ok: false,
+      reason: 'key_retired',
+    });
+    const listed = proofKeysDocument(until, 'https://robis.example').keys[1]!;
+    expect(listed.notAfter).toBe('2026-12-01T09:00:00.000Z');
+    expect(proofKeysDocument(until, 'https://robis.example').keys[0]!.notAfter).toBeNull();
   });
 
   test('a key list names each key once, with its raw bytes and PEM', () => {
@@ -189,6 +204,12 @@ describe('the settings', () => {
       } as unknown as NodeJS.ProcessEnv),
     ).toThrow('PROOF_RETIRED_KEYS');
     expect(() =>
+      loadEnv({
+        ...base,
+        PROOF_RETIRED_KEYS: `${publicOf(SEED_A)}@not-a-date`,
+      } as unknown as NodeJS.ProcessEnv),
+    ).toThrow('PROOF_RETIRED_KEYS');
+    expect(() =>
       loadEnv({ ...base, PROOF_SIGNING_KEY: SEED_A } as unknown as NodeJS.ProcessEnv),
     ).not.toThrow();
   });
@@ -223,6 +244,13 @@ describe('a summary from a record', () => {
       proofCategoriesOf([{ category: 'time', count: 12, items: [], total: { minutes: 600 } }])[0]!
         .minutes,
     ).toBe(600);
+  });
+
+  test('direction controls are taken out of names, other letters kept', () => {
+    expect(
+      withoutBidi('\u202Aa\u202Bb\u202Cc\u202Dd\u202Ee\u2066f\u2067g\u2068h\u2069i\u200Ej\u200Fk'),
+    ).toBe('abcdefghijk');
+    expect(withoutBidi('Zoë 李 مريم')).toBe('Zoë 李 مريم');
   });
 
   test('the badge follows where the category comes from', () => {

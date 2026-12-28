@@ -28,6 +28,8 @@ const workspace = z.object({
   storiesEnabled: z.boolean().default(true),
   /** People here may write to each other directly; off until an owner turns it on. */
   directMessagesEnabled: z.boolean().default(false),
+  /** Members may publish proof of work pages naming this workspace; on unless an admin turns it off. */
+  proofPagesEnabled: z.boolean().default(true),
   /** Days a direct message is kept; null keeps it until its author deletes it. */
   directRetentionDays: z.number().int().nullable().default(null),
   /** Made with example work in it, to look around and throw away (C5). */

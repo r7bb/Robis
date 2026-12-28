@@ -190,6 +190,12 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
       }
 
       const updated = await db.transaction(async (tx) => {
+        // A role that may not see its own record may not show it either:
+        // any page they published here comes down in the same change, its
+        // lock taken before the membership row's, as a publish takes them.
+        if (!can(input.role, 'contribution:read_own')) {
+          await takeDownProofs(tx, userId, workspaceId);
+        }
         const [row] = await tx
           .update(workspaceMembers)
           // Only a guest observes (D5): anyone made more stops in the same change.

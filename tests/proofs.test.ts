@@ -3,9 +3,9 @@ import { createPublicKey, verify } from 'node:crypto';
 import { buildApp } from '@robis/api/app';
 import { loadEnv } from '@robis/api/env';
 import { proofKeysFrom, signProofText } from '@robis/api/proof-signing';
-import { auditEvents, publishedProofs, users } from '@robis/database';
+import { auditEvents, publishedProofs, users, workspaceMembers, workspaces } from '@robis/database';
 import { TERMS_VERSION } from '@robis/shared';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
   type Actor,
@@ -87,7 +87,7 @@ describe('publishing', () => {
     const { ada, ws } = await setUp();
     const mine = await request(`${ws}/proof`, { actor: ada });
     expect(mine.statusCode).toBe(200);
-    expect(mine.json() as unknown).toEqual({ page: null, signing: true });
+    expect(mine.json() as unknown).toEqual({ page: null, signing: true, allowed: true });
   });
 
   test('the page gives your name, the workspace, the period and counts, never a title', async () => {
@@ -108,7 +108,7 @@ describe('publishing', () => {
     const { summary, file, listed } = read.json();
     expect(listed).toBe(false);
     expect(summary.person).toEqual({ name: 'Ada', username: ada.username });
-    expect(summary.workspace).toEqual({ name: 'Course team 4' });
+    expect(summary.workspace).toEqual({ name: 'Course team 4', members: 2 });
     expect(summary.period).toEqual({ from: TODAY, to: TODAY, timeZone: 'UTC' });
     expect(summary.issuer).toBe('http://localhost:3000');
     const filed = summary.categories.find((c: { category: string }) => c.category === 'filed');
@@ -168,7 +168,7 @@ describe('publishing', () => {
     try {
       const headers = { cookie: `${ada.cookie}; ${knownBrowser(ada.email)}` };
       const mine = await app.inject({ method: 'GET', url: `${ws}/proof`, headers });
-      expect(mine.json() as unknown).toEqual({ page: null, signing: false });
+      expect(mine.json() as unknown).toEqual({ page: null, signing: false, allowed: true });
       const refused = await app.inject({
         method: 'POST',
         url: `${ws}/proof`,
@@ -441,5 +441,180 @@ describe('when the person or the workspace goes', () => {
       await db.select().from(publishedProofs).where(eq(publishedProofs.workspaceId, workspace.id)),
     ).toEqual([]);
     expect((await readPage(page.slug)).statusCode).toBe(404);
+  });
+});
+
+describe('racing the account’s deletion', () => {
+  test('a publish that starts while the membership is being deleted waits, then is refused', async () => {
+    const { ada, ws, workspace } = await setUp();
+    const { ownerDb } = await getHarness();
+    let answer: Awaited<ReturnType<typeof publish>> | null = null;
+    await ownerDb.transaction(async (tx) => {
+      await tx
+        .delete(workspaceMembers)
+        .where(
+          and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, ada.id)),
+        );
+      // The publish passes its membership check (the delete is not committed)
+      // and must then wait on the row, not read the old one and insert.
+      const pending = publish(ada, ws).then((response) => {
+        answer = response;
+      });
+      await Bun.sleep(1500);
+      expect(answer).toBeNull();
+      void pending;
+    });
+    while (answer === null) await Bun.sleep(50);
+    expect((answer as { statusCode: number }).statusCode).toBe(404);
+    const { db } = await getHarness();
+    const live = await db
+      .select()
+      .from(publishedProofs)
+      .where(and(eq(publishedProofs.userId, ada.id), isNull(publishedProofs.unpublishedAt)));
+    expect(live).toEqual([]);
+  });
+
+  test('pages go after the memberships do, in the account’s deletion', async () => {
+    const source = await Bun.file('backend/api/src/routes/account-deletion.ts').text();
+    const membership = source.indexOf(
+      'await tx.delete(workspaceMembers).where(eq(workspaceMembers.userId, userId));',
+    );
+    const pages = source.indexOf('await deleteProofsOf(tx, userId);');
+    expect(membership).toBeGreaterThan(0);
+    expect(pages).toBeGreaterThan(membership);
+  });
+
+  test('the public read says gone if the account is deleted or the membership is not there', async () => {
+    const { ada, ws, workspace } = await setUp();
+    const page = await published(ada, ws);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .delete(workspaceMembers)
+      .where(
+        and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, ada.id)),
+      );
+    expect((await readPage(page.slug)).statusCode).toBe(410);
+
+    const second = await setUp();
+    const other = await published(second.ada, second.ws);
+    await ownerDb.update(users).set({ deletedAt: new Date() }).where(eq(users.id, second.ada.id));
+    expect((await readPage(other.slug)).statusCode).toBe(410);
+  });
+
+  test('made a guest, a person’s page goes down', async () => {
+    const { ada, owner, ws } = await setUp();
+    const page = await published(ada, ws);
+    const changed = await request(`${ws}/members/${ada.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { role: 'GUEST' },
+    });
+    expect(changed.statusCode).toBe(200);
+    expect((await readPage(page.slug)).statusCode).toBe(410);
+  });
+});
+
+describe('what a summary can claim', () => {
+  test('direction-changing characters are taken out of names before signing', async () => {
+    const { ada, ws, workspace } = await setUp();
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(users).set({ name: 'Ada\u202E evil\u2066' }).where(eq(users.id, ada.id));
+    await ownerDb
+      .update(workspaces)
+      .set({ name: 'Team\u200F 4' })
+      .where(eq(workspaces.id, workspace.id));
+    const page = await published(ada, ws);
+    const { summary } = (await readPage(page.slug)).json();
+    expect(summary.person.name).toBe('Ada evil');
+    expect(summary.workspace.name).toBe('Team 4');
+  });
+
+  test('the summary says how many people were in the workspace, never who', async () => {
+    const { ada, ws } = await setUp();
+    const page = await published(ada, ws);
+    const { summary } = (await readPage(page.slug)).json();
+    // Olive and Ada; Gus is a guest and agents are not people.
+    expect(summary.workspace.members).toBe(2);
+  });
+
+  test('a summary that would not read back is refused before it is signed', async () => {
+    const { ada, ws } = await setUp();
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(users)
+      .set({ name: 'x'.repeat(300) })
+      .where(eq(users.id, ada.id));
+    const refused = await publish(ada, ws);
+    expect(refused.statusCode).toBe(422);
+    expect(refused.json().error).toBe('proof_not_valid');
+  });
+});
+
+describe('the workspace’s say', () => {
+  const setAllowed = (actor: Actor, ws: string, enabled: boolean) =>
+    request(`${ws}/proof-pages-enabled`, { method: 'PUT', actor, payload: { enabled } });
+
+  test('on by default; admins may turn it off, which takes every page down', async () => {
+    const { ada, owner, ws, workspace } = await setUp();
+    const page = await published(ada, ws);
+    expect((await request(ws, { actor: ada })).json().workspace.proofPagesEnabled).toBe(true);
+
+    expect((await setAllowed(ada, ws, false)).statusCode).toBe(403);
+    const off = await setAllowed(owner, ws, false);
+    expect(off.statusCode).toBe(200);
+    expect(off.json() as unknown).toEqual({ proofPagesEnabled: false });
+    expect((await readPage(page.slug)).statusCode).toBe(410);
+
+    const refused = await publish(ada, ws);
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json().error).toBe('proof_off_here');
+    expect(await (await request(`${ws}/proof`, { actor: ada })).json()).toMatchObject({
+      page: null,
+      allowed: false,
+    });
+
+    const { db } = await getHarness();
+    const [event] = await db
+      .select({ payload: auditEvents.payload })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.workspaceId, workspace.id),
+          eq(auditEvents.eventType, 'workspace.proof_pages_enabled'),
+        ),
+      );
+    expect(JSON.parse(event!.payload)).toEqual({ enabled: false, takenDown: 1 });
+
+    expect((await setAllowed(owner, ws, true)).statusCode).toBe(200);
+    expect((await publish(ada, ws)).statusCode).toBe(201);
+  });
+});
+
+describe('reading pages', () => {
+  test('reads are limited per network before anything is looked up', async () => {
+    let last = 0;
+    for (let i = 0; i < 121; i += 1) last = (await readPage('AAAAAAAAAAAAAAAAAAAAAA')).statusCode;
+    expect(last).toBe(429);
+  });
+});
+
+describe('your own copy', () => {
+  test('the account copy lists your pages, up and taken down', async () => {
+    const { ada, ws } = await setUp();
+    const first = await published(ada, ws);
+    const second = await published(ada, ws);
+    const copy = await request('/me/export', {
+      method: 'POST',
+      actor: ada,
+      payload: { password: ACTOR_PASSWORD },
+    });
+    expect(copy.statusCode).toBe(200);
+    const pages = copy.json().proofPages as { path: string; live: boolean; workspace: string }[];
+    expect(pages.map((p) => [p.path, p.live, p.workspace]).sort()).toEqual(
+      [
+        [first.path, false, 'Course team 4'],
+        [second.path, true, 'Course team 4'],
+      ].sort(),
+    );
   });
 });

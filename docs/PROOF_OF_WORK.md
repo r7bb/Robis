@@ -8,6 +8,14 @@ how anyone can check it, and how to run it.
 ## What a page shows
 
 - The person's name and username, the workspace's name and the period.
+  Names are the ones the person and the workspace chose; the page, its link
+  picture and the check all say "Names are chosen by the person and are not
+  checked by Robis." Bidirectional control characters (U+202A to U+202E,
+  U+2066 to U+2069, U+200E and U+200F) are removed before signing, so a name
+  cannot reorder the text around it.
+- How many members the workspace had when the page was published (guests
+  and agents aside), as a number with no names, so a workspace of one is
+  plain to see.
 - Each category of the contribution record (issues finished, filed and
   reviewed, documents, decisions, answers, meetings, meeting notes, time
   logged and so on) as a count, with time logged as a duration.
@@ -33,15 +41,33 @@ ticks "Let search engines list this page".
   preview first. Needs a confirmed email address; agents and sandbox
   accounts cannot publish. The summary is built from the record as it is at
   that moment, signed and stored; the page always shows what was stored,
-  never later work.
+  never later work. A summary that does not fit the summary's own limits
+  (a name over 200 characters, say) is refused with 422 `proof_not_valid`.
+- **The workspace's say**: owners and admins can turn "Members may publish
+  proof of work pages" off in workspace settings (on by default). Off takes
+  every page in that workspace down at once, as tombstones, and publishing
+  there answers 403 `proof_off_here`. The change is in the audit trail as
+  `workspace.proof_pages_enabled`, with how many pages it took down.
 - **One page per person per workspace**: publishing again takes the old page
   down and puts up a new one at a new address.
 - **Take down**: at any time, from the same place. The address then answers
   410 Gone (the web page answers not found), and the summary and signature
   are deleted; only a tombstone (address, period, dates) is kept.
-- **Leaving the workspace, or being removed**, takes the page down the same way.
+- **Leaving the workspace, being removed, or being made a guest** (a role
+  that may not read its own record) takes the page down the same way.
+- **Deleting the account** waits for any publish under way (both take the
+  same lock, and a publish reads the membership `FOR SHARE`), so a page is
+  never left up by one that raced it. Whatever the rows say, the public read
+  also answers 410 when the owner's account is deleted, they are no longer a
+  member who may read their record, or the workspace has turned pages off.
 - **Deleting the account** deletes every page the person published,
   tombstones included. **Removing the workspace** deletes its pages.
+- **How long a tombstone is kept**: until the person deletes their account
+  or the workspace is removed. It holds the address, the workspace, the
+  period and the dates, no summary and no signature; it is kept so the
+  address answers 410 and is never handed out again, and it is in the
+  person's own account copy (Settings, then Download a copy) with each page
+  they published, live or taken down.
 
 Addresses are 128 random bits (`/proof/<22 characters>`), never the
 person's id, and are kept out of the API's logs.
@@ -66,7 +92,7 @@ bytes. The function is `canonicalJson` in
 A summary (version 1) looks like this:
 
 ```json
-{"categories":[{"category":"finished","count":12,"minutes":null,"source":"audit_trail"}],"format":"robis-proof","issuer":"https://robis.me","period":{"from":"2026-11-01","timeZone":"Europe/London","to":"2026-11-30"},"person":{"name":"Ada Lovelace","username":"ada"},"publishedAt":"2026-12-01T09:00:00.000Z","slug":"AAAAAAAAAAAAAAAAAAAAAA","version":1,"workspace":{"name":"Course team 4"}}
+{"categories":[{"category":"finished","count":12,"minutes":null,"source":"audit_trail"}],"format":"robis-proof","issuer":"https://robis.me","period":{"from":"2026-11-01","timeZone":"Europe/London","to":"2026-11-30"},"person":{"name":"Ada Lovelace","username":"ada"},"publishedAt":"2026-12-01T09:00:00.000Z","slug":"AAAAAAAAAAAAAAAAAAAAAA","version":1,"workspace":{"members":5,"name":"Course team 4"}}
 ```
 
 The downloadable file carries that exact text as a string, so checking it
@@ -98,14 +124,17 @@ site (and at `/api/public/proof-keys`):
   "issuer": "https://robis.me",
   "keys": [
     { "keyId": "0a584bf8f8588b61", "algorithm": "Ed25519", "publicKey": "<32 bytes, base64>",
-      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\n...", "current": true }
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\n...", "current": true, "notAfter": null }
   ]
 }
 ```
 
 A key id is the first 16 hex digits of SHA-256 over the key's 32 raw bytes.
 `current` marks the key new pages are signed with; the others are retired
-keys still listed so pages signed with them keep checking.
+keys still listed so pages signed with them keep checking. A retired key may
+carry `notAfter`, an ISO 8601 instant: a file signed with it that names a
+later `publishedAt` fails the check with `key_retired`, so a leaked key
+cannot vouch for summaries made after it was retired.
 
 ## Checking a file
 
@@ -148,10 +177,35 @@ openssl pkeyutl -verify -pubin -inkey key.pem -rawin -in summary.json -sigfile s
   32 raw bytes in base64 each, comma separated. To rotate: run
   `bun run proof:key`, set the new seed as `PROOF_SIGNING_KEY`, and add the
   old key's public half (printed when it was made, or the `publicKey` in the
-  key list) to `PROOF_RETIRED_KEYS`. A malformed value stops the API at
-  start-up. If a seed may have leaked, rotate and leave its public key out
-  of the list: pages signed with it then no longer check.
+  key list) to `PROOF_RETIRED_KEYS`. An entry may end in `@` and an ISO 8601
+  instant, `<key>@2027-03-01T00:00:00Z`, its `notAfter`: files naming a
+  later publish time then fail. A malformed value stops the API at start-up.
 
-Rate limits: publishing, 10 an hour per person; reading a page, 600 a
-minute per page (misses share one bucket); checking a file, 30 a minute per
-network; the key list, 120 a minute per network.
+### If a signing seed may have leaked
+
+1. Make a new seed with `bun run proof:key` and set it as
+   `PROOF_SIGNING_KEY`.
+2. Work out the last moment the old seed was surely private (the earliest
+   time it could have been copied). Add the old public key to
+   `PROOF_RETIRED_KEYS` as `<key>@<that instant>`, so files it signed before
+   then still check and any it might sign later, with a later date in them,
+   do not. If there is no such moment, leave the old key out of the list:
+   every file it signed then stops checking.
+3. Deploy, and check the key list at `/.well-known/robis-proof-keys.json`
+   shows the old key with its `notAfter` (or not at all).
+4. Pages already published keep showing, and their downloaded files keep
+   naming the old key. People who want a file under the new key publish
+   again.
+
+A forger holding a leaked seed can write any `publishedAt` they like, so
+`notAfter` only helps when the leak is noticed: it limits what the key can
+vouch for from then on, not what was already copied.
+
+Rate limits: publishing, 10 an hour per person; reading a page, 120 a
+minute per network before anything is looked up, then 600 a minute per page
+(misses share one bucket); checking a file, 30 a minute per network; the
+key list, 120 a minute per network. The web app's server reads pages for
+readers, so it passes the reader's `X-Forwarded-For` on to the API, which
+trusts it only from its own proxies (as for shared documents). The link
+picture at `/proof/<slug>/opengraph-image` is always sent with
+`X-Robots-Tag: noindex, nofollow`.

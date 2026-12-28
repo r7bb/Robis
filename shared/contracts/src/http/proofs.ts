@@ -29,7 +29,10 @@ const proofSummarySchema = z.strictObject({
   issuer: z.string().max(200),
   slug: z.string().regex(PROOF_SLUG),
   person: z.strictObject({ name: z.string().max(200), username: z.string().max(64).nullable() }),
-  workspace: z.strictObject({ name: z.string().max(200) }),
+  workspace: z.strictObject({
+    name: z.string().max(200),
+    members: z.number().int().nonnegative(),
+  }),
   period: z.strictObject({ from: day, to: day, timeZone: z.string().max(64) }),
   categories: z
     .array(
@@ -77,6 +80,8 @@ const keyEntry = z.object({
   publicKeyPem: z.string(),
   /** Whether new pages are signed with it; retired keys are listed so older pages still check. */
   current: z.boolean(),
+  /** A retired key checks only files published up to this instant; null for no end. */
+  notAfter: z.string().nullable(),
 });
 
 export const proofContracts = {
@@ -86,13 +91,18 @@ export const proofContracts = {
     summary:
       'Your own proof of work page in this workspace while it is up, or null; and whether this server can sign one (publishing is off until it has a signing key).',
     params: workspaceParams,
-    response: z.object({ page: mine.nullable(), signing: z.boolean() }),
+    response: z.object({
+      page: mine.nullable(),
+      signing: z.boolean(),
+      /** Whether this workspace lets members publish pages (its admins decide). */
+      allowed: z.boolean(),
+    }),
   }),
   'proofs.publish': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/proof',
     summary:
-      'Publish a signed summary of your own contribution record for a period as a public page: your name and handle, the workspace’s name, the period and each category’s count, never a title or a teammate. Stored as it is now, so the page never shows later work. Publishing again replaces your page, at a new address. 503 proof_signing_off without a signing key.',
+      'Publish a signed summary of your own contribution record for a period as a public page: your name and handle, the workspace’s name, the period and each category’s count, never a title or a teammate. Stored as it is now, so the page never shows later work. Publishing again replaces your page, at a new address. 503 proof_signing_off without a signing key; 403 proof_off_here where the workspace has turned pages off; 422 proof_not_valid when the summary would not read back (a name too long).',
     params: workspaceParams,
     body: z.strictObject({
       from: day,
@@ -136,7 +146,7 @@ export const proofContracts = {
     method: 'POST',
     path: '/public/proofs/check',
     summary:
-      'Check a downloaded proof of work file: whether its summary is exactly what one of this server’s keys signed. Says nothing about the work beyond what the summary says.',
+      'Check a downloaded proof of work file: whether its summary is exactly what one of this server’s keys signed. Says nothing about the work beyond what the summary says. key_retired: signed by a retired key after its notAfter.',
     body: z.object({ file: z.unknown() }),
     response: z.discriminatedUnion('ok', [
       z.object({ ok: z.literal(true), keyId: z.string(), summary: proofSummarySchema }),
@@ -148,8 +158,18 @@ export const proofContracts = {
           'not_summary',
           'unknown_key',
           'bad_signature',
+          'key_retired',
         ]),
       }),
     ]),
+  }),
+  'workspaces.setProofPagesEnabled': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/proof-pages-enabled',
+    summary:
+      'Let members publish proof of work pages naming this workspace, or not; admins and owners. Off takes every page here down (they answer 410) and refuses new ones.',
+    params: workspaceParams,
+    body: z.object({ enabled: z.boolean() }),
+    response: z.object({ proofPagesEnabled: z.boolean() }),
   }),
 } as const;

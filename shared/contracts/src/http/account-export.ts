@@ -320,6 +320,24 @@ const accountCopy = z.object({
       }),
     )
     .default([]),
+  /**
+   * Proof of work pages you published: where, the address, the period, and
+   * whether each is still up. Never the summary of one taken down, which is
+   * deleted when it goes.
+   */
+  proofPages: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        path: z.string(),
+        from: z.string(),
+        to: z.string(),
+        publishedAt: timestamp,
+        takenDownAt: when,
+        live: z.boolean(),
+      }),
+    )
+    .default([]),
   trail: z.array(
     z.object({
       seq: z.number(),

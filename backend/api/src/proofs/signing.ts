@@ -28,6 +28,8 @@ export type PublicProofKey = {
   raw: Buffer;
   key: KeyObject;
   current: boolean;
+  /** A retired key checks only files published up to this instant; null for no end. */
+  notAfter: Date | null;
 };
 
 export type ProofKeys = {
@@ -74,11 +76,25 @@ export function signingKeyOf(seedText: string): KeyObject | null {
   });
 }
 
-/** A retired public key from its 32 raw bytes, or null when the text is not one. */
+/** An ISO 8601 instant with a zone, or null. */
+function instantOf(text: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})$/.test(text)) return null;
+  const at = new Date(text);
+  return Number.isNaN(at.getTime()) ? null : at;
+}
+
+/**
+ * A retired public key from its 32 raw bytes, with an optional end
+ * (`<key>@2027-03-01T00:00:00Z`), or null when the text is not one.
+ */
 function retiredKeyOf(text: string): PublicProofKey | null {
-  const raw = rawKeyBytes(text);
+  const [keyText = '', endText, ...rest] = text.trim().split('@');
+  if (rest.length > 0) return null;
+  const raw = rawKeyBytes(keyText);
   if (!raw) return null;
-  return { keyId: proofKeyIdOf(raw), raw, key: publicKeyOfRaw(raw), current: false };
+  const notAfter = endText === undefined ? null : instantOf(endText.trim());
+  if (endText !== undefined && !notAfter) return null;
+  return { keyId: proofKeyIdOf(raw), raw, key: publicKeyOfRaw(raw), current: false, notAfter };
 }
 
 /**
@@ -100,14 +116,14 @@ export function proofKeysFrom(signingSeed: string, retired: string): ProofKeys {
     const raw = rawOfPublicKey(createPublicKey(key));
     const keyId = proofKeyIdOf(raw);
     signer = { keyId, key };
-    known.push({ keyId, raw, key: createPublicKey(key), current: true });
+    known.push({ keyId, raw, key: createPublicKey(key), current: true, notAfter: null });
   }
   for (const part of retired.split(',')) {
     if (!part.trim()) continue;
     const key = retiredKeyOf(part);
     if (!key) {
       throw new Error(
-        'PROOF_RETIRED_KEYS must be Ed25519 public keys, 32 bytes of base64 each, comma separated.',
+        'PROOF_RETIRED_KEYS must be Ed25519 public keys, 32 bytes of base64 each, comma separated, each with an optional @ and an ISO 8601 instant it checks files up to.',
       );
     }
     if (!known.some((found) => found.keyId === key.keyId)) known.push(key);
@@ -122,17 +138,25 @@ export function signProofText(key: KeyObject, text: string): string {
 
 export type ProofCheck =
   | { ok: true; keyId: string }
-  | { ok: false; reason: 'unknown_key' | 'bad_signature' };
+  | { ok: false; reason: 'unknown_key' | 'key_retired' | 'bad_signature' };
 
-/** Whether `text` is exactly what the key `keyId` signed. */
+/**
+ * Whether `text` is exactly what the key `keyId` signed. A retired key with
+ * an end checks nothing that says it was published after it.
+ */
 export function checkProofText(
   keys: ProofKeys,
   text: string,
   keyId: string,
   signature: string,
+  publishedAt: string,
 ): ProofCheck {
   const found = keys.known.find((candidate) => candidate.keyId === keyId);
   if (!found) return { ok: false, reason: 'unknown_key' };
+  const at = new Date(publishedAt);
+  if (found.notAfter && !(at.getTime() <= found.notAfter.getTime())) {
+    return { ok: false, reason: 'key_retired' };
+  }
   const bytes = Buffer.from(signature, 'base64');
   if (bytes.length !== SIGNATURE_BYTES) return { ok: false, reason: 'bad_signature' };
   return verify(null, Buffer.from(text, 'utf8'), found.key, bytes)
@@ -150,6 +174,7 @@ export function proofKeysDocument(keys: ProofKeys, issuer: string) {
       publicKey: key.raw.toString('base64'),
       publicKeyPem: key.key.export({ type: 'spki', format: 'pem' }).toString(),
       current: key.current,
+      notAfter: key.notAfter?.toISOString() ?? null,
     })),
   };
 }

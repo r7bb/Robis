@@ -151,7 +151,9 @@ const envSchema = z.object({
   /**
    * Public keys that signed earlier pages, still listed so those pages
    * check after the signing key changes: 32 raw bytes in base64 each,
-   * comma separated. See docs/PROOF_OF_WORK.md.
+   * comma separated, each optionally followed by `@` and an ISO 8601
+   * instant after which files it signed no longer check. See
+   * docs/PROOF_OF_WORK.md.
    */
   PROOF_RETIRED_KEYS: z.string().max(4000).default(''),
   /** Short: this sits between a keystroke and a hint. */
