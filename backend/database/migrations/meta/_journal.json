@@ -1597,6 +1597,13 @@
       "when": 1798432431750,
       "tag": "0227_retro_bound_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1798437589620,
+      "tag": "0228_report_handover_and_courses",
+      "breakpoints": true
     }
   ]
 }
