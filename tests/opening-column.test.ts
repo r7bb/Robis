@@ -5,6 +5,7 @@ import {
   keepColumn,
   keptColumn,
   openingColumn,
+  openingDue,
 } from '@robis/web/features/board/column-strip.ts';
 
 /**
@@ -92,5 +93,30 @@ describe('the column, kept', () => {
     );
     expect(switchView(here.toString(), 'table')).not.toContain(COLUMN_PARAM);
     expect(switchView(here.toString(), 'board')).toContain(`${COLUMN_PARAM}=IN_REVIEW`);
+  });
+});
+
+describe('when the phone board picks its opening column (UI review 3, finding 1)', () => {
+  const at = { ready: true, opened: false, cards: 0, asked: false, moved: false };
+
+  test('waits while the first paint from this browser has no cards yet', () => {
+    expect(openingDue(at)).toBe(false);
+  });
+
+  test('picks once the cards arrive from the server', () => {
+    expect(openingDue({ ...at, cards: 6 })).toBe(true);
+  });
+
+  test('a column the address or this session asks for needs no cards to open on', () => {
+    expect(openingDue({ ...at, asked: true })).toBe(true);
+  });
+
+  test('never before the board has loaded, and only once', () => {
+    expect(openingDue({ ...at, cards: 6, ready: false })).toBe(false);
+    expect(openingDue({ ...at, cards: 6, opened: true })).toBe(false);
+  });
+
+  test('leaves alone a strip the person has already swiped', () => {
+    expect(openingDue({ ...at, cards: 6, moved: true })).toBe(false);
   });
 });

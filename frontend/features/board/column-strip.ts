@@ -91,6 +91,25 @@ export function openingColumn(
   return 0;
 }
 
+/**
+ * Whether the phone board should pick its opening column now. The board
+ * first paints from this browser's own store, which is empty on a first
+ * visit, and the cards follow from the server a moment later; picking on
+ * that empty paint would settle on To do for good (UI review 3, finding 1).
+ * So it waits for cards, unless a column is asked for, and never moves a
+ * strip the person has already swiped.
+ */
+export function openingDue(at: {
+  ready: boolean;
+  opened: boolean;
+  cards: number;
+  asked: boolean;
+  moved: boolean;
+}): boolean {
+  if (!at.ready || at.opened || at.moved) return false;
+  return at.asked || at.cards > 0;
+}
+
 type Shelf = Pick<Storage, 'getItem' | 'setItem'>;
 const SHELF_PREFIX = 'robis:board-column:';
 

@@ -7,6 +7,7 @@ import {
   keepColumn,
   keptColumn,
   openingColumn,
+  openingDue,
   scrollFor,
 } from './column-strip.ts';
 
@@ -14,6 +15,8 @@ import {
 const PHONE = '(max-width: 767px)';
 /** How long scrolling rests before the column it stopped on is written down. */
 const KEEP_AFTER_MS = 150;
+/** Scrolled further than rounding: the person has swiped the strip themselves. */
+const SWIPED_PX = 2;
 
 /** How far apart two columns sit in the strip: a column's width and the gap after it. */
 export function stepOf(strip: HTMLElement): number {
@@ -33,7 +36,8 @@ function sessionShelf(): Storage | null {
 /**
  * On a phone, the board opens on a column worth seeing (`openingColumn`):
  * the one the address names, or where this browser left it, else the one
- * with your own work, else the first with any. The column in view is kept
+ * with your own work, else the first with any, picked once the cards
+ * have come from the server (`openingDue`). The column in view is kept
  * in the address (`column=`) and for the session as the strip is swiped, so
  * Back and a link open on it again. Wider, every column shows and nothing
  * is moved or written.
@@ -65,15 +69,32 @@ export function useOpeningColumn(
   useEffect(() => {
     const element = strip.current;
     if (!element || !ready || opened.current) return;
+    if (!window.matchMedia(PHONE).matches) {
+      opened.current = true;
+      return;
+    }
+    const asked = [
+      new URLSearchParams(window.location.search).get(COLUMN_PARAM),
+      keptColumn(sessionShelf(), projectId),
+    ];
+    const due = openingDue({
+      ready,
+      opened: opened.current,
+      cards: cards.length,
+      asked: asked.some(Boolean),
+      moved: element.scrollLeft > SWIPED_PX,
+    });
+    if (!due) {
+      // Swiped before the cards came: their choice stands.
+      if (element.scrollLeft > SWIPED_PX) opened.current = true;
+      return;
+    }
     opened.current = true;
-    if (!window.matchMedia(PHONE).matches) return;
-    const asked = new URLSearchParams(window.location.search).get(COLUMN_PARAM);
     const mine = cards.map((card) => ({
       column: card.column,
       mine: Boolean(me) && card.assigneeId === me,
     }));
-    const index = openingColumn(columns, mine, [asked, keptColumn(sessionShelf(), projectId)]);
-    element.scrollLeft = scrollFor(index, stepOf(element));
+    element.scrollLeft = scrollFor(openingColumn(columns, mine, asked), stepOf(element));
   }, [strip, ready, projectId, columns, cards, me]);
 
   useEffect(() => {
