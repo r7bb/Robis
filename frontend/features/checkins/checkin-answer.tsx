@@ -136,7 +136,7 @@ export function CheckinAnswerForm({
         <p className={HINT}>{t('checkins.self.lead')}</p>
         <div className="mt-3 flex items-center gap-2">
           <AnswerChoice
-            value={draft.selfAnswer}
+            value={draft.selfAnswer ?? null}
             onChange={(selfAnswer) => edit({ ...draft, selfAnswer })}
             className="flex-1 sm:flex-none"
           />

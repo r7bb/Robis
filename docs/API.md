@@ -1079,7 +1079,7 @@ The check in round open now, if any, with your own answer to it, and the first d
 
 ### `PUT /workspaces/{workspaceId}/checkins/{roundId}/answer`
 
-Answer the open round, or change your answer while it is open: what you did, what got in your way, for each teammate yes, partly or no with an optional note, and the same question about yourself (kept apart from the ratings; left out, it is cleared). Members only; send an Idempotency-Key so a retry lands once.
+Answer the open round, or change your answer while it is open: what you did, what got in your way, for each teammate yes, partly or no with an optional note, and the same question about yourself (kept apart from the ratings: a value sets it, null clears it, and left out it stays as stored, so an older client or an answer queued offline never wipes it). Members only; send an Idempotency-Key so a retry lands once.
 
 - Body: `did` (required), `blockedBy` (required), `ratings` (required), `selfAnswer`
 - Answers: 200

@@ -123,13 +123,14 @@ export const checkinContracts = {
     method: 'PUT',
     path: '/workspaces/:workspaceId/checkins/:roundId/answer',
     summary:
-      'Answer the open round, or change your answer while it is open: what you did, what got in your way, for each teammate yes, partly or no with an optional note, and the same question about yourself (kept apart from the ratings; left out, it is cleared). Members only; send an Idempotency-Key so a retry lands once.',
+      'Answer the open round, or change your answer while it is open: what you did, what got in your way, for each teammate yes, partly or no with an optional note, and the same question about yourself (kept apart from the ratings: a value sets it, null clears it, and left out it stays as stored, so an older client or an answer queued offline never wipes it). Members only; send an Idempotency-Key so a retry lands once.',
     params: workspaceParams.extend({ roundId: z.string() }),
     body: z.object({
       did: z.string().max(CHECKIN_DID_MAX),
       blockedBy: z.string().max(CHECKIN_BLOCKED_MAX),
       ratings: z.array(rating).max(CHECKIN_RATINGS_MAX),
-      selfAnswer: answer.nullable().default(null),
+      /** A value sets it, null clears it; left out, what is stored is kept. */
+      selfAnswer: answer.nullable().optional(),
     }),
     response: z.object({ answer: myAnswer }),
   }),

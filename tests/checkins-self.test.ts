@@ -83,24 +83,31 @@ describe('what the person sees of it', () => {
 });
 
 describe('the answer as it is written', () => {
-  test('your own answer goes with the rest, and is cleared as theirs are', () => {
+  test('your own answer goes with the rest, and clearing it sends null to clear it', () => {
     const draft = { ...EMPTY_DRAFT, did: 'Wrote it', selfAnswer: 'partly' as const };
     expect(answerFromDraft(draft, []).selfAnswer).toBe('partly');
     expect(answerFromDraft(EMPTY_DRAFT, []).selfAnswer).toBeNull();
   });
 
-  test('a sent answer fills it back in, and one from before it existed reads as none', () => {
+  test('a sent answer fills it back in; one from before it existed leaves it out, so it is kept', () => {
     const sent = { did: 'a', blockedBy: 'b', ratings: [], selfAnswer: 'yes' as const };
     expect(draftFromAnswer(sent).selfAnswer).toBe('yes');
-    expect(draftFromAnswer({ did: 'a', blockedBy: 'b', ratings: [] }).selfAnswer).toBeNull();
+    const older = draftFromAnswer({ did: 'a', blockedBy: 'b', ratings: [] });
+    expect('selfAnswer' in older).toBe(false);
+    // Sent on, the field stays out: the server keeps what it has.
+    expect('selfAnswer' in answerFromDraft(older, [])).toBe(false);
   });
 
-  test('kept on the device and read back, an older draft with no answer of your own still opens', () => {
+  test('kept on the device and read back, an older or damaged draft leaves it out', () => {
     const draft = { ...EMPTY_DRAFT, selfAnswer: 'no' as const };
     expect(readDraft(draftText(draft))?.selfAnswer).toBe('no');
-    const older = JSON.stringify({ did: 'x', blockedBy: '', ratings: {} });
-    expect(readDraft(older)?.selfAnswer).toBeNull();
-    const damaged = JSON.stringify({ did: 'x', blockedBy: '', ratings: {}, selfAnswer: 'maybe' });
-    expect(readDraft(damaged)?.selfAnswer).toBeNull();
+    expect(readDraft(draftText(EMPTY_DRAFT))?.selfAnswer).toBeNull();
+    const older = readDraft(JSON.stringify({ did: 'x', blockedBy: '', ratings: {} }));
+    expect(older).not.toBeNull();
+    expect('selfAnswer' in older!).toBe(false);
+    const damaged = readDraft(
+      JSON.stringify({ did: 'x', blockedBy: '', ratings: {}, selfAnswer: 'maybe' }),
+    );
+    expect('selfAnswer' in damaged!).toBe(false);
   });
 });

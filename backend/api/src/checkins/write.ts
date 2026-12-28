@@ -26,7 +26,11 @@ export type CheckinAnswerInput = {
   did: string;
   blockedBy: string;
   ratings: readonly { rateeId: string; answer: CheckinAnswer; note?: string | null }[];
-  /** Their answer about themselves, kept on the answer and never as a rating. */
+  /**
+   * Their answer about themselves, kept on the answer and never as a
+   * rating: a value sets it, null clears it, and left out (an older client,
+   * or an answer queued before there was one) what is stored is kept.
+   */
   selfAnswer?: CheckinAnswer | null;
 };
 
@@ -44,7 +48,9 @@ export async function storeCheckinAnswer(
 ) {
   const { workspaceId, roundId } = where;
   const userId = actor.id;
+  // Left out: a new answer has none, and a changed one keeps what it had.
   const selfAnswer = input.selfAnswer ?? null;
+  const selfChange = input.selfAnswer === undefined ? {} : { selfAnswer };
   const problem = ratingsProblem(input.ratings, userId, await teammatesOf(tx, workspaceId, userId));
   if (problem) throw ApiError.badRequest('Rate each teammate in the team once', problem);
   await tx
@@ -59,7 +65,7 @@ export async function storeCheckinAnswer(
     })
     .onConflictDoUpdate({
       target: [checkinResponses.roundId, checkinResponses.userId],
-      set: { did: input.did, blockedBy: input.blockedBy, selfAnswer, updatedAt: sql`now()` },
+      set: { did: input.did, blockedBy: input.blockedBy, ...selfChange, updatedAt: sql`now()` },
     });
   await tx
     .delete(checkinRatings)

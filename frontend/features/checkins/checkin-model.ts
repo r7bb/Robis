@@ -45,8 +45,12 @@ export type CheckinDraft = {
   did: string;
   blockedBy: string;
   ratings: Readonly<Record<string, DraftRating>>;
-  /** Your answer to the same question about yourself, kept apart from the ratings. */
-  selfAnswer: CheckinAnswer | null;
+  /**
+   * Your answer to the same question about yourself, kept apart from the
+   * ratings; null for none. Left out when not known (a draft or queued
+   * answer from before there was one): sent that way, what is stored stays.
+   */
+  selfAnswer?: CheckinAnswer | null;
 };
 
 export type CheckinAnswerBody = {
@@ -59,12 +63,17 @@ export type CheckinAnswerBody = {
 
 export const EMPTY_DRAFT: CheckinDraft = { did: '', blockedBy: '', ratings: {}, selfAnswer: null };
 
+/** Your own answer as a field to spread in: none when it is not known, so it is left out. */
+function selfAnswerOf(selfAnswer: CheckinAnswer | null | undefined) {
+  return selfAnswer === undefined ? {} : { selfAnswer };
+}
+
 /** A draft from an answer already sent (or waiting to send). */
 export function draftFromAnswer(answer: CheckinAnswerBody): CheckinDraft {
   return {
     did: answer.did,
     blockedBy: answer.blockedBy,
-    selfAnswer: answer.selfAnswer ?? null,
+    ...selfAnswerOf(answer.selfAnswer),
     ratings: Object.fromEntries(
       answer.ratings.map((rating) => [
         rating.rateeId,
@@ -85,7 +94,7 @@ export function answerFromDraft(
   return {
     did: draft.did.slice(0, CHECKIN_DID_MAX),
     blockedBy: draft.blockedBy.slice(0, CHECKIN_BLOCKED_MAX),
-    selfAnswer: draft.selfAnswer,
+    ...selfAnswerOf(draft.selfAnswer),
     ratings: teammates.flatMap(({ userId }) => {
       const rating = draft.ratings[userId];
       if (!rating?.answer) return [];
@@ -141,7 +150,9 @@ export function readDraft(text: string): CheckinDraft | null {
   if (typeof did !== 'string' || typeof blockedBy !== 'string') return null;
   const kept = readRatings(ratings);
   if (!kept) return null;
-  return { did, blockedBy, ratings: kept, selfAnswer: isAnswer(selfAnswer) ? selfAnswer : null };
+  // Null or an answer is kept as it was; anything else (an older shape, damage) is left out.
+  const self = selfAnswer === null || isAnswer(selfAnswer) ? { selfAnswer } : {};
+  return { did, blockedBy, ratings: kept, ...self };
 }
 
 type Member = { userId: string; name: string; kind: string; role: string };

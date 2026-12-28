@@ -141,18 +141,42 @@ describe('your own answer', () => {
     ]);
   });
 
-  test('changing your answer changes it, and leaving it out clears it', async () => {
+  /** An answer sent with no self answer at all, as an older client or a queued answer sends it. */
+  const withoutSelf = (actor: Actor, ws: string, roundId: string, did: string) =>
+    request(`${ws}/checkins/${roundId}/answer`, {
+      method: 'PUT',
+      actor,
+      payload: { did, blockedBy: '', ratings: [] },
+    });
+
+  test('a value sets it, and a new value replaces it', async () => {
     const { ben, workspace, ws } = await team();
     const roundId = await makeRound(workspace.id);
-    await answer(ben, ws, roundId, [], 'yes');
+    expect((await answer(ben, ws, roundId, [], 'yes')).json().answer.selfAnswer).toBe('yes');
     expect((await answer(ben, ws, roundId, [], 'no')).json().answer.selfAnswer).toBe('no');
-    const without = await request(`${ws}/checkins/${roundId}/answer`, {
-      method: 'PUT',
-      actor: ben,
-      payload: { did: 'x', blockedBy: '', ratings: [] },
+  });
+
+  test('null clears it', async () => {
+    const { ben, workspace, ws } = await team();
+    const roundId = await makeRound(workspace.id);
+    await answer(ben, ws, roundId, [], 'partly');
+    const cleared = await answer(ben, ws, roundId, [], null);
+    expect(cleared.statusCode).toBe(200);
+    expect(cleared.json().answer.selfAnswer).toBeNull();
+  });
+
+  test('left out, it is kept as stored, and a first answer without it has none', async () => {
+    const { ben, cy, workspace, ws } = await team();
+    const roundId = await makeRound(workspace.id);
+    await answer(ben, ws, roundId, [], 'partly');
+    const edited = await withoutSelf(ben, ws, roundId, 'Edited from an older tab');
+    expect(edited.statusCode).toBe(200);
+    expect(edited.json().answer).toMatchObject({
+      did: 'Edited from an older tab',
+      selfAnswer: 'partly',
     });
-    expect(without.statusCode).toBe(200);
-    expect(without.json().answer.selfAnswer).toBeNull();
+    const first = await withoutSelf(cy, ws, roundId, 'First answer');
+    expect(first.json().answer.selfAnswer).toBeNull();
   });
 
   test('only yes, partly or no', async () => {

@@ -224,6 +224,8 @@ class FakeTransport implements SyncTransport {
   checkinAnswers = new Map<string, { did: string; key: string }>();
   /** Each check in answer the server took, by idempotency key: a replay takes none. */
   checkinKeys = new Set<string>();
+  /** Each check in answer as it reached the server, word for word. */
+  checkinBodies: unknown[] = [];
 
   async answerCheckin(
     _workspaceId: string,
@@ -232,6 +234,7 @@ class FakeTransport implements SyncTransport {
     idempotencyKey: string,
   ) {
     this.calls.push({ method: 'checkin', key: idempotencyKey });
+    this.checkinBodies.push(JSON.parse(JSON.stringify(answer)));
     if (this.failWith) throw this.failWith;
     if (!this.checkinKeys.has(idempotencyKey)) {
       this.checkinKeys.add(idempotencyKey);
@@ -1284,6 +1287,26 @@ describe('comments and pages kept for offline (C8)', () => {
     expect(transport.checkinKeys.size).toBe(1);
     expect(transport.checkinAnswers.get('round-1')).toEqual({ did: second.did, key: id });
     expect(await engine.pendingCheckinAnswer('round-1')).toBeNull();
+  });
+
+  test('a queued answer sends your own answer as it was queued: left out stays out, null stays null', async () => {
+    await engine.queueCheckinAnswer(WORKSPACE, 'round-1', {
+      did: 'Older',
+      blockedBy: '',
+      ratings: [],
+    });
+    await engine.queueCheckinAnswer(WORKSPACE, 'round-2', {
+      did: 'Cleared',
+      blockedBy: '',
+      ratings: [],
+      selfAnswer: null,
+    });
+    expect((await engine.flush()).flushed).toBe(2);
+    const sent = transport.checkinBodies as Record<string, unknown>[];
+    const older = sent.find((body) => body.did === 'Older')!;
+    // Left out, so the server keeps what it has rather than clearing it.
+    expect('selfAnswer' in older).toBe(false);
+    expect(sent.find((body) => body.did === 'Cleared')!.selfAnswer).toBeNull();
   });
 
   test('an answer to a round that closed meanwhile is dropped, not retried for ever', async () => {

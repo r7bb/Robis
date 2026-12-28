@@ -87,7 +87,6 @@ describe('the half-written answer', () => {
       did: '',
       blockedBy: '',
       ratings: { ben: { answer: null, note: '' } },
-      selfAnswer: null,
     });
     expect(checkinDraftBox('r1')).toBe('checkin:r1');
   });

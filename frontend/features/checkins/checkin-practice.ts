@@ -9,7 +9,7 @@ import type { CheckinAnswer, CheckinCounts, Locale } from '@robis/shared';
  * Practice answers live only in the run on screen: never sent, never kept.
  */
 
-export const PRACTICE_IDS = ['carrying', 'quiet', 'missed'] as const;
+const PRACTICE_IDS = ['carrying', 'quiet', 'missed'] as const;
 export type PracticeId = (typeof PRACTICE_IDS)[number];
 
 /** How many answers each example spread adds up to. */
