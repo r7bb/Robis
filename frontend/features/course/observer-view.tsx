@@ -15,6 +15,7 @@ import {
   periodDates,
   utcToday,
 } from '../contribution/contribution-model.ts';
+import { StateBadge } from '../decisions/decision-parts.tsx';
 import { observedWords } from './course-model.ts';
 import { type ObserverReads, teamObserverReads } from './observer-reads.ts';
 import { useCourse } from './use-course.ts';
@@ -317,7 +318,7 @@ function Decisions({ reads }: { reads: ObserverReads }) {
             <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
               <span className="font-mono text-xs text-faint">{decision.key}</span>
               <span className="font-medium text-content">{decision.title}</span>
-              <span className="text-xs text-muted">{t(`decision.state.${decision.status}`)}</span>
+              <StateBadge state={decision.status} />
             </p>
             {decision.statement ? (
               <p className="mt-1 line-clamp-3 max-w-[65ch] text-sm text-muted">

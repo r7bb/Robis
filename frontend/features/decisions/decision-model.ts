@@ -57,12 +57,17 @@ export const STATE_WORDS: Record<DecisionState, MessageKey> = {
   reversed: 'decision.state.reversed',
 };
 
-/** A state's badge colours: decided is the one that stands out. */
+/**
+ * A state's badge (UI review 3, finding 5): decided is the one that stands
+ * out, filled with the accent; proposed is an outline, waiting; superseded
+ * and reversed step back, muted, superseded struck through. The words
+ * always show, so the state never rests on colour alone.
+ */
 export const STATE_TONES: Record<DecisionState, string> = {
-  proposed: 'bg-content/5 text-muted ring-line',
-  decided: 'bg-accent/15 text-content ring-accent/40',
-  superseded: 'bg-content/5 text-faint ring-line line-through decoration-faint/60',
-  reversed: 'bg-amber-500/10 text-amber-300 ring-amber-400/30',
+  proposed: 'bg-transparent text-content ring-content/35',
+  decided: 'bg-accent text-accent-contrast ring-accent',
+  superseded: 'bg-content/5 text-muted ring-line line-through decoration-muted/60',
+  reversed: 'bg-content/5 text-muted ring-line',
 };
 
 export const CONFIDENCE_WORDS: Record<'low' | 'medium' | 'high', MessageKey> = {
