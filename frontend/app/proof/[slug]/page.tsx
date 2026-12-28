@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { proofDescription, proofTitle } from '../../../features/proof/proof-words.ts';
 import { PublicProofPage } from '../../../features/proof/public-proof.tsx';
 import { publicProof } from '../../../lib/server-api.ts';
+import { siteOrigin } from '../../../lib/site-origin.ts';
 
 /**
  * A proof of work page, at the address its owner shared. Rendered on the
@@ -46,5 +47,5 @@ export default async function ProofPage({ params }: Props) {
   const { slug } = await params;
   const proof = await proofFor(slug);
   if (!proof || proof === 'gone') notFound();
-  return <PublicProofPage proof={proof} />;
+  return <PublicProofPage proof={proof} origin={siteOrigin()} />;
 }

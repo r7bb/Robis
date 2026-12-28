@@ -46,6 +46,16 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Proofs of work can go on LinkedIn and into a README as a badge',
+    brief:
+      'A published proof of work page now has a Share section: copy its link, add it to LinkedIn as a certification, or copy a small README badge that links to it and shows the months it covers.',
+    summary:
+      'Under Check it yourself, a live proof page now offers three ways to share it. Copy link copies the page’s address. Add to LinkedIn opens LinkedIn’s own form for adding a certification in a new tab, filled in with the workspace’s name, Robis as the issuer, the month the period ends, the page’s address and its id, for the person to check and save; it is a plain link, so nothing is sent to LinkedIn until they do. Badge for a README shows the Markdown for a small badge, with a Copy button: the badge says Robis proof and the months the page covers, and links to the page. The badge is a picture served at the page’s address plus /badge.svg, read fresh like the page and cached for five minutes. When the page is taken down it turns into a grey Robis proof: taken down badge rather than an error, so a README never shows a broken picture, and search engines are asked not to index it. It names no one; the page does that. The page and the badge stay in English for everyone, as the page already was.',
+    checked:
+      'A new test file pins the LinkedIn address (every field encoded, so a workspace name cannot add or change a field, issued in the month the period ends, and none for a page taken down or never there), the badge (the months, one month once, the grey badge for a page gone, missing or unreadable, and every word escaped in text and attributes), the badge route’s headers, and that the page shows the Share section only for a live proof. The language tests check the new words in English and Spanish. Lint, typecheck and knip pass.',
+  },  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'A page for course teams, linked from the header',
     brief:
       'For courses, in the site’s header, shows an instructor what a term in Robis looks like: setting up the course, forming teams, the work, check ins and handing it in. It says what an instructor sees and never sees, what students keep, and the limits, plainly.',

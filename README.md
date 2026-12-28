@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Proofs of work can go on LinkedIn and into a README as a badge.** A
+  published proof of work page now has a Share section: copy its link, add
+  it to LinkedIn as a certification, or copy a small README badge that links
+  to it and shows the months it covers.
 - **A page for course teams, linked from the header.** For courses, in the
   site’s header, shows an instructor what a term in Robis looks like:
   setting up the course, forming teams, the work, check ins and handing it
@@ -173,9 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   section: keep the workspace’s theme or always use light, dark or your
   system’s, make the text larger in two steps, and turn on more contrast. It
   is kept on this device and goes nowhere.
-- **Calmer motion: only what explains something moves.** Motion in the app
-  now settles without a bounce, and the bits that moved only for show are
-  gone. A finished cycle’s bar turns green instead of shimmering.
 
 <!-- latest:end -->
 

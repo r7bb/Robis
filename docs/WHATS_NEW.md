@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Proofs of work can go on LinkedIn and into a README as a badge**
+  (2026-12-28). A published proof of work page now has a Share section: copy
+  its link, add it to LinkedIn as a certification, or copy a small README
+  badge that links to it and shows the months it covers.
 - **A page for course teams, linked from the header** (2026-12-28). For
   courses, in the site’s header, shows an instructor what a term in Robis
   looks like: setting up the course, forming teams, the work, check ins and
