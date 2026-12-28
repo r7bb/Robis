@@ -60,13 +60,59 @@ invitation whether or not its email has gone yet.
    you see nothing of it. A team can leave the course at any time, and
    turning course mode off takes it off the course too.
 
+## The term’s dates
+
+9. **Publish the schedule.** On the course page, under **Schedule**, write
+   the term’s dates, one a line: a date, then what happens that day.
+
+   ```
+   # Software Studio, spring
+   2027-02-01 Check in
+   2027-02-03 Project proposal
+   17 Feb 2027 First prototype
+   Mar 3: Final demo
+   ```
+
+   A date may be written 2027-02-03, 3 Feb 2027 or Feb 3 (Spanish month
+   names work too); a date without a year takes the year that puts it
+   nearest after the line above. A line starting “Check in” (or
+   “Revisión”) is a check in round, any other a milestone, and lines
+   starting # are notes. You can also read a calendar file (.ics): each
+   event’s first day and title become a line in the box, and anything
+   left out (a cancelled event, a date that could not be read) is named
+   with its line in the file. A repeating event gives its first day only,
+   so add the others as lines. **Check schedule** lists every item in
+   date order and names each line it could not read; nothing is published
+   while any line has a problem. A schedule holds 60 items at most, and
+   at most 50 milestones, as many as one board keeps.
+10. **Teams choose to add it.** Publishing changes no team. Each linked
+    team’s owners or admins see **Your course has a schedule** beside the
+    course, in the team’s settings and on its Contribution page, with what
+    adding it would do to a board they choose: each milestone new, moved to its date (one of the same name
+    already there) or already there. **Add to this team** puts the
+    milestones on that board and sets the team’s check ins. Nothing on
+    the board is removed, and adding the same version again changes
+    nothing.
+
+    Robis opens check in rounds at an even rhythm (every so many weeks on
+    one weekday), not on a list of days. Evenly spaced check in dates are
+    kept exactly; uneven ones become the nearest rhythm, and both pages
+    say which. Rounds go on at that rhythm until the team turns check ins
+    off.
+11. **Changing it.** Publish again and the schedule’s version counts up.
+    Teams that added an earlier version see **Your course changed its
+    schedule** with the changes, and choose again: nothing is rewritten by
+    itself. The course page shows how many teams added the current
+    version; each team’s activity shows when its course published one and
+    who added it.
+
 ## During the term
 
-9. **Read a team as its observer does.** Opening a team from the course
-   page shows what a course observer sees: team level only, with the
-   privacy floor the team agreed to. Each look is written in the team’s
-   activity, so they can see when you looked.
-10. **Watch the four signals.** Each team’s row shows, each with a day:
+12. **Read a team as its observer does.** Opening a team from the course
+    page shows what a course observer sees: team level only, with the
+    privacy floor the team agreed to. Each look is written in the team’s
+    activity, so they can see when you looked.
+13. **Watch the four signals.** Each team’s row shows, each with a day:
     - **Check in:** most of the team missed the last round.
     - **Charter:** the team has not agreed its charter.
     - **Board:** nothing moved on the board in a week.
@@ -75,21 +121,21 @@ invitation whether or not its email has gone yet.
     Below the privacy floor a signal reads *too few to show*. The team sees
     exactly these signals under **What your instructor sees**, so nothing
     is hidden from them. A signal is a reason to talk to a team, not a mark.
-11. **Peer check ins.** Teams rate whether each teammate did what they
+14. **Peer check ins.** Teams rate whether each teammate did what they
     agreed, see the counts (never who), and now answer about themselves too,
     with their own answer shown beside their teammates’. Before their first
     round they can practise on three made-up teammates.
 
 ## At the end of the term
 
-12. **Reports.** Any team can make its board’s report for the term (in the
+15. **Reports.** Any team can make its board’s report for the term (in the
     board’s menu: **Report**) and print it, save it as a PDF or download it
     as Markdown, to hand in.
-13. **Proof of work.** A student can publish a signed page of their own
+16. **Proof of work.** A student can publish a signed page of their own
     counts for a CV. It is off until they publish, shows no titles or
     teammates, and anyone can check it (see
     [PROOF_OF_WORK.md](PROOF_OF_WORK.md)).
-14. **Closing the course.** Deleting the course removes the teams nobody
+17. **Closing the course.** Deleting the course removes the teams nobody
     ever joined. Teams someone joined stay with their members, who own them.
 
 Robis describes what it records and shows; it is not a grading system, and

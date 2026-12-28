@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-689 routes.
+694 routes.
 
 ## activity
 
@@ -1256,6 +1256,22 @@ Make a guest the observer, or stop (member:set_role). Only a guest who is a pers
 - Answers: 200
 - Name: `course.setObserver`
 
+### `GET /workspaces/{workspaceId}/course/schedule`
+
+For the team: its course’s published schedule, the version it added, and, with a board, what adding would do to that board’s milestones.
+
+- Query: `projectId`
+- Answers: 200
+- Name: `course.schedule.get`
+
+### `POST /workspaces/{workspaceId}/course/schedule`
+
+An owner or admin adds the course’s schedule: its milestones to a board of the team’s (same name moves, none removed) and its check in rhythm. Adding a version already added changes nothing; a version that changed meanwhile is refused.
+
+- Body: `projectId` (required), `version` (required), `timeZone`
+- Answers: 200
+- Name: `course.schedule.add`
+
 ## courses
 
 ### `GET /courses`
@@ -1345,6 +1361,29 @@ Make the teams as finally arranged: one course mode workspace each, linked to th
 - Body: `teams` (required), `timeZone`, `confirmInvitations` (required)
 - Answers: 201
 - Name: `courses.roster.createTeams`
+
+### `GET /courses/{courseId}/schedule`
+
+The course’s published schedule, if any, and how many linked teams have added this version.
+
+- Answers: 200
+- Name: `courses.schedule.get`
+
+### `PUT /courses/{courseId}/schedule`
+
+Publish the schedule, replacing the one before (its version counts up). Refused with any problem. Teams see it and choose whether to add it; nothing in a team changes until they do.
+
+- Body: `text` (required)
+- Answers: 200
+- Name: `courses.schedule.publish`
+
+### `POST /courses/{courseId}/schedule/preview`
+
+Read a schedule without keeping it: its items in date order, problems by line, and the check in rhythm its rounds become.
+
+- Body: `text` (required)
+- Answers: 200
+- Name: `courses.schedule.preview`
 
 ### `POST /courses/{courseId}/teams`
 

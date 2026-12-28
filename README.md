@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Course setup from a syllabus: the term’s dates, added by each team that
+  wants them.** An instructor can paste the term’s dates, or read a calendar
+  file, and publish them as the course’s schedule. Each team’s owners or
+  admins see it and choose to add it: its milestones go on a board they pick
+  and their check ins follow its rhythm. Nothing in a team changes until
+  they do.
 - **An accessibility page: what works, how it is checked and what is
   missing.** A new page, linked from every footer, says what Robis does for
   people who see, move and read in different ways, how that is checked on
@@ -174,10 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   record that mention it, each with what was decided, why, who and when,
   linked to the decision and to where it was said. When none mentions it,
   Sapha says so.
-- **Proofs of work can go on LinkedIn and into a README as a badge.** A
-  published proof of work page now has a Share section: copy its link, add
-  it to LinkedIn as a certification, or copy a small README badge that links
-  to it and shows the months it covers.
 
 <!-- latest:end -->
 

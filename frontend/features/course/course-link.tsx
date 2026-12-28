@@ -8,6 +8,7 @@ import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { type CourseLink, coursesKeys, namesLine, refusalText } from '../courses/courses-model.ts';
 import { HealthSignals } from '../courses/team-health.tsx';
+import { CourseScheduleCard } from './course-schedule-card.tsx';
 
 const CARD = 'rounded-xl border border-line/70 bg-raised p-4 shadow-card';
 
@@ -23,7 +24,8 @@ function useCourseLink(workspaceId: string, enabled = true) {
 /**
  * The team's course, for everyone in it: which course, who teaches it and
  * what they read, so nothing is hidden from the team. Its owners also
- * answer courses asking it to join, and can leave. Nothing when there is
+ * answer courses asking it to join, and can leave; its owners and admins
+ * see the course's schedule and choose whether to add it. Nothing when there is
  * neither a course nor a request.
  */
 export function CourseLinkCard({ workspaceId }: { workspaceId: string }) {
@@ -33,6 +35,7 @@ export function CourseLinkCard({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="space-y-3">
       {data.course ? <Linked workspaceId={workspaceId} data={data} /> : null}
+      {data.course ? <CourseScheduleCard workspaceId={workspaceId} /> : null}
       {data.requests.map((request) => (
         <Request key={request.id} workspaceId={workspaceId} request={request} />
       ))}

@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Course setup from a syllabus: the term’s dates, added by each team that
+  wants them** (2026-12-28). An instructor can paste the term’s dates, or
+  read a calendar file, and publish them as the course’s schedule. Each
+  team’s owners or admins see it and choose to add it: its milestones go on
+  a board they pick and their check ins follow its rhythm. Nothing in a team
+  changes until they do.
 - **An accessibility page: what works, how it is checked and what is
   missing** (2026-12-28). A new page, linked from every footer, says what
   Robis does for people who see, move and read in different ways, how that

@@ -7673,4 +7673,82 @@ export const es: Record<MessageKey, string> = {
   'sapha.why.proposedBy': 'Propuesta por {name} el {when}, aún sin decidir',
   'sapha.why.proposedOn': 'Propuesta el {when}, aún sin decidir',
   'sapha.why.sources': 'Dónde se dijo',
+  // A course's schedule from its syllabus (instructors), and adding it (a team's owners or admins).
+  'courseSchedule.title': 'Calendario',
+  'courseSchedule.lead':
+    'Pega las fechas del curso, una por línea: una fecha y luego lo que pasa ese día. Una línea que empieza por “Revisión” o “Check in” es una ronda de revisión; cualquier otra es un hito. Las líneas que empiezan por # son notas y se omiten.',
+  'courseSchedule.consent':
+    'Publicar no cambia ningún equipo. Las personas propietarias o administradoras de cada equipo ven el calendario y deciden si lo añaden a uno de sus tableros y a sus revisiones.',
+  'courseSchedule.published': 'Versión {version} publicada el {when}.',
+  'courseSchedule.teamsAdded.one': '{added} de {count} equipo lo ha añadido.',
+  'courseSchedule.teamsAdded.other': '{added} de {count} equipos lo han añadido.',
+  'courseSchedule.paste': 'Fechas, una por línea',
+  'courseSchedule.upload': 'O lee un archivo de calendario (.ics)',
+  'courseSchedule.check': 'Comprobar calendario',
+  'courseSchedule.checking': 'Comprobando…',
+  'courseSchedule.publish': 'Publicar para los equipos',
+  'courseSchedule.publishing': 'Publicando…',
+  'courseSchedule.icsLeft':
+    'El archivo de calendario se leyó en el cuadro de arriba. Se dejó fuera o se cambió:',
+  'courseSchedule.icsLine': 'Línea {line} del archivo: {note}',
+  'courseSchedule.ics.too_long': 'el archivo es demasiado largo para leerlo',
+  'courseSchedule.ics.not_a_calendar': 'esto no es un archivo de calendario',
+  'courseSchedule.ics.no_start': 'un evento cuya fecha no se pudo leer, dejado fuera',
+  'courseSchedule.ics.cancelled': 'un evento cancelado, dejado fuera',
+  'courseSchedule.ics.repeats':
+    'un evento que se repite: solo se lee su primera fecha, así que añade las demás como líneas',
+  'courseSchedule.ics.too_many_events': 'más de {items} eventos; el resto se dejó fuera',
+  'courseSchedule.problems':
+    'Algunas líneas no se pudieron leer. No se publica nada hasta corregirlas:',
+  'courseSchedule.problemLine': 'Línea {line}: {problem}',
+  'courseSchedule.problem.too_long': 'el calendario es demasiado largo',
+  'courseSchedule.problem.line_too_long': 'la línea es demasiado larga',
+  'courseSchedule.problem.no_date':
+    'no empieza por una fecha (escribe 2027-02-03, 3 feb 2027 o 3 de febrero)',
+  'courseSchedule.problem.bad_date': 'esa fecha no existe',
+  'courseSchedule.problem.no_title': 'una fecha sin nada después',
+  'courseSchedule.problem.title_too_long': 'el título tiene más de {max} caracteres',
+  'courseSchedule.problem.too_many_items':
+    'más de {items} elementos; esta línea y el resto no se leyeron',
+  'courseSchedule.problem.too_many_milestones':
+    'más de {boardMax} hitos, más de los que caben en un tablero',
+  'courseSchedule.problem.too_many_problems':
+    'más de {problems} líneas no se pudieron leer; esta línea y el resto no se leyeron',
+  'courseSchedule.problem.same_title': 'un segundo hito con el mismo nombre',
+  'courseSchedule.problem.same_day': 'una segunda ronda de revisión el mismo día',
+  'courseSchedule.found.one': '{count} elemento, por fecha:',
+  'courseSchedule.found.other': '{count} elementos, por fecha:',
+  'courseSchedule.nothing': 'Aún no hay nada que publicar: ninguna línea tiene fecha y título.',
+  'courseSchedule.rhythm.one':
+    'Las rondas de revisión se abren cada semana el {weekday}, desde el {day}.',
+  'courseSchedule.rhythm.other':
+    'Las rondas de revisión se abren cada {count} semanas el {weekday}, desde el {day}.',
+  'courseSchedule.rhythmNearest':
+    'Robis abre las rondas a un ritmo regular y estas fechas no están igual de espaciadas, así que este es el más cercano a ellas.',
+  'courseSchedule.rhythmKeeps':
+    'Las rondas siguen a este ritmo hasta que el equipo desactive las revisiones.',
+  'courseSchedule.kind.checkin': 'Ronda de revisión',
+  'courseSchedule.kind.milestone': 'Hito',
+  'courseSchedule.team.title': 'Tu curso tiene un calendario',
+  'courseSchedule.team.changed': 'Tu curso cambió su calendario',
+  'courseSchedule.team.added': 'Calendario del curso añadido',
+  'courseSchedule.team.lead.one': '{course} publicó {count} fecha para el curso.',
+  'courseSchedule.team.lead.other': '{course} publicó {count} fechas para el curso.',
+  'courseSchedule.team.addedOn':
+    'Añadido el {when}. Si el curso lo cambia, se te preguntará de nuevo aquí.',
+  'courseSchedule.team.consent':
+    'Al añadirlo, sus hitos van al tablero que elijas y se ajustan tus revisiones. Un hito con el mismo nombre pasa a la nueva fecha; no se quita nada. Nada cambia hasta que lo añadas.',
+  'courseSchedule.team.noBoard': 'Crea primero un tablero y luego añádele el calendario.',
+  'courseSchedule.team.board': 'Tablero',
+  'courseSchedule.team.add': 'Añadir a este equipo',
+  'courseSchedule.team.update': 'Añadir los cambios',
+  'courseSchedule.team.failed':
+    'No se pudo añadir el calendario. Vuelve a intentarlo en un momento.',
+  'courseSchedule.team.rhythmSets': 'Al añadirlo, las revisiones de tu equipo pasan a este ritmo.',
+  'courseSchedule.change.new': 'Nuevo',
+  'courseSchedule.change.same': 'Ya está',
+  'courseSchedule.change.moves': 'Pasa del {from}',
+  'courseSchedule.change.gainsDay': 'Recibe esta fecha',
+  'audit.course.schedulePublished': 'publicó un calendario para el curso',
+  'audit.course.scheduleAdded': 'añadió el calendario del curso al tablero',
 };
