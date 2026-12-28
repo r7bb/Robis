@@ -274,6 +274,9 @@ export const en = {
   'display.text.larger': 'Larger',
   'display.text.largest': 'Largest',
   'display.contrast': 'Increase contrast',
+  'display.chatPattern': 'Pattern behind chat',
+  'display.chatPatternHint':
+    'A faint scatter of Robis marks behind the messages in rooms and direct conversations. Chat is plain without it, which reads more easily.',
   'display.contrastHint':
     'Grey words and lines are drawn closer to the main text colour. It also comes on by itself when your system asks for more contrast.',
   'account.languageLead':

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'The pattern behind chat is back, for those who want it',
+    brief:
+      'Chat stays plain by default. Account, Appearance now has Pattern behind chat, which brings back the faint Robis marks behind the messages on that device, drawn fainter than before.',
+    summary:
+      'The scatter of Robis marks behind rooms and direct conversations was taken out in an earlier review so the words read as on a plain page. Some people liked it, so it is now a choice: Pattern behind chat in Account, Appearance turns it on for this browser only, kept with the other look settings and sent nowhere. The marks sit at about two percent on dark themes and three on light ones, a quarter fainter than they were.',
+    checked:
+      'Tests check the setting is off unless chosen and is read back, that every rule that draws the pattern applies only when it is on, and that both the room and the direct conversation carry it. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Download is back in the site’s header, and the palette’s box is no longer cut off',
     brief:
       'The Download link in the public pages’ header had been hidden at every width, and the command palette’s search box drew a focus outline its edge cut off. Both are fixed, with checks so neither returns.',

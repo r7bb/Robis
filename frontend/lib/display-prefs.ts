@@ -3,7 +3,8 @@ import { resolveTheme, type Theme, type ThemeId, type ThemeTokens } from '@robis
 /**
  * How someone likes the app to look on this device, whatever workspace
  * they are in: the theme (the workspace's, or always light, always dark,
- * or following the system), the size of the text, and more contrast. Kept
+ * or following the system), the size of the text, more contrast, and the
+ * pattern of marks behind chat, off unless chosen. Kept
  * in this browser only: nothing about it is sent anywhere. No React here.
  */
 
@@ -21,9 +22,19 @@ export const TEXT_SCALE: Readonly<Record<TextSize, string>> = {
   largest: '125%',
 };
 
-export type DisplayPrefs = { theme: ThemeChoice; text: TextSize; contrast: boolean };
+export type DisplayPrefs = {
+  theme: ThemeChoice;
+  text: TextSize;
+  contrast: boolean;
+  chatPattern: boolean;
+};
 
-export const DEFAULT_PREFS: DisplayPrefs = { theme: 'workspace', text: 'default', contrast: false };
+export const DEFAULT_PREFS: DisplayPrefs = {
+  theme: 'workspace',
+  text: 'default',
+  contrast: false,
+  chatPattern: false,
+};
 
 export const PREFS_KEY = 'robis:display';
 
@@ -36,6 +47,7 @@ export function readPrefs(raw: string | null): DisplayPrefs {
       theme: oneOf(THEME_CHOICES, value.theme, DEFAULT_PREFS.theme),
       text: oneOf(TEXT_SIZES, value.text, DEFAULT_PREFS.text),
       contrast: value.contrast === true,
+      chatPattern: value.chatPattern === true,
     };
   } catch {
     return DEFAULT_PREFS;

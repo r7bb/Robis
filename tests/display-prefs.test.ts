@@ -36,11 +36,20 @@ describe('what is kept', () => {
   });
 
   test('what was chosen comes back as chosen', () => {
-    expect(readPrefs('{"theme":"dark","text":"largest","contrast":true}')).toEqual({
+    expect(
+      readPrefs('{"theme":"dark","text":"largest","contrast":true,"chatPattern":true}'),
+    ).toEqual({
       theme: 'dark',
       text: 'largest',
       contrast: true,
+      chatPattern: true,
     });
+  });
+
+  test('the pattern behind chat is off unless chosen, and only a true turns it on', () => {
+    expect(DEFAULT_PREFS.chatPattern).toBe(false);
+    expect(readPrefs('{"chatPattern":"yes"}').chatPattern).toBe(false);
+    expect(readPrefs('{"theme":"dark"}').chatPattern).toBe(false);
   });
 });
 

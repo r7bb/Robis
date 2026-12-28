@@ -10,6 +10,7 @@ import {
 } from '@robis/web/features/chat/receipts.ts';
 import { continuesRun, placeInRun, RUN_WINDOW_MS } from '@robis/web/features/chat/runs.ts';
 import type { ChatMessage, MessagePage } from '@robis/web/features/chat/types.ts';
+import { WALLPAPER_OPACITY, wallpaperSvg } from '@robis/web/features/chat/wallpaper.ts';
 
 /**
  * Chat as bubbles: runs of one person's messages, the ticks and "Read by"
@@ -134,14 +135,27 @@ describe('a sent message takes its place', () => {
 describe('behind the conversation', () => {
   const read = (path: string) => readFileSync(join(import.meta.dir, '../frontend', path), 'utf8');
 
-  test('nothing is drawn: no field of marks behind a room’s or a direct conversation’s messages', () => {
+  test('a room’s and a direct conversation’s messages can carry the field of marks', () => {
     for (const list of [
       'features/chat/message-list.tsx',
       'features/direct/direct-transcript.tsx',
     ]) {
-      expect(read(list)).not.toContain('data-chat-wallpaper');
-      expect(read(list)).not.toContain('WALLPAPER');
+      expect(read(list)).toContain('data-chat-wallpaper');
+      expect(read(list)).toContain('WALLPAPER_STYLE');
     }
-    expect(read('features/chat/chat.css')).not.toContain('wallpaper');
+  });
+
+  test('it is drawn only for someone who turned it on in Appearance, so chat is plain by default', () => {
+    const css = read('features/chat/chat.css');
+    const drawn = css.match(/[^{}]*\{[^}]*background-image[^}]*\}/g) ?? [];
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const rule of drawn) expect(rule).toContain(':root[data-chat-pattern="on"]');
+    expect(read('components/display-applier.tsx')).toContain('chatPattern');
+  });
+
+  test('the marks are fainter than before they were taken away', () => {
+    expect(WALLPAPER_OPACITY.dark).toBeLessThan(0.03);
+    expect(WALLPAPER_OPACITY.light).toBeLessThan(0.04);
+    expect(wallpaperSvg(WALLPAPER_OPACITY.dark)).toContain(`opacity="${WALLPAPER_OPACITY.dark}"`);
   });
 });

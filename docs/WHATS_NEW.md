@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The pattern behind chat is back, for those who want it** (2026-12-28).
+  Chat stays plain by default. Account, Appearance now has Pattern behind
+  chat, which brings back the faint Robis marks behind the messages on that
+  device, drawn fainter than before.
 - **Download is back in the site’s header, and the palette’s box is no
   longer cut off** (2026-12-28). The Download link in the public pages’
   header had been hidden at every width, and the command palette’s search

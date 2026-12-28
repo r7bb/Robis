@@ -29,6 +29,7 @@ import type { ChatMessage } from './types.ts';
 import { type OlderPage, useSeekMessage } from './use-seek-message.ts';
 import { useSwipeReply } from './use-swipe-reply.ts';
 import './chat.css';
+import { WALLPAPER_STYLE } from './wallpaper.ts';
 
 /**
  * The transcript, as a messaging app draws one: bubbles on a plain page,
@@ -263,7 +264,11 @@ export function MessageList({
     // would otherwise shrink to the scroller's height, and a long conversation
     // would overflow upward, past the top, where no scrolling reaches; and
     // `min-h-0` lets the scroller itself be shorter than its content.
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div
+      data-chat-wallpaper
+      style={WALLPAPER_STYLE}
+      className="relative flex min-h-0 flex-1 flex-col"
+    >
       <div
         ref={scroller}
         data-chat-list

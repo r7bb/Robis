@@ -2,6 +2,13 @@
   {
     "date": "2026-12-28",
     "area": "Product",
+    "title": "The pattern behind chat is back, for those who want it",
+    "brief": "Chat stays plain by default. Account, Appearance now has Pattern behind chat, which brings back the faint Robis marks behind the messages on that device, drawn fainter than before.",
+    "slug": "the-pattern-behind-chat-is-back-for-those-who-want-it"
+  },
+  {
+    "date": "2026-12-28",
+    "area": "Product",
     "title": "Download is back in the site’s header, and the palette’s box is no longer cut off",
     "brief": "The Download link in the public pages’ header had been hidden at every width, and the command palette’s search box drew a focus outline its edge cut off. Both are fixed, with checks so neither returns.",
     "slug": "download-is-back-in-the-sites-header-and-the-palettes-box-is-no-longer-cut-off"
@@ -12,12 +19,5 @@
     "title": "An accessibility page: what works, how it is checked and what is missing",
     "brief": "A new page, linked from every footer, says what Robis does for people who see, move and read in different ways, how that is checked on every change, and what is not there yet, such as captions in live calls.",
     "slug": "an-accessibility-page-what-works-how-it-is-checked-and-what-is-missing"
-  },
-  {
-    "date": "2026-12-28",
-    "area": "Product",
-    "title": "Ask Sapha why, and it answers from the decision records",
-    "brief": "Type “why did we choose Postgres?” or “what did we decide about pricing?” in the command palette, in English or Spanish, and Sapha shows the decisions on the record that mention it, each with what was decided, why, who and when, linked to the decision and to where it was said. When none mentions it, Sapha says so.",
-    "slug": "ask-sapha-why-and-it-answers-from-the-decision-records"
   }
 ]

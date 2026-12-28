@@ -1,8 +1,21 @@
 /*
  * The team chat's own look (features/chat/message-list.tsx, message-row.tsx).
- * Nothing is drawn behind the messages, so the conversation reads as on a
- * plain page.
+ * Nothing is drawn behind the messages unless the person turned on Pattern
+ * behind chat in Appearance, which marks the root (display-applier.tsx).
+ * Then the Robis mark's tiles are scattered behind them (wallpaper.ts),
+ * fainter on a dark page. The list sets both versions as custom
+ * properties; the scheme picks one.
  */
+
+:root[data-chat-pattern="on"] [data-chat-wallpaper] {
+  background-image: var(--chat-wallpaper-dark);
+  background-repeat: repeat;
+}
+
+:root[data-chat-pattern="on"] [data-paper] [data-chat-wallpaper],
+:root[data-chat-pattern="on"][data-scheme="light"] [data-chat-wallpaper] {
+  background-image: var(--chat-wallpaper-light);
+}
 
 /*
  * Motion, short and on transform and opacity only, and none at all for

@@ -39,6 +39,7 @@ export function AppearanceSetting() {
   const { t } = useT();
   const prefs = useDisplayPrefs();
   const hintId = useId();
+  const patternHintId = useId();
   return (
     <div className="space-y-5">
       <p className="max-w-[60ch] text-sm text-muted">{t('display.lead')}</p>
@@ -71,6 +72,21 @@ export function AppearanceSetting() {
         </label>
         <p id={hintId} className="mt-1 max-w-[60ch] text-xs text-faint">
           {t('display.contrastHint')}
+        </p>
+      </div>
+      <div>
+        <label className="flex min-h-9 items-center gap-2 text-sm text-content">
+          <input
+            type="checkbox"
+            checked={prefs.chatPattern}
+            aria-describedby={patternHintId}
+            onChange={(event) => setDisplayPrefs({ chatPattern: event.target.checked })}
+            className="h-4 w-4 accent-accent"
+          />
+          {t('display.chatPattern')}
+        </label>
+        <p id={patternHintId} className="mt-1 max-w-[60ch] text-xs text-faint">
+          {t('display.chatPatternHint')}
         </p>
       </div>
     </div>

@@ -273,6 +273,9 @@ export const es: Record<MessageKey, string> = {
   'display.text.larger': 'Más grande',
   'display.text.largest': 'El más grande',
   'display.contrast': 'Aumentar el contraste',
+  'display.chatPattern': 'Patrón detrás del chat',
+  'display.chatPatternHint':
+    'Una dispersión tenue de marcas de Robis detrás de los mensajes en salas y conversaciones directas. Sin él, el chat es liso y se lee con más facilidad.',
   'display.contrastHint':
     'Las palabras y líneas grises se dibujan más cerca del color del texto principal. También se activa sola cuando tu sistema pide más contraste.',
   'account.languageLead':

@@ -19,6 +19,7 @@ import { ReportDialog } from './direct-safety.tsx';
 import { DirectEdit, DirectReactions, DirectTools } from './direct-tools.tsx';
 import type { useDirectChanges } from './use-direct.ts';
 import '../chat/chat.css';
+import { WALLPAPER_STYLE } from '../chat/wallpaper.ts';
 
 /**
  * A conversation's words, oldest at the top, drawn as a room's are: bubbles
@@ -115,7 +116,11 @@ export function DirectTranscript({
   useScrollToHash(messages.length > 0);
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div
+      data-chat-wallpaper
+      style={WALLPAPER_STYLE}
+      className="relative flex min-h-0 flex-1 flex-col"
+    >
       <div
         ref={scroller}
         data-chat-list

@@ -164,9 +164,12 @@ with quiet rows rather than a grid of boxes.
   with its name in `content`, and on a tab the bar under it. Something
   with news gets only a bold name and its count badge, never a fill or
   accent words, so news never reads as the thing that is open.
-- **Behind a conversation** the Robis mark's tiles sit at a few percent
-  (`WALLPAPER_OPACITY` in `features/chat/wallpaper.ts`), felt more than
-  seen, so the words between the bubbles read as on a plain page.
+- **Behind a conversation** is plain by default, so the words between
+  the bubbles read as on a page. Pattern behind chat in Appearance brings
+  back the Robis mark's tiles on that device only, at two to three
+  percent (`WALLPAPER_OPACITY` in `features/chat/wallpaper.ts`); the
+  rule that draws them only applies under `data-chat-pattern="on"`
+  (`tests/chat-bubbles.test.ts`).
 - **Inbox rows** say each thing once. Why an entry is in Priority is an
   icon whose accessible name is the reason, not a label over a headline
   that says the same; the unread dot sits at the row's left edge, level
@@ -383,9 +386,10 @@ Each rule has a test that holds it.
   side is the workspace theme's counterpart, as Forest's is Meadow), the
   text size in three steps (100%, 112.5%, 125% of the root, which every
   size follows because all text is in rem; a test fails on any `px`
-  text size), and Increase contrast, which pulls grey words and lines
+  text size), Increase contrast, which pulls grey words and lines
   toward the main text and comes on by itself under
-  `prefers-contrast: more`. Under `forced-colors: active` focus and chosen
+  `prefers-contrast: more`, and Pattern behind chat, off unless chosen.
+  Under `forced-colors: active` focus and chosen
   rows draw outlines in the system's own colours, since rings drawn as
   shadows vanish there (`tests/display-prefs.test.ts`).
 - **The logo is never faint.** The site header's mark and name stand at

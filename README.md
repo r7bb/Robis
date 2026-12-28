@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The pattern behind chat is back, for those who want it.** Chat stays
+  plain by default. Account, Appearance now has Pattern behind chat, which
+  brings back the faint Robis marks behind the messages on that device,
+  drawn fainter than before.
 - **Download is back in the site’s header, and the palette’s box is no
   longer cut off.** The Download link in the public pages’ header had been
   hidden at every width, and the command palette’s search box drew a focus
@@ -172,12 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   missing.** A new page, linked from every footer, says what Robis does for
   people who see, move and read in different ways, how that is checked on
   every change, and what is not there yet, such as captions in live calls.
-- **Ask Sapha why, and it answers from the decision records.** Type “why did
-  we choose Postgres?” or “what did we decide about pricing?” in the command
-  palette, in English or Spanish, and Sapha shows the decisions on the
-  record that mention it, each with what was decided, why, who and when,
-  linked to the decision and to where it was said. When none mentions it,
-  Sapha says so.
 
 <!-- latest:end -->
 
