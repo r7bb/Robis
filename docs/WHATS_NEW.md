@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Ask Sapha why, and it answers from the decision records** (2026-12-28).
+  Type “why did we choose Postgres?” or “what did we decide about pricing?”
+  in the command palette, in English or Spanish, and Sapha shows the
+  decisions on the record that mention it, each with what was decided, why,
+  who and when, linked to the decision and to where it was said. When none
+  mentions it, Sapha says so.
 - **Pages load less: the Spanish words come only to people who read in
   Spanish** (2026-12-28). Every page used to download the app’s words in
   both English and Spanish. Spanish now comes in its own file the first time

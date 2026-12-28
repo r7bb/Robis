@@ -19,7 +19,8 @@ type Change = Exclude<
       | 'cycle'
       | 'release'
       | 'standup'
-      | 'week';
+      | 'week'
+      | 'why';
   }
 >;
 

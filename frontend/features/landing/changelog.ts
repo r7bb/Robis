@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Ask Sapha why, and it answers from the decision records',
+    brief:
+      'Type “why did we choose Postgres?” or “what did we decide about pricing?” in the command palette, in English or Spanish, and Sapha shows the decisions on the record that mention it, each with what was decided, why, who and when, linked to the decision and to where it was said. When none mentions it, Sapha says so.',
+    summary:
+      'Ask why in the command palette: “why did we pick React over Vue”, “why do we use Tailwind”, “what was decided on the API naming”, “¿por qué elegimos Postgres?” or “¿qué decidimos sobre el precio?”. Sapha reads the question in the browser, with no model, and takes out what it is about. It then looks through the workspace’s decision records with your own access: the newest, and the decisions search’s own matches, which read their reasons too. The closest few are read in full and ranked by their words, a match in the title counting most, then in what was decided, then in the reasons and the options weighed, with capitals and accents ignored and words such as “the” or “de” left out. Up to three are shown, a standing decision before one replaced since: its key and title linking to it, what was decided, why, who decided or proposed it and on which day, and up to two of the places it came from that you may open, such as the chat message it was recorded from. A decision that holds fewer than half of the question’s words is not shown. When no decision mentions the topic, Sapha says “No decision on the record mentions it yet” and, for anyone who may record one, offers Record a decision. Nothing is made up, and nothing is sent to any model.',
+    checked:
+      'Tests that need no database read why and what-did-we-decide questions in English and Spanish, with and without accents, her name and politeness, and leave alone questions that are not this one (“why is REL-4 blocked”, “what did we decide”, “why did we do that”, the week and standup questions). Others rank a small made-up set of decisions: a title match before one only in the reasons, accents and the start of a longer word matching, a short word matching only whole words, a standing decision before a superseded one on a tie, half the words needed, none when nothing matches, and three at most; and check the shortlist read in full and who and when each decision is shown with. The English and Spanish words have every key. Lint, typecheck and knip pass. Not yet tried in a browser.',
+    feature: {
+      name: 'Ask why',
+      where: 'The command palette (Ctrl K): type a why or what-did-we-decide question',
+      layers: [
+        'Screen: Sapha’s answer in the palette, each decision linked with its sources, or a plain “no decision yet” with Record a decision',
+        'Browser: the question read into its topic, and the decisions ranked by their words, with no model',
+        'API: the existing GET /workspaces/:id/decisions, with and without its search, and GET /workspaces/:id/decisions/:decisionId, as the person asking',
+      ],
+    },
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Pages load less: the Spanish words come only to people who read in Spanish',
     brief:
       'Every page used to download the app’s words in both English and Spanish. Spanish now comes in its own file the first time someone reads in it, so everyone else loads less on every first visit.',

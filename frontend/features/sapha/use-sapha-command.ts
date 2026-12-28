@@ -12,10 +12,10 @@ import { placeOf } from './run-intent.ts';
 /** Shorter than this, a request is more likely a search than something to do. */
 const ASK_FROM = 8;
 
-/** A question answered in the palette: about an issue, or how the cycle is going. */
+/** A question answered in the palette: about an issue, how the cycle is going, or why. */
 export type Question = Extract<
   SaphaIntent,
-  { kind: 'blockers' | 'about' | 'cycle' | 'release' | 'standup' | 'week' }
+  { kind: 'blockers' | 'about' | 'cycle' | 'release' | 'standup' | 'week' | 'why' }
 >;
 
 /** A change Sapha read, shown in the palette to be confirmed. */
@@ -31,7 +31,8 @@ export type Proposal = Exclude<
       | 'cycle'
       | 'release'
       | 'standup'
-      | 'week';
+      | 'week'
+      | 'why';
   }
 >;
 
@@ -42,7 +43,8 @@ function questionOf(intent: SaphaIntent): Question | null {
     intent.kind === 'cycle' ||
     intent.kind === 'release' ||
     intent.kind === 'standup' ||
-    intent.kind === 'week'
+    intent.kind === 'week' ||
+    intent.kind === 'why'
     ? intent
     : null;
 }
@@ -126,7 +128,11 @@ export function useSaphaCommand(
     return [
       {
         id: 'sapha',
-        title: describeIntent(intent),
+        // Asked why, the line is said in the reader's language, as its answer is.
+        title:
+          question.kind === 'why'
+            ? t('sapha.why.line', { topic: question.topic })
+            : describeIntent(intent),
         group: 'Sapha',
         hint: t('palette.saphaAnswersHere'),
         keepOpen: true,

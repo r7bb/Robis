@@ -210,6 +210,7 @@ export function CommandPalette({
 
       <SaphaPane
         workspaceId={workspaceId}
+        role={role}
         answering={answering}
         proposal={proposal}
         onBack={() => {
@@ -465,6 +466,7 @@ function PaletteList({
 /** Sapha answering, or waiting for a yes, in place of the list; the list otherwise. */
 function SaphaPane({
   workspaceId,
+  role,
   answering,
   proposal,
   onBack,
@@ -472,6 +474,7 @@ function SaphaPane({
   children,
 }: {
   workspaceId: string;
+  role: Role | undefined;
   answering: Question | null;
   proposal: Proposal | null;
   onBack: () => void;
@@ -487,6 +490,7 @@ function SaphaPane({
     return (
       <SaphaAnswer
         workspaceId={workspaceId}
+        role={role}
         question={answering}
         onBack={onBack}
         onClose={onClose}

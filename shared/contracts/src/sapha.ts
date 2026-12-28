@@ -3,6 +3,7 @@ import type { IssuePriority, IssueStatus } from './domain.ts';
 import { dayOf } from './due-words.ts';
 import { CYCLE_DAYS_MAX } from './http/cycles.ts';
 import { PROJECT_TEMPLATES, type ProjectTemplate, TEMPLATE_DETAILS } from './project-templates.ts';
+import { type WhyIntent, whyTopic } from './sapha-why.ts';
 import { parseWhen } from './when.ts';
 
 /**
@@ -57,7 +58,9 @@ export type SaphaIntent =
   /** A question: what the person did, is doing and is held up by, as a standup to share. */
   | { kind: 'standup' }
   /** A question: each board's last seven days, or one board's when named. */
-  | { kind: 'week'; board: string | null };
+  | { kind: 'week'; board: string | null }
+  /** A question: why the team chose something, answered from its decision records. */
+  | WhyIntent;
 
 /** Intents that only look or go somewhere; every other kind needs a yes. */
 export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
@@ -70,6 +73,7 @@ export const LOOKING_INTENTS: ReadonlySet<SaphaIntent['kind']> = new Set([
   'release',
   'standup',
   'week',
+  'why',
 ]);
 
 const KEY = '([a-z][a-z0-9]{0,9}-\\d{1,9})';
@@ -511,8 +515,15 @@ function planQuestion(text: string, request: string): SaphaIntent | null {
   return cycleQuestion(text, request);
 }
 
+/** A why or what-did-we-decide question, its topic as typed. */
+function whyQuestion(text: string, request: string): SaphaIntent | null {
+  const topic = whyTopic(text);
+  return topic ? { kind: 'why', topic: asTyped(request, topic) } : null;
+}
+
 function looking(text: string, request: string): SaphaIntent | null {
-  const plan = planQuestion(text, request) ?? weekQuestion(text, request);
+  const plan =
+    whyQuestion(text, request) ?? planQuestion(text, request) ?? weekQuestion(text, request);
   if (plan) return plan;
   let m = new RegExp(
     `^(?:what(?:'s| is| are)|who(?:'s| is)) (?:blocking|holding up|in the way of) ${KEY}$`,
@@ -684,6 +695,8 @@ export function describeIntent(intent: SaphaIntent, _now: Date = new Date()): st
       return 'Draft your standup';
     case 'week':
       return intent.board ? `How the week went on ${intent.board}` : 'How the week went';
+    case 'why':
+      return `What we decided about ${intent.topic}, and why`;
   }
 }
 

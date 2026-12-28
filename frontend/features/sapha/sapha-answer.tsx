@@ -1,16 +1,18 @@
 'use client';
 
-import { contracts, isClosed } from '@robis/shared';
+import { contracts, isClosed, type Role } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { call } from '../../lib/api.ts';
 import { dateFormat } from '../../lib/i18n/format.ts';
 import { issueHref } from '../../lib/links.ts';
+import { may } from '../../lib/permissions.ts';
 import { statusName } from '../../lib/status-names.ts';
 import { CycleAnswer } from './sapha-cycle-answer.tsx';
 import { ReleaseAnswer } from './sapha-release-answer.tsx';
 import { StandupAnswer } from './sapha-standup-answer.tsx';
 import { WeekAnswer } from './sapha-week-answer.tsx';
+import { WhyAnswer } from './sapha-why-answer.tsx';
 import type { Question } from './use-sapha-command.ts';
 
 /** Everything an answer about one issue needs, read with the asker's access. */
@@ -47,16 +49,20 @@ function standing({ issue, assignee }: Read): string {
 }
 
 /**
- * Sapha answers a question in the palette: about an issue, or how the
- * cycle running now is going. Escape goes back to the list.
+ * Sapha answers a question in the palette: about an issue, how the cycle
+ * running now is going, or why the team chose something. Escape goes back
+ * to the list.
  */
 export function SaphaAnswer({
   workspaceId,
+  role,
   question,
   onBack,
   onClose,
 }: {
   workspaceId: string;
+  /** The asker's role here, for what an answer offers to do next. */
+  role: Role | undefined;
   question: Question;
   onBack: () => void;
   onClose: () => void;
@@ -87,6 +93,13 @@ export function SaphaAnswer({
         <StandupAnswer workspaceId={workspaceId} />
       ) : question.kind === 'week' ? (
         <WeekAnswer workspaceId={workspaceId} board={question.board} onClose={onClose} />
+      ) : question.kind === 'why' ? (
+        <WhyAnswer
+          workspaceId={workspaceId}
+          topic={question.topic}
+          mayRecord={may(role, 'recordDecision')}
+          onClose={onClose}
+        />
       ) : (
         <IssueAnswer workspaceId={workspaceId} question={question} onClose={onClose} />
       )}
@@ -104,7 +117,7 @@ function IssueAnswer({
   onClose,
 }: {
   workspaceId: string;
-  question: Exclude<Question, { kind: 'cycle' | 'release' | 'standup' | 'week' }>;
+  question: Exclude<Question, { kind: 'cycle' | 'release' | 'standup' | 'week' | 'why' }>;
   onClose: () => void;
 }) {
   const { issueKey } = question;
