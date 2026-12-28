@@ -54,6 +54,8 @@ export const ROSTER_PROBLEMS = [
   'too_many_skills',
   'skill_too_long',
   'bad_free',
+  /** An address of one of the course's own instructors: a student's place is not theirs. */
+  'instructor_email',
   'bad_quotes',
 ] as const;
 export type RosterProblem = { line: number; problem: (typeof ROSTER_PROBLEMS)[number] };

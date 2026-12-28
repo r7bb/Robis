@@ -45,6 +45,7 @@ export const SANDBOX_REFUSED = [
   'courses.create',
   'courses.addInstructor',
   'courses.askTeam',
+  'courses.invitation.accept',
   'members.invite',
   'invitations.accept',
   'webhooks.create',

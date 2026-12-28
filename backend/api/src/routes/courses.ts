@@ -1,5 +1,5 @@
 import type { Database } from '@robis/database';
-import { contracts, workspaceIdIn } from '@robis/shared';
+import { COURSE_ASKS_PER_DAY, contracts, workspaceIdIn } from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import {
@@ -10,6 +10,13 @@ import {
   readRecord,
 } from '../course/observer-reads.ts';
 import { courseHealth } from '../courses/health.ts';
+import {
+  acceptInstructor,
+  declineInstructor,
+  invitationsFor,
+  inviteInstructor,
+  withdrawInstructor,
+} from '../courses/instructor-invites.ts';
 import { recordLink } from '../courses/link.ts';
 import { createTeams, discardRoster, proposalOf, proposeTeams } from '../courses/roster.ts';
 import {
@@ -21,10 +28,10 @@ import {
   personAsking,
 } from '../courses/store.ts';
 import {
-  addInstructor,
   askTeam,
   createCourse,
   deleteCourse,
+  deleteMadeTeam,
   removeInstructor,
   removeTeam,
 } from '../courses/write.ts';
@@ -50,8 +57,12 @@ const ROSTERS_PER_HOUR = 30;
 /** Rounds of teams made in an hour: each makes many workspaces and sends many invitations. */
 const TEAM_MAKING_PER_HOUR = 5;
 const HOUR_MS = 60 * 60_000;
+const DAY_MS = 24 * HOUR_MS;
 
-export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db: Database }) {
+export async function courseInstructorRoutes(
+  app: FastifyInstance,
+  { db, invitesPerDay }: { db: Database; invitesPerDay: number },
+) {
   const read = [
     requireAuth,
     rateLimit({ name: 'courses', limit: READS_PER_MINUTE, windowMs: 60_000 }),
@@ -72,6 +83,10 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
     requireAuth,
     rateLimit({ name: 'courses-teams', limit: TEAM_MAKING_PER_HOUR, windowMs: HOUR_MS }),
   ];
+  const asking = [
+    requireAuth,
+    rateLimit({ name: 'courses-ask', limit: COURSE_ASKS_PER_DAY, windowMs: DAY_MS }),
+  ];
 
   /** The person asking and their place on this course, or a 404. */
   async function teacher(request: FastifyRequest, courseId: string) {
@@ -81,8 +96,12 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
 
   serve(app, contracts['courses.list'], { preHandler: read }, async (request) => {
     const user = personAsking(request);
-    const [courses, may] = await Promise.all([coursesOf(db, user.id), mayTeach(db, user.id)]);
-    return { courses, mayCreate: may };
+    const [courses, may, invitations] = await Promise.all([
+      coursesOf(db, user.id),
+      mayTeach(db, user.id),
+      invitationsFor(db, user.id),
+    ]);
+    return { courses, mayCreate: may, invitations };
   });
 
   serve(
@@ -109,9 +128,11 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
   });
 
   serve(app, contracts['courses.delete'], { preHandler: change }, async (request, { params }) => {
-    const { role } = await teacher(request, params.courseId);
+    const { user, role } = await teacher(request, params.courseId);
     if (role !== 'owner') throw ApiError.forbidden('Only the course’s owner deletes it');
-    await db.transaction((tx) => deleteCourse(tx, auditActor(request), params.courseId));
+    await db.transaction((tx) =>
+      deleteCourse(tx, { ...auditActor(request), id: user.id }, params.courseId),
+    );
     return undefined;
   });
 
@@ -120,10 +141,53 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
     contracts['courses.addInstructor'],
     { preHandler: change },
     async (request, { params, body }) => {
-      const { role } = await teacher(request, params.courseId);
+      const { user, role } = await teacher(request, params.courseId);
       if (role !== 'owner') throw ApiError.forbidden('Only the course’s owner adds instructors');
-      await db.transaction((tx) => addInstructor(tx, params.courseId, body.email));
-      return courseDetail(db, params.courseId, role);
+      await db.transaction((tx) =>
+        inviteInstructor(tx, { courseId: params.courseId, actorId: user.id, email: body.email }),
+      );
+      return { asked: true as const };
+    },
+  );
+
+  serve(
+    app,
+    contracts['courses.withdrawInstructor'],
+    { preHandler: change },
+    async (request, { params }) => {
+      const { user } = await teacher(request, params.courseId);
+      await db.transaction((tx) =>
+        withdrawInstructor(tx, {
+          courseId: params.courseId,
+          actorId: user.id,
+          invitationId: params.invitationId,
+        }),
+      );
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['courses.invitation.accept'],
+    { preHandler: change },
+    async (request, { params }) => {
+      const user = personAsking(request);
+      const courseId = await db.transaction((tx) =>
+        acceptInstructor(tx, user.id, params.invitationId),
+      );
+      return { courseId };
+    },
+  );
+
+  serve(
+    app,
+    contracts['courses.invitation.decline'],
+    { preHandler: change },
+    async (request, { params }) => {
+      const user = personAsking(request);
+      await db.transaction((tx) => declineInstructor(tx, user.id, params.invitationId));
+      return undefined;
     },
   );
 
@@ -132,12 +196,11 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
     contracts['courses.removeInstructor'],
     { preHandler: change },
     async (request, { params }) => {
-      const { user, role } = await teacher(request, params.courseId);
+      const { user } = await teacher(request, params.courseId);
       await db.transaction((tx) =>
         removeInstructor(tx, {
           courseId: params.courseId,
           actorId: user.id,
-          actorRole: role,
           userId: params.userId,
         }),
       );
@@ -148,7 +211,7 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
   serve(
     app,
     contracts['courses.askTeam'],
-    { preHandler: change },
+    { preHandler: asking },
     async (request, { params, body }) => {
       const { user } = await teacher(request, params.courseId);
       const workspaceId = workspaceIdIn(body.workspace);
@@ -167,9 +230,9 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
     contracts['courses.removeTeam'],
     { preHandler: change },
     async (request, { params }) => {
-      await teacher(request, params.courseId);
+      const { user } = await teacher(request, params.courseId);
       await db.transaction(async (tx) => {
-        const removed = await removeTeam(tx, params.courseId, params.workspaceId);
+        const removed = await removeTeam(tx, { ...params, actorId: user.id });
         // The team sees in its activity that it left the course.
         if (removed.state === 'linked') {
           await recordLink(
@@ -185,6 +248,18 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
     },
   );
 
+  serve(
+    app,
+    contracts['courses.deleteTeam'],
+    { preHandler: change },
+    async (request, { params }) => {
+      const { user, role } = await teacher(request, params.courseId);
+      if (role !== 'owner') throw ApiError.forbidden('Only the course’s owner deletes a team');
+      await db.transaction((tx) => deleteMadeTeam(tx, { ...params, actorId: user.id }));
+      return undefined;
+    },
+  );
+
   serve(app, contracts['courses.roster.get'], { preHandler: read }, async (request, { params }) => {
     await teacher(request, params.courseId);
     return { proposal: await proposalOf(db, params.courseId) };
@@ -196,7 +271,8 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
     { preHandler: reading },
     async (request, { params, body }) => {
       await teacher(request, params.courseId);
-      return db.transaction((tx) => proposeTeams(tx, params.courseId, body));
+      const { csv, min, max } = body;
+      return db.transaction((tx) => proposeTeams(tx, params.courseId, { csv, min, max }));
     },
   );
 
@@ -226,6 +302,8 @@ export async function courseInstructorRoutes(app: FastifyInstance, { db }: { db:
               courseId: params.courseId,
               teams: body.teams,
               timeZone: body.timeZone,
+              confirmInvitations: body.confirmInvitations,
+              invitesPerDay,
             },
           ),
         );

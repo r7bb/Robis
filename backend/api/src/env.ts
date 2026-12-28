@@ -61,6 +61,12 @@ const envSchema = z.object({
    */
   AUTH_FORGOT_PER_HOUR: z.coerce.number().int().min(1).default(3),
   /**
+   * Course invitation mails ("Form teams") sent per day across all
+   * courses; the rest go on the following days. Keeps the mail provider's
+   * daily quota for everything else.
+   */
+  COURSE_INVITES_PER_DAY: z.coerce.number().int().min(1).max(100_000).default(200),
+  /**
    * Where rate counts live (A6): `postgres`, so every API instance shares
    * one budget, or `memory`, per instance, for tests and one instance in
    * development. Unset, production uses Postgres and everything else memory.

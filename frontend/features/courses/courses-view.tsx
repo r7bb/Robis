@@ -9,6 +9,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { coursesKeys, refusalText } from './courses-model.ts';
+import { TeachInvitations } from './teach-invitations.tsx';
 
 export const CARD = 'rounded-xl border border-line/70 bg-raised p-4 shadow-card';
 export const FIELD =
@@ -33,6 +34,7 @@ export function CoursesView() {
   if (!list.data) return null;
   return (
     <div className="space-y-6">
+      <TeachInvitations invitations={list.data.invitations} />
       {list.data.courses.length === 0 ? (
         <p className="text-sm text-muted">{t('courses.none')}</p>
       ) : (

@@ -72,7 +72,10 @@ async function assertSenderHasRoom(tx: Tx, senderId: string) {
   const [outstanding] = await tx
     .select({ n: count() })
     .from(workspaceInvitations)
-    .where(eq(workspaceInvitations.invitedBy, senderId));
+    // A course's invitations have their own limits (`courses/sends.ts`).
+    .where(
+      and(eq(workspaceInvitations.invitedBy, senderId), isNull(workspaceInvitations.courseId)),
+    );
   if ((outstanding?.n ?? 0) >= MAX_PENDING_INVITATIONS) {
     throw ApiError.conflict(
       `You have ${MAX_PENDING_INVITATIONS} invitations waiting for an answer; withdraw some, or wait for replies`,
@@ -369,7 +372,7 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
           if (!invitation) throw ApiError.notFound('Invitation not found');
 
           const personal = { subjectId: user.id, fields: { username: user.username } };
-          const role = await joiningRole(tx, invitation);
+          const role = await joiningRole(tx, invitation, user.id);
           if (!role) {
             // Closed, and said so in the trail, but nobody joins on it.
             await recordAudit(tx, auditActor(request), {

@@ -65,10 +65,14 @@ function RosterForm({ courseId }: { courseId: string }) {
   const [csv, setCsv] = useState('');
   const [min, setMin] = useState(4);
   const [max, setMax] = useState(5);
+  const [allowed, setAllowed] = useState(false);
   const [answer, setAnswer] = useState<Proposed | null>(null);
   const propose = useMutation({
     mutationFn: () =>
-      call(contracts['courses.roster.propose'], { params: { courseId }, body: { csv, min, max } }),
+      call(contracts['courses.roster.propose'], {
+        params: { courseId },
+        body: { csv, min, max, allowed: true },
+      }),
     onSuccess: (next) => {
       setAnswer(next);
       if (next.proposal) {
@@ -78,7 +82,7 @@ function RosterForm({ courseId }: { courseId: string }) {
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!propose.isPending && csv.trim()) propose.mutate();
+    if (!propose.isPending && csv.trim() && allowed) propose.mutate();
   };
   const choose = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -124,13 +128,26 @@ function RosterForm({ courseId }: { courseId: string }) {
           className="mt-1 block min-h-10 text-sm text-content file:mr-3 file:rounded-md file:border file:border-line file:bg-raised file:px-3 file:py-1.5 file:text-sm file:text-content"
         />
       </label>
+      {/* DRAFT for lawyer review: the instructor's statement (formTeams.allowed). */}
+      <label className="flex min-h-10 max-w-[65ch] items-start gap-2 text-sm text-content">
+        <input
+          type="checkbox"
+          checked={allowed}
+          onChange={(event) => setAllowed(event.target.checked)}
+          className="mt-1 size-4 shrink-0 accent-accent"
+        />
+        <span>
+          {t('formTeams.allowed')}{' '}
+          <span className="text-xs text-faint">{t('formTeams.allowedNote')}</span>
+        </span>
+      </label>
       <div className="flex flex-wrap items-end gap-3">
         {size(t('formTeams.min'), min, setMin)}
         {size(t('formTeams.max'), max, setMax)}
         <Button
           type="submit"
           variant="primary"
-          disabled={propose.isPending || !csv.trim()}
+          disabled={propose.isPending || !csv.trim() || !allowed}
           className="min-h-10"
         >
           {propose.isPending ? t('formTeams.proposing') : t('formTeams.propose')}

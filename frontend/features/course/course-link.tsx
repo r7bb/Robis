@@ -69,6 +69,11 @@ function Linked({ workspaceId, data }: { workspaceId: string; data: CourseLink }
           {t('courseLink.instructors', { names: namesLine(course.instructors) })}
         </p>
       ) : null}
+      <p className="mt-2 text-sm text-content">
+        {course.owner
+          ? t('courseLink.owner', { name: course.owner.name })
+          : t('courseLink.noOwner')}
+      </p>
       {course.health ? (
         <section aria-labelledby={`${id}-health`} className="mt-3 border-t border-line/60 pt-3">
           <h3 id={`${id}-health`} className="text-xs font-medium text-content">

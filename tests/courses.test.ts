@@ -64,6 +64,24 @@ async function team(name = 'Team Rocket') {
   return { owner, members, workspace, ws };
 }
 
+/** Ask someone to teach the course, and have them say yes on their courses page. */
+async function coInstructor(owner: Actor, courseId: string, person: Actor) {
+  const asked = await request(`/courses/${courseId}/instructors`, {
+    method: 'POST',
+    actor: owner,
+    payload: { email: person.email },
+  });
+  expect(asked.statusCode).toBe(202);
+  const mine = await request('/courses', { actor: person });
+  const invitation = (mine.json().invitations as { id: string }[])[0];
+  if (!invitation) throw new Error('no invitation to teach');
+  const yes = await request(`/courses/invitations/${invitation.id}`, {
+    method: 'POST',
+    actor: person,
+  });
+  expect(yes.statusCode).toBe(200);
+}
+
 /** Ask a team to join and have its owner say yes. */
 async function link(instructor: Actor, courseId: string, t: Awaited<ReturnType<typeof team>>) {
   const asked = await request(`/courses/${courseId}/teams`, {
@@ -144,28 +162,50 @@ describe('making a course', () => {
 });
 
 describe('co-instructors', () => {
-  test('the owner adds one by a confirmed address; they see the course, and cannot add others', async () => {
+  test('asking is answered the same for any address; only their own yes makes them an instructor', async () => {
     const ines = await createActor('Ines');
     const cora = await createActor('Cora Co');
     const zed = await createActor('Zed');
     const courseId = await courseOf(ines);
 
-    const missing = await request(`/courses/${courseId}/instructors`, {
+    const nobody = await request(`/courses/${courseId}/instructors`, {
       method: 'POST',
       actor: ines,
       payload: { email: 'nobody@robis.test' },
     });
-    expect(missing.statusCode).toBe(404);
-    const added = await request(`/courses/${courseId}/instructors`, {
+    const asked = await request(`/courses/${courseId}/instructors`, {
       method: 'POST',
       actor: ines,
       payload: { email: cora.email.toUpperCase() },
     });
-    expect(added.statusCode).toBe(200);
-    expect(added.json().instructors.map((p: { name: string }) => p.name)).toEqual([
-      'Ines',
-      'Cora Co',
-    ]);
+    expect(nobody.statusCode).toBe(202);
+    expect(asked.statusCode).toBe(202);
+    expect(asked.json()).toEqual(nobody.json());
+    // Asked is not added: Cora reads nothing of the course yet.
+    expect((await request(`/courses/${courseId}`, { actor: cora })).statusCode).toBe(404);
+    const detail = (await request(`/courses/${courseId}`, { actor: ines })).json();
+    expect(detail.instructors.map((p: { name: string }) => p.name)).toEqual(['Ines']);
+    expect(detail.invited.map((p: { email: string }) => p.email).sort()).toEqual(
+      [cora.email.toLowerCase(), 'nobody@robis.test'].sort(),
+    );
+
+    // Only Cora sees her invitation, and nobody else can answer it.
+    const hers = (await request('/courses', { actor: cora })).json().invitations;
+    expect(hers).toHaveLength(1);
+    expect(hers[0].course.name).toBe('Software Studio');
+    expect((await request('/courses', { actor: zed })).json().invitations).toEqual([]);
+    const stolen = await request(`/courses/invitations/${hers[0].id}`, {
+      method: 'POST',
+      actor: zed,
+    });
+    expect(stolen.statusCode).toBe(404);
+
+    const yes = await request(`/courses/invitations/${hers[0].id}`, {
+      method: 'POST',
+      actor: cora,
+    });
+    expect(yes.statusCode).toBe(200);
+    expect(yes.json() as unknown).toEqual({ courseId });
     expect((await request(`/courses/${courseId}`, { actor: cora })).json().course.role).toBe(
       'instructor',
     );
@@ -189,15 +229,36 @@ describe('co-instructors', () => {
     expect((await request(`/courses/${courseId}`, { actor: cora })).statusCode).toBe(404);
   });
 
+  test('a no forgets the invitation, and the owner can withdraw one', async () => {
+    const ines = await createActor('Ines');
+    const cora = await createActor('Cora');
+    const courseId = await courseOf(ines);
+    for (const email of [cora.email, 'later@robis.test']) {
+      await request(`/courses/${courseId}/instructors`, {
+        method: 'POST',
+        actor: ines,
+        payload: { email },
+      });
+    }
+    const [hers] = (await request('/courses', { actor: cora })).json().invitations;
+    const no = await request(`/courses/invitations/${hers.id}`, { method: 'DELETE', actor: cora });
+    expect(no.statusCode).toBe(204);
+    const later = (await request(`/courses/${courseId}`, { actor: ines })).json().invited;
+    expect(later.map((p: { email: string }) => p.email)).toEqual(['later@robis.test']);
+    const withdrawn = await request(`/courses/${courseId}/instructor-invitations/${later[0].id}`, {
+      method: 'DELETE',
+      actor: ines,
+    });
+    expect(withdrawn.statusCode).toBe(204);
+    expect((await request(`/courses/${courseId}`, { actor: ines })).json().invited).toEqual([]);
+    expect((await request(`/courses/${courseId}`, { actor: cora })).statusCode).toBe(404);
+  });
+
   test('an owner who leaves hands the course on; the last to leave deletes it', async () => {
     const ines = await createActor('Ines');
     const cora = await createActor('Cora');
     const courseId = await courseOf(ines);
-    await request(`/courses/${courseId}/instructors`, {
-      method: 'POST',
-      actor: ines,
-      payload: { email: cora.email },
-    });
+    await coInstructor(ines, courseId, cora);
     await request(`/courses/${courseId}/instructors/${ines.id}`, { method: 'DELETE', actor: ines });
     expect((await request(`/courses/${courseId}`, { actor: cora })).json().course.role).toBe(
       'owner',
@@ -303,6 +364,35 @@ describe('linking a team', () => {
     expect((await request(`/courses/${courseId}`, { actor: ines })).json().asked).toEqual([]);
   });
 
+  test('five requests wait on a team at most; the asking is answered the same', async () => {
+    const t = await team();
+    for (let i = 0; i < 6; i++) {
+      const teacher = await createActor(`Teacher ${i}`);
+      const courseId = await courseOf(teacher, `Course ${i}`);
+      const asked = await request(`/courses/${courseId}/teams`, {
+        method: 'POST',
+        actor: teacher,
+        payload: { workspace: t.workspace.id },
+      });
+      expect(asked.statusCode).toBe(202);
+    }
+    const waiting = (await request(`${t.ws}/course/link`, { actor: t.owner })).json().requests;
+    expect(waiting).toHaveLength(5);
+  });
+
+  test('twenty asks a day per person', async () => {
+    const ines = await createActor('Ines');
+    const courseId = await courseOf(ines);
+    const ask = () =>
+      request(`/courses/${courseId}/teams`, {
+        method: 'POST',
+        actor: ines,
+        payload: { workspace: crypto.randomUUID() },
+      });
+    for (let i = 0; i < 20; i++) expect((await ask()).statusCode).toBe(202);
+    expect((await ask()).statusCode).toBe(429);
+  });
+
   test('a team is on one course at a time, and its owner can leave', async () => {
     const ines = await createActor('Ines');
     const ivan = await createActor('Ivan');
@@ -369,7 +459,7 @@ describe('what instructors read', () => {
     expect(looks.length).toBe(5);
   });
 
-  test('nothing more: no seat in the team, and nothing once course mode is off', async () => {
+  test('nothing more: no seat in the team, and off the course once course mode is off', async () => {
     const ines = await createActor('Ines');
     const courseId = await courseOf(ines);
     const t = await team();
@@ -381,8 +471,10 @@ describe('what instructors read', () => {
     const off = await request(`/courses/${courseId}/teams/${t.workspace.id}/observer`, {
       actor: ines,
     });
-    expect(off.statusCode).toBe(403);
-    expect(off.json().error).toBe('course_off');
+    // Turning course mode off takes the team off the course: joining again needs its yes again.
+    expect(off.statusCode).toBe(404);
+    expect((await request(`/courses/${courseId}`, { actor: ines })).json().teams).toEqual([]);
+    expect((await request(`${t.ws}/course/link`, { actor: t.owner })).json().course).toBeNull();
   });
 
   test('one course never reaches another’s teams', async () => {
@@ -432,11 +524,7 @@ describe('leaving Robis', () => {
     const cora = await createActor('Cora');
     const shared = await courseOf(ines, 'Shared');
     const alone = await courseOf(ines, 'Alone');
-    await request(`/courses/${shared}/instructors`, {
-      method: 'POST',
-      actor: ines,
-      payload: { email: cora.email },
-    });
+    await coInstructor(ines, shared, cora);
     const t = await team();
     await link(ines, shared, t);
     const gone = await request('/auth/me', {

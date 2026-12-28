@@ -167,12 +167,19 @@ async function confirmedAccountFor(tx: Tx, email: string) {
 export async function sendAddressInvitation(
   tx: Tx,
   actor: AuditActor,
-  asked: { workspaceId: string; email: string; role: Role; workspaceName: string | null },
+  asked: {
+    workspaceId: string;
+    email: string;
+    role: Role;
+    workspaceName: string | null;
+    /** For a course's invitation: the course it stands on, and when its mail goes (null: none). */
+    course?: { id: string; mailAt: Date | null };
+  },
 ) {
-  const { workspaceId, email, role } = asked;
+  const { workspaceId, email, role, course } = asked;
   const [row] = await tx
     .insert(workspaceInvitations)
-    .values({ workspaceId, email, role, invitedBy: actor.id })
+    .values({ workspaceId, email, role, invitedBy: actor.id, courseId: course?.id ?? null })
     .onConflictDoNothing()
     .returning();
   if (!row) return null;
@@ -189,7 +196,8 @@ export async function sendAddressInvitation(
       payload: JSON.stringify({ workspaceName: asked.workspaceName, role: row.role }),
     });
   }
-  await queueInvitationMail(tx, row.id);
+  if (!course) await queueInvitationMail(tx, row.id);
+  else if (course.mailAt) await queueInvitationMail(tx, row.id, course.mailAt);
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'invitation',

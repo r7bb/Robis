@@ -23,7 +23,7 @@ import {
  * each covers, then make them or discard the roster.
  */
 export function ProposalEditor({ data, proposal }: { data: CourseDetail; proposal: Proposal }) {
-  const { t } = useT();
+  const { t, plural } = useT();
   const client = useQueryClient();
   const courseId = data.course.id;
   const [teams, setTeams] = useState(() => proposal.teams.map((team) => [...team]));
@@ -39,6 +39,8 @@ export function ProposalEditor({ data, proposal }: { data: CourseDetail; proposa
         body: {
           teams: teamsToMake(teams, names),
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+          // The number shown beside the button, sent back as confirmed.
+          confirmInvitations: proposal.people.length,
         },
       }),
     onSuccess: refresh,
@@ -74,6 +76,12 @@ export function ProposalEditor({ data, proposal }: { data: CourseDetail; proposa
           />
         ))}
       </ol>
+      <div className="max-w-[65ch] space-y-1 text-xs leading-relaxed">
+        <p className="font-medium text-content">
+          {plural('formTeams.confirm', proposal.people.length)}
+        </p>
+        <p className="text-muted">{t('formTeams.limits')}</p>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="primary" disabled={busy} onClick={() => create.mutate()}>
           {create.isPending ? t('formTeams.creating') : t('formTeams.create')}

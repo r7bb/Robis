@@ -34,6 +34,7 @@ beforeEach(resetDatabase);
 afterAll(closeHarness);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const dayOf = (at: Date | string) => new Date(at).toISOString().slice(0, 10);
 const NAMES = ['Ada', 'Ben', 'Cy', 'Fay', 'Gil', 'Di'];
 
 type Team = Awaited<ReturnType<typeof team>>;
@@ -175,18 +176,19 @@ describe('the course’s health list', () => {
     });
 
     const missed = await oneHealth(ines, courseId, t.workspace.id);
-    expect(missed.checkin).toEqual({ state: 'missed', on: closesAt.toISOString() });
+    // The day alone, never the time.
+    expect(missed.checkin).toEqual({ state: 'missed', on: dayOf(closesAt) });
 
     await ownerDb
       .insert(checkinResponses)
       .values({ roundId, workspaceId: t.workspace.id, userId: cy.id, did: 'Work' });
     expect((await oneHealth(ines, courseId, t.workspace.id)).checkin).toEqual({
       state: 'answered',
-      on: closesAt.toISOString(),
+      on: dayOf(closesAt),
     });
   });
 
-  test('check in: below the observer’s floor of people who said yes, too few to show', async () => {
+  test('below the observer’s floor of people who said yes, every signal is too few to show', async () => {
     const { ines, courseId, t } = await linkedTeam();
     await closedRound(t, []);
     const { ownerDb } = await getHarness();
@@ -200,11 +202,17 @@ describe('the course’s health list', () => {
           eq(courseConsents.userId, t.members[0]!.id),
         ),
       );
-    expect((await oneHealth(ines, courseId, t.workspace.id)).checkin.state).toBe('too_few');
+    const tooFew = { state: 'too_few', on: null };
+    expect(await oneHealth(ines, courseId, t.workspace.id)).toEqual({
+      checkin: tooFew,
+      charter: tooFew,
+      board: tooFew,
+      decisions: tooFew,
+    });
   });
 
-  test('charter: not agreed until everyone asked agrees to its words', async () => {
-    const { ines, courseId, t } = await linkedTeam('Team Rocket', ['Ada', 'Ben']);
+  test('charter: not agreed until everyone who said yes agrees to its words', async () => {
+    const { ines, courseId, t } = await linkedTeam();
     const template = await request(`${t.ws}/document-templates`, {
       method: 'POST',
       actor: t.owner,
@@ -221,9 +229,10 @@ describe('the course’s health list', () => {
     const { version, askedAt } = chosen.json().charter as { version: string; askedAt: string };
 
     const asked = await oneHealth(ines, courseId, t.workspace.id);
-    expect(asked.charter).toEqual({ state: 'not_agreed', on: askedAt });
+    expect(asked.charter).toEqual({ state: 'not_agreed', on: dayOf(askedAt) });
 
-    for (const person of [t.owner, ...t.members]) {
+    // The five who said yes; the owner and Di, who did not, are not counted.
+    for (const person of t.members.slice(0, 5)) {
       const agreed = await request(`${charter}/agree`, {
         method: 'POST',
         actor: person,
@@ -236,54 +245,62 @@ describe('the course’s health list', () => {
     expect(all.charter.on).not.toBeNull();
   });
 
-  test('board: quiet until a card moves on a board the whole team reads', async () => {
-    const { ines, courseId, t } = await linkedTeam('Team Rocket', ['Ada']);
+  test('board: quiet until someone who said yes moves a card on a board the whole team reads', async () => {
+    const { ines, courseId, t } = await linkedTeam();
+    const [ada] = t.members as [Actor];
     const { ownerDb } = await getHarness();
     const hidden = await createProject(t.owner, t.workspace.id, 'Hidden');
     await ownerDb.update(projects).set({ private: true }).where(eq(projects.id, hidden.id));
     await ownerDb
       .insert(projectMembers)
-      .values({ projectId: hidden.id, userId: t.owner.id, workspaceId: t.workspace.id });
-    const move = async (projectId: string) => {
+      .values({ projectId: hidden.id, userId: ada.id, workspaceId: t.workspace.id });
+    const move = async (projectId: string, actor: Actor) => {
       const made = await request(`${t.ws}/projects/${projectId}/issues`, {
         method: 'POST',
-        actor: t.owner,
+        actor,
         payload: { title: 'Sketch the screens' },
       });
       expect(made.statusCode).toBe(201);
       const moved = await request(`${t.ws}/issues/${made.json().issue.id}`, {
         method: 'PATCH',
-        actor: t.owner,
+        actor,
         payload: { status: 'IN_PROGRESS' },
       });
       expect(moved.statusCode).toBe(200);
     };
-    await move(hidden.id);
+    await move(hidden.id, ada);
+    const open = await createProject(t.owner, t.workspace.id, 'Open');
+    // The owner never said yes: their moves are not read.
+    await move(open.id, t.owner);
     expect((await oneHealth(ines, courseId, t.workspace.id)).board).toEqual({
       state: 'quiet',
       on: null,
     });
 
-    const open = await createProject(t.owner, t.workspace.id, 'Open');
-    await move(open.id);
-    const moving = (await oneHealth(ines, courseId, t.workspace.id)).board;
-    expect(moving.state).toBe('moving');
-    expect(Date.now() - Date.parse(moving.on ?? '')).toBeLessThan(DAY_MS);
+    await move(open.id, ada);
+    expect((await oneHealth(ines, courseId, t.workspace.id)).board).toEqual({
+      state: 'moving',
+      on: dayOf(new Date()),
+    });
   });
 
   test('decisions: recent after one is proposed, quiet once it is over fourteen days old', async () => {
-    const { ines, courseId, t } = await linkedTeam('Team Rocket', ['Ada']);
-    const proposed = await request(`${t.ws}/decisions`, {
-      method: 'POST',
-      actor: t.owner,
-      payload: {
-        title: 'Ship on Fridays',
-        statement: 'We ship on Fridays',
-        confidence: 'medium',
-        ownerId: t.owner.id,
-      },
-    });
-    expect(proposed.statusCode).toBe(201);
+    const { ines, courseId, t } = await linkedTeam();
+    const propose = (actor: Actor) =>
+      request(`${t.ws}/decisions`, {
+        method: 'POST',
+        actor,
+        payload: {
+          title: 'Ship on Fridays',
+          statement: 'We ship on Fridays',
+          confidence: 'medium',
+          ownerId: actor.id,
+        },
+      });
+    // Proposed by the owner, who never said yes: not read.
+    expect((await propose(t.owner)).statusCode).toBe(201);
+    expect((await oneHealth(ines, courseId, t.workspace.id)).decisions.state).toBe('quiet');
+    expect((await propose(t.members[0]!)).statusCode).toBe(201);
     expect((await oneHealth(ines, courseId, t.workspace.id)).decisions.state).toBe('recent');
 
     const { ownerDb } = await getHarness();
@@ -294,14 +311,14 @@ describe('the course’s health list', () => {
       .where(eq(decisions.workspaceId, t.workspace.id));
     expect((await oneHealth(ines, courseId, t.workspace.id)).decisions).toEqual({
       state: 'quiet',
-      on: longAgo.toISOString(),
+      on: dayOf(longAgo),
     });
   });
 });
 
 describe('who sees it', () => {
   test('the team sees the same signals on its own side; with course mode off, nobody does', async () => {
-    const { ines, courseId, t } = await linkedTeam('Team Rocket', ['Ada']);
+    const { ines, courseId, t } = await linkedTeam();
     await closedRound(t, []);
     const instructors = await oneHealth(ines, courseId, t.workspace.id);
     const own = await request(`${t.ws}/course/link`, { actor: t.members[0]! });

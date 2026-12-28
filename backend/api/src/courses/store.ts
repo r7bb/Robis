@@ -1,16 +1,19 @@
 import {
+  courseInstructorInvitations,
   courseInstructors,
   courses,
   courseTeams,
   type Executor,
   users,
+  workspaceMembers,
   workspaces,
 } from '@robis/database';
-import type { CourseRole } from '@robis/shared';
-import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { COURSE_INVITATION_DAYS, type CourseRole } from '@robis/shared';
+import { and, asc, count, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 import { ApiError } from '../errors.ts';
 import { currentUser } from '../plugins/authz.ts';
+import { mailCounts } from './sends.ts';
 
 /**
  * A course above team workspaces, read for its routes. A course is in no
@@ -124,12 +127,16 @@ export async function courseDetail(db: Executor, courseId: string, role: CourseR
         linkedAt: courseTeams.linkedAt,
         name: workspaces.name,
         courseMode: workspaces.courseMode,
+        made: courseTeams.made,
+        empty: sql<boolean>`not exists (select 1 from ${workspaceMembers}
+          where ${workspaceMembers.workspaceId} = ${courseTeams.workspaceId})`,
       })
       .from(courseTeams)
       .innerJoin(workspaces, eq(workspaces.id, courseTeams.workspaceId))
       .where(eq(courseTeams.courseId, courseId))
       .orderBy(asc(workspaces.name), asc(courseTeams.workspaceId)),
   ]);
+  const [invited, mail] = await Promise.all([invitedTo(db, courseId), mailCounts(db, courseId)]);
   return {
     course: { ...course, role },
     instructors: instructors.map(({ userId, name, role: theirs }) => ({
@@ -145,6 +152,8 @@ export async function courseDetail(db: Executor, courseId: string, role: CourseR
               name: team.name,
               linkedAt: team.linkedAt,
               courseMode: team.courseMode,
+              made: team.made,
+              empty: team.empty,
             },
           ]
         : [],
@@ -154,7 +163,32 @@ export async function courseDetail(db: Executor, courseId: string, role: CourseR
     asked: teams
       .filter((team) => team.state === 'requested')
       .map(({ workspaceId, requestedAt }) => ({ workspaceId, requestedAt })),
+    invited,
+    mail,
   };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** People asked to teach a course and not answered, within their days, for its instructors. */
+async function invitedTo(db: Executor, courseId: string) {
+  return db
+    .select({
+      id: courseInstructorInvitations.id,
+      email: courseInstructorInvitations.email,
+      invitedAt: courseInstructorInvitations.createdAt,
+    })
+    .from(courseInstructorInvitations)
+    .where(
+      and(
+        eq(courseInstructorInvitations.courseId, courseId),
+        gt(
+          courseInstructorInvitations.createdAt,
+          new Date(Date.now() - COURSE_INVITATION_DAYS * DAY_MS),
+        ),
+      ),
+    )
+    .orderBy(asc(courseInstructorInvitations.createdAt));
 }
 
 /**

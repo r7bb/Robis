@@ -4,20 +4,16 @@ import {
   courses,
   courseTeams,
   holdLock,
+  removeWorkspace,
   type Tx,
-  users,
+  workspaceMembers,
   workspaces,
 } from '@robis/database';
-import {
-  COURSE_INSTRUCTORS_MAX,
-  COURSE_TEAMS_MAX,
-  COURSES_PER_PERSON_MAX,
-  type CourseRole,
-} from '@robis/shared';
-import { and, asc, count, eq, ne, sql } from 'drizzle-orm';
+import { COURSE_LINK_REQUESTS_MAX, COURSE_TEAMS_MAX, COURSES_PER_PERSON_MAX } from '@robis/shared';
+import { and, asc, count, eq, ne } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { recordLink } from './link.ts';
-import { mayTeach } from './store.ts';
+import { instructorOf, mayTeach } from './store.ts';
 
 /**
  * A course's writes: making one, its instructors, and the teams asked to
@@ -25,7 +21,26 @@ import { mayTeach } from './store.ts';
  * trail except where a team itself changes (`link.ts`).
  */
 
-const courseLock = (courseId: string) => `course:${courseId}`;
+export const courseLock = (courseId: string) => `course:${courseId}`;
+
+/**
+ * The course's lock, then the asker's place on it read again under it: a
+ * check made before the lock could be stale by the time anything is
+ * written (removed meanwhile, or no longer its owner).
+ */
+export async function lockAs(
+  tx: Tx,
+  courseId: string,
+  userId: string,
+  need: 'owner' | 'instructor' = 'instructor',
+) {
+  await holdLock(tx, courseLock(courseId));
+  const role = await instructorOf(tx, courseId, userId);
+  if (need === 'owner' && role !== 'owner') {
+    throw ApiError.forbidden('Only the course’s owner does that');
+  }
+  return role;
+}
 
 /** Make a course, with its maker as owner. */
 export async function createCourse(
@@ -55,35 +70,6 @@ export async function createCourse(
   return course!.id;
 }
 
-/** Add a co-instructor by the confirmed address of an account that exists. */
-export async function addInstructor(tx: Tx, courseId: string, email: string) {
-  await holdLock(tx, courseLock(courseId));
-  const [account] = await tx
-    .select({ id: users.id })
-    .from(users)
-    .where(
-      and(eq(users.email, email.trim().toLowerCase()), sql`${users.emailVerifiedAt} is not null`),
-    )
-    .limit(1);
-  if (!account || !(await mayTeach(tx, account.id))) {
-    throw ApiError.notFound('No account has confirmed that address');
-  }
-  const [already] = await tx
-    .select({ n: count() })
-    .from(courseInstructors)
-    .where(eq(courseInstructors.courseId, courseId));
-  if ((already?.n ?? 0) >= COURSE_INSTRUCTORS_MAX) {
-    throw ApiError.conflict(
-      `A course has ${COURSE_INSTRUCTORS_MAX} instructors at most`,
-      'too_many_instructors',
-    );
-  }
-  await tx
-    .insert(courseInstructors)
-    .values({ courseId, userId: account.id, role: 'instructor' })
-    .onConflictDoNothing();
-}
-
 /**
  * Someone stops teaching a course: removed by its owner, or leaving. An
  * owner who leaves hands the course to whoever has taught it longest; the
@@ -91,10 +77,10 @@ export async function addInstructor(tx: Tx, courseId: string, email: string) {
  */
 export async function removeInstructor(
   tx: Tx,
-  asked: { courseId: string; actorId: string; actorRole: CourseRole; userId: string },
+  asked: { courseId: string; actorId: string; userId: string },
 ) {
-  const { courseId, actorId, actorRole, userId } = asked;
-  await holdLock(tx, courseLock(courseId));
+  const { courseId, actorId, userId } = asked;
+  const actorRole = await lockAs(tx, courseId, actorId);
   if (userId !== actorId && actorRole !== 'owner') {
     throw ApiError.forbidden('Only the course’s owner removes instructors');
   }
@@ -142,15 +128,17 @@ export async function forgetInstructor(tx: Tx, userId: string) {
 
 /**
  * Ask a team to join: kept only for a course mode workspace on no other
- * course, and answered the same either way, so the asking says nothing of
- * what the address names. Asked again, the request stands as it was.
+ * course, with room on the course and fewer than five requests waiting on
+ * the team, and answered the same either way, so the asking says nothing
+ * of what the address names. Asked again, the request stands as it was.
  */
 export async function askTeam(
   tx: Tx,
   asked: { courseId: string; workspaceId: string; requestedBy: string },
 ) {
   const { courseId, workspaceId, requestedBy } = asked;
-  await holdLock(tx, courseLock(courseId));
+  await lockAs(tx, courseId, requestedBy);
+  await holdLock(tx, `course-link:${workspaceId}`);
   const [team] = await tx
     .select({ courseMode: workspaces.courseMode })
     .from(workspaces)
@@ -167,13 +155,15 @@ export async function askTeam(
       ),
     );
   if (elsewhere) return;
-  const [teams] = await tx
-    .select({ n: count() })
-    .from(courseTeams)
-    .where(eq(courseTeams.courseId, courseId));
-  if ((teams?.n ?? 0) >= COURSE_TEAMS_MAX) {
-    throw ApiError.conflict(`A course has ${COURSE_TEAMS_MAX} teams at most`, 'too_many_teams');
-  }
+  const [[teams], [waiting]] = await Promise.all([
+    tx.select({ n: count() }).from(courseTeams).where(eq(courseTeams.courseId, courseId)),
+    tx
+      .select({ n: count() })
+      .from(courseTeams)
+      .where(and(eq(courseTeams.workspaceId, workspaceId), eq(courseTeams.state, 'requested'))),
+  ]);
+  if ((teams?.n ?? 0) >= COURSE_TEAMS_MAX) return;
+  if ((waiting?.n ?? 0) >= COURSE_LINK_REQUESTS_MAX) return;
   await tx
     .insert(courseTeams)
     .values({ courseId, workspaceId, requestedBy, state: 'requested' })
@@ -181,7 +171,12 @@ export async function askTeam(
 }
 
 /** Take a team off a course, or withdraw the request; the team stays as it is. */
-export async function removeTeam(tx: Tx, courseId: string, workspaceId: string) {
+export async function removeTeam(
+  tx: Tx,
+  asked: { courseId: string; workspaceId: string; actorId: string },
+) {
+  const { courseId, workspaceId, actorId } = asked;
+  await lockAs(tx, courseId, actorId);
   const [gone] = await tx
     .delete(courseTeams)
     .where(and(eq(courseTeams.courseId, courseId), eq(courseTeams.workspaceId, workspaceId)))
@@ -203,8 +198,8 @@ async function courseName(tx: Tx, courseId: string) {
  * it, and each linked team, which stays as it is, sees in its activity
  * that it is on the course no more.
  */
-export async function deleteCourse(tx: Tx, actor: AuditActor, courseId: string) {
-  await holdLock(tx, courseLock(courseId));
+export async function deleteCourse(tx: Tx, actor: AuditActor & { id: string }, courseId: string) {
+  await lockAs(tx, courseId, actor.id, 'owner');
   const name = await courseName(tx, courseId);
   const linked = await tx
     .select({ workspaceId: courseTeams.workspaceId })
@@ -214,4 +209,40 @@ export async function deleteCourse(tx: Tx, actor: AuditActor, courseId: string) 
   for (const team of linked) {
     await recordLink(tx, actor, team.workspaceId, 'course.unlinked', name);
   }
+}
+
+/**
+ * Delete a team the course made that nobody has joined (its owner): the
+ * workspace and its waiting invitations. A team anyone is in is theirs,
+ * and only leaves the course.
+ */
+export async function deleteMadeTeam(
+  tx: Tx,
+  asked: { courseId: string; workspaceId: string; actorId: string },
+) {
+  const { courseId, workspaceId, actorId } = asked;
+  await lockAs(tx, courseId, actorId, 'owner');
+  await holdLock(tx, `course-team-owner:${workspaceId}`);
+  const [team] = await tx
+    .select({ made: courseTeams.made })
+    .from(courseTeams)
+    .where(
+      and(
+        eq(courseTeams.courseId, courseId),
+        eq(courseTeams.workspaceId, workspaceId),
+        eq(courseTeams.state, 'linked'),
+      ),
+    );
+  if (!team?.made) throw ApiError.notFound('Team not found');
+  const [members] = await tx
+    .select({ n: count() })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.workspaceId, workspaceId));
+  if ((members?.n ?? 0) > 0) {
+    throw ApiError.conflict(
+      'Someone has joined this team; take it off the course instead',
+      'joined',
+    );
+  }
+  await removeWorkspace(tx, workspaceId);
 }

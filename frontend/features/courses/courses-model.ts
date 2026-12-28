@@ -39,15 +39,24 @@ export function shortId(workspaceId: string): string {
   return workspaceId.slice(-6);
 }
 
-/** One of a team's health signals on screen: its words, its date and whether it is worth a look. */
+/** One of a team's health signals on screen: its words, its day and whether it is worth a look. */
 export type HealthLine = { key: MessageKey; on: string | null; flagged: boolean };
 
 /**
- * A team's four signals as lines to show, in a fixed order. A quiet board
- * or quiet decisions with no date have never had any, and say so.
+ * A team's four signals as lines to show, in a fixed order; or one line
+ * saying too few have said yes to show any. A quiet board or quiet
+ * decisions with no day have never had any, and say so.
  */
 export function healthLines(health: TeamHealthSignals): HealthLine[] {
   const { checkin, charter, board, decisions } = health;
+  if (
+    checkin.state === 'too_few' ||
+    charter.state === 'too_few' ||
+    board.state === 'too_few' ||
+    decisions.state === 'too_few'
+  ) {
+    return [{ key: 'teamHealth.tooFew', on: null, flagged: false }];
+  }
   const line = (key: MessageKey, signal: { state: string; on: string | null }) => ({
     key,
     on: signal.on,

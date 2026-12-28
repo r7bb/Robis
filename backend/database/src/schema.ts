@@ -985,6 +985,8 @@ export const courses = pgTable(
     /** The team sizes asked for when a roster was last proposed; null without one. */
     formMin: smallint('form_min'),
     formMax: smallint('form_max'),
+    /** When teams were last made from a roster: one run a day per course. */
+    teamsMadeAt: timestamp('teams_made_at', { withTimezone: true }),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
@@ -1043,9 +1045,15 @@ export const courseTeams = pgTable(
     requestedBy: uuid('requested_by').references(() => users.id, { onDelete: 'set null' }),
     requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
     linkedAt: timestamp('linked_at', { withTimezone: true }),
+    /**
+     * Made by the course ("Form teams") rather than an existing team that
+     * joined: such a team with nobody in it and nobody invited is removed.
+     */
+    made: boolean('made').notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.courseId, t.workspaceId] }),
+    index('course_teams_requested_by_idx').on(t.requestedBy),
     index('course_teams_workspace_idx').on(t.workspaceId),
     uniqueIndex('course_teams_one_course').on(t.workspaceId).where(sql`state = 'linked'`),
     check('course_teams_state_known', sql`${t.state} in ('requested', 'linked')`),
@@ -1091,6 +1099,65 @@ export const courseRoster = pgTable(
 );
 
 /**
+ * A course invitation made by "Form teams", kept for the limits on them
+ * and nothing else: who sent it, from which course, the address only as a
+ * SHA-256 fingerprint, and the day its mail goes (null when the address
+ * had two course invitation mails that week already, so none went). Read
+ * for the sender's daily budget, the per address weekly limit, the daily
+ * mail budget across all courses, and a course's sent and waiting counts;
+ * deleted after eight days.
+ */
+export const courseInviteSends = pgTable(
+  'course_invite_sends',
+  {
+    id: id(),
+    courseId: uuid('course_id').references(() => courses.id, { onDelete: 'set null' }),
+    senderId: uuid('sender_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    recipient: text('recipient').notNull(),
+    mailOn: date('mail_on', { mode: 'string' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('course_invite_sends_sender_idx').on(t.senderId, t.createdAt),
+    index('course_invite_sends_recipient_idx').on(t.recipient, t.createdAt),
+    index('course_invite_sends_mail_on_idx').on(t.mailOn),
+    index('course_invite_sends_course_idx').on(t.courseId),
+    check('course_invite_sends_recipient_shape', sql`${t.recipient} ~ '^[0-9a-f]{64}$'`),
+  ],
+);
+
+/**
+ * Someone asked to teach a course with its owner, by address, until they
+ * say yes (and become an instructor) or no, or the owner withdraws it.
+ * Matched to an account only by that account's confirmed address, so the
+ * asking says nothing of whether the address has one. Gone after 30 days.
+ */
+export const courseInstructorInvitations = pgTable(
+  'course_instructor_invitations',
+  {
+    id: id(),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** Lowercased. */
+    email: text('email').notNull(),
+    invitedBy: uuid('invited_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('course_instructor_invitations_key').on(t.courseId, t.email),
+    index('course_instructor_invitations_email_idx').on(t.email),
+    index('course_instructor_invitations_invited_by_idx').on(t.invitedBy),
+    check(
+      'course_instructor_invitations_email_length',
+      sql`char_length(${t.email}) between 3 and 254`,
+    ),
+  ],
+);
+
+/**
  * Someone asked into a workspace who has not answered yet.
  *
  * Membership needs the person's own yes: an admin's invitation lands
@@ -1117,9 +1184,16 @@ export const workspaceInvitations = pgTable(
     email: text('email'),
     role: roleEnum('role').notNull().default('MEMBER'),
     invitedBy: uuid('invited_by').references(() => users.id, { onDelete: 'set null' }),
+    /**
+     * The course that made the team, for an invitation from "Form teams":
+     * it stands while the team is linked to that course, whoever teaches
+     * it, for 30 days. Gone with the course.
+     */
+    courseId: uuid('course_id').references(() => courses.id, { onDelete: 'cascade' }),
     createdAt: createdAt(),
   },
   (t) => [
+    index('workspace_invitations_course_idx').on(t.courseId),
     uniqueIndex('workspace_invitations_workspace_user_key')
       .on(t.workspaceId, t.userId)
       .where(sql`${t.userId} is not null`),

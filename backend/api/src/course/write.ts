@@ -11,6 +11,7 @@ import {
 } from '@robis/database';
 import { COURSE_CHECKIN_WEEKS, type CourseAnswer, dayIn } from '@robis/shared';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
+import { leaveOnCourseOff } from '../courses/link.ts';
 import { ApiError } from '../errors.ts';
 import { courseRowOf } from './store.ts';
 
@@ -250,6 +251,7 @@ async function turnOff(tx: Tx, actor: AuditActor, workspaceId: string) {
     .where(eq(workspaces.id, workspaceId));
   const ended = await endObservers(tx, workspaceId);
   await tx.delete(courseConsents).where(eq(courseConsents.workspaceId, workspaceId));
+  await leaveOnCourseOff(tx, actor, workspaceId);
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'workspace',

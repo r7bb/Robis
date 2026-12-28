@@ -96,4 +96,11 @@ describe('team health lines', () => {
       { key: 'teamHealth.decisions.quiet', on: day, flagged: true },
     ]);
   });
+
+  test('too few who said yes: one line, no signals', () => {
+    const tooFew = { state: 'too_few', on: null } as const;
+    expect(
+      healthLines({ checkin: tooFew, charter: tooFew, board: tooFew, decisions: tooFew }),
+    ).toEqual([{ key: 'teamHealth.tooFew', on: null, flagged: false }]);
+  });
 });

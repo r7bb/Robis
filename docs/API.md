@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-674 routes.
+678 routes.
 
 ## activity
 
@@ -1285,12 +1285,19 @@ For an instructor: each linked team’s health at a glance, four plain signals w
 - Answers: 200
 - Name: `courses.health`
 
+### `DELETE /courses/{courseId}/instructor-invitations/{invitationId}`
+
+Withdraw an invitation to teach the course (the course’s owner).
+
+- Answers: 204
+- Name: `courses.withdrawInstructor`
+
 ### `POST /courses/{courseId}/instructors`
 
-Add a co-instructor by the confirmed address of their existing account (the course’s owner).
+Ask someone to teach the course with you, by address (the course’s owner). They become an instructor only when they say yes, on their courses page. Answered the same whether or not the address has an account.
 
 - Body: `email` (required)
-- Answers: 200
+- Answers: 202
 - Name: `courses.addInstructor`
 
 ### `DELETE /courses/{courseId}/instructors/{userId}`
@@ -1318,7 +1325,7 @@ The teams proposed from a roster, if one is waiting to be made into teams.
 
 Read a roster (CSV: name, email, optional skills and free times) and propose teams within the sizes, from skills and free hours alone. Any bad line is reported by number and nothing is kept; otherwise the roster replaces any before it until teams are made.
 
-- Body: `csv` (required), `min` (required), `max` (required)
+- Body: `csv` (required), `min` (required), `max` (required), `allowed` (required)
 - Answers: 200
 - Name: `courses.roster.propose`
 
@@ -1326,7 +1333,7 @@ Read a roster (CSV: name, email, optional skills and free times) and propose tea
 
 Make the teams as finally arranged: one course mode workspace each, linked to the course, every person invited by email. The roster is then deleted; only the invitations remain.
 
-- Body: `teams` (required), `timeZone`
+- Body: `teams` (required), `timeZone`, `confirmInvitations` (required)
 - Answers: 201
 - Name: `courses.roster.createTeams`
 
@@ -1373,6 +1380,27 @@ For an instructor: one agreed member’s record as counts, as the team’s obser
 - Query: `from`, `to`
 - Answers: 200
 - Name: `courses.team.record`
+
+### `DELETE /courses/{courseId}/teams/{workspaceId}/workspace`
+
+Delete a team the course made that nobody has joined (the course’s owner), with its waiting invitations.
+
+- Answers: 204
+- Name: `courses.deleteTeam`
+
+### `DELETE /courses/invitations/{invitationId}`
+
+Say no to teaching a course you were asked to.
+
+- Answers: 204
+- Name: `courses.invitation.decline`
+
+### `POST /courses/invitations/{invitationId}`
+
+Say yes to teaching a course you were asked to, by your confirmed address: you become one of its instructors.
+
+- Answers: 200
+- Name: `courses.invitation.accept`
 
 ## customers
 

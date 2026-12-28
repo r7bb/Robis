@@ -8,8 +8,8 @@ import { type FormEvent, useId, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { meQuery } from '../../lib/me-query.ts';
 import { formatDay } from '../../lib/time.ts';
+import { Instructors } from './course-instructors.tsx';
 import {
   type CourseDetail,
   coursesKeys,
@@ -20,6 +20,7 @@ import {
 import { CARD, FIELD, LINK } from './courses-view.tsx';
 import { FormTeams } from './form-teams.tsx';
 import { HealthSignals } from './team-health.tsx';
+import { useRefresh } from './use-course-refresh.ts';
 
 /** The course's detail, read once for every section of the page. */
 export function useCourseDetail(courseId: string) {
@@ -27,15 +28,6 @@ export function useCourseDetail(courseId: string) {
     queryKey: coursesKeys.detail(courseId),
     queryFn: () => call(contracts['courses.get'], { params: { courseId } }),
   });
-}
-
-/** After a change: the course read again, and the list with it. */
-function useRefresh(courseId: string) {
-  const client = useQueryClient();
-  return async () => {
-    await client.invalidateQueries({ queryKey: coursesKeys.detail(courseId) });
-    await client.invalidateQueries({ queryKey: coursesKeys.list, exact: true });
-  };
 }
 
 /** A course's page: its teams, asking a team to join, its instructors, and deleting it. */
@@ -87,6 +79,9 @@ function Teams({ data }: { data: CourseDetail }) {
       {data.teams.length > 0 ? (
         <p className="mt-1 text-xs text-muted">{t('teamHealth.courseLead')}</p>
       ) : null}
+      {data.mail.sent + data.mail.waiting + data.mail.held > 0 ? (
+        <p className="mt-1 text-xs text-content">{t('coursePage.mail', data.mail)}</p>
+      ) : null}
       {data.teams.length === 0 ? (
         <p className="mt-3 text-sm text-muted">{t('coursePage.noTeams')}</p>
       ) : (
@@ -97,6 +92,9 @@ function Teams({ data }: { data: CourseDetail }) {
               className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3"
             >
               <span className="text-sm font-medium text-content">{team.name}</span>
+              {team.empty ? (
+                <span className="text-xs text-faint">{t('coursePage.empty')}</span>
+              ) : null}
               {team.courseMode ? (
                 <Link
                   href={`/courses/${courseId}/teams/${team.workspaceId}`}
@@ -116,6 +114,9 @@ function Teams({ data }: { data: CourseDetail }) {
               >
                 {t('coursePage.remove')}
               </Button>
+              {team.made && team.empty && data.course.role === 'owner' ? (
+                <DeleteTeam courseId={courseId} workspaceId={team.workspaceId} name={team.name} />
+              ) : null}
               <TeamSignals health={healthOf(team.workspaceId)} />
             </li>
           ))}
@@ -134,6 +135,52 @@ function Teams({ data }: { data: CourseDetail }) {
         ) : null}
       </div>
     </section>
+  );
+}
+
+/** Delete a team the course made that nobody joined, after a second press. */
+function DeleteTeam({
+  courseId,
+  workspaceId,
+  name,
+}: {
+  courseId: string;
+  workspaceId: string;
+  name: string;
+}) {
+  const { t } = useT();
+  const refresh = useRefresh(courseId);
+  const [sure, setSure] = useState(false);
+  const gone = useMutation({
+    mutationFn: () => call(contracts['courses.deleteTeam'], { params: { courseId, workspaceId } }),
+    onSuccess: refresh,
+  });
+  if (!sure) {
+    return (
+      <Button size="sm" variant="ghost" className="min-h-9" onClick={() => setSure(true)}>
+        {t('coursePage.deleteTeam')}
+      </Button>
+    );
+  }
+  return (
+    <div className="flex basis-full flex-wrap items-center gap-2 text-xs">
+      <span className="text-content">{t('coursePage.deleteTeamLead', { name })}</span>
+      <Button
+        size="sm"
+        variant="danger"
+        className="min-h-9"
+        disabled={gone.isPending}
+        onClick={() => gone.mutate()}
+      >
+        {t('coursePage.deleteTeam')}
+      </Button>
+      <Button size="sm" variant="ghost" className="min-h-9" onClick={() => setSure(false)}>
+        {t('coursePage.cancel')}
+      </Button>
+      {gone.error ? (
+        <InlineError>{refusalText(gone.error, t('courses.failed'))}</InlineError>
+      ) : null}
+    </div>
   );
 }
 
@@ -226,94 +273,6 @@ function AskTeam({ data }: { data: CourseDetail }) {
           </ul>
         </div>
       ) : null}
-    </section>
-  );
-}
-
-function Instructors({ data }: { data: CourseDetail }) {
-  const { t } = useT();
-  const id = useId();
-  const router = useRouter();
-  const courseId = data.course.id;
-  const refresh = useRefresh(courseId);
-  const me = useQuery(meQuery());
-  const myId = me.data?.user.id;
-  const owner = data.course.role === 'owner';
-  const [email, setEmail] = useState('');
-  const add = useMutation({
-    mutationFn: () =>
-      call(contracts['courses.addInstructor'], { params: { courseId }, body: { email } }),
-    onSuccess: async () => {
-      setEmail('');
-      await refresh();
-    },
-  });
-  const remove = useMutation({
-    mutationFn: (userId: string) =>
-      call(contracts['courses.removeInstructor'], { params: { courseId, userId } }),
-    onSuccess: async (_none, userId) => {
-      if (userId === myId) {
-        router.push('/courses');
-        return;
-      }
-      await refresh();
-    },
-  });
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!add.isPending && email.trim()) add.mutate();
-  };
-  return (
-    <section aria-labelledby={`${id}-people`}>
-      <h2 id={`${id}-people`} className="text-sm font-semibold text-content">
-        {t('coursePage.instructors')}
-      </h2>
-      <p className="mt-1 text-xs text-muted">{t('coursePage.instructorsLead')}</p>
-      <ul className="mt-3 space-y-1">
-        {data.instructors.map((person) => (
-          <li key={person.userId} className="flex min-h-9 items-center gap-3 text-sm">
-            <span className="text-content">{person.name}</span>
-            <span className="text-xs text-faint">{t(`courses.role.${person.role}`)}</span>
-            {person.userId === myId || (owner && person.role !== 'owner') ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="ml-auto min-h-9"
-                disabled={remove.isPending}
-                onClick={() => remove.mutate(person.userId)}
-              >
-                {person.userId === myId
-                  ? t('coursePage.leave')
-                  : t('coursePage.removeInstructor', { name: person.name })}
-              </Button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      {owner ? (
-        <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
-          <label className="block flex-1 text-xs text-muted">
-            {t('coursePage.addField')}
-            <input
-              type="email"
-              autoComplete="off"
-              className={`mt-1 ${FIELD}`}
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
-          <Button type="submit" disabled={add.isPending || !email.trim()} className="min-h-10">
-            {t('coursePage.add')}
-          </Button>
-        </form>
-      ) : null}
-      <div aria-live="polite">
-        {add.error || remove.error ? (
-          <div className="mt-2">
-            <InlineError>{refusalText(add.error ?? remove.error, t('courses.failed'))}</InlineError>
-          </div>
-        ) : null}
-      </div>
     </section>
   );
 }

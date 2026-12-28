@@ -6,10 +6,12 @@ import {
   holdLock,
   recordAudit,
   type Tx,
+  users,
+  workspaceMembers,
   workspaces,
 } from '@robis/database';
 import type { TeamHealth } from '@robis/shared';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { teamHealth } from './health.ts';
 import { instructorsOf } from './store.ts';
@@ -22,7 +24,7 @@ import { instructorsOf } from './store.ts';
  */
 
 /** The team's course and the courses asking it, as the reader may see them. */
-export async function linkView(db: Executor, workspaceId: string, owner: boolean) {
+export async function linkView(db: Executor, workspaceId: string, isOwner: boolean) {
   const rows = await db
     .select({
       id: courses.id,
@@ -38,15 +40,16 @@ export async function linkView(db: Executor, workspaceId: string, owner: boolean
     .where(eq(courseTeams.workspaceId, workspaceId))
     .orderBy(desc(courseTeams.requestedAt));
   const linked = rows.find((row) => row.state === 'linked');
-  const asking = owner ? rows.filter((row) => row.state === 'requested') : [];
+  const asking = isOwner ? rows.filter((row) => row.state === 'requested') : [];
   const shown = [...(linked ? [linked] : []), ...asking];
-  const [teaching, health] = await Promise.all([
+  const [teaching, health, teamOwner] = await Promise.all([
     instructorsOf(
       db,
       shown.map((row) => row.id),
     ),
     // What the course's instructors see of the team, shown to the team too.
     linked ? teamHealth(db, [workspaceId]) : new Map<string, TeamHealth>(),
+    linked ? ownerOf(db, workspaceId) : null,
   ]);
   const teachersOf = (courseId: string) =>
     teaching
@@ -61,11 +64,31 @@ export async function linkView(db: Executor, workspaceId: string, owner: boolean
   });
   return {
     course: linked?.linkedAt
-      ? { ...plain(linked), linkedAt: linked.linkedAt, health: health.get(workspaceId) ?? null }
+      ? {
+          ...plain(linked),
+          linkedAt: linked.linkedAt,
+          health: health.get(workspaceId) ?? null,
+          owner: teamOwner,
+        }
       : null,
     requests: asking.map((row) => ({ ...plain(row), requestedAt: row.requestedAt })),
-    mayAnswer: owner,
+    mayAnswer: isOwner,
   };
+}
+
+/**
+ * The team's owner (the first, with several), by name: on a team a course
+ * made, whoever joined first, and everyone in it should know who that is.
+ */
+async function ownerOf(db: Executor, workspaceId: string) {
+  const [row] = await db
+    .select({ name: users.name })
+    .from(workspaceMembers)
+    .innerJoin(users, eq(users.id, workspaceMembers.userId))
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.role, 'OWNER')))
+    .orderBy(asc(workspaceMembers.createdAt), asc(workspaceMembers.userId))
+    .limit(1);
+  return row ? { name: row.name } : null;
 }
 
 /**
@@ -125,6 +148,26 @@ export async function leaveCourse(tx: Tx, actor: AuditActor, workspaceId: string
     .where(and(eq(courseTeams.workspaceId, workspaceId), eq(courseTeams.state, 'linked')))
     .returning({ courseId: courseTeams.courseId });
   if (!left) throw ApiError.notFound('This team is on no course');
+  const [course] = await tx
+    .select({ name: courses.name })
+    .from(courses)
+    .where(eq(courses.id, left.courseId));
+  await recordLink(tx, actor, workspaceId, 'course.unlinked', course?.name ?? '');
+}
+
+/**
+ * Course mode turned off: the team leaves its course, and any course
+ * asking it forgets the asking, so joining again needs the team's yes
+ * again, as everyone's own yes to course mode is needed again.
+ */
+export async function leaveOnCourseOff(tx: Tx, actor: AuditActor, workspaceId: string) {
+  await holdLock(tx, `course-link:${workspaceId}`);
+  const gone = await tx
+    .delete(courseTeams)
+    .where(eq(courseTeams.workspaceId, workspaceId))
+    .returning({ courseId: courseTeams.courseId, state: courseTeams.state });
+  const left = gone.find((row) => row.state === 'linked');
+  if (!left) return;
   const [course] = await tx
     .select({ name: courses.name })
     .from(courses)

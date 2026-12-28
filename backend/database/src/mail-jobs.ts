@@ -179,14 +179,19 @@ export function queueVerificationMail(db: Executor, userId: string) {
  * an account, with the same words either way, so the inviter cannot learn
  * which it was from whether mail went out.
  */
-export async function queueInvitationMail(db: Executor, invitationId: string) {
+export async function queueInvitationMail(
+  db: Executor,
+  invitationId: string,
+  runAt: Date = new Date(),
+) {
   const payload: InvitationMailPayload = { invitationId };
   await db
     .insert(jobs)
     .values({
       kind: MAIL_WORKSPACE_INVITATION_JOB,
       payload: JSON.stringify(payload),
-      runAt: new Date(),
+      // Later for a course's invitations past the day's mail budget.
+      runAt,
       maxAttempts: MAIL_ATTEMPTS,
       traceParent: currentTraceparent(),
     })

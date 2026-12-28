@@ -22,6 +22,7 @@ import { setLogService } from '@robis/telemetry/log';
 import { buildApp, rateStoreFromEnv } from './app.ts';
 import { startApiRunner, startAutomationRunner } from './automation/runner.ts';
 import { scheduledRulesHandler, scheduleScheduledRules } from './automation/schedule.ts';
+import { COURSE_SWEEP_JOB, courseSweepHandler, scheduleCourseSweep } from './courses/sweep.ts';
 import { autoCyclesHandler, scheduleAutoCycles } from './cycles/auto.ts';
 import { loadEnv } from './env.ts';
 import { runExportJob } from './exports/job.ts';
@@ -131,6 +132,12 @@ const stopSandboxes = startApiRunner(db, app.log, 'sandboxes', {
   [SANDBOX_JOB]: sandboxHandler(db, app.log),
 });
 
+// Courses tidied: lapsed invitations, old rosters, and teams nobody joined.
+await scheduleCourseSweep(db);
+const stopCourseSweep = startApiRunner(db, app.log, 'course-sweep', {
+  [COURSE_SWEEP_JOB]: courseSweepHandler(db, app.log),
+});
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
     // Stop accepting connections and let in-flight requests finish before the
@@ -148,6 +155,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopUpdateDrafts();
     await stopWeeklyUpdates();
     await stopSandboxes();
+    await stopCourseSweep();
     // A failed sign-in is recorded just after its reply; let those land.
     await settleDeferredAccountEvents();
     await settleAgentSteps();

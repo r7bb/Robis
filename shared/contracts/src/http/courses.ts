@@ -7,7 +7,7 @@ import {
   COURSE_TERM_MAX,
   COURSES_PER_PERSON_MAX,
 } from '../courses.ts';
-import { ROSTER_PROBLEMS, ROSTER_TEXT_MAX } from '../roster.ts';
+import { ROSTER_MAX, ROSTER_PROBLEMS, ROSTER_TEXT_MAX } from '../roster.ts';
 import { uuid } from '../schemas.ts';
 import { TEAM_SIZE_MAX, TEAM_SIZE_MIN } from '../team-formation.ts';
 import {
@@ -68,10 +68,27 @@ const courseDetail = z.object({
       linkedAt: timestamp,
       /** Instructors read a team only while it is in course mode. */
       courseMode: z.boolean(),
+      /** Made by this course ("Form teams") rather than joined. */
+      made: z.boolean(),
+      /** Nobody has joined it yet: the course's owner may delete a team it made. */
+      empty: z.boolean(),
     }),
   ),
   /** Teams asked to join and not answered yet: the address asked, not the team's name. */
   asked: z.array(z.object({ workspaceId: uuid, requestedAt: timestamp })),
+  /** People asked to teach the course who have not answered, by the address typed. */
+  invited: z.array(z.object({ id: uuid, email: z.string(), invitedAt: timestamp })),
+  /**
+   * This course's team invitation mails over the last week: sent, waiting
+   * for a later day under the daily mail budget, and not mailed at all
+   * because the address had two course invitation mails that week already
+   * (the invitation is there when they sign in).
+   */
+  mail: z.object({
+    sent: z.number().int().nonnegative(),
+    waiting: z.number().int().nonnegative(),
+    held: z.number().int().nonnegative(),
+  }),
 });
 
 /** A course as a team sees it: who teaches it, never more. */
@@ -83,8 +100,9 @@ const courseForTeam = z.object({
   instructors: z.array(person),
 });
 
+/** A signal: its state and the day it is about (UTC), never a time. */
 const signal = <S extends readonly [string, ...string[]]>(states: S) =>
-  z.object({ state: z.enum(states), on: timestamp.nullable() });
+  z.object({ state: z.enum(states), on: z.iso.date().nullable() });
 
 /**
  * A team's health (`team-health.ts`): four signals about the team as a
@@ -104,7 +122,14 @@ const linkView = z.object({
    * observers. `health` is what they see of the team at a glance, shown
    * to the team as well; null while course mode is off.
    */
-  course: courseForTeam.extend({ linkedAt: timestamp, health: teamHealth.nullable() }).nullable(),
+  course: courseForTeam
+    .extend({
+      linkedAt: timestamp,
+      health: teamHealth.nullable(),
+      /** The team's owner, so everyone in it knows whose team it is; null with none yet. */
+      owner: z.object({ name: z.string() }).nullable(),
+    })
+    .nullable(),
   /** Courses asking this team to join; for its owners only (empty to anyone else). */
   requests: z.array(courseForTeam.extend({ requestedAt: timestamp })),
   /** Whether the reader may say yes or no, or leave the course: an owner. */
@@ -144,6 +169,15 @@ export const courseInstructorContracts = {
       courses: z.array(courseSummary.extend({ teams: z.number().int().nonnegative() })),
       /** Whether you may make a course: a person with a confirmed address, not a sandbox. */
       mayCreate: z.boolean(),
+      /** Courses asking you to teach them, to your confirmed address. */
+      invitations: z.array(
+        z.object({
+          id: uuid,
+          course: z.object({ name: z.string(), term: z.string(), code: z.string().nullable() }),
+          invitedBy: z.string().nullable(),
+          invitedAt: timestamp,
+        }),
+      ),
     }),
   }),
   'courses.create': contract({
@@ -173,10 +207,33 @@ export const courseInstructorContracts = {
     method: 'POST',
     path: '/courses/:courseId/instructors',
     summary:
-      'Add a co-instructor by the confirmed address of their existing account (the course’s owner).',
+      'Ask someone to teach the course with you, by address (the course’s owner). They become an instructor only when they say yes, on their courses page. Answered the same whether or not the address has an account.',
     params: courseParams,
     body: z.object({ email: z.email().max(254) }),
-    response: courseDetail,
+    status: 202,
+    response: z.object({ asked: z.literal(true) }),
+  }),
+  'courses.withdrawInstructor': contract({
+    method: 'DELETE',
+    path: '/courses/:courseId/instructor-invitations/:invitationId',
+    summary: 'Withdraw an invitation to teach the course (the course’s owner).',
+    params: courseParams.extend({ invitationId: uuid }),
+    response: null,
+  }),
+  'courses.invitation.accept': contract({
+    method: 'POST',
+    path: '/courses/invitations/:invitationId',
+    summary:
+      'Say yes to teaching a course you were asked to, by your confirmed address: you become one of its instructors.',
+    params: z.object({ invitationId: uuid }),
+    response: z.object({ courseId: uuid }),
+  }),
+  'courses.invitation.decline': contract({
+    method: 'DELETE',
+    path: '/courses/invitations/:invitationId',
+    summary: 'Say no to teaching a course you were asked to.',
+    params: z.object({ invitationId: uuid }),
+    response: null,
   }),
   'courses.removeInstructor': contract({
     method: 'DELETE',
@@ -200,6 +257,14 @@ export const courseInstructorContracts = {
     method: 'DELETE',
     path: '/courses/:courseId/teams/:workspaceId',
     summary: 'Take a team off the course, or withdraw the request to join. The team stays.',
+    params: courseTeamParams,
+    response: null,
+  }),
+  'courses.deleteTeam': contract({
+    method: 'DELETE',
+    path: '/courses/:courseId/teams/:workspaceId/workspace',
+    summary:
+      'Delete a team the course made that nobody has joined (the course’s owner), with its waiting invitations.',
     params: courseTeamParams,
     response: null,
   }),
@@ -261,7 +326,17 @@ export const courseInstructorContracts = {
       'Read a roster (CSV: name, email, optional skills and free times) and propose teams within the sizes, from skills and free hours alone. Any bad line is reported by number and nothing is kept; otherwise the roster replaces any before it until teams are made.',
     params: courseParams,
     body: z
-      .object({ csv: z.string().max(ROSTER_TEXT_MAX), min: teamSize, max: teamSize })
+      .object({
+        csv: z.string().max(ROSTER_TEXT_MAX),
+        min: teamSize,
+        max: teamSize,
+        /**
+         * The instructor's word that they may share these students' names and
+         * addresses with Robis for forming teams, and that the students are 16
+         * or older (DRAFT wording, for lawyer review).
+         */
+        allowed: z.literal(true),
+      })
       .refine((sizes) => sizes.min <= sizes.max, {
         message: 'The smallest size is above the largest',
       }),
@@ -299,6 +374,8 @@ export const courseInstructorContracts = {
         .max(COURSE_TEAMS_MAX),
       /** The clock the teams' check ins open on. */
       timeZone: z.string().max(64).optional(),
+      /** How many invitations the instructor was told would go: everyone on the roster. */
+      confirmInvitations: z.number().int().min(1).max(ROSTER_MAX),
     }),
     status: 201,
     response: courseDetail,

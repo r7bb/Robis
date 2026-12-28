@@ -7484,8 +7484,8 @@ export const es: Record<MessageKey, string> = {
   'coursePage.instructors': 'Docentes',
   'coursePage.instructorsLead':
     'Cada uno lee todos los equipos como lo hace su observador, y nada más.',
-  'coursePage.addField': 'Correo de su cuenta de Robis',
-  'coursePage.add': 'Añadir docente',
+  'coursePage.addField': 'Su dirección de correo',
+  'coursePage.add': 'Pedir que imparta',
   'coursePage.leave': 'Dejar el curso',
   'coursePage.removeInstructor': 'Quitar a {name}',
   'coursePage.delete': 'Eliminar curso',
@@ -7516,8 +7516,6 @@ export const es: Record<MessageKey, string> = {
   'teamHealth.checkin.answered': 'La mitad o más respondió a la puesta en común que cerró el {day}',
   'teamHealth.checkin.missed':
     'Menos de la mitad respondió a la puesta en común que cerró el {day}',
-  'teamHealth.checkin.too_few':
-    'Demasiado pocos han dicho que sí para mostrar la puesta en común que cerró el {day}',
   'teamHealth.checkin.no_round': 'Todavía no ha cerrado ninguna puesta en común',
   'teamHealth.charter.agreed': 'Carta del equipo acordada por todos, {day}',
   'teamHealth.charter.not_agreed':
@@ -7530,6 +7528,38 @@ export const es: Record<MessageKey, string> = {
   'teamHealth.decisions.quiet': 'Ninguna decisión desde el {day}',
   'teamHealth.decisions.never': 'Todavía no hay decisiones',
   'teamHealth.failed': 'No se pudo leer la salud del equipo. Inténtalo de nuevo.',
+  'formTeams.problem.instructor_email': 'es la dirección de alguien que imparte este curso.',
+  // DRAFT for lawyer review: the instructor's statement before a roster is read.
+  'formTeams.allowed':
+    'Tengo permiso para compartir con Robis los nombres y direcciones de estos estudiantes para formar equipos, y tienen 16 años o más.',
+  'formTeams.allowedNote': 'Texto provisional, pendiente de revisión.',
+  'formTeams.confirm.one':
+    'Se enviará {count} invitación por correo, una a cada persona de la lista.',
+  'formTeams.confirm.other':
+    'Se enviarán {count} invitaciones por correo, una a cada persona de la lista.',
+  'formTeams.limits':
+    'El correo de invitaciones de curso se envía de forma escalonada: algunas pueden salir otro día, y una dirección que ya recibió dos invitaciones de curso esta semana no recibe ninguna por correo (la invitación la espera al iniciar sesión). Las invitaciones duran 30 días.',
+  'coursePage.mail':
+    'Correo de invitaciones esta semana: {sent} enviadas, {waiting} esperando otro día, {held} sin enviar.',
+  'coursePage.deleteTeam': 'Eliminar equipo',
+  'coursePage.deleteTeamLead':
+    'Nadie se ha unido a {name}. ¿Eliminarlo junto con sus invitaciones pendientes?',
+  'coursePage.empty': 'Nadie se ha unido todavía',
+  'coursePage.addLead':
+    'Solo se convierte en docente cuando dice que sí, en su propia página de cursos.',
+  'coursePage.addSent':
+    'Pedido. Si esa dirección tiene una cuenta de Robis, lo verá en su página de cursos.',
+  'coursePage.invited': 'Pedido, sin respuesta todavía',
+  'coursePage.invitedLine': '{email}, pedido el {when}',
+  'courses.invitations': 'Te piden impartir',
+  'courses.invitationLine': '{course}, {term}, de {name}',
+  'courses.invitationLineNoName': '{course}, {term}',
+  'courses.accept': 'Impartir este curso',
+  'courses.decline': 'Decir que no',
+  'courseLink.owner': 'La persona propietaria de tu equipo es {name}.',
+  'courseLink.noOwner': 'Este equipo todavía no tiene propietario.',
+  'teamHealth.tooFew':
+    'Menos de cinco personas del equipo han dicho que sí al modo curso, así que no se muestra ninguna señal.',
   'audit.course.linked': 'puso el equipo en el curso',
   'audit.course.unlinked': 'quitó el equipo del curso',
   'audit.course.declined': 'dijo que no a unirse al curso',
@@ -7540,7 +7570,7 @@ export const es: Record<MessageKey, string> = {
   'formTeams.fair':
     'Los equipos se forman solo a partir de habilidades y horas libres. Robis nunca lee el género, la raza ni ninguna otra columna, y no guarda ninguna.',
   'formTeams.personal':
-    'La lista contiene nombres y direcciones de correo. Se guarda solo hasta que creas los equipos y después se elimina; solo quedan las invitaciones.',
+    'La lista contiene nombres y direcciones de correo. Se guarda solo hasta que creas los equipos, o siete días como mucho, y después se elimina; solo quedan las invitaciones.',
   'formTeams.age':
     'Cada estudiante confirma que tiene al menos {age} años al crear su cuenta de Robis; Robis no es para nadie más joven.',
   'formTeams.format':

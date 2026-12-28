@@ -599,7 +599,7 @@ export function buildApp({
   app.register(charterRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(courseLinkRoutes, { db });
-  app.register(courseInstructorRoutes, { db });
+  app.register(courseInstructorRoutes, { db, invitesPerDay: env.COURSE_INVITES_PER_DAY });
   app.register(observerRoutes, { db });
   app.register(boardDependencyRoutes, { db });
   app.register(hillChartRoutes, { db });

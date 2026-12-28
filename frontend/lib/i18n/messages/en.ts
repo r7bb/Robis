@@ -7392,8 +7392,8 @@ export const en = {
   'coursePage.withdraw': 'Withdraw',
   'coursePage.instructors': 'Instructors',
   'coursePage.instructorsLead': 'Each reads every team as its observer does, and nothing more.',
-  'coursePage.addField': 'Email address of their Robis account',
-  'coursePage.add': 'Add instructor',
+  'coursePage.addField': 'Their email address',
+  'coursePage.add': 'Ask to teach',
   'coursePage.leave': 'Leave course',
   'coursePage.removeInstructor': 'Remove {name}',
   'coursePage.delete': 'Delete course',
@@ -7423,7 +7423,6 @@ export const en = {
   'teamHealth.flagged': 'Worth a look:',
   'teamHealth.checkin.answered': 'Half or more answered the check in that closed {day}',
   'teamHealth.checkin.missed': 'Fewer than half answered the check in that closed {day}',
-  'teamHealth.checkin.too_few': 'Too few have said yes to show the check in that closed {day}',
   'teamHealth.checkin.no_round': 'No check in round has closed yet',
   'teamHealth.charter.agreed': 'Charter agreed by everyone, {day}',
   'teamHealth.charter.not_agreed': 'Charter not agreed by everyone yet, asked {day}',
@@ -7435,6 +7434,37 @@ export const en = {
   'teamHealth.decisions.quiet': 'No decisions since {day}',
   'teamHealth.decisions.never': 'No decisions yet',
   'teamHealth.failed': 'Team health could not be read. Try again.',
+  'formTeams.problem.instructor_email': 'that is the address of someone who teaches this course.',
+  // DRAFT for lawyer review: the instructor's statement before a roster is read.
+  'formTeams.allowed':
+    'I am allowed to share these students’ names and addresses with Robis for forming teams, and they are 16 or older.',
+  'formTeams.allowedNote': 'Draft wording, to be reviewed.',
+  'formTeams.confirm.one':
+    '{count} invitation will be sent by email, one to each person on the roster.',
+  'formTeams.confirm.other':
+    '{count} invitations will be sent by email, one to each person on the roster.',
+  'formTeams.limits':
+    'Course invitation mail is paced: some may go on a later day, and an address that had two course invitations this week gets none by email (the invitation waits for them when they sign in). Invitations last 30 days.',
+  'coursePage.mail':
+    'Invitation mail this week: {sent} sent, {waiting} waiting for a later day, {held} not mailed.',
+  'coursePage.deleteTeam': 'Delete team',
+  'coursePage.deleteTeamLead': 'Nobody has joined {name}. Delete it and its waiting invitations?',
+  'coursePage.empty': 'Nobody has joined yet',
+  'coursePage.addLead':
+    'They become an instructor only when they say yes, on their own courses page.',
+  'coursePage.addSent':
+    'Asked. If that address has a Robis account, they will see it on their courses page.',
+  'coursePage.invited': 'Asked, not answered yet',
+  'coursePage.invitedLine': '{email}, asked {when}',
+  'courses.invitations': 'Asked to teach',
+  'courses.invitationLine': '{course}, {term}, from {name}',
+  'courses.invitationLineNoName': '{course}, {term}',
+  'courses.accept': 'Teach this course',
+  'courses.decline': 'Say no',
+  'courseLink.owner': 'Your team’s owner is {name}.',
+  'courseLink.noOwner': 'Nobody owns this team yet.',
+  'teamHealth.tooFew':
+    'Fewer than five people in the team have said yes to course mode, so no signals are shown.',
   'audit.course.linked': 'put the team on the course',
   'audit.course.unlinked': 'took the team off the course',
   'audit.course.declined': 'said no to joining the course',
@@ -7445,7 +7475,7 @@ export const en = {
   'formTeams.fair':
     'Teams are formed from skills and free times alone. Robis never reads gender, race or any other column, and keeps none of them.',
   'formTeams.personal':
-    'The roster holds names and email addresses. It is kept only until you make the teams, then deleted; only the invitations remain.',
+    'The roster holds names and email addresses. It is kept only until you make the teams, or seven days at most, then deleted; only the invitations remain.',
   'formTeams.age':
     'Each student confirms they are at least {age} when they make their Robis account; Robis is not for anyone younger.',
   'formTeams.format':
