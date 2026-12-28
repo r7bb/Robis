@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'A page for course teams, linked from the header',
+    brief:
+      'For courses, in the site’s header, shows an instructor what a term in Robis looks like: setting up the course, forming teams, the work, check ins and handing it in. It says what an instructor sees and never sees, what students keep, and the limits, plainly.',
+    summary:
+      'The new page at /for-courses opens with the course page’s own team signals for three example teams, drawn by the same component the app uses and labelled as an example. Below it are five moments of a term, each tied to the update that shipped it; two panels on what an instructor sees (counts for students who said yes, check in rounds as counts, decisions without names, four team signals) and never sees (ratings, notes, who rated whom, anything of a student who has not agreed, retrospective cards, a single score); how a student publishes a signed proof of their own counts and how anyone can check one; and what Robis is not yet: a portfolio project run by one person, no LMS connection, Spanish not yet reviewed by a native speaker, and invitations sent within daily limits. It links to the course guide in the repository. The page is in the header from a large screen up, and in the footer, the sitemap, the site search and the suggestions on the not-found page.',
+    checked:
+      'Tests check that the page is one of the site’s pages and is linked from the header, footer, sitemap and not-found suggestions; that the site search finds it for instructor, course, roster and class; that it names its tab; that each moment of the term and the proof name an update that exists; that it lists at least as many things an instructor never sees as things they do; and that its copy has no dashes as punctuation and no promise of being secure, compliant or guaranteed. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Your own theme, text size and contrast',
     brief:
       'Account has a new Appearance section: keep the workspace’s theme or always use light, dark or your system’s, make the text larger in two steps, and turn on more contrast. It is kept on this device and goes nowhere.',

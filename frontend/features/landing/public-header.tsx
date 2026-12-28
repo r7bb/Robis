@@ -21,11 +21,19 @@ import { TRY_IT, type WayIn } from './ways-in.ts';
  * which Cmd K, Ctrl K or a slash open at any width.
  */
 
-type NavLink = { label: string; href: string; external?: boolean; phone?: boolean };
+type NavLink = {
+  label: string;
+  href: string;
+  external?: boolean;
+  phone?: boolean;
+  /** Only from a large screen up, where the row has room for it; the footer has it below. */
+  wide?: boolean;
+};
 
 const LINKS: readonly NavLink[] = [
   { label: 'What’s new', href: '/whats-new' },
   { label: 'How it works', href: '/how-it-works' },
+  { label: 'For courses', href: '/for-courses', wide: true },
   { label: 'Download', href: '/download', phone: true },
   { label: 'Source', href: REPO, external: true },
 ];
@@ -90,7 +98,11 @@ export function PublicHeader({
         <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">
           {LINKS.map((link) => {
             // The narrowest phones keep only the button: Download is in the footer.
-            const shown = link.phone ? 'hidden min-[420px]:block' : 'hidden sm:block';
+            const shown = link.phone
+              ? 'hidden min-[420px]:block'
+              : link.wide
+                ? 'hidden lg:block'
+                : 'hidden sm:block';
             const here = link.href === current;
             const tone = here ? loudLink : quietLink;
             const hover = dark ? 'hover:text-[rgb(250_250_248)]' : 'hover:text-content';

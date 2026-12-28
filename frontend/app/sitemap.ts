@@ -13,6 +13,7 @@ import { siteOrigin } from '../lib/site-origin.ts';
 const PAGES: readonly { path: string; priority: number }[] = [
   { path: '/', priority: 1 },
   { path: '/how-it-works', priority: 0.8 },
+  { path: '/for-courses', priority: 0.7 },
   { path: '/whats-new', priority: 0.8 },
   { path: '/download', priority: 0.7 },
   { path: '/try', priority: 0.7 },

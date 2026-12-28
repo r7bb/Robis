@@ -41,6 +41,7 @@ describe('one header and one footer for the whole site', () => {
     const pages = {
       '/': 'features/landing/landing-page.tsx',
       '/how-it-works': 'app/how-it-works/page.tsx',
+      '/for-courses': 'app/for-courses/page.tsx',
       '/whats-new': 'app/whats-new/page.tsx',
       '/download': 'app/download/page.tsx',
       '/status': 'app/status/page.tsx',

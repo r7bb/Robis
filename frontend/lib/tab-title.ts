@@ -25,6 +25,7 @@ export function pageTitle(...parts: readonly (string | null | undefined)[]): str
 
 /** Public pages that run in the browser, named from their layout. "Robis" alone is the landing's. */
 export const HOW_IT_WORKS_TITLE = pageTitle('How it works');
+export const FOR_COURSES_TITLE = pageTitle('For course teams');
 export const WHATS_NEW_TITLE = pageTitle('What’s new');
 export const FINISH_SIGNUP_TITLE = pageTitle('Finish signing up');
 

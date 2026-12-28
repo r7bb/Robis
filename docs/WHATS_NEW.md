@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A page for course teams, linked from the header** (2026-12-28). For
+  courses, in the site’s header, shows an instructor what a term in Robis
+  looks like: setting up the course, forming teams, the work, check ins and
+  handing it in. It says what an instructor sees and never sees, what
+  students keep, and the limits, plainly.
 - **Your own theme, text size and contrast** (2026-12-28). Account has a new
   Appearance section: keep the workspace’s theme or always use light, dark
   or your system’s, make the text larger in two steps, and turn on more
