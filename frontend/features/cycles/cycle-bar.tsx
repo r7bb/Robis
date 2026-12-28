@@ -10,12 +10,14 @@ import { useEstimateScale } from '../../lib/estimate-scale.ts';
 import { dayLine } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ROW_OF_TOOLS, SOLID_DISABLED, TOOL_BUTTON } from '../board/board-classes.ts';
+import { RetroEntry } from '../retros/retro-entry.tsx';
 import { BurnUpChart } from './burn-up-chart.tsx';
 import {
   addDays,
   addedLine,
   daysLeftLine,
   firstFreeDay,
+  lastEnded,
   overlapLine,
   overlapping,
 } from './cycle-days.ts';
@@ -197,7 +199,10 @@ export function CycleDetails({
       {open && cycle ? (
         <CycleProgress
           workspaceId={workspaceId}
+          projectId={projectId}
           cycle={cycle}
+          ended={lastEnded(all, today)}
+          canPlan={canPlan}
           today={today}
           showingOnly={showingOnly === cycle.id}
           onToggle={() => onShowOnly(showingOnly === cycle.id ? undefined : cycle.id)}
@@ -226,13 +231,21 @@ export function CycleDetails({
 
 function CycleProgress({
   workspaceId,
+  projectId,
   cycle,
+  ended,
+  canPlan,
   today,
   showingOnly,
   onToggle,
 }: {
   workspaceId: string;
+  projectId: string;
   cycle: NonNullable<ReturnType<typeof currentCycle>>;
+  /** The cycle that ended last, whose retrospective is the one usually wanted. */
+  ended: Cycle | null;
+  /** Whoever plans cycles starts their retrospectives too. */
+  canPlan: boolean;
   today: string;
   showingOnly: boolean;
   onToggle: () => void;
@@ -269,6 +282,28 @@ function CycleProgress({
           >
             {t(showingOnly ? 'cycle.showEvery' : 'cycle.onlyThis')}
           </button>
+          {ended ? (
+            <RetroEntry
+              workspaceId={workspaceId}
+              projectId={projectId}
+              subjectKind="cycle"
+              subjectId={ended.id}
+              subjectName={ended.name}
+              canStart={canPlan}
+              named
+            />
+          ) : null}
+          {/* One still to start has nothing to look back on yet. */}
+          {running ? (
+            <RetroEntry
+              workspaceId={workspaceId}
+              projectId={projectId}
+              subjectKind="cycle"
+              subjectId={cycle.id}
+              subjectName={cycle.name}
+              canStart={canPlan}
+            />
+          ) : null}
         </span>
       </div>
       {running ? (

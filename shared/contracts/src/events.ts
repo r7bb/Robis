@@ -82,6 +82,18 @@ export type ServerEvent =
   /** A dot moved on a board's hill chart. Ids only: the chart is read again. */
   | { type: 'hill.changed'; workspaceId: string; projectId: string; actorId: string }
   /**
+   * A board's retrospective started, closed, or one of its cards added,
+   * +1'd or made an issue or a decision. Ids only: an open one reads itself
+   * again, and the board's list of them.
+   */
+  | {
+      type: 'retro.changed';
+      workspaceId: string;
+      projectId: string;
+      retroId: string;
+      actorId: string;
+    }
+  /**
    * One board began or stopped waiting on another (board dependencies).
    * Ids only: each open board re-reads what it waits on and holds up.
    */

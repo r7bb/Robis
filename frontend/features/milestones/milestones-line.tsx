@@ -8,6 +8,7 @@ import { call } from '../../lib/api.ts';
 import { localToday } from '../../lib/due-date.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { ROW_OF_TOOLS, SOLID_DISABLED, TOOL_BUTTON } from '../board/board-classes.ts';
+import { RetroEntry } from '../retros/retro-entry.tsx';
 import {
   dayStanding,
   dayWords,
@@ -244,6 +245,14 @@ function MilestoneRow({
       <Standing milestone={milestone} today={today} />
       <span className={`${ROW_OF_TOOLS} ml-auto`}>
         <OnlyThis showing={showingOnly} onToggle={onToggle} />
+        <RetroEntry
+          workspaceId={workspaceId}
+          projectId={projectId}
+          subjectKind="milestone"
+          subjectId={milestone.id}
+          subjectName={milestone.name}
+          canStart={canEdit}
+        />
         {canEdit ? (
           <>
             <button

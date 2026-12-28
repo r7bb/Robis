@@ -124,7 +124,11 @@ async function guestsOf(db: Executor, workspaceId: string) {
 }
 
 /** Whether this member's seat is an observer's, as stored. */
-async function isObserverSeat(db: Executor, workspaceId: string, userId: string): Promise<boolean> {
+export async function isObserverSeat(
+  db: Executor,
+  workspaceId: string,
+  userId: string,
+): Promise<boolean> {
   const [seat] = await db
     .select({ since: workspaceMembers.observerSince })
     .from(workspaceMembers)

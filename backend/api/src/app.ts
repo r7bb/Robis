@@ -152,6 +152,7 @@ import { releaseRoutes } from './routes/releases.ts';
 import { reminderRoutes } from './routes/reminders.ts';
 import { repeatRoutes } from './routes/repeats.ts';
 import { requestFormRoutes } from './routes/request-forms.ts';
+import { retroRoutes } from './routes/retros.ts';
 import { roomPollRoutes } from './routes/room-polls.ts';
 import { sandboxRoutes } from './routes/sandbox.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
@@ -545,6 +546,7 @@ export function buildApp({
   app.register(issueDuplicateOfRoutes, { db });
   app.register(cycleRoutes, { db });
   app.register(milestoneRoutes, { db });
+  app.register(retroRoutes, { db });
   app.register(boardStateRoutes, { db });
   app.register(boardFieldRoutes, { db });
   app.register(currentCycleRoutes, { db });

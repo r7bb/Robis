@@ -150,6 +150,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'hill.changed':
       // A dot moved: the board's hill, its ghosts and its history.
       return [['hill', event.workspaceId, event.projectId]];
+    case 'retro.changed':
+      // An open retrospective's cards and +1s, and the board's list of them.
+      return [
+        ['retro', event.workspaceId, event.retroId],
+        ['retros', event.workspaceId, event.projectId],
+      ];
     case 'dependency.changed':
       // What either board waits on or holds up, and the initiatives that mark waiting boards.
       return [

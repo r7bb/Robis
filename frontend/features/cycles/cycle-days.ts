@@ -78,3 +78,13 @@ export function overlapLine(found: readonly Span[], locale: Locale = 'en'): stri
     .join(translate(locale, 'cycle.spanAnd'));
   return translate(locale, 'cycle.overlap', { named });
 }
+
+/** The cycle that ended last before `today`, to look back on; null when none has ended. */
+export function lastEnded<T extends { endsOn: string }>(
+  cycles: readonly T[],
+  today: string,
+): T | null {
+  return cycles
+    .filter((cycle) => cycle.endsOn < today)
+    .reduce<T | null>((last, cycle) => (!last || cycle.endsOn > last.endsOn ? cycle : last), null);
+}

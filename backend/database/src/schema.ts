@@ -26,6 +26,7 @@ import {
   PROPOSAL_STATUSES,
   type ProposalChange,
   REPEAT_CADENCES,
+  RETRO_COLUMNS,
   type ResolveTargets,
   ROLES,
   SPACE_THREAD_KINDS,
@@ -1880,6 +1881,92 @@ export const hillPositions = pgTable(
     index('hill_positions_workspace_idx').on(t.workspaceId),
     check('hill_positions_kind', sql`${t.subjectKind} in ('milestone', 'issue')`),
     check('hill_positions_range', sql`${t.position} between 0 and 100`),
+  ],
+);
+
+/**
+ * A retrospective: a board's team looking back on one of its cycles or
+ * milestones (one each, never both), in three columns of cards. Closed,
+ * it is read only. Goes with its cycle or milestone, and with the board.
+ */
+export const retros = pgTable(
+  'retros',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    cycleId: uuid('cycle_id').references(() => cycles.id, { onDelete: 'cascade' }),
+    milestoneId: uuid('milestone_id').references(() => milestones.id, { onDelete: 'cascade' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    closedBy: uuid('closed_by').references(() => users.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    index('retros_workspace_idx').on(t.workspaceId),
+    index('retros_project_idx').on(t.projectId, t.createdAt),
+    // One retrospective per cycle and per milestone.
+    uniqueIndex('retros_cycle_key').on(t.cycleId),
+    uniqueIndex('retros_milestone_key').on(t.milestoneId),
+    check('retros_one_subject', sql`(${t.cycleId} is null) <> (${t.milestoneId} is null)`),
+  ],
+);
+
+/**
+ * A card on a retrospective: a line in one of its columns, by whoever
+ * wrote it, and the issue or decision it became, if it did. A card stays
+ * when its writer leaves Robis, without their name.
+ */
+export const retroCards = pgTable(
+  'retro_cards',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    retroId: uuid('retro_id')
+      .notNull()
+      .references(() => retros.id, { onDelete: 'cascade' }),
+    column: text('column', { enum: RETRO_COLUMNS }).notNull(),
+    body: text('body').notNull(),
+    authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
+    issueId: uuid('issue_id').references(() => issues.id, { onDelete: 'set null' }),
+    decisionId: uuid('decision_id').references(() => decisions.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('retro_cards_retro_idx').on(t.retroId, t.createdAt),
+    index('retro_cards_workspace_idx').on(t.workspaceId),
+    // A person's cards, found when their account goes and they are no longer named.
+    index('retro_cards_author_idx').on(t.authorId),
+    check('retro_cards_column_known', sql`${t.column} in ('went_well', 'went_badly', 'try_next')`),
+    // RETRO_CARD_MAX, as the contracts hold it.
+    check('retro_cards_body_length', sql`char_length(${t.body}) between 1 and 280`),
+  ],
+);
+
+/** A +1 on a retrospective's card: one per person per card. */
+export const retroVotes = pgTable(
+  'retro_votes',
+  {
+    cardId: uuid('card_id')
+      .notNull()
+      .references(() => retroCards.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cardId, t.userId] }),
+    index('retro_votes_workspace_idx').on(t.workspaceId, t.userId),
   ],
 );
 
