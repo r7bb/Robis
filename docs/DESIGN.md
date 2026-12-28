@@ -354,3 +354,13 @@ Each rule has a test that holds it.
   in its filter, and Enter ticks the one choice left. Pickers of one
   choice (assignee, board, cycle, release) are the browser's own select,
   which never reorders.
+- **Menus group; they do not nest.** A long menu (a card's) heads its
+  parts (Move to, Priority) instead of opening submenus on hover, so a
+  pointer moving diagonally can never close one by mistake, and the
+  palette opens its second lists with Enter or a click. A hover submenu,
+  if one is ever added, keeps a safe triangle from the pointer to it.
+- **Making an issue asks for the least.** Quick capture is one line,
+  where typed pieces set the rest (`fri`, `@name`, `+board`, `#label`,
+  `!high`), with the board and Keep adding beside it; a board's own new
+  issue is a title. Everything else waits on the issue page, one click
+  away. `tests/craft-rules.test.ts` holds both.
