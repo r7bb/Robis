@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { buildApp } from '@robis/api/app';
 import { loadEnv } from '@robis/api/env';
 import type { PlanAsk, PlanClient, PlanResult } from '@robis/api/planner';
+import { proofKeysFrom } from '@robis/api/proof-signing';
 import { resetRateLimits } from '@robis/api/rate-limit';
 import type {
   AlikePairs,
@@ -66,6 +67,15 @@ export const TEST_OPERATOR_DOMAIN = 'operators.robis.test';
 /** Shaped as a P-256 public key, which is all the API checks of it; no private half exists. */
 /** Seals authenticator secrets in the tests (C4); 32 bytes, never a real key. */
 export const TEST_TWO_FACTOR_KEY = Buffer.alloc(32, 9).toString('base64url');
+/** Proof of work pages are signed with this seed, made for the tests alone. */
+export const TEST_PROOF_SIGNING_KEY = Buffer.alloc(32, 7).toString('base64');
+/** A retired key still listed, so the suite can check a rotation. */
+export const TEST_PROOF_RETIRED_SEED = Buffer.alloc(32, 5).toString('base64');
+/** The retired key's public half, as `PROOF_RETIRED_KEYS` lists it. */
+function testRetiredPublicKey(): string {
+  const [key] = proofKeysFrom(TEST_PROOF_RETIRED_SEED, '').known;
+  return key!.raw.toString('base64');
+}
 /** The bearer token the mail provider's webhook sends here (bounces and complaints). */
 export const TEST_MAIL_EVENTS_TOKEN = 'test-mail-events-token-'.padEnd(48, 'x');
 const TEST_PUSH_PUBLIC_KEY = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString(
@@ -104,6 +114,7 @@ const TABLES = [
   'issue_pull_requests',
   'agent_handoffs',
   'issue_relations',
+  'published_proofs',
   'checkin_ratings',
   'checkin_responses',
   'checkin_rounds',
@@ -562,6 +573,10 @@ async function buildHarness(): Promise<Harness> {
     SANDBOX_ENABLED: '1',
     // Bounce and complaint reports are taken, with this token.
     MAIL_EVENTS_TOKEN: TEST_MAIL_EVENTS_TOKEN,
+    // Proof of work pages are signed with a key made for the tests, and an
+    // older key is still listed, as after a rotation.
+    PROOF_SIGNING_KEY: TEST_PROOF_SIGNING_KEY,
+    PROOF_RETIRED_KEYS: testRetiredPublicKey(),
   } as NodeJS.ProcessEnv);
 
   // Generous budgets: the other suites create hundreds of actors from one

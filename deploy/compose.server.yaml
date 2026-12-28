@@ -69,6 +69,10 @@ services:
       # Bounces and complaints from Brevo stop mail to an address: off
       # unless set (docs/DEPLOY.md, "Bounces and complaints").
       MAIL_EVENTS_TOKEN: ${MAIL_EVENTS_TOKEN:-}
+      # Proof of work pages: off unless a signing key is set
+      # (docs/PROOF_OF_WORK.md); retired keys keep older pages checking.
+      PROOF_SIGNING_KEY: ${PROOF_SIGNING_KEY:-}
+      PROOF_RETIRED_KEYS: ${PROOF_RETIRED_KEYS:-}
       HEALTH_OPERATORS: ${HEALTH_OPERATORS:-}
       # Signing in with Google, GitHub or a company's own sign-in: each off
       # unless set (docs/DEPLOY.md, "Signing in with Google, GitHub...").

@@ -74,6 +74,7 @@ export * from './parent-close.ts';
 export * from './plain-words.ts';
 export * from './plan-order.ts';
 export * from './project-templates.ts';
+export * from './proofs.ts';
 export * from './push.ts';
 export * from './quiet-hours.ts';
 export * from './rbac.ts';

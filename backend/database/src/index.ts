@@ -36,6 +36,7 @@ export * from './notify.ts';
 export * from './pagination.ts';
 export * from './presence-bus.ts';
 export * from './profiles.ts';
+export * from './published-proofs.ts';
 export * from './queries.ts';
 export * from './queue.ts';
 export * from './release-publications.ts';

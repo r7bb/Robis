@@ -3,6 +3,7 @@ import { parseSecretKey } from '@robis/auth';
 import { NODE_ENVS } from '@robis/shared';
 import { loadConfig } from '@robis/shared/config';
 import { z } from 'zod';
+import { proofKeysFrom } from './proofs/signing.ts';
 
 /** The fixed key in deploy/compose.yaml, for the local stack only; refused in production. */
 export const STACK_TWO_FACTOR_KEY = 'cm9iaXMtc3RhY2stMmZhLWtleS1ub3QtYS1zZWNyZXQ';
@@ -141,6 +142,18 @@ const envSchema = z.object({
    * least 32 characters (`openssl rand -hex 32`). See docs/DEPLOY.md.
    */
   MAIL_EVENTS_TOKEN: z.string().trim().max(512).default(''),
+  /**
+   * Signs proof of work pages: a 32 byte Ed25519 seed in base64, made with
+   * `bun run proof:key`. Empty, the default: publishing a page is off (the
+   * app says so), and pages already published still show and check.
+   */
+  PROOF_SIGNING_KEY: z.string().max(200).default(''),
+  /**
+   * Public keys that signed earlier pages, still listed so those pages
+   * check after the signing key changes: 32 raw bytes in base64 each,
+   * comma separated. See docs/PROOF_OF_WORK.md.
+   */
+  PROOF_RETIRED_KEYS: z.string().max(4000).default(''),
   /** Short: this sits between a keystroke and a hint. */
   ML_TIMEOUT_MS: z.coerce.number().int().min(50).max(5000).default(600),
   /**
@@ -189,6 +202,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       'TWO_FACTOR_KEY is the local stack key; make a real one with bun run two-factor:key.',
     );
   }
+
+  // A malformed proof key would fail every publish; say so at start-up.
+  proofKeysFrom(env.PROOF_SIGNING_KEY, env.PROOF_RETIRED_KEYS);
 
   // A short token is guessable; one with spaces cannot be sent as one.
   if (env.MAIL_EVENTS_TOKEN && !/^\S{32,}$/.test(env.MAIL_EVENTS_TOKEN)) {

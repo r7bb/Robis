@@ -1230,6 +1230,54 @@ export const releases = pgTable(
 );
 
 /**
+ * Proof of work pages: a signed summary of one person's own contribution
+ * record for one workspace, published by them as a public page. The summary
+ * is stored as the exact text that was signed (canonical JSON), so the page
+ * shows what was true when it was published and never later work. Taking a
+ * page down keeps only a tombstone (no summary, no signature), so its
+ * address answers 410; leaving the workspace, or deleting the account, takes
+ * it down too, and removing the workspace deletes it.
+ */
+export const publishedProofs = pgTable(
+  'published_proofs',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The page's address: 128 random bits, never the person's id. */
+    slug: text('slug').notNull(),
+    periodFrom: date('period_from').notNull(),
+    periodTo: date('period_to').notNull(),
+    /** The summary's canonical JSON, exactly as signed; null once taken down. */
+    summary: text('summary'),
+    /** Ed25519 over `summary`, standard base64; null once taken down. */
+    signature: text('signature'),
+    keyId: text('key_id').notNull(),
+    /** Whether the person let search engines list the page. */
+    listed: boolean('listed').notNull().default(false),
+    publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
+    unpublishedAt: timestamp('unpublished_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('published_proofs_slug_key').on(t.slug),
+    // One live page per person per workspace.
+    uniqueIndex('published_proofs_live_key')
+      .on(t.workspaceId, t.userId)
+      .where(sql`unpublished_at is null`),
+    index('published_proofs_user_idx').on(t.userId),
+    check(
+      'published_proofs_live_has_summary',
+      sql`(${t.unpublishedAt} is null) = (${t.summary} is not null and ${t.signature} is not null)`,
+    ),
+    check('published_proofs_summary_length', sql`char_length(${t.summary}) <= 8000`),
+  ],
+);
+
+/**
  * A shipped release's notes as a public page shows them, chosen and edited by
  * an admin. Kept apart from the release's own notes, so nothing written for
  * the team reaches the page unless someone put it there. Taking it down

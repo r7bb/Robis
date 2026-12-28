@@ -35,6 +35,7 @@
     "./client-network": "./src/plugins/client-network.ts",
     "./contract": "./src/contract.ts",
     "./env": "./src/env.ts",
+    "./proof-signing": "./src/proofs/signing.ts",
     "./feed-celebrations": "./src/feed/celebrations.ts",
     "./feed-health": "./src/feed/health.ts",
     "./feed-week": "./src/feed/week.ts",

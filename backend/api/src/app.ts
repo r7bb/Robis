@@ -36,6 +36,7 @@ import { processRateStore } from './plugins/rate-limit.ts';
 import { postgresRateStore, type RateStore, withBackstop } from './plugins/rate-store.ts';
 import { registerSyncLag } from './plugins/sync-lag.ts';
 import { registerTracing } from './plugins/tracing.ts';
+import { proofKeysFrom } from './proofs/signing.ts';
 import { accountDeletionRoutes } from './routes/account-deletion.ts';
 import { accountEventRoutes } from './routes/account-events.ts';
 import { accountExportRoutes } from './routes/account-export.ts';
@@ -144,6 +145,7 @@ import { postRoutes } from './routes/posts.ts';
 import { profileRoutes } from './routes/profiles.ts';
 import { projectUpdateRoutes } from './routes/project-updates.ts';
 import { projectRoutes } from './routes/projects.ts';
+import { proofRoutes } from './routes/proofs.ts';
 import { proposalRoutes } from './routes/proposals.ts';
 import { publicDemoRoutes } from './routes/public-demos.ts';
 import { pushKey, pushRoutes } from './routes/push.ts';
@@ -568,6 +570,12 @@ export function buildApp({
   app.register(triageInsightRoutes, { db });
   app.register(insightBreakdownRoutes, { db });
   app.register(contributionRoutes, { db });
+  // Proof of work pages: publishing is off until a signing key is set.
+  app.register(proofRoutes, {
+    db,
+    keys: proofKeysFrom(env.PROOF_SIGNING_KEY, env.PROOF_RETIRED_KEYS),
+    issuer: env.WEB_ORIGIN,
+  });
   app.register(checkinRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(updateDraftRoutes, { db });

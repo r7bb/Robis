@@ -35,6 +35,7 @@ export function loggableUrl(url: string): string {
       .replace(/^\/public\/request-forms\/[^/?#]+/, '/public/request-forms/[token]')
       .replace(/^\/public\/documents\/[^/?#]+/, '/public/documents/[token]')
       .replace(/^\/public\/feedback\/[^/?#]+/, '/public/feedback/[token]')
+      .replace(/^\/public\/proofs\/(?!check(?:[/?#]|$))[^/?#]+/, '/public/proofs/[slug]')
       .replace(/(\/exports\/[^/?#]+\/download\/)[^/?#]+/, '$1[token]')
       // An automation rule's incoming webhook address is its secret.
       .replace(/^(\/hooks\/automations\/[^/?#]+\/)[^/?#]+/, '$1[token]')

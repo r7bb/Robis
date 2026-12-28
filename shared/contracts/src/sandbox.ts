@@ -34,7 +34,7 @@ type ContractKey = keyof typeof contracts;
  * outside it (invitations, either way), sends to an address or a URL
  * (webhooks, automations, GitHub, push, Slack or Discord), receives from
  * outside (a board’s email address), makes something public (release
- * notes, the changelog, a calendar feed, a request form, a document shared
+ * notes, the changelog, a proof of work page, a calendar feed, a request form, a document shared
  * by link, a feedback page), outlives it (tokens, agents,
  * passkeys, two-factor, more workspaces), stores a lot (exports, imports,
  * uploaded pictures of yourself) or costs money (assistance and Sapha). Each is answered 403 `sandbox_refused`; `tests/sandbox.test.ts`
@@ -61,6 +61,7 @@ export const SANDBOX_REFUSED = [
   'calendar.createFeed',
   'releases.publish',
   'releases.publishChangelog',
+  'proofs.publish',
   'documents.share',
   'ideas.enable',
   'ideas.rotate',

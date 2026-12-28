@@ -8,6 +8,7 @@ import {
   leaveAllConversations,
   publishEvent,
   recordAudit,
+  takeDownProofs,
   users,
   workspaceMembers,
 } from '@robis/database';
@@ -264,6 +265,8 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDrafts(tx, userId, workspaceId);
         await forgetTokenWorkspace(tx, userId, workspaceId);
         await forgetChatLinks(tx, workspaceId, userId);
+        // Their proof of work page here goes: it names the workspace.
+        await takeDownProofs(tx, userId, workspaceId);
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -335,6 +338,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDrafts(tx, actor.id, workspaceId);
         await forgetTokenWorkspace(tx, actor.id, workspaceId);
         await forgetChatLinks(tx, workspaceId, actor.id);
+        await takeDownProofs(tx, actor.id, workspaceId);
         const left = await tx
           .delete(workspaceMembers)
           .where(

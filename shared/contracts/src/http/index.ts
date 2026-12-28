@@ -77,6 +77,7 @@ import { planContracts } from './plans.ts';
 import { profileContracts } from './profiles.ts';
 import { projectUpdateContracts } from './project-updates.ts';
 import { projectContracts } from './projects.ts';
+import { proofContracts } from './proofs.ts';
 import { publicDemoContracts } from './public-demos.ts';
 import { pushContracts } from './push.ts';
 import { apiReference } from './reference.ts';
@@ -425,6 +426,7 @@ export const contracts = {
   ...saphaChatContracts,
   ...insightContracts,
   ...contributionContracts,
+  ...proofContracts,
   ...checkinContracts,
   ...charterContracts,
   ...courseContracts,

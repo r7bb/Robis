@@ -17,6 +17,7 @@ import {
   dashboards,
   decisionFollows,
   deletedPrivateBoards,
+  deleteProofsOf,
   deleteStories,
   documentLinks,
   documentWatchers,
@@ -237,6 +238,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   // And the covers on their profiles, before the memberships go.
   await queueCoverPurge(tx, eq(workspaceMembers.userId, userId));
   await tx.delete(sessions).where(eq(sessions.userId, userId));
+  // Their proof of work pages go, tombstones and all: each named them.
+  await deleteProofsOf(tx, userId);
   // The calendar feed's address stops working with the account (B8).
   await tx.delete(calendarFeeds).where(eq(calendarFeeds.userId, userId));
   // Their Slack and Discord accounts are no longer linked to anyone here.

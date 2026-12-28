@@ -229,6 +229,12 @@ run those in a window with writers stopped.
   `workspaces.require_two_factor` to false for that workspace, after
   checking who is asking, and the change is not in the workspace's audit
   trail, so record it elsewhere.
+- Optionally proof of work pages: `PROOF_SIGNING_KEY` on the API, a 32
+  byte Ed25519 seed in base64 made with `bun run proof:key`, kept in a
+  secret store. Without it publishing a page is off and the app says so;
+  pages already published still show and check. After a rotation, list the
+  old public keys in `PROOF_RETIRED_KEYS`. A malformed value of either stops
+  the API at start-up. See [PROOF_OF_WORK.md](PROOF_OF_WORK.md).
 - Optionally web push: `VAPID_PUBLIC_KEY` on the API and the worker, and
   `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:` or `https:` address
   the push services can reach you at) on the worker. Make a pair with
