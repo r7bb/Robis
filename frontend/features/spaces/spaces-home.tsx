@@ -32,14 +32,14 @@ function SpaceCard({ workspaceId, space }: { workspaceId: string; space: Space }
       <div className="flex items-center gap-3">
         <TintMark id={space.id} name={space.name} size="lg" />
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-content group-hover:text-accent-soft">
+          <h2 className="truncate text-sm font-semibold text-content group-hover:text-accent-soft">
             <Link
               href={spaceHref(workspaceId, space.id)}
               className="outline-none after:absolute after:inset-0 after:rounded-xl"
             >
               {space.name}
             </Link>
-          </h3>
+          </h2>
           <p className="text-xs text-faint">
             {plural('spaces.threads', space.threadCount)}
             {space.lastActivityAt

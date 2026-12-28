@@ -32,3 +32,13 @@ describe('page headings across the sidebar', () => {
     });
   }
 });
+
+/**
+ * Lighthouse on Spaces (2026-12-28): each space card was an h3 straight
+ * under the page's h1, so the list of headings skipped a level.
+ */
+test('a space card heads its own part of the Spaces page one level under the title', () => {
+  const source = read(OWN_LAYOUT.Spaces);
+  expect(source).toContain('<h2 className="truncate text-sm font-semibold text-content');
+  expect(source).not.toMatch(/<h[3-6]/);
+});

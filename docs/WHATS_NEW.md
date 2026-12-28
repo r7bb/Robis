@@ -14,8 +14,8 @@ what each layer does. Back to the [README](../README.md).
 - **Small controls are easier to press, and the accessibility check now
   covers WCAG 2.2** (2026-12-28). The sidebar group and theme toggles, the
   quick due days, Clear, Edit labels, the quick time buttons and Saved
-  replies are now at least 24px to press with a mouse, and meeting cards use
-  headings in order.
+  replies are now at least 24px to press with a mouse, and meeting and space
+  cards use headings in order.
 - **The try-it workspace now has a held meeting and a retrospective to look
   through** (2026-12-28). Try it first now opens on a workspace with a
   meeting that already happened, its notes, the decision recorded in them

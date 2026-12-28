@@ -256,7 +256,7 @@ function RailRow({
         className={`row-span-2 flex size-9 items-center justify-center rounded-lg text-base font-semibold ${look.mark}`}
       >
         #
-      </span>
+      </span>{' '}
       <span className={`flex min-w-0 items-center gap-1 text-sm ${look.name}`}>
         <span className="truncate">{tab.name}</span>
         {tab.pinned ? (
@@ -265,13 +265,13 @@ function RailRow({
         {tab.muted ? (
           <BellSlashIcon aria-hidden="true" size={11} className="shrink-0 text-faint" />
         ) : null}
-      </span>
+      </span>{' '}
       <span aria-hidden="true" className={`text-[11px] tabular-nums ${look.when}`}>
         {when}
-      </span>
+      </span>{' '}
       <span aria-hidden="true" className={`min-w-0 truncate text-xs ${look.line}`}>
         {drafted ? <span className="font-medium text-accent-soft">{line}</span> : line}
-      </span>
+      </span>{' '}
       <span aria-hidden="true" className="flex justify-end">
         <Badge tab={tab} />
       </span>

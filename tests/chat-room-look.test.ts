@@ -102,6 +102,15 @@ describe('a row in the list of rooms, heard and seen', () => {
     const rail = read('features/chat/room-rail.tsx');
     expect(rail).toContain('aria-label={railRowName(tab, when, line)}');
   });
+
+  test('the row’s parts are apart in its text, so a checker reads the same words the name has', () => {
+    // A checker joins the text of the row's parts as written; without a space
+    // between them "#relaunch" and "10:47" ran into one word. A space between
+    // grid items takes no room on screen.
+    const rail = read('features/chat/room-rail.tsx');
+    const row = rail.slice(rail.indexOf('function RailRow('));
+    expect(row.split("{' '}").length - 1).toBe(4);
+  });
 });
 
 describe('the hint on a message’s menu', () => {
