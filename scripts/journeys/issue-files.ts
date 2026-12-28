@@ -61,7 +61,11 @@ export async function issueFilesJourney(checks: Checks, port: number) {
       body: 'Booked for Monday',
     });
     await page.goto(`${WEB}/workspaces/${workspaceId}/issues/${issue.id}`);
-    await page.waitFor(`document.body.textContent.includes('Nothing attached yet')`, WAIT_MS);
+    // With nothing attached, only Add file and a quiet line (UI review 3).
+    await page.waitFor(
+      `document.body.textContent.includes('Drop a file or paste a screenshot anywhere on this page.')`,
+      WAIT_MS,
+    );
 
     await page.eval(drag(['dragenter', 'dragover'], true));
     await Bun.sleep(150);
