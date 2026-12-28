@@ -369,3 +369,11 @@ Each rule has a test that holds it.
   rest at 70% until pointed at, focused or on the page you are on, so the
   page is what stands out. Its words keep 4.5:1 in every theme
   (`tests/rail-dim.test.ts`).
+- **Animate only what explains.** Motion is kept for where something
+  lands (a dragged card, a placed shape), what just changed (a finished
+  cycle's bar turning green, a tick on a card done), feedback for a press
+  or a gesture with no button (a double-tap), and things opening. Nothing
+  in the app overshoots, and nothing loops but a spinner while work runs
+  and the landing's strip, which stops out of view
+  (`tests/craft-rules.test.ts`). The public pages keep their livelier
+  curves.

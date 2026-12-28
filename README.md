@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Calmer motion: only what explains something moves.** Motion in the app
+  now settles without a bounce, and the bits that moved only for show are
+  gone. A finished cycle’s bar turns green instead of shimmering.
 - **The sidebar steps back so the page stands out.** The workspace sidebar
   is now a shade darker than the page, and its small marks sit back until
   you point at them, so what you are working on is what catches the eye.
@@ -171,10 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   picker now lists the labels it has first, decided as it opens, and never
   moves a row while you tick. Typing finds a label, and Enter ticks the one
   left.
-- **Tooltips wait once, then keep up.** Tooltips now come from one place
-  with one timing: the first waits a moment, and the next ones show at once
-  as you move along a row of buttons. They also show for keyboard focus, and
-  Escape puts them away.
 
 <!-- latest:end -->
 

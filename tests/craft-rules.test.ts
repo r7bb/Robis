@@ -26,3 +26,35 @@ describe('making an issue asks for the least', () => {
     expect(form).not.toMatch(/<select\b|<textarea\b/);
   });
 });
+
+describe('in the app, motion explains or it goes', () => {
+  const css = read('frontend/app/globals.css');
+
+  test('no curve overshoots: a thing that lands settles without a bounce', () => {
+    const curves = [...css.matchAll(/cubic-bezier\(([^)]*)\)/g)].map((m) =>
+      (m[1] ?? '').split(',').map(Number),
+    );
+    expect(curves.length).toBeGreaterThan(0);
+    for (const [, y1 = 0, , y2 = 0] of curves) {
+      expect(y1).toBeLessThanOrEqual(1);
+      expect(y2).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('nothing loops but the landing’s strip, which stops out of view and under reduced motion, and pull to refresh while it refreshes', () => {
+    const loops = [...css.matchAll(/animation:[^;]*\binfinite\b[^;]*;/g)].map((m) => m[0]);
+    expect(loops).toEqual([
+      'animation: marquee 42s linear infinite;',
+      'animation: pull-spin 0.8s linear infinite;',
+    ]);
+    expect(css).toContain('[data-offscreen] .animate-marquee');
+    expect(read('frontend/features/landing/stack.tsx')).toContain('motion-reduce:animate-none');
+  });
+
+  test('a finished cycle turns its bar green instead of shimmering, and a phone tab no longer bounces', () => {
+    expect(css).not.toMatch(/cycle-bar-shine|tab-icon-pop/);
+    const bar = read('frontend/features/cycles/cycle-bar.tsx');
+    expect(bar).not.toContain('cycle-bar-cheer');
+    expect(bar).toContain("cheering ? 'bg-emerald-400' : 'bg-accent'");
+  });
+});

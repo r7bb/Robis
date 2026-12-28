@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Calmer motion: only what explains something moves',
+    brief:
+      'Motion in the app now settles without a bounce, and the bits that moved only for show are gone. A finished cycle’s bar turns green instead of shimmering.',
+    summary:
+      'An audit of every animation in the app kept the ones that say something: where a dragged card lands, a menu opening, a tick when a card is done, the burst when you double-tap a photo. Five of them overshot, springing past where they end and back, against the app’s own rule that nothing bounces; they now ease straight in. The tab icon on a phone no longer bounces when chosen, because its colour and words already say which tab you are on. A cycle that finishes while you watch used to shimmer its bar twice; the bar now turns Done’s green, which says the same thing calmly. Reduced motion is honoured as before.',
+    checked:
+      'New tests read the stylesheet and fail on any curve that overshoots and on any endless animation other than the refresh spinner and the landing’s strip, and pin the finished cycle’s green. Lint, typecheck, knip, the docs link check and the full suite pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'The sidebar steps back so the page stands out',
     brief:
       'The workspace sidebar is now a shade darker than the page, and its small marks sit back until you point at them, so what you are working on is what catches the eye.',

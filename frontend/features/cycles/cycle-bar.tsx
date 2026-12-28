@@ -146,7 +146,8 @@ function CycleChipButton({
       >
         <span aria-hidden="true" className="h-1 w-6 shrink-0 rounded-full bg-surface">
           <span
-            className={`block h-full rounded-full bg-accent ${cheering ? 'cycle-bar-cheer' : ''}`}
+            // Finished while in view, the bar turns Done's green: the change is the news.
+            className={`block h-full rounded-full transition-colors duration-500 ${cheering ? 'bg-emerald-400' : 'bg-accent'}`}
             style={{ width: `${share}%` }}
           />
         </span>
