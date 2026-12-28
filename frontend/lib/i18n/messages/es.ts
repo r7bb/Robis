@@ -3755,6 +3755,16 @@ export const es: Record<MessageKey, string> = {
   'meeting.followUps': 'Seguimientos',
   'meeting.boardForIssues': 'Tablero para las tareas nuevas',
   'meeting.makeIssue': 'Crear una tarea',
+  'meeting.recordDecision': 'Registrar decisión',
+  'meeting.recordDecisionBlank':
+    'Pon el cursor en una línea, o selecciona palabras, para registrarlas.',
+  'meeting.recordDecisionHint':
+    'Propuesta, con esta reunión como origen. Añade razones y opciones en su página.',
+  'meeting.propose': 'Proponer',
+  'meeting.recording': 'Registrando…',
+  'meeting.cancelRecord': 'Cancelar',
+  'meeting.alreadyDecided': 'Esta línea ya está registrada como',
+  'meeting.decidedHere': 'Decidido aquí',
   'meeting.import': 'Importar de un archivo .ics',
   'meeting.importing': 'Importando…',
   'meeting.importTooLarge': 'Ese archivo pesa más de 256 KB.',

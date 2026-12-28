@@ -174,13 +174,20 @@ function MeetingCard({
           </button>
         ) : null}
       </div>
-      {workspaceId ? <MeetingNotes workspaceId={workspaceId} meetingId={meeting.id} /> : null}
+      {workspaceId ? (
+        <MeetingNotes
+          workspaceId={workspaceId}
+          meetingId={meeting.id}
+          mayRecordDecision={canRecordDecision}
+        />
+      ) : null}
       {workspaceId ? (
         <LinkedDecisions
           workspaceId={workspaceId}
           kind="meeting"
           refId={meeting.id}
           mayRecord={canRecordDecision}
+          heading={t('meeting.decidedHere')}
           compact
         />
       ) : null}

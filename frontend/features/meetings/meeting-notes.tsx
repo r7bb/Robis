@@ -2,31 +2,40 @@
 
 import {
   contracts,
+  type DecisionLine,
+  decisionLineAt,
   type FollowUp,
   followUpsIn,
   MEETING_NOTES_MAX_LENGTH,
+  markDecisionLine,
   markFollowUp,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { issueHref } from '../../lib/links.ts';
+import { RecordDecisionForm } from './record-decision.tsx';
 
 /**
  * A meeting's notes, opened from its card: read by anyone who may see the
  * meeting, written by whoever is in it. Checklist, TODO and Action lines are
  * follow-ups; Make an issue files one and ticks its line with the key, so
- * it is done once. A save over someone else's since is refused, with what
- * was written kept on screen to copy.
+ * it is done once. Record decision proposes a decision from the caret's
+ * line (or the words selected), with the meeting as its source, and ends
+ * that line with the decision's key. A save over someone else's since is
+ * refused, with what was written kept on screen to copy.
  */
 export function MeetingNotes({
   workspaceId,
   meetingId,
+  mayRecordDecision = false,
 }: {
   workspaceId: string;
   meetingId: string;
+  /** Whether the reader may propose decisions here, as on the decision pages. */
+  mayRecordDecision?: boolean;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -47,6 +56,7 @@ export function MeetingNotes({
       workspaceId={workspaceId}
       meetingId={meetingId}
       fieldId={fieldId}
+      mayRecordDecision={mayRecordDecision}
       onClose={() => setOpen(false)}
     />
   );
@@ -74,16 +84,21 @@ function NotesEditor({
   workspaceId,
   meetingId,
   fieldId,
+  mayRecordDecision,
   onClose,
 }: {
   workspaceId: string;
   meetingId: string;
   fieldId: string;
+  mayRecordDecision: boolean;
   onClose: () => void;
 }) {
   const { t } = useT();
   const { notes, save, reload } = useNotes(workspaceId, meetingId);
   const [draft, setDraft] = useState<string | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  // The line a decision is being recorded from; 'none' when the caret was on a blank line.
+  const [recording, setRecording] = useState<DecisionLine | 'none' | null>(null);
   const stored = notes.data?.notes ?? '';
   const text = draft ?? stored;
   const changed = draft !== null && draft !== stored;
@@ -99,6 +114,22 @@ function NotesEditor({
     return <p className="mt-2 text-xs text-danger-soft">{t('meeting.notesFailed')}</p>;
   const canEdit = notes.data.canEdit;
 
+  function startRecording() {
+    const box = field.current;
+    const at = box ? [box.selectionStart, box.selectionEnd] : [text.length, text.length];
+    setRecording(decisionLineAt(text, at[0]!, at[1]!) ?? 'none');
+  }
+
+  // Made: its line carries the key, saved with the notes as they are now.
+  function recorded(from: DecisionLine, key: string) {
+    setRecording(null);
+    if (!canEdit) return;
+    const marked = markDecisionLine(text, from, key);
+    if (marked === text) return;
+    setDraft(marked);
+    save.mutate(marked);
+  }
+
   return (
     <div className="mt-3 basis-full space-y-2 rounded-lg border border-line/70 bg-surface p-3">
       <div className="flex items-center justify-between gap-2">
@@ -110,6 +141,7 @@ function NotesEditor({
         </button>
       </div>
       <textarea
+        ref={field}
         id={fieldId}
         value={text}
         readOnly={!canEdit}
@@ -127,6 +159,16 @@ function NotesEditor({
         onSave={() => save.mutate(text)}
         onReload={() => void reload()}
       />
+      {mayRecordDecision ? (
+        <DecisionFromLine
+          workspaceId={workspaceId}
+          meetingId={meetingId}
+          recording={recording}
+          onStart={startRecording}
+          onRecorded={recorded}
+          onCancel={() => setRecording(null)}
+        />
+      ) : null}
       <FollowUps
         workspaceId={workspaceId}
         notes={stored}
@@ -134,6 +176,57 @@ function NotesEditor({
         canFile={canEdit && !changed}
         onFiled={(marked) => save.mutate(marked)}
       />
+    </div>
+  );
+}
+
+/**
+ * Record decision under the notes, and once pressed the short form for
+ * the caret's line, or a word on what to do when that line is blank.
+ */
+function DecisionFromLine({
+  workspaceId,
+  meetingId,
+  recording,
+  onStart,
+  onRecorded,
+  onCancel,
+}: {
+  workspaceId: string;
+  meetingId: string;
+  recording: DecisionLine | 'none' | null;
+  onStart: () => void;
+  onRecorded: (from: DecisionLine, key: string) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useT();
+  if (recording && recording !== 'none') {
+    return (
+      <RecordDecisionForm
+        // A new line starts a new form.
+        key={`${recording.line}:${recording.raw}`}
+        workspaceId={workspaceId}
+        meetingId={meetingId}
+        from={recording}
+        onRecorded={(key) => onRecorded(recording, key)}
+        onCancel={onCancel}
+      />
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        // Pressed with the mouse, the notes keep their caret and selection.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onStart}
+        className="-ml-1.5 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+      >
+        {t('meeting.recordDecision')}
+      </button>
+      <span role="status" className="text-[11px] text-faint">
+        {recording === 'none' ? t('meeting.recordDecisionBlank') : ''}
+      </span>
     </div>
   );
 }

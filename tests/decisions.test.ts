@@ -349,6 +349,83 @@ describe('sources', () => {
   });
 });
 
+describe('recorded from a meeting’s notes', () => {
+  const meetingIn = async (actor: Actor, workspaceId: string, title: string) => {
+    const made = await request(`/workspaces/${workspaceId}/meetings`, {
+      method: 'POST',
+      actor,
+      payload: { title, startsAt: new Date(Date.now() + 3_600_000).toISOString() },
+    });
+    expect(made.statusCode).toBe(201);
+    return made.json().meeting as { id: string };
+  };
+
+  test('it carries the meeting as its source, with an event, and the meeting lists it', async () => {
+    const { owner, ana, bo, workspace, ws } = await team();
+    const meeting = await meetingIn(owner, workspace.id, 'Sprint review');
+    const other = await meetingIn(owner, workspace.id, 'Standup');
+    const detail = await proposed(ana, ws, ana.id, {
+      sources: [{ kind: 'meeting', refId: meeting.id }],
+    });
+    expect(detail.sources).toEqual([
+      expect.objectContaining({
+        kind: 'meeting',
+        state: 'shown',
+        refId: meeting.id,
+        title: 'Sprint review',
+      }),
+    ]);
+    const added = (await decisionAudits(workspace.id, detail.decision.id)).find(
+      (row) => row.eventType === 'decision.source_added',
+    );
+    expect(JSON.parse(added!.payload as unknown as string)).toMatchObject({ kind: 'meeting' });
+
+    const linked = (refId: string, actor: Actor = bo) =>
+      request(`${ws}/decisions-linked?kind=meeting&refId=${refId}`, { actor });
+    expect((await linked(meeting.id)).json().decisions.map((d: Summary) => d.key)).toEqual([
+      detail.decision.key,
+    ]);
+    expect((await linked(other.id)).json().decisions).toEqual([]);
+  });
+
+  test('another workspace’s meeting is not a source, and lists none of these', async () => {
+    const { owner, ana, workspace, ws } = await team();
+    const mine = await meetingIn(owner, workspace.id, 'Ours');
+    await proposed(ana, ws, ana.id, { sources: [{ kind: 'meeting', refId: mine.id }] });
+    const elsewhere = await createActor('Elsewhere');
+    const otherWorkspace = await createWorkspace(elsewhere, 'Other');
+    const theirs = await meetingIn(elsewhere, otherWorkspace.id, 'Theirs');
+
+    const made = await propose(
+      ana,
+      ws,
+      words(ana.id, { sources: [{ kind: 'meeting', refId: theirs.id }] }),
+    );
+    expect(made.statusCode).toBe(404);
+    // Asked in their own workspace about our meeting, they are told of nothing.
+    const asked = await request(
+      `/workspaces/${otherWorkspace.id}/decisions-linked?kind=meeting&refId=${mine.id}`,
+      { actor: elsewhere },
+    );
+    expect(asked.json().decisions).toEqual([]);
+    const ours = await request(`${ws}/decisions-linked?kind=meeting&refId=${theirs.id}`, {
+      actor: ana,
+    });
+    expect(ours.json().decisions).toEqual([]);
+  });
+
+  test('a guest cannot record one from a meeting', async () => {
+    const { owner, guest, workspace, ws } = await team();
+    const meeting = await meetingIn(owner, workspace.id, 'Review');
+    const made = await propose(
+      guest,
+      ws,
+      words(guest.id, { sources: [{ kind: 'meeting', refId: meeting.id }] }),
+    );
+    expect(made.statusCode).toBe(403);
+  });
+});
+
 describe('superseding and reversing', () => {
   test('the old one stands until the new one is decided; then followers hear', async () => {
     const { ana, bo, ws } = await team();

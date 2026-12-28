@@ -116,12 +116,15 @@ export function LinkedDecisions({
   kind,
   refId,
   mayRecord,
+  heading,
   compact = false,
 }: {
   workspaceId: string;
   kind: DecisionSourceKind;
   refId: string;
   mayRecord: boolean;
+  /** The section's name where Decisions says less than it could, as a meeting's Decided here. */
+  heading?: string;
   /** On a card: no heading of its own, just the list and the link. */
   compact?: boolean;
 }) {
@@ -139,7 +142,7 @@ export function LinkedDecisions({
             compact ? 'text-xs font-medium text-muted' : 'text-sm font-semibold text-content'
           }
         >
-          {t('decision.linkedHeading')}
+          {heading ?? t('decision.linkedHeading')}
         </h2>
         {mayRecord ? (
           <Link href={newDecisionHref(workspaceId, { kind, refId })} className={QUIET_LINK}>
