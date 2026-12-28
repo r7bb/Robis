@@ -50,6 +50,7 @@ write_secrets() {
   audit_key="$(fresh -base64 32)"
   two_factor_key="$(fresh -base64 32)"
   ml_token="$(fresh -hex 24)"
+  proof_key="$(fresh -base64 32)"
   code_bytes="$(fresh -base64 18)"
   code="$(printf '%s' "$code_bytes" | tr '+/' '-_' | tr -d '=')"
   cat >> "$1" <<SECRETS
@@ -62,8 +63,20 @@ ERASER_DB_PASSWORD=$eraser_db
 AUDIT_HMAC_KEYS=server1:$audit_key
 TWO_FACTOR_KEY=$two_factor_key
 ML_TOKEN=$ml_token
+PROOF_SIGNING_KEY=$proof_key
 SIGNUP_INVITE_CODES=$code
 SECRETS
+}
+
+# Secrets added to Robis after FILE was first written, appended once each
+# when missing; nothing already there is read out, changed or printed. Today:
+# the key proof of work pages are signed with (32 random bytes, an Ed25519
+# seed), without which publishing them stays off.
+add_missing_secrets() {
+  if ! grep -q '^PROOF_SIGNING_KEY=' "$1"; then
+    proof_key="$(fresh -base64 32)" || return 1
+    (umask 077 && setting PROOF_SIGNING_KEY "$proof_key" >> "$1")
+  fi
 }
 
 # Write a new env file whole or not at all: the lines go to FILE.new,

@@ -231,7 +231,10 @@ run those in a window with writers stopped.
   trail, so record it elsewhere.
 - Optionally proof of work pages: `PROOF_SIGNING_KEY` on the API, a 32
   byte Ed25519 seed in base64 made with `bun run proof:key`, kept in a
-  secret store. Without it publishing a page is off and the app says so;
+  secret store. A new env file from `tunnel.sh` or `server-setup.sh` has
+  one, and `tunnel.sh start` adds one to an older file that has none, never
+  printing it. Without
+  it publishing a page is off and the app says so;
   pages already published still show and check. After a rotation, list the
   old public keys in `PROOF_RETIRED_KEYS`. A malformed value of either stops
   the API at start-up. See [PROOF_OF_WORK.md](PROOF_OF_WORK.md).

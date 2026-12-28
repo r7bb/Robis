@@ -168,7 +168,9 @@ openssl pkeyutl -verify -pubin -inkey key.pem -rawin -in summary.json -sigfile s
 ## Running it
 
 - `PROOF_SIGNING_KEY` on the API: a 32 byte Ed25519 seed in base64 (or
-  base64url), made with `bun run proof:key`, kept in a secret store. Unset,
+  base64url), made with `bun run proof:key`, kept in a secret store. The
+  deploy scripts write a fresh one into their env file when it has none
+  (`add_missing_secrets` in `scripts/deploy/secrets.sh`). Unset,
   publishing is off: the Contribution page says it is not set up, and
   `POST /workspaces/:id/proof` answers 503 `proof_signing_off`. Pages
   already published still show and check. A malformed value stops the API

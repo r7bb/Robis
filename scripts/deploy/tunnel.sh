@@ -277,6 +277,7 @@ answers() {
 
 start() {
   if [ -f "$ENV_FILE" ]; then warn_if_lock_changed; else first_start; fi
+  add_missing_secrets "$ENV_FILE"
   host="$(start_tunnel)"
   # Each build named by when it was made, so pages left open on the old one
   # offer to reload (frontend/lib/build-version.ts). No commit is named.
