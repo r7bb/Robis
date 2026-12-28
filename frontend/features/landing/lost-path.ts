@@ -34,6 +34,7 @@ export const NEAR_PAGES = [
   { label: 'Get started', href: '/start' },
   { label: 'Sign in', href: '/login' },
   { label: 'Status', href: '/status' },
+  { label: 'Accessibility', href: '/accessibility' },
   { label: 'Privacy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },
 ] as const;

@@ -21,6 +21,7 @@ const PAGES: readonly { path: string; priority: number }[] = [
   { path: '/signup', priority: 0.5 },
   { path: '/login', priority: 0.3 },
   { path: '/status', priority: 0.3 },
+  { path: '/accessibility', priority: 0.3 },
   { path: '/privacy', priority: 0.2 },
   { path: '/terms', priority: 0.2 },
 ];

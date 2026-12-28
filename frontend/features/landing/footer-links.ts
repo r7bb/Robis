@@ -11,6 +11,7 @@ const PRODUCT: readonly FooterLink[] = [
   { label: 'Download the app', href: '/download' },
   { label: 'Try it without an account', href: '/try' },
   { label: 'Status', href: '/status' },
+  { label: 'Accessibility', href: '/accessibility' },
   { label: 'Sign in', href: '/login' },
 ];
 

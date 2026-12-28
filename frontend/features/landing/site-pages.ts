@@ -13,6 +13,7 @@ export const SITE_PAGES: readonly string[] = [
   '/whats-new',
   '/download',
   '/status',
+  '/accessibility',
   '/privacy',
   '/terms',
 ];

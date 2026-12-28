@@ -388,3 +388,13 @@ Each rule has a test that holds it.
   `prefers-contrast: more`. Under `forced-colors: active` focus and chosen
   rows draw outlines in the system's own colours, since rings drawn as
   shadows vanish there (`tests/display-prefs.test.ts`).
+- **The logo is never faint.** The site header's mark and name stand at
+  full strength on both glasses: measured on robis.me on 2026-12-28 at
+  every 700px down the landing, 17.6:1 on the dark glass and 15.9:1 on
+  the light. Only the landing's first screen holds it back, while the
+  giant name says the same thing.
+- **Say what is missing.** Public pages that describe a quality (the
+  accessibility page, the page for course teams) list what is not there
+  yet beside what is, tie each claim to the update that shipped it, and
+  never claim conformance (`tests/accessibility-page.test.ts`,
+  `tests/for-courses.test.ts`).

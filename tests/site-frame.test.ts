@@ -45,6 +45,7 @@ describe('one header and one footer for the whole site', () => {
       '/whats-new': 'app/whats-new/page.tsx',
       '/download': 'app/download/page.tsx',
       '/status': 'app/status/page.tsx',
+      '/accessibility': 'app/accessibility/page.tsx',
       '/privacy': 'components/legal/draft-page.tsx',
       '/terms': 'components/legal/draft-page.tsx',
     };

@@ -84,6 +84,12 @@ const PAGES: readonly SiteItem[] = [
     body: 'course instructor teacher students class group project roster teams check ins proof observer university',
   },
   {
+    title: 'Accessibility',
+    hint: 'What works, and what is missing',
+    href: '/accessibility',
+    body: 'a11y screen reader keyboard contrast text size larger motion wcag disability captions',
+  },
+  {
     title: 'What’s new',
     hint: 'The changelog',
     href: '/whats-new',

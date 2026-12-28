@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'An accessibility page: what works, how it is checked and what is missing',
+    brief:
+      'A new page, linked from every footer, says what Robis does for people who see, move and read in different ways, how that is checked on every change, and what is not there yet, such as captions in live calls.',
+    summary:
+      'The page at /accessibility lists what you can set (theme, text size, more contrast, and your system’s reduced motion and forced colours), how Robis works by keyboard and with a screen reader, and the sizes of controls. It says how it is checked: the browser check with the WCAG 2.0, 2.1 and 2.2 A and AA rules on every screen the tests visit, signed in and out, on a light and a dark theme; contrast tests for every theme; and Lighthouse by hand. Under Not there yet it names what is missing: live huddle calls have no captions, nobody outside the project has audited Robis or tested it with disabled people, and automated checks find only some problems. It ends with a link to open an issue on GitHub. It describes what is built and measured, and makes no claim of conformance.',
+    checked:
+      'Tests check that the page is one of the site’s pages, in the footer for visitors and the signed in, in the sitemap and found by the site search; that it names its tab; that each group of claims names an update that exists; that the checks it names are the rules the browser check runs; that it names its gaps; and that its words claim no conformance and use no dashes as punctuation. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Ask Sapha why, and it answers from the decision records',
     brief:
       'Type “why did we choose Postgres?” or “what did we decide about pricing?” in the command palette, in English or Spanish, and Sapha shows the decisions on the record that mention it, each with what was decided, why, who and when, linked to the decision and to where it was said. When none mentions it, Sapha says so.',

@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **An accessibility page: what works, how it is checked and what is
+  missing.** A new page, linked from every footer, says what Robis does for
+  people who see, move and read in different ways, how that is checked on
+  every change, and what is not there yet, such as captions in live calls.
 - **Ask Sapha why, and it answers from the decision records.** Type “why did
   we choose Postgres?” or “what did we decide about pricing?” in the command
   palette, in English or Spanish, and Sapha shows the decisions on the
@@ -174,11 +178,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   published proof of work page now has a Share section: copy its link, add
   it to LinkedIn as a certification, or copy a small README badge that links
   to it and shows the months it covers.
-- **A page for course teams, linked from the header.** For courses, in the
-  site’s header, shows an instructor what a term in Robis looks like:
-  setting up the course, forming teams, the work, check ins and handing it
-  in. It says what an instructor sees and never sees, what students keep,
-  and the limits, plainly.
 
 <!-- latest:end -->
 

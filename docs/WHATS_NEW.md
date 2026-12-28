@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An accessibility page: what works, how it is checked and what is
+  missing** (2026-12-28). A new page, linked from every footer, says what
+  Robis does for people who see, move and read in different ways, how that
+  is checked on every change, and what is not there yet, such as captions in
+  live calls.
 - **Ask Sapha why, and it answers from the decision records** (2026-12-28).
   Type “why did we choose Postgres?” or “what did we decide about pricing?”
   in the command palette, in English or Spanish, and Sapha shows the
