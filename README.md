@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Decisions from meeting notes, retrospectives, and your own answer in a
+  check in.** Record a decision straight from a line in a meeting’s notes.
+  Look back on a cycle or milestone with a retrospective whose cards become
+  issues or decisions. In a check in, answer about yourself too and see it
+  beside your teammates’ counts, after an optional practice round.
 - **Fixes from the second look round: the board, issues, contribution and
   Try it first.** Try it first is now the website’s button for everyone,
   signed in or not. Four board columns fit beside the chat, issue details
@@ -174,11 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   dates, each shown as a chip you can remove. Messages, direct messages and
   comments show bold, italic, code, quotes and lists. The front page leads
   with Try it first, with Sign in beside it.
-- **Documents read as they will look while you write them, and joiners get a
-  first-week list.** Documents now show headings, lists, ticking checklists
-  and issue chips as you type, with a toolbar and a / menu, while the words
-  stay plain Markdown underneath. Someone who joins a workspace gets a short
-  list of first steps that ticks itself as they do them.
 
 <!-- latest:end -->
 

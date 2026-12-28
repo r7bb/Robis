@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-28',
+    area: 'Product',
+    title: 'Decisions from meeting notes, retrospectives, and your own answer in a check in',
+    brief:
+      'Record a decision straight from a line in a meeting’s notes. Look back on a cycle or milestone with a retrospective whose cards become issues or decisions. In a check in, answer about yourself too and see it beside your teammates’ counts, after an optional practice round.',
+    summary:
+      'Three additions for teams, and for course teams in particular. In a meeting’s notes, Record decision takes the line your cursor is on (or the words you selected), opens a short form with it, and records the decision with the meeting as its source; the line then ends with the decision’s key, as a follow-up line does with its issue key, and the meeting lists what was decided in it. A board can now hold a retrospective for a cycle or a milestone: three columns (Went well, Didn’t go well, Try next), short cards anyone on the board can add, one +1 per person, and any card can become an issue or a decision in one step, after which it links to it. Closing a retrospective makes it read only. It is reached from the cycle that just ended or is running, and from each milestone; guests and agents can read, and a course’s observer does not see retrospectives, since cards show who wrote them. A board can no longer be keyed DEC, so its issue keys never look like decision keys. In a check in round, you now also answer about yourself, and once enough teammates have answered you see your own answer beside their counts with one plain line: about the same, higher or lower than you rated yourself. Only you see it, it is never counted among your teammates’ ratings, and nobody sees who said what. Before your first round, an optional practice shows three made-up teammates to rate, each with an example spread of answers written by Robis (not real people’s ratings) and a note on what to look for. Only the fact that you practised is kept.',
+    checked:
+      'Database tests cover a decision recorded from a meeting carrying the meeting as its source and being listed for that meeting only, another workspace’s meeting refused, and a guest refused; a retrospective started once per cycle or milestone, cards, one +1 per person, a card becoming an issue or a decision once only, closing making it read only, a private board hidden from people off it, guests, another workspace and the observer refused; your own check in answer stored, kept when an older client leaves it out, cleared only when asked, never counted in results, the observer’s counts or the account copy, and shown only to you once enough teammates answered; and the practice flag per person per workspace. Unit tests cover the comparison rule, the practice content, marking a line that moved or repeats, and a board keyed DEC. Code reviews found nothing critical; a key collision and three small findings were fixed with tests. Lint, typecheck, knip and the docs link check pass. Checked live after the deploy.',
+  },
+  {
     date: '2026-12-27',
     area: 'Product',
     title: 'Fixes from the second look round: the board, issues, contribution and Try it first',

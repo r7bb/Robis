@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Decisions from meeting notes, retrospectives, and your own answer in a
+  check in** (2026-12-28). Record a decision straight from a line in a
+  meeting’s notes. Look back on a cycle or milestone with a retrospective
+  whose cards become issues or decisions. In a check in, answer about
+  yourself too and see it beside your teammates’ counts, after an optional
+  practice round.
 - **Fixes from the second look round: the board, issues, contribution and
   Try it first** (2026-12-27). Try it first is now the website’s button for
   everyone, signed in or not. Four board columns fit beside the chat, issue
