@@ -373,6 +373,29 @@ period, so verifying it walks them all, up to the cap. Counts of characters
 are counts of edits: pasting a page counts as much as writing it, up to the
 cap per update.
 
+## Courses
+
+An instructor's course above team workspaces: instructors read each linked
+team as its observer does, and "Form teams" makes workspaces from a roster
+and emails everyone on it.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| "Form teams" used to send mail in bulk | An account makes teams only from 72 hours old; 100 course invitations a day while under 14 days old, 400 after, counted from a record of every one sent and checked under the account's lock (the whole run refused with 429 and what is left); one run a day per course; 200 live teams made through courses per account; the number of invitations confirmed in the request; 5 runs an hour per person | `backend/api/src/courses/sends.ts`, `backend/api/src/courses/roster.ts`, `tests/course-teams.test.ts` |
+| The mail provider's daily quota used up | Course invitation mail is paced across all courses (`COURSE_INVITES_PER_DAY`, default 200), the rest queued for later days; an address gets two course invitation mails a week at most from everyone together, further invitations made but not mailed | `backend/api/src/courses/sends.ts` |
+| An instructor owning a team they observe | Roster rows with an instructor's address are refused; the first person into an empty team owns it, never someone who teaches the course; everyone in the team sees whose team it is | `backend/api/src/courses/invites.ts`, `backend/api/src/courses/roster.ts` |
+| Invitations and empty teams left behind | Course invitations stand on the course while the team is linked to it, for 30 days; an hourly sweep deletes lapsed ones, rosters older than 7 days and teams a course made with nobody in them and nobody invited; the course owner may delete a team nobody joined | `backend/api/src/courses/sweep.ts`, `backend/api/src/courses/write.ts` |
+| Someone made an instructor without saying yes | Adding someone asks them; they become an instructor only by accepting, matched by their confirmed address; the asking answers the same for any address | `backend/api/src/courses/instructor-invites.ts`, `tests/courses.test.ts` |
+| Team health pointing at one person | Only people who said yes to course mode are counted; every signal reads too few to show below five of them; days, never times; no names or counts | `shared/contracts/src/team-health.ts`, `backend/api/src/courses/health.ts`, `tests/course-health.test.ts` |
+| Asking teams to join as a way to pester them | Five requests wait on a team at most; 20 asks a day per person; course mode off takes the team off its course | `backend/api/src/courses/write.ts`, `backend/api/src/courses/link.ts` |
+
+Before a roster is read, the instructor ticks: "I am allowed to share these
+students’ names and addresses with Robis for forming teams, and they are 16
+or older." **That wording is a draft for lawyer review.**
+
+**Left open.** A team made through a course and then taken off it no longer
+counts toward the 200, and is not swept if it is left empty.
+
 ## The demo
 
 `demo:life` signs the seeded teammates in with the public demo password
