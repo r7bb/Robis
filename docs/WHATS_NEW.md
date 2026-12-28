@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Pages load less: the Spanish words come only to people who read in
+  Spanish** (2026-12-28). Every page used to download the app’s words in
+  both English and Spanish. Spanish now comes in its own file the first time
+  someone reads in it, so everyone else loads less on every first visit.
 - **Small grey words stay readable on the row you have chosen**
   (2026-12-28). The open direct message, the version picked in a document’s
   history and the highlighted choice in the issue picker and slash menu now

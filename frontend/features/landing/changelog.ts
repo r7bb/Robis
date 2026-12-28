@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'Pages load less: the Spanish words come only to people who read in Spanish',
+    brief:
+      'Every page used to download the app’s words in both English and Spanish. Spanish now comes in its own file the first time someone reads in it, so everyone else loads less on every first visit.',
+    summary:
+      'Measured on robis.me, the front page loaded about 212 kB of compressed script that was nothing but the app’s words, in both languages, and every other page shared it. English stays in the page. Spanish is now a separate file, fetched the first time someone’s language is Spanish (chosen on the account, in this browser, or their browser’s first language), and the app switches to it once it has arrived, so a page never shows half of each. If the file cannot be fetched, as when offline, the words stay English while dates and numbers still follow Spanish.',
+    checked:
+      'A new test pins that the Spanish words are only a dynamic import, that once fetched a lookup gives them, and that the app switches language only after they are here, carrying on in English if the fetch fails. The tests fetch every language before they run. The browser journey that switches to Spanish and back still passes in CI. Lint, typecheck, knip and the docs link check pass. Measured again on robis.me after the deploy.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Small grey words stay readable on the row you have chosen',
     brief:
       'The open direct message, the version picked in a document’s history and the highlighted choice in the issue picker and slash menu now show their small grey words a shade darker, so they stay readable on the selection colour in every theme.',

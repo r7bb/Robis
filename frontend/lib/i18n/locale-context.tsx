@@ -23,7 +23,13 @@ import {
   resolveLocale,
 } from './locales.ts';
 import type { MessageKey } from './messages/en.ts';
-import { type PluralKey, translate, translatePlural, type Vars } from './translate.ts';
+import {
+  loadMessages,
+  type PluralKey,
+  translate,
+  translatePlural,
+  type Vars,
+} from './translate.ts';
 
 /**
  * The viewer's language for the whole app (C9). Signed in, the choice is
@@ -95,12 +101,24 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   const chosen = chosenLocale(account, stored);
 
+  // Switched once the language's words are here, so the page never shows a
+  // mix; if they cannot be fetched (offline), it switches anyway and the
+  // words stay English while dates and numbers follow the language.
   useEffect(() => {
+    let current = true;
     const browser = navigator.languages ?? [navigator.language];
     const next = resolveLocale(chosen, browser);
-    setFormatLocale(next, browser);
-    document.documentElement.lang = next;
-    setLocale(next);
+    void loadMessages(next)
+      .catch(() => undefined)
+      .then(() => {
+        if (!current) return;
+        setFormatLocale(next, browser);
+        document.documentElement.lang = next;
+        setLocale(next);
+      });
+    return () => {
+      current = false;
+    };
   }, [chosen]);
 
   // Saved to the account as it is shown: put back, with a note, if refused.

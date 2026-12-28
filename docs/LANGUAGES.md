@@ -35,7 +35,12 @@ contract and (by hand) the `users_locale_known` check.
   by where it is used. `{name}` is filled in when shown; a pair ending in
   `.one` and `.other` is chosen by the language's own plural rules.
 - `frontend/lib/i18n/messages/es.ts`: the same keys in Spanish. Written
-  during the build and not yet read by a native speaker.
+  during the build and not yet read by a native speaker. Not in the page
+  script: `loadMessages` in `frontend/lib/i18n/translate.ts` fetches it the
+  first time someone reads in Spanish, and the locale provider switches
+  once it is here (English if it cannot be fetched). A new language adds
+  its file to `FETCH` there. Tests fetch every language first
+  (`tests/preload.ts`, named in `bunfig.toml`).
 - `frontend/lib/i18n/format.ts`: dates, times and numbers in the viewer's
   locale. A screen that has moved formats through it; many screens not yet
   moved still call `Intl` or `toLocaleString` themselves, most with a fixed

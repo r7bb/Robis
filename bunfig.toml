@@ -1,0 +1,3 @@
+[test]
+# Every language's words fetched before the tests run (tests/preload.ts).
+preload = ["./tests/preload.ts"]

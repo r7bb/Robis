@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Pages load less: the Spanish words come only to people who read in
+  Spanish.** Every page used to download the app’s words in both English and
+  Spanish. Spanish now comes in its own file the first time someone reads in
+  it, so everyone else loads less on every first visit.
 - **Small grey words stay readable on the row you have chosen.** The open
   direct message, the version picked in a document’s history and the
   highlighted choice in the issue picker and slash menu now show their small
@@ -173,10 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   run, an empty Boards page and the steps such as resetting a password or
   verifying an email now name the tab, so you can tell your tabs apart and a
   screen reader says where you are.
-- **The list of rooms in Chat reads the way it looks.** A screen reader now
-  hears each room in the list as it shows: its name, when its newest message
-  came, that message, the unread count and whether it is open, pinned or
-  muted. The open room’s time and preview are easier to read.
 
 <!-- latest:end -->
 
