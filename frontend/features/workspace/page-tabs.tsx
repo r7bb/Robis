@@ -30,7 +30,7 @@ export function PageTabs({ tabs, label }: { tabs: readonly PageTab[]; label: str
               <Link
                 href={`/workspaces/${workspaceId}/${tab.path}`}
                 aria-current={here ? 'page' : undefined}
-                className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:min-h-9 ${
+                className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft sm:min-h-9 ${
                   here
                     ? 'border-content font-medium text-content'
                     : 'border-transparent text-muted hover:text-content'

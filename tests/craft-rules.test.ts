@@ -82,6 +82,14 @@ describe('focus marks are never cut off', () => {
     );
   });
 
+  // A ring is a shadow, which the strip clips just the same: the page tabs
+  // (Meetings, Insights, Settings) draw theirs inside each tab.
+  test('the page tabs, in a sideways strip, draw their ring inside each tab', () => {
+    const tabs = read('frontend/features/workspace/page-tabs.tsx');
+    expect(tabs).toContain('overflow-x-auto');
+    expect(tabs).toContain('focus-visible:ring-2 focus-visible:ring-inset');
+  });
+
   test('the command palette’s field draws no outline for the dialog to clip', () => {
     const palette = read('frontend/features/command/command-palette.tsx');
     expect(palette).toContain('placeholder:text-faint focus-visible:outline-none');
