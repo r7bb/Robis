@@ -204,10 +204,8 @@ export async function issueFilesJourney(checks: Checks, port: number) {
     await press(page, 'Escape');
     await waitUntil(page, `!document.querySelector('dialog[open]')`);
 
-    // A thumbs up on the comment: React, then the choice; it shows, counted, as mine.
-    await page.eval(
-      `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'React')?.click()`,
-    );
+    // A thumbs up on the comment: its face (Add a reaction), then the choice; it shows, counted, as mine.
+    await page.eval(`document.querySelector('li button[aria-label="Add a reaction"]')?.click()`);
     await waitUntil(page, `!!document.querySelector('button[aria-label="Thumbs up"]')`);
     await page.eval(`document.querySelector('button[aria-label="Thumbs up"]')?.click()`);
     checks.check(
