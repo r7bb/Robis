@@ -298,3 +298,19 @@ describe('a comment’s actions (UI review 2, finding D)', () => {
     expect(picker).toContain("title={icon ? t('chat.addReaction') : undefined}");
   });
 });
+
+describe('an issue with no files (UI review 3, finding 6)', () => {
+  const files = source('frontend/features/issues/attachments.tsx');
+
+  test('shows Add file and a quiet line, not an empty dashed box', () => {
+    expect(files).not.toContain('rounded-lg border border-dashed border-line px-4 py-4');
+    expect(files).toContain("t('files.dropHint')");
+    expect(files).toContain("t('files.addFile')");
+  });
+
+  test('still takes a drop or a paste anywhere on the page', () => {
+    expect(files).toContain('useFileDrop(');
+    expect(files).toContain("window.addEventListener('paste', onPaste)");
+    expect(files).toContain('<DropZone shown={dragging} />');
+  });
+});

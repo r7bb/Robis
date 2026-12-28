@@ -466,12 +466,11 @@ export function IssueAttachments({
         ) : null}
       </div>
 
+      {/* With nothing attached, only Add file and a quiet line: no empty box on
+          every issue (UI review 3). Dropping and pasting need a mouse and a
+          keyboard, so a touch screen is not told about them. */}
       {nothing ? (
-        <p className="rounded-lg border border-dashed border-line px-4 py-4 text-center text-sm text-faint sm:py-6">
-          {t('files.none')}
-          {/* Dropping and pasting need a mouse and a keyboard: a touch screen is told only what it can do. */}
-          <span className="[@media(pointer:coarse)]:hidden">{t('files.noneMore')}</span>.
-        </p>
+        <p className="text-xs text-faint [@media(pointer:coarse)]:hidden">{t('files.dropHint')}</p>
       ) : null}
       <ImageGrid
         items={items}
