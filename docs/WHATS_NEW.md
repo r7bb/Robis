@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Ask Sapha why, and it answers from the decision records** (2026-12-28).
+  Type “why did we choose Postgres?” or “what did we decide about pricing?”
+  in the command palette, in English or Spanish, and Sapha shows the
+  decisions on the record that mention it, each with what was decided, why,
+  who and when, linked to the decision and to where it was said. When none
+  mentions it, Sapha says so.
 - **Proofs of work can go on LinkedIn and into a README as a badge**
   (2026-12-28). A published proof of work page now has a Share section: copy
   its link, add it to LinkedIn as a certification, or copy a small README

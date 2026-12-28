@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Ask Sapha why, and it answers from the decision records.** Type “why did
+  we choose Postgres?” or “what did we decide about pricing?” in the command
+  palette, in English or Spanish, and Sapha shows the decisions on the
+  record that mention it, each with what was decided, why, who and when,
+  linked to the decision and to where it was said. When none mentions it,
+  Sapha says so.
 - **Proofs of work can go on LinkedIn and into a README as a badge.** A
   published proof of work page now has a Share section: copy its link, add
   it to LinkedIn as a certification, or copy a small README badge that links
@@ -173,10 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   setting up the course, forming teams, the work, check ins and handing it
   in. It says what an instructor sees and never sees, what students keep,
   and the limits, plainly.
-- **Your own theme, text size and contrast.** Account has a new Appearance
-  section: keep the workspace’s theme or always use light, dark or your
-  system’s, make the text larger in two steps, and turn on more contrast. It
-  is kept on this device and goes nowhere.
 
 <!-- latest:end -->
 

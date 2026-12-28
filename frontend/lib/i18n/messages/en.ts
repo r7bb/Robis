@@ -7563,6 +7563,19 @@ export const en = {
   'formTeams.day.4': 'Fri',
   'formTeams.day.5': 'Sat',
   'formTeams.day.6': 'Sun',
+  // Ask why: Sapha answering from the decision records.
+  'sapha.why.line': 'What we decided about {topic}, and why',
+  'sapha.why.looking': 'Looking through the decisions…',
+  'sapha.why.failed': 'Could not read the decisions just now. Try again in a moment.',
+  'sapha.why.none': 'No decision on the record mentions “{topic}” yet.',
+  'sapha.why.record': 'Record a decision',
+  'sapha.why.from': 'From the decisions on the record, closest first.',
+  'sapha.why.because': 'Why: {reason}',
+  'sapha.why.decidedBy': 'Decided by {name} on {when}',
+  'sapha.why.decidedOn': 'Decided on {when}',
+  'sapha.why.proposedBy': 'Proposed by {name} on {when}, not decided yet',
+  'sapha.why.proposedOn': 'Proposed on {when}, not decided yet',
+  'sapha.why.sources': 'Where it was said',
 };
 
 export type MessageKey = keyof typeof en;

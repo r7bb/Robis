@@ -2,6 +2,13 @@
   {
     "date": "2026-12-28",
     "area": "Product",
+    "title": "Ask Sapha why, and it answers from the decision records",
+    "brief": "Type “why did we choose Postgres?” or “what did we decide about pricing?” in the command palette, in English or Spanish, and Sapha shows the decisions on the record that mention it, each with what was decided, why, who and when, linked to the decision and to where it was said. When none mentions it, Sapha says so.",
+    "slug": "ask-sapha-why-and-it-answers-from-the-decision-records"
+  },
+  {
+    "date": "2026-12-28",
+    "area": "Product",
     "title": "Proofs of work can go on LinkedIn and into a README as a badge",
     "brief": "A published proof of work page now has a Share section: copy its link, add it to LinkedIn as a certification, or copy a small README badge that links to it and shows the months it covers.",
     "slug": "proofs-of-work-can-go-on-linkedin-and-into-a-readme-as-a-badge"
@@ -12,12 +19,5 @@
     "title": "A page for course teams, linked from the header",
     "brief": "For courses, in the site’s header, shows an instructor what a term in Robis looks like: setting up the course, forming teams, the work, check ins and handing it in. It says what an instructor sees and never sees, what students keep, and the limits, plainly.",
     "slug": "a-page-for-course-teams-linked-from-the-header"
-  },
-  {
-    "date": "2026-12-28",
-    "area": "Product",
-    "title": "Your own theme, text size and contrast",
-    "brief": "Account has a new Appearance section: keep the workspace’s theme or always use light, dark or your system’s, make the text larger in two steps, and turn on more contrast. It is kept on this device and goes nowhere.",
-    "slug": "your-own-theme-text-size-and-contrast"
   }
 ]

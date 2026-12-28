@@ -7660,4 +7660,17 @@ export const es: Record<MessageKey, string> = {
   'formTeams.day.4': 'vie',
   'formTeams.day.5': 'sáb',
   'formTeams.day.6': 'dom',
+  'sapha.why.line': 'Qué decidimos sobre {topic}, y por qué',
+  'sapha.why.looking': 'Buscando en las decisiones…',
+  'sapha.why.failed':
+    'No se pudieron leer las decisiones ahora. Vuelve a intentarlo en un momento.',
+  'sapha.why.none': 'Ninguna decisión registrada menciona “{topic}” todavía.',
+  'sapha.why.record': 'Registrar una decisión',
+  'sapha.why.from': 'De las decisiones registradas, la más cercana primero.',
+  'sapha.why.because': 'Por qué: {reason}',
+  'sapha.why.decidedBy': 'Decidida por {name} el {when}',
+  'sapha.why.decidedOn': 'Decidida el {when}',
+  'sapha.why.proposedBy': 'Propuesta por {name} el {when}, aún sin decidir',
+  'sapha.why.proposedOn': 'Propuesta el {when}, aún sin decidir',
+  'sapha.why.sources': 'Dónde se dijo',
 };

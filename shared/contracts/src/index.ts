@@ -90,6 +90,7 @@ export * from './safe-href.ts';
 export * from './sandbox.ts';
 export * from './sapha.ts';
 export * from './sapha-agent.ts';
+export * from './sapha-why.ts';
 export * from './schemas.ts';
 export * from './scopes.ts';
 export * from './search-filters.ts';
