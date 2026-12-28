@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { FOCUS_CLIPPED } from '@robis/scripts/journeys/focus-clip.ts';
 import { Glob } from 'bun';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -88,6 +89,15 @@ describe('focus marks are never cut off', () => {
     const tabs = read('frontend/features/workspace/page-tabs.tsx');
     expect(tabs).toContain('overflow-x-auto');
     expect(tabs).toContain('focus-visible:ring-2 focus-visible:ring-inset');
+  });
+
+  // The browser journey focuses every control on each page it checks and
+  // fails on a mark its box cuts off (scripts/journeys/focus-clip.ts).
+  test('the journey’s focus check is a script that parses, run on every page', () => {
+    expect(() => new Function(`return ${FOCUS_CLIPPED}`)).not.toThrow();
+    const journey = read('scripts/journeys/a11y.ts');
+    expect(journey).toContain('page.eval<string[]>(FOCUS_CLIPPED)');
+    expect(journey).toContain('keeps every focus mark whole');
   });
 
   test('the command palette’s field draws no outline for the dialog to clip', () => {

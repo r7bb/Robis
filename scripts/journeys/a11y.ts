@@ -4,13 +4,15 @@
  * rules and WCAG 2.2 AA (target size: a sidebar toggle 16px high got past
  * without it), and any serious or critical finding fails the check, naming the
  * rule and where it was found. Pages are checked signed out, signed in, and
- * on the light and a dark theme, since contrast is a matter of theme.
+ * on the light and a dark theme, since contrast is a matter of theme. Each
+ * page is also checked for focus marks its boxes cut off (focus-clip.ts).
  */
 
 import type { Page } from '../capture/cdp.ts';
 import { WAIT_MS } from '../smoke/browser-input.ts';
 import { startChrome, WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
+import { FOCUS_CLIPPED } from './focus-clip.ts';
 import { api, join, leave, type Person, person, project } from './people.ts';
 
 const AXE = await Bun.file(Bun.resolveSync('axe-core/axe.min.js', import.meta.dir)).text();
@@ -54,6 +56,9 @@ async function check(checks: Checks, page: Page, name: string, path: string, rea
     findings.length === 0,
     describe(findings),
   );
+  // After axe: focusing every control can open or close things on the page.
+  const clipped = await page.eval<string[]>(FOCUS_CLIPPED);
+  checks.check(`${name} keeps every focus mark whole`, clipped.length === 0, clipped.join('; '));
 }
 
 /** The page as it stands, after something on it was opened. */
