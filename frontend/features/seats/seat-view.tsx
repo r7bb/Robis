@@ -12,6 +12,7 @@ import { usePageTitle } from '../../lib/page-title.ts';
 import { decisionHref } from '../decisions/decision-model.ts';
 import { SeatBriefLink } from '../welcome-brief/seat-brief-link.tsx';
 import { EditSeatForm } from './seat-form.tsx';
+import { SeatHandovers } from './seat-handovers.tsx';
 import { termDay, termRange } from './seat-model.ts';
 import { ArchiveSeat, EndTerm, GiveSeat } from './seat-terms.tsx';
 import { type SeatDetail, useSeat } from './use-seats.ts';
@@ -25,9 +26,9 @@ const ITEM_LINK =
   'flex min-h-6 min-w-0 items-center gap-3 rounded text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 /**
- * One seat (O1, O2): what it is for and its duties, who holds it and until
- * when, its binder, everyone who held it, and what it owns that the reader
- * may read. Admins and owners change it, give it to someone for a term,
+ * One seat (O1, O2, O3): what it is for and its duties, who holds it and
+ * until when, its binder, everyone who held it (a past holder shown as a
+ * former holder), its handovers, and what it owns that the reader may read. Admins and owners change it, give it to someone for a term,
  * end a term, or archive it.
  */
 export function SeatView({ workspaceId, seatId }: { workspaceId: string; seatId: string }) {
@@ -112,6 +113,7 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: SeatDeta
         </>
       )}
       <Terms workspaceId={workspaceId} detail={detail} manages={manages} />
+      <SeatHandovers workspaceId={workspaceId} detail={detail} manages={manages} />
       <Owns workspaceId={workspaceId} detail={detail} />
     </article>
   );

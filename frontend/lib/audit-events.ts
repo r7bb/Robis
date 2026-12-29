@@ -90,6 +90,12 @@ function seatOwnerSet(payload: Payload, locale: Locale): string {
   return item ? `${line} · ${item}` : line;
 }
 
+/** A seat's handover, by the seat's name as the event recorded it. */
+const seatHandover =
+  (key: MessageKey): Phrase =>
+  (p, locale) =>
+    say(locale, key, { name: text(p, 'name') ?? say(locale, 'audit.unknown') });
+
 /** What a removal names, each with its own words in every language. */
 type Removable = 'picture' | 'thread' | 'spaceReply' | 'comment' | 'message';
 
@@ -702,6 +708,21 @@ const PHRASES: Record<string, Phrase> = {
       day: text(p, 'endsOn') ?? say(l, 'audit.unknown'),
     }),
   'seat.owner_set': seatOwnerSet,
+  // Handovers between a seat's holders (O3): by the seat's name.
+  'handover.opened': seatHandover('audit.handover.opened'),
+  'handover.item_done': (p, l) =>
+    say(l, p.done === false ? 'audit.handover.itemUndone' : 'audit.handover.itemDone', {
+      name: text(p, 'name') ?? say(l, 'audit.unknown'),
+      label: text(p, 'label') ?? say(l, 'audit.unknown'),
+    }),
+  'handover.letter_written': seatHandover('audit.handover.letterWritten'),
+  'handover.retro_linked': seatHandover('audit.handover.retroLinked'),
+  'handover.updated': (p, l) =>
+    seatHandover(
+      p.removeAccess === true ? 'audit.handover.removeAccess' : 'audit.handover.keepAccess',
+    )(p, l),
+  'handover.completed': seatHandover('audit.handover.completed'),
+  'handover.cancelled': seatHandover('audit.handover.cancelled'),
   // The team's course, and who asked: the course by name.
   'course.linked': naming('audit.course.linked', 'course'),
   'course.unlinked': naming('audit.course.unlinked', 'course'),
