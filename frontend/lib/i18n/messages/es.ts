@@ -6655,6 +6655,7 @@ export const es: Record<MessageKey, string> = {
   'audit.decision.superseded': 'sustituyó',
   'audit.decision.reversed': 'revirtió',
   'audit.decision.sourceAdded': 'añadió de dónde salió a',
+  'audit.decision.dissentAdded': 'registró un desacuerdo sobre',
   'notify.kind.decision_revisit': 'Decisiones que revisar',
   'notify.when.decision_revisit':
     'Llega el día que marcaste para volver a mirar una decisión de la que eres responsable.',
@@ -6666,7 +6667,6 @@ export const es: Record<MessageKey, string> = {
   'note.decisionReversed': 'revirtió',
   'why.toRevisit': 'Te toca volver a mirarla',
   'home.decisions': 'Decisiones que revisar',
-  'audit.decision.dissentAdded': 'registró un desacuerdo sobre',
   'home.decisionsDue.one': '{count} pendiente',
   'home.decisionsDue.other': '{count} pendientes',
   'home.decisionsFailed': 'No se pudieron cargar tus decisiones.',
@@ -6783,17 +6783,6 @@ export const es: Record<MessageKey, string> = {
   'decision.sourcesHeading': 'De dónde salió',
   'decision.sourceGone': '{what}, ya borrado',
   'decision.historyHeading': 'Historial',
-  'decision.save': 'Guardar',
-  'decision.cancel': 'Cancelar',
-  'decision.mayNotPropose': 'Tu rol puede leer decisiones, pero no proponerlas.',
-  'decision.keyMissing': '{key} ya no es una decisión aquí',
-  'decision.openKey': 'Abrir {key}',
-  'decision.keyFailed': 'No se pudo cargar esta decisión.',
-  'nav.checkins': 'Puestas en común',
-  'checkins.lead':
-    'Cada pocas semanas, cada persona cuenta qué hizo, qué se lo puso difícil y si sus compañeros hicieron lo acordado. Tus propias valoraciones solo las ves como recuentos, nunca quién dio cuál.',
-  'checkins.notAllowed':
-    'Las puestas en común son para las personas del equipo. Los invitados no participan.',
   'decision.dissentHeading': 'Desacuerdos registrados',
   'decision.dissentLead':
     'Quedan junto a la decisión. Nunca la bloquean, y nadie puede editarlos una vez registrados.',
@@ -6811,6 +6800,17 @@ export const es: Record<MessageKey, string> = {
   'decision.dissentFailed': 'No se registró. Inténtalo de nuevo.',
   'decision.dissentOn': 'Desacuerdos registrados sobre {key}',
   'decision.dissentSomeone': 'Un miembro del equipo',
+  'decision.save': 'Guardar',
+  'decision.cancel': 'Cancelar',
+  'decision.mayNotPropose': 'Tu rol puede leer decisiones, pero no proponerlas.',
+  'decision.keyMissing': '{key} ya no es una decisión aquí',
+  'decision.openKey': 'Abrir {key}',
+  'decision.keyFailed': 'No se pudo cargar esta decisión.',
+  'nav.checkins': 'Puestas en común',
+  'checkins.lead':
+    'Cada pocas semanas, cada persona cuenta qué hizo, qué se lo puso difícil y si sus compañeros hicieron lo acordado. Tus propias valoraciones solo las ves como recuentos, nunca quién dio cuál.',
+  'checkins.notAllowed':
+    'Las puestas en común son para las personas del equipo. Los invitados no participan.',
   'checkins.loadFailed': 'Las puestas en común no se cargaron. Inténtalo de nuevo en un momento.',
   'checkins.off':
     'Las puestas en común están desactivadas aquí. Un administrador puede activarlas en Ajustes.',

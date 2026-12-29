@@ -2941,16 +2941,6 @@ export const decisionSources = pgTable(
 );
 
 /**
- * Someone following a decision: told when it is superseded or reversed.
- * Theirs alone; in their account copy, and gone with the account, with
- * leaving the workspace, and with the decision.
- */
-export const decisionFollows = pgTable(
-  'decision_follows',
-  {
-    decisionId: uuid('decision_id')
-      .notNull()
-/**
  * Recorded dissent on a decision (X1): an objection or a concern, kept
  * beside it and never blocking it. Never edited once posted (there is no
  * `updated_at`, and no route that changes one); its words are committed to
@@ -2984,6 +2974,16 @@ export const decisionDissents = pgTable(
   ],
 );
 
+/**
+ * Someone following a decision: told when it is superseded or reversed.
+ * Theirs alone; in their account copy, and gone with the account, with
+ * leaving the workspace, and with the decision.
+ */
+export const decisionFollows = pgTable(
+  'decision_follows',
+  {
+    decisionId: uuid('decision_id')
+      .notNull()
       .references(() => decisions.id, { onDelete: 'cascade' }),
     userId: uuid('user_id')
       .notNull()
