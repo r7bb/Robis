@@ -42,12 +42,7 @@ type Actor = AuditActor & { id: string };
  * on them and deletes nothing. Asked for the state it is already in, it
  * changes nothing and records nothing.
  */
-async function setOrganizationMode(
-  tx: Tx,
-  actor: AuditActor,
-  workspaceId: string,
-  on: boolean,
-) {
+async function setOrganizationMode(tx: Tx, actor: AuditActor, workspaceId: string, on: boolean) {
   // The lock course mode takes too, so the two never cross.
   await holdLock(tx, checkinsLock(workspaceId));
   const [before] = await tx
