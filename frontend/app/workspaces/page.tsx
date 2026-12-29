@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, resolveTheme } from '@robis/shared';
+import { contracts, DEFAULT_THEME, resolveTheme } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -27,6 +27,7 @@ import { SandboxBanner } from '../../features/sandbox/sandbox-banner.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
+import { useApplyTheme } from '../../lib/theme.ts';
 
 /**
  * Workspaces kept live on the home, each with its own gateway connection.
@@ -41,11 +42,14 @@ const NONE: WorkspaceSummary[] = [];
  * The signed-in home: who is here, what needs you, what is happening, and
  * every workspace you are in. Two sections: Today, its cards each as tall
  * as what they hold; and Workspaces. See `frontend/features/home`.
+ * Drawn in the shipped theme, or the side chosen in Appearance.
  */
 export default function WorkspacesPage() {
   const router = useRouter();
   const { t } = useT();
   usePageTitle(t('home.section.workspaces'));
+  // No workspace of its own: the shipped look, unless the person chose another in Appearance.
+  useApplyTheme(DEFAULT_THEME);
   const [section, setSection] = useHomeSection();
   const [editing, setEditing] = useState(false);
   const queryClient = useQueryClient();

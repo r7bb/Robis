@@ -212,6 +212,16 @@ describe('follow the day', () => {
     }
   });
 
+  // Home has no workspace of its own: it keeps the shipped dark look for
+  // anyone who left the theme as the workspace's, and follows any other
+  // choice, so Light, As the system or Follow the day reach it too.
+  test('home follows the person’s choice over the shipped theme', () => {
+    const home = readFileSync('frontend/app/workspaces/page.tsx', 'utf8');
+    expect(home).toContain('useApplyTheme(DEFAULT_THEME)');
+    expect(chooseTheme('workspace', 'midnight', false).id).toBe('midnight');
+    expect(chooseTheme('light', 'midnight', false).id).toBe('paper');
+  });
+
   test('a stored follow the day comes back as chosen', () => {
     expect(readPrefs('{"theme":"day"}').theme).toBe('day');
   });
