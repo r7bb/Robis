@@ -3,17 +3,16 @@
 import type { Icon } from '@phosphor-icons/react';
 import { UNREAD_SHOWN_MAX } from '@robis/shared';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { keyshortcutFor } from '../../lib/go-to-keys.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { isAt, type SidebarLink } from '../../lib/sidebar-nav.ts';
+import type { SidebarLink } from '../../lib/sidebar-nav.ts';
 
 /**
- * A link row in the rail, as the main pages and the folding groups draw
- * theirs: a finger's height in the phone's drawer, the rail's own height
- * from `md` up.
+ * A link row in the rail, as the main pages and More draw theirs: a
+ * finger's height in the phone's drawer, the rail's own height from `md`
+ * up.
  */
-export const RAIL_ROW =
+const RAIL_ROW =
   'flex h-11 md:h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-[0.8125rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 /**
@@ -54,47 +53,46 @@ function NewDot() {
 }
 
 /**
- * One page in the rail, with its G key where it has one. A main page has
- * a mark before its name; a count of what waits there, or a dot for
+ * One page in the rail, with its G key where it has one, and a mark
+ * before its name. `here` says the page open is this row's, or one inside
+ * it (sidebar-nav.ts decides). A count of what waits there, or a dot for
  * something new, sits at the end and makes the name bold.
  */
 export function RailLink({
   workspaceId,
   link,
   mark: Mark,
+  here,
   waiting = 0,
   news = false,
 }: {
   workspaceId: string;
   link: SidebarLink;
-  mark?: Icon;
+  mark: Icon;
+  here: boolean;
   waiting?: number;
   news?: boolean;
 }) {
-  const pathname = usePathname();
   const { t } = useT();
   const href = `/workspaces/${workspaceId}/${link.path}`;
   const keys = keyshortcutFor(link.path);
-  const here = isAt(pathname, href);
   // On the page itself, what is new there is already in front of you.
   const dot = news && waiting <= 0 && !here;
   return (
     <li>
       <Link
         href={href}
-        aria-current={pathname === href ? 'page' : undefined}
+        aria-current={here ? 'page' : undefined}
         aria-keyshortcuts={keys}
         title={keys ? `G ${t('keys.then')} ${keys.slice(2).toUpperCase()}` : undefined}
         className={`group ${RAIL_ROW} ${rowTone(here)}`}
       >
         {/* Marks sit back, but for the page you are on or the row under the pointer. */}
-        {Mark ? (
-          <Mark
-            size={MARK_PX}
-            aria-hidden="true"
-            className={`shrink-0 transition-opacity ${here ? '' : RAIL_MARK_REST}`}
-          />
-        ) : null}
+        <Mark
+          size={MARK_PX}
+          aria-hidden="true"
+          className={`shrink-0 transition-opacity ${here ? '' : RAIL_MARK_REST}`}
+        />
         <span
           className={`min-w-0 flex-1 truncate ${waiting > 0 || dot ? 'font-medium text-content' : ''}`}
         >

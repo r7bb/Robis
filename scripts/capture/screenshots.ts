@@ -168,13 +168,11 @@ function workspaceRoot(url: string): string {
   return match[0];
 }
 
-/** Open the sidebar's Theme fold, so the picker is on screen. */
-async function openThemes(page: Page) {
+/** Open the workspace's settings, where the theme picker is, and wait for it. */
+async function openThemes(page: Page, workspaceUrl: string) {
+  await page.goto(`${workspaceRoot(workspaceUrl)}/settings`);
   await page.waitFor(
-    '[...document.querySelectorAll("summary")].some((n) => n.textContent.trim() === "Theme")',
-  );
-  await page.eval(
-    '[...document.querySelectorAll("summary")].find((n) => n.textContent.trim() === "Theme").closest("details").open = true',
+    '[...document.querySelectorAll("legend")].some((n) => n.textContent.trim() === "Theme")',
   );
   await Bun.sleep(300);
 }
@@ -531,8 +529,7 @@ async function writeDocument(page: Page, text: string) {
 
 async function captureThemes(page: Page, workspaceUrl: string, boardUrl: string) {
   console.log('\nThemes');
-  await page.goto(workspaceRoot(workspaceUrl));
-  await openThemes(page);
+  await openThemes(page, workspaceUrl);
   await page.shot('12-theme-midnight.webp');
 
   await page.clickText('button', 'Daylight');
@@ -546,8 +543,7 @@ async function captureThemes(page: Page, workspaceUrl: string, boardUrl: string)
   await page.shot('14-theme-forest-board.webp');
 
   // Back to the default, so every later screenshot is consistent.
-  await page.goto(workspaceRoot(workspaceUrl));
-  await openThemes(page);
+  await openThemes(page, workspaceUrl);
   await page.clickText('button', 'Midnight');
   await Bun.sleep(900);
 }

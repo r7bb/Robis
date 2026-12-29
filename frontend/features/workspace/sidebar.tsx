@@ -1,20 +1,12 @@
 'use client';
 
 import { EyeIcon, LockSimpleIcon } from '@phosphor-icons/react';
-import {
-  can,
-  contracts,
-  type DocumentKind,
-  documentTree,
-  type Role,
-  type ThemeId,
-} from '@robis/shared';
+import { can, contracts, type DocumentKind, documentTree, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type FormEvent, type ReactNode, useRef, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
-import { ThemePicker } from '../../components/theme-picker.tsx';
 import { SectionLabel } from '../../components/ui/primitives.tsx';
 import { TintMark } from '../../components/ui/tint-mark.tsx';
 import { ApiError, call } from '../../lib/api.ts';
@@ -36,21 +28,21 @@ import { FavouritesSection } from './favourites-section.tsx';
 import { HereStack } from './here-stack.tsx';
 import { PrivateChoice } from './private-choice.tsx';
 import { rowTone } from './rail-link.tsx';
-import { FOOT_TOGGLE, SidebarGroupChoice, SidebarGroups } from './sidebar-groups.tsx';
-import { SidebarMain } from './sidebar-main.tsx';
+import { SidebarMain, SidebarMore } from './sidebar-main.tsx';
 import { StarredIssues } from './starred-issues.tsx';
 
 /**
  * The left rail, and the only list of where things are. First the main
- * pages people open every day, Feed, Chat, Direct messages, Meetings and
- * Spaces, always in sight with their marks (sidebar-main.tsx); then the
- * person's own lists, favourites, starred issues, the boards and the
- * docs; then the rest, folded into Plan and Know (sidebar-groups.tsx).
- * The Inbox and search are in the top bar, so they are not repeated here.
- * The workspace's own settings (People, Automations, Trash) open from its
- * name in the top bar. Rooms and people are in the chat on the right, so
- * nothing here repeats them. Dimmer than the board, which is what the eye
- * is for.
+ * pages people open every day, Feed, Chat, Direct messages, Calendar,
+ * Meetings and Spaces, always in sight with their marks
+ * (sidebar-main.tsx); then the person's own lists, favourites, starred
+ * issues, the boards and the docs; then one More row, a page listing the
+ * rest under Plan and Know (more/page.tsx). Nothing folds and nothing is
+ * chosen here. The Inbox and search are in the top bar, so they are not
+ * repeated here. The workspace's own settings (its theme, People,
+ * Automations, Trash) open from its name in the top bar. Rooms and people
+ * are in the chat on the right, so nothing here repeats them. Dimmer than
+ * the board, which is what the eye is for.
  */
 
 const ROW =
@@ -380,14 +372,12 @@ export function Sidebar({
   workspaceId,
   projectId,
   role,
-  theme,
   open,
   onClose,
 }: {
   workspaceId: string;
   projectId: string | null;
   role: Role | undefined;
-  theme: ThemeId;
   /** On a phone the rail is a drawer, opened from the top bar. */
   open: boolean;
   onClose: () => void;
@@ -427,32 +417,20 @@ export function Sidebar({
           {t('nav.close')}
         </button>
       ) : null}
-      {/* The everyday pages first, never folded; then a person's own lists; then the rest. */}
+      {/* The everyday pages first, never folded; then a person's own lists; then More. */}
       <SidebarMain workspaceId={workspaceId} role={role} />
       <FavouritesSection workspaceId={workspaceId} />
       <StarredIssues workspaceId={workspaceId} />
       <Boards workspaceId={workspaceId} activeId={projectId} role={role} />
       <Docs workspaceId={workspaceId} role={role} />
-      <SidebarGroups workspaceId={workspaceId} role={role} />
+      <SidebarMore workspaceId={workspaceId} />
 
-      <div className="mt-auto space-y-1.5 pt-2">
-        {/* On a phone the workspace's name opens this drawer, so its settings are here too. */}
-        {open ? <SettingsLink workspaceId={workspaceId} /> : null}
-        <SidebarGroupChoice />
-        {role ? (
-          // Collapsed: six labelled buttons for something changed once per workspace.
-          <details className="px-2">
-            <summary className={FOOT_TOGGLE}>{t('nav.theme')}</summary>
-            <div className="mt-2">
-              <ThemePicker
-                workspaceId={workspaceId}
-                current={theme}
-                canEdit={can(role, 'workspace:update')}
-              />
-            </div>
-          </details>
-        ) : null}
-      </div>
+      {/* On a phone the workspace's name opens this drawer, so its settings are here too. */}
+      {open ? (
+        <div className="mt-auto pt-2">
+          <SettingsLink workspaceId={workspaceId} />
+        </div>
+      ) : null}
     </nav>
   );
 

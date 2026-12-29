@@ -239,19 +239,24 @@ Three parts, each in one place: the rail on the left, the page in the
 middle, the chat on the right.
 
 - **The rail** lists, in order: the main pages, Feed, Chat, Direct
-  messages (where they are on), Meetings and Spaces, each with a 16 px
-  Phosphor mark, no heading and never folded, Chat and Direct messages
-  counting what waits and Feed showing a dot for new posts; then
-  Favourites (and starred issues), Boards and Docs; then two folding
-  groups, Plan (Initiatives, Releases, Customers, Decisions, Signals,
-  Plan my week) and Know (Insights, Saved, Dashboards, Contribution).
-  The Inbox and search stay in the top bar and are not repeated. Groups
-  start folded, so a new rail shows two headings below its lists; which
-  are open and which hidden is kept with the account
-  (`/auth/me/sidebar-groups`), like Edit home. A folded group's heading
-  is marked while you are on one of its pages. Rows are 44 px in the
-  phone's drawer and 32 px from `md` up (`rail-link.tsx`).
-  `lib/sidebar-nav.ts` holds the lists.
+  messages (where they are on), Calendar, Meetings and Spaces, each with
+  a 16 px Phosphor mark, no heading and never folded, Chat and Direct
+  messages counting what waits and Feed showing a dot for new posts; then
+  Favourites (and starred issues), Boards and Docs; then one More row.
+  Nothing else: nothing folds and no choice is made in the rail. More
+  opens its own page (`/more`) listing every other page as a card with a
+  mark and one sentence on what it is for, under Plan (Initiatives,
+  Releases, Customers, Decisions, Signals, Plan my week) and Know
+  (Insights, Saved, Dashboards, Contribution, Check ins, the observer
+  view), each kept to those who may open it as before. The More row is
+  marked while you are on More or any page it lists; the calendar marks
+  Calendar, not Meetings. The Inbox and search stay in the top bar and
+  are not repeated, and the workspace's theme is chosen on the General
+  tab of its settings. Rows are 44 px in the phone's drawer and 32 px
+  from `md` up (`rail-link.tsx`). `lib/sidebar-nav.ts` holds the lists.
+  The folded and hidden groups a person chose before are still kept with
+  the account (`/auth/me/sidebar-groups`), but the rail no longer reads
+  them.
 - **Pages with views** are tabs under the page's lead (`PageTabs`), each
   its own address: Meetings and its Calendar (`/meetings/calendar`),
   Insights and its Activity (`/insights/activity`). The old `/calendar`

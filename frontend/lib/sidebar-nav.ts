@@ -1,17 +1,19 @@
 /**
  * What the workspace sidebar lists besides a person's own lists
- * (Favourites, Boards and Docs). No React here.
+ * (Favourites, Starred, Boards and Docs), and what the More page lists.
+ * No React here.
  *
- * First the main pages, the ones people open every day: always shown, at
- * the top of the rail, never folded, so the feed and the talk are one
- * click away. Then, below the person's lists, the rest in two folding
- * groups: Plan, what the team means to do, and Know, what has happened.
- * Calendar is a view inside Meetings and Activity a tab inside Insights,
- * so neither has a row; Automations, People and Trash are in the
- * workspace's settings, opened from its name.
+ * The rail is short on purpose. At the top, the main pages people open
+ * every day, Feed, Chat, Direct messages (where they are on), Calendar,
+ * Meetings and Spaces: always shown, never folded, each with its mark.
+ * Below a person's own lists, one More row. It opens a page of its own
+ * that lists everything else under two headings: Plan, what the team
+ * means to do, and Know, what has happened. Activity is a tab inside
+ * Insights, so it has no place of its own; Automations, People and Trash
+ * are in the workspace's settings, opened from its name, and so is the
+ * theme.
  */
 
-import type { SidebarGroup } from '@robis/shared';
 import type { MessageKey } from './i18n/messages/en.ts';
 
 export type SidebarLink = {
@@ -22,44 +24,63 @@ export type SidebarLink = {
   only?: 'contribution' | 'direct' | 'checkins' | 'observer';
 };
 
+/** A page on More: its name, and one plain sentence on what it is for. */
+export type MoreLink = SidebarLink & { about: MessageKey };
+
 /** The everyday pages, in the rail's order: no heading, never folded. */
 export const MAIN_LINKS: readonly SidebarLink[] = [
   { path: 'feed', label: 'nav.feed' },
   { path: 'chat', label: 'nav.chat' },
   { path: 'direct', label: 'nav.direct', only: 'direct' },
+  // A view inside Meetings, given its own row: the old /calendar redirects here.
+  { path: 'meetings/calendar', label: 'nav.calendar' },
   { path: 'meetings', label: 'nav.meetings' },
   { path: 'spaces', label: 'nav.spaces' },
 ];
 
-export const SIDEBAR_GROUP_LINKS: Record<SidebarGroup, readonly SidebarLink[]> = {
-  plan: [
-    { path: 'initiatives', label: 'nav.initiatives' },
-    { path: 'releases', label: 'nav.releases' },
-    { path: 'customers', label: 'nav.customers' },
-    { path: 'decisions', label: 'nav.decisions' },
-    { path: 'signals', label: 'nav.signals' },
-    { path: 'plan', label: 'nav.plan' },
-  ],
-  know: [
-    { path: 'insights', label: 'nav.insights' },
-    { path: 'saved', label: 'nav.saved' },
-    { path: 'dashboards', label: 'nav.dashboards' },
-    { path: 'contribution', label: 'nav.contribution', only: 'contribution' },
-    { path: 'checkins', label: 'nav.checkins', only: 'checkins' },
-    { path: 'observer', label: 'nav.observer', only: 'observer' },
-  ],
-};
+/** The rail's last row, under the boards and docs: the page that lists the rest. */
+export const MORE_LINK: SidebarLink = { path: 'more', label: 'nav.more' };
+
+export type MoreSection = { id: 'plan' | 'know'; name: MessageKey; links: readonly MoreLink[] };
+
+/** The More page, in its order: Plan, then Know. */
+export const MORE_SECTIONS: readonly MoreSection[] = [
+  {
+    id: 'plan',
+    name: 'sidebar.group.plan',
+    links: [
+      { path: 'initiatives', label: 'nav.initiatives', about: 'more.about.initiatives' },
+      { path: 'releases', label: 'nav.releases', about: 'more.about.releases' },
+      { path: 'customers', label: 'nav.customers', about: 'more.about.customers' },
+      { path: 'decisions', label: 'nav.decisions', about: 'more.about.decisions' },
+      { path: 'signals', label: 'nav.signals', about: 'more.about.signals' },
+      { path: 'plan', label: 'nav.plan', about: 'more.about.plan' },
+    ],
+  },
+  {
+    id: 'know',
+    name: 'sidebar.group.know',
+    links: [
+      { path: 'insights', label: 'nav.insights', about: 'more.about.insights' },
+      { path: 'saved', label: 'nav.saved', about: 'more.about.saved' },
+      { path: 'dashboards', label: 'nav.dashboards', about: 'more.about.dashboards' },
+      {
+        path: 'contribution',
+        label: 'nav.contribution',
+        about: 'more.about.contribution',
+        only: 'contribution',
+      },
+      { path: 'checkins', label: 'nav.checkins', about: 'more.about.checkins', only: 'checkins' },
+      { path: 'observer', label: 'nav.observer', about: 'more.about.observer', only: 'observer' },
+    ],
+  },
+];
 
 /** What a person may open, and what is on where they are: decides the links with `only`. */
 export type Allowed = Record<NonNullable<SidebarLink['only']>, boolean>;
 
-export const SIDEBAR_GROUP_NAMES: Record<SidebarGroup, MessageKey> = {
-  plan: 'sidebar.group.plan',
-  know: 'sidebar.group.know',
-};
-
 /** The links of a list a person sees, given what they may open and what is on. */
-function shownTo(links: readonly SidebarLink[], allowed: Allowed): readonly SidebarLink[] {
+function shownTo<T extends SidebarLink>(links: readonly T[], allowed: Allowed): readonly T[] {
   return links.filter((link) => !link.only || allowed[link.only]);
 }
 
@@ -68,9 +89,10 @@ export function mainLinksFor(allowed: Allowed): readonly SidebarLink[] {
   return shownTo(MAIN_LINKS, allowed);
 }
 
-/** The links a person sees in a group, given what they may open and what is on. */
-export function linksFor(group: SidebarGroup, allowed: Allowed): readonly SidebarLink[] {
-  return shownTo(SIDEBAR_GROUP_LINKS[group], allowed);
+/** The pages a person sees under one heading of More. */
+export function moreLinksFor(section: MoreSection['id'], allowed: Allowed): readonly MoreLink[] {
+  const links = MORE_SECTIONS.find((each) => each.id === section)?.links ?? [];
+  return shownTo(links, allowed);
 }
 
 /** Whether the page at `pathname` is this link's, or a page inside it. */
@@ -79,34 +101,23 @@ export function isAt(pathname: string, href: string): boolean {
 }
 
 /**
- * The group holding the page at `pathname`, so a folded group can say you
- * are inside it; null for a main page, which is always in sight.
+ * The main page the page at `pathname` belongs to, so its row is marked:
+ * the longest path that holds it, so the calendar marks Calendar, not
+ * Meetings. Null on a page that is not one of them.
  */
-export function groupAt(pathname: string, workspaceId: string): SidebarGroup | null {
+export function mainLinkAt(pathname: string, workspaceId: string): string | null {
   const base = `/workspaces/${workspaceId}`;
-  for (const [group, links] of Object.entries(SIDEBAR_GROUP_LINKS) as [
-    SidebarGroup,
-    readonly SidebarLink[],
-  ][]) {
-    if (links.some((link) => isAt(pathname, `${base}/${link.path}`))) return group;
-  }
-  return null;
+  const holding = MAIN_LINKS.filter((link) => isAt(pathname, `${base}/${link.path}`));
+  const longest = holding.reduce<SidebarLink | null>(
+    (best, link) => (best && best.path.length >= link.path.length ? best : link),
+    null,
+  );
+  return longest?.path ?? null;
 }
 
-/**
- * The rows the rail shows outside a person's own lists (favourites, boards
- * and docs): the main pages, always; then each group's heading, and its
- * links while it is open. Hidden groups show nothing.
- */
-export function navRows(
-  open: readonly SidebarGroup[],
-  hidden: readonly SidebarGroup[],
-  allowed: Allowed,
-): number {
-  return (Object.keys(SIDEBAR_GROUP_LINKS) as SidebarGroup[])
-    .filter((group) => !hidden.includes(group))
-    .reduce(
-      (rows, group) => rows + 1 + (open.includes(group) ? linksFor(group, allowed).length : 0),
-      mainLinksFor(allowed).length,
-    );
+/** Whether the page at `pathname` is More or one it lists, so the More row is marked. */
+export function isMoreAt(pathname: string, workspaceId: string): boolean {
+  const base = `/workspaces/${workspaceId}`;
+  const paths = [MORE_LINK, ...MORE_SECTIONS.flatMap((section) => section.links)];
+  return paths.some((link) => isAt(pathname, `${base}/${link.path}`));
 }

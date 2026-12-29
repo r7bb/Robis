@@ -1,6 +1,8 @@
 'use client';
 
-import { can, type Permission } from '@robis/shared';
+import { can, type Permission, resolveTheme } from '@robis/shared';
+import { useQuery } from '@tanstack/react-query';
+import { ThemePicker } from '../../../../../components/theme-picker.tsx';
 import { AssistPolicy } from '../../../../../features/assist/assist-policy.tsx';
 import { CheckinsPolicy } from '../../../../../features/checkins/checkins-policy.tsx';
 import { CoursePolicy } from '../../../../../features/course/course-policy.tsx';
@@ -17,15 +19,17 @@ import { SettingsTabs } from '../../../../../features/workspace/page-tabs.tsx';
 import { PrivateBoardsAdmin } from '../../../../../features/workspace/private-boards-admin.tsx';
 import { TwoFactorPolicy } from '../../../../../features/workspace/two-factor-policy.tsx';
 import { useT } from '../../../../../lib/i18n/locale-context.tsx';
+import { workspaceQuery } from '../../../../../lib/workspace-query.ts';
 
 /**
- * The workspace's own settings, opened from its name: the switches, for
- * those who may change them, and the export. People, Automations and Trash
- * are tabs beside it.
+ * The workspace's own settings, opened from its name: its theme, the
+ * switches, for those who may change them, and the export. People,
+ * Automations and Trash are tabs beside it.
  */
 export default function WorkspaceSettingsPage() {
   const { workspaceId, role } = useWorkspaceRole();
   const { t } = useT();
+  const workspace = useQuery({ ...workspaceQuery(workspaceId) });
   const may = (permission: Permission) => Boolean(role && can(role, permission));
   // The switches an admin changes, in the order they are read.
   const forAdmins = may('workspace:update')
@@ -60,6 +64,16 @@ export default function WorkspaceSettingsPage() {
       lead={t('settings.lead')}
       tabs={<SettingsTabs role={role} />}
     >
+      {role ? (
+        // Everyone here sees the same theme; only those who may change the workspace choose it.
+        <section className="mb-3 rounded-lg border border-line bg-raised p-4">
+          <ThemePicker
+            workspaceId={workspaceId}
+            current={resolveTheme(workspace.data?.workspace.theme).id}
+            canEdit={may('workspace:update')}
+          />
+        </section>
+      ) : null}
       {role && settings.length === 0 && !exports ? (
         <p className="text-sm text-muted">{t('settings.nothingForYou')}</p>
       ) : null}
