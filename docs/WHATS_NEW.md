@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Organization dates in your calendar feed** (2026-12-29). Where
+  organization mode is on, the yearly dates that are yours now show in your
+  calendar feed as all-day events, this year’s and next year’s, so your
+  calendar app always has the next one.
 - **Record a decision from Slack or Discord** (2026-12-29). On a message in
   Slack or Discord, Record as decision in Robis proposes a decision from it,
   as you, and replies with its link that only you see. The decision page

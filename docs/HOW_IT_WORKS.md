@@ -148,7 +148,10 @@ audit event (`workspace.organization_mode`).
   next one; after that they change only by a correcting motion.
 - **The organization calendar**: yearly dates, such as the involvement
   fair or a budget deadline, that land on the Your day of whoever holds the
-  seat on the date.
+  seat on the date. By the same rule they reach each person's calendar
+  feed, if they have one: this year's day and next year's, all day, titled
+  with the date's name and the seat it is for, never who holds it. An
+  everyone's date reaches every member's feed, guests included.
 
 Without it none of these are there: the Seats page is not listed, the
 meeting card has no Motions or Minutes, and their routes answer not found,

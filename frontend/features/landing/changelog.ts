@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Organization dates in your calendar feed',
+    brief:
+      'Where organization mode is on, the yearly dates that are yours now show in your calendar feed as all-day events, this year’s and next year’s, so your calendar app always has the next one.',
+    summary:
+      'A seat’s date, such as the budget deadline, reaches the feed of whoever holds the seat on the date itself, by the same rule as the Your day, so a new term moves it to the next holder with no change to the date. An everyone’s date, such as the involvement fair, reaches every member’s feed, guests included. Each is an all-day event titled with the date’s name, saying which seat it is for, never who holds it, with an id made of the date and the year so a calendar app updates the event rather than adding another. Archived dates and every date of a workspace with organization mode off leave the feed at its next refresh. The account page’s note on what the address shows now names these dates too.',
+    checked:
+      'Database tests check that the seat’s holder on the date gets it and a later holder, an admin and a guest do not; that no holder’s name is in the feed; that an everyone’s date reaches the owner, members and the guest for both years; that an archived date leaves; that turning the mode off removes every date; that another workspace’s dates never appear, either way; and that two reads over HTTP give the same ids, stamps and sequences. Unit tests check the years carried, the event’s title, description, address and id, and that its name is escaped and long lines folded. The existing calendar feed, organization dates and organization tests still pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Organization dates in your calendar feed',
+      where: 'Account, Calendar feed, in a workspace with organization mode on',
+      layers: [
+        'Screen: the calendar feed note on the account page names the yearly dates among what the address shows',
+        'API: the feed adds this year’s and next year’s day of each date that is yours, from the same reading as the Your day, each workspace held to its own dates',
+        'Database: no change; org_dates and seat_terms as they are',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Record a decision from Slack or Discord',
     brief:
       'On a message in Slack or Discord, Record as decision in Robis proposes a decision from it, as you, and replies with its link that only you see. The decision page links back to the message.',

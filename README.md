@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Organization dates in your calendar feed.** Where organization mode is
+  on, the yearly dates that are yours now show in your calendar feed as
+  all-day events, this year’s and next year’s, so your calendar app always
+  has the next one.
 - **Record a decision from Slack or Discord.** On a message in Slack or
   Discord, Record as decision in Robis proposes a decision from it, as you,
   and replies with its link that only you see. The decision page links back
@@ -174,11 +178,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   minutes and the yearly dates together, with a Club and a Student
   government template to start from. A workspace is a course team or an
   organization, never both.
-- **A public record, if an owner turns it on.** Settings, Access has Public
-  record, off for every workspace: an owner can put the organization’s
-  adopted motions, approved minutes and decisions on a page anyone with its
-  address can read, each with Verify, and turning it off ends the page at
-  once.
 
 <!-- latest:end -->
 
