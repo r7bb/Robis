@@ -697,3 +697,34 @@ describe('minutes drafted from the record', () => {
     expect(text).not.toContain(CANARY.privateDecision);
   });
 });
+
+describe('what turning it on would publish', () => {
+  test('the owner sees how many of each the page would list, the same as it then lists', async () => {
+    const s = await senate();
+    await yearSoFar(s);
+    const preview = await ok<{ motions: number; minutes: number; decisions: number }>(
+      await call(`${s.ws}/public-record/preview`, s.owner, 'GET'),
+    );
+    expect(preview).toEqual({ motions: 3, minutes: 1, decisions: 4 });
+    // Asking changes nothing: still off.
+    expect(await ok<unknown>(await call(`${s.ws}/public-record`, s.owner, 'GET'))).toEqual({
+      path: null,
+    });
+
+    const { token } = await turnOn(s);
+    const record = await ok<PublicRecord>(await publicRead(token));
+    expect(preview).toEqual({
+      motions: record.motions.length,
+      minutes: record.minutes.length,
+      decisions: record.decisions.length,
+    });
+  });
+
+  test('only an owner may ask; an admin or member is refused and a stranger finds nothing', async () => {
+    const s = await senate();
+    for (const actor of [s.admin, s.chair, s.guest]) {
+      expect((await call(`${s.ws}/public-record/preview`, actor, 'GET')).statusCode).toBe(403);
+    }
+    expect((await call(`${s.ws}/public-record/preview`, s.stranger, 'GET')).statusCode).toBe(404);
+  });
+});

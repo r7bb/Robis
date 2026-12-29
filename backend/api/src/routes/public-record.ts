@@ -103,6 +103,17 @@ export async function publicRecordRoutes(
     return { path: token ? publicRecordPath(token) : null };
   });
 
+  // What the page lists, or would: the page's own reads, so the counts match it.
+  serve(app, contracts['publicRecord.preview'], { preHandler: owners }, async (request) => {
+    const { workspaceId } = currentMembership(request);
+    const [motions, minutes, decisions] = await Promise.all([
+      publicMotions(db, workspaceId),
+      publicMinutes(db, workspaceId),
+      publicDecisions(db, workspaceId),
+    ]);
+    return { motions: motions.length, minutes: minutes.length, decisions: decisions.length };
+  });
+
   serve(
     app,
     contracts['publicRecord.set'],

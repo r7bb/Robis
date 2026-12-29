@@ -114,6 +114,18 @@ export const publicRecordContracts = {
     body: z.object({ enabled: z.boolean() }),
     response: z.object({ path: z.string().nullable() }),
   }),
+  'publicRecord.preview': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/public-record/preview',
+    summary:
+      'How many adopted motions, approved minutes and decided decisions the public record lists, or would list if turned on now: the same reads as the page, so the numbers match it. Owners only; changes nothing.',
+    params: workspaceParams,
+    response: z.object({
+      motions: z.number().int().nonnegative(),
+      minutes: z.number().int().nonnegative(),
+      decisions: z.number().int().nonnegative(),
+    }),
+  }),
   'publicRecord.public': contract({
     method: 'GET',
     path: '/public/record/:token',

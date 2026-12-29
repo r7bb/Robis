@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-744 routes.
+746 routes.
 
 ## activity
 
@@ -3742,6 +3742,16 @@ Archive a yearly date: it is kept, and lands on nobody’s day from now on.
 - Answers: 200
 - Name: `orgDates.archive`
 
+## organization
+
+### `PUT /workspaces/{workspaceId}/organization`
+
+Turn organization mode on or off (workspace:update; never an agent). On offers seats and their binders, handovers, motions and votes, minutes and the organization calendar together, and turns the Social extras pack off unless an owner already chose; refused while course mode is on. With a template (on only), adds its seats, each with a binder, its yearly dates and its quorum, skipping any already there by name. Off hides them and deletes nothing.
+
+- Body: `on` (required), `template`
+- Answers: 200
+- Name: `organization.set`
+
 ## people
 
 ### `GET /workspaces/{workspaceId}/people/{userId}`
@@ -4714,6 +4724,13 @@ Turn the public record on or off; owners with a confirmed email address only. On
 - Body: `enabled` (required)
 - Answers: 200
 - Name: `publicRecord.set`
+
+### `GET /workspaces/{workspaceId}/public-record/preview`
+
+How many adopted motions, approved minutes and decided decisions the public record lists, or would list if turned on now: the same reads as the page, so the numbers match it. Owners only; changes nothing.
+
+- Answers: 200
+- Name: `publicRecord.preview`
 
 ## push
 

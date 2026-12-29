@@ -4861,6 +4861,17 @@ export const en = {
   'publicRecord.on':
     'On. Anyone with the address can read the page. Turning it off ends the address at once; turning it on again gives a new one.',
   'publicRecord.off': 'Off. There is no page.',
+  'publicRecord.confirmTitle': 'Turning this on makes these public now:',
+  'publicRecord.countMotions': 'Adopted motions: {count}',
+  'publicRecord.countMinutes': 'Approved minutes: {count}',
+  'publicRecord.countDecisions': 'Decided decisions: {count}',
+  'publicRecord.counting': 'Counting what would be public…',
+  'publicRecord.countsNotLoaded':
+    'What would be public could not be counted. Try again in a moment.',
+  'publicRecord.confirmNames':
+    'Minutes are shown word for word as they were approved, so the display names of the people they record as present, the people holding seats and anything written in their notes become public too. Anyone with the address can read them.',
+  'publicRecord.confirm': 'Make it public',
+  'publicRecord.cancel': 'Cancel',
   'publicRecord.open': 'Open the public record',
   'publicRecord.notLoaded':
     'Whether the record is public could not be loaded. Try again in a moment.',

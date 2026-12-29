@@ -4912,6 +4912,17 @@ export const es: Record<MessageKey, string> = {
   'publicRecord.on':
     'Activado. Cualquiera con la dirección puede leer la página. Al desactivarlo, la dirección deja de funcionar al instante; al activarlo de nuevo, hay una dirección nueva.',
   'publicRecord.off': 'Desactivado. No hay página.',
+  'publicRecord.confirmTitle': 'Al activarlo, esto se hace público ahora:',
+  'publicRecord.countMotions': 'Mociones aprobadas: {count}',
+  'publicRecord.countMinutes': 'Actas aprobadas: {count}',
+  'publicRecord.countDecisions': 'Decisiones tomadas: {count}',
+  'publicRecord.counting': 'Contando lo que se haría público…',
+  'publicRecord.countsNotLoaded':
+    'No se pudo contar lo que se haría público. Vuelve a intentarlo en un momento.',
+  'publicRecord.confirmNames':
+    'Las actas se muestran palabra por palabra tal como se aprobaron, así que también se hacen públicos los nombres visibles de las personas que recogen como presentes, de quienes ocupan cargos y todo lo escrito en sus notas. Cualquiera con la dirección puede leerlas.',
+  'publicRecord.confirm': 'Hacerlo público',
+  'publicRecord.cancel': 'Cancelar',
   'publicRecord.open': 'Abrir el registro público',
   'publicRecord.notLoaded':
     'No se pudo cargar si el registro es público. Vuelve a intentarlo en un momento.',
