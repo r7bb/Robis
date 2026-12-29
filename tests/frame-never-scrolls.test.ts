@@ -26,3 +26,21 @@ describe('the app’s frame never scrolls', () => {
     }
   });
 });
+
+/*
+ * 2026-12-28: in the chat panel beside a board, a message's actions (shown
+ * while one is focused from the keyboard) were wider than the panel, so the
+ * conversation could always be scrolled sideways and tabbing to Copy link
+ * moved it off its messages. They now stay inside the message's row,
+ * taking a second line where the row is narrow.
+ */
+describe('a message’s actions stay inside its row', () => {
+  test('the bar wraps within the row instead of running past it', () => {
+    const row = read('frontend/features/chat/message-row.tsx');
+    const bar = row.slice(row.indexOf('className={`pointer-events-none absolute top-0 z-10'));
+    const classes = bar.slice(0, bar.indexOf('`}'));
+    expect(classes).toContain('max-w-[calc(100%-0.5rem)]');
+    expect(classes).toContain('flex-wrap');
+    expect(classes).not.toMatch(/(^|\s)whitespace-nowrap/);
+  });
+});

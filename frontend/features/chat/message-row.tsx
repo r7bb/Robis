@@ -343,11 +343,13 @@ function MessageActions({
   // A pointer opens these with a right click or a long press (MessageMenu),
   // which presses them here; a keyboard tabs to them, and they show while
   // focused, floating over the side the bubble leaves empty, so they are
-  // never a silent trap and never hide the words.
+  // never a silent trap and never hide the words. Held to the row's width,
+  // on a second line where the row is narrow (the chat beside a board), so
+  // the conversation never scrolls sideways.
   return (
     <div
       data-message-actions
-      className={`pointer-events-none absolute top-0 z-10 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-md border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 ${mine ? 'left-1' : 'right-1'}`}
+      className={`pointer-events-none absolute top-0 z-10 flex max-w-[calc(100%-0.5rem)] -translate-y-1/2 flex-wrap items-center gap-0.5 rounded-md [&_button]:whitespace-nowrap border border-line bg-raised px-0.5 opacity-0 shadow-sm transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 ${mine ? 'left-1' : 'right-1'}`}
     >
       {canReact ? (
         // The menu has its own row of reactions.
