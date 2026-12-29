@@ -76,6 +76,7 @@ import { motionContracts } from './motions.ts';
 import { notificationSettingContracts, unsubscribeContracts } from './notification-settings.ts';
 import { notificationContracts } from './notifications.ts';
 import { orgDateContracts } from './org-dates.ts';
+import { organizationContracts } from './organization.ts';
 import { overviewContracts } from './overview.ts';
 import { passkeyContracts } from './passkeys.ts';
 import { personalTokenContracts } from './personal-tokens.ts';
@@ -479,6 +480,7 @@ export const contracts = {
   ...checkinContracts,
   ...charterContracts,
   ...courseContracts,
+  ...organizationContracts,
   ...courseInstructorContracts,
   ...courseScheduleContracts,
   ...seatContracts,

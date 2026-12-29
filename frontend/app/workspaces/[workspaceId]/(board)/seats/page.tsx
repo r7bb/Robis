@@ -1,5 +1,6 @@
 'use client';
 
+import { OrganizationOnly } from '../../../../../features/organization/organization-off.tsx';
 import { SeatsView } from '../../../../../features/seats/seats-view.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../features/workspace/page-frame.tsx';
 import { PageTabs } from '../../../../../features/workspace/page-tabs.tsx';
@@ -16,7 +17,9 @@ export default function SeatsPage() {
       lead={t('seats.lead')}
       tabs={<PageTabs tabs={SEATS_TABS} label={t('seats.views')} />}
     >
-      <SeatsView workspaceId={workspaceId} />
+      <OrganizationOnly workspaceId={workspaceId}>
+        <SeatsView workspaceId={workspaceId} />
+      </OrganizationOnly>
     </PageFrame>
   );
 }

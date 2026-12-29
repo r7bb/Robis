@@ -7242,6 +7242,55 @@ export const en = {
   'observer.noDecisions': 'No decisions recorded yet.',
   'audit.course.on': 'turned course mode on',
   'audit.course.off': 'turned course mode off',
+  'audit.organization.on': 'turned organization mode on',
+  'audit.organization.off': 'turned organization mode off',
+  'audit.organization.template': 'started from the {template} template: {seats}, {dates}',
+  'audit.organization.templateClub': 'club',
+  'audit.organization.templateGovernment': 'student government',
+  'audit.organization.seats.one': '{count} seat',
+  'audit.organization.seats.other': '{count} seats',
+  'audit.organization.dates.one': '{count} date',
+  'audit.organization.dates.other': '{count} dates',
+  'organization.title': 'This is a student organization',
+  'organization.off':
+    'For a club, a society or a student government: a group that changes its officers every year and must not lose what it knows.',
+  'organization.on':
+    'On. Seats, handovers, motions, minutes and the organization calendar are on for everyone here.',
+  'organization.courseOn':
+    'This team is for a course. Turn off course mode first: a workspace is a course team or an organization, not both.',
+  'organization.turnsOnTitle': 'What it turns on, together',
+  'organization.turnsOn.seats':
+    'Seats with terms, such as President or Treasurer, each with a binder of how to do the job.',
+  'organization.turnsOn.handover':
+    'Handovers when a term ends: an overlap, a checklist and a letter to the next holder.',
+  'organization.turnsOn.motions':
+    'Motions and votes in meetings, with quorum counted from who is there.',
+  'organization.turnsOn.minutes': 'Minutes, approved by a motion at the next meeting.',
+  'organization.turnsOn.calendar':
+    'The organization calendar: yearly dates that land on the right seat holder’s day.',
+  'organization.offNote':
+    'Turning it off hides these again and deletes nothing; turning it on brings them back as they were.',
+  'organization.templatesTitle': 'Start from a template',
+  'organization.templatesLead':
+    'Each adds seats with a binder each and a year of usual dates. Every date is a starting point: move it to your school’s own day. Using one again adds only what is missing.',
+  'organization.template.club': 'Club',
+  'organization.template.clubAbout':
+    'President, Treasurer, Secretary and Events lead, each with a vote, and the year’s usual dates.',
+  'organization.template.government': 'Student government',
+  'organization.template.governmentAbout':
+    'President, Vice president, Treasurer and Secretary, three Senators who vote, a majority for quorum, and the year’s usual dates.',
+  'organization.templateUse': 'Use {name}',
+  'organization.templateAdded': 'Added {seats} and {dates}.',
+  'organization.templateNothing': 'Nothing to add: it was all here already.',
+  'organization.seatCount.one': '{count} seat',
+  'organization.seatCount.other': '{count} seats',
+  'organization.dateCount.one': '{count} date',
+  'organization.dateCount.other': '{count} dates',
+  'organization.only':
+    'Seats are part of organization mode, which is off here. An admin or owner turns it on in',
+  'organization.onlyLink': 'Settings, Features',
+  'organization.openSeats': 'See the seats',
+  'organization.notChanged': 'Organization mode did not change. Try again.',
   'audit.course.observerMade': 'made {who} the course’s observer',
   'audit.course.observerEnded': 'stopped {who} observing the course',
   'audit.observer.overview': 'as observer, looked at who in the team agreed',

@@ -26,7 +26,6 @@ import {
   keyDocuments,
   type Role,
   SEAT_PAGE_ITEMS_MAX,
-  seatsAvailable,
   seatTermIsNew,
   type WelcomeBrief,
 } from '@robis/shared';
@@ -34,6 +33,7 @@ import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import { decisionVisibleTo } from '../decisions/store.ts';
 import { readableCharter } from '../handover/catch-up.ts';
 import { meetingsAhead } from '../handover/holdings.ts';
+import { seatsOfferedIn } from '../organization/store.ts';
 import { binderOf, ownedBy, seatList } from '../seats/store.ts';
 
 /**
@@ -231,7 +231,7 @@ const nothing = <T>(): Promise<T[]> => Promise.resolve([]);
 export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<WelcomeBrief> {
   const { role } = reader;
   const reads = (permission: Parameters<typeof can>[1]) => can(role, permission);
-  const seatsHere = reads('seat:read') && seatsAvailable({ id: reader.workspaceId });
+  const seatsHere = reads('seat:read') && (await seatsOfferedIn(db, reader.workspaceId));
   const [charter, own] = await Promise.all([
     reads('project:read') ? readableCharter(db, reader) : Promise.resolve(null),
     seatsHere ? mySeats(db, reader) : nothing<Awaited<ReturnType<typeof mySeats>>[number]>(),

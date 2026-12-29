@@ -9,6 +9,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -29,7 +30,7 @@ import {
   writeLetter,
 } from '../seat-handovers/write.ts';
 import { type SeatRow, seatIn } from '../seats/store.ts';
-import { localeOf, requireSeats } from './seats.ts';
+import { localeOf } from './seats.ts';
 
 /** Handover changes one person makes in a minute: far more than ticking through a checklist needs. */
 const WRITES_PER_MINUTE = 30;
@@ -71,9 +72,9 @@ async function demandHolder(db: Executor, request: FastifyRequest, row: Handover
 export async function seatHandoverRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const limited = rateLimit({ name: 'seat-handovers', limit: WRITES_PER_MINUTE, windowMs: 60_000 });
-  const reading = [requireAuth, requireMembership(db, 'seat:read'), requireSeats];
+  const reading = [requireAuth, requireMembership(db, 'seat:read'), requireSeats(db)];
   const writing = [...reading, limited];
-  const managing = [requireAuth, requireMembership(db, 'seat:manage'), requireSeats, limited];
+  const managing = [requireAuth, requireMembership(db, 'seat:manage'), requireSeats(db), limited];
 
   /** The handover as the reader sees it now. */
   const answer = async (request: FastifyRequest, seatId: string, handoverId: string) => {

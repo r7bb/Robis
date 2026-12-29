@@ -19,6 +19,7 @@ import {
 } from '@robis/shared';
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { seatsOfferedIn } from '../organization/store.ts';
 
 /**
  * The organization calendar read for the API (O7). Every query is held to
@@ -185,7 +186,11 @@ export async function myOrgDates(
 ) {
   const places = (
     await db
-      .select({ id: workspaces.id, name: workspaces.name })
+      .select({
+        id: workspaces.id,
+        name: workspaces.name,
+        organizationMode: workspaces.organizationMode,
+      })
       .from(workspaceMembers)
       .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
       .where(
@@ -250,7 +255,7 @@ export async function orgDatesInWindow(
   firstDay: string,
   lastDay: string,
 ) {
-  if (!seatsAvailable({ id: workspaceId })) return [];
+  if (!(await seatsOfferedIn(db, workspaceId))) return [];
   const falling = (await datesInUse(db, [workspaceId])).flatMap((row) =>
     orgDatesBetween(ruleOfRow(row), firstDay, lastDay).map((on) => ({ row, on })),
   );

@@ -53,7 +53,7 @@ export const MORE_SECTIONS: readonly MoreSection[] = [
       { path: 'releases', label: 'nav.releases', about: 'more.about.releases' },
       { path: 'customers', label: 'nav.customers', about: 'more.about.customers' },
       { path: 'decisions', label: 'nav.decisions', about: 'more.about.decisions' },
-      // Where seats are offered (`seatsAvailable`): organization mode's, from O8.
+      // Where organization mode offers seats (`seatsAvailable`, O8).
       { path: 'seats', label: 'nav.seats', about: 'more.about.seats', only: 'seats' },
       { path: 'signals', label: 'nav.signals', about: 'more.about.signals' },
       { path: 'plan', label: 'nav.plan', about: 'more.about.plan' },

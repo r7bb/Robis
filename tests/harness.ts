@@ -959,6 +959,21 @@ export async function turnOnSocialExtras(owner: Actor, workspaceId: string) {
 }
 
 /**
+ * Turn on organization mode (O8) as an admin or owner: seats, handovers,
+ * motions, minutes and yearly dates are offered only where it is on.
+ */
+export async function turnOnOrganizationMode(admin: Actor, workspaceId: string) {
+  const response = await request(`/workspaces/${workspaceId}/organization`, {
+    method: 'PUT',
+    payload: { on: true },
+    actor: admin,
+  });
+  if (response.statusCode !== 200) {
+    throw new Error(`Failed to turn on organization mode: ${response.statusCode} ${response.body}`);
+  }
+}
+
+/**
  * Add `user` to `workspaceId` with the given role, acting as `actor`: the
  * whole real path, so every suite exercises it. `actor` invites, the
  * invited person's address is confirmed (accepting needs it), and they

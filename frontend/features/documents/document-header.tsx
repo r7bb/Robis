@@ -12,6 +12,7 @@ import { useCharter } from '../charter/use-charter.ts';
 import { DocTemplatesPanel } from '../doc-templates/doc-templates-panel.tsx';
 import { SaveDocAsTemplate } from '../doc-templates/save-doc-as-template.tsx';
 import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
+import { useSeatsOffered } from '../organization/use-organization.ts';
 import { type OwnerSeat, seatOwnerLabel } from '../seats/seat-model.ts';
 import { DocumentTrail } from './document-trail.tsx';
 import { FollowDocument } from './follow-document.tsx';
@@ -181,8 +182,10 @@ function SeatMark({
   document: HeaderDocument | null | undefined;
 }) {
   const { t, locale } = useT();
+  // A link to a page that is not there while organization mode is off (O8).
+  const offered = useSeatsOffered(workspaceId);
   const seat = document?.ownerSeat;
-  if (!seat) return null;
+  if (!seat || !offered) return null;
   return (
     <Link
       data-seat-mark=""

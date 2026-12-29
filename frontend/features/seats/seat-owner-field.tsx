@@ -1,9 +1,10 @@
 'use client';
 
-import { type SeatOwnedKind, seatPath, seatsAvailable } from '@robis/shared';
+import { type SeatOwnedKind, seatPath } from '@robis/shared';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { useSeatsOffered } from '../organization/use-organization.ts';
 import { type OwnerSeat, seatOwnerLabel, seatsToGive } from './seat-model.ts';
 import { useSeats, useSetSeatOwner } from './use-seats.ts';
 
@@ -12,7 +13,8 @@ import { useSeats, useSetSeatOwner } from './use-seats.ts';
  * "Seat: Treasurer (Dana)", the seat's holder today (O1). Whoever may
  * change the item picks a seat or none; anyone else reads it, linked to
  * the seat's page. Draws nothing where the workspace has no seats and the
- * item has none, so a workspace that does not use them never sees them.
+ * item has none, or where organization mode is off (O8), so a workspace
+ * that does not use them never sees them.
  */
 export function SeatOwnerField({
   workspaceId,
@@ -34,7 +36,7 @@ export function SeatOwnerField({
   wrap?: (field: ReactNode) => ReactNode;
 }) {
   const { t, locale } = useT();
-  const offered = seatsAvailable({ id: workspaceId });
+  const offered = useSeatsOffered(workspaceId);
   const seats = useSeats(workspaceId, offered && canEdit);
   const change = useSetSeatOwner(workspaceId, kind, itemId);
   if (!offered) return null;

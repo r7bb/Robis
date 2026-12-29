@@ -11,6 +11,7 @@ import { formatDay, formatExact, formatTime } from '../../lib/time.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DraftAgenda } from '../assist/draft-agenda.tsx';
 import { LinkedDecisions } from '../decisions/decision-parts.tsx';
+import { useSeatsOffered } from '../organization/use-organization.ts';
 import { useSeats } from '../seats/use-seats.ts';
 import { ImportCalendar } from './import-calendar.tsx';
 import { meetingBadge } from './meeting-badge.ts';
@@ -248,9 +249,12 @@ export function MeetingsPanel({
   const schedule = useScheduleMeeting(workspaceId);
   const respond = useRespondToMeeting(workspaceId);
   const cancel = useCancelMeeting(workspaceId);
-  // Motions are offered where the workspace has a voting seat in use (O4).
-  const seats = useSeats(workspaceId);
-  const voting = (seats.data?.seats ?? []).some((seat) => seat.voting && !seat.archivedAt);
+  // Motions are offered in organization mode (O8), where the workspace has
+  // a voting seat in use (O4).
+  const offered = useSeatsOffered(workspaceId);
+  const seats = useSeats(workspaceId, offered);
+  const voting =
+    offered && (seats.data?.seats ?? []).some((seat) => seat.voting && !seat.archivedAt);
   const motions = voting ? { members, mayManageQuorum: can(role, 'seat:manage') } : null;
 
   const meetings = upcoming.data?.meetings ?? [];

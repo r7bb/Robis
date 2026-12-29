@@ -7,6 +7,7 @@ import {
   seats,
   seatTerms,
   workspaceMembers,
+  workspaces,
 } from '@robis/database';
 import {
   handoverCompletes,
@@ -46,7 +47,12 @@ const HANDOVERS_EVERY_MS = 60 * 60_000;
 type Counts = { opened: number; linked: number; completed: number };
 type OnFailure = (seatId: string, error: unknown) => void;
 
-/** Terms due a handover today: held by a member, on a seat in use, and with none yet. */
+/**
+ * Terms due a handover today: held by a member, on a seat in use, in a
+ * workspace in organization mode (O8), and with none yet. A workspace that
+ * turned the mode off opens no new handover; one already open still runs
+ * its course.
+ */
 function dueTerms(db: Database, today: string) {
   return db
     .select({
@@ -65,6 +71,10 @@ function dueTerms(db: Database, today: string) {
         eq(seats.workspaceId, seatTerms.workspaceId),
         isNull(seats.archivedAt),
       ),
+    )
+    .innerJoin(
+      workspaces,
+      and(eq(workspaces.id, seatTerms.workspaceId), eq(workspaces.organizationMode, true)),
     )
     .innerJoin(
       workspaceMembers,

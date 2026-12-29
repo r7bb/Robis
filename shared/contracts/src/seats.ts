@@ -31,16 +31,6 @@ export const SEAT_PAGE_ITEMS_MAX = 50;
 export const SEAT_OWNED_KINDS = ['issue', 'decision', 'document'] as const;
 export type SeatOwnedKind = (typeof SEAT_OWNED_KINDS)[number];
 
-/**
- * Whether seats are offered in this workspace. The one switch for them:
- * organization mode (O8) will answer from the workspace's setting, and
- * every caller (the More page, the API's seat routes) already asks here.
- * Until then, everywhere.
- */
-export function seatsAvailable(_workspace: { id: string }): boolean {
-  return true;
-}
-
 const DAY_MS = 86_400_000;
 
 /** A calendar day, `2026-12-29`, as midnight UTC. */

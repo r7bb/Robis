@@ -17,6 +17,7 @@ import {
   setQuorumRule,
   withdrawMotion,
 } from '../motions/write.ts';
+import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -44,9 +45,11 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
     limit: MOTION_WRITES_PER_MINUTE,
     windowMs: 60_000,
   });
-  const reading = [requireAuth, requireMembership(db, 'meeting:read')];
-  const takingPart = [requireAuth, requireMembership(db, 'motion:take_part'), limited];
-  const chairing = [requireAuth, requireMembership(db, 'meeting:read'), limited];
+  // Only where organization mode offers them, as seats are (O8).
+  const offered = requireSeats(db);
+  const reading = [requireAuth, requireMembership(db, 'meeting:read'), offered];
+  const takingPart = [requireAuth, requireMembership(db, 'motion:take_part'), offered, limited];
+  const chairing = [requireAuth, requireMembership(db, 'meeting:read'), offered, limited];
 
   function viewerOf(request: FastifyRequest): Viewer {
     const user = currentUser(request);
@@ -208,7 +211,7 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
   serve(
     app,
     contracts['motions.quorumRule'],
-    { preHandler: [requireAuth, requireMembership(db, 'seat:manage'), limited] },
+    { preHandler: [requireAuth, requireMembership(db, 'seat:manage'), offered, limited] },
     async (request, { body: { rule } }) => {
       const { actor, ctx } = contextOf(request);
       if (ctx.viewer.agent) throw ApiError.forbidden();

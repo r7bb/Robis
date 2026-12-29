@@ -21,6 +21,7 @@ import {
   request,
   resetDatabase,
   TEST_URL,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -128,6 +129,7 @@ const PAST_PERSIST_MS = 1200;
 async function minutesWorld(state: 'draft' | 'approved') {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner, 'Student Senate');
+  await turnOnOrganizationMode(owner, workspace.id);
   const ws = `/workspaces/${workspace.id}`;
   const meeting = await request(`${ws}/meetings`, {
     method: 'POST',

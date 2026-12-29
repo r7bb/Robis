@@ -18,6 +18,7 @@ import { CoursePolicy } from '../course/course-policy.tsx';
 import { DirectPolicy } from '../direct/direct-policy.tsx';
 import { DirectReports } from '../direct/direct-safety.tsx';
 import { SharedDocumentLinks } from '../documents/shared-links-admin.tsx';
+import { OrganizationPolicy } from '../organization/organization-policy.tsx';
 import { ProofPolicy } from '../proof/proof-policy.tsx';
 import { StoriesPolicy } from '../stories/stories-policy.tsx';
 import { ResolveTargetsSetting } from '../work-days/resolve-targets.tsx';
@@ -62,6 +63,8 @@ function section(id: SettingsSectionId, workspaceId: string, role: Role): ReactN
       return <DirectReports workspaceId={workspaceId} />;
     case 'course':
       return <CoursePolicy workspaceId={workspaceId} />;
+    case 'organization':
+      return <OrganizationPolicy workspaceId={workspaceId} />;
     case 'proof':
       return <ProofPolicy workspaceId={workspaceId} />;
     case 'usage-counts':

@@ -23,8 +23,11 @@ import { courseRowOf } from './store.ts';
  * transaction.
  */
 
-/** The lock the check in settings and course mode share, so the two never cross. */
-const checkinsLock = (workspaceId: string) => `checkins:${workspaceId}`;
+/**
+ * The lock the check in settings, course mode and organization mode share,
+ * so none of them cross.
+ */
+export const checkinsLock = (workspaceId: string) => `checkins:${workspaceId}`;
 
 /**
  * Course mode on or off. On turns on check ins every four weeks if they
@@ -45,6 +48,7 @@ export async function setCourseMode(
   const [before] = await tx
     .select({
       on: workspaces.courseMode,
+      organization: workspaces.organizationMode,
       everyWeeks: workspaces.checkinEveryWeeks,
       weekday: workspaces.checkinWeekday,
       timeZone: workspaces.checkinTimeZone,
@@ -52,6 +56,13 @@ export async function setCourseMode(
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId));
   if (!before) throw ApiError.notFound('Workspace not found');
+  // A workspace is a course team or a student organization, never both (O8).
+  if (asked.on && !before.on && before.organization) {
+    throw ApiError.conflict(
+      'This workspace is a student organization; turn off organization mode first',
+      'organization_on',
+    );
+  }
   if (before.on === asked.on) {
     if (asked.on && before.everyWeeks === null) {
       await checkinsOn(tx, actor, workspaceId, before, asked.zone, now);

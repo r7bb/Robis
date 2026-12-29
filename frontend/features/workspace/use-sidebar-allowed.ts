@@ -27,7 +27,9 @@ export function useSidebarAllowed(workspaceId: string, role: Role | undefined): 
       workspace.data?.workspace.checkinEveryWeeks != null,
     // The course's observer, a guest, has a page of their own (D5).
     observer: course.data?.me.observer === true,
-    // Seats, where they are offered: everyone in the workspace reads them.
-    seats: seatsAvailable({ id: workspaceId }),
+    // Seats, where organization mode offers them (O8): everyone here reads them.
+    seats: seatsAvailable({
+      organizationMode: workspace.data?.workspace.organizationMode ?? false,
+    }),
   };
 }

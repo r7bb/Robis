@@ -690,6 +690,18 @@ const PHRASES: Record<string, Phrase> = {
   // That someone answered, never what they said or about whom.
   'checkin.answered': fixed('audit.checkin.answered'),
   'workspace.course_mode': turned('audit.course.on', 'audit.course.off'),
+  'workspace.organization_mode': turned('audit.organization.on', 'audit.organization.off'),
+  'workspace.organization_template': (p, l) =>
+    say(l, 'audit.organization.template', {
+      template: say(
+        l,
+        p.template === 'club'
+          ? 'audit.organization.templateClub'
+          : 'audit.organization.templateGovernment',
+      ),
+      seats: counted(l, 'audit.organization.seats', count(p, 'seatsAdded') ?? 0),
+      dates: counted(l, 'audit.organization.dates', count(p, 'datesAdded') ?? 0),
+    }),
   'course.observer_set': (p, l) =>
     say(l, p.observer === true ? 'audit.course.observerMade' : 'audit.course.observerEnded', {
       who: who(p, l),

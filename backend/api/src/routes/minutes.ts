@@ -12,6 +12,7 @@ import {
   withdrawMinutes,
 } from '../minutes/write.ts';
 import { isChair, meetingIn, type Viewer } from '../motions/store.ts';
+import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -38,7 +39,8 @@ export async function minutesRoutes(app: FastifyInstance, opts: { db: Database; 
     limit: MOTION_WRITES_PER_MINUTE,
     windowMs: 60_000,
   });
-  const reading = [requireAuth, requireMembership(db, 'meeting:read')];
+  // Only where organization mode offers them, as seats are (O8).
+  const reading = [requireAuth, requireMembership(db, 'meeting:read'), requireSeats(db)];
   const writing = [...reading, limited];
 
   function viewerOf(request: FastifyRequest): Viewer {

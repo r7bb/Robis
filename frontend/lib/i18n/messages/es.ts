@@ -7340,6 +7340,55 @@ export const es: Record<MessageKey, string> = {
   'observer.noDecisions': 'Aún no hay decisiones registradas.',
   'audit.course.on': 'activó el modo curso',
   'audit.course.off': 'desactivó el modo curso',
+  'audit.organization.on': 'activó el modo organización',
+  'audit.organization.off': 'desactivó el modo organización',
+  'audit.organization.template': 'empezó con la plantilla de {template}: {seats}, {dates}',
+  'audit.organization.templateClub': 'club',
+  'audit.organization.templateGovernment': 'gobierno estudiantil',
+  'audit.organization.seats.one': '{count} cargo',
+  'audit.organization.seats.other': '{count} cargos',
+  'audit.organization.dates.one': '{count} fecha',
+  'audit.organization.dates.other': '{count} fechas',
+  'organization.title': 'Esto es una organización estudiantil',
+  'organization.off':
+    'Para un club, una asociación o un gobierno estudiantil: un grupo que cambia de cargos cada año y no debe perder lo que sabe.',
+  'organization.on':
+    'Activado. Los cargos, los relevos, las mociones, las actas y el calendario de la organización están activos para todos aquí.',
+  'organization.courseOn':
+    'Este equipo es para un curso. Desactiva antes el modo curso: un espacio es un equipo de curso o una organización, no las dos cosas.',
+  'organization.turnsOnTitle': 'Lo que activa, todo junto',
+  'organization.turnsOn.seats':
+    'Cargos con mandato, como Presidencia o Tesorería, cada uno con una carpeta de cómo hacer el trabajo.',
+  'organization.turnsOn.handover':
+    'Relevos al acabar un mandato: un solapamiento, una lista y una carta para quien llega.',
+  'organization.turnsOn.motions':
+    'Mociones y votaciones en las reuniones, con el quórum contado según quién asiste.',
+  'organization.turnsOn.minutes': 'Actas, aprobadas con una moción en la reunión siguiente.',
+  'organization.turnsOn.calendar':
+    'El calendario de la organización: fechas anuales que llegan al día de quien ocupa el cargo.',
+  'organization.offNote':
+    'Desactivarlo los oculta de nuevo y no borra nada; activarlo los devuelve tal como estaban.',
+  'organization.templatesTitle': 'Empezar con una plantilla',
+  'organization.templatesLead':
+    'Cada una añade cargos, cada uno con su carpeta, y un año de fechas habituales. Cada fecha es un punto de partida: muévela al día de tu centro. Usarla otra vez solo añade lo que falta.',
+  'organization.template.club': 'Club',
+  'organization.template.clubAbout':
+    'Presidencia, Tesorería, Secretaría y Responsable de eventos, cada uno con voto, y las fechas habituales del año.',
+  'organization.template.government': 'Gobierno estudiantil',
+  'organization.template.governmentAbout':
+    'Presidencia, Vicepresidencia, Tesorería y Secretaría, tres Senadurías con voto, mayoría para el quórum y las fechas habituales del año.',
+  'organization.templateUse': 'Usar {name}',
+  'organization.templateAdded': 'Se añadieron {seats} y {dates}.',
+  'organization.templateNothing': 'Nada que añadir: ya estaba todo.',
+  'organization.seatCount.one': '{count} cargo',
+  'organization.seatCount.other': '{count} cargos',
+  'organization.dateCount.one': '{count} fecha',
+  'organization.dateCount.other': '{count} fechas',
+  'organization.only':
+    'Los cargos forman parte del modo organización, que aquí está desactivado. Quien administra o es propietario lo activa en',
+  'organization.onlyLink': 'Ajustes, Funciones',
+  'organization.openSeats': 'Ver los cargos',
+  'organization.notChanged': 'El modo organización no cambió. Inténtalo de nuevo.',
   'audit.course.observerMade': 'nombró a {who} observador del curso',
   'audit.course.observerEnded': 'retiró a {who} como observador del curso',
   'audit.observer.overview': 'como observador, consultó quién del equipo está de acuerdo',

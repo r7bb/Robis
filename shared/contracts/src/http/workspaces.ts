@@ -48,6 +48,8 @@ const workspace = z.object({
   checkinEveryWeeks: z.number().int().nullable().default(null),
   /** This team is for a course (D5): charter, check ins, records and an observer. */
   courseMode: z.boolean().default(false),
+  /** This is a student organization (O8): seats, handovers, motions, minutes and yearly dates. */
+  organizationMode: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,

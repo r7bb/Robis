@@ -238,6 +238,8 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     await check(checks, page, 'releases', `${ws}/releases`);
     await check(checks, page, 'automations', `${ws}/automations`);
     await check(checks, page, 'the welcome brief', `${ws}/welcome-brief`);
+    // Seats and their dates are organization mode's (O8): on first, as an admin would.
+    await api(page, `${ws}/organization`, 'PUT', { on: true });
     await check(checks, page, 'seats', `${ws}/seats`);
     await check(checks, page, 'the yearly dates', `${ws}/seats/dates`);
     await check(checks, page, 'account', '/account');

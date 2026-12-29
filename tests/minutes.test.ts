@@ -36,6 +36,7 @@ import {
   request,
   resetDatabase,
   TEST_PROOF_SIGNING_KEY,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -104,6 +105,7 @@ async function meeting(ws: string, chair: Actor, title: string, hoursAhead: numb
 async function senate() {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner, 'Student Senate');
+  await turnOnOrganizationMode(owner, workspace.id);
   const ws = `/workspaces/${workspace.id}`;
   const chair = await createActor('Chair');
   const ana = await createActor('Ana');
@@ -402,6 +404,7 @@ describe('who may draft and submit', () => {
     const s = await senate();
     const drafted = await submitted(s);
     const other = await createWorkspace(s.owner, 'Elsewhere');
+    await turnOnOrganizationMode(s.owner, other.id);
     const away = `/workspaces/${other.id}`;
     expect((await call(`${away}/minutes/${drafted.id}/submit`, s.owner)).statusCode).toBe(404);
     expect((await call(`${away}/minutes`, s.owner, 'GET')).json().minutes).toEqual([]);

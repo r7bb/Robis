@@ -15,6 +15,7 @@ import {
   resetDatabase,
   runAssist,
   setAssist,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -91,6 +92,7 @@ async function group() {
   const guest = await createActor('Guest');
   const observer = await createActor('Observer');
   const workspace = await createWorkspace(owner, 'Student Union');
+  await turnOnOrganizationMode(owner, workspace.id);
   const base = `/workspaces/${workspace.id}`;
   await addMember(owner, workspace.id, insider, 'MEMBER');
   await addMember(owner, workspace.id, newcomer, 'MEMBER');

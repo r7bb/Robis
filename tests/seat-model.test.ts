@@ -44,8 +44,9 @@ describe('who may read and manage seats', () => {
     expect(AGENT_WITHHELD).not.toContain('seat:read');
   });
 
-  test('seats are offered in every workspace until organization mode (O8) decides', () => {
-    expect(seatsAvailable({ id: 'any' })).toBe(true);
+  test('seats are offered where organization mode (O8) is on, and only there', () => {
+    expect(seatsAvailable({ organizationMode: true })).toBe(true);
+    expect(seatsAvailable({ organizationMode: false })).toBe(false);
   });
 });
 

@@ -13,6 +13,7 @@ import {
   getHarness,
   request,
   resetDatabase,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -52,6 +53,7 @@ type Detail = {
 async function group() {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner, 'Student Government');
+  await turnOnOrganizationMode(owner, workspace.id);
   const dana = await createActor('Dana');
   const eli = await createActor('Eli');
   const sam = await createActor('Sam');
@@ -496,6 +498,7 @@ describe('who may do what', () => {
     ).toBe(404);
     const other = await createActor('Elsewhere');
     const away = await createWorkspace(other, 'Away');
+    await turnOnOrganizationMode(other, away.id);
     const theirSeat = await request(`/workspaces/${away.id}/seats`, {
       method: 'POST',
       actor: other,

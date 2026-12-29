@@ -145,6 +145,7 @@ import { notificationSettingRoutes } from './routes/notification-settings.ts';
 import { notificationRoutes } from './routes/notifications.ts';
 import { observerRoutes } from './routes/observer.ts';
 import { orgDateRoutes } from './routes/org-dates.ts';
+import { organizationRoutes } from './routes/organization.ts';
 import { overviewRoutes } from './routes/overview.ts';
 import { passkeyRoutes } from './routes/passkeys.ts';
 import { personalTokenRoutes } from './routes/personal-tokens.ts';
@@ -636,6 +637,7 @@ export function buildApp({
   app.register(publicRecordRoutes, { db, keys: proofKeys });
   app.register(orgDateRoutes, { db });
   app.register(courseRoutes, { db });
+  app.register(organizationRoutes, { db });
   app.register(courseLinkRoutes, { db });
   app.register(courseScheduleRoutes, { db });
   app.register(courseInstructorRoutes, { db, invitesPerDay: env.COURSE_INVITES_PER_DAY });

@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { myOrgDates, oneOrgDate, orgDateIn, orgDateList } from '../org-dates/store.ts';
 import { archiveOrgDate, createOrgDate, updateOrgDate } from '../org-dates/write.ts';
+import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -13,7 +14,6 @@ import {
   requirePicture,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
-import { requireSeats } from './seats.ts';
 
 /** Date changes one person makes in a minute: far more than setting up a year needs. */
 const WRITES_PER_MINUTE = 30;
@@ -36,8 +36,13 @@ function mayManage(request: FastifyRequest) {
 export async function orgDateRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const limited = rateLimit({ name: 'org-dates', limit: WRITES_PER_MINUTE, windowMs: 60_000 });
-  const reading = [requireAuth, requireMembership(db, 'meeting:read'), requireSeats];
-  const managing = [requireAuth, requireMembership(db, 'org_date:manage'), requireSeats, limited];
+  const reading = [requireAuth, requireMembership(db, 'meeting:read'), requireSeats(db)];
+  const managing = [
+    requireAuth,
+    requireMembership(db, 'org_date:manage'),
+    requireSeats(db),
+    limited,
+  ];
 
   serve(app, contracts['orgDates.list'], { preHandler: reading }, async (request) => {
     const { workspaceId } = currentMembership(request);

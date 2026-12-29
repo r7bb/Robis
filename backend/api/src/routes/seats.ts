@@ -1,9 +1,10 @@
 import { type Database, publishEvent, seatOwnerOf, users } from '@robis/database';
-import { can, contracts, isLocale, isUuid, seatsAvailable, seatToday } from '@robis/shared';
+import { can, contracts, isLocale, isUuid, seatToday } from '@robis/shared';
 import { eq } from 'drizzle-orm';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -19,16 +20,6 @@ import { archiveSeat, createSeat, endTerm, startTerm, updateSeat } from '../seat
 
 /** Seat and term changes one person makes in a minute: far more than any board meeting needs. */
 const WRITES_PER_MINUTE = 30;
-
-/**
- * Where seats are not offered (`seatsAvailable`, organization mode's switch
- * from O8), their routes are not there either: the same 404 as a stranger.
- */
-export async function requireSeats(request: FastifyRequest, _reply: FastifyReply) {
-  if (!seatsAvailable({ id: currentMembership(request).workspaceId })) {
-    throw ApiError.notFound('Not found');
-  }
-}
 
 /** Whether the reader may manage seats: an admin's or owner's, never an agent's. */
 function mayManage(request: FastifyRequest) {
@@ -55,8 +46,8 @@ export async function localeOf(db: Database, userId: string) {
 export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const limited = rateLimit({ name: 'seats', limit: WRITES_PER_MINUTE, windowMs: 60_000 });
-  const reading = [requireAuth, requireMembership(db, 'seat:read'), requireSeats];
-  const managing = [requireAuth, requireMembership(db, 'seat:manage'), requireSeats, limited];
+  const reading = [requireAuth, requireMembership(db, 'seat:read'), requireSeats(db)];
+  const managing = [requireAuth, requireMembership(db, 'seat:manage'), requireSeats(db), limited];
 
   serve(app, contracts['seats.list'], { preHandler: reading }, async (request) => {
     const { workspaceId } = currentMembership(request);
@@ -188,7 +179,7 @@ export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
   serve(
     app,
     contracts['seats.setOwner'],
-    { preHandler: [requireAuth, requireMembership(db, 'seat:read'), requireSeats, limited] },
+    { preHandler: [requireAuth, requireMembership(db, 'seat:read'), requireSeats(db), limited] },
     async (request, { body }) => {
       const { workspaceId, role } = currentMembership(request);
       const user = currentUser(request);

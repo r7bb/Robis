@@ -865,6 +865,14 @@ export const workspaces = pgTable(
      */
     courseMode: boolean('course_mode').notNull().default(false),
     /**
+     * This is a student organization (O8): turning it on offers seats and
+     * their binders, handovers, motions and votes, minutes and the
+     * organization calendar together. Never on beside course mode: a
+     * workspace is a course team or an organization. Off unless an admin
+     * turns it on; off hides them again and deletes nothing.
+     */
+    organizationMode: boolean('organization_mode').notNull().default(false),
+    /**
      * Share feature usage counts (X5): an owner's switch, off for every
      * workspace until one turns it on. While off nothing is counted at all;
      * turning it off deletes this workspace's `usage_counts`.

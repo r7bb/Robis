@@ -52,6 +52,8 @@ export async function motionsOnTheCard(
   title: string,
 ) {
   const ws = chair.workspaceId;
+  // Motions are organization mode's (O8): the chair, an admin, turns it on.
+  await api(chair.page, `/workspaces/${ws}/organization`, 'PUT', { on: true });
   await votingSeat(chair, 'President', chair);
   await votingSeat(chair, 'Treasurer', member);
   for (const one of [chair, member]) {

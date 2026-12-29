@@ -1,6 +1,7 @@
 'use client';
 
 import { OrgDatesView } from '../../../../../../features/org-dates/org-dates-view.tsx';
+import { OrganizationOnly } from '../../../../../../features/organization/organization-off.tsx';
 import { PageFrame, useWorkspaceRole } from '../../../../../../features/workspace/page-frame.tsx';
 import { PageTabs } from '../../../../../../features/workspace/page-tabs.tsx';
 import { useT } from '../../../../../../lib/i18n/locale-context.tsx';
@@ -19,7 +20,9 @@ export default function OrgDatesPage() {
       lead={t('orgDates.lead')}
       tabs={<PageTabs tabs={SEATS_TABS} label={t('seats.views')} />}
     >
-      <OrgDatesView workspaceId={workspaceId} />
+      <OrganizationOnly workspaceId={workspaceId}>
+        <OrgDatesView workspaceId={workspaceId} />
+      </OrganizationOnly>
     </PageFrame>
   );
 }
