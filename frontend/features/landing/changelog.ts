@@ -60,6 +60,8 @@ export const CHANGELOG: readonly Entry[] = [
         'Screen: the motions with their state, mover and seconder, the chair’s steps, the vote buttons, attendance and quorum, and What can I do now?',
         'API: /meetings/:id/motions, /motions/:id/second, /debate, /vote, /votes, /close, /void and /withdraw, PUT /meetings/:id/attendance and PUT /quorum-rule',
         'Database: motions, motion_votes for roll calls, motion_ballots and motion_totals for the other methods, meeting_presence and quorum_rules',
+      ],
+    },
   },
   {
     date: '2026-12-29',

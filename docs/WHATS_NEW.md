@@ -11,6 +11,11 @@ what each layer does. Back to the [README](../README.md).
   chair opens debate and calls a vote by voice, show of hands, roll call or
   secret ballot, and an adopted motion becomes a decided decision with the
   result attached.
+- **Rewind a document, and see the board when a decision was made**
+  (2026-12-29). A document’s History is now Rewind: the same timeline as the
+  board, the document read only as it was, and Restore this version, which
+  adds a new version and never removes one. A decision shows its timeline
+  and links to its board as it was when it was decided.
 - **Rewind a board to any past moment** (2026-12-29). A board’s More menu
   has Rewind: the board as it was at any moment, rebuilt from the record,
   with a Verified mark when the signed record checks, and a link that opens
