@@ -105,6 +105,7 @@ const TABLES = [
   'auth_tokens',
   'audit_events',
   'audit_tombstones',
+  'usage_counts',
   'board_snapshots',
   'jobs',
   'workspace_exports',

@@ -448,6 +448,9 @@ export const WORKER_GRANTS: TableGrants = {
   automation_rules: ['select'],
   // A rule's runs, swept after ninety days.
   automation_runs: ['select', 'delete'],
+  // Usage counts (X5) past their 13 months: only the day is read, to
+  // find them; never which workspace or feature.
+  usage_counts: ['select (day)', 'delete'],
   // A board's own statuses, named in a workspace webhook's issue payload.
   board_states: ['select'],
   // A workspace webhook and its delivery log (C7): read before each send,

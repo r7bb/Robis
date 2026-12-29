@@ -55,6 +55,7 @@ export * from './signups.ts';
 export * from './status.ts';
 export * from './stories.ts';
 export * from './triage-rota.ts';
+export * from './usage-counts.ts';
 export * from './usernames.ts';
 export * from './weekly-summary.ts';
 export * from './workflows.ts';

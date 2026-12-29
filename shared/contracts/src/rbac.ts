@@ -77,6 +77,13 @@ export const PERMISSIONS = [
   /** Turn direct messages on or off for the workspace, and set how long they are kept. */
   'direct:configure',
 
+  /**
+   * Share feature usage counts (X5), and read this workspace's own:
+   * whether the workspace tells the people who run the server which of
+   * its features are used. Owners only.
+   */
+  'usage:configure',
+
   'meeting:read',
   'meeting:create',
   /** Reschedule or cancel a meeting you organised. */
@@ -319,15 +326,16 @@ const ADMIN: readonly Permission[] = [
 ];
 
 /**
- * Owners differ from admins by being able to destroy the workspace, and by
- * deciding whether it has stories or direct messages at all: what kind of
- * place it is.
+ * Owners differ from admins by being able to destroy the workspace, by
+ * deciding whether it has stories or direct messages at all (what kind of
+ * place it is), and by deciding whether it shares its usage counts.
  */
 const OWNER: readonly Permission[] = [
   ...ADMIN,
   'workspace:delete',
   'story:configure',
   'direct:configure',
+  'usage:configure',
 ];
 
 const MATRIX: Record<Role, ReadonlySet<Permission>> = {

@@ -23,6 +23,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { pollsFor } from '../polls/wire.ts';
+import { countUse } from '../usage.ts';
 import { asksOn } from './asks.ts';
 import { reactionsFor, savedAmong } from './chat-reads.ts';
 import { tellMentioned } from './message-mentions.ts';
@@ -354,6 +355,7 @@ export async function channelRoutes(app: FastifyInstance, opts: { db: Database }
         },
         request.log,
       );
+      await countUse(db, request, workspaceId, 'chat.message_sent');
 
       const quotes = await replyQuotes(db, workspaceId, [replyToId]);
       return {

@@ -193,6 +193,7 @@ import { trashRoutes } from './routes/trash.ts';
 import { triageRoutes } from './routes/triage.ts';
 import { twoFactorRoutes } from './routes/two-factor.ts';
 import { updateDraftRoutes } from './routes/update-drafts.ts';
+import { usageCountRoutes } from './routes/usage-counts.ts';
 import { userStatusRoutes } from './routes/user-status.ts';
 import { waitingDueRoutes } from './routes/waiting-due.ts';
 import { webhookRoutes } from './routes/webhooks.ts';
@@ -519,6 +520,7 @@ export function buildApp({
     });
   app.register(sandboxRoutes, { db, env, clearSession, ...sandbox });
   app.register(workspaceRoutes, { db });
+  app.register(usageCountRoutes, { db });
   app.register(overviewRoutes, { db });
   app.register(homeLayoutRoutes, { db });
   app.register(sidebarGroupsRoutes, { db });

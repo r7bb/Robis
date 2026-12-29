@@ -115,6 +115,7 @@ import { todayContracts } from './today.ts';
 import { trashContracts } from './trash.ts';
 import { triageContracts } from './triage.ts';
 import { twoFactorContracts } from './two-factor.ts';
+import { usageCountContracts } from './usage-counts.ts';
 import { webhookContracts } from './webhooks.ts';
 import { weekContracts } from './week.ts';
 import { welcomeBriefContracts } from './welcome-brief.ts';
@@ -376,6 +377,7 @@ export { WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from './workload.ts';
 /** Every route the API serves through a contract, by name. */
 export const contracts = {
   ...workspaceContracts,
+  ...usageCountContracts,
   ...statusContracts,
   ...workloadContracts,
   ...projectContracts,

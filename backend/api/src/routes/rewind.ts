@@ -21,6 +21,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit, strike } from '../plugins/rate-limit.ts';
 import { rewindBoardAt } from '../reports/rewind.ts';
+import { countUse } from '../usage.ts';
 
 /** Moments rewound to in a minute: a handle dragged and let go, not a loop. */
 const REWINDS_PER_MINUTE = 30;
@@ -130,6 +131,9 @@ export async function rewindRoutes(app: FastifyInstance, opts: { db: Database })
       const from = query.from ? new Date(query.from) : board.createdAt;
       const to = query.to ? new Date(query.to) : new Date();
       const days = await boardChangesPerDay(db, { workspaceId, boardId: board.id, from, to });
+      // Rewind reads its whole timeline as it opens: that is the use counted
+      // (X5), and a period moved later is not.
+      if (!query.from && !query.to) await countUse(db, request, workspaceId, 'rewind.opened');
       return { from, to, days };
     },
   );

@@ -39,12 +39,17 @@ describe('permission matrix', () => {
     expect(can('ADMIN', 'workspace:delete')).toBe(false);
   });
 
-  test('deleting the workspace, and whether it has stories or direct messages, separate owner from admin', () => {
+  test('deleting the workspace, whether it has stories or direct messages, and whether it shares usage counts, separate owner from admin', () => {
     const owner = new Set(permissionsFor('OWNER'));
     const admin = new Set(permissionsFor('ADMIN'));
     const extra = [...owner].filter((p) => !admin.has(p));
 
-    expect(extra).toEqual(['workspace:delete', 'story:configure', 'direct:configure']);
+    expect(extra).toEqual([
+      'workspace:delete',
+      'story:configure',
+      'direct:configure',
+      'usage:configure',
+    ]);
   });
 
   test('guests see stories but do not post them; members post; admins take any down (B2)', () => {

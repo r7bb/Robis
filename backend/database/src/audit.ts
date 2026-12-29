@@ -7,6 +7,7 @@ import { auditEntryVisibleTo } from './board-access.ts';
 import { queueChatPosts } from './chat-feeds.ts';
 import type { Executor, Tx } from './index.ts';
 import { type ACTOR_KINDS, auditEvents, auditStreamCursors, workspaces } from './schema.ts';
+import { countAuditedUsage } from './usage-counting.ts';
 import { queueWebhooks } from './webhooks.ts';
 
 /**
@@ -240,6 +241,9 @@ export async function recordAudit(tx: Tx, actor: AuditActor, input: AuditInput) 
   await queueWebhooks(tx, row!);
   // And Slack or Discord channels following the board are posted it, after commit.
   await queueChatPosts(tx, row!);
+  // And, where an owner turned on usage counts (X5), counted toward its
+  // feature: the workspace, the day and the feature, nothing else.
+  await countAuditedUsage(tx, workspaceId, input.eventType, fields.createdAt);
   return row!;
 }
 

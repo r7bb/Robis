@@ -855,6 +855,12 @@ export const workspaces = pgTable(
      * make a guest the observer. Off unless an admin turns it on.
      */
     courseMode: boolean('course_mode').notNull().default(false),
+    /**
+     * Share feature usage counts (X5): an owner's switch, off for every
+     * workspace until one turns it on. While off nothing is counted at all;
+     * turning it off deletes this workspace's `usage_counts`.
+     */
+    usageCountsOptIn: boolean('usage_counts_opt_in').notNull().default(false),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -7270,5 +7276,37 @@ export const minutesVersions = pgTable(
     check('minutes_versions_version_positive', sql`${t.version} > 0`),
     check('minutes_versions_content_hash_shape', sql`${t.contentHash} ~ '^[0-9a-f]{64}$'`),
     check('minutes_versions_signed_by_key', sql`(${t.signature} is null) = (${t.keyId} is null)`),
+  ],
+);
+
+/**
+ * Honest usage counts (X5): how many times a feature was used here on a
+ * day (UTC), kept only while the workspace's owner has
+ * `usage_counts_opt_in` on. A row holds the workspace, the day, the
+ * feature's name from a fixed list (`USAGE_FEATURES`, which the check
+ * below repeats, so no other text can be stored) and the count: no
+ * content, no title, no name, no user id and no network address, and
+ * nothing about one person. Deleted when the owner turns the switch off,
+ * with the workspace, and after 13 months.
+ */
+export const usageCounts = pgTable(
+  'usage_counts',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    feature: text('feature').notNull(),
+    count: integer('count').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.day, t.feature] }),
+    // For the server's report over every workspace, and the cleanup by age.
+    index('usage_counts_day_idx').on(t.day),
+    check('usage_counts_count_positive', sql`${t.count} > 0`),
+    check(
+      'usage_counts_feature_known',
+      sql`${t.feature} in ('issue.created', 'issue.moved', 'comment.written', 'document.created', 'document.edited', 'decision.proposed', 'decision.decided', 'meeting.planned', 'meeting.notes_saved', 'motion.moved', 'retro.started', 'checkin.answered', 'handover.opened', 'release.shipped', 'automation.created', 'discussion.started', 'post.created', 'story.posted', 'chat.message_sent', 'rewind.opened')`,
+    ),
   ],
 );

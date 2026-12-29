@@ -24,6 +24,7 @@ import {
   pruneReadings,
   pruneReadNotifications,
   pruneReviewChases,
+  pruneUsageCounts,
   pruneWeeklySummaries,
   SCHEDULED_MESSAGE_JOB,
   type ScheduledMessageJob,
@@ -103,6 +104,8 @@ export const cleanupSessions = async (_payload: unknown, { db }: { db: Database 
   await pruneProviderCalls(db);
   // And links to Slack or Discord nobody confirmed, with the name kept beside each.
   await pruneExpiredChatLinks(db);
+  // And usage counts (X5) older than thirteen months.
+  await pruneUsageCounts(db);
 };
 
 /** Judge agents' changes that are seven days old: kept, edited or reverted (B6). */
