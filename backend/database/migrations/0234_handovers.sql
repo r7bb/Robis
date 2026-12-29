@@ -49,4 +49,19 @@ CREATE INDEX "handovers_open_idx" ON "handovers" USING btree ("closes_on") WHERE
 CREATE INDEX "handovers_to_term_idx" ON "handovers" USING btree ("to_term_id");--> statement-breakpoint
 CREATE INDEX "handovers_letter_idx" ON "handovers" USING btree ("letter_document_id");--> statement-breakpoint
 CREATE INDEX "handovers_retro_idx" ON "handovers" USING btree ("retro_id");--> statement-breakpoint
-CREATE INDEX "handovers_created_by_idx" ON "handovers" USING btree ("created_by");
+CREATE INDEX "handovers_created_by_idx" ON "handovers" USING btree ("created_by");--> statement-breakpoint
+ALTER TABLE "seat_terms" ADD CONSTRAINT "seat_terms_workspace_id_id_key" UNIQUE ("workspace_id", "id");
+--> statement-breakpoint
+ALTER TABLE "handovers" ADD CONSTRAINT "handovers_workspace_id_id_key" UNIQUE ("workspace_id", "id");
+--> statement-breakpoint
+ALTER TABLE "handovers" ADD CONSTRAINT "handovers_seat_id_ws_fk" FOREIGN KEY ("workspace_id", "seat_id") REFERENCES "seats" ("workspace_id", "id") DEFERRABLE INITIALLY DEFERRED;
+--> statement-breakpoint
+ALTER TABLE "handovers" ADD CONSTRAINT "handovers_from_term_id_ws_fk" FOREIGN KEY ("workspace_id", "from_term_id") REFERENCES "seat_terms" ("workspace_id", "id") DEFERRABLE INITIALLY DEFERRED;
+--> statement-breakpoint
+ALTER TABLE "handovers" ADD CONSTRAINT "handovers_to_term_id_ws_fk" FOREIGN KEY ("workspace_id", "to_term_id") REFERENCES "seat_terms" ("workspace_id", "id") DEFERRABLE INITIALLY DEFERRED;
+--> statement-breakpoint
+ALTER TABLE "handovers" ADD CONSTRAINT "handovers_letter_document_id_ws_fk" FOREIGN KEY ("workspace_id", "letter_document_id") REFERENCES "documents" ("workspace_id", "id") DEFERRABLE INITIALLY DEFERRED;
+--> statement-breakpoint
+ALTER TABLE "handovers" ADD CONSTRAINT "handovers_retro_id_ws_fk" FOREIGN KEY ("workspace_id", "retro_id") REFERENCES "retros" ("workspace_id", "id") DEFERRABLE INITIALLY DEFERRED;
+--> statement-breakpoint
+ALTER TABLE "handover_items" ADD CONSTRAINT "handover_items_handover_id_ws_fk" FOREIGN KEY ("workspace_id", "handover_id") REFERENCES "handovers" ("workspace_id", "id") DEFERRABLE INITIALLY DEFERRED;
