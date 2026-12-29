@@ -3,7 +3,13 @@ import { type ChatProvider, defangLinks, discordEscape, isUuid, slackEscape } fr
 import { and, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { type Asker, answerCommand, type Reply } from '../chat/answer.ts';
-import { type ChatAsked, discordRequestOf, slackRequestOf } from '../chat/commands.ts';
+import {
+  type ChatAsked,
+  type ChatCommand,
+  discordRequestOf,
+  slackRequestOf,
+} from '../chat/commands.ts';
+import { postSlackReply } from '../chat/slack-reply.ts';
 import { replayKey, type Verdict, verifyDiscord, verifySlack } from '../chat/verify.ts';
 import { ApiError } from '../errors.ts';
 import { networkOf } from '../plugins/client-network.ts';
@@ -11,8 +17,8 @@ import { rateLimit, strike } from '../plugins/rate-limit.ts';
 
 /**
  * Commands from Slack and Discord (`chat-bridge.ts`): `/robis new <title>`,
- * `/robis link` and `/robis unlink`, at a public address per workspace and
- * app. Each is believed only when signed by the workspace's own app, over
+ * `/robis link` and `/robis unlink`, and the message action "Record as
+ * decision in Robis" (X3), at a public address per workspace and app. Each is believed only when signed by the workspace's own app, over
  * the exact bytes sent, within five minutes, and never twice: a request
  * already seen (by its time and bytes, however its signature is written)
  * is refused, so one caught on the wire cannot be replayed. And only from
@@ -37,6 +43,13 @@ const DISCORD_EPHEMERAL = 64;
 /** A direct message names no server, so it cannot be told apart from another server's. */
 const DIRECT_MESSAGE_REFUSAL =
   'Type /robis in a channel of your team’s Discord server, not in a direct message.';
+const DIRECT_DECISION_REFUSAL =
+  'Robis never records a decision from a direct message. Choose a message in a channel of your team’s Discord server.';
+
+/** The answer from a Discord direct message, which names no server. */
+const directRefusal = (command: ChatCommand): Reply => ({
+  text: command.kind === 'decision' ? DIRECT_DECISION_REFUSAL : DIRECT_MESSAGE_REFUSAL,
+});
 
 const header = (request: FastifyRequest, name: string) => {
   const value = request.headers[name];
@@ -125,6 +138,7 @@ export async function chatInboundRoutes(
     const asker: Asker = {
       workspaceId: bridge.workspaceId,
       provider: bridge.provider as ChatProvider,
+      teamId: asked.teamId,
       externalId: asked.externalId,
       handle: asked.handle,
       defaultProjectId: bridge.defaultProjectId,
@@ -175,7 +189,13 @@ export async function chatInboundRoutes(
         const answer = await answerFrom(request, bridge, asked);
         // Words that came from people have their addresses broken; our own link stays whole.
         const text = [slackEscape(defangLinks(answer.text)), answer.link].filter(Boolean).join(' ');
-        return reply.code(200).send({ response_type: 'ephemeral', text });
+        if (asked.responseUrl === undefined) {
+          return reply.code(200).send({ response_type: 'ephemeral', text });
+        }
+        // A shortcut takes no words in its reply: they go to Slack's answer
+        // address once the quick 200 Slack waits for is on its way.
+        void postSlackReply(request.log, asked.responseUrl, text);
+        return reply.code(200).send();
       },
     );
 
@@ -199,7 +219,7 @@ export async function chatInboundRoutes(
         if (asked.kind === 'ping') return reply.code(200).send({ type: DISCORD_PONG });
         const answer: Reply =
           asked.teamId === null
-            ? { text: DIRECT_MESSAGE_REFUSAL }
+            ? directRefusal(asked.command)
             : await answerFrom(request, bridge, { ...asked, teamId: asked.teamId });
         return reply.code(200).send({
           type: DISCORD_MESSAGE,

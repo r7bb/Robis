@@ -1,6 +1,7 @@
 import {
   auditEvents,
   boardVisibleTo,
+  decisionChatSources,
   decisionFollows,
   decisionOptions,
   decisions,
@@ -14,6 +15,8 @@ import {
   type DecisionState,
   decisionKey,
   decisionState,
+  isChatMessageLink,
+  isChatProvider,
   mayActOnDecision,
   mayDissent,
   mayKeepDecision,
@@ -243,6 +246,26 @@ function mayOf(
 }
 
 /**
+ * The Slack or Discord message a decision was recorded from (X3): which app
+ * and the link back, built from ids when it was recorded and checked again
+ * here, so only Slack's or Discord's own pages are ever linked.
+ */
+async function chatSourceOf(db: Executor, workspaceId: string, decisionId: string) {
+  const [row] = await db
+    .select({ provider: decisionChatSources.provider, link: decisionChatSources.link })
+    .from(decisionChatSources)
+    .where(
+      and(
+        eq(decisionChatSources.workspaceId, workspaceId),
+        eq(decisionChatSources.decisionId, decisionId),
+      ),
+    );
+  if (!row || !isChatProvider(row.provider)) return null;
+  const link = row.link && isChatMessageLink(row.provider, row.link) ? row.link : null;
+  return { provider: row.provider, link };
+}
+
+/**
  * One decision as its page shows it to this reader: its words and options,
  * the sources they may read, its history, whether its words still match
  * what was decided, and what they may do to it.
@@ -328,6 +351,7 @@ export async function decisionDetail(
     },
     options,
     sources,
+    chatSource: await chatSourceOf(db, workspaceId, row.id),
     history,
     dissent,
     verification: verification ?? { state: 'proposed' as const, event: null },

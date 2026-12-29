@@ -1,15 +1,5 @@
 import { generateSessionToken, hashSessionToken } from '@robis/auth';
-import {
-  chatIdentities,
-  chatLinkRequests,
-  type Database,
-  projectRowVisibleTo,
-  projects,
-  publishEvent,
-  twoFactor,
-  users,
-  workspaceMembers,
-} from '@robis/database';
+import { chatIdentities, chatLinkRequests, type Database, publishEvent } from '@robis/database';
 import {
   ADMISSION_REFUSALS,
   CHAT_LINK_TTL_MS,
@@ -17,16 +7,17 @@ import {
   type ChatProvider,
   can,
   createIssueSchema,
-  TERMS_VERSION,
 } from '@robis/shared';
-import { and, eq, lt, sql } from 'drizzle-orm';
+import { and, eq, lt } from 'drizzle-orm';
 import { settledInRefusal } from '../plugins/authz.ts';
 import { strike } from '../plugins/rate-limit.ts';
 import type { RateStore } from '../plugins/rate-store.ts';
 import { fileIssue } from '../routes/issues.ts';
 import { goesToTriage } from '../routes/triage-rules.ts';
 import type { ChatCommand } from './commands.ts';
+import { recordFromChat } from './decision.ts';
 import { linkCodeHash, makeLinkCode } from './link-code.ts';
+import { boardFor, linkedMember, sentence } from './member.ts';
 
 /**
  * What Robis answers to a command from Slack or Discord, once its signature
@@ -35,7 +26,8 @@ import { linkCodeHash, makeLinkCode } from './link-code.ts';
  * for someone linked to a member who may file issues here and has settled
  * in as the app asks (the terms, a picture, two-factor where required), on
  * the board the admin chose while it is open, through the same path as
- * filing one in Robis, and only so many a minute.
+ * filing one in Robis, and only so many a minute. A message recorded as a
+ * decision (`decision.ts`) asks the same of the person.
  */
 
 /** Issues one person may file from chat in a minute. */
@@ -46,15 +38,17 @@ const LINKS_PER_WINDOW = 5;
 export type Asker = {
   workspaceId: string;
   provider: ChatProvider;
+  /** The Slack team or Discord server the app is pinned to, which this came from. */
+  teamId: string;
   /** Their id in Slack or Discord. */
   externalId: string;
   /** Their name there, as sent: kept beside a link while it waits, to show who asked. */
   handle: string | null;
-  /** The board `/robis new` files on, if the admin chose one. */
+  /** The board `/robis new` files on, and a recorded decision is about, if the admin chose one. */
   defaultProjectId: string | null;
 };
 
-type Deps = { db: Database; rateStore: RateStore; webOrigin: string; requestId: string };
+export type Deps = { db: Database; rateStore: RateStore; webOrigin: string; requestId: string };
 
 /** A reply: words, which the route escapes for Slack or Discord, and a link of ours after them. */
 export type Reply = { text: string; link?: string };
@@ -64,6 +58,7 @@ const HELP = [
   '/robis new <title>  files an issue on this workspace’s board',
   '/robis link  links your account here to your Robis account',
   '/robis unlink  forgets that link',
+  'On a message, Record as decision in Robis proposes a decision from it',
 ].join('\n');
 
 async function makeLink(deps: Deps, asker: Asker): Promise<Reply> {
@@ -115,77 +110,6 @@ async function unlink(deps: Deps, asker: Asker): Promise<Reply> {
         : 'Your account here was not linked to Robis.',
   };
 }
-
-/**
- * The member someone there is linked to, with what they may do and what
- * they have settled; null if not linked or gone.
- */
-async function linkedMember(db: Database, asker: Asker) {
-  const [row] = await db
-    .select({
-      userId: chatIdentities.userId,
-      role: workspaceMembers.role,
-      kind: users.kind,
-      deletedAt: users.deletedAt,
-      termsVersion: users.termsVersion,
-      avatarKind: users.avatarKind,
-      avatarRef: users.avatarRef,
-      hasTwoFactor: sql<boolean>`exists (select 1 from ${twoFactor} where ${twoFactor.userId} = ${users.id} and ${twoFactor.confirmedAt} is not null)`,
-    })
-    .from(chatIdentities)
-    .innerJoin(
-      workspaceMembers,
-      and(
-        eq(workspaceMembers.workspaceId, chatIdentities.workspaceId),
-        eq(workspaceMembers.userId, chatIdentities.userId),
-      ),
-    )
-    .innerJoin(users, eq(users.id, chatIdentities.userId))
-    .where(
-      and(
-        eq(chatIdentities.workspaceId, asker.workspaceId),
-        eq(chatIdentities.provider, asker.provider),
-        eq(chatIdentities.externalId, asker.externalId),
-      ),
-    );
-  if (!row || row.deletedAt) return null;
-  return {
-    userId: row.userId,
-    role: row.role,
-    kind: row.kind,
-    hasAgreed: row.termsVersion === TERMS_VERSION,
-    // Both halves, as a session counts a picture.
-    hasAvatar: row.avatarKind !== null && row.avatarRef !== null,
-    hasTwoFactor: Boolean(row.hasTwoFactor),
-  };
-}
-
-/**
- * The board `/robis new` files on: chosen, in this workspace, open, and one
- * the member may read: a private board they are not on (board-access.ts)
- * is answered as no board at all, never by its name.
- */
-async function boardFor(db: Database, asker: Asker, memberId: string) {
-  if (!asker.defaultProjectId) return null;
-  const [project] = await db
-    .select({
-      id: projects.id,
-      name: projects.name,
-      triageEnabled: projects.triageEnabled,
-      archived: projects.archived,
-    })
-    .from(projects)
-    .where(
-      and(
-        eq(projects.id, asker.defaultProjectId),
-        eq(projects.workspaceId, asker.workspaceId),
-        projectRowVisibleTo(memberId),
-      ),
-    );
-  return project ?? null;
-}
-
-const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`);
 
 async function fileFromChat(deps: Deps, asker: Asker, title: string): Promise<Reply> {
   const parsed = createIssueSchema.safeParse({ title });
@@ -268,6 +192,8 @@ export async function answerCommand(
       return unlink(deps, asker);
     case 'new':
       return fileFromChat(deps, asker, command.title);
+    case 'decision':
+      return recordFromChat(deps, asker, command.message);
     case 'help':
       return { text: HELP };
   }

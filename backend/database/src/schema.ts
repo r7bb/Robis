@@ -2983,6 +2983,51 @@ export const decisionSources = pgTable(
 );
 
 /**
+ * The Slack or Discord message a decision was recorded from (X3): the
+ * app, the team or server, the channel and the message by their ids there,
+ * and the link back built from them (null when Slack sent no team domain).
+ * Never who wrote the message, nor its words beyond what the decision
+ * itself holds. One per decision, and one decision per message: recording
+ * the same message again answers with the decision already made.
+ */
+export const decisionChatSources = pgTable(
+  'decision_chat_sources',
+  {
+    decisionId: uuid('decision_id')
+      .primaryKey()
+      .references(() => decisions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    teamId: text('team_id').notNull(),
+    channelId: text('channel_id').notNull(),
+    messageId: text('message_id').notNull(),
+    link: text('link'),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('decision_chat_sources_message_key').on(
+      t.workspaceId,
+      t.provider,
+      t.teamId,
+      t.channelId,
+      t.messageId,
+    ),
+    check('decision_chat_sources_provider', sql`${t.provider} in ('slack', 'discord')`),
+    // Each id as the commands read it (32 at most); a link is only ever Slack's or Discord's own page.
+    check(
+      'decision_chat_sources_ids_len',
+      sql`char_length(${t.teamId}) between 1 and 32 and char_length(${t.channelId}) between 1 and 32 and char_length(${t.messageId}) between 1 and 32`,
+    ),
+    check(
+      'decision_chat_sources_link',
+      sql`${t.link} is null or (char_length(${t.link}) <= 200 and (${t.link} like 'https://discord.com/channels/%' or ${t.link} ~ '^https://[a-z0-9][a-z0-9-]*\\.slack\\.com/archives/'))`,
+    ),
+  ],
+);
+
+/**
  * Recorded dissent on a decision (X1): an objection or a concern, kept
  * beside it and never blocking it. Never edited once posted (there is no
  * `updated_at`, and no route that changes one); its words are committed to

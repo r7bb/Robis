@@ -8,6 +8,7 @@ import {
   comments,
   type Database,
   dashboards,
+  decisionChatSources,
   decisionDissents,
   decisionOptions,
   decisionSources,
@@ -385,6 +386,13 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     )
       .filter((source) => decisionIds.has(source.decisionId))
       .filter(keep.source),
+    // The Slack or Discord message one was recorded from: the app, its ids there and the link back.
+    'decision-chat-sources.jsonl': (
+      await db
+        .select()
+        .from(decisionChatSources)
+        .where(eq(decisionChatSources.workspaceId, workspaceId))
+    ).filter((source) => decisionIds.has(source.decisionId)),
     // Objections and concerns recorded on them, as written, with who wrote each.
     'decision-dissent.jsonl': (
       await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))

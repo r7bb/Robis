@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CHAT_PROVIDERS } from '../chat-bridge.ts';
 import { DECISION_DISSENT_KINDS, DECISION_DISSENT_MAX } from '../decision-dissent.ts';
 import {
   DECISION_CONFIDENCE,
@@ -209,6 +210,14 @@ const decisionDetail = z.object({
   }),
   options: z.array(decisionOption),
   sources: z.array(decisionSource),
+  /**
+   * The Slack or Discord message it was recorded from (X3), and the link
+   * back to it on that app's own pages; null for one made in Robis. The link
+   * is null when the app sent too little to build one.
+   */
+  chatSource: z
+    .object({ provider: z.enum(CHAT_PROVIDERS), link: z.string().nullable() })
+    .nullable(),
   history: z.array(historyEntry),
   /** Objections and concerns recorded on it, oldest first: shown first when it is looked at again. */
   dissent: z.array(decisionDissent),

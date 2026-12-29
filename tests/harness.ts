@@ -125,6 +125,7 @@ const TABLES = [
   'retros',
   'decision_dissents',
   'decision_follows',
+  'decision_chat_sources',
   'decision_sources',
   'decision_options',
   'handover_items',

@@ -21120,6 +21120,36 @@
                         "additionalProperties": false
                       }
                     },
+                    "chatSource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "slack",
+                                "discord"
+                              ]
+                            },
+                            "link": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "history": {
                       "type": "array",
                       "items": {
@@ -21386,6 +21416,7 @@
                     "decision",
                     "options",
                     "sources",
+                    "chatSource",
                     "history",
                     "dissent",
                     "verification",
@@ -21918,6 +21949,36 @@
                         "additionalProperties": false
                       }
                     },
+                    "chatSource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "slack",
+                                "discord"
+                              ]
+                            },
+                            "link": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "history": {
                       "type": "array",
                       "items": {
@@ -22184,6 +22245,7 @@
                     "decision",
                     "options",
                     "sources",
+                    "chatSource",
                     "history",
                     "dissent",
                     "verification",
@@ -22824,6 +22886,36 @@
                         "additionalProperties": false
                       }
                     },
+                    "chatSource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "slack",
+                                "discord"
+                              ]
+                            },
+                            "link": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "history": {
                       "type": "array",
                       "items": {
@@ -23090,6 +23182,7 @@
                     "decision",
                     "options",
                     "sources",
+                    "chatSource",
                     "history",
                     "dissent",
                     "verification",
@@ -24069,6 +24162,36 @@
                         "additionalProperties": false
                       }
                     },
+                    "chatSource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "slack",
+                                "discord"
+                              ]
+                            },
+                            "link": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "history": {
                       "type": "array",
                       "items": {
@@ -24335,6 +24458,7 @@
                     "decision",
                     "options",
                     "sources",
+                    "chatSource",
                     "history",
                     "dissent",
                     "verification",
@@ -25011,6 +25135,36 @@
                         "additionalProperties": false
                       }
                     },
+                    "chatSource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "slack",
+                                "discord"
+                              ]
+                            },
+                            "link": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "history": {
                       "type": "array",
                       "items": {
@@ -25277,6 +25431,7 @@
                     "decision",
                     "options",
                     "sources",
+                    "chatSource",
                     "history",
                     "dissent",
                     "verification",
@@ -25953,6 +26108,36 @@
                         "additionalProperties": false
                       }
                     },
+                    "chatSource": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "slack",
+                                "discord"
+                              ]
+                            },
+                            "link": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "history": {
                       "type": "array",
                       "items": {
@@ -26219,6 +26404,7 @@
                     "decision",
                     "options",
                     "sources",
+                    "chatSource",
                     "history",
                     "dissent",
                     "verification",
