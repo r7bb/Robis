@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Record a decision from Slack or Discord.** On a message in Slack or
+  Discord, Record as decision in Robis proposes a decision from it, as you,
+  and replies with its link that only you see. The decision page links back
+  to the message.
 - **Organization mode, with a club and a student government template.**
   Settings, Features has This is a student organization: one switch that
   turns on seats with terms and binders, handovers, motions and votes,
@@ -175,12 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   adopted motions, approved minutes and decisions on a page anyone with its
   address can read, each with Verify, and turning it off ends the page at
   once.
-- **A yearbook you can check offline.** Settings, General has Make a
-  yearbook for owners and admins: at the end of a term or course, a folder
-  of plain pages with boards as they ended, decisions with their dissent,
-  approved minutes, listed proof of work pages and contribution records,
-  signed with Robis’s proof key, and a verify page that checks every file
-  with no network.
 
 <!-- latest:end -->
 

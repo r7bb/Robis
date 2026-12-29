@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Record a decision from Slack or Discord',
+    brief:
+      'On a message in Slack or Discord, Record as decision in Robis proposes a decision from it, as you, and replies with its link that only you see. The decision page links back to the message.',
+    summary:
+      'Most student organizations talk on Discord, and many teams on Slack, so a decision often starts there. Once a workspace’s app is connected and you have linked your account with /robis link, the message action Record as decision in Robis (a message shortcut in Slack, a message command in Discord, under Apps) proposes a decision with the message’s first line as its title and the message as its statement, cut to the decision’s limits. It asks exactly what /robis new asks: a linked member who has settled in and whose role may propose decisions, from the one team or server the app answers, never from a direct message, and ten a minute at most. It goes on the board the admin chose while that board is open, and on the workspace otherwise. The same message twice answers with the decision already made. Robis keeps which app it came from, the ids of the team, channel and message and a link back, never who wrote the message; a mention is kept as @someone. The decision page shows From a Slack message or From a Discord message as a link back, and the admin’s setup steps say how to add the shortcut and the command.',
+    checked:
+      'Database tests check that someone not linked is told to link and nothing is recorded; that a linked member’s message becomes a proposed decision on the chosen board, proposed by them, with the app, ids and link kept and neither person’s id there; that the decision page shows the link back; that the trail names the member for both events; that the same message again answers with the decision already made; that a wrong signature or another team gets 401 and nothing is posted; that a direct message and an empty message are refused; that a guest and a member who has not agreed to the terms are refused; that an archived board leaves the decision on the workspace and addresses in the reply are broken; that the eleventh in a minute is refused; and that Discord answers only the person, records once, refuses a direct message and keeps the server pin. Slack’s answer address is answered by hand in the tests: no network. Unit tests check how each app’s request is read, the plain words, the title and statement limits without splitting a character, the link back and Slack’s answer address. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Record a decision from Slack or Discord',
+      where:
+        'In Slack, a message’s More actions menu; in Discord, a message’s Apps menu: Record as decision in Robis',
+      layers: [
+        'Screen: From a Slack message or From a Discord message on the decision page, as a link back that opens in a new tab; the admin’s setup steps add the Slack shortcut and the Discord command',
+        'API: the signed address Slack and Discord already post to reads the shortcut or command, checks the member as /robis new does, proposes the decision through the same path as in Robis and answers only the person, Slack through its answer address',
+        'Database: decision_chat_sources keeps the app, team, channel and message ids and the link back, one decision per message',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Organization mode, with a club and a student government template',
     brief:
       'Settings, Features has This is a student organization: one switch that turns on seats with terms and binders, handovers, motions and votes, minutes and the yearly dates together, with a Club and a Student government template to start from. A workspace is a course team or an organization, never both.',

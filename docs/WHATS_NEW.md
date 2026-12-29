@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Record a decision from Slack or Discord** (2026-12-29). On a message in
+  Slack or Discord, Record as decision in Robis proposes a decision from it,
+  as you, and replies with its link that only you see. The decision page
+  links back to the message.
 - **Organization mode, with a club and a student government template**
   (2026-12-29). Settings, Features has This is a student organization: one
   switch that turns on seats with terms and binders, handovers, motions and
