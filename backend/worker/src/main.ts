@@ -38,6 +38,7 @@ import { startTracingFromEnv } from '@robis/telemetry';
 import { log, setLogService } from '@robis/telemetry/log';
 import { assistHandler } from './assist-job.ts';
 import { auditStreamConfig, httpSink, streamAuditEvents } from './audit-stream.ts';
+import { BOARD_SNAPSHOTS_INTERVAL_MS, BOARD_SNAPSHOTS_JOB } from './board-snapshots.ts';
 import { CHARTER_CHANGES_INTERVAL_MS, CHARTER_CHANGES_JOB } from './charter-changes.ts';
 import { chatPostHandlers } from './chat-post.ts';
 import { CHECKIN_ROUNDS_JOB } from './checkin-rounds.ts';
@@ -190,6 +191,8 @@ async function scheduleMaintenance() {
     { kind: SAPHA_RETENTION_JOB, delayMs: HOUR_MS },
     // Direct messages past their workspace's retention period, if it set one.
     { kind: DIRECT_RETENTION_JOB, delayMs: HOUR_MS },
+    // Rewind's snapshot of each board that changed, for the day before (R3).
+    { kind: BOARD_SNAPSHOTS_JOB, delayMs: BOARD_SNAPSHOTS_INTERVAL_MS },
   ]);
   if (dropped > 0) log.info(`maintenance: dropped ${dropped} repeated waiting jobs`);
 }
@@ -329,6 +332,7 @@ reschedule(MEETING_SOON_JOB, MEETING_SOON_INTERVAL_MS);
 reschedule(TOKEN_EXPIRY_JOB, HOUR_MS);
 reschedule(SAPHA_RETENTION_JOB, HOUR_MS);
 reschedule(DIRECT_RETENTION_JOB, HOUR_MS);
+reschedule(BOARD_SNAPSHOTS_JOB, BOARD_SNAPSHOTS_INTERVAL_MS);
 
 await scheduleMaintenance();
 

@@ -14,6 +14,8 @@ export * from './audit-redaction.ts';
 export * from './audit-seal.ts';
 export * from './automation.ts';
 export * from './board-access.ts';
+export * from './board-rewind.ts';
+export * from './board-snapshots.ts';
 export * from './charters.ts';
 export * from './chat-feeds.ts';
 export * from './direct.ts';

@@ -32,6 +32,12 @@ import {
   scanWeeklySummaries,
   sendScheduledMessage,
 } from '@robis/database';
+import {
+  BOARD_SNAPSHOT_REBUILD_JOB,
+  BOARD_SNAPSHOTS_JOB,
+  runBoardSnapshotRebuild,
+  runBoardSnapshots,
+} from './board-snapshots.ts';
 import { CHARTER_CHANGES_JOB, runCharterChangesScan } from './charter-changes.ts';
 import { CHECKIN_ROUNDS_JOB, runCheckinRounds } from './checkin-rounds.ts';
 import { CYCLE_ENDING_JOB, runCycleEndingScan } from './cycle-ending.ts';
@@ -196,4 +202,7 @@ export const handlers: Handlers = {
   [ISSUE_TARGET_JOB]: runIssueTarget,
   [MEETING_SOON_JOB]: runMeetingSoon,
   [TOKEN_EXPIRY_JOB]: runTokenExpiry,
+  // Rewind's daily board snapshots (R3), and one board's rebuilt on demand.
+  [BOARD_SNAPSHOTS_JOB]: runBoardSnapshots,
+  [BOARD_SNAPSHOT_REBUILD_JOB]: runBoardSnapshotRebuild,
 };

@@ -407,6 +407,9 @@ export const WORKER_GRANTS: TableGrants = {
   // own place per workspace.
   audit_events: ['select'],
   audit_stream_cursors: ['select', 'insert', 'update'],
+  // Rewind's daily board snapshots (R3): built from the trail, rebuilt on
+  // demand. A cache the API checks before trusting, never the record.
+  board_snapshots: ['select', 'insert', 'update', 'delete'],
   // The triage agent's token for one run (B5): minted, revoked at the end,
   // and deleted by the hourly cleanup once long expired. Column by column:
   // it never reads a token's hash and can change nothing but `revoked_at`,

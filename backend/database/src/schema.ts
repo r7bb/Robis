@@ -1,5 +1,6 @@
 import {
   BOARD_FIELD_KINDS,
+  type BoardReplay,
   COURSE_ROLES,
   COURSE_TEAM_STATES,
   type DashboardWidget,
@@ -3881,6 +3882,46 @@ export const auditCheckpoints = pgTable('audit_checkpoints', {
   mac: text('mac').notNull(),
   verifiedAt: timestamp('verified_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * A board as it was at the end of a day (UTC), replayed from the audit
+ * trail (Rewind, R3): which issues were on it, their columns, titles and
+ * the enumerated fields the trail recorded. A cache, so a rewind replays
+ * forward from the nearest one rather than from the first event; never
+ * trusted over the chain. It holds nobody's id: the person an issue was
+ * given to is the sequence number of the event that named them.
+ *
+ * Signed as a checkpoint is: `mac` is an HMAC, with the key named by
+ * `key_id`, over the board, the day, the event it was built up to and that
+ * event's hash, and the payload. One edited in the database, or built from
+ * an event since changed, is passed over and the board replayed from the
+ * start instead.
+ */
+export const boardSnapshots = pgTable(
+  'board_snapshots',
+  {
+    id: id(),
+    boardId: uuid('board_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    payload: jsonb('payload').$type<BoardReplay>().notNull(),
+    /** The workspace's last event the replay took in. */
+    builtFromSeq: bigint('built_from_seq', { mode: 'number' }).notNull(),
+    /** That event's hash when the snapshot was built; 0 events, an empty string. */
+    builtFromHash: text('built_from_hash').notNull(),
+    keyId: text('key_id').notNull(),
+    mac: text('mac').notNull(),
+    builtAt: timestamp('built_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('board_snapshots_board_day_key').on(t.boardId, t.day),
+    index('board_snapshots_workspace_board_seq_idx').on(t.workspaceId, t.boardId, t.builtFromSeq),
+  ],
+);
 
 /**
  * What is left of a workspace's trail after the workspace is deleted.
