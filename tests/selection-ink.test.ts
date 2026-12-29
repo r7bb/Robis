@@ -6,7 +6,7 @@ import { ON_TINT_FAINT } from '@robis/web/lib/selection-ink.ts';
 
 /**
  * Words on a chosen row. A row the person has picked (an open
- * conversation, a version, the highlighted choice in a menu) sits on the
+ * conversation, the highlighted choice in a menu) sits on the
  * selection tint, the accent at 15% over the page. Worked out for every
  * theme on 2026-12-28: `faint` there falls under the 4.5:1 WCAG AA asks for
  * small text, `muted` does not. So faint words on such a row step up to
@@ -62,7 +62,6 @@ describe('words on a chosen row', () => {
 
   test.each([
     ['features/direct/direct-view.tsx', 'aria-current='],
-    ['features/documents/document-history.tsx', 'aria-pressed='],
     ['features/documents/editor/issue-picker.tsx', 'aria-selected='],
     ['features/documents/editor/slash-menu.tsx', 'aria-selected='],
   ])('%s marks its chosen row and uses the shared ink inside it', (path, state) => {
