@@ -275,6 +275,18 @@ export default function PrivacyPage() {
         disconnects that app. The workspace also keeps the id of the one Slack team or Discord
         server its app answers. Whether that is the right line is for review.
       </p>
+      {/* Decisions from Slack or Discord (X3): a draft for lawyer review. */}
+      <p>
+        Once linked, you can also record a Slack or Discord message as a proposed decision. Robis
+        keeps the message’s words, up to 2,000 characters, as the decision’s statement, with its
+        first line as the title, as part of the workspace’s content, proposed by you. A mention of
+        someone in the message is kept as “@someone”, or as the name Slack wrote beside it, never as
+        their id. Beside the decision Robis keeps which app it came from, the ids of the team or
+        server, the channel and the message there, and a link back to the message; never who wrote
+        the message, and never anything from a direct message, which it refuses. These go with the
+        decision, and are in the workspace’s export. Opening the link back takes you to Slack or
+        Discord, under their terms. This paragraph is a draft for lawyer review.
+      </p>
       <p>
         A decision recorded in a workspace keeps who proposed it, who owns it and who decided it, as
         part of the workspace’s content: its members see them, its export includes them, and if you

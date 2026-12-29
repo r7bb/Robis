@@ -6625,12 +6625,16 @@ export const es: Record<MessageKey, string> = {
     'En Basic Information, busca App Credentials, pulsa Show junto a Signing Secret y cópialo. Pégalo arriba como secreto de firma, elige un tablero para las incidencias nuevas y guarda.',
   'chatBridge.slack.3':
     'En Slash Commands, elige Create New Command. Command: /robis. Request URL: la dirección para los comandos que se ve arriba. Short description: File an issue in Robis. Usage hint: new [title], link o unlink. Guarda.',
+  'chatBridge.slack.shortcut':
+    'En Interactivity & Shortcuts, activa Interactivity y pega la misma dirección para los comandos como Request URL. Después, en Shortcuts, elige Create New Shortcut y luego On messages. Name: Record as decision in Robis. Short description: Propose a decision from this message. Callback ID: robis_decision. Créalo y pulsa Save Changes.',
   'chatBridge.slack.4':
     'En Incoming Webhooks, activa Activate Incoming Webhooks, elige Add New Webhook to Workspace, escoge el canal para las novedades y pulsa Allow. Copia la dirección que empieza por https://hooks.slack.com/services/ y añádela abajo como canal de novedades.',
   'chatBridge.slack.5':
     'En Install App, elige Install to Workspace (o Reinstall) y pulsa Allow. La app solo pide dos permisos, commands e incoming-webhook, que los pasos anteriores añaden por ti.',
   'chatBridge.slack.6':
     'En Slack, cada persona escribe /robis link una vez y abre el enlace que recibe, para unir su cuenta de Slack con su cuenta de Robis.',
+  'chatBridge.slack.7':
+    'Para registrar una decisión, abre el menú More actions de un mensaje en un canal y elige Record as decision in Robis. Robis propone una decisión a partir de él y responde con su enlace, que solo ves tú.',
   'chatBridge.howToDiscord': 'Discord',
   'chatBridge.discord.1':
     'Abre discord.com/developers/applications, elige New Application, llámala Robis y pulsa Create.',
@@ -6641,20 +6645,22 @@ export const es: Record<MessageKey, string> = {
   'chatBridge.discord.4':
     'En Installation, marca Guild Install, elige Discord Provided Link y, en Default Install Settings, añade el ámbito applications.commands. Abre el enlace de instalación y añade la app a tu servidor.',
   'chatBridge.discord.5':
-    'Añade el comando /robis. Discord no tiene un formulario para esto, así que ejecuta una vez en un terminal la orden de abajo. Toma el Application ID de General Information y un token de la página Bot (Reset Token). El token se queda contigo: Robis nunca lo necesita.',
+    'Añade el comando /robis y la acción Record as decision in Robis en los mensajes. Discord no tiene un formulario para esto, así que ejecuta una vez en un terminal la orden de abajo: deja como comandos de la app solo estos dos. Toma el Application ID de General Information y un token de la página Bot (Reset Token). El token se queda contigo: Robis nunca lo necesita.',
   'chatBridge.discord.6':
     'Para las novedades, abre los ajustes del canal en Discord, luego Integraciones, Webhooks, Nuevo webhook. Elige Copiar URL del webhook y añádela abajo como canal de novedades.',
   'chatBridge.discord.7':
     'En Discord, cada persona escribe /robis link una vez y abre el enlace que recibe, para unir su cuenta de Discord con su cuenta de Robis.',
+  'chatBridge.discord.8':
+    'Para registrar una decisión, haz clic derecho en un mensaje de un canal (en el móvil, mantenlo pulsado), elige Apps y luego Record as decision in Robis. Robis propone una decisión a partir de él y responde con su enlace, que solo ves tú.',
   'chatBridge.privacy':
-    'Cuando alguien vincula su cuenta, Robis guarda su id de usuario de Slack o Discord junto a su pertenencia. Aparece en la copia de su cuenta y se borra cuando la desvincula, deja este espacio de trabajo o borra su cuenta, o cuando desconectas la app. Su nombre allí solo se guarda mientras un enlace espera confirmación, diez minutos como mucho.',
+    'Cuando alguien vincula su cuenta, Robis guarda su id de usuario de Slack o Discord junto a su pertenencia. Aparece en la copia de su cuenta y se borra cuando la desvincula, deja este espacio de trabajo o borra su cuenta, o cuando desconectas la app. Su nombre allí solo se guarda mientras un enlace espera confirmación, diez minutos como mucho. Una decisión registrada desde un mensaje guarda las palabras del mensaje como su enunciado, y los ids del equipo, el canal y el mensaje con un enlace de vuelta; nunca quién escribió el mensaje.',
   'chatLink.title': 'Vincula tu cuenta de chat',
   'chatLink.lead':
-    'Al vincularla podrás crear incidencias desde {app} con /robis new, en tu nombre. Quien tenga esa cuenta podrá crear incidencias en tu nombre.',
+    'Al vincularla podrás crear incidencias desde {app} con /robis new, y registrar decisiones desde sus mensajes, en tu nombre. Quien tenga esa cuenta podrá hacer ambas cosas en tu nombre.',
   'chatLink.askedBy': 'La cuenta de {app} {handle} ha pedido vincularse con tu cuenta de Robis.',
   'chatLink.askedByUnnamed': 'Una cuenta de {app} ha pedido vincularse con tu cuenta de Robis.',
   'chatLink.warning':
-    'Confirma solo un enlace que hayas pedido tú, hace un momento, escribiendo /robis link en {app}. Si alguien te ha enviado este enlace, cierra esta página: confirmarlo le dejaría crear incidencias en tu nombre.',
+    'Confirma solo un enlace que hayas pedido tú, hace un momento, escribiendo /robis link en {app}. Si alguien te ha enviado este enlace, cierra esta página: confirmarlo le dejaría crear incidencias y registrar decisiones en tu nombre.',
   'chatLink.code': 'El código que aparece junto al enlace en {app}',
   'chatLink.loading': 'Cargando…',
   'chatLink.confirm': 'Vincular mi cuenta de {app}',
@@ -6798,6 +6804,9 @@ export const es: Record<MessageKey, string> = {
   'decision.source.issue': 'Una tarea',
   'decision.source.document': 'Un documento',
   'decision.source.comment': 'Un comentario',
+  'decision.fromSlack': 'De un mensaje de Slack',
+  'decision.fromDiscord': 'De un mensaje de Discord',
+  'decision.opensElsewhere': '(se abre en una pestaña nueva)',
   'decision.hidden.message': 'Un mensaje en una sala en la que no estás',
   'decision.hidden.thread': 'Un hilo que no puedes abrir',
   'decision.hidden.meeting': 'Una reunión que no puedes abrir',

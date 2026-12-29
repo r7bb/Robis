@@ -6548,12 +6548,16 @@ export const en = {
     'Under Basic Information, find App Credentials, choose Show next to Signing Secret and copy it. Paste it above as the signing secret, choose a board for new issues, and save.',
   'chatBridge.slack.3':
     'Under Slash Commands, choose Create New Command. Command: /robis. Request URL: the address for commands shown above. Short description: File an issue in Robis. Usage hint: new [title], link or unlink. Save.',
+  'chatBridge.slack.shortcut':
+    'Under Interactivity & Shortcuts, switch Interactivity on and paste the same address for commands as the Request URL. Then under Shortcuts choose Create New Shortcut, then On messages. Name: Record as decision in Robis. Short description: Propose a decision from this message. Callback ID: robis_decision. Create it, then choose Save Changes.',
   'chatBridge.slack.4':
     'Under Incoming Webhooks, switch Activate Incoming Webhooks on, then choose Add New Webhook to Workspace, pick the channel for board news and choose Allow. Copy the address that starts https://hooks.slack.com/services/ and add it below as a feed.',
   'chatBridge.slack.5':
     'Under Install App, choose Install to Workspace (or Reinstall) and Allow. The app asks only for two permissions, commands and incoming-webhook, which the steps above add for you.',
   'chatBridge.slack.6':
     'In Slack, each person types /robis link once and opens the link it gives them, to connect their Slack account to their Robis account.',
+  'chatBridge.slack.7':
+    'To record a decision, open a message’s More actions menu in a channel and choose Record as decision in Robis. Robis proposes a decision from it and replies with its link, seen only by you.',
   'chatBridge.howToDiscord': 'Discord',
   'chatBridge.discord.1':
     'Open discord.com/developers/applications, choose New Application, call it Robis and choose Create.',
@@ -6564,20 +6568,22 @@ export const en = {
   'chatBridge.discord.4':
     'Under Installation, tick Guild Install, choose Discord Provided Link, and under Default Install Settings add the scope applications.commands. Open the install link and add the app to your server.',
   'chatBridge.discord.5':
-    'Add the /robis command. Discord has no form for this, so run the command below once in a terminal. Take the Application ID from General Information, and a token from the Bot page (Reset Token). The token stays with you: Robis never needs it.',
+    'Add the /robis command and the Record as decision in Robis action on messages. Discord has no form for this, so run the command below once in a terminal: it sets the app’s commands to these two. Take the Application ID from General Information, and a token from the Bot page (Reset Token). The token stays with you: Robis never needs it.',
   'chatBridge.discord.6':
     'For board news, open the channel’s settings in Discord, then Integrations, Webhooks, New Webhook. Choose Copy Webhook URL and add it below as a feed.',
   'chatBridge.discord.7':
     'In Discord, each person types /robis link once and opens the link it gives them, to connect their Discord account to their Robis account.',
+  'chatBridge.discord.8':
+    'To record a decision, right-click a message in a channel (on a phone, press and hold it), choose Apps, then Record as decision in Robis. Robis proposes a decision from it and replies with its link, seen only by you.',
   'chatBridge.privacy':
-    'When someone links their account, Robis keeps their Slack or Discord user id beside their membership. It is in their account’s copy, and it is deleted when they unlink, leave this workspace or delete their account, or when you disconnect the app. Their name there is kept only while a link waits to be confirmed, ten minutes at most.',
+    'When someone links their account, Robis keeps their Slack or Discord user id beside their membership. It is in their account’s copy, and it is deleted when they unlink, leave this workspace or delete their account, or when you disconnect the app. Their name there is kept only while a link waits to be confirmed, ten minutes at most. A decision recorded from a message keeps the message’s words as its statement, and the ids of the team, channel and message with a link back to it; never who wrote the message.',
   'chatLink.title': 'Link your chat account',
   'chatLink.lead':
-    'Linking lets you file issues from {app} with /robis new, as yourself. Whoever’s account it is will be able to file issues as you.',
+    'Linking lets you file issues from {app} with /robis new, and record decisions from messages there, as yourself. Whoever’s account it is will be able to do both as you.',
   'chatLink.askedBy': 'The {app} account {handle} asked to be linked to your Robis account.',
   'chatLink.askedByUnnamed': 'A {app} account asked to be linked to your Robis account.',
   'chatLink.warning':
-    'Only confirm a link you asked for yourself, just now, by typing /robis link in {app}. If someone sent you this link, close this page: confirming it would let them file issues as you.',
+    'Only confirm a link you asked for yourself, just now, by typing /robis link in {app}. If someone sent you this link, close this page: confirming it would let them file issues and record decisions as you.',
   'chatLink.code': 'The code shown beside the link in {app}',
   'chatLink.loading': 'Loading…',
   'chatLink.confirm': 'Link my {app} account',
@@ -6717,6 +6723,9 @@ export const en = {
   'decision.source.issue': 'An issue',
   'decision.source.document': 'A document',
   'decision.source.comment': 'A comment',
+  'decision.fromSlack': 'From a Slack message',
+  'decision.fromDiscord': 'From a Discord message',
+  'decision.opensElsewhere': '(opens in a new tab)',
   'decision.hidden.message': 'A message in a room you are not in',
   'decision.hidden.thread': 'A thread you cannot open',
   'decision.hidden.meeting': 'A meeting you cannot open',

@@ -11,6 +11,7 @@ import { usePageTitle } from '../../lib/page-title.ts';
 import { formatExact } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { SeatOwnerField } from '../seats/seat-owner-field.tsx';
+import { ChatSourceLine } from './decision-chat-source.tsx';
 import { DissentSection } from './decision-dissent.tsx';
 import { DecisionHistory } from './decision-history.tsx';
 import {
@@ -382,16 +383,20 @@ function Facts({
   );
 }
 
-/** Where it came from: a link for each the reader may read, a plain line for the rest. */
+/**
+ * Where it came from: a link for each the reader may read, a plain line for
+ * the rest, and the Slack or Discord message it was recorded from.
+ */
 function Sources({ workspaceId, detail }: { workspaceId: string; detail: DecisionDetail }) {
   const { t } = useT();
-  if (detail.sources.length === 0) return null;
+  if (detail.sources.length === 0 && !detail.chatSource) return null;
   return (
     <section aria-labelledby="decision-sources" className="mt-7">
       <h2 id="decision-sources" className="mb-2 text-sm font-semibold text-content">
         {t('decision.sourcesHeading')}
       </h2>
       <ul className="space-y-1.5">
+        {detail.chatSource ? <ChatSourceLine source={detail.chatSource} /> : null}
         {detail.sources.map((source, index) => {
           const href = sourceHref(workspaceId, source);
           return (
