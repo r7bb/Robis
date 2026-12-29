@@ -5,7 +5,7 @@ import { minutes } from './schema.ts';
 
 /**
  * Approved minutes are read only (O5). The database holds the line: a
- * trigger on `document_updates` (migration 0236) refuses any stored edit
+ * trigger on `document_updates` (migration 0237) refuses any stored edit
  * to an approved minutes document with this SQLSTATE, whoever writes it.
  * This names that refusal for the code above it, and lets the gateway and
  * the API ask first, so they can say so before anyone types.

@@ -16,6 +16,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { assertMinutesAllow } from '../minutes/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -115,6 +116,8 @@ export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Da
       const actor = auditActor(request);
       const restored = await db.transaction(async (tx) => {
         const { title } = await assertDocument(request, documentId, tx);
+        // Approved minutes change only by a correcting motion (O5).
+        await assertMinutesAllow(tx, workspaceId, documentId);
         if (!isUuid(versionId)) throw ApiError.notFound('Version not found');
         // An agent's edit names no person, as at the live gateway: it records itself.
         const authorId = actor.kind === 'human' ? actor.id : null;

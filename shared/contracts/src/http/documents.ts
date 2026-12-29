@@ -224,7 +224,7 @@ export const documentContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/documents/:documentId/versions/:versionId/restore',
     summary:
-      'Restore this version: its words go into the document as one edit, which everyone editing sees, and are kept as a new version, after the words they replace. No version is ever removed or changed. For whoever may edit the document; refused when the document already reads so.',
+      'Restore this version: its words go into the document as one edit, which everyone editing sees, and are kept as a new version, after the words they replace. No version is ever removed or changed. For whoever may edit the document; refused when the document already reads so, and with 409 minutes_approved when it is approved minutes.',
     params: documentParams.extend({ versionId: z.string() }),
     response: z.object({
       /** The new version, holding the restored words: the newest of all. */

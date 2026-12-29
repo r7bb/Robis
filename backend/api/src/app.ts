@@ -1,7 +1,7 @@
 import cookie from '@fastify/cookie';
 import { sessionCookieName } from '@robis/auth';
-import type { Database } from '@robis/database';
-import { openApiDocument } from '@robis/shared';
+import { type Database, isMinutesLocked } from '@robis/database';
+import { MINUTES_LOCKED_CODE, openApiDocument } from '@robis/shared';
 import { type MediaStorage, storageFromEnv } from '@robis/storage';
 import { API_LOG_FORMAT, apiLogMixin } from '@robis/telemetry/log';
 import Fastify, {
@@ -416,6 +416,16 @@ export function buildApp({
     if (error instanceof ImagesBusyError) {
       reply.header('retry-after', String(DECODE_RETRY_AFTER_SECONDS));
       return reply.status(503).send({ error: 'images_busy', message: error.message });
+    }
+
+    // A stored edit the minutes lock refused (O5), from any path that did
+    // not ask first: said as the routes that do ask say it.
+    if (isMinutesLocked(error)) {
+      return reply.status(409).send({
+        error: MINUTES_LOCKED_CODE,
+        message:
+          'These minutes are approved and read only: a correcting motion at a meeting changes them',
+      });
     }
 
     // Fastify's own errors (malformed JSON, payload too large) already carry a

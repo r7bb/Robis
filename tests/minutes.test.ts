@@ -6,12 +6,14 @@ import {
   auditEvents,
   documentText,
   documentUpdates,
+  documentVersions,
   isMinutesLocked,
   loadDocument,
   MinutesLockedError,
   minutes,
   minutesVersions,
   recordUpdate,
+  restoreVersion,
   users,
   workspaceMembers,
 } from '@robis/database';
@@ -276,7 +278,12 @@ describe('drafting', () => {
   test('never holds a secret ballot’s choices, nor a breakdown of fewer than three votes', async () => {
     const s = await senate();
     await present(s, s.january.url, [s.ana, s.ben, s.cy]);
-    const run = async (text: string, method: string, votes: [Actor, string][]) => {
+    const run = async (
+      text: string,
+      method: string,
+      votes: [Actor, string][],
+      totals?: { yes: number; no: number; abstain: number },
+    ) => {
       const moved = await ok<Board>(
         await call(`${s.january.url}/motions`, s.ana, 'POST', { text }),
         201,
@@ -288,12 +295,12 @@ describe('drafting', () => {
       for (const [who, vote] of votes) {
         await ok(await call(`${s.ws}/motions/${id}/votes`, who, 'POST', { vote }));
       }
-      await ok(await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {}));
+      await ok(
+        await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', totals ? { totals } : {}),
+      );
     };
-    await run('Elect an events officer.', 'secret', [
-      [s.ana, 'yes'],
-      [s.ben, 'yes'],
-    ]);
+    // Two hands up: too few to show how the votes fell.
+    await run('Elect an events officer.', 'hands', [], { yes: 2, no: 0, abstain: 0 });
     await run('Buy a new banner.', 'secret', [
       [s.ana, 'no'],
       [s.ben, 'yes'],
@@ -307,7 +314,7 @@ describe('drafting', () => {
 
     const text = await textOf((await draft(s)).document.id);
     expect(text).toContain(
-      'Voted on by secret ballot: adopted. Too few votes to show a breakdown.',
+      'Voted on by show of hands: adopted. Too few votes to show a breakdown.',
     );
     expect(text).toContain('Voted on by secret ballot: adopted. 2 yes, 1 no, 0 abstaining.');
     // The roll call names its votes, and only its own.
@@ -560,6 +567,42 @@ describe('approved minutes refuse every write to their document', () => {
     const again = (await ok<Answer>(await call(`${s.january.url}/minutes`, s.chair, 'GET')))
       .minutes!;
     expect(again.check).toEqual({ result: 'intact' });
+  });
+
+  test('restoring a version from history answers 409 and adds no version', async () => {
+    const s = await senate();
+    const { view } = await approved(s);
+    const documentId = view.document.id;
+    const before = await textOf(documentId);
+    const { db } = await getHarness();
+    const [old] = await db
+      .insert(documentVersions)
+      .values({ documentId, text: 'Words from before approval.', createdAt: new Date(0) })
+      .returning({ id: documentVersions.id });
+    const countVersions = async () =>
+      (
+        await db
+          .select({ id: documentVersions.id })
+          .from(documentVersions)
+          .where(eq(documentVersions.documentId, documentId))
+      ).length;
+    const versionsBefore = await countVersions();
+
+    const restore = await call(
+      `${s.ws}/documents/${documentId}/versions/${old!.id}/restore`,
+      s.owner,
+      'POST',
+    );
+    expect(restore.statusCode).toBe(409);
+    expect(restore.json().error).toBe('minutes_approved');
+    // The helper itself, as any server code would call it, is refused by the trigger.
+    const direct = await db
+      .transaction((tx) => restoreVersion(tx, documentId, old!.id, null))
+      .catch((e) => e);
+    expect(isMinutesLocked(direct)).toBe(true);
+
+    expect(await countVersions()).toBe(versionsBefore);
+    expect(await textOf(documentId)).toBe(before);
   });
 
   test('other documents are edited as ever', async () => {
