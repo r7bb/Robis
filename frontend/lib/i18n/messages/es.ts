@@ -998,14 +998,19 @@ export const es: Record<MessageKey, string> = {
   'doc.cancel': 'Cancelar',
   'doc.pageFailed': 'No se pudo crear la página. Inténtalo de nuevo.',
   'doc.history': 'Historial',
-  'doc.historyClose': 'Cerrar',
   'doc.historyNone':
     'Todavía no hay nada guardado. Se guarda una versión a medida que cambia el documento, como mucho una cada diez minutos.',
   'doc.historyEmpty': 'Vacía',
-  'doc.historyChoose': 'Elige una versión para leerla.',
   'doc.historySame': 'El documento ya dice esto.',
-  'doc.historyRestore': 'Recuperar esta',
-  'doc.historyReconnecting': 'Reconectando; recupérala cuando vuelva la conexión.',
+  'doc.historyRestore': 'Restaurar esta versión',
+  'doc.asOf': 'El documento tal como estaba el {when}',
+  'doc.rewindReadOnly':
+    'Solo lectura. Es una versión guardada mientras cambiaba el documento, no el documento de ahora.',
+  'doc.beforeFirst': 'No se guardó ninguna versión tan pronto. Avanza para leer la primera.',
+  'doc.restored': 'Restaurada como una versión nueva. Todas las versiones anteriores siguen aquí.',
+  'doc.restoreFailed': 'No se pudo restaurar la versión. Inténtalo de nuevo en un momento.',
+  'doc.historyFailed': 'No se pudieron cargar las versiones. Inténtalo de nuevo en un momento.',
+  'doc.versionFailed': 'No se pudo cargar esta versión. Inténtalo de nuevo en un momento.',
 
   'initiative.lead':
     'Objetivos que abarcan varios tableros. Cada uno muestra cuánto trabajo de sus tableros está cerrado y cómo dicen los tableros que van.',
@@ -5347,6 +5352,7 @@ export const es: Record<MessageKey, string> = {
   'audit.document.movedInside': '{what} dentro de {to}',
   'audit.document.movedTop': '{what} al nivel superior',
   'audit.document.published': 'publicó el borrador',
+  'audit.document.version_restored': 'restauró una versión anterior del documento',
   'audit.document.link_shared': 'creó un enlace para compartir el documento',
   'audit.document.link_names_workspace':
     'mostró el nombre del espacio de trabajo en la página compartida del documento',
@@ -6795,6 +6801,10 @@ export const es: Record<MessageKey, string> = {
   'decision.sourcesHeading': 'De dónde salió',
   'decision.sourceGone': '{what}, ya borrado',
   'decision.historyHeading': 'Historial',
+  'decision.timelineHeading': 'Cronología',
+  'decision.timelineBy': 'por {name}',
+  'decision.timelineWhenUnknown': 'Cuándo queda más atrás de lo que muestra esta página',
+  'decision.boardWhenDecided': 'Ver el tablero cuando se decidió',
   'decision.dissentHeading': 'Desacuerdos registrados',
   'decision.dissentLead':
     'Quedan junto a la decisión. Nunca la bloquean, y nadie puede editarlos una vez registrados.',
@@ -8151,6 +8161,13 @@ export const es: Record<MessageKey, string> = {
   'motion.noQuorum':
     'No hay quórum: {present} de {seats} cargos con voto presentes, y se necesitan {needed}. Marca quién está.',
   'motion.closeVote': 'Cerrar la votación',
+  'motion.voidVote': 'Anular la votación',
+  'motion.tooFewBallots':
+    'Una votación secreta se cierra cuando hay al menos {count} papeletas. Hasta entonces, puedes anularla.',
+  'motion.countedByChair': 'Recuento de la presidencia.',
+  'motion.rollCallNotice':
+    'Votación nominal: todas las personas que pueden ver esta reunión verán cómo votó cada cargo.',
+  'motion.notPresent': 'Quien preside te marca como presente antes de votar.',
   'motion.count.yes': 'A favor',
   'motion.count.no': 'En contra',
   'motion.count.abstain': 'Abstenciones',
@@ -8177,6 +8194,10 @@ export const es: Record<MessageKey, string> = {
   'motion.advice.counted': 'Quien preside cuenta las voces o las manos y registra los totales.',
   'motion.advice.closeVote':
     'Como presidencia, cierra la votación cuando todos hayan votado. Más votos a favor que en contra la aprueban.',
+  'motion.advice.notPresent':
+    'Quien preside debe marcarte como presente antes de que puedas votar.',
+  'motion.advice.voidVote':
+    'Hay menos de tres papeletas, así que la votación no se cierra: con tan pocas, el resultado mostraría cómo votó alguien. Espera a que lleguen más, o anúlala y vuelve a convocarla después.',
   'motion.advice.withdraw': 'Puedes retirarla antes de la votación.',
   'motion.advice.follow':
     'Solo quienes ocupan cargos con voto presentan, apoyan y votan. Puedes seguirlo.',
@@ -8199,6 +8220,7 @@ export const es: Record<MessageKey, string> = {
   'audit.motion.adopted': 'registró una moción como aprobada',
   'audit.motion.failed': 'registró una moción como rechazada',
   'audit.motion.withdrawn': 'retiró una moción',
+  'audit.motion.voteVoided': 'anuló la votación de una moción',
   'audit.meeting.present': 'marcó a {who} como presente en {title}',
   'audit.meeting.absent': 'marcó a {who} como ausente en {title}',
   'audit.quorum.majority': 'fijó el quórum en la mayoría de los cargos con voto',

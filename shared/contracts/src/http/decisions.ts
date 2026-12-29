@@ -213,6 +213,14 @@ const decisionDetail = z.object({
   /** Objections and concerns recorded on it, oldest first: shown first when it is looked at again. */
   dissent: z.array(decisionDissent),
   verification: decisionVerification,
+  /**
+   * The board as it was the moment this was decided (Rewind, R6): its own
+   * board, or else that of the first issue it came from that the reader
+   * may read, and the moment of its `decision.decided` event, to open the
+   * board rewound to then. Null while proposed, with no board, or when the
+   * reader may not read the board.
+   */
+  boardWhenDecided: z.object({ projectId: uuid, at: timestamp }).nullable(),
   following: z.boolean(),
   /** What the reader may do to it now. */
   may: z.object({

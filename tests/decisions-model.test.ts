@@ -173,6 +173,8 @@ describe('the decision permissions', () => {
       'checkin:configure',
       'charter:agree',
       'observer:read',
+      // An agent never moves, seconds or votes on a motion.
+      'motion:take_part',
     ]);
     // A contribution record is for people, never read through a token.
     expect(agentCan('MEMBER', 'contribution:read_own')).toBe(false);

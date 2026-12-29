@@ -7,9 +7,8 @@ import { ApiError } from '../errors.ts';
 import { tellMinutesChanged } from '../minutes/tell.ts';
 import type { MinutesChanged } from '../minutes/write.ts';
 import { meetingIn, motionsBoard, type Viewer } from '../motions/store.ts';
+import { castVote, closeVote, voidVote } from '../motions/vote.ts';
 import {
-  castVote,
-  closeVote,
   moveMotion,
   openDebate,
   openVote,
@@ -172,6 +171,16 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
         await tellMinutesChanged(db, settled, { workspaceId: ctx.workspaceId, actorId: actor.id });
       }
       return board;
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.void'],
+    { preHandler: chairing },
+    async (request, { params: { motionId } }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => voidVote(tx, actor, { ...ctx, motionId }));
     },
   );
 

@@ -4,8 +4,12 @@ import {
   documentText,
   documentVersions,
   documentVisibleTo,
+  type Executor,
   loadDocument,
+  publishDocumentUpdate,
+  recordAudit,
   recordVersion,
+  restoreVersion,
 } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import { and, desc, eq, sql } from 'drizzle-orm';
@@ -13,6 +17,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
+  auditActor,
   currentMembership,
   currentUser,
   requireAuth,
@@ -24,22 +29,36 @@ import { rateLimit } from '../plugins/rate-limit.ts';
 const PREVIEW_LENGTH = 160;
 /** Versions a person may keep by hand in a minute (each before a restore). */
 const KEEPS_PER_MINUTE = 10;
+/** Versions a person may restore in a minute. */
+const RESTORES_PER_MINUTE = 10;
+/**
+ * Who told the gateways of a restored version's edit: never one of them,
+ * so each gateway with the document open passes it on.
+ */
+const API_INSTANCE = `api:${crypto.randomUUID()}`;
 
 /**
  * History: the versions the live gateway kept of a document, for anyone who
- * may read it. Nothing here changes a document: putting a version back
- * happens in the editor, as an ordinary edit everyone sees, after the text
- * it replaces is kept as a version (keepVersion), so a restore can be undone.
+ * may read it. Restore this version (Rewind, R6), for whoever may edit it,
+ * writes a version's words into the document as one edit everyone editing
+ * sees, and keeps them as a new version after the words they replace, so a
+ * restore can be undone the same way; no version is removed or changed,
+ * and it is written to the audit trail.
  */
 export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const keepLimit = rateLimit({ name: 'document-keep', limit: KEEPS_PER_MINUTE, windowMs: 60_000 });
+  const restoreLimit = rateLimit({
+    name: 'document-restore',
+    limit: RESTORES_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   /** The document, in the caller's workspace and seen by them (someone else's draft is not), or a 404. */
-  async function assertDocument(request: FastifyRequest, documentId: string) {
+  async function assertDocument(request: FastifyRequest, documentId: string, from: Executor = db) {
     if (!isUuid(documentId)) throw ApiError.notFound('Document not found');
-    const [row] = await db
-      .select({ id: documents.id })
+    const [row] = await from
+      .select({ id: documents.id, title: documents.title })
       .from(documents)
       .where(
         and(
@@ -49,6 +68,7 @@ export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Da
         ),
       );
     if (!row) throw ApiError.notFound('Document not found');
+    return row;
   }
 
   serve(
@@ -81,6 +101,47 @@ export async function documentVersionRoutes(app: FastifyInstance, opts: { db: Da
       const text = documentText(await loadDocument(db, documentId));
       const kept = await recordVersion(db, documentId, text, new Date(), { whatever: true });
       return { kept };
+    },
+  );
+
+  serve(
+    app,
+    contracts['documents.restoreVersion'],
+    {
+      preHandler: [requireAuth, requireMembership(db, 'project:update'), restoreLimit],
+    },
+    async (request, { params: { documentId, versionId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const actor = auditActor(request);
+      const restored = await db.transaction(async (tx) => {
+        const { title } = await assertDocument(request, documentId, tx);
+        if (!isUuid(versionId)) throw ApiError.notFound('Version not found');
+        // An agent's edit names no person, as at the live gateway: it records itself.
+        const authorId = actor.kind === 'human' ? actor.id : null;
+        const outcome = await restoreVersion(tx, documentId, versionId, authorId);
+        if (outcome.kind === 'missing') throw ApiError.notFound('Version not found');
+        if (outcome.kind === 'same') {
+          throw ApiError.conflict('The document already reads this way', 'version_current');
+        }
+        // Told on commit: a gateway with the document open passes the edit to its editors.
+        await publishDocumentUpdate(tx, { documentId, seq: outcome.seq, instanceId: API_INSTANCE });
+        await recordAudit(tx, actor, {
+          workspaceId,
+          entityType: 'document',
+          entityId: documentId,
+          eventType: 'document.version_restored',
+          // Which version and when, never its words.
+          payload: {
+            title,
+            versionId: outcome.from.id,
+            versionAt: outcome.from.createdAt.toISOString(),
+            newVersionId: outcome.version.id,
+            keptBefore: outcome.keptBefore,
+          },
+        });
+        return outcome;
+      });
+      return { version: restored.version, kept: restored.keptBefore };
     },
   );
 

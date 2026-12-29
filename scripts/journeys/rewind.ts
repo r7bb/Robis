@@ -101,7 +101,8 @@ async function desktop(
     'the left arrow steps back to the board’s start, before the card was filed',
     await waitUntil(
       page,
-      `${atInAddress} !== ${JSON.stringify(was)} && ${hasText('Board as it was on')} && !document.querySelector('[data-rewind-card="${issueId}"]')`,
+      // Compare with now is still on, so a card filed later shows as added since.
+      `${atInAddress} !== ${JSON.stringify(was)} && ${hasText('Board as it was on')} && (document.querySelector('[data-rewind-card="${issueId}"]')?.dataset.since ?? 'added') === 'added'`,
     ),
   );
 

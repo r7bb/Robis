@@ -1,12 +1,15 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import {
   auditEvents,
+  meetings,
   motionBallots,
   motions,
   motionTotals,
   motionVotes,
+  seatTerms,
   workspaceMembers,
 } from '@robis/database';
+import { seatToday } from '@robis/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import {
   type Actor,
@@ -36,7 +39,7 @@ type Board = {
   motions: Motion[];
   present: { userId: string; name: string }[];
   quorum: { votingSeats: number; present: number; needed: number; met: boolean };
-  you: { chair: boolean; seats: { id: string; name: string }[] };
+  you: { chair: boolean; seats: { id: string; name: string }[]; present: boolean };
 };
 
 type Motion = {
@@ -291,7 +294,7 @@ describe('quorum', () => {
 });
 
 describe('a secret ballot', () => {
-  test('with two voters shows no breakdown and stores no seat’s choice', async () => {
+  test('with one or two ballots is not closed but voided, which reveals nothing', async () => {
     const s = await senate();
     const id = await inDebate(s, 'Elect a new events officer.', s.ana, s.ben);
     await present(s, [s.ana, s.ben, s.cy]);
@@ -303,26 +306,23 @@ describe('a secret ballot', () => {
     // While open: how many voted, never the running totals.
     expect(find(first, id)).toMatchObject({ votedCount: 1, result: null, rollCall: null });
     expect(find(first, id).yourSeatsVoted).toEqual([s.seats.president.id]);
+    const afterOne = await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {});
+    expect(afterOne.statusCode).toBe(409);
+    expect(afterOne.json().error).toBe('too_few_ballots');
     await ok(await call(`${s.ws}/motions/${id}/votes`, s.ben, 'POST', { vote: 'yes' }));
-    const closed = await ok(await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {}));
-    const motion = find(closed, id);
-    expect(motion.state).toBe('adopted');
-    expect(motion.result).toEqual({ adopted: true, totals: null, tooFew: true });
-    expect(JSON.stringify(closed)).not.toContain('"yes":');
+    const afterTwo = await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {});
+    expect(afterTwo.statusCode).toBe(409);
+    expect(afterTwo.json().error).toBe('too_few_ballots');
+    expect(afterTwo.json().message).toContain('3');
 
     const { ownerDb } = await getHarness();
-    // The ballot table has no column for a choice, and no person.
+    // The ballot table has no column for a choice, a person or a time.
     const columns = (await ownerDb.execute(sql`
       select column_name from information_schema.columns
       where table_schema = 'public' and table_name = 'motion_ballots' order by column_name`)) as unknown as {
       column_name: string;
     }[];
-    expect(columns.map((c) => c.column_name)).toEqual([
-      'motion_id',
-      'seat_id',
-      'voted_at',
-      'workspace_id',
-    ]);
+    expect(columns.map((c) => c.column_name)).toEqual(['motion_id', 'seat_id', 'workspace_id']);
     const ballots = await ownerDb
       .select({ seatId: motionBallots.seatId })
       .from(motionBallots)
@@ -333,13 +333,27 @@ describe('a secret ballot', () => {
     expect(await ownerDb.select().from(motionVotes).where(eq(motionVotes.motionId, id))).toEqual(
       [],
     );
-    const [totals] = await ownerDb
-      .select({ yes: motionTotals.yes, no: motionTotals.no, abstain: motionTotals.abstain })
-      .from(motionTotals)
-      .where(eq(motionTotals.motionId, id));
-    expect(totals).toEqual({ yes: 2, no: 0, abstain: 0 });
 
-    // No event carries a choice, or the totals of a result this small.
+    // Only the chair voids it; then the motion is back in debate with nothing kept.
+    expect((await call(`${s.ws}/motions/${id}/void`, s.ana)).statusCode).toBe(403);
+    const voided = await ok(await call(`${s.ws}/motions/${id}/void`, s.chair));
+    expect(find(voided, id)).toMatchObject({
+      state: 'debating',
+      method: null,
+      result: null,
+      votedCount: null,
+      yourSeatsVoted: [],
+      decision: null,
+    });
+    expect(JSON.stringify(voided)).not.toContain('"yes":');
+    expect(await ownerDb.select().from(motionTotals).where(eq(motionTotals.motionId, id))).toEqual(
+      [],
+    );
+    expect(
+      await ownerDb.select().from(motionBallots).where(eq(motionBallots.motionId, id)),
+    ).toEqual([]);
+
+    // No event carries a choice or a total; none says how it came out.
     const trail = await eventsAbout([id]);
     const casts = trail.filter((e) => e.eventType === 'motion.vote_cast');
     expect(casts).toHaveLength(2);
@@ -348,12 +362,24 @@ describe('a secret ballot', () => {
       expect(cast.payload).not.toHaveProperty('vote');
       expect(cast.raw).not.toMatch(/yes|abstain|"no"/);
     }
-    const adopted = trail.find((e) => e.eventType === 'motion.adopted')!;
-    expect(adopted.payload).not.toHaveProperty('totals');
+    const voidEvent = trail.find((e) => e.eventType === 'motion.vote_voided')!;
+    expect(voidEvent.payload).toMatchObject({ method: 'secret', ballots: 2 });
+    expect(voidEvent.raw).not.toMatch(/yes|abstain|"no"|totals/);
+    const types = trail.map((e) => e.eventType);
+    expect(types).not.toContain('motion.adopted');
+    expect(types).not.toContain('motion.failed');
 
-    // The decision it became says too few votes to show the numbers.
-    const decision = await request(`${s.ws}/decisions/${motion.decision!.id}`, { actor: s.cy });
-    expect(decision.json().decision.rationale).toContain('Too few votes to show a breakdown');
+    // The vote may be called again, and every seat votes afresh.
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'secret' }));
+    for (const voter of [s.ana, s.ben, s.cy]) {
+      await ok(await call(`${s.ws}/motions/${id}/votes`, voter, 'POST', { vote: 'yes' }));
+    }
+    const closed = await ok(await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {}));
+    expect(find(closed, id).result).toEqual({
+      adopted: true,
+      totals: { yes: 3, no: 0, abstain: 0 },
+      tooFew: false,
+    });
   });
 
   test('with three voters or more shows the totals', async () => {
@@ -599,6 +625,7 @@ describe('who may take part', () => {
     expect(moved.you).toEqual({
       chair: false,
       seats: [{ id: s.seats.president.id, name: 'President' }],
+      present: false,
     });
     // Not the mover's own seat, and not a seat that does not vote.
     expect((await call(`${s.ws}/motions/${id}/second`, s.ana, 'POST', {})).statusCode).toBe(403);
@@ -642,7 +669,7 @@ describe('who may take part', () => {
     expect((await call(`${s.ws}/motions/${id}/close`, s.ana, 'POST', {})).statusCode).toBe(403);
     // The organiser is the chair, and says so.
     const board = await ok(await call(`${s.mtg}/motions`, s.chair, 'GET'));
-    expect(board.you).toEqual({ chair: true, seats: [] });
+    expect(board.you).toEqual({ chair: true, seats: [], present: false });
   });
 
   test('a motion in another workspace is not found', async () => {
@@ -652,5 +679,152 @@ describe('who may take part', () => {
     const other = await createWorkspace(s.ana, 'Elsewhere');
     const across = await call(`/workspaces/${other.id}/motions/${id}/second`, s.ana, 'POST', {});
     expect(across.statusCode).toBe(404);
+  });
+});
+
+describe('one person, and the chair’s count', () => {
+  test('a person holding two voting seats does not second their own motion', async () => {
+    const s = await senate();
+    const vice = await addSeat(s.ws, s.owner, 'Vice President', true, s.ana);
+    const moved = await ok(
+      await call(`${s.mtg}/motions`, s.ana, 'POST', {
+        text: 'Meet weekly.',
+        seatId: s.seats.president.id,
+      }),
+      201,
+    );
+    const id = moved.motions[0]!.id;
+    const self = await call(`${s.ws}/motions/${id}/second`, s.ana, 'POST', { seatId: vice.id });
+    expect(self.statusCode).toBe(409);
+    expect(self.json().error).toBe('same_person');
+    const seconded = await ok(await call(`${s.ws}/motions/${id}/second`, s.ben, 'POST', {}));
+    expect(find(seconded, id).state).toBe('seconded');
+  });
+
+  test('a show of hands counts no more than the voting seats present, and says the chair counted', async () => {
+    const s = await senate();
+    await present(s, [s.ana, s.ben]);
+    const id = await inDebate(s, 'Paint the common room.', s.ana, s.ben);
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'hands' }));
+    // Three seats are held, but two are present.
+    const tooMany = await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {
+      totals: { yes: 2, no: 0, abstain: 1 },
+    });
+    expect(tooMany.statusCode).toBe(400);
+    expect(tooMany.json().error).toBe('too_many_votes');
+    const closed = await ok(
+      await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {
+        totals: { yes: 2, no: 0, abstain: 0 },
+      }),
+    );
+    const motion = find(closed, id);
+    expect(motion.state).toBe('adopted');
+    const decision = await request(`${s.ws}/decisions/${motion.decision!.id}`, { actor: s.cy });
+    expect(decision.json().decision.rationale).toContain('as counted by the chair');
+    const adopted = (await eventsAbout([id])).find((e) => e.eventType === 'motion.adopted')!;
+    expect(adopted.payload).toMatchObject({ method: 'hands', countedBy: 'chair' });
+  });
+});
+
+describe('presence and quorum while voting', () => {
+  test('only those marked present vote, and the vote closes only with quorum', async () => {
+    const s = await senate();
+    await present(s, [s.ana, s.ben]);
+    const id = await inDebate(s, 'Open the library on Sundays.', s.ana, s.ben);
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'roll_call' }));
+    const absent = await call(`${s.ws}/motions/${id}/votes`, s.cy, 'POST', { vote: 'no' });
+    expect(absent.statusCode).toBe(409);
+    expect(absent.json().error).toBe('not_present');
+    await ok(await call(`${s.ws}/motions/${id}/votes`, s.ana, 'POST', { vote: 'yes' }));
+    await ok(await call(`${s.ws}/motions/${id}/votes`, s.ben, 'POST', { vote: 'yes' }));
+
+    // Ben leaves: one of three present, and a majority needs two.
+    await ok(
+      await call(`${s.mtg}/attendance`, s.chair, 'PUT', { userId: s.ben.id, present: false }),
+    );
+    const noQuorum = await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {});
+    expect(noQuorum.statusCode).toBe(409);
+    expect(noQuorum.json().error).toBe('no_quorum');
+    await present(s, [s.ben]);
+    const closed = await ok(await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {}));
+    expect(find(closed, id).state).toBe('adopted');
+  });
+
+  test('a seat held by an agent is not counted toward quorum', async () => {
+    const s = await senate();
+    const auditor = await request(`${s.ws}/seats`, {
+      method: 'POST',
+      actor: s.owner,
+      payload: { name: 'Auditor', voting: true },
+    });
+    const agents = await request(`${s.ws}/agents`, { actor: s.owner });
+    const agentId = (agents.json().agents as { id: string }[])[0]!.id;
+    const { ownerDb } = await getHarness();
+    // The API gives seats to people only; written straight in, as a bad import might.
+    await ownerDb.insert(seatTerms).values({
+      workspaceId: s.workspace.id,
+      seatId: auditor.json().seat.id,
+      userId: agentId,
+      startsOn: seatToday(),
+      endsOn: '2999-12-31',
+    });
+    const board = await ok(await call(`${s.mtg}/motions`, s.ana, 'GET'));
+    expect(board.quorum.votingSeats).toBe(3);
+  });
+});
+
+describe('amendments and withdrawal', () => {
+  test('a motion is not withdrawn while an amendment of it is being voted on', async () => {
+    const s = await senate();
+    await present(s, [s.ana, s.ben, s.cy]);
+    const main = await inDebate(s, 'Hire a coach.', s.ana, s.ben);
+    const amendment = await inDebate(s, 'Hire two coaches.', s.cy, s.ana, main);
+    await ok(await call(`${s.ws}/motions/${amendment}/vote`, s.chair, 'POST', { method: 'voice' }));
+    const refused = await call(`${s.ws}/motions/${main}/withdraw`, s.ana);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('amendment_voting');
+
+    // Withdrawing the motion and closing its amendment at once: both settle, neither stalls.
+    const both = await Promise.all([
+      call(`${s.ws}/motions/${main}/withdraw`, s.chair),
+      call(`${s.ws}/motions/${amendment}/close`, s.chair, 'POST', {
+        totals: { yes: 2, no: 1, abstain: 0 },
+      }),
+    ]);
+    for (const response of both) expect([200, 409]).toContain(response.statusCode);
+    expect(both[1]!.statusCode).toBe(200);
+  });
+});
+
+describe('a cancelled meeting', () => {
+  test('takes no second, vote, close or withdrawal', async () => {
+    const s = await senate();
+    await present(s, [s.ana, s.ben, s.cy]);
+    const voting = await inDebate(s, 'Buy chairs.', s.ana, s.ben);
+    await ok(
+      await call(`${s.ws}/motions/${voting}/vote`, s.chair, 'POST', { method: 'roll_call' }),
+    );
+    await ok(await call(`${s.ws}/motions/${voting}/votes`, s.ana, 'POST', { vote: 'yes' }));
+    const moved = (
+      await ok(await call(`${s.mtg}/motions`, s.ben, 'POST', { text: 'Buy tables.' }), 201)
+    ).motions.at(-1)!.id;
+
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(meetings)
+      .set({ canceledAt: new Date() })
+      .where(and(eq(meetings.id, s.meetingId), eq(meetings.workspaceId, s.workspace.id)));
+
+    const refusals = [
+      await call(`${s.ws}/motions/${moved}/second`, s.cy, 'POST', {}),
+      await call(`${s.ws}/motions/${voting}/votes`, s.ben, 'POST', { vote: 'no' }),
+      await call(`${s.ws}/motions/${voting}/close`, s.chair, 'POST', {}),
+      await call(`${s.ws}/motions/${voting}/void`, s.chair),
+      await call(`${s.ws}/motions/${moved}/withdraw`, s.ben),
+    ];
+    for (const refused of refusals) {
+      expect(refused.statusCode).toBe(409);
+      expect(refused.json().error).toBe('meeting_canceled');
+    }
   });
 });

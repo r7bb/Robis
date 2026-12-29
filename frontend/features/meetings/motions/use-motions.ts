@@ -45,6 +45,7 @@ export type MotionStep =
   | { kind: 'openVote'; motionId: string; method: MotionMethod }
   | { kind: 'cast'; motionId: string; vote: MotionVote }
   | { kind: 'close'; motionId: string; totals?: MotionTotals }
+  | { kind: 'void'; motionId: string }
   | { kind: 'withdraw'; motionId: string }
   | { kind: 'presence'; userId: string; present: boolean };
 
@@ -85,6 +86,8 @@ function send(workspaceId: string, meetingId: string, step: MotionStep, seat: Se
         params: { ...at, motionId: step.motionId },
         body: step.totals ? { totals: step.totals } : {},
       });
+    case 'void':
+      return call(contracts['motions.void'], { params: { ...at, motionId: step.motionId } });
     case 'withdraw':
       return call(contracts['motions.withdraw'], { params: { ...at, motionId: step.motionId } });
     case 'presence':

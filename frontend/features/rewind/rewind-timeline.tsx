@@ -33,7 +33,26 @@ const PICK_SETTLE_MS = 700;
 const PAGE_FRACTION = 0.1;
 
 /** The id the handle carries, so opening Rewind can put focus on it. */
-export const REWIND_HANDLE = 'data-rewind-handle';
+const REWIND_HANDLE = 'data-rewind-handle';
+
+/** How many frames to wait for a control to show before giving up on focusing it. */
+const FOCUS_FRAMES = 120;
+
+/** Focus what `find` finds once it is on the page, trying a frame at a time for a while. */
+export function focusWhenShown(find: () => HTMLElement | null, frames = FOCUS_FRAMES) {
+  const found = find();
+  if (found) {
+    found.focus({ preventScroll: true });
+    return;
+  }
+  if (frames > 0) requestAnimationFrame(() => focusWhenShown(find, frames - 1));
+}
+
+/** The handle on a wide screen, the date and time on a phone: whichever is shown. */
+export const timelineControl = () =>
+  [...document.querySelectorAll<HTMLElement>(`[${REWIND_HANDLE}], input[name="rewind-at"]`)].find(
+    (el) => el.getClientRects().length > 0,
+  ) ?? null;
 
 const STEP_BUTTON =
   'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-raised hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
@@ -52,12 +71,19 @@ export function RewindTimeline({
   at,
   span,
   days,
+  stops: exactStops,
   onMove,
 }: {
   /** The moment the board shows, as time. */
   at: number;
   span: Span;
   days: readonly ChangeDay[];
+  /**
+   * Where Previous and Next change go, when each change is known to the
+   * moment (a document's versions); by default, the close of each day
+   * with changes, as the board counts them.
+   */
+  stops?: readonly number[];
   /** Read the board at this moment. */
   onMove: (at: number) => void;
 }) {
@@ -67,7 +93,9 @@ export function RewindTimeline({
   useEffect(() => setShown(at), [at]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const stops = useMemo(() => changeStops(days, span), [days, span]);
+  const stops = useMemo(() => exactStops ?? changeStops(days, span), [exactStops, days, span]);
+  // Exact stops are stepped to exactly: two versions can be a moment apart.
+  const slack = exactStops ? 0 : undefined;
   const settle = useCallback(
     (next: number, waitMs: number) => {
       setShown(next);
@@ -77,11 +105,11 @@ export function RewindTimeline({
     [onMove],
   );
   const step = (direction: -1 | 1) => {
-    const next = stepFrom(stops, shown, direction);
+    const next = stepFrom(stops, shown, direction, slack);
     if (next !== null) settle(next, KEY_SETTLE_MS);
   };
-  const before = stepFrom(stops, shown, -1) !== null;
-  const after = stepFrom(stops, shown, 1) !== null;
+  const before = stepFrom(stops, shown, -1, slack) !== null;
+  const after = stepFrom(stops, shown, 1, slack) !== null;
 
   return (
     <div className="mt-3">
@@ -93,6 +121,7 @@ export function RewindTimeline({
         onSettle={settle}
         onStep={step}
         stops={stops}
+        slack={slack}
       />
       <div className="md:hidden">
         <PhonePicker span={span} shown={shown} onPick={(next) => settle(next, PICK_SETTLE_MS)} />
@@ -117,6 +146,7 @@ function Track({
   days,
   shown,
   stops,
+  slack,
   onShow,
   onSettle,
   onStep,
@@ -125,6 +155,8 @@ function Track({
   days: readonly ChangeDay[];
   shown: number;
   stops: readonly number[];
+  /** How far from a stop still counts as at it (`stepFrom`). */
+  slack: number | undefined;
   /** The handle moved while it is held: shown, not yet read. */
   onShow: (at: number) => void;
   onSettle: (at: number, waitMs: number) => void;
@@ -175,8 +207,8 @@ function Track({
   };
   const left = `${fractionOf(shown, span) * 100}%`;
   const said = momentLine(shown);
-  const before = stepFrom(stops, shown, -1) !== null;
-  const after = stepFrom(stops, shown, 1) !== null;
+  const before = stepFrom(stops, shown, -1, slack) !== null;
+  const after = stepFrom(stops, shown, 1, slack) !== null;
 
   return (
     <div className="hidden items-center gap-2 md:flex">

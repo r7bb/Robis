@@ -27,10 +27,22 @@ export function rewindParam(at: Date): string {
   return `${at.toISOString().slice(0, 19)}Z`;
 }
 
-/** The address's query with the moment set, or taken out for Back to now; the rest kept. */
-export function withRewindAt(search: string, at: Date | null): string {
+/**
+ * A moment to the millisecond when it has one, as a decision's or a
+ * document version's does, so a link to it opens exactly then; on the
+ * second, as the board's timeline writes it.
+ */
+export function exactRewindParam(at: Date): string {
+  return at.getUTCMilliseconds() === 0 ? rewindParam(at) : at.toISOString();
+}
+
+/**
+ * The address's query with the moment set, or taken out for Back to now;
+ * the rest kept. `exact` keeps a moment's milliseconds (`exactRewindParam`).
+ */
+export function withRewindAt(search: string, at: Date | null, exact = false): string {
   const next = new URLSearchParams(search);
-  if (at) next.set(REWIND_PARAM, rewindParam(at));
+  if (at) next.set(REWIND_PARAM, exact ? exactRewindParam(at) : rewindParam(at));
   else next.delete(REWIND_PARAM);
   return next.toString();
 }
@@ -92,13 +104,25 @@ export function changeStops(days: readonly ChangeDay[], span: Span): number[] {
   return [...new Set([span.from, ...ends, span.to])].sort((a, b) => a - b);
 }
 
-/** The stop before or after `at`, or null at either end. */
-export function stepFrom(stops: readonly number[], at: number, direction: -1 | 1): number | null {
+/** How far from a stop still counts as at it: the board's moments are to the second. */
+const STEP_SLACK_MS = 999;
+
+/**
+ * The stop before or after `at`, or null at either end. `slack` is how far
+ * from a stop still counts as at it: none for stops that are exact, as a
+ * document's versions are, which can be a moment apart.
+ */
+export function stepFrom(
+  stops: readonly number[],
+  at: number,
+  direction: -1 | 1,
+  slack = STEP_SLACK_MS,
+): number | null {
   if (direction < 0) {
-    const before = stops.filter((stop) => stop < at - 999);
+    const before = stops.filter((stop) => stop < at - slack);
     return before.length > 0 ? (before[before.length - 1] ?? null) : null;
   }
-  return stops.find((stop) => stop > at + 999) ?? null;
+  return stops.find((stop) => stop > at + slack) ?? null;
 }
 
 /** A card as the past board has it: its column, if the record knows it. */

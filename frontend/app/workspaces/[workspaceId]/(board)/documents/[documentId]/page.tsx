@@ -12,7 +12,10 @@ import { useCommentsShown } from '../../../../../../features/documents/comments-
 import { DocumentComments } from '../../../../../../features/documents/document-comments.tsx';
 import { DocumentEditor } from '../../../../../../features/documents/document-editor.tsx';
 import { DocumentHeader } from '../../../../../../features/documents/document-header.tsx';
-import { DocumentHistory } from '../../../../../../features/documents/document-history.tsx';
+import {
+  DocumentHistory,
+  useDocumentRewind,
+} from '../../../../../../features/documents/document-history.tsx';
 import { DocumentOutline } from '../../../../../../features/documents/document-outline.tsx';
 import { DocumentPages } from '../../../../../../features/documents/document-pages.tsx';
 import { documentFileName } from '../../../../../../features/documents/download-name.ts';
@@ -140,6 +143,7 @@ function DocumentView() {
           workspaceId={workspaceId}
           documentId={documentId}
           title={document?.title ?? null}
+          canEdit={canMove}
         />
       )}
 
@@ -189,19 +193,28 @@ function shownFor(
   };
 }
 
-/** A text document: the shared text, its history, and who else is in it. */
+/**
+ * A text document: the shared text, its history, and who else is in it.
+ * Rewound to a moment (`?at=`), the document as it was takes the text's
+ * place, read only; the text stays connected underneath for Back to now.
+ */
 function TextBody({
   workspaceId,
   documentId,
   title,
+  canEdit,
 }: {
   workspaceId: string;
   documentId: string;
   title: string | null;
+  /** May edit it, and so restore a version of it. */
+  canEdit: boolean;
 }) {
   const { t, locale } = useT();
   const editorRef = useRef<EditorView | null>(null);
   const doc = useDocument(workspaceId, documentId);
+  const rewind = useDocumentRewind();
+  const rewound = rewind.at !== null;
   // Where the caret is, so the contents can mark the section being read.
   const [caret, setCaret] = useState<number | null>(null);
 
@@ -261,9 +274,9 @@ function TextBody({
         workspaceId={workspaceId}
         documentId={documentId}
         current={doc.text}
-        canRestore={doc.connected}
-        // One edit for everyone editing, as any other.
-        onRestore={(text) => doc.edit(0, doc.text.length, text)}
+        canRestore={canEdit}
+        at={rewind.at}
+        onGo={rewind.go}
       />
 
       {others.length > 0 && (
@@ -272,43 +285,45 @@ function TextBody({
         </p>
       )}
 
-      <div data-print-hide="" className="contents">
-        <DocumentOutline text={doc.text} caret={caret} onGo={goTo} />
+      <div hidden={rewound}>
+        <div data-print-hide="" className="contents">
+          <DocumentOutline text={doc.text} caret={caret} onGo={goTo} />
+        </div>
+
+        <PrintCopy text={printed} title={title} />
+
+        <DocumentEditor
+          content={doc.content}
+          workspaceId={workspaceId}
+          title={title}
+          viewRef={editorRef}
+          onCaret={(at) => {
+            doc.reportCursor(at);
+            if (at !== null) setCaret(at);
+          }}
+        />
+
+        <p
+          data-print-hide=""
+          className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint"
+        >
+          <span className="flex items-center gap-3 tabular-nums">
+            {textStats(doc.text, locale)}
+            {doc.text ? (
+              <button
+                type="button"
+                onClick={() =>
+                  saveFile(documentFileName(title), doc.text, 'text/markdown;charset=utf-8')
+                }
+                className="rounded text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              >
+                {t('doc.download')}
+              </button>
+            ) : null}
+          </span>
+          <span>{t('doc.hint')}</span>
+        </p>
       </div>
-
-      <PrintCopy text={printed} title={title} />
-
-      <DocumentEditor
-        content={doc.content}
-        workspaceId={workspaceId}
-        title={title}
-        viewRef={editorRef}
-        onCaret={(at) => {
-          doc.reportCursor(at);
-          if (at !== null) setCaret(at);
-        }}
-      />
-
-      <p
-        data-print-hide=""
-        className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-faint"
-      >
-        <span className="flex items-center gap-3 tabular-nums">
-          {textStats(doc.text, locale)}
-          {doc.text ? (
-            <button
-              type="button"
-              onClick={() =>
-                saveFile(documentFileName(title), doc.text, 'text/markdown;charset=utf-8')
-              }
-              className="rounded text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-            >
-              {t('doc.download')}
-            </button>
-          ) : null}
-        </span>
-        <span>{t('doc.hint')}</span>
-      </p>
     </>
   );
 }

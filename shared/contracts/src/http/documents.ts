@@ -220,4 +220,17 @@ export const documentContracts = {
     params: documentParams.extend({ versionId: z.string() }),
     response: z.object({ version: z.object({ id: uuid, createdAt: timestamp, text: z.string() }) }),
   }),
+  'documents.restoreVersion': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/documents/:documentId/versions/:versionId/restore',
+    summary:
+      'Restore this version: its words go into the document as one edit, which everyone editing sees, and are kept as a new version, after the words they replace. No version is ever removed or changed. For whoever may edit the document; refused when the document already reads so.',
+    params: documentParams.extend({ versionId: z.string() }),
+    response: z.object({
+      /** The new version, holding the restored words: the newest of all. */
+      version: z.object({ id: uuid, createdAt: timestamp }),
+      /** Whether the words it replaced were kept as a version first. */
+      kept: z.boolean(),
+    }),
+  }),
 } as const;

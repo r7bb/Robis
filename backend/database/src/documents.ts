@@ -227,6 +227,127 @@ export async function recordVersion(
 }
 
 /**
+ * Edit `content` to read `next`, touching only the stretch that differs:
+ * the words either side that read the same stay as they are, so an edit
+ * someone makes there at the same moment, and their cursor, survive. Never
+ * splits a surrogate pair, which the shared text would mangle.
+ */
+function rewriteText(content: Y.Text, next: string): void {
+  const prev = content.toString();
+  let start = 0;
+  while (start < prev.length && start < next.length && prev[start] === next[start]) start++;
+  if (start > 0 && isHighSurrogate(prev.charCodeAt(start - 1))) start--;
+  let end = 0;
+  while (
+    end < prev.length - start &&
+    end < next.length - start &&
+    prev[prev.length - 1 - end] === next[next.length - 1 - end]
+  ) {
+    end++;
+  }
+  if (end > 0 && isLowSurrogate(prev.charCodeAt(prev.length - end))) end--;
+  const removed = prev.length - start - end;
+  if (removed > 0) content.delete(start, removed);
+  const added = next.slice(start, next.length - end);
+  if (added) content.insert(start, added);
+}
+
+const isHighSurrogate = (code: number) => code >= 0xd800 && code <= 0xdbff;
+const isLowSurrogate = (code: number) => code >= 0xdc00 && code <= 0xdfff;
+
+/** What putting a version back did, or why it did nothing. */
+export type RestoreOutcome =
+  | { kind: 'missing' }
+  | { kind: 'same' }
+  | {
+      kind: 'restored';
+      /** The version put back. */
+      from: { id: string; createdAt: Date };
+      /** The new version holding its words, the newest of all. */
+      version: { id: string; createdAt: Date };
+      /** Whether the words it replaced were kept as a version first. */
+      keptBefore: boolean;
+      /** The stored edit's sequence number, for the gateways to read it by. */
+      seq: number;
+    };
+
+/**
+ * Restore this version (Rewind, R6): write a kept version's words into the
+ * document as one edit by `authorId` (null for an agent, which records
+ * itself), and keep them as a new version. The words it replaces are kept
+ * first, however recent the last version, unless the latest version
+ * already reads so. Only ever adds versions: none is removed or changed,
+ * not even past `VERSIONS_KEPT`, which ordinary edits keep to later.
+ *
+ * Run in a transaction that has already found the document is one the
+ * person may edit. Holds the document's row (`no key update`, as
+ * compaction does), so two restores, or a restore and a compaction, take
+ * turns. An edit typed on a gateway in the last moment and not yet stored
+ * is not seen here; it stays where it was typed, as any edit made at the
+ * same moment as another does.
+ */
+export async function restoreVersion(
+  tx: Executor,
+  documentId: string,
+  versionId: string,
+  authorId: string | null,
+  now: Date = new Date(),
+): Promise<RestoreOutcome> {
+  const [held] = await tx
+    .select({ id: documents.id })
+    .from(documents)
+    .where(eq(documents.id, documentId))
+    .for('no key update');
+  if (!held) return { kind: 'missing' };
+  const [version] = await tx
+    .select({
+      id: documentVersions.id,
+      text: documentVersions.text,
+      createdAt: documentVersions.createdAt,
+    })
+    .from(documentVersions)
+    .where(and(eq(documentVersions.id, versionId), eq(documentVersions.documentId, documentId)));
+  if (!version) return { kind: 'missing' };
+
+  const doc = await loadDocument(tx, documentId);
+  const current = documentText(doc);
+  if (current === version.text) return { kind: 'same' };
+
+  const [latest] = await tx
+    .select({ text: documentVersions.text })
+    .from(documentVersions)
+    .where(eq(documentVersions.documentId, documentId))
+    .orderBy(desc(documentVersions.createdAt))
+    .limit(1);
+  const keptBefore = latest?.text !== current;
+  if (keptBefore) {
+    await tx.insert(documentVersions).values({ documentId, text: current, createdAt: now });
+  }
+
+  const before = Y.encodeStateVector(doc);
+  doc.transact(() => rewriteText(doc.getText('content'), version.text));
+  const seq = await appendUpdate(tx, documentId, Y.encodeStateAsUpdate(doc, before), authorId);
+  await tx
+    .update(documents)
+    .set({ searchText: version.text, updatedAt: now })
+    .where(eq(documents.id, documentId));
+
+  // A moment after the words it replaced, so the two keep their order.
+  const restoredAt = new Date(now.getTime() + (keptBefore ? 1 : 0));
+  const [kept] = await tx
+    .insert(documentVersions)
+    .values({ documentId, text: version.text, createdAt: restoredAt })
+    .returning({ id: documentVersions.id, createdAt: documentVersions.createdAt });
+  return {
+    kind: 'restored',
+    from: { id: version.id, createdAt: version.createdAt },
+    version: kept!,
+    keptBefore,
+    seq,
+  };
+}
+
+/**
  * One stored update by its sequence number, for a gateway relaying another's
  * edit (stage 3, item 25). Null when it is gone: folded into the snapshot by
  * compaction, or its document deleted.

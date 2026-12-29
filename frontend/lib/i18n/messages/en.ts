@@ -990,14 +990,19 @@ export const en = {
   'doc.cancel': 'Cancel',
   'doc.pageFailed': 'That page could not be made. Try again.',
   'doc.history': 'History',
-  'doc.historyClose': 'Close',
   'doc.historyNone':
     'Nothing kept yet. A version is kept as the document changes, at most one every ten minutes.',
   'doc.historyEmpty': 'Empty',
-  'doc.historyChoose': 'Choose a version to read it.',
   'doc.historySame': 'The document reads this way now.',
-  'doc.historyRestore': 'Put this back',
-  'doc.historyReconnecting': 'Reconnecting; put it back once connected.',
+  'doc.historyRestore': 'Restore this version',
+  'doc.asOf': 'Document as it was on {when}',
+  'doc.rewindReadOnly':
+    'Read only. This is a version kept as the document changed, not the document now.',
+  'doc.beforeFirst': 'No version was kept this early. Move later to read the first one.',
+  'doc.restored': 'Restored as a new version. Every earlier version is still here.',
+  'doc.restoreFailed': 'The version could not be restored. Try again in a moment.',
+  'doc.historyFailed': 'The versions could not be loaded. Try again in a moment.',
+  'doc.versionFailed': 'This version could not be loaded. Try again in a moment.',
 
   // Initiatives: goals over several boards.
   'initiative.lead':
@@ -5293,6 +5298,7 @@ export const en = {
   'audit.document.movedInside': '{what} inside {to}',
   'audit.document.movedTop': '{what} to the top level',
   'audit.document.published': 'published the draft',
+  'audit.document.version_restored': 'restored an earlier version of the document',
   'audit.document.link_shared': 'made a share link for the document',
   'audit.document.link_names_workspace':
     'showed the workspace’s name on the shared page of the document',
@@ -6715,6 +6721,10 @@ export const en = {
   'decision.sourcesHeading': 'Where it came from',
   'decision.sourceGone': '{what}, since deleted',
   'decision.historyHeading': 'History',
+  'decision.timelineHeading': 'Timeline',
+  'decision.timelineBy': 'by {name}',
+  'decision.timelineWhenUnknown': 'When is further back than this page shows',
+  'decision.boardWhenDecided': 'See the board when this was decided',
   'decision.dissentHeading': 'Dissent recorded',
   'decision.dissentLead':
     'Kept beside the decision. It never blocks it, and nobody can edit it once recorded.',
@@ -8043,6 +8053,13 @@ export const en = {
   'motion.noQuorum':
     'No quorum: {present} of {seats} voting seats present, and {needed} are needed. Mark who is here.',
   'motion.closeVote': 'Close the vote',
+  'motion.voidVote': 'Void the vote',
+  'motion.tooFewBallots':
+    'A secret ballot is closed once at least {count} ballots are in. Until then, you can void it.',
+  'motion.countedByChair': 'Counted by the chair.',
+  'motion.rollCallNotice':
+    'Roll call: everyone who can read this meeting will see how each seat voted.',
+  'motion.notPresent': 'The chair marks you present before you vote.',
   'motion.count.yes': 'Yes',
   'motion.count.no': 'No',
   'motion.count.abstain': 'Abstaining',
@@ -8069,6 +8086,9 @@ export const en = {
   'motion.advice.counted': 'The chair counts the voices or hands and records the totals.',
   'motion.advice.closeVote':
     'As chair, close the vote when everyone has voted. More yes than no adopts it.',
+  'motion.advice.notPresent': 'The chair marks you present before you can vote.',
+  'motion.advice.voidVote':
+    'Fewer than three ballots are in, so the vote is not closed: with so few, the result would show how someone voted. Wait for more, or void it and call it again later.',
   'motion.advice.withdraw': 'You can withdraw it before the vote.',
   'motion.advice.follow':
     'Only holders of voting seats move, second and vote. You can follow along.',
@@ -8091,6 +8111,7 @@ export const en = {
   'audit.motion.adopted': 'recorded a motion as adopted',
   'audit.motion.failed': 'recorded a motion as failed',
   'audit.motion.withdrawn': 'withdrew a motion',
+  'audit.motion.voteVoided': 'voided the vote on a motion',
   'audit.meeting.present': 'marked {who} present at {title}',
   'audit.meeting.absent': 'marked {who} not present at {title}',
   'audit.quorum.majority': 'set quorum to a majority of voting seats',

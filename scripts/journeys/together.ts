@@ -1,7 +1,9 @@
 /**
  * Two people at once, each in a Chrome of their own: one document edited
- * by both, each seeing the other's words arrive; and a chat message that
- * reaches the other person's open room without a reload.
+ * by both, each seeing the other's words arrive, then an earlier version
+ * restored from History (Rewind, R6) and reaching the other's open page,
+ * every version kept; and a chat message that reaches the other person's
+ * open room without a reload.
  */
 
 import { CTRL, focus, press, typeText, waitUntil } from '../smoke/browser-input.ts';
@@ -26,6 +28,76 @@ async function typeAtEnd(someone: Person, text: string) {
     getSelection().addRange(end);
   })()`);
   await typeText(someone.page, text);
+}
+
+/** A shown button whose words are exactly `label`, pressed. */
+const pressButton = (label: string) =>
+  `(() => {
+    const el = [...document.querySelectorAll('button')].find(
+      (n) => n.textContent.trim() === ${JSON.stringify(label)} && n.getClientRects().length > 0,
+    );
+    if (!el) return false;
+    el.click();
+    return true;
+  })()`;
+
+/** Long enough for the gateway to store what was typed (its pause is half a second). */
+const STORED_MS = 1500;
+
+type Versions = { versions: { id: string; createdAt: string }[] };
+
+/**
+ * History as Rewind (R6): the document kept as a version, words added, then
+ * History opened (the moment in the address), the version shown read only,
+ * and Restore this version: the words go for both people, and every version
+ * there before is still there, with two more.
+ */
+async function restoreJourney(checks: Checks, ada: Person, ben: Person, documentId: string) {
+  const versionsPath = `/workspaces/${ada.workspaceId}/documents/${documentId}/versions`;
+  await Bun.sleep(STORED_MS);
+  await api(ada.page, versionsPath, 'POST', {});
+  const before = await api<Versions>(ada.page, versionsPath);
+  await typeAtEnd(ada, ' Later words.');
+  await waitUntil(ben.page, holds('Later words.'));
+  await Bun.sleep(STORED_MS);
+
+  await ada.page.eval(pressButton('History'));
+  const version = `document.querySelector('[data-document-version]')?.innerText ?? ''`;
+  checks.check(
+    'History opens Rewind on the document, the moment in the address and the editor put away',
+    await waitUntil(
+      ada.page,
+      `!!new URLSearchParams(location.search).get('at') && document.body.innerText.includes('Document as it was on') && !document.querySelector('${EDITOR}')?.checkVisibility()`,
+    ),
+  );
+  checks.check(
+    'it shows the version kept before the later words, read only',
+    await waitUntil(
+      ada.page,
+      `${version}.includes('Ben too.') && !${version}.includes('Later words.') && !document.querySelector('[data-document-version] [contenteditable="true"]')`,
+    ),
+    await ada.page.eval<string>(version),
+  );
+  await ada.page.eval(pressButton('Restore this version'));
+  checks.check(
+    'Restore this version puts the words back for the other person too',
+    await waitUntil(ben.page, `${holds('Ben too.')} && !${holds('Later words.')}`, 20_000),
+  );
+  const after = await api<Versions>(ada.page, versionsPath);
+  const kept = before.versions.every((old) => after.versions.some((v) => v.id === old.id));
+  checks.check(
+    'restoring removed no version and added two: the words it replaced, then the restored ones',
+    kept && after.versions.length === before.versions.length + 2,
+    `${before.versions.length} before, ${after.versions.length} after`,
+  );
+  await ada.page.eval(pressButton('Back to now'));
+  checks.check(
+    'Back to now brings the editor back, reading as restored',
+    await waitUntil(
+      ada.page,
+      `!new URLSearchParams(location.search).get('at') && !!document.querySelector('${EDITOR}')?.checkVisibility() && ${holds('Ben too.')} && !${holds('Later words.')}`,
+    ),
+  );
 }
 
 export async function documentJourney(checks: Checks, ports: readonly [number, number]) {
@@ -60,6 +132,7 @@ export async function documentJourney(checks: Checks, ports: readonly [number, n
       (await waitUntil(ada.page, holds('Ada was here.'))) &&
         (await waitUntil(ben.page, holds('Ada was here.'))),
     );
+    await restoreJourney(checks, ada, ben, document.id);
   } finally {
     leave([ada, ben]);
   }

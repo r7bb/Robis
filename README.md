@@ -165,18 +165,19 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 <!-- latest:start -->
 
 - **Motions and votes in a meeting.** A meeting card has Motions: a voting
-  seat holder moves a motion, another seconds it, the chair opens debate and
-  calls a vote by voice, show of hands, roll call or secret ballot, and an
-  adopted motion becomes a decided decision with the result attached.
+  seat holder moves a motion, someone else seconds it, the chair opens
+  debate and calls a vote by voice, show of hands, roll call or secret
+  ballot, and an adopted motion becomes a decided decision with the result
+  attached.
+- **Rewind a document, and see the board when a decision was made.** A
+  document’s History is now Rewind: the same timeline as the board, the
+  document read only as it was, and Restore this version, which adds a new
+  version and never removes one. A decision shows its timeline and links to
+  its board as it was when it was decided.
 - **Rewind a board to any past moment.** A board’s More menu has Rewind: the
   board as it was at any moment, rebuilt from the record, with a Verified
   mark when the signed record checks, and a link that opens it at that
   moment.
-- **A welcome brief for someone new to a team or a seat.** Someone who has
-  just joined, or just taken a seat, gets a short brief built from the
-  record: decisions in force with how much dissent each has, open work by
-  board, meetings coming up, key documents, who holds which seat, and for a
-  seat holder its binder and open work. It lists only what they can open.
 
 <!-- latest:end -->
 

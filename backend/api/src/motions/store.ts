@@ -94,6 +94,26 @@ export async function motionIn(
 }
 
 /**
+ * A motion locked for update, its parent first when it is an amendment:
+ * every write that holds both takes them in this order (parent, then
+ * child), so a withdrawal of a motion and the close of its amendment
+ * never wait on each other in a circle. The parent link never changes,
+ * so it is read before either lock.
+ */
+export async function motionFamily(
+  db: Executor,
+  workspaceId: string,
+  motionId: string,
+): Promise<{ motion: MotionRow; parent: MotionRow | null }> {
+  const first = await motionIn(db, workspaceId, motionId);
+  const parent = first.parentMotionId
+    ? await motionIn(db, workspaceId, first.parentMotionId, { lock: 'update' })
+    : null;
+  const motion = await motionIn(db, workspaceId, motionId, { lock: 'update' });
+  return { motion, parent };
+}
+
+/**
  * The meeting's chair: its organiser (who may manage their own meetings),
  * or anyone who may manage any meeting (an admin). Never an agent.
  */
@@ -108,7 +128,11 @@ export function isChair(meeting: MeetingRow, viewer: Viewer): boolean {
 /** A voting seat in use, held today, with its holder. */
 export type VotingSeat = { seatId: string; seatName: string; userId: string | null };
 
-/** The workspace's voting seats held on `today`, by name. */
+/**
+ * The workspace's voting seats held on `today` by a person, by name. A
+ * seat an agent holds (the API never gives one, but an import might) is
+ * left out: it neither votes nor counts toward quorum.
+ */
 export async function votingSeats(
   db: Executor,
   workspaceId: string,
@@ -128,9 +152,24 @@ export async function votingSeats(
     today,
     rows.map((row) => row.id),
   );
+  const people = await humans(
+    db,
+    [...holders.values()].map((holder) => holder.userId),
+  );
   return rows
-    .filter((row) => holders.has(row.id))
+    .filter((row) => people.has(holders.get(row.id)?.userId ?? ''))
     .map((row) => ({ seatId: row.id, seatName: row.name, userId: holders.get(row.id)!.userId }));
+}
+
+/** Which of these accounts are people, not agents. */
+async function humans(db: Executor, ids: readonly (string | null)[]): Promise<Set<string>> {
+  const wanted = ids.filter((id): id is string => id !== null);
+  if (wanted.length === 0) return new Set();
+  const rows = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(inArray(users.id, wanted), eq(users.kind, 'human')));
+  return new Set(rows.map((row) => row.id));
 }
 
 /** The workspace's quorum rule: a majority of voting seats unless set. */
@@ -371,6 +410,7 @@ export async function motionsBoard(
     you: {
       chair: isChair(meeting, viewer),
       seats: yours.map((seat) => ({ id: seat.seatId, name: seat.seatName })),
+      present: !viewer.agent && quorum.people.some((person) => person.userId === viewer.id),
     },
   };
 }

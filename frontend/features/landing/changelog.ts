@@ -48,18 +48,40 @@ export const CHANGELOG: readonly Entry[] = [
     area: 'Product',
     title: 'Motions and votes in a meeting',
     brief:
-      'A meeting card has Motions: a voting seat holder moves a motion, another seconds it, the chair opens debate and calls a vote by voice, show of hands, roll call or secret ballot, and an adopted motion becomes a decided decision with the result attached.',
+      'A meeting card has Motions: a voting seat holder moves a motion, someone else seconds it, the chair opens debate and calls a vote by voice, show of hands, roll call or secret ballot, and an adopted motion becomes a decided decision with the result attached.',
     summary:
-      'The chair is the meeting’s organiser or an admin. The chair marks who is present, and a vote cannot be called without quorum: the button stays off with the reason beside it, such as 2 of 5 voting seats present and 3 needed. Quorum is a majority of voting seats unless an admin sets a number or a share. An amendment is moved and voted on inside the debate, and once adopted it replaces the motion’s words, keeping the first words shown below. Majority means more yes than no, and abstentions do not count. Fewer than three votes in all shows only the outcome, not the numbers, except in a roll call, where each seat’s vote is the point. A secret ballot stores the totals and, for each seat, only that it has voted, never which way. An adopted motion becomes a decided decision owned by the mover’s seat, linked to the meeting, with the result line as its reasoning; a failed or withdrawn motion stays on the list. What can I do now? beside each motion says what the rules allow next, marked as guidance and not a ruling.',
+      'The chair is the meeting’s organiser or an admin. The chair marks who is present, and a vote cannot be called without quorum: the button stays off with the reason beside it, such as 2 of 5 voting seats present and 3 needed. Quorum is a majority of voting seats unless an admin sets a number or a share. An amendment is moved and voted on inside the debate, and once adopted it replaces the motion’s words, keeping the first words shown below. Only those the chair marked present vote. Majority means more yes than no, and abstentions do not count. Fewer than three votes in all shows only the outcome, not the numbers, except in a roll call, where each seat’s vote is the point and the card says so before anyone votes. A secret ballot stores the totals and, for each seat, only that it has voted, never which way or when; with fewer than three ballots it is not closed, since even the outcome would tell, and the chair voids it instead, which deletes it unread. A voice vote or show of hands is the chair’s count, at most one vote per voting seat present, and the result says the chair counted it. An adopted motion becomes a decided decision owned by the mover’s seat, linked to the meeting, with the result line as its reasoning; a failed or withdrawn motion stays on the list. What can I do now? beside each motion says what the rules allow next, marked as guidance and not a ruling.',
     checked:
-      'Database tests check that a vote without quorum is refused with the reason, that a secret ballot with two voters shows no numbers and that no table or audit event holds a seat’s choice, that an adopted amendment changes the decision’s text, that a roll call records each seat, that a seat cannot vote twice even at the same moment, and that holders of non-voting seats, guests, agents and observers are refused while a stranger gets not found. Unit tests cover quorum, majority, when numbers are shown, the advice and the result line in English and Spanish. Lint, typecheck, knip and the docs link check pass.',
+      'Database tests check that a vote without quorum is refused with the reason, that a secret ballot with one or two ballots is not closed, that voiding it leaves no total, and that no table or audit event holds a seat’s choice, that one person with two seats does not second their own motion, that only those present vote and a vote closes only with quorum, that a cancelled meeting takes no more steps, that an adopted amendment changes the decision’s text, that a roll call records each seat, that a seat cannot vote twice even at the same moment, and that holders of non-voting seats, guests, agents and observers are refused while a stranger gets not found. Unit tests cover quorum, majority, when numbers are shown, the advice and the result line in English and Spanish. Lint, typecheck, knip and the docs link check pass.',
     feature: {
       name: 'Motions and votes',
       where: 'Meetings, a meeting card, Motions (in a workspace with voting seats)',
       layers: [
         'Screen: the motions with their state, mover and seconder, the chair’s steps, the vote buttons, attendance and quorum, and What can I do now?',
-        'API: /meetings/:id/motions, /motions/:id/second, /debate, /vote, /votes, /close and /withdraw, PUT /meetings/:id/attendance and PUT /quorum-rule',
+        'API: /meetings/:id/motions, /motions/:id/second, /debate, /vote, /votes, /close, /void and /withdraw, PUT /meetings/:id/attendance and PUT /quorum-rule',
         'Database: motions, motion_votes for roll calls, motion_ballots and motion_totals for the other methods, meeting_presence and quorum_rules',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'Rewind a document, and see the board when a decision was made',
+    brief:
+      'A document’s History is now Rewind: the same timeline as the board, the document read only as it was, and Restore this version, which adds a new version and never removes one. A decision shows its timeline and links to its board as it was when it was decided.',
+    summary:
+      'History on a document opens the board’s timeline over the versions kept as it changed. Drag the handle or step from version to version, and the document shows as it was then, read only, under a line such as “Document as it was on Tue 15 Dec, 16:12”. Whoever may edit the document can press Restore this version: its words go back into the document for everyone editing it, as one edit, and are kept as a new version after the words they replaced, so the restore can be undone the same way. No version is ever removed or changed by it. A guest reads the history but cannot restore. A decision’s page shows its timeline: proposed, decided, then superseded or reversed, each with when and by whom. Once decided, See the board when this was decided opens its board, or the board of the issue it came from, rewound to that moment, when you may read that board. Both views keep the moment in the address, so either can be pasted into chat.',
+    checked:
+      'Database tests restore versions and count them before and after: every older version is still there word for word, even with the history full, the words replaced are kept first, the document reads as restored, the edit is told to the live gateways, and the audit trail records document.version_restored without the words. A guest cannot restore, someone outside the workspace and a member off a private board are told it is not there, and someone else’s draft stays theirs. Decision tests check the board and moment named, the board of a source issue, no link without a board, a private board named only to its people, and that the board rewound to the moment shows a card where it was then though it moved after. Unit tests cover the version a moment shows, the timeline’s stops, the moment to the millisecond, the decision’s states and the link. The document and decisions browser journeys restore a version seen by a second person and follow the decision’s link to the rewound board. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Rewind on documents and decisions',
+      where:
+        'A document, History; a decided decision, See the board when this was decided; or any link with ?at= on a document',
+      layers: [
+        'Screen: the board’s timeline over a document’s versions, the version read only, Restore this version and Back to now; a decision’s timeline of states and its link to the board',
+        'Browser: the moment kept in the address to the millisecond, so versions a moment apart are each reached',
+        'API: POST /documents/:id/versions/:versionId/restore, and boardWhenDecided on a decision',
+        'Database: a new version and one stored edit, told to the gateways; document.version_restored in the audit trail',
       ],
     },
   },

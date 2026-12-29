@@ -5,6 +5,7 @@ import {
   decisionOptions,
   decisions,
   type Executor,
+  mayReadBoard,
   seatOwnerOf,
   users,
 } from '@robis/database';
@@ -23,8 +24,8 @@ import { alias } from 'drizzle-orm/pg-core';
 import { isObserverSeat } from '../course/store.ts';
 import { ApiError } from '../errors.ts';
 import { dissentOf } from './dissent.ts';
-import { sourcesFor } from './sources.ts';
-import { verifyDecision } from './verify.ts';
+import { type SourceView, sourcesFor } from './sources.ts';
+import { type DecisionVerification, verifyDecision } from './verify.ts';
 
 /** Audit entries a decision's page shows at most. */
 const HISTORY_SHOWN = 100;
@@ -166,6 +167,34 @@ async function historyOf(db: Executor, workspaceId: string, decisionId: string) 
   return rows.map((row) => ({ ...row, actorName: row.actorName ?? null }));
 }
 
+/** Kinds of source that sit on a board: an issue, or a comment on one. */
+const ON_A_BOARD = new Set(['issue', 'comment']);
+
+/**
+ * The board as it was when this was decided (Rewind, R6), for its page to
+ * link to: its own board, or else that of the first issue (or comment on
+ * one) it came from that this reader is shown, at the moment of its
+ * `decision.decided` event, so the board rewound to then has the decision
+ * in it and nothing after. Null while it is proposed, with no board, or
+ * with one the reader may not read now (`board-access.ts`).
+ */
+async function boardWhenDecided(
+  db: Executor,
+  workspaceId: string,
+  row: Pick<DecisionRow, 'decidedAt' | 'projectId'>,
+  sources: readonly SourceView[],
+  verification: DecisionVerification | null,
+  viewerId: string,
+) {
+  if (!row.decidedAt) return null;
+  const fromSource = sources.find(
+    (source) => source.state === 'shown' && ON_A_BOARD.has(source.kind) && source.projectId,
+  )?.projectId;
+  const board = row.projectId ?? fromSource ?? null;
+  if (!board || !(await mayReadBoard(db, workspaceId, board, viewerId))) return null;
+  return { projectId: board, at: verification?.event?.at ?? row.decidedAt };
+}
+
 /**
  * Whether this reader is the course's observer here, who reads a team's
  * decisions and takes no part in them. Asked only of a person who is a guest.
@@ -288,6 +317,14 @@ export async function decisionDetail(
     history,
     dissent,
     verification: verification ?? { state: 'proposed' as const, event: null },
+    boardWhenDecided: await boardWhenDecided(
+      db,
+      workspaceId,
+      row,
+      sources,
+      verification,
+      reader.id,
+    ),
     following: following !== undefined,
     may: mayOf(row, reader, observer),
   };
