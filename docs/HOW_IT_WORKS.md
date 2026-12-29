@@ -154,9 +154,10 @@ audit event (`workspace.organization_mode`).
   everyone's date reaches every member's feed, guests included.
 
 Without it none of these are there: the Seats page is not listed, the
-meeting card has no Motions or Minutes, and their routes answer not found,
-as they do for someone outside the workspace. Turning it on also turns the
-Social extras pack off, unless an owner already chose, as course mode does.
+meeting card has no Motions or Minutes, there are no reimbursements, and
+their routes answer not found, as they do for someone outside the
+workspace. Turning it on also turns the Social extras pack off, unless an
+owner already chose, as course mode does.
 
 **Not a course as well.** A workspace is a course team or an organization,
 never both: while course mode is on the setting waits, and the other way
@@ -188,9 +189,75 @@ organization is made with the mode on and its template applied in the
 same transaction as the workspace, audited as the setting is; if any
 step fails, no workspace is made.
 
+**A public record, if the owner wants one.** An owner may put the
+organization's adopted motions, approved minutes and decided decisions on
+a page anyone with its address can read, each with Verify. It is off until
+the owner turns it on, after seeing how many of each would be public at
+once. While it is on, a meeting's organiser (or an admin) may publish that
+meeting's notice there, so the people the organization represents can come
+or comment: its title, when it starts in its own time zone, "online" if it
+has a join link (never the link itself) and the agenda as written, line
+breaks kept and shown as plain text. A notice stays until the meeting
+ends; a cancelled one shows as cancelled until it would have started. It
+can be taken down at any time, and publishing or taking it down is in the
+audit trail (`meeting.notice_published`, `meeting.notice_withdrawn`).
+Changing a published meeting's title or agenda takes its notice down, so
+new words go public only when someone publishes them again; moving it to
+a new time keeps it up, at the new time, since that is what its readers
+most need. Turning the record off takes every notice down, and turning it
+on again publishes none until organisers do.
+Nothing else of any meeting is there: not who is invited, not its notes,
+and nothing of a meeting nobody published.
+
+**Reimbursements.** A member who bought something for the group files a
+request under Seats, Reimbursements: what it was for, the amount and its
+currency (one of a short list, kept as a whole number of cents, never
+converted), the day it was spent, and at least one receipt (no receipt,
+no request). Receipts are images or PDFs stored exactly as an issue's
+attachments are: the same size limit, rewritten without their metadata,
+counted in the workspace's storage. Submitted, it goes through the
+workspace's approving seats in order, by default the Treasurer and then
+the President where those seats exist; an admin can set another order of
+up to five seats, and the currency requests start in. Each step is
+approved or sent back with a reason by whoever holds that seat today, so
+a new officer takes over the queue the day their term starts, and the
+former holder can no longer decide. Two rules keep it honest, the same
+for every step: nobody decides their own request, and nobody approves
+one twice (one person holding two seats approves once). Where the
+holder may not, or nobody holds the seat, the step goes to an owner or
+admin who may. The last approval marks it approved; then the first seat
+of the chain (the Treasurer by default) records it paid with the day. No
+money moves through Robis, and the page says so. Sent back, it returns
+to the requester to change and submit again, from the first seat; they
+can withdraw it any time before it is approved. An approver approves the
+amount they saw: if it changed since, the approval is refused.
+
+The requester sees where it is at every step ("With the Treasurer since
+Tuesday"). Whoever a step waits on is told; the requester is told when
+it is approved, sent back (with the reason) or paid, by the
+`reimbursement` notification kind, which each person can turn off like
+any other. A request is read by its requester, by whoever holds a seat
+in its chain or decided a step of it, and by owners and admins; a draft
+by its requester alone; nobody else, and never by a guest or an agent,
+who take no part. It is not in the activity feed, on the public record
+or in the yearbook. The treasurer's view lists every request the reader
+may read, filtered by status and the day spent, and downloads the
+approved and paid ones as CSV (amount, currency, purpose, day, status,
+requester, and each approving seat with who held it), with any cell a
+spreadsheet would read as a formula kept as text. Every step is an
+audit event (`reimbursement.*`) without a receipt's contents; what a
+request was for is kept as a personal field of its requester, outside
+the hashed payload, so the erasure that follows a deleted account clears
+it. A deleted account's requests go with it, receipts and the notices
+that named them too, unless the group already approved or paid them:
+those stay for the group's accounts, from "Deleted user". Receipts are
+added and taken off with the request row locked, so a submit or an
+approval in between is never undone by a late receipt.
+
 **Off again.** Turning it off hides all of it and deletes nothing; turning
-it on brings seats, terms, binders, handovers, motions, minutes and dates
-back as they were. Approved minutes stay read only while it is off.
+it on brings seats, terms, binders, handovers, motions, minutes, dates and
+reimbursement requests back as they were. Approved minutes stay read only
+while it is off.
 
 ---
 

@@ -131,6 +131,7 @@ import { bulkIssueRoutes } from './routes/issues-bulk.ts';
 import { labelRoutes } from './routes/labels.ts';
 import { mailEventRoutes } from './routes/mail-events.ts';
 import { mailStopRoutes } from './routes/mail-stop.ts';
+import { meetingNoticeRoutes } from './routes/meeting-notice.ts';
 import { meetingRoutes } from './routes/meetings.ts';
 import { memberRoutes } from './routes/members.ts';
 import { messageBroadcastRoutes } from './routes/message-broadcast.ts';
@@ -160,6 +161,8 @@ import { proposalRoutes } from './routes/proposals.ts';
 import { publicDemoRoutes } from './routes/public-demos.ts';
 import { publicRecordRoutes } from './routes/public-record.ts';
 import { pushKey, pushRoutes } from './routes/push.ts';
+import { reimbursementReceiptRoutes } from './routes/reimbursement-receipts.ts';
+import { reimbursementRoutes } from './routes/reimbursements.ts';
 import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
 import { reminderRoutes } from './routes/reminders.ts';
@@ -563,6 +566,7 @@ export function buildApp({
   app.register(savedMessageRoutes, { db });
   app.register(savedReplyRoutes, { db });
   app.register(meetingRoutes, { db });
+  app.register(meetingNoticeRoutes, { db });
   app.register(meetingNotesRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });
@@ -636,6 +640,7 @@ export function buildApp({
   // The public record (O6) checks minutes with the same keys.
   app.register(publicRecordRoutes, { db, keys: proofKeys });
   app.register(orgDateRoutes, { db });
+  app.register(reimbursementRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(organizationRoutes, { db });
   app.register(courseLinkRoutes, { db });
@@ -655,6 +660,7 @@ export function buildApp({
   app.register(accountEventRoutes, { db, limits });
   app.register(avatarRoutes, { db, storage });
   app.register(attachmentRoutes, { db, storage });
+  app.register(reimbursementReceiptRoutes, { db, storage });
   app.register(storyRoutes, { db, storage });
   app.register(profileRoutes, { db, storage });
   app.register(myYearRoutes, { db });

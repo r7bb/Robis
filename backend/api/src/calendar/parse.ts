@@ -1,6 +1,7 @@
 import {
   canonicalZone,
   instantOf,
+  MEETING_AGENDA_MAX_LENGTH,
   MEETING_MAX_MINUTES,
   MEETING_MIN_MINUTES,
   MEETING_REPEAT_MAX,
@@ -19,7 +20,6 @@ import {
 /** One file brings at most this many meetings. */
 export const IMPORT_EVENTS_MAX = 50;
 const TITLE_MAX = 200;
-const AGENDA_MAX = 5000;
 const DEFAULT_TITLE = 'Imported meeting';
 
 export type ImportedMeeting = {
@@ -248,7 +248,9 @@ function meetingOf(props: Property[], fallbackZone: string): ImportedMeeting | S
     .find((value) => value.length <= JOIN_URL_MAX && HTTPS.test(value));
   return {
     title,
-    agenda: description ? clean(unescapeText(description.value), AGENDA_MAX) || null : null,
+    agenda: description
+      ? clean(unescapeText(description.value), MEETING_AGENDA_MAX_LENGTH) || null
+      : null,
     startsAt: start.at,
     durationMinutes: minutes,
     timeZone: start.zone,

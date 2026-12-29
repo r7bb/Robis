@@ -113,6 +113,9 @@ function placeLinkOf(base: string, payload: Record<string, unknown>): string | n
   }
   const decisionId = id('decisionId');
   if (decisionId) return `${base}/decisions/${decisionId}`;
+  // A reimbursement request: its page, which shows it to whoever may read it.
+  const reimbursementId = id('reimbursementId');
+  if (reimbursementId) return `${base}/seats/reimbursements/${reimbursementId}`;
   const threadId = id('threadId');
   if (threadId) {
     const reply = id('replyId');

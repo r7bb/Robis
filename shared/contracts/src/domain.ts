@@ -80,6 +80,7 @@ export const NOTIFICATION_KINDS = [
   'decision_replaced',
   'checkin_open',
   'charter',
+  'reimbursement',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

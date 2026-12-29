@@ -166,6 +166,8 @@ export const orgDateContracts = {
           workspaceName: z.string(),
           /** The seat that brings it to you, or null for a date for everyone. */
           seatName: z.string().nullable(),
+          /** That seat's id, for a link to its page; null for a date for everyone. */
+          seatId: uuid.nullable(),
         }),
       ),
     }),

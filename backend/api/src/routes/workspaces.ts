@@ -390,6 +390,10 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
             eq(auditEvents.workspaceId, workspaceId),
             notLike(auditEvents.eventType, 'audit.%'),
             notLike(auditEvents.eventType, 'draft.%'),
+            // And a reimbursement request is read by its requester, its
+            // approving seats and the admins (`reimbursements/access.ts`),
+            // never by the whole workspace through its feed.
+            notLike(auditEvents.eventType, 'reimbursement.%'),
             hidden && hidden.size > 0
               ? or(isNull(auditEvents.actorId), notInArray(auditEvents.actorId, [...hidden]))
               : undefined,

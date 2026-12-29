@@ -46,6 +46,46 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Reimbursement requests that go through the officers’ seats',
+    brief:
+      'In organization mode a member asks to be paid back with their receipts; the Treasurer, then the President, approve or send it back in turn, whoever holds each seat today, and the Treasurer records it paid. No money moves through Robis.',
+    summary:
+      'Seats now has a Reimbursements tab. A member says what they bought, the amount and currency, the day, and adds at least one receipt, an image or a PDF stored as issue attachments are, without its metadata. The request goes to the approving seats in order, by default the Treasurer then the President, and an admin can set another order of up to five seats and the currency requests start in. Each step is approved or sent back with a reason by whoever holds that seat today, so a new officer takes over the queue on their first day and the former one no longer decides. Nobody approves their own request or approves one twice; where the holder may not, or the seat is empty, an owner or admin decides that step. An approval names the amount the approver saw, and a request changed since is refused. The requester sees where it is at every step, and is told when it is approved, sent back or paid; whoever a step waits on is told when it reaches them. Treasurers filter every request they may read by status and day, and download approved and paid ones as CSV with each approving seat, with any cell a spreadsheet would read as a formula kept as text. Only the requester, the seats in its chain and the admins read a request; guests and agents take no part, and it is kept out of the activity feed, the public record and the yearbook.',
+    checked:
+      'Database tests check the whole chain from the Treasurer to the President to paid, with each holder told in turn and the requester told of each outcome; a request sent back with a reason, changed and submitted again from the first seat, where an approval for the old amount is refused; that the Treasurer’s own request goes to an admin for her step and that nobody pays themselves or approves twice; that a former holder cannot decide once a new term starts while the new holder can; that a request without a receipt is not submitted and a text file is not a receipt; that guests and agents are refused and strangers and other workspaces find nothing; who reads a request and its receipt; the CSV’s rows and its formula guard; that organization mode off answers not found and deletes nothing; that every step is audited without a receipt and kept out of the activity feed; and that a deleted account’s drafts go, receipts and all. Unit tests check amounts typed with a point or a comma, who decides a step, the default chain and the CSV. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Reimbursement requests',
+      where: 'Seats, Reimbursements, in a workspace with organization mode on',
+      layers: [
+        'Screen: a form with labels above the fields and a decimal amount, receipts picker, Mine, Waiting for you and All views with status and day filters, a CSV download, each request’s steps and actions, and the chain for admins',
+        'API: reimbursements.* routes for filing, receipts, submitting, approving, sending back, withdrawing, marking paid, the CSV and the chain; a new reimbursement notification kind; every step audited as reimbursement.*',
+        'Database: reimbursement_requests, reimbursement_steps, reimbursement_receipts, reimbursement_approvers and reimbursement_settings',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'Meeting notices on the public record, and Your day links to the date',
+    brief:
+      'An organiser can publish a meeting’s notice and agenda on the public record, never its join link; and a yearly date on Your day now opens at that date, with the seat it is for linking to the seat.',
+    summary:
+      'While a workspace’s public record is on, a meeting’s organiser or an admin can turn on Publish notice on the public record on the meeting’s card. The public page then has Upcoming meetings: the title, when it starts in the meeting’s own time zone, Online if it has a join link (the link itself never goes there), its length and the agenda as written, line breaks kept and shown as plain text. A notice stays until the meeting ends, a weekly one at its next occurrence; a cancelled one shows as cancelled until it would have started, then drops. Taking it down works at any time and is immediate. Changing a published meeting’s title or agenda takes its notice down until it is published again, while a new time keeps it up; turning the record off takes every notice down, and turning it on again publishes none. Publishing needs a person, not an agent, with a confirmed email address, and is in the audit trail, as is taking it down. The owner’s confirmation before turning the record on now counts upcoming notices too. On Your day, a yearly date’s name opens the Yearly dates page at that date, marked, and the seat it is for is a separate link to the seat’s page. The privacy notice’s paragraph on the public record now covers notices, as a draft for lawyer review.',
+    checked:
+      'Database tests check that a published notice shows its title, start, zone, length, online and agenda without the join link, the meeting’s id or an invitee’s name; that taking it down removes it at once and is audited once; that publishing while the record is off or on a cancelled meeting is a conflict; that a cancelled one shows as cancelled until it would have started, a meeting under way still shows and an ended one drops; that a weekly meeting shows its next occurrence, soonest first; that an unpublished meeting’s agenda and a published one’s notes never appear; that another workspace’s meetings never appear and are not found through this one; that a member or guest gets 403, an agent is refused and a stranger gets 404 while the organiser and an admin may publish; and that the owner’s counts include notices and match the page; that turning the record off takes every notice down, audited once with how many, and on again shows none while a new address keeps them; and that a new title or agenda takes a notice down, audited as edited, while a new time keeps it up. A unit test checks the Your day links. The public record, meetings, organization dates and contract tests still pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Meeting notices on the public record',
+      where: 'A meeting’s card on Meetings; the public record page, under Upcoming meetings',
+      layers: [
+        'Screen: a switch on the card for its organiser or an admin while the record is on or the notice is up; Upcoming meetings on the public page, the agenda as plain text',
+        'API: meetings.notice publishes or takes down, audited; publicRecord.public lists notices, never a join link; publicRecord.preview counts them',
+        'Database: meetings.notice_published_at, null until someone publishes',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'A new address for the public record, and three smaller fixes',
     brief:
       'An owner can give the public record a new address while it stays on; misses on the page are counted per network; a ready yearbook’s note says yearbook; and a decision recorded from a Slack thread reply links into the thread.',

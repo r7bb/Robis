@@ -15,7 +15,8 @@ const recordKey = (workspaceId: string) => ['public-record', workspaceId] as con
  * approved minutes and decisions are on a public page. Says what goes on
  * it and what never does before anyone turns it on, and while on links to
  * the page. Turning it on is confirmed first, after saying how many of
- * each would be public at once and that minutes are shown word for word,
+ * each would be public at once (meeting notices too, though turning it
+ * off took every one down) and that minutes are shown word for word,
  * people's display names included. Off ends the address at once; while
  * on, a new address (confirmed first) ends the old one the same way.
  */
@@ -121,6 +122,7 @@ function ConfirmPublic({
           <li>{t('publicRecord.countMotions', { count: preview.data.motions })}</li>
           <li>{t('publicRecord.countMinutes', { count: preview.data.minutes })}</li>
           <li>{t('publicRecord.countDecisions', { count: preview.data.decisions })}</li>
+          <li>{t('publicRecord.countNotices', { count: preview.data.notices })}</li>
         </ul>
       ) : preview.isError ? (
         <p className="mt-2 text-sm text-danger-soft">{t('publicRecord.countsNotLoaded')}</p>

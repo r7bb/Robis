@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-747 routes.
+762 routes.
 
 ## activity
 
@@ -3292,7 +3292,7 @@ Delete a meeting you organise.
 
 ### `PATCH /workspaces/{workspaceId}/meetings/{meetingId}`
 
-Change a meeting you organise, or call it off.
+Change a meeting you organise, or call it off. A new title or agenda takes its notice off the public record, to be published again by choice; a new time alone keeps it up.
 
 - Body: `title`, `agenda`, `startsAt`, `durationMinutes`, `joinUrl`, `timeZone`, `repeatCount`
 - Answers: 200
@@ -3349,6 +3349,14 @@ Save a meeting’s notes, for anyone in it. With the time they were read, a save
 - Body: `notes` (required), `basedOn` (required)
 - Answers: 200
 - Name: `meetings.saveNotes`
+
+### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/notice`
+
+Put a meeting’s notice on the workspace’s public record, or take it off: its title, start and time zone, whether it is online, and its agenda as written, never the join link. For its organiser or an admin; publishing needs a person (not an agent) with a confirmed email address, the record on and the meeting not cancelled. Taking it off works at any time. Already as asked changes nothing. A new title or agenda, or the record turned off, takes it off too.
+
+- Body: `published` (required)
+- Answers: 200
+- Name: `meetings.notice`
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/response`
 
@@ -4666,7 +4674,7 @@ Check a downloaded proof of work file: whether its summary is exactly what one o
 
 ### `GET /public/record/{token}`
 
-An organization’s public record, for anyone with the address: its name, its adopted main motions by seat, its approved minutes as approved with their hash and signature, and its decided decisions not on a private board, newest first, at most 100 of each. Not found for any address that is not a live page.
+An organization’s public record, for anyone with the address: its name, the notices of its upcoming meetings that their organisers published (soonest first, never a join link), its adopted main motions by seat, its approved minutes as approved with their hash and signature, and its decided decisions not on a private board, newest first, at most 100 of each. Not found for any address that is not a live page.
 
 - Answers: 200
 - Name: `publicRecord.public`
@@ -4719,7 +4727,7 @@ Whether this workspace’s record is public, and the page’s address while it i
 
 ### `PUT /workspaces/{workspaceId}/public-record`
 
-Turn the public record on or off; owners with a confirmed email address only. On puts adopted motions, approved minutes and decided decisions not on a private board on a page anyone with its address reads; already on, the address stays. Off answers not found at that address at once; on again makes a new one.
+Turn the public record on or off; owners with a confirmed email address only. On puts adopted motions, approved minutes, decided decisions not on a private board and the meeting notices organisers chose to publish on a page anyone with its address reads; already on, the address stays. Off answers not found at that address at once and takes every meeting notice down; on again makes a new one and publishes no notice until an organiser does again.
 
 - Body: `enabled` (required)
 - Answers: 200
@@ -4727,7 +4735,7 @@ Turn the public record on or off; owners with a confirmed email address only. On
 
 ### `GET /workspaces/{workspaceId}/public-record/preview`
 
-How many adopted motions, approved minutes and decided decisions the public record lists, or would list if turned on now: the same reads as the page, so the numbers match it. Owners only; changes nothing.
+How many adopted motions, approved minutes, decided decisions and upcoming meeting notices the public record lists, or would list if turned on now: the same reads as the page, so the numbers match it. Owners only; changes nothing.
 
 - Answers: 200
 - Name: `publicRecord.preview`
@@ -4757,6 +4765,118 @@ Set the workspace’s quorum: a majority of voting seats, a number of them, or a
 - Body: `rule` (required)
 - Answers: 200
 - Name: `motions.quorumRule`
+
+## reimbursement-settings
+
+### `GET /workspaces/{workspaceId}/reimbursement-settings`
+
+The approving seats in order, each with who holds it today, the first also the paying seat; whether it is the default chain; and the currency requests start in.
+
+- Answers: 200
+- Name: `reimbursements.settings`
+
+### `PUT /workspaces/{workspaceId}/reimbursement-settings`
+
+Set the approving seats in order (the first also pays) and the currency requests start in. Requests already submitted keep the chain they were submitted with.
+
+- Body: `seatIds` (required), `currency` (required)
+- Answers: 200
+- Name: `reimbursements.setSettings`
+
+## reimbursements
+
+### `GET /workspaces/{workspaceId}/reimbursements`
+
+Reimbursement requests: your own (`mine`), those waiting for you to decide (`queue`), or every one you may read (`all`), newest first, filtered by status and the day spent.
+
+- Query: `view`, `state`, `from`, `to`
+- Answers: 200
+- Name: `reimbursements.list`
+
+### `POST /workspaces/{workspaceId}/reimbursements`
+
+Start a request as a draft: what it was for, the amount in cents in one of the allowed currencies, and the day it was spent. Add its receipts, then submit it.
+
+- Body: `purpose` (required), `amountMinor` (required), `currency` (required), `spentOn` (required)
+- Answers: 201
+- Name: `reimbursements.create`
+
+### `GET /workspaces/{workspaceId}/reimbursements/{requestId}`
+
+One request, with its steps and receipts, and what you may do with it now.
+
+- Answers: 200
+- Name: `reimbursements.get`
+
+### `PATCH /workspaces/{workspaceId}/reimbursements/{requestId}`
+
+Change your draft, or a request sent back to you, before submitting it again.
+
+- Body: `purpose`, `amountMinor`, `currency`, `spentOn`
+- Answers: 200
+- Name: `reimbursements.update`
+
+### `POST /workspaces/{workspaceId}/reimbursements/{requestId}/approve`
+
+Approve the step a request waits on, as its seat’s holder today (or an admin where they may not), for the amount and currency you saw: a request changed since is refused with 409.
+
+- Body: `amountMinor` (required), `currency` (required)
+- Answers: 200
+- Name: `reimbursements.approve`
+
+### `POST /workspaces/{workspaceId}/reimbursements/{requestId}/paid`
+
+Record an approved request as paid on a day, as the holder of the paying seat (the first in its chain), or an admin where they may not. Robis moves no money.
+
+- Body: `paidOn` (required)
+- Answers: 200
+- Name: `reimbursements.markPaid`
+
+### `POST /workspaces/{workspaceId}/reimbursements/{requestId}/receipts`
+
+Add a receipt to your draft or a request sent back to you: an image (re-encoded without its metadata) or a PDF (rewritten without its metadata, scripts and embedded files), up to 8 MB, within the workspace's storage limit. `name` is the file name a PDF downloads under.
+
+- Body: the file itself, as `image/* or application/pdf`
+- Query: `name`
+- Answers: 201
+- Name: `reimbursements.addReceipt`
+
+### `DELETE /workspaces/{workspaceId}/reimbursements/{requestId}/receipts/{receiptId}`
+
+Take a receipt off your draft or a request sent back to you.
+
+- Answers: 204
+- Name: `reimbursements.removeReceipt`
+
+### `POST /workspaces/{workspaceId}/reimbursements/{requestId}/send-back`
+
+Send a request back to its requester with a reason, as the holder of the seat it waits on (or an admin where they may not).
+
+- Body: `reason` (required)
+- Answers: 200
+- Name: `reimbursements.sendBack`
+
+### `POST /workspaces/{workspaceId}/reimbursements/{requestId}/submit`
+
+Submit your request, with at least one receipt: it goes to the first approving seat, and starts the chain again when it was sent back.
+
+- Answers: 200
+- Name: `reimbursements.submit`
+
+### `POST /workspaces/{workspaceId}/reimbursements/{requestId}/withdraw`
+
+Withdraw your request, any time before it is approved.
+
+- Answers: 200
+- Name: `reimbursements.withdraw`
+
+### `GET /workspaces/{workspaceId}/reimbursements/csv`
+
+The approved and paid requests you may read as CSV, for a spreadsheet: amount, currency, purpose, day, status, requester and each approving seat with who held it. A cell that would be a formula is kept as text.
+
+- Query: `state`, `from`, `to`
+- Answers: 200
+- Name: `reimbursements.csv`
 
 ## releases
 

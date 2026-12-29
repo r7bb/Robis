@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 import type { PublicRecord } from '../../lib/server-api.ts';
+import { NoticeItem } from './notice-item.tsx';
 import { DecisionItem, MinutesItem, MotionItem } from './record-items.tsx';
+import { isoOf } from './record-words.ts';
 
 /**
  * An organization's public record (O6), as anyone with the address sees
- * it: the motions it adopted, its minutes as approved and the decisions
- * it took, newest first, each with Verify. Seats, never people, except
+ * it: the notices of meetings to come that their organisers published,
+ * soonest first, then the motions it adopted, its minutes as approved and
+ * the decisions it took, newest first, each with Verify. Seats, never people, except
  * where approved minutes name them in their own words. `origin` is the
  * site's address, for the key list in the steps to check without it.
  */
@@ -19,7 +22,10 @@ export function PublicRecordPage({
   origin: URL;
 }) {
   const empty =
-    record.motions.length === 0 && record.minutes.length === 0 && record.decisions.length === 0;
+    record.notices.length === 0 &&
+    record.motions.length === 0 &&
+    record.minutes.length === 0 &&
+    record.decisions.length === 0;
   return (
     <main className="mx-auto min-h-[100dvh] w-full max-w-2xl px-4 py-[clamp(3rem,10vh,6rem)]">
       <p className="text-xs font-medium text-faint">Public record</p>
@@ -27,21 +33,28 @@ export function PublicRecordPage({
         {record.name}
       </h1>
       <p className="mt-4 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted">
-        The motions this organization adopted, its minutes as approved and the decisions it took, as
-        its own record holds them today. Verify beside each one asks this site to check it again
-        now, against the hash and signature it was given when it was approved or decided.
+        The meetings this organization has called, the motions it adopted, its minutes as approved
+        and the decisions it took, as its own record holds them today. Verify beside each one asks
+        this site to check it again now, against the hash and signature it was given when it was
+        approved or decided.
       </p>
 
       {empty ? (
         <p className="mt-10 text-sm text-muted">Nothing on the record yet.</p>
       ) : (
         <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <JumpLink href="#upcoming" label="Upcoming meetings" count={record.notices.length} />
           <JumpLink href="#motions" label="Motions adopted" count={record.motions.length} />
           <JumpLink href="#minutes" label="Minutes" count={record.minutes.length} />
           <JumpLink href="#decisions" label="Decisions" count={record.decisions.length} />
         </nav>
       )}
 
+      <Part id="upcoming" title="Upcoming meetings" shown={record.notices.length > 0}>
+        {keyedNotices(record.notices).map(({ key, notice }) => (
+          <NoticeItem key={key} notice={notice} />
+        ))}
+      </Part>
       <Part id="motions" title="Motions adopted" shown={record.motions.length > 0}>
         {record.motions.map((motion) => (
           <MotionItem key={motion.id} motion={motion} token={token} />
@@ -62,9 +75,10 @@ export function PublicRecordPage({
 
       <footer className="mt-16 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-5 text-xs text-faint">
         <span className="max-w-[55ch]">
-          Published by this organization’s owner, who can take it down at any time. Only adopted
-          motions, approved minutes and decisions are here: nothing from its conversations, its
-          documents or its private boards.
+          Published by this organization’s owner, who can take it down at any time. Only meeting
+          notices its organisers chose to publish, adopted motions, approved minutes and decisions
+          are here: nothing from its conversations, its documents or its private boards, and never a
+          meeting’s join link.
         </span>
         <a
           href="/"
@@ -75,6 +89,20 @@ export function PublicRecordPage({
       </footer>
     </main>
   );
+}
+
+/**
+ * Each notice with a key of its own: the page holds no meeting ids, so its
+ * start and title, and a count for any two alike.
+ */
+function keyedNotices(notices: PublicRecord['notices']) {
+  const seen = new Map<string, number>();
+  return notices.map((notice) => {
+    const base = `${isoOf(notice.startsAt)}|${notice.title}`;
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return { key: `${base}|${count}`, notice };
+  });
 }
 
 function JumpLink({ href, label, count }: { href: string; label: string; count: number }) {

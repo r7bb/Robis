@@ -21,6 +21,7 @@ import {
   BROADCAST_ROOMS_MAX,
   CHANNEL_NAME_MAX_LENGTH,
   COMMENT_MAX_LENGTH,
+  MEETING_AGENDA_MAX_LENGTH,
   MEETING_MAX_MINUTES,
   MEETING_MIN_MINUTES,
   MESSAGE_MAX_LENGTH,
@@ -656,7 +657,7 @@ const repeatCountSchema = z.coerce.number().int().min(2).max(MEETING_REPEAT_MAX)
 
 export const createMeetingSchema = z.object({
   title: z.string().trim().min(1).max(200),
-  agenda: z.string().trim().max(5000).nullable().optional(),
+  agenda: z.string().trim().max(MEETING_AGENDA_MAX_LENGTH).nullable().optional(),
   /** ISO 8601, parsed to a Date here so the route never handles a raw string. */
   startsAt: z.coerce.date(),
   durationMinutes: z.coerce
@@ -677,7 +678,7 @@ export type CreateMeetingInput = z.infer<typeof createMeetingSchema>;
 export const updateMeetingSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
-    agenda: z.string().trim().max(5000).nullable(),
+    agenda: z.string().trim().max(MEETING_AGENDA_MAX_LENGTH).nullable(),
     startsAt: z.coerce.date(),
     durationMinutes: z.coerce.number().int().min(MEETING_MIN_MINUTES).max(MEETING_MAX_MINUTES),
     joinUrl: joinUrlSchema.nullable(),

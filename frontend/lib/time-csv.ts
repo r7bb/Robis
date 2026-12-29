@@ -1,4 +1,4 @@
-import { durationText } from '@robis/shared';
+import { csvCell, durationText } from '@robis/shared';
 
 /**
  * Time logged on a board as CSV, for a spreadsheet or an invoice: one row
@@ -17,13 +17,6 @@ type Entry = {
 };
 
 const HEADER = ['Day', 'Person', 'Issue', 'Title', 'Minutes', 'Hours', 'Duration', 'Note'];
-
-/** One cell: quoted when it must be, and never a formula. */
-export function csvCell(value: string | number): string {
-  let text = String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
 
 export function timeCsv(entries: readonly Entry[]): string {
   const rows = entries.map((entry) => [

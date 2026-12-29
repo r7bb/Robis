@@ -64,6 +64,8 @@ type Item = {
     decisionKey?: string;
     /** The day its owner set to look at a decision again (YYYY-MM-DD). */
     revisitOn?: string;
+    /** A reimbursement request (`title` its purpose, `body` its seat or the reason it went back). */
+    reimbursementId?: string;
   };
 };
 
@@ -368,6 +370,8 @@ export function describeNotification(
         subject: payload.title ?? say('note.theCharter'),
         body: undefined,
       };
+    case 'reimbursement':
+      return { actor, ...reimbursementNote(payload, say) };
     case 'space_answer':
       return {
         actor,
@@ -402,6 +406,34 @@ export function subjectFace(
   return 'words';
 }
 
+const REIMBURSEMENT_DID: Record<string, MessageKey> = {
+  approved: 'note.reimbursement.approved',
+  sent_back: 'note.reimbursement.sentBack',
+  paid: 'note.reimbursement.paid',
+};
+
+/**
+ * A reimbursement request: waiting for the reader as a seat (the body
+ * names it), or the requester told it was approved, sent back with a
+ * reason, or recorded paid. Its purpose is the subject.
+ */
+function reimbursementNote(payload: Item['payload'], say: Say) {
+  const subject = payload.title ?? say('note.aReimbursement');
+  const did = REIMBURSEMENT_DID[payload.change ?? ''];
+  if (did) {
+    return {
+      did: say(did),
+      subject,
+      body: payload.change === 'sent_back' ? payload.body : undefined,
+    };
+  }
+  return {
+    did: say('note.reimbursement.waiting'),
+    subject,
+    body: payload.body ? say('note.reimbursement.asSeat', { seat: payload.body }) : undefined,
+  };
+}
+
 /** What triage decided about an issue the reader filed, and what to say under it. */
 function triageOutcome(payload: Item['payload'], say: Say) {
   const subject = payload.issueKey ?? null;
@@ -422,6 +454,16 @@ function triageOutcome(payload: Item['payload'], say: Say) {
     subject,
     body: payload.body ?? payload.issueTitle ?? undefined,
   };
+}
+
+/**
+ * A record with a page of its own: a decision to look at again (or one
+ * replaced), or a reimbursement request.
+ */
+function recordPlace(ws: string, payload: Item['payload']): string | null {
+  if (payload.decisionId) return `${ws}/decisions/${payload.decisionId}`;
+  if (payload.reimbursementId) return `${ws}/seats/reimbursements/${payload.reimbursementId}`;
+  return null;
 }
 
 /** An issue, at a comment on it when the entry is about one. */
@@ -469,8 +511,7 @@ export function notificationHref(item: Item): string {
       : null,
     // A check in round, open now: the page where it is answered.
     item.kind === 'checkin_open' ? `${ws}/checkins` : null,
-    // A decision to look at again, or one replaced: its own page.
-    payload.decisionId ? `${ws}/decisions/${payload.decisionId}` : null,
+    recordPlace(ws, payload),
     issuePlace(ws, payload),
     documentPlace(ws, payload),
     payload.channelId && payload.messageId

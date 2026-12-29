@@ -42,6 +42,11 @@ const meeting = z.object({
    * first, for a one-off. `startsAt` stays the first.
    */
   nextStartsAt: timestamp,
+  /**
+   * When its notice went on the workspace's public record (title, start,
+   * online or not, agenda; never the join link); null while it is not there.
+   */
+  noticePublishedAt: timestamp.nullable(),
 });
 
 const attendee = z.object({
@@ -89,6 +94,8 @@ export const meetingContracts = {
       meetings: z.array(
         meeting.extend({ organizerName: z.string().nullable(), attendees: z.array(attendee) }),
       ),
+      /** Whether the workspace's public record is on, so a notice may go on it. */
+      publicRecordOn: z.boolean(),
     }),
   }),
   'meetings.create': contract({
@@ -103,7 +110,8 @@ export const meetingContracts = {
   'meetings.update': contract({
     method: 'PATCH',
     path: '/workspaces/:workspaceId/meetings/:meetingId',
-    summary: 'Change a meeting you organise, or call it off.',
+    summary:
+      'Change a meeting you organise, or call it off. A new title or agenda takes its notice off the public record, to be published again by choice; a new time alone keeps it up.',
     params: meetingParams,
     body: updateMeetingSchema,
     response: z.object({ meeting }),
@@ -123,6 +131,15 @@ export const meetingContracts = {
     params: meetingParams,
     body: respondToMeetingSchema,
     response: z.object({ ok: z.literal(true), response: z.enum(['yes', 'no', 'maybe']) }),
+  }),
+  'meetings.notice': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/notice',
+    summary:
+      'Put a meeting’s notice on the workspace’s public record, or take it off: its title, start and time zone, whether it is online, and its agenda as written, never the join link. For its organiser or an admin; publishing needs a person (not an agent) with a confirmed email address, the record on and the meeting not cancelled. Taking it off works at any time. Already as asked changes nothing. A new title or agenda, or the record turned off, takes it off too.',
+    params: meetingParams,
+    body: z.object({ published: z.boolean() }),
+    response: z.object({ noticePublishedAt: timestamp.nullable() }),
   }),
   'meetings.notes': contract({
     method: 'GET',

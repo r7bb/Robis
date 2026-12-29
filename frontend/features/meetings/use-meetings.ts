@@ -70,6 +70,20 @@ export function useCancelMeeting(workspaceId: string) {
   });
 }
 
+/** Put a meeting's notice on the public record, or take it down. */
+export function useMeetingNotice(workspaceId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ meetingId, published }: { meetingId: string; published: boolean }) =>
+      call(contracts['meetings.notice'], {
+        params: { workspaceId, meetingId },
+        body: { published },
+      }),
+    onSuccess: () => queryClient.invalidateQueries(invalidateAll(workspaceId)),
+  });
+}
+
 /** How many invitees have actually said yes, for the summary line. */
 export function countAccepted(meeting: Meeting): number {
   return meeting.attendees.filter((attendee) => attendee.response === 'yes').length;

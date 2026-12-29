@@ -211,6 +211,20 @@ export const PERMISSIONS = [
    * calendar (`meeting:read`).
    */
   'org_date:manage',
+  /**
+   * Ask to be paid back for something bought for the group (organization
+   * mode), and take part in its approval: read the requests one may read
+   * (`reimbursements/access.ts`), and decide a step while holding its
+   * seat. A member's: a guest is outside the group's money, and an agent
+   * never asks for money nor approves it.
+   */
+  'reimbursement:file',
+  /**
+   * Set the workspace's approving seats and its currency, read every
+   * request that was filed, and decide a step whose seat's holder may not
+   * (they filed it, or approved an earlier step) or that nobody holds.
+   */
+  'reimbursement:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -289,6 +303,8 @@ const MEMBER: readonly Permission[] = [
   'charter:agree',
   // Voting is for the holders of voting seats, who are members (O4).
   'motion:take_part',
+  // The group's money is among its members; a guest is outside it.
+  'reimbursement:file',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -331,6 +347,8 @@ const ADMIN: readonly Permission[] = [
   'seat:manage',
   // And the yearly dates that land on each seat's holder, or on everyone.
   'org_date:manage',
+  // And which seats approve the group's spending.
+  'reimbursement:manage',
 ];
 
 /**
@@ -370,6 +388,7 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * about themselves and their teammates, agreeing to the team's charter is
  * a person's word, observing a course team is a person's job, and so is
  * a vote in a meeting, and setting the dates that land on people's days.
+ * Nor does an agent ask for money, approve it, or say who approves it.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
@@ -382,6 +401,8 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'observer:read',
   'motion:take_part',
   'org_date:manage',
+  'reimbursement:file',
+  'reimbursement:manage',
 ];
 
 export function can(role: Role, permission: Permission): boolean {

@@ -39,6 +39,13 @@ export const MESSAGE_PAGE_SIZE = 50;
 export const MEETING_MIN_MINUTES = 15;
 export const MEETING_MAX_MINUTES = 60 * 24;
 
+/**
+ * The longest agenda, in characters: a page or two of items. Plain text,
+ * shown as written with its line breaks, never as markup, here and on the
+ * public record.
+ */
+export const MEETING_AGENDA_MAX_LENGTH = 5000;
+
 /** A text story's words (B2): a line or two, read at a glance. */
 export const STORY_TEXT_MAX_LENGTH = 280;
 

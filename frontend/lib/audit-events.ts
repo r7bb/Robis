@@ -681,7 +681,11 @@ const PHRASES: Record<string, Phrase> = {
   'workspace.stories_enabled': turned('audit.stories.on', 'audit.stories.off'),
   'workspace.social_extras': turned('audit.socialExtras.on', 'audit.socialExtras.off'),
   'workspace.public_record_on': fixed('audit.publicRecord.on'),
-  'workspace.public_record_off': fixed('audit.publicRecord.off'),
+  // Off takes every meeting notice down with it: how many, when any were up.
+  'workspace.public_record_off': (p, l) =>
+    typeof p.noticesWithdrawn === 'number' && p.noticesWithdrawn > 0
+      ? counted(l, 'audit.publicRecord.offNotices', p.noticesWithdrawn)
+      : say(l, 'audit.publicRecord.off'),
   'workspace.public_record_rotated': fixed('audit.publicRecord.rotated'),
   'workspace.usage_counts_on': fixed('audit.usageCounts.on'),
   'workspace.usage_counts_off': fixed('audit.usageCounts.off'),
@@ -730,6 +734,17 @@ const PHRASES: Record<string, Phrase> = {
   'org_date.created': naming('audit.orgDate.created'),
   'org_date.updated': naming('audit.orgDate.updated'),
   'org_date.archived': naming('audit.orgDate.archived'),
+  // Reimbursement requests: by what they were for, or the seat that decided a step.
+  'reimbursement.created': naming('audit.reimbursement.created', 'purpose'),
+  'reimbursement.updated': naming('audit.reimbursement.updated', 'purpose'),
+  'reimbursement.submitted': naming('audit.reimbursement.submitted', 'purpose'),
+  'reimbursement.withdrawn': naming('audit.reimbursement.withdrawn', 'purpose'),
+  'reimbursement.receipt_added': fixed('audit.reimbursement.receiptAdded'),
+  'reimbursement.receipt_removed': fixed('audit.reimbursement.receiptRemoved'),
+  'reimbursement.approved': naming('audit.reimbursement.approved', 'seatName'),
+  'reimbursement.sent_back': naming('audit.reimbursement.sentBack', 'seatName'),
+  'reimbursement.paid': naming('audit.reimbursement.paid', 'paidOn'),
+  'reimbursement.settings_changed': fixed('audit.reimbursement.settingsChanged'),
   // Handovers between a seat's holders (O3): by the seat's name.
   'handover.opened': seatHandover('audit.handover.opened'),
   'handover.item_done': (p, l) =>
@@ -823,6 +838,16 @@ const PHRASES: Record<string, Phrase> = {
   'meeting.created': naming('audit.meeting.created', 'title'),
   'meeting.updated': naming('audit.meeting.updated', 'title'),
   'meeting.canceled': naming('audit.meeting.canceled', 'title'),
+  'meeting.notice_published': naming('audit.meeting.noticePublished', 'title'),
+  // Taken down by hand, or by an edit to its words.
+  'meeting.notice_withdrawn': (p, l) =>
+    named(
+      l,
+      p.reason === 'edited'
+        ? 'audit.meeting.noticeWithdrawnEdited'
+        : 'audit.meeting.noticeWithdrawn',
+      text(p, 'title'),
+    ),
   'meeting.responded': meetingResponded,
 };
 

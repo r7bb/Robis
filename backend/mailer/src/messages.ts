@@ -581,6 +581,24 @@ function triageLine(p: LineParts): string {
   return say(p, 'line.triageDeclined', { said: said(c.body || c.issueTitle) });
 }
 
+/**
+ * A reimbursement request (organization mode): waiting for its reader as
+ * a seat (the body names it), or the requester told it was approved, sent
+ * back (the body is the reason) or recorded paid. Its purpose is the title.
+ */
+function reimbursementLine(p: LineParts): string {
+  const { c, w } = p;
+  if (c.change === 'approved') return say(p, 'line.reimbursementApproved', { said: said(c.title) });
+  if (c.change === 'sent_back') {
+    return say(p, 'line.reimbursementSentBack', { said: said(c.body || c.title) });
+  }
+  if (c.change === 'paid') return say(p, 'line.reimbursementPaid', { said: said(c.title) });
+  return say(p, 'line.reimbursementWaiting', {
+    seat: c.body || w.t('line.aSeat'),
+    said: said(c.title),
+  });
+}
+
 /** A mention: on the feed it names its place ("a post"); in a comment, its issue. */
 const mentionLine = (p: LineParts) =>
   say(p, 'line.mention', {
@@ -643,6 +661,7 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
       title: titled(p, 'line.aDecision'),
     }),
   checkin_open: (p) => say(p, 'line.checkinOpen'),
+  reimbursement: reimbursementLine,
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

@@ -177,6 +177,9 @@ describe('the decision permissions', () => {
       'motion:take_part',
       // Nor manages the organization's yearly dates.
       'org_date:manage',
+      // Nor asks for money, approves it, or says who approves it.
+      'reimbursement:file',
+      'reimbursement:manage',
     ]);
     // A contribution record is for people, never read through a token.
     expect(agentCan('MEMBER', 'contribution:read_own')).toBe(false);

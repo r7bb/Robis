@@ -195,6 +195,7 @@ type PublicDecision = {
 type PublicRecord = {
   name: string;
   keysPath: string;
+  notices: unknown[];
   motions: PublicMotion[];
   minutes: PublicMinutes[];
   decisions: PublicDecision[];
@@ -277,6 +278,7 @@ describe('the switch', () => {
     expect(record).toEqual({
       name: 'Student Senate',
       keysPath: PROOF_KEYS_PATH,
+      notices: [],
       motions: [],
       minutes: [],
       decisions: [],
@@ -808,10 +810,13 @@ describe('what turning it on would publish', () => {
   test('the owner sees how many of each the page would list, the same as it then lists', async () => {
     const s = await senate();
     await yearSoFar(s);
-    const preview = await ok<{ motions: number; minutes: number; decisions: number }>(
-      await call(`${s.ws}/public-record/preview`, s.owner, 'GET'),
-    );
-    expect(preview).toEqual({ motions: 3, minutes: 1, decisions: 4 });
+    const preview = await ok<{
+      motions: number;
+      minutes: number;
+      decisions: number;
+      notices: number;
+    }>(await call(`${s.ws}/public-record/preview`, s.owner, 'GET'));
+    expect(preview).toEqual({ motions: 3, minutes: 1, decisions: 4, notices: 0 });
     // Asking changes nothing: still off.
     expect(await ok<unknown>(await call(`${s.ws}/public-record`, s.owner, 'GET'))).toEqual({
       path: null,
@@ -823,6 +828,7 @@ describe('what turning it on would publish', () => {
       motions: record.motions.length,
       minutes: record.minutes.length,
       decisions: record.decisions.length,
+      notices: record.notices.length,
     });
   });
 

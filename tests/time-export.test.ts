@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { csvCell, exportRange, timeCsv } from '@robis/web/lib/time-csv.ts';
+import { csvCell } from '@robis/shared';
+import { exportRange, timeCsv } from '@robis/web/lib/time-csv.ts';
 import {
   closeHarness,
   createActor,

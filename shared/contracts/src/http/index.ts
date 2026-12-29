@@ -90,6 +90,7 @@ import { publicDemoContracts } from './public-demos.ts';
 import { publicRecordContracts } from './public-record.ts';
 import { pushContracts } from './push.ts';
 import { apiReference } from './reference.ts';
+import { reimbursementContracts } from './reimbursements.ts';
 import { releaseContracts } from './releases.ts';
 import { reminderContracts } from './reminders.ts';
 import { repeatContracts } from './repeats.ts';
@@ -439,6 +440,7 @@ export const contracts = {
   ...minutesContracts,
   ...motionContracts,
   ...orgDateContracts,
+  ...reimbursementContracts,
   ...notificationContracts,
   ...reminderContracts,
   ...repeatContracts,

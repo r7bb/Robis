@@ -1,6 +1,10 @@
 'use client';
 
-import { MEETING_MAX_MINUTES, MEETING_MIN_MINUTES } from '@robis/shared/limits';
+import {
+  MEETING_AGENDA_MAX_LENGTH,
+  MEETING_MAX_MINUTES,
+  MEETING_MIN_MINUTES,
+} from '@robis/shared/limits';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
@@ -280,7 +284,7 @@ export function ScheduleDialog({
             value={agenda}
             onChange={(event) => setAgenda(event.target.value)}
             rows={3}
-            maxLength={5000}
+            maxLength={MEETING_AGENDA_MAX_LENGTH}
             placeholder={t('meeting.agendaPlaceholder')}
             className={`${INPUT} resize-none`}
           />

@@ -636,7 +636,11 @@ export async function createGateway(options: GatewayOptions) {
     openDocuments.clear();
     socket.data.documentCheckedAt.clear();
     // Out of any huddle too: the others stop calling a connection that went.
-    await huddles.leave(connectionId);
+    // Telling peers can fail (the database may be going while a socket
+    // closes); that is logged, never thrown from a closing socket.
+    await huddles.leave(connectionId).catch((error: unknown) => {
+      log.warn('gateway: huddle leaving not told to peers', { err: error });
+    });
 
     // Leaving the last seat in a room flushes its pending writes, so a
     // closed tab does not strand unsaved edits.

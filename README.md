@@ -164,18 +164,19 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Reimbursement requests that go through the officers’ seats.** In
+  organization mode a member asks to be paid back with their receipts; the
+  Treasurer, then the President, approve or send it back in turn, whoever
+  holds each seat today, and the Treasurer records it paid. No money moves
+  through Robis.
+- **Meeting notices on the public record, and Your day links to the date.**
+  An organiser can publish a meeting’s notice and agenda on the public
+  record, never its join link; and a yearly date on Your day now opens at
+  that date, with the seat it is for linking to the seat.
 - **A new address for the public record, and three smaller fixes.** An owner
   can give the public record a new address while it stays on; misses on the
   page are counted per network; a ready yearbook’s note says yearbook; and a
   decision recorded from a Slack thread reply links into the thread.
-- **Choose whether your calendar feed carries organization dates.** Your
-  calendar feed has a switch for your yearly organization dates, on unless
-  you turn it off, beside the ones for due issues and planned time. The note
-  on Seats and Yearly dates while organization mode is off links to the
-  setting only for whoever may change it.
-- **Start a workspace as a student organization.** New workspace now asks
-  what kind it is: a team, as before, or a student organization starting
-  from the Club or Student government template, or from no template.
 
 <!-- latest:end -->
 

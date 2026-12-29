@@ -54,3 +54,35 @@ export const isoOf = (at: string | Date): string => new Date(at).toISOString();
 
 /** A roll call's vote, as the record says it. */
 export const VOTE_WORDS = { yes: 'yes', no: 'no', abstain: 'abstained' } as const;
+
+/**
+ * When a meeting starts, in its own zone and named, so a reader anywhere
+ * knows the hour where it is held: "Tuesday 12 January 2027 at 18:00 GMT
+ * (Europe London)". UTC if the zone is one this runtime does not know.
+ */
+export function noticeWhen(at: string | Date, timeZone: string): string {
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  };
+  try {
+    const when = new Intl.DateTimeFormat('en-GB', { ...options, timeZone }).format(new Date(at));
+    return timeZone === 'UTC' ? when : `${when} (${timeZone.replaceAll('_', ' ')})`;
+  } catch {
+    return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(new Date(at));
+  }
+}
+
+/** How long a meeting runs, in words: "45 minutes", "1 hour", "1 hour 30 minutes". */
+export function noticeLength(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const hourWords = hours === 0 ? '' : `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  const minuteWords = rest === 0 ? '' : `${rest} ${rest === 1 ? 'minute' : 'minutes'}`;
+  return [hourWords, minuteWords].filter(Boolean).join(' ');
+}

@@ -47,6 +47,7 @@
     "./feed-health": "./src/feed/health.ts",
     "./feed-week": "./src/feed/week.ts",
     "./workload": "./src/routes/workload.ts",
+    "./reimbursement-access": "./src/reimbursements/access.ts",
     "./demo-decisions": "./src/workspaces/demo-decisions.ts",
     "./demo-course": "./src/workspaces/demo-course.ts",
     "./demo-meeting": "./src/workspaces/demo-meeting.ts",

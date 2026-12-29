@@ -4,6 +4,8 @@ import { CalendarDotsIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
+import { orgDateAnchor } from './day-date-links.ts';
 import { OrgDateForm } from './org-date-form.tsx';
 import { orgDay, ruleWords } from './org-date-model.ts';
 import { type OrgDateView, useArchiveOrgDate, useOrgDates } from './use-org-dates.ts';
@@ -18,6 +20,8 @@ export function OrgDatesView({ workspaceId }: { workspaceId: string }) {
   const { t } = useT();
   const dates = useOrgDates(workspaceId);
   const [adding, setAdding] = useState(false);
+  // A link from Your day (`#date-…`) opens at its date, marked.
+  useScrollToHash(dates.isSuccess);
 
   if (dates.isError) {
     return (
@@ -110,7 +114,11 @@ function DateRow({
     );
   }
   return (
-    <li data-org-date={date.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3">
+    <li
+      id={orgDateAnchor(date.id)}
+      data-org-date={date.id}
+      className="scroll-mt-24 flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3"
+    >
       <div className="min-w-0 flex-1 basis-60">
         <p className="text-sm font-medium text-content">{date.name}</p>
         <p className="mt-0.5 text-xs text-muted">

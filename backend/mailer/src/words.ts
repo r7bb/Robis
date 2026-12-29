@@ -176,6 +176,12 @@ const en = {
   'line.charterChanged':
     'Your team charter changed: {title}. Read it again, and agree if you still do',
   'line.theCharter': 'a document',
+  'line.reimbursementWaiting':
+    'A reimbursement request waits for you as {seat}{said}. No money moves through Robis',
+  'line.reimbursementApproved': '{actor} approved your reimbursement request{said}',
+  'line.reimbursementSentBack': '{actor} sent your reimbursement request back{said}',
+  'line.reimbursementPaid': '{actor} recorded your reimbursement as paid{said}',
+  'line.aSeat': 'an approver',
   'line.mention': '{actor} mentioned you on {place}{said}',
 
   'footer.mentions': 'You get this because mentions by email is on.',
@@ -389,6 +395,12 @@ const es: Record<WordKey, string> = {
   'line.charterChanged':
     'La carta de tu equipo cambió: {title}. Vuelve a leerla y, si sigues de acuerdo, dilo',
   'line.theCharter': 'un documento',
+  'line.reimbursementWaiting':
+    'Una solicitud de reembolso te espera como {seat}{said}. Robis no mueve dinero',
+  'line.reimbursementApproved': '{actor} aprobó tu solicitud de reembolso{said}',
+  'line.reimbursementSentBack': '{actor} te devolvió la solicitud de reembolso{said}',
+  'line.reimbursementPaid': '{actor} registró tu reembolso como pagado{said}',
+  'line.aSeat': 'responsable de aprobar',
   'line.mention': '{actor} te mencionó en {place}{said}',
 
   'footer.mentions': 'Recibes esto porque tienes activadas las menciones por correo.',

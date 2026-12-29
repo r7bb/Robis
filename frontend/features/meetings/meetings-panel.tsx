@@ -16,6 +16,7 @@ import { useSeats } from '../seats/use-seats.ts';
 import { ImportCalendar } from './import-calendar.tsx';
 import { meetingBadge } from './meeting-badge.ts';
 import { MeetingNotes } from './meeting-notes.tsx';
+import { MeetingNotice } from './meeting-notice.tsx';
 import { MeetingMinutes } from './minutes/minutes-section.tsx';
 import { MeetingMotions } from './motions/motions-section.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
@@ -89,6 +90,7 @@ function MeetingCard({
   canCancel,
   canRecordDecision,
   motions,
+  publicRecordOn,
   onRespond,
   onCancel,
 }: {
@@ -96,6 +98,8 @@ function MeetingCard({
   meeting: Meeting;
   currentUserId: string | null;
   canCancel: boolean;
+  /** Whether the public record is on, so its notice may be published there. */
+  publicRecordOn: boolean;
   /** Whether you can record a decision taken in this meeting. */
   canRecordDecision: boolean;
   /** Where the workspace has voting seats: who may be marked present, and whether you set quorum. */
@@ -140,6 +144,13 @@ function MeetingCard({
       </p>
       {canCancel && workspaceId ? (
         <DraftAgenda workspaceId={workspaceId} meetingId={meeting.id} />
+      ) : null}
+      {canCancel && workspaceId ? (
+        <MeetingNotice
+          workspaceId={workspaceId}
+          meeting={meeting}
+          publicRecordOn={publicRecordOn}
+        />
       ) : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -300,6 +311,7 @@ export function MeetingsPanel({
                 }
                 canRecordDecision={can(role, 'decision:propose')}
                 motions={motions}
+                publicRecordOn={upcoming.data?.publicRecordOn ?? false}
                 onRespond={(response) => respond.mutate({ meetingId: meeting.id, response })}
                 onCancel={() => cancel.mutate(meeting.id)}
               />

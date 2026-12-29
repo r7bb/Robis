@@ -258,6 +258,7 @@ export async function myOrgDates(db: Executor, user: Reader, day: string) {
         workspaceId,
         workspaceName: nameOf.get(workspaceId) ?? '',
         seatName,
+        seatId: row.seatId,
       }));
     }),
   );

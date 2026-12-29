@@ -96,6 +96,24 @@ const publicDecision = z.object({
   ownerSeat: z.string().nullable(),
 });
 
+/**
+ * A meeting's notice, as its organiser published it: never its join link,
+ * attendees, notes or chat. `startsAt` is the occurrence still to come.
+ */
+const publicNotice = z.object({
+  title: z.string(),
+  startsAt: timestamp,
+  durationMinutes: z.number().int(),
+  /** The organiser's IANA zone, which the page shows the start in. */
+  timeZone: z.string(),
+  /** It has a join link: the page says online, never the link. */
+  online: z.boolean(),
+  /** As written, plain text with its line breaks; null when none was set. */
+  agenda: z.string().nullable(),
+  /** Called off: shown as cancelled until it would have started. */
+  canceled: z.boolean(),
+});
+
 export const publicRecordContracts = {
   'publicRecord.get': contract({
     method: 'GET',
@@ -109,7 +127,7 @@ export const publicRecordContracts = {
     method: 'PUT',
     path: '/workspaces/:workspaceId/public-record',
     summary:
-      'Turn the public record on or off; owners with a confirmed email address only. On puts adopted motions, approved minutes and decided decisions not on a private board on a page anyone with its address reads; already on, the address stays. Off answers not found at that address at once; on again makes a new one.',
+      'Turn the public record on or off; owners with a confirmed email address only. On puts adopted motions, approved minutes, decided decisions not on a private board and the meeting notices organisers chose to publish on a page anyone with its address reads; already on, the address stays. Off answers not found at that address at once and takes every meeting notice down; on again makes a new one and publishes no notice until an organiser does again.',
     params: workspaceParams,
     body: z.object({ enabled: z.boolean() }),
     response: z.object({ path: z.string().nullable() }),
@@ -127,24 +145,26 @@ export const publicRecordContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/public-record/preview',
     summary:
-      'How many adopted motions, approved minutes and decided decisions the public record lists, or would list if turned on now: the same reads as the page, so the numbers match it. Owners only; changes nothing.',
+      'How many adopted motions, approved minutes, decided decisions and upcoming meeting notices the public record lists, or would list if turned on now: the same reads as the page, so the numbers match it. Owners only; changes nothing.',
     params: workspaceParams,
     response: z.object({
       motions: z.number().int().nonnegative(),
       minutes: z.number().int().nonnegative(),
       decisions: z.number().int().nonnegative(),
+      notices: z.number().int().nonnegative(),
     }),
   }),
   'publicRecord.public': contract({
     method: 'GET',
     path: '/public/record/:token',
     summary:
-      'An organization’s public record, for anyone with the address: its name, its adopted main motions by seat, its approved minutes as approved with their hash and signature, and its decided decisions not on a private board, newest first, at most 100 of each. Not found for any address that is not a live page.',
+      'An organization’s public record, for anyone with the address: its name, the notices of its upcoming meetings that their organisers published (soonest first, never a join link), its adopted main motions by seat, its approved minutes as approved with their hash and signature, and its decided decisions not on a private board, newest first, at most 100 of each. Not found for any address that is not a live page.',
     params: tokenParams,
     response: z.object({
       name: z.string(),
       /** Where the public keys that check a signature are listed. */
       keysPath: z.string(),
+      notices: z.array(publicNotice),
       motions: z.array(publicMotion),
       minutes: z.array(publicMinutes),
       decisions: z.array(publicDecision),

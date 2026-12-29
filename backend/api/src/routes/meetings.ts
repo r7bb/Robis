@@ -14,6 +14,7 @@ import {
   type Tx,
   users,
   workspaceMembers,
+  workspaces,
 } from '@robis/database';
 import { can, contracts, isUuid, type Role } from '@robis/shared';
 import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
@@ -22,6 +23,7 @@ import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { insertMeeting } from '../meetings/create.ts';
 import { overtakeHeadsUps } from '../meetings/heads-up.ts';
+import { noticeBeforeEdit, withdrawIfReworded } from '../meetings/notice.ts';
 import { lastStartOf, withNext } from '../meetings/schedule.ts';
 import { storeMeetingResponse } from '../meetings/write.ts';
 import {
@@ -57,7 +59,7 @@ type MeetingRow = {
   repeatCount: number | null;
 };
 
-async function loadMeeting(
+export async function loadMeeting(
   db: Executor,
   workspaceId: string,
   meetingId: string,
@@ -91,7 +93,11 @@ async function loadMeeting(
  * only the `manage_any` holders are left, which is the right answer: an
  * orphaned meeting should not be editable by whoever happens to be looking.
  */
-function assertCanManage(meeting: MeetingRow, userId: string, role: Parameters<typeof can>[0]) {
+export function assertCanManage(
+  meeting: MeetingRow,
+  userId: string,
+  role: Parameters<typeof can>[0],
+) {
   const isOrganizer = meeting.organizerId !== null && meeting.organizerId === userId;
   const allowed = isOrganizer ? can(role, 'meeting:manage_own') : can(role, 'meeting:manage_any');
 
@@ -271,6 +277,7 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
           organizerName: users.name,
           timeZone: meetings.timeZone,
           repeatCount: meetings.repeatCount,
+          noticePublishedAt: meetings.noticePublishedAt,
         })
         .from(meetings)
         .leftJoin(users, eq(users.id, meetings.organizerId))
@@ -278,7 +285,14 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
         .orderBy(scope === 'past' ? sql`${meetings.lastStartsAt} desc` : nextStartSql(cutoff))
         .limit(50);
 
-      const byMeeting = await attendeesFor(rows.map((row) => row.id));
+      const [byMeeting, [workspace]] = await Promise.all([
+        attendeesFor(rows.map((row) => row.id)),
+        // Whether a notice may go on the public record; never its address.
+        db
+          .select({ on: sql<boolean>`${workspaces.publicRecordToken} is not null` })
+          .from(workspaces)
+          .where(eq(workspaces.id, workspaceId)),
+      ]);
       const timed = rows.map((row) => withNext(row, cutoff));
       // Upcoming by the next occurrence: a weekly one comes round again.
       if (scope !== 'past')
@@ -286,6 +300,7 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
 
       return {
         meetings: timed.map((row) => ({ ...row, attendees: byMeeting.get(row.id) ?? [] })),
+        publicRecordOn: workspace?.on ?? false,
       };
     },
   );
@@ -376,13 +391,22 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
       };
 
       const updated = await db.transaction(async (tx) => {
-        const [row] = await tx
+        const before = await noticeBeforeEdit(tx, workspaceId, meetingId);
+        const [edited] = await tx
           .update(meetings)
           .set({ ...input, lastStartsAt: lastStartOf(schedule), updatedAt: new Date() })
           .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)))
           .returning();
 
-        if (!row) throw ApiError.notFound('Meeting not found');
+        if (!edited) throw ApiError.notFound('Meeting not found');
+        // New words take a published notice down; a new time alone keeps it up.
+        const withdrawn = await withdrawIfReworded(tx, auditActor(request), {
+          workspaceId,
+          meetingId,
+          before,
+          after: edited,
+        });
+        const row = withdrawn ? { ...edited, noticePublishedAt: null } : edited;
 
         /*
          * Moving a meeting resets everyone else's answer.

@@ -347,7 +347,12 @@ export default function PrivacyPage() {
         the workspace or an account does not reach it. Making and downloading one is in the audit
         trail. This paragraph is a draft for lawyer review.
       </p>
-      {/* Draft for lawyer review: what a public record shows of people. */}
+      {/*
+        Draft for lawyer review: what a public record shows of people, and
+        of meetings whose notices are published there (title, start, online
+        or not and the agenda as written; never the join link, attendees or
+        notes).
+      */}
       <h2>An organization’s public record</h2>
       <p>
         A workspace owner can put the organization’s record on a public page, in the workspace’s
@@ -357,10 +362,38 @@ export default function PrivacyPage() {
         Motions and decisions name seats, such as President, not people. Approved minutes are shown
         word for word as they were approved, so they show the display names of the people they
         record as present and of seat holders beside their seats, and anything else written in them.
-        Never on the page: email addresses, usernames, pictures, direct or chat messages, documents,
-        draft minutes, or anything on a private board. Search engines are asked not to list it.
-        Turning it off ends the page at once; copies someone made before then are outside Robis. The
-        audit trail records who turned it on or off. This paragraph is a draft for lawyer review.
+        While the page is on, a meeting’s organiser or an admin may also publish that meeting’s
+        notice there: its title, when it starts, whether it is online and its agenda as written, so
+        a name or anything else written in the agenda is public with it. The notice stays until the
+        meeting ends, or until it would have started if it was cancelled, and can be taken down at
+        any time. Changing the meeting’s title or agenda takes its notice down until it is published
+        again, and turning the page off takes every notice down. Never on the page: email addresses,
+        usernames, pictures, direct or chat messages, documents, draft minutes, a meeting’s join
+        link, who was invited or its notes, or anything on a private board. Search engines are asked
+        not to list it. Turning it off ends the page at once; copies someone made before then are
+        outside Robis. The audit trail records who turned it on or off, and who published or took
+        down each meeting’s notice. This paragraph is a draft for lawyer review.
+      </p>
+      {/* Draft for lawyer review: reimbursement requests and their receipts. */}
+      <h2>Reimbursement requests</h2>
+      <p>
+        In a workspace with organization mode on, a member can ask to be paid back for something
+        they bought for the group. A request keeps what it was for, the amount and currency, the day
+        it was spent, who asked, and who approved or sent back each step and when. Its receipts are
+        the images and PDFs the member adds, and they can hold personal data: a name, the last
+        digits of a card, an address, or what was bought. Pictures are stored without their camera
+        details and PDFs without their metadata, as with any file. A request and its receipts are
+        read by the person who asked, by whoever holds one of its approving seats today or decided a
+        step of it, and by the workspace’s owners and admins; a draft by the person who asked alone.
+        They are not in the workspace’s activity feed, on the public record or in a yearbook. Robis
+        moves no money: marking a request paid only records the day. Requests and receipts are kept
+        while the workspace stands and go with it. When an account is deleted, its requests go with
+        it, receipts and all, unless the group already approved or paid them: those stay for the
+        group’s accounts, shown as from &ldquo;Deleted user&rdquo;. A draft, a request still
+        waiting, one sent back or one withdrawn is deleted, with the notices that named it. The
+        audit trail records each step, never what a receipt shows; what a request was for is kept
+        there as the person’s own words and erased with their account. This paragraph is a draft for
+        lawyer review.
       </p>
       <h2>Sent elsewhere</h2>
       <p>

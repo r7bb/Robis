@@ -123,6 +123,8 @@ describe('a seat’s date, each year on its holder’s day', () => {
         on: '2027-03-15',
         daysAway: 0,
         seatName: 'Treasurer',
+        // For the link from Your day to the seat's page.
+        seatId,
       }),
     ]);
     expect(await myDay(eli, '2027-03-15')).toEqual([]);

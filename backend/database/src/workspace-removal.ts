@@ -5,6 +5,7 @@ import {
   queueExportPurge,
   queueMessageImagePurge,
   queuePostPhotoPurge,
+  queueReceiptPurge,
   queueTrashedFilePurge,
 } from './files.ts';
 import type { Tx } from './index.ts';
@@ -14,6 +15,7 @@ import {
   directMessages,
   messages,
   posts,
+  reimbursementReceipts,
   stories,
   trashedIssues,
   workspaceMembers,
@@ -37,5 +39,6 @@ export async function removeWorkspace(tx: Tx, workspaceId: string): Promise<void
   await queueDirectImagePurge(tx, eq(directMessages.workspaceId, workspaceId));
   await queuePostPhotoPurge(tx, eq(posts.workspaceId, workspaceId));
   await queueExportPurge(tx, workspaceId);
+  await queueReceiptPurge(tx, eq(reimbursementReceipts.workspaceId, workspaceId));
   await tx.delete(workspaces).where(eq(workspaces.id, workspaceId));
 }

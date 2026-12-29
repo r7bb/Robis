@@ -39,6 +39,9 @@ import {
   queueCoverPurge,
   queueKeysPurge,
   queuePostPhotoPurge,
+  queueReceiptPurge,
+  reimbursementReceipts,
+  reimbursementRequests,
   removeWorkspace,
   retroVotes,
   roomPollVotes,
@@ -59,7 +62,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { contracts } from '@robis/shared';
-import { and, eq, isNotNull, like, ne, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, like, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
@@ -187,6 +190,27 @@ async function emptyAccount(tx: Tx, userId: string) {
     tx,
     gone.map((row) => row.key),
   );
+  // Their reimbursement requests go, receipts and all, unless the group
+  // already approved or paid them: those stay for its accounts, from
+  // "Deleted user". A draft, one still waiting, one sent back or one
+  // withdrawn goes, with the notices that named it. What each was for is
+  // also kept out of the audit log's hashed payload, as a personal field
+  // the erasure below clears.
+  const unsettled = and(
+    eq(reimbursementRequests.requesterId, userId),
+    inArray(reimbursementRequests.state, ['draft', 'submitted', 'sent_back', 'withdrawn']),
+  )!;
+  const unsettledIds = sql`(select id from ${reimbursementRequests} where ${unsettled})`;
+  await queueReceiptPurge(tx, sql`${reimbursementReceipts.requestId} in ${unsettledIds}`);
+  await tx
+    .delete(notifications)
+    .where(
+      and(
+        eq(notifications.entityType, 'reimbursement'),
+        sql`${notifications.entityId} in ${unsettledIds}`,
+      ),
+    );
+  await tx.delete(reimbursementRequests).where(unsettled);
   // Their stars and favourites are theirs alone, and go.
   await tx.delete(issueStars).where(eq(issueStars.userId, userId));
   await tx.delete(favourites).where(eq(favourites.userId, userId));

@@ -42,6 +42,7 @@ const OUTSIDE: readonly string[] = [
   'GET /workspaces/:workspaceId/direct-messages/:messageId/image',
   'GET /workspaces/:workspaceId/direct/download/:token',
   'GET /workspaces/:workspaceId/posts/:postId/photo',
+  'GET /workspaces/:workspaceId/reimbursements/:requestId/receipts/:receiptId',
   // A workspace export (C6): a zip, streamed from storage, once.
   'GET /workspaces/:workspaceId/exports/:exportId/download/:token',
   // GitHub's webhook (C7): signed bytes from GitHub, not a client call.

@@ -6,6 +6,15 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Reimbursement requests that go through the officers’ seats**
+  (2026-12-29). In organization mode a member asks to be paid back with
+  their receipts; the Treasurer, then the President, approve or send it back
+  in turn, whoever holds each seat today, and the Treasurer records it paid.
+  No money moves through Robis.
+- **Meeting notices on the public record, and Your day links to the date**
+  (2026-12-29). An organiser can publish a meeting’s notice and agenda on
+  the public record, never its join link; and a yearly date on Your day now
+  opens at that date, with the seat it is for linking to the seat.
 - **A new address for the public record, and three smaller fixes**
   (2026-12-29). An owner can give the public record a new address while it
   stays on; misses on the page are counted per network; a ready yearbook’s

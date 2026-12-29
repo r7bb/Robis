@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { generateSessionToken } from '@robis/auth';
-import { type Database, recordAudit, workspaces } from '@robis/database';
+import { type AuditActor, type Database, recordAudit, type Tx, workspaces } from '@robis/database';
 import {
   contracts,
   isPublicRecordKind,
@@ -20,6 +20,7 @@ import { auditActor, currentMembership, requireAuth, requireMembership } from '.
 import { networkOf } from '../plugins/client-network.ts';
 import { rateGate, rateLimit } from '../plugins/rate-limit.ts';
 import type { ProofKeys } from '../proofs/signing.ts';
+import { publicNotices, withdrawAllNotices } from '../public-record/notices.ts';
 import {
   approvedMinutesIn,
   decisionShown,
@@ -32,10 +33,13 @@ import { PUBLIC_HEADERS } from './request-forms.ts';
 /**
  * The public record (O6): an organization's adopted motions, approved
  * minutes and decided decisions on one page, for anyone with its address,
- * and a check of each item. Off until an owner turns it on
+ * and a check of each item, with the notices of upcoming meetings their
+ * organisers chose to publish (`routes/meeting-notice.ts`). Off until an owner turns it on
  * (`record:publish`, a person with a confirmed address); the address
  * holds 256 random bits, and turning it off clears it, so the page and
- * every check under it answer not found at once. While it is on, the
+ * every check under it answer not found at once. Off also takes every
+ * meeting notice down, so on again publishes none until an organiser
+ * chooses to again. While it is on, the
  * owner may give it a new address instead, with the same effect on the
  * old one. What the page may show is in `public-record/read.ts`.
  *
@@ -115,12 +119,18 @@ export async function publicRecordRoutes(
   // What the page lists, or would: the page's own reads, so the counts match it.
   serve(app, contracts['publicRecord.preview'], { preHandler: owners }, async (request) => {
     const { workspaceId } = currentMembership(request);
-    const [motions, minutes, decisions] = await Promise.all([
+    const [motions, minutes, decisions, notices] = await Promise.all([
       publicMotions(db, workspaceId),
       publicMinutes(db, workspaceId),
       publicDecisions(db, workspaceId),
+      publicNotices(db, workspaceId),
     ]);
-    return { motions: motions.length, minutes: minutes.length, decisions: decisions.length };
+    return {
+      motions: motions.length,
+      minutes: minutes.length,
+      decisions: decisions.length,
+      notices: notices.length,
+    };
   });
 
   serve(
@@ -139,19 +149,9 @@ export async function publicRecordRoutes(
         if (!held) throw ApiError.notFound('Workspace not found');
         // Already as asked: the address people have keeps working, or stays gone.
         if (enabled === (held.token !== null)) return held.token;
-        const next = enabled ? generateSessionToken() : null;
-        await tx
-          .update(workspaces)
-          .set({ publicRecordToken: next, updatedAt: new Date() })
-          .where(eq(workspaces.id, workspaceId));
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'workspace',
-          entityId: workspaceId,
-          eventType: enabled ? 'workspace.public_record_on' : 'workspace.public_record_off',
-          payload: {},
-        });
-        return next;
+        return enabled
+          ? turnOnRecord(tx, auditActor(request), workspaceId)
+          : turnOffRecord(tx, auditActor(request), workspaceId);
       });
       return { path: token ? publicRecordPath(token) : null };
     },
@@ -219,12 +219,20 @@ export async function publicRecordRoutes(
         throw notFound();
       }
       await countRead(request, reply, pageBucket(token));
-      const [motions, minutes, decisions] = await Promise.all([
+      const [notices, motions, minutes, decisions] = await Promise.all([
+        publicNotices(db, workspace.id),
         publicMotions(db, workspace.id),
         publicMinutes(db, workspace.id),
         publicDecisions(db, workspace.id),
       ]);
-      return { name: workspace.name, keysPath: PROOF_KEYS_PATH, motions, minutes, decisions };
+      return {
+        name: workspace.name,
+        keysPath: PROOF_KEYS_PATH,
+        notices,
+        motions,
+        minutes,
+        decisions,
+      };
     },
   );
 
@@ -247,6 +255,44 @@ export async function publicRecordRoutes(
       return { kind, result };
     },
   );
+}
+
+/** On, with a new address, audited; the address. */
+async function turnOnRecord(tx: Tx, actor: AuditActor, workspaceId: string): Promise<string> {
+  const token = generateSessionToken();
+  await tx
+    .update(workspaces)
+    .set({ publicRecordToken: token, updatedAt: new Date() })
+    .where(eq(workspaces.id, workspaceId));
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'workspace',
+    entityId: workspaceId,
+    eventType: 'workspace.public_record_on',
+    payload: {},
+  });
+  return token;
+}
+
+/**
+ * Off: the address gone and every meeting notice taken down with it, so
+ * on again publishes none until an organiser chooses again. Audited once,
+ * with how many notices came down.
+ */
+async function turnOffRecord(tx: Tx, actor: AuditActor, workspaceId: string): Promise<null> {
+  await tx
+    .update(workspaces)
+    .set({ publicRecordToken: null, updatedAt: new Date() })
+    .where(eq(workspaces.id, workspaceId));
+  const noticesWithdrawn = await withdrawAllNotices(tx, workspaceId);
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'workspace',
+    entityId: workspaceId,
+    eventType: 'workspace.public_record_off',
+    payload: { noticesWithdrawn },
+  });
+  return null;
 }
 
 /** One item's check, or null for anything not on the page. */

@@ -37,6 +37,9 @@ import {
   PROPOSAL_STATUSES,
   type ProposalChange,
   QUORUM_KINDS,
+  REIMBURSEMENT_CURRENCIES,
+  REIMBURSEMENT_DECISIONS,
+  REIMBURSEMENT_STATES,
   REPEAT_CADENCES,
   RETRO_COLUMNS,
   type ResolveTargets,
@@ -4757,7 +4760,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -5302,6 +5305,13 @@ export const meetings = pgTable(
     notes: text('notes').notNull().default(''),
     notesUpdatedAt: timestamp('notes_updated_at', { withTimezone: true }),
     notesUpdatedBy: uuid('notes_updated_by').references(() => users.id, { onDelete: 'set null' }),
+    /**
+     * When its organiser (or an admin) put its notice on the workspace's
+     * public record: title, start, whether it is online and the agenda,
+     * never the join link. Null while unpublished, which every meeting is
+     * until someone chooses otherwise.
+     */
+    noticePublishedAt: timestamp('notice_published_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     /** For search: the title weighs more than the agenda. */
@@ -5318,6 +5328,10 @@ export const meetings = pgTable(
     index('meetings_live_last_starts_idx').on(t.lastStartsAt).where(sql`${t.canceledAt} is null`),
     // What someone organises here, for the handover when they leave.
     index('meetings_workspace_organizer_idx').on(t.workspaceId, t.organizerId),
+    // The public record's upcoming notices: the few published, by when they end.
+    index('meetings_workspace_notice_idx')
+      .on(t.workspaceId, t.lastStartsAt)
+      .where(sql`${t.noticePublishedAt} is not null`),
     check(
       'meetings_repeat_count',
       sql`${t.repeatCount} is null or ${t.repeatCount} between 2 and 52`,
@@ -7383,6 +7397,222 @@ export const usageCounts = pgTable(
     check(
       'usage_counts_feature_known',
       sql`${t.feature} in ('issue.created', 'issue.moved', 'comment.written', 'document.created', 'document.edited', 'decision.proposed', 'decision.decided', 'meeting.planned', 'meeting.notes_saved', 'motion.moved', 'retro.started', 'checkin.answered', 'handover.opened', 'release.shipped', 'automation.created', 'discussion.started', 'post.created', 'story.posted', 'chat.message_sent', 'rewind.opened')`,
+    ),
+  ],
+);
+
+/**
+ * A workspace's reimbursement settings (organization mode): the currency a
+ * request starts in. The approving seats are `reimbursement_approvers`.
+ * No row until an admin first saves them.
+ */
+export const reimbursementSettings = pgTable(
+  'reimbursement_settings',
+  {
+    workspaceId: uuid('workspace_id')
+      .primaryKey()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    currency: text('currency', { enum: REIMBURSEMENT_CURRENCIES }).notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('reimbursement_settings_updated_by_idx').on(t.updatedBy),
+    check(
+      'reimbursement_settings_currency_known',
+      sql`${t.currency} in ('EUR', 'GBP', 'USD', 'CAD', 'AUD', 'CHF', 'MXN')`,
+    ),
+  ],
+);
+
+/**
+ * A workspace's approving seats, in order (organization mode): a request
+ * goes to the first, then the next, each step decided by whoever holds the
+ * seat that day; the first also records it paid. None saved means the
+ * default chain, the Treasurer then the President where those seats are
+ * in use. A request takes a copy when submitted (`reimbursement_steps`),
+ * so a change here never moves one already on its way.
+ */
+export const reimbursementApprovers = pgTable(
+  'reimbursement_approvers',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.position] }),
+    uniqueIndex('reimbursement_approvers_seat_key').on(t.workspaceId, t.seatId),
+    index('reimbursement_approvers_seat_idx').on(t.seatId),
+    // REIMBURSEMENT_CHAIN_MAX, as the contracts hold it.
+    check('reimbursement_approvers_position', sql`${t.position} between 0 and 4`),
+  ],
+);
+
+/**
+ * A reimbursement request (organization mode): a member asks to be paid
+ * back for something bought for the group. A draft until submitted with at
+ * least one receipt; then with one approving seat after another
+ * (`reimbursement_steps`, `step` naming the one it waits on); sent back to
+ * its requester with a reason, to change and submit again (a new round);
+ * approved once the last seat approves; paid when the paying seat records
+ * the day. Withdrawn by its requester any time before approval. No money
+ * moves through Robis. The amount is a whole number of cents in one of the
+ * allowed currencies, never converted. Never deleted but with its
+ * workspace, or as a draft with its requester's account.
+ */
+export const reimbursementRequests = pgTable(
+  'reimbursement_requests',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** Who asked; emptied when their account goes, so the record stays. */
+    requesterId: uuid('requester_id').references(() => users.id, { onDelete: 'set null' }),
+    purpose: text('purpose').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    currency: text('currency', { enum: REIMBURSEMENT_CURRENCIES }).notNull(),
+    spentOn: date('spent_on', { mode: 'string' }).notNull(),
+    state: text('state', { enum: REIMBURSEMENT_STATES }).notNull().default('draft'),
+    /** How many times it was submitted; the steps of the latest round are the ones in play. */
+    round: smallint('round').notNull().default(0),
+    /** The step it waits on, while submitted. */
+    step: smallint('step'),
+    /** Since when it waits on that step, or since it was sent back. */
+    waitingSince: timestamp('waiting_since', { withTimezone: true }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    paidOn: date('paid_on', { mode: 'string' }),
+    /** Who recorded it paid; emptied when their account goes. */
+    paidBy: uuid('paid_by').references(() => users.id, { onDelete: 'set null' }),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('reimbursement_requests_workspace_idx').on(t.workspaceId, t.state, t.spentOn),
+    index('reimbursement_requests_requester_idx').on(t.requesterId),
+    index('reimbursement_requests_paid_by_idx').on(t.paidBy),
+    // REIMBURSEMENT_PURPOSE_MAX and REIMBURSEMENT_AMOUNT_MAX_MINOR, as the contracts hold them.
+    check(
+      'reimbursement_requests_purpose_length',
+      sql`char_length(${t.purpose}) between 1 and 200`,
+    ),
+    check('reimbursement_requests_amount', sql`${t.amountMinor} between 1 and 10000000`),
+    check(
+      'reimbursement_requests_currency_known',
+      sql`${t.currency} in ('EUR', 'GBP', 'USD', 'CAD', 'AUD', 'CHF', 'MXN')`,
+    ),
+    check(
+      'reimbursement_requests_state_known',
+      sql`${t.state} in ('draft', 'submitted', 'sent_back', 'approved', 'paid', 'withdrawn')`,
+    ),
+    // A step only while submitted; a draft never submitted has no round.
+    check(
+      'reimbursement_requests_step',
+      sql`(${t.state} = 'submitted') = (${t.step} is not null) and ${t.round} >= 0
+        and (${t.state} = 'draft' or ${t.round} > 0)`,
+    ),
+    check('reimbursement_requests_paid', sql`(${t.state} = 'paid') = (${t.paidOn} is not null)`),
+    check(
+      'reimbursement_requests_approved',
+      sql`${t.state} not in ('approved', 'paid') or ${t.approvedAt} is not null`,
+    ),
+  ],
+);
+
+/**
+ * A step of a request's round (organization mode): one approving seat, as
+ * the chain stood when it was submitted, with the seat's name then, and
+ * what its holder decided, who, when and, sent back, why. A new round
+ * after a request is sent back adds its own steps; the earlier ones stay
+ * as the record of what happened.
+ */
+export const reimbursementSteps = pgTable(
+  'reimbursement_steps',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    requestId: uuid('request_id')
+      .notNull()
+      .references(() => reimbursementRequests.id, { onDelete: 'cascade' }),
+    round: smallint('round').notNull(),
+    position: smallint('position').notNull(),
+    seatId: uuid('seat_id').references(() => seats.id, { onDelete: 'set null' }),
+    seatName: text('seat_name').notNull(),
+    decision: text('decision', { enum: REIMBURSEMENT_DECISIONS }),
+    /** Who decided it; emptied when their account goes. */
+    decidedBy: uuid('decided_by').references(() => users.id, { onDelete: 'set null' }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    reason: text('reason'),
+  },
+  (t) => [
+    uniqueIndex('reimbursement_steps_request_key').on(t.requestId, t.round, t.position),
+    index('reimbursement_steps_workspace_idx').on(t.workspaceId),
+    index('reimbursement_steps_seat_idx').on(t.seatId),
+    index('reimbursement_steps_decided_by_idx').on(t.decidedBy),
+    check(
+      'reimbursement_steps_decision_known',
+      sql`${t.decision} is null or ${t.decision} in ('approved', 'sent_back')`,
+    ),
+    check('reimbursement_steps_decided', sql`(${t.decision} is null) = (${t.decidedAt} is null)`),
+    // A reason with a sending back, and only then (REIMBURSEMENT_REASON_MAX).
+    check(
+      'reimbursement_steps_reason',
+      sql`(${t.decision} = 'sent_back') = (${t.reason} is not null)
+        and (${t.reason} is null or char_length(${t.reason}) between 1 and 500)`,
+    ),
+    check('reimbursement_steps_position', sql`${t.position} between 0 and 4 and ${t.round} > 0`),
+  ],
+);
+
+/**
+ * A receipt on a request: an image or a PDF, stored and served exactly as
+ * an issue's attachments are (re-encoded or rewritten without metadata,
+ * the same limits, counted in the workspace's storage). The bytes live in
+ * object storage under `storage_key`; this row is the only way to reach
+ * them, through a route that checks who may read the request. Rows go with
+ * their request or workspace by cascade, and the code that deletes those
+ * queues the files' removal, since a cascade cannot.
+ */
+export const reimbursementReceipts = pgTable(
+  'reimbursement_receipts',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    requestId: uuid('request_id')
+      .notNull()
+      .references(() => reimbursementRequests.id, { onDelete: 'cascade' }),
+    uploaderId: uuid('uploader_id').references(() => users.id, { onDelete: 'set null' }),
+    storageKey: text('storage_key').notNull(),
+    contentType: text('content_type').notNull(),
+    bytes: integer('bytes').notNull(),
+    width: integer('width'),
+    height: integer('height'),
+    name: text('name'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('reimbursement_receipts_storage_key_key').on(t.storageKey),
+    index('reimbursement_receipts_request_idx').on(t.requestId, t.createdAt),
+    index('reimbursement_receipts_workspace_idx').on(t.workspaceId),
+    index('reimbursement_receipts_uploader_idx').on(t.uploaderId),
+    // An image with its size and no name; a PDF the other way round. Nothing else.
+    check(
+      'reimbursement_receipts_kind',
+      sql`case when ${t.contentType} like 'image/%'
+        then ${t.name} is null and ${t.width} is not null and ${t.height} is not null
+        else ${t.contentType} = 'application/pdf' and ${t.name} is not null
+          and ${t.width} is null and ${t.height} is null end`,
     ),
   ],
 );

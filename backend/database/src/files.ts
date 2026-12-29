@@ -7,6 +7,7 @@ import {
   directMessages,
   messages,
   posts,
+  reimbursementReceipts,
   stories,
   trashedIssues,
   users,
@@ -124,7 +125,23 @@ export async function workspaceStorageQuota(db: Executor, workspaceId: string): 
   return row?.sandbox ? SANDBOX_STORAGE_QUOTA_BYTES : WORKSPACE_STORAGE_QUOTA_BYTES;
 }
 
-/** Bytes a workspace's files take, as stored: images on issues (those in the Trash too), story photos, chat pictures (B2), feed photos and pictures in direct messages. */
+/**
+ * Queue removal of the receipts `where` selects (organization mode): for a
+ * receipt taken off, a draft gone with its account, or a workspace
+ * deleted, before the delete, like `queueAttachmentPurge`.
+ */
+export async function queueReceiptPurge(tx: Executor, where: SQL): Promise<number> {
+  const rows = await tx
+    .select({ key: reimbursementReceipts.storageKey })
+    .from(reimbursementReceipts)
+    .where(where);
+  return queueKeysPurge(
+    tx,
+    rows.map((row) => row.key),
+  );
+}
+
+/** Bytes a workspace's files take, as stored: images on issues (those in the Trash too), story photos, chat pictures (B2), feed photos, pictures in direct messages and receipts. */
 export async function workspaceStorageUsed(db: Executor, workspaceId: string): Promise<number> {
   const [row] = await db
     .select({
@@ -133,7 +150,8 @@ export async function workspaceStorageUsed(db: Executor, workspaceId: string): P
         + coalesce((select sum(${messages.imageBytes}) from ${messages} where ${messages.workspaceId} = ${workspaceId}), 0)::bigint
         + coalesce((select sum(${posts.photoBytes}) from ${posts} where ${posts.workspaceId} = ${workspaceId}), 0)::bigint
         + coalesce((select sum(${directMessages.imageBytes}) from ${directMessages} where ${directMessages.workspaceId} = ${workspaceId}), 0)::bigint
-        + coalesce((select sum(${trashedIssues.fileBytes}) from ${trashedIssues} where ${trashedIssues.workspaceId} = ${workspaceId}), 0)::bigint`,
+        + coalesce((select sum(${trashedIssues.fileBytes}) from ${trashedIssues} where ${trashedIssues.workspaceId} = ${workspaceId}), 0)::bigint
+        + coalesce((select sum(${reimbursementReceipts.bytes}) from ${reimbursementReceipts} where ${reimbursementReceipts.workspaceId} = ${workspaceId}), 0)::bigint`,
     })
     .from(sql`(select 1) as one`);
   return Number(row?.used ?? 0);
