@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Motions and votes in a meeting.** A meeting card has Motions: a voting
+  seat holder moves a motion, another seconds it, the chair opens debate and
+  calls a vote by voice, show of hands, roll call or secret ballot, and an
+  adopted motion becomes a decided decision with the result attached.
 - **Rewind a board to any past moment.** A board’s More menu has Rewind: the
   board as it was at any moment, rebuilt from the record, with a Verified
   mark when the signed record checks, and a link that opens it at that
@@ -173,11 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   record: decisions in force with how much dissent each has, open work by
   board, meetings coming up, key documents, who holds which seat, and for a
   seat holder its binder and open work. It lists only what they can open.
-- **Handovers: the outgoing and incoming holders of a seat, side by side.**
-  Two weeks before a term ends, a seat with a next holder gets a handover:
-  both people work side by side until the new term starts, with a checklist
-  from the binder, a letter to the next holder and a link to the board’s
-  Stop, Start, Continue look back.
 
 <!-- latest:end -->
 

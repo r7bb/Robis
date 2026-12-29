@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-715 routes.
+725 routes.
 
 ## activity
 
@@ -3276,6 +3276,29 @@ Change a meeting you organise, or call it off.
 - Answers: 200
 - Name: `meetings.update`
 
+### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/attendance`
+
+Mark a member present at the meeting, or not: the chair’s. Quorum is counted from it.
+
+- Body: `userId` (required), `present` (required)
+- Answers: 200
+- Name: `motions.attendance`
+
+### `GET /workspaces/{workspaceId}/meetings/{meetingId}/motions`
+
+A meeting’s motions, oldest first, with who is present, quorum and the reader’s voting seats. A secret ballot shows only how many have voted while open, and only totals once closed; fewer than three votes show no totals.
+
+- Answers: 200
+- Name: `motions.list`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/motions`
+
+Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted).
+
+- Body: `seatId`, `text` (required), `parentMotionId`
+- Answers: 201
+- Name: `motions.create`
+
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/notes`
 
 A meeting’s notes, who last saved them and when, and whether you may write them.
@@ -3476,6 +3499,54 @@ Rename a milestone, or move or clear the day it is aimed at.
 - Body: `name`, `targetOn`
 - Answers: 200
 - Name: `milestones.update`
+
+## motions
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/close`
+
+Close the vote: the chair’s. A voice vote or show of hands needs the totals counted; a roll call or secret ballot is counted from the votes cast. Adopted (more yes than no) becomes a decided decision linked to the meeting.
+
+- Body: `totals`
+- Answers: 200
+- Name: `motions.close`
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/debate`
+
+Open debate on a seconded motion: the chair’s.
+
+- Answers: 200
+- Name: `motions.debate`
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/second`
+
+Second a motion, as the holder of a voting seat other than the one that moved it.
+
+- Body: `seatId`
+- Answers: 200
+- Name: `motions.second`
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/vote`
+
+Call the vote on a motion in debate, by a method: the chair’s. Refused (409 no_quorum, with the reason) without quorum, and (409 amendment_open) while an amendment on it is open.
+
+- Body: `method` (required)
+- Answers: 200
+- Name: `motions.openVote`
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/votes`
+
+Vote once for a voting seat you hold, in a roll call or secret ballot. A roll call records the seat’s vote; a secret ballot records only that the seat voted, and adds the vote to the totals.
+
+- Body: `seatId`, `vote` (required)
+- Answers: 200
+- Name: `motions.cast`
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/withdraw`
+
+Withdraw a motion before its vote: by the holder of the seat that moved it, or the chair. Its open amendments go with it.
+
+- Answers: 200
+- Name: `motions.withdraw`
 
 ## mutes
 
@@ -4523,6 +4594,16 @@ The server's public push key, or null when web push is not set up.
 
 - Answers: 200
 - Name: `push.key`
+
+## quorum-rule
+
+### `PUT /workspaces/{workspaceId}/quorum-rule`
+
+Set the workspace’s quorum: a majority of voting seats, a number of them, or a share (a percentage). Admins and owners.
+
+- Body: `rule` (required)
+- Answers: 200
+- Name: `motions.quorumRule`
 
 ## releases
 
