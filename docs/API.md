@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-736 routes.
+737 routes.
 
 ## activity
 
@@ -3322,9 +3322,9 @@ A meeting’s motions, oldest first, with who is present, quorum and the reader�
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/motions`
 
-Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting (409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).
+Move a motion, as the holder of a voting seat, with its text; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting, whose words Robis writes (400 motion_text_generated if text is given; 409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).
 
-- Body: `seatId`, `text` (required), `parentMotionId`, `minutes`
+- Body: `seatId`, `text`, `parentMotionId`, `minutes`
 - Answers: 201
 - Name: `motions.create`
 
@@ -3540,10 +3540,17 @@ The workspace’s minutes, newest meeting first: what a motion at a later meetin
 
 ### `POST /workspaces/{workspaceId}/minutes/{minutesId}/submit`
 
-Submit drafted minutes for approval at a later meeting: the chair’s. Their document stays editable until a motion approves them.
+Submit drafted minutes for approval at a later meeting: the chair’s. Their text is hashed and their document turns read only (409 minutes_submitted to any write) until a motion approves them or the chair takes them back to draft. Refused at a cancelled meeting (409 meeting_canceled).
 
 - Answers: 200
 - Name: `minutes.submit`
+
+### `POST /workspaces/{workspaceId}/minutes/{minutesId}/withdraw`
+
+Take submitted minutes back to draft, to edit them again: the chair’s, and not while a motion on them is open (409 minutes_motion_open).
+
+- Answers: 200
+- Name: `minutes.withdraw`
 
 ## motions
 
