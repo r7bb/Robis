@@ -1,0 +1,1 @@
+ALTER TABLE "board_snapshots" ALTER COLUMN "payload" DROP NOT NULL;
