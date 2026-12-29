@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Receipts you can see and take out before a request goes** (2026-12-29).
+  Filing a reimbursement request now lists the receipts you picked, each
+  with its size and a Remove button, and a second pick adds to the first.
+  The day spent starts on today.
 - **Whoever pays is told a reimbursement is ready, and your requests are in
   your account copy** (2026-12-29). When a reimbursement request gets its
   last approval, whoever holds the paying seat is told it is theirs to pay,

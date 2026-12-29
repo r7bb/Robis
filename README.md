@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Receipts you can see and take out before a request goes.** Filing a
+  reimbursement request now lists the receipts you picked, each with its
+  size and a Remove button, and a second pick adds to the first. The day
+  spent starts on today.
 - **Whoever pays is told a reimbursement is ready, and your requests are in
   your account copy.** When a reimbursement request gets its last approval,
   whoever holds the paying seat is told it is theirs to pay, in the inbox
@@ -173,11 +177,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   export now holds organization mode’s seats and their terms, handovers,
   yearly dates, motions and roll call votes, minutes with every approved
   version, retrospectives and reimbursement requests with their receipts.
-- **Reimbursement requests that go through the officers’ seats.** In
-  organization mode a member asks to be paid back with their receipts; the
-  Treasurer, then the President, approve or send it back in turn, whoever
-  holds each seat today, and the Treasurer records it paid. No money moves
-  through Robis.
 
 <!-- latest:end -->
 

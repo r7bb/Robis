@@ -123,3 +123,24 @@ export function receiptProblem(file: { type: string; size: number }): MessageKey
   if (file.type !== 'application/pdf') return 'reimburse.form.receiptType';
   return file.size > RECEIPT_MAX_BYTES ? 'reimburse.form.receiptSize' : null;
 }
+
+type PickedFile = { name: string; size: number; lastModified: number };
+
+/**
+ * The receipts picked so far with those just picked: a second pick adds
+ * to the first, and a file already in the list (same name, size and day)
+ * is not added again. A new list; the one given is left as it was.
+ */
+export function addReceipts<F extends PickedFile>(
+  current: readonly F[],
+  picked: readonly F[],
+): F[] {
+  const key = (file: PickedFile) => JSON.stringify([file.name, file.size, file.lastModified]);
+  const seen = new Set(current.map(key));
+  const added = picked.filter((file) => {
+    if (seen.has(key(file))) return false;
+    seen.add(key(file));
+    return true;
+  });
+  return [...current, ...added];
+}

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  addReceipts,
   dayAfter,
   dayWords,
   RECEIPT_MAX_BYTES,
@@ -122,5 +123,24 @@ describe('receiptProblem', () => {
       'reimburse.form.receiptSize',
     );
     expect(receiptProblem({ type: 'image/heic', size: RECEIPT_MAX_BYTES + 1 })).toBeNull();
+  });
+});
+
+describe('the receipts picked for a new request', () => {
+  const file = (name: string, size = 100, lastModified = 1) => ({ name, size, lastModified });
+
+  test('a second pick adds to the first, and the same file picked again is not added twice', () => {
+    const first = addReceipts([], [file('till.jpg'), file('bus.pdf', 2000)]);
+    expect(first.map((f) => f.name)).toEqual(['till.jpg', 'bus.pdf']);
+    const again = addReceipts(first, [file('till.jpg'), file('taxi.png')]);
+    expect(again.map((f) => f.name)).toEqual(['till.jpg', 'bus.pdf', 'taxi.png']);
+    // Same name, another file (another size or day): both kept.
+    expect(addReceipts(again, [file('till.jpg', 300)])).toHaveLength(4);
+  });
+
+  test('leaves the list it was given as it was', () => {
+    const kept = [file('till.jpg')];
+    addReceipts(kept, [file('bus.pdf')]);
+    expect(kept).toHaveLength(1);
   });
 });

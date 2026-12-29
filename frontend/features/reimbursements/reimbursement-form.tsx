@@ -13,8 +13,9 @@ import { type FormEvent, useId, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { ChosenReceipts } from './chosen-receipts.tsx';
 import { errorId, FIELD, Field } from './field.tsx';
-import { dayAfter, localDayOf, receiptProblem } from './reimbursement-model.ts';
+import { addReceipts, dayAfter, localDayOf, receiptProblem } from './reimbursement-model.ts';
 import {
   type ReimbursementBody,
   type ReimbursementDetail,
@@ -86,18 +87,19 @@ export function ReimbursementForm({
   const router = useRouter();
   const settings = useReimbursementSettings(workspaceId);
   const defaultCurrency = settings.data?.currency ?? 'EUR';
+  const today = localDayOf(new Date());
+  // A new request starts on today, the day most receipts are from.
   const [draft, setDraft] = useState<Draft>({
     purpose: request?.purpose ?? '',
     amount: request ? minorToDecimal(request.amountMinor) : '',
     currency: request?.currency ?? '',
-    spentOn: request?.spentOn ?? '',
+    spentOn: request?.spentOn ?? today,
   });
   const [receipts, setReceipts] = useState<File[]>([]);
   const [shown, setShown] = useState<Problems>({});
   const filing = useFileRequest(workspaceId);
   const actions = useRequestActions(workspaceId, request?.id ?? '');
   const saving = request ? actions.update : filing;
-  const today = localDayOf(new Date());
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -196,13 +198,24 @@ export function ReimbursementForm({
             type="file"
             multiple
             accept="image/*,application/pdf"
-            onChange={(event) => setReceipts([...(event.target.files ?? [])])}
-            className={`${FIELD} file:mr-3 file:rounded file:border-0 file:bg-surface file:text-sm file:text-content`}
+            onChange={(event) => {
+              setReceipts(addReceipts(receipts, [...(event.target.files ?? [])]));
+              // Cleared, so picking the same file again after removing it still adds it.
+              event.target.value = '';
+            }}
+            className={`${FIELD} cursor-pointer text-muted file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-surface file:px-3 file:py-1 file:text-sm file:font-medium file:text-content hover:file:bg-raised`}
             {...invalid('receipts')}
           />
         </Field>
       )}
-      <p className="text-xs text-faint">{t('reimburse.noMoney')}</p>
+      {request ? null : (
+        <ChosenReceipts
+          files={receipts}
+          onRemove={(index) => setReceipts(receipts.filter((_, at) => at !== index))}
+        />
+      )}
+      {/* New requests have it just above, on the page; an edit has it here. */}
+      {request ? <p className="text-xs text-faint">{t('reimburse.noMoney')}</p> : null}
       {saving.isError ? <InlineError>{saving.error.message}</InlineError> : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" disabled={saving.isPending}>

@@ -23,15 +23,16 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # The test files are split across two runners, each with its own Postgres
-    # and S3: one suite on one runner grew past 40 minutes. The first shard
-    # also runs the static checks, the second the load test and the web
-    # build, so the two finish close together. Both always run to the end.
+    # The test files are split across three runners, each with its own
+    # Postgres and S3: one suite on one runner grew past 40 minutes, and two
+    # took from 24 to over 40 on a slow day. The first shard also runs the
+    # static checks, the second the load test and the web build; the third
+    # runs tests alone. All always run to the end.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
-    name: test (${{ matrix.shard }} of 2)
+        shard: [1, 2, 3]
+    name: test (${{ matrix.shard }} of 3)
     # A hang fails here instead of at the six hour default, with room for the
     # Test step's own limit.
     timeout-minutes: 60
@@ -155,7 +156,7 @@ jobs:
         # seconds, not five: on a slow runner, a test that writes 50,000 rows or
         # the first hook that builds the app came near five and sometimes passed it.
         timeout-minutes: 40
-        run: bun test --timeout 20000 --shard=${{ matrix.shard }}/2
+        run: bun test --timeout 20000 --shard=${{ matrix.shard }}/3
         env:
           S3_ENDPOINT: http://localhost:9090
           S3_BUCKET: robis-test

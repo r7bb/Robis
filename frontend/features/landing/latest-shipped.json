@@ -2,6 +2,13 @@
   {
     "date": "2026-12-29",
     "area": "Product",
+    "title": "Receipts you can see and take out before a request goes",
+    "brief": "Filing a reimbursement request now lists the receipts you picked, each with its size and a Remove button, and a second pick adds to the first. The day spent starts on today.",
+    "slug": "receipts-you-can-see-and-take-out-before-a-request-goes"
+  },
+  {
+    "date": "2026-12-29",
+    "area": "Product",
     "title": "Whoever pays is told a reimbursement is ready, and your requests are in your account copy",
     "brief": "When a reimbursement request gets its last approval, whoever holds the paying seat is told it is theirs to pay, in the inbox and by email. A copy of your account now holds the requests you filed and the seats you were given.",
     "slug": "whoever-pays-is-told-a-reimbursement-is-ready-and-your-requests-are-in-your-account-copy"
@@ -12,12 +19,5 @@
     "title": "The workspace export takes the organization with it",
     "brief": "A workspace export now holds organization mode’s seats and their terms, handovers, yearly dates, motions and roll call votes, minutes with every approved version, retrospectives and reimbursement requests with their receipts.",
     "slug": "the-workspace-export-takes-the-organization-with-it"
-  },
-  {
-    "date": "2026-12-29",
-    "area": "Product",
-    "title": "Reimbursement requests that go through the officers’ seats",
-    "brief": "In organization mode a member asks to be paid back with their receipts; the Treasurer, then the President, approve or send it back in turn, whoever holds each seat today, and the Treasurer records it paid. No money moves through Robis.",
-    "slug": "reimbursement-requests-that-go-through-the-officers-seats"
   }
 ]

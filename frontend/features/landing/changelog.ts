@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Receipts you can see and take out before a request goes',
+    brief:
+      'Filing a reimbursement request now lists the receipts you picked, each with its size and a Remove button, and a second pick adds to the first. The day spent starts on today.',
+    summary:
+      'The receipts field was the browser’s own picker: it said how many files, not which, and picking again replaced the first choice. Now each receipt picked shows by name and size under the field, Remove takes one out, and picking more adds to the list, without adding the same file twice. The picker’s button looks like the rest of the form. A new request starts on today’s date, which is the day of most receipts, and can be changed as before. The note that no money moves through Robis shows once above a new request, not twice; changing a request still shows it.',
+    checked:
+      'Unit tests check that a second pick adds to the first, that the same file picked again is not added twice while another file of the same name is, and that the list given is left as it was. The Spanish words are in place. Looked at in a sandbox on robis.me before the change. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title:
       'Whoever pays is told a reimbursement is ready, and your requests are in your account copy',
     brief:
