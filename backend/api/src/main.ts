@@ -7,6 +7,7 @@ import {
   createDatabase,
   REPEATS_JOB,
   SANDBOX_JOB,
+  SEAT_HANDOVERS_JOB,
   settleAgentSteps,
   settleDeferredAccountEvents,
   startBeats,
@@ -31,6 +32,7 @@ import { scheduleTrashPurge, trashPurgeHandler } from './issues/trash.ts';
 import { serveMetrics } from './metrics.ts';
 import { repeatsHandler, scheduleRepeats } from './repeats/run.ts';
 import { sandboxHandler, scheduleSandboxRemoval } from './sandbox/run.ts';
+import { scheduleSeatHandovers, seatHandoversHandler } from './seat-handovers/schedule.ts';
 import { scheduleUpdateDrafts, updateDraftsHandler } from './update-drafts/weekly.ts';
 import { scheduleWeeklyUpdates, weeklyUpdateHandler } from './update-drafts/workflow.ts';
 
@@ -108,6 +110,12 @@ const stopAutoClose = startApiRunner(db, app.log, 'auto-close', {
   [AUTO_CLOSE_JOB]: autoCloseHandler(db, app.log),
 });
 
+// Seat handovers are opened two weeks before a term ends, and completed, here too.
+await scheduleSeatHandovers(db);
+const stopSeatHandovers = startApiRunner(db, app.log, 'seat-handovers', {
+  [SEAT_HANDOVERS_JOB]: seatHandoversHandler(db, app.log),
+});
+
 // Deleted issues past their 30 days in the Trash are removed here, files and all.
 await scheduleTrashPurge(db);
 const stopTrashPurge = startApiRunner(db, app.log, 'trash-purge', {
@@ -151,6 +159,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopRepeats();
     await stopAutoCycles();
     await stopAutoClose();
+    await stopSeatHandovers();
     await stopTrashPurge();
     await stopUpdateDrafts();
     await stopWeeklyUpdates();

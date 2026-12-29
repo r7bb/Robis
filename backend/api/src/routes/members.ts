@@ -1,7 +1,6 @@
 import { forgetTokenWorkspace, revokeAllAgentTokens } from '@robis/auth';
 import {
   clearMembershipMedia,
-  courseConsents,
   type Database,
   type Executor,
   forgetDrafts,
@@ -27,6 +26,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { writeRoleChange } from '../workspaces/role-change.ts';
 import { isAgentRole, stopTriaging } from './agents.ts';
 import { forgetDashboards } from './dashboards.ts';
 import { forgetPlannedTime } from './time-blocks.ts';
@@ -190,46 +190,14 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
       }
 
       const updated = await db.transaction(async (tx) => {
-        // A role that may not see its own record may not show it either:
-        // any page they published here comes down in the same change, its
-        // lock taken before the membership row's, as a publish takes them.
-        if (!can(input.role, 'contribution:read_own')) {
-          await takeDownProofs(tx, userId, workspaceId);
-        }
-        const [row] = await tx
-          .update(workspaceMembers)
-          // Only a guest observes (D5): anyone made more stops in the same change.
-          .set(
-            input.role === 'GUEST'
-              ? { role: input.role }
-              : { role: input.role, observerSince: null },
-          )
-          .where(
-            and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)),
-          )
-          .returning({ role: workspaceMembers.role });
-
-        if (!row) throw ApiError.notFound('That user is not a member of this workspace');
-
-        // Their answer to course mode was given in the old role: asked again
-        // in the new one (D5), and a guest made member never brings one along.
-        if (target.role !== input.role) {
-          await tx
-            .delete(courseConsents)
-            .where(
-              and(eq(courseConsents.workspaceId, workspaceId), eq(courseConsents.userId, userId)),
-            );
-        }
-
-        await recordAudit(tx, auditActor(request), {
+        const row = await writeRoleChange(tx, auditActor(request), {
           workspaceId,
-          entityType: 'member',
-          entityId: userId,
-          eventType: 'member.role_changed',
-          payload: { from: target.role, to: input.role },
-          personal: { subjectId: userId, fields: { username: target.username } },
+          userId,
+          username: target.username,
+          from: target.role,
+          to: input.role,
         });
-
+        if (!row) throw ApiError.notFound('That user is not a member of this workspace');
         return row;
       });
 

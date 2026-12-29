@@ -169,6 +169,7 @@ import { savedReplyRoutes } from './routes/saved-replies.ts';
 import { savedViewRoutes } from './routes/saved-views.ts';
 import { scheduledMessageRoutes } from './routes/scheduled-messages.ts';
 import { searchRoutes } from './routes/search.ts';
+import { seatHandoverRoutes } from './routes/seat-handovers.ts';
 import { seatRoutes } from './routes/seats.ts';
 import { sidebarGroupsRoutes } from './routes/sidebar-groups.ts';
 import { signInMethodRoutes } from './routes/sign-in-methods.ts';
@@ -604,6 +605,7 @@ export function buildApp({
   app.register(decisionRoutes, { db });
   app.register(charterRoutes, { db });
   app.register(seatRoutes, { db });
+  app.register(seatHandoverRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(courseLinkRoutes, { db });
   app.register(courseScheduleRoutes, { db });

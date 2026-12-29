@@ -16,6 +16,7 @@ import {
   SANDBOX_JOB,
   SAPHA_REPLY_JOB,
   SAPHA_RETENTION_JOB,
+  SEAT_HANDOVERS_JOB,
   STORAGE_PURGE_JOB,
   STORY_EXPIRY_INTERVAL_MS,
   STORY_EXPIRY_JOB,
@@ -113,7 +114,8 @@ const runner = new Runner({
   // and so do exports (C6), which read tables this role is not given,
   // repeating issues, which the API files, automatic cycles and auto-close,
   // which move issues as the API does, emptying the Trash of what is past
-  // its days, which the API does by hand too, sandbox removal and the weekly
+  // its days, which the API does by hand too, seat handovers, which write
+  // the trail, sandbox removal and the weekly
   // status drafts, with the weekly update workflow's, and the look that runs
   // scheduled automation rules: none of them is among
   // these handlers, and they stay named here as well.
@@ -127,6 +129,7 @@ const runner = new Runner({
     WORKSPACE_EXPORT_JOB,
     REPEATS_JOB,
     SANDBOX_JOB,
+    SEAT_HANDOVERS_JOB,
     TRASH_PURGE_JOB,
     UPDATE_DRAFTS_JOB,
     WEEKLY_UPDATE_JOB,

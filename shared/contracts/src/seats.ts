@@ -190,6 +190,16 @@ const BINDER: Record<Locale, BinderWords> = {
   },
 };
 
+/**
+ * The binder template's section headings in a language, in order, the
+ * owns heading last: what a handover's checklist walks through when a
+ * seat's binder is gone or has no headings of its own.
+ */
+export function binderHeadings(locale: Locale = 'en'): string[] {
+  const words = BINDER[locale];
+  return [...words.sections.map((section) => section.heading), words.owns.heading];
+}
+
 /** A new binder's title: `Binder: Treasurer`. */
 export function binderTitle(seatName: string, locale: Locale = 'en'): string {
   return BINDER[locale].title(seatName);

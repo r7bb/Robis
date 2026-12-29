@@ -347,6 +347,14 @@ export const AUTO_CYCLES_JOB = 'cycles.auto';
 export const AUTO_CLOSE_JOB = 'issues.auto_close';
 
 /**
+ * Seat handovers (O3): the hourly look that opens a handover for each term
+ * two weeks from its end, names the incoming term once the seat has one,
+ * and completes each on the incoming term's first day. It runs in the API,
+ * which writes the trail, never in the worker.
+ */
+export const SEAT_HANDOVERS_JOB = 'seats.handovers';
+
+/**
  * The Trash: the hourly look that removes deleted issues past their days
  * in the Trash, files and all. It runs in the API, beside the routes that
  * empty the Trash by hand, never in the worker.

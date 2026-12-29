@@ -36,7 +36,7 @@ import { type SeatRow, seatIn } from './store.ts';
 /** Changes to a workspace's seats, one at a time: the count, and the names. */
 const seatsLock = (workspaceId: string) => `seats:${workspaceId}`;
 /** Changes to one seat's terms, one at a time, so two terms cannot both pass the overlap check. */
-const termsLock = (seatId: string) => `seat-terms:${seatId}`;
+export const termsLock = (seatId: string) => `seat-terms:${seatId}`;
 
 const about = (workspaceId: string, seatId: string) => ({
   workspaceId,

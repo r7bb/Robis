@@ -12,6 +12,7 @@ import {
 } from '../seats.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { handoverSummaryShape } from './seat-handovers.ts';
 
 /**
  * Seats and terms (organization mode, O1) and their binders (O2). Everyone
@@ -143,7 +144,7 @@ export const seatContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/seats/:seatId',
     summary:
-      'One seat: what it is for, its duties, who holds it, its terms past and to come, its binder, and what it owns that the reader may read.',
+      'One seat: what it is for, its duties, who holds it, its terms past and to come, its binder, its handovers, and what it owns that the reader may read.',
     params: seatParams,
     response: z.object({
       seat,
@@ -151,6 +152,8 @@ export const seatContracts = {
       owns,
       /** Its binder's title, when the reader may open it. */
       binder: z.object({ id: uuid, title: z.string() }).nullable(),
+      /** Its handovers between holders (O3), latest first; an open one first of all. */
+      handovers: z.array(handoverSummaryShape),
       mayManage: z.boolean(),
     }),
   }),

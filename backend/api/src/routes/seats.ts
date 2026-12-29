@@ -12,6 +12,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { handoversOfSeat } from '../seat-handovers/store.ts';
 import { setSeatOwner, tellOwnerSet } from '../seats/owner.ts';
 import { binderOf, oneSeat, oneTerm, ownedBy, seatIn, seatList, termsOf } from '../seats/store.ts';
 import { archiveSeat, createSeat, endTerm, startTerm, updateSeat } from '../seats/write.ts';
@@ -23,7 +24,7 @@ const WRITES_PER_MINUTE = 30;
  * Where seats are not offered (`seatsAvailable`, organization mode's switch
  * from O8), their routes are not there either: the same 404 as a stranger.
  */
-async function requireSeats(request: FastifyRequest, _reply: FastifyReply) {
+export async function requireSeats(request: FastifyRequest, _reply: FastifyReply) {
   if (!seatsAvailable({ id: currentMembership(request).workspaceId })) {
     throw ApiError.notFound('Not found');
   }
@@ -37,7 +38,7 @@ function mayManage(request: FastifyRequest) {
 }
 
 /** The maker's language, for the words their seat's binder starts with. */
-async function localeOf(db: Database, userId: string) {
+export async function localeOf(db: Database, userId: string) {
   const [row] = await db.select({ locale: users.locale }).from(users).where(eq(users.id, userId));
   return isLocale(row?.locale) ? row.locale : 'en';
 }
@@ -91,12 +92,13 @@ export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
       const viewerId = currentUser(request).id;
       const today = seatToday();
       const seat = await oneSeat(db, workspaceId, seatId, today);
-      const [terms, owns, binder] = await Promise.all([
+      const [terms, owns, binder, handovers] = await Promise.all([
         termsOf(db, workspaceId, seat.id, today),
         ownedBy(db, workspaceId, seat.id, viewerId),
         binderOf(db, workspaceId, seat.binderDocumentId, viewerId),
+        handoversOfSeat(db, workspaceId, seat.id),
       ]);
-      return { seat, terms, owns, binder, mayManage: mayManage(request) };
+      return { seat, terms, owns, binder, handovers, mayManage: mayManage(request) };
     },
   );
 

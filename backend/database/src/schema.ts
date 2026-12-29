@@ -34,6 +34,7 @@ import {
   type ResolveTargets,
   ROLES,
   type ScheduleEntry,
+  SEAT_HANDOVER_STATES,
   SPACE_THREAD_KINDS,
   STORY_REACTIONS,
   SUGGESTION_ACTIONS,
@@ -6749,5 +6750,99 @@ export const seatTerms = pgTable(
     index('seat_terms_user_idx').on(t.userId),
     index('seat_terms_created_by_idx').on(t.createdBy),
     check('seat_terms_dates', sql`${t.endsOn} >= ${t.startsOn}`),
+  ],
+);
+
+/**
+ * A handover between a seat's holders (organization mode, O3): from the
+ * outgoing term to the incoming one, opened two weeks before the outgoing
+ * term ends (by the API's scheduled look, or an admin by hand) and
+ * completed on the incoming term's first day. Ownership of what the seat
+ * owns follows the seat by date already; a handover adds the overlap, a
+ * checklist, the outgoing holder's letter to the next one, and a link to
+ * a Stop, Start, Continue look back. One handover per outgoing term,
+ * unless cancelled; one open per seat.
+ */
+export const handovers = pgTable(
+  'handovers',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+    /** The outgoing term. */
+    fromTermId: uuid('from_term_id')
+      .notNull()
+      .references(() => seatTerms.id, { onDelete: 'cascade' }),
+    /** The incoming term, once the seat has one after the outgoing term. */
+    toTermId: uuid('to_term_id').references(() => seatTerms.id, { onDelete: 'set null' }),
+    opensOn: date('opens_on', { mode: 'string' }).notNull(),
+    /** The incoming term's first day, or the day after the outgoing term while nobody follows. */
+    closesOn: date('closes_on', { mode: 'string' }).notNull(),
+    /** The letter to the next holder: a document owned by the seat. */
+    letterDocumentId: uuid('letter_document_id').references(() => documents.id, {
+      onDelete: 'set null',
+    }),
+    /** The board's look back that runs alongside, if one is linked. */
+    retroId: uuid('retro_id').references(() => retros.id, { onDelete: 'set null' }),
+    state: text('state', { enum: SEAT_HANDOVER_STATES }).notNull().default('open'),
+    /** Whether the outgoing holder is made a guest when it completes; off unless an admin chose it. */
+    removeAccess: boolean('remove_access').notNull().default(false),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+  },
+  (t) => [
+    // One open handover per seat.
+    uniqueIndex('handovers_open_seat_key').on(t.seatId).where(sql`${t.state} = 'open'`),
+    // One handover per outgoing term that was not cancelled.
+    uniqueIndex('handovers_from_term_key').on(t.fromTermId).where(sql`${t.state} <> 'cancelled'`),
+    index('handovers_seat_idx').on(t.seatId, t.createdAt),
+    // The scheduled look reads the open ones.
+    index('handovers_open_idx').on(t.closesOn).where(sql`${t.state} = 'open'`),
+    index('handovers_to_term_idx').on(t.toTermId),
+    index('handovers_letter_idx').on(t.letterDocumentId),
+    index('handovers_retro_idx').on(t.retroId),
+    index('handovers_created_by_idx').on(t.createdBy),
+    check('handovers_days', sql`${t.closesOn} >= ${t.opensOn}`),
+    check('handovers_state', sql`${t.state} in ('open', 'completed', 'cancelled')`),
+    check(
+      'handovers_completed_at',
+      sql`(${t.state} = 'completed') = (${t.completedAt} is not null)`,
+    ),
+  ],
+);
+
+/**
+ * A line on a handover's checklist: a binder section to go through
+ * together, or a piece of the seat's open work to hand on, written in the
+ * outgoing holder's language when the handover opened. Ticked by either
+ * holder or an admin while the handover is open; frozen once it closes.
+ */
+export const handoverItems = pgTable(
+  'handover_items',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    handoverId: uuid('handover_id')
+      .notNull()
+      .references(() => handovers.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    label: text('label').notNull(),
+    doneAt: timestamp('done_at', { withTimezone: true }),
+    /** Who ticked it; emptied when their account goes. */
+    doneBy: uuid('done_by').references(() => users.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    uniqueIndex('handover_items_position_key').on(t.handoverId, t.position),
+    index('handover_items_workspace_idx').on(t.workspaceId),
+    index('handover_items_done_by_idx').on(t.doneBy),
+    // SEAT_HANDOVER_LABEL_MAX, as the contracts hold it.
+    check('handover_items_label_length', sql`char_length(${t.label}) between 1 and 200`),
   ],
 );

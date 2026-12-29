@@ -53,6 +53,7 @@
     "./repeats-run": "./src/repeats/run.ts",
     "./auto-cycles": "./src/cycles/auto.ts",
     "./auto-close": "./src/issues/auto-close.ts",
+    "./seat-handovers": "./src/seat-handovers/schedule.ts",
     "./issue-trash": "./src/issues/trash.ts",
     "./rewind-report": "./src/reports/rewind.ts",
     "./update-drafts-model": "./src/update-drafts/model.ts",

@@ -126,6 +126,8 @@ const TABLES = [
   'decision_follows',
   'decision_sources',
   'decision_options',
+  'handover_items',
+  'handovers',
   'seat_terms',
   'seats',
   'decisions',

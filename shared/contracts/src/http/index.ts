@@ -96,6 +96,7 @@ import { saphaChatContracts } from './sapha-chat.ts';
 import { savedReplyContracts } from './saved-replies.ts';
 import { savedViewContracts } from './saved-views.ts';
 import { scheduledMessageContracts } from './scheduled-messages.ts';
+import { seatHandoverContracts } from './seat-handovers.ts';
 import { seatContracts } from './seats.ts';
 import { sidebarGroupsContracts } from './sidebar-groups.ts';
 import { signInProviderContracts } from './sign-in-providers.ts';
@@ -465,6 +466,7 @@ export const contracts = {
   ...courseInstructorContracts,
   ...courseScheduleContracts,
   ...seatContracts,
+  ...seatHandoverContracts,
   ...dashboardContracts,
   ...calendarContracts,
   ...automationContracts,
