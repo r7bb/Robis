@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Rewind a board to any past moment',
+    brief:
+      'A board’s More menu has Rewind: the board as it was at any moment, rebuilt from the record, with a Verified mark when the signed record checks, and a link that opens it at that moment.',
+    summary:
+      'Rewind opens a slim timeline under the board’s name with a tick for each day that had changes. Drag the handle or step with the arrow keys, and the board shows as it was then, read only and a shade tinted, under a banner such as “Board as it was on Tue 15 Dec, 16:12”. Verified means the signed record of changes checked over the stretch the view was rebuilt from; Could not verify names the event that failed, in plain words, when you may see which. The banner says plainly what the record knows, such as columns and titles from the beginning and owners from the day they were first recorded. Compare with now marks cards added, moved or gone since. The moment sits in the address, so the link can be pasted into chat, and Back to now takes it out. On a phone the timeline is a date and time picker with Previous change and Next change.',
+    checked:
+      'Unit tests cover reading and writing the moment in the address, where ticks sit, the stops the keys and buttons go to, Compare with now, and the sentences in English and Spanish, including a failed check said with no number when the event is not shown. A browser journey rewinds to before a card moved and back on a wide screen and at a phone’s width, and the accessibility journey checks the rewound board on five themes and with more contrast. Lint, typecheck and knip pass.',
+    feature: {
+      name: 'Rewind',
+      where: 'A board, More, Rewind; or any link with ?at= on a board',
+      layers: [
+        'Screen: the timeline (track and handle, or a date and time picker on a phone), the banner with Verified or Could not verify, Compare with now and Back to now, and the board read only and tinted',
+        'Browser: the moment kept in the address; the board read once a drag is let go or the keys settle',
+        'API: GET /projects/:id/rewind?at= and GET /projects/:id/rewind/changes',
+        'Database: the audit trail replayed from the nearest daily board_snapshots row',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Every seat has a binder',
     brief:
       'A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.',

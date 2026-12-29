@@ -120,6 +120,17 @@ with quiet rows rather than a grid of boxes.
   On a phone the add box gives way to the lime New button, unless the board
   is empty, and the board opens on the column with your work, kept in the
   address as `column=`.
+- **A rewound board** (Rewind, `?at=` in the address) is the board as it
+  was, never taken for the board now: the page a shade tinted
+  (`bg-content/[0.035]`), no Move, add box or menus on its cards, and a
+  banner on the raised surface saying "Board as it was on Tue 15 Dec,
+  16:12" with a Verified (emerald) or Could not verify (amber) pill, what
+  the record knows from when, Compare with now and the accent Back to now.
+  Above it a slim track with a tick per day of changes and a 24px handle
+  the arrow keys step from change to change; on a phone, a date and time
+  picker with Previous change and Next change, 44px tall. Compare with now
+  puts an amber word on moved and gone cards and draws added ones with a
+  dashed edge.
 - **A card says at most three things** below its title besides its labels,
   in order of urgency: overdue, blocked, due, then the rest. Anything more
   is a quiet "+N" whose hint names them. Time in a column is a clock and

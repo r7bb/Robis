@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Rewind a board to any past moment** (2026-12-29). A board’s More menu
+  has Rewind: the board as it was at any moment, rebuilt from the record,
+  with a Verified mark when the signed record checks, and a link that opens
+  it at that moment.
 - **Every seat has a binder** (2026-12-29). A new seat comes with its own
   binder: a document made from a template with how to do the job, contacts,
   recurring dates, where passwords are kept and what the seat owns.

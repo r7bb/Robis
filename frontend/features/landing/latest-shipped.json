@@ -2,6 +2,13 @@
   {
     "date": "2026-12-29",
     "area": "Product",
+    "title": "Rewind a board to any past moment",
+    "brief": "A board’s More menu has Rewind: the board as it was at any moment, rebuilt from the record, with a Verified mark when the signed record checks, and a link that opens it at that moment.",
+    "slug": "rewind-a-board-to-any-past-moment"
+  },
+  {
+    "date": "2026-12-29",
+    "area": "Product",
     "title": "Every seat has a binder",
     "brief": "A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.",
     "slug": "every-seat-has-a-binder"
@@ -12,12 +19,5 @@
     "title": "Seats and terms: work that belongs to a role, not a person",
     "brief": "A workspace can name its seats, such as Treasurer or Secretary, give each a holder for a term, and let an issue, decision or document be owned by the seat. The work then shows as Treasurer (Dana), and moves to the next holder by itself.",
     "slug": "seats-and-terms-work-that-belongs-to-a-role-not-a-person"
-  },
-  {
-    "date": "2026-12-29",
-    "area": "Product",
-    "title": "Rewind, underneath: a board as it was, rebuilt from the record",
-    "brief": "The audit trail now records the new value of an issue’s priority, column, due day, estimate, cycle, milestone, release, parent and who it is given to, and Robis can rebuild any board as it was at a past moment from the trail alone, saying whether the trail it used still checks out.",
-    "slug": "rewind-underneath-a-board-as-it-was-rebuilt-from-the-record"
   }
 ]

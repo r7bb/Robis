@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Rewind a board to any past moment.** A board’s More menu has Rewind: the
+  board as it was at any moment, rebuilt from the record, with a Verified
+  mark when the signed record checks, and a link that opens it at that
+  moment.
 - **Every seat has a binder.** A new seat comes with its own binder: a
   document made from a template with how to do the job, contacts, recurring
   dates, where passwords are kept and what the seat owns.
@@ -172,11 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   holder for a term, and let an issue, decision or document be owned by the
   seat. The work then shows as Treasurer (Dana), and moves to the next
   holder by itself.
-- **Rewind, underneath: a board as it was, rebuilt from the record.** The
-  audit trail now records the new value of an issue’s priority, column, due
-  day, estimate, cycle, milestone, release, parent and who it is given to,
-  and Robis can rebuild any board as it was at a past moment from the trail
-  alone, saying whether the trail it used still checks out.
 
 <!-- latest:end -->
 
