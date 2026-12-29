@@ -21,6 +21,7 @@ import {
 } from '@robis/shared';
 import { and, asc, count, desc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
 import {
+  approversBefore,
   latestRound,
   mayDecide,
   mayPay,
@@ -103,6 +104,20 @@ function holderPerson(holders: Holders, seatId: string | null) {
   return holder ? { id: holder.userId, name: holder.name } : null;
 }
 
+/**
+ * Whoever decides the step a request waits on, as it shows them: the
+ * seat's holder today, unless they filed the request or approved an
+ * earlier step of this round. Then, as when nobody holds the seat, null:
+ * an owner or admin decides it.
+ */
+function deciderShown(holders: Holders, row: RequestRow, round: readonly StepRow[], step: StepRow) {
+  const holder = holderPerson(holders, step.seatId);
+  if (!holder?.id) return holder;
+  const barred =
+    holder.id === row.requesterId || approversBefore(round, step.position).includes(holder.id);
+  return barred ? null : holder;
+}
+
 const personOf = (names: Map<string, string>, id: string | null) => ({
   id,
   name: id ? (names.get(id) ?? null) : null,
@@ -128,7 +143,7 @@ function summaryOf(row: RequestRow, context: Context) {
         ? {
             seatName: waiting.seatName,
             since: row.waitingSince,
-            holderName: holderPerson(context.holders, waiting.seatId)?.name ?? null,
+            holderName: deciderShown(context.holders, row, round, waiting)?.name ?? null,
           }
         : null,
     sentBackReason: sentBack?.reason ?? null,
@@ -192,7 +207,7 @@ export async function requestDetail(
       reason: step.reason,
       holder:
         row.state === 'submitted' && step.position === row.step
-          ? holderPerson(context.holders, step.seatId)
+          ? deciderShown(context.holders, row, round, step)
           : null,
     })),
     receipts: receipts.map(receiptView),

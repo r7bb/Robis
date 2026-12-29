@@ -68,7 +68,11 @@ const step = z.object({
   decidedAt: timestamp.nullable(),
   /** Why it was sent back. */
   reason: z.string().nullable(),
-  /** Whoever holds the seat today, for the step it waits on; null otherwise or when nobody does. */
+  /**
+   * Whoever holds the seat today and decides the step it waits on; null for
+   * other steps, and when nobody holds it or its holder filed the request or
+   * approved an earlier step (then an owner or admin decides).
+   */
   holder: person.nullable(),
 });
 

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'A reimbursement step says who really decides it',
+    brief:
+      'When the Treasurer files her own request, or one officer already approved an earlier step, the request no longer says it is waiting for them: it says an owner or admin decides that step, as they do.',
+    summary:
+      'A request’s page and list named whoever held the seat today as the person it waited on, even when that person could not decide it: they filed the request themselves, or already approved an earlier step of it while holding two seats. Nobody approves their own request or approves one twice, so those steps go to the owners and admins, who are told; now the page says so too, instead of naming someone who cannot act. The same words cover a seat nobody holds today.',
+    checked:
+      'Database tests check that the Treasurer’s own request shows no holder for her step and the list names nobody, and that a second step held by the officer who approved the first shows no holder either. Spanish words updated. Seen in a sandbox on robis.me, where the requester holding the Treasurer’s seat was shown as the one it waited for. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Receipts you can see and take out before a request goes',
     brief:
       'Filing a reimbursement request now lists the receipts you picked, each with its size and a Remove button, and a second pick adds to the first. The day spent starts on today.',

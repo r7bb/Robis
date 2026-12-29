@@ -38,7 +38,13 @@ import {
 beforeEach(resetDatabase);
 afterAll(closeHarness);
 
-type Step = { position: number; seatName: string; decision: string | null; reason: string | null };
+type Step = {
+  position: number;
+  seatName: string;
+  decision: string | null;
+  reason: string | null;
+  holder: { id: string | null; name: string | null } | null;
+};
 type Detail = {
   id: string;
   state: string;
@@ -339,6 +345,9 @@ describe('nobody approves their own request', () => {
     const { ws, dana, eli, ada, owner } = await club();
     const row = await filed(ws, dana);
     expect(row.may.decide).toBe(false);
+    // Her step is not shown as waiting for her, since she may not decide it.
+    expect(row.steps[0]).toMatchObject({ seatName: 'Treasurer', holder: null });
+    expect(row.waitingOn).toMatchObject({ seatName: 'Treasurer', holderName: null });
     expect((await approve(ws, dana, row)).statusCode).toBe(403);
     expect(await queue(ws, dana)).toEqual([]);
     // The owners and admins are told, as the step is theirs.
@@ -357,7 +366,10 @@ describe('nobody approves their own request', () => {
     const { ws, owner, sam, dana, ada, president } = await club();
     await giveTerm(ws, owner, president, dana.id, TODAY);
     const row = await filed(ws, sam);
-    expect((await approve(ws, dana, row)).statusCode).toBe(200);
+    const first = await approve(ws, dana, row);
+    expect(first.statusCode).toBe(200);
+    // Dana holds the President's seat too, but approved already: not waiting on her.
+    expect(first.json().request.steps[1]).toMatchObject({ seatName: 'President', holder: null });
     expect((await approve(ws, dana, row)).statusCode).toBe(403);
     expect((await approve(ws, ada, row)).statusCode).toBe(200);
   });

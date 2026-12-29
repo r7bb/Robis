@@ -8479,7 +8479,8 @@ export const en = {
   'reimburse.step.approved': 'approved by {name}, {day}',
   'reimburse.step.sentBack': 'sent back by {name}, {day}',
   'reimburse.step.waitingOn': 'waiting for {name}',
-  'reimburse.step.nobody': 'nobody holds this seat today, so an admin decides',
+  'reimburse.step.nobody':
+    'waiting for an owner or admin, as nobody who may decide it holds this seat today',
   'reimburse.step.later': 'after the step before',
   'reimburse.edit': 'Edit',
   'reimburse.submit': 'Submit',

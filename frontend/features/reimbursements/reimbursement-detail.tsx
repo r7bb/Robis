@@ -199,7 +199,12 @@ function Receipts({ workspaceId, request }: { workspaceId: string; request: Deta
 type Step = Detail['steps'][number];
 type Say = ReturnType<typeof useT>['t'];
 
-/** What a step says: decided by whom and when, waiting on whom, or still to come. */
+/**
+ * What a step says: decided by whom and when, waiting on whom, or still to
+ * come. A waiting step with no holder named waits on the owners and admins:
+ * nobody holds the seat, or its holder filed the request or approved an
+ * earlier step.
+ */
 function stepLine(step: Step, current: boolean, on: string, t: Say): string {
   const by = step.decidedBy?.name ?? t('reimburse.formerMember');
   if (step.decision === 'approved') return t('reimburse.step.approved', { name: by, day: on });

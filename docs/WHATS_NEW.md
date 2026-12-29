@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A reimbursement step says who really decides it** (2026-12-29). When the
+  Treasurer files her own request, or one officer already approved an
+  earlier step, the request no longer says it is waiting for them: it says
+  an owner or admin decides that step, as they do.
 - **Receipts you can see and take out before a request goes** (2026-12-29).
   Filing a reimbursement request now lists the receipts you picked, each
   with its size and a Remove button, and a second pick adds to the first.

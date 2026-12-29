@@ -8593,7 +8593,8 @@ export const es: Record<MessageKey, string> = {
   'reimburse.step.approved': 'aprobado por {name}, {day}',
   'reimburse.step.sentBack': 'devuelto por {name}, {day}',
   'reimburse.step.waitingOn': 'espera a {name}',
-  'reimburse.step.nobody': 'nadie ocupa hoy este cargo, así que decide una persona administradora',
+  'reimburse.step.nobody':
+    'espera a una persona propietaria o administradora, ya que hoy no ocupa este cargo nadie que pueda decidirlo',
   'reimburse.step.later': 'después del paso anterior',
   'reimburse.edit': 'Editar',
   'reimburse.submit': 'Enviar',
