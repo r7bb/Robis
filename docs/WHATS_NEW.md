@@ -7,7 +7,7 @@ what each layer does. Back to the [README](../README.md).
 <!-- whats-new:start -->
 
 - **Motions and votes in a meeting** (2026-12-29). A meeting card has
-  Motions: a voting seat holder moves a motion, another seconds it, the
+  Motions: a voting seat holder moves a motion, someone else seconds it, the
   chair opens debate and calls a vote by voice, show of hands, roll call or
   secret ballot, and an adopted motion becomes a decided decision with the
   result attached.
