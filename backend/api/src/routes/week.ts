@@ -11,6 +11,7 @@ import { and, asc, between, eq, isNull, lt, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { orgDatesInWindow } from '../org-dates/store.ts';
 import {
   currentMembership,
   currentUser,
@@ -23,7 +24,8 @@ import {
  * occurrence in the window, one row per occurrence, with the viewer's own
  * answer; and the issues due on the window's dates. Called-off meetings
  * and cancelled issues are left out. Anyone who may read meetings may
- * read this; issues come too, as every role that reads meetings reads them.
+ * read this; issues come too, as every role that reads meetings reads them,
+ * and the organization calendar's yearly dates (O7) on the window's dates.
  */
 
 /** A week of a busy workspace is far fewer of either. */
@@ -100,7 +102,7 @@ export async function weekRoutes(app: FastifyInstance, opts: { db: Database }) {
       const to = new Date(query.to);
       checkWindow(from, to, query.firstDay, query.lastDay);
 
-      const [occurrences, due] = await Promise.all([
+      const [occurrences, due, orgDates] = await Promise.all([
         weekMeetings(db, workspaceId, currentUser(request).id, from, to),
         db
           .select({
@@ -126,8 +128,9 @@ export async function weekRoutes(app: FastifyInstance, opts: { db: Database }) {
           )
           .orderBy(asc(issues.dueOn), asc(issues.number))
           .limit(ROWS_READ),
+        orgDatesInWindow(db, workspaceId, query.firstDay, query.lastDay),
       ]);
-      return { meetings: occurrences, issues: due };
+      return { meetings: occurrences, issues: due, orgDates };
     },
   );
 }

@@ -38,12 +38,24 @@ const dueIssue = z.object({
   dueOn: z.string(),
 });
 
+/** A yearly date of the organization calendar (O7) on a day of the window. */
+const orgDateOn = z.object({
+  id: uuid,
+  name: z.string(),
+  /** The day it falls, YYYY-MM-DD. */
+  on: z.string(),
+  /** Its seat, or null for a date for everyone. */
+  seatName: z.string().nullable(),
+  /** Who holds the seat that day, or null when nobody does (or for everyone's date). */
+  holderName: z.string().nullable(),
+});
+
 export const weekContracts = {
   'calendar.week': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/calendar',
     summary:
-      "The workspace's meeting occurrences in a window of at most nine days, and the issues due on the dates it covers.",
+      "The workspace's meeting occurrences in a window of at most nine days, and the issues due and the organization calendar's yearly dates on the dates it covers.",
     params: workspaceParams,
     query: z.object({
       from: z.iso.datetime({ offset: true }),
@@ -55,6 +67,8 @@ export const weekContracts = {
     response: z.object({
       meetings: z.array(occurrence),
       issues: z.array(dueIssue),
+      /** The organization calendar's yearly dates falling on the dates it covers. */
+      orgDates: z.array(orgDateOn),
     }),
   }),
 };

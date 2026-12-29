@@ -136,6 +136,7 @@ const TABLES = [
   'motions',
   'meeting_presence',
   'quorum_rules',
+  'org_dates',
   'seat_terms',
   'seats',
   'decisions',

@@ -143,6 +143,7 @@ import { myYearRoutes } from './routes/my-year.ts';
 import { notificationSettingRoutes } from './routes/notification-settings.ts';
 import { notificationRoutes } from './routes/notifications.ts';
 import { observerRoutes } from './routes/observer.ts';
+import { orgDateRoutes } from './routes/org-dates.ts';
 import { overviewRoutes } from './routes/overview.ts';
 import { passkeyRoutes } from './routes/passkeys.ts';
 import { personalTokenRoutes } from './routes/personal-tokens.ts';
@@ -619,6 +620,7 @@ export function buildApp({
   // Minutes approved by motion are signed with the proof key (O5).
   app.register(motionRoutes, { db, keys: proofKeys });
   app.register(minutesRoutes, { db, keys: proofKeys });
+  app.register(orgDateRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(courseLinkRoutes, { db });
   app.register(courseScheduleRoutes, { db });

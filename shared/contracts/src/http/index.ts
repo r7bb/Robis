@@ -75,6 +75,7 @@ import { minutesContracts } from './minutes.ts';
 import { motionContracts } from './motions.ts';
 import { notificationSettingContracts, unsubscribeContracts } from './notification-settings.ts';
 import { notificationContracts } from './notifications.ts';
+import { orgDateContracts } from './org-dates.ts';
 import { overviewContracts } from './overview.ts';
 import { passkeyContracts } from './passkeys.ts';
 import { personalTokenContracts } from './personal-tokens.ts';
@@ -429,6 +430,7 @@ export const contracts = {
   ...meetingContracts,
   ...minutesContracts,
   ...motionContracts,
+  ...orgDateContracts,
   ...notificationContracts,
   ...reminderContracts,
   ...repeatContracts,

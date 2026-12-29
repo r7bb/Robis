@@ -30,6 +30,7 @@ import {
   MOTION_METHODS,
   MOTION_STATES,
   MOTION_VOTES,
+  ORG_DATE_RULE_KINDS,
   POST_REACTIONS,
   PROJECT_UPDATE_HEALTH,
   PROPOSAL_STATUSES,
@@ -6850,6 +6851,67 @@ export const handoverItems = pgTable(
     index('handover_items_done_by_idx').on(t.doneBy),
     // SEAT_HANDOVER_LABEL_MAX, as the contracts hold it.
     check('handover_items_label_length', sql`char_length(${t.label}) between 1 and 200`),
+  ],
+);
+
+/**
+ * A yearly date of the organization calendar (organization mode, O7):
+ * reregistration, the involvement fair, a budget deadline, an election.
+ * Set once, it repeats each year by its rule (`org-dates.ts` in the
+ * contracts): a fixed month and day, the nth or last of a weekday in a
+ * month, or the first or last working day of a month. With a seat, it
+ * lands on the Your day of whoever holds that seat on the date, so a new
+ * term moves it without any change here; with none, on everyone's who
+ * reads the calendar. From `lead_days` before the date it shows as a heads
+ * up. Never deleted while the workspace stands, only archived.
+ */
+export const orgDates = pgTable(
+  'org_dates',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    ruleKind: text('rule_kind', { enum: ORG_DATE_RULE_KINDS }).notNull(),
+    /** 1 January to 12 December. */
+    month: smallint('month').notNull(),
+    /** For a fixed date: the day of the month, 29 February meaning the 28th in other years. */
+    day: smallint('day'),
+    /** For a weekday rule: 0 Sunday to 6 Saturday. */
+    weekday: smallint('weekday'),
+    /** For a weekday rule, first to fourth or -1 for the last; for a working day, 1 or -1. */
+    nth: smallint('nth'),
+    /** Days before the date that a heads up shows; 0 for the day alone. */
+    leadDays: smallint('lead_days').notNull().default(0),
+    /**
+     * The seat it belongs to; null for the whole workspace. It goes with its
+     * seat, never turned into everyone's date.
+     */
+    seatId: uuid('seat_id').references(() => seats.id, { onDelete: 'cascade' }),
+    notes: text('notes'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    /** When it was archived; null while in use. An archived date lands on nobody. */
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('org_dates_workspace_idx').on(t.workspaceId, t.archivedAt),
+    index('org_dates_seat_idx').on(t.seatId),
+    index('org_dates_created_by_idx').on(t.createdBy),
+    // ORG_DATE_NAME_MAX, ORG_DATE_NOTES_MAX and ORG_DATE_LEAD_DAYS_MAX, as the contracts hold them.
+    check('org_dates_name_length', sql`char_length(${t.name}) between 1 and 120`),
+    check('org_dates_notes_length', sql`char_length(${t.notes}) <= 1000`),
+    check('org_dates_lead_days', sql`${t.leadDays} between 0 and 60`),
+    check('org_dates_month', sql`${t.month} between 1 and 12`),
+    // Each kind with its own fields and no others (`isOrgDateRule` checks the day fits the month).
+    check(
+      'org_dates_rule',
+      sql`(${t.ruleKind} = 'fixed' and ${t.day} between 1 and 31 and ${t.weekday} is null and ${t.nth} is null)
+        or (${t.ruleKind} = 'weekday' and ${t.day} is null and ${t.weekday} between 0 and 6 and ${t.nth} in (1, 2, 3, 4, -1))
+        or (${t.ruleKind} = 'workday' and ${t.day} is null and ${t.weekday} is null and ${t.nth} in (1, -1))`,
+    ),
   ],
 );
 

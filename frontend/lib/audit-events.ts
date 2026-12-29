@@ -709,6 +709,10 @@ const PHRASES: Record<string, Phrase> = {
       day: text(p, 'endsOn') ?? say(l, 'audit.unknown'),
     }),
   'seat.owner_set': seatOwnerSet,
+  // The organization calendar (O7): the yearly date by name.
+  'org_date.created': naming('audit.orgDate.created'),
+  'org_date.updated': naming('audit.orgDate.updated'),
+  'org_date.archived': naming('audit.orgDate.archived'),
   // Handovers between a seat's holders (O3): by the seat's name.
   'handover.opened': seatHandover('audit.handover.opened'),
   'handover.item_done': (p, l) =>
