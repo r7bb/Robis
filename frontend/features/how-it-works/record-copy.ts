@@ -2,8 +2,9 @@ import type { Tint } from '../../lib/tints.ts';
 
 /**
  * How it works on a team that keeps itself on the record (`record.tsx`):
- * decisions, contribution records, check ins with the team charter, and
- * course mode with its observer. Each tile says what is kept and who sees
+ * decisions, contribution records, check ins with the team charter,
+ * course mode with its observer, and organization mode for a club or a
+ * student government. Each tile says what is kept and who sees
  * it, in plain words, and names the What's new entry that shipped it, so
  * the tests can hold each one to an entry that exists
  * (tests/how-it-works-record.test.ts). Plain data, so it is checked
@@ -131,5 +132,34 @@ export const RECORD_TILES: readonly RecordTile[] = [
     ],
     where: 'Workspace settings, This team is for a course',
     entry: 'Course mode, with an observer who sees counts only',
+  },
+  {
+    title: 'Organization mode',
+    lead: 'For a club or a student government, whose officers change every year.',
+    tint: 'sage',
+    points: [
+      {
+        label: 'One setting',
+        line: 'This is a student organization turns on, together: seats with terms and a binder each, handovers between holders, motions and votes in meetings, minutes approved by a motion, and yearly dates that land on whoever holds the seat.',
+      },
+      {
+        label: 'Not a course',
+        line: 'A workspace is a course team or an organization, never both. While course mode is on the setting waits, and the other way round. Check ins stay available to both.',
+      },
+      {
+        label: 'Two templates',
+        line: 'Club adds a President, Treasurer, Secretary and Events lead, each with a vote. Student government adds a President, Vice president, Treasurer and Secretary, three Senators who vote, and a majority for quorum. Both add five yearly dates, from registering again to training new officers, each to be moved to your school’s own day. Using one again adds only what is missing.',
+      },
+      {
+        label: 'Off again',
+        line: 'Turning it off hides all of it and deletes nothing; turning it on brings it back as it was. Each change, and each template used, is in the activity trail.',
+      },
+      {
+        label: 'Who decides',
+        line: 'Admins and owners turn it on or off; agents never do. Everyone in the workspace, guests too, reads the seats and who holds them.',
+      },
+    ],
+    where: 'Workspace settings, Features, This is a student organization',
+    entry: 'Organization mode, with a club and a student government template',
   },
 ];

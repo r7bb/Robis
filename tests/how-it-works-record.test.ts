@@ -35,6 +35,7 @@ describe('decisions and course mode on How it works', () => {
       'Contribution records',
       'Check ins and the charter',
       'Course mode and the observer',
+      'Organization mode',
     ]);
   });
 

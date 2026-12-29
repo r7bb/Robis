@@ -9,6 +9,7 @@ import { FAQ } from './faq-copy.ts';
 import { Features } from './features.tsx';
 import { Hero } from './hero.tsx';
 import { useMotionPaused } from './landing-motion.ts';
+import { Organizations } from './organizations.tsx';
 import { Pulled } from './pulled.tsx';
 import { Closing } from './sections.tsx';
 import { useSiteFrame } from './site-frame.tsx';
@@ -26,7 +27,8 @@ import { waysIn } from './ways-in.ts';
  *    cards moving across their lanes.
  * 2. The page goes dark and the questions a team asks all day pile up.
  * 3. A lime circle opens into the answer, with the real app behind tabs.
- * 4. What it does, card by card, each with a piece of the real app.
+ * 4. What it does, card by card, each with a piece of the real app, then
+ *    a few plain lines for a club or a student government.
  * 5. How to start, in three steps.
  * 6. A few plain questions, then a dark band with the ways in and a short
  *    line of figures from the repository: built in the open.
@@ -96,6 +98,7 @@ export function LandingPage() {
       <Pulled stageRef={pulledRef} />
       <Answers />
       <Features />
+      <Organizations />
       <ThreeSteps />
       <Faq
         questions={FAQ}

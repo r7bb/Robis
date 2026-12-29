@@ -51,8 +51,8 @@ const JUMPS: readonly { href: string; label: string; about: string; tint: Tint }
   },
   {
     href: '#on-the-record',
-    label: 'Decisions and course mode',
-    about: 'What a team keeps, who sees it, and what an instructor sees.',
+    label: 'Decisions, courses and organizations',
+    about: 'What a team keeps, who sees it, what an instructor sees, and what a club turns on.',
     tint: 'coral',
   },
   {

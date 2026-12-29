@@ -9,19 +9,27 @@ import { RECORD_ANCHOR, RECORD_TILES, type RecordTile } from './record-copy.ts';
 
 /**
  * A team on the record: decisions, contribution records, check ins with
- * the team charter, and course mode with its observer, in four tiles set
+ * the team charter, course mode with its observer, and organization mode
+ * for a club or a student government, in five tiles set
  * as the newer parts are (`newer.tsx`). Each tile opens with a block of
  * its colour naming the part, then says what is kept and who sees it, a
  * line at a time, where to find it in the app, and a link to the What's
  * new entry with the detail and how it was checked.
  *
- * Tiles of two widths, swapped on the second row; one column on a phone.
+ * Tiles of two widths, swapped on the second row, and the last across the
+ * whole row; one column on a phone.
  * They rise in as they come on screen (`Reveal`), and simply sit there
  * under reduced motion.
  */
 
 /** How wide each tile is on a wide screen, in the order of `RECORD_TILES`. */
-const SPANS = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'] as const;
+const SPANS = [
+  'lg:col-span-7',
+  'lg:col-span-5',
+  'lg:col-span-5',
+  'lg:col-span-7',
+  'lg:col-span-12',
+] as const;
 
 const LINK =
   'rounded-sm underline decoration-content/25 underline-offset-[3px] transition-colors duration-[var(--micro)] ease-[var(--ease)] hover:decoration-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-content';
@@ -32,11 +40,11 @@ export function OnTheRecord() {
       id={RECORD_ANCHOR}
       className="mx-auto max-w-[1400px] scroll-mt-24 px-[clamp(1rem,3vw,2.5rem)] pt-[clamp(4rem,10vh,7rem)]"
     >
-      <ChapterTitle aside="For a team that works together for a course or a project: what each part keeps, who can see it, and what an instructor sees.">
-        Decisions and course mode
+      <ChapterTitle aside="For a team that works together for a course or a project, or a club that changes its officers every year: what each part keeps, who can see it, and what an instructor sees.">
+        Decisions, courses and organizations
       </ChapterTitle>
       <ul
-        aria-label="Decisions, contribution records, check ins and course mode"
+        aria-label="Decisions, contribution records, check ins, course mode and organization mode"
         className="mt-[clamp(2.5rem,6vh,4rem)] grid gap-3 lg:grid-cols-12"
       >
         {RECORD_TILES.map((tile, index) => (

@@ -107,3 +107,21 @@ export const STEPS: readonly Step[] = [
     body: 'Start a workspace of your own and invite the people you work with.',
   },
 ];
+
+/**
+ * One small section for student organizations (`organizations.tsx`), under
+ * the feature tiles: what organization mode is for, in plain words, with
+ * no demo and no figures, and a way to the fuller account on How it works.
+ */
+export const ORGANIZATIONS = {
+  title: 'For a club or a student government',
+  body: 'Officers change every year, and what they knew tends to leave with them. Turn on organization mode and the work belongs to the role rather than the person, so whoever comes next finds it where the last one left it.',
+  points: [
+    'Roles with terms, each with its own notes',
+    'A handover, with a letter to whoever comes next',
+    'Motions, votes and minutes in meetings',
+    'The yearly dates, on the right person’s day',
+  ],
+  more: 'How organization mode works',
+  href: '/how-it-works#on-the-record',
+} as const;
