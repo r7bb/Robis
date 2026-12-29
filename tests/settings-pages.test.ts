@@ -20,7 +20,7 @@ describe('the workspace’s settings pages', () => {
   test('every section sits on exactly one page', () => {
     const all = SETTINGS_PAGES.flatMap((page) => page.sections.map((section) => section.id));
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(14);
+    expect(all).toHaveLength(15);
   });
 
   test('every page has its own route, which shows that page', () => {
@@ -58,6 +58,9 @@ describe('the workspace’s settings pages', () => {
     expect(sectionsFor(features, 'ADMIN')).not.toContain('stories');
     expect(sectionsFor(features, 'ADMIN')).not.toContain('direct');
     expect(sectionsFor(features, 'ADMIN')).toContain('reports');
+    // So is whether it shares feature usage counts (X5).
+    expect(sectionsFor(features, 'OWNER')).toContain('usage-counts');
+    expect(sectionsFor(features, 'ADMIN')).not.toContain('usage-counts');
   });
 
   test('no one sees a section without a role', () => {

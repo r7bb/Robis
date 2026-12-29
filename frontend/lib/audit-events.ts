@@ -680,6 +680,8 @@ const PHRASES: Record<string, Phrase> = {
       : say(l, 'audit.resolveTargets.cleared'),
   'workspace.stories_enabled': turned('audit.stories.on', 'audit.stories.off'),
   'workspace.social_extras': turned('audit.socialExtras.on', 'audit.socialExtras.off'),
+  'workspace.usage_counts_on': fixed('audit.usageCounts.on'),
+  'workspace.usage_counts_off': fixed('audit.usageCounts.off'),
   'workspace.proof_pages_enabled': turned('audit.proofPages.on', 'audit.proofPages.off'),
   'workspace.checkins_set': turned('audit.checkins.on', 'audit.checkins.off'),
   'workspace.checkins_cleared': fixed('audit.checkins.cleared'),

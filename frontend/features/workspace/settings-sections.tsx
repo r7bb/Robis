@@ -28,6 +28,7 @@ import { SettingsTabs } from './page-tabs.tsx';
 import { PrivateBoardsAdmin } from './private-boards-admin.tsx';
 import { SocialExtrasPolicy } from './social-extras-policy.tsx';
 import { TwoFactorPolicy } from './two-factor-policy.tsx';
+import { UsageCountsPolicy } from './usage-counts-policy.tsx';
 
 type Role = NonNullable<ReturnType<typeof useWorkspaceRole>['role']>;
 
@@ -62,6 +63,8 @@ function section(id: SettingsSectionId, workspaceId: string, role: Role): ReactN
       return <CoursePolicy workspaceId={workspaceId} />;
     case 'proof':
       return <ProofPolicy workspaceId={workspaceId} />;
+    case 'usage-counts':
+      return <UsageCountsPolicy workspaceId={workspaceId} />;
   }
 }
 

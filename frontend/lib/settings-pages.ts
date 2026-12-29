@@ -2,9 +2,10 @@
  * The workspace's settings, split over pages rather than one long scroll:
  * General (how it looks, its days and the export), Access (who signs in
  * how, and what can be seen from outside) and Features (the parts a team
- * turns on, and how each works, the Social extras pack among them). Each page is its own address, a tab beside
- * People, Automations and the Trash. No React here: the sections' parts are
- * in features/workspace/settings-sections.tsx.
+ * turns on, and how each works, the Social extras pack and usage counts
+ * among them). Each page is its own address, a tab beside People,
+ * Automations and the Trash. No React here: the sections' parts are in
+ * features/workspace/settings-sections.tsx.
  */
 
 import { can, type Permission, type Role } from '@robis/shared';
@@ -24,7 +25,8 @@ export type SettingsSectionId =
   | 'direct'
   | 'reports'
   | 'course'
-  | 'proof';
+  | 'proof'
+  | 'usage-counts';
 
 export type SettingsPageId = 'general' | 'access' | 'features';
 
@@ -84,6 +86,7 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
       { id: 'reports', permission: 'direct:reports' },
       { id: 'course', permission: 'workspace:update' },
       { id: 'proof', permission: 'workspace:update' },
+      { id: 'usage-counts', permission: 'usage:configure' },
     ],
   },
 ];
