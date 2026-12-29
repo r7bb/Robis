@@ -1,15 +1,39 @@
+import {
+  CHAT_DECISION_ACTION,
+  type ChatProvider,
+  chatMessageLink,
+  SLACK_DECISION_CALLBACK,
+} from '@robis/shared';
+import { plainMessageText } from './decision-words.ts';
 import { handleOf } from './link-code.ts';
+import { isSlackResponseUrl } from './slack-reply.ts';
 
 /**
  * What someone typed in Slack or Discord, read from what each sends: who
  * they are there (and the team or server they typed it in), and which of `/robis new <title>`, `/robis link`,
- * `/robis unlink` they meant (anything else is a request for help). Only
+ * `/robis unlink` they meant (anything else is a request for help), or the
+ * message they chose to record as a decision (X3). Only
  * called once the request's signature is good, and still careful: every
  * field is checked for its shape, and anything unexpected reads as nothing.
  */
 
+/**
+ * A message someone chose to record as a decision: where it lives, its
+ * words as plain text, and the link back to it. Never who wrote it.
+ */
+export type ChatMessage = {
+  channelId: string;
+  messageId: string;
+  words: string;
+  /** Slack's or Discord's own page for it; null when the app sent too little to build one. */
+  link: string | null;
+  /** A direct message, which can never be where a decision came from. */
+  direct: boolean;
+};
+
 export type ChatCommand =
   | { kind: 'new'; title: string }
+  | { kind: 'decision'; message: ChatMessage }
   | { kind: 'link' }
   | { kind: 'unlink' }
   | { kind: 'help' };
@@ -50,8 +74,14 @@ export type ChatAsked = {
   command: ChatCommand;
 };
 
-/** Slack always names the team a command was typed in. */
-export type SlackRequest = { kind: 'ssl_check' } | (ChatAsked & { teamId: string });
+/**
+ * Slack always names the team a command was typed in. A message shortcut
+ * comes with the address its answer is posted to, since Slack takes none
+ * in the reply.
+ */
+export type SlackRequest =
+  | { kind: 'ssl_check' }
+  | (ChatAsked & { teamId: string; responseUrl?: string });
 
 /**
  * A slash command as Slack posts it (form fields), or Slack checking the
@@ -62,6 +92,8 @@ export type SlackRequest = { kind: 'ssl_check' } | (ChatAsked & { teamId: string
 export function slackRequestOf(body: Buffer): SlackRequest | null {
   const form = new URLSearchParams(body.toString('utf8'));
   if (form.get('ssl_check') === '1') return { kind: 'ssl_check' };
+  const payload = form.get('payload');
+  if (payload !== null) return slackShortcutOf(payload);
   const team = form.get('team_id') ?? '';
   const user = form.get('user_id') ?? '';
   if (!SLACK_ID.test(team) || !SLACK_ID.test(user)) return null;
@@ -71,6 +103,91 @@ export function slackRequestOf(body: Buffer): SlackRequest | null {
     externalId: `${team}:${user}`,
     handle: handleOf(form.get('user_name')),
     command: commandOf(form.get('text') ?? ''),
+  };
+}
+
+const objectOf = (value: unknown): Record<string, unknown> =>
+  value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+
+const stringOf = (value: unknown) => (typeof value === 'string' ? value : '');
+
+function jsonOf(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** Slack's message ids are times: seconds, a dot, microseconds. */
+const SLACK_TS = /^\d{10}\.\d{6}$/;
+
+/** A Slack direct message: its channel id starts with D, or a group one is named mpdm-. */
+const isSlackDirect = (channelId: string, name: string) =>
+  channelId.startsWith('D') || name === 'directmessage' || name.startsWith('mpdm-');
+
+/**
+ * Our message shortcut, as Slack posts it: the JSON in the `payload`
+ * field, of type `message_action` with our callback id. Null for any other
+ * interaction, an answer address that is not Slack's own, or an id of the
+ * wrong shape. Of the message, only its words and where it lives are read;
+ * who wrote it is never kept.
+ */
+function slackShortcutOf(payload: string): SlackRequest | null {
+  const action = objectOf(jsonOf(payload));
+  if (action.type !== 'message_action' || action.callback_id !== SLACK_DECISION_CALLBACK) {
+    return null;
+  }
+  const team = objectOf(action.team);
+  const user = objectOf(action.user);
+  const channel = objectOf(action.channel);
+  const message = objectOf(action.message);
+  const teamId = stringOf(team.id);
+  const userId = stringOf(user.id);
+  const channelId = stringOf(channel.id);
+  const messageId = stringOf(message.ts);
+  const responseUrl = stringOf(action.response_url);
+  if (![teamId, userId, channelId].every((id) => SLACK_ID.test(id))) return null;
+  if (!SLACK_TS.test(messageId) || !isSlackResponseUrl(responseUrl)) return null;
+  const domain = typeof team.domain === 'string' ? team.domain : null;
+  return {
+    kind: 'command',
+    teamId,
+    externalId: `${teamId}:${userId}`,
+    handle: handleOf(user.username ?? user.name),
+    responseUrl,
+    command: {
+      kind: 'decision',
+      message: chatMessageOf('slack', {
+        teamId,
+        teamDomain: domain,
+        channelId,
+        messageId,
+        text: stringOf(message.text),
+        direct: isSlackDirect(channelId, stringOf(channel.name)),
+      }),
+    },
+  };
+}
+
+function chatMessageOf(
+  provider: ChatProvider,
+  place: {
+    teamId: string | null;
+    teamDomain?: string | null;
+    channelId: string;
+    messageId: string;
+    text: string;
+    direct: boolean;
+  },
+): ChatMessage {
+  const { teamId, text, direct, ...where } = place;
+  return {
+    channelId: place.channelId,
+    messageId: place.messageId,
+    words: plainMessageText(provider, text),
+    link: teamId === null || direct ? null : chatMessageLink(provider, { teamId, ...where }),
+    direct,
   };
 }
 
@@ -84,6 +201,9 @@ const optionsOf = (value: unknown): Option[] =>
 /** Discord's interaction types: a ping, and an application command. */
 const PING = 1;
 const APPLICATION_COMMAND = 2;
+/** Discord's command types: a slash command, and a command on a message's menu. */
+const CHAT_INPUT = 1;
+const MESSAGE_COMMAND = 3;
 
 /**
  * An interaction as Discord posts it: its check of the address (a ping), or
@@ -97,23 +217,67 @@ export function discordRequestOf(body: unknown): DiscordRequest | null {
   const interaction = body as {
     type?: unknown;
     guild_id?: unknown;
-    data?: { name?: unknown; options?: unknown };
+    channel_id?: unknown;
+    data?: {
+      name?: unknown;
+      type?: unknown;
+      options?: unknown;
+      target_id?: unknown;
+      resolved?: unknown;
+    };
     member?: { user?: { id?: unknown; username?: unknown } };
     user?: { id?: unknown; username?: unknown };
   };
   if (interaction.type === PING) return { kind: 'ping' };
-  if (interaction.type !== APPLICATION_COMMAND || interaction.data?.name !== 'robis') return null;
+  if (interaction.type !== APPLICATION_COMMAND || !interaction.data) return null;
   const who = interaction.member?.user ?? interaction.user;
   const id = who?.id;
   if (typeof id !== 'string' || !DISCORD_ID.test(id)) return null;
   const guild = guildOf(interaction.guild_id);
   if (guild === undefined) return null;
+  const command = discordCommandFrom(interaction.data, guild);
+  if (!command) return null;
   return {
     kind: 'command',
     teamId: guild,
     externalId: id,
     handle: handleOf(who?.username),
-    command: discordCommandOf(interaction.data.options),
+    command,
+  };
+}
+
+/**
+ * `/robis` and its sub-command, or our message command and the message
+ * Discord resolved for it; null for any other command.
+ */
+function discordCommandFrom(
+  data: {
+    name?: unknown;
+    type?: unknown;
+    options?: unknown;
+    target_id?: unknown;
+    resolved?: unknown;
+  },
+  guild: string | null,
+): ChatCommand | null {
+  const type = data.type ?? CHAT_INPUT;
+  if (type === CHAT_INPUT && data.name === 'robis') return discordCommandOf(data.options);
+  if (type !== MESSAGE_COMMAND || data.name !== CHAT_DECISION_ACTION) return null;
+  const target = stringOf(data.target_id);
+  if (!DISCORD_ID.test(target)) return null;
+  const messages = objectOf(objectOf(data.resolved).messages);
+  const message = objectOf(Object.hasOwn(messages, target) ? messages[target] : null);
+  const channelId = stringOf(message.channel_id);
+  if (stringOf(message.id) !== target || !DISCORD_ID.test(channelId)) return null;
+  return {
+    kind: 'decision',
+    message: chatMessageOf('discord', {
+      teamId: guild,
+      channelId,
+      messageId: target,
+      text: stringOf(message.content),
+      direct: guild === null,
+    }),
   };
 }
 

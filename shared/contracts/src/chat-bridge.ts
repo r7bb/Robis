@@ -13,6 +13,10 @@ import { APPROVAL_REASON } from './approval.ts';
 export const CHAT_PROVIDERS = ['slack', 'discord'] as const;
 export type ChatProvider = (typeof CHAT_PROVIDERS)[number];
 
+/** Whether a stored name is one of the two apps. */
+export const isChatProvider = (value: string): value is ChatProvider =>
+  (CHAT_PROVIDERS as readonly string[]).includes(value);
+
 /** How each is named to people. */
 export const CHAT_PROVIDER_NAMES: Readonly<Record<ChatProvider, string>> = {
   slack: 'Slack',
@@ -149,3 +153,55 @@ export const discordEscape = (text: string) => text.replace(/[\\*_~`|<>#[\]()]/g
  * if Robis sent it. It reads the same; only Robis's own links stay whole.
  */
 export const defangLinks = (text: string) => text.replace(/:\/\//g, '://\u200B');
+
+/**
+ * The message action that records a decision from Slack or Discord (X3):
+ * a message shortcut in Slack, a message command in Discord, both named
+ * this. It proposes a decision with the message as its source.
+ */
+export const CHAT_DECISION_ACTION = 'Record as decision in Robis';
+/** The callback id the Slack shortcut is made with, which says it is ours. */
+export const SLACK_DECISION_CALLBACK = 'robis_decision';
+
+/** Slack's channel ids: letters and digits, at most 32, as the database keeps them. */
+const SLACK_PART = /^[A-Za-z0-9]{1,32}$/;
+/** A Slack message's id is its time: seconds, a dot, then microseconds. */
+const SLACK_TS = /^\d{10}\.\d{6}$/;
+/** A Slack workspace's own subdomain. */
+const SLACK_DOMAIN = /^[a-z0-9][a-z0-9-]{0,62}$/;
+const DISCORD_SNOWFLAKE = /^\d{1,20}$/;
+
+/** Where a message in Slack or Discord lives, by the ids each sends. */
+export type ChatMessagePlace = {
+  teamId: string;
+  /** Slack's own subdomain for the team, which its links use; none for Discord. */
+  teamDomain?: string | null;
+  channelId: string;
+  messageId: string;
+};
+
+/**
+ * The link back to a message, built only from ids of the right shape and
+ * only on Slack's or Discord's own pages; null when the parts do not allow
+ * one (a Slack team that sent no domain, say).
+ */
+export function chatMessageLink(provider: ChatProvider, place: ChatMessagePlace): string | null {
+  if (provider === 'slack') {
+    const domain = place.teamDomain ?? '';
+    if (!SLACK_DOMAIN.test(domain) || !SLACK_PART.test(place.channelId)) return null;
+    if (!SLACK_TS.test(place.messageId)) return null;
+    return `https://${domain}.slack.com/archives/${place.channelId}/p${place.messageId.replace('.', '')}`;
+  }
+  const parts = [place.teamId, place.channelId, place.messageId];
+  if (!parts.every((part) => DISCORD_SNOWFLAKE.test(part))) return null;
+  return `https://discord.com/channels/${parts.join('/')}`;
+}
+
+/** Whether a link is one `chatMessageLink` could have built: only ever Slack's or Discord's. */
+export function isChatMessageLink(provider: ChatProvider, url: string): boolean {
+  return provider === 'slack'
+    ? /^https:\/\/[a-z0-9][a-z0-9-]{0,62}\.slack\.com\/archives\/[A-Za-z0-9]{1,32}\/p\d{16}$/.test(
+        url,
+      )
+    : /^https:\/\/discord\.com\/channels\/\d{1,20}\/\d{1,20}\/\d{1,20}$/.test(url);
+}
