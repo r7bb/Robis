@@ -16,6 +16,7 @@ import {
   request,
   resetDatabase,
   TEST_PROOF_SIGNING_KEY,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -90,6 +91,7 @@ async function meeting(ws: string, chair: Actor, title: string, hoursAhead: numb
 async function senate() {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner, 'Student Senate');
+  await turnOnOrganizationMode(owner, workspace.id);
   const ws = `/workspaces/${workspace.id}`;
   const chair = await createActor(NAMES.chair);
   const ana = await createActor(NAMES.ana);
