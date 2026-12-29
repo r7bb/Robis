@@ -4945,6 +4945,12 @@ export const en = {
   'exports.status.failed': 'Failed',
   'exports.status.downloaded': 'Downloaded',
   'exports.status.expired': 'Expired, file removed',
+  'exports.kind.data': 'Export',
+  'exports.kind.yearbook': 'Yearbook',
+  'exports.yearbookTitle': 'Yearbook',
+  'exports.yearbookLead':
+    'At the end of a term or course, keep what the team decided and did: boards as they ended, decisions with their objections and concerns, approved minutes, listed proof of work pages and everyone’s contribution record as counts. It is a folder of plain pages that opens in any browser with no network, and its verify page checks every file against a list signed with Robis’s proof key, so an edited file shows. Direct messages, chat, email addresses and private boards you are not on stay out. Built and downloaded like an export.',
+  'exports.yearbookStart': 'Make a yearbook',
   'myInvites.title': 'Invitations',
   'myInvites.joined': 'Joined {name}.',
   'myInvites.declined': 'Declined the invitation to {name}.',

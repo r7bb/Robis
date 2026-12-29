@@ -4998,6 +4998,12 @@ export const es: Record<MessageKey, string> = {
   'exports.status.failed': 'Falló',
   'exports.status.downloaded': 'Descargada',
   'exports.status.expired': 'Caducada, archivo eliminado',
+  'exports.kind.data': 'Exportación',
+  'exports.kind.yearbook': 'Anuario',
+  'exports.yearbookTitle': 'Anuario',
+  'exports.yearbookLead':
+    'Al final de un trimestre o de un curso, guarda lo que el equipo decidió e hizo: los tableros como terminaron, las decisiones con sus objeciones y reparos, las actas aprobadas, las páginas de prueba de trabajo públicas y el registro de contribución de cada persona en cifras. Es una carpeta de páginas sencillas que se abre en cualquier navegador sin red, y su página de verificación comprueba cada archivo con una lista firmada con la clave de pruebas de Robis, así que un archivo editado se nota. Los mensajes directos, el chat, las direcciones de correo y los tableros privados en los que no estás quedan fuera. Se prepara y se descarga como una exportación.',
+  'exports.yearbookStart': 'Hacer un anuario',
   'myInvites.title': 'Invitaciones',
   'myInvites.joined': 'Te uniste a {name}.',
   'myInvites.declined': 'Rechazaste la invitación a {name}.',
