@@ -80,7 +80,9 @@ export function AccountView({ group }: { group: AccountGroupId }) {
   }, [me.isError, router]);
 
   // A link from before the page was split lands on the tab that holds it;
-  // a sandbox has only You, so its other tabs lead there.
+  // a sandbox has only You, so its other tabs lead there. The old link is
+  // left by the browser itself: the router, asked on a first load, can let
+  // the request go (the account journey caught it), and these are rare.
   const sandbox = Boolean(me.data?.user.sandboxUntil);
   useEffect(() => {
     if (sandbox && group !== 'you') {
@@ -88,7 +90,7 @@ export function AccountView({ group }: { group: AccountGroupId }) {
       return;
     }
     const moved = movedSectionHref(pathname, window.location.hash);
-    if (moved) router.replace(moved);
+    if (moved) window.location.replace(moved);
   }, [sandbox, group, pathname, router]);
 
   if (!me.data) return null;
