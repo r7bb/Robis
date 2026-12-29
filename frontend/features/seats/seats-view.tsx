@@ -1,7 +1,7 @@
 'use client';
 
-import { seatPath } from '@robis/shared';
 import { IdentificationBadgeIcon } from '@phosphor-icons/react';
+import { seatPath } from '@robis/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';

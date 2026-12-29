@@ -11,6 +11,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { formatExact } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
+import { SeatOwnerField } from '../seats/seat-owner-field.tsx';
 import {
   CONFIDENCE_WORDS,
   decisionHref,
@@ -20,7 +21,6 @@ import {
   verifyWords,
 } from './decision-model.ts';
 import { PRIMARY_LINK, QUIET_LINK, RevisitDayEdit, StateBadge } from './decision-parts.tsx';
-import { SeatOwnerField } from '../seats/seat-owner-field.tsx';
 import { type DecisionDetail, decisionsKey, useDecision } from './use-decisions.ts';
 
 const BACK =

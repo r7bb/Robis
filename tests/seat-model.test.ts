@@ -1,13 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  seatOwnerLabel,
-  seatsToGive,
-  sortSeats,
-  termDay,
-  termRange,
-} from '@robis/web/features/seats/seat-model.ts';
-import { describeEvent } from '@robis/web/lib/audit-events.ts';
-import {
   AGENT_WITHHELD,
   agentCan,
   binderText,
@@ -22,6 +14,14 @@ import {
   termEndOn,
   termsOverlap,
 } from '@robis/shared';
+import {
+  seatOwnerLabel,
+  seatsToGive,
+  sortSeats,
+  termDay,
+  termRange,
+} from '@robis/web/features/seats/seat-model.ts';
+import { describeEvent } from '@robis/web/lib/audit-events.ts';
 
 /**
  * Seats and terms (O1) and binders (O2) without a database: who may read
