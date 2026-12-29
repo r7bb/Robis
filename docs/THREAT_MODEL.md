@@ -460,27 +460,34 @@ them like any other request they make; an agent token cannot.
 ## Minutes
 
 Minutes of a meeting (O5): drafted by the chair from the record, edited
-and submitted, approved by a motion adopted at a later meeting, after
-which their document is read only until a correcting motion is adopted.
+and submitted, approved by a motion adopted at a later meeting. Submitted
+and approved minutes are read only; the chair may take submitted minutes
+back to draft, and approved minutes change only by a correcting motion.
 
 | Threat | In the way today | Where |
 | --- | --- | --- |
-| Someone other than the chair drafting or submitting minutes | Reading needs `meeting:read`; drafting and submitting also need the caller to be the meeting's chair (its organiser, or an admin), never an agent, so a member who is not the chair, a guest, an observer and an agent token get 403, and an outsider gets 404 like any other workspace route. Approving and correcting are motions, so only holders of voting seats move them and only an adopted vote settles them | `backend/api/src/minutes/write.ts`, `backend/api/src/routes/minutes.ts`, `tests/minutes.test.ts` |
-| A secret ballot's choices, or a small vote's breakdown, written into the draft | The draft is built from the same motions board the meeting shows: a secret ballot has no per seat choice to read, totals of fewer than three votes are not given except for a roll call, and the drafter rechecks that rule before writing a number | `backend/api/src/minutes/record.ts`, `shared/contracts/src/minutes.ts`, `tests/minutes.test.ts` |
-| Approved minutes edited afterwards through the app | A trigger on `document_updates` (`robis_minutes_lock`, migration 0237) reads the minutes row `FOR SHARE` and refuses any stored edit to approved minutes with SQLSTATE `RM001`, whoever the database role; the API asks first and answers 409 `minutes_approved` to rename, move, delete and restore from history, and maps a trigger refusal from any other path to the same 409; the gateway marks the room read only on open, on the `minutes.changed` event and on a trigger refusal, drops edits, reloads its copy and tells editors. Reading, keeping a version and making a template from them change nothing and stay allowed | `backend/database/src/minutes-lock.ts`, `backend/api/src/minutes/store.ts`, `backend/api/src/routes/documents.ts`, `backend/api/src/routes/document-versions.ts`, `backend/realtime/src/documents.ts`, `tests/minutes.test.ts`, `tests/minutes-live.test.ts` |
-| History rewritten by a correction | A correcting motion carries the whole corrected text; once adopted it is written in one transaction as the next version, signed again, and the versions before it stay in `minutes_versions` as they were approved (unique per minutes and version, never updated by the app) | `backend/api/src/minutes/write.ts`, `tests/minutes.test.ts` |
-| Changed text passed off as approved | Each approved version stores a SHA-256 of its exact text and an Ed25519 signature, with the proof key, over a statement of the minutes id, version, hash and approval time. The Minutes panel checks on every read that the document, the version row and the hash agree and that the signature holds, and says changed or signature does not hold otherwise | `backend/api/src/minutes/sign.ts`, `backend/api/src/minutes/store.ts`, `tests/minutes.test.ts` |
+| Someone other than the chair drafting, submitting or taking back minutes | Reading needs `meeting:read`; drafting, submitting and taking back also need the caller to be the meeting's chair (its organiser, or an admin), never an agent, so a member who is not the chair, a guest, an observer and an agent token get 403, and an outsider gets 404 like any other workspace route. Approving and correcting are motions, so only holders of voting seats move them and only an adopted vote settles them | `backend/api/src/minutes/write.ts`, `backend/api/src/routes/minutes.ts`, `tests/minutes.test.ts` |
+| A secret ballot's choices, or a small vote's breakdown, written into the draft | The draft is built from the same motions board the meeting shows: a secret ballot has no per seat choice to read, totals of fewer than three votes are not given except for a roll call, and a roll call's votes only once it is settled; minutes are not drafted while a vote is under way (409 `motion_voting`) | `backend/api/src/minutes/record.ts`, `shared/contracts/src/minutes.ts`, `tests/minutes.test.ts` |
+| Voters approving text they never saw | Submitting hashes the text as stored and freezes the document, so the approving motion, whose words Robis writes (a mover's own words are refused, 400 `motion_text_generated`), names the start of that hash, and on adoption the stored text must still hash to it (409 `minutes_changed` otherwise). A correcting motion's whole text and its hash are in the motions board for everyone who reads the meeting, with a line by line view against the minutes now, and on adoption the text must still hash to what was moved. The later-meeting rule is checked again on adoption | `backend/api/src/minutes/write.ts`, `backend/api/src/motions/write.ts`, `backend/api/src/motions/store.ts`, `tests/minutes.test.ts` |
+| Submitted or approved minutes edited afterwards through the app | Triggers (migrations 0237 and 0238) refuse, whoever the database role: a stored edit to their document (SQLSTATE `RM002` submitted, `RM001` approved); an update or delete of its update log or a change to its snapshot or title, except by compaction (the transaction-local `robis.compacting`, which keeps the words) or a cascade the database makes itself; and an update or delete of approved minutes or of any kept version, except by the motion settling them (the transaction-local `robis.minutes_settling`, set to their id) or a cascade. Their meeting and document cannot be deleted from under them (foreign keys checked at the end of the statement, so a workspace's deletion still takes all three). The API asks first and answers 409 `minutes_submitted` or `minutes_approved` to rename, move, delete and restore from history, and maps a trigger refusal from any other path to the same 409; the gateway marks the room read only on open, on the `minutes.changed` event and on a trigger refusal, drops edits, reloads its copy and tells editors. Reading, keeping a version and making a template from them change nothing and stay allowed | `backend/database/src/minutes-lock.ts`, `backend/api/src/minutes/store.ts`, `backend/api/src/routes/documents.ts`, `backend/api/src/routes/document-versions.ts`, `backend/realtime/src/documents.ts`, `tests/minutes.test.ts`, `tests/minutes-live.test.ts` |
+| Two writers waiting on each other | The minutes row is locked before the document's row on every path (settling, submitting, the routes that ask first, a restore), and compaction never locks the minutes row; a deadlock that still happens is answered 409 `try_again` with nothing changed | `backend/api/src/minutes/write.ts`, `backend/api/src/app.ts` |
+| History rewritten by a correction | A correcting motion carries the whole corrected text; once adopted it is written in one transaction as the next version (the document's row held, the words read back and compared), signed again, and the versions before it stay in `minutes_versions` as they were approved | `backend/api/src/minutes/write.ts`, `tests/minutes.test.ts` |
+| Changed text passed off as approved | Each approved version stores a SHA-256 of its exact text and an Ed25519 signature, with the proof key, over a statement of the minutes id, version, hash and approval time. The Minutes panel checks on every read that the document, the version row and the hash agree and that the signature holds, and says changed, signature does not hold, or signed by a key this server does not know (or retired before them) otherwise | `backend/api/src/minutes/sign.ts`, `backend/api/src/minutes/store.ts`, `tests/minutes.test.ts` |
 
 **Left open.** The lock is a rule the app and its database keep, not a
-seal: the database's owner can disable the trigger or edit the tables, and
-then the check on read is what notices, by the hash and the signature
-(unless the signing key is taken too). With no proof key configured the
-minutes are hashed but unsigned, and the panel says so. While minutes are
-draft or submitted they are edited like any document, and what is signed is
-the text as stored at the moment the approving motion was adopted, so
-editors should stop once they submit. A motion deleted later leaves its
-approval standing, with the motion no longer named. Minutes are readable by
-everyone who can read the meeting, guests included.
+seal: the database's owner can disable the triggers or edit the tables,
+and any code that connects as the app's roles can set the two
+transaction-local settings, so the check on read is what notices, by the
+hash and the signature (unless the signing key is taken too). Compaction
+is trusted to keep the words; the trigger does not read them. With no
+proof key configured the minutes are hashed but unsigned, and the panel
+says so. Edits typed into the live gateway but not yet stored when the
+chair submits are refused and dropped. Minutes submitted before migration
+0238 go back to draft, and an approval moved before it cannot be adopted
+(its hash matches nothing): it is withdrawn or its vote voided. A motion
+deleted later leaves its approval standing, with the motion no longer
+named. Minutes are readable by everyone who can read the meeting, guests
+included.
 
 ## The demo
 

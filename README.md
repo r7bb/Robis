@@ -171,9 +171,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   on everyone’s.
 - **Minutes drafted from the meeting, approved by a motion.** A meeting card
   has Minutes: the chair drafts them from the record, edits and submits
-  them, and a motion at a later meeting approves them. Approved minutes are
-  read only, with their text hashed and signed; only a correcting motion
-  changes them, and every earlier version is kept.
+  them, and a motion at a later meeting approves exactly the text submitted.
+  Submitted and approved minutes are read only, the approved text hashed and
+  signed; only a correcting motion, its text shown to everyone, changes
+  them, and every earlier version is kept.
 - **Motions and votes in a meeting.** A meeting card has Motions: a voting
   seat holder moves a motion, someone else seconds it, the chair opens
   debate and calls a vote by voice, show of hands, roll call or secret

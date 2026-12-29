@@ -10,7 +10,7 @@
     "date": "2026-12-29",
     "area": "Product",
     "title": "Minutes drafted from the meeting, approved by a motion",
-    "brief": "A meeting card has Minutes: the chair drafts them from the record, edits and submits them, and a motion at a later meeting approves them. Approved minutes are read only, with their text hashed and signed; only a correcting motion changes them, and every earlier version is kept.",
+    "brief": "A meeting card has Minutes: the chair drafts them from the record, edits and submits them, and a motion at a later meeting approves exactly the text submitted. Submitted and approved minutes are read only, the approved text hashed and signed; only a correcting motion, its text shown to everyone, changes them, and every earlier version is kept.",
     "slug": "minutes-drafted-from-the-meeting-approved-by-a-motion"
   },
   {

@@ -52242,6 +52242,12 @@
                                 }
                               ]
                             },
+                            "submittedHash": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "approvedAt": {
                               "anyOf": [
                                 {
@@ -52316,6 +52322,8 @@
                                         "intact",
                                         "changed",
                                         "unsigned",
+                                        "unknown_key",
+                                        "key_retired",
                                         "bad_signature"
                                       ]
                                     }
@@ -52410,6 +52418,7 @@
                             "document",
                             "draftedBy",
                             "submittedAt",
+                            "submittedHash",
                             "approvedAt",
                             "approvedBy",
                             "contentHash",
@@ -52552,6 +52561,12 @@
                                 }
                               ]
                             },
+                            "submittedHash": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "approvedAt": {
                               "anyOf": [
                                 {
@@ -52626,6 +52641,8 @@
                                         "intact",
                                         "changed",
                                         "unsigned",
+                                        "unknown_key",
+                                        "key_retired",
                                         "bad_signature"
                                       ]
                                     }
@@ -52720,6 +52737,7 @@
                             "document",
                             "draftedBy",
                             "submittedAt",
+                            "submittedHash",
                             "approvedAt",
                             "approvedBy",
                             "contentHash",
@@ -52762,7 +52780,7 @@
     "/workspaces/{workspaceId}/minutes/{minutesId}/submit": {
       "post": {
         "operationId": "minutes.submit",
-        "summary": "Submit drafted minutes for approval at a later meeting: the chair’s. Their document stays editable until a motion approves them.",
+        "summary": "Submit drafted minutes for approval at a later meeting: the chair’s. Their text is hashed and their document turns read only (409 minutes_submitted to any write) until a motion approves them or the chair takes them back to draft. Refused at a cancelled meeting (409 meeting_canceled).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -52864,6 +52882,12 @@
                                 }
                               ]
                             },
+                            "submittedHash": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "approvedAt": {
                               "anyOf": [
                                 {
@@ -52938,6 +52962,8 @@
                                         "intact",
                                         "changed",
                                         "unsigned",
+                                        "unknown_key",
+                                        "key_retired",
                                         "bad_signature"
                                       ]
                                     }
@@ -53032,6 +53058,328 @@
                             "document",
                             "draftedBy",
                             "submittedAt",
+                            "submittedHash",
+                            "approvedAt",
+                            "approvedBy",
+                            "contentHash",
+                            "keyId",
+                            "check",
+                            "versions"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "you": {
+                      "type": "object",
+                      "properties": {
+                        "mayDraft": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "mayDraft"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "minutes",
+                    "you"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/minutes/{minutesId}/withdraw": {
+      "post": {
+        "operationId": "minutes.withdraw",
+        "summary": "Take submitted minutes back to draft, to edit them again: the chair’s, and not while a motion on them is open (409 minutes_motion_open).",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "minutesId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "meetingId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "draft",
+                                "submitted",
+                                "approved"
+                              ]
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "document": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "draftedBy": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "submittedAt": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "submittedHash": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "approvedAt": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "approvedBy": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "motionId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "meetingId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "meetingTitle": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "motionId",
+                                    "meetingId",
+                                    "meetingTitle"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "contentHash": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "keyId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "check": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "result": {
+                                      "type": "string",
+                                      "enum": [
+                                        "intact",
+                                        "changed",
+                                        "unsigned",
+                                        "unknown_key",
+                                        "key_retired",
+                                        "bad_signature"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "result"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "versions": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "version": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "approvedAt": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      }
+                                    ]
+                                  },
+                                  "contentHash": {
+                                    "type": "string"
+                                  },
+                                  "signed": {
+                                    "type": "boolean"
+                                  },
+                                  "approvedBy": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "motionId": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "meetingId": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "meetingTitle": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "motionId",
+                                          "meetingId",
+                                          "meetingTitle"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "version",
+                                  "approvedAt",
+                                  "contentHash",
+                                  "signed",
+                                  "approvedBy"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "meetingId",
+                            "state",
+                            "version",
+                            "document",
+                            "draftedBy",
+                            "submittedAt",
+                            "submittedHash",
                             "approvedAt",
                             "approvedBy",
                             "contentHash",
@@ -53520,13 +53868,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -53772,7 +54137,7 @@
       },
       "post": {
         "operationId": "motions.create",
-        "summary": "Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting (409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).",
+        "summary": "Move a motion, as the holder of a voting seat, with its text; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting, whose words Robis writes (400 motion_text_generated if text is given; 409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -53861,10 +54226,7 @@
                       }
                     ]
                   }
-                },
-                "required": [
-                  "text"
-                ]
+                }
               }
             }
           }
@@ -54174,13 +54536,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -54772,13 +55151,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -55352,13 +55748,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -55957,13 +56370,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -56566,13 +56996,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -57184,13 +57631,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -57764,13 +58228,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -58344,13 +58825,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
@@ -58949,13 +59447,30 @@
                                   },
                                   "meetingTitle": {
                                     "type": "string"
+                                  },
+                                  "documentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "textHash": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "action",
                                   "meetingId",
-                                  "meetingTitle"
+                                  "meetingTitle",
+                                  "documentId",
+                                  "text",
+                                  "textHash"
                                 ],
                                 "additionalProperties": false
                               },
