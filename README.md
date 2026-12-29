@@ -173,9 +173,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   record: decisions in force with how much dissent each has, open work by
   board, meetings coming up, key documents, who holds which seat, and for a
   seat holder its binder and open work. It lists only what they can open.
-- **Every seat has a binder.** A new seat comes with its own binder: a
-  document made from a template with how to do the job, contacts, recurring
-  dates, where passwords are kept and what the seat owns.
+- **Handovers: the outgoing and incoming holders of a seat, side by side.**
+  Two weeks before a term ends, a seat with a next holder gets a handover:
+  both people work side by side until the new term starts, with a checklist
+  from the binder, a letter to the next holder and a link to the board’s
+  Stop, Start, Continue look back.
 
 <!-- latest:end -->
 

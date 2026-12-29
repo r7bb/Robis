@@ -16,6 +16,11 @@ what each layer does. Back to the [README](../README.md).
   open work by board, meetings coming up, key documents, who holds which
   seat, and for a seat holder its binder and open work. It lists only what
   they can open.
+- **Handovers: the outgoing and incoming holders of a seat, side by side**
+  (2026-12-29). Two weeks before a term ends, a seat with a next holder gets
+  a handover: both people work side by side until the new term starts, with
+  a checklist from the binder, a letter to the next holder and a link to the
+  board’s Stop, Start, Continue look back.
 - **Every seat has a binder** (2026-12-29). A new seat comes with its own
   binder: a document made from a template with how to do the job, contacts,
   recurring dates, where passwords are kept and what the seat owns.

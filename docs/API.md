@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-708 routes.
+715 routes.
 
 ## activity
 
@@ -4800,7 +4800,7 @@ Add a seat: its name, and if wanted what it is for, its duties, whether it votes
 
 ### `GET /workspaces/{workspaceId}/seats/{seatId}`
 
-One seat: what it is for, its duties, who holds it, its terms past and to come, its binder, and what it owns that the reader may read.
+One seat: what it is for, its duties, who holds it, its terms past and to come, its binder, its handovers, and what it owns that the reader may read.
 
 - Answers: 200
 - Name: `seats.get`
@@ -4819,6 +4819,60 @@ Archive a seat nobody holds now or later: it is kept with its terms and what it 
 
 - Answers: 200
 - Name: `seats.archive`
+
+### `POST /workspaces/{workspaceId}/seats/{seatId}/handovers`
+
+Open a handover from the seat’s current holder by hand. Name the incoming member to start their term the day after; whether the outgoing holder is made a guest at the end is off unless chosen. Robis opens one by itself two weeks before a term ends.
+
+- Body: `incomingUserId`, `removeAccess`
+- Answers: 201
+- Name: `seatHandovers.open`
+
+### `GET /workspaces/{workspaceId}/seats/{seatId}/handovers/{handoverId}`
+
+One handover: its days, both holders, its checklist, the letter and the retrospective, and what the reader may do.
+
+- Answers: 200
+- Name: `seatHandovers.get`
+
+### `PATCH /workspaces/{workspaceId}/seats/{seatId}/handovers/{handoverId}`
+
+Choose whether the outgoing holder is made a guest when an open handover completes. An admin or owner keeps their role either way.
+
+- Body: `removeAccess` (required)
+- Answers: 200
+- Name: `seatHandovers.update`
+
+### `POST /workspaces/{workspaceId}/seats/{seatId}/handovers/{handoverId}/cancel`
+
+Cancel an open handover. Robis does not open another for the same term by itself.
+
+- Answers: 200
+- Name: `seatHandovers.cancel`
+
+### `PUT /workspaces/{workspaceId}/seats/{seatId}/handovers/{handoverId}/items/{itemId}`
+
+Tick a line of an open handover’s checklist, or untick it.
+
+- Body: `done` (required)
+- Answers: 200
+- Name: `seatHandovers.tick`
+
+### `POST /workspaces/{workspaceId}/seats/{seatId}/handovers/{handoverId}/letter`
+
+The outgoing holder’s letter to the next one: what went well, what to stop, what to watch. It becomes a document owned by the seat, edited like any other from then on.
+
+- Body: `wentWell` (required), `stop` (required), `watch` (required)
+- Answers: 201
+- Name: `seatHandovers.writeLetter`
+
+### `PUT /workspaces/{workspaceId}/seats/{seatId}/handovers/{handoverId}/retro`
+
+Link a retrospective to an open handover: one already started, by id, or one started now for a board’s cycle or milestone, with the rules of any retrospective.
+
+- Body: `retroId`, `subjectKind`, `subjectId`
+- Answers: 200
+- Name: `seatHandovers.setRetro`
 
 ### `POST /workspaces/{workspaceId}/seats/{seatId}/terms`
 
