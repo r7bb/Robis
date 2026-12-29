@@ -1503,8 +1503,7 @@ export const en = {
   'chat.loading': 'Loading…',
   'chat.noMessages': 'No messages yet',
   'chat.noMessagesYet': 'No messages yet.',
-  'chat.emptyBody':
-    'Talk about the work here. Only members of this workspace can read it.',
+  'chat.emptyBody': 'Talk about the work here. Only members of this workspace can read it.',
   'chat.writeFirst': 'Write the first',
   'chat.people.one': '{count} person, {here} here now',
   'chat.people.other': '{count} people, {here} here now',
