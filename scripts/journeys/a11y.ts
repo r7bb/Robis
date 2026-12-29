@@ -192,14 +192,33 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
       { title: 'Sketches', kind: 'whiteboard' },
     );
     const ws = `/workspaces/${workspaceId}`;
+    // The board rewound to now (R5), once its banner has the record's answer.
+    const rewound = `${ws}/projects/${projectId}?at=${new Date().toISOString().slice(0, 19)}Z`;
+    const rewoundReady = '[data-rewind-banner] button[aria-pressed]';
 
     for (const theme of ['paper', 'midnight', 'daylight', 'mist', 'forest']) {
       await api(page, ws, 'PATCH', { theme });
       const on = `on ${theme}`;
       await check(checks, page, `home ${on}`, '/workspaces');
       await check(checks, page, `the board ${on}`, `${ws}/projects/${projectId}`);
+      await check(checks, page, `the rewound board ${on}`, rewound, rewoundReady);
       await check(checks, page, `an issue ${on}`, `${ws}/issues/${issue.id}`);
     }
+    // More contrast, as the system asks for it, strengthens words and lines on a light and a dark theme.
+    await page.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-contrast', value: 'more' }],
+    });
+    for (const theme of ['paper', 'midnight']) {
+      await api(page, ws, 'PATCH', { theme });
+      await check(
+        checks,
+        page,
+        `the rewound board on ${theme} with more contrast`,
+        rewound,
+        rewoundReady,
+      );
+    }
+    await page.send('Emulation.setEmulatedMedia', { features: [] });
     await api(page, ws, 'PATCH', { theme: 'paper' });
     // As the screenshots show them: a description being written.
     await check(checks, page, 'an issue', `${ws}/issues/${issue.id}`);

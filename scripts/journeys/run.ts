@@ -12,7 +12,8 @@
  * phone's width, an issue read and commented on offline, and a photo and
  * link shared to Robis (C8), and axe on every captured page and every
  * dialog by keyboard (C9), and the account: a photo uploaded, the picture
- * changed from Account, a workspace deleted through its dialog, signing out.
+ * changed from Account, a workspace deleted through its dialog, signing out,
+ * and a board rewound to before a card moved and back (R5).
  * Against a production copy (a Cloudflare tunnel, say), SMOKE_WEB_URL,
  * SMOKE_API_URL and SMOKE_INVITE_CODE point them at it.
  * Each journey's people get Chromes of their own and fresh accounts, never
@@ -40,6 +41,7 @@ import { guestJourney, meetingJourney, strangerJourney } from './meetings-access
 import { offlineBoardJourney } from './offline-board.ts';
 import { offlineIssueJourney } from './offline-issue.ts';
 import { phoneJourney } from './phone.ts';
+import { rewindJourney } from './rewind.ts';
 import { sandboxJourney } from './sandbox.ts';
 import { shareJourney } from './share.ts';
 import { signupJourney } from './signup.ts';
@@ -80,6 +82,7 @@ const JOURNEYS: Record<string, (checks: Checks) => Promise<void>> = {
   away: (checks) => awayJourney(checks, [FIRST_PORT + 35, FIRST_PORT + 36]),
   decisions: (checks) => decisionsJourney(checks, FIRST_PORT + 37),
   handover: (checks) => handoverJourney(checks, [FIRST_PORT + 38, FIRST_PORT + 39]),
+  rewind: (checks) => rewindJourney(checks, FIRST_PORT + 40),
 };
 
 async function main() {
