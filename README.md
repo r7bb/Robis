@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Honest usage counts, only if an owner shares them.** Settings, Features
+  has Share feature usage counts, off for every workspace: while an owner
+  has it on, Robis counts which features are used here as one number per
+  feature per day, never what anything says or who did it, and no number
+  below ten is ever shown.
 - **Yearly dates for seats and for everyone.** Seats has a Yearly dates tab:
   add the dates your group forgets, such as reregistration, the involvement
   fair or a budget deadline, once. Each year a seat’s date lands on the Your
@@ -175,11 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   Submitted and approved minutes are read only, the approved text hashed and
   signed; only a correcting motion, its text shown to everyone, changes
   them, and every earlier version is kept.
-- **Motions and votes in a meeting.** A meeting card has Motions: a voting
-  seat holder moves a motion, someone else seconds it, the chair opens
-  debate and calls a vote by voice, show of hands, roll call or secret
-  ballot, and an adopted motion becomes a decided decision with the result
-  attached.
 
 <!-- latest:end -->
 

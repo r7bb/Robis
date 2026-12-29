@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-737 routes.
+739 routes.
 
 ## activity
 
@@ -5581,6 +5581,23 @@ Post a waiting draft, as edited, as a project update approved by you. The draft 
 - Body: `health` (required), `body` (required)
 - Answers: 201
 - Name: `updateDrafts.approve`
+
+## usage-counts
+
+### `GET /workspaces/{workspaceId}/usage-counts`
+
+Whether this workspace shares feature usage counts, and, while it does, its counts per feature over the last 30 days; a count below ten shows only as fewer than ten. Owners only.
+
+- Answers: 200
+- Name: `workspaces.usageCounts`
+
+### `PUT /workspaces/{workspaceId}/usage-counts`
+
+Turn feature usage counts on or off; owners only. On counts which features are used, per day, with no content and nothing about anyone; off stops at once and deletes every count kept for this workspace.
+
+- Body: `enabled` (required)
+- Answers: 200
+- Name: `workspaces.setUsageCounts`
 
 ## views
 

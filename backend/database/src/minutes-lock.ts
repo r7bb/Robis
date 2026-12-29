@@ -6,7 +6,7 @@ import { minutes } from './schema.ts';
 
 /**
  * Submitted and approved minutes are read only (O5). The database holds
- * the line: triggers (migrations 0237 and 0238) refuse a stored edit to
+ * the line: triggers (migrations 0237 and 0239) refuse a stored edit to
  * their document, a change to its snapshot or title, a change to its
  * update log, and a change to approved minutes or any kept version,
  * whoever writes it. Two transaction-local settings let the two writers

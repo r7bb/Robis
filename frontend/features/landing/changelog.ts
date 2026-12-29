@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Honest usage counts, only if an owner shares them',
+    brief:
+      'Settings, Features has Share feature usage counts, off for every workspace: while an owner has it on, Robis counts which features are used here as one number per feature per day, never what anything says or who did it, and no number below ten is ever shown.',
+    summary:
+      'The setting says exactly what is counted: a fixed list of twenty features, such as issues filed, decisions decided, chat messages sent and Rewind opened, each as a count per day. It also says what never is: what anything says, titles, names, user ids, IP addresses or anything about one person. While it is off nothing is counted at all, not even a row of zeros. The counts stay in the server’s own database. The owner sees this workspace’s last 30 days under the setting; the people who run the server print a report with bun run usage:report that adds together every workspace that shares its counts, per feature, with how many workspaces used each, and never shows one workspace. In both, anything below ten reads fewer than 10, held back by the database itself. Turning it off stops counting at once and deletes every count kept for the workspace, and the audit trail records it. Counts go after 13 months. The privacy notice describes it, as a draft for lawyer review.',
+    checked:
+      'Database tests use every counted feature in a workspace that has not opted in, through the API and as each change records it, and find no row at all; opted in, each use counts toward its feature and nothing else. Turning it off deletes that workspace’s counts and stops counting while another workspace keeps its own. The owner’s view and the server’s report hold back every figure below ten and the report never names a workspace. Only the owner may turn it or read it: admins, members, guests and agents are refused and a stranger is told it is not there. A row holds the workspace, the day, the feature and the count, the database refuses any feature not in the list, and the worker deletes counts past 13 months. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Share feature usage counts',
+      where: 'Workspace settings, Features, Share feature usage counts (owners)',
+      layers: [
+        'Screen: the switch with what is counted and what never is, and this workspace’s counts for the last 30 days, fewer than 10 below ten',
+        'API: GET and PUT /workspaces/:id/usage-counts, owners only; counted from the audit trail as each change is recorded, and from the chat message and Rewind routes',
+        'Database: usage_counts (workspace, day, feature, count) and workspaces.usage_counts_opt_in; the report is bun run usage:report',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Yearly dates for seats and for everyone',
     brief:
       'Seats has a Yearly dates tab: add the dates your group forgets, such as reregistration, the involvement fair or a budget deadline, once. Each year a seat’s date lands on the Your day of whoever holds the seat on that date, and a date for everyone lands on everyone’s.',

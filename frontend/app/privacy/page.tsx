@@ -300,6 +300,23 @@ export default function PrivacyPage() {
         your account, your private dashboards go with it and shared ones stay for the workspace
         without your name; a copy of your account includes your dashboards.
       </p>
+      <h2>Feature usage counts</h2>
+      <p>
+        A workspace owner can turn on Share feature usage counts in the workspace’s settings. It is
+        off for every workspace until an owner turns it on. While it is on, Robis counts which
+        features are used in that workspace, as one number per feature per day: for example, how
+        many issues were filed, documents edited or chat messages sent that day. The features
+        counted are a fixed list of twenty, named in the setting. Nothing else is kept with a count:
+        never what anything says, a title, a name, a user id, an IP address or anything about one
+        person, and a count does not say who did it. No cookie or script is added for this. The
+        counts stay in this server’s own database and are not sent to an analytics service or anyone
+        else. The workspace’s owner can see its counts for the last 30 days. The people who run this
+        server can print a report that adds together every workspace that shares its counts, and
+        never shows one workspace on its own. In both, a number below ten shows only as fewer than
+        ten. Counts are deleted after 13 months, when the workspace is deleted, and at once when an
+        owner turns the setting off, which also stops the counting straight away. The audit trail
+        records who turned it on or off. This paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

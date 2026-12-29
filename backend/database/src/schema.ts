@@ -7171,7 +7171,7 @@ export const motionTotals = pgTable(
  * meeting's record, which its chair edits and submits, and a later
  * meeting approves by motion. Submitted, and then approved, the document
  * is locked: the API refuses its rename, move and delete, the live
- * gateway its edits, and triggers (migrations 0237 and 0238) any stored
+ * gateway its edits, and triggers (migrations 0237 and 0239) any stored
  * edit, any change to its snapshot, title or update log, and any change
  * to approved minutes or their versions; only the motion settling them
  * writes past it, and only a correcting motion, adopted, writes the next
@@ -7246,7 +7246,7 @@ export const minutes = pgTable(
 /**
  * Every approved version of a meeting's minutes (O5), in order: the text
  * as approved, its hash and signature, when and by which motion. Written
- * once and never changed (a trigger, migration 0238, refuses an update or
+ * once and never changed (a trigger, migration 0239, refuses an update or
  * delete but a cascade's), so a correction adds a version and leaves the
  * ones before it as they were.
  */

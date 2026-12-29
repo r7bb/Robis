@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Honest usage counts, only if an owner shares them** (2026-12-29).
+  Settings, Features has Share feature usage counts, off for every
+  workspace: while an owner has it on, Robis counts which features are used
+  here as one number per feature per day, never what anything says or who
+  did it, and no number below ten is ever shown.
 - **Yearly dates for seats and for everyone** (2026-12-29). Seats has a
   Yearly dates tab: add the dates your group forgets, such as
   reregistration, the involvement fair or a budget deadline, once. Each year

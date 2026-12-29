@@ -2,10 +2,10 @@
 
 Uploads, stories, agents, workspace exports, outbound calls, Slack and
 Discord, tokens, direct messages, contribution records, visitor sandboxes,
-motions and votes, minutes, and changes to how someone signs in: what
+motions and votes, minutes, usage counts, and changes to how someone signs in: what
 someone might try, what stands in the way today, and what is left open.
 Written from the code (first on 2026-11-22, last checked against it on
-2026-12-26), not from a test by anyone outside the project, so it
+2026-12-29), not from a test by anyone outside the project, so it
 describes what is checked, not a guarantee. The checks themselves
 are in [SECURITY_CHECKS.md](SECURITY_CHECKS.md).
 
@@ -469,7 +469,7 @@ back to draft, and approved minutes change only by a correcting motion.
 | Someone other than the chair drafting, submitting or taking back minutes | Reading needs `meeting:read`; drafting, submitting and taking back also need the caller to be the meeting's chair (its organiser, or an admin), never an agent, so a member who is not the chair, a guest, an observer and an agent token get 403, and an outsider gets 404 like any other workspace route. Approving and correcting are motions, so only holders of voting seats move them and only an adopted vote settles them | `backend/api/src/minutes/write.ts`, `backend/api/src/routes/minutes.ts`, `tests/minutes.test.ts` |
 | A secret ballot's choices, or a small vote's breakdown, written into the draft | The draft is built from the same motions board the meeting shows: a secret ballot has no per seat choice to read, totals of fewer than three votes are not given except for a roll call, and a roll call's votes only once it is settled; minutes are not drafted while a vote is under way (409 `motion_voting`) | `backend/api/src/minutes/record.ts`, `shared/contracts/src/minutes.ts`, `tests/minutes.test.ts` |
 | Voters approving text they never saw | Submitting hashes the text as stored and freezes the document, so the approving motion, whose words Robis writes (a mover's own words are refused, 400 `motion_text_generated`), names the start of that hash, and on adoption the stored text must still hash to it (409 `minutes_changed` otherwise). A correcting motion's whole text and its hash are in the motions board for everyone who reads the meeting, with a line by line view against the minutes now, and on adoption the text must still hash to what was moved. The later-meeting rule is checked again on adoption | `backend/api/src/minutes/write.ts`, `backend/api/src/motions/write.ts`, `backend/api/src/motions/store.ts`, `tests/minutes.test.ts` |
-| Submitted or approved minutes edited afterwards through the app | Triggers (migrations 0237 and 0238) refuse, whoever the database role: a stored edit to their document (SQLSTATE `RM002` submitted, `RM001` approved); an update or delete of its update log or a change to its snapshot or title, except by compaction (the transaction-local `robis.compacting`, which keeps the words) or a cascade the database makes itself; and an update or delete of approved minutes or of any kept version, except by the motion settling them (the transaction-local `robis.minutes_settling`, set to their id) or a cascade. Their meeting and document cannot be deleted from under them (foreign keys checked at the end of the statement, so a workspace's deletion still takes all three). The API asks first and answers 409 `minutes_submitted` or `minutes_approved` to rename, move, delete and restore from history, and maps a trigger refusal from any other path to the same 409; the gateway marks the room read only on open, on the `minutes.changed` event and on a trigger refusal, drops edits, reloads its copy and tells editors. Reading, keeping a version and making a template from them change nothing and stay allowed | `backend/database/src/minutes-lock.ts`, `backend/api/src/minutes/store.ts`, `backend/api/src/routes/documents.ts`, `backend/api/src/routes/document-versions.ts`, `backend/realtime/src/documents.ts`, `tests/minutes.test.ts`, `tests/minutes-live.test.ts` |
+| Submitted or approved minutes edited afterwards through the app | Triggers (migrations 0237 and 0239) refuse, whoever the database role: a stored edit to their document (SQLSTATE `RM002` submitted, `RM001` approved); an update or delete of its update log or a change to its snapshot or title, except by compaction (the transaction-local `robis.compacting`, which keeps the words) or a cascade the database makes itself; and an update or delete of approved minutes or of any kept version, except by the motion settling them (the transaction-local `robis.minutes_settling`, set to their id) or a cascade. Their meeting and document cannot be deleted from under them (foreign keys checked at the end of the statement, so a workspace's deletion still takes all three). The API asks first and answers 409 `minutes_submitted` or `minutes_approved` to rename, move, delete and restore from history, and maps a trigger refusal from any other path to the same 409; the gateway marks the room read only on open, on the `minutes.changed` event and on a trigger refusal, drops edits, reloads its copy and tells editors. Reading, keeping a version and making a template from them change nothing and stay allowed | `backend/database/src/minutes-lock.ts`, `backend/api/src/minutes/store.ts`, `backend/api/src/routes/documents.ts`, `backend/api/src/routes/document-versions.ts`, `backend/realtime/src/documents.ts`, `tests/minutes.test.ts`, `tests/minutes-live.test.ts` |
 | Two writers waiting on each other | The minutes row is locked before the document's row on every path (settling, submitting, the routes that ask first, a restore), and compaction never locks the minutes row; a deadlock that still happens is answered 409 `try_again` with nothing changed | `backend/api/src/minutes/write.ts`, `backend/api/src/app.ts` |
 | History rewritten by a correction | A correcting motion carries the whole corrected text; once adopted it is written in one transaction as the next version (the document's row held, the words read back and compared), signed again, and the versions before it stay in `minutes_versions` as they were approved | `backend/api/src/minutes/write.ts`, `tests/minutes.test.ts` |
 | Changed text passed off as approved | Each approved version stores a SHA-256 of its exact text and an Ed25519 signature, with the proof key, over a statement of the minutes id, version, hash and approval time. The Minutes panel checks on every read that the document, the version row and the hash agree and that the signature holds, and says changed, signature does not hold, or signed by a key this server does not know (or retired before them) otherwise | `backend/api/src/minutes/sign.ts`, `backend/api/src/minutes/store.ts`, `tests/minutes.test.ts` |
@@ -483,11 +483,35 @@ is trusted to keep the words; the trigger does not read them. With no
 proof key configured the minutes are hashed but unsigned, and the panel
 says so. Edits typed into the live gateway but not yet stored when the
 chair submits are refused and dropped. Minutes submitted before migration
-0238 go back to draft, and an approval moved before it cannot be adopted
+0239 go back to draft, and an approval moved before it cannot be adopted
 (its hash matches nothing): it is withdrawn or its vote voided. A motion
 deleted later leaves its approval standing, with the motion no longer
 named. Minutes are readable by everyone who can read the meeting, guests
 included.
+
+## Usage counts
+
+Which features a workspace uses, counted per day only while its owner
+has Share feature usage counts on (X5), and kept in the server's own
+database. There is no analytics service and nothing is sent anywhere.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A workspace counted without its owner choosing it | `workspaces.usage_counts_opt_in` is false for every workspace, existing and new. A count is one `INSERT ... SELECT` that finds the workspace only while the switch is on, so a workspace that has not opted in gets no row and no log line; a route's count reads the switch first and stops there. Only `usage:configure`, an owner's permission, turns it or reads the counts: admins, members, guests and agents are refused (403), a stranger gets 404 | `backend/database/src/usage-counting.ts`, `backend/api/src/routes/usage-counts.ts`, `tests/usage-counts.test.ts` |
+| Content or a person carried in a count | A row is four columns: workspace, day, feature and count. The feature must be one of a fixed list of twenty (a check on the table), so no title or words can be stored in its place; there is no user id, network address or request detail. The counts come from audit event types and two routes, never from a payload | `backend/database/src/schema.ts`, `shared/contracts/src/usage-counts.ts` |
+| A small number pointing at one team or one person | The owner's view adds up 30 days per feature; the operator's report adds every opted in workspace together, with how many workspaces used each feature. Every figure below ten, totals and workspace counts alike, is held back in the SQL itself and shown as fewer than 10. The report has no per-workspace breakdown and is a script run on the server (`bun run usage:report`), not a route | `backend/database/src/usage-counts.ts`, `scripts/usage/report.ts` |
+| Counts left behind after an owner turns it off | Off deletes the workspace's rows after its own audit event, so while holding the workspace's audit chain lock; every count holds the same lock (an audited change already does, a route's count takes it), so a count racing the switch either lands before the delete or finds the switch off | `backend/database/src/usage-counts.ts` |
+| Counts kept for good | The worker's hourly cleanup deletes counts older than 13 months, reading only the day; deleting the workspace deletes its counts with it | `backend/worker/src/handlers.ts`, `backend/database/src/roles.ts` |
+
+**Left open.** Whoever can read the database can read the table, one
+workspace at a time: the ten rule binds what Robis shows, not a database
+administrator. Two reports, before and after one workspace starts
+sharing, can be subtracted once ten or more share; an owner can likewise
+watch a 30 day total cross ten. A count says that something happened on
+a day, so in a very small team a count of one, were it ever shown, could
+point at a person; that is why nothing below ten is. Whether these counts
+need more than the owner's choice, such as telling members, is for
+review.
 
 ## The demo
 

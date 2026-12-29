@@ -235,7 +235,7 @@ async function editFor(documentId: string, words: string) {
   return Y.encodeStateAsUpdate(doc, before);
 }
 
-/** Minutes' guards in the database, by table, as migration 0238 (and 0237) names them. */
+/** Minutes' guards in the database, by table, as migration 0239 (and 0237) names them. */
 const GUARDS = [
   ['document_updates', 'document_updates_minutes_lock'],
   ['document_updates', 'document_updates_minutes_guard'],
