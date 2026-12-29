@@ -4741,6 +4741,8 @@ export const en = {
   'agents.shots': 'Posts Different shots (an idea a day to try)',
   'agents.picturesTitle':
     'Fetches openly licensed pictures from NASA, Wikimedia Commons and Openverse; sends nothing from this workspace',
+  'agents.socialExtrasOff':
+    'Different shots and a picture a day are Social extras, which are off in this workspace.',
   'agents.pictures': 'Posts a picture a day to the feed (openly licensed, credited)',
   'agents.adding': 'Adding…',
   'agents.add': 'Add agent',
@@ -4838,6 +4840,12 @@ export const en = {
     'On. A member may publish a page with their own counts, which names this workspace in public. Turning it off takes every page here down.',
   'policy.proofOff':
     'Off. No one can publish a page naming this workspace, and the ones there were are down. Files people downloaded can still be checked.',
+  'policy.socialExtrasTitle': 'Social extras',
+  'policy.socialExtrasOn':
+    'On. Stories, a picture a day from public image libraries (sometimes as a meme) and Different shots can be here, each as its own setting allows.',
+  'policy.socialExtrasOff':
+    'Off. Stories, the picture a day, memes and Different shots are hidden and cannot be posted. Nothing is deleted: turn this on to bring them back.',
+  'policy.storiesInPack': 'Stories are part of Social extras, which are off. Turn those on first.',
   'policy.storiesTitle': 'Stories',
   'policy.storiesOn':
     'On: members can share a photo or a few words that this workspace sees for 24 hours.',
@@ -5234,6 +5242,8 @@ export const en = {
   'audit.resolveTargets.cleared': 'cleared the targets for resolving issues',
   'audit.stories.on': 'turned stories on',
   'audit.stories.off': 'turned stories off',
+  'audit.socialExtras.on': 'turned Social extras on',
+  'audit.socialExtras.off': 'turned Social extras off',
   'audit.direct.on': 'turned direct messages on',
   'audit.direct.off': 'turned direct messages off',
   'audit.directRetention.one': 'set direct messages to be kept for {count} day',

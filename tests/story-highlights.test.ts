@@ -11,6 +11,7 @@ import {
   getHarness,
   request,
   resetDatabase,
+  turnOnSocialExtras,
 } from './harness.ts';
 
 /**
@@ -26,6 +27,7 @@ afterAll(closeHarness);
 async function setUp() {
   const author = await createActor('Author');
   const workspace = await createWorkspace(author);
+  await turnOnSocialExtras(author, workspace.id);
   const fan = await createActor('Fan');
   await addMember(author, workspace.id, fan, 'MEMBER');
   const ws = `/workspaces/${workspace.id}`;

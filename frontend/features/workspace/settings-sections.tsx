@@ -26,6 +26,7 @@ import { ExportsPanel } from './exports-panel.tsx';
 import { PageFrame, useWorkspaceRole } from './page-frame.tsx';
 import { SettingsTabs } from './page-tabs.tsx';
 import { PrivateBoardsAdmin } from './private-boards-admin.tsx';
+import { SocialExtrasPolicy } from './social-extras-policy.tsx';
 import { TwoFactorPolicy } from './two-factor-policy.tsx';
 
 type Role = NonNullable<ReturnType<typeof useWorkspaceRole>['role']>;
@@ -49,6 +50,8 @@ function section(id: SettingsSectionId, workspaceId: string, role: Role): ReactN
       return <AssistPolicy workspaceId={workspaceId} />;
     case 'checkins':
       return <CheckinsPolicy workspaceId={workspaceId} role={role} />;
+    case 'social-extras':
+      return <SocialExtrasPolicy workspaceId={workspaceId} />;
     case 'stories':
       return <StoriesPolicy workspaceId={workspaceId} />;
     case 'direct':

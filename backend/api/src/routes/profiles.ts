@@ -10,6 +10,7 @@ import {
   publishEvent,
   recordAudit,
   STORAGE_PURGE_JOB,
+  storiesOnSql,
   users,
   workspaceMembers,
   workspaces,
@@ -283,7 +284,7 @@ export async function profileRoutes(
 
   async function storiesOn(workspaceId: string): Promise<boolean> {
     const [row] = await db
-      .select({ on: workspaces.storiesEnabled })
+      .select({ on: storiesOnSql })
       .from(workspaces)
       .where(eq(workspaces.id, workspaceId));
     return row?.on ?? false;

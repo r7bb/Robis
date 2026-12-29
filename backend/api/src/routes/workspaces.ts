@@ -30,6 +30,7 @@ import {
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { insertWorkspace } from '../workspaces/create.ts';
 import { createDemoWorkspace } from '../workspaces/demo.ts';
+import { setSocialExtras, tellSocialExtrasChanged } from '../workspaces/social-extras.ts';
 
 /**
  * The admin's own two-factor, read in the transaction that turns the
@@ -308,6 +309,28 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
       await db.transaction((tx) => removeWorkspace(tx, workspaceId));
 
       return undefined;
+    },
+  );
+
+  /*
+   * The Social extras pack (X6), an owner's switch as stories are: what
+   * kind of place the workspace is. Off hides stories, the picture a day
+   * and its memes, and Different shots, and refuses their routes; nothing
+   * is deleted, so turning it back on shows what is still there.
+   */
+  serve(
+    app,
+    contracts['workspaces.setSocialExtras'],
+    { preHandler: [requireAuth, requireMembership(db, 'story:configure')] },
+    async (request, { body: { enabled } }) => {
+      const { workspaceId } = currentMembership(request);
+      await db.transaction((tx) => setSocialExtras(tx, auditActor(request), workspaceId, enabled));
+      try {
+        await tellSocialExtrasChanged(db, workspaceId, currentUser(request).id);
+      } catch (error) {
+        request.log.warn({ err: error }, 'social extras: change not published');
+      }
+      return { socialExtras: enabled };
     },
   );
 

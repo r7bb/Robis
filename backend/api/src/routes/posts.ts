@@ -44,6 +44,7 @@ import {
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { assertSocialExtrasOn } from '../workspaces/social-extras.ts';
 
 /**
  * A meme caption to draw on a photo post (Phase 2c), from the
@@ -201,6 +202,8 @@ export async function postRoutes(
         throw new ApiError(415, 'unsupported_media_type', 'Upload a JPEG, PNG, WebP or AVIF image');
       }
       const caption = memeCaption(request.headers['x-robis-meme-caption']);
+      // A meme is a Social extra (X6): with the pack off, none is drawn.
+      if (caption) await assertSocialExtrasOn(db, workspaceId);
       return withIdempotency(db, request, reply, 201, async () => {
         const image = await processed(body, request.headers['content-type'] ?? '', caption);
         await assertRoomFor(db, workspaceId, image.bytes.byteLength);

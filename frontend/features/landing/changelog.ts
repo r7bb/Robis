@@ -79,6 +79,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Social extras: stories, a picture a day and Different shots as one optional pack',
+    brief:
+      'Stories, the picture a day with its memes, and Different shots are now one Social extras switch on the Features settings page. A new workspace starts with it off, and so does one that turns on course mode; a workspace that already had them keeps exactly what it had.',
+    summary:
+      'The owner turns Social extras on or off on Features, just above stories. Off, there is no story strip, composer or viewer, no picture of the day or meme in the feed, no Different shots, and the agents page no longer offers those two jobs; the routes refuse new ones with a short reason. Nothing is deleted: the agents keep their jobs and simply wait, and turning the pack back on brings everything back, stories still keeping their own switch inside it. Every workspace made before today reads as before, with each extra on or off as it was. Turning on course mode turns the pack off unless the team had chosen it, and says so in the trail. Turning it on or off is in the trail too.',
+    checked:
+      'Database tests check that a new workspace has the pack off, refusing stories, the two agent jobs and memes; that turning it on is the owner’s call alone and shows the extras, and off again hides them and deletes nothing; that a workspace made before the pack keeps its stories and agents as they were; that course mode turns off a pack nobody chose and keeps one an owner chose, saying which in the trail; that the picture agent’s posts leave the feed and come back; and that the picture and shots jobs pass a workspace with the pack off. Every existing stories, shots, pictures, feed and profile test now turns the pack on first and passes. Unit tests cover what the pack holds, that only a stored off is off, and where the switch sits on Features. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Record a concern or an objection on a decision',
     brief:
       'Anyone who reads a decision can now add a short objection (“I disagree because…”) or concern (“I commit, but watch for…”). It never blocks the decision, cannot be edited once recorded, and is the first thing shown when the decision is looked at again.',

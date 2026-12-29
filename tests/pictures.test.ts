@@ -11,6 +11,7 @@ import {
   getHarness,
   request,
   resetDatabase,
+  turnOnSocialExtras,
 } from './harness.ts';
 
 /**
@@ -104,6 +105,7 @@ async function apiFetcher(input: string, init?: RequestInit): Promise<Response> 
 async function setUp({ pictures = true, role = 'MEMBER' } = {}) {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner);
+  await turnOnSocialExtras(owner, workspace.id);
   const created = await request(`/workspaces/${workspace.id}/agents`, {
     method: 'POST',
     actor: owner,

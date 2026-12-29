@@ -101,6 +101,7 @@ export * from './seats.ts';
 export * from './sidebar-groups.ts';
 export * from './sign-in-providers.ts';
 export * from './slug.ts';
+export * from './social-extras.ts';
 export * from './standup.ts';
 export * from './stats.ts';
 export * from './status.ts';

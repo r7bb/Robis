@@ -5,6 +5,7 @@ import {
   type AgentRole,
   contracts,
   type ResponseOf,
+  socialExtrasOn,
   WORKFLOW_CATALOGUE,
 } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import { call } from '../lib/api.ts';
 import { formatDate } from '../lib/i18n/format.ts';
 import { useT } from '../lib/i18n/locale-context.tsx';
 import { roleLabel } from '../lib/role-label.ts';
+import { workspaceQuery } from '../lib/workspace-query.ts';
 import { DeleteButton } from './delete-button.tsx';
 import { EmptyView } from './empty-view.tsx';
 import { Avatar } from './ui/avatar.tsx';
@@ -58,12 +60,22 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
     queryKey: key,
     queryFn: () => call(contracts['agents.list'], { params: { workspaceId } }),
   });
+  // Different shots and the picture a day are Social extras (X6): offered only with the pack on.
+  const workspace = useQuery({ ...workspaceQuery(workspaceId) });
+  const extras = workspace.data ? socialExtrasOn(workspace.data.workspace.socialExtras) : false;
 
   const create = useMutation({
     mutationFn: () =>
       call(contracts['agents.create'], {
         params: { workspaceId },
-        body: { name: name.trim(), role, triage, summaries: triage && summaries, shots, pictures },
+        body: {
+          name: name.trim(),
+          role,
+          triage,
+          summaries: triage && summaries,
+          shots: extras && shots,
+          pictures: extras && pictures,
+        },
       }),
     onSuccess: ({ agent, token }) => {
       setName('');
@@ -202,27 +214,33 @@ export function AgentList({ workspaceId }: { workspaceId: string }) {
               {t('agents.summary')}
             </label>
           )}
-          <label className="flex items-center gap-2 text-sm text-muted">
-            <input
-              type="checkbox"
-              checked={shots}
-              onChange={(event) => setShots(event.target.checked)}
-              className="accent-[rgb(var(--accent))]"
-            />
-            {t('agents.shots')}
-          </label>
-          <label
-            className="flex items-center gap-2 text-sm text-muted"
-            title={t('agents.picturesTitle')}
-          >
-            <input
-              type="checkbox"
-              checked={pictures}
-              onChange={(event) => setPictures(event.target.checked)}
-              className="accent-[rgb(var(--accent))]"
-            />
-            {t('agents.pictures')}
-          </label>
+          {extras ? (
+            <>
+              <label className="flex items-center gap-2 text-sm text-muted">
+                <input
+                  type="checkbox"
+                  checked={shots}
+                  onChange={(event) => setShots(event.target.checked)}
+                  className="accent-[rgb(var(--accent))]"
+                />
+                {t('agents.shots')}
+              </label>
+              <label
+                className="flex items-center gap-2 text-sm text-muted"
+                title={t('agents.picturesTitle')}
+              >
+                <input
+                  type="checkbox"
+                  checked={pictures}
+                  onChange={(event) => setPictures(event.target.checked)}
+                  className="accent-[rgb(var(--accent))]"
+                />
+                {t('agents.pictures')}
+              </label>
+            </>
+          ) : workspace.data ? (
+            <p className="text-xs text-faint">{t('agents.socialExtrasOff')}</p>
+          ) : null}
         </fieldset>
         <button
           type="submit"

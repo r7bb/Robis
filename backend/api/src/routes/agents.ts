@@ -38,6 +38,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { assertSocialExtrasOn } from '../workspaces/social-extras.ts';
 import { forgetPlannedTime } from './time-blocks.ts';
 
 /**
@@ -289,6 +290,10 @@ export async function agentRoutes(app: FastifyInstance, opts: { db: Database }) 
   serve(app, contracts['agents.create'], manage, async (request, { body: input }) => {
     const actor = currentUser(request);
     const { workspaceId } = currentMembership(request);
+
+    // Different shots and the picture a day are Social extras (X6): with
+    // the pack off, no agent is made to post them.
+    if (input.shots || input.pictures) await assertSocialExtrasOn(db, workspaceId);
 
     const created = await db.transaction(async (tx) => {
       const { agent, joinedAt } = await addAgentMember(tx, {

@@ -1,8 +1,8 @@
 import { issueAgentToken, revokeAgentToken } from '@robis/auth';
-import { type Database, stories, workspaces } from '@robis/database';
+import { type Database, stories, storiesOnSql, workspaces } from '@robis/database';
 import { STORY_TONES } from '@robis/shared';
 import { log } from '@robis/telemetry/log';
-import { and, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, isNotNull, sql } from 'drizzle-orm';
 import { callTool } from './mcp-call.ts';
 import type { JobHandler } from './runner.ts';
 
@@ -99,7 +99,10 @@ export function shotFor(
   };
 }
 
-/** Workspaces with a shots agent and stories on, that have had no shot from it today. */
+/**
+ * Workspaces with a shots agent and stories on (their switch and the Social
+ * extras pack they belong to), that have had no shot from it today.
+ */
 async function due(db: Database, now: Date) {
   const startOfDay = new Date(Math.floor(now.getTime() / 86_400_000) * 86_400_000);
   return db
@@ -108,7 +111,7 @@ async function due(db: Database, now: Date) {
     .where(
       and(
         isNotNull(workspaces.shotsAgentId),
-        eq(workspaces.storiesEnabled, true),
+        storiesOnSql,
         sql`not exists (
           select 1 from ${stories}
           where ${stories.workspaceId} = ${workspaces.id}

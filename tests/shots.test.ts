@@ -10,6 +10,7 @@ import {
   getHarness,
   request,
   resetDatabase,
+  turnOnSocialExtras,
 } from './harness.ts';
 import { mcpFetch } from './mcp-harness.ts';
 
@@ -41,6 +42,7 @@ const run =
 async function setUp({ shots = true, role = 'MEMBER' } = {}) {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner);
+  await turnOnSocialExtras(owner, workspace.id);
   const created = await request(`/workspaces/${workspace.id}/agents`, {
     method: 'POST',
     actor: owner,
@@ -132,7 +134,9 @@ describe('a Try it', () => {
   test('opens only a place in this workspace or the account page', async () => {
     const owner = await createActor('Owner');
     const workspace = await createWorkspace(owner);
+    await turnOnSocialExtras(owner, workspace.id);
     const other = await createWorkspace(owner, 'Other');
+    await turnOnSocialExtras(owner, other.id);
     const post = (tryPath: string) =>
       request(`/workspaces/${workspace.id}/stories`, {
         method: 'POST',

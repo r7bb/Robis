@@ -20,7 +20,7 @@ describe('the workspace’s settings pages', () => {
   test('every section sits on exactly one page', () => {
     const all = SETTINGS_PAGES.flatMap((page) => page.sections.map((section) => section.id));
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(13);
+    expect(all).toHaveLength(14);
   });
 
   test('every page has its own route, which shows that page', () => {
@@ -50,6 +50,10 @@ describe('the workspace’s settings pages', () => {
     const features = SETTINGS_PAGES.find((page) => page.id === 'features');
     if (!features) throw new Error('no Features page');
     expect(sectionsFor(features, 'OWNER')).toContain('stories');
+    // The Social extras pack (X6) too, and just before the stories it holds.
+    const owners = sectionsFor(features, 'OWNER');
+    expect(owners.indexOf('social-extras')).toBe(owners.indexOf('stories') - 1);
+    expect(sectionsFor(features, 'ADMIN')).not.toContain('social-extras');
     expect(sectionsFor(features, 'OWNER')).toContain('direct');
     expect(sectionsFor(features, 'ADMIN')).not.toContain('stories');
     expect(sectionsFor(features, 'ADMIN')).not.toContain('direct');

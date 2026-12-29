@@ -124,6 +124,8 @@ export async function keyboardDialogsJourney(checks: Checks, port: number) {
       'POST',
       { title: 'Reach me by keyboard' },
     );
+    // Stories are a Social extra, off in a new workspace: the owner turns the pack on.
+    await api(page, `/workspaces/${workspaceId}/social-extras`, 'PUT', { enabled: true });
     await api(page, `/workspaces/${workspaceId}/stories`, 'POST', {
       body: 'Hello from the keys',
       tone: 'sea',

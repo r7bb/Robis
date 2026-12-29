@@ -87,6 +87,17 @@ function authorsFor(
   return { except: [...choices.muted] };
 }
 
+/**
+ * Not the picture a day: a Social extra (X6), so with the pack off its
+ * agent's posts are left out of the feed. Kept, not deleted, for when the
+ * pack is on again.
+ */
+const notPictureOfTheDay = sql`not exists (
+  select 1 from workspaces pw_
+   where pw_.id = ${posts}.workspace_id
+     and pw_.social_extras is false
+     and pw_.pictures_agent_id = ${posts}.author_id)`;
+
 /** Newest first, by exact time then id, as the database orders them. */
 function newestFirst(a: { at: string; id: string }, b: { at: string; id: string }): number {
   const left = BigInt(a.at);
@@ -120,6 +131,7 @@ export async function feedRoutes(app: FastifyInstance, opts: { db: Database }) {
           eq(posts.workspaceId, workspaceId),
           before(posts.createdAt, posts.id, cursor),
           byAuthors(posts.authorId, authors),
+          notPictureOfTheDay,
           savedBy
             ? inArray(
                 posts.id,
@@ -291,6 +303,7 @@ export async function feedRoutes(app: FastifyInstance, opts: { db: Database }) {
             eq(posts.workspaceId, workspaceId),
             seenAt ? gt(posts.createdAt, seenAt) : undefined,
             byAuthors(posts.authorId, authors),
+            notPictureOfTheDay,
           ),
         )
         .limit(1),

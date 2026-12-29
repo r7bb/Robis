@@ -2,7 +2,7 @@
  * The workspace's settings, split over pages rather than one long scroll:
  * General (how it looks, its days and the export), Access (who signs in
  * how, and what can be seen from outside) and Features (the parts a team
- * turns on, and how each works). Each page is its own address, a tab beside
+ * turns on, and how each works, the Social extras pack among them). Each page is its own address, a tab beside
  * People, Automations and the Trash. No React here: the sections' parts are
  * in features/workspace/settings-sections.tsx.
  */
@@ -19,6 +19,7 @@ export type SettingsSectionId =
   | 'private-boards'
   | 'assist'
   | 'checkins'
+  | 'social-extras'
   | 'stories'
   | 'direct'
   | 'reports'
@@ -76,6 +77,8 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
     sections: [
       { id: 'assist', permission: 'workspace:update' },
       { id: 'checkins', permission: 'checkin:configure' },
+      // The pack first, then the one extra with a switch of its own.
+      { id: 'social-extras', permission: 'story:configure' },
       { id: 'stories', permission: 'story:configure' },
       { id: 'direct', permission: 'direct:configure' },
       { id: 'reports', permission: 'direct:reports' },

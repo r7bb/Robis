@@ -13,6 +13,7 @@ import { COURSE_CHECKIN_WEEKS, type CourseAnswer, dayIn } from '@robis/shared';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { leaveOnCourseOff } from '../courses/link.ts';
 import { ApiError } from '../errors.ts';
+import { quietSocialExtras } from '../workspaces/social-extras.ts';
 import { courseRowOf } from './store.ts';
 
 /**
@@ -183,7 +184,10 @@ async function endObservers(tx: Tx, workspaceId: string) {
 
 type Before = { everyWeeks: number | null; weekday: number; timeZone: string };
 
-/** Course mode on, and check ins with it if they were off. */
+/**
+ * Course mode on, and check ins with it if they were off; the Social
+ * extras pack goes off with it unless an owner already chose (X6).
+ */
 async function turnOn(
   tx: Tx,
   actor: AuditActor,
@@ -198,12 +202,13 @@ async function turnOn(
     .where(eq(workspaces.id, workspaceId));
   const checkinsTurnedOn = before.everyWeeks === null;
   if (checkinsTurnedOn) await checkinsOn(tx, actor, workspaceId, before, askedZone, now);
+  const socialExtrasTurnedOff = await quietSocialExtras(tx, workspaceId);
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'workspace',
     entityId: workspaceId,
     eventType: 'workspace.course_mode',
-    payload: { enabled: true, checkinsTurnedOn },
+    payload: { enabled: true, checkinsTurnedOn, socialExtrasTurnedOff },
   });
 }
 

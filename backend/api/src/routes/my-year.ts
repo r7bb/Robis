@@ -9,6 +9,7 @@ import {
   messages,
   posts,
   projects,
+  storiesOnSql,
   workspaces,
 } from '@robis/database';
 import { canonicalZone, contracts } from '@robis/shared';
@@ -128,7 +129,7 @@ function inYear(zone: string, year: number) {
 
 async function storiesOn(db: Database, workspaceId: string): Promise<boolean> {
   const [row] = await db
-    .select({ on: workspaces.storiesEnabled })
+    .select({ on: storiesOnSql })
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId));
   return row?.on ?? false;

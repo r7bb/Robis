@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts } from '@robis/shared';
+import { contracts, socialExtrasOn } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '../../components/ui/switch.tsx';
 import { ApiError, call } from '../../lib/api.ts';
@@ -31,6 +31,8 @@ export function StoriesPolicy({ workspaceId }: { workspaceId: string }) {
     },
   });
   const enabled = workspace.data?.workspace.storiesEnabled ?? true;
+  // Stories are a Social extra (X6): with the pack off, their own switch waits.
+  const packOn = socialExtrasOn(workspace.data?.workspace.socialExtras);
 
   return (
     <section
@@ -43,13 +45,17 @@ export function StoriesPolicy({ workspaceId }: { workspaceId: string }) {
             {t('policy.storiesTitle')}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            {enabled ? t('policy.storiesOn') : t('policy.storiesOff')}
+            {!packOn
+              ? t('policy.storiesInPack')
+              : enabled
+                ? t('policy.storiesOn')
+                : t('policy.storiesOff')}
           </p>
         </div>
         <Switch
-          checked={enabled}
+          checked={enabled && packOn}
           onChange={(next) => set.mutate(next)}
-          disabled={!workspace.data || set.isPending}
+          disabled={!workspace.data || set.isPending || !packOn}
           labelledBy="stories-policy"
         />
       </div>

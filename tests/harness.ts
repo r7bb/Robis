@@ -931,6 +931,22 @@ export async function createWorkspace(actor: Actor, name = 'Engineering') {
 }
 
 /**
+ * Turn on the Social extras pack (X6) as the workspace's owner: a new
+ * workspace starts with it off, so stories, the picture a day and
+ * Different shots need it first.
+ */
+export async function turnOnSocialExtras(owner: Actor, workspaceId: string) {
+  const response = await request(`/workspaces/${workspaceId}/social-extras`, {
+    method: 'PUT',
+    payload: { enabled: true },
+    actor: owner,
+  });
+  if (response.statusCode !== 200) {
+    throw new Error(`Failed to turn on Social extras: ${response.statusCode} ${response.body}`);
+  }
+}
+
+/**
  * Add `user` to `workspaceId` with the given role, acting as `actor`: the
  * whole real path, so every suite exercises it. `actor` invites, the
  * invited person's address is confirmed (accepting needs it), and they

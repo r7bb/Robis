@@ -71,6 +71,9 @@ export async function insertWorkspace(
       slug,
       createdBy: userId,
       demo: input.demo ?? false,
+      // The Social extras pack starts off (X6): a new workspace says one
+      // thing, and an owner turns the extras on. Older ones stay null, "as before".
+      socialExtras: false,
       // Named here rather than left to the column default, so the default
       // theme has one home (shared/contracts) even if the two drift apart.
       theme: DEFAULT_THEME,

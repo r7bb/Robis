@@ -764,6 +764,16 @@ export const workspaces = pgTable(
      */
     storiesEnabled: boolean('stories_enabled').notNull().default(true),
     /**
+     * The Social extras pack (X6): stories, a picture a day (and its memes)
+     * and Different shots, as one switch. False hides them all and refuses
+     * their routes; nothing is deleted. Null, as every workspace made before
+     * the pack had, means "as before": each extra keeps its own switch.
+     * New workspaces are made with false (`insertWorkspace`), and turning on
+     * course mode sets a null one to false (`quietSocialExtras`). No column
+     * default, on purpose: adding this column must leave old rows null.
+     */
+    socialExtras: boolean('social_extras'),
+    /**
      * Whether people here may write to each other directly. Off until an
      * owner turns it on: while off, every direct route answers as if
      * nothing were there. Turning it off hides conversations, it does not

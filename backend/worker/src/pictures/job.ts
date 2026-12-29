@@ -1,5 +1,5 @@
 import { issueAgentToken, revokeAgentToken } from '@robis/auth';
-import { type Database, posts, workspaces } from '@robis/database';
+import { type Database, posts, socialExtrasOnSql, workspaces } from '@robis/database';
 import { log } from '@robis/telemetry/log';
 import { and, isNotNull, sql } from 'drizzle-orm';
 import type { JobHandler } from '../runner.ts';
@@ -79,7 +79,10 @@ export function creditOf(picture: Picture, meme: string | null): string {
   return lines.join('\n');
 }
 
-/** Workspaces with a pictures agent that has not posted a picture today. */
+/**
+ * Workspaces with a pictures agent and the Social extras pack not off (X6),
+ * whose agent has not posted a picture today.
+ */
 async function due(db: Database, now: Date) {
   const start = new Date(dayOf(now) * 86_400_000).toISOString();
   return db
@@ -88,6 +91,7 @@ async function due(db: Database, now: Date) {
     .where(
       and(
         isNotNull(workspaces.picturesAgentId),
+        socialExtrasOnSql,
         sql`not exists (
           select 1 from ${posts}
           where ${posts.workspaceId} = ${workspaces.id}

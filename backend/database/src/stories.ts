@@ -2,7 +2,7 @@ import { and, isNull, lte, type SQL, sql } from 'drizzle-orm';
 import { publishEvent } from './events.ts';
 import { queueKeysPurge } from './files.ts';
 import type { Database, Executor } from './index.ts';
-import { stories, storyReactions, storyReplies } from './schema.ts';
+import { stories, storyReactions, storyReplies, workspaces } from './schema.ts';
 
 /** How long a story is seen for (B2). */
 export const STORY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -96,3 +96,16 @@ export async function expireStories(db: Database): Promise<number> {
     if (gone < EXPIRY_BATCH) return total;
   }
 }
+
+/**
+ * Whether a workspace's Social extras pack (X6) is on, in a select from
+ * `workspaces`: only a stored `false` is off; null, as every workspace made
+ * before the pack has, is "as before". Mirrors `socialExtrasOn`.
+ */
+export const socialExtrasOnSql = sql<boolean>`${workspaces.socialExtras} is not false`;
+
+/**
+ * Whether a workspace has stories now, in a select from `workspaces`: its
+ * own switch on, and the Social extras pack they belong to not off.
+ */
+export const storiesOnSql = sql<boolean>`(${workspaces.storiesEnabled} and ${socialExtrasOnSql})`;

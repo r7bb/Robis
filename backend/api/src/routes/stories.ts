@@ -9,6 +9,7 @@ import {
   recordAudit,
   STORY_TTL_MS,
   stories,
+  storiesOnSql,
   storyReactions,
   storyReplies,
   workspaces,
@@ -108,9 +109,10 @@ export async function storyRoutes(
   const admitUpload = admitImageUpload(db);
   const postLimit = rateLimit({ name: 'story-post', limit: STORIES_PER_HOUR, windowMs: HOUR_MS });
 
+  /** Stories on here: their own switch, and the Social extras pack they belong to (X6). */
   async function storiesEnabled(workspaceId: string): Promise<boolean> {
     const [row] = await db
-      .select({ enabled: workspaces.storiesEnabled })
+      .select({ enabled: storiesOnSql })
       .from(workspaces)
       .where(eq(workspaces.id, workspaceId))
       .limit(1);

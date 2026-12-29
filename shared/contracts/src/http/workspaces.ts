@@ -26,6 +26,12 @@ const workspace = z.object({
   requireTwoFactor: z.boolean().default(false),
   /** People here may post stories (B2); defaults on, owners decide. */
   storiesEnabled: z.boolean().default(true),
+  /**
+   * The Social extras pack (X6): stories, a picture a day and its memes, and
+   * Different shots. `false` hides them all; null, as older workspaces have,
+   * is "as before" (`socialExtrasOn`). New workspaces start with false.
+   */
+  socialExtras: z.boolean().nullable().default(null),
   /** People here may write to each other directly; off until an owner turns it on. */
   directMessagesEnabled: z.boolean().default(false),
   /** Members may publish proof of work pages naming this workspace; on unless an admin turns it off. */
@@ -104,6 +110,15 @@ export const workspaceContracts = {
     summary: 'One workspace you are a member of.',
     params: workspaceParams,
     response: z.object({ workspace: workspaceWithRole }),
+  }),
+  'workspaces.setSocialExtras': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/social-extras',
+    summary:
+      'Turn the Social extras pack (stories, a picture a day and its memes, Different shots) on or off; owners only. Off hides them and refuses their routes; nothing is deleted.',
+    params: workspaceParams,
+    body: z.object({ enabled: z.boolean() }),
+    response: z.object({ socialExtras: z.boolean() }),
   }),
   'workspaces.update': contract({
     method: 'PATCH',

@@ -154,6 +154,13 @@
                           "default": true,
                           "type": "boolean"
                         },
+                        "socialExtras": {
+                          "default": null,
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "directMessagesEnabled": {
                           "default": false,
                           "type": "boolean"
@@ -278,6 +285,7 @@
                         "theme",
                         "requireTwoFactor",
                         "storiesEnabled",
+                        "socialExtras",
                         "directMessagesEnabled",
                         "proofPagesEnabled",
                         "directRetentionDays",
@@ -361,6 +369,13 @@
                           "default": true,
                           "type": "boolean"
                         },
+                        "socialExtras": {
+                          "default": null,
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "directMessagesEnabled": {
                           "default": false,
                           "type": "boolean"
@@ -485,6 +500,7 @@
                         "theme",
                         "requireTwoFactor",
                         "storiesEnabled",
+                        "socialExtras",
                         "directMessagesEnabled",
                         "proofPagesEnabled",
                         "directRetentionDays",
@@ -568,6 +584,13 @@
                           "default": true,
                           "type": "boolean"
                         },
+                        "socialExtras": {
+                          "default": null,
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "directMessagesEnabled": {
                           "default": false,
                           "type": "boolean"
@@ -692,6 +715,7 @@
                         "theme",
                         "requireTwoFactor",
                         "storiesEnabled",
+                        "socialExtras",
                         "directMessagesEnabled",
                         "proofPagesEnabled",
                         "directRetentionDays",
@@ -799,6 +823,13 @@
                           "default": true,
                           "type": "boolean"
                         },
+                        "socialExtras": {
+                          "default": null,
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "directMessagesEnabled": {
                           "default": false,
                           "type": "boolean"
@@ -914,6 +945,7 @@
                         "theme",
                         "requireTwoFactor",
                         "storiesEnabled",
+                        "socialExtras",
                         "directMessagesEnabled",
                         "proofPagesEnabled",
                         "directRetentionDays",
@@ -978,6 +1010,65 @@
         "responses": {
           "204": {
             "description": "No content"
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/social-extras": {
+      "put": {
+        "operationId": "workspaces.setSocialExtras",
+        "summary": "Turn the Social extras pack (stories, a picture a day and its memes, Different shots) on or off; owners only. Off hides them and refuses their routes; nothing is deleted.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "socialExtras": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "socialExtras"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         }
       }
@@ -1223,6 +1314,13 @@
                           "default": true,
                           "type": "boolean"
                         },
+                        "socialExtras": {
+                          "default": null,
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "directMessagesEnabled": {
                           "default": false,
                           "type": "boolean"
@@ -1338,6 +1436,7 @@
                         "theme",
                         "requireTwoFactor",
                         "storiesEnabled",
+                        "socialExtras",
                         "directMessagesEnabled",
                         "proofPagesEnabled",
                         "directRetentionDays",

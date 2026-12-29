@@ -4791,6 +4791,8 @@ export const es: Record<MessageKey, string> = {
   'agents.shots': 'Publica Otras ideas (una idea al día para probar)',
   'agents.picturesTitle':
     'Busca imágenes con licencia abierta en NASA, Wikimedia Commons y Openverse; no envía nada de este espacio de trabajo',
+  'agents.socialExtrasOff':
+    'Otras ideas y la imagen del día son Extras sociales, que están desactivados en este espacio de trabajo.',
   'agents.pictures': 'Publica una imagen al día en Novedades (con licencia abierta y atribuida)',
   'agents.adding': 'Añadiendo…',
   'agents.add': 'Añadir agente',
@@ -4889,6 +4891,13 @@ export const es: Record<MessageKey, string> = {
     'Activado. Un miembro puede publicar una página con sus propias cifras, que nombra este espacio de trabajo en público. Al desactivarlo se retiran todas las páginas de aquí.',
   'policy.proofOff':
     'Desactivado. Nadie puede publicar una página que nombre este espacio de trabajo, y las que había están retiradas. Los archivos que se descargaron se pueden seguir comprobando.',
+  'policy.socialExtrasTitle': 'Extras sociales',
+  'policy.socialExtrasOn':
+    'Activados. Las historias, una imagen al día de bibliotecas públicas (a veces como meme) y Otras ideas pueden estar aquí, cada una según su propio ajuste.',
+  'policy.socialExtrasOff':
+    'Desactivados. Las historias, la imagen del día, los memes y Otras ideas quedan ocultos y no se pueden publicar. No se borra nada: actívalos para recuperarlos.',
+  'policy.storiesInPack':
+    'Las historias forman parte de los Extras sociales, que están desactivados. Actívalos primero.',
   'policy.storiesTitle': 'Historias',
   'policy.storiesOn':
     'Activadas: los miembros pueden compartir una foto o unas palabras que este espacio de trabajo ve durante 24 horas.',
@@ -5286,6 +5295,8 @@ export const es: Record<MessageKey, string> = {
   'audit.resolveTargets.cleared': 'quitó los objetivos para resolver tareas',
   'audit.stories.on': 'activó las historias',
   'audit.stories.off': 'desactivó las historias',
+  'audit.socialExtras.on': 'activó los Extras sociales',
+  'audit.socialExtras.off': 'desactivó los Extras sociales',
   'audit.direct.on': 'activó los mensajes directos',
   'audit.direct.off': 'desactivó los mensajes directos',
   'audit.directRetention.one': 'fijó que los mensajes directos se guarden {count} día',

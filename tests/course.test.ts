@@ -210,7 +210,8 @@ describe('the setting', () => {
     ).map((event) => [event.type, JSON.parse(event.payload)]);
     expect(kinds).toContainEqual([
       'workspace.course_mode',
-      { enabled: true, checkinsTurnedOn: true },
+      // A new workspace's Social extras are off already: nothing more to turn off.
+      { enabled: true, checkinsTurnedOn: true, socialExtrasTurnedOff: false },
     ]);
     // A stranger learns nothing about the workspace.
     const stranger = await createActor('Stranger');

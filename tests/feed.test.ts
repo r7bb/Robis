@@ -18,6 +18,7 @@ import {
   MEDIA_ROOT,
   request,
   resetDatabase,
+  turnOnSocialExtras,
 } from './harness.ts';
 
 /**
@@ -79,6 +80,7 @@ async function team() {
   const owner = await createActor('Owner');
   const member = await createActor('Member');
   const workspace = await createWorkspace(owner);
+  await turnOnSocialExtras(owner, workspace.id);
   await addMember(owner, workspace.id, member, 'MEMBER');
   return { owner, member, workspace };
 }

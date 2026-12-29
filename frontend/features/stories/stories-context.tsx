@@ -1,6 +1,6 @@
 'use client';
 
-import { can, contracts, type Role } from '@robis/shared';
+import { can, contracts, type Role, socialExtrasOn } from '@robis/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createContext,
@@ -118,12 +118,13 @@ export function StoriesProvider({
   children,
 }: {
   workspaceId: string;
-  workspace: { storiesEnabled: boolean; role: Role } | undefined;
+  workspace: { storiesEnabled: boolean; socialExtras: boolean | null; role: Role } | undefined;
   me: { id: string } | undefined;
   members: readonly Member[] | undefined;
   children: ReactNode;
 }) {
-  const enabled = workspace?.storiesEnabled ?? false;
+  // Stories are a Social extra (X6): their own switch, and the pack not off.
+  const enabled = (workspace?.storiesEnabled ?? false) && socialExtrasOn(workspace?.socialExtras);
   const role = workspace?.role;
   const me = account?.id ?? null;
   const list = useQuery({
