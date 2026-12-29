@@ -78,6 +78,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Handovers: the outgoing and incoming holders of a seat, side by side',
+    brief:
+      'Two weeks before a term ends, a seat with a next holder gets a handover: both people work side by side until the new term starts, with a checklist from the binder, a letter to the next holder and a link to the board’s Stop, Start, Continue look back.',
+    summary:
+      'Robis opens the handover by itself, or an admin opens one by hand and can name who comes in. Its checklist walks through each section of the seat’s binder and names the seat’s open issues and decisions that everyone may see. Either holder or an admin ticks it. The outgoing holder writes a short letter (what went well, what to stop, what to watch), kept as a document of the seat. A holder can start a retrospective for a board’s milestone or cycle from the handover, or link one already running. On the new term’s first day the handover completes and the trail records how far the checklist got; what the seat owns already follows the new holder. The former holder stays a member and is shown as one on the seat’s page, unless an admin chose to make them a guest at the end; an admin or owner, or someone holding another seat, keeps their role either way.',
+    checked:
+      'A frozen clock test runs a handover from opening fourteen days out, through the letter and ticks, to completing on the new term’s first day, with the trail’s events in order; others check a term with no next holder waits, a cancelled handover is not opened again, a guest at the end only when chosen and never for an admin, and that strangers get 404 while guests, observers and agents read and write nothing. Unit tests cover the days, the checklist and the letter. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Every seat has a binder',
     brief:
       'A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.',
