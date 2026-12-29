@@ -31,7 +31,7 @@ describe('the board and hydration', () => {
   test('the board page draws the board only once hydrated', async () => {
     const page = await Bun.file(PAGE).text();
     expect(page).toContain("from '../../../../../../lib/use-hydrated.ts'");
-    expect(page).toMatch(/hydrated \?\s*\(?\s*<ProjectBoard/);
+    expect(page).toMatch(/hydrated \?\s*\(?\s*<(ProjectBoard|BoardOrRewind)/);
   });
 
   test('the workspace frame hydrates with the layout above it, not after', async () => {

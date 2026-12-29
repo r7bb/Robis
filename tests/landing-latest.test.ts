@@ -14,6 +14,9 @@ describe('when something shipped', () => {
       process.env.TZ = zone;
       expect(shippedOn('2026-12-24')).toBe('24 December 2026');
     }
-    process.env.TZ = before;
+    // Unset stays unset: assigning undefined would leave the zone "undefined"
+    // for every later test in this process, behind formatters cached before.
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
   });
 });
