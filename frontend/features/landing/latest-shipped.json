@@ -2,6 +2,13 @@
   {
     "date": "2026-12-29",
     "area": "Product",
+    "title": "Organization mode, with a club and a student government template",
+    "brief": "Settings, Features has This is a student organization: one switch that turns on seats with terms and binders, handovers, motions and votes, minutes and the yearly dates together, with a Club and a Student government template to start from. A workspace is a course team or an organization, never both.",
+    "slug": "organization-mode-with-a-club-and-a-student-government-template"
+  },
+  {
+    "date": "2026-12-29",
+    "area": "Product",
     "title": "A public record, if an owner turns it on",
     "brief": "Settings, Access has Public record, off for every workspace: an owner can put the organization’s adopted motions, approved minutes and decisions on a page anyone with its address can read, each with Verify, and turning it off ends the page at once.",
     "slug": "a-public-record-if-an-owner-turns-it-on"
@@ -12,12 +19,5 @@
     "title": "A yearbook you can check offline",
     "brief": "Settings, General has Make a yearbook for owners and admins: at the end of a term or course, a folder of plain pages with boards as they ended, decisions with their dissent, approved minutes, listed proof of work pages and contribution records, signed with Robis’s proof key, and a verify page that checks every file with no network.",
     "slug": "a-yearbook-you-can-check-offline"
-  },
-  {
-    "date": "2026-12-29",
-    "area": "Product",
-    "title": "Honest usage counts, only if an owner shares them",
-    "brief": "Settings, Features has Share feature usage counts, off for every workspace: while an owner has it on, Robis counts which features are used here as one number per feature per day, never what anything says or who did it, and no number below ten is ever shown.",
-    "slug": "honest-usage-counts-only-if-an-owner-shares-them"
   }
 ]

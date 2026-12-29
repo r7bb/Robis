@@ -237,6 +237,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "organizationMode": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -294,6 +298,7 @@
                         "resolveTargets",
                         "checkinEveryWeeks",
                         "courseMode",
+                        "organizationMode",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -452,6 +457,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "organizationMode": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -509,6 +518,7 @@
                         "resolveTargets",
                         "checkinEveryWeeks",
                         "courseMode",
+                        "organizationMode",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -667,6 +677,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "organizationMode": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -724,6 +738,7 @@
                         "resolveTargets",
                         "checkinEveryWeeks",
                         "courseMode",
+                        "organizationMode",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -906,6 +921,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "organizationMode": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -954,6 +973,7 @@
                         "resolveTargets",
                         "checkinEveryWeeks",
                         "courseMode",
+                        "organizationMode",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -1397,6 +1417,10 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "organizationMode": {
+                          "default": false,
+                          "type": "boolean"
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1445,6 +1469,7 @@
                         "resolveTargets",
                         "checkinEveryWeeks",
                         "courseMode",
+                        "organizationMode",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -92378,6 +92403,112 @@
                   },
                   "required": [
                     "decisions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/organization": {
+      "put": {
+        "operationId": "organization.set",
+        "summary": "Turn organization mode on or off (workspace:update; never an agent). On offers seats and their binders, handovers, motions and votes, minutes and the organization calendar together, and turns the Social extras pack off unless an owner already chose; refused while course mode is on. With a template (on only), adds its seats, each with a binder, its yearly dates and its quorum, skipping any already there by name. Off hides them and deletes nothing.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "template": {
+                    "type": "string",
+                    "enum": [
+                      "club",
+                      "student_government"
+                    ]
+                  }
+                },
+                "required": [
+                  "on"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "organizationMode": {
+                      "type": "boolean"
+                    },
+                    "applied": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "template": {
+                              "type": "string",
+                              "enum": [
+                                "club",
+                                "student_government"
+                              ]
+                            },
+                            "seatsAdded": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "datesAdded": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "quorumSet": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "template",
+                            "seatsAdded",
+                            "datesAdded",
+                            "quorumSet"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "organizationMode",
+                    "applied"
                   ],
                   "additionalProperties": false
                 }

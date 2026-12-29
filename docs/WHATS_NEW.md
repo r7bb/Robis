@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Organization mode, with a club and a student government template**
+  (2026-12-29). Settings, Features has This is a student organization: one
+  switch that turns on seats with terms and binders, handovers, motions and
+  votes, minutes and the yearly dates together, with a Club and a Student
+  government template to start from. A workspace is a course team or an
+  organization, never both.
 - **A public record, if an owner turns it on** (2026-12-29). Settings,
   Access has Public record, off for every workspace: an owner can put the
   organization’s adopted motions, approved minutes and decisions on a page
