@@ -2,6 +2,13 @@
   {
     "date": "2026-12-29",
     "area": "Product",
+    "title": "Minutes drafted from the meeting, approved by a motion",
+    "brief": "A meeting card has Minutes: the chair drafts them from the record, edits and submits them, and a motion at a later meeting approves them. Approved minutes are read only, with their text hashed and signed; only a correcting motion changes them, and every earlier version is kept.",
+    "slug": "minutes-drafted-from-the-meeting-approved-by-a-motion"
+  },
+  {
+    "date": "2026-12-29",
+    "area": "Product",
     "title": "Motions and votes in a meeting",
     "brief": "A meeting card has Motions: a voting seat holder moves a motion, someone else seconds it, the chair opens debate and calls a vote by voice, show of hands, roll call or secret ballot, and an adopted motion becomes a decided decision with the result attached.",
     "slug": "motions-and-votes-in-a-meeting"
@@ -12,12 +19,5 @@
     "title": "Rewind a document, and see the board when a decision was made",
     "brief": "A document’s History is now Rewind: the same timeline as the board, the document read only as it was, and Restore this version, which adds a new version and never removes one. A decision shows its timeline and links to its board as it was when it was decided.",
     "slug": "rewind-a-document-and-see-the-board-when-a-decision-was-made"
-  },
-  {
-    "date": "2026-12-29",
-    "area": "Product",
-    "title": "Rewind a board to any past moment",
-    "brief": "A board’s More menu has Rewind: the board as it was at any moment, rebuilt from the record, with a Verified mark when the signed record checks, and a link that opens it at that moment.",
-    "slug": "rewind-a-board-to-any-past-moment"
   }
 ]

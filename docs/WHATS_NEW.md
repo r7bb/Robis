@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Minutes drafted from the meeting, approved by a motion** (2026-12-29). A
+  meeting card has Minutes: the chair drafts them from the record, edits and
+  submits them, and a motion at a later meeting approves them. Approved
+  minutes are read only, with their text hashed and signed; only a
+  correcting motion changes them, and every earlier version is kept.
 - **Motions and votes in a meeting** (2026-12-29). A meeting card has
   Motions: a voting seat holder moves a motion, someone else seconds it, the
   chair opens debate and calls a vote by voice, show of hands, roll call or

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-727 routes.
+731 routes.
 
 ## activity
 
@@ -2022,7 +2022,7 @@ Start a document, in the workspace or under one of its projects, and inside anot
 
 ### `DELETE /workspaces/{workspaceId}/documents/{documentId}`
 
-Delete a document and its history. The pages inside it are kept, moved up to the top level.
+Delete a document and its history. The pages inside it are kept, moved up to the top level. Approved minutes are never deleted (409 minutes_approved).
 
 - Answers: 204
 - Name: `documents.delete`
@@ -2036,7 +2036,7 @@ One document, with its text as it stands.
 
 ### `PATCH /workspaces/{workspaceId}/documents/{documentId}`
 
-Rename a document.
+Rename a document. Approved minutes are refused (409 minutes_approved).
 
 - Body: `title`
 - Answers: 200
@@ -2138,7 +2138,7 @@ Make a new link for a document already shared: the old address stops working at 
 
 ### `PUT /workspaces/{workspaceId}/documents/{documentId}/parent`
 
-Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most 5 levels deep counting the pages it brings.
+Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most 5 levels deep counting the pages it brings. Approved minutes stay where they are (409 minutes_approved).
 
 - Body: `parentId` (required)
 - Answers: 200
@@ -2182,7 +2182,7 @@ One version of a document, whole, to read or put back.
 
 ### `POST /workspaces/{workspaceId}/documents/{documentId}/versions/{versionId}/restore`
 
-Restore this version: its words go into the document as one edit, which everyone editing sees, and are kept as a new version, after the words they replace. No version is ever removed or changed. For whoever may edit the document; refused when the document already reads so.
+Restore this version: its words go into the document as one edit, which everyone editing sees, and are kept as a new version, after the words they replace. No version is ever removed or changed. For whoever may edit the document; refused when the document already reads so, and with 409 minutes_approved when it is approved minutes.
 
 - Answers: 200
 - Name: `documents.restoreVersion`
@@ -3291,6 +3291,20 @@ Mark a member present at the meeting, or not: the chair’s. Quorum is counted f
 - Answers: 200
 - Name: `motions.attendance`
 
+### `GET /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
+
+A meeting’s minutes, if drafted: their state, document, approval and every approved version, with the check run again as they are read.
+
+- Answers: 200
+- Name: `minutes.get`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
+
+Draft the meeting’s minutes: a text document written from the record (date, attendance and quorum, agenda, notes, motions and decisions) in your language. The chair’s; once per meeting (409 minutes_exist).
+
+- Answers: 201
+- Name: `minutes.draft`
+
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/motions`
 
 A meeting’s motions, oldest first, with who is present, quorum and the reader’s voting seats. A secret ballot shows only how many have voted while open, and only totals once closed; fewer than three votes show no totals.
@@ -3300,9 +3314,9 @@ A meeting’s motions, oldest first, with who is present, quorum and the reader�
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/motions`
 
-Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted).
+Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting (409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).
 
-- Body: `seatId`, `text` (required), `parentMotionId`
+- Body: `seatId`, `text` (required), `parentMotionId`, `minutes`
 - Answers: 201
 - Name: `motions.create`
 
@@ -3506,6 +3520,22 @@ Rename a milestone, or move or clear the day it is aimed at.
 - Body: `name`, `targetOn`
 - Answers: 200
 - Name: `milestones.update`
+
+## minutes
+
+### `GET /workspaces/{workspaceId}/minutes`
+
+The workspace’s minutes, newest meeting first: what a motion at a later meeting may approve (submitted) or correct (approved).
+
+- Answers: 200
+- Name: `minutes.list`
+
+### `POST /workspaces/{workspaceId}/minutes/{minutesId}/submit`
+
+Submit drafted minutes for approval at a later meeting: the chair’s. Their document stays editable until a motion approves them.
+
+- Answers: 200
+- Name: `minutes.submit`
 
 ## motions
 

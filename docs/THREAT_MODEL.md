@@ -2,7 +2,7 @@
 
 Uploads, stories, agents, workspace exports, outbound calls, Slack and
 Discord, tokens, direct messages, contribution records, visitor sandboxes,
-motions and votes, and changes to how someone signs in: what
+motions and votes, minutes, and changes to how someone signs in: what
 someone might try, what stands in the way today, and what is left open.
 Written from the code (first on 2026-11-22, last checked against it on
 2026-12-26), not from a test by anyone outside the project, so it
@@ -456,6 +456,31 @@ as given, within the seats present. Roll call votes are kept by seat and
 by person on purpose, and are in the trail. A personal access token with
 the write scope acts as its owner, so it can move, second and vote for
 them like any other request they make; an agent token cannot.
+
+## Minutes
+
+Minutes of a meeting (O5): drafted by the chair from the record, edited
+and submitted, approved by a motion adopted at a later meeting, after
+which their document is read only until a correcting motion is adopted.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| Someone other than the chair drafting or submitting minutes | Reading needs `meeting:read`; drafting and submitting also need the caller to be the meeting's chair (its organiser, or an admin), never an agent, so a member who is not the chair, a guest, an observer and an agent token get 403, and an outsider gets 404 like any other workspace route. Approving and correcting are motions, so only holders of voting seats move them and only an adopted vote settles them | `backend/api/src/minutes/write.ts`, `backend/api/src/routes/minutes.ts`, `tests/minutes.test.ts` |
+| A secret ballot's choices, or a small vote's breakdown, written into the draft | The draft is built from the same motions board the meeting shows: a secret ballot has no per seat choice to read, totals of fewer than three votes are not given except for a roll call, and the drafter rechecks that rule before writing a number | `backend/api/src/minutes/record.ts`, `shared/contracts/src/minutes.ts`, `tests/minutes.test.ts` |
+| Approved minutes edited afterwards through the app | A trigger on `document_updates` (`robis_minutes_lock`, migration 0237) reads the minutes row `FOR SHARE` and refuses any stored edit to approved minutes with SQLSTATE `RM001`, whoever the database role; the API asks first and answers 409 `minutes_approved` to rename, move, delete and restore from history, and maps a trigger refusal from any other path to the same 409; the gateway marks the room read only on open, on the `minutes.changed` event and on a trigger refusal, drops edits, reloads its copy and tells editors. Reading, keeping a version and making a template from them change nothing and stay allowed | `backend/database/src/minutes-lock.ts`, `backend/api/src/minutes/store.ts`, `backend/api/src/routes/documents.ts`, `backend/api/src/routes/document-versions.ts`, `backend/realtime/src/documents.ts`, `tests/minutes.test.ts`, `tests/minutes-live.test.ts` |
+| History rewritten by a correction | A correcting motion carries the whole corrected text; once adopted it is written in one transaction as the next version, signed again, and the versions before it stay in `minutes_versions` as they were approved (unique per minutes and version, never updated by the app) | `backend/api/src/minutes/write.ts`, `tests/minutes.test.ts` |
+| Changed text passed off as approved | Each approved version stores a SHA-256 of its exact text and an Ed25519 signature, with the proof key, over a statement of the minutes id, version, hash and approval time. The Minutes panel checks on every read that the document, the version row and the hash agree and that the signature holds, and says changed or signature does not hold otherwise | `backend/api/src/minutes/sign.ts`, `backend/api/src/minutes/store.ts`, `tests/minutes.test.ts` |
+
+**Left open.** The lock is a rule the app and its database keep, not a
+seal: the database's owner can disable the trigger or edit the tables, and
+then the check on read is what notices, by the hash and the signature
+(unless the signing key is taken too). With no proof key configured the
+minutes are hashed but unsigned, and the panel says so. While minutes are
+draft or submitted they are edited like any document, and what is signed is
+the text as stored at the moment the approving motion was adopted, so
+editors should stop once they submit. A motion deleted later leaves its
+approval standing, with the motion no longer named. Minutes are readable by
+everyone who can read the meeting, guests included.
 
 ## The demo
 

@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Minutes drafted from the meeting, approved by a motion.** A meeting card
+  has Minutes: the chair drafts them from the record, edits and submits
+  them, and a motion at a later meeting approves them. Approved minutes are
+  read only, with their text hashed and signed; only a correcting motion
+  changes them, and every earlier version is kept.
 - **Motions and votes in a meeting.** A meeting card has Motions: a voting
   seat holder moves a motion, someone else seconds it, the chair opens
   debate and calls a vote by voice, show of hands, roll call or secret
@@ -174,10 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   document read only as it was, and Restore this version, which adds a new
   version and never removes one. A decision shows its timeline and links to
   its board as it was when it was decided.
-- **Rewind a board to any past moment.** A board’s More menu has Rewind: the
-  board as it was at any moment, rebuilt from the record, with a Verified
-  mark when the signed record checks, and a link that opens it at that
-  moment.
 
 <!-- latest:end -->
 

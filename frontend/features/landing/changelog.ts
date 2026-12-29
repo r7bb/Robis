@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Minutes drafted from the meeting, approved by a motion',
+    brief:
+      'A meeting card has Minutes: the chair drafts them from the record, edits and submits them, and a motion at a later meeting approves them. Approved minutes are read only, with their text hashed and signed; only a correcting motion changes them, and every earlier version is kept.',
+    summary:
+      'Draft minutes from the record writes a document with the date, who was present and the quorum, the agenda, notes, each motion with its mover, seconder, method and result, and the decisions made, in the drafter’s language. A secret ballot shows only its outcome and totals, never a seat’s choice, and a vote with fewer than three votes in all shows no numbers, except a roll call. The chair edits it like any document and presses Submit for approval. At a later meeting a voting seat holder moves to approve them; once adopted, the text as it stands is hashed, signed with the server’s proof key and kept as version 1, and the document turns read only: no typing, no rename, move, delete or restore from history. A correcting motion carries the whole corrected text; once adopted it is written in as version 2, signed again, and version 1 stays as it was approved. The Minutes panel says Approved at the meeting, by which motion, and checks just now that the document still reads as approved and the signature holds. Each step is in the audit trail.',
+    checked:
+      'Database tests check that approved minutes refuse every write to their document: rename, move and delete answer 409, restoring a version from history answers 409 and adds no version, and a stored edit is refused whether the API writes it, the live gateway’s role writes it or the database’s owner inserts it in plain SQL; other documents edit as ever. A gateway test checks that a typed edit and a whole-text replace are dropped once approved, including when approval lands while the document is open. Further tests check that a correcting motion writes a new signed version and leaves the one before it as approved, that the check passes as approved and fails after the text, the signature or the document is changed behind the app’s back, that the draft holds no secret ballot choice and no breakdown under three votes, and that a stranger gets not found while a guest, an observer, an agent or a member who is not the chair cannot draft or submit. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Minutes',
+      where:
+        'Meetings, a meeting card, Minutes; approving or correcting them from Motions at a later meeting',
+      layers: [
+        'Screen: the Minutes panel with its state, Draft, Submit, Approved at, the check and the versions; Move to approve and Correct in Motions; approved minutes shown read only on their document',
+        'API: GET and POST /meetings/:id/minutes, POST /minutes/:id/submit, GET /minutes, and minutes on a motion; 409 minutes_approved on every write to approved minutes',
+        'Database: minutes and minutes_versions; a trigger on document_updates refuses edits to approved minutes',
+        'Gateway: refuses edits to approved minutes and tells their editors they are read only',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Motions and votes in a meeting',
     brief:
       'A meeting card has Motions: a voting seat holder moves a motion, someone else seconds it, the chair opens debate and calls a vote by voice, show of hands, roll call or secret ballot, and an adopted motion becomes a decided decision with the result attached.',
