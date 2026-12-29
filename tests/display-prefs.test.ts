@@ -4,10 +4,13 @@ import { THEME_IDS, THEMES } from '@robis/shared';
 import {
   chooseTheme,
   DEFAULT_PREFS,
+  dayPhase,
   mix,
+  nextPhaseChange,
   readPrefs,
   strengthen,
   TEXT_SCALE,
+  warm,
 } from '@robis/web/lib/display-prefs.ts';
 
 const css = readFileSync('frontend/app/globals.css', 'utf8');
@@ -75,9 +78,9 @@ describe('the theme shown', () => {
 
   test('the theme hook puts the person’s choice and contrast first', () => {
     const hook = readFileSync('frontend/lib/theme.ts', 'utf8');
-    expect(hook).toContain('chooseTheme(prefs.theme, themeId, systemDark)');
+    expect(hook).toContain('chooseTheme(prefs.theme, themeId, systemDark, phase)');
     expect(hook).toContain('useMedia(SYSTEM_MORE_CONTRAST) || prefs.contrast');
-    expect(hook).toContain('[themeId, prefs.theme, systemDark, moreContrast]');
+    expect(hook).toContain('[themeId, prefs.theme, systemDark, moreContrast, phase]');
   });
 });
 
@@ -155,5 +158,61 @@ describe('the Appearance section', () => {
     const setting = readFileSync('frontend/features/account/appearance-setting.tsx', 'utf8');
     expect(setting).toContain('type="radio"');
     expect(setting).toContain('type="checkbox"');
+  });
+});
+
+describe('follow the day', () => {
+  const at = (hour: number, minute = 0) => new Date(2027, 0, 12, hour, minute);
+
+  test('day from seven, evening from five, night from nine, by this device’s clock', () => {
+    expect(dayPhase(at(6, 59))).toBe('night');
+    expect(dayPhase(at(7))).toBe('day');
+    expect(dayPhase(at(16, 59))).toBe('day');
+    expect(dayPhase(at(17))).toBe('evening');
+    expect(dayPhase(at(20, 59))).toBe('evening');
+    expect(dayPhase(at(21))).toBe('night');
+    expect(dayPhase(at(0))).toBe('night');
+  });
+
+  test('the next change is the next of those hours, tomorrow’s seven after nine', () => {
+    expect(nextPhaseChange(at(8, 30))).toEqual(at(17));
+    expect(nextPhaseChange(at(17))).toEqual(at(21));
+    expect(nextPhaseChange(at(3))).toEqual(at(7));
+    expect(nextPhaseChange(at(22))).toEqual(new Date(2027, 0, 13, 7));
+  });
+
+  test('light by day, warmer light in the evening, dark at night', () => {
+    const day = chooseTheme('day', 'midnight', true, 'day');
+    expect(day.id).toBe('paper');
+    expect(day.tokens).toEqual(THEMES.paper.tokens);
+    const evening = chooseTheme('day', 'midnight', true, 'evening');
+    expect(evening.id).toBe('paper');
+    expect(evening.tokens.surface).not.toBe(THEMES.paper.tokens.surface);
+    expect(chooseTheme('day', 'paper', false, 'night').id).toBe('midnight');
+    // Other choices ignore the hour.
+    expect(chooseTheme('light', 'midnight', false, 'night').id).toBe('paper');
+  });
+
+  test('evening warms the page toward amber and every word stays at 4.5:1 or more', () => {
+    for (const id of THEME_IDS) {
+      if (THEMES[id].colorScheme !== 'light') continue;
+      const tokens = THEMES[id].tokens;
+      const evening = warm(tokens);
+      const [r, , b] = channels(evening.surface);
+      const [r0, , b0] = channels(tokens.surface);
+      expect((r ?? 0) - (b ?? 0), `${id} warmer`).toBeGreaterThan((r0 ?? 0) - (b0 ?? 0));
+      for (const ink of ['content', 'muted', 'faint'] as const) {
+        for (const ground of ['surface', 'raised'] as const) {
+          expect(
+            contrast(evening[ink], evening[ground]),
+            `${id} ${ink} on ${ground}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
+  test('a stored follow the day comes back as chosen', () => {
+    expect(readPrefs('{"theme":"day"}').theme).toBe('day');
   });
 });

@@ -269,6 +269,9 @@ export const en = {
   'display.theme.light': 'Light',
   'display.theme.dark': 'Dark',
   'display.theme.system': 'As the system',
+  'display.theme.day': 'Follow the day',
+  'display.theme.dayHint':
+    'Light from 7:00, warmer from 17:00 and dark from 21:00 until 7:00, by this device’s clock.',
   'display.text': 'Text size',
   'display.text.default': 'Default',
   'display.text.larger': 'Larger',

@@ -17,6 +17,7 @@ const THEME_WORDS: Readonly<Record<ThemeChoice, MessageKey>> = {
   light: 'display.theme.light',
   dark: 'display.theme.dark',
   system: 'display.theme.system',
+  day: 'display.theme.day',
 };
 
 const TEXT_WORDS: Readonly<Record<TextSize, MessageKey>> = {
@@ -31,8 +32,8 @@ const SEGMENT =
 
 /**
  * How Robis looks for this person on this device (lib/display-prefs.ts):
- * the workspace's theme or always light, dark or as the system is; the
- * size of the text, in three steps; and more contrast. Kept in this
+ * the workspace's theme or always light, dark, as the system is or as the
+ * day goes; the size of the text, in three steps; and more contrast. Kept in this
  * browser, so it changes nothing for anyone else and goes nowhere.
  */
 export function AppearanceSetting() {
@@ -51,6 +52,9 @@ export function AppearanceSetting() {
         current={prefs.theme}
         onPick={(theme) => setDisplayPrefs({ theme })}
       />
+      {prefs.theme === 'day' ? (
+        <p className="-mt-3 max-w-[60ch] text-xs text-faint">{t('display.theme.dayHint')}</p>
+      ) : null}
       <Choices
         legend={t('display.text')}
         name="display-text"

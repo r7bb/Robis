@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A theme that follows the day** (2026-12-28). Account, Appearance has a
+  new choice, Follow the day: light from seven in the morning, warmer from
+  five in the evening and dark from nine at night, by your device’s clock.
 - **Focus outlines are no longer cut off or drawn twice** (2026-12-28).
   Moving through Robis by keyboard, the outline around tabs on Meetings,
   Insights and Search, a space’s title, the first room tab and the chat

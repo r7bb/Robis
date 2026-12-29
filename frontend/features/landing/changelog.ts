@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'A theme that follows the day',
+    brief:
+      'Account, Appearance has a new choice, Follow the day: light from seven in the morning, warmer from five in the evening and dark from nine at night, by your device’s clock.',
+    summary:
+      'Follow the day takes the light or dark side of your workspace’s theme by the hour. From five in the evening the page, cards and lines lean toward lamplight, and grey words step back toward the main ones so every word still reads at 4.5:1 or more. Only this device’s clock is used: no place is asked for and nothing is sent. The page changes once at each of those hours, from a single timer set for the next change, and looks at the clock again when you come back to it after a laptop slept.',
+    checked:
+      'Tests check the hours each part of the day starts, when the next change falls (tomorrow’s seven after nine at night), the side chosen in each part, that the evening is warmer on every light theme and that its words read at 4.5:1 or more on the page and on cards, and that the choice is kept. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'Focus outlines are no longer cut off or drawn twice',
     brief:
       'Moving through Robis by keyboard, the outline around tabs on Meetings, Insights and Search, a space’s title, the first room tab and the chat panel’s width handle had edges cut off. They now show whole, and things with a focus ring of their own no longer get a second outline around it.',

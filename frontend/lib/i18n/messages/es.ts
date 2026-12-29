@@ -268,6 +268,9 @@ export const es: Record<MessageKey, string> = {
   'display.theme.light': 'Claro',
   'display.theme.dark': 'Oscuro',
   'display.theme.system': 'Como el sistema',
+  'display.theme.day': 'Según la hora',
+  'display.theme.dayHint':
+    'Claro desde las 7:00, más cálido desde las 17:00 y oscuro desde las 21:00 hasta las 7:00, según el reloj de este dispositivo.',
   'display.text': 'Tamaño del texto',
   'display.text.default': 'Normal',
   'display.text.larger': 'Más grande',

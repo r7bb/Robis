@@ -1,8 +1,14 @@
 'use client';
 
 import { DEFAULT_THEME, resolveTheme, type ThemeId, themeVariables } from '@robis/shared';
-import { useEffect, useSyncExternalStore } from 'react';
-import { chooseTheme, strengthen } from './display-prefs.ts';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  chooseTheme,
+  type DayPhase,
+  dayPhase,
+  nextPhaseChange,
+  strengthen,
+} from './display-prefs.ts';
 import {
   SYSTEM_DARK,
   SYSTEM_MORE_CONTRAST,
@@ -20,15 +26,17 @@ import {
  *
  * The person's own choices on this device come first (lib/display-prefs.ts):
  * always light, always dark or as the system is takes the workspace theme's
- * counterpart when it is the other side, and more contrast, chosen or asked
- * for by the system, strengthens its words and lines.
+ * counterpart when it is the other side, following the day changes side
+ * (and warms in the evening) by the clock, and more contrast, chosen or
+ * asked for by the system, strengthens its words and lines.
  */
 export function useApplyTheme(themeId: ThemeId | string | null | undefined) {
   const prefs = useDisplayPrefs();
   const systemDark = useMedia(SYSTEM_DARK);
   const moreContrast = useMedia(SYSTEM_MORE_CONTRAST) || prefs.contrast;
+  const phase = useDayPhase(prefs.theme === 'day');
   useEffect(() => {
-    const chosen = chooseTheme(prefs.theme, themeId, systemDark);
+    const chosen = chooseTheme(prefs.theme, themeId, systemDark, phase);
     const theme = moreContrast ? { ...chosen, tokens: strengthen(chosen.tokens) } : chosen;
     const root = document.documentElement;
 
@@ -50,7 +58,40 @@ export function useApplyTheme(themeId: ThemeId | string | null | undefined) {
     // workspace to a public page does not paint that page in its theme.
     // A page that keeps one applies it again in the same pass.
     return () => clearTheme(root);
-  }, [themeId, prefs.theme, systemDark, moreContrast]);
+  }, [themeId, prefs.theme, systemDark, moreContrast, phase]);
+}
+
+/** A second past the change, so the clock has surely turned. */
+const AFTER_CHANGE_MS = 1000;
+
+/**
+ * The part of the day, kept current only while it is followed: one timer
+ * set for the next change, not a check every minute, and a look at the
+ * clock when the page is shown again, since timers wait while a laptop
+ * sleeps.
+ */
+function useDayPhase(following: boolean): DayPhase {
+  const [phase, setPhase] = useState<DayPhase>(() => dayPhase(new Date()));
+  useEffect(() => {
+    if (!following) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const look = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      setPhase(dayPhase(now));
+      timer = setTimeout(look, nextPhaseChange(now).getTime() - now.getTime() + AFTER_CHANGE_MS);
+    };
+    const shown = () => {
+      if (document.visibilityState === 'visible') look();
+    };
+    look();
+    document.addEventListener('visibilitychange', shown);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', shown);
+    };
+  }, [following]);
+  return phase;
 }
 
 /** What applying a theme writes on the document, as far as undoing it needs. */

@@ -387,8 +387,11 @@ Each rule has a test that holds it.
   curves.
 - **Your look, on your device.** Account has an Appearance section
   (`lib/display-prefs.ts`), kept in this browser and sent nowhere: the
-  theme (the workspace's, Light, Dark or As the system, where the other
-  side is the workspace theme's counterpart, as Forest's is Meadow), the
+  theme (the workspace's, Light, Dark, As the system or Follow the day,
+  where the other side is the workspace theme's counterpart, as Forest's
+  is Meadow; Follow the day is light from 7:00, warmed toward lamplight
+  from 17:00 with grey words stepped back up to 4.5:1, and dark from
+  21:00, by the device's clock with one timer to the next change), the
   text size in three steps (100%, 112.5%, 125% of the root, which every
   size follows because all text is in rem; a test fails on any `px`
   text size), Increase contrast, which pulls grey words and lines

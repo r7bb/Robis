@@ -3,12 +3,12 @@ import { resolveTheme, type Theme, type ThemeId, type ThemeTokens } from '@robis
 /**
  * How someone likes the app to look on this device, whatever workspace
  * they are in: the theme (the workspace's, or always light, always dark,
- * or following the system), the size of the text, more contrast, and the
+ * following the system, or following the day), the size of the text, more contrast, and the
  * pattern of marks behind chat, off unless chosen. Kept
  * in this browser only: nothing about it is sent anywhere. No React here.
  */
 
-export const THEME_CHOICES = ['workspace', 'light', 'dark', 'system'] as const;
+export const THEME_CHOICES = ['workspace', 'light', 'dark', 'system', 'day'] as const;
 export type ThemeChoice = (typeof THEME_CHOICES)[number];
 
 /** Three steps: as built, then an eighth and a quarter larger. */
@@ -74,11 +74,43 @@ const COUNTERPART: Readonly<Record<ThemeId, ThemeId>> = {
   meadow: 'forest',
 };
 
+/**
+ * Follow the day, by this device's clock alone (no place is asked for):
+ * light from seven, warmer light from five in the evening, dark from nine
+ * at night until seven.
+ */
+export type DayPhase = 'day' | 'evening' | 'night';
+const DAY_STARTS = 7;
+const EVENING_STARTS = 17;
+const NIGHT_STARTS = 21;
+
+export function dayPhase(now: Date): DayPhase {
+  const hour = now.getHours();
+  if (hour >= DAY_STARTS && hour < EVENING_STARTS) return 'day';
+  if (hour >= EVENING_STARTS && hour < NIGHT_STARTS) return 'evening';
+  return 'night';
+}
+
+/** When the phase next changes: the next of seven, five or nine o'clock. */
+export function nextPhaseChange(now: Date): Date {
+  const next = new Date(now);
+  next.setMinutes(0, 0, 0);
+  const hour = [DAY_STARTS, EVENING_STARTS, NIGHT_STARTS].find((h) => h > now.getHours());
+  if (hour === undefined) {
+    next.setDate(next.getDate() + 1);
+    next.setHours(DAY_STARTS);
+  } else {
+    next.setHours(hour);
+  }
+  return next;
+}
+
 /** The theme to show: the workspace's, or its counterpart when the person wants the other side. */
 export function chooseTheme(
   choice: ThemeChoice,
   workspaceTheme: string | null | undefined,
   systemDark: boolean,
+  phase: DayPhase = 'day',
 ): Theme {
   const theirs = resolveTheme(workspaceTheme);
   const wanted =
@@ -88,8 +120,62 @@ export function chooseTheme(
         ? systemDark
           ? 'dark'
           : 'light'
-        : choice;
-  return wanted === theirs.colorScheme ? theirs : resolveTheme(COUNTERPART[theirs.id]);
+        : choice === 'day'
+          ? phase === 'night'
+            ? 'dark'
+            : 'light'
+          : choice;
+  const theme = wanted === theirs.colorScheme ? theirs : resolveTheme(COUNTERPART[theirs.id]);
+  return choice === 'day' && phase === 'evening' ? { ...theme, tokens: warm(theme.tokens) } : theme;
+}
+
+/** Lamplight: the amber the page and cards lean toward in the evening. */
+const LAMPLIGHT = '255 214 170';
+const SMALL_TEXT = 4.5;
+
+/**
+ * A light theme warmed for the evening: the page, cards and lines lean
+ * toward lamplight, and grey words step toward the main ones until they
+ * read at 4.5:1 again on both.
+ */
+export function warm(tokens: ThemeTokens): ThemeTokens {
+  const surface = mix(tokens.surface, LAMPLIGHT, 0.22);
+  const raised = mix(tokens.raised, LAMPLIGHT, 0.16);
+  const legible = (ink: string) => {
+    let colour = ink;
+    for (let share = 0.1; share <= 1 && !readsOn(colour, surface, raised); share += 0.1) {
+      colour = mix(ink, tokens.content, share);
+    }
+    return colour;
+  };
+  return {
+    ...tokens,
+    surface,
+    raised,
+    border: mix(tokens.border, LAMPLIGHT, 0.12),
+    muted: legible(tokens.muted),
+    faint: legible(tokens.faint),
+  };
+}
+
+function readsOn(ink: string, ...grounds: string[]): boolean {
+  return grounds.every((ground) => contrastOf(ink, ground) >= SMALL_TEXT);
+}
+
+function contrastOf(a: string, b: string): number {
+  const [light = 0, dark = 0] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+function luminanceOf(rgb: string): number {
+  const [r = 0, g = 0, b = 0] = rgb
+    .trim()
+    .split(/\s+/)
+    .map((value) => {
+      const c = Number(value) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 /**

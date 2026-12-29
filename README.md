@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A theme that follows the day.** Account, Appearance has a new choice,
+  Follow the day: light from seven in the morning, warmer from five in the
+  evening and dark from nine at night, by your device’s clock.
 - **Focus outlines are no longer cut off or drawn twice.** Moving through
   Robis by keyboard, the outline around tabs on Meetings, Insights and
   Search, a space’s title, the first room tab and the chat panel’s width
@@ -173,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   plain by default. Account, Appearance now has Pattern behind chat, which
   brings back the faint Robis marks behind the messages on that device,
   drawn fainter than before.
-- **Download is back in the site’s header, and the palette’s box is no
-  longer cut off.** The Download link in the public pages’ header had been
-  hidden at every width, and the command palette’s search box drew a focus
-  outline its edge cut off. Both are fixed, with checks so neither returns.
 
 <!-- latest:end -->
 
