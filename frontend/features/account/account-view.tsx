@@ -3,7 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import {
   ACCOUNT_GROUPS,
@@ -60,7 +60,6 @@ import { WeeklySummarySetting } from './weekly-summary.tsx';
  */
 export function AccountView({ group }: { group: AccountGroupId }) {
   const router = useRouter();
-  const pathname = usePathname();
   const queryClient = useQueryClient();
   const { t } = useT();
 
@@ -79,19 +78,24 @@ export function AccountView({ group }: { group: AccountGroupId }) {
     if (me.isError) router.replace('/login');
   }, [me.isError, router]);
 
-  // A link from before the page was split lands on the tab that holds it;
-  // a sandbox has only You, so its other tabs lead there. The old link is
-  // left by the browser itself: the router, asked on a first load, can let
-  // the request go (the account journey caught it), and these are rare.
+  // A link from before the page was split lands on the tab that holds it,
+  // whether it opens the page or only changes the # of one already open
+  // (the account journey caught that one); a sandbox has only You, so its
+  // other tabs lead there.
   const sandbox = Boolean(me.data?.user.sandboxUntil);
   useEffect(() => {
     if (sandbox && group !== 'you') {
       router.replace(ACCOUNT_ROOT);
       return;
     }
-    const moved = movedSectionHref(pathname, window.location.hash);
-    if (moved) window.location.replace(moved);
-  }, [sandbox, group, pathname, router]);
+    const follow = () => {
+      const moved = movedSectionHref(window.location.pathname, window.location.hash);
+      if (moved) window.location.replace(moved);
+    };
+    follow();
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  }, [sandbox, group, router]);
 
   if (!me.data) return null;
 
