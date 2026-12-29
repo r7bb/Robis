@@ -181,6 +181,13 @@ what is missing (seats and dates in use, matched by name in any case), and
 records one `workspace.organization_template` event beside each seat's and
 date's own; used again, it adds nothing and records nothing.
 
+**Chosen at the start.** New workspace, on the home and in the first run,
+asks what kind it is: a team (the default, as before) or a student
+organization starting from Club, Student government or no template. An
+organization is made with the mode on and its template applied in the
+same transaction as the workspace, audited as the setting is; if any
+step fails, no workspace is made.
+
 **Off again.** Turning it off hides all of it and deletes nothing; turning
 it on brings seats, terms, binders, handovers, motions, minutes and dates
 back as they were. Approved minutes stay read only while it is off.

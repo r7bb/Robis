@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Start a workspace as a student organization** (2026-12-29). New
+  workspace now asks what kind it is: a team, as before, or a student
+  organization starting from the Club or Student government template, or
+  from no template.
 - **Organization dates in your calendar feed** (2026-12-29). Where
   organization mode is on, the yearly dates that are yours now show in your
   calendar feed as all-day events, this year’s and next year’s, so your

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-29",
     "area": "Product",
+    "title": "Start a workspace as a student organization",
+    "brief": "New workspace now asks what kind it is: a team, as before, or a student organization starting from the Club or Student government template, or from no template.",
+    "slug": "start-a-workspace-as-a-student-organization"
+  },
+  {
+    "date": "2026-12-29",
+    "area": "Product",
     "title": "Organization dates in your calendar feed",
     "brief": "Where organization mode is on, the yearly dates that are yours now show in your calendar feed as all-day events, this year’s and next year’s, so your calendar app always has the next one.",
     "slug": "organization-dates-in-your-calendar-feed"
@@ -12,12 +19,5 @@
     "title": "Record a decision from Slack or Discord",
     "brief": "On a message in Slack or Discord, Record as decision in Robis proposes a decision from it, as you, and replies with its link that only you see. The decision page links back to the message.",
     "slug": "record-a-decision-from-slack-or-discord"
-  },
-  {
-    "date": "2026-12-29",
-    "area": "Product",
-    "title": "Organization mode, with a club and a student government template",
-    "brief": "Settings, Features has This is a student organization: one switch that turns on seats with terms and binders, handovers, motions and votes, minutes and the yearly dates together, with a Club and a Student government template to start from. A workspace is a course team or an organization, never both.",
-    "slug": "organization-mode-with-a-club-and-a-student-government-template"
   }
 ]

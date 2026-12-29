@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Start a workspace as a student organization',
+    brief:
+      'New workspace now asks what kind it is: a team, as before, or a student organization starting from the Club or Student government template, or from no template.',
+    summary:
+      'Under the name, on the home and in the first run, two choices: A team, the default, which makes a workspace exactly as before; or A student organization, which then asks where to start: Club, Student government or No template. An organization is made with organization mode on and the template’s seats, each with its binder, its yearly dates and its quorum added in the same transaction as the workspace, named in the maker’s language and recorded in the audit trail as the setting in Settings, Features records them. If any part fails, no workspace is made. The setting there still turns it off or on later.',
+    checked:
+      'Database tests check that a workspace made with no choice has the mode off, no seats, no dates and only its created event; that a Student government gets the mode on, its seven seats with binders, five dates, a majority quorum and one event per step as the setting makes; that no template turns the mode on and adds nothing else; that a Club’s seats are named in Spanish for a Spanish speaker; that an unknown template is refused with 400 and makes nothing; and that a template made to fail part way leaves no workspace, seat or binder. Unit tests check the body each choice sends and that the contract accepts it. The existing organization, workspace and sandbox tests still pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Start a workspace as a student organization',
+      where: 'Home, Workspaces, New workspace; and the first run’s first step',
+      layers: [
+        'Screen: two groups of radios under the name, each with a legend and one line on what the chosen one does',
+        'API: workspaces.create takes an optional organization, with an optional template; left out, the workspace is made as before',
+        'Database: no change; the workspace, the mode, seats, binders, dates and quorum are written in one transaction',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Organization dates in your calendar feed',
     brief:
       'Where organization mode is on, the yearly dates that are yours now show in your calendar feed as all-day events, this year’s and next year’s, so your calendar app always has the next one.',

@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Start a workspace as a student organization.** New workspace now asks
+  what kind it is: a team, as before, or a student organization starting
+  from the Club or Student government template, or from no template.
 - **Organization dates in your calendar feed.** Where organization mode is
   on, the yearly dates that are yours now show in your calendar feed as
   all-day events, this year’s and next year’s, so your calendar app always
@@ -172,12 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   Discord, Record as decision in Robis proposes a decision from it, as you,
   and replies with its link that only you see. The decision page links back
   to the message.
-- **Organization mode, with a club and a student government template.**
-  Settings, Features has This is a student organization: one switch that
-  turns on seats with terms and binders, handovers, motions and votes,
-  minutes and the yearly dates together, with a Club and a Student
-  government template to start from. A workspace is a course team or an
-  organization, never both.
 
 <!-- latest:end -->
 
