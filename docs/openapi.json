@@ -4847,9 +4847,16 @@
                               "type": "string"
                             },
                             "builtFromSeq": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 9007199254740991
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -4869,7 +4876,22 @@
                         "ok": {
                           "type": "boolean"
                         },
+                        "complete": {
+                          "type": "boolean"
+                        },
                         "checked": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "boardEvents": {
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
@@ -4880,9 +4902,16 @@
                               "type": "object",
                               "properties": {
                                 "seq": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 9007199254740991
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 },
                                 "eventId": {
                                   "anyOf": [
@@ -4919,7 +4948,9 @@
                       },
                       "required": [
                         "ok",
+                        "complete",
                         "checked",
+                        "boardEvents",
                         "broken"
                       ],
                       "additionalProperties": false

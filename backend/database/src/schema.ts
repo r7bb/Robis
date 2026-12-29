@@ -3953,7 +3953,11 @@ export const boardSnapshots = pgTable(
       .notNull()
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     day: date('day', { mode: 'string' }).notNull(),
-    payload: jsonb('payload').$type<BoardReplay>().notNull(),
+    /**
+     * The board replayed; null on a day the board did not change (a marker,
+     * signed like the rest), so the scan passes it over until the next day.
+     */
+    payload: jsonb('payload').$type<BoardReplay>(),
     /** The workspace's last event the replay took in. */
     builtFromSeq: bigint('built_from_seq', { mode: 'number' }).notNull(),
     /** That event's hash when the snapshot was built; 0 events, an empty string. */

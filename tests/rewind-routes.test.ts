@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { recordAudit } from '@robis/database';
+import { rewindBoardAt } from '@robis/api/rewind-report';
+import { buildBoardSnapshot, recordAudit } from '@robis/database';
 import { sql } from 'drizzle-orm';
 import {
   type Actor,
@@ -93,6 +94,27 @@ async function world() {
   };
 }
 
+/** Change one event behind the application's back. */
+async function alter(eventId: string, from: string, to: string) {
+  const { ownerDb } = await getHarness();
+  await ownerDb.transaction(async (tx) => {
+    await tx.execute(sql`alter table audit_events disable trigger audit_events_append_only`);
+    await tx.execute(
+      sql`update audit_events set payload = replace(payload, ${from}, ${to}) where id = ${eventId}`,
+    );
+    await tx.execute(sql`alter table audit_events enable trigger audit_events_append_only`);
+  });
+}
+
+async function eventWhere(workspaceId: string, condition: ReturnType<typeof sql>) {
+  const { ownerDb } = await getHarness();
+  const [row] = (await ownerDb.execute(
+    sql`select id, seq from audit_events where workspace_id = ${workspaceId} and ${condition}
+         order by seq limit 1`,
+  )) as unknown as { id: string; seq: number }[];
+  return { id: row!.id, seq: Number(row!.seq) };
+}
+
 const byTitle = (cards: Card[]) => Object.fromEntries(cards.map((card) => [card.title, card]));
 
 describe('a board at a moment', () => {
@@ -101,7 +123,13 @@ describe('a board at a moment', () => {
 
     const first = (await rewindAt(owner, ws, project.id, filed)).json();
     expect(first.board).toMatchObject({ id: project.id, name: 'Web App' });
-    expect(first.verify).toEqual({ ok: true, checked: expect.any(Number), broken: null });
+    expect(first.verify).toEqual({
+      ok: true,
+      complete: true,
+      checked: expect.any(Number),
+      boardEvents: 3,
+      broken: null,
+    });
     expect(first.range.fromSeq).toBe(1);
     const atFiling = byTitle(first.issues);
     expect(Object.keys(atFiling).sort()).toEqual(['Docs', 'Login']);
@@ -261,5 +289,98 @@ describe('the timeline', () => {
       { actor: owner },
     );
     expect(backwards.statusCode).toBe(400);
+  });
+});
+
+describe('what a rewind tells whom', () => {
+  test('issues in triage are on nobody’s rewound board, a guest’s included', async () => {
+    const { owner, guest, ws, project } = await world();
+    const on = await request(`${ws}/projects/${project.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { triageEnabled: true },
+    });
+    expect(on.statusCode).toBe(200);
+    await fileIssue(owner, ws, project.id, { title: 'Waiting', triage: true });
+    for (const reader of [guest, owner]) {
+      const body = (await rewindAt(reader, ws, project.id, new Date())).json();
+      expect(body.issues.map((card: Card) => card.title)).toEqual(['Login']);
+    }
+  });
+
+  test('a member sees the verdict and the board’s own events, not where in the workspace’s trail', async () => {
+    const { owner, ana, workspace, ws, project } = await world();
+    const { workerDb } = await getHarness();
+    const today = new Date().toISOString().slice(0, 10);
+    await buildBoardSnapshot(workerDb, {
+      workspaceId: workspace.id,
+      boardId: project.id,
+      day: today,
+    });
+    await fileIssue(owner, ws, project.id, { title: 'After' });
+
+    const member = (await rewindAt(ana, ws, project.id, new Date())).json();
+    expect(member.range).toBeNull();
+    expect(member.snapshot).toEqual({ day: today, builtFromSeq: null });
+    expect(member.verify).toEqual({
+      ok: true,
+      complete: true,
+      checked: null,
+      boardEvents: 7,
+      broken: null,
+    });
+
+    const admin = (await rewindAt(owner, ws, project.id, new Date())).json();
+    expect(admin.range).toEqual({ fromSeq: expect.any(Number), toSeq: expect.any(Number) });
+    expect(admin.snapshot.builtFromSeq).toBeGreaterThan(0);
+    expect(admin.verify).toMatchObject({ checked: expect.any(Number), boardEvents: 7 });
+    expect(member.issues).toEqual(admin.issues);
+  });
+
+  test('a break in another board’s event is named to an admin only; one in this board’s, to a member too', async () => {
+    const { owner, ana, workspace, ws, project } = await world();
+    const elsewhere = await eventWhere(workspace.id, sql`payload like ${'%Elsewhere%'}`);
+    await alter(elsewhere.id, 'Elsewhere', 'Somewhere');
+
+    const member = (await rewindAt(ana, ws, project.id, new Date())).json();
+    expect(member.verify.ok).toBe(false);
+    expect(member.verify.broken).toMatchObject({ seq: null, eventId: null, reason: 'altered' });
+    expect(member.verify.broken.detail).not.toContain(String(elsewhere.seq));
+    const admin = (await rewindAt(owner, ws, project.id, new Date())).json();
+    expect(admin.verify.broken).toMatchObject({ seq: elsewhere.seq, eventId: elsewhere.id });
+
+    // Put back, then change one of this board's own events.
+    await alter(elsewhere.id, 'Somewhere', 'Elsewhere');
+    const move = await eventWhere(workspace.id, sql`event_type = 'issue.status_changed'`);
+    await alter(move.id, 'HIGH', 'URGENT');
+    const ofBoard = (await rewindAt(ana, ws, project.id, new Date())).json();
+    expect(ofBoard.verify.broken).toMatchObject({
+      seq: move.seq,
+      eventId: move.id,
+      reason: 'altered',
+    });
+  });
+});
+
+describe('a long stretch of the trail', () => {
+  test('only its newest events are checked, and the verdict says it is partial', async () => {
+    const { workspace, project } = await world();
+    const { db } = await getHarness();
+    const board = { id: project.id, key: 'WEB', name: 'Web App' };
+    // The trail's first event, changed: outside the newest few.
+    const first = await eventWhere(workspace.id, sql`seq = 1`);
+    await alter(first.id, '{', '{ ');
+
+    const whole = await rewindBoardAt(db, workspace.id, board, new Date(), { auditReader: true });
+    expect(whole.verify).toMatchObject({ ok: false, complete: true });
+    expect(whole.range?.fromSeq).toBe(1);
+
+    const capped = await rewindBoardAt(db, workspace.id, board, new Date(), {
+      auditReader: true,
+      verifyMax: 3,
+    });
+    expect(capped.range).toEqual({ fromSeq: capped.range!.toSeq - 2, toSeq: capped.range!.toSeq });
+    // The newest three hold, and it says it did not check the rest.
+    expect(capped.verify).toMatchObject({ ok: true, complete: false, checked: 3 });
   });
 });

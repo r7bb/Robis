@@ -72,14 +72,30 @@ const knownFrom = z.object({
   labels: timestamp.optional(),
 });
 
+/**
+ * Whether the trail the board was rebuilt from verifies. Workspace-wide
+ * facts (how many events were walked, where in the workspace's trail a
+ * break is) go only to readers of the audit trail; anyone else sees the
+ * verdict, this board's own event count, and a break named only when it
+ * is one of this board's events.
+ */
 const verification = z.object({
-  /** True when every event in the range is there, unchanged and linked. */
+  /** True when every event checked is there, unchanged and linked. */
   ok: z.boolean(),
-  checked: count,
-  /** The first event that did not verify, named, or null. */
+  /**
+   * True when the whole stretch the board was rebuilt from was checked;
+   * false when only its newest events were (a long stretch is checked in
+   * part), so `ok` speaks for those only.
+   */
+  complete: z.boolean(),
+  /** Events of the workspace's trail checked, for readers of the audit trail; otherwise null. */
+  checked: count.nullable(),
+  /** This board's events up to the moment shown. */
+  boardEvents: count,
+  /** The first event that did not verify, or null; its seq and id are null when not shown. */
   broken: z
     .object({
-      seq,
+      seq: seq.nullable(),
       eventId: uuid.nullable(),
       reason: z.string(),
       detail: z.string(),
@@ -91,13 +107,20 @@ const rewindBoard = z.object({
   board: z.object({ id: uuid, key: z.string(), name: z.string() }),
   /** The moment shown: the one asked for, or now if that is still ahead. */
   at: timestamp,
-  /** The stretch of the workspace's trail replayed and verified, or null before its first event. */
+  /**
+   * The stretch of the workspace's trail verified, for readers of the
+   * audit trail; null for anyone else, or before the trail's first event.
+   */
   range: z.object({ fromSeq: seq, toSeq: seq }).nullable(),
-  /** The daily snapshot the replay went on from, if one was used. */
-  snapshot: z.object({ day: z.string(), builtFromSeq: seq }).nullable(),
+  /**
+   * The daily snapshot the replay went on from, if one was used; the event
+   * it was built up to only for readers of the audit trail.
+   */
+  snapshot: z.object({ day: z.string(), builtFromSeq: seq.nullable() }).nullable(),
   verify: verification,
   /** From when the trail knows each field on this board. */
   knownFrom,
+  /** The board's issues at that moment, never those then in triage. */
   issues: z.array(rewindCard),
 });
 

@@ -1,13 +1,16 @@
 import {
+  askSnapshotRebuild,
+  type BoardSnapshotRebuildJob,
   boardChangesPerDay,
   type Database,
   type Executor,
   mayReadBoard,
   projects,
+  type SnapshotRebuildAsk,
 } from '@robis/database';
-import { contracts, isUuid } from '@robis/shared';
+import { can, contracts, isUuid } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
@@ -16,13 +19,39 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
-import { rateLimit } from '../plugins/rate-limit.ts';
+import { rateLimit, strike } from '../plugins/rate-limit.ts';
 import { rewindBoardAt } from '../reports/rewind.ts';
 
 /** Moments rewound to in a minute: a handle dragged and let go, not a loop. */
 const REWINDS_PER_MINUTE = 30;
 /** Timelines read in a minute: one each time Rewind opens or its period moves. */
 const TIMELINES_PER_MINUTE = 30;
+/** A board's snapshots are asked to be rebuilt at most once in this long. */
+const REBUILD_COOLDOWN_MS = 60 * 60 * 1000;
+
+/**
+ * Ask for a board's snapshots to be rebuilt, at most once an hour per
+ * board, counted in the shared rate store so every instance keeps to it.
+ * A count that cannot be read asks nothing: the rewind itself goes on.
+ */
+function rebuildAsker(db: Database, request: FastifyRequest) {
+  return async (job: BoardSnapshotRebuildJob): Promise<SnapshotRebuildAsk> => {
+    const board = `${job.workspaceId}:${job.boardId}`;
+    try {
+      const asked = await strike(
+        request.server.rateStore,
+        'rewind-rebuild',
+        board,
+        REBUILD_COOLDOWN_MS,
+      );
+      if (asked > 1) return 'cooling_down';
+      return await askSnapshotRebuild(db, job);
+    } catch (error) {
+      request.log.warn({ err: error }, 'rewind: snapshot rebuild not asked');
+      return 'cooling_down';
+    }
+  };
+}
 
 /**
  * A board the reader may read now (`board-access.ts`), or the same 404 as
@@ -51,8 +80,10 @@ async function readableBoard(db: Executor, workspaceId: string, boardId: string,
  * Rewind (R4): a board as it was at a past moment, and its timeline's
  * ticks. Read by anyone who may read the board now, guests included, as
  * they read the board itself; only the board's own issues and events, so
- * nothing of another board, and never a direct message. Nothing is
- * written, but a request to rebuild a snapshot that failed its checks.
+ * nothing of another board, and never a direct message. Where in the
+ * workspace's trail it lies is told only to readers of the audit trail.
+ * Nothing is written, but a request to rebuild a snapshot that failed its
+ * checks, once an hour per board at most.
  */
 export async function rewindRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -72,7 +103,7 @@ export async function rewindRoutes(app: FastifyInstance, opts: { db: Database })
     contracts['projects.rewind'],
     { preHandler: [requireAuth, rewinds, requireMembership(db, 'issue:read')] },
     async (request, { params: { projectId }, query }) => {
-      const { workspaceId } = currentMembership(request);
+      const { workspaceId, role } = currentMembership(request);
       const { createdAt: _made, ...board } = await readableBoard(
         db,
         workspaceId,
@@ -82,7 +113,10 @@ export async function rewindRoutes(app: FastifyInstance, opts: { db: Database })
       // A moment still ahead is shown as now: the trail has nothing after it.
       const now = new Date();
       const asked = new Date(query.at);
-      return rewindBoardAt(db, workspaceId, board, asked > now ? now : asked);
+      return rewindBoardAt(db, workspaceId, board, asked > now ? now : asked, {
+        auditReader: can(role, 'audit:read'),
+        askRebuild: rebuildAsker(db, request),
+      });
     },
   );
 

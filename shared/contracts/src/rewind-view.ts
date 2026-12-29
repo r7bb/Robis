@@ -24,19 +24,27 @@ export type RewindCard = Omit<Partial<RewindValues>, 'assigneeId'> & {
  */
 export type AssigneesBySeq = ReadonlyMap<number, string | null>;
 
-/** The sequence numbers of the events naming the people issues were given to. */
+/**
+ * Whether an issue is shown on the rewound board: not deleted by then, and
+ * not waiting in triage. Triage is never shown, to anyone: the live board
+ * keeps it from guests, and a past moment keeps it from everyone rather
+ * than ask who may file.
+ */
+const shown = (issue: RewindIssue) => !issue.gone && !issue.inTriage;
+
+/** The sequence numbers of the events naming the people shown issues were given to. */
 export function assigneeSeqs(replay: BoardReplay): number[] {
-  const seqs = replay.issues.flatMap((issue) => {
+  const seqs = replay.issues.filter(shown).flatMap((issue) => {
     const ref = issue.values.assigneeId;
     return ref ? [ref.seq] : [];
   });
   return [...new Set(seqs)].sort((a, b) => a - b);
 }
 
-/** Issues on the board whose column the replay does not know. */
+/** Shown issues whose column the replay does not know. */
 export function unknownColumns(replay: BoardReplay): string[] {
   return replay.issues
-    .filter((issue) => !issue.gone && issue.values.status === undefined)
+    .filter((issue) => shown(issue) && issue.values.status === undefined)
     .map((issue) => issue.id);
 }
 
@@ -99,13 +107,13 @@ function cardOf(issue: RewindIssue, people: AssigneesBySeq): RewindCard {
 
 /**
  * The board as a reader sees it: the issues on it (not those deleted by
- * then), by key, and from when each field is known. Titles and columns are
+ * then, nor those in triage), by key, and from when each field is known. Titles and columns are
  * known from the board's first event; the rest from the first event that
  * recorded a value of them.
  */
 export function boardView(replay: BoardReplay, people: AssigneesBySeq) {
   const issues = replay.issues
-    .filter((issue) => !issue.gone)
+    .filter(shown)
     .map((issue) => cardOf(issue, people))
     .sort((a, b) => (a.key ?? a.id).localeCompare(b.key ?? b.id, 'en', { numeric: true }));
   const fromStart: Partial<Record<RewindField | 'title', string>> = replay.startedAt

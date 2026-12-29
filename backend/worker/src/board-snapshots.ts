@@ -17,7 +17,7 @@ const isId = (value: unknown): value is string => typeof value === 'string' && v
 
 /**
  * Rewind's snapshots (R3): yesterday's for every board that changed since
- * its last one. A stretch of the trail that does not verify gets no
+ * its last one, and a marker for every board that did not. A stretch of the trail that does not verify gets no
  * snapshot, and is logged: Rewind then replays the board from the start
  * and says it could not verify.
  */
@@ -29,15 +29,17 @@ export async function runBoardSnapshots(_payload: unknown, { db }: { db: Databas
   if (counts.built > 0) log.info(`board snapshots: ${counts.built} built`);
 }
 
-/** One board's snapshots thrown away and built again from its first event (on demand). */
+/** One board's snapshots that fail their checks built again, on demand; the rest kept. */
 export async function runBoardSnapshotRebuild(payload: unknown, { db }: { db: Database }) {
   const job = (payload ?? {}) as Partial<BoardSnapshotRebuildJob>;
   if (!isId(job.workspaceId) || !isId(job.boardId)) return;
-  const outcome = await rebuildBoardSnapshots(db, {
+  const counts = await rebuildBoardSnapshots(db, {
     workspaceId: job.workspaceId,
     boardId: job.boardId,
   });
-  if (outcome === 'unverified') {
-    log.warn(`board snapshots: board ${job.boardId}'s trail did not verify; none built`);
+  if (counts.unverified > 0) {
+    log.warn(
+      `board snapshots: board ${job.boardId}'s trail did not verify for ${counts.unverified} days; none built for them`,
+    );
   }
 }

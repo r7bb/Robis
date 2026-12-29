@@ -138,6 +138,19 @@ export async function boardEventsBetween(
   return row?.n ?? 0;
 }
 
+/** Whether one event of the workspace's trail is one of this board's. */
+export async function isBoardEvent(
+  db: Executor,
+  input: { workspaceId: string; boardId: string; eventId: string },
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: auditEvents.id })
+    .from(auditEvents)
+    .where(and(ofBoard(input.workspaceId, input.boardId), eq(auditEvents.id, input.eventId)))
+    .limit(1);
+  return row !== undefined;
+}
+
 /**
  * Who each of these events gave an issue to: the id in its personal fields,
  * or null where an erasure blanked them (a former member).
