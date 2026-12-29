@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A public record, if an owner turns it on.** Settings, Access has Public
+  record, off for every workspace: an owner can put the organization’s
+  adopted motions, approved minutes and decisions on a page anyone with its
+  address can read, each with Verify, and turning it off ends the page at
+  once.
 - **A yearbook you can check offline.** Settings, General has Make a
   yearbook for owners and admins: at the end of a term or course, a folder
   of plain pages with boards as they ended, decisions with their dissent,
@@ -175,11 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   has it on, Robis counts which features are used here as one number per
   feature per day, never what anything says or who did it, and no number
   below ten is ever shown.
-- **Yearly dates for seats and for everyone.** Seats has a Yearly dates tab:
-  add the dates your group forgets, such as reregistration, the involvement
-  fair or a budget deadline, once. Each year a seat’s date lands on the Your
-  day of whoever holds the seat on that date, and a date for everyone lands
-  on everyone’s.
 
 <!-- latest:end -->
 

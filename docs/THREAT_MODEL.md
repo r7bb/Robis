@@ -2,7 +2,7 @@
 
 Uploads, stories, agents, workspace exports, outbound calls, Slack and
 Discord, tokens, direct messages, contribution records, visitor sandboxes,
-motions and votes, minutes, usage counts, yearbooks, and changes to how someone signs in: what
+motions and votes, minutes, usage counts, yearbooks, the public record, and changes to how someone signs in: what
 someone might try, what stands in the way today, and what is left open.
 Written from the code (first on 2026-11-22, last checked against it on
 2026-12-29), not from a test by anyone outside the project, so it
@@ -545,6 +545,34 @@ or a decision does not reach it, and the people in it cannot have their
 names taken out of a copy someone already holds. The pages are in
 English only. A yearbook is built in memory in the API, as an export is,
 and refused past 64 MB.
+
+## Public record
+
+An organization's adopted motions, approved minutes and decided
+decisions on one page anyone with its address reads, each with Verify
+(O6). Off for every workspace until an owner turns it on.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A workspace's record made public without its owner choosing it | `workspaces.public_record_token` is null for every workspace, existing and new, and the page is found only by that token. Only `record:publish`, an owner's permission, reads the address or turns it on or off, and turning it on also needs a person (not an agent) with a confirmed email address: admins, members, guests and agents get 403, a stranger 404. On and off are audited (`workspace.public_record_on`, `workspace.public_record_off`) | `backend/api/src/routes/public-record.ts`, `backend/api/src/may-publish.ts`, `shared/contracts/src/rbac.ts`, `tests/public-record.test.ts` |
+| The page still served after it is turned off | Off sets the token to null in the same transaction as its audit event; the page and every check under it look the workspace up by token on each request, so the old address answers 404 at once. The web page is rendered on every request with `no-store`, and on again gives a new token, so an old address never comes back | `backend/api/src/routes/public-record.ts`, `frontend/app/record/[token]/page.tsx`, `frontend/next.config.ts`, `tests/public-record.test.ts` |
+| A direct message, chat, a document or a private board's words reaching the page | The page reads only four tables' named columns: adopted main motions with their meeting's title and date and seat names, the standing version of approved minutes from `minutes_versions`, and decided decisions with their options and owning seat, where the decision is on no board or on a board that is not private (the same `boardVisibleTo` check every member read uses, asked as someone on no private board, so a private board's decisions stay off even after the board is deleted). It never reads documents, rooms, direct messages, comments or email addresses. A canary test writes a unique word into a direct message, a room, a private board's decision and document, draft minutes, a failed and a withdrawn motion and a proposed decision, and finds none of them in the page or any check | `backend/api/src/public-record/read.ts`, `tests/public-record.test.ts` |
+| A secret ballot or a small vote exposed | A motion shows its totals only where the members' view does (`showsBreakdown`: a roll call, or three votes or more) and a roll call's votes by seat; a secret ballot keeps no choices to show. Motions name the seats that moved and seconded them, never the people | `backend/api/src/public-record/read.ts`, `shared/contracts/src/motions.ts`, `tests/public-record.test.ts` |
+| A visitor told an item is genuine when it was changed | Verify runs the same checks the members' pages run, again on each request: minutes' document, standing version and hash must agree and the signature must hold; a decision's words are hashed again and compared with the hash its `decision.decided` audit event holds, and that event with its own hash. Approved minutes also carry the signed statement, the signature and the key id, so anyone can check them with the key list alone | `backend/api/src/minutes/store.ts`, `backend/api/src/decisions/verify.ts`, `tests/public-record.test.ts` |
+| One workspace's address used to check or read another's items | Every query and check is held to the workspace the token found; an id that is not on that workspace's page, or a kind that is not minutes or a decision, is 404 | `backend/api/src/routes/public-record.ts`, `tests/public-record.test.ts` |
+| The address guessed, or the page scraped | The token is 256 random bits; each route is limited per network before it reads anything (120 reads, 30 checks a minute), and reads of a live page are counted in a bucket of their own under a hash of the address, every miss in one shared bucket. Answers carry `no-store`, `no-referrer` and `noindex`; the web page passes the reader's network on, so the limit is per reader | `backend/api/src/routes/public-record.ts`, `frontend/lib/server-api.ts` |
+
+**Left open.** Approved minutes are shown word for word, because their
+signature covers that text: whatever they record is public with them,
+the display names of the people marked present and of seat holders,
+and failed or withdrawn motions included. The settings say so before
+the switch is turned on, but nothing redacts them. Motion texts,
+decision titles, statements and reasons are whatever people wrote; a
+person's name or private matter written there is published with them.
+A decision that was later superseded or reversed says so, which shows
+that a later decision exists even when that one is on a private board.
+The page lists at most 100 of each kind. Once a page has been read, a
+copy may outlive turning it off.
 
 ## The demo
 

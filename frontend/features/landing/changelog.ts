@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'A public record, if an owner turns it on',
+    brief:
+      'Settings, Access has Public record, off for every workspace: an owner can put the organization’s adopted motions, approved minutes and decisions on a page anyone with its address can read, each with Verify, and turning it off ends the page at once.',
+    summary:
+      'The page shows main motions adopted by a vote, named by the seats that moved and seconded them, with the totals only where the members’ view shows them (a roll call, or three votes or more); minutes word for word as a motion approved them, with their SHA-256, signature and the exact statement signed; and decisions that were decided and are not on a private board, with their options and owning seat. Verify beside each one asks the site to check it again now: minutes against their hash and signature, a decision against the hash in the audit trail. A section explains how to check minutes with nothing but the listed public keys. Never on the page: draft minutes, failed or withdrawn motions, proposed decisions, documents, chat or direct messages, email addresses, or anything on a private board. The address holds 256 random bits; off ends it at once, and on again gives a new one. Only an owner with a confirmed email address turns it on, and the audit trail records who turned it on or off. The settings say plainly that approved minutes are public word for word, names of people present included, and the privacy notice says so too, as a draft for lawyer review.',
+    checked:
+      'Database tests turn it on and off and find the old address not found at once and a new one after; only the owner reads or turns it, an admin, member, guest and agent are refused and a stranger is told it is not there, and an owner without a confirmed address cannot turn it on. A canary writes a unique word into a direct message, a room, a private board’s decision and document, draft minutes, a failed and a withdrawn motion and a proposed decision, and finds none in the page or any check. The page lists adopted main motions by seat with no person’s name, totals only with three votes or more, approved minutes whose hash matches their text and whose signature checks with the key list, and decided decisions but not proposed or private ones. Verify finds each item intact, a decision changed behind the app’s back changed, and anything not on the page, or on another workspace’s page, not found. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Public record',
+      where: 'Workspace settings, Access, Public record (owners); the page at /record/<address>',
+      layers: [
+        'Screen: the switch with what goes on the page and what never does, a link to the page while on, and the public page with Verify on each item',
+        'API: GET and PUT /workspaces/:id/public-record, owners only; GET /public/record/:token and /public/record/:token/verify/:kind/:id for anyone, limited per network',
+        'Database: workspaces.public_record_token, null until an owner turns it on',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'A yearbook you can check offline',
     brief:
       'Settings, General has Make a yearbook for owners and admins: at the end of a term or course, a folder of plain pages with boards as they ended, decisions with their dissent, approved minutes, listed proof of work pages and contribution records, signed with Robis’s proof key, and a verify page that checks every file with no network.',

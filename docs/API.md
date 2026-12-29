@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-740 routes.
+744 routes.
 
 ## activity
 
@@ -4654,6 +4654,20 @@ Check a downloaded proof of work file: whether its summary is exactly what one o
 - Answers: 200
 - Name: `proofs.check`
 
+### `GET /public/record/{token}`
+
+An organization’s public record, for anyone with the address: its name, its adopted main motions by seat, its approved minutes as approved with their hash and signature, and its decided decisions not on a private board, newest first, at most 100 of each. Not found for any address that is not a live page.
+
+- Answers: 200
+- Name: `publicRecord.public`
+
+### `GET /public/record/{token}/verify/{kind}/{id}`
+
+Check one item on a public record again: approved minutes against their hash and signature, or a decided decision against the hash its audit event holds. Not found for anything not on the page.
+
+- Answers: 200
+- Name: `publicRecord.verify`
+
 ### `GET /public/release-notes/{token}`
 
 A published release’s notes, for anyone with the address: its title, the day it shipped and its notes, nothing more. Not found for any address that is not a live page.
@@ -4683,6 +4697,23 @@ Try the duplicate finder without an account: the issues from a fixed public samp
 - Body: `title` (required)
 - Answers: 200
 - Name: `public.similar`
+
+## public-record
+
+### `GET /workspaces/{workspaceId}/public-record`
+
+Whether this workspace’s record is public, and the page’s address while it is. Owners only.
+
+- Answers: 200
+- Name: `publicRecord.get`
+
+### `PUT /workspaces/{workspaceId}/public-record`
+
+Turn the public record on or off; owners with a confirmed email address only. On puts adopted motions, approved minutes and decided decisions not on a private board on a page anyone with its address reads; already on, the address stays. Off answers not found at that address at once; on again makes a new one.
+
+- Body: `enabled` (required)
+- Answers: 200
+- Name: `publicRecord.set`
 
 ## push
 

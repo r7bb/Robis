@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A public record, if an owner turns it on** (2026-12-29). Settings,
+  Access has Public record, off for every workspace: an owner can put the
+  organization’s adopted motions, approved minutes and decisions on a page
+  anyone with its address can read, each with Verify, and turning it off
+  ends the page at once.
 - **A yearbook you can check offline** (2026-12-29). Settings, General has
   Make a yearbook for owners and admins: at the end of a term or course, a
   folder of plain pages with boards as they ended, decisions with their

@@ -335,6 +335,21 @@ export default function PrivacyPage() {
         the workspace or an account does not reach it. Making and downloading one is in the audit
         trail. This paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: what a public record shows of people. */}
+      <h2>An organization’s public record</h2>
+      <p>
+        A workspace owner can put the organization’s record on a public page, in the workspace’s
+        settings. It is off for every workspace until an owner turns it on, and anyone with the
+        page’s address can read it without an account. It shows motions adopted by a vote, minutes
+        as a motion approved them, and decisions that were decided and are not on a private board.
+        Motions and decisions name seats, such as President, not people. Approved minutes are shown
+        word for word as they were approved, so they show the display names of the people they
+        record as present and of seat holders beside their seats, and anything else written in them.
+        Never on the page: email addresses, usernames, pictures, direct or chat messages, documents,
+        draft minutes, or anything on a private board. Search engines are asked not to list it.
+        Turning it off ends the page at once; copies someone made before then are outside Robis. The
+        audit trail records who turned it on or off. This paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and
