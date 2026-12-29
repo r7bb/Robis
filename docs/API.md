@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-706 routes.
+708 routes.
 
 ## activity
 
@@ -187,6 +187,13 @@ A draft agenda for a meeting from the issues its title and agenda name by key, f
 - Body: `meetingId` (required)
 - Answers: 201
 - Name: `assist.agenda`
+
+### `POST /workspaces/{workspaceId}/assist/brief`
+
+A short summary of the asker’s welcome brief, made only from its items (titles and counts the asker may read), each point linked to the items it came from.
+
+- Answers: 201
+- Name: `assist.brief`
 
 ### `POST /workspaces/{workspaceId}/assist/decision`
 
@@ -5414,6 +5421,15 @@ Each board’s last seven days, for Sapha’s weekly summary: what shipped, what
 - Query: `today`
 - Answers: 200
 - Name: `boards.week`
+
+## welcome-brief
+
+### `GET /workspaces/{workspaceId}/welcome-brief`
+
+A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, and the reader’s own seats with their binders and owned work. Read only, each part as the reader may read it.
+
+- Answers: 200
+- Name: `joining.welcomeBrief`
 
 ## workflows
 

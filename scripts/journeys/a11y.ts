@@ -237,6 +237,7 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     await check(checks, page, 'insights', `${ws}/insights`);
     await check(checks, page, 'releases', `${ws}/releases`);
     await check(checks, page, 'automations', `${ws}/automations`);
+    await check(checks, page, 'the welcome brief', `${ws}/welcome-brief`);
     await check(checks, page, 'account', '/account');
     await check(checks, page, 'account sign-in', '/account/sign-in');
     await check(checks, page, 'account notifications', '/account/notifications');

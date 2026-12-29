@@ -58,7 +58,8 @@ async function offered(db: Executor, { workspaceId, readerId }: Reader, now: Dat
   return firstWeekShown({ ...seat, userId: readerId, marks: NO_FIRST_WEEK_MARKS }, now);
 }
 
-async function charter(db: Executor, { workspaceId, readerId }: Reader) {
+/** The team charter, when there is one the reader may read; the welcome brief reads it too. */
+export async function readableCharter(db: Executor, { workspaceId, readerId }: Reader) {
   const [row] = await db
     .select({ documentId: documents.id, title: documents.title })
     .from(workspaceCharters)
@@ -175,7 +176,7 @@ export async function newcomerCatchUp(db: Executor, reader: Reader): Promise<New
   const now = new Date();
   const [isOffered, agreed, decided, retro, waiting, coming, notes] = await Promise.all([
     offered(db, reader, now),
-    charter(db, reader),
+    readableCharter(db, reader),
     lastDecisions(db, reader),
     lastRetro(db, reader),
     unassigned(db, reader),

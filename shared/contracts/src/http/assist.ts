@@ -49,6 +49,15 @@ export const assistContracts = {
     status: 201,
     response: requested,
   }),
+  'assist.brief': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/assist/brief',
+    summary:
+      'A short summary of the asker’s welcome brief, made only from its items (titles and counts the asker may read), each point linked to the items it came from.',
+    params: workspaceParams,
+    status: 201,
+    response: requested,
+  }),
   'assist.agenda': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/assist/agenda',

@@ -192,6 +192,7 @@ import { userStatusRoutes } from './routes/user-status.ts';
 import { waitingDueRoutes } from './routes/waiting-due.ts';
 import { webhookRoutes } from './routes/webhooks.ts';
 import { weekRoutes } from './routes/week.ts';
+import { welcomeBriefRoutes } from './routes/welcome-brief.ts';
 import { workflowRoutes } from './routes/workflows.ts';
 import { workloadRoutes } from './routes/workload.ts';
 import { workspaceRoutes } from './routes/workspaces.ts';
@@ -588,6 +589,7 @@ export function buildApp({
   app.register(projectReportRoutes, { db });
   app.register(rewindRoutes, { db });
   app.register(handoverRoutes, { db });
+  app.register(welcomeBriefRoutes, { db });
   app.register(updateDraftRoutes, { db });
   app.register(proposalRoutes, { db });
   app.register(workflowRoutes, { db, keyed: env.SUMMARY_API_KEY !== '' });

@@ -14,13 +14,13 @@ import { useAssist, waitForAnswer } from './use-assist.ts';
  * links to what it came from. Shows only where assistance is on.
  */
 
-type Points = Extract<
+export type Points = Extract<
   NonNullable<ResponseOf<(typeof contracts)['assist.result']>['result']>,
   { kind: 'summary' }
 >['points'];
 
 /** Each source numbered once, in the order the points first cite it. */
-function numberSources(points: Points): Map<string, number> {
+export function numberSources(points: Points): Map<string, number> {
   const order = new Map<string, number>();
   for (const point of points) {
     for (const source of point.sources) if (!order.has(source)) order.set(source, order.size + 1);

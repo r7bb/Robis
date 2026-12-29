@@ -10,6 +10,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref, issueHref } from '../../lib/links.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { decisionHref } from '../decisions/decision-model.ts';
+import { SeatBriefLink } from '../welcome-brief/seat-brief-link.tsx';
 import { EditSeatForm } from './seat-form.tsx';
 import { termDay, termRange } from './seat-model.ts';
 import { ArchiveSeat, EndTerm, GiveSeat } from './seat-terms.tsx';
@@ -91,6 +92,9 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: SeatDeta
             </p>
           ) : null}
           <Facts workspaceId={workspaceId} detail={detail} />
+          {seat.archivedAt === null ? (
+            <SeatBriefLink workspaceId={workspaceId} terms={detail.terms} />
+          ) : null}
           {manages ? (
             <div className="mt-5 flex flex-wrap gap-2">
               <Button onClick={() => setEditing(true)}>{t('seat.edit')}</Button>

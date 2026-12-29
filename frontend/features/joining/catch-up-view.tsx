@@ -31,7 +31,8 @@ export function useNewcomerCatchUp(workspaceId: string, enabled = true) {
   });
 }
 
-function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** One part of a page made of plain cards: the catch-up's, and the welcome brief's. */
+export function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section
       aria-labelledby={id}

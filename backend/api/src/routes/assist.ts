@@ -19,7 +19,7 @@ import {
   users,
   workspaces,
 } from '@robis/database';
-import { can, contracts, isUuid } from '@robis/shared';
+import { briefSnippets, can, contracts, isUuid, seatToday } from '@robis/shared';
 import { and, asc, desc, eq, lt, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
@@ -32,6 +32,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { welcomeBrief } from '../welcome/brief.ts';
 import { loadChannel } from './channels.ts';
 
 /** Asks a person may make in an hour: each one is a paid call. */
@@ -203,6 +204,26 @@ export async function assistRoutes(app: FastifyInstance, opts: { db: Database; k
           : await channelSnippets(workspaceId, id);
       if (snippets.length === 0) throw ApiError.badRequest('Nothing to summarise yet', 'empty');
       return ask(request, { kind: 'summary', subject, snippets });
+    },
+  );
+
+  serve(
+    app,
+    contracts['assist.brief'],
+    { preHandler: [requireAuth, requireMembership(db, 'workspace:read'), askLimit] },
+    async (request) => {
+      await assertAvailable(request);
+      const { workspaceId, role } = currentMembership(request);
+      // The asker's own brief, read as they may read it: the summary sees nothing more.
+      const brief = await welcomeBrief(db, {
+        workspaceId,
+        readerId: currentUser(request).id,
+        role,
+        today: seatToday(),
+      });
+      const snippets = briefSnippets(brief);
+      if (snippets.length === 0) throw ApiError.badRequest('Nothing to summarise yet', 'empty');
+      return ask(request, { kind: 'summary', subject: 'A welcome brief', snippets });
     },
   );
 

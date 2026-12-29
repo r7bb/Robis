@@ -4,13 +4,18 @@ import Link from 'next/link';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { joinedRecently } from '../handover/handover-model.ts';
+import { welcomeBriefHref } from '../welcome-brief/welcome-brief-model.ts';
 import { useNewcomerCatchUp } from './catch-up-view.tsx';
 
+const BUTTON =
+  'inline-flex min-h-10 items-center rounded-md border border-line bg-surface px-3 text-sm font-medium text-content transition-colors hover:border-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
 /**
- * Catch up, on the workspace's Home in someone's first two weeks: a link to
- * what the team agreed, decided and has waiting. Asked of the server only
- * for someone who joined lately (the members list says when), and shown
- * only when it says so too, so the workspace's maker never sees it.
+ * Catch up and the welcome brief, on the workspace's Home in someone's
+ * first two weeks: links to what the team agreed, decided and has waiting,
+ * and to the brief. Asked of the server only for someone who joined lately
+ * (the members list says when), and shown only when it says so too, so
+ * the workspace's maker never sees it.
  */
 export function CatchUpLink({ workspaceId }: { workspaceId: string }) {
   const { t } = useT();
@@ -26,12 +31,14 @@ export function CatchUpLink({ workspaceId }: { workspaceId: string }) {
           <span className="font-semibold text-content">{t('joining.linkTitle')}</span>{' '}
           <span className="text-muted">{t('joining.linkLead')}</span>
         </p>
-        <Link
-          href={`/workspaces/${workspaceId}/catch-up`}
-          className="inline-flex min-h-10 items-center rounded-md border border-line bg-surface px-3 text-sm font-medium text-content transition-colors hover:border-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-        >
-          {t('joining.link')}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={welcomeBriefHref(workspaceId)} className={BUTTON}>
+            {t('brief.link')}
+          </Link>
+          <Link href={`/workspaces/${workspaceId}/catch-up`} className={BUTTON}>
+            {t('joining.link')}
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -113,6 +113,7 @@ import { triageContracts } from './triage.ts';
 import { twoFactorContracts } from './two-factor.ts';
 import { webhookContracts } from './webhooks.ts';
 import { weekContracts } from './week.ts';
+import { welcomeBriefContracts } from './welcome-brief.ts';
 import { workflowContracts } from './workflows.ts';
 import { workloadContracts } from './workload.ts';
 import { workspaceContracts } from './workspaces.ts';
@@ -335,6 +336,7 @@ export {
   type WebhookEvent,
 } from './webhooks.ts';
 export { WEEK_WINDOW_MAX_HOURS } from './week.ts';
+export type { WelcomeBrief } from './welcome-brief.ts';
 export {
   AUTO_PAUSE,
   type BoardApprover,
@@ -375,6 +377,7 @@ export const contracts = {
   ...rewindContracts,
   ...memberContracts,
   ...handoverContracts,
+  ...welcomeBriefContracts,
   ...agentContracts,
   ...feedbackContracts,
   ...labelContracts,

@@ -1,0 +1,102 @@
+import { z } from 'zod';
+import { DECISION_STATES } from '../decisions.ts';
+import { ISSUE_STATUSES } from '../domain.ts';
+import { uuid } from '../schemas.ts';
+import { workspaceParams } from './common.ts';
+import { contract, timestamp } from './contract.ts';
+
+/**
+ * A welcome brief (X2) for someone new to a workspace or to a seat: built
+ * from the record on each read, each part as the reader may read it, with
+ * links and counts rather than prose. See `welcome-brief.ts`.
+ */
+
+const named = z.object({ id: uuid, title: z.string() });
+
+const ownedIssue = z.object({
+  id: uuid,
+  key: z.string(),
+  title: z.string(),
+  status: z.enum(ISSUE_STATUSES),
+});
+
+const ownedDecision = z.object({
+  id: uuid,
+  key: z.string(),
+  title: z.string(),
+  status: z.enum(DECISION_STATES),
+});
+
+const brief = z.object({
+  /** The team charter, if there is one the reader may read. */
+  charter: z.object({ documentId: uuid, title: z.string() }).nullable(),
+  /**
+   * Seats the reader holds now or is about to, each with its binder and the
+   * open work it owns that they may read; `isNew` while the term is new.
+   */
+  mySeats: z.array(
+    z.object({
+      id: uuid,
+      name: z.string(),
+      startsOn: z.string(),
+      endsOn: z.string(),
+      state: z.enum(['current', 'upcoming']),
+      isNew: z.boolean(),
+      binder: named.nullable(),
+      owns: z.object({
+        issues: z.array(ownedIssue),
+        decisions: z.array(ownedDecision),
+        documents: z.array(named),
+      }),
+    }),
+  ),
+  /** Decisions in force (decided, not replaced), newest first, with how much dissent each has. */
+  decisions: z.array(
+    z.object({
+      id: uuid,
+      key: z.string(),
+      title: z.string(),
+      decidedAt: timestamp,
+      /** Objections and concerns recorded on it: a count, never who or what. */
+      dissent: z.number().int(),
+    }),
+  ),
+  /** Active boards the reader may read with open work on them, the busiest first. */
+  boards: z.array(
+    z.object({
+      id: uuid,
+      key: z.string(),
+      name: z.string(),
+      /** Open issues on it, in progress or review ones included. */
+      open: z.number().int(),
+      /** Of those, the ones in progress or in review. */
+      inProgress: z.number().int(),
+    }),
+  ),
+  /** Meetings still to come, soonest first. */
+  meetings: z.array(z.object({ id: uuid, title: z.string(), nextStartsAt: timestamp })),
+  /** Documents most people keep as a favourite, then the most lately changed. */
+  documents: z.array(z.object({ id: uuid, title: z.string(), favourites: z.number().int() })),
+  /** Seats in use and who holds each today; empty where seats are not offered. */
+  seats: z.array(
+    z.object({
+      id: uuid,
+      name: z.string(),
+      holderId: uuid.nullable(),
+      holderName: z.string().nullable(),
+    }),
+  ),
+});
+
+export type WelcomeBrief = z.infer<typeof brief>;
+
+export const welcomeBriefContracts = {
+  'joining.welcomeBrief': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/welcome-brief',
+    summary:
+      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, and the reader’s own seats with their binders and owned work. Read only, each part as the reader may read it.',
+    params: workspaceParams,
+    response: brief,
+  }),
+} as const;
