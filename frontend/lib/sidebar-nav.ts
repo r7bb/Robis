@@ -8,7 +8,7 @@
  * Meetings and Spaces: always shown, never folded, each with its mark.
  * Below a person's own lists, one More row. It opens a page of its own
  * that lists everything else under two headings: Plan, what the team
- * means to do, and Know, what has happened. Activity is a tab inside
+ * means to do and who does it (Seats), and Know, what has happened. Activity is a tab inside
  * Insights, so it has no place of its own; Automations, People and Trash
  * are in the workspace's settings, opened from its name, and so is the
  * theme.
@@ -21,7 +21,7 @@ export type SidebarLink = {
   path: string;
   label: MessageKey;
   /** Shown only to those who may open it, or only where it is turned on. */
-  only?: 'contribution' | 'direct' | 'checkins' | 'observer';
+  only?: 'contribution' | 'direct' | 'checkins' | 'observer' | 'seats';
 };
 
 /** A page on More: its name, and one plain sentence on what it is for. */
@@ -53,6 +53,8 @@ export const MORE_SECTIONS: readonly MoreSection[] = [
       { path: 'releases', label: 'nav.releases', about: 'more.about.releases' },
       { path: 'customers', label: 'nav.customers', about: 'more.about.customers' },
       { path: 'decisions', label: 'nav.decisions', about: 'more.about.decisions' },
+      // Where seats are offered (`seatsAvailable`): organization mode's, from O8.
+      { path: 'seats', label: 'nav.seats', about: 'more.about.seats', only: 'seats' },
       { path: 'signals', label: 'nav.signals', about: 'more.about.signals' },
       { path: 'plan', label: 'nav.plan', about: 'more.about.plan' },
     ],

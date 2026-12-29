@@ -1,6 +1,6 @@
 'use client';
 
-import { can, type Role } from '@robis/shared';
+import { can, type Role, seatsAvailable } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import type { Allowed } from '../../lib/sidebar-nav.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
@@ -27,5 +27,7 @@ export function useSidebarAllowed(workspaceId: string, role: Role | undefined): 
       workspace.data?.workspace.checkinEveryWeeks != null,
     // The course's observer, a guest, has a page of their own (D5).
     observer: course.data?.me.observer === true,
+    // Seats, where they are offered: everyone in the workspace reads them.
+    seats: seatsAvailable({ id: workspaceId }),
   };
 }

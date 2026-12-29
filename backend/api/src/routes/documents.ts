@@ -12,10 +12,17 @@ import {
   projects,
   publishEvent,
   recordAudit,
+  seatOwnerOf,
   type Tx,
   textSnapshot,
 } from '@robis/database';
-import { type CreateDocumentInput, contracts, isUuid, parentOnPublish } from '@robis/shared';
+import {
+  type CreateDocumentInput,
+  contracts,
+  isUuid,
+  parentOnPublish,
+  seatToday,
+} from '@robis/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
@@ -121,7 +128,10 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           and(eq(documentLinks.documentId, documentId), eq(documentLinks.workspaceId, workspaceId)),
         );
 
-      return { document: { ...document, text: documentText(doc), sharedByLink: Boolean(link) } };
+      const ownerSeat = await seatOwnerOf(db, workspaceId, document.ownerSeatId, seatToday());
+      return {
+        document: { ...document, text: documentText(doc), sharedByLink: Boolean(link), ownerSeat },
+      };
     },
   );
 
@@ -350,6 +360,7 @@ const DOCUMENT_COLUMNS = {
   projectId: documents.projectId,
   parentId: documents.parentId,
   draft: documents.draft,
+  ownerSeatId: documents.ownerSeatId,
   createdAt: documents.createdAt,
   updatedAt: documents.updatedAt,
 };

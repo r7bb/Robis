@@ -1,6 +1,7 @@
 'use client';
 
-import type { Role } from '@robis/shared';
+import { type Role, seatPath } from '@robis/shared';
+import Link from 'next/link';
 import { DeleteButton } from '../../components/delete-button.tsx';
 import { OverflowBar } from '../../components/overflow-bar.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -11,12 +12,20 @@ import { useCharter } from '../charter/use-charter.ts';
 import { DocTemplatesPanel } from '../doc-templates/doc-templates-panel.tsx';
 import { SaveDocAsTemplate } from '../doc-templates/save-doc-as-template.tsx';
 import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
+import { type OwnerSeat, seatOwnerLabel } from '../seats/seat-model.ts';
 import { DocumentTrail } from './document-trail.tsx';
 import { FollowDocument } from './follow-document.tsx';
 import { MoveDocument } from './move-document.tsx';
 import { ShareLink } from './share-link.tsx';
 
-type HeaderDocument = { id: string; title: string; kind: string; parentId: string | null };
+type HeaderDocument = {
+  id: string;
+  title: string;
+  kind: string;
+  parentId: string | null;
+  /** The seat that owns it and who holds that seat today (O1), or null. */
+  ownerSeat?: (OwnerSeat & { id: string }) | null;
+};
 
 /** What this person may do here, worked out by the page from their role. */
 export type HeaderRights = {
@@ -86,6 +95,7 @@ export function DocumentHeader({
               {t('charter.label')}
             </span>
           ) : null}
+          <SeatMark workspaceId={workspaceId} document={document} />
         </div>
 
         <div data-print-hide="" className={`mt-0.5 flex justify-end ${ROOMY_MORE}`}>
@@ -159,5 +169,27 @@ function CommentsToggle({ shown, toggle }: { shown: boolean | null; toggle: () =
     >
       {t('doc.commentsToggle')}
     </button>
+  );
+}
+
+/** Owned by a seat: whoever holds it today, and a way to the seat's page. */
+function SeatMark({
+  workspaceId,
+  document,
+}: {
+  workspaceId: string;
+  document: HeaderDocument | null | undefined;
+}) {
+  const { t, locale } = useT();
+  const seat = document?.ownerSeat;
+  if (!seat) return null;
+  return (
+    <Link
+      data-seat-mark=""
+      href={seatPath(workspaceId, seat.id)}
+      className={`${MARK} inline-flex min-h-6 items-center hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft`}
+    >
+      {t('seatOwner.option', { label: seatOwnerLabel(seat, locale) })}
+    </Link>
   );
 }

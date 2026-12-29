@@ -9,6 +9,7 @@ import {
 } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { seatOwnerShape } from './seats.ts';
 
 /** The id stays a plain string: one that is not a document is a 404, not a 400. */
 export const documentParams = workspaceParams.extend({ documentId: z.string() });
@@ -28,6 +29,8 @@ export const documentShape = z.object({
   parentId: uuid.nullable(),
   /** "Only me": listed for its writer alone, until they publish it. */
   draft: z.boolean().default(false),
+  /** The seat that owns it (O1), or null. */
+  ownerSeatId: uuid.nullable().default(null),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -69,6 +72,8 @@ export const documentContracts = {
         text: z.string(),
         /** Anyone with its link can read it, outside the workspace too. */
         sharedByLink: z.boolean().default(false),
+        /** The seat that owns it and who holds that seat today. */
+        ownerSeat: seatOwnerShape,
       }),
     }),
   }),

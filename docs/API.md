@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-694 routes.
+702 routes.
 
 ## activity
 
@@ -4739,6 +4739,71 @@ Issues, documents, comments, chat, space threads and replies, and meetings match
 - Query: `q`, `type`, `limit`, `timeZone`
 - Answers: 200
 - Name: `search.workspace`
+
+## seat-owner
+
+### `PUT /workspaces/{workspaceId}/seat-owner`
+
+Give an issue, decision or document to a seat, or take it back with null; whoever may change the item may. It is then shown as owned by the seat’s holder, whoever that is.
+
+- Body: `kind` (required), `id` (required), `seatId` (required)
+- Answers: 200
+- Name: `seats.setOwner`
+
+## seats
+
+### `GET /workspaces/{workspaceId}/seats`
+
+The workspace’s seats, those in use first by name, then the archived; each with who holds it today and until when.
+
+- Answers: 200
+- Name: `seats.list`
+
+### `POST /workspaces/{workspaceId}/seats`
+
+Add a seat: its name, and if wanted what it is for, its duties, whether it votes and how long a term runs (12 months unless told). Its binder is made with it, from the binder template.
+
+- Body: `name` (required), `description`, `duties`, `voting`, `termMonths`
+- Answers: 201
+- Name: `seats.create`
+
+### `GET /workspaces/{workspaceId}/seats/{seatId}`
+
+One seat: what it is for, its duties, who holds it, its terms past and to come, its binder, and what it owns that the reader may read.
+
+- Answers: 200
+- Name: `seats.get`
+
+### `PATCH /workspaces/{workspaceId}/seats/{seatId}`
+
+Change a seat’s name, what it is for, its duties, whether it votes or how long a term runs; terms already set keep their days.
+
+- Body: `name`, `description`, `duties`, `voting`, `termMonths`
+- Answers: 200
+- Name: `seats.update`
+
+### `POST /workspaces/{workspaceId}/seats/{seatId}/archive`
+
+Archive a seat nobody holds now or later: it is kept with its terms and what it owns, and has no holder.
+
+- Answers: 200
+- Name: `seats.archive`
+
+### `POST /workspaces/{workspaceId}/seats/{seatId}/terms`
+
+Give a seat to a member from a day (today unless told) to a day (a usual term on unless told). A term running then ends the day before; one that would overlap otherwise is refused with 409. What the seat owns moves to them with no change to it.
+
+- Body: `userId` (required), `startsOn`, `endsOn`
+- Answers: 201
+- Name: `seats.startTerm`
+
+### `POST /workspaces/{workspaceId}/seats/{seatId}/terms/{termId}/end`
+
+End a term early: on the day given (today unless told), never before it started or after it was to end.
+
+- Body: `endsOn`
+- Answers: 200
+- Name: `seats.endTerm`
 
 ## signals
 

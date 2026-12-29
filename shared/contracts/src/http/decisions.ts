@@ -16,6 +16,7 @@ import { withoutHiddenMarks } from '../hidden-marks.ts';
 import { dueDateSchema, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { seatOwnerShape } from './seats.ts';
 
 /**
  * Decisions: what a team chose, why, and what it set aside, keyed `DEC-12`
@@ -92,6 +93,8 @@ const decisionSummary = z.object({
   projectId: uuid.nullable(),
   ownerId: uuid.nullable(),
   ownerName: z.string().nullable(),
+  /** The seat that owns it (O1), or null. */
+  ownerSeatId: uuid.nullable().default(null),
   proposedById: uuid.nullable(),
   decidedAt: timestamp.nullable(),
   revisitOn: z.string().nullable(),
@@ -167,6 +170,8 @@ const decisionDetail = z.object({
     decidedByName: z.string().nullable(),
     replaces: decisionLink.extend({ how: z.enum(DECISION_REPLACE_KINDS) }).nullable(),
     replacedBy: decisionLink.nullable(),
+    /** The seat that owns it and who holds that seat today. */
+    ownerSeat: seatOwnerShape,
   }),
   options: z.array(decisionOption),
   sources: z.array(decisionSource),

@@ -26,6 +26,7 @@ import { CyclePicker } from '../cycles/cycle-picker.tsx';
 import { TypePicker } from '../issue-types/type-picker.tsx';
 import { MilestonePicker } from '../milestones/milestone-picker.tsx';
 import { ReleasePicker } from '../releases/release-picker.tsx';
+import { SeatOwnerField } from '../seats/seat-owner-field.tsx';
 import { AssignMeKey, PriorityKey } from './assign-me-key.tsx';
 import { DueAndWaiting } from './due-and-waiting.tsx';
 import { EstimateField } from './estimate-field.tsx';
@@ -169,6 +170,15 @@ export function IssueProperties({
                 label: pickerName(member, localToday(), locale),
               })),
           ]}
+        />
+        {/* The seat that owns it, whoever holds that seat today (O1). */}
+        <SeatOwnerField
+          workspaceId={workspaceId}
+          kind="issue"
+          itemId={issueId}
+          owner={issue.ownerSeat}
+          canEdit={canEdit}
+          className={VALUE_SELECT}
         />
       </Row>
 

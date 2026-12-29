@@ -13,6 +13,7 @@ import {
 } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { seatOwnerShape } from './seats.ts';
 
 /** Ids stay plain strings: one that is not an issue is a 404, not a 400. */
 const issueParams = workspaceParams.extend({ issueId: z.string() });
@@ -39,6 +40,8 @@ const issue = z.object({
   assigneeId: uuid.nullable(),
   /** The agent that last acted on it, beside the human assignee (B5). */
   delegateId: uuid.nullable(),
+  /** The seat that owns it (O1), or null; its holder today is who it is shown as owned by. */
+  ownerSeatId: uuid.nullable().default(null),
   /** Where the card sits on the board (C1). */
   position: z.string(),
   /** The day it is due, `2026-11-24`, or null (C1). */
@@ -248,6 +251,8 @@ export const issueContracts = {
         statusTimes: z
           .array(z.object({ status: z.enum(ISSUE_STATUSES), ms: z.number().int().nonnegative() }))
           .default([]),
+        /** The seat that owns it and who holds that seat today: "Treasurer (Dana)". */
+        ownerSeat: seatOwnerShape,
       }),
     }),
   }),

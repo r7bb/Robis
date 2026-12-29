@@ -44,6 +44,7 @@ export * from './retention.ts';
 export * from './roles.ts';
 export * from './sandbox.ts';
 export * from './scheduled-messages.ts';
+export * from './seats.ts';
 export * from './schema.ts';
 export * from './search.ts';
 export * from './search-scope.ts';

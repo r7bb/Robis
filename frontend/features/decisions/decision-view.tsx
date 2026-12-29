@@ -20,6 +20,7 @@ import {
   verifyWords,
 } from './decision-model.ts';
 import { PRIMARY_LINK, QUIET_LINK, RevisitDayEdit, StateBadge } from './decision-parts.tsx';
+import { SeatOwnerField } from '../seats/seat-owner-field.tsx';
 import { type DecisionDetail, decisionsKey, useDecision } from './use-decisions.ts';
 
 const BACK =
@@ -324,6 +325,7 @@ function Facts({
           )}
         </dd>
       </div>
+      <DecisionSeat workspaceId={workspaceId} detail={detail} mayOwner={mayOwner} />
       <div>
         <dt className="text-xs text-faint">{t('decision.revisitLabel')}</dt>
         <dd className="mt-0.5">
@@ -513,5 +515,39 @@ function EditWords({
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * The seat that owns it (O1), shown as the seat and who holds it today,
+ * beside its owner; changed by whoever keeps the decision. Nothing where
+ * the workspace has no seats and it has none.
+ */
+function DecisionSeat({
+  workspaceId,
+  detail,
+  mayOwner,
+}: {
+  workspaceId: string;
+  detail: DecisionDetail;
+  mayOwner: boolean;
+}) {
+  const { t } = useT();
+  const { decision } = detail;
+  return (
+    <SeatOwnerField
+      workspaceId={workspaceId}
+      kind="decision"
+      itemId={decision.id}
+      owner={decision.ownerSeat}
+      canEdit={mayOwner}
+      className="w-full rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm text-content hover:border-line focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      wrap={(field) => (
+        <div>
+          <dt className="text-xs text-faint">{t('seatOwner.label')}</dt>
+          <dd className="mt-0.5">{field}</dd>
+        </div>
+      )}
+    />
   );
 }

@@ -1908,6 +1908,13 @@ export const issues = pgTable(
      */
     delegateId: uuid('delegate_id').references(() => users.id, { onDelete: 'set null' }),
     /**
+     * The seat that owns it (O1), or null: shown as the seat and its current
+     * holder, and passed to the next holder with no change to the row.
+     */
+    ownerSeatId: uuid('owner_seat_id').references((): AnyPgColumn => seats.id, {
+      onDelete: 'set null',
+    }),
+    /**
      * Where the card sits on the board (C1): a fractional key, so moving one
      * card between two others writes that card alone. Ascending is top to
      * bottom; a new issue takes a key before the project's first.
@@ -2021,6 +2028,10 @@ export const issues = pgTable(
     // paging stays an index scan instead of a sort.
     index('issues_project_created_idx').on(t.projectId, t.createdAt, t.id),
     index('issues_assignee_idx').on(t.assigneeId),
+    // What a seat owns, for its page.
+    index('issues_owner_seat_idx')
+      .on(t.workspaceId, t.ownerSeatId)
+      .where(sql`${t.ownerSeatId} is not null`),
     index('issues_project_position_idx').on(t.projectId, t.position),
     index('issues_parent_idx').on(t.parentId),
     index('issues_release_idx').on(t.releaseId),
@@ -2793,6 +2804,13 @@ export const decisions = pgTable(
     /** Mirrors what `decisionState` reads from the row, kept for filtering. */
     status: text('status', { enum: DECISION_STATES }).notNull().default('proposed'),
     ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'set null' }),
+    /**
+     * The seat that owns it (O1), or null: shown as the seat and its current
+     * holder, and passed to the next holder with no change to the row.
+     */
+    ownerSeatId: uuid('owner_seat_id').references((): AnyPgColumn => seats.id, {
+      onDelete: 'set null',
+    }),
     proposedById: uuid('proposed_by_id').references(() => users.id, { onDelete: 'set null' }),
     decidedById: uuid('decided_by_id').references(() => users.id, { onDelete: 'set null' }),
     decidedAt: timestamp('decided_at', { withTimezone: true }),
@@ -2832,6 +2850,9 @@ export const decisions = pgTable(
       .where(sql`${t.revisitOn} is not null`),
     // What someone owns here, for the handover when they leave.
     index('decisions_workspace_owner_idx').on(t.workspaceId, t.ownerId),
+    index('decisions_owner_seat_idx')
+      .on(t.workspaceId, t.ownerSeatId)
+      .where(sql`${t.ownerSeatId} is not null`),
     index('decisions_replaces_idx').on(t.replacesId).where(sql`${t.replacesId} is not null`),
     index('decisions_search_idx').using('gin', t.searchVector),
     check('decisions_number_positive', sql`${t.number} > 0`),
@@ -4010,6 +4031,13 @@ export const documents = pgTable(
      * is never shared by link.
      */
     draft: boolean('draft').notNull().default(false),
+    /**
+     * The seat that owns it (O1), or null: shown as the seat and its current
+     * holder, and passed to the next holder with no change to the row.
+     */
+    ownerSeatId: uuid('owner_seat_id').references((): AnyPgColumn => seats.id, {
+      onDelete: 'set null',
+    }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     searchVector: tsvector('search_vector').generatedAlwaysAs(
@@ -4023,6 +4051,10 @@ export const documents = pgTable(
     index('documents_search_idx').using('gin', t.searchVector),
     // A person's drafts, found when they leave a workspace or Robis.
     index('documents_drafts_idx').on(t.createdBy).where(sql`${t.draft}`),
+    // What a seat owns, for its page.
+    index('documents_owner_seat_idx')
+      .on(t.workspaceId, t.ownerSeatId)
+      .where(sql`${t.ownerSeatId} is not null`),
     // The kinds the app knows (DOCUMENT_KINDS); anything else written past it is refused.
     check('documents_kind', sql`${t.kind} in ('text', 'whiteboard')`),
     check('documents_parent_not_self', sql`${t.parentId} <> ${t.id}`),
@@ -6539,5 +6571,93 @@ export const inviteRequests = pgTable(
     index('invite_requests_created_idx').on(t.createdAt),
     check('invite_requests_email_len', sql`char_length(${t.email}) between 3 and 254`),
     check('invite_requests_note_len', sql`${t.note} is null or char_length(${t.note}) <= 280`),
+  ],
+);
+
+/**
+ * A seat (organization mode, O1): a role a group fills for a term, such as
+ * President, Treasurer or Senator for a school, with what it is for, its
+ * duties and how long a term usually runs. People hold seats through
+ * `seat_terms`; work can be owned by a seat (`owner_seat_id` on issues,
+ * decisions and documents), so it passes to the next holder without any
+ * change to the work itself. Never deleted while the workspace stands, only
+ * archived, so who held it stays readable.
+ */
+export const seats = pgTable(
+  'seats',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    /** What the seat is for, in a sentence or two. */
+    description: text('description'),
+    /** What the holder does, as plain text. */
+    duties: text('duties'),
+    /** Whether the seat votes on motions (O4 reads it). */
+    voting: boolean('voting').notNull().default(false),
+    /** How long a term usually runs: a new term ends this many months on, unless told. */
+    termMonths: smallint('term_months').notNull().default(12),
+    /**
+     * Its binder (O2): a text document of how to do the job, made from the
+     * binder template when the seat is made. Emptied if that document is deleted.
+     */
+    binderDocumentId: uuid('binder_document_id').references((): AnyPgColumn => documents.id, {
+      onDelete: 'set null',
+    }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    /** When it was archived; null while in use. An archived seat has no holder. */
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (t) => [
+    // Two seats in use never share a name, in any case.
+    uniqueIndex('seats_workspace_name_key')
+      .on(t.workspaceId, sql`lower(${t.name})`)
+      .where(sql`${t.archivedAt} is null`),
+    index('seats_workspace_idx').on(t.workspaceId, t.archivedAt),
+    index('seats_binder_idx').on(t.binderDocumentId),
+    index('seats_created_by_idx').on(t.createdBy),
+    // SEAT_NAME_MAX, SEAT_DESCRIPTION_MAX, SEAT_DUTIES_MAX and SEAT_TERM_MONTHS_MAX, as the contracts hold them.
+    check('seats_name_length', sql`char_length(${t.name}) between 1 and 80`),
+    check('seats_description_length', sql`char_length(${t.description}) <= 500`),
+    check('seats_duties_length', sql`char_length(${t.duties}) <= 4000`),
+    check('seats_term_months', sql`${t.termMonths} between 1 and 48`),
+  ],
+);
+
+/**
+ * Who holds a seat, from one day to another, both days included. One
+ * holder at a time per seat: the API takes a lock per seat and refuses a
+ * term that overlaps another. The current holder is the term covering
+ * today. A term is the one record of a change of holder (`seat.term_started`,
+ * `seat.term_ended`); the work the seat owns is never rewritten when it changes.
+ */
+export const seatTerms = pgTable(
+  'seat_terms',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+    /** The holder; emptied when their account goes, so the term stays as a former holder's. */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    startsOn: date('starts_on', { mode: 'string' }).notNull(),
+    endsOn: date('ends_on', { mode: 'string' }).notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('seat_terms_seat_idx').on(t.seatId, t.startsOn),
+    index('seat_terms_workspace_idx').on(t.workspaceId, t.endsOn),
+    // The seats someone holds, across a workspace.
+    index('seat_terms_user_idx').on(t.userId),
+    index('seat_terms_created_by_idx').on(t.createdBy),
+    check('seat_terms_dates', sql`${t.endsOn} >= ${t.startsOn}`),
   ],
 );

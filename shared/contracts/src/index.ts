@@ -94,6 +94,7 @@ export * from './sapha-why.ts';
 export * from './schemas.ts';
 export * from './scopes.ts';
 export * from './search-filters.ts';
+export * from './seats.ts';
 export * from './sidebar-groups.ts';
 export * from './sign-in-providers.ts';
 export * from './slug.ts';

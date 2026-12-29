@@ -5,6 +5,7 @@ import {
   decisionOptions,
   decisions,
   type Executor,
+  seatOwnerOf,
   users,
 } from '@robis/database';
 import {
@@ -14,6 +15,7 @@ import {
   decisionState,
   mayActOnDecision,
   mayKeepDecision,
+  seatToday,
 } from '@robis/shared';
 import { and, asc, eq, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -50,6 +52,7 @@ const SUMMARY = {
   projectId: decisions.projectId,
   ownerId: decisions.ownerId,
   ownerName: owner.name,
+  ownerSeatId: decisions.ownerSeatId,
   proposedById: decisions.proposedById,
   decidedAt: decisions.decidedAt,
   revisitOn: decisions.revisitOn,
@@ -241,6 +244,7 @@ export async function decisionDetail(
         projectId: row.projectId,
         ownerId: row.ownerId,
         ownerName: names?.ownerName ?? null,
+        ownerSeatId: row.ownerSeatId,
         proposedById: row.proposedById,
         decidedAt: row.decidedAt,
         revisitOn: row.revisitOn,
@@ -258,6 +262,7 @@ export async function decisionDetail(
       replacedBy: replacedBy
         ? { id: replacedBy.id, key: replacedBy.key, title: replacedBy.title }
         : null,
+      ownerSeat: await seatOwnerOf(db, workspaceId, row.ownerSeatId, seatToday()),
     },
     options,
     sources,

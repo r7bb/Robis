@@ -74,6 +74,22 @@ function who(payload: Payload, locale: Locale): string {
   return text(payload, 'email') ?? say(locale, 'audit.aMember');
 }
 
+/**
+ * An issue, decision or document given to a seat, or taken back: by the
+ * seat's name, with the item's key or title when the entry has them (a
+ * decision's history line has neither, and says only that the seat changed).
+ */
+function seatOwnerSet(payload: Payload, locale: Locale): string {
+  const seat = text(payload, 'seat');
+  const line = seat
+    ? say(locale, 'audit.seat.ownerSet', { seat })
+    : Object.hasOwn(payload, 'seatId')
+      ? say(locale, 'audit.seat.ownerCleared')
+      : say(locale, 'audit.seat.ownerChanged');
+  const item = text(payload, 'key') ?? text(payload, 'title');
+  return item ? `${line} · ${item}` : line;
+}
+
 /** What a removal names, each with its own words in every language. */
 type Removable = 'picture' | 'thread' | 'spaceReply' | 'comment' | 'message';
 
@@ -667,6 +683,23 @@ const PHRASES: Record<string, Phrase> = {
     }),
   // What a course's observer looked at (D5), so the team sees each look.
   'observer.viewed': observerViewed,
+  // Seats (O1): the seat by name; whose term it was from the event's personal fields.
+  'seat.created': naming('audit.seat.created'),
+  'seat.updated': naming('audit.seat.updated'),
+  'seat.archived': naming('audit.seat.archived'),
+  'seat.term_started': (p, l) =>
+    say(l, 'audit.seat.termStarted', {
+      name: text(p, 'name') ?? say(l, 'audit.unknown'),
+      who: who(p, l),
+      from: text(p, 'startsOn') ?? say(l, 'audit.unknown'),
+    }),
+  'seat.term_ended': (p, l) =>
+    say(l, 'audit.seat.termEnded', {
+      name: text(p, 'name') ?? say(l, 'audit.unknown'),
+      who: who(p, l),
+      day: text(p, 'endsOn') ?? say(l, 'audit.unknown'),
+    }),
+  'seat.owner_set': seatOwnerSet,
   // The team's course, and who asked: the course by name.
   'course.linked': naming('audit.course.linked', 'course'),
   'course.unlinked': naming('audit.course.unlinked', 'course'),

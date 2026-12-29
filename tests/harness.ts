@@ -124,6 +124,8 @@ const TABLES = [
   'decision_follows',
   'decision_sources',
   'decision_options',
+  'seat_terms',
+  'seats',
   'decisions',
   'initiative_projects',
   'board_dependencies',

@@ -170,6 +170,19 @@ export const PERMISSIONS = [
    * it (`mayObserve`), and every read is written to the audit trail.
    */
   'observer:read',
+
+  /**
+   * Read the workspace's seats (organization mode, O1): each seat, who
+   * holds it now and held it before, and what it owns that the reader may
+   * read (`board-access.ts` still keeps a private board's work to its people).
+   */
+  'seat:read',
+  /**
+   * Add, change and archive seats, and start and end their terms: who holds
+   * a seat is who the work it owns goes to, the same kind of question as
+   * who is in the workspace.
+   */
+  'seat:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -184,6 +197,9 @@ const READ_ONLY: readonly Permission[] = [
   'meeting:read',
   // Decisions read as issues do: a guest on the work sees what was decided about it.
   'decision:read',
+  // Who holds which seat is as open as who is in the workspace; an advisor
+  // (an observer, a guest) reads it too.
+  'seat:read',
 ];
 
 /*
@@ -281,6 +297,8 @@ const ADMIN: readonly Permission[] = [
   'direct:reports',
   // How often the team checks in is the team's rhythm, set as the days off are.
   'checkin:configure',
+  // Who holds a seat decides who the work it owns goes to.
+  'seat:manage',
 ];
 
 /**

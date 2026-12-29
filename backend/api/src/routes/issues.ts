@@ -18,6 +18,7 @@ import {
   publishEvent,
   recordAgentChanges,
   recordAudit,
+  seatOwnerOf,
   type TriageArrivalJob,
   type Tx,
   timeEntries,
@@ -45,6 +46,7 @@ import {
   NO_RELEASE,
   NO_TYPE,
   positionBetween,
+  seatToday,
   TRIAGE_JOB,
   type TriageJob,
   type UpdateIssueInput,
@@ -822,6 +824,7 @@ export async function issueRoutes(
       });
       const history = await statusHistory(db, issue);
       const fields = await fieldValuesOf(db, workspaceId, issueId);
+      const ownerSeat = await seatOwnerOf(db, workspaceId, issue.ownerSeatId, seatToday());
 
       return {
         issue: {
@@ -833,6 +836,7 @@ export async function issueRoutes(
           ...relatives,
           ...history,
           fields,
+          ownerSeat,
         },
       };
     },

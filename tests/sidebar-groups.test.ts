@@ -37,8 +37,20 @@ import {
  * reads it.
  */
 
-const everything = { contribution: true, direct: true, checkins: true, observer: true };
-const nothing = { contribution: false, direct: false, checkins: false, observer: false };
+const everything = {
+  contribution: true,
+  direct: true,
+  checkins: true,
+  observer: true,
+  seats: true,
+};
+const nothing = {
+  contribution: false,
+  direct: false,
+  checkins: false,
+  observer: false,
+  seats: false,
+};
 const morePaths = (section: 'plan' | 'know', allowed = everything) =>
   moreLinksFor(section, allowed).map((link) => link.path);
 const inMore = () => MORE_SECTIONS.flatMap((section) => section.links.map((l) => l.path));
@@ -112,6 +124,7 @@ describe('More', () => {
       'releases',
       'customers',
       'decisions',
+      'seats',
       'signals',
       'plan',
     ]);
@@ -142,8 +155,8 @@ describe('More', () => {
     }
   });
 
-  test('a person who may open nothing extra sees Plan whole and Know without the guarded pages', () => {
-    expect(morePaths('plan', nothing)).toEqual(morePaths('plan'));
+  test('a person who may open nothing extra sees Plan and Know without the guarded pages', () => {
+    expect(morePaths('plan', nothing)).toEqual(morePaths('plan').filter((p) => p !== 'seats'));
     expect(morePaths('know', nothing)).toEqual(['insights', 'saved', 'dashboards']);
   });
 
@@ -155,6 +168,11 @@ describe('More', () => {
   test('Check ins show only where they are on and to the team', () => {
     expect(morePaths('know', { ...everything, checkins: false })).not.toContain('checkins');
     expect(morePaths('know', { ...nothing, checkins: true })).toContain('checkins');
+  });
+
+  test('Seats show only where seats are offered (organization mode, O8)', () => {
+    expect(morePaths('plan', { ...nothing, seats: true })).toContain('seats');
+    expect(morePaths('plan', { ...everything, seats: false })).not.toContain('seats');
   });
 
   test('the observer view shows only to the course’s observer', () => {
