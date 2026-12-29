@@ -6,13 +6,13 @@ import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
-import { describeEvent } from '../../lib/audit-events.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { formatExact } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { SeatOwnerField } from '../seats/seat-owner-field.tsx';
 import { DissentSection } from './decision-dissent.tsx';
+import { DecisionHistory } from './decision-history.tsx';
 import {
   CONFIDENCE_WORDS,
   decisionHref,
@@ -150,7 +150,7 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: Decision
         mayRevisit={may.changeRevisit}
       />
       <Sources workspaceId={workspaceId} detail={detail} />
-      <History detail={detail} />
+      <DecisionHistory workspaceId={workspaceId} detail={detail} />
     </article>
   );
 }
@@ -426,29 +426,6 @@ function Sources({ workspaceId, detail }: { workspaceId: string; detail: Decisio
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-function History({ detail }: { detail: DecisionDetail }) {
-  const { t, locale } = useT();
-  if (detail.history.length === 0) return null;
-  return (
-    <section aria-labelledby="decision-history" className="mt-7">
-      <h2 id="decision-history" className="mb-2 text-sm font-semibold text-content">
-        {t('decision.historyHeading')}
-      </h2>
-      <ol className="space-y-1 border-l border-line/70 pl-4">
-        {detail.history.map((entry) => (
-          <li key={entry.seq} className="text-sm text-muted">
-            <span className="text-content">{entry.actorName ?? t('decision.formerMember')}</span>{' '}
-            {describeEvent(entry.eventType, {}, locale)}{' '}
-            <span className="text-faint">
-              · <time dateTime={new Date(entry.at).toISOString()}>{formatExact(entry.at)}</time>
-            </span>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

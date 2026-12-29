@@ -990,14 +990,19 @@ export const en = {
   'doc.cancel': 'Cancel',
   'doc.pageFailed': 'That page could not be made. Try again.',
   'doc.history': 'History',
-  'doc.historyClose': 'Close',
   'doc.historyNone':
     'Nothing kept yet. A version is kept as the document changes, at most one every ten minutes.',
   'doc.historyEmpty': 'Empty',
-  'doc.historyChoose': 'Choose a version to read it.',
   'doc.historySame': 'The document reads this way now.',
-  'doc.historyRestore': 'Put this back',
-  'doc.historyReconnecting': 'Reconnecting; put it back once connected.',
+  'doc.historyRestore': 'Restore this version',
+  'doc.asOf': 'Document as it was on {when}',
+  'doc.rewindReadOnly':
+    'Read only. This is a version kept as the document changed, not the document now.',
+  'doc.beforeFirst': 'No version was kept this early. Move later to read the first one.',
+  'doc.restored': 'Restored as a new version. Every earlier version is still here.',
+  'doc.restoreFailed': 'The version could not be restored. Try again in a moment.',
+  'doc.historyFailed': 'The versions could not be loaded. Try again in a moment.',
+  'doc.versionFailed': 'This version could not be loaded. Try again in a moment.',
 
   // Initiatives: goals over several boards.
   'initiative.lead':
@@ -5293,6 +5298,7 @@ export const en = {
   'audit.document.movedInside': '{what} inside {to}',
   'audit.document.movedTop': '{what} to the top level',
   'audit.document.published': 'published the draft',
+  'audit.document.version_restored': 'restored an earlier version of the document',
   'audit.document.link_shared': 'made a share link for the document',
   'audit.document.link_names_workspace':
     'showed the workspace’s name on the shared page of the document',
@@ -6715,6 +6721,10 @@ export const en = {
   'decision.sourcesHeading': 'Where it came from',
   'decision.sourceGone': '{what}, since deleted',
   'decision.historyHeading': 'History',
+  'decision.timelineHeading': 'Timeline',
+  'decision.timelineBy': 'by {name}',
+  'decision.timelineWhenUnknown': 'When is further back than this page shows',
+  'decision.boardWhenDecided': 'See the board when this was decided',
   'decision.dissentHeading': 'Dissent recorded',
   'decision.dissentLead':
     'Kept beside the decision. It never blocks it, and nobody can edit it once recorded.',

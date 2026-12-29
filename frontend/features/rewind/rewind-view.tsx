@@ -12,15 +12,13 @@ import { useMemberAvatars, useMemberNames } from '../../lib/use-member-avatars.t
 import { useOfflineBoard } from '../../lib/use-offline-board.ts';
 import { useBoardStates } from '../board/use-board-states.ts';
 import { RewindBanner } from './rewind-banner.tsx';
-import { compareWithNow, rewindParam, type Span, withRewindAt } from './rewind-model.ts';
-import { REWIND_HANDLE, RewindTimeline } from './rewind-timeline.tsx';
+import { compareWithNow, exactRewindParam, type Span, withRewindAt } from './rewind-model.ts';
+import { focusWhenShown, RewindTimeline, timelineControl } from './rewind-timeline.tsx';
 import { RewoundBoard } from './rewound-board.tsx';
 import { useRewindBoard, useRewindChanges } from './use-rewind.ts';
 
 /** With no days to read, the timeline spans the month before the moment. */
 const FALLBACK_SPAN_MS = 30 * 86_400_000;
-/** How many frames to wait for the board to come back before giving up on focusing it. */
-const FOCUS_FRAMES = 120;
 
 /** Set by the board's Rewind entry, so the timeline takes focus as it opens (not on a pasted link). */
 let openedFromMenu = false;
@@ -38,22 +36,6 @@ export function useOpenRewind() {
     router.replace(`${pathname}?${withRewindAt(params.toString(), new Date())}`, { scroll: false });
   }, [router, pathname, params]);
 }
-
-/** Focus what `find` finds once it is on the page, trying a frame at a time for a while. */
-function focusWhenShown(find: () => HTMLElement | null, frames = FOCUS_FRAMES) {
-  const found = find();
-  if (found) {
-    found.focus({ preventScroll: true });
-    return;
-  }
-  if (frames > 0) requestAnimationFrame(() => focusWhenShown(find, frames - 1));
-}
-
-/** The handle on a wide screen, the date and time on a phone: whichever is shown. */
-const timelineControl = () =>
-  [...document.querySelectorAll<HTMLElement>(`[${REWIND_HANDLE}], input[name="rewind-at"]`)].find(
-    (el) => el.getClientRects().length > 0,
-  ) ?? null;
 
 /** The board's More button, once the live board is back. */
 const boardActions = () =>
@@ -85,7 +67,8 @@ export function RewindView({
   const avatars = useMemberAvatars();
   const now = useOfflineBoard(workspaceId, projectId);
 
-  const rewound = useRewindBoard(workspaceId, projectId, rewindParam(at));
+  // To the millisecond when the link has it, as a decision's moment does (R6).
+  const rewound = useRewindBoard(workspaceId, projectId, exactRewindParam(at));
   const changes = useRewindChanges(workspaceId, projectId);
   const projects = useQuery({
     queryKey: ['projects', workspaceId],

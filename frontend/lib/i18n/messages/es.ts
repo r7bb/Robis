@@ -998,14 +998,19 @@ export const es: Record<MessageKey, string> = {
   'doc.cancel': 'Cancelar',
   'doc.pageFailed': 'No se pudo crear la página. Inténtalo de nuevo.',
   'doc.history': 'Historial',
-  'doc.historyClose': 'Cerrar',
   'doc.historyNone':
     'Todavía no hay nada guardado. Se guarda una versión a medida que cambia el documento, como mucho una cada diez minutos.',
   'doc.historyEmpty': 'Vacía',
-  'doc.historyChoose': 'Elige una versión para leerla.',
   'doc.historySame': 'El documento ya dice esto.',
-  'doc.historyRestore': 'Recuperar esta',
-  'doc.historyReconnecting': 'Reconectando; recupérala cuando vuelva la conexión.',
+  'doc.historyRestore': 'Restaurar esta versión',
+  'doc.asOf': 'El documento tal como estaba el {when}',
+  'doc.rewindReadOnly':
+    'Solo lectura. Es una versión guardada mientras cambiaba el documento, no el documento de ahora.',
+  'doc.beforeFirst': 'No se guardó ninguna versión tan pronto. Avanza para leer la primera.',
+  'doc.restored': 'Restaurada como una versión nueva. Todas las versiones anteriores siguen aquí.',
+  'doc.restoreFailed': 'No se pudo restaurar la versión. Inténtalo de nuevo en un momento.',
+  'doc.historyFailed': 'No se pudieron cargar las versiones. Inténtalo de nuevo en un momento.',
+  'doc.versionFailed': 'No se pudo cargar esta versión. Inténtalo de nuevo en un momento.',
 
   'initiative.lead':
     'Objetivos que abarcan varios tableros. Cada uno muestra cuánto trabajo de sus tableros está cerrado y cómo dicen los tableros que van.',
@@ -5347,6 +5352,7 @@ export const es: Record<MessageKey, string> = {
   'audit.document.movedInside': '{what} dentro de {to}',
   'audit.document.movedTop': '{what} al nivel superior',
   'audit.document.published': 'publicó el borrador',
+  'audit.document.version_restored': 'restauró una versión anterior del documento',
   'audit.document.link_shared': 'creó un enlace para compartir el documento',
   'audit.document.link_names_workspace':
     'mostró el nombre del espacio de trabajo en la página compartida del documento',
@@ -6795,6 +6801,10 @@ export const es: Record<MessageKey, string> = {
   'decision.sourcesHeading': 'De dónde salió',
   'decision.sourceGone': '{what}, ya borrado',
   'decision.historyHeading': 'Historial',
+  'decision.timelineHeading': 'Cronología',
+  'decision.timelineBy': 'por {name}',
+  'decision.timelineWhenUnknown': 'Cuándo queda más atrás de lo que muestra esta página',
+  'decision.boardWhenDecided': 'Ver el tablero cuando se decidió',
   'decision.dissentHeading': 'Desacuerdos registrados',
   'decision.dissentLead':
     'Quedan junto a la decisión. Nunca la bloquean, y nadie puede editarlos una vez registrados.',
