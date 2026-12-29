@@ -251,13 +251,13 @@ describe('the workspace’s settings', () => {
   });
 
   test('each tab is its own address, so the one showing is known from it', () => {
-    expect(tabFor(MEETINGS_VIEWS, '/workspaces/w1/meetings/calendar', 'w1')?.label).toBe(
-      'nav.calendar',
-    );
-    expect(tabFor(MEETINGS_VIEWS, '/workspaces/w1/meetings', 'w1')?.label).toBe(
+    expect(
+      tabFor(MEETINGS_VIEWS, '/workspaces/w1/meetings/calendar', '/workspaces/w1')?.label,
+    ).toBe('nav.calendar');
+    expect(tabFor(MEETINGS_VIEWS, '/workspaces/w1/meetings', '/workspaces/w1')?.label).toBe(
       'meetings.view.list',
     );
-    expect(tabFor(INSIGHTS_TABS, '/workspaces/w1/insights/activity', 'w1')?.label).toBe(
+    expect(tabFor(INSIGHTS_TABS, '/workspaces/w1/insights/activity', '/workspaces/w1')?.label).toBe(
       'nav.activity',
     );
   });

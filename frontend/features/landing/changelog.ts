@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Your account on four tabs instead of one long page',
+    brief:
+      'Account was twenty-two sections on one page with a Jump to list. It is now four tabs: You, Sign-in, Notifications and Your data, each its own page.',
+    summary:
+      'You holds your profile, picture, status, saved replies, local time, language, appearance, phone tabs and time off. Sign-in holds your password, two-factor, passkeys, sign-in methods, sessions, API tokens and sign-in history. Notifications holds what reaches you and the boards you watch, quiet hours, the weekly summary and the calendar feed. Your data holds a copy of your account, invitations waiting for you and deleting the account. The Jump to list is gone, as the tabs do its work. A link from when Account was one page, such as the one in the weekly summary’s email, is sent on to the tab that holds its section, and every link inside the app, the palette’s included, now goes straight there. A sandbox keeps its one page of the settings it can change.',
+    checked:
+      'Tests check that each tab draws exactly its group’s sections in order, that each tab has its own page, where a link to each kind of section goes, that old one-page links are sent on and links already in the right place are left alone, and that no link in the app uses the old address. The account journey now opens an old link and checks it lands on Notifications, and the accessibility journey checks each new tab. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Workspace settings on three pages instead of one long one',
     brief:
       'The workspace’s settings were thirteen cards on one page. They are now three tabs: General for the theme, days off, resolve targets and the export; Access for sign-in, private boards and shared document links; and Features for what the team turns on.',

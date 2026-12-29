@@ -103,10 +103,14 @@ async function status(checks: Checks, page: Page) {
 
 /** Pushes paused for an hour from Account, said back; then resumed. */
 async function pausePushes(checks: Checks, page: Page, workspaceId: string) {
+  // A link from when Account was one page lands on the tab that now holds it.
   await page.goto(`${WEB}/account#quiet-hours`);
-  await waitUntil(
-    page,
-    `document.querySelector('#quiet-hours')?.innerText.includes('Pause pushes for now')`,
+  checks.check(
+    'an old Account link lands on the tab holding its section',
+    await waitUntil(
+      page,
+      `location.pathname === '/account/notifications' && document.querySelector('#quiet-hours')?.innerText.includes('Pause pushes for now')`,
+    ),
   );
   await page.clickText('#quiet-hours button', '1 hour');
   const paused = await waitUntil(
@@ -124,10 +128,10 @@ async function pausePushes(checks: Checks, page: Page, workspaceId: string) {
     'while paused, Paused shows beside the bell',
     await waitUntil(
       page,
-      `[...document.querySelectorAll('a[href="/account#quiet-hours"]')].some((a) => a.textContent.trim() === 'Paused')`,
+      `[...document.querySelectorAll('a[href="/account/notifications#quiet-hours"]')].some((a) => a.textContent.trim() === 'Paused')`,
     ),
   );
-  await page.goto(`${WEB}/account#quiet-hours`);
+  await page.goto(`${WEB}/account/notifications#quiet-hours`);
   await waitUntil(page, `document.querySelector('#quiet-hours')?.innerText.includes('Resume now')`);
   await page.clickText('#quiet-hours button', 'Resume now');
   checks.check(

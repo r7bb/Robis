@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Your account on four tabs instead of one long page.** Account was
+  twenty-two sections on one page with a Jump to list. It is now four tabs:
+  You, Sign-in, Notifications and Your data, each its own page.
 - **Workspace settings on three pages instead of one long one.** The
   workspace’s settings were thirteen cards on one page. They are now three
   tabs: General for the theme, days off, resolve targets and the export;
@@ -173,9 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   sidebar now holds only what people open every day: Feed, Chat, Calendar,
   Meetings and Spaces, then your boards and docs. Everything else is on one
   More page, each with a line on what it is for.
-- **A theme that follows the day.** Account, Appearance has a new choice,
-  Follow the day: light from seven in the morning, warmer from five in the
-  evening and dark from nine at night, by your device’s clock.
 
 <!-- latest:end -->
 

@@ -219,6 +219,9 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     await check(checks, page, 'releases', `${ws}/releases`);
     await check(checks, page, 'automations', `${ws}/automations`);
     await check(checks, page, 'account', '/account');
+    await check(checks, page, 'account sign-in', '/account/sign-in');
+    await check(checks, page, 'account notifications', '/account/notifications');
+    await check(checks, page, 'account data', '/account/data');
     await check(checks, page, 'the first run', '/first-run');
     // The member's inbox, with the mention waiting in it.
     await member.page.goto(`${WEB}/workspaces`);

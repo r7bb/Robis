@@ -4,7 +4,7 @@ import type { Role } from '@robis/shared';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { type PageTab, settingsTabs, tabFor } from '../../lib/page-tabs.ts';
+import { type PageTab, pageTabHref, settingsTabs, tabFor } from '../../lib/page-tabs.ts';
 
 /**
  * Pages side by side under one heading, as tabs (lib/page-tabs.ts): links,
@@ -14,11 +14,21 @@ import { type PageTab, settingsTabs, tabFor } from '../../lib/page-tabs.ts';
  * phone each is a finger's height and the row scrolls sideways within
  * itself rather than widen the page.
  */
-export function PageTabs({ tabs, label }: { tabs: readonly PageTab[]; label: string }) {
-  const { workspaceId } = useParams<{ workspaceId: string }>();
+export function PageTabs({
+  tabs,
+  label,
+  root,
+}: {
+  tabs: readonly PageTab[];
+  label: string;
+  /** Where the tabs' paths start; the workspace's own address unless given (Account's are under /account). */
+  root?: string;
+}) {
+  const { workspaceId } = useParams<{ workspaceId?: string }>();
   const pathname = usePathname();
   const { t } = useT();
-  const current = tabFor(tabs, pathname, workspaceId);
+  const base = root ?? `/workspaces/${workspaceId}`;
+  const current = tabFor(tabs, pathname, base);
   if (tabs.length < 2) return null;
   return (
     <nav aria-label={label} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -28,7 +38,7 @@ export function PageTabs({ tabs, label }: { tabs: readonly PageTab[]; label: str
           return (
             <li key={tab.path}>
               <Link
-                href={`/workspaces/${workspaceId}/${tab.path}`}
+                href={pageTabHref(base, tab)}
                 aria-current={here ? 'page' : undefined}
                 className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-soft sm:min-h-9 ${
                   here

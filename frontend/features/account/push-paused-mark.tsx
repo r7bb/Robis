@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { accountHref } from '../../lib/account-sections.ts';
 import { call } from '../../lib/api.ts';
 import { formatTagInUse } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -31,7 +32,7 @@ export function PushPausedMark() {
   const when = untilLine(until, new Date(), formatTagInUse(), locale);
   return (
     <Link
-      href="/account#quiet-hours"
+      href={accountHref('quiet-hours')}
       title={t('push.paused', { until: when })}
       aria-label={t('push.pausedChange', { until: when })}
       className="hidden rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft sm:inline-block"

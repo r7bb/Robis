@@ -3935,7 +3935,6 @@ export const en = {
   'account.title': 'Account',
   'account.sandboxLead':
     'This is a sandbox for trying Robis. Its name, sign-in and most settings need an account of your own; the rest is here to try.',
-  'account.jump': 'Jump to a setting',
   'account.settingsNav': 'Account settings',
   'account.group.you': 'You',
   'account.group.signIn': 'Sign-in',

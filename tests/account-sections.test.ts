@@ -1,21 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   ACCOUNT_GROUPS,
   ACCOUNT_SECTIONS,
+  accountGroupHref,
+  accountHref,
+  movedSectionHref,
   SANDBOX_ACCOUNT_SECTIONS,
 } from '@robis/web/lib/account-sections.ts';
 
 /**
- * The account page's Jump to list and the palette's account entries come
- * from one list. Done when every section it names is on the page, under
+ * The account page's tabs and the palette's account entries come from one
+ * list. Done when every section it names is on the page, under
  * the same id and in the same order, every section the page has is in it,
  * and none is listed twice.
  */
 
 const read = (path: string) => readFileSync(join(import.meta.dir, '..', path), 'utf8');
-const page = read('frontend/app/account/page.tsx');
+const page = read('frontend/features/account/account-view.tsx');
 const deleting = read('frontend/features/account/delete-account.tsx');
 
 /** The ids the full account page gives its sections (not the sandbox's). */
@@ -73,5 +76,78 @@ describe('the account sections', () => {
     const sandbox = page.slice(start, page.indexOf('\n}\n', start));
     const ids = [...sandbox.matchAll(/id="([^"]+)"/g)].map((m) => m[1]!);
     expect(SANDBOX_ACCOUNT_SECTIONS.map((section) => section.id)).toEqual(ids);
+  });
+});
+
+describe('the account’s tabs', () => {
+  /** The ids drawn in one group's block of the page. */
+  function idsInBlock(groupId: string): string[] {
+    const start = page.indexOf(`{group === '${groupId}' ? (`);
+    expect(start).toBeGreaterThan(0);
+    const block = page.slice(start, page.indexOf(') : null}', start));
+    const parts: Record<string, string> = {
+      '<ProfileSection': 'profile',
+      '<PasswordSection': 'password',
+      '<SessionsSection': 'sessions',
+      '<DeleteAccount': 'delete-account',
+    };
+    return [
+      ...block.matchAll(
+        /<Section id="([^"]+)"|(<ProfileSection|<PasswordSection|<SessionsSection|<DeleteAccount)/g,
+      ),
+    ].map((m) => m[1] ?? parts[m[2]!]!);
+  }
+
+  test('each tab draws exactly its own group’s sections, in order', () => {
+    for (const group of ACCOUNT_GROUPS) {
+      expect(idsInBlock(group.id)).toEqual(group.sections.map((section) => section.id));
+    }
+  });
+
+  test('each tab is its own page, You at /account itself', () => {
+    expect(ACCOUNT_GROUPS.map(accountGroupHref)).toEqual([
+      '/account',
+      '/account/sign-in',
+      '/account/notifications',
+      '/account/data',
+    ]);
+    for (const group of ACCOUNT_GROUPS) {
+      const file = `frontend/app/account${group.path ? `/${group.path}` : ''}/page.tsx`;
+      expect(existsSync(join(import.meta.dir, '..', file))).toBe(true);
+      expect(read(file)).toContain(`<AccountView group="${group.id}" />`);
+    }
+  });
+
+  test('a link to a section goes to its tab, at it', () => {
+    expect(accountHref('status')).toBe('/account#status');
+    expect(accountHref('passkeys')).toBe('/account/sign-in#passkeys');
+    expect(accountHref('weekly-summary')).toBe('/account/notifications#weekly-summary');
+    expect(accountHref('delete-account')).toBe('/account/data#delete-account');
+  });
+
+  test('a link from when it was one page is sent on to the tab holding it', () => {
+    // As the weekly summary's email and the sign-in tips still say.
+    expect(movedSectionHref('/account', '#weekly-summary')).toBe(
+      '/account/notifications#weekly-summary',
+    );
+    expect(movedSectionHref('/account', '#passkeys')).toBe('/account/sign-in#passkeys');
+    // Already there, or no section by that name: left alone.
+    expect(movedSectionHref('/account', '#status')).toBeNull();
+    expect(movedSectionHref('/account/sign-in', '#passkeys')).toBeNull();
+    expect(movedSectionHref('/account', '')).toBeNull();
+    expect(movedSectionHref('/account', '#nothing-here')).toBeNull();
+  });
+
+  test('no in-app link points at a section by its old one-page address', () => {
+    for (const file of [
+      'frontend/features/time-blocks/plan-week.tsx',
+      'frontend/features/workspace/two-factor-policy.tsx',
+      'frontend/features/workspace/two-factor-needed.tsx',
+      'frontend/features/account/push-paused-mark.tsx',
+      'frontend/features/replies/reply-picker.tsx',
+      'frontend/lib/workspace-commands.ts',
+    ]) {
+      expect(read(file)).not.toMatch(/\/account#/);
+    }
   });
 });

@@ -10,7 +10,7 @@ import type { MessageKey } from './i18n/messages/en.ts';
 import { settingsPagesFor } from './settings-pages.ts';
 
 export type PageTab = {
-  /** Under the workspace. */
+  /** Under the workspace, or the page's own root; empty for the root itself. */
   path: string;
   label: MessageKey;
 };
@@ -43,13 +43,18 @@ export const INSIGHTS_TABS: readonly PageTab[] = [
   { path: 'insights/activity', label: 'nav.activity' },
 ];
 
+/** A tab's address under `root`: the root itself for a tab with no path of its own. */
+export function pageTabHref(root: string, tab: PageTab): string {
+  return tab.path ? `${root}/${tab.path}` : root;
+}
+
 /** The tab for the page at `pathname`: its own address, or none. */
 export function tabFor(
   tabs: readonly PageTab[],
   pathname: string,
-  workspaceId: string,
+  root: string,
 ): PageTab | undefined {
-  return tabs.find((tab) => pathname === `/workspaces/${workspaceId}/${tab.path}`);
+  return tabs.find((tab) => pathname === pageTabHref(root, tab));
 }
 
 /**

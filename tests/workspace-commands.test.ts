@@ -241,7 +241,7 @@ describe('pages', () => {
     expect(visited).toEqual([
       `/workspaces/${WS}/saved`,
       '/account#status',
-      '/account#quiet-hours',
+      '/account/notifications#quiet-hours',
       '/account#saved-replies',
     ]);
     expect(byId(local, 'account:quiet-hours').keywords).toContain('do not disturb');

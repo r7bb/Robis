@@ -3974,7 +3974,6 @@ export const es: Record<MessageKey, string> = {
   'account.title': 'Cuenta',
   'account.sandboxLead':
     'Este es un espacio de prueba para conocer Robis. Su nombre, el inicio de sesión y la mayoría de los ajustes necesitan una cuenta propia; el resto está aquí para probarlo.',
-  'account.jump': 'Ir a un ajuste',
   'account.settingsNav': 'Ajustes de la cuenta',
   'account.group.you': 'Tú',
   'account.group.signIn': 'Inicio de sesión',

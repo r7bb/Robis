@@ -4,6 +4,7 @@ import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Switch } from '../../components/ui/switch.tsx';
+import { accountHref } from '../../lib/account-sections.ts';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
@@ -57,7 +58,7 @@ export function TwoFactorPolicy({ workspaceId }: { workspaceId: string }) {
           <p className="mt-3 text-sm text-danger-soft">
             {set.error instanceof ApiError ? set.error.message : t('people.notChanged')}{' '}
             {needsOwnFirst ? (
-              <Link href="/account#two-factor" className="underline underline-offset-2">
+              <Link href={accountHref('two-factor')} className="underline underline-offset-2">
                 {t('policy.yourAccount')}
               </Link>
             ) : null}

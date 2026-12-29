@@ -136,7 +136,7 @@ describe('the rows', () => {
     expect(stepAction('chat', 'ws', ME)).toEqual({ kind: 'link', href: '/workspaces/ws/chat' });
     expect(stepAction('device', 'ws', ME)).toEqual({
       kind: 'link',
-      href: '/account#notifications',
+      href: '/account/notifications#notifications',
     });
     expect(stepAction('capture', 'ws', ME)).toEqual({ kind: 'capture' });
   });

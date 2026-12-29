@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { accountHref } from '../../lib/account-sections.ts';
 import { call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
@@ -207,7 +208,7 @@ export function PlanWeek({ workspaceId }: { workspaceId: string }) {
         <p className="mt-4 text-xs leading-relaxed text-faint">
           {t('myPlan.feedHint')}{' '}
           <Link
-            href="/account#calendar"
+            href={accountHref('calendar')}
             className="text-muted underline underline-offset-2 hover:text-content"
           >
             {t('myPlan.feedLink')}

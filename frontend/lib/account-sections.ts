@@ -18,12 +18,21 @@ type AccountSection = {
   keywords: readonly string[];
 };
 
-type AccountGroup = { id: string; name: string; sections: readonly AccountSection[] };
+export type AccountGroupId = 'you' | 'signIn' | 'notifications' | 'data';
+
+type AccountGroup = {
+  id: AccountGroupId;
+  name: string;
+  /** Under /account, as its tab; empty for You, which is /account itself. */
+  path: string;
+  sections: readonly AccountSection[];
+};
 
 export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
   {
     id: 'you',
     name: 'You',
+    path: '',
     sections: [
       {
         id: 'profile',
@@ -66,6 +75,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
   {
     id: 'signIn',
     name: 'Sign-in',
+    path: 'sign-in',
     sections: [
       { id: 'password', title: 'Password', keywords: ['change password'] },
       { id: 'two-factor', title: 'Two-factor sign-in', keywords: ['2fa', 'authenticator', 'totp'] },
@@ -87,6 +97,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
   {
     id: 'notifications',
     name: 'Notifications',
+    path: 'notifications',
     sections: [
       { id: 'notifications', title: 'Notifications', keywords: ['email', 'push', 'watch'] },
       {
@@ -102,6 +113,7 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
   {
     id: 'data',
     name: 'Your data',
+    path: 'data',
     sections: [
       {
         id: 'copy',
@@ -117,6 +129,37 @@ export const ACCOUNT_GROUPS: readonly AccountGroup[] = [
 /** A section's title in the message files, by its id. */
 export function sectionTitleKey(id: string): MessageKey {
   return `account.section.${id}` as MessageKey;
+}
+
+/** The account page's own address; each group's tab is under it. */
+export const ACCOUNT_ROOT = '/account';
+
+/** The group a section is in, by the section's id; none for an id that is no section. */
+function groupOfSection(id: string): AccountGroup | undefined {
+  return ACCOUNT_GROUPS.find((group) => group.sections.some((section) => section.id === id));
+}
+
+/** A group's own page: /account for You, /account/<path> for the rest. */
+export function accountGroupHref(group: AccountGroup): string {
+  return group.path ? `${ACCOUNT_ROOT}/${group.path}` : ACCOUNT_ROOT;
+}
+
+/** A link straight to a section, on its group's page. */
+export function accountHref(sectionId: string): string {
+  const group = groupOfSection(sectionId);
+  return `${group ? accountGroupHref(group) : ACCOUNT_ROOT}#${sectionId}`;
+}
+
+/**
+ * Where an old link lands: `/account#passkeys` was one long page, and an
+ * email or bookmark may still say so. The page it is on, if that is not
+ * where the reader is; null when they are already there or the id is none.
+ */
+export function movedSectionHref(pathname: string, hash: string): string | null {
+  const id = decodeURIComponent(hash.replace(/^#/, ''));
+  const group = groupOfSection(id);
+  if (!group || accountGroupHref(group) === pathname) return null;
+  return accountHref(id);
 }
 
 /** A group's name in the message files, by its id. */

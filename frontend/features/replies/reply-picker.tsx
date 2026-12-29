@@ -3,6 +3,7 @@
 import { LightningIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
+import { accountHref } from '../../lib/account-sections.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { useSavedReplies } from './use-saved-replies.ts';
 
@@ -115,7 +116,7 @@ export function ReplyPicker({
             </ul>
           )}
           <Link
-            href="/account#saved-replies"
+            href={accountHref('saved-replies')}
             className="mt-1 block border-t border-line px-2.5 pt-1.5 text-xs text-accent-soft hover:underline"
           >
             {t('reply.manage')}

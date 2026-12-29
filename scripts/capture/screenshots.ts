@@ -701,7 +701,7 @@ async function captureVerifyEmail(page: Page) {
 async function captureAccount(page: Page) {
   console.log('\nAccount');
   await page.goto(`${WEB}/account`);
-  await page.waitForText('active sessions');
+  await page.waitForText('Profile picture');
   await page.shot('23-account.webp');
 }
 

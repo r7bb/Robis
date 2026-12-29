@@ -1,6 +1,11 @@
 import type { SEARCH_KINDS } from '@robis/shared';
 import { reviewYear } from '../features/year-review/year-review-model.ts';
-import { ACCOUNT_SECTIONS, SANDBOX_ACCOUNT_SECTIONS, sectionTitleKey } from './account-sections.ts';
+import {
+  ACCOUNT_SECTIONS,
+  accountHref,
+  SANDBOX_ACCOUNT_SECTIONS,
+  sectionTitleKey,
+} from './account-sections.ts';
 import { type Command, titled } from './commands.ts';
 import type { Locale } from './i18n/locales.ts';
 import type { MessageKey } from './i18n/messages/en.ts';
@@ -194,7 +199,7 @@ function pageCommands(s: WorkspaceSources, locale: Locale): Command[] {
       ]),
       group: 'Pages',
       hint: translate(locale, 'account.title'),
-      run: () => s.go(`/account#${section.id}`),
+      run: () => s.go(accountHref(section.id)),
     }),
   );
   return [...places, ...mine, ...account, status];

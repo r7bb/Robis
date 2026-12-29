@@ -97,7 +97,7 @@ empty list, the agents, and the workspace's settings: two-factor, assist,
 stories, direct messages with their reports and blocked people, days off,
 resolve targets and exports), a person's profile (its about lines, intro,
 year of activity, a day's activity and the editor), your invitations, the
-account page (its Jump to list and every section heading; profile, email
+account page (its tabs and every section heading; profile, email
 change, username, password, two-factor, passkeys, sessions, API tokens,
 sign-in history, notifications and the boards you watch, push, quiet
 hours, the weekly summary, local time, status, saved replies, time off,

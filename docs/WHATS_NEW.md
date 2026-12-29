@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your account on four tabs instead of one long page** (2026-12-29).
+  Account was twenty-two sections on one page with a Jump to list. It is now
+  four tabs: You, Sign-in, Notifications and Your data, each its own page.
 - **Workspace settings on three pages instead of one long one**
   (2026-12-29). The workspace’s settings were thirteen cards on one page.
   They are now three tabs: General for the theme, days off, resolve targets

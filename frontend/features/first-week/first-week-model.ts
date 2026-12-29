@@ -30,7 +30,7 @@ export const STEP_COPY: Readonly<Record<FirstWeekStep, StepCopy>> = {
 
 /** The device step's two ways, either of which ticks it. */
 export const DEVICE_LINKS = {
-  notifications: '/account#notifications',
+  notifications: '/account/notifications#notifications',
   install: '/download',
 } as const;
 
