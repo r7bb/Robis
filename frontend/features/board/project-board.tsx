@@ -76,6 +76,7 @@ import { MilestonesLine } from '../milestones/milestones-line.tsx';
 import { useMilestoneNames } from '../milestones/use-milestones.ts';
 import { BoardDependencies } from '../projects/board-dependencies.tsx';
 import { ProjectUpdates } from '../projects/project-updates.tsx';
+import { useOpenRewind } from '../rewind/rewind-view.tsx';
 import { composingTitle } from '../sandbox/carried-issue.ts';
 import { TwoWindowsPrompt } from '../sandbox/two-windows-prompt.tsx';
 import { noteTrashed } from '../trash/trashed-store.ts';
@@ -356,6 +357,8 @@ export function ProjectBoard({
   const openTriage = useTriageOpener(workspaceId, projectId, thisProject);
   const watch = useBoardWatch(workspaceId, projectId);
   const saved = useSavedViews(workspaceId, projectId);
+  // The board as it was, from now back: the moment goes in the address (R5).
+  const openRewind = useOpenRewind();
   useCommands(
     boardCommands({
       projectName,
@@ -516,6 +519,7 @@ export function ProjectBoard({
           onWriteUpdate: () => setUpdatesOpen(true),
           onOpenDependencies: () => setDependenciesOpen(true),
           onOpenHill: () => setHillOpen(true),
+          onRewind: openRewind,
           planningCycle,
           onPlanned: () => setPlanningCycle(false),
         }}

@@ -61,6 +61,7 @@ export function BoardToolbar({
   onWriteUpdate,
   onOpenDependencies,
   onOpenHill,
+  onRewind,
   described,
   onEditDescription,
   cycle,
@@ -96,6 +97,8 @@ export function BoardToolbar({
   onOpenDependencies: () => void;
   /** Opens the board's hill chart, above it, to read or move its dots. */
   onOpenHill: () => void;
+  /** Shows the board as it was at a past moment, with a timeline to move through (Rewind). */
+  onRewind: () => void;
   /** Whether the board has words saying what it is for. */
   described: boolean;
   /** Opens the box under the board's name to write them. */
@@ -152,6 +155,9 @@ export function BoardToolbar({
         <BoardLink allowed={role !== undefined} href={reportHref(workspaceId, projectId)}>
           {t('report.menu')}
         </BoardLink>
+        <PlainAction allowed={role !== undefined} onPress={onRewind}>
+          {t('board.rewind')}
+        </PlainAction>
         <TemplatesPanel workspaceId={workspaceId} projectId={projectId} role={role} />
         <RepeatsPanel workspaceId={workspaceId} projectId={projectId} allowed={canCreate} />
         <StatesPanel

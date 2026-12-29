@@ -1,8 +1,10 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect } from 'react';
 import { ProjectBoard } from '../../../../../../features/board/project-board.tsx';
+import { parseRewindAt, REWIND_PARAM } from '../../../../../../features/rewind/rewind-model.ts';
+import { RewindView } from '../../../../../../features/rewind/rewind-view.tsx';
 import {
   EstimateScaleContext,
   useProjectEstimateScale,
@@ -35,12 +37,22 @@ export default function BoardPage() {
     <EstimateScaleContext value={scale}>
       <Suspense fallback={loading}>
         {/* Keyed, so another board starts clean rather than with this one's state. */}
-        {hydrated ? (
-          <ProjectBoard key={projectId} workspaceId={workspaceId} projectId={projectId} />
-        ) : (
-          loading
-        )}
+        {hydrated ? <BoardOrRewind workspaceId={workspaceId} projectId={projectId} /> : loading}
       </Suspense>
     </EstimateScaleContext>
+  );
+}
+
+/**
+ * The board now, or, with a moment in the address (`?at=`), the board as it
+ * was then (Rewind, R5): read only, so none of the live board's writing,
+ * dragging or keys run while it is shown.
+ */
+function BoardOrRewind({ workspaceId, projectId }: { workspaceId: string; projectId: string }) {
+  const at = parseRewindAt(useSearchParams().get(REWIND_PARAM));
+  return at ? (
+    <RewindView key={projectId} workspaceId={workspaceId} projectId={projectId} at={at} />
+  ) : (
+    <ProjectBoard key={projectId} workspaceId={workspaceId} projectId={projectId} />
   );
 }

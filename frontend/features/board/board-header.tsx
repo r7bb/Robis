@@ -101,6 +101,7 @@ export function BoardHeader({
     | 'onWriteUpdate'
     | 'onOpenDependencies'
     | 'onOpenHill'
+    | 'onRewind'
   > & {
     /** Whether the form for a new cycle is open, and its end. */
     planningCycle: boolean;
