@@ -44,6 +44,17 @@ export type Entry = {
 
 export const CHANGELOG: readonly Entry[] = [
   {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'Workspace settings on three pages instead of one long one',
+    brief:
+      'The workspace’s settings were thirteen cards on one page. They are now three tabs: General for the theme, days off, resolve targets and the export; Access for sign-in, private boards and shared document links; and Features for what the team turns on.',
+    summary:
+      'General keeps the theme at the top, the workspace’s days off and resolve targets, and the export a little apart below them. Access holds whether everyone must sign in with a second step, which boards are private and the documents open to anyone with their link. Features holds assistance, check ins, stories, direct messages and their reports, the course switch and proof of work pages. Each is its own address beside People, Automations and the Trash, so a link opens the one meant: the note on a Direct page with messages off now leads to Features, at the switch. A tab shows only to someone who may change something on it, so owners and admins see all three and members see People and Automations as before.',
+    checked:
+      'Tests check that every one of the thirteen sections sits on exactly one page, that each page has its own route showing it, which pages owners, admins, members and guests see, that only owners turn stories and direct messages on or off, that links to a section land on its page at it, and that the theme stays on General for those who may change it. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
     date: '2026-12-28',
     area: 'Product',
     title: 'A quieter sidebar: the main pages, your boards and docs, and More',

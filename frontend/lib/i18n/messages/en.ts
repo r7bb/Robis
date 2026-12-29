@@ -36,7 +36,15 @@ export const en = {
   'settings.title': 'Workspace settings',
   'settings.general': 'General',
   'settings.lead':
-    'How this workspace works for everyone in it: its theme, sign-in rules, days off, sharing and the export. People, Automations and the Trash are in the tabs beside it.',
+    'How this workspace looks and keeps time for everyone in it: its theme, days off, resolve targets and the export. Access, Features, People, Automations and the Trash are in the tabs beside it.',
+  'settings.access': 'Access',
+  'settings.access.title': 'Access',
+  'settings.access.lead':
+    'Who must sign in with a second step, which boards only their members can read, and the documents anyone with a link can open.',
+  'settings.features': 'Features',
+  'settings.features.title': 'Features',
+  'settings.features.lead':
+    'The parts of Robis this team uses, and how each works here: assistance, check ins, stories, direct messages, courses and proof of work pages.',
   'settings.nothingForYou':
     'Owners and admins change these settings. The other tabs here are open to you.',
   'sidebar.group.plan': 'Plan',

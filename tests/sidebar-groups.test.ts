@@ -232,15 +232,19 @@ describe('a person’s choice of groups', () => {
 });
 
 describe('the workspace’s settings', () => {
-  test('General for those who may change something, People and Automations for all, Trash for who may delete', () => {
+  test('General, Access and Features for those who may change something, People and Automations for all, Trash for who may delete', () => {
     expect(settingsTabs('OWNER').map((tab) => tab.path)).toEqual([
       'settings',
+      'settings/access',
+      'settings/features',
       'people',
       'automations',
       'trash',
     ]);
     const guest = settingsTabs('GUEST').map((tab) => tab.path);
     expect(guest).not.toContain('settings');
+    expect(guest).not.toContain('settings/access');
+    expect(guest).not.toContain('settings/features');
     expect(guest).not.toContain('trash');
     expect(guest).toContain('people');
     expect(settingsTabs(undefined)).toEqual([]);
@@ -346,9 +350,11 @@ describe('the More page', () => {
 
 describe('the theme', () => {
   test('is chosen in the workspace’s settings, by those who may change the workspace', () => {
-    const settings = read('frontend/app/workspaces/[workspaceId]/(board)/settings/page.tsx');
+    const settings = read('frontend/features/workspace/settings-sections.tsx');
     expect(settings).toContain('<ThemePicker');
-    expect(settings).toMatch(/canEdit=\{may\('workspace:update'\)\}/);
+    expect(settings).toMatch(/canEdit=\{can\(role, 'workspace:update'\)\}/);
+    // On General, the first of the settings' pages.
+    expect(settings).toMatch(/id === 'general' \?/);
   });
 });
 

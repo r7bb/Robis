@@ -23,6 +23,7 @@ import {
   subjectFace,
 } from '../lib/notification-text.ts';
 import type { PriorityWhy } from '../lib/priority-inbox.ts';
+import { settingsSectionHref } from '../lib/settings-pages.ts';
 import { InboxReplyBox, ReplySent } from './inbox-reply.tsx';
 import { PriorityReasonIcon } from './priority-reason.tsx';
 import { formatWhen, SnoozeChoices } from './snooze-choices.tsx';
@@ -51,7 +52,7 @@ export function hrefFor(item: NotificationItem): string {
 
   // A workspace export is ready (C6): downloaded from the People page.
   if (item.kind === 'export' && item.workspaceId) {
-    return `/workspaces/${item.workspaceId}/settings#exports`;
+    return settingsSectionHref(item.workspaceId, 'exports');
   }
 
   return notificationHref(item);

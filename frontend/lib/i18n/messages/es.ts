@@ -34,7 +34,15 @@ export const es: Record<MessageKey, string> = {
   'settings.title': 'Ajustes del espacio de trabajo',
   'settings.general': 'General',
   'settings.lead':
-    'Cómo funciona este espacio de trabajo para todos: su tema, reglas de acceso, días libres, compartir y la exportación. Personas, Automatizaciones y la Papelera están en las pestañas de al lado.',
+    'Cómo se ve y lleva el tiempo este espacio de trabajo para todos: su tema, días libres, objetivos de resolución y la exportación. Acceso, Funciones, Personas, Automatizaciones y la Papelera están en las pestañas de al lado.',
+  'settings.access': 'Acceso',
+  'settings.access.title': 'Acceso',
+  'settings.access.lead':
+    'Quién debe entrar con un segundo paso, qué tableros solo pueden leer sus miembros y los documentos que cualquiera con un enlace puede abrir.',
+  'settings.features': 'Funciones',
+  'settings.features.title': 'Funciones',
+  'settings.features.lead':
+    'Las partes de Robis que usa este equipo y cómo funciona cada una aquí: asistencia, puestas en común, historias, mensajes directos, cursos y páginas de prueba de trabajo.',
   'settings.nothingForYou':
     'Los propietarios y administradores cambian estos ajustes. Las demás pestañas están abiertas para ti.',
   'sidebar.group.plan': 'Planificar',

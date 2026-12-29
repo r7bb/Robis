@@ -1,12 +1,13 @@
 /**
  * Pages that sit side by side under one heading, as tabs: the workspace's
- * settings (General, People, Automations, Trash), Meetings and its
+ * settings (General, Access, Features, People, Automations, Trash), Meetings and its
  * Calendar, and Insights and its Activity. Each tab is its own address, so
  * a link or a bookmark opens the one meant. No React here.
  */
 
-import { can, type Permission, type Role } from '@robis/shared';
+import { can, type Role } from '@robis/shared';
 import type { MessageKey } from './i18n/messages/en.ts';
+import { settingsPagesFor } from './settings-pages.ts';
 
 export type PageTab = {
   /** Under the workspace. */
@@ -14,26 +15,16 @@ export type PageTab = {
   label: MessageKey;
 };
 
-/** The switches a General tab holds, each for those who may change it (the settings page). */
-const GENERAL_SETTINGS_PERMISSIONS: readonly Permission[] = [
-  'workspace:update',
-  'story:configure',
-  'direct:configure',
-  'direct:reports',
-  'workspace:export',
-];
-
 /**
- * The workspace's settings, as this role sees them: General only for
- * someone who may change something there, People and Automations for
- * everyone (each page says what a member may do), Trash for whoever may
- * delete issues.
+ * The workspace's settings, as this role sees them: General, Access and
+ * Features each only for someone who may change something there
+ * (settings-pages.ts), People and Automations for everyone (each page says
+ * what a member may do), Trash for whoever may delete issues.
  */
 export function settingsTabs(role: Role | undefined): readonly PageTab[] {
   if (!role) return [];
-  const general = GENERAL_SETTINGS_PERMISSIONS.some((permission) => can(role, permission));
   return [
-    ...(general ? [{ path: 'settings', label: 'settings.general' as const }] : []),
+    ...settingsPagesFor(role).map((page) => ({ path: page.path, label: page.label })),
     { path: 'people', label: 'nav.people' },
     { path: 'automations', label: 'nav.automations' },
     ...(can(role, 'issue:delete') ? [{ path: 'trash', label: 'nav.trash' as const }] : []),

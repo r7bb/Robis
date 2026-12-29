@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Workspace settings on three pages instead of one long one.** The
+  workspace’s settings were thirteen cards on one page. They are now three
+  tabs: General for the theme, days off, resolve targets and the export;
+  Access for sign-in, private boards and shared document links; and Features
+  for what the team turns on.
 - **A quieter sidebar: the main pages, your boards and docs, and More.** The
   sidebar now holds only what people open every day: Feed, Chat, Calendar,
   Meetings and Spaces, then your boards and docs. Everything else is on one
@@ -171,11 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **A theme that follows the day.** Account, Appearance has a new choice,
   Follow the day: light from seven in the morning, warmer from five in the
   evening and dark from nine at night, by your device’s clock.
-- **Focus outlines are no longer cut off or drawn twice.** Moving through
-  Robis by keyboard, the outline around tabs on Meetings, Insights and
-  Search, a space’s title, the first room tab and the chat panel’s width
-  handle had edges cut off. They now show whole, and things with a focus
-  ring of their own no longer get a second outline around it.
 
 <!-- latest:end -->
 

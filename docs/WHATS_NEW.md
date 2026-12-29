@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Workspace settings on three pages instead of one long one**
+  (2026-12-29). The workspace’s settings were thirteen cards on one page.
+  They are now three tabs: General for the theme, days off, resolve targets
+  and the export; Access for sign-in, private boards and shared document
+  links; and Features for what the team turns on.
 - **A quieter sidebar: the main pages, your boards and docs, and More**
   (2026-12-28). The sidebar now holds only what people open every day: Feed,
   Chat, Calendar, Meetings and Spaces, then your boards and docs. Everything

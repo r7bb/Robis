@@ -5,6 +5,8 @@
  * in, so only an old link or bookmark lands here.
  */
 
+import { settingsSectionHref } from '../../lib/settings-pages.ts';
+
 export type DirectPage = 'waiting' | 'off' | 'on';
 
 /**
@@ -16,7 +18,7 @@ export function directPage(enabled: boolean | undefined, failed = false): Direct
   return enabled ? 'on' : 'off';
 }
 
-/** The switch itself, in the workspace’s settings (General). */
+/** The switch itself, in the workspace’s settings (Features). */
 export function directSwitchHref(workspaceId: string): string {
-  return `/workspaces/${workspaceId}/settings#direct-policy`;
+  return settingsSectionHref(workspaceId, 'direct', 'direct-policy');
 }
