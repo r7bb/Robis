@@ -1,7 +1,7 @@
 'use client';
 
 import { EyeIcon, LockSimpleIcon } from '@phosphor-icons/react';
-import { can, contracts, type DocumentKind, documentTree, type Role } from '@robis/shared';
+import { can, contracts, type DocumentKind, type Role } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -27,9 +27,11 @@ import { DocumentKindChoice, DraftChoice } from './document-kind-choice.tsx';
 import { FavouritesSection } from './favourites-section.tsx';
 import { HereStack } from './here-stack.tsx';
 import { PrivateChoice } from './private-choice.tsx';
+import { railDocuments } from './rail-documents.ts';
 import { rowTone } from './rail-link.tsx';
 import { SidebarMain, SidebarMore } from './sidebar-main.tsx';
 import { StarredIssues } from './starred-issues.tsx';
+import { useSidebarAllowed } from './use-sidebar-allowed.ts';
 
 /**
  * The left rail, and the only list of where things are. First the main
@@ -265,6 +267,34 @@ function Boards({
   );
 }
 
+/**
+ * One row for what seats own: their binders and the pages inside them,
+ * opening the Seats page, where each seat links its binder. Marked while
+ * one of them is open, as the place it belongs.
+ */
+function SeatDocumentsRow({
+  workspaceId,
+  count,
+  here,
+}: {
+  workspaceId: string;
+  count: number;
+  here: boolean;
+}) {
+  const { t } = useT();
+  return (
+    <Link
+      href={`/workspaces/${workspaceId}/seats`}
+      aria-current={here ? 'page' : undefined}
+      data-seat-documents=""
+      className={`${ROW} ${rowTone(here)}`}
+    >
+      <span className="min-w-0 flex-1 truncate">{t('sidebar.seatDocuments')}</span>
+      <span className="shrink-0 text-[0.6875rem] tabular-nums text-faint">{count}</span>
+    </Link>
+  );
+}
+
 function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefined }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -293,8 +323,9 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
   });
   const pending = create.isPending || fromTemplate.isPending;
   const rows = documents.data?.documents ?? [];
-  // Pages sit under the page they are inside, a step in for each level.
-  const placed = documentTree(rows);
+  // Pages sit under the page they are inside, a step in for each level;
+  // what seats own folds into one row where seats are on.
+  const { placed, folded } = railDocuments(rows, useSidebarAllowed(workspaceId, role).seats);
   const { t } = useT();
   const me = useMyId();
 
@@ -360,6 +391,15 @@ function Docs({ workspaceId, role }: { workspaceId: string; role: Role | undefin
             </li>
           );
         })}
+        {folded.size > 0 ? (
+          <li>
+            <SeatDocumentsRow
+              workspaceId={workspaceId}
+              count={folded.size}
+              here={[...folded].some((id) => pathname === documentHref(workspaceId, id))}
+            />
+          </li>
+        ) : null}
       </ul>
       {documents.isSuccess && rows.length === 0 ? (
         <EmptyView view="docs" workspaceId={workspaceId} canFill={mayAdd} compact />

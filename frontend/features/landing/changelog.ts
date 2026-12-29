@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Seats list in the order they were added, President first',
+    brief:
+      'The Seats page and every seat picker now list seats in the order they were added, so a template’s come as it sets them out, President first and the senators after, rather than A to Z.',
+    summary:
+      'Seats were listed by name, which put Senator 3 above the President and the Events lead above the Treasurer. A template now adds its seats one after another in its own order, and the Seats page, the seat pickers and the API list them that way; a seat added later comes at the end. Seats added in the same moment before this change still fall back to their names.',
+    checked:
+      'A database test applies the Student government template, adds a seat, and checks the list reads President, Vice president, Treasurer, Secretary, the three senators, then the new seat. A unit test checks the page’s own order, and the old name order where seats were added together. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'Seat binders fold into one row of the sidebar',
+    brief:
+      'With organization mode on, the documents each seat owns sit under one Seat binders row in the sidebar instead of filling the Docs list, and the Seats table links each seat’s binder.',
+    summary:
+      'Applying the Student government template made seven binders, one for each seat, and they took over the sidebar’s Docs list ahead of the group’s own documents. Where seats are on, what a seat owns and the pages inside it now fold into a single Seat binders row with a count, which opens the Seats page and is marked while one of them is open. The Seats table gained a Binder column, so each binder is one click from there. Without organization mode every document is listed as before, so nothing becomes harder to find.',
+    checked:
+      'Unit tests check that seat documents and the pages inside them fold while ordinary pages keep their places, that a seat’s document inside an ordinary page folds without taking the page, that nothing folds with seats off, and that a loop of pages still ends. Seen in a sandbox on robis.me before the change, with the template’s binders filling the list. Spanish words in place. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'A reimbursement step says who really decides it',
     brief:
       'When the Treasurer files her own request, or one officer already approved an earlier step, the request no longer says it is waiting for them: it says an owner or admin decides that step, as they do.',
@@ -61,7 +83,7 @@ export const CHANGELOG: readonly Entry[] = [
     brief:
       'Filing a reimbursement request now lists the receipts you picked, each with its size and a Remove button, and a second pick adds to the first. The day spent starts on today.',
     summary:
-      'The receipts field was the browser’s own picker: it said how many files, not which, and picking again replaced the first choice. Now each receipt picked shows by name and size under the field, Remove takes one out, and picking more adds to the list, without adding the same file twice. The picker’s button looks like the rest of the form. A new request starts on today’s date, which is the day of most receipts, and can be changed as before. The note that no money moves through Robis shows once above a new request, not twice; changing a request still shows it.',
+      'The receipts field was the browser’s own picker: it said how many files, not which, and picking again replaced the first choice. Now each receipt picked shows by name and size under the field, Remove takes one out, and picking more adds to the list, without adding the same file twice. The picker’s button looks like the rest of the form, and the browser’s own “No file chosen” no longer sits beside a list of chosen receipts. A new request starts on today’s date, which is the day of most receipts, and can be changed as before. The note that no money moves through Robis shows once above a new request, not twice; changing a request still shows it.',
     checked:
       'Unit tests check that a second pick adds to the first, that the same file picked again is not added twice while another file of the same name is, and that the list given is left as it was. The Spanish words are in place. Looked at in a sandbox on robis.me before the change. Lint, typecheck, knip and the docs link check pass.',
   },

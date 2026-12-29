@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { documentHref } from '../../lib/links.ts';
 import { NewSeatForm } from './seat-form.tsx';
 import { sortSeats, termDay } from './seat-model.ts';
 import { type SeatSummary, useSeats } from './use-seats.ts';
@@ -74,12 +75,12 @@ export function SeatsView({ workspaceId }: { workspaceId: string }) {
   );
 }
 
-/** Seat, holder, term end: one row each, the seat's name opening its page. */
+/** Seat, holder, term end, binder: one row each, the seat's name opening its page. */
 function SeatTable({ workspaceId, seats }: { workspaceId: string; seats: readonly SeatSummary[] }) {
   const { t, locale } = useT();
   return (
     <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
-      <table className="w-full min-w-[28rem] text-left text-sm">
+      <table className="w-full min-w-[34rem] text-left text-sm">
         <caption className="sr-only">{t('nav.seats')}</caption>
         <thead>
           <tr className="border-b border-line/60 text-xs text-muted">
@@ -91,6 +92,9 @@ function SeatTable({ workspaceId, seats }: { workspaceId: string; seats: readonl
             </th>
             <th scope="col" className="px-4 py-2.5 font-medium">
               {t('seats.col.termEnd')}
+            </th>
+            <th scope="col" className="px-4 py-2.5 font-medium">
+              {t('seats.col.binder')}
             </th>
           </tr>
         </thead>
@@ -119,6 +123,17 @@ function SeatTable({ workspaceId, seats }: { workspaceId: string; seats: readonl
               </td>
               <td className="px-4 py-2.5 tabular-nums text-muted">
                 {seat.holder ? termDay(seat.holder.endsOn, locale) : null}
+              </td>
+              <td className="px-4 py-2.5">
+                {seat.binderDocumentId ? (
+                  <Link
+                    href={documentHref(workspaceId, seat.binderDocumentId)}
+                    aria-label={t('seats.binderOpenNamed', { seat: seat.name })}
+                    className="inline-flex min-h-6 items-center rounded text-muted hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                  >
+                    {t('seats.binderOpen')}
+                  </Link>
+                ) : null}
               </td>
             </tr>
           ))}

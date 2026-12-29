@@ -164,19 +164,18 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Seats list in the order they were added, President first.** The Seats
+  page and every seat picker now list seats in the order they were added, so
+  a template’s come as it sets them out, President first and the senators
+  after, rather than A to Z.
+- **Seat binders fold into one row of the sidebar.** With organization mode
+  on, the documents each seat owns sit under one Seat binders row in the
+  sidebar instead of filling the Docs list, and the Seats table links each
+  seat’s binder.
 - **A reimbursement step says who really decides it.** When the Treasurer
   files her own request, or one officer already approved an earlier step,
   the request no longer says it is waiting for them: it says an owner or
   admin decides that step, as they do.
-- **Receipts you can see and take out before a request goes.** Filing a
-  reimbursement request now lists the receipts you picked, each with its
-  size and a Remove button, and a second pick adds to the first. The day
-  spent starts on today.
-- **Whoever pays is told a reimbursement is ready, and your requests are in
-  your account copy.** When a reimbursement request gets its last approval,
-  whoever holds the paying seat is told it is theirs to pay, in the inbox
-  and by email. A copy of your account now holds the requests you filed and
-  the seats you were given.
 
 <!-- latest:end -->
 

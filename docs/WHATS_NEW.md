@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Seats list in the order they were added, President first** (2026-12-29).
+  The Seats page and every seat picker now list seats in the order they were
+  added, so a template’s come as it sets them out, President first and the
+  senators after, rather than A to Z.
+- **Seat binders fold into one row of the sidebar** (2026-12-29). With
+  organization mode on, the documents each seat owns sit under one Seat
+  binders row in the sidebar instead of filling the Docs list, and the Seats
+  table links each seat’s binder.
 - **A reimbursement step says who really decides it** (2026-12-29). When the
   Treasurer files her own request, or one officer already approved an
   earlier step, the request no longer says it is waiting for them: it says

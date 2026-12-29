@@ -370,6 +370,31 @@ describe('templates', () => {
     expect(await eventsOf(workspace.id, 'workspace.quorum_rule_set')).toHaveLength(1);
   });
 
+  test('the Seats list keeps the template’s order, President first, and a seat added later comes last', async () => {
+    const { owner, ws } = await group();
+    await setMode(ws, owner, { on: true, template: 'student_government' });
+    const added = await request(`${ws}/seats`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Archivist' },
+    });
+    expect(added.statusCode).toBe(201);
+
+    const listed = (await request(`${ws}/seats`, { actor: owner })).json().seats as {
+      name: string;
+    }[];
+    expect(listed.map((seat) => seat.name)).toEqual([
+      'President',
+      'Vice president',
+      'Treasurer',
+      'Secretary',
+      'Senator 1',
+      'Senator 2',
+      'Senator 3',
+      'Archivist',
+    ]);
+  });
+
   test('a quorum an admin already chose is kept', async () => {
     const { owner, workspace, ws } = await group();
     await setMode(ws, owner, { on: true });

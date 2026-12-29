@@ -193,6 +193,8 @@ export function ReimbursementForm({
           error={problem('receipts')}
           hint={t('reimburse.form.receiptsHint')}
         >
+          {/* The browser's own "No file chosen" is hidden (text-transparent): the
+              list below says what is chosen, as the input is cleared after each pick. */}
           <input
             id={`${id}-receipts`}
             type="file"
@@ -203,7 +205,7 @@ export function ReimbursementForm({
               // Cleared, so picking the same file again after removing it still adds it.
               event.target.value = '';
             }}
-            className={`${FIELD} cursor-pointer text-muted file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-surface file:px-3 file:py-1 file:text-sm file:font-medium file:text-content hover:file:bg-raised`}
+            className={`${FIELD} cursor-pointer text-transparent file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-surface file:px-3 file:py-1 file:text-sm file:font-medium file:text-content hover:file:bg-raised`}
             {...invalid('receipts')}
           />
         </Field>

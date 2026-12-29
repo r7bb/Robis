@@ -108,6 +108,9 @@ export async function createSeat(
       voting: input.voting ?? false,
       ...(input.termMonths ? { termMonths: input.termMonths } : {}),
       createdBy: actor.id,
+      // The clock, not the transaction's start: seats a template adds in one
+      // go keep the template's order (President first), which lists them.
+      createdAt: sql`clock_timestamp()`,
     })
     .returning();
   const binder = await startDocument(tx, actor, {
