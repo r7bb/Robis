@@ -1,7 +1,7 @@
 /**
  * Pages that sit side by side under one heading, as tabs: the workspace's
  * settings (General, Access, Features, People, Automations, Trash), Meetings and its
- * Calendar, and Insights and its Activity. Each tab is its own address, so
+ * Calendar, Seats and its yearly dates, and Insights and its Activity. Each tab is its own address, so
  * a link or a bookmark opens the one meant. No React here.
  */
 
@@ -35,6 +35,12 @@ export function settingsTabs(role: Role | undefined): readonly PageTab[] {
 export const MEETINGS_VIEWS: readonly PageTab[] = [
   { path: 'meetings', label: 'meetings.view.list' },
   { path: 'meetings/calendar', label: 'nav.calendar' },
+];
+
+/** The roles the group fills, and the yearly dates that land on them (O7). */
+export const SEATS_TABS: readonly PageTab[] = [
+  { path: 'seats', label: 'nav.seats' },
+  { path: 'seats/dates', label: 'nav.orgDates' },
 ];
 
 /** Insights' figures, and what has changed across the workspace. */

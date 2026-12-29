@@ -16,6 +16,7 @@ import { type Busy, busyTimes, slotOfSpan } from './free-time.ts';
 import { FreeTimeBar, ShareFreeButton } from './free-time-bar.tsx';
 import { hourWindow, nowInWindow, windowEdges } from './hour-window.ts';
 import { MeetingPeek } from './meeting-peek.tsx';
+import { OrgDateLines, orgDatesOn, type WeekOrgDate } from './org-date-lines.tsx';
 import type { Span } from './use-create-drag.ts';
 import { useDueMove } from './use-due-move.ts';
 import { useFitHours } from './use-fit-hours.ts';
@@ -153,12 +154,15 @@ function DayHeading({
   today,
   off,
   away,
+  dates,
 }: {
   day: Day;
   today: boolean;
   off: boolean;
   /** The names of those away that day. */
   away: readonly string[];
+  /** The organization calendar's yearly dates that day (O7). */
+  dates: readonly WeekOrgDate[];
 }) {
   const { t } = useT();
   return (
@@ -179,6 +183,7 @@ function DayHeading({
       {/* Its own line, so a narrow column shows the words, not a clipped mark. */}
       {off ? <p className="truncate text-[0.6875rem] text-muted">{t('calendar.dayOff')}</p> : null}
       <AwayLine names={away} />
+      <OrgDateLines dates={dates} />
     </div>
   );
 }
@@ -192,6 +197,7 @@ function PhoneList({
   dueOn,
   isOff,
   awayOn,
+  datesOn,
 }: {
   days: Day[];
   today: Day;
@@ -199,6 +205,7 @@ function PhoneList({
   dueOn: (day: Day) => DueItem[];
   isOff: (day: Day) => boolean;
   awayOn: (day: Day) => string[];
+  datesOn: (day: Day) => WeekOrgDate[];
 }) {
   return (
     <ol className="space-y-2 sm:hidden">
@@ -211,6 +218,7 @@ function PhoneList({
           due={dueOn(day)}
           off={isOff(day)}
           away={awayOn(day)}
+          dates={datesOn(day)}
         />
       ))}
     </ol>
@@ -229,6 +237,7 @@ function PhoneDay({
   due,
   off,
   away,
+  dates,
 }: {
   day: Day;
   isToday: boolean;
@@ -238,9 +247,11 @@ function PhoneDay({
   off: boolean;
   /** The names of those away that day. */
   away: readonly string[];
+  /** The organization calendar's yearly dates that day (O7). */
+  dates: readonly WeekOrgDate[];
 }) {
   const { t } = useT();
-  if (!isToday && meetings.length + due.length === 0) {
+  if (!isToday && meetings.length + due.length + dates.length === 0) {
     return (
       <li className="flex items-baseline gap-3 rounded-lg border border-line/60 px-3 py-2 text-sm">
         <span className="w-12 shrink-0 whitespace-nowrap text-center text-xs font-medium text-faint">
@@ -266,26 +277,29 @@ function PhoneDay({
         {off ? <p className="text-[0.6875rem] text-muted">{t('calendar.dayOff')}</p> : null}
         <AwayLine names={away} />
       </div>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
-        {meetings.map((m) => (
-          <li key={`${m.meetingId}-${m.week}`} className="flex items-center gap-2 text-content">
-            <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 ${meetingSwatch(m)}`} />
-            <span className="shrink-0 whitespace-nowrap tabular-nums text-faint">
-              {time.format(new Date(m.startsAt))}
-            </span>
-            <span className="truncate">{m.title}</span>
-          </li>
-        ))}
-        {due.map((issue) => (
-          <li key={issue.id} className="truncate text-muted">
-            {t('calendar.dueItem')} <span className="font-mono text-faint">{issue.key}</span>{' '}
-            {issue.title}
-          </li>
-        ))}
-        {meetings.length + due.length === 0 ? (
-          <li className="text-faint">{t('calendar.nothing')}</li>
-        ) : null}
-      </ul>
+      <div className="min-w-0 flex-1">
+        <OrgDateLines dates={dates} roomy />
+        <ul className="space-y-1.5 text-sm">
+          {meetings.map((m) => (
+            <li key={`${m.meetingId}-${m.week}`} className="flex items-center gap-2 text-content">
+              <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 ${meetingSwatch(m)}`} />
+              <span className="shrink-0 whitespace-nowrap tabular-nums text-faint">
+                {time.format(new Date(m.startsAt))}
+              </span>
+              <span className="truncate">{m.title}</span>
+            </li>
+          ))}
+          {due.map((issue) => (
+            <li key={issue.id} className="truncate text-muted">
+              {t('calendar.dueItem')} <span className="font-mono text-faint">{issue.key}</span>{' '}
+              {issue.title}
+            </li>
+          ))}
+          {meetings.length + due.length + dates.length === 0 ? (
+            <li className="text-faint">{t('calendar.nothing')}</li>
+          ) : null}
+        </ul>
+      </div>
     </li>
   );
 }
@@ -314,6 +328,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const meetings = data.data?.meetings ?? [];
   const issues = data.data?.issues ?? [];
   const dueOn = (day: Day) => issues.filter((issue) => issue.dueOn === dateKey(day));
+  const datesOn = (day: Day) => orgDatesOn(data.data?.orgDates, dateKey(day));
   const { role } = useWorkspaceRole();
   const canMove = may(role, 'editIssue');
   const canSchedule = may(role, 'scheduleMeeting');
@@ -465,6 +480,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
         dueOn={dueOn}
         isOff={isOff}
         awayOn={awayOn}
+        datesOn={datesOn}
       />
 
       {/* Wider screens: the grid. */}
@@ -492,6 +508,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
                 today={sameDay(day, today)}
                 off={isOff(day)}
                 away={awayOn(day)}
+                dates={datesOn(day)}
               />
               <DueStrip workspaceId={workspaceId} issues={dueOn(day)} movable={canMove} />
             </div>
