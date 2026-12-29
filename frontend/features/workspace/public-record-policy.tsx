@@ -117,8 +117,7 @@ function ConfirmPublic({
     staleTime: 0,
   });
   return (
-    <div
-      role="group"
+    <section
       aria-labelledby="public-record-confirm"
       className="mt-4 rounded-lg border border-line bg-surface p-4"
     >
@@ -145,6 +144,6 @@ function ConfirmPublic({
           {t('publicRecord.cancel')}
         </Button>
       </div>
-    </div>
+    </section>
   );
 }
