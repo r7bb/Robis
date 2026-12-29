@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Yearly dates for seats and for everyone** (2026-12-29). Seats has a
+  Yearly dates tab: add the dates your group forgets, such as
+  reregistration, the involvement fair or a budget deadline, once. Each year
+  a seat’s date lands on the Your day of whoever holds the seat on that
+  date, and a date for everyone lands on everyone’s.
 - **Minutes drafted from the meeting, approved by a motion** (2026-12-29). A
   meeting card has Minutes: the chair drafts them from the record, edits and
   submits them, and a motion at a later meeting approves them. Approved

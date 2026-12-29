@@ -164,6 +164,11 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Yearly dates for seats and for everyone.** Seats has a Yearly dates tab:
+  add the dates your group forgets, such as reregistration, the involvement
+  fair or a budget deadline, once. Each year a seat’s date lands on the Your
+  day of whoever holds the seat on that date, and a date for everyone lands
+  on everyone’s.
 - **Minutes drafted from the meeting, approved by a motion.** A meeting card
   has Minutes: the chair drafts them from the record, edits and submits
   them, and a motion at a later meeting approves them. Approved minutes are
@@ -174,11 +179,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   debate and calls a vote by voice, show of hands, roll call or secret
   ballot, and an adopted motion becomes a decided decision with the result
   attached.
-- **Rewind a document, and see the board when a decision was made.** A
-  document’s History is now Rewind: the same timeline as the board, the
-  document read only as it was, and Restore this version, which adds a new
-  version and never removes one. A decision shows its timeline and links to
-  its board as it was when it was decided.
 
 <!-- latest:end -->
 

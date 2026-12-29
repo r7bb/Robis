@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Yearly dates for seats and for everyone',
+    brief:
+      'Seats has a Yearly dates tab: add the dates your group forgets, such as reregistration, the involvement fair or a budget deadline, once. Each year a seat’s date lands on the Your day of whoever holds the seat on that date, and a date for everyone lands on everyone’s.',
+    summary:
+      'A date repeats each year on a fixed day, such as 15 March, on the first, second, third, fourth or last of a weekday in a month, such as the first Monday of September, or on the first or last weekday of a month, such as the last weekday of March. 29 February falls on the 28th in a year without one. A heads up can come up to 60 days before: from then until the day, the date sits at the top of Your day on Home, saying Today, Tomorrow or In 5 days, and which seat brings it. A seat’s date goes to whoever holds the seat on the date itself, so when a new term starts the date follows it without anyone editing it, and while nobody holds the seat on the date it shows to nobody, which the list says so it can be put right. A date for everyone shows to every member and guest, as guests read the calendar too. The list shows each date’s rule in words, its next day and who holds its seat then. The dates also show on the Calendar under Meetings, on their day. Admins and owners add, change and archive dates; everyone else reads them, and agents never manage them. In English and Spanish.',
+    checked:
+      'Database tests freeze the day and check that a seat’s date lands on one holder’s day one year and the next holder’s the year after, with nothing changed in between but the term; that the heads up starts on its first day and not before, goes to whoever holds the seat on the date rather than today, and runs over the turn of the year; that a date for everyone reaches members and the guest but not a stranger; that an archived date reaches nobody; that the list and the calendar week show the next day and the holder then; that a stranger gets not found, that members, guests and agents cannot add, change or archive a date, that another workspace’s date or seat is not found, and that an archived seat takes no new dates; and that the trail has org_date.created, updated and archived, each read as a sentence. Unit tests cover fixed dates, 29 February in leap and other years, the first, second, fourth and last of a weekday, the first and last weekday of a month, the next time a date comes across the turn of the year, lead times, which rules are whole, and who may manage dates. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Organization calendar',
+      where: 'Seats, Yearly dates; Your day on Home; Meetings, Calendar',
+      layers: [
+        'Screen: the Yearly dates tab with each date’s rule, next day and holder then, the form to add or change one, the dates on Your day, and a line for each on the calendar’s days',
+        'API: GET and POST /org-dates, PATCH /org-dates/:id, POST /org-dates/:id/archive, GET /me/org-dates?on=, and orgDates on the calendar week',
+        'Database: org_dates, with a key that keeps a date’s seat in its own workspace',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Minutes drafted from the meeting, approved by a motion',
     brief:
       'A meeting card has Minutes: the chair drafts them from the record, edits and submits them, and a motion at a later meeting approves them. Approved minutes are read only, with their text hashed and signed; only a correcting motion changes them, and every earlier version is kept.',

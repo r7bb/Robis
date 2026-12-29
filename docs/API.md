@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-731 routes.
+736 routes.
 
 ## activity
 
@@ -828,7 +828,7 @@ Remove a board template; boards made from it stay as they are.
 
 ### `GET /workspaces/{workspaceId}/calendar`
 
-The workspace's meeting occurrences in a window of at most nine days, and the issues due on the dates it covers.
+The workspace's meeting occurrences in a window of at most nine days, and the issues due and the organization calendar's yearly dates on the dates it covers.
 
 - Query: `from` (required), `to` (required), `firstDay` (required), `lastDay` (required)
 - Answers: 200
@@ -3123,6 +3123,14 @@ Turn one kind on or off in one channel; returns every setting.
 - Answers: 200
 - Name: `notificationSettings.set`
 
+### `GET /me/org-dates`
+
+The yearly dates on your day, in every workspace you are in: those of the seats you hold on each date, and those for everyone, from their heads up to the day itself.
+
+- Query: `on` (required)
+- Answers: 200
+- Name: `orgDates.mine`
+
 ### `DELETE /me/push-pause`
 
 Resume pushes now.
@@ -3687,6 +3695,38 @@ For the observer: one agreed member's contribution record as counts per category
 - Query: `from`, `to`
 - Answers: 200
 - Name: `observer.record`
+
+## org-dates
+
+### `GET /workspaces/{workspaceId}/org-dates`
+
+The organization calendar’s yearly dates, those in use soonest first, then the archived; each with its next day and who holds its seat then.
+
+- Answers: 200
+- Name: `orgDates.list`
+
+### `POST /workspaces/{workspaceId}/org-dates`
+
+Add a yearly date: its name, its rule, and if wanted a heads up so many days before, a seat it belongs to (the whole workspace unless told) and notes.
+
+- Body: `name` (required), `rule` (required), `leadDays`, `seatId`, `notes`
+- Answers: 201
+- Name: `orgDates.create`
+
+### `PATCH /workspaces/{workspaceId}/org-dates/{dateId}`
+
+Change a yearly date’s name, rule, heads up, seat or notes; an archived date stays as it was.
+
+- Body: `name`, `rule`, `leadDays`, `seatId`, `notes`
+- Answers: 200
+- Name: `orgDates.update`
+
+### `POST /workspaces/{workspaceId}/org-dates/{dateId}/archive`
+
+Archive a yearly date: it is kept, and lands on nobody’s day from now on.
+
+- Answers: 200
+- Name: `orgDates.archive`
 
 ## people
 
