@@ -19,6 +19,7 @@ import { documentFileName } from '../../../../../../features/documents/download-
 import { DraftBanner } from '../../../../../../features/documents/draft-banner.tsx';
 import { LiveStatus } from '../../../../../../features/documents/live-status.tsx';
 import { MarkdownView } from '../../../../../../features/documents/markdown-view.tsx';
+import { ApprovedMinutes } from '../../../../../../features/documents/minutes-banner.tsx';
 import { textStats } from '../../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../../lib/api.ts';
@@ -91,6 +92,9 @@ function DocumentView() {
 
   const document = meta.data?.document;
   const { isBoard, isDraft, sharedByLink, canShare, hasComments } = shownFor(document, canMove);
+  // Approved minutes (O5) are read only: no live editor, no rename, move or delete.
+  const approvedMinutes = document?.minutes?.state === 'approved' ? document.minutes : null;
+  const locked = approvedMinutes !== null;
 
   return (
     <div data-document-page="" className={columnFor(isBoard)}>
@@ -99,7 +103,12 @@ function DocumentView() {
         documentId={documentId}
         document={document}
         role={role}
-        rights={{ canShare, canMove, canCreate, canDelete }}
+        rights={{
+          canShare,
+          canMove: canMove && !locked,
+          canCreate,
+          canDelete: canDelete && !locked,
+        }}
         sharedByLink={sharedByLink}
         draft={isDraft}
         comments={hasComments ? comments : null}
@@ -114,7 +123,14 @@ function DocumentView() {
       />
 
       {/* Which kind it is decides what opens: one live connection, never two. */}
-      {meta.isPending ? null : isBoard ? (
+      {meta.isPending ? null : approvedMinutes && document ? (
+        <ApprovedMinutes
+          workspaceId={workspaceId}
+          meetingId={approvedMinutes.meetingId}
+          text={document.text}
+          title={document.title}
+        />
+      ) : isBoard ? (
         // Keyed, so moving to another document starts afresh rather than
         // carrying over this one's connection state.
         <Whiteboard key={documentId} workspaceId={workspaceId} documentId={documentId} />

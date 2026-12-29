@@ -15,6 +15,7 @@ import { useSeats } from '../seats/use-seats.ts';
 import { ImportCalendar } from './import-calendar.tsx';
 import { meetingBadge } from './meeting-badge.ts';
 import { MeetingNotes } from './meeting-notes.tsx';
+import { MeetingMinutes } from './minutes/minutes-section.tsx';
 import { MeetingMotions } from './motions/motions-section.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
 import type { Meeting, MeetingAnswer } from './types.ts';
@@ -203,9 +204,14 @@ function MeetingCard({
         <MeetingMotions
           workspaceId={workspaceId}
           meetingId={meeting.id}
+          meetingStartsAt={meeting.startsAt}
           members={motions.members}
           mayManageQuorum={motions.mayManageQuorum}
         />
+      ) : null}
+      {/* Minutes go where motions do: a later meeting approves them by motion (O5). */}
+      {workspaceId && motions ? (
+        <MeetingMinutes workspaceId={workspaceId} meetingId={meeting.id} />
       ) : null}
       {workspaceId ? (
         <LinkedDecisions

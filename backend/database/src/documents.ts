@@ -2,6 +2,7 @@ import { and, asc, desc, eq, lte, notInArray } from 'drizzle-orm';
 import * as Y from 'yjs';
 import { authorCounts, foldAuthorCounts } from './document-authors.ts';
 import type { Database, Executor } from './index.ts';
+import { isMinutesLocked, MinutesLockedError } from './minutes-lock.ts';
 import {
   charterDocuments,
   charterDocumentUpdates,
@@ -65,7 +66,8 @@ export async function loadDocument(
 /**
  * Append one update. Returns the sequence number the server assigned it.
  * `authorId` is the person who typed it; null for an agent run from the
- * server, which records itself.
+ * server, which records itself. Approved minutes refuse it
+ * (`MinutesLockedError`), whoever sends it.
  */
 export async function appendUpdate(
   db: Executor,
@@ -73,12 +75,17 @@ export async function appendUpdate(
   update: Uint8Array,
   authorId: string | null = null,
 ): Promise<number> {
-  const [row] = await db
-    .insert(documentUpdates)
-    .values({ documentId, update, authorId })
-    .returning({ seq: documentUpdates.seq });
-
-  return row!.seq;
+  try {
+    const [row] = await db
+      .insert(documentUpdates)
+      .values({ documentId, update, authorId })
+      .returning({ seq: documentUpdates.seq });
+    return row!.seq;
+  } catch (error) {
+    // Approved minutes: the trigger refused it (minutes-lock.ts).
+    if (isMinutesLocked(error)) throw new MinutesLockedError(documentId);
+    throw error;
+  }
 }
 
 export async function countUpdates(db: Executor, documentId: string): Promise<number> {

@@ -68,6 +68,7 @@ export * from './mentions.ts';
 export * from './message-marks.ts';
 export * from './message-mentions.ts';
 export * from './milestone-progress.ts';
+export * from './minutes.ts';
 export * from './motions.ts';
 export * from './node-env.ts';
 export * from './nudges.ts';

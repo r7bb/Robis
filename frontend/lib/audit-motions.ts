@@ -1,6 +1,6 @@
 /**
- * Plain-language phrasing for the trail of motions and votes (O4), and of
- * attendance and quorum, beside `audit-events.ts`, which takes these in.
+ * Plain-language phrasing for the trail of motions and votes (O4), of
+ * attendance and quorum, and of minutes (O5), beside `audit-events.ts`, which takes these in.
  * A secret ballot's entry says that a seat voted and never how: its
  * payload carries no choice to read.
  */
@@ -74,6 +74,12 @@ const quorumRule: Phrase = (p, l) => {
   return say(l, 'audit.quorum.majority');
 };
 
+/** A step in a meeting's minutes, naming the meeting they record. */
+const minutes =
+  (key: MessageKey): Phrase =>
+  (p, l) =>
+    say(l, key, { title: text(p, 'title') ?? say(l, 'audit.motion.aMeeting') });
+
 export const MOTION_PHRASES: Record<string, Phrase> = {
   'motion.moved': motion('audit.motion.moved'),
   'motion.seconded': motion('audit.motion.seconded'),
@@ -86,4 +92,8 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'motion.withdrawn': motion('audit.motion.withdrawn'),
   'meeting.attendance_set': attendance,
   'workspace.quorum_rule_set': quorumRule,
+  'minutes.drafted': minutes('audit.minutes.drafted'),
+  'minutes.submitted': minutes('audit.minutes.submitted'),
+  'minutes.approved': minutes('audit.minutes.approved'),
+  'minutes.corrected': minutes('audit.minutes.corrected'),
 };

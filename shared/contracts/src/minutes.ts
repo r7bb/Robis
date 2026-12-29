@@ -1,0 +1,334 @@
+import type { Locale } from './locales.ts';
+import {
+  type MotionMethod,
+  type MotionState,
+  type MotionTotals,
+  type MotionVote,
+  motionMethodWords,
+  showsBreakdown,
+} from './motions.ts';
+
+/**
+ * Minutes of a meeting (organization mode, O5), without a database or
+ * React: their states, the motions that approve and correct them, the
+ * Markdown Robis drafts from the meeting's record, and the statement a
+ * signature covers.
+ *
+ * The rules, written down here:
+ * - The meeting's chair (its organiser, or an admin) drafts the minutes:
+ *   a text document Robis writes from the record, which the chair edits as
+ *   any document and then submits.
+ * - At a later meeting a motion approves them. Adopted, the text as it
+ *   stands is fixed: hashed (SHA-256), signed with the server's proof key
+ *   when one is set, kept as version 1, and the document is locked.
+ * - Approved minutes change only by a correcting motion at a later
+ *   meeting, which carries the corrected text whole. Adopted, it becomes
+ *   the next version, hashed and signed again; every earlier version is
+ *   kept as it was approved.
+ * - The draft never holds what a secret ballot keeps apart (who chose
+ *   what), and with fewer than three votes it shows the outcome alone.
+ */
+
+export const MINUTES_STATES = ['draft', 'submitted', 'approved'] as const;
+export type MinutesState = (typeof MINUTES_STATES)[number];
+
+/** What a motion about minutes does when adopted. */
+export const MINUTES_ACTIONS = ['approve', 'correct'] as const;
+export type MinutesAction = (typeof MINUTES_ACTIONS)[number];
+
+/** The longest a correction's text may be: a long meeting's minutes, whole. */
+export const MINUTES_TEXT_MAX = 100_000;
+/** A document's title, as documents hold it. */
+const TITLE_MAX = 200;
+
+/** The code a refused write to approved minutes answers with (409). */
+export const MINUTES_LOCKED_CODE = 'minutes_approved';
+
+/** A seat as the record names it: the seat, and who held it when it acted. */
+type Acted = { seatName: string | null; name: string | null };
+
+/** One motion as the minutes record it. */
+export type MinutesMotion = {
+  text: string;
+  /** Its words as first moved; differs from `text` once an amendment was adopted. */
+  originalText: string;
+  /** An amendment of the motion just before it in the list. */
+  amendment: boolean;
+  movedBy: Acted;
+  secondedBy: Acted | null;
+  state: MotionState;
+  method: MotionMethod | null;
+  /** Adopted or failed, with totals only where they may be shown. */
+  result: { adopted: boolean; totals: MotionTotals | null } | null;
+  /** A roll call's votes by seat; null for any other method. */
+  rollCall: readonly { seatName: string; vote: MotionVote }[] | null;
+};
+
+/** What Robis drafts minutes from: the meeting's record. */
+export type MinutesRecord = {
+  title: string;
+  /** When the meeting started, as an ISO instant. */
+  startsAt: string;
+  /** The organiser's IANA zone, for the date as the meeting read it. */
+  timeZone: string;
+  agenda: string | null;
+  notes: string;
+  /** Who was marked present, by name. */
+  present: readonly string[];
+  quorum: { votingSeats: number; present: number; needed: number; met: boolean };
+  motions: readonly MinutesMotion[];
+  /** Decisions taken in the meeting, by key. */
+  decisions: readonly { key: string; title: string }[];
+};
+
+type Words = {
+  title: (meeting: string) => string;
+  date: string;
+  attendance: string;
+  present: (names: string) => string;
+  nobodyPresent: string;
+  quorum: (q: MinutesRecord['quorum']) => string;
+  noVotingSeats: string;
+  agenda: string;
+  noAgenda: string;
+  notes: string;
+  noNotes: string;
+  motions: string;
+  noMotions: string;
+  amendmentOf: (n: number) => string;
+  moved: (mover: string) => string;
+  movedSeconded: (mover: string, seconder: string) => string;
+  firstMoved: (text: string) => string;
+  result: (how: string, adopted: boolean) => string;
+  totals: (t: MotionTotals) => string;
+  tooFew: string;
+  vote: Record<MotionVote, string>;
+  open: string;
+  withdrawn: string;
+  aSeat: string;
+  decisions: string;
+  noDecisions: string;
+};
+
+const WORDS: Record<Locale, Words> = {
+  en: {
+    title: (meeting) => `Minutes: ${meeting}`,
+    date: 'Date',
+    attendance: 'Attendance',
+    present: (names) => `Present: ${names}.`,
+    nobodyPresent: 'No one was marked present.',
+    quorum: (q) =>
+      `Quorum: ${q.present} of ${q.votingSeats} voting seats present, ${q.needed} needed. ${
+        q.met ? 'Quorum was met.' : 'Quorum was not met.'
+      }`,
+    noVotingSeats: 'Quorum: no voting seats are held.',
+    agenda: 'Agenda',
+    noAgenda: 'No agenda was set.',
+    notes: 'Notes and reports',
+    noNotes: 'No notes were taken.',
+    motions: 'Motions',
+    noMotions: 'No motions were moved.',
+    amendmentOf: (n) => `Amendment to motion ${n}`,
+    moved: (mover) => `Moved by ${mover}; not seconded.`,
+    movedSeconded: (mover, seconder) => `Moved by ${mover}; seconded by ${seconder}.`,
+    firstMoved: (text) => `As amended; first moved as: ${text}`,
+    result: (how, adopted) => `Voted on by ${how}: ${adopted ? 'adopted' : 'failed'}.`,
+    totals: (t) => `${t.yes} yes, ${t.no} no, ${t.abstain} abstaining.`,
+    tooFew: 'Too few votes to show a breakdown.',
+    vote: { yes: 'yes', no: 'no', abstain: 'abstained' },
+    open: 'Not voted on.',
+    withdrawn: 'Withdrawn.',
+    aSeat: 'a seat',
+    decisions: 'Decisions',
+    noDecisions: 'No decisions were recorded.',
+  },
+  es: {
+    title: (meeting) => `Actas: ${meeting}`,
+    date: 'Fecha',
+    attendance: 'Asistencia',
+    present: (names) => `Presentes: ${names}.`,
+    nobodyPresent: 'No se marcó a nadie como presente.',
+    quorum: (q) =>
+      `Quórum: ${q.present} de ${q.votingSeats} cargos con voto presentes, se necesitan ${q.needed}. ${
+        q.met ? 'Hubo quórum.' : 'No hubo quórum.'
+      }`,
+    noVotingSeats: 'Quórum: no hay cargos con voto ocupados.',
+    agenda: 'Orden del día',
+    noAgenda: 'No se fijó un orden del día.',
+    notes: 'Notas e informes',
+    noNotes: 'No se tomaron notas.',
+    motions: 'Mociones',
+    noMotions: 'No se presentaron mociones.',
+    amendmentOf: (n) => `Enmienda a la moción ${n}`,
+    moved: (mover) => `Presentada por ${mover}; sin apoyo.`,
+    movedSeconded: (mover, seconder) => `Presentada por ${mover}; apoyada por ${seconder}.`,
+    firstMoved: (text) => `Enmendada; presentada primero como: ${text}`,
+    result: (how, adopted) => `Sometida a ${how}: ${adopted ? 'aprobada' : 'rechazada'}.`,
+    totals: (t) => `${t.yes} a favor, ${t.no} en contra, ${t.abstain} abstenciones.`,
+    tooFew: 'Muy pocos votos para mostrar el desglose.',
+    vote: { yes: 'a favor', no: 'en contra', abstain: 'abstención' },
+    open: 'No se votó.',
+    withdrawn: 'Retirada.',
+    aSeat: 'un cargo',
+    decisions: 'Decisiones',
+    noDecisions: 'No se registraron decisiones.',
+  },
+};
+
+/** The minutes' title, cut to fit a document's title. */
+export function minutesTitle(meetingTitle: string, locale: Locale): string {
+  const title = WORDS[locale].title(meetingTitle.trim());
+  return title.length <= TITLE_MAX ? title : `${title.slice(0, TITLE_MAX - 1).trimEnd()}…`;
+}
+
+/** The meeting's start, as it read where it was held. */
+function dateOf(record: MinutesRecord, locale: Locale): string {
+  const at = new Date(record.startsAt);
+  const options: Intl.DateTimeFormatOptions = { dateStyle: 'long', timeStyle: 'short' };
+  try {
+    return new Intl.DateTimeFormat(locale === 'es' ? 'es' : 'en-GB', {
+      ...options,
+      timeZone: record.timeZone,
+    }).format(at);
+  } catch {
+    // A zone this runtime does not know: the instant in UTC, which is still right.
+    return new Intl.DateTimeFormat(locale === 'es' ? 'es' : 'en-GB', {
+      ...options,
+      timeZone: 'UTC',
+    }).format(at);
+  }
+}
+
+/** A seat as it acted: "President (Ana Ruiz)", or the seat alone once the person has gone. */
+function actedBy(acted: Acted, words: Words): string {
+  const seat = acted.seatName ?? words.aSeat;
+  return acted.name ? `${seat} (${acted.name})` : seat;
+}
+
+/** Text as a Markdown quote, every line of it. */
+const quoted = (text: string) =>
+  text
+    .split('\n')
+    .map((line) => (line.trim() ? `> ${line}` : '>'))
+    .join('\n');
+
+/**
+ * How a motion ended, in words. The totals show only where they may: a
+ * roll call, or three votes or more, checked here again whatever the
+ * record says. A secret ballot's record holds totals at most, never who
+ * chose what, so nothing here can name a secret vote.
+ */
+function outcomeLines(motion: MinutesMotion, words: Words, locale: Locale): string[] {
+  if (motion.state === 'withdrawn') return [words.withdrawn];
+  if (!motion.result || !motion.method) return [words.open];
+  const how = motionMethodWords(motion.method, locale);
+  const head = words.result(how, motion.result.adopted);
+  const totals = motion.result.totals;
+  const shown = totals !== null && showsBreakdown(motion.method, totals);
+  const lines = [shown ? `${head} ${words.totals(totals)}` : `${head} ${words.tooFew}`];
+  if (motion.method === 'roll_call' && motion.rollCall && motion.rollCall.length > 0) {
+    lines.push(
+      motion.rollCall.map((one) => `${one.seatName}: ${words.vote[one.vote]}`).join('; ') + '.',
+    );
+  }
+  return lines;
+}
+
+/** The motions section: each main motion numbered, its amendments after it. */
+function motionsSection(record: MinutesRecord, words: Words, locale: Locale): string[] {
+  if (record.motions.length === 0) return [words.noMotions];
+  const out: string[] = [];
+  let number = 0;
+  for (const motion of record.motions) {
+    if (!motion.amendment) number += 1;
+    const heading = motion.amendment ? words.amendmentOf(number) : `${number}.`;
+    const mover = actedBy(motion.movedBy, words);
+    const lines = [
+      motion.secondedBy
+        ? words.movedSeconded(mover, actedBy(motion.secondedBy, words))
+        : words.moved(mover),
+      ...(motion.originalText !== motion.text ? [words.firstMoved(motion.originalText)] : []),
+      ...outcomeLines(motion, words, locale),
+    ];
+    out.push(
+      `### ${heading}`,
+      '',
+      quoted(motion.text),
+      '',
+      ...lines.map((line) => `- ${line}`),
+      '',
+    );
+  }
+  return out.slice(0, -1);
+}
+
+/**
+ * The minutes Robis drafts from a meeting's record, as plain Markdown in
+ * the drafter's language: date, attendance and quorum, agenda, notes,
+ * motions with movers, seconders, method and result, and decisions.
+ */
+export function draftMinutes(record: MinutesRecord, locale: Locale): string {
+  const words = WORDS[locale];
+  const attendance = [
+    record.present.length > 0 ? words.present(record.present.join(', ')) : words.nobodyPresent,
+    record.quorum.votingSeats > 0 ? words.quorum(record.quorum) : words.noVotingSeats,
+  ];
+  const decisions =
+    record.decisions.length > 0
+      ? record.decisions.map((one) => `- ${one.key}: ${one.title}`)
+      : [words.noDecisions];
+  const agenda = record.agenda?.trim() ? record.agenda.trim() : words.noAgenda;
+  const notes = record.notes.trim() ? record.notes.trim() : words.noNotes;
+  return [
+    `# ${words.title(record.title.trim())}`,
+    '',
+    `${words.date}: ${dateOf(record, locale)}`,
+    '',
+    `## ${words.attendance}`,
+    '',
+    ...attendance.flatMap((line) => [line, '']),
+    `## ${words.agenda}`,
+    '',
+    agenda,
+    '',
+    `## ${words.notes}`,
+    '',
+    notes,
+    '',
+    `## ${words.motions}`,
+    '',
+    ...motionsSection(record, words, locale),
+    '',
+    `## ${words.decisions}`,
+    '',
+    ...decisions,
+    '',
+  ].join('\n');
+}
+
+/** What a minutes signature covers, line by line. */
+export type MinutesSigned = {
+  minutesId: string;
+  version: number;
+  /** SHA-256 of the approved text, in hex. */
+  contentHash: string;
+  /** When it was approved, as an ISO instant. */
+  approvedAt: string;
+};
+
+/**
+ * The exact statement a version of approved minutes is signed over: a
+ * fixed first line, then the minutes, the version, the hash of the text
+ * and when. Nothing that can later change (the motion is named in the
+ * trail instead, as a meeting's motions go with the meeting). Anyone with
+ * the text and the server's public key can rebuild it and check it.
+ */
+export function minutesStatement(signed: MinutesSigned): string {
+  return [
+    'robis-minutes-v1',
+    signed.minutesId,
+    String(signed.version),
+    signed.contentHash,
+    signed.approvedAt,
+  ].join('\n');
+}

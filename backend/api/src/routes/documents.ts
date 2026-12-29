@@ -27,6 +27,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { assertMinutesAllow, minutesOfDocument } from '../minutes/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -49,6 +50,9 @@ const PUBLISHES_PER_MINUTE = 20;
  * found. While it is a draft its trail entries are `draft.*` and carry no
  * title, so neither a profile, the audit log nor a webhook names it; the
  * workspace hears of it when it is published.
+ *
+ * Approved minutes (O5) refuse a rename, a move and a delete here (409
+ * minutes_approved), as the gateway and the database refuse their edits.
  *
  * The *content* deliberately does not go through here. Editing happens over the
  * WebSocket gateway, because a CRDT needs incremental updates against a live
@@ -129,8 +133,16 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
         );
 
       const ownerSeat = await seatOwnerOf(db, workspaceId, document.ownerSeatId, seatToday());
+      // Minutes (O5): approved, the page opens them read only.
+      const minutes = await minutesOfDocument(db, workspaceId, documentId);
       return {
-        document: { ...document, text: documentText(doc), sharedByLink: Boolean(link), ownerSeat },
+        document: {
+          ...document,
+          text: documentText(doc),
+          sharedByLink: Boolean(link),
+          ownerSeat,
+          minutes,
+        },
       };
     },
   );
@@ -150,6 +162,8 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
        * audit event per keystroke would bury everything else in the trail.
        */
       const updated = await db.transaction(async (tx) => {
+        // Approved minutes keep the title they were approved under (O5).
+        await assertMinutesAllow(tx, workspaceId, documentId);
         const [row] = await tx
           .update(documents)
           .set({ ...input, updatedAt: new Date() })
@@ -186,6 +200,8 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       if (before.parentId === parentId) return { document: before };
 
       const moved = await db.transaction(async (tx) => {
+        // Minutes stay at the top level, on no board, so no board's deletion takes them (O5).
+        await assertMinutesAllow(tx, workspaceId, documentId, { staysPut: true });
         const place = parentId
           ? await assertDocumentParentAllowed(tx, {
               workspaceId,
@@ -243,6 +259,8 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       // The update log goes with it via ON DELETE CASCADE; the pages inside
       // it stay, lifted to the top level by ON DELETE SET NULL.
       await db.transaction(async (tx) => {
+        // Approved minutes are kept; draft minutes go, and may be drafted again (O5).
+        await assertMinutesAllow(tx, workspaceId, documentId);
         const deleted = await tx
           .delete(documents)
           .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)))

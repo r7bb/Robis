@@ -245,6 +245,9 @@ export const GATEWAY_GRANTS: TableGrants = {
   // History: a version kept as a document changes; delete, the oldest past
   // the most kept.
   document_versions: ['select', 'insert', 'delete'],
+  // Whether a document is approved minutes (O5), so its edits are refused
+  // before they reach the room: never which meeting, nor its words.
+  minutes: ['select (document_id, state)'],
   // Live-update timings for system health (Phase 6); select and update for
   // the upsert that adds a minute's counts to what is there.
   instrument_readings: ['select', 'insert', 'update'],

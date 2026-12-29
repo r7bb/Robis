@@ -4,6 +4,8 @@ import { eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { tellMinutesChanged } from '../minutes/tell.ts';
+import type { MinutesChanged } from '../minutes/write.ts';
 import { meetingIn, motionsBoard, type Viewer } from '../motions/store.ts';
 import {
   castVote,
@@ -24,6 +26,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import type { ProofKeys } from '../proofs/signing.ts';
 
 /**
  * Motions and votes in a meeting (organization mode, O4). Whoever may read
@@ -31,11 +34,12 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * member's `motion:take_part` (never a guest's, an observer's or an
  * agent's) and a voting seat held today, which the writes check; the
  * chair's steps need the meeting's organiser or an admin. A stranger finds
- * no workspace (404). Each write answers with the meeting's motions as
+ * no workspace (404). A motion may approve or correct minutes of an
+ * earlier meeting (O5); closing it adopted signs them with `keys`. Each write answers with the meeting's motions as
  * they now stand, and tells open pages, with no actor, to read them again.
  */
-export async function motionRoutes(app: FastifyInstance, opts: { db: Database }) {
-  const { db } = opts;
+export async function motionRoutes(app: FastifyInstance, opts: { db: Database; keys: ProofKeys }) {
+  const { db, keys } = opts;
   const limited = rateLimit({
     name: 'motions',
     limit: MOTION_WRITES_PER_MINUTE,
@@ -151,9 +155,23 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database })
     async (request, { params: { motionId }, body: { totals } }) => {
       const { actor, ctx } = contextOf(request);
       const locale = await localeOf(actor.id);
-      return write(request, (tx) =>
-        closeVote(tx, actor, { ...ctx, motionId, locale, ...(totals ? { totals } : {}) }),
-      );
+      // Minutes approved or corrected by it (O5), told of once it is done.
+      let settled: MinutesChanged | null = null;
+      const board = await write(request, async (tx) => {
+        const closed = await closeVote(tx, actor, {
+          ...ctx,
+          motionId,
+          locale,
+          keys,
+          ...(totals ? { totals } : {}),
+        });
+        settled = closed.minutes;
+        return closed.meetingId;
+      });
+      if (settled) {
+        await tellMinutesChanged(db, settled, { workspaceId: ctx.workspaceId, actorId: actor.id });
+      }
+      return board;
     },
   );
 

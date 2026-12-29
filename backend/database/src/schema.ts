@@ -25,6 +25,8 @@ import {
   LABEL_COLOURS,
   type MAIL_STOP_REASONS,
   MESSAGE_REACTIONS,
+  MINUTES_ACTIONS,
+  MINUTES_STATES,
   MOTION_METHODS,
   MOTION_STATES,
   MOTION_VOTES,
@@ -6942,6 +6944,17 @@ export const motions = pgTable(
     method: text('method', { enum: MOTION_METHODS }),
     /** The decision an adopted main motion became. */
     decisionId: uuid('decision_id').references(() => decisions.id, { onDelete: 'set null' }),
+    /**
+     * Minutes this motion approves or corrects (O5), moved at a later
+     * meeting than theirs; null for any other motion. Adopted, it approves
+     * them, or makes `minutes_text` their next approved version.
+     */
+    minutesId: uuid('minutes_id').references((): AnyPgColumn => minutes.id, {
+      onDelete: 'set null',
+    }),
+    minutesAction: text('minutes_action', { enum: MINUTES_ACTIONS }),
+    /** A correcting motion's corrected text, whole. */
+    minutesText: text('minutes_text'),
     /** When the vote was called, and when it was settled (or withdrawn). */
     openedAt: timestamp('opened_at', { withTimezone: true }),
     closedAt: timestamp('closed_at', { withTimezone: true }),
@@ -6955,6 +6968,21 @@ export const motions = pgTable(
     index('motions_seconded_by_seat_idx').on(t.secondedBySeatId),
     index('motions_seconded_by_user_idx').on(t.secondedByUserId),
     index('motions_decision_idx').on(t.decisionId).where(sql`${t.decisionId} is not null`),
+    index('motions_minutes_idx').on(t.minutesId).where(sql`${t.minutesId} is not null`),
+    check(
+      'motions_minutes_action_known',
+      sql`${t.minutesAction} is null or ${t.minutesAction} in ('approve', 'correct')`,
+    ),
+    // Minutes named, an action named; a corrected text only on a correction (MINUTES_TEXT_MAX).
+    check(
+      'motions_minutes_action_given',
+      sql`${t.minutesId} is null or ${t.minutesAction} is not null`,
+    ),
+    check(
+      'motions_minutes_text',
+      sql`(${t.minutesText} is null) = (${t.minutesAction} is distinct from 'correct')
+        and (${t.minutesText} is null or char_length(${t.minutesText}) between 1 and 100000)`,
+    ),
     check(
       'motions_state_known',
       sql`${t.state} in ('moved', 'seconded', 'debating', 'voting', 'adopted', 'failed', 'withdrawn')`,
@@ -7057,5 +7085,106 @@ export const motionTotals = pgTable(
   (t) => [
     index('motion_totals_workspace_idx').on(t.workspaceId),
     check('motion_totals_not_negative', sql`${t.yes} >= 0 and ${t.no} >= 0 and ${t.abstain} >= 0`),
+  ],
+);
+
+/**
+ * A meeting's minutes (O5): a text document Robis drafted from the
+ * meeting's record, which its chair edits and submits, and a later
+ * meeting approves by motion. Approved, the document is locked: the API
+ * refuses its rename, move and delete, the live gateway its edits, and a
+ * trigger on `document_updates` (migration 0236) any stored edit at all;
+ * only a correcting motion, adopted, writes the next version. The current
+ * version's hash and signature are kept here; every version is kept in
+ * `minutes_versions`. One per meeting; goes with its meeting or document.
+ */
+export const minutes = pgTable(
+  'minutes',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    meetingId: uuid('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    state: text('state', { enum: MINUTES_STATES }).notNull().default('draft'),
+    draftedBy: uuid('drafted_by').references(() => users.id, { onDelete: 'set null' }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    /** The motion that approved them, or last corrected them. */
+    approvedByMotionId: uuid('approved_by_motion_id').references((): AnyPgColumn => motions.id, {
+      onDelete: 'set null',
+    }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    /** The approved version now standing: 1 once approved, one more for each correction. */
+    version: integer('version').notNull().default(0),
+    /** SHA-256 of the approved text, in hex. */
+    contentHash: text('content_hash'),
+    /** Ed25519 over `minutesStatement`, standard base64; null when no proof key is set. */
+    signature: text('signature'),
+    /** The proof key that signed it. */
+    keyId: text('key_id'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('minutes_meeting_key').on(t.meetingId),
+    uniqueIndex('minutes_document_key').on(t.documentId),
+    index('minutes_workspace_idx').on(t.workspaceId, t.createdAt),
+    index('minutes_drafted_by_idx').on(t.draftedBy),
+    index('minutes_approved_by_motion_idx')
+      .on(t.approvedByMotionId)
+      .where(sql`${t.approvedByMotionId} is not null`),
+    check('minutes_state_known', sql`${t.state} in ('draft', 'submitted', 'approved')`),
+    // Approved, it holds a version, its hash and when. (A correction moves
+    // the row out of 'approved' for a moment, inside its transaction, to
+    // write its text past the lock; what it held stays.)
+    check(
+      'minutes_approved_holds',
+      sql`${t.state} <> 'approved' or (${t.approvedAt} is not null and ${t.contentHash} is not null and ${t.version} > 0)`,
+    ),
+    check(
+      'minutes_content_hash_shape',
+      sql`${t.contentHash} is null or ${t.contentHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check('minutes_signed_by_key', sql`(${t.signature} is null) = (${t.keyId} is null)`),
+  ],
+);
+
+/**
+ * Every approved version of a meeting's minutes (O5), in order: the text
+ * as approved, its hash and signature, when and by which motion. Written
+ * once and never changed (no route updates or deletes one), so a
+ * correction adds a version and leaves the ones before it as they were.
+ */
+export const minutesVersions = pgTable(
+  'minutes_versions',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    minutesId: uuid('minutes_id')
+      .notNull()
+      .references(() => minutes.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    text: text('text').notNull(),
+    contentHash: text('content_hash').notNull(),
+    signature: text('signature'),
+    keyId: text('key_id'),
+    /** The motion that approved this version; null once its meeting is gone. */
+    motionId: uuid('motion_id').references(() => motions.id, { onDelete: 'set null' }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    uniqueIndex('minutes_versions_minutes_version_key').on(t.minutesId, t.version),
+    index('minutes_versions_workspace_idx').on(t.workspaceId),
+    index('minutes_versions_motion_idx').on(t.motionId).where(sql`${t.motionId} is not null`),
+    check('minutes_versions_version_positive', sql`${t.version} > 0`),
+    check('minutes_versions_content_hash_shape', sql`${t.contentHash} ~ '^[0-9a-f]{64}$'`),
+    check('minutes_versions_signed_by_key', sql`(${t.signature} is null) = (${t.keyId} is null)`),
   ],
 );

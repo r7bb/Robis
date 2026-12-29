@@ -1,0 +1,129 @@
+import { decisionSources, decisions, type Executor, meetings, projects } from '@robis/database';
+import {
+  decisionKey,
+  type MinutesMotion,
+  type MinutesRecord,
+  type MotionsBoard,
+  seatToday,
+} from '@robis/shared';
+import { and, asc, eq, isNull, or } from 'drizzle-orm';
+import { ApiError } from '../errors.ts';
+import { type MeetingRow, motionsBoard, type Viewer } from '../motions/store.ts';
+
+/**
+ * A meeting's record, as minutes are drafted from it (O5): the meeting,
+ * who was present and whether that made quorum (counted with the seats
+ * held on the meeting's day), its motions as the motions board shows them
+ * (a secret ballot as totals at most, and none under three votes), and
+ * the decisions taken in it. Every query is held to the workspace.
+ */
+
+type Board = MotionsBoard['motions'][number];
+
+/** A motion as the minutes record it, from the board's view of it. */
+function recorded(motion: Board): MinutesMotion {
+  return {
+    text: motion.text,
+    originalText: motion.originalText,
+    amendment: motion.parentMotionId !== null,
+    movedBy: { seatName: motion.movedBy.seatName, name: motion.movedBy.name },
+    secondedBy: motion.secondedBy
+      ? { seatName: motion.secondedBy.seatName, name: motion.secondedBy.name }
+      : null,
+    state: motion.state,
+    method: motion.method,
+    result: motion.result ? { adopted: motion.result.adopted, totals: motion.result.totals } : null,
+    // Only a roll call names votes; the board never has a secret ballot's.
+    rollCall:
+      motion.method === 'roll_call' && motion.rollCall
+        ? motion.rollCall.map(({ seatName, vote }) => ({ seatName, vote }))
+        : null,
+  };
+}
+
+/** Main motions in the order moved, each followed by its own amendments. */
+function inOrder(motions: readonly Board[]): Board[] {
+  const amendmentsOf = (id: string) => motions.filter((one) => one.parentMotionId === id);
+  return motions
+    .filter((one) => one.parentMotionId === null)
+    .flatMap((main) => [main, ...amendmentsOf(main.id)]);
+}
+
+/**
+ * Decisions decided in the meeting: those it is a source of. A decision
+ * on a private board stays out, as the minutes are read by everyone who
+ * may read the meeting.
+ */
+async function decidedAt(db: Executor, workspaceId: string, meetingId: string) {
+  const rows = await db
+    .select({ number: decisions.number, title: decisions.title })
+    .from(decisionSources)
+    .innerJoin(
+      decisions,
+      and(eq(decisions.id, decisionSources.decisionId), eq(decisions.workspaceId, workspaceId)),
+    )
+    .leftJoin(
+      projects,
+      and(eq(projects.id, decisions.projectId), eq(projects.workspaceId, workspaceId)),
+    )
+    .where(
+      and(
+        eq(decisionSources.workspaceId, workspaceId),
+        eq(decisionSources.kind, 'meeting'),
+        eq(decisionSources.refId, meetingId),
+        eq(decisions.status, 'decided'),
+        or(isNull(decisions.projectId), eq(projects.private, false)),
+      ),
+    )
+    .orderBy(asc(decisions.number));
+  return rows.map((row) => ({ key: decisionKey(row.number), title: row.title }));
+}
+
+/** The meeting's record, read for `viewer` (the drafter). */
+export async function meetingRecord(
+  db: Executor,
+  workspaceId: string,
+  meetingId: string,
+  viewer: Viewer,
+): Promise<{ meeting: MeetingRow; record: MinutesRecord }> {
+  const [row] = await db
+    .select({
+      id: meetings.id,
+      title: meetings.title,
+      organizerId: meetings.organizerId,
+      canceledAt: meetings.canceledAt,
+      startsAt: meetings.startsAt,
+      timeZone: meetings.timeZone,
+      agenda: meetings.agenda,
+      notes: meetings.notes,
+    })
+    .from(meetings)
+    .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
+  if (!row) throw ApiError.notFound('Meeting not found');
+  const meeting: MeetingRow = {
+    id: row.id,
+    title: row.title,
+    organizerId: row.organizerId,
+    canceledAt: row.canceledAt,
+  };
+  // Seats as they were held on the meeting's day, for quorum and the movers.
+  const [board, decided] = await Promise.all([
+    motionsBoard(db, workspaceId, meeting, viewer, seatToday(row.startsAt)),
+    decidedAt(db, workspaceId, meetingId),
+  ]);
+  const { votingSeats, present, needed, met } = board.quorum;
+  return {
+    meeting,
+    record: {
+      title: row.title,
+      startsAt: row.startsAt.toISOString(),
+      timeZone: row.timeZone,
+      agenda: row.agenda,
+      notes: row.notes,
+      present: board.present.map((person) => person.name),
+      quorum: { votingSeats, present, needed, met },
+      motions: inOrder(board.motions).map(recorded),
+      decisions: decided,
+    },
+  };
+}

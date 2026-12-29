@@ -15,6 +15,7 @@ import {
 import {
   castByHolders,
   type Locale,
+  type MinutesAction,
   MOTIONS_PER_MEETING,
   type MotionMethod,
   type MotionTotals,
@@ -26,6 +27,8 @@ import {
 } from '@robis/shared';
 import { and, count, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { assertMinutesMotion, type MinutesChanged, settleMinutes } from '../minutes/write.ts';
+import type { ProofKeys } from '../proofs/signing.ts';
 import { adoptAsDecision } from './adopt.ts';
 import {
   isChair,
@@ -119,11 +122,23 @@ function assertOpen(meeting: MeetingRow) {
 /** Motions on a meeting, amendments included, one writer at a time for the count. */
 const meetingLock = (meetingId: string) => `motions:${meetingId}`;
 
-/** Move a motion, or an amendment of one in debate. Returns the meeting. */
+/** What a motion about minutes names (O5): them, and whether it approves or corrects them. */
+type AboutMinutes = { id: string; action: MinutesAction; text?: string };
+
+/**
+ * Move a motion, an amendment of one in debate, or a motion to approve or
+ * correct minutes of an earlier meeting. Returns the meeting.
+ */
 export async function moveMotion(
   tx: Tx,
   actor: Actor,
-  ctx: Context & { meetingId: string; text: string; seatId?: string; parentMotionId?: string },
+  ctx: Context & {
+    meetingId: string;
+    text: string;
+    seatId?: string;
+    parentMotionId?: string;
+    minutes?: AboutMinutes;
+  },
 ): Promise<string> {
   const { workspaceId, viewer } = ctx;
   const meeting = await meetingIn(tx, workspaceId, ctx.meetingId);
@@ -137,9 +152,20 @@ export async function moveMotion(
   if (n >= MOTIONS_PER_MEETING) {
     throw ApiError.conflict(`A meeting holds at most ${MOTIONS_PER_MEETING} motions`, 'too_many');
   }
+  if (ctx.parentMotionId && ctx.minutes) {
+    throw ApiError.badRequest('An amendment amends words, not minutes', 'amendment_of_minutes');
+  }
+  if (ctx.minutes) await assertMinutesMotion(tx, workspaceId, meeting.id, ctx.minutes);
   if (ctx.parentMotionId) {
     const parent = await motionIn(tx, workspaceId, ctx.parentMotionId, { lock: 'update' });
     if (parent.meetingId !== meeting.id) throw ApiError.notFound('Motion not found');
+    // To change a correction, withdraw it and move another with the words wanted.
+    if (parent.minutesId) {
+      throw ApiError.conflict(
+        'A motion on minutes is not amended: withdraw it and move another',
+        'minutes_motion_not_amended',
+      );
+    }
     if (parent.parentMotionId) {
       throw ApiError.conflict('An amendment is not amended again', 'amendment_of_amendment');
     }
@@ -157,6 +183,13 @@ export async function moveMotion(
       movedBySeatId: seat.seatId,
       movedByUserId: viewer.id,
       parentMotionId: ctx.parentMotionId ?? null,
+      ...(ctx.minutes
+        ? {
+            minutesId: ctx.minutes.id,
+            minutesAction: ctx.minutes.action,
+            minutesText: ctx.minutes.action === 'correct' ? (ctx.minutes.text ?? null) : null,
+          }
+        : {}),
     })
     .returning();
   await event(tx, actor, workspaceId, made!, {
@@ -164,6 +197,7 @@ export async function moveMotion(
     seatId: seat.seatId,
     seat: seat.seatName,
     ...(ctx.parentMotionId ? { amends: ctx.parentMotionId } : {}),
+    ...(ctx.minutes ? { minutesId: ctx.minutes.id, minutesAction: ctx.minutes.action } : {}),
   });
   return meeting.id;
 }
@@ -388,16 +422,20 @@ async function amend(tx: Tx, actor: Actor, workspaceId: string, amendment: Motio
   );
 }
 
+/** The meeting a closed vote was in, and the minutes it approved or corrected, if any. */
+export type VoteClosed = { meetingId: string; minutes: MinutesChanged | null };
+
 /**
  * Close the vote: the chair's. A simple majority of the votes cast adopts
  * it. An adopted amendment rewrites its motion; an adopted motion becomes
- * a decided decision. A failed one is kept as it is.
+ * a decided decision, and one about minutes approves or corrects them
+ * (signed with `keys`). A failed one is kept as it is.
  */
 export async function closeVote(
   tx: Tx,
   actor: Actor,
-  ctx: Context & { motionId: string; totals?: MotionTotals; locale: Locale },
-): Promise<string> {
+  ctx: Context & { motionId: string; totals?: MotionTotals; locale: Locale; keys: ProofKeys },
+): Promise<VoteClosed> {
   const { workspaceId } = ctx;
   const { motion, meeting } = await chairing(tx, ctx);
   if (motion.state !== 'voting' || !motion.method) {
@@ -414,13 +452,16 @@ export async function closeVote(
   const shown = showsBreakdown(method, totals) ? { totals } : {};
   if (!adopted) {
     await event(tx, actor, workspaceId, motion, { eventType: 'motion.failed', method, ...shown });
-    return motion.meetingId;
+    return { meetingId: motion.meetingId, minutes: null };
   }
   if (motion.parentMotionId) {
     await amend(tx, actor, workspaceId, motion);
     await event(tx, actor, workspaceId, motion, { eventType: 'motion.adopted', method, ...shown });
-    return motion.meetingId;
+    return { meetingId: motion.meetingId, minutes: null };
   }
+  const minutesChanged = motion.minutesId
+    ? await settleMinutes(tx, actor, { workspaceId, motion, meeting, keys: ctx.keys })
+    : null;
   const decision = await adoptAsDecision(tx, actor, {
     workspaceId,
     motion,
@@ -441,7 +482,7 @@ export async function closeVote(
     decisionId: decision.id,
     key: decision.key,
   });
-  return motion.meetingId;
+  return { meetingId: motion.meetingId, minutes: minutesChanged };
 }
 
 /**

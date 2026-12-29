@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
+import { MINUTES_ACTIONS, MINUTES_TEXT_MAX } from '../minutes.ts';
 import {
   MOTION_METHODS,
   MOTION_STATES,
@@ -77,6 +78,15 @@ const motion = z.object({
   yourSeatsVoted: z.array(uuid),
   /** The decision it became, once adopted. */
   decision: z.object({ id: uuid, key: z.string() }).nullable(),
+  /** The minutes it approves or corrects (O5), and the meeting they record. */
+  minutes: z
+    .object({
+      id: uuid,
+      action: z.enum(MINUTES_ACTIONS),
+      meetingId: uuid,
+      meetingTitle: z.string(),
+    })
+    .nullable(),
   openedAt: timestamp.nullable(),
   closedAt: timestamp.nullable(),
   createdAt: timestamp,
@@ -110,6 +120,22 @@ const board = z.object({
 
 export type MotionsBoard = z.infer<typeof board>;
 
+/** Minutes' corrected text: whole, never blank. */
+const correctedText = z
+  .string()
+  .max(MINUTES_TEXT_MAX, `Keep it to ${MINUTES_TEXT_MAX} characters`)
+  .refine((text) => text.trim().length > 0, 'Give the corrected text');
+
+/**
+ * A motion about minutes (O5): to approve them, or to correct them with
+ * the text that replaces theirs, whole. Moved at a later meeting than the
+ * one they record.
+ */
+const aboutMinutes = z.discriminatedUnion('action', [
+  z.object({ id: uuid, action: z.literal(MINUTES_ACTIONS[0]) }),
+  z.object({ id: uuid, action: z.literal(MINUTES_ACTIONS[1]), text: correctedText }),
+]);
+
 /** Which of your voting seats acts, when you hold more than one. */
 const seatChoice = z.object({ seatId: uuid.optional() });
 
@@ -126,9 +152,13 @@ export const motionContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/meetings/:meetingId/motions',
     summary:
-      'Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted).',
+      'Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting (409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).',
     params: meetingParams,
-    body: seatChoice.extend({ text: motionText, parentMotionId: uuid.optional() }),
+    body: seatChoice.extend({
+      text: motionText,
+      parentMotionId: uuid.optional(),
+      minutes: aboutMinutes.optional(),
+    }),
     status: 201,
     response: board,
   }),

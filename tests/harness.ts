@@ -128,6 +128,8 @@ const TABLES = [
   'decision_options',
   'handover_items',
   'handovers',
+  'minutes_versions',
+  'minutes',
   'motion_votes',
   'motion_ballots',
   'motion_totals',

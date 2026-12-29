@@ -136,6 +136,7 @@ import { messageBroadcastRoutes } from './routes/message-broadcast.ts';
 import { messageImageRoutes } from './routes/message-images.ts';
 import { messagePinRoutes } from './routes/message-pins.ts';
 import { milestoneRoutes } from './routes/milestones.ts';
+import { minutesRoutes } from './routes/minutes.ts';
 import { motionRoutes } from './routes/motions.ts';
 import { myMeetingRoutes } from './routes/my-meetings.ts';
 import { myYearRoutes } from './routes/my-year.ts';
@@ -310,6 +311,8 @@ export function buildApp({
   sandbox,
 }: AppDeps): FastifyInstance {
   const limits: RateLimits = { ...DEFAULT_RATE_LIMITS, ...rateLimits };
+  // The proof key signs proof of work pages and approved minutes (O5).
+  const proofKeys = proofKeysFrom(env.PROOF_SIGNING_KEY, env.PROOF_RETIRED_KEYS);
   // Typed as plain HTTP/1 options so Fastify picks that overload: a union
   // in `trustProxy` alone otherwise steers inference towards HTTP/2.
   const options: FastifyServerOptions = {
@@ -581,11 +584,7 @@ export function buildApp({
   app.register(insightBreakdownRoutes, { db });
   app.register(contributionRoutes, { db });
   // Proof of work pages: publishing is off until a signing key is set.
-  app.register(proofRoutes, {
-    db,
-    keys: proofKeysFrom(env.PROOF_SIGNING_KEY, env.PROOF_RETIRED_KEYS),
-    issuer: env.WEB_ORIGIN,
-  });
+  app.register(proofRoutes, { db, keys: proofKeys, issuer: env.WEB_ORIGIN });
   app.register(checkinRoutes, { db });
   app.register(projectUpdateRoutes, { db });
   app.register(projectReportRoutes, { db });
@@ -607,7 +606,9 @@ export function buildApp({
   app.register(charterRoutes, { db });
   app.register(seatRoutes, { db });
   app.register(seatHandoverRoutes, { db });
-  app.register(motionRoutes, { db });
+  // Minutes approved by motion are signed with the proof key (O5).
+  app.register(motionRoutes, { db, keys: proofKeys });
+  app.register(minutesRoutes, { db, keys: proofKeys });
   app.register(courseRoutes, { db });
   app.register(courseLinkRoutes, { db });
   app.register(courseScheduleRoutes, { db });

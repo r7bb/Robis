@@ -113,6 +113,9 @@ const RECHECK_INTERVAL_MS = 30_000;
  * document, so a burst of keystrokes costs one query.
  */
 const DOC_RECHECK_EVERY_MS = 10_000;
+/** What an editor hears when they type into approved minutes (O5). */
+const MINUTES_READ_ONLY =
+  'These minutes are approved and read only: a correcting motion at a meeting changes them';
 /** Closing a connection whose feed was cut off: a policy refusal (4000s are ours). */
 const REFUSED_CLOSE_CODE = 4403;
 
@@ -236,9 +239,11 @@ export async function createGateway(options: GatewayOptions) {
   let closing = false;
   // Each stored batch of edits is announced to the other gateways, by id
   // (stage 3, item 25); see `relayStoredUpdate`.
-  const rooms = new DocumentRooms(db, (documentId, seq) =>
-    publishDocumentUpdate(db, { documentId, seq, instanceId }),
-  );
+  const rooms = new DocumentRooms(db, {
+    onStored: (documentId, seq) => publishDocumentUpdate(db, { documentId, seq, instanceId }),
+    // Approved minutes refused an edit already taken (O5): everyone in it hears so.
+    onRefused: (documentId) => tellReadOnly(documentId),
+  });
   const sockets = new Set<Bun.ServerWebSocket<SocketData>>();
   // Each connection's message budget (message-budget.ts).
   const budget = messageBudget();
@@ -373,6 +378,9 @@ export async function createGateway(options: GatewayOptions) {
     if (event.type === 'board.access_changed' || event.type === 'project.deleted') {
       recheckDocumentsIn(event.workspaceId);
     }
+    // Minutes approved or corrected (O5): an open copy reads its lock again
+    // before the next edit is taken.
+    if (event.type === 'minutes.changed') await readLockOf(event.documentId);
     let audience: Set<string> | null;
     try {
       audience = await eventAudience(db, event);
@@ -731,6 +739,20 @@ export async function createGateway(options: GatewayOptions) {
     await recheckDocuments(socket);
   }
 
+  /** Read again whether an open document is approved minutes; a failure leaves the trigger to refuse. */
+  async function readLockOf(documentId: string) {
+    const room = rooms.get(documentId);
+    if (!room) return;
+    try {
+      await room.readLock();
+    } catch (error) {
+      log.warn('gateway: minutes lock not read', {
+        documentId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
   /** Close a document on a connection that may no longer read it, and say so. */
   async function shutDocument(socket: Bun.ServerWebSocket<SocketData>, documentId: string) {
     socket.data.documentCheckedAt.delete(documentId);
@@ -902,6 +924,17 @@ export async function createGateway(options: GatewayOptions) {
     }
   }
 
+  /** Say to everyone with the document open that it is approved minutes, read only (O5). */
+  function tellReadOnly(documentId: string, only?: Bun.ServerWebSocket<SocketData>) {
+    const message = JSON.stringify({
+      type: 'error',
+      message: MINUTES_READ_ONLY,
+    } satisfies ServerMessage);
+    for (const socket of only ? [only] : sockets) {
+      if (socket.data.openDocuments.has(documentId)) socket.send(message);
+    }
+  }
+
   /** Robis a document update to every other editor. The sender already has it. */
   function broadcastDocUpdate(documentId: string, update: string, from: string) {
     const message = JSON.stringify({
@@ -987,6 +1020,9 @@ export async function createGateway(options: GatewayOptions) {
     } catch {
       return send(socket, { type: 'error', message: 'Malformed document update' });
     }
+
+    // Approved minutes (O5): read only. Nothing goes into the copy or to anyone.
+    if (room.locked) return tellReadOnly(documentId, socket);
 
     // Nothing new means nothing to robis -- Yjs tolerates duplicates, but the
     // other editors should not pay for them.

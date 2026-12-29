@@ -172,6 +172,19 @@ export type ServerEvent =
    * anyone's screen. An open meeting reads its motions again.
    */
   | { type: 'motions.changed'; workspaceId: string; meetingId: string; actorId: null }
+  /**
+   * A meeting's minutes were drafted, submitted, approved or corrected
+   * (O5). Open pages read them again, and the document page reads its
+   * document again, so an approved one opens read only; the gateway stops
+   * taking edits to the document at once.
+   */
+  | {
+      type: 'minutes.changed';
+      workspaceId: string;
+      meetingId: string;
+      documentId: string;
+      actorId: string | null;
+    }
   /*
    * A story was added or went (B2), or the workspace turned stories on or
    * off (then `storyId` is null). Ids only: the bar re-reads the list, so

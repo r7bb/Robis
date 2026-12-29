@@ -5,6 +5,7 @@ import { type FormEvent, useId, useState } from 'react';
 import { Button } from '../../../components/ui/primitives.tsx';
 import type { Member } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
+import { MinutesMotions } from '../minutes/minutes-motions.tsx';
 import { Attendance } from './attendance.tsx';
 import { MotionItem } from './motion-item.tsx';
 import { motionThreads } from './motion-model.ts';
@@ -21,11 +22,14 @@ const TOGGLE =
 export function MeetingMotions({
   workspaceId,
   meetingId,
+  meetingStartsAt,
   members,
   mayManageQuorum,
 }: {
   workspaceId: string;
   meetingId: string;
+  /** When it starts: motions here may approve or correct minutes of meetings before it. */
+  meetingStartsAt: string;
   members: readonly Member[];
   mayManageQuorum: boolean;
 }) {
@@ -42,6 +46,7 @@ export function MeetingMotions({
     <MotionsPanel
       workspaceId={workspaceId}
       meetingId={meetingId}
+      meetingStartsAt={meetingStartsAt}
       members={members}
       mayManageQuorum={mayManageQuorum}
       onClose={() => setOpen(false)}
@@ -52,12 +57,14 @@ export function MeetingMotions({
 function MotionsPanel({
   workspaceId,
   meetingId,
+  meetingStartsAt,
   members,
   mayManageQuorum,
   onClose,
 }: {
   workspaceId: string;
   meetingId: string;
+  meetingStartsAt: string;
   members: readonly Member[];
   mayManageQuorum: boolean;
   onClose: () => void;
@@ -99,6 +106,7 @@ function MotionsPanel({
       ) : (
         <Floor
           workspaceId={workspaceId}
+          meetingStartsAt={meetingStartsAt}
           board={motions.data}
           members={members}
           mayManageQuorum={mayManageQuorum}
@@ -121,6 +129,7 @@ function MotionsPanel({
 
 function Floor({
   workspaceId,
+  meetingStartsAt,
   board,
   members,
   mayManageQuorum,
@@ -132,6 +141,7 @@ function Floor({
   onStep,
 }: {
   workspaceId: string;
+  meetingStartsAt: string;
   board: Board;
   members: readonly Member[];
   mayManageQuorum: boolean;
@@ -210,6 +220,14 @@ function Floor({
           ))}
         </ol>
       )}
+      {voting ? (
+        <MinutesMotions
+          workspaceId={workspaceId}
+          meetingStartsAt={meetingStartsAt}
+          busy={busy}
+          onStep={onStep}
+        />
+      ) : null}
       {voting ? (
         <MoveForm
           label={t('motion.newLabel')}

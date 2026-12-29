@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DOCUMENT_KINDS } from '../domain.ts';
 import { DOCUMENT_DEPTH_MAX } from '../limits.ts';
+import { MINUTES_STATES } from '../minutes.ts';
 import {
   createDocumentSchema,
   moveDocumentSchema,
@@ -74,6 +75,14 @@ export const documentContracts = {
         sharedByLink: z.boolean().default(false),
         /** The seat that owns it and who holds that seat today. */
         ownerSeat: seatOwnerShape,
+        /**
+         * The minutes it holds (O5), or null. Approved, it is read only:
+         * every write to it answers 409 minutes_approved.
+         */
+        minutes: z
+          .object({ id: uuid, meetingId: uuid, state: z.enum(MINUTES_STATES) })
+          .nullable()
+          .default(null),
       }),
     }),
   }),
@@ -156,7 +165,7 @@ export const documentContracts = {
   'documents.update': contract({
     method: 'PATCH',
     path: '/workspaces/:workspaceId/documents/:documentId',
-    summary: 'Rename a document.',
+    summary: 'Rename a document. Approved minutes are refused (409 minutes_approved).',
     params: documentParams,
     body: updateDocumentSchema,
     response: z.object({ document: documentShape }),
@@ -164,7 +173,7 @@ export const documentContracts = {
   'documents.move': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/documents/:documentId/parent',
-    summary: `Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most ${DOCUMENT_DEPTH_MAX} levels deep counting the pages it brings.`,
+    summary: `Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most ${DOCUMENT_DEPTH_MAX} levels deep counting the pages it brings. Approved minutes stay where they are (409 minutes_approved).`,
     params: documentParams,
     body: moveDocumentSchema,
     response: z.object({ document: documentShape }),
@@ -173,7 +182,7 @@ export const documentContracts = {
     method: 'DELETE',
     path: '/workspaces/:workspaceId/documents/:documentId',
     summary:
-      'Delete a document and its history. The pages inside it are kept, moved up to the top level.',
+      'Delete a document and its history. The pages inside it are kept, moved up to the top level. Approved minutes are never deleted (409 minutes_approved).',
     params: documentParams,
     status: 204,
     response: null,

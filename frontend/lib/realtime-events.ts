@@ -135,6 +135,15 @@ export function staleKeys(event: ServerEvent): unknown[][] {
       ];
     case 'motions.changed':
       return [['motions', event.workspaceId, event.meetingId]];
+    case 'minutes.changed':
+      // The meeting's minutes, the list motions draw on, every meeting's
+      // motions (which name them), and the document, so approved minutes
+      // open read only (O5).
+      return [
+        ['minutes', event.workspaceId],
+        ['motions', event.workspaceId],
+        ['document', event.workspaceId, event.documentId],
+      ];
     case 'document.created':
       return [['documents', event.workspaceId]];
     case 'document.commented':

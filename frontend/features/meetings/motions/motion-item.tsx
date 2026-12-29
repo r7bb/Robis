@@ -51,6 +51,16 @@ export function MotionItem({
       <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
         {motion.text}
       </p>
+      {motion.minutes ? (
+        <p className="text-xs text-muted">
+          {t(
+            motion.minutes.action === 'approve'
+              ? 'minutes.motion.approves'
+              : 'minutes.motion.corrects',
+            { title: motion.minutes.meetingTitle },
+          )}
+        </p>
+      ) : null}
       {motion.text !== motion.originalText ? (
         <p className="whitespace-pre-wrap break-words text-xs text-faint">
           {t('motion.firstMoved', { text: motion.originalText })}

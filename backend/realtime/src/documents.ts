@@ -3,7 +3,9 @@ import {
   documents,
   documentVisibleTo,
   FOREIGN_KEY_VIOLATION,
+  isMinutesLocked,
   loadDocument,
+  minutesLocked,
   pgErrorCode,
   recordUpdate,
   recordVersion,
@@ -56,14 +58,27 @@ export function batchesByAuthor(
 /** Told when a batch of edits is stored, with its sequence number. */
 export type Stored = (documentId: string, seq: number) => Promise<void> | void;
 
+/** Told when edits are refused because the document is approved minutes (O5). */
+export type Refused = (documentId: string) => Promise<void> | void;
+
+/** What the room tells the gateway. */
+export type RoomNotices = { onStored?: Stored; onRefused?: Refused };
+
 /** A foreign key violation: here, the document row is gone. */
 function isMissingDocument(error: unknown): boolean {
   return pgErrorCode(error) === FOREIGN_KEY_VIOLATION;
 }
 
 export class DocumentRoom {
-  readonly doc: Y.Doc;
+  /** The shared copy; read again from the database when edits it took were refused. */
+  private shared: Y.Doc;
   readonly participants = new Map<string, Participant>();
+  /**
+   * Approved minutes (O5): read only, so no edit is taken into the copy.
+   * Known on open, told by `minutes.changed`, and learnt from the
+   * database when it refuses a stored edit.
+   */
+  locked: boolean;
 
   private pending: PendingEdit[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -71,14 +86,33 @@ export class DocumentRoom {
   private constructor(
     readonly documentId: string,
     doc: Y.Doc,
+    locked: boolean,
     private readonly db: Database,
-    private readonly onStored?: Stored,
+    private readonly notices: RoomNotices,
   ) {
-    this.doc = doc;
+    this.shared = doc;
+    this.locked = locked;
   }
 
-  static async open(db: Database, documentId: string, onStored?: Stored): Promise<DocumentRoom> {
-    return new DocumentRoom(documentId, await loadDocument(db, documentId), db, onStored);
+  static async open(
+    db: Database,
+    documentId: string,
+    notices: RoomNotices = {},
+  ): Promise<DocumentRoom> {
+    const [doc, locked] = await Promise.all([
+      loadDocument(db, documentId),
+      minutesLocked(db, documentId),
+    ]);
+    return new DocumentRoom(documentId, doc, locked, db, notices);
+  }
+
+  get doc(): Y.Doc {
+    return this.shared;
+  }
+
+  /** Read again whether the document is approved minutes. */
+  async readLock(): Promise<void> {
+    this.locked = await minutesLocked(this.db, this.documentId);
   }
 
   /** Everything a joining client needs to catch up, in one message. */
@@ -97,6 +131,8 @@ export class DocumentRoom {
    * agent's socket, as an agent records what it does itself.
    */
   applyUpdate(update: Uint8Array, authorId: string | null = null): boolean {
+    // Approved minutes take no edit, not even into the copy in memory.
+    if (this.locked) return false;
     // Yjs fires `update` only when the document actually moved, which is a
     // more reliable signal than diffing state vectors by hand.
     let changed = false;
@@ -172,6 +208,13 @@ export class DocumentRoom {
         // window. There is nothing to write them to, and requeueing would retry
         // forever, so drop them.
         if (isMissingDocument(error)) return;
+        // Approved minutes (O5): the database refused them, and always will.
+        // Dropped, and the copy read again without them, so no one joining
+        // later is handed words that were never kept.
+        if (isMinutesLocked(error)) {
+          await this.refused(stored);
+          return;
+        }
 
         // Anything else is potentially transient: put back what is not
         // stored yet, so the next flush retries rather than silently losing
@@ -192,6 +235,19 @@ export class DocumentRoom {
     await this.announce(stored);
   }
 
+  /** Edits refused as approved minutes: locked from now on, the copy read again. */
+  private async refused(stored: readonly number[]): Promise<void> {
+    this.locked = true;
+    this.pending = [];
+    this.shared = await loadDocument(this.db, this.documentId);
+    await this.announce(stored);
+    try {
+      await this.notices.onRefused?.(this.documentId);
+    } catch (error) {
+      log.error(`document ${this.documentId}: refusal notice failed`, { err: error });
+    }
+  }
+
   /**
    * Stored: peers with this document open read it from there. Telling them
    * is best-effort and outside the retry above, since the edit is safe.
@@ -199,7 +255,7 @@ export class DocumentRoom {
   private async announce(stored: readonly number[]): Promise<void> {
     for (const seq of stored) {
       try {
-        await this.onStored?.(this.documentId, seq);
+        await this.notices.onStored?.(this.documentId, seq);
       } catch (error) {
         log.error(`document ${this.documentId}: relay notice failed`, { err: error });
       }
@@ -235,7 +291,7 @@ export class DocumentRooms {
 
   constructor(
     private readonly db: Database,
-    private readonly onStored?: Stored,
+    private readonly notices: RoomNotices = {},
   ) {}
 
   async join(documentId: string, participant: Participant): Promise<DocumentRoom> {
@@ -251,7 +307,7 @@ export class DocumentRooms {
     const inFlight = this.opening.get(documentId);
     if (inFlight) return inFlight;
 
-    const promise = DocumentRoom.open(this.db, documentId, this.onStored)
+    const promise = DocumentRoom.open(this.db, documentId, this.notices)
       .then((room) => {
         this.rooms.set(documentId, room);
         return room;

@@ -33,7 +33,13 @@ export function useMotions(workspaceId: string, meetingId: string) {
 
 /** One step on a motion or the meeting, as the API names it. */
 export type MotionStep =
-  | { kind: 'move'; text: string; parentMotionId?: string }
+  | {
+      kind: 'move';
+      text: string;
+      parentMotionId?: string;
+      /** A motion to approve or correct minutes of an earlier meeting (O5). */
+      minutes?: BodyOf<(typeof contracts)['motions.create']>['minutes'];
+    }
   | { kind: 'second'; motionId: string }
   | { kind: 'debate'; motionId: string }
   | { kind: 'openVote'; motionId: string; method: MotionMethod }
@@ -50,7 +56,12 @@ function send(workspaceId: string, meetingId: string, step: MotionStep, seat: Se
     case 'move':
       return call(contracts['motions.create'], {
         params: { workspaceId, meetingId },
-        body: { text: step.text, parentMotionId: step.parentMotionId, ...seat },
+        body: {
+          text: step.text,
+          parentMotionId: step.parentMotionId,
+          ...(step.minutes ? { minutes: step.minutes } : {}),
+          ...seat,
+        },
       });
     case 'second':
       return call(contracts['motions.second'], {
@@ -97,6 +108,8 @@ export function useMotionStep(workspaceId: string, meetingId: string, seatId: st
       queryClient.setQueryData(motionsKey(workspaceId, meetingId), board);
       if (step.kind === 'close') {
         await queryClient.invalidateQueries({ queryKey: decisionsKey(workspaceId) });
+        // A motion on minutes, adopted, approved or corrected them (O5).
+        await queryClient.invalidateQueries({ queryKey: ['minutes', workspaceId] });
       }
     },
   });

@@ -3,6 +3,7 @@ import {
   type Executor,
   meetingPresence,
   meetings,
+  minutes,
   motionBallots,
   motions,
   motionTotals,
@@ -222,6 +223,20 @@ async function tallies(db: Executor, workspaceId: string, ids: string[]) {
   return { totals, votes, ballots };
 }
 
+/** The minutes motions approve or correct, with the meetings they record. */
+async function minutesNamed(db: Executor, workspaceId: string, ids: string[]) {
+  if (ids.length === 0) return new Map<string, { meetingId: string; meetingTitle: string }>();
+  const rows = await db
+    .select({ id: minutes.id, meetingId: meetings.id, meetingTitle: meetings.title })
+    .from(minutes)
+    .innerJoin(
+      meetings,
+      and(eq(meetings.id, minutes.meetingId), eq(meetings.workspaceId, workspaceId)),
+    )
+    .where(and(eq(minutes.workspaceId, workspaceId), inArray(minutes.id, ids)));
+  return new Map(rows.map(({ id, ...meeting }) => [id, meeting]));
+}
+
 /** The keys of the decisions motions became. */
 async function decisionKeys(db: Executor, workspaceId: string, ids: string[]) {
   if (ids.length === 0) return new Map<string, string>();
@@ -262,9 +277,11 @@ async function motionsOf(
     .orderBy(asc(motions.createdAt), asc(motions.id));
   const ids = rows.map((row) => row.id);
   const decisionIds = rows.flatMap((row) => (row.decisionId ? [row.decisionId] : []));
-  const [{ totals, votes, ballots }, keys] = await Promise.all([
+  const minutesIds = [...new Set(rows.flatMap((row) => (row.minutesId ? [row.minutesId] : [])))];
+  const [{ totals, votes, ballots }, keys, named] = await Promise.all([
     tallies(db, workspaceId, ids),
     decisionKeys(db, workspaceId, decisionIds),
+    minutesNamed(db, workspaceId, minutesIds),
   ]);
   const totalsBy = new Map(totals.map(({ motionId, ...counted }) => [motionId, counted]));
   const cast = { votesBy: group(votes), ballotsBy: group(ballots), yourSeatIds };
@@ -284,11 +301,22 @@ async function motionsOf(
       result: resultOf(row.state, row.method, totalsBy.get(row.id)),
       ...votesShown(row, cast),
       decision: row.decisionId && decisionKeyOf ? { id: row.decisionId, key: decisionKeyOf } : null,
+      minutes: minutesLink(row, named),
       openedAt: row.openedAt,
       closedAt: row.closedAt,
       createdAt: row.createdAt,
     };
   });
+}
+
+/** The minutes a motion approves or corrects, while they are there. */
+function minutesLink(
+  row: MotionRow,
+  named: Map<string, { meetingId: string; meetingTitle: string }>,
+) {
+  const found = row.minutesId ? named.get(row.minutesId) : undefined;
+  if (!row.minutesId || !row.minutesAction || !found) return null;
+  return { id: row.minutesId, action: row.minutesAction, ...found };
 }
 
 type Cast = {
