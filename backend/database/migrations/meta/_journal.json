@@ -1625,6 +1625,13 @@
       "when": 1798521615302,
       "tag": "0231_rewind",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1798522025239,
+      "tag": "0232_dissent_social",
+      "breakpoints": true
     }
   ]
 }
