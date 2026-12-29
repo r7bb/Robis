@@ -1514,7 +1514,7 @@ export const es: Record<MessageKey, string> = {
   'chat.noMessages': 'Todavía no hay mensajes',
   'chat.noMessagesYet': 'Todavía no hay mensajes.',
   'chat.emptyBody':
-    'Aquí va la conversación sobre el trabajo, junto al tablero del que trata. Solo los miembros de este espacio de trabajo pueden leerla.',
+    'Habla aquí del trabajo. Solo los miembros de este espacio de trabajo pueden leerlo.',
   'chat.writeFirst': 'Escribe el primero',
   'chat.people.one': '{count} persona, {here} aquí ahora',
   'chat.people.other': '{count} personas, {here} aquí ahora',

@@ -70,7 +70,7 @@ export const EMPTY_VIEWS: Record<EmptyViewKey, EmptyViewCopy> = {
   },
   messages: {
     title: 'No messages yet',
-    body: 'Conversation about the work goes here, beside the board it is about. Only members of this workspace can read it.',
+    body: 'Talk about the work here. Only members of this workspace can read it.',
     action: { label: 'Write the first', focus: 'textarea[data-message-box^="#"]' },
   },
   meetings: {
