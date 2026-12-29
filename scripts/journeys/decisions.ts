@@ -3,13 +3,17 @@
  * decides it, sees the check that its words are as decided, records a
  * concern on it (X1), then supersedes it with a second one, whose form
  * shows that concern first, and which marks the first superseded and
- * links the two both ways. Last, the list at a phone's width fits.
+ * links the two both ways. Then (Rewind, R6) a decision kept on a board
+ * is decided: its timeline shows it proposed and decided, and See the
+ * board when this was decided opens the board rewound to that moment,
+ * with a card where it was then though it moved after. Last, the list at
+ * a phone's width fits.
  */
 
 import { WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
-import { api, leave, type Person, person } from './people.ts';
+import { api, leave, type Person, person, project } from './people.ts';
 
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
 const FORM = 'form[aria-label="The decision"]';
@@ -31,6 +35,64 @@ async function fileDecision(page: Person['page'], title: string, statement: stri
   await page.fill(`${FORM} input[id$="-title"]`, title);
   await page.fill(`${FORM} textarea[id$="-statement"]`, statement);
   await page.eval(press('Propose'));
+}
+
+/** The rewound card's column, or '' when it is not on the rewound board. */
+const rewoundColumn = (id: string) =>
+  `(document.querySelector('[data-rewind-card="${id}"]')?.closest('[data-column]')?.dataset.column ?? '')`;
+
+/**
+ * A decision on a board, decided, then a card on the board moved: the
+ * decision's link opens the board as it was when it was decided.
+ */
+async function boardWhenDecided(checks: Checks, someone: Person) {
+  const { page, workspaceId } = someone;
+  const ws = `/workspaces/${workspaceId}`;
+  const boardId = await project(someone, 'Release board');
+  const { issue } = await api<{ issue: { id: string } }>(
+    page,
+    `${ws}/projects/${boardId}/issues`,
+    'POST',
+    { title: 'Write the release notes' },
+  );
+  const { decision } = await api<{ decision: { id: string } }>(page, `${ws}/decisions`, 'POST', {
+    title: 'Notes before the release',
+    statement: 'Release notes are written before we ship',
+    projectId: boardId,
+  });
+  await page.goto(`${WEB}${ws}/decisions/${decision.id}`);
+  await waitUntil(page, hasText('Notes before the release'));
+  await page.eval(press('Decide'));
+  const link = `document.querySelector('[data-decision-board-moment]')`;
+  checks.check(
+    'a decided decision shows its timeline, proposed then decided, and a link to its board then',
+    await waitUntil(
+      page,
+      `${hasText('Timeline')} && ${hasText('Proposed')} && ${hasText('Decided')} && !!${link}`,
+      WAIT_MS * 2,
+    ),
+  );
+  await api(page, `${ws}/issues/${issue.id}`, 'PATCH', { status: 'DONE' });
+  const { boardWhenDecided: moment } = await api<{ boardWhenDecided: { at: string } }>(
+    page,
+    `${ws}/decisions/${decision.id}`,
+  );
+  const href = await page.eval<string>(`${link}.getAttribute('href')`);
+  checks.check(
+    'the link carries the decided moment in the address, to paste into chat',
+    Date.parse(new URL(href, WEB).searchParams.get('at') ?? '') === Date.parse(moment.at),
+    `${href} for ${moment.at}`,
+  );
+  await page.eval(`${link}.click()`);
+  checks.check(
+    'it opens the board rewound to then, the card where it was before it moved',
+    await waitUntil(
+      page,
+      `${hasText('Board as it was on')} && ${rewoundColumn(issue.id)} === 'TODO'`,
+      WAIT_MS * 2,
+    ),
+    await page.eval<string>(rewoundColumn(issue.id)),
+  );
 }
 
 export async function decisionsJourney(checks: Checks, port: number) {
@@ -117,6 +179,8 @@ export async function decisionsJourney(checks: Checks, port: number) {
         ]),
       JSON.stringify(decisions),
     );
+
+    await boardWhenDecided(checks, someone);
 
     await page.send('Emulation.setDeviceMetricsOverride', PHONE);
     await page.goto(`${ws}/decisions`);
