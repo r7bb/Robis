@@ -9,15 +9,15 @@
   {
     "date": "2026-12-29",
     "area": "Product",
-    "title": "Every seat has a binder",
-    "brief": "A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.",
-    "slug": "every-seat-has-a-binder"
+    "title": "A welcome brief for someone new to a team or a seat",
+    "brief": "Someone who has just joined, or just taken a seat, gets a short brief built from the record: decisions in force with how much dissent each has, open work by board, meetings coming up, key documents, who holds which seat, and for a seat holder its binder and open work. It lists only what they can open.",
+    "slug": "a-welcome-brief-for-someone-new-to-a-team-or-a-seat"
   },
   {
     "date": "2026-12-29",
     "area": "Product",
-    "title": "Seats and terms: work that belongs to a role, not a person",
-    "brief": "A workspace can name its seats, such as Treasurer or Secretary, give each a holder for a term, and let an issue, decision or document be owned by the seat. The work then shows as Treasurer (Dana), and moves to the next holder by itself.",
-    "slug": "seats-and-terms-work-that-belongs-to-a-role-not-a-person"
+    "title": "Every seat has a binder",
+    "brief": "A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.",
+    "slug": "every-seat-has-a-binder"
   }
 ]

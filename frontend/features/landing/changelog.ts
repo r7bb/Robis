@@ -67,6 +67,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'A welcome brief for someone new to a team or a seat',
+    brief:
+      'Someone who has just joined, or just taken a seat, gets a short brief built from the record: decisions in force with how much dissent each has, open work by board, meetings coming up, key documents, who holds which seat, and for a seat holder its binder and open work. It lists only what they can open.',
+    summary:
+      'The brief is linked from Home in someone’s first two weeks, beside Catch up, and from a seat’s page while the holder’s term is new or about to start. It is links and counts, not prose: the charter, the ten newest decisions still in force with a count of the objections and concerns recorded on each, the boards with open work and how much is in progress, the next meetings, the documents most people keep as favourites, and who holds each seat today. A seat holder’s own seat comes first, with its binder and the open issues and decisions it owns. Nothing is stored for it; it is read from the record each time, and every part goes through the same checks as the rest of Robis, so a private board, its decisions and its documents never appear for someone who is not on it, and a guest or a course’s observer sees what they see elsewhere. Where assistance is on, Summarise with Sapha writes a short paragraph from the brief’s own items and nothing else, each sentence linking back to them, marked as Sapha’s and generated; without assistance there is no button and no paragraph.',
+    checked:
+      'Database tests check what a newcomer reads, that a seat holder sees their binder and only the owned work they may read, when a term counts as new, and that nothing from a private board or another workspace reaches a member, a guest or an observer who is not on it, while someone on the board, guests included, reads it there; a stranger gets not found. The summary is not offered until assistance is on, and is given only the asker’s own brief. Unit tests cover the key documents, a new term, every link a summary point can cite, and when a seat’s page offers the brief. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Every seat has a binder',
     brief:
       'A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.',

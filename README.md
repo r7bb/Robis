@@ -168,14 +168,14 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   board as it was at any moment, rebuilt from the record, with a Verified
   mark when the signed record checks, and a link that opens it at that
   moment.
+- **A welcome brief for someone new to a team or a seat.** Someone who has
+  just joined, or just taken a seat, gets a short brief built from the
+  record: decisions in force with how much dissent each has, open work by
+  board, meetings coming up, key documents, who holds which seat, and for a
+  seat holder its binder and open work. It lists only what they can open.
 - **Every seat has a binder.** A new seat comes with its own binder: a
   document made from a template with how to do the job, contacts, recurring
   dates, where passwords are kept and what the seat owns.
-- **Seats and terms: work that belongs to a role, not a person.** A
-  workspace can name its seats, such as Treasurer or Secretary, give each a
-  holder for a term, and let an issue, decision or document be owned by the
-  seat. The work then shows as Treasurer (Dana), and moves to the next
-  holder by itself.
 
 <!-- latest:end -->
 
