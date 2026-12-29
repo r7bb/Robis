@@ -11,6 +11,7 @@ import {
 } from '@robis/database';
 import { PARENT_CLOSE_LEVELS_MAX, shouldCloseParent } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
+import { recordedValues } from './audit-values.ts';
 
 /**
  * A board's "close the parent when every sub-issue is done" (Linear's team
@@ -118,6 +119,8 @@ async function close(tx: Tx, actor: AuditActor, workspaceId: string, parent: Clo
       from: parent.status,
       to: 'DONE',
       reason: REASON,
+      // Its new values (R1), as `applyIssueUpdate` records them.
+      ...recordedValues({ status: 'DONE', stateId: null }, ['status', 'stateId']).payload,
     },
   });
 

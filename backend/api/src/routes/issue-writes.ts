@@ -21,6 +21,7 @@ import { APPROVAL_REASON, isClosed } from '@robis/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { tellApprovers, withApproval } from '../issues/approval.ts';
+import { recordedValues } from '../issues/audit-values.ts';
 import { closeFinishedParents, holdParent } from '../issues/close-parent.ts';
 import { assertRequiredFilled, writeFieldValues } from '../issues/field-values.ts';
 import { moveToTrash } from '../issues/trash-snapshot.ts';
@@ -277,7 +278,10 @@ async function typeChangeFacts(
  * at once both record leaving the same column. A status move keeps its own
  * event type, because it is what the activity feed narrates ("moved WEB-4 to
  * done"); any other edit is `issue.updated` with the names of the fields
- * touched, not their new text, which the trail has no reason to copy.
+ * touched. Either records the new values of the enumerated fields touched
+ * (R1, `audit-values.ts`), the person given it beside the event rather than
+ * in it, but never a description's text, which the trail has no reason to
+ * copy.
  */
 /** The delegate a hand-off sets, or clears while it is still its agent. */
 function handoffDelegateChange(change: IssueUpdate['handoffDelegate']) {
@@ -288,6 +292,15 @@ function handoffDelegateChange(change: IssueUpdate['handoffDelegate']) {
       string | null
     >`case when ${issues.delegateId} = ${change.release} then null else ${issues.delegateId} end`,
   };
+}
+
+/**
+ * The fields an edit touched, for the values it records: the delegate too
+ * when an agent acted or a hand-off named one.
+ */
+function touchedBy(update: IssueUpdate, input: ColumnsInput): string[] {
+  const delegated = Boolean(update.delegateId || update.handoffDelegate);
+  return [...Object.keys(input), ...(delegated ? ['delegateId'] : [])];
 }
 
 export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueUpdate) {
@@ -347,8 +360,10 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
     .where(and(eq(issues.id, issueId), eq(issues.workspaceId, workspaceId)))
     .returning();
 
+  if (!row) throw ApiError.notFound('Issue not found');
   // An edit of its fields' values alone is recorded field by field below.
   if (Object.keys(input).length > 0) {
+    const recorded = recordedValues(row, touchedBy(update, input));
     await recordAudit(tx, actor, {
       workspaceId,
       entityType: 'issue',
@@ -364,11 +379,12 @@ export async function applyIssueUpdate(tx: Tx, actor: AuditActor, update: IssueU
         ...(approval.held ? { reason: APPROVAL_REASON } : {}),
         ...(update.approved ? { approved: true } : {}),
         ...update.why,
+        ...recorded.payload,
       },
+      ...recorded.beside,
     });
   }
 
-  if (!row) throw ApiError.notFound('Issue not found');
   const at = { workspaceId, projectId: current.projectId, issueId };
   await writeFieldValues(
     tx,

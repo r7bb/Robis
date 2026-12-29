@@ -84,6 +84,8 @@ export * from './repeats.ts';
 export * from './request-forms.ts';
 export * from './resolve-target.ts';
 export * from './retros.ts';
+export * from './rewind.ts';
+export * from './rewind-view.ts';
 export * from './room-polls.ts';
 export * from './roster.ts';
 export * from './safe-href.ts';

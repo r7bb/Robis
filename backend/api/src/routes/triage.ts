@@ -42,6 +42,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { FILED_VALUES, valuesNow } from '../issues/audit-values.ts';
 import { queueBoardArrival } from '../issues/board-arrival.ts';
 import { closeFinishedParents } from '../issues/close-parent.ts';
 import {
@@ -196,7 +197,12 @@ export async function triageRoutes(
     apply: (
       tx: Tx,
       issue: Awaited<ReturnType<typeof issueWithKey>>,
-    ) => Promise<{ eventType: string; payload?: Record<string, unknown> }>,
+    ) => Promise<{
+      eventType: string;
+      payload?: Record<string, unknown>;
+      /** Fields whose new values the event records (R1, `audit-values.ts`). */
+      valued?: readonly string[];
+    }>,
   ) {
     const user = decider(request);
     const { workspaceId } = currentMembership(request);
@@ -212,12 +218,16 @@ export async function triageRoutes(
         await enqueue(tx, NOTIFY_TRIAGE_OUTCOME_JOB, job);
       }
       const [after] = await tx.select(DECIDED).from(issues).where(eq(issues.id, issue.id));
+      const recorded = event.valued
+        ? await valuesNow(tx, workspaceId, issue.id, event.valued)
+        : null;
       await recordAudit(tx, auditActor(request), {
         workspaceId,
         entityType: 'issue',
         entityId: issue.id,
         eventType: event.eventType,
-        payload: { key: issue.key, title: issue.title, ...event.payload },
+        payload: { key: issue.key, title: issue.title, ...event.payload, ...recorded?.payload },
+        ...recorded?.beside,
       });
       return after!;
     });
@@ -339,6 +349,8 @@ export async function triageRoutes(
           return {
             eventType: 'issue.triage_accepted',
             payload: { fields: Object.keys(body) },
+            // Onto the board: everything it lands with, for Rewind.
+            valued: FILED_VALUES,
           };
         }),
       );
@@ -370,7 +382,7 @@ export async function triageRoutes(
           });
           // That it was declined, not the reason's words: those are told to the
           // person who filed it, and kept on the issue, not copied to the trail.
-          return { eventType: 'issue.triage_declined' };
+          return { eventType: 'issue.triage_declined', valued: ['status'] };
         }),
       ),
   );
@@ -425,7 +437,11 @@ export async function triageRoutes(
             .where(and(eq(issues.id, issue.id), eq(issues.workspaceId, workspaceId)));
           await queueUnblocked(tx, auditActor(request), issue.id);
           await closeFinishedParents(tx, auditActor(request), { workspaceId, issueId: issue.id });
-          return { eventType: 'issue.triage_duplicate', payload: { of: original.key } };
+          return {
+            eventType: 'issue.triage_duplicate',
+            payload: { of: original.key },
+            valued: ['status'],
+          };
         }),
       );
     },

@@ -77,6 +77,7 @@ import type { FastifyInstance } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { askerOf, tellApprovers } from '../issues/approval.ts';
+import { FILED_VALUES, recordedValues } from '../issues/audit-values.ts';
 import { queueBoardArrival } from '../issues/board-arrival.ts';
 import {
   assertRequiredFilled,
@@ -323,6 +324,9 @@ export async function fileIssue(
       throw error;
     });
 
+  // What it was filed with (R1), for Rewind: every enumerated field, the
+  // person given it beside the event; never its description.
+  const recorded = recordedValues(created!, FILED_VALUES);
   await recordAudit(tx, actor, {
     workspaceId,
     entityType: 'issue',
@@ -331,8 +335,11 @@ export async function fileIssue(
     payload: {
       key: `${bumped.key}-${bumped.number}`,
       title: created!.title,
+      projectId,
       ...(waits ? { triage: true } : {}),
+      ...recorded.payload,
     },
+    ...recorded.beside,
   });
   if (filed.approvalAskedAt) {
     await tellApprovers(tx, actor, {

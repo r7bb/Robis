@@ -177,6 +177,8 @@ describe('updates', () => {
       fields: ['status'],
       from: 'TODO',
       to: 'IN_PROGRESS',
+      // And the new value, for Rewind (R1).
+      values: { status: 'IN_PROGRESS' },
     });
   });
 

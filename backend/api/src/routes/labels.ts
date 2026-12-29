@@ -123,6 +123,8 @@ export async function replaceLabels(
     eventType: 'issue.labels_changed',
     payload: {
       labels: known.map((label) => label.name).sort(),
+      // And which labels, by id (R1): a name may change, the label stays.
+      labelIds: known.map((label) => label.id).sort(),
       added: known
         .filter((label) => !before.has(label.id))
         .map((label) => label.name)
