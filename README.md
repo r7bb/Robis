@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A quieter sidebar: the main pages, your boards and docs, and More.** The
+  sidebar now holds only what people open every day: Feed, Chat, Calendar,
+  Meetings and Spaces, then your boards and docs. Everything else is on one
+  More page, each with a line on what it is for.
 - **A theme that follows the day.** Account, Appearance has a new choice,
   Follow the day: light from seven in the morning, warmer from five in the
   evening and dark from nine at night, by your device’s clock.
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   Search, a space’s title, the first room tab and the chat panel’s width
   handle had edges cut off. They now show whole, and things with a focus
   ring of their own no longer get a second outline around it.
-- **The pattern behind chat is back, for those who want it.** Chat stays
-  plain by default. Account, Appearance now has Pattern behind chat, which
-  brings back the faint Robis marks behind the messages on that device,
-  drawn fainter than before.
 
 <!-- latest:end -->
 

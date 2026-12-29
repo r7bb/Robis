@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A quieter sidebar: the main pages, your boards and docs, and More**
+  (2026-12-28). The sidebar now holds only what people open every day: Feed,
+  Chat, Calendar, Meetings and Spaces, then your boards and docs. Everything
+  else is on one More page, each with a line on what it is for.
 - **A theme that follows the day** (2026-12-28). Account, Appearance has a
   new choice, Follow the day: light from seven in the morning, warmer from
   five in the evening and dark from nine at night, by your device’s clock.

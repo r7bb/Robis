@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-28',
     area: 'Product',
+    title: 'A quieter sidebar: the main pages, your boards and docs, and More',
+    brief:
+      'The sidebar now holds only what people open every day: Feed, Chat, Calendar, Meetings and Spaces, then your boards and docs. Everything else is on one More page, each with a line on what it is for.',
+    summary:
+      'The rail used to end in two folding groups, Plan and Know, with twelve pages between them, a choice of which groups to show and the workspace’s theme. It now lists Feed, Chat, Direct messages where they are on, Calendar (new in the rail, G then C), Meetings and Spaces, then your favourites, starred issues, boards and docs, and last More. More opens a page with Initiatives, Releases, Customers, Decisions, Signals and Plan my week under Plan, and Insights, Saved, Dashboards and, where you may open them, Contribution, Check ins and Observer view under Know, each with its mark and one sentence. The More row stays marked while you are on any of them. The workspace’s theme moved to the top of its settings, where those who may change it do, and everyone else sees which one is chosen. Nothing in the rail folds any more.',
+    checked:
+      'Tests check the order of the main pages, that Calendar is marked on the calendar and not Meetings, that no page is both a main page and on More, that no page was lost from the old rail, which guarded pages show for each permission, that More is marked on its pages and nowhere else, that every name and sentence is in English and Spanish, that the rail has no folding parts or theme picker left, and that settings shows the theme picker to those who may change it. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-28',
+    area: 'Product',
     title: 'A theme that follows the day',
     brief:
       'Account, Appearance has a new choice, Follow the day: light from seven in the morning, warmer from five in the evening and dark from nine at night, by your device’s clock.',
