@@ -4908,7 +4908,7 @@ export const es: Record<MessageKey, string> = {
   'publicRecord.shown':
     'En la página: las mociones principales aprobadas en votación, nombradas por los cargos que las presentaron y apoyaron; las actas palabra por palabra tal como las aprobó una moción, con todo lo que recogen, incluidos los nombres de las personas presentes y de quienes ocupan cargos; y las decisiones tomadas que no están en ningún tablero o están en uno que no es privado.',
   'publicRecord.never':
-    'Nunca en la página: actas en borrador o presentadas, mociones rechazadas o retiradas, decisiones propuestas, documentos, mensajes de chat o directos, direcciones de correo, ni nada de un tablero privado.',
+    'Nunca en la página: actas en borrador o presentadas, mociones rechazadas o retiradas como entradas propias (las actas aprobadas sí las recogen), decisiones propuestas, documentos, mensajes de chat o directos, direcciones de correo, ni nada de un tablero privado.',
   'publicRecord.on':
     'Activado. Cualquiera con la dirección puede leer la página. Al desactivarlo, la dirección deja de funcionar al instante; al activarlo de nuevo, hay una dirección nueva.',
   'publicRecord.off': 'Desactivado. No hay página.',

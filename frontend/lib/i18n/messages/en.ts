@@ -4857,7 +4857,7 @@ export const en = {
   'publicRecord.shown':
     'On the page: main motions adopted by a vote, named by the seats that moved and seconded them; minutes word for word as a motion approved them, with everything they record, the names of the people present and of seat holders included; and decided decisions on no board or a board that is not private.',
   'publicRecord.never':
-    'Never on the page: draft or submitted minutes, failed or withdrawn motions, proposed decisions, documents, chat or direct messages, email addresses, or anything on a private board.',
+    'Never on the page: draft or submitted minutes, failed or withdrawn motions listed on their own (approved minutes still record them), proposed decisions, documents, chat or direct messages, email addresses, or anything on a private board.',
   'publicRecord.on':
     'On. Anyone with the address can read the page. Turning it off ends the address at once; turning it on again gives a new one.',
   'publicRecord.off': 'Off. There is no page.',
