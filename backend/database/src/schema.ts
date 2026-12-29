@@ -735,6 +735,14 @@ export const workspaces = pgTable(
      */
     changelogToken: text('changelog_token'),
     /**
+     * The secret in the address of the organization's public record (O6):
+     * its adopted motions, approved minutes and decided decisions on one
+     * page anyone with the address reads. Null, as for every workspace
+     * until an owner turns it on; a new one each time it is turned on, so
+     * turning it off ends the old address at once.
+     */
+    publicRecordToken: text('public_record_token'),
+    /**
      * The agent that triages new issues here, if any (B5): it comments
      * suggested duplicates and a priority on each, and changes nothing.
      */
@@ -881,6 +889,7 @@ export const workspaces = pgTable(
     ),
     check('workspaces_checkin_weekday', sql`${t.checkinWeekday} between 0 and 6`),
     uniqueIndex('workspaces_changelog_token_key').on(t.changelogToken),
+    uniqueIndex('workspaces_public_record_token_key').on(t.publicRecordToken),
     uniqueIndex('workspaces_slug_key').on(t.slug),
   ],
 );

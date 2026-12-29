@@ -157,6 +157,7 @@ import { projectRoutes } from './routes/projects.ts';
 import { proofRoutes } from './routes/proofs.ts';
 import { proposalRoutes } from './routes/proposals.ts';
 import { publicDemoRoutes } from './routes/public-demos.ts';
+import { publicRecordRoutes } from './routes/public-record.ts';
 import { pushKey, pushRoutes } from './routes/push.ts';
 import { releasePublicationRoutes } from './routes/release-publications.ts';
 import { releaseRoutes } from './routes/releases.ts';
@@ -631,6 +632,8 @@ export function buildApp({
   // Minutes approved by motion are signed with the proof key (O5).
   app.register(motionRoutes, { db, keys: proofKeys });
   app.register(minutesRoutes, { db, keys: proofKeys });
+  // The public record (O6) checks minutes with the same keys.
+  app.register(publicRecordRoutes, { db, keys: proofKeys });
   app.register(orgDateRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(courseLinkRoutes, { db });

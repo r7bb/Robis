@@ -166,6 +166,26 @@ async function checkOf(
   return { result: checked.ok ? 'intact' : checked.reason };
 }
 
+/**
+ * The check of approved minutes, run again against their standing
+ * version: for a page that shows one set at a time, such as the public
+ * record's Verify. Null for minutes not approved.
+ */
+export async function checkApprovedMinutes(
+  db: Executor,
+  workspaceId: string,
+  row: MinutesRow,
+  keys: ProofKeys,
+): Promise<MinutesView['check']> {
+  const [latest] = await db
+    .select()
+    .from(minutesVersions)
+    .where(and(eq(minutesVersions.minutesId, row.id), eq(minutesVersions.workspaceId, workspaceId)))
+    .orderBy(desc(minutesVersions.version))
+    .limit(1);
+  return checkOf(db, row, latest, keys);
+}
+
 /** Minutes as the page shows them. */
 export async function minutesView(
   db: Executor,

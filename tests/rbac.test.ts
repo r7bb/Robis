@@ -39,7 +39,7 @@ describe('permission matrix', () => {
     expect(can('ADMIN', 'workspace:delete')).toBe(false);
   });
 
-  test('deleting the workspace, whether it has stories or direct messages, and whether it shares usage counts, separate owner from admin', () => {
+  test('deleting the workspace, whether it has stories or direct messages, whether it shares usage counts and whether its record is public, separate owner from admin', () => {
     const owner = new Set(permissionsFor('OWNER'));
     const admin = new Set(permissionsFor('ADMIN'));
     const extra = [...owner].filter((p) => !admin.has(p));
@@ -49,6 +49,7 @@ describe('permission matrix', () => {
       'story:configure',
       'direct:configure',
       'usage:configure',
+      'record:publish',
     ]);
   });
 

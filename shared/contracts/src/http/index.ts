@@ -86,6 +86,7 @@ import { projectUpdateContracts } from './project-updates.ts';
 import { projectContracts } from './projects.ts';
 import { proofContracts } from './proofs.ts';
 import { publicDemoContracts } from './public-demos.ts';
+import { publicRecordContracts } from './public-record.ts';
 import { pushContracts } from './push.ts';
 import { apiReference } from './reference.ts';
 import { releaseContracts } from './releases.ts';
@@ -320,6 +321,7 @@ export {
   type PublicSimilarAnswer,
   type PublicSimilarModel,
 } from './public-demos.ts';
+export { PUBLIC_RECORD_CHECK_RESULTS } from './public-record.ts';
 export { REMINDER_SUBJECTS } from './reminders.ts';
 export { SAVED_VIEWS_PER_PROJECT } from './saved-views.ts';
 export {
@@ -380,6 +382,7 @@ export { WORKLOAD_HEAVY_MIN, WORKLOAD_HEAVY_RATIO } from './workload.ts';
 export const contracts = {
   ...workspaceContracts,
   ...usageCountContracts,
+  ...publicRecordContracts,
   ...statusContracts,
   ...workloadContracts,
   ...projectContracts,

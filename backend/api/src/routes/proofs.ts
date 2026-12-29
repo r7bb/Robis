@@ -1,9 +1,10 @@
-import { type Database, publishedProofs, recordAudit, users, workspaces } from '@robis/database';
+import { type Database, publishedProofs, recordAudit, workspaces } from '@robis/database';
 import { contracts, proofPathOf } from '@robis/shared';
 import { and, eq, isNull } from 'drizzle-orm';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { assertMayPublish } from '../may-publish.ts';
 import {
   auditActor,
   currentMembership,
@@ -43,19 +44,6 @@ const mineOf = (row: ProofRow) => ({
   listed: row.listed,
   publishedAt: row.publishedAt,
 });
-
-/** A person, not an agent, with a confirmed address: speaking in public is for them. */
-async function assertMayPublish(db: Database, request: FastifyRequest) {
-  const user = currentUser(request);
-  if (user.kind !== 'human') throw ApiError.forbidden('A person publishes, not an agent');
-  const [row] = await db
-    .select({ verifiedAt: users.emailVerifiedAt })
-    .from(users)
-    .where(eq(users.id, user.id));
-  if (!row?.verifiedAt) {
-    throw ApiError.forbidden('Confirm your email address before publishing anything');
-  }
-}
 
 /** Whether the workspace lets members publish pages. */
 async function allowedIn(db: Database, workspaceId: string): Promise<boolean> {

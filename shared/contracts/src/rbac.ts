@@ -84,6 +84,14 @@ export const PERMISSIONS = [
    */
   'usage:configure',
 
+  /**
+   * Put the organization's record on a public page (O6): its adopted
+   * motions, approved minutes and decided decisions, for anyone with the
+   * address. Saying what the organization did in public, in its name, is
+   * what kind of place it is. Owners only.
+   */
+  'record:publish',
+
   'meeting:read',
   'meeting:create',
   /** Reschedule or cancel a meeting you organised. */
@@ -328,7 +336,8 @@ const ADMIN: readonly Permission[] = [
 /**
  * Owners differ from admins by being able to destroy the workspace, by
  * deciding whether it has stories or direct messages at all (what kind of
- * place it is), and by deciding whether it shares its usage counts.
+ * place it is), by deciding whether it shares its usage counts, and by
+ * deciding whether its record is public.
  */
 const OWNER: readonly Permission[] = [
   ...ADMIN,
@@ -336,6 +345,7 @@ const OWNER: readonly Permission[] = [
   'story:configure',
   'direct:configure',
   'usage:configure',
+  'record:publish',
 ];
 
 const MATRIX: Record<Role, ReadonlySet<Permission>> = {

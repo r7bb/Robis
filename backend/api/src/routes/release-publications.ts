@@ -6,7 +6,6 @@ import {
   recordAudit,
   releasePublications,
   releases,
-  users,
   workspaces,
 } from '@robis/database';
 import {
@@ -23,6 +22,7 @@ import { and, count, desc, eq, isNotNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { assertMayPublish } from '../may-publish.ts';
 import {
   auditActor,
   currentMembership,
@@ -113,19 +113,6 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
     return row;
   }
 
-  /** A person with a confirmed address: speaking in public is not for an agent or a fresh account. */
-  async function assertMayPublish(request: FastifyRequest) {
-    const user = currentUser(request);
-    if (user.kind !== 'human') throw ApiError.forbidden('A person publishes, not an agent');
-    const [row] = await db
-      .select({ verifiedAt: users.emailVerifiedAt })
-      .from(users)
-      .where(eq(users.id, user.id));
-    if (!row?.verifiedAt) {
-      throw ApiError.forbidden('Confirm your email address before publishing anything');
-    }
-  }
-
   serve(
     app,
     contracts['releases.publication'],
@@ -148,7 +135,7 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
     contracts['releases.publish'],
     { preHandler: [requireAuth, requireMembership(db, 'release:publish'), publishLimit] },
     async (request, { params: { releaseId }, body }) => {
-      await assertMayPublish(request);
+      await assertMayPublish(db, request);
       const { workspaceId } = currentMembership(request);
       const release = await releaseIn(request, releaseId);
       if (!release.shippedAt) {
@@ -320,7 +307,7 @@ export async function releasePublicationRoutes(app: FastifyInstance, opts: { db:
     contracts['releases.publishChangelog'],
     { preHandler: [requireAuth, requireMembership(db, 'release:publish'), publishLimit] },
     async (request) => {
-      await assertMayPublish(request);
+      await assertMayPublish(db, request);
       const { workspaceId } = currentMembership(request);
       const token = await db.transaction(async (tx) => {
         const [held] = await tx

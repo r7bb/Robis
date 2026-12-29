@@ -5,6 +5,7 @@ import { ROLES } from '@robis/shared';
 import {
   SETTINGS_PAGES,
   sectionsFor,
+  settingsPage,
   settingsPagesFor,
   settingsSectionHref,
 } from '@robis/web/lib/settings-pages.ts';
@@ -20,7 +21,7 @@ describe('the workspace’s settings pages', () => {
   test('every section sits on exactly one page', () => {
     const all = SETTINGS_PAGES.flatMap((page) => page.sections.map((section) => section.id));
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(15);
+    expect(all).toHaveLength(16);
   });
 
   test('every page has its own route, which shows that page', () => {
@@ -61,6 +62,10 @@ describe('the workspace’s settings pages', () => {
     // So is whether it shares feature usage counts (X5).
     expect(sectionsFor(features, 'OWNER')).toContain('usage-counts');
     expect(sectionsFor(features, 'ADMIN')).not.toContain('usage-counts');
+    // And whether the organization's record is public (O6), on Access.
+    const access = settingsPage('access');
+    expect(sectionsFor(access, 'OWNER')).toContain('public-record');
+    expect(sectionsFor(access, 'ADMIN')).not.toContain('public-record');
   });
 
   test('no one sees a section without a role', () => {
