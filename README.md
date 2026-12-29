@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Organization mode, with a club and a student government template.**
+  Settings, Features has This is a student organization: one switch that
+  turns on seats with terms and binders, handovers, motions and votes,
+  minutes and the yearly dates together, with a Club and a Student
+  government template to start from. A workspace is a course team or an
+  organization, never both.
 - **A public record, if an owner turns it on.** Settings, Access has Public
   record, off for every workspace: an owner can put the organization’s
   adopted motions, approved minutes and decisions on a page anyone with its
@@ -175,11 +181,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   approved minutes, listed proof of work pages and contribution records,
   signed with Robis’s proof key, and a verify page that checks every file
   with no network.
-- **Honest usage counts, only if an owner shares them.** Settings, Features
-  has Share feature usage counts, off for every workspace: while an owner
-  has it on, Robis counts which features are used here as one number per
-  feature per day, never what anything says or who did it, and no number
-  below ten is ever shown.
 
 <!-- latest:end -->
 

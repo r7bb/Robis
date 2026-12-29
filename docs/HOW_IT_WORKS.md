@@ -123,6 +123,67 @@ thing has the same colour everywhere. The rules are in
 
 ---
 
+## Organization mode
+
+For a club, a society or a student government: a group that changes its
+officers every year and must not lose what it knows. One setting, **This
+is a student organization**, under Workspace settings, Features, beside
+course mode. Admins and owners turn it on or off; agents never do. It is
+off for every workspace until someone turns it on, and every change is an
+audit event (`workspace.organization_mode`).
+
+**What it turns on, together:**
+
+- **Seats with terms** (President, Treasurer and so on), each held by one
+  person at a time for a term, each with a binder: a document of how to do
+  the job, owned by the seat. Issues, decisions and documents can belong to
+  a seat, and pass to whoever holds it next.
+- **Handovers**: when a term ends, an overlap between the outgoing and
+  incoming holders, a checklist, a letter to the next holder, and a Stop,
+  Start, Continue retro for the board.
+- **Motions and votes** in meetings: move, second, amend and vote by
+  voice, show of hands, roll call or secret ballot, with quorum counted
+  from who is marked present. An adopted motion becomes a decision.
+- **Minutes**, drafted from the meeting and approved by a motion at the
+  next one; after that they change only by a correcting motion.
+- **The organization calendar**: yearly dates, such as the involvement
+  fair or a budget deadline, that land on the Your day of whoever holds the
+  seat on the date.
+
+Without it none of these are there: the Seats page is not listed, the
+meeting card has no Motions or Minutes, and their routes answer not found,
+as they do for someone outside the workspace. Turning it on also turns the
+Social extras pack off, unless an owner already chose, as course mode does.
+
+**Not a course as well.** A workspace is a course team or an organization,
+never both: while course mode is on the setting waits, and the other way
+round, with a plain reason (`course_on`, `organization_on`). Both stay
+free to use check ins, which any workspace can turn on. The course
+observer is course mode's alone for now.
+
+**Two templates.** With the mode on, an admin may start from one:
+
+- **Club**: President, Treasurer, Secretary and Events lead, each with a
+  vote.
+- **Student government**: President, Vice president, Treasurer and
+  Secretary, and Senator 1 to 3 as the voting seats, with a majority of
+  voting seats for quorum (set only where no quorum was set before).
+
+Both add five yearly dates: registering the organization again, the
+involvement fair, the budget request deadline, elections and training for
+new officers, each on a seat or on everyone, and each a starting point to
+move to the school's own day. Names are in the language of whoever applies
+it (English or Spanish). A template runs in one transaction, adds only
+what is missing (seats and dates in use, matched by name in any case), and
+records one `workspace.organization_template` event beside each seat's and
+date's own; used again, it adds nothing and records nothing.
+
+**Off again.** Turning it off hides all of it and deletes nothing; turning
+it on brings seats, terms, binders, handovers, motions, minutes and dates
+back as they were. Approved minutes stay read only while it is off.
+
+---
+
 ## Works offline
 
 Pull the network out mid-sentence. Writes land in a durable queue in IndexedDB

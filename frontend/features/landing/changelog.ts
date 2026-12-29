@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Organization mode, with a club and a student government template',
+    brief:
+      'Settings, Features has This is a student organization: one switch that turns on seats with terms and binders, handovers, motions and votes, minutes and the yearly dates together, with a Club and a Student government template to start from. A workspace is a course team or an organization, never both.',
+    summary:
+      'For a club, a society or a student government, whose officers change every year. Admins and owners turn it on beside course mode; agents never do. Without it there are no seats, no Seats page, no Motions or Minutes on a meeting card and no yearly dates, and their routes answer not found. On, they are all there together, and the Social extras pack goes off unless an owner already chose. While course mode is on the switch waits and says why, and course mode waits while it is on. With it on, an admin may start from Club (President, Treasurer, Secretary and Events lead, each with a vote) or Student government (President, Vice president, Treasurer and Secretary, Senator 1 to 3 as the voting seats, and a majority for quorum where none was set). Each adds a binder for every seat and five yearly dates, from registering again to training new officers, each a starting point to move to the school’s own day, named in the language of whoever applies it. Using a template again adds only what is missing, matched by name. Turning the mode off hides it all and deletes nothing, and no new handover opens while it is off; on again, everything is back as it was. The landing has a short section for clubs and student governments, and How it works says what the mode turns on.',
+    checked:
+      'Database tests check that a new workspace has no seats, dates or minutes and refuses to add a seat; that an admin turns the mode on and all of them answer, with one audit event and none for asking again; that a member and an agent are refused and a stranger is told it is not there; that the Social extras pack goes off where nobody chose; that off hides seats and dates without deleting them and on brings them back; that while off no new handover opens and on again the next look opens it; that course mode and organization mode refuse each other; that the club template adds four voting seats, each with a binder owned by the seat, and five dates on the right seats, with one template event; that it adds nothing the second time, and a seat archived since is added again; that the student government template adds three voting senators and a majority quorum, keeps a quorum an admin chose, names seats in Spanish for a Spanish speaker, and touches no other workspace. Unit tests check each template in English and Spanish against the limits and rules for seats and dates, with no dashes or straight apostrophes, the trail’s lines and where the switch sits. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Organization mode',
+      where: 'Workspace settings, Features, This is a student organization',
+      layers: [
+        'Screen: the switch with what it turns on, the reason it waits while course mode is on, and the Club and Student government templates; Seats and Yearly dates say the mode is off, with a link to the switch',
+        'API: PUT /workspaces/:id/organization with on and an optional template; organizationMode on the workspace; the seat, handover, motion, minutes and date routes answer not found while it is off',
+        'Database: workspaces.organization_mode, off for every workspace; a template writes seats, their binders, org_dates and quorum_rules in one transaction',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'A public record, if an owner turns it on',
     brief:
       'Settings, Access has Public record, off for every workspace: an owner can put the organization’s adopted motions, approved minutes and decisions on a page anyone with its address can read, each with Verify, and turning it off ends the page at once.',

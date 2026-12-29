@@ -239,6 +239,14 @@ yet agreed, left out of the rest. Every observer read is an
 course mode off ends the observer at once. Agents are never observers
 ([proposal](proposals/decisions-and-contribution.md), Part 2).
 
+**Organization mode (O8).** One setting, This is a student organization,
+turns on seats with terms and binders, handovers, motions and votes,
+minutes and the organization calendar together, and is never on beside
+course mode. Club and Student government templates add seats, yearly
+dates and, for a student government, a quorum, once; off hides it all and
+deletes nothing ([HOW_IT_WORKS.md](HOW_IT_WORKS.md#organization-mode),
+[proposal](proposals/rewind-organizations-and-more.md), Part 2).
+
 **Security checks (E3).** Trivy scans the repository and the images, an
 OWASP ZAP baseline scan of the stack runs in CI against triaged rules, and
 a threat model covers uploads, stories, agents, outbound calls, tokens and direct messages
