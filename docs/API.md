@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-704 routes.
+706 routes.
 
 ## activity
 
@@ -1634,6 +1634,14 @@ Mark a proposed decision decided: its owner or an admin, never an agent. Its wor
 
 - Answers: 200
 - Name: `decisions.decide`
+
+### `POST /workspaces/{workspaceId}/decisions/{decisionId}/dissent`
+
+Record an objection or a concern on a proposed or decided decision. It never blocks the decision, is committed to in the audit trail by a hash of its words, and cannot be edited or taken back. Not an agent, and not the course observer.
+
+- Body: `kind` (required), `body` (required)
+- Answers: 201
+- Name: `decisions.dissent`
 
 ### `PUT /workspaces/{workspaceId}/decisions/{decisionId}/follow`
 
@@ -4846,6 +4854,16 @@ Gather a theme onto an issue already there: it lists every customer who asked fo
 - Body: `issueId` (required), `issueIds` (required)
 - Answers: 200
 - Name: `signals.link`
+
+## social-extras
+
+### `PUT /workspaces/{workspaceId}/social-extras`
+
+Turn the Social extras pack (stories, a picture a day and its memes, Different shots) on or off; owners only. Off hides them and refuses their routes; nothing is deleted.
+
+- Body: `enabled` (required)
+- Answers: 200
+- Name: `workspaces.setSocialExtras`
 
 ## space-reactions
 

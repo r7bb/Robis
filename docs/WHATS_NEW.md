@@ -20,6 +20,17 @@ what each layer does. Back to the [README](../README.md).
   who it is given to, and Robis can rebuild any board as it was at a past
   moment from the trail alone, saying whether the trail it used still checks
   out.
+- **Social extras: stories, a picture a day and Different shots as one
+  optional pack** (2026-12-29). Stories, the picture a day with its memes,
+  and Different shots are now one Social extras switch on the Features
+  settings page. A new workspace starts with it off, and so does one that
+  turns on course mode; a workspace that already had them keeps exactly what
+  it had.
+- **Record a concern or an objection on a decision** (2026-12-29). Anyone
+  who reads a decision can now add a short objection (“I disagree because…”)
+  or concern (“I commit, but watch for…”). It never blocks the decision,
+  cannot be edited once recorded, and is the first thing shown when the
+  decision is looked at again.
 - **Your account on four tabs instead of one long page** (2026-12-29).
   Account was twenty-two sections on one page with a Jump to list. It is now
   four tabs: You, Sign-in, Notifications and Your data, each its own page.
