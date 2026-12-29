@@ -98,7 +98,8 @@ export async function runExportJob(
         entityType: 'workspace_export',
         entityId: exportId,
         dedupeKey: `export:${exportId}`,
-        payload: { workspaceName: workspace?.name ?? '' },
+        // Its kind, so the note says yearbook for a yearbook; the same kind of note either way.
+        payload: { workspaceName: workspace?.name ?? '', exportKind: row.kind },
       },
     ]);
     return true;

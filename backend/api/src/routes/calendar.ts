@@ -27,11 +27,11 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * issues; off by default, so an older address never shows more than it did.
  * Likewise, if they turn it on, the time they planned on issues (Plan my
  * week): each block at its time, titled with the issue's key and title.
- * Where a workspace has organization mode on, its yearly dates (O7) that
- * are theirs, by the Your day's rule: a seat's date while they hold the
- * seat on it, an everyone's date always. This year's day and next year's,
- * each titled with the date's name and the seat it is for, never who
- * holds it.
+ * Unless they turn it off, where a workspace has organization mode on, its
+ * yearly dates (O7) that are theirs, by the Your day's rule: a seat's date
+ * while they hold the seat on it, an everyone's date always. This year's
+ * day and next year's, each titled with the date's name and the seat it is
+ * for, never who holds it.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,6 +68,8 @@ type FeedOwner = {
   dueIssues: boolean;
   /** Whether the feed carries the time they planned; off when not said. */
   plannedTime?: boolean;
+  /** Whether the feed carries their organization dates; on when not said. */
+  orgDates?: boolean;
 };
 
 /** The feed's name, for what it carries. */
@@ -84,9 +86,10 @@ const dayOf = (instant: Date) => instant.toISOString().slice(0, 10);
 /**
  * The feed's text for one person at a moment: their meetings from a month
  * before `now` to half a year after, each occurrence its own event, and,
- * when they asked for them, their open issues due in the same days, and
- * their organization dates this year and next. Apart
- * from the route so a test can fix `now` either side of a clock change.
+ * when they asked for them, their open issues due in the same days, and,
+ * unless they turned them off, their organization dates this year and
+ * next. Apart from the route so a test can fix `now` either side of a
+ * clock change.
  */
 export async function feedText(
   db: Database,
@@ -101,7 +104,7 @@ export async function feedText(
     myOccurrences(db, owner, { from, to, includeCanceled: true }),
     owner.dueIssues ? myDueIssues(db, owner, { from: dayOf(from), to: dayOf(to) }) : [],
     owner.plannedTime ? myPlannedTime(db, owner, { from, to }) : [],
-    myOrgDatesBetween(db, owner, years.firstDay, years.lastDay),
+    owner.orgDates === false ? [] : myOrgDatesBetween(db, owner, years.firstDay, years.lastDay),
   ]);
   return calendarFile(feedName(owner), [
     ...occurrences.map((occurrence) => feedEvent(occurrence, webOrigin)),
@@ -118,6 +121,7 @@ async function feedOwner(db: Database, token: string): Promise<FeedOwner | null>
       userId: calendarFeeds.userId,
       dueIssues: calendarFeeds.dueIssues,
       plannedTime: calendarFeeds.plannedTime,
+      orgDates: calendarFeeds.orgDates,
       confirmedAt: twoFactor.confirmedAt,
     })
     .from(calendarFeeds)
@@ -135,6 +139,7 @@ async function feedOwner(db: Database, token: string): Promise<FeedOwner | null>
         hasTwoFactor: row.confirmedAt !== null,
         dueIssues: row.dueIssues,
         plannedTime: row.plannedTime,
+        orgDates: row.orgDates,
       }
     : null;
 }
@@ -148,6 +153,7 @@ export async function calendarRoutes(
     createdAt: calendarFeeds.createdAt,
     dueIssues: calendarFeeds.dueIssues,
     plannedTime: calendarFeeds.plannedTime,
+    orgDates: calendarFeeds.orgDates,
   };
 
   serve(app, contracts['calendar.feed'], { preHandler: [requireAuth] }, async (request) => {
@@ -188,6 +194,7 @@ export async function calendarRoutes(
         .set({
           ...(body.dueIssues === undefined ? {} : { dueIssues: body.dueIssues }),
           ...(body.plannedTime === undefined ? {} : { plannedTime: body.plannedTime }),
+          ...(body.orgDates === undefined ? {} : { orgDates: body.orgDates }),
         })
         .where(eq(calendarFeeds.userId, currentUser(request).id))
         .returning(shown);

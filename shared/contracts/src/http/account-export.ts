@@ -208,7 +208,12 @@ const accountCopy = z.object({
     }),
   ),
   calendarFeed: z
-    .object({ createdAt: timestamp, dueIssues: z.boolean(), plannedTime: z.boolean() })
+    .object({
+      createdAt: timestamp,
+      dueIssues: z.boolean(),
+      plannedTime: z.boolean(),
+      orgDates: z.boolean(),
+    })
     .nullable(),
   /** Time you planned on issues (Plan my week): where, which issue, and when. */
   timeBlocks: z.array(

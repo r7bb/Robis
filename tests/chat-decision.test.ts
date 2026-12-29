@@ -89,6 +89,36 @@ describe('a Slack message shortcut', () => {
     });
   });
 
+  test('links a reply in a thread into its thread, as Slack’s own link to a reply does', () => {
+    const reply = slackRequestOf(
+      slackShortcut({
+        message: {
+          type: 'message',
+          user: 'U9999',
+          ts: '1516229300.000200',
+          thread_ts: '1516229207.000133',
+          text: 'We use Postgres',
+        },
+      }),
+    );
+    const link =
+      'https://robis-team.slack.com/archives/C0123/p1516229300000200?thread_ts=1516229207.000133&cid=C0123';
+    expect(reply).toMatchObject({ command: { kind: 'decision', message: { link } } });
+    expect(isChatMessageLink('slack', link)).toBe(true);
+  });
+
+  test('links the message that starts a thread, or names a thread of the wrong shape, as a message alone', () => {
+    const plain = 'https://robis-team.slack.com/archives/C0123/p1516229207000133';
+    for (const thread_ts of ['1516229207.000133', 'yesterday', '1516229207.000133&cid=C9', 42]) {
+      const asked = slackRequestOf(
+        slackShortcut({
+          message: { ts: '1516229207.000133', thread_ts, text: 'We use Postgres' },
+        }),
+      );
+      expect(asked).toMatchObject({ command: { message: { link: plain } } });
+    }
+  });
+
   test('keeps no more of the message than its words and ids: never who wrote it', () => {
     expect(JSON.stringify(slackRequestOf(slackShortcut()))).not.toContain('U9999');
   });
@@ -253,6 +283,28 @@ describe('a link back to the message', () => {
     expect(chatMessageLink('discord', { teamId: '1', channelId: '2', messageId: 'x' })).toBeNull();
   });
 
+  test('into a Slack thread fits what the database keeps, or falls back to the message alone', () => {
+    const reply = { teamId: 'T1', messageId: '1516229300.000200', threadId: '1516229207.000133' };
+    const short = chatMessageLink('slack', { ...reply, teamDomain: 'acme', channelId: 'C1' });
+    expect(short).toBe(
+      'https://acme.slack.com/archives/C1/p1516229300000200?thread_ts=1516229207.000133&cid=C1',
+    );
+    // A domain and channel id each as long as allowed: the thread would pass 200 characters.
+    const long = chatMessageLink('slack', {
+      ...reply,
+      teamDomain: 'a'.repeat(63),
+      channelId: 'C'.repeat(32),
+    });
+    expect(long).toBe(
+      `https://${'a'.repeat(63)}.slack.com/archives/${'C'.repeat(32)}/p1516229300000200`,
+    );
+    expect(long!.length).toBeLessThanOrEqual(200);
+    // Discord has no threads to link to here: its link is unchanged.
+    expect(
+      chatMessageLink('discord', { teamId: '1', channelId: '2', messageId: '3', threadId: '4' }),
+    ).toBe('https://discord.com/channels/1/2/3');
+  });
+
   test('is checked again before it is shown', () => {
     expect(isChatMessageLink('slack', 'https://acme.slack.com/archives/C1/p1516229207000133')).toBe(
       true,
@@ -268,6 +320,18 @@ describe('a link back to the message', () => {
         'https://acme.slack.com.evil.example/archives/C1/p1516229207000133',
       ),
     ).toBe(false);
+    // A thread link only names its own channel, and carries nothing else.
+    const message = 'https://acme.slack.com/archives/C1/p1516229300000200';
+    expect(isChatMessageLink('slack', `${message}?thread_ts=1516229207.000133&cid=C1`)).toBe(true);
+    for (const query of [
+      '?thread_ts=1516229207.000133&cid=C2',
+      '?thread_ts=1516229207.000133',
+      '?thread_ts=x&cid=C1',
+      '?thread_ts=1516229207.000133&cid=C1&next=https://evil.example',
+      '?cid=C1&thread_ts=1516229207.000133',
+    ]) {
+      expect(isChatMessageLink('slack', `${message}${query}`)).toBe(false);
+    }
   });
 });
 

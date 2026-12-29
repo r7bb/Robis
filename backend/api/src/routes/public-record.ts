@@ -35,20 +35,24 @@ import { PUBLIC_HEADERS } from './request-forms.ts';
  * and a check of each item. Off until an owner turns it on
  * (`record:publish`, a person with a confirmed address); the address
  * holds 256 random bits, and turning it off clears it, so the page and
- * every check under it answer not found at once. What the page may show
- * is in `public-record/read.ts`.
+ * every check under it answer not found at once. While it is on, the
+ * owner may give it a new address instead, with the same effect on the
+ * old one. What the page may show is in `public-record/read.ts`.
  *
  * Every route for anyone is limited per network before it reads anything;
  * a live page's reads are also counted in a bucket of their own, under a
- * hash of the address, and every miss in one shared bucket.
+ * hash of the address, and misses in a bucket per network, so one client
+ * guessing addresses spends only its own budget.
  */
 
-/** Turning it on or off, per owner: far more than anyone needs. */
+/** Turning it on or off, or a new address, per owner: far more than anyone needs. */
 const SWITCHES_PER_HOUR = 20;
 /** Reads of pages per network a minute, before any lookup. */
 const READS_PER_NETWORK_PER_MINUTE = 120;
 /** Reads of one page a minute: plenty for people, little for a crawler. */
 const READS_PER_PAGE_PER_MINUTE = 600;
+/** Addresses that are no live page, per network a minute: a person mistypes a few. */
+const MISSES_PER_NETWORK_PER_MINUTE = 30;
 /** Checks per network a minute: each hashes a text again, or a signature. */
 const CHECKS_PER_MINUTE = 30;
 const MINUTE_MS = 60_000;
@@ -58,13 +62,18 @@ const HOUR_MS = 60 * MINUTE_MS;
 const pageBucket = (token: string) =>
   `record|${createHash('sha256').update(token).digest('base64url').slice(0, 22)}`;
 
+const networkKey = (request: FastifyRequest) => `network:${networkOf(request.ip)}`;
+
 const byNetwork = (name: string, limit: number) =>
-  rateLimit({
-    name,
-    limit,
-    windowMs: MINUTE_MS,
-    key: (request) => `network:${networkOf(request.ip)}`,
-  });
+  rateLimit({ name, limit, windowMs: MINUTE_MS, key: networkKey });
+
+/** A miss, counted against the network that asked and no other. */
+const countMiss = rateGate({
+  name: 'public-record-miss',
+  limit: MISSES_PER_NETWORK_PER_MINUTE,
+  windowMs: MINUTE_MS,
+  key: networkKey,
+});
 
 /** The same answer for every address that is not a live page, and every item not on it. */
 const notFound = () => ApiError.notFound('No such page');
@@ -148,7 +157,42 @@ export async function publicRecordRoutes(
     },
   );
 
-  /** Count a read against its page's bucket, or the shared one for a miss. */
+  // A new address while it is on: the old one, and every check under it, not found at once.
+  serve(
+    app,
+    contracts['publicRecord.renew'],
+    { preHandler: [...owners, switchLimit] },
+    async (request) => {
+      const { workspaceId } = currentMembership(request);
+      await assertMayPublish(db, request);
+      const token = await db.transaction(async (tx) => {
+        const [held] = await tx
+          .select({ token: workspaces.publicRecordToken })
+          .from(workspaces)
+          .where(eq(workspaces.id, workspaceId))
+          .for('update');
+        if (!held) throw ApiError.notFound('Workspace not found');
+        if (held.token === null) throw ApiError.conflict('The public record is off');
+        const next = generateSessionToken();
+        await tx
+          .update(workspaces)
+          .set({ publicRecordToken: next, updatedAt: new Date() })
+          .where(eq(workspaces.id, workspaceId));
+        // That it moved, never either address.
+        await recordAudit(tx, auditActor(request), {
+          workspaceId,
+          entityType: 'workspace',
+          entityId: workspaceId,
+          eventType: 'workspace.public_record_rotated',
+          payload: {},
+        });
+        return next;
+      });
+      return { path: publicRecordPath(token) };
+    },
+  );
+
+  /** Count a read against its page's bucket. */
   const countRead = (request: FastifyRequest, reply: FastifyReply, bucket: string) =>
     rateGate({
       name: 'public-record-read',
@@ -171,7 +215,7 @@ export async function publicRecordRoutes(
       reply.headers(PUBLIC_HEADERS);
       const workspace = await workspaceAt(db, token);
       if (!workspace) {
-        await countRead(request, reply, 'miss');
+        await countMiss(request, reply);
         throw notFound();
       }
       await countRead(request, reply, pageBucket(token));

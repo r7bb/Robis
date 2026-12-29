@@ -5345,6 +5345,12 @@ export const calendarFeeds = pgTable('calendar_feeds', {
    * issues (time blocks). Off unless they turn it on, for the same reason.
    */
   plannedTime: boolean('planned_time').notNull().default(false),
+  /**
+   * Whether the feed carries the person's yearly organization dates (O7)
+   * where organization mode is on. On unless they turn it off: feeds have
+   * carried them since O7, so an older address keeps showing them.
+   */
+  orgDates: boolean('org_dates').notNull().default(true),
   createdAt: createdAt(),
 });
 

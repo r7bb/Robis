@@ -164,17 +164,18 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A new address for the public record, and three smaller fixes.** An owner
+  can give the public record a new address while it stays on; misses on the
+  page are counted per network; a ready yearbook’s note says yearbook; and a
+  decision recorded from a Slack thread reply links into the thread.
+- **Choose whether your calendar feed carries organization dates.** Your
+  calendar feed has a switch for your yearly organization dates, on unless
+  you turn it off, beside the ones for due issues and planned time. The note
+  on Seats and Yearly dates while organization mode is off links to the
+  setting only for whoever may change it.
 - **Start a workspace as a student organization.** New workspace now asks
   what kind it is: a team, as before, or a student organization starting
   from the Club or Student government template, or from no template.
-- **Organization dates in your calendar feed.** Where organization mode is
-  on, the yearly dates that are yours now show in your calendar feed as
-  all-day events, this year’s and next year’s, so your calendar app always
-  has the next one.
-- **Record a decision from Slack or Discord.** On a message in Slack or
-  Discord, Record as decision in Robis proposes a decision from it, as you,
-  and replies with its link that only you see. The decision page links back
-  to the message.
 
 <!-- latest:end -->
 

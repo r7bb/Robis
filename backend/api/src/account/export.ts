@@ -412,6 +412,7 @@ async function settingsOf(db: Executor, userId: string) {
           createdAt: calendarFeeds.createdAt,
           dueIssues: calendarFeeds.dueIssues,
           plannedTime: calendarFeeds.plannedTime,
+          orgDates: calendarFeeds.orgDates,
         })
         .from(calendarFeeds)
         .where(eq(calendarFeeds.userId, userId))

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-746 routes.
+747 routes.
 
 ## activity
 
@@ -3086,9 +3086,9 @@ Whether you have a calendar feed, and since when; never its address.
 
 ### `PATCH /me/calendar-feed`
 
-Choose whether your calendar feed also carries your open issues, each on the day it is due, and the time you planned on issues; either or both.
+Choose whether your calendar feed also carries your open issues, each on the day it is due, the time you planned on issues, and your yearly organization dates; any of them.
 
-- Body: `dueIssues`, `plannedTime`
+- Body: `dueIssues`, `plannedTime`, `orgDates`
 - Answers: 200
 - Name: `calendar.updateFeed`
 
@@ -4731,6 +4731,13 @@ How many adopted motions, approved minutes and decided decisions the public reco
 
 - Answers: 200
 - Name: `publicRecord.preview`
+
+### `POST /workspaces/{workspaceId}/public-record/renew`
+
+Give the public record a new address while it is on; owners with a confirmed email address only. The old address answers not found at once, as does every check under it. Conflict while the record is off.
+
+- Answers: 200
+- Name: `publicRecord.renew`
 
 ## push
 

@@ -19,7 +19,8 @@ import {
  * while the workspace has organization mode on. This year's day and next
  * year's, all day, each with an id that stays the same from one read to
  * the next. Another workspace's dates never appear, and no holder's name
- * is in the feed.
+ * is in the feed. On unless the person turns them off, so an address made
+ * before the switch keeps what it showed.
  */
 
 beforeEach(resetDatabase);
@@ -241,5 +242,77 @@ describe('over HTTP', () => {
     // Each one's stamp and sequence too: nothing changed, so nothing to update.
     const stamps = (body: string) => body.match(/^(DTSTAMP|SEQUENCE):.*$/gm);
     expect(stamps(second.body)).toEqual(stamps(first.body));
+  });
+});
+
+describe('the switch', () => {
+  const pathOf = (url: string) => url.replace(/^https?:\/\/[^/]+\/api/, '');
+  const turn = (actor: Actor, payload: Record<string, unknown>) =>
+    request('/me/calendar-feed', { method: 'PATCH', actor, payload });
+
+  test('on by default: a new feed carries the dates and says so', async () => {
+    const { owner, dana, ws } = await group();
+    await addDate(ws, owner, { name: 'Involvement fair', rule: FAIR });
+    const made = await request('/me/calendar-feed', { method: 'POST', actor: dana });
+    expect(made.statusCode).toBe(201);
+    expect(made.json().feed.orgDates).toBe(true);
+    expect((await request('/me/calendar-feed', { actor: dana })).json().feed.orgDates).toBe(true);
+    expect(orgEvents((await request(pathOf(made.json().url))).body)).toHaveLength(2);
+  });
+
+  test('turned off, the dates leave the feed and nothing else changes; on again, they return', async () => {
+    const { owner, dana, ws } = await group();
+    await addDate(ws, owner, { name: 'Involvement fair', rule: FAIR });
+    const url = (await request('/me/calendar-feed', { method: 'POST', actor: dana })).json()
+      .url as string;
+
+    const off = await turn(dana, { orgDates: false });
+    expect(off.statusCode).toBe(200);
+    expect(off.json().feed).toMatchObject({
+      orgDates: false,
+      dueIssues: false,
+      plannedTime: false,
+    });
+    const body = (await request(pathOf(url))).body;
+    expect(orgEvents(body)).toEqual([]);
+    expect(body).toContain('BEGIN:VCALENDAR');
+    expect(body).not.toContain('Involvement fair');
+
+    // Another switch leaves this one as it is.
+    const due = await turn(dana, { dueIssues: true });
+    expect(due.json().feed).toMatchObject({ orgDates: false, dueIssues: true });
+
+    const on = await turn(dana, { orgDates: true });
+    expect(on.json().feed.orgDates).toBe(true);
+    expect(orgEvents((await request(pathOf(url))).body)).toHaveLength(2);
+  });
+
+  test('a new address keeps the choice', async () => {
+    const { owner, dana, ws } = await group();
+    await addDate(ws, owner, { name: 'Involvement fair', rule: FAIR });
+    await request('/me/calendar-feed', { method: 'POST', actor: dana });
+    await turn(dana, { orgDates: false });
+    const again = await request('/me/calendar-feed', { method: 'POST', actor: dana });
+    expect(again.json().feed.orgDates).toBe(false);
+    expect(orgEvents((await request(pathOf(again.json().url))).body)).toEqual([]);
+  });
+
+  test('without a feed there is nothing to change, and a wrong value is refused', async () => {
+    const { dana } = await group();
+    expect((await turn(dana, { orgDates: false })).statusCode).toBe(404);
+    await request('/me/calendar-feed', { method: 'POST', actor: dana });
+    expect((await turn(dana, { orgDates: 'no' })).statusCode).toBe(400);
+    expect((await turn(dana, {})).statusCode).toBe(400);
+  });
+
+  test('the feed text leaves them out when its owner turned them off', async () => {
+    const { owner, dana, ws } = await group();
+    await addDate(ws, owner, { name: 'Involvement fair', rule: FAIR });
+    const { ownerDb } = await getHarness();
+    const owned = { id: dana.id, hasTwoFactor: false, dueIssues: false };
+    const off = await feedText(ownerDb, { ...owned, orgDates: false }, NOW, ORIGIN);
+    expect(orgEvents(off)).toEqual([]);
+    const on = await feedText(ownerDb, { ...owned, orgDates: true }, NOW, ORIGIN);
+    expect(orgEvents(on)).toHaveLength(2);
   });
 });

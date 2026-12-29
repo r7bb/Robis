@@ -16,7 +16,8 @@ const recordKey = (workspaceId: string) => ['public-record', workspaceId] as con
  * it and what never does before anyone turns it on, and while on links to
  * the page. Turning it on is confirmed first, after saying how many of
  * each would be public at once and that minutes are shown word for word,
- * people's display names included. Off ends the address at once.
+ * people's display names included. Off ends the address at once; while
+ * on, a new address (confirmed first) ends the old one the same way.
  */
 export function PublicRecordPolicy({ workspaceId }: { workspaceId: string }) {
   const { t } = useT();
@@ -70,16 +71,7 @@ export function PublicRecordPolicy({ workspaceId }: { workspaceId: string }) {
           onCancel={() => setConfirming(false)}
         />
       ) : null}
-      {path ? (
-        <a
-          href={path}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 inline-flex min-h-6 items-center rounded text-sm font-medium text-content underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-        >
-          {t('publicRecord.open')}
-        </a>
-      ) : null}
+      {path ? <LiveAddress workspaceId={workspaceId} path={path} busy={set.isPending} /> : null}
       <div aria-live="polite">
         {set.error ? (
           <p className="mt-3 text-sm text-danger-soft">
@@ -139,6 +131,99 @@ function ConfirmPublic({
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="primary" onClick={onConfirm} disabled={!preview.data || pending}>
           {t('publicRecord.confirm')}
+        </Button>
+        <Button onClick={onCancel} disabled={pending}>
+          {t('publicRecord.cancel')}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * While the page is up: its link, and a new address for it, confirmed
+ * first. Gone with the page, so turning it off and on starts afresh.
+ */
+function LiveAddress({
+  workspaceId,
+  path,
+  busy,
+}: {
+  workspaceId: string;
+  path: string;
+  busy: boolean;
+}) {
+  const { t } = useT();
+  const queryClient = useQueryClient();
+  const [renewing, setRenewing] = useState(false);
+  const renew = useMutation({
+    mutationFn: () => call(contracts['publicRecord.renew'], { params: { workspaceId }, body: {} }),
+    onSuccess: (answer) => {
+      setRenewing(false);
+      queryClient.setQueryData(recordKey(workspaceId), answer);
+    },
+  });
+  return (
+    <>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a
+          href={path}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-6 items-center rounded text-sm font-medium text-content underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        >
+          {t('publicRecord.open')}
+        </a>
+        {renewing ? null : (
+          <Button onClick={() => setRenewing(true)} disabled={busy}>
+            {t('publicRecord.renew')}
+          </Button>
+        )}
+      </div>
+      {renewing ? (
+        <ConfirmRenew
+          pending={renew.isPending}
+          onConfirm={() => renew.mutate()}
+          onCancel={() => setRenewing(false)}
+        />
+      ) : null}
+      <div aria-live="polite">
+        {renew.data?.path === path ? (
+          <p className="mt-3 text-sm text-muted">{t('publicRecord.renewed')}</p>
+        ) : null}
+        {renew.error ? (
+          <p className="mt-3 text-sm text-danger-soft">
+            {renew.error instanceof ApiError ? renew.error.message : t('people.notChanged')}
+          </p>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+/** The step before the address changes: what happens to the old one. Nothing changes until confirmed. */
+function ConfirmRenew({
+  pending,
+  onConfirm,
+  onCancel,
+}: {
+  pending: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const { t } = useT();
+  return (
+    <section
+      aria-labelledby="public-record-renew"
+      className="mt-4 rounded-lg border border-line bg-surface p-4"
+    >
+      <h3 id="public-record-renew" className="text-sm font-medium text-content">
+        {t('publicRecord.renewTitle')}
+      </h3>
+      <p className="mt-2 max-w-prose text-sm text-muted">{t('publicRecord.renewWhat')}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="primary" onClick={onConfirm} disabled={pending}>
+          {t('publicRecord.renewConfirm')}
         </Button>
         <Button onClick={onCancel} disabled={pending}>
           {t('publicRecord.cancel')}

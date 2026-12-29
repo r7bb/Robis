@@ -146,6 +146,8 @@ function slackShortcutOf(payload: string): SlackRequest | null {
   const userId = stringOf(user.id);
   const channelId = stringOf(channel.id);
   const messageId = stringOf(message.ts);
+  // A reply in a thread names the message that started it; any other shape is ignored.
+  const threadTs = stringOf(message.thread_ts);
   const responseUrl = stringOf(action.response_url);
   if (![teamId, userId, channelId].every((id) => SLACK_ID.test(id))) return null;
   if (!SLACK_TS.test(messageId) || !isSlackResponseUrl(responseUrl)) return null;
@@ -163,6 +165,7 @@ function slackShortcutOf(payload: string): SlackRequest | null {
         teamDomain: domain,
         channelId,
         messageId,
+        threadId: SLACK_TS.test(threadTs) ? threadTs : null,
         text: stringOf(message.text),
         direct: isSlackDirect(channelId, stringOf(channel.name)),
       }),
@@ -177,6 +180,7 @@ function chatMessageOf(
     teamDomain?: string | null;
     channelId: string;
     messageId: string;
+    threadId?: string | null;
     text: string;
     direct: boolean;
   },

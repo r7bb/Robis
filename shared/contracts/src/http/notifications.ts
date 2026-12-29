@@ -16,8 +16,10 @@ const payload = z.looseObject({
   issueKey: z.string().nullable().optional(),
   issueTitle: z.string().nullable().optional(),
   excerpt: z.string().optional(),
-  /** Invitations. */
+  /** Invitations, and a workspace export or yearbook ready. */
   workspaceName: z.string().nullable().optional(),
+  /** A ready export's kind (`data` or `yearbook`), so a yearbook says it is one; none on older ones. */
+  exportKind: z.string().optional(),
   role: z.string().optional(),
   /** Meeting changes (C3), and what triage decided (moved/changed/canceled; accepted/declined/duplicate). */
   meetingId: z.string().optional(),

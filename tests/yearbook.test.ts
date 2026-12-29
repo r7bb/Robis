@@ -259,6 +259,29 @@ describe('a yearbook', () => {
     }
   });
 
+  test('its ready note says it is a yearbook; a data export’s says export', async () => {
+    const { admin, ws } = await setUp();
+    await made(admin, ws);
+    const exportNotes = async () =>
+      (
+        (await request('/notifications', { actor: admin })).json().notifications as {
+          kind: string;
+          payload: { exportKind?: string; workspaceName?: string };
+        }[]
+      ).filter((note) => note.kind === 'export');
+    expect((await exportNotes()).map((note) => note.payload)).toEqual([
+      { workspaceName: 'Robotics Club', exportKind: 'yearbook' },
+    ]);
+
+    const asked = await request(`${ws}/exports`, { method: 'POST', actor: admin });
+    expect(asked.statusCode).toBe(202);
+    await runJobs();
+    expect((await exportNotes()).map((note) => note.payload.exportKind)).toEqual([
+      'data',
+      'yearbook',
+    ]);
+  });
+
   test('only an admin may ask, and one export or yearbook builds at a time', async () => {
     const owner = await createActor('Owner');
     const workspace = await createWorkspace(owner);

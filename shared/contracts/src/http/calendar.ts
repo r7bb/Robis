@@ -12,9 +12,16 @@ import { contract, timestamp } from './contract.ts';
 
 /**
  * `dueIssues`: whether the feed also carries your open issues on their due
- * days; `plannedTime`: whether it carries the time you planned on issues.
+ * days; `plannedTime`: whether it carries the time you planned on issues;
+ * `orgDates`: whether it carries your yearly organization dates, on unless
+ * you turn it off.
  */
-const feed = z.object({ createdAt: timestamp, dueIssues: z.boolean(), plannedTime: z.boolean() });
+const feed = z.object({
+  createdAt: timestamp,
+  dueIssues: z.boolean(),
+  plannedTime: z.boolean(),
+  orgDates: z.boolean(),
+});
 
 export const calendarContracts = {
   'calendar.feed': contract({
@@ -56,13 +63,21 @@ export const calendarContracts = {
     method: 'PATCH',
     path: '/me/calendar-feed',
     summary:
-      'Choose whether your calendar feed also carries your open issues, each on the day it is due, and the time you planned on issues; either or both.',
+      'Choose whether your calendar feed also carries your open issues, each on the day it is due, the time you planned on issues, and your yearly organization dates; any of them.',
     body: z
-      .object({ dueIssues: z.boolean().optional(), plannedTime: z.boolean().optional() })
+      .object({
+        dueIssues: z.boolean().optional(),
+        plannedTime: z.boolean().optional(),
+        orgDates: z.boolean().optional(),
+      })
       .strict()
-      .refine((body) => body.dueIssues !== undefined || body.plannedTime !== undefined, {
-        message: 'Say what to change',
-      }),
+      .refine(
+        (body) =>
+          body.dueIssues !== undefined ||
+          body.plannedTime !== undefined ||
+          body.orgDates !== undefined,
+        { message: 'Say what to change' },
+      ),
     response: z.object({ feed }),
   }),
   'calendar.revokeFeed': contract({

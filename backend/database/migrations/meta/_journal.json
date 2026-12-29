@@ -1716,6 +1716,13 @@
       "when": 1798566670306,
       "tag": "0244_decision_chat_sources",
       "breakpoints": true
+    },
+    {
+      "idx": 245,
+      "version": "7",
+      "when": 1798573937517,
+      "tag": "0245_calendar_feed_org_dates",
+      "breakpoints": true
     }
   ]
 }

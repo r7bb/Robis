@@ -551,6 +551,9 @@ export const en = {
   'entry.invitedTo': 'invited you to',
   'entry.invitationBody': 'Accept or decline it on your workspaces page.',
   'entry.exportBody': 'Download it once, from the workspace settings.',
+  'entry.yearbookOf': 'The yearbook of',
+  'entry.yearbookIsReady': 'is ready',
+  'entry.yearbookBody': 'Download it once, from the workspace settings.',
   'entry.moreComments.one': 'and {count} more comment on it',
   'entry.moreComments.other': 'and {count} more comments on it',
   'entry.back': 'Back {when}',
@@ -3935,6 +3938,9 @@ export const en = {
   'calFeed.plannedTitle': 'Add the time you planned',
   'calFeed.plannedBody':
     'Each block from Plan my week shows at its time, with the issue’s key and title. Moving or removing a block moves or removes it at the next refresh.',
+  'calFeed.orgDatesTitle': 'Add your yearly organization dates',
+  'calFeed.orgDatesBody':
+    'Where a workspace has organization mode on, its yearly dates that are yours show as all-day events: a seat’s date while you hold the seat, an everyone’s date always. Each says which seat it is for, never who holds it.',
   // The account page: its sections, profile, password and sessions.
   'account.workspaces': 'Workspaces',
   'account.title': 'Account',
@@ -4873,6 +4879,12 @@ export const en = {
   'publicRecord.confirm': 'Make it public',
   'publicRecord.cancel': 'Cancel',
   'publicRecord.open': 'Open the public record',
+  'publicRecord.renew': 'Give it a new address',
+  'publicRecord.renewTitle': 'Give the public record a new address?',
+  'publicRecord.renewWhat':
+    'The page moves to a new address now. The old address, and every Verify link under it, stops working at once, so anyone who has it will need the new one from you.',
+  'publicRecord.renewConfirm': 'Give it a new address',
+  'publicRecord.renewed': 'The public record has a new address. The old one no longer works.',
   'publicRecord.notLoaded':
     'Whether the record is public could not be loaded. Try again in a moment.',
   'usage.title': 'Share feature usage counts',
@@ -5317,6 +5329,7 @@ export const en = {
   'audit.socialExtras.off': 'turned Social extras off',
   'audit.publicRecord.on': 'made the organization’s record public',
   'audit.publicRecord.off': 'took the organization’s public record down',
+  'audit.publicRecord.rotated': 'gave the organization’s public record a new address',
   'audit.usageCounts.on': 'turned on sharing feature usage counts',
   'audit.usageCounts.off': 'turned off sharing feature usage counts and deleted the counts kept',
   'audit.direct.on': 'turned direct messages on',
@@ -7320,8 +7333,9 @@ export const en = {
     'Officers, three Senators who vote, a quorum and the year’s usual dates.',
   'workspaceKind.start.none': 'No template',
   'workspaceKind.start.noneAbout': 'Nothing added yet: you add seats and dates yourself.',
-  'organization.only':
-    'Seats are part of organization mode, which is off here. An admin or owner turns it on in',
+  'organization.only': 'Seats are part of organization mode, which is off here.',
+  'organization.onlyTurnOn': 'Turn it on in',
+  'organization.onlyAsk': 'An owner or admin can turn it on.',
   'organization.onlyLink': 'Settings, Features',
   'organization.openSeats': 'See the seats',
   'organization.notChanged': 'Organization mode did not change. Try again.',

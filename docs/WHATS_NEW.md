@@ -6,6 +6,16 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A new address for the public record, and three smaller fixes**
+  (2026-12-29). An owner can give the public record a new address while it
+  stays on; misses on the page are counted per network; a ready yearbook’s
+  note says yearbook; and a decision recorded from a Slack thread reply
+  links into the thread.
+- **Choose whether your calendar feed carries organization dates**
+  (2026-12-29). Your calendar feed has a switch for your yearly organization
+  dates, on unless you turn it off, beside the ones for due issues and
+  planned time. The note on Seats and Yearly dates while organization mode
+  is off links to the setting only for whoever may change it.
 - **Start a workspace as a student organization** (2026-12-29). New
   workspace now asks what kind it is: a team, as before, or a student
   organization starting from the Club or Student government template, or

@@ -12,7 +12,12 @@ import {
   seatsAvailable,
 } from '@robis/shared';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
-import { sectionsFor, settingsPage, settingsSectionHref } from '@robis/web/lib/settings-pages.ts';
+import {
+  maySetSection,
+  sectionsFor,
+  settingsPage,
+  settingsSectionHref,
+} from '@robis/web/lib/settings-pages.ts';
 
 /**
  * Organization mode (O8) without a database: the switch decides whether
@@ -36,6 +41,14 @@ describe('the switch', () => {
     expect(settingsSectionHref('w1', 'organization', 'organization-policy')).toBe(
       '/workspaces/w1/settings/features#organization-policy',
     );
+  });
+
+  test('the note on a page while it is off links to the switch only for who may turn it on', () => {
+    expect(maySetSection('OWNER', 'organization')).toBe(true);
+    expect(maySetSection('ADMIN', 'organization')).toBe(true);
+    expect(maySetSection('MEMBER', 'organization')).toBe(false);
+    expect(maySetSection('GUEST', 'organization')).toBe(false);
+    expect(maySetSection(undefined, 'organization')).toBe(false);
   });
 
   test('the trail says it in plain words', () => {

@@ -1,0 +1,1 @@
+ALTER TABLE "calendar_feeds" ADD COLUMN "org_dates" boolean DEFAULT true NOT NULL;

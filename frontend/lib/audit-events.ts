@@ -682,6 +682,7 @@ const PHRASES: Record<string, Phrase> = {
   'workspace.social_extras': turned('audit.socialExtras.on', 'audit.socialExtras.off'),
   'workspace.public_record_on': fixed('audit.publicRecord.on'),
   'workspace.public_record_off': fixed('audit.publicRecord.off'),
+  'workspace.public_record_rotated': fixed('audit.publicRecord.rotated'),
   'workspace.usage_counts_on': fixed('audit.usageCounts.on'),
   'workspace.usage_counts_off': fixed('audit.usageCounts.off'),
   'workspace.proof_pages_enabled': turned('audit.proofPages.on', 'audit.proofPages.off'),

@@ -107,6 +107,8 @@ type ShortcutOptions = {
   team?: string;
   channel?: { id: string; name: string };
   ts?: string;
+  /** The thread the message is a reply in, as Slack sends it. */
+  threadTs?: string;
   text?: string;
   secret?: string;
 };
@@ -116,6 +118,7 @@ function shortcutBody({
   team = 'T0001',
   channel = { id: 'C0123', name: 'planning' },
   ts = '1516229207.000133',
+  threadTs,
   text = 'We use Postgres\nIt keeps the audit trail in one place.',
 }: ShortcutOptions = {}) {
   return new URLSearchParams({
@@ -127,7 +130,13 @@ function shortcutBody({
       team: { id: team, domain: 'robis-team' },
       channel,
       user: { id: 'U2147', username: 'ada.l' },
-      message: { type: 'message', user: 'U9999', ts, text },
+      message: {
+        type: 'message',
+        user: 'U9999',
+        ts,
+        ...(threadTs ? { thread_ts: threadTs } : {}),
+        text,
+      },
     }),
   }).toString();
 }
@@ -221,6 +230,26 @@ describe('recording a decision from Slack', () => {
     const again = await shortcut(workspace.id);
     expect(again.text).toContain('already recorded as DEC-1');
     expect(await decisionsIn(workspace.id)).toHaveLength(1);
+  });
+
+  test('from a reply in a thread links back into the thread, kept and shown as it was built', async () => {
+    const { owner, member, workspace, project } = await setUp();
+    await connect(owner, workspace.id, 'slack', {
+      verifyKey: SECRET,
+      defaultProjectId: project.id,
+    });
+    await linkSlack(member, workspace.id);
+    await shortcut(workspace.id, { ts: '1516229300.000200', threadTs: '1516229207.000133' });
+    const [made] = await decisionsIn(workspace.id);
+    const link =
+      'https://robis-team.slack.com/archives/C0123/p1516229300000200?thread_ts=1516229207.000133&cid=C0123';
+    const { db } = await getHarness();
+    const [source] = await db.select().from(decisionChatSources);
+    expect(source).toMatchObject({ decisionId: made!.id, messageId: '1516229300.000200', link });
+    const page = await request(`/workspaces/${workspace.id}/decisions/${made!.id}`, {
+      actor: owner,
+    });
+    expect(page.json().chatSource).toEqual({ provider: 'slack', link });
   });
 
   test('is refused unsigned, or from another team, as every command is', async () => {

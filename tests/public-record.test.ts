@@ -310,6 +310,112 @@ describe('the switch', () => {
   });
 });
 
+const renew = (s: Senate, actor: Actor = s.owner) =>
+  call(`${s.ws}/public-record/renew`, actor, 'POST', {});
+
+describe('a new address', () => {
+  test('the owner moves the page: the old address and its checks are not found at once, the new one works; audited without either address', async () => {
+    const s = await senate();
+    const year = await yearSoFar(s);
+    const first = await turnOn(s);
+    const { path } = await ok<{ path: string }>(await renew(s));
+    const token = path.split('/').at(-1)!;
+    expect(path).toBe(publicRecordPath(token));
+    expect(token).not.toBe(first.token);
+    expect(await ok<unknown>(await call(`${s.ws}/public-record`, s.owner, 'GET'))).toEqual({
+      path,
+    });
+
+    expect((await publicRead(first.token)).statusCode).toBe(404);
+    expect((await verify(first.token, 'minutes', year.minutes.january)).statusCode).toBe(404);
+    expect((await ok<PublicRecord>(await publicRead(token))).name).toBe('Student Senate');
+    expect(await ok<unknown>(await verify(token, 'minutes', year.minutes.january))).toMatchObject({
+      kind: 'minutes',
+      result: 'intact',
+    });
+
+    expect(await trail(s.workspace.id)).toEqual([
+      { eventType: 'workspace.public_record_on', actorId: s.owner.id },
+      { eventType: 'workspace.public_record_rotated', actorId: s.owner.id },
+    ]);
+    const { ownerDb } = await getHarness();
+    const rows = await ownerDb
+      .select()
+      .from(auditEvents)
+      .where(eq(auditEvents.workspaceId, s.workspace.id));
+    const everything = JSON.stringify(rows);
+    expect(everything).not.toContain(first.token);
+    expect(everything).not.toContain(token);
+  });
+
+  test('only an owner who may publish asks; an admin or agent is refused, and while off there is nothing to move', async () => {
+    const s = await senate();
+    const { path } = await turnOn(s);
+    for (const actor of [s.admin, s.chair, s.guest]) {
+      expect((await renew(s, actor)).statusCode).toBe(403);
+    }
+    expect((await renew(s, s.stranger)).statusCode).toBe(404);
+    const agent = await ok<{ token: { secret: string } }>(
+      await call(`${s.ws}/agents`, s.owner, 'POST', { name: 'Record bot', role: 'MEMBER' }),
+      201,
+    );
+    const byAgent = await request(`${s.ws}/public-record/renew`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${agent.token.secret}` },
+      payload: {},
+    });
+    expect(byAgent.statusCode).toBe(403);
+    const { ownerDb } = await getHarness();
+    await ownerDb.update(users).set({ emailVerifiedAt: null }).where(eq(users.id, s.owner.id));
+    expect((await renew(s)).statusCode).toBe(403);
+    await ownerDb
+      .update(users)
+      .set({ emailVerifiedAt: new Date() })
+      .where(eq(users.id, s.owner.id));
+    // Nothing moved for any of them.
+    expect(await ok<unknown>(await call(`${s.ws}/public-record`, s.owner, 'GET'))).toEqual({
+      path,
+    });
+
+    await ok(await turn(s, false));
+    expect((await renew(s)).statusCode).toBe(409);
+    expect(await ok<unknown>(await call(`${s.ws}/public-record`, s.owner, 'GET'))).toEqual({
+      path: null,
+    });
+    expect((await trail(s.workspace.id)).map((row) => row.eventType)).toEqual([
+      'workspace.public_record_on',
+      'workspace.public_record_off',
+    ]);
+  });
+
+  test('counts against the same hourly limit as the switch', async () => {
+    const s = await senate();
+    await turnOn(s);
+    let last = 0;
+    for (let i = 0; i < 20; i += 1) last = (await renew(s)).statusCode;
+    expect(last).toBe(429);
+  });
+});
+
+describe('addresses that are no page', () => {
+  /** A read of the page from one network. */
+  const readFrom = async (remoteAddress: string, token: string) => {
+    const { app } = await getHarness();
+    return app.inject({ method: 'GET', url: `/public/record/${token}`, remoteAddress });
+  };
+
+  test('are counted per network: one network’s misses never block another’s, nor its own reads of a live page', async () => {
+    const s = await senate();
+    const { token } = await turnOn(s);
+    const guess = 'A'.repeat(43);
+    let last = 0;
+    for (let i = 0; i < 31; i += 1) last = (await readFrom('203.0.113.9', guess)).statusCode;
+    expect(last).toBe(429);
+    expect((await readFrom('198.51.100.7', guess)).statusCode).toBe(404);
+    expect((await readFrom('203.0.113.9', token)).statusCode).toBe(200);
+  });
+});
+
 /**
  * A senate's year so far: adopted, failed and withdrawn motions; January's
  * minutes approved in February and February's left as a draft (holding

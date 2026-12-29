@@ -1888,6 +1888,58 @@
         }
       }
     },
+    "/workspaces/{workspaceId}/public-record/renew": {
+      "post": {
+        "operationId": "publicRecord.renew",
+        "summary": "Give the public record a new address while it is on; owners with a confirmed email address only. The old address answers not found at once, as does every check under it. Conflict while the record is off.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspaces/{workspaceId}/public-record/preview": {
       "get": {
         "operationId": "publicRecord.preview",
@@ -62575,6 +62627,9 @@
                                   "null"
                                 ]
                               },
+                              "exportKind": {
+                                "type": "string"
+                              },
                               "role": {
                                 "type": "string"
                               },
@@ -104202,12 +104257,16 @@
                             },
                             "plannedTime": {
                               "type": "boolean"
+                            },
+                            "orgDates": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "createdAt",
                             "dueIssues",
-                            "plannedTime"
+                            "plannedTime",
+                            "orgDates"
                           ],
                           "additionalProperties": false
                         },
@@ -104261,12 +104320,16 @@
                         },
                         "plannedTime": {
                           "type": "boolean"
+                        },
+                        "orgDates": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "createdAt",
                         "dueIssues",
-                        "plannedTime"
+                        "plannedTime",
+                        "orgDates"
                       ],
                       "additionalProperties": false
                     },
@@ -104288,7 +104351,7 @@
       },
       "patch": {
         "operationId": "calendar.updateFeed",
-        "summary": "Choose whether your calendar feed also carries your open issues, each on the day it is due, and the time you planned on issues; either or both.",
+        "summary": "Choose whether your calendar feed also carries your open issues, each on the day it is due, the time you planned on issues, and your yearly organization dates; any of them.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -104302,6 +104365,9 @@
                     "type": "boolean"
                   },
                   "plannedTime": {
+                    "type": "boolean"
+                  },
+                  "orgDates": {
                     "type": "boolean"
                   }
                 },
@@ -104340,12 +104406,16 @@
                         },
                         "plannedTime": {
                           "type": "boolean"
+                        },
+                        "orgDates": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "createdAt",
                         "dueIssues",
-                        "plannedTime"
+                        "plannedTime",
+                        "orgDates"
                       ],
                       "additionalProperties": false
                     }
@@ -114851,12 +114921,16 @@
                             },
                             "plannedTime": {
                               "type": "boolean"
+                            },
+                            "orgDates": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "createdAt",
                             "dueIssues",
-                            "plannedTime"
+                            "plannedTime",
+                            "orgDates"
                           ],
                           "additionalProperties": false
                         },

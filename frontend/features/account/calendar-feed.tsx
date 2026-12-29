@@ -13,7 +13,8 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
  * shown once, when it is made; making another replaces it, and turning it
  * off makes the old one stop working at once. It can also carry your open
  * issues on their due days, and the time you planned on issues, if you
- * turn those on.
+ * turn those on, and carries your yearly organization dates unless you
+ * turn them off.
  */
 
 const FIELD =
@@ -27,18 +28,28 @@ const FEED_KEY = ['calendar-feed'] as const;
 
 const dateOf = (iso: string) => formatDate(iso);
 
-type FeedChoice = 'dueIssues' | 'plannedTime';
+type FeedChoice = 'dueIssues' | 'plannedTime' | 'orgDates';
 
 const CHOICE_WORDS = {
   dueIssues: { title: 'calFeed.dueTitle', body: 'calFeed.dueBody' },
   plannedTime: { title: 'calFeed.plannedTitle', body: 'calFeed.plannedBody' },
+  orgDates: { title: 'calFeed.orgDatesTitle', body: 'calFeed.orgDatesBody' },
 } as const;
 
+/** The change to send for one switch. */
+const CHOICE_BODY: Record<FeedChoice, (value: boolean) => Partial<Record<FeedChoice, boolean>>> = {
+  dueIssues: (value) => ({ dueIssues: value }),
+  plannedTime: (value) => ({ plannedTime: value }),
+  orgDates: (value) => ({ orgDates: value }),
+};
+
 /**
- * Whether the feed also carries something more: your open issues, each as
- * an all-day event on the day it is due, or the time you planned on issues
- * (Plan my week). Off until turned on, since each widens what the address
- * shows; the answer replaces the cached status, so the box follows.
+ * Whether the feed carries something more: your open issues, each as an
+ * all-day event on the day it is due, or the time you planned on issues
+ * (Plan my week), each off until turned on since each widens what the
+ * address shows; or your yearly organization dates, on until turned off
+ * since feeds always carried them. The answer replaces the cached status,
+ * so the box follows.
  */
 function FeedSwitch({ choice, on }: { choice: FeedChoice; on: boolean }) {
   const { t } = useT();
@@ -46,7 +57,7 @@ function FeedSwitch({ choice, on }: { choice: FeedChoice; on: boolean }) {
   const set = useMutation({
     mutationFn: (value: boolean) =>
       call(contracts['calendar.updateFeed'], {
-        body: choice === 'dueIssues' ? { dueIssues: value } : { plannedTime: value },
+        body: CHOICE_BODY[choice](value),
       }),
     onSuccess: (answer) => queryClient.setQueryData(FEED_KEY, answer),
   });
@@ -144,6 +155,7 @@ export function CalendarFeed() {
 
       {feed ? <FeedSwitch choice="dueIssues" on={feed.dueIssues} /> : null}
       {feed ? <FeedSwitch choice="plannedTime" on={feed.plannedTime} /> : null}
+      {feed ? <FeedSwitch choice="orgDates" on={feed.orgDates} /> : null}
 
       {status.isPending ? null : feed ? (
         <div className="flex flex-wrap items-center gap-2">

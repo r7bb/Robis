@@ -9,6 +9,7 @@ import { StopWatchingFromInbox } from '../features/board/stop-watching-from-inbo
 import { ProposalAnswer } from '../features/workflows/proposal-answer.tsx';
 import { call, type NotificationItem } from '../lib/api.ts';
 import { localToday } from '../lib/due-date.ts';
+import { exportWords } from '../lib/export-words.ts';
 import { useT } from '../lib/i18n/locale-context.tsx';
 import type { Locale } from '../lib/i18n/locales.ts';
 import { translate } from '../lib/i18n/translate.ts';
@@ -191,11 +192,12 @@ function headlineLead(item: NotificationItem, reasoned: boolean, locale: Locale)
   }
 
   if (item.kind === 'export') {
+    const words = exportWords(item.payload);
     return (
       <>
-        {say('entry.exportOf')}{' '}
+        {say(words.of)}{' '}
         <span className="font-medium">{item.payload.workspaceName ?? say('entry.aWorkspace')}</span>{' '}
-        {say('entry.isReady')}
+        {say(words.ready)}
       </>
     );
   }
@@ -222,7 +224,7 @@ export function bodyFor(
   // Its title is the headline already.
   if (reasoned && item.kind === 'issue_due') return undefined;
   if (item.kind === 'invitation') return translate(locale, 'entry.invitationBody');
-  if (item.kind === 'export') return translate(locale, 'entry.exportBody');
+  if (item.kind === 'export') return translate(locale, exportWords(item.payload).body);
   return item.kind === 'nudge' || item.kind === 'cycle_ending' || item.kind === 'release_due'
     ? item.payload.body
     : describeNotification(item, undefined, undefined, locale).body;

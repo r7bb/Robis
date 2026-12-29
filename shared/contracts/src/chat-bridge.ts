@@ -170,6 +170,8 @@ const SLACK_TS = /^\d{10}\.\d{6}$/;
 /** A Slack workspace's own subdomain. */
 const SLACK_DOMAIN = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const DISCORD_SNOWFLAKE = /^\d{1,20}$/;
+/** The longest link back the database keeps (`decision_chat_sources_link`). */
+const CHAT_LINK_MAX = 200;
 
 /** Where a message in Slack or Discord lives, by the ids each sends. */
 export type ChatMessagePlace = {
@@ -178,30 +180,43 @@ export type ChatMessagePlace = {
   teamDomain?: string | null;
   channelId: string;
   messageId: string;
+  /** A Slack reply's thread: the time of the message that started it. None for a message in the channel itself. */
+  threadId?: string | null;
 };
 
 /**
  * The link back to a message, built only from ids of the right shape and
  * only on Slack's or Discord's own pages; null when the parts do not allow
- * one (a Slack team that sent no domain, say).
+ * one (a Slack team that sent no domain, say). A Slack reply in a thread
+ * links into its thread, as Slack's own links to a reply do, unless that
+ * would be longer than the database keeps: then to the message alone.
  */
 export function chatMessageLink(provider: ChatProvider, place: ChatMessagePlace): string | null {
   if (provider === 'slack') {
     const domain = place.teamDomain ?? '';
     if (!SLACK_DOMAIN.test(domain) || !SLACK_PART.test(place.channelId)) return null;
     if (!SLACK_TS.test(place.messageId)) return null;
-    return `https://${domain}.slack.com/archives/${place.channelId}/p${place.messageId.replace('.', '')}`;
+    const link = `https://${domain}.slack.com/archives/${place.channelId}/p${place.messageId.replace('.', '')}`;
+    const thread = place.threadId;
+    if (!thread || thread === place.messageId || !SLACK_TS.test(thread)) return link;
+    const inThread = `${link}?thread_ts=${thread}&cid=${place.channelId}`;
+    return inThread.length <= CHAT_LINK_MAX ? inThread : link;
   }
   const parts = [place.teamId, place.channelId, place.messageId];
   if (!parts.every((part) => DISCORD_SNOWFLAKE.test(part))) return null;
   return `https://discord.com/channels/${parts.join('/')}`;
 }
 
+/**
+ * A Slack link `chatMessageLink` builds: a message, and for a reply its
+ * thread, in the same channel the link names.
+ */
+const SLACK_LINK =
+  /^https:\/\/[a-z0-9][a-z0-9-]{0,62}\.slack\.com\/archives\/([A-Za-z0-9]{1,32})\/p\d{16}(?:\?thread_ts=\d{10}\.\d{6}&cid=\1)?$/;
+
 /** Whether a link is one `chatMessageLink` could have built: only ever Slack's or Discord's. */
 export function isChatMessageLink(provider: ChatProvider, url: string): boolean {
   return provider === 'slack'
-    ? /^https:\/\/[a-z0-9][a-z0-9-]{0,62}\.slack\.com\/archives\/[A-Za-z0-9]{1,32}\/p\d{16}$/.test(
-        url,
-      )
+    ? url.length <= CHAT_LINK_MAX && SLACK_LINK.test(url)
     : /^https:\/\/discord\.com\/channels\/\d{1,20}\/\d{1,20}\/\d{1,20}$/.test(url);
 }

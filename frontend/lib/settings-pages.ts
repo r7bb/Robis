@@ -115,6 +115,17 @@ export function settingsPagesFor(role: Role | undefined): SettingsPage[] {
   return SETTINGS_PAGES.filter((page) => sectionsFor(page, role).length > 0);
 }
 
+/**
+ * Whether this role may change a section, so a link to it elsewhere is
+ * offered only to someone who would find it there.
+ */
+export function maySetSection(role: Role | undefined, section: SettingsSectionId): boolean {
+  if (!role) return false;
+  return SETTINGS_PAGES.some((page) =>
+    page.sections.some((entry) => entry.id === section && can(role, entry.permission)),
+  );
+}
+
 /** Where a section lives, so a link elsewhere lands on its page, at it. */
 export function settingsSectionHref(
   workspaceId: string,

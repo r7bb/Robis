@@ -46,6 +46,38 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'A new address for the public record, and three smaller fixes',
+    brief:
+      'An owner can give the public record a new address while it stays on; misses on the page are counted per network; a ready yearbook’s note says yearbook; and a decision recorded from a Slack thread reply links into the thread.',
+    summary:
+      'In Settings, the public record now has Give it a new address while it is on. After a confirm step that says the old address and every Verify link under it stop working at once, the page moves to a new address, and the change is recorded in the audit trail without either address. It asks what turning the record on asks: an owner, a person rather than an agent, with a confirmed email address, within the same hourly limit. Reads of addresses that are no page used to share one bucket, so one client could fill it for everyone; they are now counted per network, after the per-network limit on every read. When a yearbook is ready, its Inbox note says The yearbook of, not The export of, in English and Spanish. A decision recorded from a reply in a Slack thread now links to the reply in its thread, the way Slack links to a reply, instead of to the channel.',
+    checked:
+      'Database tests check that an owner’s new address makes the old one and its checks answer not found while the new one reads and checks; that the audit trail records the move without either address; that an admin, member or guest gets 403, an agent and an owner with no confirmed address are refused, and a stranger gets 404; that asking while the record is off is a conflict; and that the switch’s hourly limit covers it. A database test checks that one network’s misses reach their limit while another network’s still answer not found and the first can still read a live page. Unit and database tests check the yearbook note’s words in both languages and that older notes read as an export, and that a Slack reply’s link carries its thread and channel, is kept by the database and shown on the decision, falls back to the message alone when it would be too long, and that a link naming another channel or anything more is refused. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'Choose whether your calendar feed carries organization dates',
+    brief:
+      'Your calendar feed has a switch for your yearly organization dates, on unless you turn it off, beside the ones for due issues and planned time. The note on Seats and Yearly dates while organization mode is off links to the setting only for whoever may change it.',
+    summary:
+      'Account, Notifications, Calendar feed now has a third switch: Add your yearly organization dates. It starts on, so a feed made before it shows what it always did; turned off, the feed leaves out every organization date at its next refresh and keeps everything else, and a new address keeps the choice. Seats and Yearly dates, while organization mode is off, still say so in one line: an owner or admin gets a link to the switch on Settings, Features; anyone else is told an owner or admin can turn it on, with no link to a page they cannot change. Your day was checked and already names the seat a date is for, never who holds it. In English and Spanish.',
+    checked:
+      'Database tests check that a new feed has the switch on and carries the dates; that turning it off removes them over HTTP and leaves the rest of the feed, that another switch leaves it as it is, and that turning it on brings them back; that a new address keeps the choice; that changing it without a feed is a 404 and a wrong value a 400; and that the feed text leaves the dates out for an owner who turned them off. A unit test checks that only an owner or admin is offered the link to the setting. The existing calendar feed, organization dates, organization, account export, time block and contract tests still pass. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Organization dates switch in the calendar feed',
+      where:
+        'Account, Notifications, Calendar feed; Seats and Yearly dates while organization mode is off',
+      layers: [
+        'Screen: a third switch beside due issues and planned time; the mode-off note links to Settings, Features only for an owner or admin',
+        'API: calendar.feed and calendar.updateFeed carry orgDates; the feed leaves the dates out when it is off; the account copy includes it',
+        'Database: calendar_feeds.org_dates, a boolean that defaults to true',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Start a workspace as a student organization',
     brief:
       'New workspace now asks what kind it is: a team, as before, or a student organization starting from the Club or Student government template, or from no template.',

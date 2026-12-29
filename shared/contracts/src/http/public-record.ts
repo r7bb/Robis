@@ -114,6 +114,15 @@ export const publicRecordContracts = {
     body: z.object({ enabled: z.boolean() }),
     response: z.object({ path: z.string().nullable() }),
   }),
+  'publicRecord.renew': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/public-record/renew',
+    summary:
+      'Give the public record a new address while it is on; owners with a confirmed email address only. The old address answers not found at once, as does every check under it. Conflict while the record is off.',
+    params: workspaceParams,
+    body: z.object({}),
+    response: z.object({ path: z.string() }),
+  }),
   'publicRecord.preview': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/public-record/preview',

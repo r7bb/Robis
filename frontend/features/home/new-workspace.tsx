@@ -69,34 +69,36 @@ export function NewWorkspace({
           setOpen(false);
         }
       }}
-      className="home-expand flex w-full flex-col gap-2 sm:w-auto"
+      // A grid, so the Create button sits beside the name but comes after
+      // the kind of workspace in the tab order: choose, then create.
+      className="home-expand grid w-full grid-cols-[minmax(0,1fr)_auto] gap-2 sm:w-auto"
     >
-      <div className="flex gap-2">
-        <label htmlFor="new-workspace-name" className="sr-only">
-          {t('home.workspaceName')}
-        </label>
-        <input
-          id="new-workspace-name"
-          name="workspace-name"
-          autoComplete="off"
-          ref={input}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('home.workspacePlaceholder')}
-          maxLength={80}
-          className="min-w-0 flex-1 rounded-full border border-line bg-raised px-4 py-2 text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:w-64"
-        />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
-        >
-          {pending ? t('home.creating') : t('home.create')}
-        </button>
+      <label htmlFor="new-workspace-name" className="sr-only">
+        {t('home.workspaceName')}
+      </label>
+      <input
+        id="new-workspace-name"
+        name="workspace-name"
+        autoComplete="off"
+        ref={input}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder={t('home.workspacePlaceholder')}
+        maxLength={80}
+        className="min-w-0 flex-1 rounded-full border border-line bg-raised px-4 py-2 text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:w-64"
+      />
+      <div className="col-span-2 row-start-2">
+        <WorkspaceKindChoice value={kind} onChange={setKind} disabled={pending} />
       </div>
-      <WorkspaceKindChoice value={kind} onChange={setKind} disabled={pending} />
+      <button
+        type="submit"
+        disabled={pending}
+        className="col-start-2 row-start-1 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
+      >
+        {pending ? t('home.creating') : t('home.create')}
+      </button>
       {error && (
-        <p role="alert" className="text-sm text-danger-soft">
+        <p role="alert" className="col-span-2 text-sm text-danger-soft">
           {error}
         </p>
       )}

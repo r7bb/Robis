@@ -554,6 +554,9 @@ export const es: Record<MessageKey, string> = {
   'entry.invitedTo': 'te invitó a',
   'entry.invitationBody': 'Acéptala o recházala en tu página de espacios de trabajo.',
   'entry.exportBody': 'Descárgala una vez, desde los ajustes del espacio de trabajo.',
+  'entry.yearbookOf': 'El anuario de',
+  'entry.yearbookIsReady': 'está listo',
+  'entry.yearbookBody': 'Descárgalo una vez, desde los ajustes del espacio de trabajo.',
   'entry.moreComments.one': 'y {count} comentario más',
   'entry.moreComments.other': 'y {count} comentarios más',
   'entry.back': 'Vuelve {when}',
@@ -3975,6 +3978,9 @@ export const es: Record<MessageKey, string> = {
   'calFeed.plannedTitle': 'Añadir el tiempo que planificaste',
   'calFeed.plannedBody':
     'Cada bloque de Planificar mi semana aparece a su hora, con la clave y el título de la tarea. Si mueves o quitas un bloque, se mueve o desaparece en la siguiente actualización.',
+  'calFeed.orgDatesTitle': 'Añadir tus fechas anuales de la organización',
+  'calFeed.orgDatesBody':
+    'Donde un espacio de trabajo tiene el modo organización activado, sus fechas anuales que te tocan aparecen como eventos de todo el día: la fecha de un cargo mientras lo ocupas, y la de todos siempre. Cada una dice para qué cargo es, nunca quién lo ocupa.',
   // The account page: its sections, profile, password and sessions.
   'account.workspaces': 'Espacios de trabajo',
   'account.title': 'Cuenta',
@@ -4924,6 +4930,13 @@ export const es: Record<MessageKey, string> = {
   'publicRecord.confirm': 'Hacerlo público',
   'publicRecord.cancel': 'Cancelar',
   'publicRecord.open': 'Abrir el registro público',
+  'publicRecord.renew': 'Darle una dirección nueva',
+  'publicRecord.renewTitle': '¿Dar una dirección nueva al registro público?',
+  'publicRecord.renewWhat':
+    'La página pasa ahora a una dirección nueva. La dirección anterior, y cada enlace de Verificar que cuelga de ella, deja de funcionar al instante, así que quien la tenga necesitará que le pases la nueva.',
+  'publicRecord.renewConfirm': 'Darle una dirección nueva',
+  'publicRecord.renewed':
+    'El registro público tiene una dirección nueva. La anterior ya no funciona.',
   'publicRecord.notLoaded':
     'No se pudo cargar si el registro es público. Vuelve a intentarlo en un momento.',
   'usage.title': 'Compartir recuentos de uso de funciones',
@@ -5370,6 +5383,7 @@ export const es: Record<MessageKey, string> = {
   'audit.socialExtras.off': 'desactivó los Extras sociales',
   'audit.publicRecord.on': 'hizo público el registro de la organización',
   'audit.publicRecord.off': 'retiró el registro público de la organización',
+  'audit.publicRecord.rotated': 'dio una dirección nueva al registro público de la organización',
   'audit.usageCounts.on': 'activó compartir los recuentos de uso de funciones',
   'audit.usageCounts.off':
     'desactivó compartir los recuentos de uso de funciones y borró los recuentos guardados',
@@ -7419,8 +7433,9 @@ export const es: Record<MessageKey, string> = {
     'Cargos, tres senadurías que votan, un quórum y las fechas habituales del año.',
   'workspaceKind.start.none': 'Sin plantilla',
   'workspaceKind.start.noneAbout': 'Aún no se añade nada: tú añades los cargos y las fechas.',
-  'organization.only':
-    'Los cargos forman parte del modo organización, que aquí está desactivado. Quien administra o es propietario lo activa en',
+  'organization.only': 'Los cargos forman parte del modo organización, que aquí está desactivado.',
+  'organization.onlyTurnOn': 'Actívalo en',
+  'organization.onlyAsk': 'Quien es propietario o administra puede activarlo.',
   'organization.onlyLink': 'Ajustes, Funciones',
   'organization.openSeats': 'Ver los cargos',
   'organization.notChanged': 'El modo organización no cambió. Inténtalo de nuevo.',
