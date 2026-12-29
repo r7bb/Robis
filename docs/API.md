@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-726 routes.
+727 routes.
 
 ## activity
 
@@ -2179,6 +2179,13 @@ One version of a document, whole, to read or put back.
 
 - Answers: 200
 - Name: `documents.version`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/versions/{versionId}/restore`
+
+Restore this version: its words go into the document as one edit, which everyone editing sees, and are kept as a new version, after the words they replace. No version is ever removed or changed. For whoever may edit the document; refused when the document already reads so.
+
+- Answers: 200
+- Name: `documents.restoreVersion`
 
 ## email-in-domain
 
