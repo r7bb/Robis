@@ -367,8 +367,9 @@ design (the team's own record), but it is still a view of one person's
 work, and whether it should be narrower is for review. "Finished" goes by
 the issue's assignee now, not at the moment it was finished: the
 `issue.status_changed` event records the move (from, to, fields) but not
-the assignee, and nothing else keeps assignee history, so the record keeps
-the current assignee. A record's range covers events by everyone in the
+the assignee. Since Rewind (R1) each change of assignee is kept beside its
+event, but the record does not read that yet, so it keeps the current
+assignee. A record's range covers events by everyone in the
 period, so verifying it walks them all, up to the cap. Counts of characters
 are counts of edits: pasting a page counts as much as writing it, up to the
 cap per update.
@@ -404,6 +405,29 @@ or older." **That wording is a draft for lawyer review.**
   can wait several days for room in the daily budget.
 - An invitation to teach keeps the invited address for up to 30 days,
   until it is accepted, declined, withdrawn or swept.
+
+## Rewind
+
+A board as it was at a past moment, rebuilt from the audit trail (R1 to
+R4). Issue events record the new values of enumerated fields (priority,
+status, column, due day, estimate, cycle, milestone, release, parent,
+type, position, delegate, labels), never a description or a comment.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| Rewind showing a board the reader may not read now | Both routes take the board through `mayReadBoard` (`board-access.ts`) first: another workspace's board, a private board the reader is not on and an outsider are the same 404 as no board; guests read what they may read of boards today. Only the board's own issues and events are read; direct messages are never touched | `backend/api/src/routes/rewind.ts`, `tests/rewind-routes.test.ts` |
+| Who was assigned what, kept for good in the chain | The person an issue is given to is not in the hashed payload: their id is kept beside the event in its personal fields, with them as the subject, so `audit:erase` blanks it and the chain still verifies; Rewind then shows "a former member". Taking an issue from everyone (null) names nobody and is written plainly. This is still who-was-assigned history kept as long as the trail is, personal data the owner chose to keep (decision 1 of the Rewind proposal) | `backend/api/src/issues/audit-values.ts`, `tests/rewind-values.test.ts` |
+| A snapshot edited to show a board that never was | Snapshots are a cache, signed with the audit key over the board, day, the event they were built up to and its hash, and the payload; before one is used its signature is checked and that event must still carry the hash and hash to it. One that fails is passed over, the board replayed from the first event and its rebuild queued. One is only written once the stretch it was built from verifies. Snapshots hold no one's id, only the sequence number of the event naming them | `backend/database/src/board-snapshots.ts`, `tests/rewind-snapshots.test.ts` |
+| A rewound board passed off as verified when the trail was changed | Every answer names the stretch replayed (from the snapshot's event, or the first) and walks it with the trail's own link and hash checks; a column read from an issue's later move has that event's hash checked too. A change names the event and the badge reads could not verify | `backend/api/src/reports/rewind.ts`, `tests/rewind-routes.test.ts` |
+| Rewinds used to make the database walk the trail | 30 rewinds and 30 timelines a minute per person; replays read the board's events 2,000 at a time | `backend/api/src/routes/rewind.ts`, `backend/database/src/board-rewind.ts` |
+
+**Left open.** An edit made to an event before a trusted snapshot's own
+event, after the snapshot was built, is not seen by a rewind that goes on
+from that snapshot: as with the trail's checkpoints, the full check in
+Security settings walks everything. The actor of every event is in the
+hashed chain, as it always was; only the assignee is kept apart. Columns
+of issues filed before values were recorded are read from their next move,
+and stay unknown for an issue that never moved.
 
 ## The demo
 

@@ -14,6 +14,12 @@ what each layer does. Back to the [README](../README.md).
   Secretary, give each a holder for a term, and let an issue, decision or
   document be owned by the seat. The work then shows as Treasurer (Dana),
   and moves to the next holder by itself.
+- **Rewind, underneath: a board as it was, rebuilt from the record**
+  (2026-12-29). The audit trail now records the new value of an issue’s
+  priority, column, due day, estimate, cycle, milestone, release, parent and
+  who it is given to, and Robis can rebuild any board as it was at a past
+  moment from the trail alone, saying whether the trail it used still checks
+  out.
 - **Your account on four tabs instead of one long page** (2026-12-29).
   Account was twenty-two sections on one page with a Jump to list. It is now
   four tabs: You, Sign-in, Notifications and Your data, each its own page.

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-702 routes.
+704 routes.
 
 ## activity
 
@@ -4198,6 +4198,22 @@ Start the retrospective for one of the board’s cycles or milestones. A second 
 - Body: `subjectKind` (required), `subjectId` (required)
 - Answers: 201
 - Name: `retros.create`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/rewind`
+
+A board as it was at a past moment, rebuilt from the audit trail: its issues, their columns, titles and the fields the trail recorded, from when each is known, and whether the trail it was rebuilt from verifies.
+
+- Query: `at` (required)
+- Answers: 200
+- Name: `projects.rewind`
+
+### `GET /workspaces/{workspaceId}/projects/{projectId}/rewind/changes`
+
+How many changes a board had each day (UTC) of a period, for Rewind’s timeline: its life so far unless from and to are given.
+
+- Query: `from`, `to`
+- Answers: 200
+- Name: `projects.rewindChanges`
 
 ### `GET /workspaces/{workspaceId}/projects/{projectId}/states`
 

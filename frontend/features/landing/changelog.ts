@@ -68,6 +68,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Rewind, underneath: a board as it was, rebuilt from the record',
+    brief:
+      'The audit trail now records the new value of an issue’s priority, column, due day, estimate, cycle, milestone, release, parent and who it is given to, and Robis can rebuild any board as it was at a past moment from the trail alone, saying whether the trail it used still checks out.',
+    summary:
+      'Until now an issue edit recorded which fields changed, not what they became, so a board’s past could show columns and titles but not owners or priorities. From today each change records the new values of those fields, never a description or a comment. The person an issue is given to is kept beside the event rather than inside it, so erasing them later still works and they show as a former member. From the trail, Robis rebuilds a board at any moment: which issues were on it, in which column, under which title, and the rest where the trail knows it, with the date from which it knows each. A daily snapshot of each board, signed and checked before use, saves replaying from the very first event, and the answer names the stretch of the trail it used and whether that stretch verifies, naming any event that was changed. Anyone who may read the board now may rewind it; a private board stays its people’s. The board’s timeline and slider come next.',
+    checked:
+      'A pure replay is checked against a seeded history worked out by hand at ten moments. Database tests read each field’s new value back from the trail, check a description is never copied, erase the person given an issue and find the chain still verifying and the issue given to a former member, check replaying on from a snapshot equals replaying from the first event, that an edited snapshot is passed over and its rebuild asked for once, that outsiders, other workspaces and private boards get 404, and that an edited event turns the answer to could not verify and names it. Lint, typecheck and knip pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Your account on four tabs instead of one long page',
     brief:
       'Account was twenty-two sections on one page with a Jump to list. It is now four tabs: You, Sign-in, Notifications and Your data, each its own page.',

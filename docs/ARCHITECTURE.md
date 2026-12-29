@@ -1204,8 +1204,10 @@ refused, its status and duration, and never what was sent. The write happens
 after the answer, so watching costs a caller nothing; a failure to record is
 logged, never returned. Whether an agent helped is judged from what people
 did with its work, not from what it says about itself: each change is stored
-with the value before and after (the audit trail keeps only field names,
-which cannot tell an edit from an undo) and judged after seven days. Hint
+with the value before and after (the audit trail keeps the names of the
+fields and, since Rewind, the new values of enumerated ones, but never the
+value before, so it cannot tell an edit from an undo) and judged after
+seven days. Hint
 feedback names nobody and stays out of the audit trail, which records
 changes to the workspace, not opinions about hints; the live figures are
 shown beside the offline evaluation and labelled as a different measurement.

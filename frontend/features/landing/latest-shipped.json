@@ -16,8 +16,8 @@
   {
     "date": "2026-12-29",
     "area": "Product",
-    "title": "Your account on four tabs instead of one long page",
-    "brief": "Account was twenty-two sections on one page with a Jump to list. It is now four tabs: You, Sign-in, Notifications and Your data, each its own page.",
-    "slug": "your-account-on-four-tabs-instead-of-one-long-page"
+    "title": "Rewind, underneath: a board as it was, rebuilt from the record",
+    "brief": "The audit trail now records the new value of an issue’s priority, column, due day, estimate, cycle, milestone, release, parent and who it is given to, and Robis can rebuild any board as it was at a past moment from the trail alone, saying whether the trail it used still checks out.",
+    "slug": "rewind-underneath-a-board-as-it-was-rebuilt-from-the-record"
   }
 ]
