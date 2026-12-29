@@ -284,7 +284,7 @@ the front of the product just says one thing.
 
 ## Issue list
 
-For Claude Code, in order. Each issue lands with its tests, its line in
+For the build, in order. Each issue lands with its tests, its line in
 WHATS_NEW.md, and any doc still calling it missing corrected in the same
 commit, as ROADMAP.md asks.
 
