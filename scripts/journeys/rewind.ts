@@ -164,6 +164,9 @@ export async function rewindJourney(checks: Checks, port: number) {
     someone = await person(port, 'rewinder');
     const { page, workspaceId } = someone;
     const projectId = await project(someone, 'Rewound');
+    // The board's start is a stop of its own: a second or more before the
+    // pasted moment, which is cut to the second, or stepping back skips it.
+    await Bun.sleep(APART_MS);
     const { issue } = await api<{ issue: { id: string } }>(
       page,
       `/workspaces/${workspaceId}/projects/${projectId}/issues`,
