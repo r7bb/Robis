@@ -1653,6 +1653,13 @@
       "when": 1798526497401,
       "tag": "0235_motions",
       "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1798527635299,
+      "tag": "0236_ballots_no_time",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "motion_ballots" DROP COLUMN "voted_at";
