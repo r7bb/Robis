@@ -133,7 +133,6 @@ export function MessageList({
     // Back to the message box, ready for the next one.
     document.querySelector<HTMLTextAreaElement>('textarea[data-message-box^="#"]')?.focus();
   }, []);
-  const bottomAnchor = useRef<HTMLDivElement>(null);
   // Messages that come in while the channel is open slide in; older ones paged in do not.
   const arrived = useArrivals(
     messages.map((message) => message.id),
@@ -178,7 +177,8 @@ export function MessageList({
       return;
     }
 
-    bottomAnchor.current?.scrollIntoView({ block: 'end' });
+    // Only the list moves, never the boxes around it (frame-never-scrolls test).
+    element.scrollTop = element.scrollHeight;
   }, [lastId]);
 
   // Pinned while the reader is at the end: what loads in after a message is
@@ -361,8 +361,6 @@ export function MessageList({
             onReact={canReact ? reactInMenu : undefined}
           />
           <ArrivalLog messages={messages} arrived={arrived} myId={currentUserId} />
-
-          <div ref={bottomAnchor} />
         </div>
       </div>
       {jump.away ? (

@@ -305,7 +305,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                   data-chat-beside={
                     chat.open && !chat.overlay && !focus.on && sheetChat ? '' : undefined
                   }
-                  className="flex h-dvh flex-col overflow-hidden bg-surface"
+                  className="flex h-dvh flex-col overflow-clip bg-surface"
                 >
                   <a
                     href="#main"

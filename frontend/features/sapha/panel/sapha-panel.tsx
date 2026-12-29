@@ -159,7 +159,7 @@ function Conversation({
   const say = useSay(workspaceId, conversationId, onConversation);
   const [draft, setDraft] = useState(() => aboutDraft(about));
   const asked = useRef(false);
-  const end = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const turns = conversationId ? (conversation.data?.turns ?? []) : [];
   const answering = stillAnswering(turns) || say.isPending;
   // The latest answer failed: its question, to ask again.
@@ -177,7 +177,9 @@ function Conversation({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolled to the newest turn as each one comes.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
+    // Only the list moves, never the boxes around it (frame-never-scrolls test).
+    const element = list.current;
+    if (element) element.scrollTop = element.scrollHeight;
   }, [turns.length, answering]);
 
   function send(text: string) {
@@ -188,7 +190,7 @@ function Conversation({
 
   return (
     <>
-      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+      <div ref={list} className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
         {turns.length === 0 && !say.isPending ? (
           <div className="space-y-3">
             <p className="text-sm text-muted">
@@ -235,7 +237,6 @@ function Conversation({
         <p role="status" className="sr-only">
           {say.isPending && !stillAnswering(turns) ? 'Sapha is looking.' : announced(turns)}
         </p>
-        <div ref={end} />
       </div>
       <Composer
         draft={draft}
