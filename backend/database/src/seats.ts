@@ -1,6 +1,6 @@
-import { and, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, lte, ne } from 'drizzle-orm';
 import type { Executor } from './index.ts';
-import { seats, seatTerms, users } from './schema.ts';
+import { seats, seatTerms, users, workspaceMembers } from './schema.ts';
 
 /**
  * Seats and terms (organization mode, O1), read by the API and, later, the
@@ -13,9 +13,26 @@ import { seats, seatTerms, users } from './schema.ts';
  * `owner_seat_id`; the person it is shown as owned by is worked out here
  * when it is read, so starting a new term moves all of it at once and
  * leaves every issue, decision and document, and its history, untouched.
- * An archived seat has no holder. `today` is a UTC calendar day
- * (`seatToday`), passed in so a test can fix the clock.
+ * An archived seat has no holder, and nor does a term whose person is no
+ * longer a member above guest here (`termHolderIsMember`): they are a
+ * former holder and the seat is vacant, whatever the term's dates say.
+ * `today` is a UTC calendar day (`seatToday`), passed in so a test can fix
+ * the clock.
  */
+
+/**
+ * Join `workspace_members` on this condition to keep only terms whose
+ * person is still a member of the workspace above guest, the same people
+ * a seat may be given to. A member removed, made a guest, or whose account
+ * has gone no longer holds the seat; their term is kept for the record.
+ */
+export function termHolderIsMember(workspaceId: string) {
+  return and(
+    eq(workspaceMembers.workspaceId, workspaceId),
+    eq(workspaceMembers.userId, seatTerms.userId),
+    ne(workspaceMembers.role, 'GUEST'),
+  );
+}
 
 /** Who holds a seat on a day, by name; null for a holder whose account has gone. */
 export type SeatHolder = {
@@ -49,6 +66,7 @@ export async function seatHolders(
     })
     .from(seatTerms)
     .innerJoin(seats, and(eq(seats.id, seatTerms.seatId), eq(seats.workspaceId, workspaceId)))
+    .innerJoin(workspaceMembers, termHolderIsMember(workspaceId))
     .leftJoin(users, eq(users.id, seatTerms.userId))
     .where(
       and(

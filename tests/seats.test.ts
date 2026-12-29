@@ -365,6 +365,70 @@ describe('changing the holder', () => {
     expect(ended.statusCode).toBe(200);
     expect(ended.json().term.endsOn).toBe('2027-03-31');
   });
+
+  test('a term told to end before a start left to today is refused, not a server error', async () => {
+    const { owner, dana, ws } = await group();
+    const seat = await addSeat(ws, owner, { name: 'Secretary' });
+    const given = await giveTerm(ws, owner, seat.id, {
+      userId: dana.id,
+      endsOn: daysFrom(seatToday(), -1),
+    });
+    expect(given.statusCode).toBe(400);
+    expect(given.json().error).toBe('before_start');
+    const page = await request(`${ws}/seats/${seat.id}`, { actor: owner });
+    expect(page.json().terms).toEqual([]);
+  });
+
+  test('a holder who leaves, or is made a guest, is a former holder and the seat is vacant', async () => {
+    const { owner, dana, eli, workspace, ws } = await group();
+    const today = seatToday();
+    const board = await createProject(owner, workspace.id, 'Budget');
+    const treasurer = await addSeat(ws, owner, { name: 'Treasurer' });
+    const secretary = await addSeat(ws, owner, { name: 'Secretary' });
+    await giveTerm(ws, owner, treasurer.id, { userId: dana.id, startsOn: today });
+    await giveTerm(ws, owner, secretary.id, { userId: eli.id, startsOn: today });
+    const filed = await request(`${ws}/projects/${board.id}/issues`, {
+      method: 'POST',
+      actor: owner,
+      payload: { title: 'Close the books' },
+    });
+    const issueId = filed.json().issue.id as string;
+    expect((await giveTo(ws, owner, 'issue', issueId, treasurer.id)).statusCode).toBe(200);
+
+    const removed = await request(`${ws}/members/${dana.id}`, { method: 'DELETE', actor: owner });
+    expect(removed.statusCode).toBe(204);
+    const demoted = await request(`${ws}/members/${eli.id}`, {
+      method: 'PATCH',
+      actor: owner,
+      payload: { role: 'GUEST' },
+    });
+    expect(demoted.statusCode).toBe(200);
+
+    const list = await request(`${ws}/seats`, { actor: owner });
+    const holders = Object.fromEntries(
+      (list.json().seats as Seat[]).map((seat) => [seat.name, seat.holder]),
+    );
+    expect(holders).toEqual({ Secretary: null, Treasurer: null });
+    const page = await request(`${ws}/seats/${treasurer.id}`, { actor: owner });
+    expect(page.json().seat.holder).toBeNull();
+    expect(
+      page.json().terms.map((t: { userId: string; state: string }) => [t.userId, t.state]),
+    ).toEqual([[dana.id, 'past']]);
+    const issue = await request(`${ws}/issues/${issueId}`, { actor: owner });
+    expect(issue.json().issue.ownerSeat).toMatchObject({ name: 'Treasurer', holderId: null });
+    // Nobody holds either now: the Secretary can go to someone else from
+    // tomorrow, Eli's term giving way, and the Treasurer can be archived.
+    const next = await giveTerm(ws, owner, secretary.id, {
+      userId: owner.id,
+      startsOn: daysFrom(today, 1),
+    });
+    expect(next.statusCode).toBe(201);
+    const archived = await request(`${ws}/seats/${treasurer.id}/archive`, {
+      method: 'POST',
+      actor: owner,
+    });
+    expect(archived.statusCode).toBe(200);
+  });
 });
 
 describe('archiving', () => {
@@ -434,6 +498,36 @@ describe('giving work to a seat', () => {
       'issue',
       'decision',
     ]);
+  });
+
+  test('an agent may edit an issue but never gives work to a seat', async () => {
+    const { owner, workspace, ws } = await group();
+    const board = await createProject(owner, workspace.id, 'Events');
+    const seat = await addSeat(ws, owner, { name: 'Events lead' });
+    const agent = await request(`/workspaces/${workspace.id}/agents`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Note taker', role: 'MEMBER' },
+    });
+    expect(agent.statusCode).toBe(201);
+    const headers = { authorization: `Bearer ${agent.json().token.secret}` };
+    const filed = await request(`${ws}/projects/${board.id}/issues`, {
+      method: 'POST',
+      headers,
+      payload: { title: 'Book the hall' },
+    });
+    expect(filed.statusCode).toBe(201);
+    const issueId = filed.json().issue.id as string;
+
+    const refused = await request(`${ws}/seat-owner`, {
+      method: 'PUT',
+      headers,
+      payload: { kind: 'issue', id: issueId, seatId: seat.id },
+    });
+    expect(refused.statusCode).toBe(403);
+    const issue = await request(`${ws}/issues/${issueId}`, { actor: owner });
+    expect(issue.json().issue.ownerSeatId).toBeNull();
+    expect((await eventsAbout([issueId])).map((e) => e.eventType)).not.toContain('seat.owner_set');
   });
 
   test('a private board’s work stays its people’s on the seat’s page', async () => {

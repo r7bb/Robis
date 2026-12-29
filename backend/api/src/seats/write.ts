@@ -6,6 +6,7 @@ import {
   seats,
   seatTerms,
   type Tx,
+  termHolderIsMember,
   users,
   workspaceMembers,
 } from '@robis/database';
@@ -168,11 +169,15 @@ export async function updateSeat(
   return after!;
 }
 
-/** Whether any term of this seat covers `today` or starts after it. */
+/**
+ * Whether any term of this seat covers `today` or starts after it, held by
+ * someone still a member above guest: a seat its holder has left is vacant.
+ */
 async function heldNowOrLater(tx: Tx, workspaceId: string, seatId: string, today: string) {
   const [term] = await tx
     .select({ id: seatTerms.id })
     .from(seatTerms)
+    .innerJoin(workspaceMembers, termHolderIsMember(workspaceId))
     .where(
       and(
         eq(seatTerms.workspaceId, workspaceId),
@@ -283,6 +288,11 @@ export async function startTerm(
   },
 ) {
   const { workspaceId, userId, startsOn } = asked;
+  // The contract checks the two dates only when both are sent; a start left
+  // to default to today can still fall after an end in the past.
+  if (asked.endsOn !== undefined && asked.endsOn < startsOn) {
+    throw ApiError.badRequest('A term cannot end before it starts', 'before_start');
+  }
   await holdLock(tx, termsLock(asked.seatId));
   const seat = await seatIn(tx, workspaceId, asked.seatId, { lock: true });
   if (seat.archivedAt) throw ApiError.conflict('An archived seat has no holder', 'archived');

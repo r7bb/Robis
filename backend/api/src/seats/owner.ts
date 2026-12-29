@@ -21,7 +21,8 @@ import { ApiError } from '../errors.ts';
  * Giving an issue, decision or document to a seat (O1), or taking it back.
  * Whoever may change the item may: an issue's editors, whoever may name a
  * decision's owner (its owner or an admin, or its proposer while it has
- * none), a document's editors. The item must be one the asker may read, else it is not found,
+ * none), a document's editors; never an agent, on any of them. The item
+ * must be one the asker may read, else it is not found,
  * and the seat this workspace's and in use. The item's own person fields
  * (assignee, owner) stay as they were: the seat is beside them, shown
  * with its holder.
@@ -111,6 +112,9 @@ async function documentToGive(tx: Tx, workspaceId: string, itemId: string, asker
  */
 export async function setSeatOwner(tx: Tx, actor: AuditActor, asker: Asker, ask: SeatOwnerAsk) {
   const { workspaceId, kind, itemId } = ask;
+  // Which seat answers for the work is a person's call, as naming a
+  // decision's owner is: an agent may edit an issue but never this.
+  if (asker.agent) throw forbidden();
   const seat = await seatToGive(tx, workspaceId, ask.seatId);
   const event = (fromSeatId: string | null, about: Record<string, unknown>) =>
     recordAudit(tx, actor, {

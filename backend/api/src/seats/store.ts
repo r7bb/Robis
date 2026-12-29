@@ -10,7 +10,9 @@ import {
   seatHolders,
   seats,
   seatTerms,
+  termHolderIsMember,
   users,
+  workspaceMembers,
 } from '@robis/database';
 import { decisionKey, isUuid, SEAT_PAGE_ITEMS_MAX } from '@robis/shared';
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
@@ -87,8 +89,15 @@ export async function seatList(db: Executor, workspaceId: string, today: string)
 
 type TermState = 'past' | 'current' | 'upcoming';
 
-function termState(term: { startsOn: string; endsOn: string }, today: string): TermState {
-  if (term.endsOn < today) return 'past';
+/**
+ * Where a term stands on `today`. One whose person is no longer a member
+ * above guest is past, whatever its dates: they are a former holder.
+ */
+function termState(
+  term: { startsOn: string; endsOn: string; member: boolean },
+  today: string,
+): TermState {
+  if (!term.member || term.endsOn < today) return 'past';
   return term.startsOn > today ? 'upcoming' : 'current';
 }
 
@@ -101,13 +110,18 @@ export async function termsOf(db: Executor, workspaceId: string, seatId: string,
       name: users.name,
       startsOn: seatTerms.startsOn,
       endsOn: seatTerms.endsOn,
+      member: sql<boolean>`${workspaceMembers.userId} is not null`,
     })
     .from(seatTerms)
     .leftJoin(users, eq(users.id, seatTerms.userId))
+    .leftJoin(workspaceMembers, termHolderIsMember(workspaceId))
     .where(and(eq(seatTerms.workspaceId, workspaceId), eq(seatTerms.seatId, seatId)))
     .orderBy(desc(seatTerms.startsOn), desc(seatTerms.id))
     .limit(SEAT_PAGE_ITEMS_MAX);
-  return rows.map((row) => ({ ...row, state: termState(row, today) }));
+  return rows.map(({ member, ...row }) => ({
+    ...row,
+    state: termState({ ...row, member }, today),
+  }));
 }
 
 /** One term of a seat, as the API shows it. */
@@ -125,9 +139,11 @@ export async function oneTerm(
       name: users.name,
       startsOn: seatTerms.startsOn,
       endsOn: seatTerms.endsOn,
+      member: sql<boolean>`${workspaceMembers.userId} is not null`,
     })
     .from(seatTerms)
     .leftJoin(users, eq(users.id, seatTerms.userId))
+    .leftJoin(workspaceMembers, termHolderIsMember(workspaceId))
     .where(
       and(
         eq(seatTerms.id, termId),
@@ -136,7 +152,8 @@ export async function oneTerm(
       ),
     );
   if (!row) throw ApiError.notFound('Term not found');
-  return { ...row, state: termState(row, today) };
+  const { member, ...term } = row;
+  return { ...term, state: termState({ ...term, member }, today) };
 }
 
 /**
