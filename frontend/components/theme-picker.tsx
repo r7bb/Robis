@@ -7,12 +7,13 @@ import { useT } from '../lib/i18n/locale-context.tsx';
 import { rememberTheme } from '../lib/theme.ts';
 
 /**
- * Theme switcher for a workspace.
+ * Theme switcher for a workspace, on the General tab of its settings.
  *
  * The theme is a property of the workspace, not of the viewer, so everyone in
- * it sees the same thing and it needs `workspace:update` to change -- the same
- * permission as renaming. A per-person preference would be a different feature
- * and a different column.
+ * it sees the same thing and it needs `workspace:update` to change, the same
+ * permission as renaming. Without it the choices show, the current one
+ * marked, but cannot be pressed. A per-person preference is Appearance, on
+ * the account page.
  */
 export function ThemePicker({
   workspaceId,
@@ -37,11 +38,10 @@ export function ThemePicker({
     },
   });
 
-  if (!canEdit) return null;
-
   return (
-    <fieldset className="mt-12">
-      <legend className="text-sm font-semibold text-content">{t('nav.theme')}</legend>
+    <fieldset>
+      <legend className="text-sm font-medium text-content">{t('nav.theme')}</legend>
+      {canEdit ? null : <p className="mt-1 text-sm text-muted">{t('theme.readOnly')}</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {THEME_LIST.map((theme) => {
@@ -53,11 +53,12 @@ export function ThemePicker({
               type="button"
               onClick={() => setTheme.mutate(theme.id)}
               aria-pressed={active}
+              disabled={!canEdit}
               className={[
-                'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition',
+                'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition disabled:cursor-default',
                 active
                   ? 'border-accent text-content'
-                  : 'border-line text-muted hover:border-faint hover:text-content',
+                  : 'border-line text-muted enabled:hover:border-faint enabled:hover:text-content',
               ].join(' ')}
             >
               <span

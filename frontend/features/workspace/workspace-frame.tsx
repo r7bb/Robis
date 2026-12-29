@@ -346,7 +346,6 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
                           workspaceId={workspaceId}
                           projectId={projectId}
                           role={role}
-                          theme={theme}
                           open={menuOpen}
                           onClose={() => setMenuOpen(false)}
                         />

@@ -34,13 +34,29 @@ export const es: Record<MessageKey, string> = {
   'settings.title': 'Ajustes del espacio de trabajo',
   'settings.general': 'General',
   'settings.lead':
-    'Cómo funciona este espacio de trabajo para todos: reglas de acceso, días libres, compartir y la exportación. Personas, Automatizaciones y la Papelera están en las pestañas de al lado.',
+    'Cómo funciona este espacio de trabajo para todos: su tema, reglas de acceso, días libres, compartir y la exportación. Personas, Automatizaciones y la Papelera están en las pestañas de al lado.',
   'settings.nothingForYou':
     'Los propietarios y administradores cambian estos ajustes. Las demás pestañas están abiertas para ti.',
   'sidebar.group.plan': 'Planificar',
   'sidebar.group.know': 'Saber',
-  'sidebar.groups': 'Grupos de la barra lateral',
-  'sidebar.groupsShown': 'Grupos que se muestran en la barra lateral',
+  'nav.more': 'Más',
+  'more.lead':
+    'El resto de este espacio de trabajo, cada cosa en su propia página. Planificar es lo que el equipo piensa hacer y Saber, lo que ya ha pasado.',
+  'more.about.initiatives': 'Objetivos que abarcan varios tableros y cuánto lleva cada uno.',
+  'more.about.releases': 'Versiones del trabajo, con notas escritas a partir de lo hecho.',
+  'more.about.customers': 'Quién pidió qué, primero los que tienen más peticiones abiertas.',
+  'more.about.decisions': 'Qué se decidió y por qué, para que nadie tenga que volver a preguntar.',
+  'more.about.signals':
+    'Peticiones de clientes agrupadas por tema, para ver qué problemas se repiten.',
+  'more.about.plan':
+    'Describe lo que estáis construyendo y recibe las tareas, quién hace cada una y un día de fin.',
+  'more.about.insights': 'Cuánto tarda el trabajo, cuánto se termina y quién lleva qué.',
+  'more.about.saved': 'Las tareas que destacaste y los mensajes que guardaste. Solo los ves tú.',
+  'more.about.dashboards': 'Las vistas de Análisis que más miras, juntas y en tu propio orden.',
+  'more.about.contribution':
+    'Lo que alguien hizo aquí en un periodo, contado a partir de lo que guarda Robis.',
+  'more.about.checkins': 'Cada pocas semanas, cada persona cuenta cómo le fue el trabajo.',
+  'more.about.observer': 'Lo que este equipo comparte contigo como su observador.',
   'meetings.views': 'Formas de ver las reuniones',
   'meetings.view.list': 'Lista',
   'insights.tabs': 'Partes de Análisis',
@@ -2581,6 +2597,7 @@ export const es: Record<MessageKey, string> = {
   'sidebar.cancelAdding': 'Cancelar',
   'sidebar.thenEnter': '{name}, luego Intro…',
   'sidebar.addFailed': 'No se pudo crear. Inténtalo de nuevo.',
+  'theme.readOnly': 'Los propietarios y administradores eligen el tema. Todos aquí ven el mismo.',
   'theme.midnight': 'Medianoche',
   'theme.paper': 'Papel',
   'theme.graphite': 'Grafito',
