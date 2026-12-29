@@ -62,7 +62,8 @@ async function restoreJourney(checks: Checks, ada: Person, ben: Person, document
   await Bun.sleep(STORED_MS);
 
   await ada.page.eval(pressButton('History'));
-  const version = `document.querySelector('[data-document-version]')?.innerText ?? ''`;
+  // In brackets, so `!` and `.includes` apply to the words, not to half of `??`.
+  const version = `(document.querySelector('[data-document-version]')?.innerText ?? '')`;
   checks.check(
     'History opens Rewind on the document, the moment in the address and the editor put away',
     await waitUntil(

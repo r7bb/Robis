@@ -120,10 +120,19 @@ export class DocumentRoom {
    * this copy, for this gateway's editors, and not stored a second time.
    */
   applyStored(update: Uint8Array): boolean {
-    const before = Y.encodeStateVector(this.doc);
-    Y.applyUpdate(this.doc, update);
-    const after = Y.encodeStateVector(this.doc);
-    return Buffer.compare(Buffer.from(before), Buffer.from(after)) !== 0;
+    // Watched by `update`, as applyUpdate is: an edit that only deletes
+    // (a restore that takes words out) leaves the state vector as it was.
+    let changed = false;
+    const observe = () => {
+      changed = true;
+    };
+    this.doc.on('update', observe);
+    try {
+      Y.applyUpdate(this.doc, update);
+    } finally {
+      this.doc.off('update', observe);
+    }
+    return changed;
   }
 
   private queuePersist(edit: PendingEdit) {
