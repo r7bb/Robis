@@ -2,22 +2,22 @@
   {
     "date": "2026-12-29",
     "area": "Product",
-    "title": "Your account on four tabs instead of one long page",
-    "brief": "Account was twenty-two sections on one page with a Jump to list. It is now four tabs: You, Sign-in, Notifications and Your data, each its own page.",
-    "slug": "your-account-on-four-tabs-instead-of-one-long-page"
+    "title": "Every seat has a binder",
+    "brief": "A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.",
+    "slug": "every-seat-has-a-binder"
   },
   {
     "date": "2026-12-29",
     "area": "Product",
-    "title": "Workspace settings on three pages instead of one long one",
-    "brief": "The workspace’s settings were thirteen cards on one page. They are now three tabs: General for the theme, days off, resolve targets and the export; Access for sign-in, private boards and shared document links; and Features for what the team turns on.",
-    "slug": "workspace-settings-on-three-pages-instead-of-one-long-one"
+    "title": "Seats and terms: work that belongs to a role, not a person",
+    "brief": "A workspace can name its seats, such as Treasurer or Secretary, give each a holder for a term, and let an issue, decision or document be owned by the seat. The work then shows as Treasurer (Dana), and moves to the next holder by itself.",
+    "slug": "seats-and-terms-work-that-belongs-to-a-role-not-a-person"
   },
   {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "area": "Product",
-    "title": "A quieter sidebar: the main pages, your boards and docs, and More",
-    "brief": "The sidebar now holds only what people open every day: Feed, Chat, Calendar, Meetings and Spaces, then your boards and docs. Everything else is on one More page, each with a line on what it is for.",
-    "slug": "a-quieter-sidebar-the-main-pages-your-boards-and-docs-and-more"
+    "title": "Your account on four tabs instead of one long page",
+    "brief": "Account was twenty-two sections on one page with a Jump to list. It is now four tabs: You, Sign-in, Notifications and Your data, each its own page.",
+    "slug": "your-account-on-four-tabs-instead-of-one-long-page"
   }
 ]

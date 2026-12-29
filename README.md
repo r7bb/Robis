@@ -164,18 +164,17 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Every seat has a binder.** A new seat comes with its own binder: a
+  document made from a template with how to do the job, contacts, recurring
+  dates, where passwords are kept and what the seat owns.
+- **Seats and terms: work that belongs to a role, not a person.** A
+  workspace can name its seats, such as Treasurer or Secretary, give each a
+  holder for a term, and let an issue, decision or document be owned by the
+  seat. The work then shows as Treasurer (Dana), and moves to the next
+  holder by itself.
 - **Your account on four tabs instead of one long page.** Account was
   twenty-two sections on one page with a Jump to list. It is now four tabs:
   You, Sign-in, Notifications and Your data, each its own page.
-- **Workspace settings on three pages instead of one long one.** The
-  workspace’s settings were thirteen cards on one page. They are now three
-  tabs: General for the theme, days off, resolve targets and the export;
-  Access for sign-in, private boards and shared document links; and Features
-  for what the team turns on.
-- **A quieter sidebar: the main pages, your boards and docs, and More.** The
-  sidebar now holds only what people open every day: Feed, Chat, Calendar,
-  Meetings and Spaces, then your boards and docs. Everything else is on one
-  More page, each with a line on what it is for.
 
 <!-- latest:end -->
 

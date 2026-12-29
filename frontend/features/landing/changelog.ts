@@ -46,6 +46,28 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Every seat has a binder',
+    brief:
+      'A new seat comes with its own binder: a document made from a template with how to do the job, contacts, recurring dates, where passwords are kept and what the seat owns.',
+    summary:
+      'When an admin adds a seat, Robis writes its binder in the admin’s language and links it from the seat’s page. The binder is an ordinary document owned by the seat, so it has history, comments and search like any other, and it stays with the seat when the holder changes. Its section on passwords says plainly that they are not kept in the binder, only where they are kept instead. Its last section links back to the seat’s page, which lists what the seat owns today.',
+    checked:
+      'Tests check that a new seat gets its binder from the template with every section and the line on passwords, in English and in Spanish, that the binder is owned by the seat and linked from it, and that the template carries no dashes. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'Seats and terms: work that belongs to a role, not a person',
+    brief:
+      'A workspace can name its seats, such as Treasurer or Secretary, give each a holder for a term, and let an issue, decision or document be owned by the seat. The work then shows as Treasurer (Dana), and moves to the next holder by itself.',
+    summary:
+      'Seats is on the More page. Each seat has a description, duties, whether it votes and a usual term length, and its page shows who holds it until when, who held it before, and the issues, decisions and documents it owns that you may see. Admins and owners add, change and archive seats and give a seat to a member from a date; the term ends the day before the same date that many months on, and an earlier term gives way. Changing the holder rewrites nothing on the work: the trail gains one line, that the seat was given to someone, and every item simply shows the new holder. On an issue the seat sits beside the assignee, on a decision among its facts, and on a document as a mark under its title. A seat that is still held cannot be archived, and private boards stay private on a seat’s page.',
+    checked:
+      'Tests check that a change of holder leaves every owned issue, decision and document row and its trail exactly as it was while the seat’s trail gains one term ended and one term started, which roles may read and manage seats and give work to them, that someone outside the workspace gets not found, that a guest cannot hold a seat, that terms may not overlap, the calendar sums for a term’s end, that archived seats refuse new terms and work, and that items on a private board stay hidden on the seat’s page. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Your account on four tabs instead of one long page',
     brief:
       'Account was twenty-two sections on one page with a Jump to list. It is now four tabs: You, Sign-in, Notifications and Your data, each its own page.',

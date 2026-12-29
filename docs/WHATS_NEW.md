@@ -6,6 +6,14 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Every seat has a binder** (2026-12-29). A new seat comes with its own
+  binder: a document made from a template with how to do the job, contacts,
+  recurring dates, where passwords are kept and what the seat owns.
+- **Seats and terms: work that belongs to a role, not a person**
+  (2026-12-29). A workspace can name its seats, such as Treasurer or
+  Secretary, give each a holder for a term, and let an issue, decision or
+  document be owned by the seat. The work then shows as Treasurer (Dana),
+  and moves to the next holder by itself.
 - **Your account on four tabs instead of one long page** (2026-12-29).
   Account was twenty-two sections on one page with a Jump to list. It is now
   four tabs: You, Sign-in, Notifications and Your data, each its own page.
