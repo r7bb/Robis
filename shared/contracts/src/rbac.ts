@@ -183,6 +183,12 @@ export const PERMISSIONS = [
    * who is in the workspace.
    */
   'seat:manage',
+  /**
+   * Move, second and vote on motions in a meeting (O4), and only while
+   * holding a voting seat, which the route checks too. A member's: a
+   * guest, an observer or an agent never takes part in a vote.
+   */
+  'motion:take_part',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -259,6 +265,8 @@ const MEMBER: readonly Permission[] = [
   'checkin:answer',
   // A charter is the team's agreement; a guest is outside the team.
   'charter:agree',
+  // Voting is for the holders of voting seats, who are members (O4).
+  'motion:take_part',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -333,7 +341,8 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * contribution record is for the people in the team, never read by a
  * token on anyone's behalf, a check in is one person's own word
  * about themselves and their teammates, agreeing to the team's charter is
- * a person's word, and observing a course team is a person's job.
+ * a person's word, observing a course team is a person's job, and so is
+ * a vote in a meeting.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
@@ -344,6 +353,7 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'checkin:configure',
   'charter:agree',
   'observer:read',
+  'motion:take_part',
 ];
 
 export function can(role: Role, permission: Permission): boolean {

@@ -133,6 +133,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['calendar-week', event.workspaceId],
         ['notifications'],
       ];
+    case 'motions.changed':
+      return [['motions', event.workspaceId, event.meetingId]];
     case 'document.created':
       return [['documents', event.workspaceId]];
     case 'document.commented':

@@ -71,6 +71,7 @@ import { mailStopContracts } from './mail-stop.ts';
 import { meetingContracts } from './meetings.ts';
 import { memberContracts } from './members.ts';
 import { milestoneContracts } from './milestones.ts';
+import { motionContracts } from './motions.ts';
 import { notificationSettingContracts, unsubscribeContracts } from './notification-settings.ts';
 import { notificationContracts } from './notifications.ts';
 import { overviewContracts } from './overview.ts';
@@ -266,6 +267,7 @@ export {
 export { LABEL_DESCRIPTION_MAX, LABEL_ISSUES_SHOWN } from './labels.ts';
 export { MY_MEETINGS_LIMIT, MY_MEETINGS_MAX_HOURS } from './meetings.ts';
 export { MILESTONE_NAME_MAX, MILESTONES_PER_BOARD } from './milestones.ts';
+export type { MotionsBoard } from './motions.ts';
 export {
   TOKEN_LIFETIMES,
   TOKEN_SCOPES,
@@ -422,6 +424,7 @@ export const contracts = {
   ...boardPeopleContracts,
   ...issueHistoryContracts,
   ...meetingContracts,
+  ...motionContracts,
   ...notificationContracts,
   ...reminderContracts,
   ...repeatContracts,

@@ -11,9 +11,11 @@ import { formatDay, formatExact, formatTime } from '../../lib/time.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DraftAgenda } from '../assist/draft-agenda.tsx';
 import { LinkedDecisions } from '../decisions/decision-parts.tsx';
+import { useSeats } from '../seats/use-seats.ts';
 import { ImportCalendar } from './import-calendar.tsx';
 import { meetingBadge } from './meeting-badge.ts';
 import { MeetingNotes } from './meeting-notes.tsx';
+import { MeetingMotions } from './motions/motions-section.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
 import type { Meeting, MeetingAnswer } from './types.ts';
 import {
@@ -84,6 +86,7 @@ function MeetingCard({
   currentUserId,
   canCancel,
   canRecordDecision,
+  motions,
   onRespond,
   onCancel,
 }: {
@@ -93,6 +96,8 @@ function MeetingCard({
   canCancel: boolean;
   /** Whether you can record a decision taken in this meeting. */
   canRecordDecision: boolean;
+  /** Where the workspace has voting seats: who may be marked present, and whether you set quorum. */
+  motions: { members: Member[]; mayManageQuorum: boolean } | null;
   onRespond: (response: MeetingAnswer) => void;
   onCancel: () => void;
 }) {
@@ -194,6 +199,14 @@ function MeetingCard({
           mayRecordDecision={canRecordDecision}
         />
       ) : null}
+      {workspaceId && motions ? (
+        <MeetingMotions
+          workspaceId={workspaceId}
+          meetingId={meeting.id}
+          members={motions.members}
+          mayManageQuorum={motions.mayManageQuorum}
+        />
+      ) : null}
       {workspaceId ? (
         <LinkedDecisions
           workspaceId={workspaceId}
@@ -229,6 +242,10 @@ export function MeetingsPanel({
   const schedule = useScheduleMeeting(workspaceId);
   const respond = useRespondToMeeting(workspaceId);
   const cancel = useCancelMeeting(workspaceId);
+  // Motions are offered where the workspace has a voting seat in use (O4).
+  const seats = useSeats(workspaceId);
+  const voting = (seats.data?.seats ?? []).some((seat) => seat.voting && !seat.archivedAt);
+  const motions = voting ? { members, mayManageQuorum: can(role, 'seat:manage') } : null;
 
   const meetings = upcoming.data?.meetings ?? [];
   // A link to one meeting (from search) opens at it.
@@ -272,6 +289,7 @@ export function MeetingsPanel({
                     : can(role, 'meeting:manage_any')
                 }
                 canRecordDecision={can(role, 'decision:propose')}
+                motions={motions}
                 onRespond={(response) => respond.mutate({ meetingId: meeting.id, response })}
                 onCancel={() => cancel.mutate(meeting.id)}
               />

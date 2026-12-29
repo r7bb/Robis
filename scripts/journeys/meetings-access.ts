@@ -1,12 +1,14 @@
 /**
  * A meeting rescheduled clears the answers already given, and the invitee
- * sees that; a guest sees no control that would change the work; and
- * someone outside the workspace gets not found, from the page and the API.
+ * sees that, then seconds and votes on a motion from the card; a guest sees
+ * no control that would change the work; and someone outside the workspace
+ * gets not found, from the page and the API.
  */
 
 import { WAIT_MS, waitUntil } from '../smoke/browser-input.ts';
 import { WEB } from '../smoke/browser-session.ts';
 import type { Checks } from './checks.ts';
+import { motionsOnTheCard } from './motions.ts';
 import { api, join, leave, type Person, person, project, statusOf } from './people.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -63,6 +65,7 @@ export async function meetingJourney(checks: Checks, ports: readonly [number, nu
       await waitUntil(page, `/^\\(\\d+\\+?\\) /.test(document.title)`, WAIT_MS * 2),
       await page.eval<string>('document.title'),
     );
+    await motionsOnTheCard(checks, ada, ben, meeting.id, title);
   } finally {
     leave([ada, ben]);
   }

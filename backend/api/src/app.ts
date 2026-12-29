@@ -136,6 +136,7 @@ import { messageBroadcastRoutes } from './routes/message-broadcast.ts';
 import { messageImageRoutes } from './routes/message-images.ts';
 import { messagePinRoutes } from './routes/message-pins.ts';
 import { milestoneRoutes } from './routes/milestones.ts';
+import { motionRoutes } from './routes/motions.ts';
 import { myMeetingRoutes } from './routes/my-meetings.ts';
 import { myYearRoutes } from './routes/my-year.ts';
 import { notificationSettingRoutes } from './routes/notification-settings.ts';
@@ -606,6 +607,7 @@ export function buildApp({
   app.register(charterRoutes, { db });
   app.register(seatRoutes, { db });
   app.register(seatHandoverRoutes, { db });
+  app.register(motionRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(courseLinkRoutes, { db });
   app.register(courseScheduleRoutes, { db });

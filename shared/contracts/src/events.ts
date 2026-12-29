@@ -166,6 +166,12 @@ export type ServerEvent =
   | { type: 'channel.created'; workspaceId: string; channelId: string; actorId: string }
   | { type: 'channel.deleted'; workspaceId: string; channelId: string; actorId: string }
   | { type: 'meeting.changed'; workspaceId: string; meetingId: string; actorId: string }
+  /**
+   * A meeting's motions, votes or attendance changed (O4). Ids only, and no
+   * actor, on purpose: a secret ballot's timing never names who voted on
+   * anyone's screen. An open meeting reads its motions again.
+   */
+  | { type: 'motions.changed'; workspaceId: string; meetingId: string; actorId: null }
   /*
    * A story was added or went (B2), or the workspace turned stories on or
    * off (then `storyId` is null). Ids only: the bar re-reads the list, so

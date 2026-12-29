@@ -1,0 +1,211 @@
+import { z } from 'zod';
+import { withoutHiddenMarks } from '../hidden-marks.ts';
+import {
+  MOTION_METHODS,
+  MOTION_STATES,
+  MOTION_TEXT_MAX,
+  MOTION_TOTAL_MAX,
+  MOTION_VOTES,
+  QUORUM_COUNT_MAX,
+} from '../motions.ts';
+import { uuid } from '../schemas.ts';
+import { workspaceParams } from './common.ts';
+import { contract, timestamp } from './contract.ts';
+
+/**
+ * Motions and votes in a meeting (organization mode, O4). Everyone who may
+ * read the meeting reads its motions; holders of voting seats move, second
+ * and vote (never a guest, an observer or an agent); the chair (the
+ * meeting's organiser, or an admin) marks who is present, opens debate,
+ * calls the vote and closes it. Every answer is the meeting's motions as
+ * they stand, so a page replaces what it shows. Ids in paths stay plain
+ * strings: one that is not here is a 404.
+ */
+
+const meetingParams = workspaceParams.extend({ meetingId: z.string() });
+const motionParams = workspaceParams.extend({ motionId: z.string() });
+
+/** A motion's words: trimmed, without hidden marks, never blank. */
+const motionText = z
+  .string()
+  .trim()
+  .min(1, 'Say what the motion is')
+  .max(MOTION_TEXT_MAX, `Keep it to ${MOTION_TEXT_MAX} characters`)
+  .transform((text) => withoutHiddenMarks(text).trim())
+  .pipe(z.string().min(1, 'Say what the motion is'));
+
+/** A seat as a motion names it: its name, and who held it when it acted. */
+const seatAct = z.object({
+  seatId: uuid.nullable(),
+  seatName: z.string().nullable(),
+  /** The person, by name; null once their account has gone. */
+  name: z.string().nullable(),
+});
+
+const totals = z.object({
+  yes: z.number().int(),
+  no: z.number().int(),
+  abstain: z.number().int(),
+});
+
+const motion = z.object({
+  id: uuid,
+  /** The motion this one amends; null for a main motion. */
+  parentMotionId: uuid.nullable(),
+  text: z.string(),
+  /** Its words as moved; differs from `text` once an amendment was adopted. */
+  originalText: z.string(),
+  state: z.enum(MOTION_STATES),
+  /** How it is voted on, once the vote is called. */
+  method: z.enum(MOTION_METHODS).nullable(),
+  movedBy: seatAct,
+  secondedBy: seatAct.nullable(),
+  /**
+   * Once settled by a vote: adopted or failed, and the totals when they
+   * may be shown (three votes or more, or a roll call). Null otherwise.
+   */
+  result: z
+    .object({ adopted: z.boolean(), totals: totals.nullable(), tooFew: z.boolean() })
+    .nullable(),
+  /** A roll call's votes by seat, as they are cast; null for any other method. */
+  rollCall: z
+    .array(z.object({ seatId: uuid, seatName: z.string(), vote: z.enum(MOTION_VOTES) }))
+    .nullable(),
+  /** While a roll call or secret ballot is open: how many seats have voted. */
+  votedCount: z.number().int().nullable(),
+  /** The viewer's voting seats that have voted on it. */
+  yourSeatsVoted: z.array(uuid),
+  /** The decision it became, once adopted. */
+  decision: z.object({ id: uuid, key: z.string() }).nullable(),
+  openedAt: timestamp.nullable(),
+  closedAt: timestamp.nullable(),
+  createdAt: timestamp,
+});
+
+const quorumRule = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('majority') }),
+  z.object({ kind: z.literal('count'), value: z.number().int().min(1).max(QUORUM_COUNT_MAX) }),
+  z.object({ kind: z.literal('share'), value: z.number().int().min(1).max(100) }),
+]);
+
+/** A meeting's motions, with attendance, quorum and where the viewer stands. */
+const board = z.object({
+  motions: z.array(motion),
+  /** Who is marked present, by name. */
+  present: z.array(z.object({ userId: uuid, name: z.string() })),
+  quorum: z.object({
+    rule: quorumRule,
+    votingSeats: z.number().int(),
+    present: z.number().int(),
+    needed: z.number().int(),
+    met: z.boolean(),
+  }),
+  you: z.object({
+    /** The meeting's chair: its organiser, or an admin. */
+    chair: z.boolean(),
+    /** The voting seats you hold today. */
+    seats: z.array(z.object({ id: uuid, name: z.string() })),
+  }),
+});
+
+export type MotionsBoard = z.infer<typeof board>;
+
+/** Which of your voting seats acts, when you hold more than one. */
+const seatChoice = z.object({ seatId: uuid.optional() });
+
+export const motionContracts = {
+  'motions.list': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/motions',
+    summary:
+      'A meeting’s motions, oldest first, with who is present, quorum and the reader’s voting seats. A secret ballot shows only how many have voted while open, and only totals once closed; fewer than three votes show no totals.',
+    params: meetingParams,
+    response: board,
+  }),
+  'motions.create': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/motions',
+    summary:
+      'Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted).',
+    params: meetingParams,
+    body: seatChoice.extend({ text: motionText, parentMotionId: uuid.optional() }),
+    status: 201,
+    response: board,
+  }),
+  'motions.second': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/second',
+    summary: 'Second a motion, as the holder of a voting seat other than the one that moved it.',
+    params: motionParams,
+    body: seatChoice,
+    response: board,
+  }),
+  'motions.debate': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/debate',
+    summary: 'Open debate on a seconded motion: the chair’s.',
+    params: motionParams,
+    response: board,
+  }),
+  'motions.openVote': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/vote',
+    summary:
+      'Call the vote on a motion in debate, by a method: the chair’s. Refused (409 no_quorum, with the reason) without quorum, and (409 amendment_open) while an amendment on it is open.',
+    params: motionParams,
+    body: z.object({ method: z.enum(MOTION_METHODS) }),
+    response: board,
+  }),
+  'motions.cast': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/votes',
+    summary:
+      'Vote once for a voting seat you hold, in a roll call or secret ballot. A roll call records the seat’s vote; a secret ballot records only that the seat voted, and adds the vote to the totals.',
+    params: motionParams,
+    body: seatChoice.extend({ vote: z.enum(MOTION_VOTES) }),
+    response: board,
+  }),
+  'motions.close': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/close',
+    summary:
+      'Close the vote: the chair’s. A voice vote or show of hands needs the totals counted; a roll call or secret ballot is counted from the votes cast. Adopted (more yes than no) becomes a decided decision linked to the meeting.',
+    params: motionParams,
+    body: z.object({
+      totals: z
+        .object({
+          yes: z.number().int().min(0).max(MOTION_TOTAL_MAX),
+          no: z.number().int().min(0).max(MOTION_TOTAL_MAX),
+          abstain: z.number().int().min(0).max(MOTION_TOTAL_MAX),
+        })
+        .optional(),
+    }),
+    response: board,
+  }),
+  'motions.withdraw': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/withdraw',
+    summary:
+      'Withdraw a motion before its vote: by the holder of the seat that moved it, or the chair. Its open amendments go with it.',
+    params: motionParams,
+    response: board,
+  }),
+  'motions.attendance': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/attendance',
+    summary:
+      'Mark a member present at the meeting, or not: the chair’s. Quorum is counted from it.',
+    params: meetingParams,
+    body: z.object({ userId: uuid, present: z.boolean() }),
+    response: board,
+  }),
+  'motions.quorumRule': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/quorum-rule',
+    summary:
+      'Set the workspace’s quorum: a majority of voting seats, a number of them, or a share (a percentage). Admins and owners.',
+    params: workspaceParams,
+    body: z.object({ rule: quorumRule }),
+    response: z.object({ rule: quorumRule }),
+  }),
+};

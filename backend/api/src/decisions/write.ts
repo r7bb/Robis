@@ -316,6 +316,11 @@ export async function decideDecision(
   actor: AuditActor & { id: string },
   /** Who decides, checked again once the row is locked: its owner may have changed meanwhile. */
   decider: DecisionActor,
+  /**
+   * Decided by a meeting's vote (a motion adopted, O4): the vote is the
+   * authority, so whoever closed it need not be the owner or an admin.
+   */
+  { byVote = false }: { byVote?: boolean } = {},
 ): Promise<Decided> {
   const first = await decisionIn(tx, workspaceId, decisionId, decider.id);
   const ids = [first.id, first.replacesId].filter((id): id is string => id !== null).sort();
@@ -336,7 +341,7 @@ export async function decideDecision(
     );
   }
   const people = { ownerId: row.ownerId, proposedById: row.proposedById };
-  if (!mayActOnDecision(row.state, people, decider, 'decide')) {
+  if (!byVote && !mayActOnDecision(row.state, people, decider, 'decide')) {
     throw ApiError.forbidden('Only its owner or an admin may decide it');
   }
   const words = await storedWords(tx, workspaceId, row.id);

@@ -25,10 +25,14 @@ import {
   LABEL_COLOURS,
   type MAIL_STOP_REASONS,
   MESSAGE_REACTIONS,
+  MOTION_METHODS,
+  MOTION_STATES,
+  MOTION_VOTES,
   POST_REACTIONS,
   PROJECT_UPDATE_HEALTH,
   PROPOSAL_STATUSES,
   type ProposalChange,
+  QUORUM_KINDS,
   REPEAT_CADENCES,
   RETRO_COLUMNS,
   type ResolveTargets,
@@ -6844,5 +6848,214 @@ export const handoverItems = pgTable(
     index('handover_items_done_by_idx').on(t.doneBy),
     // SEAT_HANDOVER_LABEL_MAX, as the contracts hold it.
     check('handover_items_label_length', sql`char_length(${t.label}) between 1 and 200`),
+  ],
+);
+
+/**
+ * A workspace's quorum for votes in meetings (O4): a number of voting
+ * seats, a share of them (a percentage), or, with no row or kind
+ * `majority`, a majority of the voting seats held that day.
+ */
+export const quorumRules = pgTable(
+  'quorum_rules',
+  {
+    workspaceId: uuid('workspace_id')
+      .primaryKey()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: QUORUM_KINDS }).notNull(),
+    value: smallint('value'),
+    updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('quorum_rules_updated_by_idx').on(t.updatedBy),
+    check('quorum_rules_kind_known', sql`${t.kind} in ('majority', 'count', 'share')`),
+    // QUORUM_COUNT_MAX, and a share as a percentage, as the contracts hold them.
+    check(
+      'quorum_rules_value',
+      sql`(${t.kind} = 'majority' and ${t.value} is null)
+        or (${t.kind} = 'count' and ${t.value} between 1 and 200)
+        or (${t.kind} = 'share' and ${t.value} between 1 and 100)`,
+    ),
+  ],
+);
+
+/**
+ * Who is present at a meeting (O4), marked by its chair: what quorum is
+ * counted from. One row per person present; unmarking removes it.
+ */
+export const meetingPresence = pgTable(
+  'meeting_presence',
+  {
+    meetingId: uuid('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    markedBy: uuid('marked_by').references(() => users.id, { onDelete: 'set null' }),
+    markedAt: timestamp('marked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.meetingId, t.userId] }),
+    index('meeting_presence_workspace_idx').on(t.workspaceId),
+    index('meeting_presence_user_idx').on(t.userId),
+    index('meeting_presence_marked_by_idx').on(t.markedBy),
+  ],
+);
+
+/**
+ * A motion in a meeting (O4): moved and seconded by voting seats, debated,
+ * voted on, and adopted (then a decision), failed or withdrawn. An
+ * amendment is a motion whose parent is the motion it amends; adopted, its
+ * words replace the parent's `text`, and `original_text` keeps the words
+ * as first moved. The seat and the person who moved it are both kept: the
+ * seat for the record, the person as they were when they moved it.
+ */
+export const motions = pgTable(
+  'motions',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    meetingId: uuid('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    originalText: text('original_text').notNull(),
+    movedBySeatId: uuid('moved_by_seat_id').references(() => seats.id, { onDelete: 'set null' }),
+    movedByUserId: uuid('moved_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+    secondedBySeatId: uuid('seconded_by_seat_id').references(() => seats.id, {
+      onDelete: 'set null',
+    }),
+    secondedByUserId: uuid('seconded_by_user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    parentMotionId: uuid('parent_motion_id').references((): AnyPgColumn => motions.id, {
+      onDelete: 'cascade',
+    }),
+    state: text('state', { enum: MOTION_STATES }).notNull().default('moved'),
+    method: text('method', { enum: MOTION_METHODS }),
+    /** The decision an adopted main motion became. */
+    decisionId: uuid('decision_id').references(() => decisions.id, { onDelete: 'set null' }),
+    /** When the vote was called, and when it was settled (or withdrawn). */
+    openedAt: timestamp('opened_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('motions_meeting_idx').on(t.workspaceId, t.meetingId, t.createdAt),
+    index('motions_parent_idx').on(t.parentMotionId).where(sql`${t.parentMotionId} is not null`),
+    index('motions_moved_by_seat_idx').on(t.movedBySeatId),
+    index('motions_moved_by_user_idx').on(t.movedByUserId),
+    index('motions_seconded_by_seat_idx').on(t.secondedBySeatId),
+    index('motions_seconded_by_user_idx').on(t.secondedByUserId),
+    index('motions_decision_idx').on(t.decisionId).where(sql`${t.decisionId} is not null`),
+    check(
+      'motions_state_known',
+      sql`${t.state} in ('moved', 'seconded', 'debating', 'voting', 'adopted', 'failed', 'withdrawn')`,
+    ),
+    check(
+      'motions_method_known',
+      sql`${t.method} is null or ${t.method} in ('voice', 'hands', 'roll_call', 'secret')`,
+    ),
+    // MOTION_TEXT_MAX, as the contracts hold it.
+    check('motions_text_length', sql`char_length(${t.text}) between 1 and 2000`),
+    check('motions_original_text_length', sql`char_length(${t.originalText}) between 1 and 2000`),
+    // The seconder's seat is never the mover's.
+    check(
+      'motions_second_not_mover',
+      sql`${t.secondedBySeatId} is null or ${t.secondedBySeatId} is distinct from ${t.movedBySeatId}`,
+    ),
+    // A vote has a method from the moment it is called.
+    check(
+      'motions_voting_has_method',
+      sql`${t.state} not in ('voting', 'adopted', 'failed') or ${t.method} is not null`,
+    ),
+    check('motions_not_own_parent', sql`${t.parentMotionId} is distinct from ${t.id}`),
+  ],
+);
+
+/**
+ * A roll call's votes (O4): each voting seat's vote, once per motion, and
+ * who cast it for the seat. Never written for a secret ballot.
+ */
+export const motionVotes = pgTable(
+  'motion_votes',
+  {
+    motionId: uuid('motion_id')
+      .notNull()
+      .references(() => motions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    vote: text('vote', { enum: MOTION_VOTES }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // One vote per seat per motion, enforced rather than checked first.
+    primaryKey({ columns: [t.motionId, t.seatId] }),
+    index('motion_votes_workspace_idx').on(t.workspaceId),
+    index('motion_votes_seat_idx').on(t.seatId),
+    index('motion_votes_user_idx').on(t.userId),
+    check('motion_votes_vote_known', sql`${t.vote} in ('yes', 'no', 'abstain')`),
+  ],
+);
+
+/**
+ * A secret ballot's record of who has voted (O4): one row per seat per
+ * motion, and nothing of how it voted. There is no vote column and no
+ * person, on purpose; the choice is only ever added to `motion_totals`.
+ */
+export const motionBallots = pgTable(
+  'motion_ballots',
+  {
+    motionId: uuid('motion_id')
+      .notNull()
+      .references(() => motions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+    votedAt: timestamp('voted_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // A seat casts one ballot per motion, enforced rather than checked first.
+    primaryKey({ columns: [t.motionId, t.seatId] }),
+    index('motion_ballots_workspace_idx').on(t.workspaceId),
+    index('motion_ballots_seat_idx').on(t.seatId),
+  ],
+);
+
+/**
+ * A vote's totals (O4): counted up as a roll call or secret ballot is
+ * cast, or recorded by the chair for a voice vote or a show of hands.
+ */
+export const motionTotals = pgTable(
+  'motion_totals',
+  {
+    motionId: uuid('motion_id')
+      .primaryKey()
+      .references(() => motions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    yes: integer('yes').notNull().default(0),
+    no: integer('no').notNull().default(0),
+    abstain: integer('abstain').notNull().default(0),
+  },
+  (t) => [
+    index('motion_totals_workspace_idx').on(t.workspaceId),
+    check('motion_totals_not_negative', sql`${t.yes} >= 0 and ${t.no} >= 0 and ${t.abstain} >= 0`),
   ],
 );

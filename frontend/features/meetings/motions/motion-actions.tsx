@@ -1,0 +1,233 @@
+'use client';
+
+import {
+  castByHolders,
+  MOTION_METHODS,
+  MOTION_TOTAL_MAX,
+  MOTION_VOTES,
+  type MotionMethod,
+  type MotionSituation,
+  type MotionTotals,
+} from '@robis/shared';
+import { useId, useState } from 'react';
+import { Button } from '../../../components/ui/primitives.tsx';
+import { useT } from '../../../lib/i18n/locale-context.tsx';
+import type { Board, Motion, MotionStep } from './use-motions.ts';
+
+/**
+ * What can be pressed on one motion, for where the viewer stands: second,
+ * open debate, call the vote (by a method, and only with quorum: the
+ * reason it cannot is written beside it), vote, record the count, close,
+ * withdraw. The server checks every one again.
+ */
+export function MotionActions({
+  motion,
+  board,
+  situation,
+  busy,
+  onStep,
+  onAmend,
+}: {
+  motion: Motion;
+  board: Board;
+  situation: MotionSituation;
+  busy: boolean;
+  onStep: (step: MotionStep) => void;
+  onAmend: (() => void) | null;
+}) {
+  const { t } = useT();
+  const { viewer } = situation;
+  const id = motion.id;
+  const canWithdraw =
+    (viewer.mover || viewer.chair) && ['moved', 'seconded', 'debating'].includes(motion.state);
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {motion.state === 'moved' && viewer.voting && !viewer.mover ? (
+        <Button size="sm" disabled={busy} onClick={() => onStep({ kind: 'second', motionId: id })}>
+          {t('motion.second')}
+        </Button>
+      ) : null}
+      {motion.state === 'seconded' && viewer.chair ? (
+        <Button size="sm" disabled={busy} onClick={() => onStep({ kind: 'debate', motionId: id })}>
+          {t('motion.openDebate')}
+        </Button>
+      ) : null}
+      {motion.state === 'debating' && onAmend && viewer.voting && !situation.amendment ? (
+        <Button size="sm" variant="ghost" disabled={busy} onClick={onAmend}>
+          {t('motion.amend')}
+        </Button>
+      ) : null}
+      {motion.state === 'voting' && castByHolders(motion.method) && viewer.voting ? (
+        <VoteButtons motion={motion} busy={busy} onStep={onStep} />
+      ) : null}
+      {canWithdraw ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={busy}
+          onClick={() => onStep({ kind: 'withdraw', motionId: id })}
+        >
+          {t('motion.withdraw')}
+        </Button>
+      ) : null}
+      {motion.state === 'debating' && viewer.chair ? (
+        <CallVote board={board} situation={situation} busy={busy} motionId={id} onStep={onStep} />
+      ) : null}
+      {motion.state === 'voting' && viewer.chair ? (
+        <CloseVote motion={motion} busy={busy} onStep={onStep} />
+      ) : null}
+    </div>
+  );
+}
+
+function VoteButtons({
+  motion,
+  busy,
+  onStep,
+}: {
+  motion: Motion;
+  busy: boolean;
+  onStep: (step: MotionStep) => void;
+}) {
+  const { t } = useT();
+  if (motion.yourSeatsVoted.length > 0) {
+    return <span className="text-xs text-muted">{t('motion.youVoted')}</span>;
+  }
+  return (
+    <fieldset className="flex flex-wrap items-center gap-1">
+      <legend className="sr-only">{t('motion.yourVote')}</legend>
+      {MOTION_VOTES.map((vote) => (
+        <Button
+          key={vote}
+          size="sm"
+          disabled={busy}
+          onClick={() => onStep({ kind: 'cast', motionId: motion.id, vote })}
+        >
+          {t(`motion.vote.${vote}`)}
+        </Button>
+      ))}
+    </fieldset>
+  );
+}
+
+/** Call the vote by a method; without quorum, or with an amendment open, why not, in words. */
+function CallVote({
+  board,
+  situation,
+  busy,
+  motionId,
+  onStep,
+}: {
+  board: Board;
+  situation: MotionSituation;
+  busy: boolean;
+  motionId: string;
+  onStep: (step: MotionStep) => void;
+}) {
+  const { t } = useT();
+  const reasonId = useId();
+  const [method, setMethod] = useState<MotionMethod>('voice');
+  const { quorum } = board;
+  const reason = situation.amendmentOpen
+    ? t('motion.amendmentOpen')
+    : quorum.met
+      ? null
+      : t('motion.noQuorum', {
+          present: quorum.present,
+          seats: quorum.votingSeats,
+          needed: quorum.needed,
+        });
+  return (
+    <div className="flex basis-full flex-wrap items-center gap-1.5">
+      <label className="sr-only" htmlFor={`${reasonId}-method`}>
+        {t('motion.method')}
+      </label>
+      <select
+        id={`${reasonId}-method`}
+        value={method}
+        onChange={(event) => setMethod(event.target.value as MotionMethod)}
+        className="min-h-6 rounded-md border border-line bg-raised px-1.5 py-1 text-xs text-content"
+      >
+        {MOTION_METHODS.map((one) => (
+          <option key={one} value={one}>
+            {t(`motion.method.${one}`)}
+          </option>
+        ))}
+      </select>
+      <Button
+        size="sm"
+        variant="primary"
+        disabled={busy || reason !== null}
+        aria-describedby={reason ? reasonId : undefined}
+        onClick={() => onStep({ kind: 'openVote', motionId, method })}
+      >
+        {t('motion.callVote')}
+      </Button>
+      {reason ? (
+        <p id={reasonId} className="basis-full text-[0.6875rem] text-muted">
+          {reason}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const NO_TOTALS: MotionTotals = { yes: 0, no: 0, abstain: 0 };
+
+/** Close the vote: a roll call or ballot as counted; a voice vote or hands with the count. */
+function CloseVote({
+  motion,
+  busy,
+  onStep,
+}: {
+  motion: Motion;
+  busy: boolean;
+  onStep: (step: MotionStep) => void;
+}) {
+  const { t } = useT();
+  const fieldId = useId();
+  const [totals, setTotals] = useState<MotionTotals>(NO_TOTALS);
+  if (castByHolders(motion.method)) {
+    return (
+      <Button
+        size="sm"
+        variant="primary"
+        disabled={busy}
+        onClick={() => onStep({ kind: 'close', motionId: motion.id })}
+      >
+        {t('motion.closeVote')}
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="flex basis-full flex-wrap items-end gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onStep({ kind: 'close', motionId: motion.id, totals });
+      }}
+    >
+      {MOTION_VOTES.map((vote) => (
+        <label key={vote} htmlFor={`${fieldId}-${vote}`} className="text-[0.6875rem] text-muted">
+          <span className="block">{t(`motion.count.${vote}`)}</span>
+          <input
+            id={`${fieldId}-${vote}`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={MOTION_TOTAL_MAX}
+            value={totals[vote]}
+            onChange={(event) =>
+              setTotals({ ...totals, [vote]: Math.max(0, Number(event.target.value) || 0) })
+            }
+            className="mt-0.5 min-h-6 w-16 rounded-md border border-line bg-raised px-1.5 py-1 text-base tabular-nums text-content sm:text-xs"
+          />
+        </label>
+      ))}
+      <Button size="sm" variant="primary" type="submit" disabled={busy}>
+        {t('motion.recordCount')}
+      </Button>
+    </form>
+  );
+}
