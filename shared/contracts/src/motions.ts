@@ -24,7 +24,13 @@ import type { Locale } from './locales.ts';
  * - Fewer than three votes in all and a result shows no numbers, only
  *   adopted or failed (`showsBreakdown`), the rule check ins already use.
  *   A roll call is the exception: naming each seat's vote is what a roll
- *   call is for.
+ *   call is for. A secret ballot goes further and is not closed at all
+ *   with fewer than three ballots (`secretBallotTooFew`): even "adopted"
+ *   would tell one voter how the other chose. The chair voids it instead.
+ * - Only people marked present vote, and a vote counted from the votes
+ *   cast closes only while quorum still holds. A voice vote or a show of
+ *   hands is the chair's count, at most one vote per voting seat present,
+ *   and the record says the chair counted it.
  */
 
 export const MOTION_STATES = [
@@ -94,6 +100,19 @@ export function showsBreakdown(method: MotionMethod, totals: MotionTotals): bool
   return method === 'roll_call' || votesCast(totals) >= MOTION_MIN_VOTES_SHOWN;
 }
 
+/**
+ * A secret ballot with fewer ballots than this is not closed, only voided:
+ * with one or two, adopted or failed alone says how someone voted.
+ */
+export function secretBallotTooFew(method: MotionMethod | null, ballots: number): boolean {
+  return method === 'secret' && ballots < MOTION_MIN_VOTES_SHOWN;
+}
+
+/** Whether the chair counted the votes (a voice vote or a show of hands). */
+export function countedByChair(method: MotionMethod | null): boolean {
+  return method === 'voice' || method === 'hands';
+}
+
 /** A workspace's quorum: a majority of voting seats unless set to a number or a share. */
 export const QUORUM_KINDS = ['majority', 'count', 'share'] as const;
 export type QuorumKind = (typeof QUORUM_KINDS)[number];
@@ -138,9 +157,13 @@ export type MotionSituation = {
   /** An amendment on it is still open. */
   amendmentOpen: boolean;
   quorumMet: boolean;
+  /** While a roll call or secret ballot is open, how many seats have voted. */
+  ballots: number | null;
   viewer: {
     /** Holds a voting seat today. */
     voting: boolean;
+    /** Marked present at the meeting by the chair. */
+    present: boolean;
     /** Holds the seat that moved it. */
     mover: boolean;
     chair: boolean;
@@ -162,8 +185,10 @@ export type MotionAdvice =
   | 'settleAmendment'
   | 'vote'
   | 'voted'
+  | 'notPresent'
   | 'counted'
   | 'closeVote'
+  | 'voidVote'
   | 'withdraw'
   | 'follow'
   | 'adopted'
@@ -196,14 +221,19 @@ const ADVICE_BY_STATE: Record<OpenState, (s: MotionSituation) => MotionAdvice[]>
     const next = nextInDebate(s);
     return ['speak', ...amend, ...(next ? [next] : [])];
   },
-  voting: ({ method, viewer }) => {
+  voting: ({ method, ballots, viewer }) => {
     const own: MotionAdvice[] = [];
     if (!castByHolders(method)) own.push('counted');
-    else if (viewer.voting) own.push(viewer.voted ? 'voted' : 'vote');
-    if (viewer.chair) own.push('closeVote');
+    else if (viewer.voting) own.push(ownVote(viewer));
+    if (viewer.chair) own.push(secretBallotTooFew(method, ballots ?? 0) ? 'voidVote' : 'closeVote');
     return own;
   },
 };
+
+function ownVote(viewer: MotionSituation['viewer']): MotionAdvice {
+  if (viewer.voted) return 'voted';
+  return viewer.present ? 'vote' : 'notPresent';
+}
 
 /** What comes after debate, for the viewer: the amendment first, then quorum, then the vote. */
 function nextInDebate(s: MotionSituation): MotionAdvice | null {
@@ -245,13 +275,14 @@ export function motionResultLine(
   const how = motionMethodWords(result.method, locale);
   const { yes, no, abstain } = result.totals;
   const shown = showsBreakdown(result.method, result.totals);
+  const counted = countedByChair(result.method);
   if (locale === 'es') {
-    const head = `Moción aprobada por ${how} en ${result.meetingTitle}`;
+    const head = `Moción aprobada por ${how} en ${result.meetingTitle}${counted ? ', según el recuento de la presidencia' : ''}`;
     return shown
       ? `${head}: ${yes} a favor, ${no} en contra, ${abstain} abstenciones.`
       : `${head}. Muy pocos votos para mostrar el desglose.`;
   }
-  const head = `Motion adopted by ${how} at ${result.meetingTitle}`;
+  const head = `Motion adopted by ${how} at ${result.meetingTitle}${counted ? ', as counted by the chair' : ''}`;
   return shown
     ? `${head}: ${yes} yes, ${no} no, ${abstain} abstaining.`
     : `${head}. Too few votes to show a breakdown.`;

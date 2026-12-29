@@ -1,5 +1,6 @@
 'use client';
 
+import { countedByChair } from '@robis/shared';
 import Link from 'next/link';
 import { Pill } from '../../../components/ui/primitives.tsx';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
@@ -41,6 +42,7 @@ export function MotionItem({
         <Pill tone={LOUD.has(motion.state) ? 'accent' : 'muted'}>
           {t(STATE_LABEL[motion.state])}
         </Pill>
+        {motion.method ? <Pill tone="muted">{t(`motion.method.${motion.method}`)}</Pill> : null}
         <span>
           {t('motion.movedBy', { seat: seatLine(motion.movedBy, someone) })}
           {motion.secondedBy
@@ -89,6 +91,9 @@ function Outcome({ workspaceId, motion }: { workspaceId: string; motion: Motion 
           <span className="text-muted">
             {result.totals ? t('motion.result.totals', result.totals) : t('motion.result.tooFew')}
           </span>
+          {countedByChair(motion.method) ? (
+            <span className="text-muted">{t('motion.countedByChair')}</span>
+          ) : null}
           {motion.decision ? (
             <Link
               href={decisionHref(workspaceId, motion.decision.id)}

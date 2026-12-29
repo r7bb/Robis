@@ -3,11 +3,13 @@
 import {
   castByHolders,
   MOTION_METHODS,
+  MOTION_MIN_VOTES_SHOWN,
   MOTION_TOTAL_MAX,
   MOTION_VOTES,
   type MotionMethod,
   type MotionSituation,
   type MotionTotals,
+  secretBallotTooFew,
 } from '@robis/shared';
 import { useId, useState } from 'react';
 import { Button } from '../../../components/ui/primitives.tsx';
@@ -17,8 +19,8 @@ import type { Board, Motion, MotionStep } from './use-motions.ts';
 /**
  * What can be pressed on one motion, for where the viewer stands: second,
  * open debate, call the vote (by a method, and only with quorum: the
- * reason it cannot is written beside it), vote, record the count, close,
- * withdraw. The server checks every one again.
+ * reason it cannot is written beside it), vote, record the count, close
+ * or void, withdraw. The server checks every one again.
  */
 export function MotionActions({
   motion,
@@ -59,7 +61,7 @@ export function MotionActions({
         </Button>
       ) : null}
       {motion.state === 'voting' && castByHolders(motion.method) && viewer.voting ? (
-        <VoteButtons motion={motion} busy={busy} onStep={onStep} />
+        <VoteButtons motion={motion} present={board.you.present} busy={busy} onStep={onStep} />
       ) : null}
       {canWithdraw ? (
         <Button
@@ -81,12 +83,15 @@ export function MotionActions({
   );
 }
 
+/** Your vote; a roll call says first that every seat's vote will be read. */
 function VoteButtons({
   motion,
+  present,
   busy,
   onStep,
 }: {
   motion: Motion;
+  present: boolean;
   busy: boolean;
   onStep: (step: MotionStep) => void;
 }) {
@@ -94,8 +99,12 @@ function VoteButtons({
   if (motion.yourSeatsVoted.length > 0) {
     return <span className="text-xs text-muted">{t('motion.youVoted')}</span>;
   }
+  if (!present) return <span className="text-xs text-muted">{t('motion.notPresent')}</span>;
   return (
     <fieldset className="flex flex-wrap items-center gap-1">
+      {motion.method === 'roll_call' ? (
+        <p className="basis-full text-[0.6875rem] text-muted">{t('motion.rollCallNotice')}</p>
+      ) : null}
       <legend className="sr-only">{t('motion.yourVote')}</legend>
       {MOTION_VOTES.map((vote) => (
         <Button
@@ -175,8 +184,71 @@ function CallVote({
 
 const NO_TOTALS: MotionTotals = { yes: 0, no: 0, abstain: 0 };
 
-/** Close the vote: a roll call or ballot as counted; a voice vote or hands with the count. */
+/** The chair's ways out of a vote under way: close it, or void it. */
 function CloseVote({
+  motion,
+  busy,
+  onStep,
+}: {
+  motion: Motion;
+  busy: boolean;
+  onStep: (step: MotionStep) => void;
+}) {
+  const { t } = useT();
+  return (
+    <div className="flex basis-full flex-wrap items-center gap-1.5">
+      {castByHolders(motion.method) ? (
+        <CloseCounted motion={motion} busy={busy} onStep={onStep} />
+      ) : (
+        <RecordCount motion={motion} busy={busy} onStep={onStep} />
+      )}
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={busy}
+        onClick={() => onStep({ kind: 'void', motionId: motion.id })}
+      >
+        {t('motion.voidVote')}
+      </Button>
+    </div>
+  );
+}
+
+/** Close a roll call or ballot as counted; a secret ballot short of three says why not. */
+function CloseCounted({
+  motion,
+  busy,
+  onStep,
+}: {
+  motion: Motion;
+  busy: boolean;
+  onStep: (step: MotionStep) => void;
+}) {
+  const { t } = useT();
+  const reasonId = useId();
+  const short = secretBallotTooFew(motion.method, motion.votedCount ?? 0);
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="primary"
+        disabled={busy || short}
+        aria-describedby={short ? reasonId : undefined}
+        onClick={() => onStep({ kind: 'close', motionId: motion.id })}
+      >
+        {t('motion.closeVote')}
+      </Button>
+      {short ? (
+        <p id={reasonId} className="order-last basis-full text-[0.6875rem] text-muted">
+          {t('motion.tooFewBallots', { count: MOTION_MIN_VOTES_SHOWN })}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** A voice vote or show of hands: the chair records the count. */
+function RecordCount({
   motion,
   busy,
   onStep,
@@ -188,18 +260,6 @@ function CloseVote({
   const { t } = useT();
   const fieldId = useId();
   const [totals, setTotals] = useState<MotionTotals>(NO_TOTALS);
-  if (castByHolders(motion.method)) {
-    return (
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={busy}
-        onClick={() => onStep({ kind: 'close', motionId: motion.id })}
-      >
-        {t('motion.closeVote')}
-      </Button>
-    );
-  }
   return (
     <form
       className="flex basis-full flex-wrap items-end gap-2"

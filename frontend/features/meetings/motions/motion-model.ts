@@ -28,8 +28,10 @@ export function situationOf(motion: Motion, board: Board): MotionSituation {
     amendment: motion.parentMotionId !== null,
     amendmentOpen: amendments.some((m) => !motionClosed(m.state)),
     quorumMet: board.quorum.met,
+    ballots: motion.votedCount,
     viewer: {
       voting: mine.size > 0,
+      present: board.you.present,
       mover: motion.movedBy.seatId !== null && mine.has(motion.movedBy.seatId),
       chair: board.you.chair,
       voted: mine.size > 0 && board.you.seats.every((s) => motion.yourSeatsVoted.includes(s.id)),

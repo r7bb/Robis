@@ -9,6 +9,7 @@ import {
   motionResultLine,
   quorumNeeded,
   quorumOf,
+  secretBallotTooFew,
   showsBreakdown,
 } from '@robis/shared';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
@@ -67,6 +68,15 @@ describe('the majority rule', () => {
     expect(showsBreakdown('hands', { yes: 0, no: 0, abstain: 0 })).toBe(false);
     expect(showsBreakdown('roll_call', { yes: 1, no: 0, abstain: 0 })).toBe(true);
   });
+
+  test('a secret ballot closes only from three ballots: fewer would say who chose what', () => {
+    expect(secretBallotTooFew('secret', 0)).toBe(true);
+    expect(secretBallotTooFew('secret', 2)).toBe(true);
+    expect(secretBallotTooFew('secret', 3)).toBe(false);
+    // Other methods are never held back this way.
+    expect(secretBallotTooFew('roll_call', 1)).toBe(false);
+    expect(secretBallotTooFew('hands', 0)).toBe(false);
+  });
 });
 
 describe('who takes part', () => {
@@ -84,8 +94,9 @@ const situation = (over: Partial<MotionSituation> = {}, viewer = {}): MotionSitu
   amendment: false,
   amendmentOpen: false,
   quorumMet: true,
+  ballots: null,
   ...over,
-  viewer: { voting: true, mover: false, chair: false, voted: false, ...viewer },
+  viewer: { voting: true, present: true, mover: false, chair: false, voted: false, ...viewer },
 });
 
 describe('what can I do now?', () => {
@@ -142,6 +153,28 @@ describe('what can I do now?', () => {
     ).toEqual(['counted', 'closeVote']);
   });
 
+  test('voting: not marked present, or a secret ballot short of three', () => {
+    expect(
+      motionAdvice(situation({ state: 'voting', method: 'roll_call' }, { present: false })),
+    ).toEqual(['notPresent']);
+    expect(
+      motionAdvice(
+        situation(
+          { state: 'voting', method: 'secret', ballots: 2 },
+          { voting: false, chair: true },
+        ),
+      ),
+    ).toEqual(['voidVote']);
+    expect(
+      motionAdvice(
+        situation(
+          { state: 'voting', method: 'secret', ballots: 3 },
+          { voting: false, chair: true },
+        ),
+      ),
+    ).toEqual(['closeVote']);
+  });
+
   test('settled: says how it ended', () => {
     expect(motionAdvice(situation({ state: 'adopted' }))).toEqual(['adopted']);
     expect(motionAdvice(situation({ state: 'failed' }, { chair: true }))).toEqual(['failed']);
@@ -156,7 +189,17 @@ describe('the decision a motion becomes', () => {
         { method: 'hands', totals: { yes: 4, no: 1, abstain: 0 }, meetingTitle: 'Board' },
         'en',
       ),
-    ).toBe('Motion adopted by show of hands at Board: 4 yes, 1 no, 0 abstaining.');
+    ).toBe(
+      'Motion adopted by show of hands at Board, as counted by the chair: 4 yes, 1 no, 0 abstaining.',
+    );
+    expect(
+      motionResultLine(
+        { method: 'voice', totals: { yes: 4, no: 1, abstain: 0 }, meetingTitle: 'Junta' },
+        'es',
+      ),
+    ).toBe(
+      'Moción aprobada por votación a viva voz en Junta, según el recuento de la presidencia: 4 a favor, 1 en contra, 0 abstenciones.',
+    );
     expect(
       motionResultLine(
         { method: 'secret', totals: { yes: 2, no: 0, abstain: 0 }, meetingTitle: 'Board' },
@@ -189,6 +232,9 @@ describe('the record', () => {
     ).toBe('voted no as Treasurer in a roll call');
     expect(describeEvent('motion.adopted', { excerpt: 'Buy chairs' })).toBe(
       'recorded a motion as adopted · Buy chairs',
+    );
+    expect(describeEvent('motion.vote_voided', { excerpt: 'Buy chairs', method: 'secret' })).toBe(
+      'voided the vote on a motion · Buy chairs',
     );
   });
 });

@@ -8151,6 +8151,13 @@ export const es: Record<MessageKey, string> = {
   'motion.noQuorum':
     'No hay quórum: {present} de {seats} cargos con voto presentes, y se necesitan {needed}. Marca quién está.',
   'motion.closeVote': 'Cerrar la votación',
+  'motion.voidVote': 'Anular la votación',
+  'motion.tooFewBallots':
+    'Una votación secreta se cierra cuando hay al menos {count} papeletas. Hasta entonces, puedes anularla.',
+  'motion.countedByChair': 'Recuento de la presidencia.',
+  'motion.rollCallNotice':
+    'Votación nominal: todas las personas que pueden ver esta reunión verán cómo votó cada cargo.',
+  'motion.notPresent': 'Quien preside te marca como presente antes de votar.',
   'motion.count.yes': 'A favor',
   'motion.count.no': 'En contra',
   'motion.count.abstain': 'Abstenciones',
@@ -8177,6 +8184,10 @@ export const es: Record<MessageKey, string> = {
   'motion.advice.counted': 'Quien preside cuenta las voces o las manos y registra los totales.',
   'motion.advice.closeVote':
     'Como presidencia, cierra la votación cuando todos hayan votado. Más votos a favor que en contra la aprueban.',
+  'motion.advice.notPresent':
+    'Quien preside debe marcarte como presente antes de que puedas votar.',
+  'motion.advice.voidVote':
+    'Hay menos de tres papeletas, así que la votación no se cierra: con tan pocas, el resultado mostraría cómo votó alguien. Espera a que lleguen más, o anúlala y vuelve a convocarla después.',
   'motion.advice.withdraw': 'Puedes retirarla antes de la votación.',
   'motion.advice.follow':
     'Solo quienes ocupan cargos con voto presentan, apoyan y votan. Puedes seguirlo.',
@@ -8199,6 +8210,7 @@ export const es: Record<MessageKey, string> = {
   'audit.motion.adopted': 'registró una moción como aprobada',
   'audit.motion.failed': 'registró una moción como rechazada',
   'audit.motion.withdrawn': 'retiró una moción',
+  'audit.motion.voteVoided': 'anuló la votación de una moción',
   'audit.meeting.present': 'marcó a {who} como presente en {title}',
   'audit.meeting.absent': 'marcó a {who} como ausente en {title}',
   'audit.quorum.majority': 'fijó el quórum en la mayoría de los cargos con voto',

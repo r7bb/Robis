@@ -8043,6 +8043,13 @@ export const en = {
   'motion.noQuorum':
     'No quorum: {present} of {seats} voting seats present, and {needed} are needed. Mark who is here.',
   'motion.closeVote': 'Close the vote',
+  'motion.voidVote': 'Void the vote',
+  'motion.tooFewBallots':
+    'A secret ballot is closed once at least {count} ballots are in. Until then, you can void it.',
+  'motion.countedByChair': 'Counted by the chair.',
+  'motion.rollCallNotice':
+    'Roll call: everyone who can read this meeting will see how each seat voted.',
+  'motion.notPresent': 'The chair marks you present before you vote.',
   'motion.count.yes': 'Yes',
   'motion.count.no': 'No',
   'motion.count.abstain': 'Abstaining',
@@ -8069,6 +8076,9 @@ export const en = {
   'motion.advice.counted': 'The chair counts the voices or hands and records the totals.',
   'motion.advice.closeVote':
     'As chair, close the vote when everyone has voted. More yes than no adopts it.',
+  'motion.advice.notPresent': 'The chair marks you present before you can vote.',
+  'motion.advice.voidVote':
+    'Fewer than three ballots are in, so the vote is not closed: with so few, the result would show how someone voted. Wait for more, or void it and call it again later.',
   'motion.advice.withdraw': 'You can withdraw it before the vote.',
   'motion.advice.follow':
     'Only holders of voting seats move, second and vote. You can follow along.',
@@ -8091,6 +8101,7 @@ export const en = {
   'audit.motion.adopted': 'recorded a motion as adopted',
   'audit.motion.failed': 'recorded a motion as failed',
   'audit.motion.withdrawn': 'withdrew a motion',
+  'audit.motion.voteVoided': 'voided the vote on a motion',
   'audit.meeting.present': 'marked {who} present at {title}',
   'audit.meeting.absent': 'marked {who} not present at {title}',
   'audit.quorum.majority': 'set quorum to a majority of voting seats',

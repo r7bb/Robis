@@ -84,6 +84,7 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'motion.adopted': motion('audit.motion.adopted'),
   'motion.failed': motion('audit.motion.failed'),
   'motion.withdrawn': motion('audit.motion.withdrawn'),
+  'motion.vote_voided': motion('audit.motion.voteVoided'),
   'meeting.attendance_set': attendance,
   'workspace.quorum_rule_set': quorumRule,
 };

@@ -105,6 +105,8 @@ const board = z.object({
     chair: z.boolean(),
     /** The voting seats you hold today. */
     seats: z.array(z.object({ id: uuid, name: z.string() })),
+    /** Marked present by the chair: only those present vote. */
+    present: z.boolean(),
   }),
 });
 
@@ -169,7 +171,7 @@ export const motionContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/motions/:motionId/close',
     summary:
-      'Close the vote: the chair’s. A voice vote or show of hands needs the totals counted; a roll call or secret ballot is counted from the votes cast. Adopted (more yes than no) becomes a decided decision linked to the meeting.',
+      'Close the vote: the chair’s. A voice vote or show of hands needs the totals counted, at most one vote per voting seat present; a roll call or secret ballot is counted from the votes cast, and closes only with quorum. A secret ballot with fewer than three ballots is refused (409 too_few_ballots): void it instead. Adopted (more yes than no) becomes a decided decision linked to the meeting.',
     params: motionParams,
     body: z.object({
       totals: z
@@ -180,6 +182,14 @@ export const motionContracts = {
         })
         .optional(),
     }),
+    response: board,
+  }),
+  'motions.void': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/void',
+    summary:
+      'Void the vote under way: the chair’s. Its votes, ballots and totals are deleted unread, and the motion goes back to debate, where the vote may be called again.',
+    params: motionParams,
     response: board,
   }),
   'motions.withdraw': contract({

@@ -5,9 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { meetingIn, motionsBoard, type Viewer } from '../motions/store.ts';
+import { castVote, closeVote, voidVote } from '../motions/vote.ts';
 import {
-  castVote,
-  closeVote,
   moveMotion,
   openDebate,
   openVote,
@@ -154,6 +153,16 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database })
       return write(request, (tx) =>
         closeVote(tx, actor, { ...ctx, motionId, locale, ...(totals ? { totals } : {}) }),
       );
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.void'],
+    { preHandler: chairing },
+    async (request, { params: { motionId } }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => voidVote(tx, actor, { ...ctx, motionId }));
     },
   );
 

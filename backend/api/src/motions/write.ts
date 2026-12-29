@@ -1,11 +1,8 @@
 import {
-  type AuditActor,
   holdLock,
   meetingPresence,
-  motionBallots,
   motions,
   motionTotals,
-  motionVotes,
   quorumRules,
   recordAudit,
   type Tx,
@@ -14,107 +11,34 @@ import {
 } from '@robis/database';
 import {
   castByHolders,
-  type Locale,
   MOTIONS_PER_MEETING,
   type MotionMethod,
-  type MotionTotals,
-  type MotionVote,
-  motionAdopted,
   motionClosed,
   type QuorumRule,
-  showsBreakdown,
 } from '@robis/shared';
-import { and, count, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, notInArray } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
-import { adoptAsDecision } from './adopt.ts';
 import {
-  isChair,
-  type MeetingRow,
-  type MotionRow,
-  meetingIn,
-  motionIn,
-  quorumAt,
-  type Viewer,
-  type VotingSeat,
-  votingSeats,
-} from './store.ts';
+  type Actor,
+  assertChair,
+  assertOpen,
+  CLOSED,
+  type Context,
+  chairing,
+  event,
+  noQuorum,
+  seatActing,
+} from './common.ts';
+import { isChair, meetingIn, motionFamily, motionIn, quorumAt, votingSeats } from './store.ts';
 
 /**
- * Motions' writes (O4), each inside the caller's transaction with its
- * audit event. The routes check who may be here at all; these keep the
- * rules: only holders of voting seats move, second and vote, the chair
- * runs the meeting, a seat votes once (a primary key, not a check first),
- * the vote waits for quorum and for open amendments, and a secret ballot
- * stores who voted apart from what they chose and never the two together.
+ * Motions' writes (O4) up to the vote, each inside the caller's
+ * transaction with its audit event: move, second, debate, call the vote,
+ * withdraw, attendance and the quorum rule. The routes check who may be
+ * here at all; these keep the rules: only holders of voting seats move
+ * and second (one person never both), the chair runs the meeting, and the
+ * vote waits for quorum and for open amendments. Votes are in `vote.ts`.
  */
-
-type Actor = AuditActor & { id: string };
-type Context = { workspaceId: string; viewer: Viewer; today: string };
-
-/** The words an event names a motion by: its opening, enough to find it. */
-const EXCERPT_LENGTH = 120;
-const excerpt = (text: string) => text.slice(0, EXCERPT_LENGTH);
-const CLOSED = ['adopted', 'failed', 'withdrawn'] as const;
-
-/** One step in a motion's trail: what happened, and what the entry says beside its words. */
-function event(
-  tx: Tx,
-  actor: AuditActor,
-  workspaceId: string,
-  motion: Pick<MotionRow, 'id' | 'text' | 'meetingId'>,
-  { eventType, ...payload }: { eventType: string } & Record<string, unknown>,
-) {
-  return recordAudit(tx, actor, {
-    workspaceId,
-    entityType: 'motion',
-    entityId: motion.id,
-    eventType,
-    payload: { meetingId: motion.meetingId, excerpt: excerpt(motion.text), ...payload },
-  });
-}
-
-const notVoting = () =>
-  ApiError.forbidden('Only holders of voting seats move, second and vote on motions');
-
-/**
- * Which of the viewer's voting seats acts: the one named, or their only
- * one. Never `except` (the mover's seat, when seconding).
- */
-function seatActing(
-  held: readonly VotingSeat[],
-  viewer: Viewer,
-  asked: string | undefined,
-  except: string | null = null,
-): VotingSeat {
-  if (viewer.agent) throw notVoting();
-  const yours = held.filter((seat) => seat.userId === viewer.id);
-  if (yours.length === 0) throw notVoting();
-  const may = yours.filter((seat) => seat.seatId !== except);
-  if (asked) {
-    const named = may.find((seat) => seat.seatId === asked);
-    if (!named) {
-      throw asked === except
-        ? ApiError.forbidden('Another voting seat seconds it, not the one that moved it')
-        : notVoting();
-    }
-    return named;
-  }
-  if (may.length === 0) {
-    throw ApiError.forbidden('Another voting seat seconds it, not the one that moved it');
-  }
-  if (may.length > 1) throw ApiError.badRequest('Say which of your seats acts', 'which_seat');
-  return may[0]!;
-}
-
-function assertChair(meeting: MeetingRow, viewer: Viewer) {
-  if (!isChair(meeting, viewer)) {
-    throw ApiError.forbidden('Only the chair (the meeting’s organiser, or an admin) does that');
-  }
-}
-
-function assertOpen(meeting: MeetingRow) {
-  if (meeting.canceledAt) throw ApiError.conflict('That meeting was cancelled', 'meeting_canceled');
-}
 
 /** Motions on a meeting, amendments included, one writer at a time for the count. */
 const meetingLock = (meetingId: string) => `motions:${meetingId}`;
@@ -168,7 +92,7 @@ export async function moveMotion(
   return meeting.id;
 }
 
-/** Second a motion from a voting seat other than the mover's. */
+/** Second a motion: another person, from a voting seat other than the mover's. */
 export async function secondMotion(
   tx: Tx,
   actor: Actor,
@@ -176,8 +100,15 @@ export async function secondMotion(
 ): Promise<string> {
   const { workspaceId, viewer } = ctx;
   const motion = await motionIn(tx, workspaceId, ctx.motionId, { lock: 'update' });
+  assertOpen(await meetingIn(tx, workspaceId, motion.meetingId));
   const held = await votingSeats(tx, workspaceId, ctx.today);
   const seat = seatActing(held, viewer, ctx.seatId, motion.movedBySeatId);
+  if (motion.movedByUserId === viewer.id) {
+    throw ApiError.conflict(
+      'Someone else seconds a motion, not the person who moved it, from any seat',
+      'same_person',
+    );
+  }
   if (motion.state !== 'moved') {
     throw ApiError.conflict('Only a motion just moved is seconded', 'not_moved');
   }
@@ -193,22 +124,13 @@ export async function secondMotion(
   return motion.meetingId;
 }
 
-/** The motion and its meeting, the viewer its chair. */
-async function chairing(tx: Tx, ctx: Context & { motionId: string }) {
-  const motion = await motionIn(tx, ctx.workspaceId, ctx.motionId, { lock: 'update' });
-  const meeting = await meetingIn(tx, ctx.workspaceId, motion.meetingId);
-  assertChair(meeting, ctx.viewer);
-  return { motion, meeting };
-}
-
 /** Open debate on a seconded motion: the chair's. */
 export async function openDebate(
   tx: Tx,
   actor: Actor,
   ctx: Context & { motionId: string },
 ): Promise<string> {
-  const { motion, meeting } = await chairing(tx, ctx);
-  assertOpen(meeting);
+  const { motion } = await chairing(tx, ctx);
   if (motion.state !== 'seconded') {
     throw ApiError.conflict('Debate opens on a seconded motion', 'not_seconded');
   }
@@ -244,7 +166,6 @@ export async function openVote(
 ): Promise<string> {
   const { workspaceId } = ctx;
   const { motion, meeting } = await chairing(tx, ctx);
-  assertOpen(meeting);
   if (motion.state !== 'debating') {
     throw ApiError.conflict('The vote is called on a motion in debate', 'not_in_debate');
   }
@@ -252,12 +173,7 @@ export async function openVote(
     throw ApiError.conflict('Settle the open amendment first', 'amendment_open');
   }
   const quorum = await quorumAt(tx, workspaceId, meeting.id, ctx.today);
-  if (!quorum.met) {
-    throw ApiError.conflict(
-      `No quorum: ${quorum.present} of ${quorum.votingSeats} voting seats are present, and ${quorum.needed} are needed.`,
-      'no_quorum',
-    );
-  }
+  if (!quorum.met) throw noQuorum(quorum);
   await tx
     .update(motions)
     .set({ state: 'voting', method: ctx.method, openedAt: new Date() })
@@ -275,178 +191,10 @@ export async function openVote(
   return motion.meetingId;
 }
 
-/** Add one vote to a motion's totals, as one statement, so two votes never race. */
-function countIn(tx: Tx, workspaceId: string, motionId: string, vote: MotionVote) {
-  const column = { yes: motionTotals.yes, no: motionTotals.no, abstain: motionTotals.abstain }[
-    vote
-  ];
-  return tx
-    .update(motionTotals)
-    .set({ [vote]: sql`${column} + 1` })
-    .where(and(eq(motionTotals.motionId, motionId), eq(motionTotals.workspaceId, workspaceId)));
-}
-
-const alreadyVoted = () => ApiError.conflict('That seat has voted on this motion', 'already_voted');
-
-/**
- * Vote once for a voting seat, in a roll call or a secret ballot. The
- * motion is held shared, so votes go in side by side and closing waits.
- * A roll call stores the seat's vote; a secret ballot stores only that
- * the seat voted, and adds the vote to the totals in the same transaction.
- */
-export async function castVote(
-  tx: Tx,
-  actor: Actor,
-  ctx: Context & { motionId: string; vote: MotionVote; seatId?: string },
-): Promise<string> {
-  const { workspaceId, viewer } = ctx;
-  const motion = await motionIn(tx, workspaceId, ctx.motionId, { lock: 'share' });
-  const seat = seatActing(await votingSeats(tx, workspaceId, ctx.today), viewer, ctx.seatId);
-  if (motion.state !== 'voting' || !castByHolders(motion.method)) {
-    throw ApiError.conflict('This motion is not taking votes', 'not_voting');
-  }
-  const about = { method: motion.method, seatId: seat.seatId, seat: seat.seatName };
-  if (motion.method === 'roll_call') {
-    const [cast] = await tx
-      .insert(motionVotes)
-      .values({
-        motionId: motion.id,
-        workspaceId,
-        seatId: seat.seatId,
-        userId: viewer.id,
-        vote: ctx.vote,
-      })
-      .onConflictDoNothing()
-      .returning({ seatId: motionVotes.seatId });
-    if (!cast) throw alreadyVoted();
-    await countIn(tx, workspaceId, motion.id, ctx.vote);
-    await event(tx, actor, workspaceId, motion, {
-      eventType: 'motion.vote_cast',
-      ...about,
-      vote: ctx.vote,
-    });
-    return motion.meetingId;
-  }
-  const [ballot] = await tx
-    .insert(motionBallots)
-    .values({ motionId: motion.id, workspaceId, seatId: seat.seatId })
-    .onConflictDoNothing()
-    .returning({ seatId: motionBallots.seatId });
-  if (!ballot) throw alreadyVoted();
-  await countIn(tx, workspaceId, motion.id, ctx.vote);
-  // That the seat voted, never how.
-  await event(tx, actor, workspaceId, motion, { eventType: 'motion.vote_cast', ...about });
-  return motion.meetingId;
-}
-
-/** The totals to settle a vote by: counted from the votes, or given by the chair. */
-async function settledTotals(
-  tx: Tx,
-  ctx: Context & { motion: MotionRow; method: MotionMethod; given?: MotionTotals },
-): Promise<MotionTotals> {
-  const { workspaceId, motion, given } = ctx;
-  if (castByHolders(ctx.method)) {
-    if (given) {
-      throw ApiError.badRequest('This vote is counted from the votes cast', 'counted_from_votes');
-    }
-    const [row] = await tx
-      .select({ yes: motionTotals.yes, no: motionTotals.no, abstain: motionTotals.abstain })
-      .from(motionTotals)
-      .where(and(eq(motionTotals.motionId, motion.id), eq(motionTotals.workspaceId, workspaceId)));
-    return row ?? { yes: 0, no: 0, abstain: 0 };
-  }
-  if (!given) throw ApiError.badRequest('Record the totals counted', 'totals_needed');
-  const held = await votingSeats(tx, workspaceId, ctx.today);
-  if (given.yes + given.no + given.abstain > held.length) {
-    throw ApiError.badRequest(
-      `More votes than the ${held.length} voting seats held`,
-      'too_many_votes',
-    );
-  }
-  await tx.insert(motionTotals).values({ motionId: motion.id, workspaceId, ...given });
-  return given;
-}
-
-/** An adopted amendment's words become its motion's, the first words kept. */
-async function amend(tx: Tx, actor: Actor, workspaceId: string, amendment: MotionRow) {
-  const parent = await motionIn(tx, workspaceId, amendment.parentMotionId!, { lock: 'update' });
-  await tx
-    .update(motions)
-    .set({ text: amendment.text })
-    .where(and(eq(motions.id, parent.id), eq(motions.workspaceId, workspaceId)));
-  await event(
-    tx,
-    actor,
-    workspaceId,
-    { ...parent, text: amendment.text },
-    {
-      eventType: 'motion.amended',
-      amendmentId: amendment.id,
-      from: parent.text,
-      to: amendment.text,
-    },
-  );
-}
-
-/**
- * Close the vote: the chair's. A simple majority of the votes cast adopts
- * it. An adopted amendment rewrites its motion; an adopted motion becomes
- * a decided decision. A failed one is kept as it is.
- */
-export async function closeVote(
-  tx: Tx,
-  actor: Actor,
-  ctx: Context & { motionId: string; totals?: MotionTotals; locale: Locale },
-): Promise<string> {
-  const { workspaceId } = ctx;
-  const { motion, meeting } = await chairing(tx, ctx);
-  if (motion.state !== 'voting' || !motion.method) {
-    throw ApiError.conflict('This motion is not being voted on', 'not_voting');
-  }
-  const method = motion.method;
-  const totals = await settledTotals(tx, { ...ctx, motion, method, given: ctx.totals });
-  const adopted = motionAdopted(totals);
-  await tx
-    .update(motions)
-    .set({ state: adopted ? 'adopted' : 'failed', closedAt: new Date() })
-    .where(and(eq(motions.id, motion.id), eq(motions.workspaceId, workspaceId)));
-  // The numbers go in the record only when they may be shown.
-  const shown = showsBreakdown(method, totals) ? { totals } : {};
-  if (!adopted) {
-    await event(tx, actor, workspaceId, motion, { eventType: 'motion.failed', method, ...shown });
-    return motion.meetingId;
-  }
-  if (motion.parentMotionId) {
-    await amend(tx, actor, workspaceId, motion);
-    await event(tx, actor, workspaceId, motion, { eventType: 'motion.adopted', method, ...shown });
-    return motion.meetingId;
-  }
-  const decision = await adoptAsDecision(tx, actor, {
-    workspaceId,
-    motion,
-    meeting,
-    viewer: ctx.viewer,
-    method,
-    totals,
-    locale: ctx.locale,
-  });
-  await tx
-    .update(motions)
-    .set({ decisionId: decision.id })
-    .where(and(eq(motions.id, motion.id), eq(motions.workspaceId, workspaceId)));
-  await event(tx, actor, workspaceId, motion, {
-    eventType: 'motion.adopted',
-    method,
-    ...shown,
-    decisionId: decision.id,
-    key: decision.key,
-  });
-  return motion.meetingId;
-}
-
 /**
  * Withdraw a motion before its vote: by the holder of the seat that moved
- * it, or the chair. Its open amendments are withdrawn with it.
+ * it, or the chair. Its open amendments are withdrawn with it, but not
+ * while one of them is being voted on. Locks go parent, then children.
  */
 export async function withdrawMotion(
   tx: Tx,
@@ -454,8 +202,9 @@ export async function withdrawMotion(
   ctx: Context & { motionId: string },
 ): Promise<string> {
   const { workspaceId, viewer } = ctx;
-  const motion = await motionIn(tx, workspaceId, ctx.motionId, { lock: 'update' });
+  const { motion } = await motionFamily(tx, workspaceId, ctx.motionId);
   const meeting = await meetingIn(tx, workspaceId, motion.meetingId);
+  assertOpen(meeting);
   const held = await votingSeats(tx, workspaceId, ctx.today);
   const holdsMover =
     !viewer.agent &&
@@ -478,6 +227,9 @@ export async function withdrawMotion(
       ),
     )
     .for('update');
+  if (open.some((one) => one.state === 'voting')) {
+    throw ApiError.conflict('An amendment of it is being voted on', 'amendment_voting');
+  }
   const gone = [motion, ...open];
   await tx
     .update(motions)

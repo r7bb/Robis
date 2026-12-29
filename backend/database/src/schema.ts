@@ -7012,8 +7012,8 @@ export const motionVotes = pgTable(
 
 /**
  * A secret ballot's record of who has voted (O4): one row per seat per
- * motion, and nothing of how it voted. There is no vote column and no
- * person, on purpose; the choice is only ever added to `motion_totals`.
+ * motion, and nothing of how it voted. There is no vote column, no person
+ * and no time, on purpose; the choice is only ever added to `motion_totals`.
  */
 export const motionBallots = pgTable(
   'motion_ballots',
@@ -7027,7 +7027,6 @@ export const motionBallots = pgTable(
     seatId: uuid('seat_id')
       .notNull()
       .references(() => seats.id, { onDelete: 'cascade' }),
-    votedAt: timestamp('voted_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     // A seat casts one ballot per motion, enforced rather than checked first.

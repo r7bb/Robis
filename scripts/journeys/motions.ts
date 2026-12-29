@@ -99,6 +99,12 @@ export async function motionsOnTheCard(
   if (!checks.check('the called vote reaches the open card', await waitUntil(page, `!!(${yes})`))) {
     return;
   }
+  checks.check(
+    'a roll call says, before the vote, that every seat’s vote will be read',
+    await page.eval<boolean>(
+      `(${motionIn(title, words)})?.textContent.includes('will see how each seat voted') ?? false`,
+    ),
+  );
   await page.eval(`(${yes}).click()`);
   await waitUntil(page, `!(${yes})`);
   await api(chair.page, `/workspaces/${ws}/motions/${motionId}/votes`, 'POST', { vote: 'yes' });
