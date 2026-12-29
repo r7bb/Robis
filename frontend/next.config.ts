@@ -62,6 +62,8 @@ const TOKEN_PAGES = [
   // A proof of work page's address is its owner's to share; the page asks
   // search engines itself whether to list it (see app/proof/[slug]).
   '/proof',
+  // An organization's public record (O6): its address is the owner's to share.
+  '/record',
 ];
 
 /** Pages whose address is a secret someone shared on purpose: never for search engines. */
@@ -71,6 +73,7 @@ const UNLISTED_PAGES = [
   '/r/:path*',
   '/d/:path*',
   '/f/:path*',
+  '/record/:path*',
 ];
 
 const config: NextConfig = {
@@ -192,6 +195,11 @@ const config: NextConfig = {
       // A shared document is one reader's copy: no shared cache keeps it, so
       // turning the link off ends it at once.
       { source: '/d/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
+      // So is the public record: turning it off ends the address at once.
+      {
+        source: '/record/:path*',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
+      },
     ];
   },
 };

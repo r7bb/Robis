@@ -26,6 +26,7 @@ import { ExportsPanel } from './exports-panel.tsx';
 import { PageFrame, useWorkspaceRole } from './page-frame.tsx';
 import { SettingsTabs } from './page-tabs.tsx';
 import { PrivateBoardsAdmin } from './private-boards-admin.tsx';
+import { PublicRecordPolicy } from './public-record-policy.tsx';
 import { SocialExtrasPolicy } from './social-extras-policy.tsx';
 import { TwoFactorPolicy } from './two-factor-policy.tsx';
 import { UsageCountsPolicy } from './usage-counts-policy.tsx';
@@ -65,6 +66,8 @@ function section(id: SettingsSectionId, workspaceId: string, role: Role): ReactN
       return <ProofPolicy workspaceId={workspaceId} />;
     case 'usage-counts':
       return <UsageCountsPolicy workspaceId={workspaceId} />;
+    case 'public-record':
+      return <PublicRecordPolicy workspaceId={workspaceId} />;
   }
 }
 

@@ -4851,6 +4851,19 @@ export const en = {
     'On. Stories, a picture a day from public image libraries (sometimes as a meme) and Different shots can be here, each as its own setting allows.',
   'policy.socialExtrasOff':
     'Off. Stories, the picture a day, memes and Different shots are hidden and cannot be posted. Nothing is deleted: turn this on to bring them back.',
+  'publicRecord.title': 'Public record',
+  'publicRecord.what':
+    'Puts this organization’s adopted motions, approved minutes and decisions on a page anyone with its address can read, each with Verify, so anyone can check it is unchanged since it was approved or decided.',
+  'publicRecord.shown':
+    'On the page: main motions adopted by a vote, named by the seats that moved and seconded them; minutes word for word as a motion approved them, with everything they record, the names of the people present and of seat holders included; and decided decisions on no board or a board that is not private.',
+  'publicRecord.never':
+    'Never on the page: draft or submitted minutes, failed or withdrawn motions, proposed decisions, documents, chat or direct messages, email addresses, or anything on a private board.',
+  'publicRecord.on':
+    'On. Anyone with the address can read the page. Turning it off ends the address at once; turning it on again gives a new one.',
+  'publicRecord.off': 'Off. There is no page.',
+  'publicRecord.open': 'Open the public record',
+  'publicRecord.notLoaded':
+    'Whether the record is public could not be loaded. Try again in a moment.',
   'usage.title': 'Share feature usage counts',
   'usage.counted':
     'What is counted: which features are used here, as one count per feature per day, such as how many issues were filed or chat messages sent that day.',
@@ -5291,6 +5304,8 @@ export const en = {
   'audit.stories.off': 'turned stories off',
   'audit.socialExtras.on': 'turned Social extras on',
   'audit.socialExtras.off': 'turned Social extras off',
+  'audit.publicRecord.on': 'made the organization’s record public',
+  'audit.publicRecord.off': 'took the organization’s public record down',
   'audit.usageCounts.on': 'turned on sharing feature usage counts',
   'audit.usageCounts.off': 'turned off sharing feature usage counts and deleted the counts kept',
   'audit.direct.on': 'turned direct messages on',

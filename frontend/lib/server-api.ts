@@ -282,3 +282,43 @@ export async function proofKeys(
   if (!response.ok) throw new Error(`The key list could not be read: ${response.status}`);
   return proofKeysSchema.parse(await response.json());
 }
+
+const publicRecordSchema = contracts['publicRecord.public'].response;
+export type PublicRecord = ReturnType<typeof publicRecordSchema.parse>;
+
+/**
+ * An organization's public record (O6), or null for an address that is not
+ * a live one; see above. The reader's network is passed on, so the API
+ * limits each reader, not this server.
+ */
+export async function publicRecord(
+  token: string,
+  forwardedFor: string | null,
+): Promise<PublicRecord | null> {
+  if (!TOKEN_SHAPE.test(token)) return null;
+  const base = apiBase();
+  if (!base) {
+    console.error('public record: API_INTERNAL_URL is not set, so no page can be read');
+    throw new Error('Public records are not set up on this server');
+  }
+  const response = await fetch(`${base}/public/record/${token}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: {
+      accept: 'application/json',
+      ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}),
+    },
+  });
+  if (response.status === 404) return null;
+  if (response.status === 429) throw new Error('Too many pages read from here just now');
+  if (!response.ok) {
+    console.warn(`public record: the API answered ${response.status}`);
+    throw new Error('The record could not be read just now');
+  }
+  const parsed = publicRecordSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    console.error('public record: the API answered in an unexpected shape');
+    throw new Error('The record could not be read just now');
+  }
+  return parsed.data;
+}

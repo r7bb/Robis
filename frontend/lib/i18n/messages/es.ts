@@ -4902,6 +4902,19 @@ export const es: Record<MessageKey, string> = {
     'Activados. Las historias, una imagen al día de bibliotecas públicas (a veces como meme) y Otras ideas pueden estar aquí, cada una según su propio ajuste.',
   'policy.socialExtrasOff':
     'Desactivados. Las historias, la imagen del día, los memes y Otras ideas quedan ocultos y no se pueden publicar. No se borra nada: actívalos para recuperarlos.',
+  'publicRecord.title': 'Registro público',
+  'publicRecord.what':
+    'Pone las mociones aprobadas, las actas aprobadas y las decisiones de esta organización en una página que puede leer cualquiera con su dirección, cada una con Verificar, para que cualquiera compruebe que no ha cambiado desde que se aprobó o se decidió.',
+  'publicRecord.shown':
+    'En la página: las mociones principales aprobadas en votación, nombradas por los cargos que las presentaron y apoyaron; las actas palabra por palabra tal como las aprobó una moción, con todo lo que recogen, incluidos los nombres de las personas presentes y de quienes ocupan cargos; y las decisiones tomadas que no están en ningún tablero o están en uno que no es privado.',
+  'publicRecord.never':
+    'Nunca en la página: actas en borrador o presentadas, mociones rechazadas o retiradas, decisiones propuestas, documentos, mensajes de chat o directos, direcciones de correo, ni nada de un tablero privado.',
+  'publicRecord.on':
+    'Activado. Cualquiera con la dirección puede leer la página. Al desactivarlo, la dirección deja de funcionar al instante; al activarlo de nuevo, hay una dirección nueva.',
+  'publicRecord.off': 'Desactivado. No hay página.',
+  'publicRecord.open': 'Abrir el registro público',
+  'publicRecord.notLoaded':
+    'No se pudo cargar si el registro es público. Vuelve a intentarlo en un momento.',
   'usage.title': 'Compartir recuentos de uso de funciones',
   'usage.counted':
     'Qué se cuenta: qué funciones se usan aquí, como un recuento por función y por día, por ejemplo cuántas incidencias se crearon o cuántos mensajes de chat se enviaron ese día.',
@@ -5344,6 +5357,8 @@ export const es: Record<MessageKey, string> = {
   'audit.stories.off': 'desactivó las historias',
   'audit.socialExtras.on': 'activó los Extras sociales',
   'audit.socialExtras.off': 'desactivó los Extras sociales',
+  'audit.publicRecord.on': 'hizo público el registro de la organización',
+  'audit.publicRecord.off': 'retiró el registro público de la organización',
   'audit.usageCounts.on': 'activó compartir los recuentos de uso de funciones',
   'audit.usageCounts.off':
     'desactivó compartir los recuentos de uso de funciones y borró los recuentos guardados',
