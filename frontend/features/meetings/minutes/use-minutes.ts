@@ -4,7 +4,7 @@ import { contracts, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../../lib/api.ts';
 
-export type MinutesAnswer = ResponseOf<(typeof contracts)['minutes.get']>;
+type MinutesAnswer = ResponseOf<(typeof contracts)['minutes.get']>;
 export type Minutes = NonNullable<MinutesAnswer['minutes']>;
 export type ListedMinutes = ResponseOf<(typeof contracts)['minutes.list']>['minutes'][number];
 

@@ -272,6 +272,30 @@ export type RestoreOutcome =
     };
 
 /**
+ * Write `text` over a document's words as one stored edit, changing only
+ * the stretch that differs, and keep its search text in step. Returns the
+ * edit's sequence number. The minutes lock (O5) refuses it, as any stored
+ * edit, while the document is approved minutes.
+ */
+export async function writeDocumentText(
+  tx: Executor,
+  documentId: string,
+  text: string,
+  authorId: string | null,
+  now: Date = new Date(),
+): Promise<number> {
+  const doc = await loadDocument(tx, documentId);
+  const before = Y.encodeStateVector(doc);
+  doc.transact(() => rewriteText(doc.getText('content'), text));
+  const seq = await appendUpdate(tx, documentId, Y.encodeStateAsUpdate(doc, before), authorId);
+  await tx
+    .update(documents)
+    .set({ searchText: text, updatedAt: now })
+    .where(eq(documents.id, documentId));
+  return seq;
+}
+
+/**
  * Restore this version (Rewind, R6): write a kept version's words into the
  * document as one edit by `authorId` (null for an agent, which records
  * itself), and keep them as a new version. The words it replaces are kept

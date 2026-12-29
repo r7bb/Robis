@@ -1,7 +1,5 @@
 import {
   type AuditActor,
-  appendUpdate,
-  documents,
   loadDocument,
   meetings,
   minutes,
@@ -9,6 +7,7 @@ import {
   motions,
   recordAudit,
   type Tx,
+  writeDocumentText,
 } from '@robis/database';
 import {
   draftMinutes as draftText,
@@ -18,7 +17,6 @@ import {
   minutesTitle,
 } from '@robis/shared';
 import { and, eq, notInArray } from 'drizzle-orm';
-import * as Y from 'yjs';
 import { ApiError } from '../errors.ts';
 import {
   isChair,
@@ -208,19 +206,7 @@ async function writeOver(tx: Tx, row: MinutesRow, text: string): Promise<number>
     .update(minutes)
     .set({ state: 'submitted' })
     .where(and(eq(minutes.id, row.id), eq(minutes.workspaceId, row.workspaceId)));
-  const doc = await loadDocument(tx, row.documentId);
-  const before = Y.encodeStateVector(doc);
-  const content = doc.getText('content');
-  doc.transact(() => {
-    content.delete(0, content.length);
-    content.insert(0, text);
-  });
-  const seq = await appendUpdate(tx, row.documentId, Y.encodeStateAsUpdate(doc, before));
-  await tx
-    .update(documents)
-    .set({ searchText: text, updatedAt: new Date() })
-    .where(and(eq(documents.id, row.documentId), eq(documents.workspaceId, row.workspaceId)));
-  return seq;
+  return writeDocumentText(tx, row.documentId, text, null);
 }
 
 /**
