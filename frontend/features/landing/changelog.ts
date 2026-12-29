@@ -46,6 +46,29 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title:
+      'Whoever pays is told a reimbursement is ready, and your requests are in your account copy',
+    brief:
+      'When a reimbursement request gets its last approval, whoever holds the paying seat is told it is theirs to pay, in the inbox and by email. A copy of your account now holds the requests you filed and the seats you were given.',
+    summary:
+      'Until now only the requester heard that a request was approved, so the Treasurer learned there was something to pay by looking. Now the holder of the paying seat, the first seat of the chain, is told too, with the seat named: Yours to pay as Treasurer. Where that holder filed the request, or nobody holds the seat, the owners and admins who may record it paid are told instead, as for any step. The email line says the same in English and Spanish. A copy of your account, from Account, Data, now lists each reimbursement request you filed in any workspace, drafts included: what it was for, the amount and currency, the day, where it stands and how many receipts went with it, without the receipt images. It also lists the seats you were given, with each term’s first and last day. Nobody else’s requests or seats are in it. The privacy notice draft says both.',
+    checked:
+      'Database tests check that the Treasurer is told the request is theirs to pay on the last approval and the President is not, that a holder made a guest no longer holds the seat so the admins are told and decide, and that an account copy holds your own draft request and seat term and none of another member’s. Unit tests check the inbox and email wording in English and Spanish. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'The workspace export takes the organization with it',
+    brief:
+      'A workspace export now holds organization mode’s seats and their terms, handovers, yearly dates, motions and roll call votes, minutes with every approved version, retrospectives and reimbursement requests with their receipts.',
+    summary:
+      'A student organization that exports its workspace now takes what it knows with it. The zip has a file each for seats, seat terms, handovers and their checklists, yearly dates, the quorum rule and who was present, motions, roll call votes, vote totals, minutes and their approved versions, retrospectives and their cards, and the reimbursement settings, approving seats, requests, steps and receipts, the receipt images and PDFs under files/ as attached images are. It says no more than members see in the app: a secret ballot’s record of which seats voted stays out, a vote’s totals are there only once it is settled and where the meeting shows them, and a retrospective card says how many +1s it had, never who gave them. Retrospectives and minutes on a private board the admin is not on stay out, as the rest of that board does, and so does a motion’s correction of such minutes. Every submitted reimbursement request leaves, as admins read them all; drafts stay with their requester. Meetings and Spaces threads and replies no longer carry their search index into the file.',
+    checked:
+      'Database tests build an export of a student senate and check each new file and its rows; that a secret ballot leaves no seat by seat record and that totals still being cast or of a two vote voice vote stay out; that a card keeps its writer and its count of +1s and no file lists who gave them; that a receipt’s bytes are in the zip under its own path and its storage key is nowhere in the file; that a draft request, its purpose and its receipt stay out; that a retrospective on a private board stays out and a handover’s link to it is emptied; that minutes on a private board or in a draft stay out, and a motion correcting them keeps neither their id nor the corrected text; and that every role allowed to export may already read every submitted request. The export, account copy, import, yearbook and contract tests still pass. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Reimbursement requests that go through the officers’ seats',
     brief:
       'In organization mode a member asks to be paid back with their receipts; the Treasurer, then the President, approve or send it back in turn, whoever holds each seat today, and the Treasurer records it paid. No money moves through Robis.',

@@ -8537,6 +8537,8 @@ export const es: Record<MessageKey, string> = {
   'note.reimbursement.waiting': 'pide que le devuelvan',
   'note.reimbursement.asSeat': 'Te espera como {seat}',
   'note.reimbursement.approved': 'aprobó tu solicitud de reembolso',
+  'note.reimbursement.toPay': 'aprobó un reembolso que te toca pagar',
+  'note.reimbursement.paySeat': 'Te toca pagarlo como {seat}',
   'note.reimbursement.sentBack': 'te devolvió la solicitud de reembolso',
   'note.reimbursement.paid': 'registró tu reembolso como pagado',
   'audit.reimbursement.created': 'empezó la solicitud de reembolso',

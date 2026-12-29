@@ -164,19 +164,20 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Whoever pays is told a reimbursement is ready, and your requests are in
+  your account copy.** When a reimbursement request gets its last approval,
+  whoever holds the paying seat is told it is theirs to pay, in the inbox
+  and by email. A copy of your account now holds the requests you filed and
+  the seats you were given.
+- **The workspace export takes the organization with it.** A workspace
+  export now holds organization mode’s seats and their terms, handovers,
+  yearly dates, motions and roll call votes, minutes with every approved
+  version, retrospectives and reimbursement requests with their receipts.
 - **Reimbursement requests that go through the officers’ seats.** In
   organization mode a member asks to be paid back with their receipts; the
   Treasurer, then the President, approve or send it back in turn, whoever
   holds each seat today, and the Treasurer records it paid. No money moves
   through Robis.
-- **Meeting notices on the public record, and Your day links to the date.**
-  An organiser can publish a meeting’s notice and agenda on the public
-  record, never its join link; and a yearly date on Your day now opens at
-  that date, with the seat it is for linking to the seat.
-- **A new address for the public record, and three smaller fixes.** An owner
-  can give the public record a new address while it stays on; misses on the
-  page are counted per network; a ready yearbook’s note says yearbook; and a
-  decision recorded from a Slack thread reply links into the thread.
 
 <!-- latest:end -->
 

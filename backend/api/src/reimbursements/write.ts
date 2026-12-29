@@ -82,7 +82,7 @@ const facts = (row: RequestRow) => ({
     : {}),
 });
 
-type Change = 'waiting' | 'approved' | 'sent_back' | 'paid';
+type Change = 'waiting' | 'approved' | 'to_pay' | 'sent_back' | 'paid';
 
 /** Tell people of a change to a request: once per change, as the dedupe key says. */
 async function tell(
@@ -110,6 +110,29 @@ async function tell(
       },
     })),
   );
+}
+
+/**
+ * Tell whoever pays an approved request that it is ready: the paying
+ * seat's holder today, or the admins where that holder may not pay it.
+ */
+async function tellPayer(tx: Tx, row: RequestRow, actorId: string, today: string) {
+  const round = latestRound(row, await stepsOf(tx, row.workspaceId, [row.id]));
+  const paying = round.find((s) => s.position === 0);
+  if (!paying) return;
+  const holders = await seatHolders(tx, row.workspaceId, today);
+  const to = await deciderIds(tx, row.workspaceId, {
+    holderId: holderOf(holders, paying.seatId),
+    requesterId: row.requesterId,
+    earlierApprovers: [],
+  });
+  await tell(tx, row, {
+    to,
+    actorId,
+    change: 'to_pay',
+    key: `${row.round}:to_pay`,
+    body: paying.seatName,
+  });
 }
 
 /** Tell whoever decides the step a request now waits on. */
@@ -301,7 +324,8 @@ async function decideStep(
 /**
  * Approve the step a request waits on, for the amount the approver saw:
  * changed since, it is refused. The last approval approves the request,
- * and its requester is told; any other moves it to the next seat.
+ * and its requester and whoever pays it are told; any other moves it to
+ * the next seat.
  */
 export async function approveRequest(
   tx: Tx,
@@ -343,6 +367,7 @@ export async function approveRequest(
       change: 'approved',
       key: `${row.round}:approved`,
     });
+    await tellPayer(tx, after, actor.id, asked.today);
   } else {
     await tellNextDecider(tx, after, actor.id, asked.today);
   }

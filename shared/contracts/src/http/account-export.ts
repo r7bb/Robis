@@ -6,6 +6,7 @@ import { COURSE_ANSWERS } from '../consent.ts';
 import { dashboardWidgetSchema } from '../dashboards.ts';
 import { MAIL_STOP_REASONS } from '../mail-stops.ts';
 import { ROLES } from '../rbac.ts';
+import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursements.ts';
 import { uuid } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
 import { FAVOURITE_KINDS } from './favourites.ts';
@@ -163,6 +164,40 @@ const accountCopy = z.object({
     .default([]),
   /** Workspaces where you are the course's observer, and since when. */
   observing: z.array(z.object({ workspace: z.string(), since: timestamp })).default([]),
+  /**
+   * Reimbursement requests you filed (organization mode): what for, how
+   * much in minor units, where each stands and how many receipts went with
+   * it. The receipt images stay on the request's page.
+   */
+  reimbursementRequests: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        purpose: z.string(),
+        amountMinor: z.number().int(),
+        currency: z.enum(REIMBURSEMENT_CURRENCIES),
+        spentOn: z.string(),
+        state: z.enum(REIMBURSEMENT_STATES),
+        submittedAt: when,
+        approvedAt: when,
+        paidOn: z.string().nullable(),
+        withdrawnAt: when,
+        createdAt: timestamp,
+        receipts: z.number().int(),
+      }),
+    )
+    .default([]),
+  /** Seats you were given (organization mode), with each term's first and last day. */
+  seatTerms: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        seat: z.string(),
+        startsOn: z.string(),
+        endsOn: z.string(),
+      }),
+    )
+    .default([]),
   /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to

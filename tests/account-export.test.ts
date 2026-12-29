@@ -12,6 +12,7 @@ import {
   getHarness,
   request,
   resetDatabase,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -204,6 +205,56 @@ describe('a copy of your account', () => {
     const copy = await exportFor(ana);
     expect(copy.statusCode).toBe(200);
     expect(copy.body).not.toContain(bo.email);
+  });
+
+  test('holds the reimbursement requests you filed and the seats you were given, no one else’s', async () => {
+    const ana = await createActor('Ana');
+    const bo = await createActor('Bo');
+    const workspace = await createWorkspace(ana, 'Chess Club');
+    await turnOnOrganizationMode(ana, workspace.id);
+    await addMember(ana, workspace.id, bo, 'MEMBER');
+    const ws = `/workspaces/${workspace.id}`;
+    const seat = await request(`${ws}/seats`, {
+      method: 'POST',
+      actor: ana,
+      payload: { name: 'Treasurer' },
+    });
+    const term = await request(`${ws}/seats/${seat.json().seat.id}/terms`, {
+      method: 'POST',
+      actor: ana,
+      payload: { userId: bo.id, startsOn: '2026-09-01', endsOn: '2027-06-30' },
+    });
+    expect(term.statusCode).toBe(201);
+    const filed = await request(`${ws}/reimbursements`, {
+      method: 'POST',
+      actor: bo,
+      payload: {
+        purpose: 'Board clocks',
+        amountMinor: 4200,
+        currency: 'EUR',
+        spentOn: '2026-10-02',
+      },
+    });
+    expect(filed.statusCode).toBe(201);
+
+    const mine = (await exportFor(bo)).json();
+    expect(mine.reimbursementRequests).toEqual([
+      expect.objectContaining({
+        workspace: 'Chess Club',
+        purpose: 'Board clocks',
+        amountMinor: 4200,
+        currency: 'EUR',
+        spentOn: '2026-10-02',
+        state: 'draft',
+        receipts: 0,
+      }),
+    ]);
+    expect(mine.seatTerms).toEqual([
+      { workspace: 'Chess Club', seat: 'Treasurer', startsOn: '2026-09-01', endsOn: '2027-06-30' },
+    ]);
+    const theirs = (await exportFor(ana)).json();
+    expect(theirs.reimbursementRequests).toEqual([]);
+    expect(theirs.seatTerms).toEqual([]);
   });
 
   test('names documents you wrote in only where you are still a member', async () => {

@@ -6,6 +6,7 @@ import {
   processErasureRequests,
   reimbursementReceipts,
   reimbursementRequests,
+  workspaceMembers,
 } from '@robis/database';
 import { REIMBURSEMENT_RECEIPTS_MAX, seatToday } from '@robis/shared';
 import { and, eq, like } from 'drizzle-orm';
@@ -207,12 +208,34 @@ describe('the chain: Treasurer, then President, then paid', () => {
     const last = await approve(ws, eli, row);
     expect(last.json().request).toMatchObject({ state: 'approved', waitingOn: null });
     expect(await told(sam.id)).toEqual(['approved']);
+    // The Treasurer, who pays, hears it is ready to pay.
+    expect(await told(dana.id)).toEqual(['to_pay', 'waiting']);
+    expect(await told(eli.id)).toEqual(['waiting']);
     // Paid by the Treasurer, the first seat; never by the President.
     expect((await act(ws, eli, row.id, 'paid', { paidOn: TODAY })).statusCode).toBe(403);
     const paid = await act(ws, dana, row.id, 'paid', { paidOn: TODAY });
     expect(paid.statusCode).toBe(200);
     expect(paid.json().request).toMatchObject({ state: 'paid', paidOn: TODAY });
     expect(await told(sam.id)).toEqual(['approved', 'paid']);
+  });
+
+  test('a holder made a guest no longer holds the seat: it falls to the admins, who are told', async () => {
+    const { ws, workspace, sam, dana, ada, owner } = await club();
+    const { db } = await getHarness();
+    // The Treasurer is made a guest, their term still running.
+    await db
+      .update(workspaceMembers)
+      .set({ role: 'GUEST' })
+      .where(
+        and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, dana.id)),
+      );
+    const row = await filed(ws, sam);
+    expect(await told(dana.id)).toEqual([]);
+    expect(await told(ada.id)).toEqual(['waiting']);
+    expect(await told(owner.id)).toEqual(['waiting']);
+    const first = await approve(ws, ada, row);
+    expect(first.statusCode).toBe(200);
+    expect(first.json().request).toMatchObject({ waitingOn: { seatName: 'President' } });
   });
 
   test('every step is in the audit trail, and none of it holds a receipt', async () => {

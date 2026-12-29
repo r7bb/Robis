@@ -385,15 +385,17 @@ export default function PrivacyPage() {
         details and PDFs without their metadata, as with any file. A request and its receipts are
         read by the person who asked, by whoever holds one of its approving seats today or decided a
         step of it, and by the workspace’s owners and admins; a draft by the person who asked alone.
-        They are not in the workspace’s activity feed, on the public record or in a yearbook. Robis
-        moves no money: marking a request paid only records the day. Requests and receipts are kept
-        while the workspace stands and go with it. When an account is deleted, its requests go with
-        it, receipts and all, unless the group already approved or paid them: those stay for the
-        group’s accounts, shown as from &ldquo;Deleted user&rdquo;. A draft, a request still
-        waiting, one sent back or one withdrawn is deleted, with the notices that named it. The
-        audit trail records each step, never what a receipt shows; what a request was for is kept
-        there as the person’s own words and erased with their account. This paragraph is a draft for
-        lawyer review.
+        They are not in the workspace’s activity feed, on the public record or in a yearbook. A
+        submitted request and its receipts are in the export a workspace admin downloads; a draft is
+        not. The requests you filed, drafts included but without their receipts, and the seats you
+        were given are in the copy of your account you can download. Robis moves no money: marking a
+        request paid only records the day. Requests and receipts are kept while the workspace stands
+        and go with it. When an account is deleted, its requests go with it, receipts and all,
+        unless the group already approved or paid them: those stay for the group’s accounts, shown
+        as from &ldquo;Deleted user&rdquo;. A draft, a request still waiting, one sent back or one
+        withdrawn is deleted, with the notices that named it. The audit trail records each step,
+        never what a receipt shows; what a request was for is kept there as the person’s own words
+        and erased with their account. This paragraph is a draft for lawyer review.
       </p>
       <h2>Sent elsewhere</h2>
       <p>

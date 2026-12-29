@@ -41,6 +41,8 @@ import {
 import { readDashboardWidgets, type SnapshotRow, widgetProjectIds } from '@robis/shared';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { organizationRows } from './organization.ts';
+import { type ExportFile, extensionOf, without } from './rows.ts';
 
 /**
  * What a workspace export holds (C6), as JSON lines, one file per kind,
@@ -55,6 +57,9 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
  * their sender left, as a request form's stays in its issue's description:
  * it is the workspace's to answer, and leaves with the workspace's data.
  * Votes are counted, never listed, and a page's address and salt stay out.
+ * The organization layer (seats, handovers, yearly dates, motions, minutes,
+ * retrospectives and reimbursements) is read in `organization.ts`, with
+ * what it leaves out and why.
  */
 
 const EXPORT_FORMAT = 'robis-export';
@@ -69,30 +74,9 @@ const MAX_EXPORT_BYTES = 256 * 1024 * 1024;
 
 export class ExportTooLarge extends Error {}
 
-const EXTENSIONS: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-  'application/pdf': 'pdf',
-  'text/plain': 'txt',
-  'text/csv': 'csv',
-  'text/markdown': 'md',
-  'audio/webm': 'webm',
-  'audio/mp4': 'm4a',
-  'audio/ogg': 'ogg',
-};
-const extensionOf = (contentType: string) => EXTENSIONS[contentType] ?? 'bin';
-
 const encoder = new TextEncoder();
 const jsonl = (rows: readonly object[]) =>
   encoder.encode(rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : ''));
-
-function without<T extends object, K extends keyof T>(row: T, ...keys: K[]): Omit<T, K> {
-  const copy = { ...row };
-  for (const key of keys) delete copy[key];
-  return copy;
-}
 
 /** Who asked for an export that nobody now owns: on no board, so no private board leaves. */
 export const NOBODY = '00000000-0000-0000-0000-000000000000';
@@ -253,7 +237,16 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
   ).filter((d) => keep.board({ projectId: d.projectId ?? d.formerBoardId }));
   const decisionIds = new Set(decisionRows.map((d) => d.id));
 
-  const files = [
+  // Minutes leave only with a document the export holds: never one on a
+  // board the exporter is not on, nor anyone's unpublished draft.
+  const docIds = new Set(docs.map((doc) => doc.id));
+  const organization = await organizationRows(db, workspaceId, {
+    ...keep,
+    doc: (row) => docIds.has(row.documentId),
+    decisionIds,
+  });
+
+  const files: ExportFile[] = [
     ...attachmentRows.map((a) => ({
       key: a.storageKey,
       path: `files/attachments/${a.id}.${extensionOf(a.contentType)}`,
@@ -264,6 +257,7 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
         key: m.imageKey!,
         path: `files/messages/${m.id}.${extensionOf(m.imageContentType!)}`,
       })),
+    ...organization.files,
   ];
   const fileOf = new Map(files.map((f) => [f.key, f.path]));
 
@@ -322,7 +316,9 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
       ...without(m, 'searchVector', 'imageKey'),
       file: m.imageKey ? (fileOf.get(m.imageKey) ?? null) : null,
     })),
-    'meetings.jsonl': await db.select().from(meetings).where(eq(meetings.workspaceId, workspaceId)),
+    'meetings.jsonl': (
+      await db.select().from(meetings).where(eq(meetings.workspaceId, workspaceId))
+    ).map((m) => without(m, 'searchVector')),
     'attachments.jsonl': attachmentRows.map((a) => ({
       ...without(a, 'storageKey'),
       file: fileOf.get(a.storageKey) ?? null,
@@ -343,14 +339,12 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
         .where(and(eq(dashboards.workspaceId, workspaceId), eq(dashboards.shared, true)))
     ).map((d) => ({ ...d, widgets: keep.widgets(d) })),
     'spaces.jsonl': await db.select().from(spaces).where(eq(spaces.workspaceId, workspaceId)),
-    'space-threads.jsonl': await db
-      .select()
-      .from(spaceThreads)
-      .where(eq(spaceThreads.workspaceId, workspaceId)),
-    'space-replies.jsonl': await db
-      .select()
-      .from(spaceReplies)
-      .where(eq(spaceReplies.workspaceId, workspaceId)),
+    'space-threads.jsonl': (
+      await db.select().from(spaceThreads).where(eq(spaceThreads.workspaceId, workspaceId))
+    ).map((t) => without(t, 'searchVector')),
+    'space-replies.jsonl': (
+      await db.select().from(spaceReplies).where(eq(spaceReplies.workspaceId, workspaceId))
+    ).map((r) => without(r, 'searchVector')),
     'ideas.jsonl': await db
       .select({
         id: ideas.id,
@@ -397,6 +391,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     'decision-dissent.jsonl': (
       await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))
     ).filter((dissent) => decisionIds.has(dissent.decisionId)),
+    // Seats, handovers, yearly dates, motions, minutes, retrospectives and reimbursements.
+    ...organization.rows,
   };
   return { workspace, rows, files };
 }
@@ -424,6 +420,9 @@ async function fileBytes(db: Executor, workspaceId: string): Promise<number> {
   const [row] = await db.execute<{ total: string | null }>(sql`
     select coalesce((select sum(bytes) from attachments where workspace_id = ${workspaceId}), 0)
          + coalesce((select sum(image_bytes) from messages where workspace_id = ${workspaceId}), 0)
+         + coalesce((select sum(r.bytes) from reimbursement_receipts r
+             join reimbursement_requests q on q.id = r.request_id
+             where r.workspace_id = ${workspaceId} and q.state <> 'draft'), 0)
            as total`);
   return Number(row?.total ?? 0);
 }
@@ -448,6 +447,18 @@ Private boards the person who asked for this export is not on are left
 out, with all that belongs to them.
 Webhook rules keep only the origin of their address, and never their secret.
 Meeting join links are included as members see them in the app.
+
+The organization layer is here too: seats and their terms, handovers and
+their checklists, the yearly dates, the quorum rule and who was present,
+motions with roll call votes and their totals, minutes with every approved
+version, retrospectives with their cards, and reimbursement settings,
+approving seats, requests, their steps and receipts (the receipt files are
+under files/reimbursement-receipts/).
+A secret ballot's record of which seats voted is not included, and a
+vote's totals are only where members see them: once it is settled, for a
+roll call or three votes or more. A retrospective card gives its number of
++1s, not who gave them. Reimbursement drafts are their requester's alone
+and are not included.
 `;
 
 /** The export of one workspace, as zip bytes, and how many rows of each kind. */

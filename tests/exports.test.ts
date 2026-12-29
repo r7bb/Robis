@@ -4,16 +4,42 @@ import { runExportJob } from '@robis/api/export-job';
 import { loggableUrl } from '@robis/api/tracing';
 import {
   auditEvents,
+  cycles,
+  documents,
+  handoverItems,
+  handovers,
   jobs,
+  meetingPresence,
+  meetings,
+  minutes,
+  minutesVersions,
+  motionBallots,
+  motions,
+  motionTotals,
+  motionVotes,
   notifications,
+  orgDates,
+  quorumRules,
+  reimbursementApprovers,
+  reimbursementReceipts,
+  reimbursementRequests,
+  reimbursementSettings,
+  reimbursementSteps,
+  retroCards,
+  retros,
+  retroVotes,
   STORAGE_PURGE_JOB,
+  seats,
+  seatTerms,
   WORKSPACE_EXPORT_JOB,
   workspaceExports,
 } from '@robis/database';
+import { can, ROLES } from '@robis/shared';
 import { localDiskStorage, readZip } from '@robis/storage';
 import { and, eq } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
+  type Actor,
   addMember,
   closeHarness,
   createActor,
@@ -23,6 +49,7 @@ import {
   MEDIA_ROOT,
   request,
   resetDatabase,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -271,5 +298,505 @@ describe('a workspace export', () => {
       '/workspaces/w1/exports/e1/download/[token]',
     );
     expect(loggableUrl('/workspaces/w1/exports')).toBe('/workspaces/w1/exports');
+  });
+});
+
+/** Ask for an export as `actor`, build it, and read the zip they download. */
+async function downloaded(actor: Actor, workspaceId: string) {
+  const exportId = (await request(base(workspaceId), { method: 'POST', actor })).json().export
+    .id as string;
+  await runJobs();
+  const url = (
+    await request(`${base(workspaceId)}/${exportId}/link`, { method: 'POST', actor })
+  ).json().url as string;
+  const got = await request(url.replace(/^\/api/, ''), { actor });
+  expect(got.statusCode).toBe(200);
+  const entries = readZip(new Uint8Array(got.rawPayload), 10_000_000);
+  const bytes = new Map(entries.map((e) => [e.name, e.data]));
+  const text = new Map(entries.map((e) => [e.name, new TextDecoder().decode(e.data)]));
+  const lines = (name: string) =>
+    (text.get(name) ?? '')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  return { bytes, text, lines };
+}
+
+const RECEIPT_BYTES = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]);
+const HASH = 'a'.repeat(64);
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
+
+/**
+ * A student senate: three voting seats, a handover, a yearly date, a
+ * meeting with a roll call, a secret ballot, one still being cast and a
+ * small voice vote, approved minutes, a retrospective on an open board and
+ * one on a private board the exporting admin is not on, and reimbursement
+ * requests, one a draft, each with a receipt.
+ */
+async function senate() {
+  const owner = await createActor('Owner');
+  const workspace = await createWorkspace(owner, 'Student Senate');
+  await turnOnOrganizationMode(owner, workspace.id);
+  const admin = await createActor('Ada Admin');
+  const ana = await createActor('Ana');
+  const ben = await createActor('Ben');
+  await addMember(owner, workspace.id, admin, 'ADMIN');
+  await addMember(owner, workspace.id, ana, 'MEMBER');
+  await addMember(owner, workspace.id, ben, 'MEMBER');
+  const open = await createProject(owner, workspace.id, 'Events');
+  const hidden = await createProject(owner, workspace.id, 'Elections committee');
+  const privacy = await request(`/workspaces/${workspace.id}/projects/${hidden.id}/privacy`, {
+    method: 'PUT',
+    actor: owner,
+    payload: { private: true, keep: [ana.id] },
+  });
+  expect(privacy.statusCode).toBe(200);
+
+  const { ownerDb: db } = await getHarness();
+  const workspaceId = workspace.id;
+  const [treasurer, president, secretary] = await db
+    .insert(seats)
+    .values(
+      ['Treasurer', 'President', 'Secretary'].map((name) => ({
+        workspaceId,
+        name,
+        voting: true,
+        duties: `${name} duties`,
+      })),
+    )
+    .returning();
+  const terms = await db
+    .insert(seatTerms)
+    .values(
+      [
+        [treasurer!, ana],
+        [president!, ben],
+        [secretary!, owner],
+      ].map(([seat, holder]) => ({
+        workspaceId,
+        seatId: (seat as { id: string }).id,
+        userId: (holder as Actor).id,
+        startsOn: '2026-01-01',
+        endsOn: '2026-12-31',
+      })),
+    )
+    .returning();
+  await db.insert(orgDates).values({
+    workspaceId,
+    name: 'Reregistration',
+    ruleKind: 'fixed',
+    month: 9,
+    day: 1,
+    seatId: secretary!.id,
+  });
+  await db.insert(quorumRules).values({ workspaceId, kind: 'count', value: 3 });
+
+  // Retrospectives: one on the open board, one on the private one.
+  const cycleOn = async (projectId: string) =>
+    (
+      await db
+        .insert(cycles)
+        .values({
+          workspaceId,
+          projectId,
+          name: 'Spring',
+          startsOn: '2026-03-01',
+          endsOn: '2026-03-14',
+        })
+        .returning()
+    )[0]!;
+  const [shownRetro] = await db
+    .insert(retros)
+    .values({ workspaceId, projectId: open.id, cycleId: (await cycleOn(open.id)).id })
+    .returning();
+  const [hiddenRetro] = await db
+    .insert(retros)
+    .values({ workspaceId, projectId: hidden.id, cycleId: (await cycleOn(hidden.id)).id })
+    .returning();
+  const [card] = await db
+    .insert(retroCards)
+    .values([
+      {
+        workspaceId,
+        retroId: shownRetro!.id,
+        column: 'went_well',
+        body: 'The fair ran on time',
+        authorId: ana.id,
+      },
+      {
+        workspaceId,
+        retroId: hiddenRetro!.id,
+        column: 'went_badly',
+        body: 'HIDDEN-CARD',
+        authorId: ana.id,
+      },
+    ])
+    .returning();
+  await db.insert(retroVotes).values([
+    { workspaceId, cardId: card!.id, userId: ben.id },
+    { workspaceId, cardId: card!.id, userId: owner.id },
+  ]);
+
+  const [handover] = await db
+    .insert(handovers)
+    .values({
+      workspaceId,
+      seatId: treasurer!.id,
+      fromTermId: terms[0]!.id,
+      opensOn: '2026-12-17',
+      closesOn: '2027-01-01',
+      retroId: hiddenRetro!.id,
+    })
+    .returning();
+  await db.insert(handoverItems).values({
+    workspaceId,
+    handoverId: handover!.id,
+    position: 0,
+    label: 'Pass on the bank login',
+  });
+
+  // A meeting and its motions, each voted a different way.
+  const [meeting] = await db
+    .insert(meetings)
+    .values({
+      workspaceId,
+      title: 'January senate',
+      startsAt: day('2026-01-15'),
+      lastStartsAt: day('2026-01-15'),
+      organizerId: owner.id,
+    })
+    .returning();
+  await db
+    .insert(meetingPresence)
+    .values(
+      [ana, ben, owner].map((one) => ({ workspaceId, meetingId: meeting!.id, userId: one.id })),
+    );
+  const motion = async (
+    text: string,
+    state: 'adopted' | 'failed' | 'voting',
+    method: 'roll_call' | 'secret' | 'voice',
+  ) =>
+    (
+      await db
+        .insert(motions)
+        .values({
+          workspaceId,
+          meetingId: meeting!.id,
+          text,
+          originalText: text,
+          state,
+          method,
+          movedBySeatId: president!.id,
+        })
+        .returning()
+    )[0]!;
+  const rollCall = await motion('Fund the spring fair', 'adopted', 'roll_call');
+  const secret = await motion('Elect the chair by ballot', 'adopted', 'secret');
+  const casting = await motion('Ballot still open', 'voting', 'secret');
+  const voice = await motion('Move the meeting', 'failed', 'voice');
+  await db.insert(motionVotes).values([
+    { workspaceId, motionId: rollCall.id, seatId: treasurer!.id, userId: ana.id, vote: 'yes' },
+    { workspaceId, motionId: rollCall.id, seatId: president!.id, userId: ben.id, vote: 'no' },
+  ]);
+  await db.insert(motionBallots).values(
+    [treasurer!, president!, secretary!].map((seat) => ({
+      workspaceId,
+      motionId: secret.id,
+      seatId: seat.id,
+    })),
+  );
+  await db
+    .insert(motionBallots)
+    .values({ workspaceId, motionId: casting.id, seatId: treasurer!.id });
+  await db.insert(motionTotals).values([
+    { workspaceId, motionId: rollCall.id, yes: 1, no: 1, abstain: 0 },
+    { workspaceId, motionId: secret.id, yes: 2, no: 1, abstain: 0 },
+    { workspaceId, motionId: casting.id, yes: 1, no: 0, abstain: 0 },
+    { workspaceId, motionId: voice.id, yes: 1, no: 1, abstain: 0 },
+  ]);
+
+  // Approved minutes, in a document of the workspace.
+  const [document] = await db
+    .insert(documents)
+    .values({ workspaceId, title: 'Minutes: January senate', createdBy: owner.id })
+    .returning();
+  const [approved] = await db
+    .insert(minutes)
+    .values({
+      workspaceId,
+      meetingId: meeting!.id,
+      documentId: document!.id,
+      state: 'approved',
+      approvedAt: day('2026-02-15'),
+      version: 1,
+      contentHash: HASH,
+    })
+    .returning();
+  await db.insert(minutesVersions).values({
+    workspaceId,
+    minutesId: approved!.id,
+    version: 1,
+    text: 'The senate funded the spring fair.',
+    contentHash: HASH,
+    approvedAt: day('2026-02-15'),
+  });
+
+  // Reimbursements: one submitted request waiting on the Treasurer, one draft.
+  await db.insert(reimbursementSettings).values({ workspaceId, currency: 'GBP' });
+  await db.insert(reimbursementApprovers).values([
+    { workspaceId, position: 0, seatId: treasurer!.id },
+    { workspaceId, position: 1, seatId: president!.id },
+  ]);
+  const [submitted, draft] = await db
+    .insert(reimbursementRequests)
+    .values([
+      {
+        workspaceId,
+        requesterId: ben.id,
+        purpose: 'Bunting for the fair',
+        amountMinor: 1250,
+        currency: 'GBP',
+        spentOn: '2026-03-02',
+        state: 'submitted',
+        round: 1,
+        step: 0,
+        submittedAt: day('2026-03-03'),
+      },
+      {
+        workspaceId,
+        requesterId: ana.id,
+        purpose: 'DRAFT-PURPOSE',
+        amountMinor: 900,
+        currency: 'GBP',
+        spentOn: '2026-03-04',
+      },
+    ])
+    .returning();
+  await db.insert(reimbursementSteps).values([
+    {
+      workspaceId,
+      requestId: submitted!.id,
+      round: 1,
+      position: 0,
+      seatId: treasurer!.id,
+      seatName: 'Treasurer',
+    },
+    {
+      workspaceId,
+      requestId: submitted!.id,
+      round: 1,
+      position: 1,
+      seatId: president!.id,
+      seatName: 'President',
+    },
+  ]);
+  const storage = localDiskStorage(MEDIA_ROOT);
+  const receiptKey = `receipts/${workspaceId}/${crypto.randomUUID()}.png`;
+  const draftKey = `receipts/${workspaceId}/${crypto.randomUUID()}.png`;
+  await storage.put(receiptKey, RECEIPT_BYTES, 'image/png');
+  await storage.put(draftKey, RECEIPT_BYTES, 'image/png');
+  const [receipt] = await db
+    .insert(reimbursementReceipts)
+    .values([
+      {
+        workspaceId,
+        requestId: submitted!.id,
+        uploaderId: ben.id,
+        storageKey: receiptKey,
+        contentType: 'image/png',
+        bytes: RECEIPT_BYTES.byteLength,
+        width: 1,
+        height: 1,
+      },
+      {
+        workspaceId,
+        requestId: draft!.id,
+        uploaderId: ana.id,
+        storageKey: draftKey,
+        contentType: 'image/png',
+        bytes: RECEIPT_BYTES.byteLength,
+        width: 1,
+        height: 1,
+      },
+    ])
+    .returning();
+
+  return {
+    owner,
+    admin,
+    workspaceId,
+    seatIds: { treasurer: treasurer!.id, president: president!.id, secretary: secretary!.id },
+    motionIds: { rollCall: rollCall.id, secret: secret.id, casting: casting.id, voice: voice.id },
+    retroIds: { shown: shownRetro!.id, hidden: hiddenRetro!.id },
+    handoverId: handover!.id,
+    cardId: card!.id,
+    requestIds: { submitted: submitted!.id, draft: draft!.id },
+    receipt: { id: receipt!.id, key: receiptKey },
+    draftKey,
+  };
+}
+
+describe('a student organization’s export', () => {
+  test('takes its seats, handovers, dates, motions, minutes, retrospectives and reimbursements', async () => {
+    const s = await senate();
+    const zip = await downloaded(s.admin, s.workspaceId);
+
+    expect(
+      zip
+        .lines('seats.jsonl')
+        .map((row) => row.name)
+        .sort(),
+    ).toEqual(['President', 'Secretary', 'Treasurer']);
+    expect(zip.lines('seat-terms.jsonl')).toHaveLength(3);
+    expect(zip.lines('org-dates.jsonl')).toMatchObject([
+      { name: 'Reregistration', seatId: s.seatIds.secretary },
+    ]);
+    expect(zip.lines('quorum-rules.jsonl')).toMatchObject([{ kind: 'count', value: 3 }]);
+    expect(zip.lines('meeting-presence.jsonl')).toHaveLength(3);
+    expect(zip.lines('handover-items.jsonl')).toMatchObject([{ label: 'Pass on the bank login' }]);
+    // Its look back is on a private board the admin is not on: the link goes, the handover stays.
+    expect(zip.lines('handovers.jsonl')).toMatchObject([{ id: s.handoverId, retroId: null }]);
+
+    expect(zip.lines('motions.jsonl')).toHaveLength(4);
+    expect(
+      zip
+        .lines('motion-votes.jsonl')
+        .map((row) => row.vote)
+        .sort(),
+    ).toEqual(['no', 'yes']);
+    expect(zip.lines('minutes.jsonl')).toMatchObject([{ state: 'approved', version: 1 }]);
+    expect(zip.lines('minutes-versions.jsonl')).toMatchObject([
+      { version: 1, text: 'The senate funded the spring fair.' },
+    ]);
+
+    expect(zip.lines('retros.jsonl').map((row) => row.id)).toEqual([s.retroIds.shown]);
+    expect(zip.text.get('retro-cards.jsonl')).not.toContain('HIDDEN-CARD');
+
+    expect(zip.lines('reimbursement-settings.jsonl')).toMatchObject([{ currency: 'GBP' }]);
+    expect(zip.lines('reimbursement-approvers.jsonl')).toHaveLength(2);
+    expect(zip.lines('reimbursement-steps.jsonl')).toHaveLength(2);
+
+    const manifest = JSON.parse(zip.text.get('manifest.json')!);
+    expect(manifest.counts['motions.jsonl']).toBe(4);
+    expect(manifest.missingFiles).toEqual([]);
+    expect(zip.text.get('README.txt')).toContain('reimbursement-receipts');
+  });
+
+  test('minutes on a private board or in a draft leave nothing, nor a motion’s correction of them', async () => {
+    const s = await senate();
+    const { db } = await getHarness();
+    const [hiddenRetro] = await db
+      .select({ projectId: retros.projectId })
+      .from(retros)
+      .where(eq(retros.id, s.retroIds.hidden));
+    const meetingFor = async (title: string) =>
+      (
+        await db
+          .insert(meetings)
+          .values({
+            workspaceId: s.workspaceId,
+            title,
+            startsAt: day('2026-03-15'),
+            lastStartsAt: day('2026-03-15'),
+            organizerId: s.owner.id,
+          })
+          .returning()
+      )[0]!;
+    const minutesIn = async (title: string, place: { projectId?: string; draft?: boolean }) => {
+      const meeting = await meetingFor(title);
+      const [document] = await db
+        .insert(documents)
+        .values({ workspaceId: s.workspaceId, title, createdBy: s.owner.id, ...place })
+        .returning();
+      const [row] = await db
+        .insert(minutes)
+        .values({ workspaceId: s.workspaceId, meetingId: meeting.id, documentId: document!.id })
+        .returning();
+      return { meeting, minutesId: row!.id };
+    };
+    const onHidden = await minutesIn('Elections committee minutes', {
+      projectId: hiddenRetro!.projectId!,
+    });
+    const inDraft = await minutesIn('Draft minutes', { draft: true });
+    await db.insert(motions).values({
+      workspaceId: s.workspaceId,
+      meetingId: onHidden.meeting.id,
+      text: 'Correct the committee minutes',
+      originalText: 'Correct the committee minutes',
+      state: 'debating',
+      movedBySeatId: s.seatIds.president,
+      minutesId: onHidden.minutesId,
+      minutesAction: 'correct',
+      minutesText: 'SECRET-CORRECTION',
+      minutesTextHash: HASH,
+    });
+
+    const zip = await downloaded(s.admin, s.workspaceId);
+    const listed = zip.lines('minutes.jsonl').map((row) => row.id);
+    expect(listed).not.toContain(onHidden.minutesId);
+    expect(listed).not.toContain(inDraft.minutesId);
+    expect([...zip.text.values()].join('\n')).not.toContain('SECRET-CORRECTION');
+    expect(
+      zip.lines('motions.jsonl').find((row) => row.text === 'Correct the committee minutes'),
+    ).toMatchObject({
+      minutesId: null,
+      minutesAction: null,
+      minutesText: null,
+      minutesTextHash: null,
+    });
+  });
+
+  test('a secret ballot leaves no seat by seat record, and totals go only where members see them', async () => {
+    const s = await senate();
+    const zip = await downloaded(s.admin, s.workspaceId);
+    expect(zip.text.has('motion-ballots.jsonl')).toBe(false);
+    // Settled: the roll call always, the secret ballot with three votes. Still
+    // being cast, or a voice vote of two, says nothing.
+    expect(
+      zip
+        .lines('motion-totals.jsonl')
+        .map((row) => row.motionId)
+        .sort(),
+    ).toEqual([s.motionIds.rollCall, s.motionIds.secret].sort());
+    // Only roll call votes, which every reader of the meeting sees by seat.
+    expect(new Set(zip.lines('motion-votes.jsonl').map((row) => row.motionId))).toEqual(
+      new Set([s.motionIds.rollCall]),
+    );
+  });
+
+  test('a retrospective card keeps its writer and how many +1s, never who gave them', async () => {
+    const s = await senate();
+    const zip = await downloaded(s.admin, s.workspaceId);
+    const [card] = zip.lines('retro-cards.jsonl');
+    expect(card).toMatchObject({ id: s.cardId, votes: 2, body: 'The fair ran on time' });
+    expect(card!.authorId).toBeString();
+    expect(zip.text.has('retro-votes.jsonl')).toBe(false);
+  });
+
+  test('receipts travel as files without their storage keys, and drafts stay with their requester', async () => {
+    const s = await senate();
+    const zip = await downloaded(s.admin, s.workspaceId);
+    const path = `files/reimbursement-receipts/${s.receipt.id}.png`;
+    expect(zip.lines('reimbursement-requests.jsonl').map((row) => row.id)).toEqual([
+      s.requestIds.submitted,
+    ]);
+    const receipts = zip.lines('reimbursement-receipts.jsonl');
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).toMatchObject({ id: s.receipt.id, file: path });
+    expect(receipts[0]).not.toHaveProperty('storageKey');
+    expect(zip.bytes.get(path)).toEqual(RECEIPT_BYTES);
+    const everything = [...zip.text.values()].join('\n');
+    expect(everything).not.toContain(s.receipt.key);
+    expect(everything).not.toContain(s.draftKey);
+    expect(everything).not.toContain('DRAFT-PURPOSE');
+    expect(
+      [...zip.bytes.keys()].filter((name) => name.startsWith('files/reimbursement-receipts/')),
+    ).toEqual([path]);
+  });
+
+  test('whoever may export may already read every submitted reimbursement request', () => {
+    for (const role of ROLES) {
+      if (can(role, 'workspace:export')) expect(can(role, 'reimbursement:manage')).toBe(true);
+    }
   });
 });

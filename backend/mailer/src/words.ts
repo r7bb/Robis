@@ -179,6 +179,7 @@ const en = {
   'line.reimbursementWaiting':
     'A reimbursement request waits for you as {seat}{said}. No money moves through Robis',
   'line.reimbursementApproved': '{actor} approved your reimbursement request{said}',
+  'line.reimbursementToPay': '{actor} approved a reimbursement for you to pay as {seat}{said}',
   'line.reimbursementSentBack': '{actor} sent your reimbursement request back{said}',
   'line.reimbursementPaid': '{actor} recorded your reimbursement as paid{said}',
   'line.aSeat': 'an approver',
@@ -398,6 +399,7 @@ const es: Record<WordKey, string> = {
   'line.reimbursementWaiting':
     'Una solicitud de reembolso te espera como {seat}{said}. Robis no mueve dinero',
   'line.reimbursementApproved': '{actor} aprobó tu solicitud de reembolso{said}',
+  'line.reimbursementToPay': '{actor} aprobó un reembolso que te toca pagar como {seat}{said}',
   'line.reimbursementSentBack': '{actor} te devolvió la solicitud de reembolso{said}',
   'line.reimbursementPaid': '{actor} registró tu reembolso como pagado{said}',
   'line.aSeat': 'responsable de aprobar',

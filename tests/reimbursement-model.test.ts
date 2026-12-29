@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { notificationLine } from '@robis/mailer';
 import {
   AGENT_WITHHELD,
   afterApproval,
@@ -16,6 +17,7 @@ import {
   requesterMayWithdraw,
   stepDecider,
 } from '@robis/shared';
+import { describeNotification } from '@robis/web/lib/notification-text.ts';
 
 /**
  * Reimbursement requests' pure rules (organization mode), without a
@@ -172,5 +174,52 @@ describe('the treasurer’s CSV', () => {
     expect(csvCell('-2')).toBe("'-2");
     expect(csvCell('\tx')).toBe("'\tx");
     expect(csvCell('plain')).toBe('plain');
+  });
+});
+
+describe('how a reimbursement notice reads', () => {
+  const note = (change: string, body?: string) => ({
+    kind: 'reimbursement',
+    workspaceId: 'w1',
+    actorName: 'Eli',
+    payload: { reimbursementId: 'r1', title: 'Tournament fees', change, ...(body ? { body } : {}) },
+  });
+
+  test('in the inbox: the payer is told it is theirs to pay, and as which seat', () => {
+    expect(describeNotification(note('to_pay', 'Treasurer'))).toMatchObject({
+      actor: 'Eli',
+      did: 'approved a reimbursement for you to pay',
+      subject: 'Tournament fees',
+      body: 'Yours to pay as Treasurer',
+    });
+    expect(describeNotification(note('approved'))).toMatchObject({
+      did: 'approved your reimbursement request',
+      body: undefined,
+    });
+    expect(describeNotification(note('sent_back', 'No receipt'))).toMatchObject({
+      body: 'No receipt',
+    });
+    expect(describeNotification(note('waiting', 'Treasurer'))).toMatchObject({
+      did: 'asks to be paid back for',
+      body: 'Waiting for you as Treasurer',
+    });
+  });
+
+  test('by email, in English and in Spanish', () => {
+    const line = (change: string, body?: string) => ({
+      kind: 'reimbursement',
+      actor: 'Eli',
+      title: 'Tournament fees',
+      change,
+      ...(body ? { body } : {}),
+      link: '',
+    });
+    expect(notificationLine(line('to_pay', 'Treasurer'))).toBe(
+      'Eli approved a reimbursement for you to pay as Treasurer: Tournament fees',
+    );
+    expect(notificationLine(line('to_pay', 'Tesorería'), 'es')).toContain(
+      'aprobó un reembolso que te toca pagar como Tesorería',
+    );
+    expect(notificationLine(line('approved'))).toContain('approved your reimbursement request');
   });
 });

@@ -583,12 +583,19 @@ function triageLine(p: LineParts): string {
 
 /**
  * A reimbursement request (organization mode): waiting for its reader as
- * a seat (the body names it), or the requester told it was approved, sent
- * back (the body is the reason) or recorded paid. Its purpose is the title.
+ * a seat (the body names it), approved and the reader's to pay as a seat
+ * (the body names it), or the requester told it was approved, sent back
+ * (the body is the reason) or recorded paid. Its purpose is the title.
  */
 function reimbursementLine(p: LineParts): string {
   const { c, w } = p;
   if (c.change === 'approved') return say(p, 'line.reimbursementApproved', { said: said(c.title) });
+  if (c.change === 'to_pay') {
+    return say(p, 'line.reimbursementToPay', {
+      seat: c.body || w.t('line.aSeat'),
+      said: said(c.title),
+    });
+  }
   if (c.change === 'sent_back') {
     return say(p, 'line.reimbursementSentBack', { said: said(c.body || c.title) });
   }

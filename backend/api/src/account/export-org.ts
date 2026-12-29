@@ -1,0 +1,69 @@
+import {
+  type Executor,
+  reimbursementReceipts,
+  reimbursementRequests,
+  seats,
+  seatTerms,
+  workspaces,
+} from '@robis/database';
+import { and, asc, count, eq } from 'drizzle-orm';
+
+/** More than any one person files or holds; a bound all the same. */
+const ROWS_MAX = 2_000;
+
+/**
+ * Organization mode in a person's own copy: the reimbursement requests they
+ * filed (what for, how much, where each stands, and how many receipts went
+ * with it; the receipt images stay on the request's page) and the seats
+ * they were given, with each term's dates. Whatever workspace each is in,
+ * and whether or not organization mode is on there now.
+ */
+export async function organizationOf(db: Executor, userId: string) {
+  const [requests, terms] = await Promise.all([
+    db
+      .select({
+        workspace: workspaces.name,
+        purpose: reimbursementRequests.purpose,
+        amountMinor: reimbursementRequests.amountMinor,
+        currency: reimbursementRequests.currency,
+        spentOn: reimbursementRequests.spentOn,
+        state: reimbursementRequests.state,
+        submittedAt: reimbursementRequests.submittedAt,
+        approvedAt: reimbursementRequests.approvedAt,
+        paidOn: reimbursementRequests.paidOn,
+        withdrawnAt: reimbursementRequests.withdrawnAt,
+        createdAt: reimbursementRequests.createdAt,
+        receipts: count(reimbursementReceipts.id),
+      })
+      .from(reimbursementRequests)
+      .innerJoin(workspaces, eq(workspaces.id, reimbursementRequests.workspaceId))
+      .leftJoin(
+        reimbursementReceipts,
+        and(
+          eq(reimbursementReceipts.workspaceId, reimbursementRequests.workspaceId),
+          eq(reimbursementReceipts.requestId, reimbursementRequests.id),
+        ),
+      )
+      .where(eq(reimbursementRequests.requesterId, userId))
+      .groupBy(reimbursementRequests.id, workspaces.name)
+      .orderBy(asc(workspaces.name), asc(reimbursementRequests.createdAt))
+      .limit(ROWS_MAX),
+    db
+      .select({
+        workspace: workspaces.name,
+        seat: seats.name,
+        startsOn: seatTerms.startsOn,
+        endsOn: seatTerms.endsOn,
+      })
+      .from(seatTerms)
+      .innerJoin(
+        seats,
+        and(eq(seats.id, seatTerms.seatId), eq(seats.workspaceId, seatTerms.workspaceId)),
+      )
+      .innerJoin(workspaces, eq(workspaces.id, seatTerms.workspaceId))
+      .where(eq(seatTerms.userId, userId))
+      .orderBy(asc(workspaces.name), asc(seatTerms.startsOn))
+      .limit(ROWS_MAX),
+  ]);
+  return { reimbursementRequests: requests, seatTerms: terms };
+}

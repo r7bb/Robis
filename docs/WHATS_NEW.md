@@ -6,6 +6,16 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Whoever pays is told a reimbursement is ready, and your requests are in
+  your account copy** (2026-12-29). When a reimbursement request gets its
+  last approval, whoever holds the paying seat is told it is theirs to pay,
+  in the inbox and by email. A copy of your account now holds the requests
+  you filed and the seats you were given.
+- **The workspace export takes the organization with it** (2026-12-29). A
+  workspace export now holds organization mode’s seats and their terms,
+  handovers, yearly dates, motions and roll call votes, minutes with every
+  approved version, retrospectives and reimbursement requests with their
+  receipts.
 - **Reimbursement requests that go through the officers’ seats**
   (2026-12-29). In organization mode a member asks to be paid back with
   their receipts; the Treasurer, then the President, approve or send it back

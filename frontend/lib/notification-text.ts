@@ -408,14 +408,25 @@ export function subjectFace(
 
 const REIMBURSEMENT_DID: Record<string, MessageKey> = {
   approved: 'note.reimbursement.approved',
+  to_pay: 'note.reimbursement.toPay',
   sent_back: 'note.reimbursement.sentBack',
   paid: 'note.reimbursement.paid',
 };
 
+/** A sent-back request's reason, or the seat an approved one is paid as. */
+function bodyOf(payload: Item['payload'], say: Say) {
+  if (payload.change === 'sent_back') return payload.body;
+  if (payload.change === 'to_pay' && payload.body) {
+    return say('note.reimbursement.paySeat', { seat: payload.body });
+  }
+  return undefined;
+}
+
 /**
  * A reimbursement request: waiting for the reader as a seat (the body
- * names it), or the requester told it was approved, sent back with a
- * reason, or recorded paid. Its purpose is the subject.
+ * names it), the payer told an approved one is theirs to pay, or the
+ * requester told it was approved, sent back with a reason, or recorded
+ * paid. Its purpose is the subject.
  */
 function reimbursementNote(payload: Item['payload'], say: Say) {
   const subject = payload.title ?? say('note.aReimbursement');
@@ -424,7 +435,7 @@ function reimbursementNote(payload: Item['payload'], say: Say) {
     return {
       did: say(did),
       subject,
-      body: payload.change === 'sent_back' ? payload.body : undefined,
+      body: bodyOf(payload, say),
     };
   }
   return {

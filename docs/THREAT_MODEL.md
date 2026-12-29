@@ -99,6 +99,7 @@ single write, so both are fenced in.
 | Someone outside the workspace, or a member, getting the file | Asking, making a link and downloading all need `workspace:export` (admins and owners); agents can never hold it; every query is scoped to the workspace in the path | `backend/api/src/routes/exports.ts`, `shared/contracts/src/rbac.ts` |
 | A copied, logged or prefetched link | The link is a 256-bit token stored only as a hash; it lasts five minutes, works once and only with an admin's session; HEAD and cross-site requests are refused; the token is replaced in logged URLs | same, and `backend/api/src/plugins/tracing.ts` |
 | Credentials or addresses travelling in the file | Webhook secrets are dropped and webhook addresses cut to their origin; members appear by name and username, never email; storage keys and search indexes stay behind | `backend/api/src/exports/build.ts` |
+| An organization's record saying more than members see | Seats, terms, handovers, yearly dates, motions, minutes, retrospectives and reimbursements leave with the workspace. A secret ballot's record of which seats voted (`motion_ballots`) never does, and a vote's totals only once it is settled and where the members' view shows them (`showsBreakdown`); roll call votes leave by seat and person, as the trail keeps them. A retrospective card keeps its writer, shown on the board, and a count of its +1s, never who gave them. Retrospectives and minutes on a private board the admin is not on stay out, and a handover's or card's link to them is emptied. Reimbursement requests leave as admins and owners read them (every one submitted, never a draft), each receipt as a file under `files/` without its storage key. A person's own requests, drafts included but no receipt, and the seats they were given are in their account copy, never anyone else's | `backend/api/src/exports/organization.ts`, `backend/api/src/account/export-org.ts`, `tests/exports.test.ts`, `tests/account-export.test.ts` |
 | The file outliving the workspace or the need | Purged half an hour after its download, after seven days if never fetched, and with its workspace or its owner's account | `backend/api/src/exports/job.ts`, `backend/database/src/files.ts` |
 | A crafted import file | CSV and export files are size-limited as they stream in; every export line is validated against the schema (statuses and priorities from the fixed lists, lengths capped); ids are bounded or hashed; labels, comments and issues per import are capped; an import is one transaction under a per-board lock, and needs the role that makes labels | `backend/api/src/imports/`, `backend/storage/src/zip.ts` |
 | One build exhausting the API | Capped at 256 MB, checked against stored file sizes before anything is read; one build at a time per API instance, on a loop of its own | `backend/api/src/exports/build.ts`, `backend/api/src/automation/runner.ts` |
@@ -612,9 +613,10 @@ through Robis.
 last digits of a card) and are kept with the request for the group's
 accounts; nothing redacts them. Whoever may read a request may download
 its receipts and the CSV, and a copy outside Robis is beyond its reach.
-Admins and owners read every submitted request. A workspace export and
-an account's own data download do not include reimbursement requests
-yet. A notice names the request's purpose, as an issue's names its
+Admins and owners read every submitted request, and the workspace export
+an admin downloads holds them all with their receipts; drafts stay out of
+it. An account's own data download does not include reimbursement
+requests yet. A notice names the request's purpose, as an issue's names its
 title, and goes by email where the reader has that on; only human
 members who may file requests are told, and the notices go with a
 request deleted with its requester's account. Approved and paid

@@ -8424,6 +8424,8 @@ export const en = {
   'note.reimbursement.waiting': 'asks to be paid back for',
   'note.reimbursement.asSeat': 'Waiting for you as {seat}',
   'note.reimbursement.approved': 'approved your reimbursement request',
+  'note.reimbursement.toPay': 'approved a reimbursement for you to pay',
+  'note.reimbursement.paySeat': 'Yours to pay as {seat}',
   'note.reimbursement.sentBack': 'sent back your reimbursement request',
   'note.reimbursement.paid': 'recorded your reimbursement as paid',
   'audit.reimbursement.created': 'started the reimbursement request',
