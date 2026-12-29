@@ -122,6 +122,7 @@ const TABLES = [
   'retro_votes',
   'retro_cards',
   'retros',
+  'decision_dissents',
   'decision_follows',
   'decision_sources',
   'decision_options',

@@ -2,13 +2,15 @@
 
 import { can, isUuid, type Role } from '@robis/shared';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { DissentList } from './decision-dissent.tsx';
 import { DecisionForm } from './decision-form.tsx';
 import { sourceFromParam } from './decision-model.ts';
 import { useDecision } from './use-decisions.ts';
 
 /**
  * The page's parameters read into what the form starts from: a source, or
- * the decided decision it corrects (looked up for its key and title).
+ * the decided decision it corrects (looked up for its key and title),
+ * whose recorded dissent is then shown first, above the form.
  */
 export function NewDecision({
   workspaceId,
@@ -40,7 +42,8 @@ export function NewDecision({
     );
   }
   const replaced = target.data?.decision;
-  return (
+  const dissent = target.data?.dissent ?? [];
+  const form = (
     <DecisionForm
       workspaceId={workspaceId}
       from={sourceFromParam(from)}
@@ -50,5 +53,18 @@ export function NewDecision({
           : null
       }
     />
+  );
+  if (!replaced || dissent.length === 0) return form;
+  // Revisiting a decision starts from what was said against it.
+  return (
+    <>
+      <section aria-labelledby="replaced-dissent" className="mb-6">
+        <h2 id="replaced-dissent" className="mb-2 text-sm font-semibold text-content">
+          {t('decision.dissentOn', { key: replaced.key })}
+        </h2>
+        <DissentList dissent={dissent} />
+      </section>
+      {form}
+    </>
   );
 }

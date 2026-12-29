@@ -27,6 +27,7 @@ export * from './contribution.ts';
 export * from './course.ts';
 export * from './courses.ts';
 export * from './dashboards.ts';
+export * from './decision-dissent.ts';
 export * from './decisions.ts';
 export * from './demo.ts';
 export * from './demo-workspace.ts';

@@ -8,6 +8,7 @@ import {
   comments,
   type Database,
   dashboards,
+  decisionDissents,
   decisionOptions,
   decisionSources,
   decisions,
@@ -384,6 +385,10 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     )
       .filter((source) => decisionIds.has(source.decisionId))
       .filter(keep.source),
+    // Objections and concerns recorded on them, as written, with who wrote each.
+    'decision-dissent.jsonl': (
+      await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))
+    ).filter((dissent) => decisionIds.has(dissent.decisionId)),
   };
   return { workspace, rows, files };
 }
@@ -429,7 +434,8 @@ Members are named by name and username; email addresses are not included.
 Ideas from a board's feedback page keep the email address their sender
 left for updates, if any, and their number of votes.
 Decisions keep their options and the sources they came from, by kind and
-id; who follows a decision is not included.
+id, and the objections and concerns recorded on them; who follows a
+decision is not included.
 Private boards the person who asked for this export is not on are left
 out, with all that belongs to them.
 Webhook rules keep only the origin of their address, and never their secret.

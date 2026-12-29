@@ -1,5 +1,6 @@
 import {
   DECISION_SOURCE_KINDS,
+  type DecisionDissentKind,
   type DecisionSourceKind,
   type DecisionState,
   isUuid,
@@ -69,6 +70,24 @@ export const STATE_TONES: Record<DecisionState, string> = {
   superseded: 'bg-content/5 text-muted ring-line line-through decoration-muted/60',
   reversed: 'bg-content/5 text-muted ring-line',
 };
+
+/** Each kind of dissent, named, and the words it starts from. */
+export const DISSENT_WORDS: Record<DecisionDissentKind, { name: MessageKey; hint: MessageKey }> = {
+  objection: { name: 'decision.dissent.objection', hint: 'decision.dissent.objectionHint' },
+  concern: { name: 'decision.dissent.concern', hint: 'decision.dissent.concernHint' },
+};
+
+/**
+ * Where a decision's dissent sits on its page: first, under its title,
+ * once there is any, as it is the first thing to read when the decision
+ * is looked at again; with none yet, only the quiet way to add some, among
+ * the decision's actions. Nothing at all when there is none to read and
+ * the reader may not add any.
+ */
+export function dissentPlacement(count: number, mayDissent: boolean): 'first' | 'actions' | null {
+  if (count > 0) return 'first';
+  return mayDissent ? 'actions' : null;
+}
 
 export const CONFIDENCE_WORDS: Record<'low' | 'medium' | 'high', MessageKey> = {
   low: 'decision.confidence.low',

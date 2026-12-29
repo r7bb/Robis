@@ -12,9 +12,11 @@ import { usePageTitle } from '../../lib/page-title.ts';
 import { formatExact } from '../../lib/time.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { SeatOwnerField } from '../seats/seat-owner-field.tsx';
+import { DissentSection } from './decision-dissent.tsx';
 import {
   CONFIDENCE_WORDS,
   decisionHref,
+  dissentPlacement,
   HIDDEN_WORDS,
   SOURCE_WORDS,
   sourceHref,
@@ -74,6 +76,7 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: Decision
   const { t } = useT();
   const { decision, options, may } = detail;
   const [editing, setEditing] = useState(false);
+  const dissentAt = dissentPlacement(detail.dissent.length, may.dissent);
   return (
     <article className="mt-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -87,13 +90,21 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: Decision
           <h1 className="mt-2 text-balance break-words text-xl font-semibold tracking-tight text-content sm:text-2xl">
             {decision.title}
           </h1>
-          <p className="mt-3 max-w-[65ch] whitespace-pre-wrap text-pretty text-base leading-relaxed text-content">
+          {dissentAt === 'first' ? (
+            <DissentSection workspaceId={workspaceId} detail={detail} first />
+          ) : null}
+          <p
+            className={`${dissentAt === 'first' ? 'mt-6' : 'mt-3'} max-w-[65ch] whitespace-pre-wrap text-pretty text-base leading-relaxed text-content`}
+          >
             {decision.statement}
           </p>
         </>
       )}
       <Verification detail={detail} />
       <Actions workspaceId={workspaceId} detail={detail} onEdit={() => setEditing(true)} />
+      {dissentAt === 'actions' ? (
+        <DissentSection workspaceId={workspaceId} detail={detail} first={false} />
+      ) : null}
       <Replacements workspaceId={workspaceId} detail={detail} />
       {decision.rationale && !editing ? (
         <section aria-labelledby="decision-why" className="mt-7">

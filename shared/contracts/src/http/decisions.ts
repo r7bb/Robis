@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DECISION_DISSENT_KINDS, DECISION_DISSENT_MAX } from '../decision-dissent.ts';
 import {
   DECISION_CONFIDENCE,
   DECISION_OPTION_LABEL_MAX,
@@ -162,6 +163,39 @@ const historyEntry = z.object({
   actorName: z.string().nullable(),
 });
 
+/**
+ * Words of dissent as written: trimmed, without hidden marks, and with no
+ * control characters but line breaks and tabs, as a message's words are.
+ */
+const dissentWords = z
+  .string()
+  .trim()
+  .min(1, 'Say what concerns you')
+  .max(DECISION_DISSENT_MAX, `Keep it to ${DECISION_DISSENT_MAX} characters`)
+  .refine(
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
+    (value) => !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value),
+    { message: 'Remove the control characters from it' },
+  )
+  .transform((text) => withoutHiddenMarks(text).trim())
+  .pipe(z.string().min(1, 'Say what concerns you'));
+
+/** An objection or concern on a decision, oldest first; never edited once posted. */
+const decisionDissent = z.object({
+  id: uuid,
+  kind: z.enum(DECISION_DISSENT_KINDS),
+  body: z.string(),
+  authorId: uuid.nullable(),
+  /** Null once the account is gone: the words stay, as a comment's do. */
+  authorName: z.string().nullable(),
+  /**
+   * Who wrote it is left out for a course's observer, who reads a team's
+   * decisions without who made them: then both the above are null.
+   */
+  authorHidden: z.boolean(),
+  createdAt: timestamp,
+});
+
 const decisionDetail = z.object({
   decision: decisionSummary.extend({
     rationale: z.string().nullable(),
@@ -176,6 +210,8 @@ const decisionDetail = z.object({
   options: z.array(decisionOption),
   sources: z.array(decisionSource),
   history: z.array(historyEntry),
+  /** Objections and concerns recorded on it, oldest first: shown first when it is looked at again. */
+  dissent: z.array(decisionDissent),
   verification: decisionVerification,
   following: z.boolean(),
   /** What the reader may do to it now. */
@@ -187,6 +223,8 @@ const decisionDetail = z.object({
     supersede: z.boolean(),
     addSource: z.boolean(),
     follow: z.boolean(),
+    /** Record an objection or concern: anyone who reads it, but an agent or the observer. */
+    dissent: z.boolean(),
   }),
 });
 
@@ -324,6 +362,16 @@ export const decisionContracts = {
     body: decisionSourceInput,
     status: 201,
     response: z.object({ sources: z.array(decisionSource) }),
+  }),
+  'decisions.dissent': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/decisions/:decisionId/dissent',
+    summary:
+      'Record an objection or a concern on a proposed or decided decision. It never blocks the decision, is committed to in the audit trail by a hash of its words, and cannot be edited or taken back. Not an agent, and not the course observer.',
+    params: decisionParams,
+    body: z.object({ kind: z.enum(DECISION_DISSENT_KINDS), body: dissentWords }),
+    status: 201,
+    response: z.object({ dissent: z.array(decisionDissent) }),
   }),
   'decisions.revisitMine': contract({
     method: 'GET',

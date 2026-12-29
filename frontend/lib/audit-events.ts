@@ -367,6 +367,7 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'decision.superseded': deciding('audit.decision.superseded'),
   'decision.reversed': deciding('audit.decision.reversed'),
   'decision.source_added': deciding('audit.decision.sourceAdded'),
+  'decision.dissent_added': deciding('audit.decision.dissentAdded'),
   'charter.chosen': (p, l) =>
     say(l, 'audit.charter.chosen', {
       title: text(p, 'title') ?? say(l, 'audit.charter.aDocument'),

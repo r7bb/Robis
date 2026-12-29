@@ -1,7 +1,8 @@
 /**
  * Decisions (A6): a person files a decision from the Decisions page,
- * decides it, sees the check that its words are as decided, then
- * supersedes it with a second one, which marks the first superseded and
+ * decides it, sees the check that its words are as decided, records a
+ * concern on it (X1), then supersedes it with a second one, whose form
+ * shows that concern first, and which marks the first superseded and
  * links the two both ways. Last, the list at a phone's width fits.
  */
 
@@ -33,7 +34,7 @@ async function fileDecision(page: Person['page'], title: string, statement: stri
 }
 
 export async function decisionsJourney(checks: Checks, port: number) {
-  process.stdout.write('Decisions: file, decide and supersede\n');
+  process.stdout.write('Decisions: file, decide, dissent and supersede\n');
   let someone: Person | undefined;
   try {
     someone = await person(port, 'decider');
@@ -63,10 +64,28 @@ export async function decisionsJourney(checks: Checks, port: number) {
     );
     const firstPath = await page.eval<string>('location.pathname');
 
+    const DISSENT = 'form[aria-label="Add a concern"]';
+    const concern = 'Fridays leave nobody to watch the release';
+    await page.eval(press('Add a concern'));
+    await page.waitFor(`!!document.querySelector(${JSON.stringify(DISSENT)})`, WAIT_MS);
+    await page.fill(`${DISSENT} textarea`, concern);
+    await page.eval(press('Record it'));
+    checks.check(
+      'a concern is recorded on the decision and shown under its title',
+      await waitUntil(
+        page,
+        `${hasText('Dissent recorded')} && ${hasText(concern)} && !document.querySelector(${JSON.stringify(DISSENT)})`,
+        WAIT_MS * 2,
+      ),
+    );
+
     await page.eval(press('Supersede'));
     checks.check(
-      'Supersede starts a new decision naming the one it replaces',
-      await waitUntil(page, hasText('This supersedes DEC-1')),
+      'Supersede starts a new decision naming the one it replaces, its dissent first',
+      await waitUntil(
+        page,
+        `${hasText('This supersedes DEC-1')} && ${hasText('Dissent recorded on DEC-1')} && ${hasText(concern)}`,
+      ),
     );
     await fileDecision(page, 'Ship on Thursdays', 'We ship on Thursdays');
     checks.check(

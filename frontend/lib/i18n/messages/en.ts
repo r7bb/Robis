@@ -6587,6 +6587,7 @@ export const en = {
   'note.decisionReversed': 'reversed',
   'why.toRevisit': 'Yours to look at again',
   'home.decisions': 'Decisions to revisit',
+  'audit.decision.dissentAdded': 'recorded dissent on',
   'home.decisionsDue.one': '{count} due',
   'home.decisionsDue.other': '{count} due',
   'home.decisionsFailed': 'Your decisions could not be loaded.',
@@ -6713,6 +6714,23 @@ export const en = {
   'checkins.lead':
     'Every few weeks each person says what they did, what got in their way, and whether their teammates did what they agreed. You see your own ratings only as counts, never who gave which.',
   'checkins.notAllowed': 'Check ins are for the people in the team. Guests do not take part.',
+  'decision.dissentHeading': 'Dissent recorded',
+  'decision.dissentLead':
+    'Kept beside the decision. It never blocks it, and nobody can edit it once recorded.',
+  'decision.dissentAdd': 'Add a concern',
+  'decision.dissentKindLabel': 'What kind',
+  'decision.dissent.objection': 'Objection',
+  'decision.dissent.objectionHint': 'I disagree because…',
+  'decision.dissent.concern': 'Concern',
+  'decision.dissent.concernHint': 'I commit, but watch for…',
+  'decision.dissentWordsLabel': 'In your words',
+  'decision.dissentStays':
+    'Once recorded it stays as written, with your name: it cannot be edited or taken back.',
+  'decision.dissentRecord': 'Record it',
+  'decision.dissentRecording': 'Recording…',
+  'decision.dissentFailed': 'That was not recorded. Try again.',
+  'decision.dissentOn': 'Dissent recorded on {key}',
+  'decision.dissentSomeone': 'A team member',
   'checkins.loadFailed': 'Check ins did not load. Try again in a moment.',
   'checkins.off': 'Check ins are off here. An admin can turn them on in Settings.',
   'checkins.offForAdmin':

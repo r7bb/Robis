@@ -10,6 +10,7 @@ import {
 import {
   can,
   contracts,
+  DECISION_DISSENT_PER_MINUTE,
   DECISION_WORD_FIELDS,
   DECISIONS_LIST_MAX,
   DECISIONS_PER_MINUTE,
@@ -20,16 +21,19 @@ import {
   editRefusal,
   isUuid,
   mayActOnDecision,
+  mayDissent,
   mayKeepDecision,
 } from '@robis/shared';
 import { and, asc, desc, eq, inArray, isNotNull, lte, type SQL, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
+import { dissentOf, recordDissent } from '../decisions/dissent.ts';
 import { decisionsNaming, sourcesFor, sourceVisible } from '../decisions/sources.ts';
 import {
   decisionDetail,
   decisionIn,
   decisionVisibleTo,
+  readerObserves,
   summaries,
   summaryOf,
 } from '../decisions/store.ts';
@@ -200,6 +204,11 @@ export async function applyDecisionUpdate(
 export async function decisionRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const limited = rateLimit({ name: 'decisions', limit: DECISIONS_PER_MINUTE, windowMs: 60_000 });
+  const dissentLimited = rateLimit({
+    name: 'decision-dissent',
+    limit: DECISION_DISSENT_PER_MINUTE,
+    windowMs: 60_000,
+  });
   const readLimited = rateLimit({
     name: 'decisions-read',
     limit: READS_PER_MINUTE,
@@ -453,6 +462,38 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
         return linkSource(tx, writerOf(request), row, body);
       });
       return { sources: await sourcesFor(db, workspaceId, id, reader) };
+    },
+  );
+
+  /*
+   * Recorded dissent (X1): anyone who reads the decision, but an agent or
+   * the course observer. A stranger, or someone off its private board, got
+   * a 404 from `decisionIn` before anything else. There is no route that
+   * edits or removes one, on purpose: dissent stands as written.
+   */
+  serve(
+    app,
+    contracts['decisions.dissent'],
+    { preHandler: [requireAuth, requireMembership(db, 'decision:read'), dissentLimited] },
+    async (request, { params: { decisionId }, body }) => {
+      const { workspaceId } = currentMembership(request);
+      const reader = readerOf(request);
+      const id = decisionIdOf(decisionId);
+      const observer = await readerObserves(db, workspaceId, reader);
+      await db.transaction(async (tx) => {
+        const row = await decisionIn(tx, workspaceId, id, reader.id, { lock: true });
+        // Replaced is a 409 from `recordDissent`; who is asking is a 403 here.
+        const asOpen = row.state === 'proposed' ? row.state : 'decided';
+        if (!mayDissent(asOpen, { role: reader.role, agent: reader.agent, observer })) {
+          throw ApiError.forbidden(
+            observer
+              ? 'The observer reads a team’s decisions and does not take part in them'
+              : 'An agent cannot record dissent; a person does',
+          );
+        }
+        await recordDissent(tx, { ...auditActor(request), id: reader.id }, row, body);
+      });
+      return { dissent: await dissentOf(db, workspaceId, id) };
     },
   );
 

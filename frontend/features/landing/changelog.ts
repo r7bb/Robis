@@ -79,6 +79,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Record a concern or an objection on a decision',
+    brief:
+      'Anyone who reads a decision can now add a short objection (“I disagree because…”) or concern (“I commit, but watch for…”). It never blocks the decision, cannot be edited once recorded, and is the first thing shown when the decision is looked at again.',
+    summary:
+      'Add a concern sits on every decision for anyone who reads it, guests included. Choose Objection or Concern, write up to 1,000 characters and Record it. The decision goes on as before: its owner still decides it. Nobody can change or take back what was recorded, as there is no way to in the app or the API. Each one is in the decision’s history and the audit trail, which holds its kind and a hash of its words, so a change made behind the app’s back no longer matches; the words themselves stay on the decision, out of the trail. Once a decision has dissent, it shows under the title, before the statement, with who wrote each, its kind and when, and starting a decision that supersedes or reverses it shows that dissent first, above the form. A decision on a private board keeps its dissent to the board’s people. Agents and a course’s observer read it but cannot add to it, and the observer reads it without who wrote it. A superseded or reversed decision takes no more, one person can add five to one decision, and the workspace export includes it.',
+    checked:
+      'Database tests record a concern and find it on the decision, in its history and in the trail with the hash of its words and without the words; check that the owner still decides a decision with an objection on it; that a guest may and an agent and the observer may not, the observer reading it without names; that a stranger and people off a private board get not found while its people may; that blank, too long, control characters and unknown kinds are refused; the limit per person and the refusal on a replaced decision; and that nothing edits or removes dissent: every PATCH, PUT and DELETE is not found, the decision’s own edit leaves it alone, and the only route contract naming dissent is the one that records it. Unit tests cover who may, the words hashed and where it sits on the page. The decisions journey records a concern in the browser and sees it first on the supersede form. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Your account on four tabs instead of one long page',
     brief:
       'Account was twenty-two sections on one page with a Jump to list. It is now four tabs: You, Sign-in, Notifications and Your data, each its own page.',

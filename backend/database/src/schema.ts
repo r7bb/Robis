@@ -5,6 +5,7 @@ import {
   COURSE_TEAM_STATES,
   type DashboardWidget,
   DECISION_CONFIDENCE,
+  DECISION_DISSENT_KINDS,
   DECISION_REPLACE_KINDS,
   DECISION_SOURCE_KINDS,
   DECISION_STATES,
@@ -2949,6 +2950,40 @@ export const decisionFollows = pgTable(
   {
     decisionId: uuid('decision_id')
       .notNull()
+/**
+ * Recorded dissent on a decision (X1): an objection or a concern, kept
+ * beside it and never blocking it. Never edited once posted (there is no
+ * `updated_at`, and no route that changes one); its words are committed to
+ * by the `decision.dissent_added` audit event's hash. Workspace content, as
+ * a comment is: an account deleted leaves the words, with the name gone.
+ */
+export const decisionDissents = pgTable(
+  'decision_dissents',
+  {
+    id: id(),
+    decisionId: uuid('decision_id')
+      .notNull()
+      .references(() => decisions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
+    kind: text('kind', { enum: DECISION_DISSENT_KINDS }).notNull(),
+    body: text('body').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // A decision's dissent, oldest first, as its page reads it.
+    index('decision_dissents_decision_idx').on(t.decisionId, t.createdAt),
+    index('decision_dissents_workspace_idx').on(t.workspaceId),
+    // How many one person posted on one decision, for the limit.
+    index('decision_dissents_author_idx').on(t.decisionId, t.authorId),
+    check('decision_dissents_kind_known', sql`${t.kind} in ('objection', 'concern')`),
+    // DECISION_DISSENT_MAX, as the contracts hold it.
+    check('decision_dissents_body_length', sql`char_length(${t.body}) between 1 and 1000`),
+  ],
+);
+
       .references(() => decisions.id, { onDelete: 'cascade' }),
     userId: uuid('user_id')
       .notNull()

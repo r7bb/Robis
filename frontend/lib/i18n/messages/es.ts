@@ -6666,6 +6666,7 @@ export const es: Record<MessageKey, string> = {
   'note.decisionReversed': 'revirtió',
   'why.toRevisit': 'Te toca volver a mirarla',
   'home.decisions': 'Decisiones que revisar',
+  'audit.decision.dissentAdded': 'registró un desacuerdo sobre',
   'home.decisionsDue.one': '{count} pendiente',
   'home.decisionsDue.other': '{count} pendientes',
   'home.decisionsFailed': 'No se pudieron cargar tus decisiones.',
@@ -6793,6 +6794,23 @@ export const es: Record<MessageKey, string> = {
     'Cada pocas semanas, cada persona cuenta qué hizo, qué se lo puso difícil y si sus compañeros hicieron lo acordado. Tus propias valoraciones solo las ves como recuentos, nunca quién dio cuál.',
   'checkins.notAllowed':
     'Las puestas en común son para las personas del equipo. Los invitados no participan.',
+  'decision.dissentHeading': 'Desacuerdos registrados',
+  'decision.dissentLead':
+    'Quedan junto a la decisión. Nunca la bloquean, y nadie puede editarlos una vez registrados.',
+  'decision.dissentAdd': 'Añadir una inquietud',
+  'decision.dissentKindLabel': 'De qué tipo',
+  'decision.dissent.objection': 'Objeción',
+  'decision.dissent.objectionHint': 'No estoy de acuerdo porque…',
+  'decision.dissent.concern': 'Inquietud',
+  'decision.dissent.concernHint': 'Me comprometo, pero ojo con…',
+  'decision.dissentWordsLabel': 'Con tus palabras',
+  'decision.dissentStays':
+    'Una vez registrado queda tal cual, con tu nombre: no se puede editar ni retirar.',
+  'decision.dissentRecord': 'Registrarlo',
+  'decision.dissentRecording': 'Registrando…',
+  'decision.dissentFailed': 'No se registró. Inténtalo de nuevo.',
+  'decision.dissentOn': 'Desacuerdos registrados sobre {key}',
+  'decision.dissentSomeone': 'Un miembro del equipo',
   'checkins.loadFailed': 'Las puestas en común no se cargaron. Inténtalo de nuevo en un momento.',
   'checkins.off':
     'Las puestas en común están desactivadas aquí. Un administrador puede activarlas en Ajustes.',
