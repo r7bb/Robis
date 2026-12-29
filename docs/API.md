@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-725 routes.
+726 routes.
 
 ## activity
 
@@ -3504,7 +3504,7 @@ Rename a milestone, or move or clear the day it is aimed at.
 
 ### `POST /workspaces/{workspaceId}/motions/{motionId}/close`
 
-Close the vote: the chair’s. A voice vote or show of hands needs the totals counted; a roll call or secret ballot is counted from the votes cast. Adopted (more yes than no) becomes a decided decision linked to the meeting.
+Close the vote: the chair’s. A voice vote or show of hands needs the totals counted, at most one vote per voting seat present; a roll call or secret ballot is counted from the votes cast, and closes only with quorum. A secret ballot with fewer than three ballots is refused (409 too_few_ballots): void it instead. Adopted (more yes than no) becomes a decided decision linked to the meeting.
 
 - Body: `totals`
 - Answers: 200
@@ -3524,6 +3524,13 @@ Second a motion, as the holder of a voting seat other than the one that moved it
 - Body: `seatId`
 - Answers: 200
 - Name: `motions.second`
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/void`
+
+Void the vote under way: the chair’s. Its votes, ballots and totals are deleted unread, and the motion goes back to debate, where the vote may be called again.
+
+- Answers: 200
+- Name: `motions.void`
 
 ### `POST /workspaces/{workspaceId}/motions/{motionId}/vote`
 
