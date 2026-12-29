@@ -89,6 +89,7 @@ export const SANDBOX_REFUSED = [
   'twoFactor.enable',
   'pushSubscriptions.add',
   'exports.create',
+  'exports.yearbook',
   'assist.configure',
   'assist.summary',
   'assist.agenda',

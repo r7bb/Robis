@@ -18,6 +18,8 @@
     "./automation-schedule": "./src/automation/schedule.ts",
     "./automation-incoming": "./src/automation/incoming.ts",
     "./export-job": "./src/exports/job.ts",
+    "./yearbook-assemble": "./src/yearbook/assemble.ts",
+    "./yearbook-verify": "./src/yearbook/verify.ts",
     "./imports-csv": "./src/imports/csv.ts",
     "./imports-model": "./src/imports/model.ts",
     "./imports-adf": "./src/imports/adf.ts",

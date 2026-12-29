@@ -30,6 +30,7 @@ import { runExportJob } from './exports/job.ts';
 import { autoCloseHandler, scheduleAutoClose } from './issues/auto-close.ts';
 import { scheduleTrashPurge, trashPurgeHandler } from './issues/trash.ts';
 import { serveMetrics } from './metrics.ts';
+import { proofKeysFrom } from './proofs/signing.ts';
 import { repeatsHandler, scheduleRepeats } from './repeats/run.ts';
 import { sandboxHandler, scheduleSandboxRemoval } from './sandbox/run.ts';
 import { scheduleSeatHandovers, seatHandoversHandler } from './seat-handovers/schedule.ts';
@@ -72,12 +73,19 @@ const metricsServer = serveMetrics(app, { port: env.METRICS_PORT, hostname: env.
 // Automation rules run here, not in the worker: only the API signs the trail (B9).
 const stopAutomation = startAutomationRunner(db, app.log);
 // Exports run here too (C6), one at a time, against the routes' storage.
+// A yearbook (X4) is signed with the proof key, as proof pages and minutes are.
 const exportStorage = storageFromEnv(env);
+const yearbookSigning = {
+  keys: proofKeysFrom(env.PROOF_SIGNING_KEY, env.PROOF_RETIRED_KEYS),
+  issuer: env.WEB_ORIGIN,
+};
 const stopExports = startApiRunner(
   db,
   app.log,
   'exports',
-  { [WORKSPACE_EXPORT_JOB]: (payload) => runExportJob(db, exportStorage, payload) },
+  {
+    [WORKSPACE_EXPORT_JOB]: (payload) => runExportJob(db, exportStorage, payload, yearbookSigning),
+  },
   1,
 );
 

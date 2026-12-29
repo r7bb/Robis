@@ -11,6 +11,7 @@ import {
   DECISION_STATES,
   DOCUMENT_KINDS,
   type EstimateScale,
+  EXPORT_KINDS,
   FAVOURITE_KINDS,
   type FieldOption,
   type FieldValue,
@@ -5960,9 +5961,11 @@ export const rateLimits = pgTable('rate_limits', {
 
 /**
  * A workspace export (C6): everything the workspace owns as JSON lines plus
- * its attachments, in one zip built by a job. An admin downloads it once,
- * through a link made on request that lasts minutes and works once; only
- * the link's hash is kept. After the download the file is purged.
+ * its attachments, in one zip built by a job; or a yearbook (X4), static
+ * signed pages of what the workspace decided and did, built the same way.
+ * An admin downloads it once, through a link made on request that lasts
+ * minutes and works once; only the link's hash is kept. After the download
+ * the file is purged.
  */
 export const workspaceExports = pgTable(
   'workspace_exports',
@@ -5973,6 +5976,8 @@ export const workspaceExports = pgTable(
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     /** Null once the account that asked is deleted. */
     requestedBy: uuid('requested_by').references(() => users.id, { onDelete: 'set null' }),
+    /** Everything as data (C6), or a yearbook (X4). */
+    kind: text('kind', { enum: EXPORT_KINDS }).notNull().default('data'),
     /** pending, ready, failed or downloaded. */
     status: text('status').notNull().default('pending'),
     storageKey: text('storage_key'),
@@ -5984,7 +5989,10 @@ export const workspaceExports = pgTable(
     readyAt: timestamp('ready_at', { withTimezone: true }),
     downloadedAt: timestamp('downloaded_at', { withTimezone: true }),
   },
-  (t) => [index('workspace_exports_workspace_idx').on(t.workspaceId, t.createdAt)],
+  (t) => [
+    index('workspace_exports_workspace_idx').on(t.workspaceId, t.createdAt),
+    check('workspace_exports_kind_known', sql`${t.kind} in ('data', 'yearbook')`),
+  ],
 );
 
 /**

@@ -15,12 +15,13 @@ import {
   EXPORT_LINK_MINUTES,
   type EXPORT_STATUSES,
   EXPORTS_SHOWN,
+  type ExportKind,
   isUuid,
   slugify,
 } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, desc, eq, gt } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import {
@@ -33,7 +34,8 @@ import {
 import { rateLimit } from '../plugins/rate-limit.ts';
 
 /**
- * Workspace exports (C6). Asking queues a job; the file is fetched through
+ * Workspace exports (C6) and yearbooks (X4), which share everything but
+ * what the job builds. Asking queues a job; the file is fetched through
  * a link made on request, which is a token in the path: only its hash is
  * kept, it works for minutes, once, and only with an admin's session, so a
  * copied or logged address is no use to anyone. A ready export is kept for
@@ -65,6 +67,7 @@ const wire = (row: Row) => {
   const status = statusOf(row);
   return {
     id: row.id,
+    kind: row.kind,
     status,
     bytes: row.bytes,
     error:
@@ -98,48 +101,51 @@ export async function exportRoutes(
     return { exports: rows.map(wire) };
   });
 
-  serve(
-    app,
-    contracts['exports.create'],
-    {
-      preHandler: [...admin, rateLimit({ name: 'workspace-export', limit: 5, windowMs: 60_000 })],
-    },
-    async (request) => {
-      const { workspaceId } = currentMembership(request);
-      const user = currentUser(request);
-      const created = await db.transaction(async (tx) => {
-        // One at a time per workspace: the check and the insert under one lock.
-        await holdLock(tx, `export:${workspaceId}`);
-        const [building] = await tx
-          .select({ id: workspaceExports.id })
-          .from(workspaceExports)
-          .where(
-            and(
-              eq(workspaceExports.workspaceId, workspaceId),
-              eq(workspaceExports.status, 'pending'),
-              gt(workspaceExports.createdAt, new Date(Date.now() - STALE_MS)),
-            ),
-          )
-          .limit(1);
-        if (building) {
-          throw ApiError.conflict('An export is already being built.', 'export_in_progress');
-        }
-        const [row] = await tx
-          .insert(workspaceExports)
-          .values({ workspaceId, requestedBy: user.id })
-          .returning();
-        await enqueue(tx, WORKSPACE_EXPORT_JOB, { exportId: row!.id });
-        await recordAudit(tx, auditActor(request), {
-          workspaceId,
-          entityType: 'workspace_export',
-          entityId: row!.id,
-          eventType: 'workspace.export_requested',
-          payload: {},
-        });
-        return row!;
+  const asking = rateLimit({ name: 'workspace-export', limit: 5, windowMs: 60_000 });
+
+  /** Queue an export or a yearbook: one at a time per workspace, whichever it is. */
+  const ask = async (request: FastifyRequest, kind: ExportKind) => {
+    const { workspaceId } = currentMembership(request);
+    const user = currentUser(request);
+    const created = await db.transaction(async (tx) => {
+      // One at a time per workspace: the check and the insert under one lock.
+      await holdLock(tx, `export:${workspaceId}`);
+      const [building] = await tx
+        .select({ id: workspaceExports.id })
+        .from(workspaceExports)
+        .where(
+          and(
+            eq(workspaceExports.workspaceId, workspaceId),
+            eq(workspaceExports.status, 'pending'),
+            gt(workspaceExports.createdAt, new Date(Date.now() - STALE_MS)),
+          ),
+        )
+        .limit(1);
+      if (building) {
+        throw ApiError.conflict('An export is already being built.', 'export_in_progress');
+      }
+      const [row] = await tx
+        .insert(workspaceExports)
+        .values({ workspaceId, requestedBy: user.id, kind })
+        .returning();
+      await enqueue(tx, WORKSPACE_EXPORT_JOB, { exportId: row!.id });
+      await recordAudit(tx, auditActor(request), {
+        workspaceId,
+        entityType: 'workspace_export',
+        entityId: row!.id,
+        eventType: 'workspace.export_requested',
+        payload: kind === 'yearbook' ? { kind } : {},
       });
-      return { export: wire(created) };
-    },
+      return row!;
+    });
+    return { export: wire(created) };
+  };
+
+  serve(app, contracts['exports.create'], { preHandler: [...admin, asking] }, (request) =>
+    ask(request, 'data'),
+  );
+  serve(app, contracts['exports.yearbook'], { preHandler: [...admin, asking] }, (request) =>
+    ask(request, 'yearbook'),
   );
 
   serve(
@@ -207,7 +213,7 @@ export async function exportRoutes(
         fresh(),
       );
       const [found] = await db
-        .select({ storageKey: workspaceExports.storageKey })
+        .select({ storageKey: workspaceExports.storageKey, kind: workspaceExports.kind })
         .from(workspaceExports)
         .where(matches);
       if (!found?.storageKey) throw gone();
@@ -249,7 +255,7 @@ export async function exportRoutes(
         .select({ slug: workspaces.slug })
         .from(workspaces)
         .where(eq(workspaces.id, workspaceId));
-      const name = `${slugify(workspace?.slug ?? 'workspace') || 'workspace'}-export.zip`;
+      const name = `${slugify(workspace?.slug ?? 'workspace') || 'workspace'}-${found.kind === 'yearbook' ? 'yearbook' : 'export'}.zip`;
       return reply
         .header('content-type', 'application/zip')
         .header('content-length', String(object.size))

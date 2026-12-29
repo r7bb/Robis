@@ -11,10 +11,13 @@ import {
 import { EXPORT_KEEP_DAYS } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, eq } from 'drizzle-orm';
+import { proofKeysFrom } from '../proofs/signing.ts';
+import { buildYearbook, type YearbookSigning, YearbookTooLarge } from '../yearbook/build.ts';
 import { buildExport, ExportTooLarge, NOBODY } from './build.ts';
 
 /**
- * Build one export (C6), store it, mark it ready and tell whoever asked.
+ * Build one export (C6) or yearbook (X4), store it, mark it ready and tell
+ * whoever asked.
  * Safe to run twice at once, as a job reclaimed mid-build may be: each run
  * writes its own file, only the first to finish marks the export ready,
  * and a run that loses removes the file it wrote. A ready file is purged
@@ -28,18 +31,35 @@ const exportKey = (workspaceId: string, exportId: string) =>
 
 const SYSTEM = { id: null, kind: 'system' as const };
 
-export async function runExportJob(db: Database, storage: MediaStorage, payload: unknown) {
+/** No signing key: a yearbook is still made, and says it is unsigned. */
+const UNSIGNED: YearbookSigning = { keys: proofKeysFrom('', ''), issuer: '' };
+
+type Row = typeof workspaceExports.$inferSelect;
+
+/** The zip for one row, as what the admin who asked may read: their private boards and no others. */
+function buildFor(db: Database, storage: MediaStorage, row: Row, signing: YearbookSigning) {
+  const viewerId = row.requestedBy ?? NOBODY;
+  return row.kind === 'yearbook'
+    ? buildYearbook(db, row.workspaceId, viewerId, signing)
+    : buildExport(db, storage, row.workspaceId, viewerId);
+}
+
+export async function runExportJob(
+  db: Database,
+  storage: MediaStorage,
+  payload: unknown,
+  signing: YearbookSigning = UNSIGNED,
+) {
   const { exportId } = payload as WorkspaceExportPayload;
   if (typeof exportId !== 'string') throw new Error('workspace.export: exportId is required');
   const [row] = await db.select().from(workspaceExports).where(eq(workspaceExports.id, exportId));
   if (row?.status !== 'pending') return;
 
-  let built: Awaited<ReturnType<typeof buildExport>>;
+  let built: Awaited<ReturnType<typeof buildFor>>;
   try {
-    // Only what the admin who asked may read: their private boards and no others.
-    built = await buildExport(db, storage, row.workspaceId, row.requestedBy ?? NOBODY);
+    built = await buildFor(db, storage, row, signing);
   } catch (error) {
-    if (!(error instanceof ExportTooLarge)) throw error;
+    if (!(error instanceof ExportTooLarge || error instanceof YearbookTooLarge)) throw error;
     await db
       .update(workspaceExports)
       .set({ status: 'failed', error: error.message })
@@ -62,7 +82,7 @@ export async function runExportJob(db: Database, storage: MediaStorage, payload:
       entityType: 'workspace_export',
       entityId: exportId,
       eventType: 'workspace.export_ready',
-      payload: { bytes: built.bytes.byteLength, counts: built.counts },
+      payload: { kind: row.kind, bytes: built.bytes.byteLength, counts: built.counts },
     });
     if (!row.requestedBy) return true;
     const [workspace] = await tx

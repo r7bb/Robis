@@ -10,6 +10,13 @@ import { contract, timestamp } from './contract.ts';
  */
 
 export const EXPORT_STATUSES = ['pending', 'ready', 'failed', 'downloaded', 'expired'] as const;
+/**
+ * What an export is: everything as data (C6), or a yearbook (X4), a
+ * static signed archive of boards, decisions, minutes, proof of work pages
+ * and contribution records that reads in any browser and is checked offline.
+ */
+export const EXPORT_KINDS = ['data', 'yearbook'] as const;
+export type ExportKind = (typeof EXPORT_KINDS)[number];
 /** How long a ready export is kept for download before its file is purged. */
 export const EXPORT_KEEP_DAYS = 7;
 /** How long a download link works for, once made. */
@@ -21,6 +28,7 @@ const workspaceParams = z.object({ workspaceId: uuid });
 
 const workspaceExport = z.object({
   id: uuid,
+  kind: z.enum(EXPORT_KINDS),
   status: z.enum(EXPORT_STATUSES),
   bytes: z.number().int().nullable(),
   error: z.string().nullable(),
@@ -43,6 +51,15 @@ export const exportContracts = {
     path: '/workspaces/:workspaceId/exports',
     summary:
       'Ask for an export of everything the workspace owns; built by a job. Refused while one is being built. Admins only.',
+    params: workspaceParams,
+    status: 202,
+    response: z.object({ export: workspaceExport }),
+  }),
+  'exports.yearbook': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/exports/yearbook',
+    summary:
+      'Ask for a yearbook: boards as they ended, decisions with dissent, approved minutes, listed proof of work pages and contribution records as static pages, with a manifest of SHA-256 hashes signed with the proof key and a page that checks it offline. Built by a job, downloaded like an export. Refused while an export or yearbook is being built. Admins only.',
     params: workspaceParams,
     status: 202,
     response: z.object({ export: workspaceExport }),

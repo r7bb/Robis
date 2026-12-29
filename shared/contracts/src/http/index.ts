@@ -184,9 +184,11 @@ export { DISCUSSION_LIMIT, DISCUSSION_PREVIEW_CHARS } from './discussion.ts';
 export { DOCUMENT_TEMPLATE_TEXT_MAX, DOCUMENT_TEMPLATES_MAX } from './document-templates.ts';
 export {
   EXPORT_KEEP_DAYS,
+  EXPORT_KINDS,
   EXPORT_LINK_MINUTES,
   EXPORT_STATUSES,
   EXPORTS_SHOWN,
+  type ExportKind,
 } from './exports.ts';
 export { FAVOURITE_KINDS, FAVOURITES_MAX, type FavouriteKind } from './favourites.ts';
 export {
