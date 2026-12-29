@@ -1,8 +1,8 @@
 # Threat model: the newest surfaces
 
 Uploads, stories, agents, workspace exports, outbound calls, Slack and
-Discord, tokens, direct messages, contribution records, visitor sandboxes
-and changes to how someone signs in: what
+Discord, tokens, direct messages, contribution records, visitor sandboxes,
+motions and votes, and changes to how someone signs in: what
 someone might try, what stands in the way today, and what is left open.
 Written from the code (first on 2026-11-22, last checked against it on
 2026-12-26), not from a test by anyone outside the project, so it
@@ -430,6 +430,30 @@ of issues filed before values were recorded are read from their next move,
 and stay unknown for an issue that never moved. A board with no snapshot
 behind a long stretch (more than 20,000 events) has only the newest part of
 that stretch checked by a rewind, and says so; the full check walks it all.
+
+## Motions and votes
+
+Motions moved, seconded and voted on in a meeting by holders of voting
+seats (O4). The chair (the meeting's organiser, or an admin) opens debate,
+calls the vote and closes it.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| Someone without a vote voting, moving or seconding | `motion:take_part` is a member permission withheld from agents; on top of it the seat acting must be a voting seat held today by the caller, so a member without one, the holder of a non-voting seat, a guest and an observer are refused with 403, an agent too, and an outsider gets 404 like any other workspace route. Seconding from the mover's own seat is refused, in the API and by a check on the table | `backend/api/src/motions/write.ts`, `shared/contracts/src/rbac.ts`, `tests/motions.test.ts` |
+| A seat voting twice, or two votes racing | The motion is read `FOR SHARE` while a vote is cast and `FOR UPDATE` while the vote is closed, so no vote lands after the count; each vote is a row with the primary key (motion, seat) inserted with `ON CONFLICT DO NOTHING`, and a second try is 409; totals are added to in the same statement (`yes = yes + 1`) | `backend/api/src/motions/write.ts`, `tests/motions.test.ts` |
+| A vote called without enough people | The chair marks who is present; calling the vote counts the present holders of voting seats against the workspace's quorum rule (a majority by default, or a number or a share an admin sets) and refuses with 409 and the numbers when it falls short. A chair's totals for a voice vote or a show of hands may not add up to more than the voting seats held | `backend/api/src/motions/store.ts`, `shared/contracts/src/motions.ts` |
+| How someone voted in a secret ballot, read back | What is stored is the three totals (`motion_totals`) and, per seat, that it voted and when (`motion_ballots`, which has no column for the choice). The `motion.vote_cast` audit event names the actor and the seat and carries no choice; the live event `motions.changed` carries no actor. The vote routes do not keep an idempotency fingerprint of the request. The totals are shown only once the vote is closed, and only with three votes or more; fewer shows the outcome alone | `backend/database/src/schema.ts`, `backend/api/src/motions/write.ts`, `backend/api/src/motions/store.ts`, `tests/motions.test.ts` |
+| The words of an adopted motion changed afterwards | An adopted amendment replaces the parent's words with a `motion.amended` event holding before and after, and the first words are kept beside them; an adopted main motion becomes a decided decision whose content hash is in the trail, like any other | `backend/api/src/motions/write.ts`, `backend/api/src/motions/adopt.ts` |
+| Motions used to flood a meeting | 200 motions per meeting, 2,000 characters each, and 60 motion actions a minute per person | `shared/contracts/src/motions.ts`, `backend/api/src/routes/motions.ts` |
+
+**Left open.** A secret ballot is not anonymous to everyone. The totals
+change as each ballot is counted, and each seat's ballot row and audit
+event carry a time, so someone who can read the database, or watch the
+totals between ballots, can match a seat to a choice. A ballot where every
+seat voted the same way, or one seat voted alone, tells everyone how that
+seat voted once the result is out, as on paper. The chair's totals for a
+voice vote or show of hands are trusted as given. Roll call votes are kept
+by seat and by person on purpose, and are in the trail.
 
 ## The demo
 

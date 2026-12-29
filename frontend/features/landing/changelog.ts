@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'Motions and votes in a meeting',
+    brief:
+      'A meeting card has Motions: a voting seat holder moves a motion, another seconds it, the chair opens debate and calls a vote by voice, show of hands, roll call or secret ballot, and an adopted motion becomes a decided decision with the result attached.',
+    summary:
+      'The chair is the meeting’s organiser or an admin. The chair marks who is present, and a vote cannot be called without quorum: the button stays off with the reason beside it, such as 2 of 5 voting seats present and 3 needed. Quorum is a majority of voting seats unless an admin sets a number or a share. An amendment is moved and voted on inside the debate, and once adopted it replaces the motion’s words, keeping the first words shown below. Majority means more yes than no, and abstentions do not count. Fewer than three votes in all shows only the outcome, not the numbers, except in a roll call, where each seat’s vote is the point. A secret ballot stores the totals and, for each seat, only that it has voted, never which way. An adopted motion becomes a decided decision owned by the mover’s seat, linked to the meeting, with the result line as its reasoning; a failed or withdrawn motion stays on the list. What can I do now? beside each motion says what the rules allow next, marked as guidance and not a ruling.',
+    checked:
+      'Database tests check that a vote without quorum is refused with the reason, that a secret ballot with two voters shows no numbers and that no table or audit event holds a seat’s choice, that an adopted amendment changes the decision’s text, that a roll call records each seat, that a seat cannot vote twice even at the same moment, and that holders of non-voting seats, guests, agents and observers are refused while a stranger gets not found. Unit tests cover quorum, majority, when numbers are shown, the advice and the result line in English and Spanish. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Motions and votes',
+      where: 'Meetings, a meeting card, Motions (in a workspace with voting seats)',
+      layers: [
+        'Screen: the motions with their state, mover and seconder, the chair’s steps, the vote buttons, attendance and quorum, and What can I do now?',
+        'API: /meetings/:id/motions, /motions/:id/second, /debate, /vote, /votes, /close and /withdraw, PUT /meetings/:id/attendance and PUT /quorum-rule',
+        'Database: motions, motion_votes for roll calls, motion_ballots and motion_totals for the other methods, meeting_presence and quorum_rules',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Rewind a board to any past moment',
     brief:
       'A board’s More menu has Rewind: the board as it was at any moment, rebuilt from the record, with a Verified mark when the signed record checks, and a link that opens it at that moment.',

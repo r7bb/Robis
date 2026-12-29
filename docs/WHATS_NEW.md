@@ -6,6 +6,11 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Motions and votes in a meeting** (2026-12-29). A meeting card has
+  Motions: a voting seat holder moves a motion, another seconds it, the
+  chair opens debate and calls a vote by voice, show of hands, roll call or
+  secret ballot, and an adopted motion becomes a decided decision with the
+  result attached.
 - **Rewind a board to any past moment** (2026-12-29). A board’s More menu
   has Rewind: the board as it was at any moment, rebuilt from the record,
   with a Verified mark when the signed record checks, and a link that opens
