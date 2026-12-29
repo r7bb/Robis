@@ -1,0 +1,2 @@
+ALTER TABLE "workspace_exports" ADD COLUMN "kind" text DEFAULT 'data' NOT NULL;--> statement-breakpoint
+ALTER TABLE "workspace_exports" ADD CONSTRAINT "workspace_exports_kind_known" CHECK ("workspace_exports"."kind" in ('data', 'yearbook'));

@@ -1688,6 +1688,13 @@
       "when": 1798563465709,
       "tag": "0240_usage_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 241,
+      "version": "7",
+      "when": 1798564997581,
+      "tag": "0241_yearbook",
+      "breakpoints": true
     }
   ]
 }
