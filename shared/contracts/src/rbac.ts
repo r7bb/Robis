@@ -189,6 +189,13 @@ export const PERMISSIONS = [
    * guest, an observer or an agent never takes part in a vote.
    */
   'motion:take_part',
+  /**
+   * Add, change and archive the organization calendar's yearly dates (O7):
+   * they land on the Your day of whoever holds a seat, or of everyone, so
+   * setting them is an admin's, as seats are. Reading them follows the
+   * calendar (`meeting:read`).
+   */
+  'org_date:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -307,6 +314,8 @@ const ADMIN: readonly Permission[] = [
   'checkin:configure',
   // Who holds a seat decides who the work it owns goes to.
   'seat:manage',
+  // And the yearly dates that land on each seat's holder, or on everyone.
+  'org_date:manage',
 ];
 
 /**
@@ -342,7 +351,7 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * token on anyone's behalf, a check in is one person's own word
  * about themselves and their teammates, agreeing to the team's charter is
  * a person's word, observing a course team is a person's job, and so is
- * a vote in a meeting.
+ * a vote in a meeting, and setting the dates that land on people's days.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
@@ -354,6 +363,7 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'charter:agree',
   'observer:read',
   'motion:take_part',
+  'org_date:manage',
 ];
 
 export function can(role: Role, permission: Permission): boolean {
