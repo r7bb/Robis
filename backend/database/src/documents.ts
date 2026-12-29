@@ -2,7 +2,7 @@ import { and, asc, desc, eq, lte, notInArray } from 'drizzle-orm';
 import * as Y from 'yjs';
 import { authorCounts, foldAuthorCounts } from './document-authors.ts';
 import type { Database, Executor } from './index.ts';
-import { isMinutesLocked, MinutesLockedError } from './minutes-lock.ts';
+import { compactingDocuments, MinutesLockedError, minutesLockOf } from './minutes-lock.ts';
 import {
   charterDocuments,
   charterDocumentUpdates,
@@ -66,7 +66,7 @@ export async function loadDocument(
 /**
  * Append one update. Returns the sequence number the server assigned it.
  * `authorId` is the person who typed it; null for an agent run from the
- * server, which records itself. Approved minutes refuse it
+ * server, which records itself. Submitted and approved minutes refuse it
  * (`MinutesLockedError`), whoever sends it.
  */
 export async function appendUpdate(
@@ -82,8 +82,9 @@ export async function appendUpdate(
       .returning({ seq: documentUpdates.seq });
     return row!.seq;
   } catch (error) {
-    // Approved minutes: the trigger refused it (minutes-lock.ts).
-    if (isMinutesLocked(error)) throw new MinutesLockedError(documentId);
+    // Submitted or approved minutes: the trigger refused it (minutes-lock.ts).
+    const locked = minutesLockOf(error);
+    if (locked) throw new MinutesLockedError(documentId, locked);
     throw error;
   }
 }
@@ -113,6 +114,8 @@ export async function countUpdates(db: Executor, documentId: string): Promise<nu
  */
 export async function compactDocument(db: Database, documentId: string): Promise<void> {
   await db.transaction(async (tx) => {
+    // Folding the log keeps the words as they are, so minutes' lock lets it through.
+    await compactingDocuments(tx);
     const [row] = await tx
       .select({ snapshot: documents.snapshot, workspaceId: documents.workspaceId })
       .from(documents)
@@ -274,8 +277,9 @@ export type RestoreOutcome =
 /**
  * Write `text` over a document's words as one stored edit, changing only
  * the stretch that differs, and keep its search text in step. Returns the
- * edit's sequence number. The minutes lock (O5) refuses it, as any stored
- * edit, while the document is approved minutes.
+ * edit's sequence number. Holds the document's row first. The minutes
+ * lock (O5) refuses it, as any stored edit, while the document is
+ * submitted or approved minutes, unless the minutes are being settled.
  */
 export async function writeDocumentText(
   tx: Executor,
@@ -284,6 +288,12 @@ export async function writeDocumentText(
   authorId: string | null,
   now: Date = new Date(),
 ): Promise<number> {
+  // Held as compaction and a restore hold it, so the words read are the words replaced.
+  await tx
+    .select({ id: documents.id })
+    .from(documents)
+    .where(eq(documents.id, documentId))
+    .for('no key update');
   const doc = await loadDocument(tx, documentId);
   const before = Y.encodeStateVector(doc);
   doc.transact(() => rewriteText(doc.getText('content'), text));

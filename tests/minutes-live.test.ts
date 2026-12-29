@@ -125,7 +125,7 @@ class Client {
 const PAST_PERSIST_MS = 1200;
 
 /** A workspace with a meeting and its minutes document, the minutes in `state`. */
-async function minutesWorld(state: 'submitted' | 'approved') {
+async function minutesWorld(state: 'draft' | 'approved') {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner, 'Student Senate');
   const ws = `/workspaces/${workspace.id}`;
@@ -141,14 +141,25 @@ async function minutesWorld(state: 'submitted' | 'approved') {
   });
   expect(drafted.statusCode).toBe(201);
   const view = drafted.json().minutes as { id: string; document: { id: string } };
-  const { ownerDb } = await getHarness();
   const text = await textOf(view.document.id);
   if (state === 'approved') await approve(view.id, text);
-  else await ownerDb.update(minutes).set({ state }).where(eq(minutes.id, view.id));
   return { owner, workspace, minutesId: view.id, documentId: view.document.id, text };
 }
 
 /** Mark minutes approved as an adopted motion would leave them, for the gateway's sake. */
+/** Mark minutes submitted as the chair's submit leaves them: frozen as they read. */
+async function submit(minutesId: string, text: string) {
+  const { ownerDb } = await getHarness();
+  await ownerDb
+    .update(minutes)
+    .set({
+      state: 'submitted',
+      submittedAt: new Date(),
+      submittedHash: new Bun.CryptoHasher('sha256').update(text).digest('hex'),
+    })
+    .where(eq(minutes.id, minutesId));
+}
+
 async function approve(minutesId: string, text: string) {
   const { ownerDb } = await getHarness();
   await ownerDb
@@ -175,8 +186,7 @@ async function storedEdits(documentId: string) {
     .where(eq(documentUpdates.documentId, documentId));
 }
 
-const refusedMessage = (m: ServerMessage) =>
-  m.type === 'error' && /approved and read only/.test(m.message);
+const refusedMessage = (m: ServerMessage) => m.type === 'error' && /read only/.test(m.message);
 
 describe('approved minutes on the live gateway', () => {
   test('open to read; a typed edit or a restore is refused, reaches nobody and is not stored', async () => {
@@ -204,7 +214,7 @@ describe('approved minutes on the live gateway', () => {
   });
 
   test('approved while open: edits before it are stored, edits after it are refused', async () => {
-    const world = await minutesWorld('submitted');
+    const world = await minutesWorld('draft');
     const writer = await Client.open(world.owner, world.workspace.id);
     const copy = await writer.openDocument(world.documentId);
 
@@ -238,12 +248,12 @@ describe('approved minutes on the live gateway', () => {
     writer.close();
   });
 
-  test('approved behind its back: the stored edit is refused and dropped, never retried', async () => {
-    const world = await minutesWorld('submitted');
+  test('submitted behind its back: the stored edit is refused and dropped, never retried', async () => {
+    const world = await minutesWorld('draft');
     const writer = await Client.open(world.owner, world.workspace.id);
     const copy = await writer.openDocument(world.documentId);
-    // Approved with no word to the gateway: the database's trigger holds the line.
-    await approve(world.minutesId, world.text);
+    // Submitted with no word to the gateway: the database's trigger holds the line.
+    await submit(world.minutesId, world.text);
     writer.type(world.documentId, copy, (text) => text.insert(text.length, 'Sneaked in.'));
     await writer.until(refusedMessage);
     await Bun.sleep(PAST_PERSIST_MS * 2);

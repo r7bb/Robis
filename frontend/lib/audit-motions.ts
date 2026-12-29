@@ -97,4 +97,5 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'minutes.submitted': minutes('audit.minutes.submitted'),
   'minutes.approved': minutes('audit.minutes.approved'),
   'minutes.corrected': minutes('audit.minutes.corrected'),
+  'minutes.withdrawn': minutes('audit.minutes.withdrawn'),
 };

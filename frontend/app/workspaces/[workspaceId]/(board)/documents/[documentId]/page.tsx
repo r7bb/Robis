@@ -22,7 +22,7 @@ import { documentFileName } from '../../../../../../features/documents/download-
 import { DraftBanner } from '../../../../../../features/documents/draft-banner.tsx';
 import { LiveStatus } from '../../../../../../features/documents/live-status.tsx';
 import { MarkdownView } from '../../../../../../features/documents/markdown-view.tsx';
-import { ApprovedMinutes } from '../../../../../../features/documents/minutes-banner.tsx';
+import { ReadOnlyMinutes } from '../../../../../../features/documents/minutes-banner.tsx';
 import { textStats } from '../../../../../../features/documents/text-stats.ts';
 import { Whiteboard } from '../../../../../../features/whiteboard/whiteboard.tsx';
 import { call } from '../../../../../../lib/api.ts';
@@ -95,9 +95,8 @@ function DocumentView() {
 
   const document = meta.data?.document;
   const { isBoard, isDraft, sharedByLink, canShare, hasComments } = shownFor(document, canMove);
-  // Approved minutes (O5) are read only: no live editor, no rename, move or delete.
-  const approvedMinutes = document?.minutes?.state === 'approved' ? document.minutes : null;
-  const locked = approvedMinutes !== null;
+  // Submitted and approved minutes (O5) are read only: no live editor, no rename, move or delete.
+  const locked = readOnlyMinutesOf(document) !== null;
 
   return (
     <div data-document-page="" className={columnFor(isBoard)}>
@@ -125,24 +124,12 @@ function DocumentView() {
         canPublish={canMove}
       />
 
-      {/* Which kind it is decides what opens: one live connection, never two. */}
-      {meta.isPending ? null : approvedMinutes && document ? (
-        <ApprovedMinutes
-          workspaceId={workspaceId}
-          meetingId={approvedMinutes.meetingId}
-          text={document.text}
-          title={document.title}
-        />
-      ) : isBoard ? (
-        // Keyed, so moving to another document starts afresh rather than
-        // carrying over this one's connection state.
-        <Whiteboard key={documentId} workspaceId={workspaceId} documentId={documentId} />
-      ) : (
-        <TextBody
-          key={documentId}
+      {meta.isPending ? null : (
+        <DocumentBody
           workspaceId={workspaceId}
           documentId={documentId}
-          title={document?.title ?? null}
+          document={document}
+          isBoard={isBoard}
           canEdit={canMove}
         />
       )}
@@ -172,6 +159,64 @@ function DocumentView() {
         />
       ) : null}
     </div>
+  );
+}
+
+type ShownDocument = {
+  title: string;
+  text: string;
+  minutes: { meetingId: string; state: 'draft' | 'submitted' | 'approved' } | null;
+};
+
+/** The minutes a document holds while they are read only (O5): submitted, or approved. */
+function readOnlyMinutesOf(document: Pick<ShownDocument, 'minutes'> | undefined) {
+  const minutes = document?.minutes;
+  if (!minutes || minutes.state === 'draft') return null;
+  return { meetingId: minutes.meetingId, state: minutes.state };
+}
+
+/**
+ * What opens for the document's words: read-only minutes, a whiteboard
+ * or the live text. Which kind it is decides: one live connection, never two.
+ */
+function DocumentBody({
+  workspaceId,
+  documentId,
+  document,
+  isBoard,
+  canEdit,
+}: {
+  workspaceId: string;
+  documentId: string;
+  document: ShownDocument | undefined;
+  isBoard: boolean;
+  canEdit: boolean;
+}) {
+  const readOnly = readOnlyMinutesOf(document);
+  if (readOnly && document) {
+    return (
+      <ReadOnlyMinutes
+        workspaceId={workspaceId}
+        meetingId={readOnly.meetingId}
+        state={readOnly.state}
+        text={document.text}
+        title={document.title}
+      />
+    );
+  }
+  // Keyed, so moving to another document starts afresh rather than
+  // carrying over this one's connection state.
+  if (isBoard) {
+    return <Whiteboard key={documentId} workspaceId={workspaceId} documentId={documentId} />;
+  }
+  return (
+    <TextBody
+      key={documentId}
+      workspaceId={workspaceId}
+      documentId={documentId}
+      title={document?.title ?? null}
+      canEdit={canEdit}
+    />
   );
 }
 

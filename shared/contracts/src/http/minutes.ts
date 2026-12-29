@@ -22,11 +22,20 @@ const approvedBy = z.object({ motionId: uuid, meetingId: uuid, meetingTitle: z.s
 /**
  * The result of checking approved minutes again: `intact` when the text
  * kept, the document and the hash agree and the signature holds;
- * `changed` when the text or the document no longer match the hash or
- * the signature; `unsigned` when they agree but no proof key was set to
- * sign them; `bad_signature` when the signature does not hold for them.
+ * `changed` when the text or the document no longer match the hash;
+ * `unsigned` when they agree but no proof key was set to sign them;
+ * `unknown_key` when the key named is not one this server knows (it may
+ * have been dropped), `key_retired` when it was retired before they were
+ * approved, and `bad_signature` when the signature does not hold.
  */
-export const MINUTES_CHECK_RESULTS = ['intact', 'changed', 'unsigned', 'bad_signature'] as const;
+export const MINUTES_CHECK_RESULTS = [
+  'intact',
+  'changed',
+  'unsigned',
+  'unknown_key',
+  'key_retired',
+  'bad_signature',
+] as const;
 
 const view = z.object({
   id: uuid,
@@ -38,6 +47,8 @@ const view = z.object({
   /** Who drafted them, by name; null once their account has gone. */
   draftedBy: z.string().nullable(),
   submittedAt: timestamp.nullable(),
+  /** SHA-256 of the text as submitted, in hex; the approving motion names it. */
+  submittedHash: z.string().nullable(),
   approvedAt: timestamp.nullable(),
   approvedBy: approvedBy.nullable(),
   /** SHA-256 of the approved text, in hex. */
@@ -88,7 +99,15 @@ export const minutesContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/minutes/:minutesId/submit',
     summary:
-      'Submit drafted minutes for approval at a later meeting: the chair’s. Their document stays editable until a motion approves them.',
+      'Submit drafted minutes for approval at a later meeting: the chair’s. Their text is hashed and their document turns read only (409 minutes_submitted to any write) until a motion approves them or the chair takes them back to draft. Refused at a cancelled meeting (409 meeting_canceled).',
+    params: minutesParams,
+    response: answer,
+  }),
+  'minutes.withdraw': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/minutes/:minutesId/withdraw',
+    summary:
+      'Take submitted minutes back to draft, to edit them again: the chair’s, and not while a motion on them is open (409 minutes_motion_open).',
     params: minutesParams,
     response: answer,
   }),

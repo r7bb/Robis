@@ -85,6 +85,16 @@ const motion = z.object({
       action: z.enum(MINUTES_ACTIONS),
       meetingId: uuid,
       meetingTitle: z.string(),
+      /** Their document, for the text they read now. */
+      documentId: uuid,
+      /** A correction's text, whole, for everyone who reads the meeting; null for an approval. */
+      text: z.string().nullable(),
+      /**
+       * SHA-256 of the text it would make their approved version: the
+       * submitted text for an approval, the corrected text for a
+       * correction. Checked again when it is adopted.
+       */
+      textHash: z.string(),
     })
     .nullable(),
   openedAt: timestamp.nullable(),
@@ -131,7 +141,7 @@ const correctedText = z
 /**
  * A motion about minutes (O5): to approve them, or to correct them with
  * the text that replaces theirs, whole. Moved at a later meeting than the
- * one they record.
+ * one they record. Robis writes its words, so `text` is left out.
  */
 const aboutMinutes = z.discriminatedUnion('action', [
   z.object({ id: uuid, action: z.literal(MINUTES_ACTIONS[0]) }),
@@ -154,10 +164,11 @@ export const motionContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/meetings/:meetingId/motions',
     summary:
-      'Move a motion, as the holder of a voting seat; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting (409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).',
+      'Move a motion, as the holder of a voting seat, with its text; or an amendment, naming the motion in debate it amends (its words replace the motion’s if adopted); or a motion to approve or correct minutes of an earlier meeting, whose words Robis writes (400 motion_text_generated if text is given; 409 not_a_later_meeting, minutes_not_submitted, minutes_not_approved, minutes_motion_open).',
     params: meetingParams,
     body: seatChoice.extend({
-      text: motionText,
+      /** The motion’s words; required, except for a motion about minutes, which takes none. */
+      text: motionText.optional(),
       parentMotionId: uuid.optional(),
       minutes: aboutMinutes.optional(),
     }),

@@ -22,8 +22,9 @@ function waiting(list: readonly ListedMinutes[], startsAt: string) {
 /**
  * Motions about minutes of earlier meetings (O5), for a holder of a
  * voting seat: approve minutes submitted, or correct approved ones with
- * their whole text as it should read. The motion's words are written for
- * them; the vote is the meeting's as for any motion.
+ * their whole text as it should read. Robis writes the motion's words,
+ * naming the hash of the text it approves; the vote is the meeting's as
+ * for any motion.
  */
 export function MinutesMotions({
   workspaceId,
@@ -54,11 +55,7 @@ export function MinutesMotions({
                   size="sm"
                   disabled={busy}
                   onClick={() =>
-                    onStep({
-                      kind: 'move',
-                      text: t('minutes.motion.approveText', { title: one.meetingTitle }),
-                      minutes: { id: one.id, action: 'approve' },
-                    })
+                    onStep({ kind: 'move', minutes: { id: one.id, action: 'approve' } })
                   }
                 >
                   {t('minutes.motion.approve')}
@@ -75,11 +72,7 @@ export function MinutesMotions({
                 minutes={one}
                 busy={busy}
                 onMove={(text) => {
-                  onStep({
-                    kind: 'move',
-                    text: t('minutes.motion.correctText', { title: one.meetingTitle }),
-                    minutes: { id: one.id, action: 'correct', text },
-                  });
+                  onStep({ kind: 'move', minutes: { id: one.id, action: 'correct', text } });
                   setCorrecting(null);
                 }}
                 onCancel={() => setCorrecting(null)}

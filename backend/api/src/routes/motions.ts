@@ -103,7 +103,8 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
     { preHandler: takingPart },
     async (request, { params: { meetingId }, body }) => {
       const { actor, ctx } = contextOf(request);
-      return write(request, (tx) => moveMotion(tx, actor, { ...ctx, meetingId, ...body }));
+      const locale = await localeOf(actor.id);
+      return write(request, (tx) => moveMotion(tx, actor, { ...ctx, meetingId, locale, ...body }));
     },
   );
 

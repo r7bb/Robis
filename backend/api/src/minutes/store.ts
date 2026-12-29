@@ -9,11 +9,17 @@ import {
   motions,
   users,
 } from '@robis/database';
-import { isUuid, MINUTES_LOCKED_CODE, type MinutesState, type MinutesView } from '@robis/shared';
+import {
+  isUuid,
+  MINUTES_LOCKED_CODE,
+  MINUTES_SUBMITTED_CODE,
+  type MinutesState,
+  type MinutesView,
+} from '@robis/shared';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import type { ProofKeys } from '../proofs/signing.ts';
-import { minutesContentHash, minutesSignatureHolds } from './sign.ts';
+import { minutesContentHash, minutesSignatureCheck } from './sign.ts';
 
 /**
  * Minutes read for the API (O5): one set by id or by meeting, as the page
@@ -68,34 +74,46 @@ export async function minutesOfDocument(
   return row ?? null;
 }
 
+/** The answer to a write refused because minutes are read only. */
+export function minutesReadOnlyError(state: 'submitted' | 'approved'): ApiError {
+  return state === 'approved'
+    ? ApiError.conflict(
+        'These minutes are approved and read only: a correcting motion at a meeting changes them',
+        MINUTES_LOCKED_CODE,
+      )
+    : ApiError.conflict(
+        'These minutes are submitted for approval and read only: the chair may take them back to draft',
+        MINUTES_SUBMITTED_CODE,
+      );
+}
+
 /**
- * Refuse a write to a document that is minutes: approved minutes are
- * read only (409 minutes_approved), and minutes of any state stay where
- * Robis put them when `staysPut` (a move), so they never end up on a
- * board whose deletion would take them. Read shared, inside the writer's
- * transaction, so an approval in progress is waited for and then seen.
+ * Refuse a write to a document that is minutes: submitted and approved
+ * minutes are read only (409 minutes_submitted, minutes_approved), and
+ * minutes of any state stay where Robis put them when `staysPut` (a
+ * move), so they never end up on a board whose deletion would take them.
+ * Read shared, inside the writer's transaction and before it takes the
+ * document's row (minutes first, then the document, everywhere), so an
+ * approval in progress is waited for and then seen. Returns the minutes
+ * the document holds, if any, as they stand.
  */
 export async function assertMinutesAllow(
   tx: Executor,
   workspaceId: string,
   documentId: string,
   { staysPut = false }: { staysPut?: boolean } = {},
-): Promise<void> {
+): Promise<{ id: string; state: MinutesState } | null> {
   const [row] = await tx
-    .select({ state: minutes.state })
+    .select({ id: minutes.id, state: minutes.state })
     .from(minutes)
     .where(and(eq(minutes.documentId, documentId), eq(minutes.workspaceId, workspaceId)))
     .for('share');
-  if (!row) return;
-  if (row.state === 'approved') {
-    throw ApiError.conflict(
-      'These minutes are approved and read only: a correcting motion at a meeting changes them',
-      MINUTES_LOCKED_CODE,
-    );
-  }
+  if (!row) return null;
+  if (row.state === 'approved' || row.state === 'submitted') throw minutesReadOnlyError(row.state);
   if (staysPut) {
     throw ApiError.conflict('Minutes stay where Robis put them', 'minutes_stay_put');
   }
+  return row;
 }
 
 /** The motions that approved versions, with the meetings they were adopted at. */
@@ -116,7 +134,9 @@ async function approvingMotions(db: Executor, workspaceId: string, ids: string[]
  * Check approved minutes again: the latest version's text, the document's
  * words now and the hash kept must all agree, and the signature must hold
  * for that hash. The row's own hash is not trusted alone: each copy is
- * hashed again from its words.
+ * hashed again from its words. A signature that does not check says why:
+ * a key this server does not know, a key retired before them, or a
+ * signature that does not hold.
  */
 async function checkOf(
   db: Executor,
@@ -133,7 +153,7 @@ async function checkOf(
     minutesContentHash(words) === row.contentHash;
   if (!agree) return { result: 'changed' };
   if (!row.signature || !row.keyId) return { result: 'unsigned' };
-  const holds = minutesSignatureHolds(
+  const checked = minutesSignatureCheck(
     keys,
     {
       minutesId: row.id,
@@ -143,7 +163,7 @@ async function checkOf(
     },
     { signature: row.signature, keyId: row.keyId },
   );
-  return { result: holds ? 'intact' : 'bad_signature' };
+  return { result: checked.ok ? 'intact' : checked.reason };
 }
 
 /** Minutes as the page shows them. */
@@ -189,6 +209,7 @@ export async function minutesView(
     document: document ?? { id: row.documentId, title: '' },
     draftedBy: drafter?.name ?? null,
     submittedAt: row.submittedAt,
+    submittedHash: row.submittedHash,
     approvedAt: row.approvedAt,
     approvedBy: approvedBy(row.approvedByMotionId),
     contentHash: row.contentHash,

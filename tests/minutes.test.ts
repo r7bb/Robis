@@ -4,20 +4,26 @@ import { checkProofText, proofKeysFrom } from '@robis/api/proof-signing';
 import {
   appendUpdate,
   auditEvents,
+  compactDocument,
+  documents,
   documentText,
   documentUpdates,
   documentVersions,
   isMinutesLocked,
   loadDocument,
   MinutesLockedError,
+  meetings,
   minutes,
   minutesVersions,
+  motions,
   recordUpdate,
+  removeWorkspace,
   restoreVersion,
+  type Tx,
   users,
   workspaceMembers,
 } from '@robis/database';
-import { minutesStatement } from '@robis/shared';
+import { type MINUTES_CHECK_RESULTS, minutesStatement } from '@robis/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import * as Y from 'yjs';
 import {
@@ -53,7 +59,8 @@ type View = {
   approvedAt: string | null;
   approvedBy: { motionId: string; meetingId: string; meetingTitle: string } | null;
   contentHash: string | null;
-  check: { result: 'intact' | 'changed' | 'unsigned' | 'bad_signature' } | null;
+  check: { result: (typeof MINUTES_CHECK_RESULTS)[number] } | null;
+  submittedHash: string | null;
   versions: { version: number; contentHash: string; signed: boolean }[];
 };
 type Answer = { minutes: View | null; you: { mayDraft: boolean } };
@@ -207,7 +214,6 @@ async function submitted(s: Senate) {
 async function approved(s: Senate) {
   const sent = await submitted(s);
   const motionId = await adopt(s, s.february.url, {
-    text: 'That the minutes of the January meeting be approved.',
     minutes: { id: sent.id, action: 'approve' },
   });
   const answer = await ok<Answer>(await call(`${s.january.url}/minutes`, s.chair, 'GET'));
@@ -227,6 +233,33 @@ async function editFor(documentId: string, words: string) {
   const content = doc.getText('content');
   content.insert(content.length, words);
   return Y.encodeStateAsUpdate(doc, before);
+}
+
+/** Minutes' guards in the database, by table, as migration 0238 (and 0237) names them. */
+const GUARDS = [
+  ['document_updates', 'document_updates_minutes_lock'],
+  ['document_updates', 'document_updates_minutes_guard'],
+  ['documents', 'documents_minutes_guard'],
+  ['minutes', 'minutes_approved_guard'],
+  ['minutes_versions', 'minutes_versions_kept'],
+] as const;
+
+/**
+ * Change the tables as someone able to lift the lock would: the database's
+ * owner, the guards turned off for one transaction. What the check on
+ * read is for.
+ */
+async function pastTheLock(change: (tx: Tx) => Promise<unknown>) {
+  const { ownerDb } = await getHarness();
+  await ownerDb.transaction(async (tx) => {
+    for (const [table, trigger] of GUARDS) {
+      await tx.execute(sql.raw(`alter table ${table} disable trigger ${trigger}`));
+    }
+    await change(tx);
+    for (const [table, trigger] of GUARDS) {
+      await tx.execute(sql.raw(`alter table ${table} enable trigger ${trigger}`));
+    }
+  });
 }
 
 async function trail(entityId: string) {
@@ -377,7 +410,6 @@ describe('who may draft and submit', () => {
     expect(otherSeat.id).toBeTruthy();
     const laterThere = await meeting(away, s.owner, 'Later', 24 * 40);
     const refused = await call(`${away}/meetings/${laterThere}/motions`, s.owner, 'POST', {
-      text: 'Approve them.',
       minutes: { id: drafted.id, action: 'approve' },
     });
     expect(refused.statusCode).toBe(404);
@@ -435,7 +467,6 @@ describe('approval by motion', () => {
     const drafted = await draft(s);
     await present(s, s.february.url, [s.ana]);
     const early = await call(`${s.february.url}/motions`, s.ana, 'POST', {
-      text: 'Approve the January minutes.',
       minutes: { id: drafted.id, action: 'approve' },
     });
     expect(early.statusCode).toBe(409);
@@ -443,19 +474,16 @@ describe('approval by motion', () => {
 
     await ok(await call(`${s.ws}/minutes/${drafted.id}/submit`, s.chair));
     const same = await call(`${s.january.url}/motions`, s.ana, 'POST', {
-      text: 'Approve these minutes.',
       minutes: { id: drafted.id, action: 'approve' },
     });
     expect(same.statusCode).toBe(409);
     expect(same.json().error).toBe('not_a_later_meeting');
 
     const first = await call(`${s.february.url}/motions`, s.ana, 'POST', {
-      text: 'Approve the January minutes.',
       minutes: { id: drafted.id, action: 'approve' },
     });
     expect(first.statusCode).toBe(201);
     const second = await call(`${s.february.url}/motions`, s.ben, 'POST', {
-      text: 'Approve them, again.',
       minutes: { id: drafted.id, action: 'approve' },
     });
     expect(second.statusCode).toBe(409);
@@ -463,19 +491,17 @@ describe('approval by motion', () => {
 
     // Not yet approved: nothing to correct.
     const early2 = await call(`${s.february.url}/motions`, s.ben, 'POST', {
-      text: 'Correct them.',
       minutes: { id: drafted.id, action: 'correct', text: 'Something else.' },
     });
     expect(early2.statusCode).toBe(409);
   });
 
-  test('a failed approval leaves them submitted and editable', async () => {
+  test('a failed approval leaves them submitted, and the chair takes them back to draft to edit', async () => {
     const s = await senate();
     const sent = await submitted(s);
     await present(s, s.february.url, [s.ana, s.ben, s.cy]);
     const moved = await ok<Board>(
       await call(`${s.february.url}/motions`, s.ana, 'POST', {
-        text: 'Approve the January minutes.',
         minutes: { id: sent.id, action: 'approve' },
       }),
       201,
@@ -483,6 +509,10 @@ describe('approval by motion', () => {
     const id = moved.motions.at(-1)!.id;
     await ok(await call(`${s.ws}/motions/${id}/second`, s.ben, 'POST', {}));
     await ok(await call(`${s.ws}/motions/${id}/debate`, s.chair));
+    // Not while the motion is open.
+    const tooSoon = await call(`${s.ws}/minutes/${sent.id}/withdraw`, s.chair);
+    expect(tooSoon.statusCode).toBe(409);
+    expect(tooSoon.json().error).toBe('minutes_motion_open');
     await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'voice' }));
     await ok(
       await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {
@@ -492,11 +522,305 @@ describe('approval by motion', () => {
     const view = (await ok<Answer>(await call(`${s.january.url}/minutes`, s.chair, 'GET')))
       .minutes!;
     expect(view.state).toBe('submitted');
+    // Still frozen as submitted.
     const { db } = await getHarness();
+    const frozen = await appendUpdate(
+      db,
+      sent.document.id,
+      await editFor(sent.document.id, '\nA late line.'),
+    ).catch((e) => e);
+    expect(frozen).toBeInstanceOf(MinutesLockedError);
+    expect((frozen as MinutesLockedError).state).toBe('submitted');
+
+    // Only the chair takes them back.
+    expect((await call(`${s.ws}/minutes/${sent.id}/withdraw`, s.ana)).statusCode).toBe(403);
+    const back = await ok<Answer>(await call(`${s.ws}/minutes/${sent.id}/withdraw`, s.chair));
+    expect(back.minutes).toMatchObject({ state: 'draft', submittedAt: null, submittedHash: null });
     await appendUpdate(db, sent.document.id, await editFor(sent.document.id, '\nA late line.'));
     expect(await textOf(sent.document.id)).toEndWith('A late line.');
+    expect((await trail(sent.id)).map((e) => e.eventType)).toEqual([
+      'minutes.drafted',
+      'minutes.submitted',
+      'minutes.withdrawn',
+    ]);
   });
 });
+
+describe('what a motion about minutes names (review H1, H2)', () => {
+  test('Robis writes its words, naming the submitted text’s hash; a text of the mover’s own is refused', async () => {
+    const s = await senate();
+    const sent = await submitted(s);
+    const text = await textOf(sent.document.id);
+    expect(sent.submittedHash).toBe(sha256(text));
+    await present(s, s.february.url, [s.ana]);
+    const chosen = await call(`${s.february.url}/motions`, s.ana, 'POST', {
+      text: 'That anything at all be approved.',
+      minutes: { id: sent.id, action: 'approve' },
+    });
+    expect(chosen.statusCode).toBe(400);
+    expect(chosen.json().error).toBe('motion_text_generated');
+    const moved = await ok<Board>(
+      await call(`${s.february.url}/motions`, s.ana, 'POST', {
+        minutes: { id: sent.id, action: 'approve' },
+      }),
+      201,
+    );
+    const motion = moved.motions.at(-1)! as Board['motions'][number] & {
+      text: string;
+      minutes: { textHash: string; text: string | null; documentId: string };
+    };
+    expect(motion.text).toBe(
+      `That the minutes of Senate, 12 January, as submitted (SHA-256 ${sha256(text).slice(0, 16)}), be approved.`,
+    );
+    expect(motion.minutes).toMatchObject({
+      textHash: sha256(text),
+      text: null,
+      documentId: sent.document.id,
+    });
+    // A plain motion still needs its words.
+    const wordless = await call(`${s.february.url}/motions`, s.ben, 'POST', {});
+    expect(wordless.statusCode).toBe(400);
+  });
+
+  test('a correction’s text and hash are shown to everyone who reads the meeting, and checked again on adoption', async () => {
+    const s = await senate();
+    const { view } = await approved(s);
+    const first = await textOf(view.document.id);
+    const corrected = first.replace('No notes were taken.', 'The fair raised 300.');
+    const march = await meeting(s.ws, s.chair, 'Senate, 9 March', 24 * 56);
+    const marchUrl = `${s.ws}/meetings/${march}`;
+    await present(s, marchUrl, [s.ana, s.ben, s.cy]);
+    const moved = await ok<Board>(
+      await call(`${marchUrl}/motions`, s.ana, 'POST', {
+        minutes: { id: view.id, action: 'correct', text: corrected },
+      }),
+      201,
+    );
+    const id = moved.motions.at(-1)!.id;
+    // A guest reads the meeting, and so the correction, whole, with its hash.
+    const seen = await ok<{
+      motions: { id: string; minutes: { text: string; textHash: string } }[];
+    }>(await call(`${marchUrl}/motions`, s.guest, 'GET'));
+    expect(seen.motions.find((m) => m.id === id)!.minutes).toMatchObject({
+      text: corrected,
+      textHash: sha256(corrected),
+    });
+
+    // The words changed after the motion was moved, behind the app's back: refused on adoption.
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(motions)
+      .set({ minutesText: `${corrected} And more.` })
+      .where(eq(motions.id, id));
+    await ok(await call(`${s.ws}/motions/${id}/second`, s.ben, 'POST', {}));
+    await ok(await call(`${s.ws}/motions/${id}/debate`, s.chair));
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'voice' }));
+    const refused = await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {
+      totals: { yes: 3, no: 0, abstain: 0 },
+    });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('minutes_changed');
+    expect(await textOf(view.document.id)).toBe(first);
+    const still = (await ok<Answer>(await call(`${s.january.url}/minutes`, s.chair, 'GET')))
+      .minutes!;
+    expect(still.version).toBe(1);
+  });
+
+  test('an approval is refused if the submitted text was changed behind the app’s back', async () => {
+    const s = await senate();
+    const sent = await submitted(s);
+    await present(s, s.february.url, [s.ana, s.ben, s.cy]);
+    const moved = await ok<Board>(
+      await call(`${s.february.url}/motions`, s.ana, 'POST', {
+        minutes: { id: sent.id, action: 'approve' },
+      }),
+      201,
+    );
+    const id = moved.motions.at(-1)!.id;
+    await pastTheLock(async (tx) =>
+      tx
+        .insert(documentUpdates)
+        .values({ documentId: sent.document.id, update: await editFor(sent.document.id, '!') }),
+    );
+    await ok(await call(`${s.ws}/motions/${id}/second`, s.ben, 'POST', {}));
+    await ok(await call(`${s.ws}/motions/${id}/debate`, s.chair));
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'voice' }));
+    const refused = await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {
+      totals: { yes: 3, no: 0, abstain: 0 },
+    });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('minutes_changed');
+  });
+
+  test('the later-meeting rule is checked again on adoption', async () => {
+    const s = await senate();
+    const sent = await submitted(s);
+    await present(s, s.february.url, [s.ana, s.ben, s.cy]);
+    const moved = await ok<Board>(
+      await call(`${s.february.url}/motions`, s.ana, 'POST', {
+        minutes: { id: sent.id, action: 'approve' },
+      }),
+      201,
+    );
+    const id = moved.motions.at(-1)!.id;
+    await ok(await call(`${s.ws}/motions/${id}/second`, s.ben, 'POST', {}));
+    await ok(await call(`${s.ws}/motions/${id}/debate`, s.chair));
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'voice' }));
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(meetings)
+      .set({ startsAt: new Date(Date.now() - 24 * 3_600_000) })
+      .where(eq(meetings.id, s.february.id));
+    const refused = await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {
+      totals: { yes: 3, no: 0, abstain: 0 },
+    });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('not_a_later_meeting');
+  });
+});
+
+describe('submitted minutes are frozen (review H2, L3, L4)', () => {
+  test('every write to their document answers 409 minutes_submitted', async () => {
+    const s = await senate();
+    const sent = await submitted(s);
+    const doc = `${s.ws}/documents/${sent.document.id}`;
+    const before = await textOf(sent.document.id);
+    for (const [method, path, body] of [
+      ['PATCH', doc, { title: 'Better minutes' }],
+      ['DELETE', doc, undefined],
+    ] as const) {
+      const refused = await call(path, s.owner, method, body);
+      expect(refused.statusCode).toBe(409);
+      expect(refused.json().error).toBe('minutes_submitted');
+    }
+    const { db, gatewayDb } = await getHarness();
+    const edit = await editFor(sent.document.id, ' More.');
+    expect(appendUpdate(db, sent.document.id, edit)).rejects.toBeInstanceOf(MinutesLockedError);
+    const gateway = await recordUpdate(gatewayDb, sent.document.id, edit, 'x', null).catch(
+      (e) => e,
+    );
+    expect(isMinutesLocked(gateway)).toBe(true);
+    expect(await textOf(sent.document.id)).toBe(before);
+  });
+
+  test('not submitted at a cancelled meeting, and not drafted while a vote is under way', async () => {
+    const s = await senate();
+    const drafted = await draft(s);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(meetings)
+      .set({ canceledAt: new Date() })
+      .where(eq(meetings.id, s.january.id));
+    const refused = await call(`${s.ws}/minutes/${drafted.id}/submit`, s.chair);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().error).toBe('meeting_canceled');
+
+    await present(s, s.february.url, [s.ana, s.ben, s.cy]);
+    const moved = await ok<Board>(
+      await call(`${s.february.url}/motions`, s.ana, 'POST', { text: 'Buy chairs.' }),
+      201,
+    );
+    const id = moved.motions.at(-1)!.id;
+    await ok(await call(`${s.ws}/motions/${id}/second`, s.ben, 'POST', {}));
+    await ok(await call(`${s.ws}/motions/${id}/debate`, s.chair));
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'roll_call' }));
+    const voting = await call(`${s.february.url}/minutes`, s.chair);
+    expect(voting.statusCode).toBe(409);
+    expect(voting.json().error).toBe('motion_voting');
+  });
+});
+
+describe('the database guards approved minutes (review L1, L2)', () => {
+  /** Approved minutes whose document still has an edit in its log, kept from when it was a draft. */
+  async function approvedWithLog() {
+    const s = await senate();
+    const drafted = await draft(s);
+    const { db } = await getHarness();
+    await appendUpdate(db, drafted.document.id, await editFor(drafted.document.id, '\nSigned.'));
+    await ok(await call(`${s.ws}/minutes/${drafted.id}/submit`, s.chair));
+    await adopt(s, s.february.url, { minutes: { id: drafted.id, action: 'approve' } });
+    return { s, minutesId: drafted.id, documentId: drafted.document.id };
+  }
+
+  test('their update log, snapshot, title, row and versions refuse a change by any role', async () => {
+    const { minutesId, documentId } = await approvedWithLog();
+    const before = await textOf(documentId);
+    const { db, gatewayDb, ownerDb } = await getHarness();
+    const refusals = [
+      db.delete(documentUpdates).where(eq(documentUpdates.documentId, documentId)),
+      gatewayDb.delete(documentUpdates).where(eq(documentUpdates.documentId, documentId)),
+      db
+        .update(documentUpdates)
+        .set({ update: new Uint8Array([0]) })
+        .where(eq(documentUpdates.documentId, documentId)),
+      db.update(documents).set({ title: 'Renamed' }).where(eq(documents.id, documentId)),
+      ownerDb
+        .update(documents)
+        .set({ snapshot: new Uint8Array([0, 0]) })
+        .where(eq(documents.id, documentId)),
+      ownerDb.update(minutes).set({ state: 'draft' }).where(eq(minutes.id, minutesId)),
+      ownerDb.delete(minutes).where(eq(minutes.id, minutesId)),
+      ownerDb
+        .update(minutesVersions)
+        .set({ text: 'Forged.' })
+        .where(eq(minutesVersions.minutesId, minutesId)),
+      ownerDb.delete(minutesVersions).where(eq(minutesVersions.minutesId, minutesId)),
+    ];
+    for (const attempt of refusals) {
+      const error = await attempt.then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect(isMinutesLocked(error)).toBe(true);
+    }
+    // Deleting their meeting or document outright is refused by the keys.
+    const meetingGone = await ownerDb
+      .delete(meetings)
+      .where(eq(meetings.id, (await minutesRow(minutesId)).meetingId))
+      .then(
+        () => null,
+        (e: unknown) => e,
+      );
+    expect(meetingGone).not.toBeNull();
+    expect(await textOf(documentId)).toBe(before);
+  });
+
+  test('compaction still folds their log, keeping the words', async () => {
+    const { documentId } = await approvedWithLog();
+    const before = await textOf(documentId);
+    const { db, ownerDb } = await getHarness();
+    await compactDocument(db, documentId);
+    expect(
+      await ownerDb
+        .select({ seq: documentUpdates.seq })
+        .from(documentUpdates)
+        .where(eq(documentUpdates.documentId, documentId)),
+    ).toEqual([]);
+    expect(await textOf(documentId)).toBe(before);
+  });
+
+  test('a draft’s document is deleted with its minutes; a workspace goes with approved minutes in it', async () => {
+    const s = await senate();
+    const drafted = await draft(s);
+    const removed = await call(`${s.ws}/documents/${drafted.document.id}`, s.owner, 'DELETE');
+    expect(removed.statusCode).toBe(204);
+    const { db, ownerDb } = await getHarness();
+    expect(await ownerDb.select().from(minutes).where(eq(minutes.id, drafted.id))).toEqual([]);
+
+    const { s: other, minutesId } = await approvedWithLog();
+    await db.transaction((tx) => removeWorkspace(tx, other.workspace.id));
+    expect(await ownerDb.select().from(minutes).where(eq(minutes.id, minutesId))).toEqual([]);
+    expect(
+      await ownerDb.select().from(minutesVersions).where(eq(minutesVersions.minutesId, minutesId)),
+    ).toEqual([]);
+  });
+});
+
+async function minutesRow(minutesId: string) {
+  const { ownerDb } = await getHarness();
+  const [row] = await ownerDb.select().from(minutes).where(eq(minutes.id, minutesId));
+  return row!;
+}
 
 describe('approved minutes refuse every write to their document', () => {
   test('rename, move and delete answer 409; the text is as approved', async () => {
@@ -630,7 +954,6 @@ describe('a correcting motion', () => {
     expect(corrected).not.toBe(first);
 
     const unchanged = await call(`${s.february.url}/motions`, s.ana, 'POST', {
-      text: 'Correct the January minutes.',
       minutes: { id: view.id, action: 'correct', text: first },
     });
     expect(unchanged.statusCode).toBe(400);
@@ -638,7 +961,6 @@ describe('a correcting motion', () => {
 
     const march = await meeting(s.ws, s.chair, 'Senate, 9 March', 24 * 56);
     const motionId = await adopt(s, `${s.ws}/meetings/${march}`, {
-      text: 'That the January minutes be corrected to record the treasurer’s report.',
       minutes: { id: view.id, action: 'correct', text: corrected },
     });
 
@@ -702,60 +1024,43 @@ describe('verify', () => {
       .select()
       .from(minutesVersions)
       .where(eq(minutesVersions.minutesId, view.id));
+    const setVersion = (values: Partial<typeof minutesVersions.$inferInsert>) =>
+      pastTheLock((tx) =>
+        tx.update(minutesVersions).set(values).where(eq(minutesVersions.id, kept!.id)),
+      );
+    const setMinutes = (values: Partial<typeof minutes.$inferInsert>) =>
+      pastTheLock((tx) => tx.update(minutes).set(values).where(eq(minutes.id, view.id)));
 
     // The approved text changed behind the app's back.
-    await ownerDb
-      .update(minutesVersions)
-      .set({ text: `${kept!.text} Forged.` })
-      .where(eq(minutesVersions.id, kept!.id));
+    await setVersion({ text: `${kept!.text} Forged.` });
     expect(await read()).toEqual({ result: 'changed' });
-    await ownerDb
-      .update(minutesVersions)
-      .set({ text: kept!.text })
-      .where(eq(minutesVersions.id, kept!.id));
+    await setVersion({ text: kept!.text });
     expect(await read()).toEqual({ result: 'intact' });
 
     // A hash and text rewritten together: the signature no longer holds.
     const forged = `${kept!.text} Forged.`;
-    await ownerDb
-      .update(minutesVersions)
-      .set({ text: forged, contentHash: sha256(forged) })
-      .where(eq(minutesVersions.id, kept!.id));
-    await ownerDb
-      .update(minutes)
-      .set({ contentHash: sha256(forged) })
-      .where(eq(minutes.id, view.id));
+    await setVersion({ text: forged, contentHash: sha256(forged) });
+    await setMinutes({ contentHash: sha256(forged) });
     expect(await read()).toEqual({ result: 'changed' });
-    await ownerDb
-      .update(minutesVersions)
-      .set({ text: kept!.text, contentHash: kept!.contentHash })
-      .where(eq(minutesVersions.id, kept!.id));
-    await ownerDb
-      .update(minutes)
-      .set({ contentHash: kept!.contentHash })
-      .where(eq(minutes.id, view.id));
+    await setVersion({ text: kept!.text, contentHash: kept!.contentHash });
+    await setMinutes({ contentHash: kept!.contentHash });
 
     // The signature altered.
     const flipped = `${kept!.signature!.startsWith('A') ? 'B' : 'A'}${kept!.signature!.slice(1)}`;
-    await ownerDb.update(minutes).set({ signature: flipped }).where(eq(minutes.id, view.id));
+    await setMinutes({ signature: flipped });
     expect(await read()).toEqual({ result: 'bad_signature' });
-    await ownerDb
-      .update(minutes)
-      .set({ signature: kept!.signature })
-      .where(eq(minutes.id, view.id));
+    // Signed, it says, by a key this server does not know: said as such, not as a bad signature.
+    await setMinutes({ signature: kept!.signature, keyId: 'not-a-key-here' });
+    expect(await read()).toEqual({ result: 'unknown_key' });
+    await setMinutes({ keyId: kept!.keyId });
+    expect(await read()).toEqual({ result: 'intact' });
 
     // The document's words changed by someone able to lift the lock in the database.
-    await ownerDb.transaction(async (tx) => {
-      await tx.execute(
-        sql`alter table document_updates disable trigger document_updates_minutes_lock`,
-      );
-      await tx
+    await pastTheLock(async (tx) =>
+      tx
         .insert(documentUpdates)
-        .values({ documentId: view.document.id, update: await editFor(view.document.id, '!') });
-      await tx.execute(
-        sql`alter table document_updates enable trigger document_updates_minutes_lock`,
-      );
-    });
+        .values({ documentId: view.document.id, update: await editFor(view.document.id, '!') }),
+    );
     expect(await read()).toEqual({ result: 'changed' });
   });
 });

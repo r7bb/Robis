@@ -5,7 +5,12 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { minutesList, minutesOfMeeting, minutesView } from '../minutes/store.ts';
 import { tellMinutesChanged } from '../minutes/tell.ts';
-import { draftMinutes, type MinutesChanged, submitMinutes } from '../minutes/write.ts';
+import {
+  draftMinutes,
+  type MinutesChanged,
+  submitMinutes,
+  withdrawMinutes,
+} from '../minutes/write.ts';
 import { isChair, meetingIn, type Viewer } from '../motions/store.ts';
 import {
   auditActor,
@@ -21,7 +26,8 @@ import type { ProofKeys } from '../proofs/signing.ts';
  * Minutes of a meeting (organization mode, O5). Whoever may read the
  * meeting reads its minutes, with the check run again as they are read;
  * its chair (the organiser, or an admin; never a guest, an observer or an
- * agent, which the writes check) drafts and submits them. A stranger
+ * agent, which the writes check) drafts and submits them, and may take
+ * submitted minutes back to draft. A stranger
  * finds no workspace (404). Approval and correction are motions, in
  * `motions.ts`.
  */
@@ -95,25 +101,32 @@ export async function minutesRoutes(app: FastifyInstance, opts: { db: Database; 
     },
   );
 
-  serve(
-    app,
-    contracts['minutes.submit'],
-    { preHandler: writing },
-    async (request, { params: { minutesId } }) => {
-      const user = currentUser(request);
-      return write(request, (tx) =>
-        submitMinutes(
-          tx,
-          { ...auditActor(request), id: user.id },
-          {
-            workspaceId: currentMembership(request).workspaceId,
-            viewer: viewerOf(request),
-            minutesId,
-          },
-        ),
-      );
-    },
-  );
+  /** The chair's steps on minutes they hold: submit them, or take them back to draft. */
+  const chairSteps = [
+    ['minutes.submit', submitMinutes],
+    ['minutes.withdraw', withdrawMinutes],
+  ] as const;
+  for (const [name, step] of chairSteps) {
+    serve(
+      app,
+      contracts[name],
+      { preHandler: writing },
+      async (request, { params: { minutesId } }) => {
+        const user = currentUser(request);
+        return write(request, (tx) =>
+          step(
+            tx,
+            { ...auditActor(request), id: user.id },
+            {
+              workspaceId: currentMembership(request).workspaceId,
+              viewer: viewerOf(request),
+              minutesId,
+            },
+          ),
+        );
+      },
+    );
+  }
 
   serve(app, contracts['minutes.list'], { preHandler: reading }, async (request) => ({
     minutes: await minutesList(db, currentMembership(request).workspaceId),

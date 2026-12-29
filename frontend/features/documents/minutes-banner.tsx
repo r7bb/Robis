@@ -5,18 +5,20 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { MarkdownView } from './markdown-view.tsx';
 
 /**
- * Approved minutes (O5), read only: a note saying so, with the meeting
- * they record, and their text as it reads. No live editor opens, so
- * nothing can be typed; the server refuses any edit anyway.
+ * Submitted or approved minutes (O5), read only: a note saying so, with
+ * the meeting they record, and their text as it reads. No live editor
+ * opens, so nothing can be typed; the server refuses any edit anyway.
  */
-export function ApprovedMinutes({
+export function ReadOnlyMinutes({
   workspaceId,
   meetingId,
+  state,
   text,
   title,
 }: {
   workspaceId: string;
   meetingId: string;
+  state: 'submitted' | 'approved';
   text: string;
   title: string | null;
 }) {
@@ -25,12 +27,16 @@ export function ApprovedMinutes({
     <>
       <section
         data-print-hide=""
-        aria-label={t('doc.minutes.label')}
+        aria-label={t(state === 'approved' ? 'doc.minutes.label' : 'doc.minutes.submittedLabel')}
         className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-line/70 bg-raised px-4 py-3 shadow-card"
       >
         <div className="min-w-0">
-          <p className="text-sm font-medium text-content">{t('doc.minutes.approved')}</p>
-          <p className="mt-0.5 text-xs text-muted">{t('doc.minutes.hint')}</p>
+          <p className="text-sm font-medium text-content">
+            {t(state === 'approved' ? 'doc.minutes.approved' : 'doc.minutes.submitted')}
+          </p>
+          <p className="mt-0.5 text-xs text-muted">
+            {t(state === 'approved' ? 'doc.minutes.hint' : 'doc.minutes.submittedHint')}
+          </p>
         </div>
         <Link
           href={`/workspaces/${workspaceId}/meetings#meeting-${meetingId}`}

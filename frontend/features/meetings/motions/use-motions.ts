@@ -35,7 +35,8 @@ export function useMotions(workspaceId: string, meetingId: string) {
 export type MotionStep =
   | {
       kind: 'move';
-      text: string;
+      /** The motion's words; none for a motion about minutes, whose words Robis writes. */
+      text?: string;
       parentMotionId?: string;
       /** A motion to approve or correct minutes of an earlier meeting (O5). */
       minutes?: BodyOf<(typeof contracts)['motions.create']>['minutes'];
@@ -58,7 +59,7 @@ function send(workspaceId: string, meetingId: string, step: MotionStep, seat: Se
       return call(contracts['motions.create'], {
         params: { workspaceId, meetingId },
         body: {
-          text: step.text,
+          ...(step.text !== undefined ? { text: step.text } : {}),
           parentMotionId: step.parentMotionId,
           ...(step.minutes ? { minutes: step.minutes } : {}),
           ...seat,

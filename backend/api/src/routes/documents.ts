@@ -8,6 +8,7 @@ import {
   documentWatchers,
   holdLock,
   loadDocument,
+  minutes,
   projectRowVisibleTo,
   projects,
   publishEvent,
@@ -259,8 +260,14 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
       // The update log goes with it via ON DELETE CASCADE; the pages inside
       // it stay, lifted to the top level by ON DELETE SET NULL.
       await db.transaction(async (tx) => {
-        // Approved minutes are kept; draft minutes go, and may be drafted again (O5).
-        await assertMinutesAllow(tx, workspaceId, documentId);
+        // Submitted and approved minutes are kept; draft minutes go first,
+        // and may be drafted again (O5): their row holds the document.
+        const draftMinutes = await assertMinutesAllow(tx, workspaceId, documentId);
+        if (draftMinutes) {
+          await tx
+            .delete(minutes)
+            .where(and(eq(minutes.id, draftMinutes.id), eq(minutes.workspaceId, workspaceId)));
+        }
         const deleted = await tx
           .delete(documents)
           .where(and(eq(documents.id, documentId), eq(documents.workspaceId, workspaceId)))

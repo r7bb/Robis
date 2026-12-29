@@ -1,7 +1,7 @@
 import cookie from '@fastify/cookie';
 import { sessionCookieName } from '@robis/auth';
-import { type Database, isMinutesLocked } from '@robis/database';
-import { MINUTES_LOCKED_CODE, openApiDocument } from '@robis/shared';
+import { type Database, DEADLOCK_DETECTED, minutesLockOf, pgErrorCode } from '@robis/database';
+import { openApiDocument } from '@robis/shared';
 import { type MediaStorage, storageFromEnv } from '@robis/storage';
 import { API_LOG_FORMAT, apiLogMixin } from '@robis/telemetry/log';
 import Fastify, {
@@ -29,6 +29,7 @@ import { operatorsFrom } from './insights/operators.ts';
 import { DECODE_RETRY_AFTER_SECONDS, ImagesBusyError } from './media/images.ts';
 import { meetingNotesRoutes } from './meetings/notes.ts';
 import { createMetrics, registerMetrics } from './metrics.ts';
+import { minutesReadOnlyError } from './minutes/store.ts';
 import { createPlanClient, type PlanClient } from './planner.ts';
 import { recordAgentSteps } from './plugins/agent-steps.ts';
 import { attachUser } from './plugins/authz.ts';
@@ -421,11 +422,19 @@ export function buildApp({
 
     // A stored edit the minutes lock refused (O5), from any path that did
     // not ask first: said as the routes that do ask say it.
-    if (isMinutesLocked(error)) {
+    const lockedMinutes = minutesLockOf(error);
+    if (lockedMinutes) {
+      const refused = minutesReadOnlyError(lockedMinutes);
+      return reply.status(409).send({ error: refused.code, message: refused.message });
+    }
+
+    // Two writers each waited on the other and Postgres stopped one: nothing
+    // was changed, and the same request may simply be sent again.
+    if (pgErrorCode(error) === DEADLOCK_DETECTED) {
+      reply.header('retry-after', '1');
       return reply.status(409).send({
-        error: MINUTES_LOCKED_CODE,
-        message:
-          'These minutes are approved and read only: a correcting motion at a meeting changes them',
+        error: 'try_again',
+        message: 'Someone else was changing this at the same moment. Try again.',
       });
     }
 

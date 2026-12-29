@@ -34,8 +34,11 @@ function recorded(motion: Board): MinutesMotion {
     method: motion.method,
     result: motion.result ? { adopted: motion.result.adopted, totals: motion.result.totals } : null,
     // Only a roll call names votes; the board never has a secret ballot's.
+    // Only a settled roll call's votes: an open one is still being cast.
     rollCall:
-      motion.method === 'roll_call' && motion.rollCall
+      motion.method === 'roll_call' &&
+      motion.rollCall &&
+      (motion.state === 'adopted' || motion.state === 'failed')
         ? motion.rollCall.map(({ seatName, vote }) => ({ seatName, vote }))
         : null,
   };

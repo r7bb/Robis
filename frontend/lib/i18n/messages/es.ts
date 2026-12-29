@@ -8300,6 +8300,23 @@ export const es: Record<MessageKey, string> = {
   'audit.minutes.submitted': 'presentó las actas de {title} para su aprobación',
   'audit.minutes.approved': 'registró las actas de {title} como aprobadas por moción',
   'audit.minutes.corrected': 'registró una corrección de las actas de {title}, aprobada por moción',
+  'audit.minutes.withdrawn': 'devolvió las actas de {title} a borrador',
+  'minutes.frozen':
+    'Solo lectura mientras esperan: lo que aprueba una moción es lo que se presentó.',
+  'minutes.withdraw': 'Devolver a borrador',
+  'minutes.check.unknown_key':
+    'Comprobado ahora: el texto coincide con lo aprobado, pero este servidor no conoce la clave que lo firmó.',
+  'minutes.check.key_retired':
+    'Comprobado ahora: el texto coincide con lo aprobado, pero la clave que lo firmó se retiró antes.',
+  'minutes.motion.showCorrection': 'Ver la corrección',
+  'minutes.motion.hideCorrection': 'Ocultar la corrección',
+  'minutes.motion.diffSummary': 'Líneas cambiadas respecto a las actas actuales: {count}',
+  'minutes.motion.lineRemoved': 'Se quita: ',
+  'minutes.motion.lineAdded': 'Se añade: ',
+  'doc.minutes.submitted': 'Actas presentadas para su aprobación, solo lectura',
+  'doc.minutes.submittedLabel': 'Actas presentadas',
+  'doc.minutes.submittedHint':
+    'Una moción en una reunión posterior aprueba este texto tal como está. Para cambiarlo, quien preside las devuelve a borrador.',
   'minutes.section': 'Actas',
   'minutes.loading': 'Cargando las actas…',
   'minutes.loadFailed': 'No se pudieron cargar las actas.',
@@ -8314,7 +8331,7 @@ export const es: Record<MessageKey, string> = {
   'minutes.state.approved': 'Aprobadas',
   'minutes.submit': 'Presentar para su aprobación',
   'minutes.submitHint':
-    'Una moción en una reunión posterior las aprueba. Hasta entonces se pueden seguir editando.',
+    'Al presentarlas el texto queda fijo: una moción en una reunión posterior lo aprueba tal como está, y puedes devolverlas a borrador para cambiarlo.',
   'minutes.waiting': 'A la espera de una moción que las apruebe en una reunión posterior.',
   'minutes.aMeeting': 'una reunión',
   'minutes.approvedAt': 'Aprobadas en {meeting} por moción. Versión {version}.',
@@ -8334,8 +8351,6 @@ export const es: Record<MessageKey, string> = {
   'minutes.motion.moveCorrection': 'Proponer la corrección',
   'minutes.motion.correctLabel': 'Las actas como deberían quedar, completas',
   'minutes.motion.loadingText': 'Cargando su texto…',
-  'minutes.motion.approveText': 'Que se aprueben las actas de {title}.',
-  'minutes.motion.correctText': 'Que se corrijan las actas de {title} para que digan lo expuesto.',
   'minutes.motion.approves': 'Aprueba las actas de {title}',
   'minutes.motion.corrects': 'Corrige las actas de {title}',
   'doc.minutes.label': 'Actas aprobadas',

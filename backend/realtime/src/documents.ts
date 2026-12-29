@@ -58,7 +58,7 @@ export function batchesByAuthor(
 /** Told when a batch of edits is stored, with its sequence number. */
 export type Stored = (documentId: string, seq: number) => Promise<void> | void;
 
-/** Told when edits are refused because the document is approved minutes (O5). */
+/** Told when edits are refused because the document is submitted or approved minutes (O5). */
 export type Refused = (documentId: string) => Promise<void> | void;
 
 /** What the room tells the gateway. */
@@ -74,7 +74,7 @@ export class DocumentRoom {
   private shared: Y.Doc;
   readonly participants = new Map<string, Participant>();
   /**
-   * Approved minutes (O5): read only, so no edit is taken into the copy.
+   * Submitted or approved minutes (O5): read only, so no edit is taken into the copy.
    * Known on open, told by `minutes.changed`, and learnt from the
    * database when it refuses a stored edit.
    */
@@ -110,7 +110,7 @@ export class DocumentRoom {
     return this.shared;
   }
 
-  /** Read again whether the document is approved minutes. */
+  /** Read again whether the document is submitted or approved minutes. */
   async readLock(): Promise<void> {
     this.locked = await minutesLocked(this.db, this.documentId);
   }
@@ -131,7 +131,7 @@ export class DocumentRoom {
    * agent's socket, as an agent records what it does itself.
    */
   applyUpdate(update: Uint8Array, authorId: string | null = null): boolean {
-    // Approved minutes take no edit, not even into the copy in memory.
+    // Read-only minutes take no edit, not even into the copy in memory.
     if (this.locked) return false;
     // Yjs fires `update` only when the document actually moved, which is a
     // more reliable signal than diffing state vectors by hand.
@@ -217,7 +217,7 @@ export class DocumentRoom {
         // window. There is nothing to write them to, and requeueing would retry
         // forever, so drop them.
         if (isMissingDocument(error)) return;
-        // Approved minutes (O5): the database refused them, and always will.
+        // Read-only minutes (O5): the database refused them.
         // Dropped, and the copy read again without them, so no one joining
         // later is handed words that were never kept.
         if (isMinutesLocked(error)) {
@@ -244,7 +244,7 @@ export class DocumentRoom {
     await this.announce(stored);
   }
 
-  /** Edits refused as approved minutes: locked from now on, the copy read again. */
+  /** Edits refused as read-only minutes: locked from now on, the copy read again. */
   private async refused(stored: readonly number[]): Promise<void> {
     this.locked = true;
     this.pending = [];

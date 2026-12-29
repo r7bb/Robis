@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
   draftMinutes,
+  lineDiff,
   type MinutesMotion,
   type MinutesRecord,
+  minutesMotionText,
+  minutesReadOnly,
   minutesStatement,
   minutesTitle,
 } from '@robis/shared';
@@ -181,5 +184,54 @@ describe('titles and the signed statement', () => {
         approvedAt: '2027-01-19T18:30:00.000Z',
       }),
     ).toBe(`robis-minutes-v1\nm-1\n2\n${'ab'.repeat(32)}\n2027-01-19T18:30:00.000Z`);
+  });
+});
+
+describe('a motion about minutes, and what a correction changes (review H1)', () => {
+  const hash = 'ab'.repeat(32);
+
+  test('Robis writes the words, naming the start of the hash, in English and Spanish', () => {
+    expect(minutesMotionText('approve', 'Senate, 12 January', hash, 'en')).toBe(
+      `That the minutes of Senate, 12 January, as submitted (SHA-256 ${hash.slice(0, 16)}), be approved.`,
+    );
+    expect(minutesMotionText('correct', 'Senado', hash, 'es')).toBe(
+      `Que se corrijan las actas de Senado para que digan lo expuesto en esta moción (SHA-256 ${hash.slice(0, 16)}).`,
+    );
+  });
+
+  test('submitted and approved minutes are read only; a draft is not', () => {
+    expect([
+      minutesReadOnly('draft'),
+      minutesReadOnly('submitted'),
+      minutesReadOnly('approved'),
+    ]).toEqual([false, true, true]);
+  });
+
+  test('a line diff keeps the shared lines and marks what is taken out and put in', () => {
+    const before = ['# Minutes', 'Present: Ana', 'No notes were taken.', 'Close.'].join('\n');
+    const after = [
+      '# Minutes',
+      'Present: Ana, Ben',
+      'No notes were taken.',
+      'Close.',
+      'Signed.',
+    ].join('\n');
+    expect(lineDiff(before, after)).toEqual([
+      { kind: 'same', line: '# Minutes' },
+      { kind: 'removed', line: 'Present: Ana' },
+      { kind: 'added', line: 'Present: Ana, Ben' },
+      { kind: 'same', line: 'No notes were taken.' },
+      { kind: 'same', line: 'Close.' },
+      { kind: 'added', line: 'Signed.' },
+    ]);
+    expect(lineDiff('same', 'same')).toEqual([{ kind: 'same', line: 'same' }]);
+  });
+
+  test('lines moved about the middle keep the longest run in common', () => {
+    const diff = lineDiff(['a', 'b', 'c', 'd'].join('\n'), ['a', 'c', 'b', 'd'].join('\n'));
+    const kept = diff.filter((line) => line.kind === 'same').map((line) => line.line);
+    expect(kept).toHaveLength(3);
+    expect([kept[0], kept[2]]).toEqual(['a', 'd']);
+    expect(diff.filter((line) => line.kind !== 'same')).toHaveLength(2);
   });
 });

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Pill } from '../../../components/ui/primitives.tsx';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { decisionHref } from '../../decisions/decision-model.ts';
+import { MinutesMotionLine } from '../minutes/minutes-motion-line.tsx';
 import { MotionActions } from './motion-actions.tsx';
 import { MotionHelper } from './motion-helper.tsx';
 import { STATE_LABEL, seatLine, situationOf } from './motion-model.ts';
@@ -54,14 +55,7 @@ export function MotionItem({
         {motion.text}
       </p>
       {motion.minutes ? (
-        <p className="text-xs text-muted">
-          {t(
-            motion.minutes.action === 'approve'
-              ? 'minutes.motion.approves'
-              : 'minutes.motion.corrects',
-            { title: motion.minutes.meetingTitle },
-          )}
-        </p>
+        <MinutesMotionLine workspaceId={workspaceId} minutes={motion.minutes} />
       ) : null}
       {motion.text !== motion.originalText ? (
         <p className="whitespace-pre-wrap break-words text-xs text-faint">

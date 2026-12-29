@@ -7017,6 +7017,12 @@ export const motions = pgTable(
     minutesAction: text('minutes_action', { enum: MINUTES_ACTIONS }),
     /** A correcting motion's corrected text, whole. */
     minutesText: text('minutes_text'),
+    /**
+     * SHA-256, in hex, of the text the motion would make the minutes'
+     * approved version, kept when it is moved: the submitted text for an
+     * approval, `minutes_text` for a correction. Checked again on adoption.
+     */
+    minutesTextHash: text('minutes_text_hash'),
     /** When the vote was called, and when it was settled (or withdrawn). */
     openedAt: timestamp('opened_at', { withTimezone: true }),
     closedAt: timestamp('closed_at', { withTimezone: true }),
@@ -7039,6 +7045,11 @@ export const motions = pgTable(
     check(
       'motions_minutes_action_given',
       sql`${t.minutesId} is null or ${t.minutesAction} is not null`,
+    ),
+    check(
+      'motions_minutes_text_hash',
+      sql`(${t.minutesTextHash} is null) = (${t.minutesAction} is null)
+        and (${t.minutesTextHash} is null or ${t.minutesTextHash} ~ '^[0-9a-f]{64}$')`,
     ),
     check(
       'motions_minutes_text',
@@ -7152,12 +7163,16 @@ export const motionTotals = pgTable(
 /**
  * A meeting's minutes (O5): a text document Robis drafted from the
  * meeting's record, which its chair edits and submits, and a later
- * meeting approves by motion. Approved, the document is locked: the API
- * refuses its rename, move and delete, the live gateway its edits, and a
- * trigger on `document_updates` (migration 0236) any stored edit at all;
- * only a correcting motion, adopted, writes the next version. The current
- * version's hash and signature are kept here; every version is kept in
- * `minutes_versions`. One per meeting; goes with its meeting or document.
+ * meeting approves by motion. Submitted, and then approved, the document
+ * is locked: the API refuses its rename, move and delete, the live
+ * gateway its edits, and triggers (migrations 0237 and 0238) any stored
+ * edit, any change to its snapshot, title or update log, and any change
+ * to approved minutes or their versions; only the motion settling them
+ * writes past it, and only a correcting motion, adopted, writes the next
+ * version. The current version's hash and signature are kept here; every
+ * version is kept in `minutes_versions`. One per meeting; their meeting
+ * and document are not deleted while they stand (a workspace's deletion
+ * takes all three).
  */
 export const minutes = pgTable(
   'minutes',
@@ -7166,15 +7181,19 @@ export const minutes = pgTable(
     workspaceId: uuid('workspace_id')
       .notNull()
       .references(() => workspaces.id, { onDelete: 'cascade' }),
+    // No action, checked at the end of the statement: a workspace's
+    // deletion takes the minutes with their meeting and document.
     meetingId: uuid('meeting_id')
       .notNull()
-      .references(() => meetings.id, { onDelete: 'cascade' }),
+      .references(() => meetings.id, { onDelete: 'no action' }),
     documentId: uuid('document_id')
       .notNull()
-      .references(() => documents.id, { onDelete: 'cascade' }),
+      .references(() => documents.id, { onDelete: 'no action' }),
     state: text('state', { enum: MINUTES_STATES }).notNull().default('draft'),
     draftedBy: uuid('drafted_by').references(() => users.id, { onDelete: 'set null' }),
     submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    /** SHA-256, in hex, of the text as submitted; the approving motion names it. */
+    submittedHash: text('submitted_hash'),
     /** The motion that approved them, or last corrected them. */
     approvedByMotionId: uuid('approved_by_motion_id').references((): AnyPgColumn => motions.id, {
       onDelete: 'set null',
@@ -7200,9 +7219,7 @@ export const minutes = pgTable(
       .on(t.approvedByMotionId)
       .where(sql`${t.approvedByMotionId} is not null`),
     check('minutes_state_known', sql`${t.state} in ('draft', 'submitted', 'approved')`),
-    // Approved, it holds a version, its hash and when. (A correction moves
-    // the row out of 'approved' for a moment, inside its transaction, to
-    // write its text past the lock; what it held stays.)
+    // Approved, it holds a version, its hash and when.
     check(
       'minutes_approved_holds',
       sql`${t.state} <> 'approved' or (${t.approvedAt} is not null and ${t.contentHash} is not null and ${t.version} > 0)`,
@@ -7212,14 +7229,20 @@ export const minutes = pgTable(
       sql`${t.contentHash} is null or ${t.contentHash} ~ '^[0-9a-f]{64}$'`,
     ),
     check('minutes_signed_by_key', sql`(${t.signature} is null) = (${t.keyId} is null)`),
+    check(
+      'minutes_submitted_hash',
+      sql`(${t.state} <> 'submitted' or ${t.submittedHash} is not null)
+        and (${t.submittedHash} is null or ${t.submittedHash} ~ '^[0-9a-f]{64}$')`,
+    ),
   ],
 );
 
 /**
  * Every approved version of a meeting's minutes (O5), in order: the text
  * as approved, its hash and signature, when and by which motion. Written
- * once and never changed (no route updates or deletes one), so a
- * correction adds a version and leaves the ones before it as they were.
+ * once and never changed (a trigger, migration 0238, refuses an update or
+ * delete but a cascade's), so a correction adds a version and leaves the
+ * ones before it as they were.
  */
 export const minutesVersions = pgTable(
   'minutes_versions',

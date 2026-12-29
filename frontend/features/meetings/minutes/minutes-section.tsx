@@ -1,5 +1,6 @@
 'use client';
 
+import { MINUTES_HASH_SHOWN as HASH_SHOWN } from '@robis/shared';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { Button, Pill } from '../../../components/ui/primitives.tsx';
@@ -12,9 +13,6 @@ const TOGGLE =
 
 const LINK =
   'inline-flex min-h-6 items-center rounded text-xs text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
-
-/** How many characters of the hash are shown: enough to compare by eye. */
-const HASH_SHOWN = 16;
 
 /**
  * A meeting's minutes (O5), opened from its card as its motions are: the
@@ -94,26 +92,14 @@ function MinutesPanel({
           mayDraft={mayDraft}
           busy={step.isPending}
           onSubmit={() => step.mutate({ kind: 'submit', minutesId: minutes.id })}
+          onWithdraw={() => step.mutate({ kind: 'withdraw', minutesId: minutes.id })}
         />
       ) : (
-        <div className="space-y-1.5">
-          <p className="text-xs text-faint">{t('minutes.none')}</p>
-          {mayDraft ? (
-            <>
-              <p className="text-[0.6875rem] leading-relaxed text-faint">
-                {t('minutes.draftHint')}
-              </p>
-              <Button
-                size="sm"
-                variant="primary"
-                disabled={step.isPending}
-                onClick={() => step.mutate({ kind: 'draft' })}
-              >
-                {t('minutes.draft')}
-              </Button>
-            </>
-          ) : null}
-        </div>
+        <NoMinutes
+          mayDraft={mayDraft}
+          busy={step.isPending}
+          onDraft={() => step.mutate({ kind: 'draft' })}
+        />
       )}
       {step.isError ? (
         <p role="alert" className="text-xs text-danger-soft">
@@ -124,6 +110,32 @@ function MinutesPanel({
   );
 }
 
+/** None yet: for the chair, the way to draft them from the record. */
+function NoMinutes({
+  mayDraft,
+  busy,
+  onDraft,
+}: {
+  mayDraft: boolean;
+  busy: boolean;
+  onDraft: () => void;
+}) {
+  const { t } = useT();
+  return (
+    <div className="space-y-1.5">
+      <p className="text-xs text-faint">{t('minutes.none')}</p>
+      {mayDraft ? (
+        <>
+          <p className="text-[0.6875rem] leading-relaxed text-faint">{t('minutes.draftHint')}</p>
+          <Button size="sm" variant="primary" disabled={busy} onClick={onDraft}>
+            {t('minutes.draft')}
+          </Button>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 /** Minutes as they stand: the document, the next step, and once approved, the record of it. */
 function Standing({
   workspaceId,
@@ -131,12 +143,14 @@ function Standing({
   mayDraft,
   busy,
   onSubmit,
+  onWithdraw,
 }: {
   workspaceId: string;
   minutes: Minutes;
   mayDraft: boolean;
   busy: boolean;
   onSubmit: () => void;
+  onWithdraw: () => void;
 }) {
   const { t } = useT();
   return (
@@ -157,11 +171,47 @@ function Standing({
           </Button>
         </div>
       ) : null}
-      {minutes.state === 'submitted' ? <p className="text-muted">{t('minutes.waiting')}</p> : null}
+      {minutes.state === 'submitted' ? (
+        <Submitted minutes={minutes} mayWithdraw={mayDraft} busy={busy} onWithdraw={onWithdraw} />
+      ) : null}
       {minutes.state === 'approved' ? <Approved minutes={minutes} /> : null}
     </div>
   );
 }
+
+/** Waiting for a motion: frozen as submitted, with the hash it names, and the chair's way back. */
+function Submitted({
+  minutes,
+  mayWithdraw,
+  busy,
+  onWithdraw,
+}: {
+  minutes: Minutes;
+  mayWithdraw: boolean;
+  busy: boolean;
+  onWithdraw: () => void;
+}) {
+  const { t } = useT();
+  return (
+    <div className="space-y-1.5">
+      <p className="text-muted">{t('minutes.waiting')}</p>
+      <p className="text-faint">{t('minutes.frozen')}</p>
+      {minutes.submittedHash ? (
+        <p className="break-all font-mono text-[0.6875rem] text-faint">
+          {t('minutes.hash', { hash: minutes.submittedHash.slice(0, HASH_SHOWN) })}
+        </p>
+      ) : null}
+      {mayWithdraw ? (
+        <Button size="sm" variant="ghost" disabled={busy} onClick={onWithdraw}>
+          {t('minutes.withdraw')}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Check results that are no cause for alarm: all agrees, or there was no key to sign with. */
+const QUIET_CHECKS = new Set(['intact', 'unsigned']);
 
 /** What approved them, the check, and every approved version. */
 function Approved({ minutes }: { minutes: Minutes }) {
@@ -174,10 +224,7 @@ function Approved({ minutes }: { minutes: Minutes }) {
         {t('minutes.approvedAt', { meeting, version: minutes.version })}
       </p>
       <p className="text-faint">{t('minutes.readOnly')}</p>
-      <p
-        role="status"
-        className={result === 'intact' || result === 'unsigned' ? 'text-muted' : 'text-danger-soft'}
-      >
+      <p role="status" className={QUIET_CHECKS.has(result) ? 'text-muted' : 'text-danger-soft'}>
         {t(`minutes.check.${result}`)}
       </p>
       {minutes.contentHash ? (

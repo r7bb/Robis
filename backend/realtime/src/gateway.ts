@@ -113,9 +113,9 @@ const RECHECK_INTERVAL_MS = 30_000;
  * document, so a burst of keystrokes costs one query.
  */
 const DOC_RECHECK_EVERY_MS = 10_000;
-/** What an editor hears when they type into approved minutes (O5). */
+/** What an editor hears when they type into submitted or approved minutes (O5). */
 const MINUTES_READ_ONLY =
-  'These minutes are approved and read only: a correcting motion at a meeting changes them';
+  'These minutes are read only: submitted minutes go back to draft with the chair, and approved minutes change only by a correcting motion at a meeting';
 /** Closing a connection whose feed was cut off: a policy refusal (4000s are ours). */
 const REFUSED_CLOSE_CODE = 4403;
 
@@ -241,7 +241,7 @@ export async function createGateway(options: GatewayOptions) {
   // (stage 3, item 25); see `relayStoredUpdate`.
   const rooms = new DocumentRooms(db, {
     onStored: (documentId, seq) => publishDocumentUpdate(db, { documentId, seq, instanceId }),
-    // Approved minutes refused an edit already taken (O5): everyone in it hears so.
+    // Read-only minutes refused an edit already taken (O5): everyone in it hears so.
     onRefused: (documentId) => tellReadOnly(documentId),
   });
   const sockets = new Set<Bun.ServerWebSocket<SocketData>>();
@@ -378,7 +378,7 @@ export async function createGateway(options: GatewayOptions) {
     if (event.type === 'board.access_changed' || event.type === 'project.deleted') {
       recheckDocumentsIn(event.workspaceId);
     }
-    // Minutes approved or corrected (O5): an open copy reads its lock again
+    // Minutes submitted, withdrawn, approved or corrected (O5): an open copy reads its lock again
     // before the next edit is taken.
     if (event.type === 'minutes.changed') await readLockOf(event.documentId);
     let audience: Set<string> | null;
@@ -739,7 +739,7 @@ export async function createGateway(options: GatewayOptions) {
     await recheckDocuments(socket);
   }
 
-  /** Read again whether an open document is approved minutes; a failure leaves the trigger to refuse. */
+  /** Read again whether an open document is read-only minutes; a failure leaves the trigger to refuse. */
   async function readLockOf(documentId: string) {
     const room = rooms.get(documentId);
     if (!room) return;
@@ -924,7 +924,7 @@ export async function createGateway(options: GatewayOptions) {
     }
   }
 
-  /** Say to everyone with the document open that it is approved minutes, read only (O5). */
+  /** Say to everyone with the document open that it is minutes, read only (O5). */
   function tellReadOnly(documentId: string, only?: Bun.ServerWebSocket<SocketData>) {
     const message = JSON.stringify({
       type: 'error',
@@ -998,30 +998,39 @@ export async function createGateway(options: GatewayOptions) {
     if (room) broadcastAwareness(documentId);
   }
 
+  /**
+   * Whether this socket still has the document open and may still read
+   * it, read again now and then while they type: a board made private, or
+   * someone taken off it, stops their edits within moments.
+   */
+  async function stillEditing(socket: Bun.ServerWebSocket<SocketData>, documentId: string) {
+    if (!socket.data.openDocuments.has(documentId)) return false;
+    const checkedAt = socket.data.documentCheckedAt.get(documentId) ?? 0;
+    return Date.now() - checkedAt < DOC_RECHECK_EVERY_MS || stillReads(socket, documentId);
+  }
+
+  /** A document update as sent, base64; null when it does not decode. */
+  function decodedUpdate(encoded: string): Uint8Array | null {
+    try {
+      return new Uint8Array(Buffer.from(encoded, 'base64'));
+    } catch {
+      return null;
+    }
+  }
+
   async function handleDocUpdate(
     socket: Bun.ServerWebSocket<SocketData>,
     documentId: string,
     encoded: string,
   ) {
-    if (!socket.data.openDocuments.has(documentId)) return;
-    // Read again now and then while they type: a board made private, or
-    // someone taken off it, stops their edits within moments.
-    const checkedAt = socket.data.documentCheckedAt.get(documentId) ?? 0;
-    if (Date.now() - checkedAt >= DOC_RECHECK_EVERY_MS && !(await stillReads(socket, documentId))) {
-      return;
-    }
-
+    if (!(await stillEditing(socket, documentId))) return;
     const room = rooms.get(documentId);
     if (!room) return;
 
-    let update: Uint8Array;
-    try {
-      update = new Uint8Array(Buffer.from(encoded, 'base64'));
-    } catch {
-      return send(socket, { type: 'error', message: 'Malformed document update' });
-    }
+    const update = decodedUpdate(encoded);
+    if (!update) return send(socket, { type: 'error', message: 'Malformed document update' });
 
-    // Approved minutes (O5): read only. Nothing goes into the copy or to anyone.
+    // Submitted or approved minutes (O5): read only. Nothing goes into the copy or to anyone.
     if (room.locked) return tellReadOnly(documentId, socket);
 
     // Nothing new means nothing to robis -- Yjs tolerates duplicates, but the

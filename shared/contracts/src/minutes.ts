@@ -17,14 +17,17 @@ import {
  * The rules, written down here:
  * - The meeting's chair (its organiser, or an admin) drafts the minutes:
  *   a text document Robis writes from the record, which the chair edits as
- *   any document and then submits.
- * - At a later meeting a motion approves them. Adopted, the text as it
- *   stands is fixed: hashed (SHA-256), signed with the server's proof key
- *   when one is set, kept as version 1, and the document is locked.
+ *   any document and then submits. Submitted, the text is hashed and the
+ *   document is read only; the chair may take them back to draft.
+ * - At a later meeting a motion approves them; Robis writes its words,
+ *   naming the submitted text's hash. Adopted, that text is fixed: signed
+ *   with the server's proof key when one is set, kept as version 1, and
+ *   the document stays read only.
  * - Approved minutes change only by a correcting motion at a later
- *   meeting, which carries the corrected text whole. Adopted, it becomes
- *   the next version, hashed and signed again; every earlier version is
- *   kept as it was approved.
+ *   meeting, which carries the corrected text whole, shown to everyone
+ *   who reads the meeting, with its hash. Adopted, it becomes the next
+ *   version, hashed and signed again; every earlier version is kept as it
+ *   was approved.
  * - The draft never holds what a secret ballot keeps apart (who chose
  *   what), and with fewer than three votes it shows the outcome alone.
  */
@@ -43,6 +46,16 @@ const TITLE_MAX = 200;
 
 /** The code a refused write to approved minutes answers with (409). */
 export const MINUTES_LOCKED_CODE = 'minutes_approved';
+/** The code a refused write to submitted minutes answers with (409). */
+export const MINUTES_SUBMITTED_CODE = 'minutes_submitted';
+
+/** Whether minutes' words are read only: submitted, or approved. */
+export function minutesReadOnly(state: MinutesState | null | undefined): boolean {
+  return state === 'submitted' || state === 'approved';
+}
+
+/** How many of a hash's hex characters a motion's words and the page show. */
+export const MINUTES_HASH_SHOWN = 16;
 
 /** A seat as the record names it: the seat, and who held it when it acted. */
 type Acted = { seatName: string | null; name: string | null };
@@ -228,7 +241,7 @@ function outcomeLines(motion: MinutesMotion, words: Words, locale: Locale): stri
   const lines = [shown ? `${head} ${words.totals(totals)}` : `${head} ${words.tooFew}`];
   if (motion.method === 'roll_call' && motion.rollCall && motion.rollCall.length > 0) {
     lines.push(
-      motion.rollCall.map((one) => `${one.seatName}: ${words.vote[one.vote]}`).join('; ') + '.',
+      `${motion.rollCall.map((one) => `${one.seatName}: ${words.vote[one.vote]}`).join('; ')}.`,
     );
   }
   return lines;
@@ -331,4 +344,103 @@ export function minutesStatement(signed: MinutesSigned): string {
     signed.contentHash,
     signed.approvedAt,
   ].join('\n');
+}
+
+const MOTION_WORDS: Record<
+  Locale,
+  Record<MinutesAction, (title: string, hash: string) => string>
+> = {
+  en: {
+    approve: (title, hash) =>
+      `That the minutes of ${title}, as submitted (SHA-256 ${hash}), be approved.`,
+    correct: (title, hash) =>
+      `That the minutes of ${title} be corrected to read as set out in this motion (SHA-256 ${hash}).`,
+  },
+  es: {
+    approve: (title, hash) =>
+      `Que se aprueben las actas de ${title}, tal como se presentaron (SHA-256 ${hash}).`,
+    correct: (title, hash) =>
+      `Que se corrijan las actas de ${title} para que digan lo expuesto en esta moción (SHA-256 ${hash}).`,
+  },
+};
+
+/**
+ * The words of a motion about minutes, which Robis writes and nobody
+ * chooses: what it does, whose minutes, and the start of the hash of the
+ * text it approves or puts in their place.
+ */
+export function minutesMotionText(
+  action: MinutesAction,
+  meetingTitle: string,
+  contentHash: string,
+  locale: Locale,
+): string {
+  return MOTION_WORDS[locale][action](meetingTitle, contentHash.slice(0, MINUTES_HASH_SHOWN));
+}
+
+/** One line of a line diff: kept, taken out or put in. */
+export type DiffLine = { kind: 'same' | 'removed' | 'added'; line: string };
+
+/** Past this many line pairs to compare, the middle is shown as replaced whole. */
+const DIFF_CELLS_MAX = 4_000_000;
+
+/**
+ * The lines `before` and `after` share and where they differ, in order:
+ * the common start and end kept, the middle compared line by line (the
+ * longest common run of lines kept), so a correction reads as what it
+ * takes out and puts in.
+ */
+export function lineDiff(before: string, after: string): DiffLine[] {
+  const a = before.split('\n');
+  const b = after.split('\n');
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  let end = 0;
+  while (
+    end < a.length - start &&
+    end < b.length - start &&
+    a[a.length - 1 - end] === b[b.length - 1 - end]
+  ) {
+    end++;
+  }
+  const midA = a.slice(start, a.length - end);
+  const midB = b.slice(start, b.length - end);
+  const same = (line: string): DiffLine => ({ kind: 'same', line });
+  return [
+    ...a.slice(0, start).map(same),
+    ...middleDiff(midA, midB),
+    ...a.slice(a.length - end).map(same),
+  ];
+}
+
+function middleDiff(a: readonly string[], b: readonly string[]): DiffLine[] {
+  const removed = (line: string): DiffLine => ({ kind: 'removed', line });
+  const added = (line: string): DiffLine => ({ kind: 'added', line });
+  if (a.length * b.length > DIFF_CELLS_MAX) return [...a.map(removed), ...b.map(added)];
+  // Longest common subsequence, from the end, so the walk below goes forwards.
+  const width = b.length + 1;
+  const runs = new Uint32Array((a.length + 1) * width);
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      runs[i * width + j] =
+        a[i] === b[j]
+          ? runs[(i + 1) * width + j + 1]! + 1
+          : Math.max(runs[(i + 1) * width + j]!, runs[i * width + j + 1]!);
+    }
+  }
+  const out: DiffLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      out.push({ kind: 'same', line: a[i]! });
+      i++;
+      j++;
+    } else if (runs[(i + 1) * width + j]! >= runs[i * width + j + 1]!) {
+      out.push(removed(a[i++]!));
+    } else {
+      out.push(added(b[j++]!));
+    }
+  }
+  return [...out, ...a.slice(i).map(removed), ...b.slice(j).map(added)];
 }

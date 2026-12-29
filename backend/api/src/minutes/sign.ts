@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 import { type MinutesSigned, minutesStatement } from '@robis/shared';
-import { checkProofText, type ProofKeys, signProofText } from '../proofs/signing.ts';
+import {
+  checkProofText,
+  type ProofCheck,
+  type ProofKeys,
+  signProofText,
+} from '../proofs/signing.ts';
 
 /**
  * Hashing and signing approved minutes (O5), with the keys proof of work
@@ -27,17 +32,17 @@ export function signMinutes(
   };
 }
 
-/** Whether a signature holds for what it says it signed. */
-export function minutesSignatureHolds(
+/** Whether a signature holds for what it says it signed, and why not when it does not. */
+export function minutesSignatureCheck(
   keys: ProofKeys,
   signed: MinutesSigned,
   signature: { signature: string; keyId: string },
-): boolean {
+): ProofCheck {
   return checkProofText(
     keys,
     minutesStatement(signed),
     signature.keyId,
     signature.signature,
     signed.approvedAt,
-  ).ok;
+  );
 }

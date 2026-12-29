@@ -11,6 +11,7 @@ import {
 } from '@robis/database';
 import {
   castByHolders,
+  type Locale,
   type MinutesAction,
   MOTIONS_PER_MEETING,
   type MotionMethod,
@@ -19,7 +20,7 @@ import {
 } from '@robis/shared';
 import { and, count, eq, inArray, notInArray } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
-import { assertMinutesMotion } from '../minutes/write.ts';
+import { assertMinutesMotion, type MinutesMotionWords } from '../minutes/write.ts';
 import {
   type Actor,
   assertChair,
@@ -49,6 +50,69 @@ const meetingLock = (meetingId: string) => `motions:${meetingId}`;
 type AboutMinutes = { id: string; action: MinutesAction; text?: string };
 
 /**
+ * Whether a motion in this meeting may be amended: a main motion, not one
+ * about minutes, in debate. Held for update until the amendment is in.
+ */
+async function assertAmendable(tx: Tx, workspaceId: string, meetingId: string, motionId: string) {
+  const parent = await motionIn(tx, workspaceId, motionId, { lock: 'update' });
+  if (parent.meetingId !== meetingId) throw ApiError.notFound('Motion not found');
+  // To change a correction, withdraw it and move another with the words wanted.
+  if (parent.minutesId) {
+    throw ApiError.conflict(
+      'A motion on minutes is not amended: withdraw it and move another',
+      'minutes_motion_not_amended',
+    );
+  }
+  if (parent.parentMotionId) {
+    throw ApiError.conflict('An amendment is not amended again', 'amendment_of_amendment');
+  }
+  if (parent.state !== 'debating') {
+    throw ApiError.conflict('A motion is amended while it is debated', 'not_in_debate');
+  }
+}
+
+/** The columns a motion about minutes carries: them, what it does, a correction's text, and the hash it names. */
+function minutesColumns(about: AboutMinutes | undefined, words: MinutesMotionWords | null) {
+  if (!about || !words) return {};
+  return {
+    minutesId: about.id,
+    minutesAction: about.action,
+    minutesText: about.action === 'correct' ? (about.text ?? null) : null,
+    minutesTextHash: words.textHash,
+  };
+}
+
+/**
+ * A motion's words: the mover's, or for a motion about minutes, Robis's,
+ * with the hash of the text it names, once the minutes rules allow it.
+ */
+async function motionWords(
+  tx: Tx,
+  workspaceId: string,
+  meetingId: string,
+  ctx: { text?: string; minutes?: AboutMinutes; locale: Locale },
+): Promise<{ text: string; aboutMinutes: MinutesMotionWords | null }> {
+  if (!ctx.minutes) {
+    if (ctx.text === undefined) throw ApiError.badRequest('Give the motion’s words', 'text_needed');
+    return { text: ctx.text, aboutMinutes: null };
+  }
+  if (ctx.text !== undefined) {
+    throw ApiError.badRequest(
+      'A motion about minutes takes no words of its own: Robis writes them',
+      'motion_text_generated',
+    );
+  }
+  const aboutMinutes = await assertMinutesMotion(
+    tx,
+    workspaceId,
+    meetingId,
+    ctx.minutes,
+    ctx.locale,
+  );
+  return { text: aboutMinutes.text, aboutMinutes };
+}
+
+/**
  * Move a motion, an amendment of one in debate, or a motion to approve or
  * correct minutes of an earlier meeting. Returns the meeting.
  */
@@ -57,10 +121,13 @@ export async function moveMotion(
   actor: Actor,
   ctx: Context & {
     meetingId: string;
-    text: string;
+    /** The motion's words; none for a motion about minutes, whose words Robis writes. */
+    text?: string;
     seatId?: string;
     parentMotionId?: string;
     minutes?: AboutMinutes;
+    /** The mover's language, for the words of a motion about minutes. */
+    locale: Locale;
   },
 ): Promise<string> {
   const { workspaceId, viewer } = ctx;
@@ -78,41 +145,19 @@ export async function moveMotion(
   if (ctx.parentMotionId && ctx.minutes) {
     throw ApiError.badRequest('An amendment amends words, not minutes', 'amendment_of_minutes');
   }
-  if (ctx.minutes) await assertMinutesMotion(tx, workspaceId, meeting.id, ctx.minutes);
-  if (ctx.parentMotionId) {
-    const parent = await motionIn(tx, workspaceId, ctx.parentMotionId, { lock: 'update' });
-    if (parent.meetingId !== meeting.id) throw ApiError.notFound('Motion not found');
-    // To change a correction, withdraw it and move another with the words wanted.
-    if (parent.minutesId) {
-      throw ApiError.conflict(
-        'A motion on minutes is not amended: withdraw it and move another',
-        'minutes_motion_not_amended',
-      );
-    }
-    if (parent.parentMotionId) {
-      throw ApiError.conflict('An amendment is not amended again', 'amendment_of_amendment');
-    }
-    if (parent.state !== 'debating') {
-      throw ApiError.conflict('A motion is amended while it is debated', 'not_in_debate');
-    }
-  }
+  const { text, aboutMinutes } = await motionWords(tx, workspaceId, meeting.id, ctx);
+  if (ctx.parentMotionId) await assertAmendable(tx, workspaceId, meeting.id, ctx.parentMotionId);
   const [made] = await tx
     .insert(motions)
     .values({
       workspaceId,
       meetingId: meeting.id,
-      text: ctx.text,
-      originalText: ctx.text,
+      text,
+      originalText: text,
       movedBySeatId: seat.seatId,
       movedByUserId: viewer.id,
       parentMotionId: ctx.parentMotionId ?? null,
-      ...(ctx.minutes
-        ? {
-            minutesId: ctx.minutes.id,
-            minutesAction: ctx.minutes.action,
-            minutesText: ctx.minutes.action === 'correct' ? (ctx.minutes.text ?? null) : null,
-          }
-        : {}),
+      ...minutesColumns(ctx.minutes, aboutMinutes),
     })
     .returning();
   await event(tx, actor, workspaceId, made!, {
@@ -120,7 +165,13 @@ export async function moveMotion(
     seatId: seat.seatId,
     seat: seat.seatName,
     ...(ctx.parentMotionId ? { amends: ctx.parentMotionId } : {}),
-    ...(ctx.minutes ? { minutesId: ctx.minutes.id, minutesAction: ctx.minutes.action } : {}),
+    ...(ctx.minutes && aboutMinutes
+      ? {
+          minutesId: ctx.minutes.id,
+          minutesAction: ctx.minutes.action,
+          minutesTextHash: aboutMinutes.textHash,
+        }
+      : {}),
   });
   return meeting.id;
 }

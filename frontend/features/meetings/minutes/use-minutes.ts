@@ -33,20 +33,36 @@ export function useMinutesList(workspaceId: string, enabled: boolean) {
   });
 }
 
-/** Draft or submit: the answer is the minutes as they now stand, put straight in the cache. */
+/** One of the chair's steps on a meeting's minutes. */
+type MinutesStep =
+  | { kind: 'draft' }
+  | { kind: 'submit'; minutesId: string }
+  | { kind: 'withdraw'; minutesId: string };
+
+function sendStep(workspaceId: string, meetingId: string, step: MinutesStep) {
+  if (step.kind === 'draft') {
+    return call(contracts['minutes.draft'], { params: { workspaceId, meetingId } });
+  }
+  const contract =
+    step.kind === 'submit' ? contracts['minutes.submit'] : contracts['minutes.withdraw'];
+  return call(contract, { params: { workspaceId, minutesId: step.minutesId } });
+}
+
+/** Draft, submit or take back to draft: the answer is the minutes as they now stand, put straight in the cache. */
 export function useMinutesStep(workspaceId: string, meetingId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (step: { kind: 'draft' } | { kind: 'submit'; minutesId: string }) =>
-      step.kind === 'draft'
-        ? call(contracts['minutes.draft'], { params: { workspaceId, meetingId } })
-        : call(contracts['minutes.submit'], {
-            params: { workspaceId, minutesId: step.minutesId },
-          }),
-    onSuccess: async (answer) => {
+    mutationFn: (step: MinutesStep) => sendStep(workspaceId, meetingId, step),
+    onSuccess: async (answer, step) => {
       queryClient.setQueryData(minutesKey(workspaceId, meetingId), answer);
       await queryClient.invalidateQueries({ queryKey: listKey(workspaceId) });
       await queryClient.invalidateQueries({ queryKey: ['documents', workspaceId] });
+      if (step.kind !== 'draft' && answer.minutes) {
+        // Submitted or taken back: the document turns read only, or editable again.
+        await queryClient.invalidateQueries({
+          queryKey: ['document', workspaceId, answer.minutes.document.id],
+        });
+      }
     },
   });
 }

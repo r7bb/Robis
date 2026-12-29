@@ -263,10 +263,17 @@ async function tallies(db: Executor, workspaceId: string, ids: string[]) {
 }
 
 /** The minutes motions approve or correct, with the meetings they record. */
+type NamedMinutes = { meetingId: string; meetingTitle: string; documentId: string };
+
 async function minutesNamed(db: Executor, workspaceId: string, ids: string[]) {
-  if (ids.length === 0) return new Map<string, { meetingId: string; meetingTitle: string }>();
+  if (ids.length === 0) return new Map<string, NamedMinutes>();
   const rows = await db
-    .select({ id: minutes.id, meetingId: meetings.id, meetingTitle: meetings.title })
+    .select({
+      id: minutes.id,
+      meetingId: meetings.id,
+      meetingTitle: meetings.title,
+      documentId: minutes.documentId,
+    })
     .from(minutes)
     .innerJoin(
       meetings,
@@ -348,14 +355,21 @@ async function motionsOf(
   });
 }
 
-/** The minutes a motion approves or corrects, while they are there. */
-function minutesLink(
-  row: MotionRow,
-  named: Map<string, { meetingId: string; meetingTitle: string }>,
-) {
+/**
+ * The minutes a motion approves or corrects, while they are there, with
+ * the hash it names and a correction's text, whole: what a vote on it
+ * would make them, for everyone who reads the meeting.
+ */
+function minutesLink(row: MotionRow, named: Map<string, NamedMinutes>) {
   const found = row.minutesId ? named.get(row.minutesId) : undefined;
-  if (!row.minutesId || !row.minutesAction || !found) return null;
-  return { id: row.minutesId, action: row.minutesAction, ...found };
+  if (!row.minutesId || !row.minutesAction || !row.minutesTextHash || !found) return null;
+  return {
+    id: row.minutesId,
+    action: row.minutesAction,
+    ...found,
+    text: row.minutesText,
+    textHash: row.minutesTextHash,
+  };
 }
 
 type Cast = {
