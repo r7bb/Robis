@@ -1,4 +1,4 @@
-import { decisionSources, decisions, type Executor, meetings, projects } from '@robis/database';
+import { decisionSources, decisions, type Executor, meetings } from '@robis/database';
 import {
   decisionKey,
   type MinutesMotion,
@@ -6,7 +6,8 @@ import {
   type MotionsBoard,
   seatToday,
 } from '@robis/shared';
-import { and, asc, eq, isNull, or } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
+import { decisionOpenToAll } from '../decisions/store.ts';
 import { ApiError } from '../errors.ts';
 import { type MeetingRow, motionsBoard, type Viewer } from '../motions/store.ts';
 
@@ -54,8 +55,9 @@ function inOrder(motions: readonly Board[]): Board[] {
 
 /**
  * Decisions decided in the meeting: those it is a source of. A decision
- * on a private board stays out, as the minutes are read by everyone who
- * may read the meeting.
+ * on a private board stays out, and so does one a private board kept after
+ * it was deleted, as the minutes are read by everyone who may read the
+ * meeting and may later be public word for word.
  */
 async function decidedAt(db: Executor, workspaceId: string, meetingId: string) {
   const rows = await db
@@ -65,17 +67,13 @@ async function decidedAt(db: Executor, workspaceId: string, meetingId: string) {
       decisions,
       and(eq(decisions.id, decisionSources.decisionId), eq(decisions.workspaceId, workspaceId)),
     )
-    .leftJoin(
-      projects,
-      and(eq(projects.id, decisions.projectId), eq(projects.workspaceId, workspaceId)),
-    )
     .where(
       and(
         eq(decisionSources.workspaceId, workspaceId),
         eq(decisionSources.kind, 'meeting'),
         eq(decisionSources.refId, meetingId),
         eq(decisions.status, 'decided'),
-        or(isNull(decisions.projectId), eq(projects.private, false)),
+        decisionOpenToAll(),
       ),
     )
     .orderBy(asc(decisions.number));

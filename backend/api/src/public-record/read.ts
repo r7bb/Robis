@@ -20,7 +20,7 @@ import {
 } from '@robis/shared';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { decisionVisibleTo } from '../decisions/store.ts';
+import { decisionOpenToAll } from '../decisions/store.ts';
 import type { MinutesRow } from '../minutes/store.ts';
 
 /**
@@ -36,14 +36,6 @@ import type { MinutesRow } from '../minutes/store.ts';
  * anything on a private board.
  */
 
-/**
- * Someone with no account: on no private board, so `decisionVisibleTo`
- * gives what is on no board or on a board that is not private, and
- * nothing a private board kept, even after it was deleted. No account has
- * this id (ids are random), so it matches no board's people.
- */
-const NO_ONE = '00000000-0000-0000-0000-000000000000';
-
 /** A decision this workspace decided, on no board or an open one: what the page may show. */
 function publicDecision(workspaceId: string): SQL {
   return and(
@@ -51,7 +43,7 @@ function publicDecision(workspaceId: string): SQL {
     ne(decisions.status, 'proposed'),
     isNotNull(decisions.decidedAt),
     isNotNull(decisions.contentHash),
-    decisionVisibleTo(NO_ONE),
+    decisionOpenToAll(),
   )!;
 }
 

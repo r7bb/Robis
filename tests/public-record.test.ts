@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { checkProofText, proofKeysFrom } from '@robis/api/proof-signing';
-import { auditEvents, decisions, users } from '@robis/database';
+import { auditEvents, decisions, documentText, loadDocument, users } from '@robis/database';
 import { minutesStatement, PROOF_KEYS_PATH, publicRecordPath } from '@robis/shared';
 import { and, asc, eq, like } from 'drizzle-orm';
 import { say, startWith, turnOnDirect } from './direct-harness.ts';
@@ -16,6 +16,7 @@ import {
   request,
   resetDatabase,
   TEST_PROOF_SIGNING_KEY,
+  turnOnOrganizationMode,
 } from './harness.ts';
 
 /**
@@ -90,6 +91,7 @@ async function meeting(ws: string, chair: Actor, title: string, hoursAhead: numb
 async function senate() {
   const owner = await createActor('Owner');
   const workspace = await createWorkspace(owner, 'Student Senate');
+  await turnOnOrganizationMode(owner, workspace.id);
   const ws = `/workspaces/${workspace.id}`;
   const chair = await createActor(NAMES.chair);
   const ana = await createActor(NAMES.ana);
@@ -653,5 +655,45 @@ describe('verify', () => {
     expect(otherRecord.motions).toEqual([]);
     expect(otherRecord.minutes).toEqual([]);
     expect(otherRecord.decisions).toEqual([]);
+  });
+});
+
+describe('minutes drafted from the record', () => {
+  test('never name a decision kept by a private board, even after the board is deleted', async () => {
+    const s = await senate();
+    const meetingId = s.january.split('/').at(-1)!;
+    const hidden = await ok<{ project: { id: string } }>(
+      await call(`${s.ws}/projects`, s.owner, 'POST', {
+        name: 'Discipline',
+        key: 'DISC',
+        private: true,
+      }),
+      201,
+    );
+    const decide = async (title: string, projectId?: string) => {
+      const made = await ok<{ decision: { id: string } }>(
+        await call(`${s.ws}/decisions`, s.owner, 'POST', {
+          title,
+          statement: title,
+          ...(projectId ? { projectId } : {}),
+          sources: [{ kind: 'meeting', refId: meetingId }],
+        }),
+        201,
+      );
+      await ok(await call(`${s.ws}/decisions/${made.decision.id}/decide`, s.owner));
+    };
+    await decide(`Expel ${CANARY.privateDecision}`, hidden.project.id);
+    await decide('Order new chairs');
+    const gone = await call(`${s.ws}/projects/${hidden.project.id}`, s.owner, 'DELETE');
+    expect(gone.statusCode).toBeLessThan(300);
+
+    const drafted = await ok<{ minutes: { document: { id: string } } }>(
+      await call(`${s.january}/minutes`, s.chair),
+      201,
+    );
+    const { db } = await getHarness();
+    const text = documentText(await loadDocument(db, drafted.minutes.document.id));
+    expect(text).toContain('Order new chairs');
+    expect(text).not.toContain(CANARY.privateDecision);
   });
 });

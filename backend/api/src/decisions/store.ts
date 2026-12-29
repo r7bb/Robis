@@ -83,6 +83,20 @@ const decisionBoardOf = sql`coalesce(${decisions}.project_id, ${decisions}.forme
 export const decisionVisibleTo = (viewerId: string) => boardVisibleTo(viewerId, decisionBoardOf);
 
 /**
+ * Someone on no private board: no account has this id (ids are random),
+ * so it matches no board's people.
+ */
+const NO_ONE = '00000000-0000-0000-0000-000000000000';
+
+/**
+ * A decision anyone who may read decisions here may read: on no board, or
+ * on a board that is not private. Never one a private board kept, even
+ * after that board was deleted (`former_board_id`). For what everyone in
+ * the workspace reads, such as minutes, and for the public record.
+ */
+export const decisionOpenToAll = () => decisionVisibleTo(NO_ONE);
+
+/**
  * Decisions with their owners' names, where `where` holds (scoped by the
  * caller) and `viewerId` may read them.
  */
