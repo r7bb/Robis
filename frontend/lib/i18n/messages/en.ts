@@ -7306,6 +7306,20 @@ export const en = {
   'organization.seatCount.other': '{count} seats',
   'organization.dateCount.one': '{count} date',
   'organization.dateCount.other': '{count} dates',
+  'workspaceKind.legend': 'What kind of workspace',
+  'workspaceKind.team': 'A team',
+  'workspaceKind.teamAbout': 'Boards, documents and chat for getting work done.',
+  'workspaceKind.organization': 'A student organization',
+  'workspaceKind.organizationAbout':
+    'Adds seats, handovers, motions, minutes and a yearly calendar. You can change this later in Settings, Features.',
+  'workspaceKind.startLegend': 'Start from',
+  'workspaceKind.start.club': 'Club',
+  'workspaceKind.start.clubAbout': 'Four officers who each vote, and the year’s usual dates.',
+  'workspaceKind.start.student_government': 'Student government',
+  'workspaceKind.start.student_governmentAbout':
+    'Officers, three Senators who vote, a quorum and the year’s usual dates.',
+  'workspaceKind.start.none': 'No template',
+  'workspaceKind.start.noneAbout': 'Nothing added yet: you add seats and dates yourself.',
   'organization.only':
     'Seats are part of organization mode, which is off here. An admin or owner turns it on in',
   'organization.onlyLink': 'Settings, Features',

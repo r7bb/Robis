@@ -7404,6 +7404,21 @@ export const es: Record<MessageKey, string> = {
   'organization.seatCount.other': '{count} cargos',
   'organization.dateCount.one': '{count} fecha',
   'organization.dateCount.other': '{count} fechas',
+  'workspaceKind.legend': 'Qué tipo de espacio de trabajo',
+  'workspaceKind.team': 'Un equipo',
+  'workspaceKind.teamAbout': 'Tableros, documentos y chat para sacar el trabajo adelante.',
+  'workspaceKind.organization': 'Una organización estudiantil',
+  'workspaceKind.organizationAbout':
+    'Añade cargos, relevos, mociones, actas y un calendario anual. Puedes cambiarlo luego en Ajustes, Funciones.',
+  'workspaceKind.startLegend': 'Empezar con',
+  'workspaceKind.start.club': 'Club',
+  'workspaceKind.start.clubAbout':
+    'Cuatro cargos que votan cada uno, y las fechas habituales del año.',
+  'workspaceKind.start.student_government': 'Gobierno estudiantil',
+  'workspaceKind.start.student_governmentAbout':
+    'Cargos, tres senadurías que votan, un quórum y las fechas habituales del año.',
+  'workspaceKind.start.none': 'Sin plantilla',
+  'workspaceKind.start.noneAbout': 'Aún no se añade nada: tú añades los cargos y las fechas.',
   'organization.only':
     'Los cargos forman parte del modo organización, que aquí está desactivado. Quien administra o es propietario lo activa en',
   'organization.onlyLink': 'Ajustes, Funciones',

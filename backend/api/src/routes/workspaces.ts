@@ -18,6 +18,7 @@ import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
 import { hiddenFromObserver, viewerOf } from '../course/store.ts';
 import { ApiError } from '../errors.ts';
+import { switchOrganization, tellBindersMade } from '../organization/write.ts';
 import {
   assertReady,
   auditActor,
@@ -31,6 +32,7 @@ import { rateLimit } from '../plugins/rate-limit.ts';
 import { insertWorkspace } from '../workspaces/create.ts';
 import { createDemoWorkspace } from '../workspaces/demo.ts';
 import { setSocialExtras, tellSocialExtrasChanged } from '../workspaces/social-extras.ts';
+import { localeOf } from './seats.ts';
 
 /**
  * The admin's own two-factor, read in the transaction that turns the
@@ -87,10 +89,28 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
     async (request, { body: input }) => {
       const user = currentUser(request);
       assertReady(user);
+      const organization = input.organization;
+      if (organization && user.kind === 'agent') {
+        throw new ApiError(403, 'agent_organization', 'An agent never changes organization mode');
+      }
+      const locale = organization?.template ? await localeOf(db, user.id) : 'en';
+      const actor = { ...auditActor(request), id: user.id };
 
-      const workspace = await db.transaction((tx) =>
-        insertWorkspace(tx, auditActor(request), user.id, input),
-      );
+      // A student organization (O8) is switched on, and its template
+      // applied, in the workspace's own transaction: all of it, or none.
+      const { workspace, binderIds } = await db.transaction(async (tx) => {
+        const created = await insertWorkspace(tx, actor, user.id, input);
+        if (!organization) return { workspace: created, binderIds: [] };
+        const maker = { actor, workspaceId: created.id, user };
+        const applied = await switchOrganization(tx, maker, {
+          on: true,
+          template: organization.template,
+          locale,
+        });
+        const [now] = await tx.select().from(workspaces).where(eq(workspaces.id, created.id));
+        return { workspace: now ?? created, binderIds: applied?.binderIds ?? [] };
+      });
+      await tellBindersMade(db, { workspaceId: workspace.id, actorId: user.id }, binderIds);
 
       return { workspace: { ...workspace, role: 'OWNER' as const } };
     },

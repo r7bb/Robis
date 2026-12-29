@@ -1,9 +1,9 @@
-import { type Database, publishEvent } from '@robis/database';
+import type { Database } from '@robis/database';
 import { contracts } from '@robis/shared';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { applyOrganizationTemplate, setOrganizationMode } from '../organization/write.ts';
+import { switchOrganization, tellBindersMade } from '../organization/write.ts';
 import {
   auditActor,
   currentMembership,
@@ -52,20 +52,10 @@ export async function organizationRoutes(app: FastifyInstance, { db }: { db: Dat
       const template = body.template;
       const locale = template ? await localeOf(db, user.id) : 'en';
       const actor = { ...auditActor(request), id: user.id };
-      const applied = await db.transaction(async (tx) => {
-        await setOrganizationMode(tx, actor, workspaceId, body.on);
-        return template
-          ? applyOrganizationTemplate(tx, { actor, workspaceId, user }, { template, locale })
-          : null;
-      });
-      for (const documentId of applied?.binderIds ?? []) {
-        await publishEvent(db, {
-          type: 'document.created',
-          workspaceId,
-          documentId,
-          actorId: user.id,
-        });
-      }
+      const applied = await db.transaction((tx) =>
+        switchOrganization(tx, { actor, workspaceId, user }, { on: body.on, template, locale }),
+      );
+      await tellBindersMade(db, { workspaceId, actorId: user.id }, applied?.binderIds ?? []);
       if (!applied) return { organizationMode: body.on, applied: null };
       const { seatsAdded, datesAdded, quorumSet } = applied;
       return {

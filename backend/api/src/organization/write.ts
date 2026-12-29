@@ -1,7 +1,9 @@
 import {
   type AuditActor,
+  type Executor,
   holdLock,
   orgDates,
+  publishEvent,
   quorumRules,
   recordAudit,
   seats,
@@ -40,7 +42,7 @@ type Actor = AuditActor & { id: string };
  * on them and deletes nothing. Asked for the state it is already in, it
  * changes nothing and records nothing.
  */
-export async function setOrganizationMode(
+async function setOrganizationMode(
   tx: Tx,
   actor: AuditActor,
   workspaceId: string,
@@ -145,7 +147,7 @@ async function addDates(maker: Maker, tx: Tx, planned: readonly TemplateDate[]) 
  * each seat's and date's own. Returns what it added, and the binders made,
  * for the caller to tell open pages of once committed.
  */
-export async function applyOrganizationTemplate(
+async function applyOrganizationTemplate(
   tx: Tx,
   maker: Maker,
   asked: { template: OrganizationTemplate; locale: Locale },
@@ -178,6 +180,38 @@ export async function applyOrganizationTemplate(
     });
   }
   return { ...applied, binderIds };
+}
+
+/**
+ * The switch as Settings, Features and a new workspace use it: on or off,
+ * then the template if one was asked for (on only), inside the caller's
+ * transaction, so a template that fails leaves the switch, or the new
+ * workspace, as it was. What the template added, or null without one.
+ */
+export async function switchOrganization(
+  tx: Tx,
+  maker: Maker,
+  asked: { on: boolean; template?: OrganizationTemplate | undefined; locale: Locale },
+) {
+  await setOrganizationMode(tx, maker.actor, maker.workspaceId, asked.on);
+  const { template, locale } = asked;
+  return template ? applyOrganizationTemplate(tx, maker, { template, locale }) : null;
+}
+
+/** Open pages told of the binders a template made, once its transaction committed. */
+export async function tellBindersMade(
+  db: Executor,
+  where: { workspaceId: string; actorId: string },
+  binderIds: readonly string[],
+) {
+  for (const documentId of binderIds) {
+    await publishEvent(db, {
+      type: 'document.created',
+      workspaceId: where.workspaceId,
+      documentId,
+      actorId: where.actorId,
+    });
+  }
 }
 
 /** The template's quorum, only where nobody set one; whether it was set. */

@@ -30,6 +30,7 @@ import {
   WIP_LIMIT_MAX,
 } from './limits.ts';
 import { positionSchema } from './ordering.ts';
+import { ORGANIZATION_TEMPLATES } from './organization.ts';
 import { PROJECT_TEMPLATES } from './project-templates.ts';
 import { ROLES } from './rbac.ts';
 import { resolveTargetsSchema } from './resolve-target.ts';
@@ -168,6 +169,15 @@ export const createWorkspaceSchema = z.object({
     .min(2)
     .max(48)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase alphanumeric with single hyphens')
+    .optional(),
+  /**
+   * Make it a student organization (O8): organization mode on, and the
+   * template's seats, dates and quorum if one is named, in the same
+   * transaction as the workspace. Left out, it is a team, as before.
+   */
+  organization: z
+    .object({ template: z.enum(ORGANIZATION_TEMPLATES).optional() })
+    .strict()
     .optional(),
 });
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;

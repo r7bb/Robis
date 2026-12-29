@@ -1,6 +1,6 @@
 'use client';
 
-import { contracts, DEFAULT_THEME, resolveTheme } from '@robis/shared';
+import { type CreateWorkspaceInput, contracts, DEFAULT_THEME, resolveTheme } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -77,8 +77,7 @@ export default function WorkspacesPage() {
   };
 
   const createWorkspace = useMutation({
-    mutationFn: (workspaceName: string) =>
-      call(contracts['workspaces.create'], { body: { name: workspaceName } }),
+    mutationFn: (body: CreateWorkspaceInput) => call(contracts['workspaces.create'], { body }),
     onSuccess: refreshAll,
   });
 
@@ -200,7 +199,7 @@ export default function WorkspacesPage() {
                 {t('courses.home')}
               </Link>
               <NewWorkspace
-                onCreate={(name) => createWorkspace.mutateAsync(name)}
+                onCreate={(body) => createWorkspace.mutateAsync(body)}
                 pending={createWorkspace.isPending}
                 error={createWorkspace.isError ? (createWorkspace.error as Error).message : null}
               />

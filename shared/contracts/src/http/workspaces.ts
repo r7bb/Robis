@@ -89,7 +89,8 @@ export const workspaceContracts = {
   'workspaces.create': contract({
     method: 'POST',
     path: '/workspaces',
-    summary: 'Make a workspace, with you as its owner and a #general channel.',
+    summary:
+      'Make a workspace, with you as its owner and a #general channel. With `organization`, it is a student organization: organization mode on and, with a template, its seats (each with a binder), yearly dates and quorum, in the same transaction and audited as the switch in Settings is (never an agent). Left out, it is a team, as before.',
     body: createWorkspaceSchema,
     status: 201,
     response: z.object({ workspace: workspaceWithRole }),

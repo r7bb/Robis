@@ -5780,9 +5780,9 @@ The workspaces you are a member of, oldest first.
 
 ### `POST /workspaces`
 
-Make a workspace, with you as its owner and a #general channel.
+Make a workspace, with you as its owner and a #general channel. With `organization`, it is a student organization: organization mode on and, with a template, its seats (each with a binder), yearly dates and quorum, in the same transaction and audited as the switch in Settings is (never an agent). Left out, it is a team, as before.
 
-- Body: `name` (required), `slug`
+- Body: `name` (required), `slug`, `organization`
 - Answers: 201
 - Name: `workspaces.create`
 

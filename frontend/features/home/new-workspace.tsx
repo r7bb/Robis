@@ -1,24 +1,30 @@
 'use client';
 
+import type { CreateWorkspaceInput } from '@robis/shared';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { createWorkspaceBody, DEFAULT_KIND } from './workspace-kind.ts';
+import { WorkspaceKindChoice } from './workspace-kind-choice.tsx';
 
 /**
  * "New workspace" that opens into its own name field in place, rather than
- * a form that is always on screen. Escape or an empty blur closes it.
+ * a form that is always on screen, with what kind it is under the name: a
+ * team unless the person picks a student organization (O8). Escape, or
+ * leaving the form with no name, closes it.
  */
 export function NewWorkspace({
   onCreate,
   pending,
   error,
 }: {
-  onCreate: (name: string) => Promise<unknown>;
+  onCreate: (body: CreateWorkspaceInput) => Promise<unknown>;
   pending: boolean;
   error: string | null;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
+  const [kind, setKind] = useState(DEFAULT_KIND);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -29,12 +35,13 @@ export function NewWorkspace({
     event.preventDefault();
     if (!name.trim()) return;
     try {
-      await onCreate(name.trim());
+      await onCreate(createWorkspaceBody(name.trim(), kind));
     } catch {
       // Left open with the name kept; the error is shown below the field.
       return;
     }
     setName('');
+    setKind(DEFAULT_KIND);
     setOpen(false);
   }
 
@@ -51,7 +58,19 @@ export function NewWorkspace({
   }
 
   return (
-    <form onSubmit={submit} className="home-expand flex w-full flex-col gap-2 sm:w-auto">
+    <form
+      onSubmit={submit}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setOpen(false);
+      }}
+      onBlur={(e) => {
+        // Still open while the focus moves among its own fields.
+        if (!name.trim() && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setOpen(false);
+        }
+      }}
+      className="home-expand flex w-full flex-col gap-2 sm:w-auto"
+    >
       <div className="flex gap-2">
         <label htmlFor="new-workspace-name" className="sr-only">
           {t('home.workspaceName')}
@@ -63,12 +82,6 @@ export function NewWorkspace({
           ref={input}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setOpen(false);
-          }}
-          onBlur={() => {
-            if (!name.trim()) setOpen(false);
-          }}
           placeholder={t('home.workspacePlaceholder')}
           maxLength={80}
           className="min-w-0 flex-1 rounded-full border border-line bg-raised px-4 py-2 text-sm text-content outline-none transition placeholder:text-faint focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60 sm:w-64"
@@ -81,6 +94,7 @@ export function NewWorkspace({
           {pending ? t('home.creating') : t('home.create')}
         </button>
       </div>
+      <WorkspaceKindChoice value={kind} onChange={setKind} disabled={pending} />
       {error && (
         <p role="alert" className="text-sm text-danger-soft">
           {error}

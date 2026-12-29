@@ -25,6 +25,8 @@ import {
 } from '../../lib/new-board.ts';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { useRequireAvatar } from '../../lib/use-require-avatar.ts';
+import { createWorkspaceBody, DEFAULT_KIND } from '../home/workspace-kind.ts';
+import { WorkspaceKindChoice } from '../home/workspace-kind-choice.tsx';
 
 /**
  * The first run (C5): from a new account to a board with work on it in a
@@ -64,6 +66,8 @@ export function FirstRunFlow() {
   usePageTitle(t(TITLES[step]));
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [name, setName] = useState('');
+  // A team unless the person picks a student organization (O8).
+  const [kind, setKind] = useState(DEFAULT_KIND);
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [username, setUsername] = useState('');
   const [invited, setInvited] = useState<string[]>([]);
@@ -91,7 +95,9 @@ export function FirstRunFlow() {
   const createWorkspace = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
-      const made = await call(contracts['workspaces.create'], { body: { name: name.trim() } });
+      const made = await call(contracts['workspaces.create'], {
+        body: createWorkspaceBody(name.trim(), kind),
+      });
       setWorkspaceId(made.workspace.id);
       setStep('team');
     });
@@ -163,6 +169,7 @@ export function FirstRunFlow() {
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
+            <WorkspaceKindChoice value={kind} onChange={setKind} disabled={busy} />
             <button type="submit" className={PRIMARY} disabled={busy}>
               {t('firstRun.createWorkspace')}
             </button>
