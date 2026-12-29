@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-29',
     area: 'Product',
+    title: 'A yearbook you can check offline',
+    brief:
+      'Settings, General has Make a yearbook for owners and admins: at the end of a term or course, a folder of plain pages with boards as they ended, decisions with their dissent, approved minutes, listed proof of work pages and contribution records, signed with Robis’s proof key, and a verify page that checks every file with no network.',
+    summary:
+      'The yearbook is a zip of plain HTML pages that open in any browser with nothing to load: a contents page, every board with its columns and issues as they stood, every decision with its objections and concerns shown before the options weighed, approved minutes with every version and the hash and signature it was approved with, the proof of work pages members published and let search engines list, and each member’s contribution record over the last year as counts, below ten reading fewer than 10. yearbook.json holds the same as data. manifest.json lists every file with its SHA-256 and signature.json holds an Ed25519 signature over it with the proof key, its key id and public key. verify.html asks for the folder, works out every hash in the browser, checks the signature where the browser can check Ed25519, and says plainly when it cannot; it names any file changed, missing or added. README.txt says how to run the same checks by hand with shasum and OpenSSL, and to compare the key id with the site’s published key list, since a yearbook carries its own key. Direct messages, chat, email addresses, usernames, secrets and private boards the person making it is not on stay out. It is built, kept and downloaded once exactly as a workspace export is. The privacy notice describes it, as a draft for lawyer review.',
+    checked:
+      'A database test seeds a workspace with a board, a private board the admin is not on, a decision with an objection, signed approved minutes, a listed and an unlisted proof page and a direct message holding a canary word; the admin asks, the job builds it, and the downloaded zip passes the same check verify.html runs, signature included. Changing one word of one page makes it fail and names the page, and no file holds the canary, the private board, the unlisted page or anyone’s email address or username. A member is refused, and an export and a yearbook never build at once. Unit tests check the archive’s files, that a missing, added or edited file fails while .DS_Store is passed over, that an edited manifest or a key id that does not match its key fails, that an unsigned yearbook and a browser without Ed25519 still check every hash and say so, that verify.html’s own script, loaded as it is, gives the same answers, that each page’s security policy allows only its own style and script by hash and that no page loads anything from anywhere, and that what people wrote is escaped. verify.html was opened from a folder in headless Chrome with no server: it passed, and failed once one file was edited. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Yearbook',
+      where: 'Workspace settings, General, Export, Make a yearbook (owners and admins)',
+      layers: [
+        'Screen: Make a yearbook beside the export, with what it holds and leaves out, and each row marked Export or Yearbook',
+        'API: POST /workspaces/:id/exports/yearbook, queued for the export job, then the same once-only download link; the pages are read for the admin who asked, listed, signed with the proof key and zipped',
+        'Database: workspace_exports.kind (data or yearbook); nothing else is stored',
+      ],
+    },
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
     title: 'Honest usage counts, only if an owner shares them',
     brief:
       'Settings, Features has Share feature usage counts, off for every workspace: while an owner has it on, Robis counts which features are used here as one number per feature per day, never what anything says or who did it, and no number below ten is ever shown.',

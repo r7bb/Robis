@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-739 routes.
+740 routes.
 
 ## activity
 
@@ -2219,6 +2219,13 @@ A download address for a ready export: it works once, for 5 minutes, and only si
 
 - Answers: 200
 - Name: `exports.link`
+
+### `POST /workspaces/{workspaceId}/exports/yearbook`
+
+Ask for a yearbook: boards as they ended, decisions with dissent, approved minutes, listed proof of work pages and contribution records as static pages, with a manifest of SHA-256 hashes signed with the proof key and a page that checks it offline. Built by a job, downloaded like an export. Refused while an export or yearbook is being built. Admins only.
+
+- Answers: 202
+- Name: `exports.yearbook`
 
 ## favourites
 

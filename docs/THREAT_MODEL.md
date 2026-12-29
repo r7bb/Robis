@@ -2,7 +2,7 @@
 
 Uploads, stories, agents, workspace exports, outbound calls, Slack and
 Discord, tokens, direct messages, contribution records, visitor sandboxes,
-motions and votes, minutes, usage counts, and changes to how someone signs in: what
+motions and votes, minutes, usage counts, yearbooks, and changes to how someone signs in: what
 someone might try, what stands in the way today, and what is left open.
 Written from the code (first on 2026-11-22, last checked against it on
 2026-12-29), not from a test by anyone outside the project, so it
@@ -512,6 +512,39 @@ a day, so in a very small team a count of one, were it ever shown, could
 point at a person; that is why nothing below ten is. Whether these counts
 need more than the owner's choice, such as telling members, is for
 review.
+
+## Yearbook
+
+A static archive of a workspace at the end of a term or course (X4):
+boards as they ended, decisions with their dissent, approved minutes,
+listed proof of work pages and contribution records as counts, as plain
+HTML pages, with `manifest.json` listing every file's SHA-256 and
+`signature.json` holding an Ed25519 signature over the manifest's exact
+bytes with the proof key, its key id and public key. `verify.html` checks
+the folder in the browser it is opened in, with no network. Built by the
+workspace export job and downloaded through the same once-only link.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| Someone other than an admin making or downloading one | The same routes, permission (`workspace:export`), rate limit, one-at-a-time lock, once-only five-minute link that needs an admin's session, purge after a week or after the download, and audit events as a workspace export; a member gets 403, a stranger 404. Refused in visitor sandboxes | `backend/api/src/routes/exports.ts`, `backend/api/src/exports/job.ts`, `shared/contracts/src/sandbox.ts`, `tests/yearbook.test.ts` |
+| Words that were never the admin's to take: direct messages, chat, private boards | The reader never touches direct message or chat tables. Boards, issues, decisions and minutes kept in a document are left out when they sit on a private board the admin who asked is not on, by `hiddenBoardIds`, as the export does. Every read is held to the workspace. A test writes a canary into a direct message and a private board, and finds neither in any file | `backend/api/src/yearbook/read.ts`, `tests/yearbook.test.ts` |
+| Personal data beyond what is needed | People are named by name alone: no email address, username or id. Contribution records are counts with the ten rule, read as the admin may read them. Proof of work pages are included only when their maker let search engines list them, since an unlisted page's signed text holds its address | `backend/api/src/yearbook/read.ts`, `backend/api/src/yearbook/pages.ts` |
+| A page that runs someone's words as code, or reaches out when opened | Every word is escaped; no page loads a script, style, font or image from anywhere, and each carries a Content Security Policy in a meta tag (`default-src 'none'`, the one inline style and verify.html's one script allowed by hash, everything else's scripts `'none'`); verify.html sets its results as text, never as HTML | `backend/api/src/yearbook/html.ts`, `backend/api/src/yearbook/verify-page.ts`, `tests/yearbook-check.test.ts` |
+| A file edited, added or removed after it was made | `verify.html` hashes every file the reader hands it and compares with the manifest; a changed, missing or unlisted file fails, and an edited manifest breaks the signature. The page runs the very functions the tests run (written into its script from `verify.ts`), and the key id is worked out again from the public key | `backend/api/src/yearbook/verify.ts`, `tests/yearbook-check.test.ts`, `tests/yearbook.test.ts` |
+| A browser without Ed25519 in WebCrypto | The hashes are still checked and the page says plainly that the signature was not, and how to check it by hand (README.txt, with OpenSSL) | `backend/api/src/yearbook/verify-page.ts`, `backend/api/src/yearbook/assemble.ts` |
+
+**Left open.** A yearbook carries its own public key, so the check shows
+its files are as they were signed, not who signed them: someone who
+rewrites it can sign it again with a key of their own, and verify.html,
+which they can also rewrite, will pass it. Only comparing the key id
+with the site's list at `/.well-known/robis-proof-keys.json` shows the
+key is the site's; the page and README say so. With no proof key
+configured a yearbook is made unsigned and checks as files only. Once
+downloaded, a copy is outside Robis: deleting the workspace, an account
+or a decision does not reach it, and the people in it cannot have their
+names taken out of a copy someone already holds. The pages are in
+English only. A yearbook is built in memory in the API, as an export is,
+and refused past 64 MB.
 
 ## The demo
 

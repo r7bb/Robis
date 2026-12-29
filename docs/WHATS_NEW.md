@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A yearbook you can check offline** (2026-12-29). Settings, General has
+  Make a yearbook for owners and admins: at the end of a term or course, a
+  folder of plain pages with boards as they ended, decisions with their
+  dissent, approved minutes, listed proof of work pages and contribution
+  records, signed with Robis’s proof key, and a verify page that checks
+  every file with no network.
 - **Honest usage counts, only if an owner shares them** (2026-12-29).
   Settings, Features has Share feature usage counts, off for every
   workspace: while an owner has it on, Robis counts which features are used

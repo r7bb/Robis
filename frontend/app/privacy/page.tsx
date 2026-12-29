@@ -317,6 +317,24 @@ export default function PrivacyPage() {
         owner turns the setting off, which also stops the counting straight away. The audit trail
         records who turned it on or off. This paragraph is a draft for lawyer review.
       </p>
+      {/* Yearbook (X4): drafted for lawyer review, like every paragraph on this page. */}
+      <h2>Yearbooks</h2>
+      <p>
+        A workspace owner or admin can make a yearbook: a folder of plain pages, built and
+        downloaded the way a workspace export is, and kept for the same week. It holds the
+        workspace’s name, every board with its columns and the titles, keys, priority, due days and
+        assignee’s name of the issues on it, the workspace’s decisions with their options and the
+        objections and concerns recorded on them and who wrote each, approved minutes with every
+        approved version, the proof of work pages members published and let search engines list, and
+        each member’s contribution record over the last year as counts, where a count below ten
+        shows only as fewer than ten. People appear by name alone. It never holds direct messages,
+        chat channels or messages, email addresses, usernames, secrets or tokens, private boards the
+        person making it is not on, or proof of work pages kept unlisted. It is signed with the
+        server’s proof key so anyone can check it has not been changed; it does not contact Robis
+        when opened or checked. Once downloaded, the copy is the downloader’s to keep, and deleting
+        the workspace or an account does not reach it. Making and downloading one is in the audit
+        trail. This paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

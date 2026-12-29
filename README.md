@@ -164,6 +164,12 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A yearbook you can check offline.** Settings, General has Make a
+  yearbook for owners and admins: at the end of a term or course, a folder
+  of plain pages with boards as they ended, decisions with their dissent,
+  approved minutes, listed proof of work pages and contribution records,
+  signed with Robis’s proof key, and a verify page that checks every file
+  with no network.
 - **Honest usage counts, only if an owner shares them.** Settings, Features
   has Share feature usage counts, off for every workspace: while an owner
   has it on, Robis counts which features are used here as one number per
@@ -174,12 +180,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   fair or a budget deadline, once. Each year a seat’s date lands on the Your
   day of whoever holds the seat on that date, and a date for everyone lands
   on everyone’s.
-- **Minutes drafted from the meeting, approved by a motion.** A meeting card
-  has Minutes: the chair drafts them from the record, edits and submits
-  them, and a motion at a later meeting approves exactly the text submitted.
-  Submitted and approved minutes are read only, the approved text hashed and
-  signed; only a correcting motion, its text shown to everyone, changes
-  them, and every earlier version is kept.
 
 <!-- latest:end -->
 
