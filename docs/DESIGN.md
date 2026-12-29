@@ -131,6 +131,15 @@ with quiet rows rather than a grid of boxes.
   picker with Previous change and Next change, 44px tall. Compare with now
   puts an amber word on moved and gone cards and draws added ones with a
   dashed edge.
+- **A rewound document** (History, `?at=` to the millisecond) uses the
+  same track, its steps going version by version, inside one panel
+  tinted as the rewound board is, with "Document as it was on …" and the
+  accent Back to now. The version is read only on the plain surface and
+  the editor is put away until Back to now. Restore this version is a
+  quiet bordered button, never the accent: the accent stays Back to now.
+  A decision's timeline is its states on a hairline with a dot each, the
+  state it reached filled, and See the board when this was decided is a
+  bordered link under it.
 - **A card says at most three things** below its title besides its labels,
   in order of urgency: overdue, blocked, due, then the rest. Anything more
   is a quiet "+N" whose hint names them. Time in a column is a clock and

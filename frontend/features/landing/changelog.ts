@@ -60,6 +60,26 @@ export const CHANGELOG: readonly Entry[] = [
         'Screen: the motions with their state, mover and seconder, the chair’s steps, the vote buttons, attendance and quorum, and What can I do now?',
         'API: /meetings/:id/motions, /motions/:id/second, /debate, /vote, /votes, /close, /void and /withdraw, PUT /meetings/:id/attendance and PUT /quorum-rule',
         'Database: motions, motion_votes for roll calls, motion_ballots and motion_totals for the other methods, meeting_presence and quorum_rules',
+  },
+  {
+    date: '2026-12-29',
+    area: 'Product',
+    title: 'Rewind a document, and see the board when a decision was made',
+    brief:
+      'A document’s History is now Rewind: the same timeline as the board, the document read only as it was, and Restore this version, which adds a new version and never removes one. A decision shows its timeline and links to its board as it was when it was decided.',
+    summary:
+      'History on a document opens the board’s timeline over the versions kept as it changed. Drag the handle or step from version to version, and the document shows as it was then, read only, under a line such as “Document as it was on Tue 15 Dec, 16:12”. Whoever may edit the document can press Restore this version: its words go back into the document for everyone editing it, as one edit, and are kept as a new version after the words they replaced, so the restore can be undone the same way. No version is ever removed or changed by it. A guest reads the history but cannot restore. A decision’s page shows its timeline: proposed, decided, then superseded or reversed, each with when and by whom. Once decided, See the board when this was decided opens its board, or the board of the issue it came from, rewound to that moment, when you may read that board. Both views keep the moment in the address, so either can be pasted into chat.',
+    checked:
+      'Database tests restore versions and count them before and after: every older version is still there word for word, even with the history full, the words replaced are kept first, the document reads as restored, the edit is told to the live gateways, and the audit trail records document.version_restored without the words. A guest cannot restore, someone outside the workspace and a member off a private board are told it is not there, and someone else’s draft stays theirs. Decision tests check the board and moment named, the board of a source issue, no link without a board, a private board named only to its people, and that the board rewound to the moment shows a card where it was then though it moved after. Unit tests cover the version a moment shows, the timeline’s stops, the moment to the millisecond, the decision’s states and the link. The document and decisions browser journeys restore a version seen by a second person and follow the decision’s link to the rewound board. Lint, typecheck, knip and the docs link check pass.',
+    feature: {
+      name: 'Rewind on documents and decisions',
+      where:
+        'A document, History; a decided decision, See the board when this was decided; or any link with ?at= on a document',
+      layers: [
+        'Screen: the board’s timeline over a document’s versions, the version read only, Restore this version and Back to now; a decision’s timeline of states and its link to the board',
+        'Browser: the moment kept in the address to the millisecond, so versions a moment apart are each reached',
+        'API: POST /documents/:id/versions/:versionId/restore, and boardWhenDecided on a decision',
+        'Database: a new version and one stored edit, told to the gateways; document.version_restored in the audit trail',
       ],
     },
   },
