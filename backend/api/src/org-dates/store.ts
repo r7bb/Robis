@@ -173,17 +173,14 @@ async function datesInUse(db: Executor, workspaceIds: readonly string[]) {
     .limit(ORG_DATES_PER_WORKSPACE * workspaceIds.length);
 }
 
+type Reader = Pick<AuthenticatedUser, 'id' | 'hasTwoFactor'>;
+
 /**
- * The dates on one person's day `day`, across every workspace they are
- * still in (and none that requires two-factor until they have it): a
- * seat's date when they hold the seat on the date itself, an everyone's
- * date always, each from its heads up to the day. Soonest first.
+ * The workspaces whose dates may reach someone, by id to name: every one
+ * they are still in (guests included, as guests read the calendar) where
+ * seats are offered, and none that requires two-factor until they have it.
  */
-export async function myOrgDates(
-  db: Executor,
-  user: Pick<AuthenticatedUser, 'id' | 'hasTwoFactor'>,
-  day: string,
-) {
+async function placesOf(db: Executor, user: Reader): Promise<Map<string, string>> {
   const places = (
     await db
       .select({
@@ -200,7 +197,49 @@ export async function myOrgDates(
         ),
       )
   ).filter((place) => seatsAvailable(place));
-  const nameOf = new Map(places.map((place) => [place.id, place.name]));
+  return new Map(places.map((place) => [place.id, place.name]));
+}
+
+type Falling<T> = T & { row: OrgDateRow; on: string };
+
+/**
+ * Of one workspace's dates falling on the days given, those that are
+ * `userId`'s: a seat's date when they hold the seat on the date itself,
+ * an everyone's date always. Each with its seat's name.
+ */
+async function keepMine<T>(
+  db: Executor,
+  workspaceId: string,
+  userId: string,
+  falling: readonly Falling<T>[],
+): Promise<(Falling<T> & { seatName: string | null })[]> {
+  const seatDates = falling.flatMap(({ row, on }) =>
+    row.seatId ? [{ seatId: row.seatId, day: on }] : [],
+  );
+  const [holders, seatById] = await Promise.all([
+    holdersOn(db, workspaceId, seatDates),
+    seatsOf(
+      db,
+      workspaceId,
+      seatDates.map((date) => date.seatId),
+    ),
+  ]);
+  return falling.flatMap((date) => {
+    const { row, on } = date;
+    if (row.seatId && holders.get(`${row.seatId}|${on}`)?.userId !== userId) return [];
+    const seatName = row.seatId ? (seatById.get(row.seatId)?.name ?? null) : null;
+    return [{ ...date, seatName }];
+  });
+}
+
+/**
+ * The dates on one person's day `day`, across every workspace they are
+ * still in (and none that requires two-factor until they have it): a
+ * seat's date when they hold the seat on the date itself, an everyone's
+ * date always, each from its heads up to the day. Soonest first.
+ */
+export async function myOrgDates(db: Executor, user: Reader, day: string) {
+  const nameOf = await placesOf(db, user);
   const landing = (await datesInUse(db, [...nameOf.keys()])).flatMap((row) => {
     const lands = orgDateLanding({ rule: ruleOfRow(row), leadDays: row.leadDays }, day);
     return lands ? [{ row, ...lands }] : [];
@@ -209,39 +248,68 @@ export async function myOrgDates(
   const mine = await Promise.all(
     [...nameOf.keys()].map(async (workspaceId) => {
       const here = landing.filter((date) => date.row.workspaceId === workspaceId);
-      const seatDates = here.flatMap(({ row, on }) =>
-        row.seatId ? [{ seatId: row.seatId, day: on }] : [],
-      );
-      const [holders, seatById] = await Promise.all([
-        holdersOn(db, workspaceId, seatDates),
-        seatsOf(
-          db,
-          workspaceId,
-          seatDates.map((date) => date.seatId),
-        ),
-      ]);
-      return here.flatMap(({ row, on, daysAway }) => {
-        const seat = row.seatId ? seatById.get(row.seatId) : undefined;
-        if (row.seatId && holders.get(`${row.seatId}|${on}`)?.userId !== user.id) return [];
-        return [
-          {
-            id: row.id,
-            name: row.name,
-            notes: row.notes,
-            on,
-            daysAway,
-            workspaceId,
-            workspaceName: nameOf.get(workspaceId) ?? '',
-            seatName: seat?.name ?? null,
-          },
-        ];
-      });
+      const kept = await keepMine(db, workspaceId, user.id, here);
+      return kept.map(({ row, on, daysAway, seatName }) => ({
+        id: row.id,
+        name: row.name,
+        notes: row.notes,
+        on,
+        daysAway,
+        workspaceId,
+        workspaceName: nameOf.get(workspaceId) ?? '',
+        seatName,
+      }));
     }),
   );
   return mine
     .flat()
     .sort((a, b) => a.daysAway - b.daysAway || a.name.localeCompare(b.name))
     .slice(0, ORG_DATES_ON_A_DAY_MAX);
+}
+
+/** A date of someone's falling on one day, for their calendar feed. */
+export type MyOrgDateDay = {
+  id: string;
+  name: string;
+  on: string;
+  workspaceId: string;
+  workspaceName: string;
+  seatName: string | null;
+  updatedAt: Date;
+};
+
+/**
+ * Every day from `firstDay` to `lastDay` that one of someone's dates falls
+ * on, by the same rule as their day (`myOrgDates`): a seat's date when
+ * they hold the seat on that day, an everyone's date always. For their
+ * calendar feed, soonest first.
+ */
+export async function myOrgDatesBetween(
+  db: Executor,
+  user: Reader,
+  firstDay: string,
+  lastDay: string,
+): Promise<MyOrgDateDay[]> {
+  const nameOf = await placesOf(db, user);
+  const falling = (await datesInUse(db, [...nameOf.keys()])).flatMap((row) =>
+    orgDatesBetween(ruleOfRow(row), firstDay, lastDay).map((on) => ({ row, on })),
+  );
+  const mine = await Promise.all(
+    [...nameOf.keys()].map(async (workspaceId) => {
+      const here = falling.filter((date) => date.row.workspaceId === workspaceId);
+      const kept = await keepMine(db, workspaceId, user.id, here);
+      return kept.map(({ row, on, seatName }) => ({
+        id: row.id,
+        name: row.name,
+        on,
+        workspaceId,
+        workspaceName: nameOf.get(workspaceId) ?? '',
+        seatName,
+        updatedAt: row.updatedAt,
+      }));
+    }),
+  );
+  return mine.flat().sort((a, b) => a.on.localeCompare(b.on) || a.name.localeCompare(b.name));
 }
 
 /**

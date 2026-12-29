@@ -3907,7 +3907,7 @@ export const es: Record<MessageKey, string> = {
   'workload.heavy': 'muy por encima de la carga habitual del equipo',
 
   'calFeed.lead':
-    'Suscríbete a tus reuniones desde cualquier app de calendario, a su hora local. La dirección es privada: quien la tenga puede ver los títulos, horas, órdenes del día y enlaces de tus reuniones, y las tareas que vencen a tu cargo y el tiempo que planificaste si los añades, así que trátala como una contraseña. Sigue funcionando aunque cierres sesión en otro sitio o cambies la contraseña, y también muestra reuniones de espacios de trabajo que piden verificación en dos pasos, así que desactívala aquí si crees que se ha filtrado.',
+    'Suscríbete a tus reuniones desde cualquier app de calendario, a su hora local. La dirección es privada: quien la tenga puede ver los títulos, horas, órdenes del día y enlaces de tus reuniones, las fechas anuales que te tocan donde el modo organización está activado, y las tareas que vencen a tu cargo y el tiempo que planificaste si los añades, así que trátala como una contraseña. Sigue funcionando aunque cierres sesión en otro sitio o cambies la contraseña, y también muestra reuniones de espacios de trabajo que piden verificación en dos pasos, así que desactívala aquí si crees que se ha filtrado.',
   'calFeed.dueTitle': 'Añadir las tareas que vencen a tu cargo',
   'calFeed.dueBody':
     'Cada tarea abierta asignada a ti aparece como un evento de todo el día en su fecha de entrega, con su clave y su título. Las hechas y las canceladas desaparecen en la siguiente actualización.',

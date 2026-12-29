@@ -3868,7 +3868,7 @@ export const en = {
 
   // The calendar feed, on the account page.
   'calFeed.lead':
-    'Subscribe to your meetings from any calendar app, at their own local times. The address is private: anyone with it can see your meetings’ titles, times, agendas and join links, and the issues due to you and the time you planned if you add them, so treat it like a password. It keeps working when you sign out elsewhere or change your password, and it shows meetings from workspaces that ask for two-factor sign-in too, so turn it off here if it might have got out.',
+    'Subscribe to your meetings from any calendar app, at their own local times. The address is private: anyone with it can see your meetings’ titles, times, agendas and join links, the yearly dates that are yours where organization mode is on, and the issues due to you and the time you planned if you add them, so treat it like a password. It keeps working when you sign out elsewhere or change your password, and it shows meetings from workspaces that ask for two-factor sign-in too, so turn it off here if it might have got out.',
   'calFeed.dueTitle': 'Add issues due to you',
   'calFeed.dueBody':
     'Each open issue assigned to you shows as an all-day event on its due day, with its key and title. Done and cancelled issues drop off at the next refresh.',

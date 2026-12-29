@@ -1,14 +1,16 @@
 import { generateSessionToken, hashSessionToken } from '@robis/auth';
 import { calendarFeeds, type Database, twoFactor, users } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { contracts, seatToday } from '@robis/shared';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { dueEvent, myDueIssues } from '../calendar/due-issues.ts';
 import { calendarFile, type FeedEvent } from '../calendar/ics.ts';
+import { feedYears, orgDateEvent } from '../calendar/org-dates.ts';
 import { myPlannedTime, plannedEvent } from '../calendar/planned-time.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { myOccurrences, type Occurrence } from '../meetings/mine.ts';
+import { myOrgDatesBetween } from '../org-dates/store.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 
@@ -25,6 +27,11 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * issues; off by default, so an older address never shows more than it did.
  * Likewise, if they turn it on, the time they planned on issues (Plan my
  * week): each block at its time, titled with the issue's key and title.
+ * Where a workspace has organization mode on, its yearly dates (O7) that
+ * are theirs, by the Your day's rule: a seat's date while they hold the
+ * seat on it, an everyone's date always. This year's day and next year's,
+ * each titled with the date's name and the seat it is for, never who
+ * holds it.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -77,7 +84,8 @@ const dayOf = (instant: Date) => instant.toISOString().slice(0, 10);
 /**
  * The feed's text for one person at a moment: their meetings from a month
  * before `now` to half a year after, each occurrence its own event, and,
- * when they asked for them, their open issues due in the same days. Apart
+ * when they asked for them, their open issues due in the same days, and
+ * their organization dates this year and next. Apart
  * from the route so a test can fix `now` either side of a clock change.
  */
 export async function feedText(
@@ -88,15 +96,18 @@ export async function feedText(
 ): Promise<string> {
   const from = new Date(now.getTime() - FEED_PAST_DAYS * DAY_MS);
   const to = new Date(now.getTime() + FEED_AHEAD_DAYS * DAY_MS);
-  const [occurrences, due, planned] = await Promise.all([
+  const years = feedYears(seatToday(now));
+  const [occurrences, due, planned, orgDates] = await Promise.all([
     myOccurrences(db, owner, { from, to, includeCanceled: true }),
     owner.dueIssues ? myDueIssues(db, owner, { from: dayOf(from), to: dayOf(to) }) : [],
     owner.plannedTime ? myPlannedTime(db, owner, { from, to }) : [],
+    myOrgDatesBetween(db, owner, years.firstDay, years.lastDay),
   ]);
   return calendarFile(feedName(owner), [
     ...occurrences.map((occurrence) => feedEvent(occurrence, webOrigin)),
     ...due.map((issue) => dueEvent(issue, webOrigin)),
     ...planned.map((block) => plannedEvent(block, webOrigin)),
+    ...orgDates.map((date) => orgDateEvent(date, webOrigin)),
   ]);
 }
 
