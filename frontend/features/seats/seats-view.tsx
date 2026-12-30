@@ -91,6 +91,9 @@ function SeatTable({
 }) {
   const { t, locale } = useT();
   const move = useMoveSeat(workspaceId);
+  // The seat last moved, so its new place is read out once the list has it.
+  const [movedId, setMovedId] = useState<string | null>(null);
+  const movedAt = seats.findIndex((seat) => seat.id === movedId);
   return (
     <div className="space-y-2">
       <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
@@ -161,7 +164,12 @@ function SeatTable({
                       first={index === 0}
                       last={index === seats.length - 1}
                       pending={move.isPending}
-                      onMove={(direction) => move.mutate({ seatId: seat.id, direction })}
+                      onMove={(direction) =>
+                        move.mutate(
+                          { seatId: seat.id, direction },
+                          { onSuccess: () => setMovedId(seat.id) },
+                        )
+                      }
                     />
                   </td>
                 ) : null}
@@ -175,6 +183,15 @@ function SeatTable({
           {t('seats.moveFailed')}
         </p>
       ) : null}
+      <p role="status" className="sr-only">
+        {movedAt === -1
+          ? ''
+          : t('seats.movedTo', {
+              seat: seats[movedAt]!.name,
+              place: movedAt + 1,
+              count: seats.length,
+            })}
+      </p>
     </div>
   );
 }

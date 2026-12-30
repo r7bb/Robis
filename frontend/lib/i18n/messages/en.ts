@@ -7946,6 +7946,7 @@ export const en = {
   'seats.moveUp': 'Move {seat} up',
   'seats.moveDown': 'Move {seat} down',
   'seats.moveFailed': 'That seat could not be moved. Try again.',
+  'seats.movedTo': '{seat} is now {place} of {count}',
   'seats.voting': 'Votes',
   'seats.vacant': 'Nobody holds it',
   'seats.archived': 'Archived',

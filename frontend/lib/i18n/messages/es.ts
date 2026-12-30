@@ -8056,6 +8056,7 @@ export const es: Record<MessageKey, string> = {
   'seats.moveUp': 'Subir {seat}',
   'seats.moveDown': 'Bajar {seat}',
   'seats.moveFailed': 'No se pudo mover ese cargo. Inténtalo de nuevo.',
+  'seats.movedTo': '{seat} está ahora en el puesto {place} de {count}',
   'seats.voting': 'Vota',
   'seats.vacant': 'Nadie lo ocupa',
   'seats.archived': 'Archivado',
