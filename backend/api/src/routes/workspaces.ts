@@ -403,6 +403,9 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
             // Nor the sign-up sheets' changes, which the Sign-ups tab shows
             // as they stand (`signups/store.ts`).
             notLike(auditEvents.eventType, 'signup_sheet.%'),
+            // Nor the budgets' changes, which the Budget tab shows to
+            // members as they stand (`budgets/store.ts`).
+            notLike(auditEvents.eventType, 'budget.%'),
             hidden && hidden.size > 0
               ? or(isNull(auditEvents.actorId), notInArray(auditEvents.actorId, [...hidden]))
               : undefined,

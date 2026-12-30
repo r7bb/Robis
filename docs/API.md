@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-792 routes.
+801 routes.
 
 ## activity
 
@@ -843,6 +843,68 @@ Remove a board template; boards made from it stay as they are.
 
 - Answers: 204
 - Name: `boardTemplates.remove`
+
+## budget-lines
+
+### `GET /workspaces/{workspaceId}/budget-lines`
+
+The spending lines of the budgets in use, by budget, for picking the line a reimbursement request counts against.
+
+- Answers: 200
+- Name: `budgets.lines`
+
+## budgets
+
+### `GET /workspaces/{workspaceId}/budgets`
+
+The term budgets, those in use first and newest first, each with its totals: planned spending, committed, paid and what remains, planned income and dues collected.
+
+- Answers: 200
+- Name: `budgets.list`
+
+### `POST /workspaces/{workspaceId}/budgets`
+
+Make a budget: its name, its days (at most a year), and 1 to 40 lines, each spending or income with what is planned in cents. It counts in the workspace’s reimbursement currency. Owners and admins.
+
+- Body: `name` (required), `startsOn` (required), `endsOn` (required), `lines` (required)
+- Answers: 201
+- Name: `budgets.create`
+
+### `DELETE /workspaces/{workspaceId}/budgets/{budgetId}`
+
+Delete a budget no reimbursement request counts against; one with requests on its lines is archived instead. Owners and admins.
+
+- Answers: 204
+- Name: `budgets.delete`
+
+### `GET /workspaces/{workspaceId}/budgets/{budgetId}`
+
+One budget with its lines: what each plans and, for spending, what is committed, paid and waiting; for income linked to dues, what was collected. Owners and admins also see the requests on each line and those waiting for a line.
+
+- Answers: 200
+- Name: `budgets.get`
+
+### `PUT /workspaces/{workspaceId}/budgets/{budgetId}`
+
+Change a budget in use and its lines. A line kept names its id; one left out is removed, and the requests on it count against no line. Owners and admins.
+
+- Body: `name` (required), `startsOn` (required), `endsOn` (required), `lines` (required)
+- Answers: 200
+- Name: `budgets.update`
+
+### `POST /workspaces/{workspaceId}/budgets/{budgetId}/archive`
+
+Archive a budget once its term is over: it is kept, read only. Owners and admins.
+
+- Answers: 200
+- Name: `budgets.archive`
+
+### `POST /workspaces/{workspaceId}/budgets/{budgetId}/unarchive`
+
+Bring an archived budget back into use. Owners and admins.
+
+- Answers: 200
+- Name: `budgets.unarchive`
 
 ## calendar
 
@@ -4901,7 +4963,7 @@ Reimbursement requests: your own (`mine`), those waiting for you to decide (`que
 
 Start a request as a draft: what it was for, the amount in cents in one of the allowed currencies, and the day it was spent. Add its receipts, then submit it.
 
-- Body: `purpose` (required), `amountMinor` (required), `currency` (required), `spentOn` (required)
+- Body: `purpose` (required), `amountMinor` (required), `currency` (required), `spentOn` (required), `budgetLineId`
 - Answers: 201
 - Name: `reimbursements.create`
 
@@ -4916,7 +4978,7 @@ One request, with its steps and receipts, and what you may do with it now.
 
 Change your draft, or a request sent back to you, before submitting it again.
 
-- Body: `purpose`, `amountMinor`, `currency`, `spentOn`
+- Body: `purpose`, `amountMinor`, `currency`, `spentOn`, `budgetLineId`
 - Answers: 200
 - Name: `reimbursements.update`
 
@@ -4927,6 +4989,14 @@ Approve the step a request waits on, as its seat’s holder today (or an admin w
 - Body: `amountMinor` (required), `currency` (required)
 - Answers: 200
 - Name: `reimbursements.approve`
+
+### `PUT /workspaces/{workspaceId}/reimbursements/{requestId}/budget-line`
+
+Set or clear the budget line a request counts against: a spending line of a budget in use. An owner or admin or an approving seat, at any time; its requester while it is a draft or sent back.
+
+- Body: `budgetLineId` (required)
+- Answers: 200
+- Name: `reimbursements.setBudgetLine`
 
 ### `POST /workspaces/{workspaceId}/reimbursements/{requestId}/paid`
 

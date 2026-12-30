@@ -186,6 +186,14 @@ export type ServerEvent =
    */
   | { type: 'signup_sheets.changed'; workspaceId: string; actorId: null }
   /**
+   * A term budget was made, changed, archived, brought back or deleted, or
+   * what counts against one moved: a reimbursement request submitted,
+   * decided, paid, withdrawn or put on a line, or a dues mark (organization
+   * mode). No ids and no actor: who filed what is read again through the
+   * budget, which lists requests only to owners and admins.
+   */
+  | { type: 'budgets.changed'; workspaceId: string; actorId: null }
+  /**
    * A meeting's minutes were drafted, submitted, approved or corrected
    * (O5). Open pages read them again, and the document page reads its
    * document again, so an approved one opens read only; the gateway stops

@@ -19,6 +19,7 @@ import {
   requesterMayWithdraw,
 } from '@robis/shared';
 import { and, count, eq, inArray, isNull } from 'drizzle-orm';
+import { lineToCount } from '../budgets/store.ts';
 import { ApiError } from '../errors.ts';
 import {
   approversBefore,
@@ -27,6 +28,7 @@ import {
   latestRound,
   mayDecide,
   mayPay,
+  mayPutOnLine,
   type Reader,
   type RequestRow,
   requestFor,
@@ -51,6 +53,8 @@ export type RequestInput = {
   amountMinor: number;
   currency: ReimbursementCurrency;
   spentOn: string;
+  /** The budget line it counts against; null for none. */
+  budgetLineId?: string | null;
 };
 
 const DAY_MS = 86_400_000;
@@ -170,6 +174,21 @@ async function update(tx: Tx, row: RequestRow, set: Partial<RequestRow>) {
   return after!;
 }
 
+/**
+ * Wait for a check and keep its refusal, rather than throwing at once: so
+ * a lock can be taken early, and the refusal given after the checks that
+ * should come first. Anything other than a refusal is thrown as it is.
+ */
+async function refusalOf(check: Promise<unknown>): Promise<ApiError | null> {
+  try {
+    await check;
+    return null;
+  } catch (error) {
+    if (error instanceof ApiError) return error;
+    throw error;
+  }
+}
+
 /** The requester's own request, locked, while they may still change it. */
 async function ownEditable(tx: Tx, workspaceId: string, requestId: string, reader: Reader) {
   const row = await requestFor(tx, workspaceId, requestId, reader, { lock: true });
@@ -187,6 +206,7 @@ export async function createRequest(
   asked: { workspaceId: string; input: RequestInput; today: string },
 ) {
   assertSpentBy(asked.input.spentOn, asked.today);
+  if (asked.input.budgetLineId) await lineToCount(tx, asked.workspaceId, asked.input.budgetLineId);
   const [made] = await tx
     .insert(reimbursementRequests)
     .values({ workspaceId: asked.workspaceId, requesterId: actor.id, ...asked.input })
@@ -211,8 +231,14 @@ export async function updateRequest(
     today: string;
   },
 ) {
+  // The line (and its budget) are locked before the request, in the order
+  // a budget edit takes them, so the two never wait on each other.
+  const lineId = asked.input.budgetLineId;
+  const lineRefused = lineId ? await refusalOf(lineToCount(tx, asked.workspaceId, lineId)) : null;
   const before = await ownEditable(tx, asked.workspaceId, asked.requestId, asked.reader);
   if (asked.input.spentOn) assertSpentBy(asked.input.spentOn, asked.today);
+  // A line already on the request stays fine even if its budget has since been archived.
+  if (lineRefused && lineId !== before.budgetLineId) throw lineRefused;
   const after = await update(tx, before, asked.input);
   await recordAudit(tx, actor, {
     ...about(asked.workspaceId, before.id),
@@ -458,6 +484,47 @@ export async function markPaid(tx: Tx, actor: Actor, asked: Deciding & { paidOn:
     actorId: actor.id,
     change: 'paid',
     key: 'paid',
+  });
+  return after;
+}
+
+/**
+ * Put a request on a budget's spending line, or take it off (null): an
+ * owner or admin or anyone in its chain at any time, its requester while
+ * they may change it (`mayPutOnLine`). The line is a spending line of a
+ * budget in use here. The same again changes nothing.
+ */
+export async function setBudgetLine(
+  tx: Tx,
+  actor: Actor,
+  asked: { workspaceId: string; requestId: string; reader: Reader; budgetLineId: string | null },
+) {
+  // The line (and its budget) are locked before the request, in the order
+  // a budget edit takes them, so the two never wait on each other.
+  const lineAsked = asked.budgetLineId
+    ? lineToCount(tx, asked.workspaceId, asked.budgetLineId)
+    : Promise.resolve(null);
+  const lineRefused = await refusalOf(lineAsked);
+  const row = await requestFor(tx, asked.workspaceId, asked.requestId, asked.reader, {
+    lock: true,
+  });
+  const steps = await stepsOf(tx, asked.workspaceId, [row.id]);
+  if (!mayPutOnLine(row, steps, asked.reader)) {
+    throw ApiError.forbidden('Only an owner or admin, or an approving seat, may pick its line');
+  }
+  if (row.budgetLineId === asked.budgetLineId) return row;
+  if (lineRefused) throw lineRefused;
+  const line = await lineAsked;
+  const after = await update(tx, row, { budgetLineId: asked.budgetLineId });
+  await recordAudit(tx, actor, {
+    ...about(asked.workspaceId, row.id),
+    eventType: 'reimbursement.budget_line_set',
+    ...facts(after),
+    payload: {
+      ...facts(after).payload,
+      line: line?.name ?? null,
+      budget: line?.budgetName ?? null,
+    },
   });
   return after;
 }

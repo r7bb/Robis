@@ -8,6 +8,7 @@ import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { BASE_URL } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meQuery } from '../../lib/me-query.ts';
+import { BudgetLinePicker } from '../budgets/budget-line-picker.tsx';
 import { ApproverActions, RequesterActions } from './reimbursement-actions.tsx';
 import { ReimbursementForm } from './reimbursement-form.tsx';
 import { factsOf } from './reimbursement-list.tsx';
@@ -81,6 +82,7 @@ export function ReimbursementDetailView({
       ) : (
         <Summary request={request} />
       )}
+      {editing ? null : <BudgetLinePicker workspaceId={workspaceId} request={request} />}
       <Receipts workspaceId={workspaceId} request={request} />
       <Steps request={request} />
       <RequesterActions

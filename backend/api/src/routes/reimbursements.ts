@@ -1,4 +1,4 @@
-import type { Database } from '@robis/database';
+import { type Database, publishEvent } from '@robis/database';
 import { can, contracts, reimbursementCsv, seatToday } from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
@@ -18,6 +18,7 @@ import {
   createRequest,
   markPaid,
   sendBackRequest,
+  setBudgetLine,
   setSettings,
   submitRequest,
   updateRequest,
@@ -69,6 +70,18 @@ export async function reimbursementRoutes(app: FastifyInstance, opts: { db: Data
     ...auditActor(request),
     id: currentUser(request).id,
   });
+
+  /**
+   * Tell open budget pages, with no actor and no ids, that what counts
+   * against a line may have moved: a request submitted, decided, paid,
+   * withdrawn or put on a line.
+   */
+  const budgetsMoved = (request: FastifyRequest) =>
+    publishEvent(db, {
+      type: 'budgets.changed',
+      workspaceId: currentMembership(request).workspaceId,
+      actorId: null,
+    });
 
   /** A request as its page shows it, to whoever just read or changed it. */
   async function shown(request: FastifyRequest, row: RequestRow, reader: Reader) {
@@ -164,6 +177,7 @@ export async function reimbursementRoutes(app: FastifyInstance, opts: { db: Data
       const after = await db.transaction((tx) =>
         submitRequest(tx, actorOf(request), { workspaceId, requestId, reader, today: seatToday() }),
       );
+      await budgetsMoved(request);
       return shown(request, after, reader);
     },
   );
@@ -184,6 +198,7 @@ export async function reimbursementRoutes(app: FastifyInstance, opts: { db: Data
           seen: body,
         }),
       );
+      await budgetsMoved(request);
       return shown(request, after, reader);
     },
   );
@@ -204,6 +219,7 @@ export async function reimbursementRoutes(app: FastifyInstance, opts: { db: Data
           reason: body.reason,
         }),
       );
+      await budgetsMoved(request);
       return shown(request, after, reader);
     },
   );
@@ -218,6 +234,7 @@ export async function reimbursementRoutes(app: FastifyInstance, opts: { db: Data
       const after = await db.transaction((tx) =>
         withdrawRequest(tx, actorOf(request), { workspaceId, requestId, reader }),
       );
+      await budgetsMoved(request);
       return shown(request, after, reader);
     },
   );
@@ -238,6 +255,27 @@ export async function reimbursementRoutes(app: FastifyInstance, opts: { db: Data
           paidOn: body.paidOn,
         }),
       );
+      await budgetsMoved(request);
+      return shown(request, after, reader);
+    },
+  );
+
+  serve(
+    app,
+    contracts['reimbursements.setBudgetLine'],
+    { preHandler: writing },
+    async (request, { params: { requestId }, body }) => {
+      const { workspaceId } = currentMembership(request);
+      const reader = await readerOf(request);
+      const after = await db.transaction((tx) =>
+        setBudgetLine(tx, actorOf(request), {
+          workspaceId,
+          requestId,
+          reader,
+          budgetLineId: body.budgetLineId,
+        }),
+      );
+      await budgetsMoved(request);
       return shown(request, after, reader);
     },
   );

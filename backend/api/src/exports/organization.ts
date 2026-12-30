@@ -1,5 +1,7 @@
 import {
   attendanceExpectations,
+  budgetLines,
+  budgets,
   duesMarks,
   duesPeriods,
   type Executor,
@@ -37,7 +39,7 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
  * The organization layer of a workspace export: seats and who held them,
  * handovers, the yearly dates, motions and their votes, attendance and its
  * expectation, minutes, retrospectives, reimbursements, the dues record,
- * service hours with their goal, and sign-up sheets. A student
+ * service hours with their goal, sign-up sheets and term budgets. A student
  * organization that leaves Robis takes with it what it knows, as an admin
  * reads it in the app.
  *
@@ -296,6 +298,22 @@ async function signupRows(db: Executor, workspaceId: string) {
   };
 }
 
+/**
+ * Term budgets: every budget, archived or in use, and its lines with what
+ * each plans and the dues period an income line collects. What counts
+ * against a line is each request's `budgetLineId`, in
+ * reimbursement-requests.jsonl. Every member reads budgets in the app.
+ */
+async function budgetRows(db: Executor, workspaceId: string) {
+  return {
+    'budgets.jsonl': await db.select().from(budgets).where(eq(budgets.workspaceId, workspaceId)),
+    'budget-lines.jsonl': await db
+      .select()
+      .from(budgetLines)
+      .where(eq(budgetLines.workspaceId, workspaceId)),
+  };
+}
+
 /** The organization layer's rows, by file name, with the receipts they point at. */
 export async function organizationRows(db: Executor, workspaceId: string, kept: Kept) {
   const retro = await retroRows(db, workspaceId, kept);
@@ -311,6 +329,7 @@ export async function organizationRows(db: Executor, workspaceId: string, kept: 
     ...(await duesRows(db, workspaceId)),
     ...(await serviceHourRows(db, workspaceId)),
     ...(await signupRows(db, workspaceId)),
+    ...(await budgetRows(db, workspaceId)),
   };
   return { rows, files: money.files };
 }

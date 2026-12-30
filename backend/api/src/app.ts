@@ -63,6 +63,7 @@ import { boardStateRoutes } from './routes/board-states.ts';
 import { boardTemplateRoutes } from './routes/board-templates.ts';
 import { boardWatchRoutes } from './routes/board-watch.ts';
 import { boardWeekRoutes } from './routes/board-week.ts';
+import { budgetRoutes } from './routes/budgets.ts';
 import { calendarRoutes } from './routes/calendar.ts';
 import { calendarImportRoutes } from './routes/calendar-import.ts';
 import { catchUpRoutes } from './routes/catch-up.ts';
@@ -646,6 +647,7 @@ export function buildApp({
   app.register(orgDateRoutes, { db });
   app.register(reimbursementRoutes, { db });
   app.register(duesRoutes, { db });
+  app.register(budgetRoutes, { db });
   app.register(attendanceRoutes, { db });
   app.register(serviceHoursRoutes, { db });
   app.register(signupSheetRoutes, { db });

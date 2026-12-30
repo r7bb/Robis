@@ -22,7 +22,17 @@ export function todayAt(now: Date, hour: number): Date {
   return time;
 }
 
-export type PlanMeeting = { id: string; title: string; startsAt: Date; minutes: number };
+export type PlanMeeting = {
+  id: string;
+  title: string;
+  startsAt: Date;
+  minutes: number;
+  /**
+   * Set for a sign-up shift kept in the plan like a meeting: where it
+   * opens, and its workspace. A meeting has neither.
+   */
+  shift?: { href: string; workspaceName: string };
+};
 export type PlanIssue = { id: string; title: string; key: string; workspaceId: string };
 
 export type DaySlot<I extends PlanIssue = PlanIssue> =

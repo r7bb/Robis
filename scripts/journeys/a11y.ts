@@ -254,6 +254,18 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
       dueOn: null,
     });
     await check(checks, page, 'the dues record', `${ws}/seats/dues`);
+    // A term budget with spending and income lines, so the summary and both tables are there.
+    const today = new Date().toISOString().slice(0, 10);
+    await api(page, `${ws}/budgets`, 'POST', {
+      name: 'Spring term',
+      startsOn: today,
+      endsOn: new Date(Date.now() + 120 * 86_400_000).toISOString().slice(0, 10),
+      lines: [
+        { name: 'Room hire', kind: 'spending', plannedMinor: 50_000 },
+        { name: 'Membership dues', kind: 'income', plannedMinor: 80_000 },
+      ],
+    });
+    await check(checks, page, 'the term budget', `${ws}/seats/budget`);
     // The attendance record with an expectation set, then its control opened, as a keeper reads it.
     await api(page, `${ws}/attendance-expectation`, 'PUT', { expectation: 60 });
     await check(checks, page, 'the attendance record', `${ws}/seats/attendance`);

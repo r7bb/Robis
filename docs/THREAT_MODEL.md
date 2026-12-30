@@ -733,6 +733,40 @@ digest. Writes are rate limited (120 a minute). Robis records who said
 they would come and who an owner or admin marked as there; it does not
 check that the service happened.
 
+## Term budgets
+
+An owner or admin plans a budget for a term: spending lines and income
+lines with planned amounts, in the workspace's reimbursement currency.
+Reimbursement requests count against a spending line, and an income line
+can collect a dues period (organization mode only). No money moves
+through Robis.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A member running a budget, or reading who asked for what | Only owners and admins (`seat:manage`, never an agent) make, change, archive, bring back and delete budgets; anyone else gets a 403. Every member reads the lines and their totals; the requests behind each line and the list of approved or paid requests on no line are listed only to owners and admins (`requests: null`, `unassigned: null` for everyone else). Guests and agents take no part (`reimbursement:file`), a stranger and a workspace with organization mode off get a 404, and every query is held to the workspace | `backend/api/src/budgets/store.ts`, `backend/api/src/routes/budgets.ts`, `tests/budgets.test.ts` |
+| A request put on another workspace's line, or on a line someone may not touch | A line is taken only if it is a spending line of a budget in use in the request's workspace, read with the line shared so an archive or delete waits (400 `line_unknown` otherwise). The keys from a line to its budget and dues period, and from a request to its line, carry the workspace (`*_ws_fk`), so the database refuses a row that points across workspaces. Who may move a request's line follows who may read and act on it: its requester while they may still edit it, whoever decided a step or holds a seat in its chain today, and owners and admins; a draft only its requester | `backend/api/src/budgets/store.ts`, `backend/api/src/reimbursements/access.ts`, `backend/api/src/reimbursements/write.ts`, `backend/database/migrations/0254_budgets.sql`, `tests/budgets.test.ts`, `tests/workspace-bound-keys.test.ts` |
+| Totals that mislead | Committed counts approved requests, paid counts paid ones, waiting counts submitted ones, each only in the budget's currency; a request in another currency is counted by number and never added in. Collected on a dues line is paid marks times the period's amount, only when the period is in the budget's currency. Amounts are whole cents within a fixed range, checked by the contract and by database checks, as are the dates (an end on or after the start, within a year) | `shared/contracts/src/budgets.ts`, `backend/api/src/budgets/store.ts`, `backend/database/src/schema.ts`, `tests/budgets.test.ts`, `tests/budgets-model.test.ts` |
+| Losing the history behind a budget | A budget that requests count against is not deleted (409 `in_use`): it is archived, and an archived budget is read only (409 on every change). A line turned from spending to income while requests count against it is refused (409 `line_in_use`); a line removed in an edit leaves its requests on no line, which the form says before saving. A workspace keeps at most 20 budgets in use, counted under an advisory lock, so two creates at once cannot pass it. Every create, change, archive, bring back and delete is an audit event with the name and dates, and every line set on a request is one with the line and budget names; they are kept out of the activity feed | `backend/api/src/budgets/write.ts`, `backend/api/src/routes/workspaces.ts`, `tests/budgets.test.ts` |
+
+**Left open.** A budget and its lines hold amounts and names, and who
+made it (`created_by`, cleared with their account); no other personal
+data. Members see every line's totals by design, so a small line with
+one request on it says roughly what that request was for. The workspace
+export an admin downloads holds every budget and line; an account's own
+data download holds none. The realtime event that refreshes open pages
+names no one and carries no amount, but it goes to every open page in
+the workspace, guests' included, so someone watching could notice when a
+reimbursement moves; and it is not sent when an account deletion or a
+removed dues period changes the totals, which show at the next read.
+Dropping a line leaves its requests on no line, listed for a keeper to
+place again; the trail records the budget's change, not each request.
+Dues collected count the period's paid marks at its current amount, so
+changing the amount changes what was collected, and marks of people who
+have since left still count. Reading budgets is limited to 120 times a
+minute for one person, and each change to 60. Robis adds up what the
+reimbursements and dues records say; it does not check that the money
+moved.
+
 ## Self check-in at a meeting
 
 The chair of a meeting (its organiser, or an admin; never an agent)

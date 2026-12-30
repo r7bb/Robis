@@ -772,6 +772,17 @@ const PHRASES: Record<string, Phrase> = {
   'reimbursement.sent_back': naming('audit.reimbursement.sentBack', 'seatName'),
   'reimbursement.paid': naming('audit.reimbursement.paid', 'paidOn'),
   'reimbursement.settings_changed': fixed('audit.reimbursement.settingsChanged'),
+  // A request put on a budget line, by the line's name; or taken off one.
+  'reimbursement.budget_line_set': (p, locale) =>
+    text(p, 'line')
+      ? named(locale, 'audit.reimbursement.budgetLineSet', text(p, 'line'))
+      : say(locale, 'audit.reimbursement.budgetLineCleared'),
+  // Term budgets: by the budget's name. Who filed what is never in these.
+  'budget.created': naming('audit.budget.created'),
+  'budget.updated': naming('audit.budget.updated'),
+  'budget.archived': naming('audit.budget.archived'),
+  'budget.unarchived': naming('audit.budget.unarchived'),
+  'budget.deleted': naming('audit.budget.deleted'),
   // The dues record: the period by name; whose mark it was from the event's personal fields.
   'dues.period_created': naming('audit.dues.periodCreated'),
   'dues.period_updated': naming('audit.dues.periodUpdated'),

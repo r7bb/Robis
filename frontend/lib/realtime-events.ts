@@ -148,6 +148,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['calendar-week', event.workspaceId],
         ['my-signup-shifts'],
       ];
+    case 'budgets.changed':
+      // Every budget read so far, its list, and the lines a request's picker offers.
+      return [
+        ['budgets', event.workspaceId],
+        ['budget-lines', event.workspaceId],
+      ];
     case 'service_hours.changed':
       // Every range of the record read so far: each reader's own, or a keeper's all.
       return [['service-hours', event.workspaceId]];

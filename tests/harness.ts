@@ -149,6 +149,8 @@ const TABLES = [
   'signup_entries',
   'signup_shifts',
   'signup_sheets',
+  'budget_lines',
+  'budgets',
   'service_hours',
   'dues_marks',
   'dues_periods',

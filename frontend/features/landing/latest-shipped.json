@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "Term budgets for clubs",
+    "brief": "Seats has a Budget tab: plan a term’s spending and income line by line, and see approved and paid reimbursements and collected dues held against the plan.",
+    "slug": "term-budgets-for-clubs"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "Your sign-up shifts on Your day",
     "brief": "Your day on the home page now lists the volunteer shifts you have a place on today and tomorrow, across your workspaces.",
     "slug": "your-sign-up-shifts-on-your-day"
@@ -12,12 +19,5 @@
     "title": "Sign-up sheets on the calendar week",
     "brief": "The Calendar week now shows each volunteer sign-up sheet on its day, marked when you have a place or it is closed.",
     "slug": "sign-up-sheets-on-the-calendar-week"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "Sign-up shifts in your calendar feed",
-    "brief": "Each volunteer shift you have a place on now shows in your calendar app at its times, beside your meetings and organization dates.",
-    "slug": "sign-up-shifts-in-your-calendar-feed"
   }
 ]

@@ -46,13 +46,33 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Term budgets for clubs',
+    brief:
+      'Seats has a Budget tab: plan a term’s spending and income line by line, and see approved and paid reimbursements and collected dues held against the plan.',
+    summary:
+      'An owner or admin makes a budget for a term, such as Spring 2027 from January to May, with spending lines like Room hire and Snacks and income lines like Dues, each with what is planned. Reimbursements count against the line they are put on: approved as committed, paid as paid, and submitted as waiting, so the page shows what is left on each line, or how far over it is. An income line can be linked to a dues period, and then shows what has been collected. Anyone filing a reimbursement can pick its line, and an owner, admin or approving seat can change it later; approved and paid requests within the budget’s days that are on no line are listed for an owner or admin to place. Members see every line’s totals, never who filed what. A budget no request counts against can be deleted, and an old one archived.',
+    checked:
+      'Database tests check making, changing, archiving and deleting budgets and who may: owners and admins change them, members read totals only, guests and agents are refused and a stranger finds nothing, with organization mode off answering 404; the limits and every refusal, including the same dues period on two lines; that approved, paid and waiting add up by state, while drafts, sent back, withdrawn and other currencies do not count; that a dues line counts paid marks times the amount in the same currency only; that unplaced requests are listed and can be placed; who may pick a request’s line; the trail and the workspace export. Unit tests check the sums, what is left or over, and the money words. A security review found nothing critical or high; its points on lock order, a per-line list cap and duplicate dues links were fixed. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Term budgets',
+      where: 'Seats, Budget',
+      layers: [
+        'Screen: a summary of planned, committed, paid and left; each line with its sums; the requests per line and the unplaced ones for owners and admins; a budget line on each reimbursement; in English and Spanish.',
+        'API: budgets and their lines, the line a reimbursement counts against, and who may read or change each, limited per minute.',
+        'Database: budgets and budget lines (migration 0254), a line on each reimbursement, keys that keep every link inside one workspace.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Your sign-up shifts on Your day',
     brief:
       'Your day on the home page now lists the volunteer shifts you have a place on today and tomorrow, across your workspaces.',
     summary:
-      'Below the yearly dates on Your day, each sign-up shift you hold a place on today or tomorrow shows in one line, such as Sorting tins, Food bank morning, with its times, the place and the workspace, and Today or Tomorrow on the right. Today’s are marked like today’s dates. The line opens the sheet on Sign-ups. The waitlist does not show, and nothing shows when you have no shifts, so the card looks as it did. It refreshes when someone signs up or leaves, and when organization mode is turned on or off.',
+      'Below the yearly dates on Your day, each sign-up shift you hold a place on today or tomorrow shows in one line, such as Sorting tins, Food bank morning, with its times, the place and the workspace, and Today or Tomorrow on the right. Today’s are marked like today’s dates. The line opens the sheet on Sign-ups. The waitlist does not show, and nothing shows when you have no shifts, so the card looks as it did. It refreshes when someone signs up or leaves, and when organization mode is turned on or off. The plan below keeps today’s shifts clear like meetings, so no focus block lands in the middle of one, and a shift under way says so.',
     checked:
-      'Database tests check that a place today and one tomorrow both show with the right day, times, sheet, place and workspace; that the waitlist and another person’s place never show; that a shift the day after tomorrow does not; that nothing shows once organization mode is off; that a bad day is refused; and that an agent’s token gets nothing. Unit tests check that a sheet change refreshes Your day. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check that a place today and one tomorrow both show with the right day, times, sheet, place and workspace; that the waitlist and another person’s place never show; that a shift the day after tomorrow does not; that nothing shows once organization mode is off; that a bad day is refused; and that an agent’s token gets nothing. Unit tests check that a sheet change refreshes Your day, that today’s timed shifts become busy blocks opening their sheet while tomorrow’s and untimed ones do not, and that focus blocks go around a shift. Lint, typecheck, knip and the docs link check pass. The list was seen on robis.me in the try-it sandbox on a phone-sized screen: Sorting tins, Food bank morning marked Today with its times and place, and Litter pick, Park clean-up for Tomorrow. Planning around shifts is not yet seen there.',
     feature: {
       name: 'Your shifts on Your day',
       where: 'Home, Your day',

@@ -1,4 +1,6 @@
 import {
+  budgetLines,
+  budgets,
   type Executor,
   reimbursementApprovers,
   reimbursementReceipts,
@@ -25,6 +27,7 @@ import {
   latestRound,
   mayDecide,
   mayPay,
+  mayPutOnLine,
   type Reader,
   type RequestRow,
   readableBy,
@@ -71,12 +74,44 @@ async function receiptCounts(db: Executor, workspaceId: string, ids: readonly st
   return new Map(rows.map((row) => [row.requestId, row.n]));
 }
 
+type LineShown = {
+  id: string;
+  name: string;
+  budgetId: string;
+  budgetName: string;
+  archived: boolean;
+};
+
 type Context = {
   steps: StepRow[];
   names: Map<string, string>;
   counts: Map<string, number>;
   holders: Holders;
+  lines: Map<string, LineShown>;
 };
+
+/** The budget lines these requests count against, each with its budget, by id. */
+async function linesOf(db: Executor, workspaceId: string, rows: readonly RequestRow[]) {
+  const ids = [...new Set(rows.flatMap((row) => (row.budgetLineId ? [row.budgetLineId] : [])))];
+  if (ids.length === 0) return new Map<string, LineShown>();
+  const found = await db
+    .select({
+      id: budgetLines.id,
+      name: budgetLines.name,
+      budgetId: budgets.id,
+      budgetName: budgets.name,
+      archivedAt: budgets.archivedAt,
+    })
+    .from(budgetLines)
+    .innerJoin(
+      budgets,
+      and(eq(budgets.id, budgetLines.budgetId), eq(budgets.workspaceId, budgetLines.workspaceId)),
+    )
+    .where(and(eq(budgetLines.workspaceId, workspaceId), inArray(budgetLines.id, ids)));
+  return new Map(
+    found.map(({ archivedAt, ...line }) => [line.id, { ...line, archived: archivedAt !== null }]),
+  );
+}
 
 /** What the views of these requests need, read in a handful of queries. */
 async function contextOf(
@@ -86,16 +121,17 @@ async function contextOf(
   today: string,
 ): Promise<Context> {
   const ids = rows.map((row) => row.id);
-  const [steps, counts, holders] = await Promise.all([
+  const [steps, counts, holders, lines] = await Promise.all([
     stepsOf(db, workspaceId, ids),
     receiptCounts(db, workspaceId, ids),
     seatHolders(db, workspaceId, today),
+    linesOf(db, workspaceId, rows),
   ]);
   const names = await namesOf(db, [
     ...rows.map((row) => row.requesterId),
     ...steps.map((step) => step.decidedBy),
   ]);
-  return { steps, names, counts, holders };
+  return { steps, names, counts, holders, lines };
 }
 
 /** Whoever holds a seat today, as a request shows them; null when nobody does. */
@@ -148,6 +184,7 @@ function summaryOf(row: RequestRow, context: Context) {
         : null,
     sentBackReason: sentBack?.reason ?? null,
     receiptCount: context.counts.get(row.id) ?? 0,
+    budgetLine: row.budgetLineId ? (context.lines.get(row.budgetLineId) ?? null) : null,
     submittedAt: row.submittedAt,
     approvedAt: row.approvedAt,
     paidOn: row.paidOn,
@@ -217,6 +254,7 @@ export async function requestDetail(
       withdraw: own && requesterMayWithdraw(row.state),
       decide: mayDecide(deciding) !== null,
       pay: mayPay(deciding) !== null,
+      setBudgetLine: mayPutOnLine(row, context.steps, reader),
     },
   };
 }
@@ -338,8 +376,8 @@ export async function chainOf(db: Executor, workspaceId: string) {
   return { chain, isDefault };
 }
 
-/** The currency a request starts in here. */
-async function currencyOf(db: Executor, workspaceId: string) {
+/** The currency a request starts in here, and a new budget counts in. */
+export async function currencyOf(db: Executor, workspaceId: string) {
   const [row] = await db
     .select({ currency: reimbursementSettings.currency })
     .from(reimbursementSettings)

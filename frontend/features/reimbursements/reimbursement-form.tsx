@@ -13,6 +13,7 @@ import { type FormEvent, useId, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
+import { BudgetLineSelect, useHasBudgetLines } from '../budgets/budget-line-select.tsx';
 import { ChosenReceipts } from './chosen-receipts.tsx';
 import { errorId, FIELD, Field } from './field.tsx';
 import { addReceipts, dayAfter, localDayOf, receiptProblem } from './reimbursement-model.ts';
@@ -96,6 +97,8 @@ export function ReimbursementForm({
     spentOn: request?.spentOn ?? today,
   });
   const [receipts, setReceipts] = useState<File[]>([]);
+  const [budgetLineId, setBudgetLineId] = useState('');
+  const hasLines = useHasBudgetLines(workspaceId);
   const [shown, setShown] = useState<Problems>({});
   const filing = useFileRequest(workspaceId);
   const actions = useRequestActions(workspaceId, request?.id ?? '');
@@ -112,7 +115,7 @@ export function ReimbursementForm({
       return;
     }
     filing.mutate(
-      { body, receipts },
+      { body: budgetLineId ? { ...body, budgetLineId } : body, receipts },
       {
         // Not sent in full (a receipt or the submission failed): its page says so, to finish there.
         onSuccess: ({ id: made, submitted }) =>
@@ -186,6 +189,21 @@ export function ReimbursementForm({
           />
         </Field>
       </div>
+      {/* A new request may name its budget line; once filed, its own page changes it. */}
+      {!request && hasLines ? (
+        <Field
+          label={t('reimburse.budgetLine')}
+          id={`${id}-budgetLine`}
+          hint={t('reimburse.budgetLine.hint')}
+        >
+          <BudgetLineSelect
+            workspaceId={workspaceId}
+            id={`${id}-budgetLine`}
+            value={budgetLineId}
+            onChange={setBudgetLineId}
+          />
+        </Field>
+      ) : null}
       {request ? null : (
         <Field
           label={t('reimburse.form.receipts')}

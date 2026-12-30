@@ -6,7 +6,7 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { can, isUuid, stepDecider } from '@robis/shared';
+import { can, isUuid, requesterMayEdit, stepDecider } from '@robis/shared';
 import { and, eq, inArray, ne, or, type SQL, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 
@@ -153,6 +153,25 @@ export function mayPay({ row, round, holders, reader }: Deciding) {
     actorId: reader.userId,
     actorIsAdmin: reader.isAdmin,
   });
+}
+
+/**
+ * Whether `reader` may put a request on a budget line, or take it off: an
+ * owner or admin, anyone in its chain (who decided a step of it, or holds
+ * today a seat it goes through), at any time; its requester only while
+ * they may still change it.
+ */
+export function mayPutOnLine(row: RequestRow, steps: readonly StepRow[], reader: Reader) {
+  if (reader.isAdmin) return true;
+  // A requester holding a seat in their own chain is still only its requester.
+  if (row.requesterId === reader.userId) return requesterMayEdit(row.state);
+  if (row.state === 'draft') return false;
+  return steps.some(
+    (step) =>
+      step.requestId === row.id &&
+      (step.decidedBy === reader.userId ||
+        (step.seatId !== null && reader.heldSeatIds.includes(step.seatId))),
+  );
 }
 
 /**

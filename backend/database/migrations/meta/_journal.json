@@ -1779,6 +1779,13 @@
       "when": 1798639181136,
       "tag": "0253_signup_sheets",
       "breakpoints": true
+    },
+    {
+      "idx": 254,
+      "version": "7",
+      "when": 1798653178308,
+      "tag": "0254_budgets",
+      "breakpoints": true
     }
   ]
 }

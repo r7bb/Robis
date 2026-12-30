@@ -936,6 +936,40 @@ describe('a student organization’s export', () => {
     expect(zip.text.get('README.txt')).toContain('signup-entries.jsonl');
   });
 
+  test('takes every term budget, in the workspace’s reimbursement currency, and its lines', async () => {
+    const s = await senate();
+    const ws = `/workspaces/${s.workspaceId}`;
+    const made = await request(`${ws}/budgets`, {
+      method: 'POST',
+      actor: s.admin,
+      payload: {
+        name: 'Spring 2999',
+        startsOn: '2999-01-01',
+        endsOn: '2999-06-30',
+        lines: [
+          { name: 'Room hire', kind: 'spending', plannedMinor: 50_000 },
+          { name: 'Dues', kind: 'income', plannedMinor: 80_000 },
+        ],
+      },
+    });
+    expect(made.statusCode).toBe(201);
+    const budget = made.json().budget as { id: string; lines: { id: string }[] };
+
+    const zip = await downloaded(s.admin, s.workspaceId);
+    expect(zip.lines('budgets.jsonl')).toEqual([
+      expect.objectContaining({ id: budget.id, name: 'Spring 2999', currency: 'GBP' }),
+    ]);
+    expect(
+      zip.lines('budget-lines.jsonl').map((row) => [row.name, row.kind, row.plannedMinor]),
+    ).toEqual(
+      expect.arrayContaining([
+        ['Room hire', 'spending', 50_000],
+        ['Dues', 'income', 80_000],
+      ]),
+    );
+    expect(zip.text.get('README.txt')).toContain('budget-lines.jsonl');
+  });
+
   test('whoever may export may already read every submitted reimbursement request', () => {
     for (const role of ROLES) {
       if (can(role, 'workspace:export')) expect(can(role, 'reimbursement:manage')).toBe(true);

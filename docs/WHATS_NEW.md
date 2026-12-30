@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Term budgets for clubs** (2026-12-30). Seats has a Budget tab: plan a
+  term’s spending and income line by line, and see approved and paid
+  reimbursements and collected dues held against the plan.
 - **Your sign-up shifts on Your day** (2026-12-30). Your day on the home
   page now lists the volunteer shifts you have a place on today and
   tomorrow, across your workspaces.

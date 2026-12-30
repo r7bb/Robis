@@ -39,15 +39,16 @@ export const MEETINGS_VIEWS: readonly PageTab[] = [
 
 /**
  * The roles the group fills, the yearly dates that land on them (O7), the
- * money kept by seat (reimbursements and the dues record), the members'
- * records (attendance and service hours), and the sign-up sheets that
- * feed the service hours.
+ * money kept by seat (reimbursements, the dues record and the term budget
+ * they are held against), the members' records (attendance and service
+ * hours), and the sign-up sheets that feed the service hours.
  */
 export const SEATS_TABS: readonly PageTab[] = [
   { path: 'seats', label: 'nav.seats' },
   { path: 'seats/dates', label: 'nav.orgDates' },
   { path: 'seats/reimbursements', label: 'nav.reimbursements' },
   { path: 'seats/dues', label: 'nav.dues' },
+  { path: 'seats/budget', label: 'nav.budget' },
   { path: 'seats/attendance', label: 'nav.attendance' },
   { path: 'seats/service-hours', label: 'nav.serviceHours' },
   { path: 'seats/signups', label: 'nav.signups' },

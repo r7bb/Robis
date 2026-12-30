@@ -7,7 +7,10 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
 import { DayDates } from '../org-dates/day-dates.tsx';
+import { localDay } from '../org-dates/org-date-model.ts';
+import { shiftsForPlan } from '../signup-sheets/day-shift-plan.ts';
 import { DayShifts } from '../signup-sheets/day-shifts.tsx';
+import { useMyShifts } from '../signup-sheets/use-signup-sheets.ts';
 import { type DaySlot, earlyNote, planDay, todayAt } from './day-plan.ts';
 import { CardLoading, HOME_TIME, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
@@ -44,17 +47,22 @@ export function YourDay({
   const now = useMinute();
   const { t } = useT();
   const meetings = useTodayMeetings(now);
+  // The same query DayShifts reads, so one request serves both.
+  const shifts = useMyShifts(now ? localDay(now) : null);
   const byId = new Map((meetings.data?.meetings ?? []).map((m) => [m.id, m]));
   const slots =
     now && meetings.data
       ? planDay(
           now,
-          meetings.data.meetings.map((m) => ({
-            id: m.id,
-            title: m.title,
-            startsAt: new Date(m.startsAt),
-            minutes: m.durationMinutes,
-          })),
+          [
+            ...meetings.data.meetings.map((m) => ({
+              id: m.id,
+              title: m.title,
+              startsAt: new Date(m.startsAt),
+              minutes: m.durationMinutes,
+            })),
+            ...shiftsForPlan(shifts.data?.shifts ?? [], now),
+          ],
           issues,
           { startHour: START_HOUR, endHour: END_HOUR },
         )
@@ -169,8 +177,8 @@ function DayBar({
   const { t, plural } = useT();
   const end = todayAt(from, END_HOUR);
   const span = end.getTime() - from.getTime();
-  const meetings = slots.filter((s) => s.kind === 'meeting').length;
-  const focus = slots.length - meetings;
+  const meetings = slots.filter((s) => s.kind === 'meeting' && !s.meeting.shift).length;
+  const focus = slots.filter((s) => s.kind === 'focus').length;
   return (
     <div>
       <p className="sr-only">
@@ -238,23 +246,36 @@ function MeetingBlock({
   now: Date;
 }) {
   const { t } = useT();
+  // A shift has no meeting row: its own times say whether it is under way.
   const state = meeting
     ? meetingState(new Date(meeting.startsAt), meeting.durationMinutes, now)
-    : 'later';
+    : slot.meeting.shift
+      ? meetingState(slot.meeting.startsAt, slot.meeting.minutes, now)
+      : 'later';
   return (
     <div className="flex items-center gap-2 rounded-lg border-l-2 border-accent bg-accent/10 px-3 py-2">
       <Link
-        href={meeting ? `/workspaces/${meeting.workspaceId}/meetings` : '#'}
+        href={
+          meeting
+            ? `/workspaces/${meeting.workspaceId}/meetings`
+            : (slot.meeting.shift?.href ?? '#')
+        }
         className="min-w-0 flex-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
         <span className="block truncate text-sm text-content hover:underline">
           {slot.meeting.title}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted">
-          {t(state === 'now' ? 'day.underWayUntil' : 'day.meetingUntil', {
-            time: formatClock(slot.end),
-          })}
+          {t(
+            state === 'now'
+              ? 'day.underWayUntil'
+              : slot.meeting.shift
+                ? 'day.shiftUntil'
+                : 'day.meetingUntil',
+            { time: formatClock(slot.end) },
+          )}
           {meeting ? `, ${meeting.workspaceName}` : ''}
+          {slot.meeting.shift ? `, ${slot.meeting.shift.workspaceName}` : ''}
         </span>
       </Link>
       {meeting?.joinUrl && state !== 'later' ? (

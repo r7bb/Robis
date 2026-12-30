@@ -18,6 +18,7 @@ import { boardStateContracts } from './board-states.ts';
 import { boardTemplateContracts } from './board-templates.ts';
 import { boardWatchContracts } from './board-watch.ts';
 import { boardWeekContracts } from './board-week.ts';
+import { budgetContracts } from './budgets.ts';
 import { calendarContracts } from './calendar.ts';
 import { catchUpContracts } from './catch-up.ts';
 import { channelContracts } from './channels.ts';
@@ -446,6 +447,7 @@ export const contracts = {
   ...orgDateContracts,
   ...reimbursementContracts,
   ...duesContracts,
+  ...budgetContracts,
   ...attendanceContracts,
   ...serviceHoursContracts,
   ...signupSheetContracts,

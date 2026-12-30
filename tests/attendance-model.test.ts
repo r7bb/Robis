@@ -231,9 +231,10 @@ describe('attendanceCsvName', () => {
 });
 
 describe('the page', () => {
-  test('Attendance is a tab after Dues', () => {
-    expect(SEATS_TABS.map((tab) => tab.path).slice(-4, -2)).toEqual([
+  test('Attendance is a tab after Dues and the budget', () => {
+    expect(SEATS_TABS.map((tab) => tab.path).slice(-5, -2)).toEqual([
       'seats/dues',
+      'seats/budget',
       'seats/attendance',
     ]);
   });

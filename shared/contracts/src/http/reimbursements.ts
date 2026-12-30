@@ -95,6 +95,17 @@ const summary = z.object({
   /** Why it was last sent back, while it is. */
   sentBackReason: z.string().nullable(),
   receiptCount: z.number().int(),
+  /** The budget line it counts against, with its budget; null when none. */
+  budgetLine: z
+    .object({
+      id: uuid,
+      name: z.string(),
+      budgetId: uuid,
+      budgetName: z.string(),
+      /** Its budget was archived: the line stays, read only. */
+      archived: z.boolean(),
+    })
+    .nullable(),
   submittedAt: timestamp.nullable(),
   approvedAt: timestamp.nullable(),
   paidOn: z.string().nullable(),
@@ -114,6 +125,8 @@ const detail = summary.extend({
     withdraw: z.boolean(),
     decide: z.boolean(),
     pay: z.boolean(),
+    /** Pick the budget line it counts against: an owner or admin, an approving seat, or its requester while they may change it. */
+    setBudgetLine: z.boolean(),
   }),
 });
 
@@ -124,6 +137,8 @@ const chainSeat = z.object({
 });
 
 const requestParams = workspaceParams.extend({ requestId: z.string() });
+/** A spending line of a budget in use, or null for none. */
+const budgetLineId = uuid.nullable();
 const one = z.object({ request: detail });
 
 /** Filters on a list or a CSV: by status, and by the day spent, both days included. */
@@ -169,7 +184,13 @@ export const reimbursementContracts = {
     summary:
       'Start a request as a draft: what it was for, the amount in cents in one of the allowed currencies, and the day it was spent. Add its receipts, then submit it.',
     params: workspaceParams,
-    body: z.object({ purpose, amountMinor, currency, spentOn: dueDateSchema }),
+    body: z.object({
+      purpose,
+      amountMinor,
+      currency,
+      spentOn: dueDateSchema,
+      budgetLineId: budgetLineId.optional(),
+    }),
     status: 201,
     response: one,
   }),
@@ -179,7 +200,7 @@ export const reimbursementContracts = {
     summary: 'Change your draft, or a request sent back to you, before submitting it again.',
     params: requestParams,
     body: z
-      .object({ purpose, amountMinor, currency, spentOn: dueDateSchema })
+      .object({ purpose, amountMinor, currency, spentOn: dueDateSchema, budgetLineId })
       .partial()
       .refine((v) => Object.keys(v).length > 0, 'No fields to update'),
     response: one,
@@ -234,6 +255,15 @@ export const reimbursementContracts = {
     path: '/workspaces/:workspaceId/reimbursements/:requestId/withdraw',
     summary: 'Withdraw your request, any time before it is approved.',
     params: requestParams,
+    response: one,
+  }),
+  'reimbursements.setBudgetLine': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/reimbursements/:requestId/budget-line',
+    summary:
+      'Set or clear the budget line a request counts against: a spending line of a budget in use. An owner or admin or an approving seat, at any time; its requester while it is a draft or sent back.',
+    params: requestParams,
+    body: z.object({ budgetLineId }),
     response: one,
   }),
   'reimbursements.markPaid': contract({

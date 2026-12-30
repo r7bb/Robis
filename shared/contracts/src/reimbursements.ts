@@ -74,6 +74,11 @@ export function isReimbursementCurrency(value: string): value is ReimbursementCu
  * more than the most a request may ask for.
  */
 export function parseAmount(typed: string): number | null {
+  return parseMinorUpTo(typed, REIMBURSEMENT_AMOUNT_MAX_MINOR);
+}
+
+/** An amount as someone typed it, in minor units, read as `parseAmount` reads it, up to `max`. */
+export function parseMinorUpTo(typed: string, max: number): number | null {
   const text = typed.replace(/[\s\u00a0\u202f]/g, '');
   if (!/^\d[\d.,]*$/.test(text)) return null;
   const decimal = /[.,](\d{1,2})$/.exec(text);
@@ -82,7 +87,7 @@ export function parseAmount(typed: string): number | null {
   const units = Number(whole.replace(/[.,]/g, ''));
   const cents = decimal ? Number(decimal[1]!.padEnd(MINOR_DIGITS, '0')) : 0;
   const minor = units * MINOR_PER_UNIT + cents;
-  if (!Number.isSafeInteger(minor) || minor <= 0 || minor > REIMBURSEMENT_AMOUNT_MAX_MINOR) {
+  if (!Number.isSafeInteger(minor) || minor <= 0 || minor > max) {
     return null;
   }
   return minor;

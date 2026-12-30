@@ -1,4 +1,4 @@
-import type { Database } from '@robis/database';
+import { type Database, publishEvent } from '@robis/database';
 import { can, contracts, seatToday } from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
@@ -55,6 +55,17 @@ export async function duesRoutes(app: FastifyInstance, opts: { db: Database }) {
     return { ...auditActor(request), id: currentUser(request).id };
   }
 
+  /**
+   * Tell open budget pages, with no actor and no ids, that dues collected
+   * on an income line may have moved: a mark, or a period's amount.
+   */
+  const budgetsMoved = (request: FastifyRequest) =>
+    publishEvent(db, {
+      type: 'budgets.changed',
+      workspaceId: currentMembership(request).workspaceId,
+      actorId: null,
+    });
+
   const shown = async (request: FastifyRequest, periodId: string) => {
     const { workspaceId } = currentMembership(request);
     const row = await periodIn(db, workspaceId, periodId);
@@ -107,6 +118,7 @@ export async function duesRoutes(app: FastifyInstance, opts: { db: Database }) {
       const after = await db.transaction((tx) =>
         updatePeriod(tx, actor, { workspaceId, periodId, input: body }),
       );
+      await budgetsMoved(request);
       return shown(request, after.id);
     },
   );
@@ -141,6 +153,7 @@ export async function duesRoutes(app: FastifyInstance, opts: { db: Database }) {
           note: body.note ?? null,
         }),
       );
+      await budgetsMoved(request);
       const [line] = await rosterOf(db, workspaceId, periodId, memberId);
       // Removed from the workspace in the moment between: not on the roster now.
       if (!line) throw ApiError.notFound('Not on this roster');
@@ -156,6 +169,7 @@ export async function duesRoutes(app: FastifyInstance, opts: { db: Database }) {
       const { workspaceId } = currentMembership(request);
       const actor = await keeper(request);
       await db.transaction((tx) => unmarkMember(tx, actor, { workspaceId, periodId, memberId }));
+      await budgetsMoved(request);
       return undefined;
     },
   );

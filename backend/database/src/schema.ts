@@ -1,6 +1,7 @@
 import {
   BOARD_FIELD_KINDS,
   type BoardReplay,
+  BUDGET_LINE_KINDS,
   COURSE_ROLES,
   COURSE_TEAM_STATES,
   type DashboardWidget,
@@ -7555,6 +7556,10 @@ export const reimbursementRequests = pgTable(
     /** Who recorded it paid; emptied when their account goes. */
     paidBy: uuid('paid_by').references(() => users.id, { onDelete: 'set null' }),
     withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+    /** The budget's spending line it counts against, if any; emptied when the line goes. */
+    budgetLineId: uuid('budget_line_id').references((): AnyPgColumn => budgetLines.id, {
+      onDelete: 'set null',
+    }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -7562,6 +7567,7 @@ export const reimbursementRequests = pgTable(
     index('reimbursement_requests_workspace_idx').on(t.workspaceId, t.state, t.spentOn),
     index('reimbursement_requests_requester_idx').on(t.requesterId),
     index('reimbursement_requests_paid_by_idx').on(t.paidBy),
+    index('reimbursement_requests_budget_line_idx').on(t.budgetLineId),
     // REIMBURSEMENT_PURPOSE_MAX and REIMBURSEMENT_AMOUNT_MAX_MINOR, as the contracts hold them.
     check(
       'reimbursement_requests_purpose_length',
@@ -7950,5 +7956,88 @@ export const signupEntries = pgTable(
     index('signup_entries_service_hours_idx').on(t.serviceHoursId),
     // Only someone with a place is credited.
     check('signup_entries_credited', sql`${t.creditedAt} is null or not ${t.waitlisted}`),
+  ],
+);
+
+/**
+ * A term budget (organization mode), such as "Spring 2027": its days (at
+ * most a year), and the currency it counts in, the workspace's
+ * reimbursement currency when it was made. A plan and a record only: no
+ * money moves through Robis. Archived once the term is over, and then
+ * read only; deleted only while no reimbursement counts against its
+ * lines. At most BUDGETS_MAX in use.
+ */
+export const budgets = pgTable(
+  'budgets',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    startsOn: date('starts_on', { mode: 'string' }).notNull(),
+    endsOn: date('ends_on', { mode: 'string' }).notNull(),
+    currency: text('currency', { enum: REIMBURSEMENT_CURRENCIES }).notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    /** When it was archived; null while in use. An archived budget is read only. */
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('budgets_workspace_idx').on(t.workspaceId, t.archivedAt),
+    index('budgets_created_by_idx').on(t.createdBy),
+    // BUDGET_NAME_MAX, as the contracts hold it.
+    check('budgets_name_length', sql`char_length(${t.name}) between 1 and 80`),
+    // It ends on or after the day it starts, and before the same day a year on.
+    check(
+      'budgets_dates',
+      sql`${t.endsOn} >= ${t.startsOn} and ${t.endsOn} < ${t.startsOn} + interval '1 year'`,
+    ),
+    check(
+      'budgets_currency_known',
+      sql`${t.currency} in ('EUR', 'GBP', 'USD', 'CAD', 'AUD', 'CHF', 'MXN')`,
+    ),
+  ],
+);
+
+/**
+ * A line of a budget: spending (reimbursements count against it) or
+ * income, its name, and what is planned for it in the budget's minor
+ * units. An income line may be linked to a dues period, whose paid marks
+ * are what it has collected. Shown in `position` order.
+ */
+export const budgetLines = pgTable(
+  'budget_lines',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    budgetId: uuid('budget_id')
+      .notNull()
+      .references(() => budgets.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    name: text('name').notNull(),
+    kind: text('kind', { enum: BUDGET_LINE_KINDS }).notNull(),
+    plannedMinor: integer('planned_minor').notNull(),
+    /** For an income line: the dues period it collects; emptied if that period goes. */
+    duesPeriodId: uuid('dues_period_id').references(() => duesPeriods.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('budget_lines_budget_idx').on(t.budgetId, t.position),
+    index('budget_lines_workspace_idx').on(t.workspaceId),
+    index('budget_lines_dues_period_idx').on(t.duesPeriodId),
+    // BUDGET_LINE_NAME_MAX, BUDGET_LINES_MAX and BUDGET_PLANNED_MAX_MINOR, as the contracts hold them.
+    check('budget_lines_name_length', sql`char_length(${t.name}) between 1 and 80`),
+    check('budget_lines_position', sql`${t.position} between 0 and 39`),
+    check('budget_lines_planned', sql`${t.plannedMinor} between 0 and 100000000`),
+    check('budget_lines_kind_known', sql`${t.kind} in ('spending', 'income')`),
+    // Only an income line collects dues.
+    check('budget_lines_dues_income', sql`${t.duesPeriodId} is null or ${t.kind} = 'income'`),
   ],
 );

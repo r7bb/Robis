@@ -392,7 +392,7 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
       await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))
     ).filter((dissent) => decisionIds.has(dissent.decisionId)),
     // Seats, handovers, yearly dates, motions, minutes, retrospectives, reimbursements, dues,
-    // service hours and sign-up sheets.
+    // service hours, sign-up sheets and term budgets.
     ...organization.rows,
   };
   return { workspace, rows, files };
@@ -467,6 +467,10 @@ Sign-up sheets are in signup-sheets.jsonl, their shifts in
 signup-shifts.jsonl, and who signed up for each in signup-entries.jsonl,
 with whether they had a place or waited for one, when they signed up, and
 when their hours were credited to the service hours record.
+Term budgets are in budgets.jsonl, with their days and the currency they
+count in, and their lines in budget-lines.jsonl, each spending or income
+with what it plans in cents and, for income, the dues period it collects.
+A reimbursement request's budgetLineId says which line it counts against.
 A secret ballot's record of which seats voted is not included, and a
 vote's totals are only where members see them: once it is settled, for a
 roll call or three votes or more. A retrospective card gives its number of
