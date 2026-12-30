@@ -54,6 +54,7 @@ export * from './hill-chart.ts';
 export * from './home-layout.ts';
 export * from './http/index.ts';
 export * from './huddles.ts';
+export * from './ics.ts';
 export * from './ideas.ts';
 export * from './images.ts';
 export * from './initiative-rollup.ts';

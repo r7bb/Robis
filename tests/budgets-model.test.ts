@@ -408,6 +408,15 @@ describe('copying a budget for next term', () => {
     expect(budgetDatesHold(draft.startsOn, draft.endsOn)).toBe(true);
   });
 
+  test.each([
+    ['2028-01-01', '2028-12-31', '2029-01-01', '2029-12-31'],
+    ['2027-03-01', '2028-02-29', '2028-03-01', '2029-02-28'],
+  ])('a full year from %s to %s copies to a year that holds', (startsOn, endsOn, from, to) => {
+    const draft = copyBudgetDraft({ ...autumn, startsOn, endsOn });
+    expect([draft.startsOn, draft.endsOn]).toEqual([from, to]);
+    expect(budgetDatesHold(draft.startsOn, draft.endsOn)).toBe(true);
+  });
+
   test('saves as a new budget once it has a name', () => {
     const draft = copyBudgetDraft(autumn);
     expect(checkBudget(draft).problems.name).toBeDefined();

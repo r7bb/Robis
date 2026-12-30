@@ -1,5 +1,6 @@
 /**
- * An iCalendar file (RFC 5545) for a calendar feed (B8). Every occurrence
+ * An iCalendar file (RFC 5545) for a calendar feed (B8), or for one shift
+ * saved from the browser. Every occurrence
  * is its own event at a UTC instant, worked out in the meeting's own zone,
  * so a calendar app shows it at the right local time for whoever reads it
  * with no time-zone tables in the file and no repeat rules to misread.

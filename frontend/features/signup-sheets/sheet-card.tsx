@@ -10,6 +10,7 @@ import { dayWords } from '../reimbursements/reimbursement-model.ts';
 import { hoursWords } from '../service-hours/service-hours-model.ts';
 import { CreditPanel } from './credit-panel.tsx';
 import { failureKey } from './failure.ts';
+import { SaveShift } from './save-shift.tsx';
 import { sheetCsv, sheetCsvName, sheetCsvReady } from './sheet-csv.ts';
 import { SheetForm } from './sheet-form.tsx';
 import {
@@ -105,6 +106,7 @@ export function SheetCard({
         {sheet.shifts.map((shift) => (
           <ShiftRow
             key={shift.id}
+            workspaceId={workspaceId}
             sheet={sheet}
             shift={shift}
             keeper={keeper}
@@ -144,14 +146,16 @@ function SheetStatus({ sheet }: { sheet: Sheet }) {
   return <Pill>{t(passed ? 'signups.status.passed' : 'signups.status.closed')}</Pill>;
 }
 
-/** One shift: its label and time, places taken, who has one, your own place, and its button. */
+/** One shift: its label and time, places taken, who has one, your own place, and its buttons. */
 function ShiftRow({
+  workspaceId,
   sheet,
   shift,
   keeper,
   busy,
   onPlace,
 }: {
+  workspaceId: string;
   sheet: Sheet;
   shift: Shift;
   keeper: boolean;
@@ -188,7 +192,15 @@ function ShiftRow({
         ) : null}
         {mine ? <p className="text-xs font-medium text-content">{mine}</p> : null}
       </div>
-      <PlaceButton action={shiftAction(sheet, shift)} shift={shift} busy={busy} onPlace={onPlace} />
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <SaveShift workspaceId={workspaceId} sheet={sheet} shift={shift} />
+        <PlaceButton
+          action={shiftAction(sheet, shift)}
+          shift={shift}
+          busy={busy}
+          onPlace={onPlace}
+        />
+      </div>
     </li>
   );
 }

@@ -1,10 +1,9 @@
 import { generateSessionToken, hashSessionToken } from '@robis/auth';
 import { calendarFeeds, type Database, twoFactor, users } from '@robis/database';
-import { contracts, seatToday } from '@robis/shared';
+import { calendarFile, contracts, type FeedEvent, seatToday } from '@robis/shared';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { dueEvent, myDueIssues } from '../calendar/due-issues.ts';
-import { calendarFile, type FeedEvent } from '../calendar/ics.ts';
 import { feedYears, orgDateEvent } from '../calendar/org-dates.ts';
 import { myPlannedTime, plannedEvent } from '../calendar/planned-time.ts';
 import { myShiftsBetween, shiftEvent } from '../calendar/signup-shifts.ts';

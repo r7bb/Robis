@@ -1,8 +1,8 @@
 import type { AuthenticatedUser } from '@robis/auth';
 import { type Executor, signupEntries, signupSheets, signupShifts } from '@robis/database';
+import type { FeedEvent } from '@robis/shared';
 import { and, asc, between, eq, inArray } from 'drizzle-orm';
 import { placesOf } from '../org-dates/store.ts';
-import type { FeedEvent } from './ics.ts';
 
 /**
  * Sign-up shifts in someone's calendar feed: each shift they hold a place

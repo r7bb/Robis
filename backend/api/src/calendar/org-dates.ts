@@ -1,5 +1,5 @@
+import type { FeedEvent } from '@robis/shared';
 import type { MyOrgDateDay } from '../org-dates/store.ts';
-import type { FeedEvent } from './ics.ts';
 
 /**
  * Organization dates (O7) in someone's calendar feed: this year's and next

@@ -6,9 +6,8 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { CLOSED_STATUSES } from '@robis/shared';
+import { CLOSED_STATUSES, type FeedEvent } from '@robis/shared';
 import { and, asc, eq, gte, isNull, lte, notInArray, sql } from 'drizzle-orm';
-import type { FeedEvent } from './ics.ts';
 
 /**
  * One person's open issues with a due day, across every workspace they are

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Add a shift or a meeting to your calendar** (2026-12-31). A shift you
+  have a place on, or a meeting still to come, can be saved as a calendar
+  file, for anyone who does not subscribe to the calendar feed.
 - **Copy a budget for next term** (2026-12-30). An owner or admin can start
   next term’s budget from this one, with the same lines and planned amounts
   and nothing spent carried over.

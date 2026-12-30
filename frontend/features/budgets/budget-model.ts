@@ -173,7 +173,8 @@ function daysFrom(from: string, to: string): number {
 
 /**
  * A new budget's draft from one to copy for next term: the same lines and
- * planned amounts, starting the day after it ends and lasting as long.
+ * planned amounts, starting the day after it ends and lasting as long,
+ * a day shorter when a leap day would take it past a year.
  * The name is left for the keeper, since the term has a new one, and no
  * line keeps its dues period, since next term's dues are a new period.
  */
@@ -183,10 +184,13 @@ export function copyBudgetDraft(budget: {
   lines: { name: string; kind: BudgetLineKind; plannedMinor: number }[];
 }): BudgetDraft {
   const startsOn = shiftDay(budget.endsOn, 1);
+  let endsOn = shiftDay(startsOn, daysFrom(budget.startsOn, budget.endsOn));
+  // A full year with a 29 February in it is a day too long for a year without.
+  while (endsOn > startsOn && !budgetDatesHold(startsOn, endsOn)) endsOn = shiftDay(endsOn, -1);
   return {
     name: '',
     startsOn,
-    endsOn: shiftDay(startsOn, daysFrom(budget.startsOn, budget.endsOn)),
+    endsOn,
     lines: budget.lines.map((line, index) => ({
       key: `copy-${index}`,
       name: line.name,

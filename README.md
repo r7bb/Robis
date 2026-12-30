@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Add a shift or a meeting to your calendar.** A shift you have a place
+  on, or a meeting still to come, can be saved as a calendar file, for
+  anyone who does not subscribe to the calendar feed.
 - **Copy a budget for next term.** An owner or admin can start next term’s
   budget from this one, with the same lines and planned amounts and nothing
   spent carried over.
 - **Copy a sign-up sheet for next time.** An owner or admin can copy a
   sign-up sheet for its next time, a week on, with the same shifts and
   nobody’s place carried over.
-- **Events in the yearbook.** A club’s yearbook now has an Events page
-  listing each sign-up sheet held that year, with its shifts, places taken
-  and hours credited.
 
 <!-- latest:end -->
 

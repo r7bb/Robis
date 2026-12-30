@@ -1,9 +1,8 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { feedText } from '@robis/api/calendar';
-import { calendarFile, escapeText, fold } from '@robis/api/ics';
 import { loggableUrl } from '@robis/api/tracing';
 import { users, workspaces } from '@robis/database';
-import { wallOf } from '@robis/shared';
+import { calendarFile, escapeText, fold, wallOf } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import {
   type Actor,

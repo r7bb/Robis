@@ -19,6 +19,7 @@ import { MeetingNotes } from './meeting-notes.tsx';
 import { MeetingNotice } from './meeting-notice.tsx';
 import { MeetingMinutes } from './minutes/minutes-section.tsx';
 import { MeetingMotions } from './motions/motions-section.tsx';
+import { SaveMeeting } from './save-meeting.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
 import type { Meeting, MeetingAnswer } from './types.ts';
 import {
@@ -194,6 +195,8 @@ function MeetingCard({
             </button>
           ))}
         </fieldset>
+
+        <SaveMeeting workspaceId={workspaceId} meeting={meeting} />
 
         {canCancel ? (
           <button

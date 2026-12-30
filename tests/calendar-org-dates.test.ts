@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { feedYears, orgDateEvent } from '@robis/api/calendar-org-dates';
-import { calendarFile } from '@robis/api/ics';
+import { calendarFile } from '@robis/shared';
 
 /**
  * Organization dates in a calendar feed (O7), without a database: which

@@ -1,7 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { feedText } from '@robis/api/calendar';
-import { floatingStamp } from '@robis/api/ics';
-import { seatToday } from '@robis/shared';
+import { floatingStamp, seatToday } from '@robis/shared';
 import {
   type Actor,
   addMember,

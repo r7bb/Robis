@@ -7,8 +7,8 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
+import type { FeedEvent } from '@robis/shared';
 import { and, asc, eq, gt, lt, sql } from 'drizzle-orm';
-import type { FeedEvent } from './ics.ts';
 
 /**
  * The time one person planned on issues (Plan my week), across every

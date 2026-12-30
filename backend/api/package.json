@@ -12,7 +12,6 @@
     "./calendar": "./src/routes/calendar.ts",
     "./signup": "./src/routes/signup.ts",
     "./calendar-parse": "./src/calendar/parse.ts",
-    "./ics": "./src/calendar/ics.ts",
     "./calendar-org-dates": "./src/calendar/org-dates.ts",
     "./automation": "./src/automation/evaluate.ts",
     "./automation-runner": "./src/automation/runner.ts",
