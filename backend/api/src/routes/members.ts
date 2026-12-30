@@ -11,7 +11,7 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { can, contracts, liveStatus, outranks, type Role, rankOf } from '@robis/shared';
+import { can, contracts, liveStatus, outranks, type Role, rankOf, seatToday } from '@robis/shared';
 import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { forgetChatLinks } from '../chat/forget.ts';
@@ -28,6 +28,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { forgetServiceHours } from '../service-hours/write.ts';
+import { forgetSignups } from '../signup-sheets/places.ts';
 import { writeRoleChange } from '../workspaces/role-change.ts';
 import { isAgentRole, stopTriaging } from './agents.ts';
 import { forgetDashboards } from './dashboards.ts';
@@ -247,6 +248,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetChatLinks(tx, workspaceId, userId);
         await forgetDuesMarks(tx, workspaceId, userId);
         await forgetServiceHours(tx, workspaceId, userId);
+        await forgetSignups(tx, workspaceId, userId, seatToday());
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -322,6 +324,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetChatLinks(tx, workspaceId, actor.id);
         await forgetDuesMarks(tx, workspaceId, actor.id);
         await forgetServiceHours(tx, workspaceId, actor.id);
+        await forgetSignups(tx, workspaceId, actor.id, seatToday());
         const left = await tx
           .delete(workspaceMembers)
           .where(

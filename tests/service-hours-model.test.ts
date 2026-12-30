@@ -172,7 +172,7 @@ describe('the CSV', () => {
 
 describe('the page', () => {
   test('Service hours is a tab after Attendance', () => {
-    expect(SEATS_TABS.at(-1)).toEqual({ path: 'seats/service-hours', label: 'nav.serviceHours' });
+    expect(SEATS_TABS.at(-2)).toEqual({ path: 'seats/service-hours', label: 'nav.serviceHours' });
   });
 
   test('every button’s name for a screen reader begins with the words on it, in each language', () => {

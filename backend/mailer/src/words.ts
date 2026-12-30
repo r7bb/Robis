@@ -183,6 +183,8 @@ const en = {
   'line.reimbursementSentBack': '{actor} sent your reimbursement request back{said}',
   'line.reimbursementPaid': '{actor} recorded your reimbursement as paid{said}',
   'line.aSeat': 'an approver',
+  'line.signupMovedUp': 'You moved up from the waitlist and have a place on {shift}{said}',
+  'line.aShift': 'a shift',
   'line.mention': '{actor} mentioned you on {place}{said}',
 
   'footer.mentions': 'You get this because mentions by email is on.',
@@ -403,6 +405,8 @@ const es: Record<WordKey, string> = {
   'line.reimbursementSentBack': '{actor} te devolvió la solicitud de reembolso{said}',
   'line.reimbursementPaid': '{actor} registró tu reembolso como pagado{said}',
   'line.aSeat': 'responsable de aprobar',
+  'line.signupMovedUp': 'Saliste de la lista de espera y tienes un puesto en {shift}{said}',
+  'line.aShift': 'un turno',
   'line.mention': '{actor} te mencionó en {place}{said}',
 
   'footer.mentions': 'Recibes esto porque tienes activadas las menciones por correo.',

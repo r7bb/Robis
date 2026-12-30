@@ -110,6 +110,7 @@ import { serviceHoursContracts } from './service-hours.ts';
 import { sidebarGroupsContracts } from './sidebar-groups.ts';
 import { signInProviderContracts } from './sign-in-providers.ts';
 import { signalContracts } from './signals.ts';
+import { signupSheetContracts } from './signup-sheets.ts';
 import { spaceContracts } from './spaces.ts';
 import { starContracts } from './stars.ts';
 import { statusContracts } from './status.ts';
@@ -447,6 +448,7 @@ export const contracts = {
   ...duesContracts,
   ...attendanceContracts,
   ...serviceHoursContracts,
+  ...signupSheetContracts,
   ...notificationContracts,
   ...reminderContracts,
   ...repeatContracts,

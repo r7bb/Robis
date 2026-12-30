@@ -66,6 +66,8 @@ type Item = {
     revisitOn?: string;
     /** A reimbursement request (`title` its purpose, `body` its seat or the reason it went back). */
     reimbursementId?: string;
+    /** A sign-up sheet (`title` its title, `body` the shift), for a place moved up into. */
+    sheetId?: string;
   };
 };
 
@@ -130,6 +132,22 @@ function meetingSoonWords(payload: Item['payload'], now: number, locale: Locale)
 }
 
 /**
+ * A place came free on a shift and the reader, first in line, has it:
+ * nobody to name.
+ */
+function signupMovedUp(
+  payload: Item['payload'],
+  say: Say,
+): ReturnType<typeof describeNotification> {
+  return {
+    actor: say('note.signupMovedUp'),
+    did: '',
+    subject: payload.title ?? null,
+    body: payload.body ? say('note.signupPlace', { shift: payload.body }) : undefined,
+  };
+}
+
+/**
  * What Robis says itself, with nobody as the actor: a reminder you set,
  * your message nobody has answered, an issue of yours due tomorrow, and a
  * meeting about to start ("Design review starts in 9 minutes", worked out
@@ -184,6 +202,7 @@ function robisSays(
       body: say('note.checkinOpenBody'),
     };
   }
+  if (item.kind === 'signup_sheet') return signupMovedUp(payload, say);
   if (item.kind === 'decision_revisit') {
     return {
       actor: say('note.decisionRevisit'),
@@ -469,11 +488,12 @@ function triageOutcome(payload: Item['payload'], say: Say) {
 
 /**
  * A record with a page of its own: a decision to look at again (or one
- * replaced), or a reimbursement request.
+ * replaced), a reimbursement request, or a sign-up sheet.
  */
 function recordPlace(ws: string, payload: Item['payload']): string | null {
   if (payload.decisionId) return `${ws}/decisions/${payload.decisionId}`;
   if (payload.reimbursementId) return `${ws}/seats/reimbursements/${payload.reimbursementId}`;
+  if (payload.sheetId) return `${ws}/seats/signups#sheet-${payload.sheetId}`;
   return null;
 }
 

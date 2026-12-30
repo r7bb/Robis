@@ -232,7 +232,7 @@ describe('attendanceCsvName', () => {
 
 describe('the page', () => {
   test('Attendance is a tab after Dues', () => {
-    expect(SEATS_TABS.map((tab) => tab.path).slice(-3, -1)).toEqual([
+    expect(SEATS_TABS.map((tab) => tab.path).slice(-4, -2)).toEqual([
       'seats/dues',
       'seats/attendance',
     ]);

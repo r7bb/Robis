@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-782 routes.
+791 routes.
 
 ## activity
 
@@ -5430,6 +5430,74 @@ Gather a theme onto an issue already there: it lists every customer who asked fo
 - Body: `issueId` (required), `issueIds` (required)
 - Answers: 200
 - Name: `signals.link`
+
+## signup-sheets
+
+### `GET /workspaces/{workspaceId}/signup-sheets`
+
+Sign-up sheets whose day is to come or passed in the last 60 days, soonest first, with each shift’s places, who has one, and your own place. Owners and admins also see each waitlist.
+
+- Answers: 200
+- Name: `signupSheets.list`
+
+### `POST /workspaces/{workspaceId}/signup-sheets`
+
+Make a sign-up sheet: a title, the day (today or later), a place and a note if wanted, and 1 to 20 shifts, each with a label, a start and end time if wanted, 1 to 200 places and the hours it credits. Owners and admins.
+
+- Body: `title` (required), `heldOn` (required), `place`, `note`, `shifts` (required)
+- Answers: 201
+- Name: `signupSheets.create`
+
+### `DELETE /workspaces/{workspaceId}/signup-sheets/{sheetId}`
+
+Delete a sheet nobody has signed up for; one with sign-ups is closed instead. Owners and admins.
+
+- Answers: 204
+- Name: `signupSheets.delete`
+
+### `PUT /workspaces/{workspaceId}/signup-sheets/{sheetId}`
+
+Change a sheet and its shifts. A shift kept names its id; one left out is removed, unless someone signed up for it. Places never shrink below those taken; more places move the waitlist up. Owners and admins.
+
+- Body: `title` (required), `heldOn` (required), `place`, `note`, `shifts` (required)
+- Answers: 200
+- Name: `signupSheets.update`
+
+### `POST /workspaces/{workspaceId}/signup-sheets/{sheetId}/close`
+
+Close a sheet to new sign-ups and leaving. Owners and admins.
+
+- Answers: 200
+- Name: `signupSheets.close`
+
+### `POST /workspaces/{workspaceId}/signup-sheets/{sheetId}/credit`
+
+Once its day has come: credit the hours of those who showed up, as approved service hours. Names sign-ups with a place; each is credited once, and a repeat changes nothing. Owners and admins.
+
+- Body: `signupIds` (required)
+- Answers: 200
+- Name: `signupSheets.credit`
+
+### `POST /workspaces/{workspaceId}/signup-sheets/{sheetId}/reopen`
+
+Open a closed sheet to sign-ups again. Owners and admins.
+
+- Answers: 200
+- Name: `signupSheets.reopen`
+
+### `DELETE /workspaces/{workspaceId}/signup-sheets/{sheetId}/shifts/{shiftId}/signup`
+
+Leave a shift, or its waitlist, while the sheet is open. The first on the waitlist moves up into a place you leave, and is told.
+
+- Answers: 200
+- Name: `signupSheets.leave`
+
+### `POST /workspaces/{workspaceId}/signup-sheets/{sheetId}/shifts/{shiftId}/signup`
+
+Sign up for a shift, or join its waitlist when it is full, while the sheet is open. Once a shift; never two whose times overlap on one sheet.
+
+- Answers: 200
+- Name: `signupSheets.join`
 
 ## social-extras
 

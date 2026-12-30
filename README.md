@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Volunteer sign-up sheets for clubs.** With organization mode on, a
+  Sign-ups tab after Service hours lets owners and admins post an event’s
+  shifts for members to claim, with a waitlist when a shift is full, and
+  credit the hours of those who came.
 - **A service hours goal for the term.** On the Service hours tab, owners
   and admins can set the approved hours each member is asked to reach, see
   who met it and who is below it, and every member sees where they stand.
@@ -171,9 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   organization mode on, a Service hours tab beside Attendance lets each
   member log their volunteer hours for an owner or admin to approve, and
   keeps everyone’s approved totals.
-- **Motions say when nobody holds a voting seat.** A meeting’s Motions no
-  longer read 0 of 0 voting seats present when no voting seat is held; they
-  say nobody holds one yet, with Fill a seat for an owner or admin.
 
 <!-- latest:end -->
 

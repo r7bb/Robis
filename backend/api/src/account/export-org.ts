@@ -7,6 +7,9 @@ import {
   seats,
   seatTerms,
   serviceHours,
+  signupEntries,
+  signupSheets,
+  signupShifts,
   workspaces,
 } from '@robis/database';
 import { hoursOfQuarters } from '@robis/shared';
@@ -22,12 +25,14 @@ const ROWS_MAX = 2_000;
  * they were given, with each term's dates, and their own dues marks (paid
  * or waived, when, and any note the keeper wrote), and the service hours
  * they logged (the day, the hours, what they did, their note, where each
- * stands and any reason it was declined). Whatever workspace each is in,
+ * stands and any reason it was declined), and the shifts they signed up
+ * for on sign-up sheets (the sheet, its day, the shift, a place or the
+ * waitlist, and when their hours were credited). Whatever workspace each is in,
  * and whether or not organization mode is on there now. Who marked or
- * decided them is another person, and stays out.
+ * decided them is another person, and stays out; so does who else signed up.
  */
 export async function organizationOf(db: Executor, userId: string) {
-  const [requests, terms, dues, hours] = await Promise.all([
+  const [requests, terms, dues, hours, signups] = await Promise.all([
     db
       .select({
         workspace: workspaces.name,
@@ -112,6 +117,23 @@ export async function organizationOf(db: Executor, userId: string) {
       .where(eq(serviceHours.memberId, userId))
       .orderBy(asc(workspaces.name), asc(serviceHours.servedOn), asc(serviceHours.loggedAt))
       .limit(ROWS_MAX),
+    db
+      .select({
+        workspace: workspaces.name,
+        sheet: signupSheets.title,
+        heldOn: signupSheets.heldOn,
+        shift: signupShifts.label,
+        waitlisted: signupEntries.waitlisted,
+        signedUpAt: signupEntries.signedUpAt,
+        creditedAt: signupEntries.creditedAt,
+      })
+      .from(signupEntries)
+      .innerJoin(signupShifts, eq(signupShifts.id, signupEntries.shiftId))
+      .innerJoin(signupSheets, eq(signupSheets.id, signupShifts.sheetId))
+      .innerJoin(workspaces, eq(workspaces.id, signupEntries.workspaceId))
+      .where(eq(signupEntries.memberId, userId))
+      .orderBy(asc(workspaces.name), asc(signupSheets.heldOn), asc(signupEntries.signedUpAt))
+      .limit(ROWS_MAX),
   ]);
   return {
     reimbursementRequests: requests,
@@ -120,6 +142,10 @@ export async function organizationOf(db: Executor, userId: string) {
     serviceHours: hours.map(({ quarters, ...entry }) => ({
       ...entry,
       hours: hoursOfQuarters(quarters),
+    })),
+    signups: signups.map(({ waitlisted, ...signup }) => ({
+      ...signup,
+      status: waitlisted ? ('waiting' as const) : ('taken' as const),
     })),
   };
 }

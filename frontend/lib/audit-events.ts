@@ -792,6 +792,12 @@ const PHRASES: Record<string, Phrase> = {
   'service_hours.undone': serviceHours('audit.serviceHours.undone'),
   'service_hours.withdrawn': serviceHours('audit.serviceHours.withdrawn'),
   'workspace.service_hours_goal_set': serviceHoursGoal,
+  // Sign-up sheets: by the sheet's title. Who signed up is never in the trail.
+  'signup_sheet.created': naming('audit.signupSheet.created', 'title'),
+  'signup_sheet.updated': naming('audit.signupSheet.updated', 'title'),
+  'signup_sheet.closed': naming('audit.signupSheet.closed', 'title'),
+  'signup_sheet.reopened': naming('audit.signupSheet.reopened', 'title'),
+  'signup_sheet.deleted': naming('audit.signupSheet.deleted', 'title'),
   // Handovers between a seat's holders (O3): by the seat's name.
   'handover.opened': seatHandover('audit.handover.opened'),
   'handover.item_done': (p, l) =>

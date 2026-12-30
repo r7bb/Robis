@@ -1,0 +1,335 @@
+import { describe, expect, test } from 'bun:test';
+import { minutesOfTime, shiftsOverlap, timeOfMinutes } from '@robis/shared';
+import {
+  creditIds,
+  creditLines,
+  draftOf,
+  emptyShift,
+  isReady,
+  mineWords,
+  namesWords,
+  type SheetDraft,
+  type SheetFacts,
+  type ShiftFacts,
+  sheetBody,
+  sheetProblems,
+  shiftAction,
+  takenWords,
+  timeWords,
+} from '@robis/web/features/signup-sheets/signup-model.ts';
+import { describeEvent } from '@robis/web/lib/audit-events.ts';
+import { en } from '@robis/web/lib/i18n/messages/en.ts';
+import { es } from '@robis/web/lib/i18n/messages/es.ts';
+import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
+import { SEATS_TABS } from '@robis/web/lib/page-tabs.ts';
+import { staleKeys } from '@robis/web/lib/realtime-events.ts';
+
+/**
+ * Sign-up sheets without React: times of day, which shifts overlap, a
+ * shift's places and the reader's place in words, which button a shift
+ * shows, what is wrong with a sheet being written and the body sent for
+ * it, and which sign-ups a credit names.
+ */
+
+const TODAY = '2026-12-30';
+
+const shift = (over: Partial<ShiftFacts> = {}): ShiftFacts => ({
+  id: 's1',
+  label: 'Sorting tins',
+  startsAt: '09:00',
+  endsAt: '12:00',
+  spots: 2,
+  hours: 3,
+  taken: 0,
+  waiting: 0,
+  people: [],
+  mine: null,
+  ...over,
+});
+
+const sheet = (shifts: ShiftFacts[], over: Partial<SheetFacts> = {}): SheetFacts => ({
+  id: 'sheet-1',
+  title: 'Food bank morning',
+  heldOn: '2027-01-09',
+  place: null,
+  note: null,
+  open: true,
+  held: false,
+  shifts,
+  ...over,
+});
+
+describe('times of day', () => {
+  test('HH:MM becomes minutes after midnight and back', () => {
+    expect(minutesOfTime('00:00')).toBe(0);
+    expect(minutesOfTime('09:30')).toBe(570);
+    expect(minutesOfTime('23:59')).toBe(1439);
+    expect(timeOfMinutes(570)).toBe('09:30');
+    expect(timeOfMinutes(0)).toBe('00:00');
+  });
+
+  test('anything else is refused', () => {
+    for (const typed of ['', '9:30', '24:00', '12:60', '09:30:00', 'noon', '-1:00']) {
+      expect({ typed, minutes: minutesOfTime(typed) }).toEqual({ typed, minutes: null });
+    }
+  });
+
+  test('shifts overlap when one starts before the other ends; touching ends and no times do not', () => {
+    const at = (startsMinute: number | null, endsMinute: number | null) => ({
+      startsMinute,
+      endsMinute,
+    });
+    expect(shiftsOverlap(at(540, 720), at(660, 780))).toBe(true);
+    expect(shiftsOverlap(at(660, 780), at(540, 720))).toBe(true);
+    expect(shiftsOverlap(at(540, 720), at(600, 660))).toBe(true);
+    expect(shiftsOverlap(at(540, 720), at(720, 810))).toBe(false);
+    expect(shiftsOverlap(at(540, 720), at(null, null))).toBe(false);
+  });
+});
+
+describe('a shift in words', () => {
+  test('places taken and the time, in each language', () => {
+    expect(takenWords({ taken: 3, spots: 5 })).toBe('3 of 5 taken');
+    expect(takenWords({ taken: 0, spots: 1 }, 'es')).toBe('0 de 1 ocupados');
+    expect(timeWords({ startsAt: '09:00', endsAt: '12:00' })).toBe('09:00 to 12:00');
+    expect(timeWords({ startsAt: '09:00', endsAt: '12:00' }, 'es')).toBe('de 09:00 a 12:00');
+    expect(timeWords({ startsAt: null, endsAt: null })).toBeNull();
+  });
+
+  test('your own place: a place, or where you are on the waitlist', () => {
+    expect(mineWords(shift())).toBeNull();
+    const taken = shift({ mine: { status: 'taken', place: null, credited: false } });
+    expect(mineWords(taken)).toBe('You have a place.');
+    const waiting = shift({ mine: { status: 'waiting', place: 2, credited: false } });
+    expect(mineWords(waiting)).toBe('You are number 2 on the waitlist.');
+    expect(mineWords(waiting, 'es')).toBe('Eres el número 2 de la lista de espera.');
+  });
+
+  test('names as a short list, the rest counted', () => {
+    const people = ['Ada', 'Eli', 'Sam', 'Mia', 'Leo', 'Gus'].map((name) => ({ name }));
+    expect(namesWords([])).toBe('');
+    expect(namesWords(people.slice(0, 1))).toBe('Ada');
+    expect(namesWords(people.slice(0, 3))).toBe('Ada, Eli and Sam');
+    expect(namesWords(people)).toBe('Ada, Eli, Sam, Mia and 2 more');
+    expect(namesWords(people.slice(0, 2), 'es')).toBe('Ada y Eli');
+  });
+});
+
+describe('the button a shift shows', () => {
+  test('sign up while there is a place, join the waitlist once it is full', () => {
+    const open = shift({ taken: 1 });
+    expect(shiftAction(sheet([open]), open)).toBe('signUp');
+    const full = shift({ taken: 2, waiting: 1 });
+    expect(shiftAction(sheet([full]), full)).toBe('joinWaitlist');
+  });
+
+  test('leave a place or the waitlist you are on', () => {
+    const placed = shift({ taken: 1, mine: { status: 'taken', place: null, credited: false } });
+    expect(shiftAction(sheet([placed]), placed)).toBe('leave');
+    const waiting = shift({ taken: 2, mine: { status: 'waiting', place: 1, credited: false } });
+    expect(shiftAction(sheet([waiting]), waiting)).toBe('leaveWaitlist');
+  });
+
+  test('a shift crossing one you took says so instead; one that only touches it does not', () => {
+    const mine = shift({ mine: { status: 'waiting', place: 1, credited: false } });
+    const crossing = shift({ id: 's2', startsAt: '11:00', endsAt: '13:00' });
+    const after = shift({ id: 's3', startsAt: '12:00', endsAt: '13:30' });
+    const untimed = shift({ id: 's4', startsAt: null, endsAt: null });
+    const whole = sheet([mine, crossing, after, untimed]);
+    expect(shiftAction(whole, crossing)).toBe('crosses');
+    expect(shiftAction(whole, after)).toBe('signUp');
+    expect(shiftAction(whole, untimed)).toBe('signUp');
+  });
+
+  test('none once the sheet is closed or its day has passed', () => {
+    const placed = shift({ mine: { status: 'taken', place: null, credited: false } });
+    expect(shiftAction(sheet([placed], { open: false }), placed)).toBeNull();
+  });
+});
+
+describe('a sheet being written', () => {
+  const ready: SheetDraft = {
+    title: ' Food bank morning ',
+    heldOn: '2027-01-09',
+    place: ' Hall ',
+    note: '',
+    shifts: [
+      {
+        ...emptyShift('a'),
+        label: 'Sorting tins',
+        startsAt: '09:00',
+        endsAt: '12:00',
+        spots: '2',
+        hours: '3',
+      },
+      { ...emptyShift('b'), label: 'Cake', spots: '5', hours: '0,25' },
+    ],
+  };
+
+  test('is ready with a title, a day to come and shifts with places and quarter hours', () => {
+    expect(isReady(sheetProblems(ready, TODAY))).toBe(true);
+    expect(sheetBody(ready)).toEqual({
+      title: 'Food bank morning',
+      heldOn: '2027-01-09',
+      place: 'Hall',
+      note: null,
+      shifts: [
+        { label: 'Sorting tins', startsAt: '09:00', endsAt: '12:00', spots: 2, hours: 3 },
+        { label: 'Cake', startsAt: null, endsAt: null, spots: 5, hours: 0.25 },
+      ],
+    });
+  });
+
+  test('says what is wrong, field by field and shift by shift', () => {
+    const wrong: SheetDraft = {
+      ...ready,
+      title: ' ',
+      heldOn: '2026-12-29',
+      shifts: [
+        { ...emptyShift('a'), label: '', startsAt: '09:00', endsAt: '', spots: '0', hours: '0.3' },
+        { ...emptyShift('b'), label: 'Late', startsAt: '12:00', endsAt: '11:00' },
+        { ...emptyShift('c'), label: 'Fine' },
+      ],
+    };
+    const problems = sheetProblems(wrong, TODAY);
+    expect(isReady(problems)).toBe(false);
+    expect(problems).toEqual({
+      title: 'signups.form.titleMissing',
+      heldOn: 'signups.form.dayPassed',
+      shifts: {
+        a: {
+          label: 'signups.form.labelMissing',
+          endsAt: 'signups.form.timesBoth',
+          spots: 'signups.form.spotsBad',
+          hours: 'serviceHours.form.hoursBad',
+        },
+        b: { endsAt: 'signups.form.endAfter' },
+      },
+    });
+    // A sheet whose day has passed may still be edited without moving it.
+    expect(sheetProblems({ ...ready, heldOn: '2026-12-01' }, TODAY, true).heldOn).toBeUndefined();
+  });
+
+  test('an edit opens with each shift kept by its id and sends it back', () => {
+    const facts = sheet([shift({ hours: 1.5 })], { place: 'Hall' });
+    const draft = draftOf(facts);
+    expect(draft.shifts[0]).toMatchObject({ id: 's1', spots: '2', hours: '1.5' });
+    expect(draftOf(facts, 'es').shifts[0]!.hours).toBe('1,5');
+    expect(sheetBody(draft).shifts[0]).toEqual({
+      id: 's1',
+      label: 'Sorting tins',
+      startsAt: '09:00',
+      endsAt: '12:00',
+      spots: 2,
+      hours: 1.5,
+    });
+  });
+});
+
+describe('crediting', () => {
+  const person = (name: string, signupId: string, credited = false) => ({
+    id: `u-${name}`,
+    name,
+    signupId,
+    credited,
+  });
+
+  test('lists everyone with a place, shift by shift, and names only those ticked and not yet credited', () => {
+    const facts = sheet([
+      shift({ people: [person('Eli', 'e1', true), person('Sam', 's1')] }),
+      shift({ id: 's2', label: 'Cake', hours: 0.25, people: [person('Leo', 'l1')] }),
+    ]);
+    const lines = creditLines(facts);
+    expect(lines.map((line) => [line.name, line.shift, line.hours, line.credited])).toEqual([
+      ['Eli', 'Sorting tins', 3, true],
+      ['Sam', 'Sorting tins', 3, false],
+      ['Leo', 'Cake', 0.25, false],
+    ]);
+    expect(creditIds(lines, new Set(['e1', 's1', 'l1']))).toEqual(['s1', 'l1']);
+    expect(creditIds(lines, new Set(['l1']))).toEqual(['l1']);
+    expect(creditIds(lines, new Set())).toEqual([]);
+  });
+
+  test('a member’s view carries no sign-up ids, so nothing is listed to credit', () => {
+    const facts = sheet([
+      shift({ people: [{ id: 'u', name: 'Eli', signupId: null, credited: null }] }),
+    ]);
+    expect(creditLines(facts)).toEqual([]);
+  });
+});
+
+describe('the page', () => {
+  test('Sign-ups is a tab after Service hours', () => {
+    expect(SEATS_TABS.slice(-2)).toEqual([
+      { path: 'seats/service-hours', label: 'nav.serviceHours' },
+      { path: 'seats/signups', label: 'nav.signups' },
+    ]);
+  });
+
+  test('every button’s name for a screen reader begins with the words on it, in each language', () => {
+    for (const words of [en, es]) {
+      const pairs = [
+        ['signups.signUpFor', 'signups.signUp'],
+        ['signups.joinWaitlistFor', 'signups.joinWaitlist'],
+        ['signups.leaveFor', 'signups.leave'],
+        ['signups.leaveWaitlistFor', 'signups.leaveWaitlist'],
+        ['signups.editFor', 'signups.edit'],
+        ['signups.closeFor', 'signups.close'],
+        ['signups.reopenFor', 'signups.reopen'],
+        ['signups.deleteFor', 'signups.delete'],
+        ['signups.deleteYesFor', 'signups.deleteYes'],
+        ['signups.deleteKeepFor', 'signups.deleteKeep'],
+        ['signups.creditFor', 'signups.credit'],
+        ['signups.creditSubmitFor', 'signups.creditSubmit'],
+        ['signups.form.removeShiftFor', 'signups.form.removeShift'],
+      ] as const;
+      for (const [named, visible] of pairs) {
+        expect({ named, ok: words[named].startsWith(words[visible]) }).toEqual({ named, ok: true });
+      }
+    }
+  });
+
+  test('the copy has no long dashes and uses the curly apostrophe', () => {
+    for (const words of [en, es]) {
+      for (const [key, value] of Object.entries(words)) {
+        if (!key.startsWith('signups.')) continue;
+        expect({ key, dash: /[\u2013\u2014]/.test(value), straight: value.includes("'") }).toEqual({
+          key,
+          dash: false,
+          straight: false,
+        });
+      }
+    }
+  });
+
+  test('a change reads every sheet again', () => {
+    expect(
+      staleKeys({ type: 'signup_sheets.changed', workspaceId: 'ws-1', actorId: null }),
+    ).toEqual([['signup-sheets', 'ws-1']]);
+  });
+
+  test('the trail names the sheet by its title', () => {
+    const payload = { title: 'Food bank morning', heldOn: '2027-01-09' };
+    expect(describeEvent('signup_sheet.created', payload)).toBe(
+      'made the sign-up sheet Food bank morning',
+    );
+    expect(describeEvent('signup_sheet.closed', payload, 'es')).toBe(
+      'cerró la hoja de turnos Food bank morning',
+    );
+  });
+
+  test('moving up from a waitlist reads as a notice with the shift, and opens the sheet', () => {
+    const item = {
+      kind: 'signup_sheet',
+      workspaceId: 'ws-1',
+      actorName: null,
+      payload: { sheetId: 'sheet-1', title: 'Food bank morning', body: 'Sorting tins' },
+    };
+    expect(describeNotification(item, TODAY)).toMatchObject({
+      actor: 'You moved up from the waitlist',
+      subject: 'Food bank morning',
+      body: 'You have a place on Sorting tins.',
+    });
+    expect(notificationHref(item)).toBe('/workspaces/ws-1/seats/signups#sheet-sheet-1');
+  });
+});

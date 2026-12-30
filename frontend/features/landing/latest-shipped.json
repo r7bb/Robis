@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "Volunteer sign-up sheets for clubs",
+    "brief": "With organization mode on, a Sign-ups tab after Service hours lets owners and admins post an event’s shifts for members to claim, with a waitlist when a shift is full, and credit the hours of those who came.",
+    "slug": "volunteer-sign-up-sheets-for-clubs"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "A service hours goal for the term",
     "brief": "On the Service hours tab, owners and admins can set the approved hours each member is asked to reach, see who met it and who is below it, and every member sees where they stand.",
     "slug": "a-service-hours-goal-for-the-term"
@@ -12,12 +19,5 @@
     "title": "A service hours record for clubs and honour societies",
     "brief": "With organization mode on, a Service hours tab beside Attendance lets each member log their volunteer hours for an owner or admin to approve, and keeps everyone’s approved totals.",
     "slug": "a-service-hours-record-for-clubs-and-honour-societies"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "Motions say when nobody holds a voting seat",
-    "brief": "A meeting’s Motions no longer read 0 of 0 voting seats present when no voting seat is held; they say nobody holds one yet, with Fill a seat for an owner or admin.",
-    "slug": "motions-say-when-nobody-holds-a-voting-seat"
   }
 ]

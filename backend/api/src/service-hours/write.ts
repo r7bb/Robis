@@ -43,7 +43,7 @@ function assertServedBy(servedOn: string, today: string) {
 }
 
 /** Write an entry's audit event: the day and hours, the member in its personal fields. */
-async function audit(
+export async function auditEntry(
   tx: Tx,
   actor: Actor,
   entry: EntryRow,
@@ -86,7 +86,7 @@ export async function logEntry(
     .values({ workspaceId, memberId: actor.id, ...input, ...decision })
     .returning();
   if (keeper) {
-    await audit(tx, actor, made!, {
+    await auditEntry(tx, actor, made!, {
       eventType: 'service_hours.approved',
       extra: { onEntry: true },
     });
@@ -100,7 +100,7 @@ export async function logEntry(
  * log racing a removal either lands before the leaver's hours are deleted
  * (and goes with them) or finds the member gone.
  */
-async function holdMembership(
+export async function holdMembership(
   tx: Tx,
   workspaceId: string,
   userId: string,
@@ -177,7 +177,7 @@ export async function decideEntry(
     .where(and(eq(serviceHours.id, entry.id), eq(serviceHours.workspaceId, asked.workspaceId)))
     .returning();
   const approved = asked.status === 'approved';
-  await audit(tx, actor, after!, {
+  await auditEntry(tx, actor, after!, {
     eventType: approved ? 'service_hours.approved' : 'service_hours.declined',
   });
   return after!;
@@ -198,7 +198,7 @@ export async function undoDecision(tx: Tx, actor: Actor, asked: Deciding) {
     })
     .where(and(eq(serviceHours.id, entry.id), eq(serviceHours.workspaceId, asked.workspaceId)))
     .returning();
-  await audit(tx, actor, after!, {
+  await auditEntry(tx, actor, after!, {
     eventType: 'service_hours.undone',
     extra: { from: entry.status },
   });
@@ -224,7 +224,7 @@ export async function withdrawEntry(tx: Tx, actor: Actor, asked: Deciding & { ke
     .delete(serviceHours)
     .where(and(eq(serviceHours.id, entry.id), eq(serviceHours.workspaceId, asked.workspaceId)));
   if (entry.status === 'approved') {
-    await audit(tx, actor, entry, { eventType: 'service_hours.withdrawn' });
+    await auditEntry(tx, actor, entry, { eventType: 'service_hours.withdrawn' });
   }
 }
 

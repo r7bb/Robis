@@ -431,6 +431,19 @@ export default function PrivacyPage() {
         sees it beside their own hours, and owners and admins see who is below it. This paragraph is
         a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: volunteer sign-up sheets. */}
+      <p>
+        In a workspace with organization mode on, owners and admins may post sign-up sheets for
+        volunteer events, with shifts members can claim. When you sign up for a shift, every member
+        of the workspace sees your name on it, as on a paper sign-up sheet for a club; owners and
+        admins also see who waits on a full shift’s waitlist, and you see your own place in line.
+        When a place frees and you are first in line, you move up and are told in your inbox (and by
+        email or push if you have those on for sign-up sheets). After the event, an owner or admin
+        marks who showed up, and the shift’s hours are added to your service hours as approved. Your
+        sign-ups are kept while you are in the workspace and deleted when you leave it, and are
+        included in the workspace’s export and in your own account copy. This paragraph is a draft
+        for lawyer review.
+      </p>
       {/* Draft for lawyer review: self check-in at a meeting. */}
       <p>
         A meeting’s chair may open check-in, which shows a short code to the room for three hours at

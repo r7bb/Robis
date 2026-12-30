@@ -150,7 +150,7 @@ describe('who takes part, and where it is', () => {
     expect(can('MEMBER', 'reimbursement:manage')).toBe(false);
   });
 
-  test('Dues is a tab beside Seats, Yearly dates, Reimbursements, Attendance and Service hours', () => {
+  test('Dues is a tab beside Seats, Yearly dates, Reimbursements, Attendance, Service hours and Sign-ups', () => {
     expect(SEATS_TABS.map((tab) => tab.path)).toEqual([
       'seats',
       'seats/dates',
@@ -158,6 +158,7 @@ describe('who takes part, and where it is', () => {
       'seats/dues',
       'seats/attendance',
       'seats/service-hours',
+      'seats/signups',
     ]);
   });
 

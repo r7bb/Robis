@@ -112,6 +112,7 @@ export * from './seats.ts';
 export * from './service-hours.ts';
 export * from './sidebar-groups.ts';
 export * from './sign-in-providers.ts';
+export * from './signup-sheets.ts';
 export * from './slug.ts';
 export * from './social-extras.ts';
 export * from './standup.ts';

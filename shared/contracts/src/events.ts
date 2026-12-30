@@ -179,6 +179,13 @@ export type ServerEvent =
    */
   | { type: 'service_hours.changed'; workspaceId: string; actorId: null }
   /**
+   * A sign-up sheet was made, changed, closed, reopened or deleted, or
+   * someone signed up, left or moved up from a waitlist (organization
+   * mode). No ids and no actor: who signed up is read again through the
+   * sheets, which show waitlists only to owners and admins.
+   */
+  | { type: 'signup_sheets.changed'; workspaceId: string; actorId: null }
+  /**
    * A meeting's minutes were drafted, submitted, approved or corrected
    * (O5). Open pages read them again, and the document page reads its
    * document again, so an approved one opens read only; the gateway stops

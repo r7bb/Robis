@@ -689,6 +689,37 @@ a keeper. The realtime event that refreshes open pages names no one, but
 a member could still notice that something changed. Robis records the
 hours given; it does not check that the service happened.
 
+## Volunteer sign-up sheets
+
+An owner or admin posts a sheet for an event on a day, with shifts; each
+member claims a place on a shift, or a place in line on a full shift's
+waitlist, while the sheet is open and its day has not passed. After the
+day an owner or admin marks who showed up, and their hours go to the
+service hours record as approved (organization mode only).
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A member running a sheet, crediting hours, or reading the waitlists | Only owners and admins (`seat:manage`, never an agent) make, change, close, reopen and delete sheets and credit hours; anyone else gets a 403. Every member sees who has a place on each shift (names, as on a paper sheet) and their own place in line; the waitlist itself, and which sign-ups were credited, are listed only to owners and admins. Guests and agents take no part (`reimbursement:file`), a stranger and a workspace with organization mode off get a 404, and every query is held to the workspace, so another workspace's sheet or shift, or a shift of another sheet, is a 404. The keys between sheets, shifts, sign-ups and the service hours entry a credit made carry the workspace (`*_ws_fk`), so the database refuses a row that points across workspaces | `backend/api/src/signup-sheets/store.ts`, `backend/api/src/routes/signup-sheets.ts`, `backend/database/migrations/0253_signup_sheets.sql`, `tests/signup-sheets.test.ts` |
+| Over-filling a shift, or jumping the waitlist | Signing up and leaving lock the sheet's row and then the shift's row for update before its places are counted, so sign-ups at once fill a shift to its places and the rest wait in the order they wrote (`signed_up_at`, from the clock at the moment of writing). A place left goes to the first in line in the same transaction. Places never drop below those taken (409 `spots_below_taken`), a shift someone signed up for is not removed (409), and a sheet with sign-ups is not deleted (409 `has_signups`): it is closed instead. One person signs up once a shift (a unique key), never for two shifts whose times overlap on a sheet (409 `overlap`), and not at all once the sheet is closed or its day has passed (409) | `backend/api/src/signup-sheets/places.ts`, `backend/api/src/signup-sheets/sheets.ts`, `tests/signup-sheets.test.ts` |
+| Crediting hours twice, to the waitlist, or to someone who left | A credit names sign-ups; only those with a place and not yet credited count, each once: the moment and the service hours entry made are stored on the sign-up, so a repeat credits nothing. Hours are credited only once the sheet's day has come (409 `not_yet`), at the shift's hours in whole quarters, as approved entries decided by the owner or admin who credited them; an owner's or admin's own sign-up is credited as their own logged hours are, and shows as logged by a keeper. The credit holds each named member's place in the workspace before the sheet, as a removal takes it, so hours credited to someone being removed go with their other hours or are not made. Each credit is a `service_hours.approved` audit event with the day and the hours only, the member in its personal fields | `backend/api/src/signup-sheets/credit.ts`, `tests/signup-sheets.test.ts` |
+| A leaver's place blocking a shift | `forgetSignups` deletes a leaver's sign-ups when they leave or are removed, under a lock on their membership row and then each sheet and shift in id order, and the first in line on each shift they had a place on moves up and is told | `backend/api/src/signup-sheets/places.ts`, `backend/api/src/routes/members.ts`, `tests/signup-sheets.test.ts` |
+| A place held by someone who may no longer sign up, or a credited place freed for a second credit | A member made a guest gives up their places in the same change of role (`writeRoleChange` calls `forgetSignups`), so the waitlist moves up and nobody waits behind a place its holder cannot leave. A place whose hours are credited cannot be left (409 `credited`); hours credited and then withdrawn may be credited again, once | `backend/api/src/workspaces/role-change.ts`, `backend/api/src/signup-sheets/places.ts`, `backend/api/src/signup-sheets/credit.ts`, `tests/signup-sheets.test.ts` |
+
+**Left open.** Who signed up for which shift is shown to every member of
+the workspace, by design. A sheet's title, place and note are free text,
+held only by their lengths. A member's sign-ups go when they leave the
+workspace and with their account; when an account is deleted, the
+waitlist behind it does not move up until someone else leaves. Moving up
+from the waitlist is told by the `signup_sheet` notification, which
+names the sheet and the shift and never who left. Sheet changes are audit
+events with the title and day, kept out of the activity feed; signing up
+and leaving are not in the audit trail. A sheet's day is a calendar day
+in UTC, so near midnight a member far from UTC may find it closed a few
+hours early or still open a few hours late. There is no reminder the day
+before. Writes are rate limited (120 a minute). Robis records who said
+they would come and who an owner or admin marked as there; it does not
+check that the service happened.
+
 ## Self check-in at a meeting
 
 The chair of a meeting (its organiser, or an admin; never an agent)

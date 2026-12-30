@@ -669,6 +669,12 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
     }),
   checkin_open: (p) => say(p, 'line.checkinOpen'),
   reimbursement: reimbursementLine,
+  // Moved up from a sign-up sheet's waitlist: the shift is the body, the sheet the title.
+  signup_sheet: (p) =>
+    say(p, 'line.signupMovedUp', {
+      shift: p.c.body || p.w.t('line.aShift'),
+      said: said(p.c.title),
+    }),
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

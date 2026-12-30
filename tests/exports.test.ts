@@ -900,6 +900,42 @@ describe('a student organization’s export', () => {
     expect(zip.text.get('README.txt')).toContain('service-hours-goals.jsonl');
   });
 
+  test('takes every sign-up sheet, its shifts, and who signed up or waits, with any credit', async () => {
+    const s = await senate();
+    const ws = `/workspaces/${s.workspaceId}`;
+    const made = await request(`${ws}/signup-sheets`, {
+      method: 'POST',
+      actor: s.admin,
+      payload: {
+        title: 'Park clean-up',
+        heldOn: '2999-06-01',
+        shifts: [{ label: 'Litter pick', startsAt: '10:00', endsAt: '12:00', spots: 1, hours: 2 }],
+      },
+    });
+    expect(made.statusCode).toBe(201);
+    const sheet = made.json().sheet as { id: string; shifts: { id: string }[] };
+    const signup = `${ws}/signup-sheets/${sheet.id}/shifts/${sheet.shifts[0]!.id}/signup`;
+    for (const actor of [s.ana, s.owner]) {
+      expect((await request(signup, { method: 'POST', actor })).statusCode).toBe(200);
+    }
+
+    const zip = await downloaded(s.admin, s.workspaceId);
+    expect(zip.lines('signup-sheets.jsonl')).toEqual([
+      expect.objectContaining({ id: sheet.id, title: 'Park clean-up', heldOn: '2999-06-01' }),
+    ]);
+    expect(zip.lines('signup-shifts.jsonl')).toEqual([
+      expect.objectContaining({ label: 'Litter pick', startsMinute: 600, endsMinute: 720 }),
+    ]);
+    const entries = zip.lines('signup-entries.jsonl');
+    expect(entries.map((row) => [row.memberId, row.waitlisted, row.creditedAt]).sort()).toEqual(
+      [
+        [s.ana.id, false, null],
+        [s.owner.id, true, null],
+      ].sort(),
+    );
+    expect(zip.text.get('README.txt')).toContain('signup-entries.jsonl');
+  });
+
   test('whoever may export may already read every submitted reimbursement request', () => {
     for (const role of ROLES) {
       if (can(role, 'workspace:export')) expect(can(role, 'reimbursement:manage')).toBe(true);

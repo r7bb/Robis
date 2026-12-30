@@ -329,6 +329,45 @@ describe('a copy of your account', () => {
     expect((await exportFor(ana)).json().serviceHours).toEqual([]);
   });
 
+  test('holds the shifts you signed up for, a place or the waitlist, and no one else’s', async () => {
+    const ana = await createActor('Ana');
+    const bo = await createActor('Bo');
+    const workspace = await createWorkspace(ana, 'Key Club');
+    await turnOnOrganizationMode(ana, workspace.id);
+    await addMember(ana, workspace.id, bo, 'MEMBER');
+    const ws = `/workspaces/${workspace.id}`;
+    const made = await request(`${ws}/signup-sheets`, {
+      method: 'POST',
+      actor: ana,
+      payload: {
+        title: 'Food bank morning',
+        heldOn: '2999-03-04',
+        shifts: [{ label: 'Sorting tins', spots: 1, hours: 3 }],
+      },
+    });
+    expect(made.statusCode).toBe(201);
+    const sheet = made.json().sheet as { id: string; shifts: { id: string }[] };
+    const signup = `${ws}/signup-sheets/${sheet.id}/shifts/${sheet.shifts[0]!.id}/signup`;
+    expect((await request(signup, { method: 'POST', actor: ana })).statusCode).toBe(200);
+    expect((await request(signup, { method: 'POST', actor: bo })).statusCode).toBe(200);
+
+    const mine = (await exportFor(bo)).json();
+    expect(mine.signups).toEqual([
+      expect.objectContaining({
+        workspace: 'Key Club',
+        sheet: 'Food bank morning',
+        heldOn: '2999-03-04',
+        shift: 'Sorting tins',
+        status: 'waiting',
+        creditedAt: null,
+      }),
+    ]);
+    expect(JSON.stringify(mine.signups)).not.toContain('Ana');
+    expect((await exportFor(ana)).json().signups).toEqual([
+      expect.objectContaining({ shift: 'Sorting tins', status: 'taken' }),
+    ]);
+  });
+
   test('names documents you wrote in only where you are still a member', async () => {
     const ana = await createActor('Ana');
     const bo = await createActor('Bo');

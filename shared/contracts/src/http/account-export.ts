@@ -240,6 +240,25 @@ const accountCopy = z.object({
     )
     .default([]),
   /**
+   * The shifts you signed up for on sign-up sheets (organization mode):
+   * the sheet, its day, the shift, whether you had a place or waited for
+   * one, when you signed up, and when your hours were credited, if they
+   * were. Who else signed up is theirs, and stays out.
+   */
+  signups: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        sheet: z.string(),
+        heldOn: z.string(),
+        shift: z.string(),
+        status: z.enum(['taken', 'waiting']),
+        signedUpAt: timestamp,
+        creditedAt: timestamp.nullable(),
+      }),
+    )
+    .default([]),
+  /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to
    * their workspace and leave in its export.

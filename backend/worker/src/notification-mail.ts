@@ -116,6 +116,9 @@ function placeLinkOf(base: string, payload: Record<string, unknown>): string | n
   // A reimbursement request: its page, which shows it to whoever may read it.
   const reimbursementId = id('reimbursementId');
   if (reimbursementId) return `${base}/seats/reimbursements/${reimbursementId}`;
+  // A sign-up sheet: the Sign-ups tab, at that sheet.
+  const sheetId = id('sheetId');
+  if (sheetId) return `${base}/seats/signups#sheet-${sheetId}`;
   const threadId = id('threadId');
   if (threadId) {
     const reply = id('replyId');

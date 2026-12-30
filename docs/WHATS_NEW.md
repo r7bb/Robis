@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Volunteer sign-up sheets for clubs** (2026-12-30). With organization
+  mode on, a Sign-ups tab after Service hours lets owners and admins post an
+  event’s shifts for members to claim, with a waitlist when a shift is full,
+  and credit the hours of those who came.
 - **A service hours goal for the term** (2026-12-30). On the Service hours
   tab, owners and admins can set the approved hours each member is asked to
   reach, see who met it and who is below it, and every member sees where

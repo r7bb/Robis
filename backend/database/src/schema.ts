@@ -4762,7 +4762,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -7827,5 +7827,128 @@ export const serviceHoursGoals = pgTable(
     index('service_hours_goals_updated_by_idx').on(t.updatedBy),
     // SERVICE_GOAL_MIN and _MAX, as the contracts hold them.
     check('service_hours_goals_hours', sql`${t.hours} between 1 and 500`),
+  ],
+);
+
+/**
+ * A volunteer sign-up sheet (organization mode): an event on a day, such
+ * as a food bank morning, with a place and a keeper's note if wanted, and
+ * shifts members claim. Closed to new sign-ups by hand, or once its day
+ * has passed. Deleted only while nobody has signed up; otherwise it is
+ * closed and kept, with the sign-ups and the hours credited from it.
+ */
+export const signupSheets = pgTable(
+  'signup_sheets',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    heldOn: date('held_on', { mode: 'string' }).notNull(),
+    place: text('place'),
+    note: text('note'),
+    /** When an owner or admin closed it to new sign-ups; null while open. */
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('signup_sheets_workspace_idx').on(t.workspaceId, t.heldOn),
+    index('signup_sheets_created_by_idx').on(t.createdBy),
+    // SIGNUP_TITLE_MAX, SIGNUP_PLACE_MAX and SIGNUP_NOTE_MAX, as the contracts hold them.
+    check('signup_sheets_title_length', sql`char_length(${t.title}) between 1 and 120`),
+    check('signup_sheets_place_length', sql`char_length(${t.place}) between 1 and 120`),
+    check('signup_sheets_note_length', sql`char_length(${t.note}) between 1 and 500`),
+  ],
+);
+
+/**
+ * A shift on a sign-up sheet: its label, a start and end time of day if
+ * it has them (minutes after midnight, both or neither, the end after the
+ * start), how many places it has, and the hours, in whole quarters, each
+ * person who showed up is credited. Shown in `position` order.
+ */
+export const signupShifts = pgTable(
+  'signup_shifts',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    sheetId: uuid('sheet_id')
+      .notNull()
+      .references(() => signupSheets.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    label: text('label').notNull(),
+    startsMinute: smallint('starts_minute'),
+    endsMinute: smallint('ends_minute'),
+    spots: smallint('spots').notNull(),
+    quarters: smallint('quarters').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('signup_shifts_sheet_idx').on(t.sheetId, t.position),
+    index('signup_shifts_workspace_idx').on(t.workspaceId),
+    // SIGNUP_LABEL_MAX, SIGNUP_SHIFTS_MAX, SIGNUP_SPOTS_MIN and _MAX, and
+    // SERVICE_QUARTERS_MIN and _MAX, as the contracts hold them.
+    check('signup_shifts_label_length', sql`char_length(${t.label}) between 1 and 80`),
+    check('signup_shifts_position', sql`${t.position} between 0 and 19`),
+    check('signup_shifts_spots', sql`${t.spots} between 1 and 200`),
+    check('signup_shifts_quarters', sql`${t.quarters} between 1 and 96`),
+    // Both times or neither; each a minute of the day; the end after the start.
+    check(
+      'signup_shifts_times',
+      sql`(${t.startsMinute} is null and ${t.endsMinute} is null)
+        or (${t.startsMinute} between 0 and 1439 and ${t.endsMinute} between 1 and 1439
+          and ${t.endsMinute} > ${t.startsMinute})`,
+    ),
+  ],
+);
+
+/**
+ * A member's sign-up for a shift: with a place, or waiting for one on the
+ * shift's waitlist, in the order they signed up (`signed_up_at`, from the
+ * clock at the moment of writing, so two in one second still keep their
+ * order). Once per person and shift. When the hours of someone who showed
+ * up are credited, the moment and the service hours entry made are kept,
+ * so a second credit makes none. Deleted when they leave the shift, the
+ * workspace, or their account.
+ */
+export const signupEntries = pgTable(
+  'signup_entries',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    shiftId: uuid('shift_id')
+      .notNull()
+      .references(() => signupShifts.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** On the waitlist, not yet with a place. */
+    waitlisted: boolean('waitlisted').notNull(),
+    signedUpAt: timestamp('signed_up_at', { withTimezone: true })
+      .notNull()
+      .default(sql`clock_timestamp()`),
+    /** When their hours were credited; null until then. Stays if the entry is later withdrawn. */
+    creditedAt: timestamp('credited_at', { withTimezone: true }),
+    /** The service hours entry the credit made; emptied if that entry goes. */
+    serviceHoursId: uuid('service_hours_id').references(() => serviceHours.id, {
+      onDelete: 'set null',
+    }),
+  },
+  (t) => [
+    uniqueIndex('signup_entries_shift_member_key').on(t.shiftId, t.memberId),
+    index('signup_entries_shift_idx').on(t.shiftId, t.waitlisted, t.signedUpAt),
+    index('signup_entries_member_idx').on(t.memberId),
+    index('signup_entries_workspace_idx').on(t.workspaceId),
+    index('signup_entries_service_hours_idx').on(t.serviceHoursId),
+    // Only someone with a place is credited.
+    check('signup_entries_credited', sql`${t.creditedAt} is null or not ${t.waitlisted}`),
   ],
 );

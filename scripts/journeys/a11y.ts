@@ -270,6 +270,25 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
       what: 'Food bank shift',
     });
     await check(checks, page, 'service hours', `${ws}/seats/service-hours`);
+    // Sign-up sheets with a sheet whose first shift the reader took, so the card's counts,
+    // names, own place and every button are there to check.
+    const { sheet } = await api<{ sheet: { id: string; shifts: { id: string }[] } }>(
+      page,
+      `${ws}/signup-sheets`,
+      'POST',
+      {
+        title: 'Food bank morning',
+        heldOn: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+        place: 'St Mary’s hall',
+        shifts: [
+          { label: 'Sorting tins', startsAt: '09:00', endsAt: '12:00', spots: 3, hours: 3 },
+          { label: 'Packing boxes', startsAt: '11:00', endsAt: '13:00', spots: 2, hours: 2 },
+          { label: 'Bring a cake', spots: 5, hours: 0.25 },
+        ],
+      },
+    );
+    await api(page, `${ws}/signup-sheets/${sheet.id}/shifts/${sheet.shifts[0]!.id}/signup`, 'POST');
+    await check(checks, page, 'sign-up sheets', `${ws}/seats/signups`);
     // Self check-in, opened by the meeting's chair: the code shown large, with its buttons.
     // Motions, and so check-in, show where a voting seat is in use.
     await api(page, `${ws}/seats`, 'POST', { name: 'President', voting: true });

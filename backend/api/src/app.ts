@@ -188,6 +188,7 @@ import { signInMethodRoutes } from './routes/sign-in-methods.ts';
 import { signInProviderRoutes } from './routes/sign-in-providers.ts';
 import { signalRoutes } from './routes/signals.ts';
 import { inviteCodesFrom, signupRoutes } from './routes/signup.ts';
+import { signupSheetRoutes } from './routes/signup-sheets.ts';
 import { spaceRoutes } from './routes/spaces.ts';
 import { starRoutes } from './routes/stars.ts';
 import { statusRoutes } from './routes/status.ts';
@@ -647,6 +648,7 @@ export function buildApp({
   app.register(duesRoutes, { db });
   app.register(attendanceRoutes, { db });
   app.register(serviceHoursRoutes, { db });
+  app.register(signupSheetRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(organizationRoutes, { db });
   app.register(courseLinkRoutes, { db });

@@ -25,6 +25,9 @@ import {
   seatTerms,
   serviceHours,
   serviceHoursGoals,
+  signupEntries,
+  signupSheets,
+  signupShifts,
 } from '@robis/database';
 import { showsBreakdown } from '@robis/shared';
 import { and, count, eq, ne } from 'drizzle-orm';
@@ -33,9 +36,10 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
 /**
  * The organization layer of a workspace export: seats and who held them,
  * handovers, the yearly dates, motions and their votes, attendance and its
- * expectation, minutes, retrospectives, reimbursements, the dues record
- * and service hours with their goal. A student organization that leaves Robis takes with it what it
- * knows, as an admin reads it in the app.
+ * expectation, minutes, retrospectives, reimbursements, the dues record,
+ * service hours with their goal, and sign-up sheets. A student
+ * organization that leaves Robis takes with it what it knows, as an admin
+ * reads it in the app.
  *
  * Left out on purpose: a secret ballot's record of which seats voted
  * (`motion_ballots`), a vote's totals the members' view does not show, who
@@ -269,6 +273,29 @@ async function serviceHourRows(db: Executor, workspaceId: string) {
   };
 }
 
+/**
+ * Sign-up sheets: every sheet, its shifts, and each sign-up with its place
+ * or its spot on the waitlist and when its hours were credited. Owners
+ * and admins, the only ones who export, read all of it in the app. A
+ * leaver's sign-ups are already gone with them.
+ */
+async function signupRows(db: Executor, workspaceId: string) {
+  return {
+    'signup-sheets.jsonl': await db
+      .select()
+      .from(signupSheets)
+      .where(eq(signupSheets.workspaceId, workspaceId)),
+    'signup-shifts.jsonl': await db
+      .select()
+      .from(signupShifts)
+      .where(eq(signupShifts.workspaceId, workspaceId)),
+    'signup-entries.jsonl': await db
+      .select()
+      .from(signupEntries)
+      .where(eq(signupEntries.workspaceId, workspaceId)),
+  };
+}
+
 /** The organization layer's rows, by file name, with the receipts they point at. */
 export async function organizationRows(db: Executor, workspaceId: string, kept: Kept) {
   const retro = await retroRows(db, workspaceId, kept);
@@ -283,6 +310,7 @@ export async function organizationRows(db: Executor, workspaceId: string, kept: 
     ...money.rows,
     ...(await duesRows(db, workspaceId)),
     ...(await serviceHourRows(db, workspaceId)),
+    ...(await signupRows(db, workspaceId)),
   };
   return { rows, files: money.files };
 }

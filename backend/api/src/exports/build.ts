@@ -391,8 +391,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     'decision-dissent.jsonl': (
       await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))
     ).filter((dissent) => decisionIds.has(dissent.decisionId)),
-    // Seats, handovers, yearly dates, motions, minutes, retrospectives, reimbursements, dues
-    // and service hours.
+    // Seats, handovers, yearly dates, motions, minutes, retrospectives, reimbursements, dues,
+    // service hours and sign-up sheets.
     ...organization.rows,
   };
   return { workspace, rows, files };
@@ -463,6 +463,10 @@ day, the hours in quarters of an hour, what they did and their note, and
 whether it waits, was approved or was declined, by whom and when. The
 hours each member is asked to reach, if a goal is set, are in
 service-hours-goals.jsonl.
+Sign-up sheets are in signup-sheets.jsonl, their shifts in
+signup-shifts.jsonl, and who signed up for each in signup-entries.jsonl,
+with whether they had a place or waited for one, when they signed up, and
+when their hours were credited to the service hours record.
 A secret ballot's record of which seats voted is not included, and a
 vote's totals are only where members see them: once it is settled, for a
 roll call or three votes or more. A retrospective card gives its number of
