@@ -308,7 +308,7 @@ describe('a handover, end to end on a frozen clock', () => {
     expect(await trailOf(workspace.id, 'member.role_changed')).toEqual([]);
   });
 
-  test('the paying seat’s checklist names each dues record in use; another seat’s does not', async () => {
+  test('the paying seat’s checklist names each dues record and budget in use; another seat’s does not', async () => {
     const { owner, dana, eli, sam, workspace, ws, seatId } = await group();
     const { db } = await getHarness();
     const today = seatToday();
@@ -319,6 +319,24 @@ describe('a handover, end to end on a frozen clock', () => {
         payload: { name, amountMinor: 1500, currency: 'GBP', dueOn: null },
       });
     expect((await period('Spring term')).statusCode).toBe(201);
+    const budget = (name: string) =>
+      request(`${ws}/budgets`, {
+        method: 'POST',
+        actor: owner,
+        payload: {
+          name,
+          startsOn: shiftDay(today, -30),
+          endsOn: shiftDay(today, 90),
+          lines: [{ name: 'Snacks', kind: 'spending', plannedMinor: 10_000 }],
+        },
+      });
+    expect((await budget('Spring 2027')).statusCode).toBe(201);
+    const pastBudget = (await budget('Autumn 2026')).json().budget as { id: string };
+    const shelved = await request(`${ws}/budgets/${pastBudget.id}/archive`, {
+      method: 'POST',
+      actor: owner,
+    });
+    expect(shelved.statusCode).toBe(200);
     const old = (await period('Last year')).json().period as { id: string };
     const archived = await request(`${ws}/dues/${old.id}/archive`, {
       method: 'POST',
@@ -350,9 +368,15 @@ describe('a handover, end to end on a frozen clock', () => {
       return (got.json() as Detail).handover.items.map((item) => item.label);
     };
     const treasurer = await labels(seatId);
-    expect(treasurer.at(-1)).toBe('Hand on the “Spring term” dues record');
+    expect(treasurer.slice(-2)).toEqual([
+      'Hand on the “Spring term” dues record',
+      'Hand on the “Spring 2027” budget',
+    ]);
     expect(treasurer.join('\n')).not.toContain('Last year');
-    expect((await labels(secretaryId)).join('\n')).not.toContain('dues');
+    expect(treasurer.join('\n')).not.toContain('Autumn 2026');
+    const secretary = (await labels(secretaryId)).join('\n');
+    expect(secretary).not.toContain('dues');
+    expect(secretary).not.toContain('budget');
   });
 
   test('opens nothing for a term with no next term, until an admin names one', async () => {

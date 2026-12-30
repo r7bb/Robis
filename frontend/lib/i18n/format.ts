@@ -69,6 +69,17 @@ export const formatClock = (value: string | Date) =>
   dateFormat({ hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 
 /**
+ * A time of day with no date or zone, such as a sign-up shift's "15:00",
+ * by the same clock as formatClock: "3:00 PM" or "15:00". Anything that is
+ * not hours and minutes is given back as it came.
+ */
+export function formatTimeOfDay(time: string): string {
+  const match = /^(\d{1,2}):(\d{2})/.exec(time);
+  if (!match) return time;
+  return formatClock(new Date(2000, 0, 1, Number(match[1]), Number(match[2])));
+}
+
+/**
  * An hour on a day's rail, by the same clock as formatClock: "9 AM" where
  * the locale's clock runs to twelve, "09:00" where it runs to twenty-four.
  */

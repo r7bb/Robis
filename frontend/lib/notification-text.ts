@@ -1,5 +1,6 @@
 import { meetingSoonState } from '@robis/shared';
 import { localToday } from './due-date.ts';
+import { formatTimeOfDay } from './i18n/format.ts';
 import type { Locale } from './i18n/locales.ts';
 import type { MessageKey } from './i18n/messages/en.ts';
 import { translate, translatePlural, type Vars } from './i18n/translate.ts';
@@ -168,7 +169,10 @@ function signupTomorrow(
 ): ReturnType<typeof describeNotification> {
   const times =
     payload.shiftFrom && payload.shiftTo
-      ? say('signups.time', { from: payload.shiftFrom, to: payload.shiftTo })
+      ? say('signups.time', {
+          from: formatTimeOfDay(payload.shiftFrom),
+          to: formatTimeOfDay(payload.shiftTo),
+        })
       : '';
   const detail = [times, payload.place ?? ''].filter(Boolean).join(', ');
   return {

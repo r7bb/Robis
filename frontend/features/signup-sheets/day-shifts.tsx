@@ -2,6 +2,7 @@
 
 import { HandHeartIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
+import { formatTimeOfDay } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { signupSheetHref } from '../calendar/week-signups.ts';
 import { daysAwayWords, localDay } from '../org-dates/org-date-model.ts';
@@ -35,7 +36,10 @@ function DayShift({ shift }: { shift: MyShift }) {
   const today = shift.daysAway === 0;
   const times =
     shift.startsAt && shift.endsAt
-      ? t('signups.day.time', { from: shift.startsAt, to: shift.endsAt })
+      ? t('signups.day.time', {
+          from: formatTimeOfDay(shift.startsAt),
+          to: formatTimeOfDay(shift.endsAt),
+        })
       : null;
   const details = [times, shift.place, shift.workspaceName].filter(Boolean).join(', ');
   return (

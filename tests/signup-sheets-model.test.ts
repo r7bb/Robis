@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import { notificationLine } from '@robis/mailer';
 import {
   dayAfter,
@@ -28,6 +28,7 @@ import {
 } from '@robis/web/features/signup-sheets/signup-model.ts';
 import { ApiError } from '@robis/web/lib/api.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
+import { formatTimeOfDay, setFormatLocale } from '@robis/web/lib/i18n/format.ts';
 import { en } from '@robis/web/lib/i18n/messages/en.ts';
 import { es } from '@robis/web/lib/i18n/messages/es.ts';
 import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
@@ -69,6 +70,7 @@ const sheet = (shifts: ShiftFacts[], over: Partial<SheetFacts> = {}): SheetFacts
   ...over,
 });
 
+afterEach(() => setFormatLocale('en', []));
 describe('times of day', () => {
   test('HH:MM becomes minutes after midnight and back', () => {
     expect(minutesOfTime('00:00')).toBe(0);
@@ -101,9 +103,23 @@ describe('a shift in words', () => {
   test('places taken and the time, in each language', () => {
     expect(takenWords({ taken: 3, spots: 5 })).toBe('3 of 5 taken');
     expect(takenWords({ taken: 0, spots: 1 }, 'es')).toBe('0 de 1 ocupados');
-    expect(timeWords({ startsAt: '09:00', endsAt: '12:00' })).toBe('09:00 to 12:00');
-    expect(timeWords({ startsAt: '09:00', endsAt: '12:00' }, 'es')).toBe('de 09:00 a 12:00');
+    setFormatLocale('en', ['en-US']);
+    expect(timeWords({ startsAt: '09:00', endsAt: '15:30' })).toBe('9:00 AM to 3:30 PM');
+    setFormatLocale('en', ['en-GB']);
+    // Engines differ on a leading zero for a twenty-four hour clock.
+    expect(timeWords({ startsAt: '09:00', endsAt: '15:30' })).toMatch(/^0?9:00 to 15:30$/);
+    setFormatLocale('es', ['es-ES']);
+    expect(timeWords({ startsAt: '09:00', endsAt: '15:30' }, 'es')).toBe('de 9:00 a 15:30');
     expect(timeWords({ startsAt: null, endsAt: null })).toBeNull();
+  });
+
+  test('a time of day with no date reads by the reader’s clock, and anything else is kept', () => {
+    setFormatLocale('en', ['en-US']);
+    expect(formatTimeOfDay('00:05')).toBe('12:05 AM');
+    expect(formatTimeOfDay('15:00')).toBe('3:00 PM');
+    setFormatLocale('en', ['en-GB']);
+    expect(formatTimeOfDay('15:00')).toBe('15:00');
+    expect(formatTimeOfDay('soon')).toBe('soon');
   });
 
   test('your own place: a place, or where you are on the waitlist', () => {
@@ -371,14 +387,18 @@ describe('the page', () => {
       place: 'St Mary’s hall',
     };
     const item = { kind: 'signup_sheet', workspaceId: 'ws-1', actorName: null, payload };
+    setFormatLocale('es', ['es-ES']);
     expect(describeNotification(item, TODAY, Date.now(), 'es')).toMatchObject({
       actor: 'Mañana:',
       did: 'Sorting tins en',
       subject: 'Food bank morning',
-      body: 'de 09:00 a 12:00, St Mary’s hall',
+      body: 'de 9:00 a 12:00, St Mary’s hall',
     });
+    setFormatLocale('en', ['en-US']);
     const { place: _place, ...nowhere } = payload;
-    expect(describeNotification({ ...item, payload: nowhere }, TODAY).body).toBe('09:00 to 12:00');
+    expect(describeNotification({ ...item, payload: nowhere }, TODAY).body).toBe(
+      '9:00 AM to 12:00 PM',
+    );
     const line = { kind: 'signup_sheet', actor: null, ...payload, link: '' };
     expect(notificationLine(line, 'es')).toBe(
       'Mañana: Sorting tins en Food bank morning, de 09:00 a 12:00, St Mary’s hall',

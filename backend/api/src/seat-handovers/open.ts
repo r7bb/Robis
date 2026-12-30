@@ -27,6 +27,7 @@ import {
   SEAT_HANDOVER_WORK_MAX,
 } from '@robis/shared';
 import { and, asc, count, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
+import { budgetsToHandOn } from '../budgets/store.ts';
 import { decisionVisibleTo } from '../decisions/store.ts';
 import { duesToHandOn } from '../dues/store.ts';
 import type { SeatRow } from '../seats/store.ts';
@@ -182,7 +183,8 @@ async function openWork(tx: Executor, seat: SeatRow) {
 /**
  * Open a handover from `from` to `to` (null while nobody is named),
  * opening `today`, with its checklist: the binder's sections, then the
- * seat's open work, then for the paying seat its dues records in use.
+ * seat's open work, then for the paying seat its dues records and
+ * budgets in use.
  * The caller holds the seat (`holdSeat`) and has checked that the term
  * has no handover yet (`handoverTaken`).
  */
@@ -198,11 +200,12 @@ export async function openHandover(
   },
 ): Promise<HandoverRow> {
   const { seat, from, to, today } = opening;
-  const [locale, binder, work, dues] = await Promise.all([
+  const [locale, binder, work, dues, budgets] = await Promise.all([
     localeOf(tx, from.userId),
     binderWords(tx, seat),
     openWork(tx, seat),
     duesToHandOn(tx, seat.workspaceId, seat.id),
+    budgetsToHandOn(tx, seat.workspaceId, seat.id),
   ]);
   const closesOn = handoverClosesOn(from, to);
   const [made] = await tx
@@ -219,7 +222,7 @@ export async function openHandover(
     })
     .returning();
   const labels = handoverChecklist(
-    { sections: binderSections(binder, locale), work, dues },
+    { sections: binderSections(binder, locale), work, dues, budgets },
     locale,
   );
   if (labels.length > 0) {

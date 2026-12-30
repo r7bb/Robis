@@ -10,6 +10,7 @@ import {
   SIGNUP_TITLE_MAX,
   shiftsOverlap,
 } from '@robis/shared';
+import { formatTimeOfDay } from '../../lib/i18n/format.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { translate } from '../../lib/i18n/translate.ts';
@@ -60,13 +61,16 @@ export function takenWords(shift: { taken: number; spots: number }, locale: Loca
   return translate(locale, 'signups.taken', { taken: shift.taken, spots: shift.spots });
 }
 
-/** "09:00 to 12:00", or null for a shift without times. */
+/** "9:00 AM to 12:00 PM" or "09:00 to 12:00", by the reader's clock; null for a shift without times. */
 export function timeWords(
   shift: { startsAt: string | null; endsAt: string | null },
   locale: Locale = 'en',
 ): string | null {
   if (!shift.startsAt || !shift.endsAt) return null;
-  return translate(locale, 'signups.time', { from: shift.startsAt, to: shift.endsAt });
+  return translate(locale, 'signups.time', {
+    from: formatTimeOfDay(shift.startsAt),
+    to: formatTimeOfDay(shift.endsAt),
+  });
 }
 
 /** The reader's place on a shift, in words: null when they have none there. */

@@ -129,6 +129,20 @@ describe('the checklist', () => {
     ]);
   });
 
+  test('for the paying seat, a budget in use follows the dues records, by name only', () => {
+    expect(
+      handoverChecklist({
+        sections: [],
+        work: [],
+        dues: ['Spring term'],
+        budgets: ['Spring 2027'],
+      }),
+    ).toEqual(['Hand on the “Spring term” dues record', 'Hand on the “Spring 2027” budget']);
+    expect(handoverChecklist({ sections: [], work: [], budgets: ['Primavera'] }, 'es')).toEqual([
+      'Pasar el presupuesto «Primavera»',
+    ]);
+  });
+
   test('caps the open work and clips a long line', () => {
     const work = Array.from({ length: 50 }, (_, i) => ({ key: `W-${i}`, title: 'x'.repeat(300) }));
     const lines = handoverChecklist({ sections: [], work });

@@ -90,17 +90,20 @@ const CHECKLIST: Record<
     section: (heading: string) => string;
     work: (item: HandoverWork) => string;
     dues: (period: string) => string;
+    budget: (name: string) => string;
   }
 > = {
   en: {
     section: (heading) => `Go through “${heading}” in the binder together`,
     work: ({ key, title }) => `Hand on ${key}: ${title}`,
     dues: (period) => `Hand on the “${period}” dues record`,
+    budget: (name) => `Hand on the “${name}” budget`,
   },
   es: {
     section: (heading) => `Repasad juntos «${heading}» de la carpeta`,
     work: ({ key, title }) => `Pasar ${key}: ${title}`,
     dues: (period) => `Pasar el registro de cuotas «${period}»`,
+    budget: (name) => `Pasar el presupuesto «${name}»`,
   },
 };
 
@@ -114,7 +117,7 @@ function clip(line: string): string {
  * A handover's checklist, in the outgoing holder's language: each binder
  * section to go through together, then each piece of the seat's open
  * work to hand on, at most `SEAT_HANDOVER_WORK_MAX` of those; for the
- * paying seat, then each dues record in use by name (never its counts,
+ * paying seat, then each dues record and each budget in use by name (never their counts,
  * which only whoever keeps the record sees).
  */
 export function handoverChecklist(
@@ -122,7 +125,13 @@ export function handoverChecklist(
     sections,
     work,
     dues = [],
-  }: { sections: readonly string[]; work: readonly HandoverWork[]; dues?: readonly string[] },
+    budgets = [],
+  }: {
+    sections: readonly string[];
+    work: readonly HandoverWork[];
+    dues?: readonly string[];
+    budgets?: readonly string[];
+  },
   locale: Locale = 'en',
 ): string[] {
   const words = CHECKLIST[locale];
@@ -130,6 +139,7 @@ export function handoverChecklist(
     ...sections.slice(0, SEAT_HANDOVER_SECTIONS_MAX).map(words.section),
     ...work.slice(0, SEAT_HANDOVER_WORK_MAX).map(words.work),
     ...dues.slice(0, SEAT_HANDOVER_WORK_MAX).map(words.dues),
+    ...budgets.slice(0, SEAT_HANDOVER_WORK_MAX).map(words.budget),
   ].map(clip);
 }
 

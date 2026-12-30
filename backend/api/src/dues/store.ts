@@ -32,7 +32,7 @@ export type DuesReader = { userId: string; isAdmin: boolean };
 const PERIODS_LISTED_MAX = 200;
 
 /** The paying seat (the first approving seat for reimbursements), or null where none is set. */
-async function payingSeatOf(db: Executor, workspaceId: string) {
+export async function payingSeatOf(db: Executor, workspaceId: string) {
   const { chain } = await chainOf(db, workspaceId);
   return chain[0] ?? null;
 }

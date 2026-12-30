@@ -14,6 +14,7 @@ import {
   type LineFigures,
 } from '@robis/shared';
 import { and, asc, between, count, desc, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { payingSeatOf } from '../dues/store.ts';
 import { ApiError } from '../errors.ts';
 
 /**
@@ -422,4 +423,23 @@ export async function linesToPick(db: Executor, workspaceId: string) {
       .filter((line) => line.budgetId === row.id && line.kind === 'spending')
       .map((line) => ({ id: line.id, name: line.name })),
   }));
+}
+
+/**
+ * For a seat's handover checklist: the budgets in use by name, earliest
+ * term first, when `seatId` is the paying seat; none for any other seat.
+ * Names only, as every member already reads them.
+ */
+export async function budgetsToHandOn(
+  db: Executor,
+  workspaceId: string,
+  seatId: string,
+): Promise<string[]> {
+  if ((await payingSeatOf(db, workspaceId))?.id !== seatId) return [];
+  const rows = await db
+    .select({ name: budgets.name })
+    .from(budgets)
+    .where(and(eq(budgets.workspaceId, workspaceId), isNull(budgets.archivedAt)))
+    .orderBy(asc(budgets.startsOn), asc(budgets.createdAt), asc(budgets.id));
+  return rows.map((row) => row.name);
 }
