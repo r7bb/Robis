@@ -55,8 +55,12 @@ export const attendanceContracts = {
           present: z.number().int(),
         }),
       ),
-      /** The reader's own count; null only for someone not on the roster. */
-      mine: z.object({ present: z.number().int() }).nullable(),
+      /**
+       * The reader's own count, and which of the meetings they were marked
+       * present at (ids, earliest first); null only for someone not on the
+       * roster.
+       */
+      mine: z.object({ present: z.number().int(), meetingIds: z.array(uuid) }).nullable(),
       /** Whether the reader reads everyone's count: an owner or admin. */
       mayKeep: z.boolean(),
     }),

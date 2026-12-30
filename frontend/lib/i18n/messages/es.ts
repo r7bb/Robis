@@ -8807,6 +8807,8 @@ export const es: Record<MessageKey, string> = {
   'attendance.mine.other':
     'Estuviste presente en {present} de {count} reuniones con asistencia registrada en estas fechas.',
   'attendance.share': '{present} de {meetings} · {percent} %',
+  'attendance.own.present': 'Presente',
+  'attendance.own.absent': 'Sin marcar como presente',
   'attendance.caption': 'Asistencia del {from} al {to}',
   'attendance.col.name': 'Nombre',
   'attendance.col.username': 'Usuario',

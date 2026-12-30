@@ -2,18 +2,22 @@
 
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { ATTENDANCE_DAYS_MAX, can, type Role } from '@robis/shared';
+import Link from 'next/link';
 import { useId, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { localToday } from '../../lib/due-date.ts';
+import { formatDate } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { saveFile } from '../../lib/save-file.ts';
 import { errorId, FIELD, Field } from '../reimbursements/field.tsx';
 import { dayWords } from '../reimbursements/reimbursement-model.ts';
+import { meetingHref } from '../welcome-brief/welcome-brief-model.ts';
 import {
   attendanceCsv,
   attendanceCsvName,
   type DayRange,
   defaultRange,
+  ownMeetings,
   rangeProblem,
   shareWords,
   sortedLines,
@@ -50,7 +54,7 @@ export function AttendanceView({
   return (
     <div className="space-y-6">
       <RangeFields range={range} problem={problem} onChange={setRange} />
-      {problem ? null : <RecordBody record={record} range={range} />}
+      {problem ? null : <RecordBody record={record} range={range} workspaceId={workspaceId} />}
     </div>
   );
 }
@@ -103,7 +107,15 @@ function RangeFields({
 type Query = ReturnType<typeof useAttendance>;
 
 /** The record for the range: an error, a placeholder while it loads, or what it says. */
-function RecordBody({ record, range }: { record: Query; range: DayRange }) {
+function RecordBody({
+  record,
+  range,
+  workspaceId,
+}: {
+  record: Query;
+  range: DayRange;
+  workspaceId: string;
+}) {
   const { t } = useT();
   if (record.isError) {
     return (
@@ -122,17 +134,45 @@ function RecordBody({ record, range }: { record: Query; range: DayRange }) {
   return record.data.mayKeep ? (
     <KeeperView data={record.data} range={range} />
   ) : (
-    <MemberView data={record.data} />
+    <MemberView data={record.data} workspaceId={workspaceId} />
   );
 }
 
-/** A member's own count: "You were present at 4 of 6 meetings with attendance taken in this range." */
-function MemberView({ data }: { data: AttendanceRecord }) {
-  const { plural } = useT();
+/**
+ * A member's own count, "You were present at 4 of 6 meetings with
+ * attendance taken in this range.", then each of those meetings, earliest
+ * first, marked present or not.
+ */
+function MemberView({ data, workspaceId }: { data: AttendanceRecord; workspaceId: string }) {
+  const { t, plural } = useT();
+  const own = ownMeetings(data.meetings, data.mine?.meetingIds ?? []);
   return (
-    <p className="max-w-[60ch] rounded-xl border border-line/70 bg-raised px-4 py-4 text-sm text-content shadow-card">
-      {plural('attendance.mine', data.meetings.length, { present: data.mine?.present ?? 0 })}
-    </p>
+    <section
+      aria-labelledby="attendance-mine"
+      className="max-w-[60ch] rounded-xl border border-line/70 bg-raised px-4 py-4 shadow-card"
+    >
+      <h2 id="attendance-mine" className="text-sm text-content">
+        {plural('attendance.mine', data.meetings.length, { present: data.mine?.present ?? 0 })}
+      </h2>
+      <ul className="mt-3 divide-y divide-line/60 text-sm" data-attendance-mine>
+        {own.map((meeting) => (
+          <li key={meeting.id} className="flex items-center justify-between gap-3 py-1.5">
+            <Link
+              href={meetingHref(workspaceId, meeting.id)}
+              className="inline-flex min-h-6 min-w-0 items-center rounded font-medium text-content underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              <span className="min-w-0 truncate">{meeting.title}</span>
+            </Link>
+            <span className="flex shrink-0 items-center gap-3 text-xs tabular-nums text-muted">
+              <span>{formatDate(meeting.startsAt)}</span>
+              <span className={meeting.present ? 'text-content' : undefined}>
+                {t(meeting.present ? 'attendance.own.present' : 'attendance.own.absent')}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

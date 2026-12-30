@@ -94,14 +94,36 @@ export async function attendanceRecord(
 ) {
   const taken = await meetingsTaken(db, workspaceId, range.from, range.to);
   const ids = taken.map((meeting) => meeting.id);
-  const [people, [own]] = await Promise.all([
+  const [people, [own], attended] = await Promise.all([
     reader.mayKeep ? countsOf(db, workspaceId, ids) : [],
     countsOf(db, workspaceId, ids, reader.userId),
+    presentAt(db, workspaceId, ids, reader.userId),
   ]);
   return {
     meetings: taken,
     people,
-    mine: own ? { present: own.present } : null,
+    mine: own ? { present: own.present, meetingIds: ids.filter((id) => attended.has(id)) } : null,
     mayKeep: reader.mayKeep,
   };
+}
+
+/** Which of `meetingIds` the member was marked present at. */
+async function presentAt(
+  db: Executor,
+  workspaceId: string,
+  meetingIds: readonly string[],
+  memberId: string,
+): Promise<Set<string>> {
+  if (meetingIds.length === 0) return new Set();
+  const rows = await db
+    .select({ meetingId: meetingPresence.meetingId })
+    .from(meetingPresence)
+    .where(
+      and(
+        eq(meetingPresence.workspaceId, workspaceId),
+        eq(meetingPresence.userId, memberId),
+        inArray(meetingPresence.meetingId, [...meetingIds]),
+      ),
+    );
+  return new Set(rows.map((row) => row.meetingId));
 }

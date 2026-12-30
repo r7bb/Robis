@@ -4,6 +4,7 @@ import {
   attendanceCsv,
   attendanceCsvName,
   defaultRange,
+  ownMeetings,
   rangeProblem,
   sharePercent,
   shareWords,
@@ -137,5 +138,21 @@ describe('the page', () => {
       expect(/[\u2013\u2014]/.test(text)).toBe(false);
       expect(text).not.toContain("'");
     }
+  });
+});
+
+describe('a member’s own meetings', () => {
+  test('each meeting with attendance taken, earliest first, marked present or not', () => {
+    const meetings = [
+      { id: 'a', title: 'Opening debate', startsAt: '2026-09-10T18:00:00Z' },
+      { id: 'b', title: 'Motion night', startsAt: '2026-10-15T18:00:00Z' },
+      { id: 'c', title: 'Final', startsAt: '2026-12-20T23:30:00Z' },
+    ];
+    expect(ownMeetings(meetings, ['c', 'a']).map((m) => [m.title, m.present])).toEqual([
+      ['Opening debate', true],
+      ['Motion night', false],
+      ['Final', true],
+    ]);
+    expect(ownMeetings(meetings, [])).toEqual(meetings.map((m) => ({ ...m, present: false })));
   });
 });

@@ -25,7 +25,7 @@ afterAll(closeHarness);
 type Record = {
   meetings: { id: string; title: string; startsAt: string }[];
   people: { id: string; name: string; username: string; present: number }[];
-  mine: { present: number } | null;
+  mine: { present: number; meetingIds: string[] } | null;
   mayKeep: boolean;
 };
 
@@ -128,18 +128,19 @@ describe('what the record counts', () => {
     ]);
     expect(read.people.find((person) => person.id === sam.id)?.username).toBe(sam.username);
     expect(read.people.some((person) => person.id === guest.id)).toBe(false);
-    expect(read.mine).toEqual({ present: 1 });
+    expect(read.mine).toEqual({ present: 1, meetingIds: [meetingIds[0]!] });
     // An admin keeps it too.
     const asAdmin = await record(ws, ada);
     expect(asAdmin.mayKeep).toBe(true);
     expect(asAdmin.people).toHaveLength(4);
-    expect(asAdmin.mine).toEqual({ present: 0 });
+    expect(asAdmin.mine).toEqual({ present: 0, meetingIds: [] });
   });
 
-  test('a member reads only their own count', async () => {
-    const { ws, sam } = await term();
+  test('a member reads only their own count, and which meetings it was', async () => {
+    const { ws, sam, meetingIds } = await term();
     const read = await record(ws, sam);
     expect(read).toMatchObject({ mayKeep: false, people: [], mine: { present: 2 } });
+    expect(read.mine?.meetingIds).toEqual([meetingIds[0]!, meetingIds[2]!]);
     expect(read.meetings).toHaveLength(3);
   });
 
@@ -150,7 +151,7 @@ describe('what the record counts', () => {
     expect(autumn.people.find((person) => person.id === sam.id)?.present).toBe(0);
     const summer = await record(ws, sam, 'from=2026-08-31&to=2026-08-31');
     expect(summer.meetings.map((meeting) => meeting.title)).toEqual(['Summer social']);
-    expect(summer.mine).toEqual({ present: 1 });
+    expect(summer.mine).toMatchObject({ present: 1 });
     const quiet = await record(ws, owner, 'from=2026-11-01&to=2026-11-01');
     expect(quiet.meetings).toEqual([]);
     expect(quiet.people.every((person) => person.present === 0)).toBe(true);
@@ -166,10 +167,10 @@ describe('what the record counts', () => {
     const here = await record(ws, owner);
     expect(here.meetings).toHaveLength(3);
     expect(here.people.find((person) => person.id === sam.id)?.present).toBe(2);
-    expect(here.mine).toEqual({ present: 1 });
+    expect(here.mine).toMatchObject({ present: 1 });
     const there = await record(away, sam);
     expect(there.meetings.map((meeting) => meeting.title)).toEqual(['Chess night']);
-    expect(there.mine).toEqual({ present: 1 });
+    expect(there.mine).toMatchObject({ present: 1 });
   });
 
   test('someone who left is not listed; the meetings they were at still count', async () => {

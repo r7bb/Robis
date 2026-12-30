@@ -93,3 +93,15 @@ export function attendanceCsv(
 export function attendanceCsvName({ from, to }: DayRange): string {
   return `attendance-${from}-to-${to}.csv`;
 }
+
+/**
+ * A member's own meetings: each meeting with attendance taken, in the order
+ * given (earliest first), with whether they were marked present. New objects.
+ */
+export function ownMeetings<M extends { id: string }>(
+  meetings: readonly M[],
+  presentIds: readonly string[],
+): (M & { present: boolean })[] {
+  const present = new Set(presentIds);
+  return meetings.map((meeting) => ({ ...meeting, present: present.has(meeting.id) }));
+}

@@ -8688,6 +8688,8 @@ export const en = {
   'attendance.mine.other':
     'You were present at {present} of {count} meetings with attendance taken in this range.',
   'attendance.share': '{present} of {meetings} · {percent}%',
+  'attendance.own.present': 'Present',
+  'attendance.own.absent': 'Not marked present',
   'attendance.caption': 'Attendance from {from} to {to}',
   'attendance.col.name': 'Name',
   'attendance.col.username': 'Username',
