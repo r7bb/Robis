@@ -164,15 +164,16 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The welcome brief tells a newcomer the attendance expectation.** Where
+  the club has set an attendance expectation, a newcomer’s welcome brief now
+  says how many meetings they are asked to be at, with a link to their own
+  count.
 - **Copy the @names below the attendance expectation.** When some members
   are below the club’s attendance expectation, the Attendance tab offers
   Copy @names below it, for a friendly reminder in chat.
 - **An attendance expectation for the term.** On the Attendance tab, owners
   and admins can set the share of meetings members are asked to be at, see
   who is below it, and every member sees where they stand.
-- **Members check themselves in to a meeting.** The chair of a meeting can
-  open check-in and show the room a six-character code; each person who
-  types it is marked present, instead of the chair ticking every name.
 
 <!-- latest:end -->
 

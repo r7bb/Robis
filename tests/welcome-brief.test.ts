@@ -505,3 +505,28 @@ describe('dues in the brief', () => {
     expect((await briefOf(observer, base)).body.dues).toEqual({ payingSeat: null, periods: [] });
   });
 });
+
+describe('the attendance expectation in the brief', () => {
+  test('a member reads the club’s expectation; none set reads as none', async () => {
+    const { owner, newcomer, base } = await group();
+    expect((await briefOf(newcomer, base)).body.attendanceExpectation).toBeNull();
+    const set = await request(`${base}/attendance-expectation`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { expectation: 60 },
+    });
+    expect(set.statusCode).toBe(200);
+    expect((await briefOf(newcomer, base)).body.attendanceExpectation).toBe(60);
+  });
+
+  test('a guest and a course’s observer are not told it', async () => {
+    const { owner, guest, observer, base } = await group();
+    await request(`${base}/attendance-expectation`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { expectation: 60 },
+    });
+    expect((await briefOf(guest, base)).body.attendanceExpectation).toBeNull();
+    expect((await briefOf(observer, base)).body.attendanceExpectation).toBeNull();
+  });
+});

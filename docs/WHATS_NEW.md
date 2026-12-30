@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The welcome brief tells a newcomer the attendance expectation**
+  (2026-12-30). Where the club has set an attendance expectation, a
+  newcomer’s welcome brief now says how many meetings they are asked to be
+  at, with a link to their own count.
 - **Copy the @names below the attendance expectation** (2026-12-30). When
   some members are below the club’s attendance expectation, the Attendance
   tab offers Copy @names below it, for a friendly reminder in chat.

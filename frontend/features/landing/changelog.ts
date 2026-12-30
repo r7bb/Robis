@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'The welcome brief tells a newcomer the attendance expectation',
+    brief:
+      'Where the club has set an attendance expectation, a newcomer’s welcome brief now says how many meetings they are asked to be at, with a link to their own count.',
+    summary:
+      'Club guides tell officers to make attendance expectations clear before term starts, and the welcome brief is where someone new reads how the club works. When an owner or admin has set an expectation on the Attendance tab, the brief gains a short Attendance part after Dues: The club asks members to be at 60% of meetings, with See your own count. It is left out when no expectation is set, and a guest or an observer on a course is not told it, as with dues. The brief’s optional written summary is not given it.',
+    checked:
+      'Database tests check that a member’s brief carries the expectation once it is set and none before, and that a guest and a course’s observer are not told it. The brief’s unit tests run with the new field. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Copy the @names below the attendance expectation',
     brief:
       'When some members are below the club’s attendance expectation, the Attendance tab offers Copy @names below it, for a friendly reminder in chat.',

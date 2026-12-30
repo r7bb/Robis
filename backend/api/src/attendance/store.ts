@@ -90,7 +90,7 @@ async function countsOf(
 }
 
 /** The workspace's attendance expectation, a whole percentage; null when none is set. */
-async function expectationOf(db: Executor, workspaceId: string): Promise<number | null> {
+export async function expectationOf(db: Executor, workspaceId: string): Promise<number | null> {
   const [row] = await db
     .select({ percent: attendanceExpectations.percent })
     .from(attendanceExpectations)

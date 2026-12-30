@@ -105,6 +105,12 @@ const brief = z.object({
       }),
     ),
   }),
+  /**
+   * The share of meetings the club asks each member to be at (organization
+   * mode), a whole percentage; null when none is set, and for a guest, an
+   * agent, or where seats are not offered, as with dues.
+   */
+  attendanceExpectation: z.number().int().min(1).max(100).nullable(),
 });
 
 export type WelcomeBrief = z.infer<typeof brief>;
@@ -114,7 +120,7 @@ export const welcomeBriefContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/welcome-brief',
     summary:
-      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark. Read only, each part as the reader may read it.',
+      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, and the club’s attendance expectation. Read only, each part as the reader may read it.',
     params: workspaceParams,
     response: brief,
   }),

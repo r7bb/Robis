@@ -8112,7 +8112,7 @@
     "/workspaces/{workspaceId}/welcome-brief": {
       "get": {
         "operationId": "joining.welcomeBrief",
-        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark. Read only, each part as the reader may read it.",
+        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, and the club’s attendance expectation. Read only, each part as the reader may read it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -8606,6 +8606,18 @@
                         "periods"
                       ],
                       "additionalProperties": false
+                    },
+                    "attendanceExpectation": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -8616,7 +8628,8 @@
                     "meetings",
                     "documents",
                     "seats",
-                    "dues"
+                    "dues",
+                    "attendanceExpectation"
                   ],
                   "additionalProperties": false
                 }

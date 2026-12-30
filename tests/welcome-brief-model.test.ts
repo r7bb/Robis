@@ -108,6 +108,7 @@ describe('what the summary is given', () => {
         },
       ],
     },
+    attendanceExpectation: 60,
   };
 
   test('the reader’s own dues are never a line to summarise', () => {
@@ -158,6 +159,7 @@ describe('what the summary is given', () => {
         documents: [],
         seats: [],
         dues: { payingSeat: null, periods: [] },
+        attendanceExpectation: null,
       }),
     ).toEqual([]);
   });
