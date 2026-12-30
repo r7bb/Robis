@@ -1,7 +1,8 @@
-import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { notifications, signupEntries, signupSheets, workspaceMembers } from '@robis/database';
 import { notificationLine } from '@robis/mailer';
 import { seatToday } from '@robis/shared';
+import { setFormatLocale } from '@robis/web/lib/i18n/format.ts';
 import { describeNotification, notificationHref } from '@robis/web/lib/notification-text.ts';
 import { lineOf } from '@robis/worker/notification-mail';
 import { runSignupTomorrowScan } from '@robis/worker/signup-tomorrow';
@@ -116,6 +117,7 @@ async function dayIs(sheetId: string, heldOn: string) {
   await ownerDb.update(signupSheets).set({ heldOn }).where(eq(signupSheets.id, sheetId));
 }
 
+afterEach(() => setFormatLocale('en', []));
 describe('a reminder the day before a sign-up shift', () => {
   test('each person with a place is told once, with the shift, when and where', async () => {
     const { owner, eli, mia, workspace, sheet } = await signedUp();
@@ -143,11 +145,13 @@ describe('a reminder the day before a sign-up shift', () => {
       actorName: null,
       payload: told!.payload,
     };
+    // The inbox reads the times by the reader's clock; the email line below keeps the sheet's.
+    setFormatLocale('en', ['en-US']);
     expect(describeNotification(item)).toMatchObject({
       actor: 'Tomorrow:',
       did: 'Sorting tins at',
       subject: 'Food bank morning',
-      body: '09:00 to 12:00, St Mary’s hall',
+      body: '9:00 AM to 12:00 PM, St Mary’s hall',
     });
     expect(notificationHref(item)).toBe(
       `/workspaces/${workspace.id}/seats/signups#sheet-${sheet.id}`,

@@ -12,6 +12,7 @@ import { decisionHref } from '../decisions/decision-model.ts';
 import { Part } from '../joining/catch-up-view.tsx';
 import { PageFrame } from '../workspace/page-frame.tsx';
 import { BriefAttendance } from './brief-attendance.tsx';
+import { BriefBudgets } from './brief-budgets.tsx';
 import { BriefDues } from './brief-dues.tsx';
 import { WhoIsWho, YourSeat } from './brief-seats.tsx';
 import { BriefServiceHours } from './brief-service-hours.tsx';
@@ -174,6 +175,7 @@ function Loaded({ brief, workspaceId }: Props) {
         <Documents brief={brief} workspaceId={workspaceId} />
         <WhoIsWho brief={brief} workspaceId={workspaceId} />
         <BriefDues brief={brief} workspaceId={workspaceId} />
+        <BriefBudgets brief={brief} workspaceId={workspaceId} />
         <BriefAttendance brief={brief} workspaceId={workspaceId} />
         <BriefServiceHours brief={brief} workspaceId={workspaceId} />
       </div>

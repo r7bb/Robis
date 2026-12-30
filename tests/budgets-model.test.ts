@@ -8,8 +8,10 @@ import {
   parseAmount,
   parsePlanned,
 } from '@robis/shared';
+import { budgetCsv, budgetCsvName } from '@robis/web/features/budgets/budget-csv.ts';
 import {
   blankLine,
+  briefBudgetWords,
   budgetDays,
   checkBudget,
   draftOf,
@@ -100,6 +102,30 @@ describe('the words', () => {
     const spanish = remainingWords(-600, 'EUR', 'es');
     expect(spanish.label).toBe('Excedido en');
     expect(spanish.amount.replace(/\s/g, ' ')).toBe('6,00 €');
+  });
+
+  test('the welcome brief reads what is left or over, and income only when some is planned', () => {
+    const totals = {
+      currency: 'GBP',
+      plannedSpendingMinor: 50_000,
+      remainingMinor: 12_000,
+      plannedIncomeMinor: 80_000,
+      collectedMinor: 30_000,
+    };
+    expect(briefBudgetWords(totals)).toEqual({
+      spending: '£120.00 left of £500.00 planned spending',
+      income: '£300.00 collected of £800.00 planned income',
+      over: false,
+    });
+    expect(briefBudgetWords({ ...totals, remainingMinor: -600, plannedIncomeMinor: 0 })).toEqual({
+      spending: 'Over by £6.00 on £500.00 planned spending',
+      income: null,
+      over: true,
+    });
+    const spanish = briefBudgetWords({ ...totals, currency: 'EUR' }, 'es');
+    expect(spanish.spending.replace(/\s/g, ' ')).toBe(
+      'Quedan 120,00 € de 500,00 € de gasto previsto',
+    );
   });
 
   test('a budget’s days in words, the year shown only when it is not this one', () => {
@@ -280,5 +306,55 @@ describe('the page', () => {
     }
     expect(en['budgets.noMoney']).toContain('no money moves through Robis');
     expect(es['budgets.noMoney']).toContain('ningún dinero pasa por Robis');
+  });
+});
+
+describe('a budget as CSV', () => {
+  const line = (over: Partial<Parameters<typeof budgetCsv>[0]['lines'][number]>) => ({
+    name: 'Snacks',
+    kind: 'spending' as const,
+    plannedMinor: 10_000,
+    committedMinor: 2_500,
+    paidMinor: 8_000,
+    waitingMinor: 1_000,
+    dues: null,
+    ...over,
+  });
+
+  test('spending first then income, sums as plain numbers, over shown with a minus', () => {
+    const csv = budgetCsv(
+      {
+        currency: 'GBP',
+        lines: [
+          line({
+            name: 'Dues',
+            kind: 'income',
+            plannedMinor: 80_000,
+            dues: { collectedMinor: 30_050 },
+          }),
+          line({}),
+          line({ name: 'Bake sale', kind: 'income', plannedMinor: 5_000 }),
+        ],
+      },
+      'en',
+    );
+    expect(csv.split('\r\n')).toEqual([
+      'Line,Kind,Planned,Committed,Paid,Waiting,Remaining,Collected,Currency',
+      'Snacks,Spending,100.00,25.00,80.00,10.00,-5.00,,GBP',
+      'Dues,Income,800.00,,,,,300.50,GBP',
+      'Bake sale,Income,50.00,,,,,,GBP',
+      '',
+    ]);
+  });
+
+  test('headers in Spanish, a formula kept as text, and the file’s name', () => {
+    const csv = budgetCsv({ currency: 'EUR', lines: [line({ name: '=SUM(A1)' })] }, 'es');
+    const [header, first] = csv.split('\r\n');
+    expect(header).toBe(
+      'Partida,Tipo,Previsto,Comprometido,Pagado,Pendiente,Disponible,Cobrado,Moneda',
+    );
+    expect(first?.startsWith(`"'=SUM(A1)"`) || first?.startsWith(`'=SUM(A1)`)).toBe(true);
+    expect(budgetCsvName('Spring 2027', '2026-12-30')).toBe('budget-spring-2027-2026-12-30.csv');
+    expect(budgetCsvName('!!!', '2026-12-30')).toBe('budget-term-2026-12-30.csv');
   });
 });

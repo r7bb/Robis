@@ -110,7 +110,26 @@ describe('what the summary is given', () => {
     },
     attendanceExpectation: 60,
     serviceHoursGoal: 20,
+    budgets: [
+      {
+        id: id(12),
+        name: 'Spring 2027',
+        startsOn: '2026-12-01',
+        endsOn: '2027-05-31',
+        currency: 'GBP',
+        plannedSpendingMinor: 50_000,
+        remainingMinor: 12_000,
+        plannedIncomeMinor: 80_000,
+        collectedMinor: 30_000,
+      },
+    ],
   };
+
+  test('the term’s budget is never a line to summarise', () => {
+    const text = JSON.stringify(briefSnippets(brief));
+    expect(text).not.toContain('Spring 2027');
+    expect(text).not.toContain(id(12));
+  });
 
   test('the reader’s own dues are never a line to summarise', () => {
     const text = JSON.stringify(briefSnippets(brief));
@@ -168,6 +187,7 @@ describe('what the summary is given', () => {
         dues: { payingSeat: null, periods: [] },
         attendanceExpectation: null,
         serviceHoursGoal: null,
+        budgets: [],
       }),
     ).toEqual([]);
   });

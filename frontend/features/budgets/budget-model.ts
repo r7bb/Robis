@@ -45,6 +45,38 @@ export function remainingWords(
   };
 }
 
+/**
+ * A budget's totals in two lines for the welcome brief: what is left of the
+ * planned spending, or how far over; then the income collected of what is
+ * planned, or null when no income is planned.
+ */
+export function briefBudgetWords(
+  budget: {
+    currency: string;
+    plannedSpendingMinor: number;
+    remainingMinor: number;
+    plannedIncomeMinor: number;
+    collectedMinor: number;
+  },
+  locale: Locale = 'en',
+): { spending: string; income: string | null; over: boolean } {
+  const money = (minor: number) => formatAmount(minor, budget.currency, locale);
+  const planned = money(budget.plannedSpendingMinor);
+  const { kind, minor } = leftOrOver(budget.remainingMinor);
+  const spending =
+    kind === 'over'
+      ? translate(locale, 'brief.budget.over', { over: money(minor), planned })
+      : translate(locale, 'brief.budget.left', { left: money(minor), planned });
+  const income =
+    budget.plannedIncomeMinor > 0
+      ? translate(locale, 'brief.budget.income', {
+          collected: money(budget.collectedMinor),
+          planned: money(budget.plannedIncomeMinor),
+        })
+      : null;
+  return { spending, income, over: kind === 'over' };
+}
+
 /** What a spending line has left: planned less committed and paid; below nothing once over. */
 export function lineRemaining(line: {
   plannedMinor: number;

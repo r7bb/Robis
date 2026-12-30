@@ -46,6 +46,44 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Download a budget as CSV',
+    brief:
+      'A term budget can be downloaded as a CSV file, one row a line, for a treasurer’s spreadsheet or a report to the student activities office.',
+    summary:
+      'On the Budget tab, Download CSV saves the budget open on screen as a file such as budget-spring-2027-2026-12-30.csv. Spending lines come first with what was planned, committed, paid, waiting and what remains, then income lines with what was planned and collected, each with its currency. Amounts are plain numbers a spreadsheet can add up, an overspent line shows as a negative one, and the headings are in your language. It holds the totals anyone who reads the budget already sees, never a request or who filed it. A line name a spreadsheet would read as a formula is kept as text.',
+    checked:
+      'Unit tests check the rows and their order, the numbers, an overspent line’s negative remaining, the Spanish headings, a formula in a line name kept as text, the file’s name, and that minus 50 cents reads -0.50. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Budget CSV',
+      where: 'Seats, Budget',
+      layers: [
+        'Screen: a Download CSV button on each budget, made in the browser from what is on screen, in English and Spanish.',
+        'Rules: amounts as plain numbers with a minus sign kept even below one unit, and a line name read as a formula kept as text.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
+    title: 'This term’s budget in the welcome brief',
+    brief:
+      'The welcome brief now shows the budgets in use this term, with what is left to spend and the income collected so far.',
+    summary:
+      'For someone new to the club or to a seat, the welcome brief gains a Budget part after Dues: each budget whose days take in today, such as Spring 2027, with its days, what is left of the planned spending or how far over it went, and the income collected of what was planned. The name opens the Budget tab. Only the totals every member already reads on that tab show, never a request or who filed it, and the brief’s summary leaves budgets out.',
+    checked:
+      'Database tests check that a member reads the budget in use today with its totals, while one archived and one starting later do not show; and that a guest and a course’s observer get none. Unit tests check the words in English and Spanish, left and over, income shown only when planned, and that budgets are never a line to summarise. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Budget in the welcome brief',
+      where: 'Seats, Welcome brief',
+      layers: [
+        'Screen: a Budget part with each budget’s days, left or over, and income collected, in English and Spanish.',
+        'API: the welcome brief carries this term’s budgets with their totals, for members only.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Term budgets for clubs',
     brief:
       'Seats has a Budget tab: plan a term’s spending and income line by line, and see approved and paid reimbursements and collected dues held against the plan.',

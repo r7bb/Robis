@@ -8112,7 +8112,7 @@
     "/workspaces/{workspaceId}/welcome-brief": {
       "get": {
         "operationId": "joining.welcomeBrief",
-        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, the club’s attendance expectation, and its service hours goal. Read only, each part as the reader may read it.",
+        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, the club’s attendance expectation, its service hours goal, and this term’s budgets with their totals. Read only, each part as the reader may read it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -8630,6 +8630,63 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "budgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "startsOn": {
+                            "type": "string"
+                          },
+                          "endsOn": {
+                            "type": "string"
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "plannedSpendingMinor": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "remainingMinor": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "plannedIncomeMinor": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "collectedMinor": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "startsOn",
+                          "endsOn",
+                          "currency",
+                          "plannedSpendingMinor",
+                          "remainingMinor",
+                          "plannedIncomeMinor",
+                          "collectedMinor"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -8642,7 +8699,8 @@
                     "seats",
                     "dues",
                     "attendanceExpectation",
-                    "serviceHoursGoal"
+                    "serviceHoursGoal",
+                    "budgets"
                   ],
                   "additionalProperties": false
                 }

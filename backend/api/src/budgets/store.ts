@@ -443,3 +443,29 @@ export async function budgetsToHandOn(
     .orderBy(asc(budgets.startsOn), asc(budgets.createdAt), asc(budgets.id));
   return rows.map((row) => row.name);
 }
+
+/** Budgets a welcome brief shows at most. */
+const BRIEF_BUDGETS_MAX = 3;
+
+/**
+ * For the welcome brief: the budgets in use whose days take in `today`,
+ * earliest first, each with its totals only, as every member reads them.
+ */
+export async function budgetsForBrief(db: Executor, workspaceId: string, today: string) {
+  const all = await budgetList(db, workspaceId);
+  return all
+    .filter((one) => one.archivedAt === null && one.startsOn <= today && today <= one.endsOn)
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.name.localeCompare(b.name))
+    .slice(0, BRIEF_BUDGETS_MAX)
+    .map((one) => ({
+      id: one.id,
+      name: one.name,
+      startsOn: one.startsOn,
+      endsOn: one.endsOn,
+      currency: one.currency,
+      plannedSpendingMinor: one.totals.plannedSpendingMinor,
+      remainingMinor: one.totals.remainingMinor,
+      plannedIncomeMinor: one.totals.plannedIncomeMinor,
+      collectedMinor: one.totals.collectedMinor,
+    }));
+}

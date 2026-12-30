@@ -95,9 +95,11 @@ export function parseMinorUpTo(typed: string, max: number): number | null {
 
 /** An amount in minor units as a plain number with a point: 1250 is "12.50". For a CSV. */
 export function minorToDecimal(minor: number): string {
-  const units = Math.trunc(minor / MINOR_PER_UNIT);
-  const cents = String(Math.abs(minor % MINOR_PER_UNIT)).padStart(MINOR_DIGITS, '0');
-  return `${units}.${cents}`;
+  const sign = minor < 0 ? '-' : '';
+  const whole = Math.abs(minor);
+  const units = Math.trunc(whole / MINOR_PER_UNIT);
+  const cents = String(whole % MINOR_PER_UNIT).padStart(MINOR_DIGITS, '0');
+  return `${sign}${units}.${cents}`;
 }
 
 /** An amount for people to read, in their language: "€12.50", "12,50 €". */

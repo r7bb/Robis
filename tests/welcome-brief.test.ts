@@ -555,3 +555,64 @@ describe('the service hours goal in the brief', () => {
     expect((await briefOf(observer, base)).body.serviceHoursGoal).toBeNull();
   });
 });
+
+describe('this term’s budget in the brief', () => {
+  test('a member reads the budgets in use today with their totals, never an archived or later one', async () => {
+    const { owner, newcomer, base } = await group();
+    expect((await briefOf(newcomer, base)).body.budgets).toEqual([]);
+    const today = seatToday();
+    const make = (name: string, startsOn: string, endsOn: string) =>
+      request(`${base}/budgets`, {
+        method: 'POST',
+        actor: owner,
+        payload: {
+          name,
+          startsOn,
+          endsOn,
+          lines: [
+            { name: 'Snacks', kind: 'spending', plannedMinor: 10_000 },
+            { name: 'Bake sale', kind: 'income', plannedMinor: 20_000 },
+          ],
+        },
+      });
+    const now = await make('This term', daysFrom(today, -10), daysFrom(today, 60));
+    expect(now.statusCode).toBe(201);
+    expect((await make('Next term', daysFrom(today, 61), daysFrom(today, 150))).statusCode).toBe(
+      201,
+    );
+    const shelved = (await make('Shelved', daysFrom(today, -5), daysFrom(today, 5))).json()
+      .budget as { id: string };
+    await request(`${base}/budgets/${shelved.id}/archive`, { method: 'POST', actor: owner });
+
+    expect((await briefOf(newcomer, base)).body.budgets).toEqual([
+      {
+        id: now.json().budget.id,
+        name: 'This term',
+        startsOn: daysFrom(today, -10),
+        endsOn: daysFrom(today, 60),
+        currency: expect.any(String),
+        plannedSpendingMinor: 10_000,
+        remainingMinor: 10_000,
+        plannedIncomeMinor: 20_000,
+        collectedMinor: 0,
+      },
+    ]);
+  });
+
+  test('a guest and a course’s observer are not told it', async () => {
+    const { owner, guest, observer, base } = await group();
+    const today = seatToday();
+    await request(`${base}/budgets`, {
+      method: 'POST',
+      actor: owner,
+      payload: {
+        name: 'This term',
+        startsOn: daysFrom(today, -10),
+        endsOn: daysFrom(today, 60),
+        lines: [{ name: 'Snacks', kind: 'spending', plannedMinor: 10_000 }],
+      },
+    });
+    expect((await briefOf(guest, base)).body.budgets).toEqual([]);
+    expect((await briefOf(observer, base)).body.budgets).toEqual([]);
+  });
+});

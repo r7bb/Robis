@@ -31,6 +31,7 @@ import {
 } from '@robis/shared';
 import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import { expectationOf } from '../attendance/store.ts';
+import { budgetsForBrief } from '../budgets/store.ts';
 import { decisionVisibleTo } from '../decisions/store.ts';
 import { duesForBrief } from '../dues/store.ts';
 import { readableCharter } from '../handover/catch-up.ts';
@@ -256,6 +257,7 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
     dues,
     attendanceExpectation,
     serviceHoursGoal,
+    budgetsNow,
   ] = await Promise.all([
     reads('decision:read') ? decisionsInForce(db, reader) : nothing<never>(),
     reads('project:read') ? boardsWithWork(db, reader) : nothing<never>(),
@@ -267,6 +269,7 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
     member ? duesForBrief(db, reader.workspaceId, reader.readerId) : Promise.resolve(NO_DUES),
     member ? expectationOf(db, reader.workspaceId) : Promise.resolve(null),
     member ? goalOf(db, reader.workspaceId) : Promise.resolve(null),
+    member ? budgetsForBrief(db, reader.workspaceId, reader.today) : nothing<never>(),
   ]);
   return {
     charter,
@@ -279,5 +282,6 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
     dues,
     attendanceExpectation,
     serviceHoursGoal,
+    budgets: budgetsNow,
   };
 }

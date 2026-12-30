@@ -118,6 +118,26 @@ const brief = z.object({
    * guest, an agent, or where seats are not offered, as with dues.
    */
   serviceHoursGoal: z.number().int().min(SERVICE_GOAL_MIN).max(SERVICE_GOAL_MAX).nullable(),
+  /**
+   * The budgets in use whose days take in today (organization mode),
+   * earliest first, each with its totals only, as every member reads them
+   * on the Budget tab; never a request or who filed it. Empty for a guest,
+   * an agent, or where seats are not offered, as with dues.
+   */
+  budgets: z.array(
+    z.object({
+      id: uuid,
+      name: z.string(),
+      startsOn: z.string(),
+      endsOn: z.string(),
+      currency: z.string(),
+      plannedSpendingMinor: z.number().int(),
+      /** Planned spending less committed and paid: below nothing once over. */
+      remainingMinor: z.number().int(),
+      plannedIncomeMinor: z.number().int(),
+      collectedMinor: z.number().int(),
+    }),
+  ),
 });
 
 export type WelcomeBrief = z.infer<typeof brief>;
@@ -127,7 +147,7 @@ export const welcomeBriefContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/welcome-brief',
     summary:
-      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, the club’s attendance expectation, and its service hours goal. Read only, each part as the reader may read it.',
+      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, the club’s attendance expectation, its service hours goal, and this term’s budgets with their totals. Read only, each part as the reader may read it.',
     params: workspaceParams,
     response: brief,
   }),

@@ -1,11 +1,14 @@
 'use client';
 
+import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { formatAmount } from '@robis/shared';
 import { useId, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { saveFile } from '../../lib/save-file.ts';
 import { localDayOf } from '../reimbursements/reimbursement-model.ts';
+import { budgetCsv, budgetCsvName } from './budget-csv.ts';
 import { BudgetForm } from './budget-form.tsx';
 import { BudgetLinesTable, RequestList } from './budget-lines-table.tsx';
 import { budgetDays, remainingWords } from './budget-model.ts';
@@ -73,6 +76,7 @@ export function BudgetDetail({
           onGone={onGone}
         />
       ) : null}
+      <DownloadCsv budget={budget} />
       <BudgetLinesTable workspaceId={workspaceId} budget={budget} />
       {budget.unassigned ? <Unassigned workspaceId={workspaceId} budget={budget} /> : null}
     </div>
@@ -143,6 +147,30 @@ function actionFailure(error: unknown) {
   if (error instanceof ApiError && error.code === 'in_use') return 'budgets.inUse' as const;
   if (error instanceof ApiError && error.code === 'too_many') return 'budgets.tooMany' as const;
   return 'budgets.actionFailed' as const;
+}
+
+/** The budget's lines as a CSV file, for anyone who reads the budget: totals only. */
+function DownloadCsv({ budget }: { budget: Budget }) {
+  const { t, locale } = useT();
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="min-h-6"
+      data-budget-csv
+      aria-label={t('budgets.csv.downloadFor', { name: budget.name })}
+      onClick={() =>
+        saveFile(
+          budgetCsvName(budget.name, localDayOf(new Date())),
+          budgetCsv(budget, locale),
+          'text/csv;charset=utf-8',
+        )
+      }
+    >
+      <DownloadSimpleIcon size={14} aria-hidden="true" />
+      {t('budgets.csv.download')}
+    </Button>
+  );
 }
 
 /** An owner's or admin's Edit, Archive or Bring back, and Delete, each archive or delete asking first. */

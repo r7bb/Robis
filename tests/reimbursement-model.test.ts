@@ -54,6 +54,8 @@ describe('amounts', () => {
     expect(minorToDecimal(1250)).toBe('12.50');
     expect(minorToDecimal(5)).toBe('0.05');
     expect(minorToDecimal(100000)).toBe('1000.00');
+    expect(minorToDecimal(-50)).toBe('-0.50');
+    expect(minorToDecimal(-1250)).toBe('-12.50');
     expect(formatAmount(1250, 'GBP', 'en')).toBe('£12.50');
     expect(formatAmount(1250, 'EUR', 'es')).toMatch(/^12,50\s€$/);
   });

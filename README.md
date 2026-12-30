@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Download a budget as CSV.** A term budget can be downloaded as a CSV
+  file, one row a line, for a treasurer’s spreadsheet or a report to the
+  student activities office.
+- **This term’s budget in the welcome brief.** The welcome brief now shows
+  the budgets in use this term, with what is left to spend and the income
+  collected so far.
 - **Term budgets for clubs.** Seats has a Budget tab: plan a term’s spending
   and income line by line, and see approved and paid reimbursements and
   collected dues held against the plan.
-- **Your sign-up shifts on Your day.** Your day on the home page now lists
-  the volunteer shifts you have a place on today and tomorrow, across your
-  workspaces.
-- **Sign-up sheets on the calendar week.** The Calendar week now shows each
-  volunteer sign-up sheet on its day, marked when you have a place or it is
-  closed.
 
 <!-- latest:end -->
 

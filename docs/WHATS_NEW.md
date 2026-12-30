@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Download a budget as CSV** (2026-12-30). A term budget can be downloaded
+  as a CSV file, one row a line, for a treasurer’s spreadsheet or a report
+  to the student activities office.
+- **This term’s budget in the welcome brief** (2026-12-30). The welcome
+  brief now shows the budgets in use this term, with what is left to spend
+  and the income collected so far.
 - **Term budgets for clubs** (2026-12-30). Seats has a Budget tab: plan a
   term’s spending and income line by line, and see approved and paid
   reimbursements and collected dues held against the plan.
