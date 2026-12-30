@@ -72,6 +72,10 @@ async function checkHere(checks: Checks, page: Page, name: string) {
   );
 }
 
+/** A script that is true once a button starting with `text` is on the page. */
+const BUTTON_SAYING = (text: string) =>
+  `[...document.querySelectorAll('button')].some((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))`;
+
 const click = (page: Page, text: string) =>
   page.eval(
     `[...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`,
@@ -251,6 +255,20 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     });
     await check(checks, page, 'the dues record', `${ws}/seats/dues`);
     await check(checks, page, 'the attendance record', `${ws}/seats/attendance`);
+    // Self check-in, opened by the meeting's chair: the code shown large, with its buttons.
+    // Motions, and so check-in, show where a voting seat is in use.
+    await api(page, `${ws}/seats`, 'POST', { name: 'President', voting: true });
+    await api(page, `${ws}/meetings`, 'POST', {
+      title: 'Club night',
+      startsAt: new Date(Date.now() + 3_600_000).toISOString(),
+    });
+    await check(checks, page, 'meetings in organization mode', `${ws}/meetings`);
+    await page.waitFor(BUTTON_SAYING('Motions'), WAIT_MS);
+    await click(page, 'Motions');
+    await page.waitFor(BUTTON_SAYING('Open check-in'), WAIT_MS);
+    await click(page, 'Open check-in');
+    await page.waitFor(BUTTON_SAYING('Close check-in'), WAIT_MS);
+    await checkHere(checks, page, 'a meeting with check-in open');
     await check(checks, page, 'account', '/account');
     await check(checks, page, 'account sign-in', '/account/sign-in');
     await check(checks, page, 'account notifications', '/account/notifications');

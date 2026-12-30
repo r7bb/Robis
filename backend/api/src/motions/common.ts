@@ -1,4 +1,11 @@
-import { type AuditActor, meetingPresence, recordAudit, type Tx } from '@robis/database';
+import {
+  type AuditActor,
+  meetingPresence,
+  recordAudit,
+  type Tx,
+  users,
+  workspaceMembers,
+} from '@robis/database';
 import { and, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import {
@@ -81,6 +88,30 @@ export function assertChair(meeting: MeetingRow, viewer: Viewer) {
 /** Nothing more happens at a meeting that was called off. */
 export function assertOpen(meeting: MeetingRow) {
   if (meeting.canceledAt) throw ApiError.conflict('That meeting was cancelled', 'meeting_canceled');
+}
+
+/**
+ * Someone who may be marked present at the workspace's meetings, by the
+ * chair or by checking in: a person in the workspace. Never an agent:
+ * people attend. Null for anyone else.
+ */
+export async function attendee(
+  tx: Tx,
+  workspaceId: string,
+  userId: string,
+): Promise<{ id: string; username: string } | null> {
+  const [person] = await tx
+    .select({ id: users.id, username: users.username })
+    .from(workspaceMembers)
+    .innerJoin(users, eq(users.id, workspaceMembers.userId))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        eq(users.kind, 'human'),
+      ),
+    );
+  return person ?? null;
 }
 
 /** Only someone the chair marked present votes. */

@@ -1,6 +1,7 @@
 import {
   decisions,
   type Executor,
+  meetingCheckIns,
   meetingPresence,
   meetings,
   minutes,
@@ -29,7 +30,7 @@ import {
   type Role,
   showsBreakdown,
 } from '@robis/shared';
-import { and, asc, eq, getTableColumns, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
 
@@ -395,6 +396,25 @@ function votesShown(row: MotionRow, { votesBy, ballotsBy, yourSeatIds }: Cast) {
   };
 }
 
+/** Whether check-in takes codes now: opened, not closed, not run out, the meeting not called off. */
+async function checkInState(
+  db: Executor,
+  workspaceId: string,
+  meeting: MeetingRow,
+): Promise<{ open: boolean; expiresAt: Date | null }> {
+  const [row] = await db
+    .select({
+      expiresAt: meetingCheckIns.expiresAt,
+      open: sql<boolean>`(${meetingCheckIns.closedAt} is null and ${meetingCheckIns.expiresAt} > now())`,
+    })
+    .from(meetingCheckIns)
+    .where(
+      and(eq(meetingCheckIns.workspaceId, workspaceId), eq(meetingCheckIns.meetingId, meeting.id)),
+    );
+  if (!row?.open || meeting.canceledAt) return { open: false, expiresAt: null };
+  return { open: true, expiresAt: row.expiresAt };
+}
+
 /** A meeting's motions board, as the reader sees it on `today`. */
 export async function motionsBoard(
   db: Executor,
@@ -403,7 +423,10 @@ export async function motionsBoard(
   viewer: Viewer,
   today: string,
 ): Promise<MotionsBoard> {
-  const quorum = await quorumAt(db, workspaceId, meeting.id, today);
+  const [quorum, checkIn] = await Promise.all([
+    quorumAt(db, workspaceId, meeting.id, today),
+    checkInState(db, workspaceId, meeting),
+  ]);
   const yours = quorum.held.filter((seat) => seat.userId === viewer.id && !viewer.agent);
   const list = await motionsOf(
     db,
@@ -421,6 +444,7 @@ export async function motionsBoard(
       needed: quorum.needed,
       met: quorum.met,
     },
+    checkIn,
     you: {
       chair: isChair(meeting, viewer),
       seats: yours.map((seat) => ({ id: seat.seatId, name: seat.seatName })),

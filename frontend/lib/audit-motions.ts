@@ -74,8 +74,8 @@ const quorumRule: Phrase = (p, l) => {
   return say(l, 'audit.quorum.majority');
 };
 
-/** A step in a meeting's minutes, naming the meeting they record. */
-const minutes =
+/** A step in a meeting's minutes or check-in, naming the meeting. */
+const aboutMeeting =
   (key: MessageKey): Phrase =>
   (p, l) =>
     say(l, key, { title: text(p, 'title') ?? say(l, 'audit.motion.aMeeting') });
@@ -92,10 +92,13 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'motion.withdrawn': motion('audit.motion.withdrawn'),
   'motion.vote_voided': motion('audit.motion.voteVoided'),
   'meeting.attendance_set': attendance,
+  'meeting.check_in_opened': aboutMeeting('audit.meeting.checkInOpened'),
+  'meeting.check_in_closed': aboutMeeting('audit.meeting.checkInClosed'),
+  'meeting.checked_in': aboutMeeting('audit.meeting.checkedIn'),
   'workspace.quorum_rule_set': quorumRule,
-  'minutes.drafted': minutes('audit.minutes.drafted'),
-  'minutes.submitted': minutes('audit.minutes.submitted'),
-  'minutes.approved': minutes('audit.minutes.approved'),
-  'minutes.corrected': minutes('audit.minutes.corrected'),
-  'minutes.withdrawn': minutes('audit.minutes.withdrawn'),
+  'minutes.drafted': aboutMeeting('audit.minutes.drafted'),
+  'minutes.submitted': aboutMeeting('audit.minutes.submitted'),
+  'minutes.approved': aboutMeeting('audit.minutes.approved'),
+  'minutes.corrected': aboutMeeting('audit.minutes.corrected'),
+  'minutes.withdrawn': aboutMeeting('audit.minutes.withdrawn'),
 };

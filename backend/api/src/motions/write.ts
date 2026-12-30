@@ -6,8 +6,6 @@ import {
   quorumRules,
   recordAudit,
   type Tx,
-  users,
-  workspaceMembers,
 } from '@robis/database';
 import {
   castByHolders,
@@ -25,6 +23,7 @@ import {
   type Actor,
   assertChair,
   assertOpen,
+  attendee,
   CLOSED,
   type Context,
   chairing,
@@ -343,18 +342,7 @@ export async function setPresence(
   const meeting = await meetingIn(tx, workspaceId, ctx.meetingId);
   assertChair(meeting, ctx.viewer);
   assertOpen(meeting);
-  const [person] = await tx
-    .select({ id: users.id, username: users.username })
-    .from(workspaceMembers)
-    .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(
-      and(
-        eq(workspaceMembers.workspaceId, workspaceId),
-        eq(workspaceMembers.userId, ctx.userId),
-        // People attend; an agent is never marked present.
-        eq(users.kind, 'human'),
-      ),
-    );
+  const person = await attendee(tx, workspaceId, ctx.userId);
   if (!person) throw ApiError.badRequest('Mark a person in this workspace', 'not_a_member');
   const where = and(
     eq(meetingPresence.workspaceId, workspaceId),

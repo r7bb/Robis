@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Members check themselves in to a meeting.** The chair of a meeting can
+  open check-in and show the room a six-character code; each person who
+  types it is marked present, instead of the chair ticking every name.
 - **Dues and seats fit a phone.** On a phone the dues roster keeps its Paid
   and Waived buttons in view, and the seats table shows every seat without
   scrolling sideways.
 - **The tab you are on stays in sight on a phone.** Where a row of tabs is
   wider than a phone screen, it now scrolls to show the one you are on, and
   the attendance table fits a phone without hiding the share.
-- **An attendance record across a term.** With organization mode on, an
-  Attendance tab beside Dues counts how many meetings each member was marked
-  present at between two days you pick.
 
 <!-- latest:end -->
 

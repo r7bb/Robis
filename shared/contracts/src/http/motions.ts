@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
+import { CHECK_IN_TYPED_MAX } from '../meeting-check-in.ts';
 import { MINUTES_ACTIONS, MINUTES_TEXT_MAX } from '../minutes.ts';
 import {
   MOTION_METHODS,
@@ -120,12 +121,18 @@ const board = z.object({
     needed: z.number().int(),
     met: z.boolean(),
   }),
+  /**
+   * Self check-in: whether people may mark themselves present now by
+   * typing the code the chair shows the room, and until when. Never the
+   * code: only the chair sees it, once, when check-in opens.
+   */
+  checkIn: z.object({ open: z.boolean(), expiresAt: timestamp.nullable() }),
   you: z.object({
     /** The meeting's chair: its organiser, or an admin. */
     chair: z.boolean(),
     /** The voting seats you hold today. */
     seats: z.array(z.object({ id: uuid, name: z.string() })),
-    /** Marked present by the chair: only those present vote. */
+    /** Marked present, by the chair or by checking in: only those present vote. */
     present: z.boolean(),
   }),
 });
@@ -248,6 +255,32 @@ export const motionContracts = {
       'Mark a member present at the meeting, or not: the chair’s. Quorum is counted from it.',
     params: meetingParams,
     body: z.object({ userId: uuid, present: z.boolean() }),
+    response: board,
+  }),
+  'motions.checkInOpen': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/check-in/open',
+    summary:
+      'Open self check-in, or open it again: the chair’s. Answers with a new six-character code, given only this once (Robis keeps a hash of it), to show the room, and when it stops working (three hours on). Opening again replaces the code; the old one stops working. 409 meeting_canceled for a meeting called off.',
+    params: meetingParams,
+    status: 201,
+    response: z.object({ code: z.string(), expiresAt: timestamp, board }),
+  }),
+  'motions.checkInClose': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/check-in/close',
+    summary:
+      'Close self check-in: the chair’s. The code stops working; whoever checked in stays present.',
+    params: meetingParams,
+    response: board,
+  }),
+  'motions.checkIn': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/check-in',
+    summary:
+      'Check yourself in with the code the chair shows the room, and be marked present: a person in the workspace, never an agent. Spaces, dashes and small letters in the code are ignored. 400 wrong_code for a code that is not this meeting’s, 409 check_in_closed when check-in is not open (closed, or three hours gone), 429 too_many_codes after five wrong codes for one meeting.',
+    params: meetingParams,
+    body: z.object({ code: z.string().trim().min(1, 'Type the code').max(CHECK_IN_TYPED_MAX) }),
     response: board,
   }),
   'motions.quorumRule': contract({

@@ -415,6 +415,15 @@ export default function PrivacyPage() {
         member sees only their own. Someone who leaves the workspace is no longer listed. This
         paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: self check-in at a meeting. */}
+      <p>
+        A meeting’s chair may open check-in, which shows a short code to the room for three hours at
+        most. A member who types it is marked present at that meeting, just as if the chair had
+        marked them, and the audit trail records that they checked in. Robis keeps only a hash of
+        the code (a one-way scrambled form), never the code itself. To slow guessing, it counts each
+        member’s wrong codes for that meeting, by account, for three hours, and then forgets them.
+        This paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

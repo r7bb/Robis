@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-771 routes.
+774 routes.
 
 ## activity
 
@@ -3369,6 +3369,28 @@ Mark a member present at the meeting, or not: the chair’s. Quorum is counted f
 - Body: `userId` (required), `present` (required)
 - Answers: 200
 - Name: `motions.attendance`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/check-in`
+
+Check yourself in with the code the chair shows the room, and be marked present: a person in the workspace, never an agent. Spaces, dashes and small letters in the code are ignored. 400 wrong_code for a code that is not this meeting’s, 409 check_in_closed when check-in is not open (closed, or three hours gone), 429 too_many_codes after five wrong codes for one meeting.
+
+- Body: `code` (required)
+- Answers: 200
+- Name: `motions.checkIn`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/check-in/close`
+
+Close self check-in: the chair’s. The code stops working; whoever checked in stays present.
+
+- Answers: 200
+- Name: `motions.checkInClose`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/check-in/open`
+
+Open self check-in, or open it again: the chair’s. Answers with a new six-character code, given only this once (Robis keeps a hash of it), to show the room, and when it stops working (three hours on). Opening again replaces the code; the old one stops working. 409 meeting_canceled for a meeting called off.
+
+- Answers: 201
+- Name: `motions.checkInOpen`
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
 

@@ -7075,6 +7075,38 @@ export const meetingPresence = pgTable(
 );
 
 /**
+ * Self check-in at a meeting: one row per meeting, made when its chair
+ * opens check-in and replaced each time they open it again. Only a hash
+ * of the code is kept (over the meeting and the code together), so the
+ * code is shown once, to the chair who opened it, and a copy of the
+ * database does not hand it out while it works. A person who types it
+ * before `expires_at`, while `closed_at` is empty, is marked present.
+ */
+export const meetingCheckIns = pgTable(
+  'meeting_check_ins',
+  {
+    meetingId: uuid('meeting_id')
+      .primaryKey()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    codeHash: text('code_hash').notNull(),
+    openedBy: uuid('opened_by').references(() => users.id, { onDelete: 'set null' }),
+    openedAt: timestamp('opened_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('meeting_check_ins_workspace_idx').on(t.workspaceId),
+    index('meeting_check_ins_opened_by_idx').on(t.openedBy),
+    check('meeting_check_ins_expiry', sql`${t.expiresAt} > ${t.openedAt}`),
+    // A SHA-256 in base64url: 43 characters.
+    check('meeting_check_ins_hash_length', sql`char_length(${t.codeHash}) = 43`),
+  ],
+);
+
+/**
  * A motion in a meeting (O4): moved and seconded by voting seats, debated,
  * voted on, and adopted (then a decision), failed or withdrawn. An
  * amendment is a motion whose parent is the motion it amends; adopted, its

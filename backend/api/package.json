@@ -36,6 +36,7 @@
     "./chat-verify": "./src/chat/verify.ts",
     "./chat-commands": "./src/chat/commands.ts",
     "./chat-link-code": "./src/chat/link-code.ts",
+    "./meeting-check-in": "./src/motions/check-in.ts",
     "./chat-decision-words": "./src/chat/decision-words.ts",
     "./chat-slack-reply": "./src/chat/slack-reply.ts",
     "./avatars": "./src/routes/avatars.ts",

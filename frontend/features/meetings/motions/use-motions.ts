@@ -128,3 +128,30 @@ export function useSetQuorumRule(workspaceId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['motions', workspaceId] }),
   });
 }
+
+/**
+ * Open self check-in, or open it again for a new code: the chair's. The
+ * code comes back this once, beside the board, for the screen to show; the
+ * server keeps only a hash of it, so it is never read back.
+ */
+export function useOpenCheckIn(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      call(contracts['motions.checkInOpen'], { params: { workspaceId, meetingId } }),
+    onSuccess: ({ board }) => queryClient.setQueryData(motionsKey(workspaceId, meetingId), board),
+  });
+}
+
+/** Close self check-in (the chair's), or check yourself in with the room's code. */
+export function useCheckInStep(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  const params = { workspaceId, meetingId };
+  return useMutation({
+    mutationFn: (step: { kind: 'close' } | { kind: 'checkIn'; code: string }) =>
+      step.kind === 'close'
+        ? call(contracts['motions.checkInClose'], { params })
+        : call(contracts['motions.checkIn'], { params, body: { code: step.code } }),
+    onSuccess: (board) => queryClient.setQueryData(motionsKey(workspaceId, meetingId), board),
+  });
+}

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Members check themselves in to a meeting** (2026-12-30). The chair of a
+  meeting can open check-in and show the room a six-character code; each
+  person who types it is marked present, instead of the chair ticking every
+  name.
 - **Dues and seats fit a phone** (2026-12-30). On a phone the dues roster
   keeps its Paid and Waived buttons in view, and the seats table shows every
   seat without scrolling sideways.

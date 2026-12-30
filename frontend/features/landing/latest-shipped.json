@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "Members check themselves in to a meeting",
+    "brief": "The chair of a meeting can open check-in and show the room a six-character code; each person who types it is marked present, instead of the chair ticking every name.",
+    "slug": "members-check-themselves-in-to-a-meeting"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "Dues and seats fit a phone",
     "brief": "On a phone the dues roster keeps its Paid and Waived buttons in view, and the seats table shows every seat without scrolling sideways.",
     "slug": "dues-and-seats-fit-a-phone"
@@ -12,12 +19,5 @@
     "title": "The tab you are on stays in sight on a phone",
     "brief": "Where a row of tabs is wider than a phone screen, it now scrolls to show the one you are on, and the attendance table fits a phone without hiding the share.",
     "slug": "the-tab-you-are-on-stays-in-sight-on-a-phone"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "An attendance record across a term",
-    "brief": "With organization mode on, an Attendance tab beside Dues counts how many meetings each member was marked present at between two days you pick.",
-    "slug": "an-attendance-record-across-a-term"
   }
 ]

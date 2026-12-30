@@ -1,11 +1,19 @@
 import { type Database, publishEvent, type Tx, users } from '@robis/database';
-import { contracts, isLocale, MOTION_WRITES_PER_MINUTE, seatToday } from '@robis/shared';
+import {
+  CHECK_IN_OPEN_MS,
+  CHECK_IN_WRONG_CODES_ALLOWED,
+  contracts,
+  isLocale,
+  MOTION_WRITES_PER_MINUTE,
+  seatToday,
+} from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { tellMinutesChanged } from '../minutes/tell.ts';
 import type { MinutesChanged } from '../minutes/write.ts';
+import { checkInSelf, closeCheckIn, openCheckIn } from '../motions/check-in.ts';
 import { meetingIn, motionsBoard, type Viewer } from '../motions/store.ts';
 import { castVote, closeVote, voidVote } from '../motions/vote.ts';
 import {
@@ -38,6 +46,9 @@ import type { ProofKeys } from '../proofs/signing.ts';
  * earlier meeting (O5); closing it adopted signs them with `keys`. Each write answers with the meeting's motions as
  * they now stand, and tells open pages, with no actor, to read them again.
  */
+/** Where wrong check-in codes are counted, per person per meeting. */
+const CHECK_IN_STRIKES = 'meeting-check-in';
+
 export async function motionRoutes(app: FastifyInstance, opts: { db: Database; keys: ProofKeys }) {
   const { db, keys } = opts;
   const limited = rateLimit({
@@ -75,16 +86,52 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
     return motionsBoard(db, workspaceId, meeting, viewerOf(request), seatToday());
   }
 
-  /** Run a write, tell open pages, and answer with the meeting's motions. */
-  async function write(request: FastifyRequest, step: (tx: Tx) => Promise<string>) {
-    const meetingId = await db.transaction(step);
-    await publishEvent(db, {
+  /** Tell open pages, with no actor, to read the meeting's motions again. */
+  function tell(request: FastifyRequest, meetingId: string) {
+    return publishEvent(db, {
       type: 'motions.changed',
       workspaceId: currentMembership(request).workspaceId,
       meetingId,
       actorId: null,
     });
+  }
+
+  /** Run a write, tell open pages, and answer with the meeting's motions. */
+  async function write(request: FastifyRequest, step: (tx: Tx) => Promise<string>) {
+    const meetingId = await db.transaction(step);
+    await tell(request, meetingId);
     return boardFor(request, meetingId);
+  }
+
+  /**
+   * A check-in try, counted per person per meeting in the shared rate store
+   * (so every API instance sees the same count) before the code is looked
+   * at: a burst of tries at once cannot all slip under the limit. A try
+   * that matched, or was refused for another reason, is taken back; a
+   * wrong code stays counted.
+   */
+  async function countingWrongCodes(
+    subject: string,
+    attempt: () => Promise<{ meetingId: string; matched: boolean }>,
+  ) {
+    const key = `${CHECK_IN_STRIKES}:${subject}`;
+    const hit = await app.rateStore.hit(key, CHECK_IN_OPEN_MS);
+    if (hit.count > CHECK_IN_WRONG_CODES_ALLOWED) {
+      throw new ApiError(
+        429,
+        'too_many_codes',
+        'Too many wrong codes for this meeting. Ask the chair to mark you present.',
+      );
+    }
+    const result = await attempt().catch(async (error: unknown) => {
+      await app.rateStore.takeBack(key, hit, CHECK_IN_OPEN_MS);
+      throw error;
+    });
+    if (!result.matched) {
+      throw ApiError.badRequest('That is not this meeting’s check-in code', 'wrong_code');
+    }
+    await app.rateStore.takeBack(key, hit, CHECK_IN_OPEN_MS);
+    return result;
   }
 
   /** The chair's language, for the line a decision made from a motion carries. */
@@ -205,6 +252,45 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
     async (request, { params: { meetingId }, body }) => {
       const { actor, ctx } = contextOf(request);
       return write(request, (tx) => setPresence(tx, actor, { ...ctx, meetingId, ...body }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.checkInOpen'],
+    { preHandler: chairing },
+    async (request, { params: { meetingId } }, reply) => {
+      const { actor, ctx } = contextOf(request);
+      const opened = await db.transaction((tx) => openCheckIn(tx, actor, { ...ctx, meetingId }));
+      await tell(request, opened.meetingId);
+      // The code is the room's key while it works: never kept by a cache.
+      reply.header('cache-control', 'no-store');
+      const board = await boardFor(request, opened.meetingId);
+      return { code: opened.code, expiresAt: opened.expiresAt, board };
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.checkInClose'],
+    { preHandler: chairing },
+    async (request, { params: { meetingId } }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => closeCheckIn(tx, actor, { ...ctx, meetingId }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.checkIn'],
+    { preHandler: [requireAuth, requireMembership(db, 'meeting:read'), offered, limited] },
+    async (request, { params: { meetingId }, body: { code } }) => {
+      const { actor, ctx } = contextOf(request);
+      const result = await countingWrongCodes(`${meetingId}:${actor.id}`, () =>
+        db.transaction((tx) => checkInSelf(tx, actor, { ...ctx, meetingId, code })),
+      );
+      await tell(request, result.meetingId);
+      return boardFor(request, result.meetingId);
     },
   );
 

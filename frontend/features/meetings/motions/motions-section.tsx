@@ -7,6 +7,7 @@ import type { Member } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { MinutesMotions } from '../minutes/minutes-motions.tsx';
 import { Attendance } from './attendance.tsx';
+import { CheckIn } from './check-in.tsx';
 import { MotionItem } from './motion-item.tsx';
 import { motionThreads } from './motion-model.ts';
 import { type Board, type MotionStep, useMotionStep, useMotions } from './use-motions.ts';
@@ -106,6 +107,7 @@ function MotionsPanel({
       ) : (
         <Floor
           workspaceId={workspaceId}
+          meetingId={meetingId}
           meetingStartsAt={meetingStartsAt}
           board={motions.data}
           members={members}
@@ -129,6 +131,7 @@ function MotionsPanel({
 
 function Floor({
   workspaceId,
+  meetingId,
   meetingStartsAt,
   board,
   members,
@@ -141,6 +144,7 @@ function Floor({
   onStep,
 }: {
   workspaceId: string;
+  meetingId: string;
   meetingStartsAt: string;
   board: Board;
   members: readonly Member[];
@@ -165,6 +169,7 @@ function Floor({
         mayManageQuorum={mayManageQuorum}
         onStep={onStep}
       />
+      <CheckIn workspaceId={workspaceId} meetingId={meetingId} board={board} />
       {board.you.seats.length > 1 ? (
         <SeatPicker board={board} seatId={seatId} onSeat={onSeat} />
       ) : null}

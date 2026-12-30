@@ -664,6 +664,30 @@ Someone who leaves the workspace is no longer listed, but the presence
 rows that name them stay with each meeting until their account is
 deleted.
 
+## Self check-in at a meeting
+
+The chair of a meeting (its organiser, or an admin; never an agent)
+opens check-in and gets a six-character code to show the room. A person
+in the workspace who types it is marked present, as if the chair had
+ticked them (organization mode only).
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| Reading the code from the database or the trail | Only a SHA-256 of the meeting id and the code together is kept; the code is given out once, in the answer to the chair who opened it (`cache-control: no-store`), and is never in the audit trail or in what anyone else reads, who sees only that check-in is open | `backend/api/src/motions/check-in.ts`, `backend/api/src/routes/motions.ts`, `tests/meeting-check-in.test.ts` |
+| Guessing the code | Codes are drawn with `crypto.randomInt` from 31 characters (about 887 million codes). Five wrong codes for one meeting stop that person checking in to it for the three hours a code lasts. Each try is counted before the code is compared (and taken back if it matched), so a burst sent at once gets no more than five; the count is kept in the shared rate store (Postgres in production) so every API instance sees the same count; if that store fails, each instance counts on its own, which loosens the limit without turning it off. The motions write limit (60 a minute) applies as well. Comparison is in constant time, and a code of the wrong shape is hashed and compared all the same | `backend/api/src/routes/motions.ts`, `backend/api/src/plugins/rate-limit.ts`, `tests/meeting-check-in.test.ts`, `tests/meeting-check-in-code.test.ts` |
+| A code used after the meeting, or at another meeting | A code works for three hours from opening, by the database's clock, until the chair closes check-in, or until they open it again, which replaces it. The hash covers the meeting id, so a code (or a copied hash) from one meeting matches no other; a meeting called off takes no check-ins; another workspace finds no meeting | `backend/api/src/motions/check-in.ts`, `tests/meeting-check-in.test.ts` |
+| An agent, or someone outside the workspace, marked present | Only a person (`users.kind = 'human'`) who is a member of the workspace checks in, and only themselves; an agent is refused even with the right code | `backend/api/src/motions/check-in.ts`, `backend/api/src/motions/common.ts`, `tests/meeting-check-in.test.ts` |
+
+**Left open.** The code is shown to the room on purpose, so anyone who
+can see it checks in: someone in the room for another reason, someone
+looking at a shared screen or a photo of it, or a member who is sent it
+by a friend. That is the point and the limit of a room code: it saves
+the chair ticking names, and it says that the person had the code, not
+that they were there. The chair still sees every name marked present
+and can untick anyone. A database copy taken while a code works can be
+searched for it offline (six characters is a small space), which is why
+codes last three hours at most.
+
 ## The demo
 
 `demo:life` signs the seeded teammates in with the public demo password

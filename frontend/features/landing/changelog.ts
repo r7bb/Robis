@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Members check themselves in to a meeting',
+    brief:
+      'The chair of a meeting can open check-in and show the room a six-character code; each person who types it is marked present, instead of the chair ticking every name.',
+    summary:
+      'Ticking forty names at a club meeting is slow. On a meeting’s motions the chair can now press Open check-in, and a short code appears in large letters to put on the screen or read out, made only of letters and numbers that are hard to mix up. Everyone reading the meeting sees that check-in is open; a member types the code, spaces and small letters are fine, and sees You are checked in, while the chair’s list of who is here fills up on its own. The code works for three hours, until the chair closes check-in, or until they get a new code, which replaces it. Robis keeps only a hash of the code, so it is shown just once: a chair who loses it gets a new one. Five wrong codes for a meeting stop that person trying, and the chair can still mark anyone present or not by hand. Agents never check in.',
+    checked:
+      'Database tests check that the chair and an admin open check-in and a member, a guest and an agent cannot, that a cancelled meeting cannot open it, that the code is never stored, in the trail or shown to anyone else, that the right code typed loosely marks the person present by themselves with an entry in the trail, that checking in twice or after the chair marked you changes nothing, that a wrong code, a closed check-in, a code past its three hours, a cancelled meeting, another meeting’s code (even with its hash copied across), another workspace and an agent are all refused, that a new code makes the old one stop working, that five wrong codes stop that person for that meeting and not others, even when sent all at once, and that the chair can still mark them. Unit tests check the alphabet, the code’s shape, how a typed code is tidied, the two halves it is shown in, and that a code matches only its own meeting. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Dues and seats fit a phone',
     brief:
       'On a phone the dues roster keeps its Paid and Waived buttons in view, and the seats table shows every seat without scrolling sideways.',

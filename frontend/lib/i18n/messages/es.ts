@@ -8378,6 +8378,28 @@ export const es: Record<MessageKey, string> = {
   'motion.quorumSeats': 'cargos',
   'motion.quorumShare': 'por ciento',
   'motion.quorumSave': 'Guardar regla',
+  'motion.checkIn.open': 'Abrir el registro de asistencia',
+  'motion.checkIn.hint':
+    'Con el registro de asistencia, cada persona se marca presente escribiendo un código que muestras a la sala.',
+  'motion.checkIn.openUntil': 'El registro de asistencia está abierto hasta las {time}.',
+  'motion.checkIn.showRoom': 'Muestra este código a la sala',
+  'motion.checkIn.spelled': 'Código de asistencia: {letters}',
+  'motion.checkIn.once':
+    'Funciona hasta las {time}. Robis lo muestra solo esta vez: si lo pierdes, pide un código nuevo y este dejará de funcionar.',
+  'motion.checkIn.lost':
+    'El código se mostró una sola vez, al abrir el registro. ¿Lo perdiste? Pide un código nuevo; el anterior dejará de funcionar.',
+  'motion.checkIn.newCode': 'Pedir un código nuevo',
+  'motion.checkIn.close': 'Cerrar el registro',
+  'motion.checkIn.codeLabel': 'Código de asistencia',
+  'motion.checkIn.submit': 'Registrar mi asistencia',
+  'motion.checkIn.done': 'Tu asistencia está registrada.',
+  'motion.checkIn.wrongCode':
+    'Ese no es el código de esta reunión. Compruébalo en la pantalla y vuelve a intentarlo.',
+  'motion.checkIn.closed':
+    'El registro de asistencia se cerró. Pide a quien preside que te marque como presente.',
+  'motion.checkIn.tooMany':
+    'Demasiados códigos incorrectos. Pide a quien preside que te marque como presente.',
+  'motion.checkIn.failed': 'No se pudo completar. Vuelve a intentarlo en un momento.',
   'motion.state.moved': 'Presentada',
   'motion.state.seconded': 'Apoyada',
   'motion.state.debating': 'En debate',
@@ -8476,6 +8498,9 @@ export const es: Record<MessageKey, string> = {
   'audit.motion.voteVoided': 'anuló la votación de una moción',
   'audit.meeting.present': 'marcó a {who} como presente en {title}',
   'audit.meeting.absent': 'marcó a {who} como ausente en {title}',
+  'audit.meeting.checkInOpened': 'abrió el registro de asistencia de {title}',
+  'audit.meeting.checkInClosed': 'cerró el registro de asistencia de {title}',
+  'audit.meeting.checkedIn': 'registró su asistencia en {title}',
   'audit.quorum.majority': 'fijó el quórum en la mayoría de los cargos con voto',
   'audit.quorum.count': 'fijó el quórum en {count} cargos con voto',
   'audit.quorum.share': 'fijó el quórum en el {share} por ciento de los cargos con voto',
