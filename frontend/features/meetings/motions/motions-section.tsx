@@ -15,6 +15,10 @@ import { type Board, type MotionStep, useMotionStep, useMotions } from './use-mo
 const TOGGLE =
   '-ml-2 mt-1 inline-flex min-h-6 items-center rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
+/** The card's way into check-in while it is open: the same size as the toggle, in the text colour. */
+const CHECK_IN_TOGGLE =
+  'mt-1 inline-flex min-h-6 items-center rounded-md px-2 py-1 text-xs font-medium text-content transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
+
 /**
  * A meeting's motions (O4), opened from its card as its notes are: who is
  * here and whether that makes quorum, each motion with its amendments, and
@@ -26,6 +30,7 @@ export function MeetingMotions({
   meetingStartsAt,
   members,
   mayManageQuorum,
+  checkInOpen = false,
 }: {
   workspaceId: string;
   meetingId: string;
@@ -33,14 +38,23 @@ export function MeetingMotions({
   meetingStartsAt: string;
   members: readonly Member[];
   mayManageQuorum: boolean;
+  /** Whether self check-in is open now, from the meetings list: offers a way straight in. */
+  checkInOpen?: boolean;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={TOGGLE}>
-        {t('motion.section')}
-      </button>
+      <div className="flex flex-wrap items-center gap-x-1">
+        <button type="button" onClick={() => setOpen(true)} className={TOGGLE}>
+          {t('motion.section')}
+        </button>
+        {checkInOpen ? (
+          <button type="button" onClick={() => setOpen(true)} className={CHECK_IN_TOGGLE}>
+            {t('motion.checkIn.onCard')}
+          </button>
+        ) : null}
+      </div>
     );
   }
   return (

@@ -52663,6 +52663,9 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "checkInOpen": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -52679,7 +52682,8 @@
                           "nextStartsAt",
                           "noticePublishedAt",
                           "organizerName",
-                          "attendees"
+                          "attendees",
+                          "checkInOpen"
                         ],
                         "additionalProperties": false
                       }

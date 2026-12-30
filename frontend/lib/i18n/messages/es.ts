@@ -8395,6 +8395,7 @@ export const es: Record<MessageKey, string> = {
   'motion.checkIn.close': 'Cerrar el registro',
   'motion.checkIn.codeLabel': 'Código de asistencia',
   'motion.checkIn.submit': 'Registrar mi asistencia',
+  'motion.checkIn.onCard': 'Registro de asistencia abierto',
   'motion.checkIn.done': 'Tu asistencia está registrada.',
   'motion.checkIn.wrongCode':
     'Ese no es el código de esta reunión. Compruébalo en la pantalla y vuelve a intentarlo.',

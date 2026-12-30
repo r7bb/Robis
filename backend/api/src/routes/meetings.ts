@@ -6,6 +6,7 @@ import {
   type MeetingChange,
   type MeetingJob,
   meetingAttendees,
+  meetingCheckIns,
   meetings,
   NOTIFY_MEETING_JOB,
   noticeWindow,
@@ -278,6 +279,11 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
           timeZone: meetings.timeZone,
           repeatCount: meetings.repeatCount,
           noticePublishedAt: meetings.noticePublishedAt,
+          // Whether people may check themselves in now (organization mode); never the code.
+          checkInOpen: sql<boolean>`exists (
+            select 1 from ${meetingCheckIns} c
+            where c.meeting_id = ${meetings}.id and c.workspace_id = ${meetings}.workspace_id
+              and c.closed_at is null and c.expires_at > now())`,
         })
         .from(meetings)
         .leftJoin(users, eq(users.id, meetings.organizerId))

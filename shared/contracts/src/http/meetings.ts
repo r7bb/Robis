@@ -92,7 +92,12 @@ export const meetingContracts = {
     query: z.object({ scope: z.enum(['upcoming', 'past']).catch('upcoming').optional() }),
     response: z.object({
       meetings: z.array(
-        meeting.extend({ organizerName: z.string().nullable(), attendees: z.array(attendee) }),
+        meeting.extend({
+          organizerName: z.string().nullable(),
+          attendees: z.array(attendee),
+          /** Whether self check-in is open now (organization mode); never its code. */
+          checkInOpen: z.boolean(),
+        }),
       ),
       /** Whether the workspace's public record is on, so a notice may go on it. */
       publicRecordOn: z.boolean(),

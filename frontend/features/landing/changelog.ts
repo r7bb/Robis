@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'A meeting’s card says when check-in is open',
+    brief:
+      'While the chair has check-in open, the meeting’s card on Meetings shows Check-in is open beside Motions, one tap from the code field.',
+    summary:
+      'Members arriving at a meeting had to open its Motions to find the check-in field. Now, while check-in is open, the card shows Check-in is open next to Motions, and tapping it opens the panel with the code field. It appears and goes away on its own as the chair opens or closes check-in, without reloading, and the list says only whether it is open, never the code. In the welcome brief, See your own count is now underlined, so it reads as a link inside its sentence.',
+    checked:
+      'A database test checks the meetings list says check-in is open after the chair opens it and shut after they close it, and never carries the code. A unit test checks that a change to a meeting’s motions also refreshes the meetings list. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'The welcome brief tells a newcomer the attendance expectation',
     brief:
       'Where the club has set an attendance expectation, a newcomer’s welcome brief now says how many meetings they are asked to be at, with a link to their own count.',

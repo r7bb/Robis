@@ -25,7 +25,10 @@ export function BriefAttendance({
     <Part id="brief-attendance" title={t('brief.attendance')}>
       <p className="text-sm text-content">
         {t('brief.attendance.expectation', { percent })}{' '}
-        <Link href={`/workspaces/${workspaceId}/seats/attendance`} className={BRIEF_LINK}>
+        <Link
+          href={`/workspaces/${workspaceId}/seats/attendance`}
+          className={`${BRIEF_LINK} underline`}
+        >
           {t('brief.attendance.own')}
         </Link>
       </p>

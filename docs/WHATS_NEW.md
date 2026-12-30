@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A meeting’s card says when check-in is open** (2026-12-30). While the
+  chair has check-in open, the meeting’s card on Meetings shows Check-in is
+  open beside Motions, one tap from the code field.
 - **The welcome brief tells a newcomer the attendance expectation**
   (2026-12-30). Where the club has set an attendance expectation, a
   newcomer’s welcome brief now says how many meetings they are asked to be

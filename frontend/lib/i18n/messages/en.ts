@@ -8284,6 +8284,7 @@ export const en = {
   'motion.checkIn.close': 'Close check-in',
   'motion.checkIn.codeLabel': 'Check-in code',
   'motion.checkIn.submit': 'Check in',
+  'motion.checkIn.onCard': 'Check-in is open',
   'motion.checkIn.done': 'You are checked in.',
   'motion.checkIn.wrongCode':
     'That is not the code for this meeting. Check it on the screen and try again.',

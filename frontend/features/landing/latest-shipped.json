@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "A meeting’s card says when check-in is open",
+    "brief": "While the chair has check-in open, the meeting’s card on Meetings shows Check-in is open beside Motions, one tap from the code field.",
+    "slug": "a-meetings-card-says-when-check-in-is-open"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "The welcome brief tells a newcomer the attendance expectation",
     "brief": "Where the club has set an attendance expectation, a newcomer’s welcome brief now says how many meetings they are asked to be at, with a link to their own count.",
     "slug": "the-welcome-brief-tells-a-newcomer-the-attendance-expectation"
@@ -12,12 +19,5 @@
     "title": "Copy the @names below the attendance expectation",
     "brief": "When some members are below the club’s attendance expectation, the Attendance tab offers Copy @names below it, for a friendly reminder in chat.",
     "slug": "copy-the-names-below-the-attendance-expectation"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "An attendance expectation for the term",
-    "brief": "On the Attendance tab, owners and admins can set the share of meetings members are asked to be at, see who is below it, and every member sees where they stand.",
-    "slug": "an-attendance-expectation-for-the-term"
   }
 ]

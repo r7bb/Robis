@@ -431,4 +431,20 @@ describe('checking in', () => {
       .where(and(eq(meetingPresence.meetingId, other.id), eq(meetingPresence.userId, s.ana.id)));
     expect(rows).toHaveLength(1);
   });
+
+  test('the meetings list says which meetings have check-in open, never the code', async () => {
+    const s = await club();
+    const listed = async () => {
+      const response = await request(`${s.ws}/meetings`, { actor: s.ana });
+      expect(response.statusCode).toBe(200);
+      return response.json().meetings.find((m: { id: string }) => m.id === s.mtg.id);
+    };
+    expect((await listed()).checkInOpen).toBe(false);
+    const { code } = await opened(s.mtg.path, s.chair);
+    const open = await listed();
+    expect(open.checkInOpen).toBe(true);
+    expect(JSON.stringify(open)).not.toContain(code);
+    expect((await closeCheckIn(s.mtg.path, s.chair)).statusCode).toBe(200);
+    expect((await listed()).checkInOpen).toBe(false);
+  });
 });

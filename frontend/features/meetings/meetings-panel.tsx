@@ -219,6 +219,7 @@ function MeetingCard({
           meetingStartsAt={meeting.startsAt}
           members={motions.members}
           mayManageQuorum={motions.mayManageQuorum}
+          checkInOpen={meeting.checkInOpen}
         />
       ) : null}
       {/* Minutes go where motions do: a later meeting approves them by motion (O5). */}

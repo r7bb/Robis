@@ -134,7 +134,11 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['notifications'],
       ];
     case 'motions.changed':
-      return [['motions', event.workspaceId, event.meetingId]];
+      // The meetings list too: a card says when self check-in is open.
+      return [
+        ['motions', event.workspaceId, event.meetingId],
+        ['meetings', event.workspaceId],
+      ];
     case 'minutes.changed':
       // The meeting's minutes, the list motions draw on, every meeting's
       // motions (which name them), and the document, so approved minutes
