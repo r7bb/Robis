@@ -278,9 +278,10 @@ describe('what a newcomer reads', () => {
     expect(body.documents.map((d) => d.id)).not.toContain(charter.id);
     expect(body.documents.map((d) => d.title)).not.toContain('Binder: Treasurer');
     expect(body.documents.map((d) => d.title)).not.toContain('Owner’s draft');
+    // In the order they were added, as the Seats page lists them.
     expect(body.seats.map((s) => [s.name, s.holderName])).toEqual([
-      ['Secretary', 'Owner'],
       ['Treasurer', 'Newcomer'],
+      ['Secretary', 'Owner'],
     ]);
   });
 
