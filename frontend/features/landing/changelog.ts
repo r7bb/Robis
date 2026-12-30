@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Copy who has not paid yet, for a reminder',
+    brief:
+      'On a dues roster, Copy @names not marked puts everyone left to mark on your clipboard as @names, ready to paste into a reminder.',
+    summary:
+      'Chasing dues usually means writing to the people who have not paid. On a dues period in use, whoever keeps the record now has Copy @names not marked beside Download CSV: it copies everyone not marked yet as @usernames on one line, in the roster’s order, so a reminder in a room or a direct message mentions each of them. Nothing is sent by itself; you choose where it goes. The button says Copied, or Could not copy where the browser refuses, and a screen reader hears the same. It is not shown once everyone has a mark, nor on an archived period.',
+    checked:
+      'Unit tests check the @names of those not marked, in order, and that nobody left gives nothing to copy. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'The welcome brief tells a newcomer about dues',
     brief:
       'Someone new to a club now sees the dues in use in their welcome brief: what each costs, when it is due, and whether they have paid or who to ask.',

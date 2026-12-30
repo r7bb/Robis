@@ -42,6 +42,19 @@ export function filterRoster<L extends { mark: unknown }>(
   return filter === 'unmarked' ? lines.filter((line) => line.mark === null) : [...lines];
 }
 
+/**
+ * Everyone not marked yet as @usernames on one line, in the roster's
+ * order, for a keeper to paste into a reminder; empty when nobody is left.
+ */
+export function unmarkedMentions(
+  lines: readonly { member: { username: string }; mark: unknown }[],
+): string {
+  return lines
+    .filter((line) => line.mark === null)
+    .map((line) => `@${line.member.username}`)
+    .join(' ');
+}
+
 /** The counts in words, in the reader's language: "3 paid", "1 waived", "5 not marked". */
 export function countWords(counts: RosterCounts, locale: Locale = 'en'): string[] {
   return [

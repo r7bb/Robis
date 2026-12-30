@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy who has not paid yet, for a reminder** (2026-12-30). On a dues
+  roster, Copy @names not marked puts everyone left to mark on your
+  clipboard as @names, ready to paste into a reminder.
 - **The welcome brief tells a newcomer about dues** (2026-12-30). Someone
   new to a club now sees the dues in use in their welcome brief: what each
   costs, when it is due, and whether they have paid or who to ask.

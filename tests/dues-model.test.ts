@@ -15,6 +15,7 @@ import {
   periodWords,
   rosterCounts,
   STATUS_LABELS,
+  unmarkedMentions,
 } from '@robis/web/features/dues/dues-model.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
 import { en } from '@robis/web/lib/i18n/messages/en.ts';
@@ -199,5 +200,21 @@ describe('what a keeper types', () => {
       false,
     );
     expect(mark.safeParse({ status: 'owed' }).success).toBe(false);
+  });
+});
+
+describe('the names not marked, to paste into a reminder', () => {
+  test('each @username not marked yet, in the roster’s order, on one line', () => {
+    const lines = [
+      { member: { username: 'ines' }, mark: null },
+      { member: { username: 'tomas' }, mark: { status: 'paid' as const } },
+      { member: { username: 'mara' }, mark: null },
+      { member: { username: 'leo' }, mark: { status: 'waived' as const } },
+    ];
+    expect(unmarkedMentions(lines)).toBe('@ines @mara');
+  });
+
+  test('nobody left to mark gives nothing to copy', () => {
+    expect(unmarkedMentions([{ member: { username: 'ines' }, mark: { status: 'paid' } }])).toBe('');
   });
 });

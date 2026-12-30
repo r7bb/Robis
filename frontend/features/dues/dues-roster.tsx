@@ -1,11 +1,12 @@
 'use client';
 
-import { DownloadSimpleIcon } from '@phosphor-icons/react';
+import { CopyIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import { DUES_NOTE_MAX, type DuesMark } from '@robis/shared';
 import { useId, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { saveFile } from '../../lib/save-file.ts';
+import { useCopy } from '../../lib/use-copy.ts';
 import { FIELD } from '../reimbursements/field.tsx';
 import { localDayOf } from '../reimbursements/reimbursement-model.ts';
 import { duesCsv, duesCsvName } from './dues-csv.ts';
@@ -17,6 +18,7 @@ import {
   type RosterFilter,
   rosterCounts,
   STATUS_LABELS,
+  unmarkedMentions,
 } from './dues-model.ts';
 import { type DuesLine, type DuesPeriod, useMarks, useRoster } from './use-dues.ts';
 
@@ -39,6 +41,33 @@ function csvLine(line: DuesLine) {
     member: line.member,
     mark: facts && line.mark ? { ...facts, note: line.mark.note } : null,
   };
+}
+
+/**
+ * Copy everyone not marked yet as @names, to paste into a reminder in a
+ * room or a message. Nothing is sent: the keeper chooses where it goes.
+ */
+function CopyUnmarked({ mentions }: { mentions: string }) {
+  const { t } = useT();
+  const { said, copy } = useCopy();
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className={ACTION}
+      data-dues-copy-unmarked
+      onClick={() => void copy(mentions)}
+    >
+      <CopyIcon size={14} aria-hidden="true" />
+      <span aria-live="polite">
+        {said === 'copied'
+          ? t('copy.copied')
+          : said === 'failed'
+            ? t('copy.failed')
+            : t('dues.copyUnmarked')}
+      </span>
+    </Button>
+  );
 }
 
 /** Each row's buttons are at least 24px high, as WCAG 2.2 asks of a target. */
@@ -122,6 +151,9 @@ export function DuesRoster({ workspaceId, period }: { workspaceId: string; perio
               <DownloadSimpleIcon size={14} aria-hidden="true" />
               {t('dues.csv.download')}
             </Button>
+          ) : null}
+          {!readOnly && counts.unmarked > 0 ? (
+            <CopyUnmarked mentions={unmarkedMentions(lines)} />
           ) : null}
         </div>
       </div>
