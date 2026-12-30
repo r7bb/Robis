@@ -418,6 +418,16 @@ export default function PrivacyPage() {
         and admins see who is below it. Someone who leaves the workspace is no longer listed. This
         paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: the service hours record. */}
+      <p>
+        In a workspace with organization mode on, each member can log their own volunteer service
+        hours: the day, how long, what they did and an optional note. Owners and admins read
+        everyone’s hours and approve or decline them, with an optional short reason the member sees,
+        and may download the approved totals as a CSV file made in their browser; each other member
+        sees only their own. The entries are kept while you are in the workspace and deleted when
+        you leave it, and are included in the workspace’s export and in your own account copy. This
+        paragraph is a draft for lawyer review.
+      </p>
       {/* Draft for lawyer review: self check-in at a meeting. */}
       <p>
         A meeting’s chair may open check-in, which shows a short code to the room for three hours at

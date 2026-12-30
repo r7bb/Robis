@@ -664,6 +664,30 @@ Someone who leaves the workspace is no longer listed, but the presence
 rows that name them stay with each meeting until their account is
 deleted.
 
+## Service hours record
+
+Each member logs their own volunteer hours (a day, how long in quarter
+hours, what they did and a note), and an owner or admin approves or
+declines each; an owner's or admin's own hours are approved on entry
+(organization mode only).
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A member reading someone else's hours, or approving their own | Only owners and admins (`seat:manage`, never an agent) read everyone's hours, the waiting queue and the decisions; every other member gets empty lists and their own entries alone, and a 403 on approve, decline and undo. Nobody decides on their own entry (403), and a member withdraws only their own while it waits (someone else's is a 404). Guests and agents take no part (`reimbursement:file`), a stranger gets a 404, so does a workspace with organization mode off, and every query is held to the workspace, so another workspace's entry is a 404 | `backend/api/src/service-hours/store.ts`, `backend/api/src/service-hours/write.ts`, `backend/api/src/routes/service-hours.ts`, `tests/service-hours.test.ts` |
+| One member burying everyone else's waiting hours, or a log racing a removal | A member keeps at most 50 entries waiting at once (409 `too_many_waiting`), counted under a lock on their membership row, so the owners' and admins' queue cannot be flooded past its read limit. Logging takes that row shared and `forgetServiceHours` takes it for update before deleting a leaver's hours, so an entry logged as someone is removed either goes with their other hours or finds them gone (404) | `backend/api/src/service-hours/write.ts`, `tests/service-hours.test.ts` |
+| Inflating hours or rewriting a decision | Hours are whole quarters from one to 96 and a day no later than tomorrow in UTC, checked by the contract and by database checks; a decided entry changes only through Undo, and a member cannot withdraw it. Each approval (an owner's or admin's own on entry included), decline, undo and withdrawal of approved hours is an audit event with the day and hours only, the member in its personal fields; what was done, the note and a decline's reason stay out of the trail, and the events are kept out of the activity feed. Writes are rate limited (120 a minute) | `backend/api/src/service-hours/write.ts`, `backend/database/migrations/0251_service_hours.sql`, `backend/api/src/routes/workspaces.ts`, `tests/service-hours.test.ts` |
+
+**Left open.** What someone did with their time is personal data, and
+the note and a decline's reason are free text, held only by their
+lengths. A member's entries are deleted when they leave the workspace or
+are removed from it (`forgetServiceHours`), and with their account. The
+workspace export an admin downloads holds every entry, and each member's
+account copy holds their own. An owner's or admin's own hours count
+without anyone else looking at them; the record shows them as logged by
+a keeper. The realtime event that refreshes open pages names no one, but
+a member could still notice that something changed. Robis records the
+hours given; it does not check that the service happened.
+
 ## Self check-in at a meeting
 
 The chair of a meeting (its organiser, or an admin; never an agent)

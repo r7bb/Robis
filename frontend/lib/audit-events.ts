@@ -91,6 +91,18 @@ function seatOwnerSet(payload: Payload, locale: Locale): string {
   return item ? `${line} · ${item}` : line;
 }
 
+/** Someone's service hours, by the day and hours the event recorded: "approved 2.5 hours for @sam on 2026-10-03". */
+const serviceHours =
+  (key: MessageKey): Phrase =>
+  (p, locale) => {
+    const hours = p.hours;
+    return say(locale, key, {
+      who: who(p, locale),
+      hours: typeof hours === 'number' ? String(hours) : say(locale, 'audit.unknown'),
+      day: text(p, 'servedOn') ?? say(locale, 'audit.unknown'),
+    });
+  };
+
 /** A seat's handover, by the seat's name as the event recorded it. */
 const seatHandover =
   (key: MessageKey): Phrase =>
@@ -763,6 +775,11 @@ const PHRASES: Record<string, Phrase> = {
       who: who(p, l),
       name: text(p, 'name') ?? say(l, 'audit.unknown'),
     }),
+  // Service hours: the day and hours; whose they were from the event's personal fields.
+  'service_hours.approved': serviceHours('audit.serviceHours.approved'),
+  'service_hours.declined': serviceHours('audit.serviceHours.declined'),
+  'service_hours.undone': serviceHours('audit.serviceHours.undone'),
+  'service_hours.withdrawn': serviceHours('audit.serviceHours.withdrawn'),
   // Handovers between a seat's holders (O3): by the seat's name.
   'handover.opened': seatHandover('audit.handover.opened'),
   'handover.item_done': (p, l) =>

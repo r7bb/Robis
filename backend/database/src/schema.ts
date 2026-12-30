@@ -47,6 +47,7 @@ import {
   ROLES,
   type ScheduleEntry,
   SEAT_HANDOVER_STATES,
+  SERVICE_HOURS_STATUSES,
   SPACE_THREAD_KINDS,
   STORY_REACTIONS,
   SUGGESTION_ACTIONS,
@@ -7750,5 +7751,57 @@ export const duesMarks = pgTable(
     check('dues_marks_status_known', sql`${t.status} in ('paid', 'waived')`),
     // DUES_NOTE_MAX, as the contracts hold it.
     check('dues_marks_note_length', sql`char_length(${t.note}) between 1 and 200`),
+  ],
+);
+
+/**
+ * A member's service hours entry (organization mode): the day they gave
+ * volunteer service, how long in whole quarters of an hour, what they did
+ * and their own note, and where it stands. It waits (`pending`) until an
+ * owner or admin approves or declines it, with who decided and when and a
+ * short reason for a decline; one an owner or admin logs for themselves is
+ * approved on entry, by them. Only approved hours count. Deleted when the
+ * member leaves the workspace or is removed, and with their account.
+ */
+export const serviceHours = pgTable(
+  'service_hours',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    servedOn: date('served_on', { mode: 'string' }).notNull(),
+    quarters: smallint('quarters').notNull(),
+    what: text('what').notNull(),
+    note: text('note'),
+    status: text('status', { enum: SERVICE_HOURS_STATUSES }).notNull(),
+    /** Who approved or declined it; emptied when their account goes, so the decision stays. */
+    decidedBy: uuid('decided_by').references(() => users.id, { onDelete: 'set null' }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    declineReason: text('decline_reason'),
+    loggedAt: timestamp('logged_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('service_hours_workspace_idx').on(t.workspaceId, t.servedOn),
+    index('service_hours_pending_idx').on(t.workspaceId, t.status),
+    index('service_hours_member_idx').on(t.memberId),
+    index('service_hours_decided_by_idx').on(t.decidedBy),
+    // SERVICE_QUARTERS_MIN and _MAX, SERVICE_WHAT_MAX, SERVICE_NOTE_MAX and
+    // SERVICE_REASON_MAX, as the contracts hold them.
+    check('service_hours_quarters', sql`${t.quarters} between 1 and 96`),
+    check('service_hours_what_length', sql`char_length(${t.what}) between 1 and 200`),
+    check('service_hours_note_length', sql`char_length(${t.note}) between 1 and 500`),
+    check('service_hours_reason_length', sql`char_length(${t.declineReason}) between 1 and 200`),
+    check('service_hours_status_known', sql`${t.status} in ('pending', 'approved', 'declined')`),
+    // Waiting has no decision; a decision has its moment; only a decline has a reason.
+    check(
+      'service_hours_decided',
+      sql`(${t.status} = 'pending') = (${t.decidedAt} is null)
+        and (${t.declineReason} is null or ${t.status} = 'declined')`,
+    ),
   ],
 );

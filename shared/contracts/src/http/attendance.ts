@@ -23,9 +23,10 @@ const DAY_MS = 86_400_000;
 
 /**
  * The range, as calendar days in UTC, both ends included: `from` no later
- * than `to`, and at most `ATTENDANCE_DAYS_MAX` days apart.
+ * than `to`, and at most `ATTENDANCE_DAYS_MAX` days apart. The service
+ * hours record reads over the same ranges.
  */
-const range = z
+export const dayRange = z
   .object({ from: dueDateSchema, to: dueDateSchema })
   .refine(({ from, to }) => from <= to, { message: 'Start on or before the end', path: ['to'] })
   .refine(({ from, to }) => (Date.parse(to) - Date.parse(from)) / DAY_MS <= ATTENDANCE_DAYS_MAX, {
@@ -51,7 +52,7 @@ export const attendanceContracts = {
     path: '/workspaces/:workspaceId/attendance',
     summary: `Across a range of days (UTC, both ends included, at most ${ATTENDANCE_DAYS_MAX} apart): the meetings where attendance was taken, and how many of them you were marked present at. Owners and admins also get every member’s count.`,
     params: workspaceParams,
-    query: range,
+    query: dayRange,
     response: z.object({
       /**
        * The meetings that start in the range (by `startsAt`, as a UTC day)

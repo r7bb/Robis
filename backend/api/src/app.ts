@@ -182,6 +182,7 @@ import { scheduledMessageRoutes } from './routes/scheduled-messages.ts';
 import { searchRoutes } from './routes/search.ts';
 import { seatHandoverRoutes } from './routes/seat-handovers.ts';
 import { seatRoutes } from './routes/seats.ts';
+import { serviceHoursRoutes } from './routes/service-hours.ts';
 import { sidebarGroupsRoutes } from './routes/sidebar-groups.ts';
 import { signInMethodRoutes } from './routes/sign-in-methods.ts';
 import { signInProviderRoutes } from './routes/sign-in-providers.ts';
@@ -645,6 +646,7 @@ export function buildApp({
   app.register(reimbursementRoutes, { db });
   app.register(duesRoutes, { db });
   app.register(attendanceRoutes, { db });
+  app.register(serviceHoursRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(organizationRoutes, { db });
   app.register(courseLinkRoutes, { db });

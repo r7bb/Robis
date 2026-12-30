@@ -145,6 +145,7 @@ const TABLES = [
   'reimbursement_requests',
   'reimbursement_approvers',
   'reimbursement_settings',
+  'service_hours',
   'dues_marks',
   'dues_periods',
   'org_dates',

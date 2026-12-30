@@ -80,7 +80,7 @@ export function AttendanceView({
 }
 
 /** From and To, labels above; what is wrong with the range, if anything, under To. */
-function RangeFields({
+export function RangeFields({
   range,
   problem,
   onChange,

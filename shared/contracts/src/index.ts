@@ -109,6 +109,7 @@ export * from './scopes.ts';
 export * from './search-filters.ts';
 export * from './seat-handovers.ts';
 export * from './seats.ts';
+export * from './service-hours.ts';
 export * from './sidebar-groups.ts';
 export * from './sign-in-providers.ts';
 export * from './slug.ts';

@@ -6,8 +6,10 @@ import {
   reimbursementRequests,
   seats,
   seatTerms,
+  serviceHours,
   workspaces,
 } from '@robis/database';
+import { hoursOfQuarters } from '@robis/shared';
 import { and, asc, count, eq } from 'drizzle-orm';
 
 /** More than any one person files or holds; a bound all the same. */
@@ -18,12 +20,14 @@ const ROWS_MAX = 2_000;
  * filed (what for, how much, where each stands, and how many receipts went
  * with it; the receipt images stay on the request's page), the seats
  * they were given, with each term's dates, and their own dues marks (paid
- * or waived, when, and any note the keeper wrote). Whatever workspace each
- * is in, and whether or not organization mode is on there now. Who marked
- * them is another person, and stays out.
+ * or waived, when, and any note the keeper wrote), and the service hours
+ * they logged (the day, the hours, what they did, their note, where each
+ * stands and any reason it was declined). Whatever workspace each is in,
+ * and whether or not organization mode is on there now. Who marked or
+ * decided them is another person, and stays out.
  */
 export async function organizationOf(db: Executor, userId: string) {
-  const [requests, terms, dues] = await Promise.all([
+  const [requests, terms, dues, hours] = await Promise.all([
     db
       .select({
         workspace: workspaces.name,
@@ -91,6 +95,31 @@ export async function organizationOf(db: Executor, userId: string) {
       .where(eq(duesMarks.memberId, userId))
       .orderBy(asc(workspaces.name), asc(duesPeriods.createdAt))
       .limit(ROWS_MAX),
+    db
+      .select({
+        workspace: workspaces.name,
+        servedOn: serviceHours.servedOn,
+        quarters: serviceHours.quarters,
+        what: serviceHours.what,
+        note: serviceHours.note,
+        status: serviceHours.status,
+        declineReason: serviceHours.declineReason,
+        loggedAt: serviceHours.loggedAt,
+        decidedAt: serviceHours.decidedAt,
+      })
+      .from(serviceHours)
+      .innerJoin(workspaces, eq(workspaces.id, serviceHours.workspaceId))
+      .where(eq(serviceHours.memberId, userId))
+      .orderBy(asc(workspaces.name), asc(serviceHours.servedOn), asc(serviceHours.loggedAt))
+      .limit(ROWS_MAX),
   ]);
-  return { reimbursementRequests: requests, seatTerms: terms, duesMarks: dues };
+  return {
+    reimbursementRequests: requests,
+    seatTerms: terms,
+    duesMarks: dues,
+    serviceHours: hours.map(({ quarters, ...entry }) => ({
+      ...entry,
+      hours: hoursOfQuarters(quarters),
+    })),
+  };
 }

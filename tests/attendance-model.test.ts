@@ -232,7 +232,10 @@ describe('attendanceCsvName', () => {
 
 describe('the page', () => {
   test('Attendance is a tab after Dues', () => {
-    expect(SEATS_TABS.map((tab) => tab.path).slice(-2)).toEqual(['seats/dues', 'seats/attendance']);
+    expect(SEATS_TABS.map((tab) => tab.path).slice(-3, -1)).toEqual([
+      'seats/dues',
+      'seats/attendance',
+    ]);
   });
 
   test('the download button’s name for a screen reader begins with the words on it, in each language', () => {

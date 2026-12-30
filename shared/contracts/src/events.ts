@@ -173,6 +173,12 @@ export type ServerEvent =
    */
   | { type: 'motions.changed'; workspaceId: string; meetingId: string; actorId: null }
   /**
+   * Someone's service hours were logged, decided, undone or withdrawn
+   * (organization mode). No ids and no actor: whose hours they were is
+   * read again through the record, which shows each reader only theirs.
+   */
+  | { type: 'service_hours.changed'; workspaceId: string; actorId: null }
+  /**
    * A meeting's minutes were drafted, submitted, approved or corrected
    * (O5). Open pages read them again, and the document page reads its
    * document again, so an approved one opens read only; the gateway stops

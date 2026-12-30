@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-775 routes.
+781 routes.
 
 ## activity
 
@@ -5347,6 +5347,53 @@ End a term early: on the day given (today unless told), never before it started 
 - Body: `endsOn`
 - Answers: 200
 - Name: `seats.endTerm`
+
+## service-hours
+
+### `GET /workspaces/{workspaceId}/service-hours`
+
+Across a range of days (UTC, both ends included): your own service hours entries and totals. Owners and admins also get everyone’s approved hours, every entry still waiting, and the entries decided in the range.
+
+- Query: `from` (required), `to` (required)
+- Answers: 200
+- Name: `serviceHours.record`
+
+### `POST /workspaces/{workspaceId}/service-hours`
+
+Log your own service hours: the day (not one still to come), how long in quarter hours from 0.25 to 24, what you did, and a note if wanted. It waits for an owner or admin; one an owner or admin logs for themselves counts at once.
+
+- Body: `servedOn` (required), `hours` (required), `what` (required), `note`
+- Answers: 201
+- Name: `serviceHours.log`
+
+### `DELETE /workspaces/{workspaceId}/service-hours/{entryId}`
+
+Withdraw your own entry while it waits; an owner or admin may also withdraw one they logged for themselves.
+
+- Answers: 204
+- Name: `serviceHours.withdraw`
+
+### `POST /workspaces/{workspaceId}/service-hours/{entryId}/approve`
+
+Approve someone else’s waiting entry, so its hours count. Owners and admins.
+
+- Answers: 200
+- Name: `serviceHours.approve`
+
+### `POST /workspaces/{workspaceId}/service-hours/{entryId}/decline`
+
+Decline someone else’s waiting entry, with a short reason if wanted; it does not count. Owners and admins.
+
+- Body: `reason`
+- Answers: 200
+- Name: `serviceHours.decline`
+
+### `POST /workspaces/{workspaceId}/service-hours/{entryId}/undo`
+
+Take back the decision on someone else’s entry, so it waits again. Owners and admins.
+
+- Answers: 200
+- Name: `serviceHours.undo`
 
 ## signals
 

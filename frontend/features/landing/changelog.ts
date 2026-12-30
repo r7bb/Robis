@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'A service hours record for clubs and honour societies',
+    brief:
+      'With organization mode on, a Service hours tab beside Attendance lets each member log their volunteer hours for an owner or admin to approve, and keeps everyone’s approved totals.',
+    summary:
+      'Service clubs and honour societies count volunteer hours, usually on a form an officer checks by hand. Now each member logs their own: the day, how long in quarter hours, what they did and a note if wanted. It waits until an owner or admin approves or declines it, with a short reason the member sees; until then the member can withdraw it. Hours an owner or admin logs for themselves count at once and show as logged by a keeper. Owners and admins see what waits, everyone’s approved hours across a range of days with a CSV download, and what was decided, with Undo. Every other member sees only their own hours; guests see nothing. Only approved hours count. Each decision is in the audit trail with the day and hours only, never in the activity feed, and someone who leaves takes their entries with them.',
+    checked:
+      'Database tests check that a member’s hours wait and do not count; that an owner’s or admin’s own count at once with one approval event; that hours off the quarter steps, out of 0.25 to 24, a blank what, a long note and a day still to come are refused; that approve, decline with a reason and undo each write one event naming the member only in its personal fields and none of the words; that a member may not decide and nobody decides on their own hours; that a decided entry waits for an undo before the other decision; that a member withdraws only their own while it waits; that an owner reads everyone’s approved totals in the range, everything waiting and what was decided while a member reads only their own; that guests, agents, strangers, other workspaces and organization mode off are refused; that a leaver’s entries are deleted there only; that the activity feed carries none; and that the workspace export and the account copy hold them. Unit tests check the quarter hours, the words in English and Spanish, the filter, the sum, the CSV, the tab, the button names and the realtime refresh. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Motions say when nobody holds a voting seat',
     brief:
       'A meeting’s Motions no longer read 0 of 0 voting seats present when no voting seat is held; they say nobody holds one yet, with Fill a seat for an owner or admin.',

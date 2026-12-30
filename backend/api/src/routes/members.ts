@@ -27,6 +27,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { forgetServiceHours } from '../service-hours/write.ts';
 import { writeRoleChange } from '../workspaces/role-change.ts';
 import { isAgentRole, stopTriaging } from './agents.ts';
 import { forgetDashboards } from './dashboards.ts';
@@ -245,6 +246,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetTokenWorkspace(tx, userId, workspaceId);
         await forgetChatLinks(tx, workspaceId, userId);
         await forgetDuesMarks(tx, workspaceId, userId);
+        await forgetServiceHours(tx, workspaceId, userId);
         const removed = await tx
           .delete(workspaceMembers)
           .where(
@@ -319,6 +321,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetTokenWorkspace(tx, actor.id, workspaceId);
         await forgetChatLinks(tx, workspaceId, actor.id);
         await forgetDuesMarks(tx, workspaceId, actor.id);
+        await forgetServiceHours(tx, workspaceId, actor.id);
         const left = await tx
           .delete(workspaceMembers)
           .where(

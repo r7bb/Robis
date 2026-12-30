@@ -391,7 +391,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     'decision-dissent.jsonl': (
       await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))
     ).filter((dissent) => decisionIds.has(dissent.decisionId)),
-    // Seats, handovers, yearly dates, motions, minutes, retrospectives, reimbursements and dues.
+    // Seats, handovers, yearly dates, motions, minutes, retrospectives, reimbursements, dues
+    // and service hours.
     ...organization.rows,
   };
   return { workspace, rows, files };
@@ -457,6 +458,9 @@ under files/reimbursement-receipts/), and the dues record: each dues period
 and each member's mark of paid or waived, with who marked it, when, and
 any note. Robis moves no money; the dues record is what the group's
 keepers wrote down.
+Service hours are in service-hours.jsonl: each entry a member logged, the
+day, the hours in quarters of an hour, what they did and their note, and
+whether it waits, was approved or was declined, by whom and when.
 A secret ballot's record of which seats voted is not included, and a
 vote's totals are only where members see them: once it is settled, for a
 roll call or three votes or more. A retrospective card gives its number of

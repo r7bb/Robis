@@ -139,6 +139,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['motions', event.workspaceId, event.meetingId],
         ['meetings', event.workspaceId],
       ];
+    case 'service_hours.changed':
+      // Every range of the record read so far: each reader's own, or a keeper's all.
+      return [['service-hours', event.workspaceId]];
     case 'minutes.changed':
       // The meeting's minutes, the list motions draw on, every meeting's
       // motions (which name them), and the document, so approved minutes

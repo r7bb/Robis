@@ -626,6 +626,7 @@ async function senate() {
   return {
     owner,
     admin,
+    ana,
     workspaceId,
     seatIds: { treasurer: treasurer!.id, president: president!.id, secretary: secretary!.id },
     motionIds: { rollCall: rollCall.id, secret: secret.id, casting: casting.id, voice: voice.id },
@@ -836,6 +837,46 @@ describe('a student organization’s export', () => {
       expect.objectContaining({ memberId: s.owner.id, status: 'paid', note: 'Bank transfer' }),
     );
     expect(zip.text.get('README.txt')).toContain('dues');
+  });
+
+  test('takes every service hours entry, waiting, approved or declined, with who decided it', async () => {
+    const s = await senate();
+    const ws = `/workspaces/${s.workspaceId}`;
+    const log = async (actor: Actor, what: string) => {
+      const made = await request(`${ws}/service-hours`, {
+        method: 'POST',
+        actor,
+        payload: { servedOn: '2026-10-03', hours: 1.5, what, note: 'Brought gloves' },
+      });
+      expect(made.statusCode).toBe(201);
+      return made.json().entry.id as string;
+    };
+    await log(s.ana, 'Park clean-up');
+    const declined = await log(s.ana, 'Bake sale');
+    await log(s.owner, 'Food bank shift');
+    const said = await request(`${ws}/service-hours/${declined}/decline`, {
+      method: 'POST',
+      actor: s.admin,
+      payload: { reason: 'Not service' },
+    });
+    expect(said.statusCode).toBe(200);
+
+    const zip = await downloaded(s.admin, s.workspaceId);
+    const entries = zip.lines('service-hours.jsonl');
+    expect(entries.map((row) => [row.what, row.status, row.quarters]).sort()).toEqual([
+      ['Bake sale', 'declined', 6],
+      ['Food bank shift', 'approved', 6],
+      ['Park clean-up', 'pending', 6],
+    ]);
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        memberId: s.ana.id,
+        decidedBy: s.admin.id,
+        declineReason: 'Not service',
+        note: 'Brought gloves',
+      }),
+    );
+    expect(zip.text.get('README.txt')).toContain('service-hours.jsonl');
   });
 
   test('whoever may export may already read every submitted reimbursement request', () => {

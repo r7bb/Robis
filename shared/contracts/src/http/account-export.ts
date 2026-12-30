@@ -9,6 +9,7 @@ import { MAIL_STOP_REASONS } from '../mail-stops.ts';
 import { ROLES } from '../rbac.ts';
 import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursements.ts';
 import { uuid } from '../schemas.ts';
+import { SERVICE_HOURS_STATUSES } from '../service-hours.ts';
 import { contract, timestamp } from './contract.ts';
 import { FAVOURITE_KINDS } from './favourites.ts';
 
@@ -215,6 +216,26 @@ const accountCopy = z.object({
         status: z.enum(DUES_MARKS),
         note: z.string().nullable(),
         markedAt: timestamp,
+      }),
+    )
+    .default([]),
+  /**
+   * The service hours you logged (organization mode): the day, how many
+   * hours, what you did and your note, whether it waits, was approved or
+   * was declined, when, and any reason given for a decline.
+   */
+  serviceHours: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        servedOn: z.string(),
+        hours: z.number(),
+        what: z.string(),
+        note: z.string().nullable(),
+        status: z.enum(SERVICE_HOURS_STATUSES),
+        declineReason: z.string().nullable(),
+        loggedAt: timestamp,
+        decidedAt: timestamp.nullable(),
       }),
     )
     .default([]),

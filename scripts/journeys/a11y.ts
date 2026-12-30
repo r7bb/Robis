@@ -261,6 +261,13 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     await page.waitFor(`!!document.querySelector(${JSON.stringify(expectationSummary)})`, WAIT_MS);
     await page.eval(`document.querySelector(${JSON.stringify(expectationSummary)})?.click()`);
     await checkHere(checks, page, 'the attendance expectation, open');
+    // Service hours with an entry logged, so the totals and decided tables are there to check.
+    await api(page, `${ws}/service-hours`, 'POST', {
+      servedOn: new Date().toISOString().slice(0, 10),
+      hours: 1.5,
+      what: 'Food bank shift',
+    });
+    await check(checks, page, 'service hours', `${ws}/seats/service-hours`);
     // Self check-in, opened by the meeting's chair: the code shown large, with its buttons.
     // Motions, and so check-in, show where a voting seat is in use.
     await api(page, `${ws}/seats`, 'POST', { name: 'President', voting: true });

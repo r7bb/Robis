@@ -106,6 +106,7 @@ import { savedViewContracts } from './saved-views.ts';
 import { scheduledMessageContracts } from './scheduled-messages.ts';
 import { seatHandoverContracts } from './seat-handovers.ts';
 import { seatContracts } from './seats.ts';
+import { serviceHoursContracts } from './service-hours.ts';
 import { sidebarGroupsContracts } from './sidebar-groups.ts';
 import { signInProviderContracts } from './sign-in-providers.ts';
 import { signalContracts } from './signals.ts';
@@ -445,6 +446,7 @@ export const contracts = {
   ...reimbursementContracts,
   ...duesContracts,
   ...attendanceContracts,
+  ...serviceHoursContracts,
   ...notificationContracts,
   ...reminderContracts,
   ...repeatContracts,

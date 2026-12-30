@@ -293,6 +293,42 @@ describe('a copy of your account', () => {
     expect((await exportFor(ana)).json().duesMarks).toEqual([]);
   });
 
+  test('holds the service hours you logged, with any reason for a decline, and no one else’s', async () => {
+    const ana = await createActor('Ana');
+    const bo = await createActor('Bo');
+    const workspace = await createWorkspace(ana, 'Key Club');
+    await turnOnOrganizationMode(ana, workspace.id);
+    await addMember(ana, workspace.id, bo, 'MEMBER');
+    const ws = `/workspaces/${workspace.id}`;
+    const logged = await request(`${ws}/service-hours`, {
+      method: 'POST',
+      actor: bo,
+      payload: { servedOn: '2026-10-03', hours: 2.25, what: 'Food bank shift', note: 'Tins' },
+    });
+    expect(logged.statusCode).toBe(201);
+    const declined = await request(`${ws}/service-hours/${logged.json().entry.id}/decline`, {
+      method: 'POST',
+      actor: ana,
+      payload: { reason: 'Outside the club' },
+    });
+    expect(declined.statusCode).toBe(200);
+
+    const mine = (await exportFor(bo)).json();
+    expect(mine.serviceHours).toEqual([
+      expect.objectContaining({
+        workspace: 'Key Club',
+        servedOn: '2026-10-03',
+        hours: 2.25,
+        what: 'Food bank shift',
+        note: 'Tins',
+        status: 'declined',
+        declineReason: 'Outside the club',
+      }),
+    ]);
+    expect(JSON.stringify(mine.serviceHours)).not.toContain(ana.id);
+    expect((await exportFor(ana)).json().serviceHours).toEqual([]);
+  });
+
   test('names documents you wrote in only where you are still a member', async () => {
     const ana = await createActor('Ana');
     const bo = await createActor('Bo');

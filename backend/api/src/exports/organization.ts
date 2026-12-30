@@ -23,6 +23,7 @@ import {
   retroVotes,
   seats,
   seatTerms,
+  serviceHours,
 } from '@robis/database';
 import { showsBreakdown } from '@robis/shared';
 import { and, count, eq, ne } from 'drizzle-orm';
@@ -31,8 +32,8 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
 /**
  * The organization layer of a workspace export: seats and who held them,
  * handovers, the yearly dates, motions and their votes, attendance and its
- * expectation, minutes, retrospectives, reimbursements and the dues
- * record. A student organization that leaves Robis takes with it what it
+ * expectation, minutes, retrospectives, reimbursements, the dues record
+ * and service hours. A student organization that leaves Robis takes with it what it
  * knows, as an admin reads it in the app.
  *
  * Left out on purpose: a secret ballot's record of which seats voted
@@ -248,6 +249,20 @@ async function duesRows(db: Executor, workspaceId: string) {
   };
 }
 
+/**
+ * Service hours: every entry, waiting, approved or declined, with who
+ * decided it and when. Owners and admins, the only ones who export, read
+ * them all in the app. A leaver's entries are already gone with them.
+ */
+async function serviceHourRows(db: Executor, workspaceId: string) {
+  return {
+    'service-hours.jsonl': await db
+      .select()
+      .from(serviceHours)
+      .where(eq(serviceHours.workspaceId, workspaceId)),
+  };
+}
+
 /** The organization layer's rows, by file name, with the receipts they point at. */
 export async function organizationRows(db: Executor, workspaceId: string, kept: Kept) {
   const retro = await retroRows(db, workspaceId, kept);
@@ -261,6 +276,7 @@ export async function organizationRows(db: Executor, workspaceId: string, kept: 
     ...retro.rows,
     ...money.rows,
     ...(await duesRows(db, workspaceId)),
+    ...(await serviceHourRows(db, workspaceId)),
   };
   return { rows, files: money.files };
 }

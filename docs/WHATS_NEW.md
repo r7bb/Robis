@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A service hours record for clubs and honour societies** (2026-12-30).
+  With organization mode on, a Service hours tab beside Attendance lets each
+  member log their volunteer hours for an owner or admin to approve, and
+  keeps everyone’s approved totals.
 - **Motions say when nobody holds a voting seat** (2026-12-30). A meeting’s
   Motions no longer read 0 of 0 voting seats present when no voting seat is
   held; they say nobody holds one yet, with Fill a seat for an owner or

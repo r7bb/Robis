@@ -38,8 +38,9 @@ export const MEETINGS_VIEWS: readonly PageTab[] = [
 ];
 
 /**
- * The roles the group fills, the yearly dates that land on them (O7), and
- * the money kept by seat: reimbursements and the dues record.
+ * The roles the group fills, the yearly dates that land on them (O7), the
+ * money kept by seat (reimbursements and the dues record), and the
+ * members' records: attendance and service hours.
  */
 export const SEATS_TABS: readonly PageTab[] = [
   { path: 'seats', label: 'nav.seats' },
@@ -47,6 +48,7 @@ export const SEATS_TABS: readonly PageTab[] = [
   { path: 'seats/reimbursements', label: 'nav.reimbursements' },
   { path: 'seats/dues', label: 'nav.dues' },
   { path: 'seats/attendance', label: 'nav.attendance' },
+  { path: 'seats/service-hours', label: 'nav.serviceHours' },
 ];
 
 /** Insights' figures, and what has changed across the workspace. */
