@@ -2,22 +2,22 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "Sign-up shifts in your calendar feed",
+    "brief": "Each volunteer shift you have a place on now shows in your calendar app at its times, beside your meetings and organization dates.",
+    "slug": "sign-up-shifts-in-your-calendar-feed"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
+    "title": "Sign-up sheets: clearer credits and safer edits",
+    "brief": "Crediting hours now says how many ticked people were passed over, and changing a sheet can no longer make two shifts one person holds overlap.",
+    "slug": "sign-up-sheets-clearer-credits-and-safer-edits"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "A reminder the day before a sign-up shift",
     "brief": "Everyone with a place on a volunteer shift is now reminded the day before: which shift, on which sheet, when and where.",
     "slug": "a-reminder-the-day-before-a-sign-up-shift"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "Volunteer sign-up sheets for clubs",
-    "brief": "With organization mode on, a Sign-ups tab after Service hours lets owners and admins post an event’s shifts for members to claim, with a waitlist when a shift is full, and credit the hours of those who came.",
-    "slug": "volunteer-sign-up-sheets-for-clubs"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "A service hours goal for the term",
-    "brief": "On the Service hours tab, owners and admins can set the approved hours each member is asked to reach, see who met it and who is below it, and every member sees where they stand.",
-    "slug": "a-service-hours-goal-for-the-term"
   }
 ]

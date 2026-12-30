@@ -26,6 +26,9 @@ import { oneSheet, sheetsFor } from '../signup-sheets/store.ts';
 /** Sign-up changes one person makes in a minute: plenty to set up a term’s events at a sitting. */
 const WRITES_PER_MINUTE = 120;
 
+/** Reads of the sheets one person makes in a minute: far more than open pages refresh. */
+const READS_PER_MINUTE = 120;
+
 /**
  * Volunteer sign-up sheets (organization mode). Every route needs
  * `reimbursement:file`: members and up, never a guest or an agent. A
@@ -39,8 +42,14 @@ const WRITES_PER_MINUTE = 120;
 export async function signupSheetRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const limited = rateLimit({ name: 'signup-sheets', limit: WRITES_PER_MINUTE, windowMs: 60_000 });
-  const reading = [requireAuth, requireMembership(db, 'reimbursement:file'), requireSeats(db)];
-  const writing = [...reading, limited];
+  const readLimited = rateLimit({
+    name: 'signup-sheets-read',
+    limit: READS_PER_MINUTE,
+    windowMs: 60_000,
+  });
+  const member = [requireAuth, requireMembership(db, 'reimbursement:file'), requireSeats(db)];
+  const reading = [...member, readLimited];
+  const writing = [...member, limited];
 
   /** Whether the reader keeps the sheets: an owner or admin, never an agent. */
   function keeps(request: FastifyRequest) {

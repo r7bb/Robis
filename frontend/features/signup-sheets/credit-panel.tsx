@@ -6,7 +6,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { dayWords } from '../reimbursements/reimbursement-model.ts';
 import { hoursWords } from '../service-hours/service-hours-model.ts';
 import { failureKey } from './failure.ts';
-import { creditIds, creditLines } from './signup-model.ts';
+import { type CreditOutcome, creditIds, creditLines, creditOutcome } from './signup-model.ts';
 import { type Sheet, useCredit } from './use-signup-sheets.ts';
 
 /** Each button is at least 24px high, as WCAG 2.2 asks of a target. */
@@ -39,7 +39,7 @@ export function CreditPanel({
   const [showed, setShowed] = useState<ReadonlySet<string>>(
     () => new Set(lines.filter((line) => !line.credited).map((line) => line.signupId)),
   );
-  const [done, setDone] = useState<number | null>(null);
+  const [done, setDone] = useState<CreditOutcome | null>(null);
   const credit = useCredit(workspaceId);
   useEffect(() => heading.current?.focus(), []);
   const chosen = creditIds(lines, showed);
@@ -54,7 +54,7 @@ export function CreditPanel({
     if (credit.isPending || chosen.length === 0) return;
     credit.mutate(
       { sheetId: sheet.id, signupIds: chosen },
-      { onSuccess: (answer) => setDone(answer.credited) },
+      { onSuccess: (answer) => setDone(creditOutcome(chosen.length, answer.credited)) },
     );
   };
   return (
@@ -117,9 +117,12 @@ export function CreditPanel({
       <p role="status" className="text-sm text-content">
         {done === null
           ? null
-          : done > 0
-            ? plural('signups.creditDone', done)
+          : done.credited > 0
+            ? plural('signups.creditDone', done.credited)
             : t('signups.creditNone')}
+        {done && done.passedOver > 0
+          ? ` ${plural('signups.creditPassedOver', done.passedOver)}`
+          : null}
       </p>
       {credit.isError ? <InlineError>{t(failureKey(credit.error))}</InlineError> : null}
       <div className="flex flex-wrap gap-2">

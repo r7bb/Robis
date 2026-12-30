@@ -11,11 +11,16 @@ const CRLF = '\r\n';
 const FOLD_OCTETS = 75;
 
 /**
- * When an event happens: at an instant for a while, or all of one day (a
+ * When an event happens: at an instant for a while; all of one day (a
  * date, YYYY-MM-DD, with no time and no zone, so it sits on that date
- * wherever it is read).
+ * wherever it is read); or from one clock time to another on a day, with
+ * no zone (floating, RFC 5545 3.3.5), so 09:00 shows at 09:00 wherever it
+ * is read, as a sign-up shift's times are written.
  */
-export type FeedWhen = { start: Date; minutes: number } | { day: string };
+export type FeedWhen =
+  | { start: Date; minutes: number }
+  | { day: string }
+  | { day: string; startsMinute: number; endsMinute: number };
 
 export type FeedEvent = {
   uid: string;
@@ -77,8 +82,21 @@ export function dateStamp(day: string): string {
   return day.replace(/-/g, '');
 }
 
+/** A day and a minute after its midnight as a floating time: 20261231T090000, with no Z. */
+export function floatingStamp(day: string, minute: number): string {
+  const hours = String(Math.floor(minute / 60)).padStart(2, '0');
+  const minutes = String(minute % 60).padStart(2, '0');
+  return `${dateStamp(day)}T${hours}${minutes}00`;
+}
+
 /** DTSTART and DTEND for an event; an all-day one ends the next day, exclusive. */
 function whenLines(when: FeedWhen): string[] {
+  if ('startsMinute' in when) {
+    return [
+      `DTSTART:${floatingStamp(when.day, when.startsMinute)}`,
+      `DTEND:${floatingStamp(when.day, when.endsMinute)}`,
+    ];
+  }
   if ('day' in when) {
     const next = new Date(Date.parse(`${when.day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
     return [`DTSTART;VALUE=DATE:${dateStamp(when.day)}`, `DTEND;VALUE=DATE:${dateStamp(next)}`];

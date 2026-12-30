@@ -7,6 +7,7 @@ const SAID: Readonly<Record<string, MessageKey>> = {
   day_passed: 'signups.error.day_passed',
   already_signed_up: 'signups.error.already_signed_up',
   overlap: 'signups.error.overlap',
+  overlap_held: 'signups.error.overlap_held',
   has_signups: 'signups.error.has_signups',
   shift_has_signups: 'signups.error.shift_has_signups',
   spots_below_taken: 'signups.error.spots_below_taken',

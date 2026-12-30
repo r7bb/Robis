@@ -7,6 +7,7 @@ import { dueEvent, myDueIssues } from '../calendar/due-issues.ts';
 import { calendarFile, type FeedEvent } from '../calendar/ics.ts';
 import { feedYears, orgDateEvent } from '../calendar/org-dates.ts';
 import { myPlannedTime, plannedEvent } from '../calendar/planned-time.ts';
+import { myShiftsBetween, shiftEvent } from '../calendar/signup-shifts.ts';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { myOccurrences, type Occurrence } from '../meetings/mine.ts';
@@ -88,7 +89,8 @@ const dayOf = (instant: Date) => instant.toISOString().slice(0, 10);
  * before `now` to half a year after, each occurrence its own event, and,
  * when they asked for them, their open issues due in the same days, and,
  * unless they turned them off, their organization dates this year and
- * next. Apart from the route so a test can fix `now` either side of a
+ * next and the sign-up shifts they hold a place on in the same days as
+ * their meetings. Apart from the route so a test can fix `now` either side of a
  * clock change.
  */
 export async function feedText(
@@ -100,17 +102,20 @@ export async function feedText(
   const from = new Date(now.getTime() - FEED_PAST_DAYS * DAY_MS);
   const to = new Date(now.getTime() + FEED_AHEAD_DAYS * DAY_MS);
   const years = feedYears(seatToday(now));
-  const [occurrences, due, planned, orgDates] = await Promise.all([
+  const withOrg = owner.orgDates !== false;
+  const [occurrences, due, planned, orgDates, shifts] = await Promise.all([
     myOccurrences(db, owner, { from, to, includeCanceled: true }),
     owner.dueIssues ? myDueIssues(db, owner, { from: dayOf(from), to: dayOf(to) }) : [],
     owner.plannedTime ? myPlannedTime(db, owner, { from, to }) : [],
-    owner.orgDates === false ? [] : myOrgDatesBetween(db, owner, years.firstDay, years.lastDay),
+    withOrg ? myOrgDatesBetween(db, owner, years.firstDay, years.lastDay) : [],
+    withOrg ? myShiftsBetween(db, owner, dayOf(from), dayOf(to)) : [],
   ]);
   return calendarFile(feedName(owner), [
     ...occurrences.map((occurrence) => feedEvent(occurrence, webOrigin)),
     ...due.map((issue) => dueEvent(issue, webOrigin)),
     ...planned.map((block) => plannedEvent(block, webOrigin)),
     ...orgDates.map((date) => orgDateEvent(date, webOrigin)),
+    ...shifts.map((shift) => shiftEvent(shift, webOrigin)),
   ]);
 }
 

@@ -260,6 +260,35 @@ describe('making sheets', () => {
     expect((await make(ws, owner, { ...SHEET, heldOn: seatToday() })).statusCode).toBe(201);
   });
 
+  test('reading the sheets is limited to 120 a minute for one person', async () => {
+    const { ws, sam } = await club();
+    const statuses: number[] = [];
+    for (let n = 0; n < 121; n++) {
+      statuses.push((await request(`${ws}/signup-sheets`, { actor: sam })).statusCode);
+    }
+    expect(statuses.slice(0, 120).every((status) => status === 200)).toBe(true);
+    expect(statuses.at(-1)).toBe(429);
+  });
+
+  test('an edit never moves two shifts one person holds into overlapping times', async () => {
+    const { ws, owner, sam } = await club();
+    const sheet = await made(ws, owner);
+    // Sorting tins (9 to 12) and Clearing up (12 to 1:30) only touch.
+    await joined(ws, sam, sheet, 0);
+    await joined(ws, sam, sheet, 2);
+    const base = asEdit(sheet);
+    const moved = (startsAt: string, endsAt: string) => ({
+      ...base,
+      shifts: base.shifts.map((s, i) => (i === 2 ? { ...s, startsAt, endsAt } : s)),
+    });
+
+    const clash = await edit(ws, owner, sheet, moved('11:30', '13:30'));
+    expect(clash.statusCode).toBe(409);
+    expect(clash.json().error).toBe('overlap_held');
+    // A shift nobody holds two of may overlap freely, and these may still touch.
+    expect((await edit(ws, owner, sheet, moved('12:00', '14:00'))).statusCode).toBe(200);
+  });
+
   test('an owner changes a sheet and its shifts, but never below the places taken nor away a shift someone took', async () => {
     const { ws, owner, sam, eli } = await club();
     const sheet = await made(ws, owner);

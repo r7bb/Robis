@@ -3983,9 +3983,9 @@ export const es: Record<MessageKey, string> = {
   'calFeed.plannedTitle': 'Añadir el tiempo que planificaste',
   'calFeed.plannedBody':
     'Cada bloque de Planificar mi semana aparece a su hora, con la clave y el título de la tarea. Si mueves o quitas un bloque, se mueve o desaparece en la siguiente actualización.',
-  'calFeed.orgDatesTitle': 'Añadir tus fechas anuales de la organización',
+  'calFeed.orgDatesTitle': 'Añadir tus fechas anuales de la organización y tus turnos',
   'calFeed.orgDatesBody':
-    'Donde un espacio de trabajo tiene el modo organización activado, sus fechas anuales que te tocan aparecen como eventos de todo el día: la fecha de un cargo mientras lo ocupas, y la de todos siempre. Cada una dice para qué cargo es, nunca quién lo ocupa.',
+    'Donde un espacio de trabajo tiene el modo organización activado, sus fechas anuales que te tocan aparecen como eventos de todo el día: la fecha de un cargo mientras lo ocupas, y la de todos siempre. Cada una dice para qué cargo es, nunca quién lo ocupa. Cada turno en el que tienes puesto aparece a sus horas, tal como están en la hoja; la lista de espera no.',
   // The account page: its sections, profile, password and sessions.
   'account.workspaces': 'Espacios de trabajo',
   'account.title': 'Cuenta',
@@ -9076,6 +9076,8 @@ export const es: Record<MessageKey, string> = {
   'signups.error.day_passed': 'El día de esta hoja ya pasó.',
   'signups.error.already_signed_up': 'Ya estás en este turno.',
   'signups.error.overlap': 'Este turno se solapa con uno que tienes. Sal de ese primero.',
+  'signups.error.overlap_held':
+    'Alguien tiene dos turnos que con estas horas se solaparían. Sepáralos o pídele que salga de uno.',
   'signups.error.has_signups':
     'Hay gente apuntada, así que la hoja se queda. Ciérrala en su lugar.',
   'signups.error.shift_has_signups':
@@ -9135,6 +9137,10 @@ export const es: Record<MessageKey, string> = {
   'signups.creditDone.one': 'Se acreditó a {count} persona.',
   'signups.creditDone.other': 'Se acreditó a {count} personas.',
   'signups.creditNone': 'No hay nada nuevo que acreditar.',
+  'signups.creditPassedOver.one':
+    'Se omitió a {count} persona marcada: dejó el turno o ya estaba acreditada.',
+  'signups.creditPassedOver.other':
+    'Se omitió a {count} personas marcadas: dejaron el turno o ya estaban acreditadas.',
   'signups.creditClose': 'Listo',
   'notify.kind.signup_sheet': 'Hojas de turnos',
   'notify.when.signup_sheet':

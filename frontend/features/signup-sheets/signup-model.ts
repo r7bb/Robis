@@ -282,3 +282,11 @@ export function creditIds(lines: readonly CreditLine[], showed: ReadonlySet<stri
     .filter((line) => !line.credited && showed.has(line.signupId))
     .map((line) => line.signupId);
 }
+
+/** What a credit did: how many it credited, and how many it passed over (they left the shift, or were credited meanwhile). */
+export type CreditOutcome = { credited: number; passedOver: number };
+
+/** A credit's outcome, from how many it named and how many the server credited. */
+export function creditOutcome(named: number, credited: number): CreditOutcome {
+  return { credited, passedOver: Math.max(0, named - credited) };
+}

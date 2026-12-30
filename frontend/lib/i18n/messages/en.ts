@@ -3943,9 +3943,9 @@ export const en = {
   'calFeed.plannedTitle': 'Add the time you planned',
   'calFeed.plannedBody':
     'Each block from Plan my week shows at its time, with the issue’s key and title. Moving or removing a block moves or removes it at the next refresh.',
-  'calFeed.orgDatesTitle': 'Add your yearly organization dates',
+  'calFeed.orgDatesTitle': 'Add your yearly organization dates and sign-up shifts',
   'calFeed.orgDatesBody':
-    'Where a workspace has organization mode on, its yearly dates that are yours show as all-day events: a seat’s date while you hold the seat, an everyone’s date always. Each says which seat it is for, never who holds it.',
+    'Where a workspace has organization mode on, its yearly dates that are yours show as all-day events: a seat’s date while you hold the seat, an everyone’s date always. Each says which seat it is for, never who holds it. Each sign-up shift you have a place on shows at its times, as written on the sheet; the waitlist does not.',
   // The account page: its sections, profile, password and sessions.
   'account.workspaces': 'Workspaces',
   'account.title': 'Account',
@@ -8948,6 +8948,8 @@ export const en = {
   'signups.error.day_passed': 'This sheet’s day has passed.',
   'signups.error.already_signed_up': 'You are already on this shift.',
   'signups.error.overlap': 'This shift overlaps one you took. Leave that one first.',
+  'signups.error.overlap_held':
+    'Someone holds two shifts these times would overlap. Keep them apart, or ask them to leave one.',
   'signups.error.has_signups': 'People have signed up, so the sheet stays. Close it instead.',
   'signups.error.shift_has_signups':
     'Someone signed up for a shift you removed. Keep that shift, or ask them to leave it.',
@@ -9005,6 +9007,10 @@ export const en = {
   'signups.creditDone.one': 'Credited {count} person.',
   'signups.creditDone.other': 'Credited {count} people.',
   'signups.creditNone': 'Nothing new to credit.',
+  'signups.creditPassedOver.one':
+    '{count} ticked was passed over: they left the shift, or were credited already.',
+  'signups.creditPassedOver.other':
+    '{count} ticked were passed over: they left the shift, or were credited already.',
   'signups.creditClose': 'Done',
   'notify.kind.signup_sheet': 'Sign-up sheets',
   'notify.when.signup_sheet':

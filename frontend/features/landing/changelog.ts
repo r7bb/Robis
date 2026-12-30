@@ -46,6 +46,37 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Sign-up shifts in your calendar feed',
+    brief:
+      'Each volunteer shift you have a place on now shows in your calendar app at its times, beside your meetings and organization dates.',
+    summary:
+      'Subscribe to your Robis calendar feed and each sign-up shift you hold a place on shows on its day, such as Sorting tins: Food bank morning from 09:00 to 12:00, with the place and a link to the sheet. The times show as written on the sheet, whatever zone your calendar is in; a shift without times is an all-day event. The waitlist does not show until it becomes a place, and leaving the shift takes it out at the next refresh. It goes with the organization dates switch on Account, Notifications, Calendar feed, so turning that off leaves them out too.',
+    checked:
+      'Database tests check that a place shows with floating start and end times on its day, the shift and sheet in its title and the place in its description; that the waitlist and others’ places do not show; that a shift without times is all day with the same id on every read; and that leaving the shift, turning organization dates off, or turning organization mode off takes it out. A unit test checks the floating time format. The existing feed tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Sign-up shifts in your calendar',
+      where: 'Account, Notifications, Calendar feed',
+      layers: [
+        'Screen: the organization dates switch now says it carries your sign-up shifts too, in English and Spanish.',
+        'Feed: each place is an event with floating times (RFC 5545), so 09:00 on the sheet is 09:00 in any calendar, or all day when the shift has no times.',
+        'Database: only your places (never the waitlist) on sheets in workspaces with organization mode on, read through the same rule as your organization dates.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
+    title: 'Sign-up sheets: clearer credits and safer edits',
+    brief:
+      'Crediting hours now says how many ticked people were passed over, and changing a sheet can no longer make two shifts one person holds overlap.',
+    summary:
+      'When an owner credits hours and some of those ticked had left the shift or were credited from another window meanwhile, the panel now says so: Credited 2 people. 1 ticked was passed over: they left the shift, or were credited already. Changing a sheet’s shift times is refused, with a reason, where someone holds two of its shifts that the new times would overlap, as signing up already refuses that pair. Reading the sign-up sheets and the service hours record is now limited to 120 times a minute for one person, like other lists.',
+    checked:
+      'A database test checks that an edit moving a held shift into another of the same person’s is refused with overlap_held and that touching times still save; two more check that the 121st read in a minute of the sheets and of the service hours record is refused with 429. A unit test checks the passed-over count and its words in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'A reminder the day before a sign-up shift',
     brief:
       'Everyone with a place on a volunteer shift is now reminded the day before: which shift, on which sheet, when and where.',

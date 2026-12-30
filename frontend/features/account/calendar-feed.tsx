@@ -13,8 +13,8 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
  * shown once, when it is made; making another replaces it, and turning it
  * off makes the old one stop working at once. It can also carry your open
  * issues on their due days, and the time you planned on issues, if you
- * turn those on, and carries your yearly organization dates unless you
- * turn them off.
+ * turn those on, and carries your yearly organization dates and the
+ * sign-up shifts you have a place on unless you turn them off.
  */
 
 const FIELD =

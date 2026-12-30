@@ -19,6 +19,9 @@ import { decideEntry, logEntry, undoDecision, withdrawEntry } from '../service-h
 /** Service hours changes one person makes in a minute: enough to clear a term's queue at a sitting. */
 const WRITES_PER_MINUTE = 120;
 
+/** Reads of the record one person makes in a minute: far more than open pages refresh. */
+const READS_PER_MINUTE = 120;
+
 /**
  * The service hours record (organization mode). Every route needs
  * `reimbursement:file`: members and up, never a guest or an agent. A
@@ -32,8 +35,14 @@ const WRITES_PER_MINUTE = 120;
 export async function serviceHoursRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
   const limited = rateLimit({ name: 'service-hours', limit: WRITES_PER_MINUTE, windowMs: 60_000 });
-  const reading = [requireAuth, requireMembership(db, 'reimbursement:file'), requireSeats(db)];
-  const writing = [...reading, limited];
+  const readLimited = rateLimit({
+    name: 'service-hours-read',
+    limit: READS_PER_MINUTE,
+    windowMs: 60_000,
+  });
+  const member = [requireAuth, requireMembership(db, 'reimbursement:file'), requireSeats(db)];
+  const reading = [...member, readLimited];
+  const writing = [...member, limited];
 
   /** Whether the reader keeps the record: an owner or admin, never an agent. */
   function keeps(request: FastifyRequest) {

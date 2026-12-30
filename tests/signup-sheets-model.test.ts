@@ -11,6 +11,7 @@ import { failureKey } from '@robis/web/features/signup-sheets/failure.ts';
 import {
   creditIds,
   creditLines,
+  creditOutcome,
   draftOf,
   emptyShift,
   isReady,
@@ -266,6 +267,14 @@ describe('crediting', () => {
     expect(creditIds(lines, new Set(['e1', 's1', 'l1']))).toEqual(['s1', 'l1']);
     expect(creditIds(lines, new Set(['l1']))).toEqual(['l1']);
     expect(creditIds(lines, new Set())).toEqual([]);
+  });
+
+  test('a credit says how many it passed over: those who left or were credited meanwhile', () => {
+    expect(creditOutcome(3, 3)).toEqual({ credited: 3, passedOver: 0 });
+    expect(creditOutcome(3, 1)).toEqual({ credited: 1, passedOver: 2 });
+    expect(creditOutcome(2, 0)).toEqual({ credited: 0, passedOver: 2 });
+    expect(en['signups.creditPassedOver.one']).toContain('left the shift');
+    expect(es['signups.creditPassedOver.other']).toContain('{count}');
   });
 
   test('a member’s view carries no sign-up ids, so nothing is listed to credit', () => {

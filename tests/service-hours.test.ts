@@ -369,6 +369,16 @@ describe('reading the record', () => {
       expect({ range, status: read.statusCode }).toEqual({ range, status: 400 });
     }
   });
+
+  test('reading the record is limited to 120 a minute for one person', async () => {
+    const { ws, sam } = await club();
+    const statuses: number[] = [];
+    for (let n = 0; n < 121; n++) {
+      statuses.push((await request(`${ws}/service-hours?${RANGE}`, { actor: sam })).statusCode);
+    }
+    expect(statuses.slice(0, 120).every((status) => status === 200)).toBe(true);
+    expect(statuses.at(-1)).toBe(429);
+  });
 });
 
 describe('who may', () => {

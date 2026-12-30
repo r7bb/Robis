@@ -180,7 +180,7 @@ type Reader = Pick<AuthenticatedUser, 'id' | 'hasTwoFactor'>;
  * they are still in (guests included, as guests read the calendar) where
  * seats are offered, and none that requires two-factor until they have it.
  */
-async function placesOf(db: Executor, user: Reader): Promise<Map<string, string>> {
+export async function placesOf(db: Executor, user: Reader): Promise<Map<string, string>> {
   const places = (
     await db
       .select({

@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Sign-up shifts in your calendar feed.** Each volunteer shift you have a
+  place on now shows in your calendar app at its times, beside your meetings
+  and organization dates.
+- **Sign-up sheets: clearer credits and safer edits.** Crediting hours now
+  says how many ticked people were passed over, and changing a sheet can no
+  longer make two shifts one person holds overlap.
 - **A reminder the day before a sign-up shift.** Everyone with a place on a
   volunteer shift is now reminded the day before: which shift, on which
   sheet, when and where.
-- **Volunteer sign-up sheets for clubs.** With organization mode on, a
-  Sign-ups tab after Service hours lets owners and admins post an event’s
-  shifts for members to claim, with a waitlist when a shift is full, and
-  credit the hours of those who came.
-- **A service hours goal for the term.** On the Service hours tab, owners
-  and admins can set the approved hours each member is asked to reach, see
-  who met it and who is below it, and every member sees where they stand.
 
 <!-- latest:end -->
 

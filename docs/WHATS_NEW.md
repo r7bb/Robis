@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sign-up shifts in your calendar feed** (2026-12-30). Each volunteer
+  shift you have a place on now shows in your calendar app at its times,
+  beside your meetings and organization dates.
+- **Sign-up sheets: clearer credits and safer edits** (2026-12-30).
+  Crediting hours now says how many ticked people were passed over, and
+  changing a sheet can no longer make two shifts one person holds overlap.
 - **A reminder the day before a sign-up shift** (2026-12-30). Everyone with
   a place on a volunteer shift is now reminded the day before: which shift,
   on which sheet, when and where.

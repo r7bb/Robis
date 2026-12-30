@@ -7,7 +7,7 @@ import {
   signupShifts,
   type Tx,
 } from '@robis/database';
-import { SIGNUP_COMING_MAX } from '@robis/shared';
+import { SIGNUP_COMING_MAX, shiftsOverlap } from '@robis/shared';
 import { and, asc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { moveUp } from './places.ts';
@@ -175,6 +175,44 @@ function planShifts(
 }
 
 /**
+ * Refused when the edit's new times would make two shifts one person holds
+ * (a place or the waitlist) overlap, as signing up never lets them hold
+ * such a pair. Only shifts kept with times can clash: a new one has nobody.
+ */
+async function assertNoHeldOverlap(tx: Tx, workspaceId: string, asked: readonly ShiftInput[]) {
+  const timed = new Map(
+    asked.flatMap((shift) =>
+      shift.id && shift.startsMinute !== null && shift.endsMinute !== null
+        ? [[shift.id, shift] as const]
+        : [],
+    ),
+  );
+  if (timed.size < 2) return;
+  const rows = await tx
+    .select({ memberId: signupEntries.memberId, shiftId: signupEntries.shiftId })
+    .from(signupEntries)
+    .where(
+      and(
+        eq(signupEntries.workspaceId, workspaceId),
+        inArray(signupEntries.shiftId, [...timed.keys()]),
+      ),
+    );
+  const held = new Map<string, readonly ShiftInput[]>();
+  for (const row of rows) {
+    held.set(row.memberId, [...(held.get(row.memberId) ?? []), timed.get(row.shiftId)!]);
+  }
+  for (const shifts of held.values()) {
+    const clash = shifts.some((a, i) => shifts.slice(i + 1).some((b) => shiftsOverlap(a, b)));
+    if (clash) {
+      throw ApiError.conflict(
+        'Someone holds two shifts these times would overlap: keep them apart, or ask them to leave one first',
+        'overlap_held',
+      );
+    }
+  }
+}
+
+/**
  * Change a sheet and its shifts. Places never shrink below those taken;
  * where a shift gains places before its day, the waitlist moves up.
  */
@@ -202,6 +240,7 @@ export async function updateSheet(
     existing.map((shift) => shift.id),
   );
   const { dropped } = planShifts(existing, input.shifts, counts);
+  await assertNoHeldOverlap(tx, workspaceId, input.shifts);
   if (dropped.length > 0) {
     await tx.delete(signupShifts).where(
       and(
