@@ -12,6 +12,9 @@ import {
   minutesVersions,
   projects,
   publishedProofs,
+  signupEntries,
+  signupSheets,
+  signupShifts,
   type Tx,
   users,
   workspaceMembers,
@@ -27,7 +30,7 @@ import {
   periodBounds,
   shiftDay,
 } from '@robis/shared';
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { and, asc, between, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Asked } from '../contribution/items.ts';
 import { contributionCategories } from '../contribution/record.ts';
 import type {
@@ -35,9 +38,11 @@ import type {
   YearbookContent,
   YearbookContribution,
   YearbookDecision,
+  YearbookEvent,
   YearbookMinutes,
   YearbookProof,
 } from './content.ts';
+import { yearbookEvent } from './events.ts';
 
 /**
  * What goes in a yearbook (X4), read for the admin who asked, under the
@@ -45,7 +50,8 @@ import type {
  * leaves nothing here, not its issues, its decisions nor minutes kept in
  * its documents. Every read is held to the workspace. Never read: direct
  * messages, chat channels and messages, email addresses, usernames,
- * secrets and tokens. People are named only if they are members now.
+ * secrets and tokens, nor who signed up for a sheet. People are named
+ * only if they are members now.
  */
 
 /** Days a yearbook's contribution records cover, at most: the record's own longest period. */
@@ -251,6 +257,70 @@ async function proofsOf(tx: Tx, workspaceId: string): Promise<YearbookProof[]> {
   });
 }
 
+/**
+ * Sign-up sheets held in the period, oldest first, as totals. Of each
+ * sign-up only its shift, whether it waits and whether its hours stand
+ * credited are read: never who it is.
+ */
+async function eventsOf(
+  tx: Tx,
+  workspaceId: string,
+  period: { from: string; to: string },
+): Promise<YearbookEvent[]> {
+  const sheets = await tx
+    .select({
+      id: signupSheets.id,
+      title: signupSheets.title,
+      heldOn: signupSheets.heldOn,
+      place: signupSheets.place,
+    })
+    .from(signupSheets)
+    .where(
+      and(
+        eq(signupSheets.workspaceId, workspaceId),
+        between(signupSheets.heldOn, period.from, period.to),
+      ),
+    )
+    .orderBy(asc(signupSheets.heldOn), asc(signupSheets.title), asc(signupSheets.id));
+  if (sheets.length === 0) return [];
+  const sheetIds = sheets.map((sheet) => sheet.id);
+  const shifts = await tx
+    .select({
+      id: signupShifts.id,
+      sheetId: signupShifts.sheetId,
+      spots: signupShifts.spots,
+      quarters: signupShifts.quarters,
+    })
+    .from(signupShifts)
+    .where(and(eq(signupShifts.workspaceId, workspaceId), inArray(signupShifts.sheetId, sheetIds)));
+  const signups = await tx
+    .select({
+      sheetId: signupShifts.sheetId,
+      shiftId: signupEntries.shiftId,
+      waitlisted: signupEntries.waitlisted,
+      creditedAt: signupEntries.creditedAt,
+      serviceHoursId: signupEntries.serviceHoursId,
+    })
+    .from(signupEntries)
+    .innerJoin(
+      signupShifts,
+      and(
+        eq(signupShifts.id, signupEntries.shiftId),
+        eq(signupShifts.workspaceId, signupEntries.workspaceId),
+      ),
+    )
+    .where(
+      and(eq(signupEntries.workspaceId, workspaceId), inArray(signupShifts.sheetId, sheetIds)),
+    );
+  return sheets.map((sheet) =>
+    yearbookEvent(
+      sheet,
+      shifts.filter((shift) => shift.sheetId === sheet.id),
+      signups.filter((signup) => signup.sheetId === sheet.id),
+    ),
+  );
+}
+
 type Member = { id: string; name: string };
 
 async function contributionsOf(
@@ -323,6 +393,7 @@ export function readYearbook(
         boards: await boardsOf(tx, workspaceId, hidden, names),
         decisions: await decisionsOf(tx, workspaceId, hidden, names),
         minutes: await minutesOf(tx, workspaceId, hidden),
+        events: await eventsOf(tx, workspaceId, period),
         proofs: await proofsOf(tx, workspaceId),
         contributions: await contributionsOf(tx, workspaceId, viewerId, people, period),
       };

@@ -86,6 +86,33 @@ export function lineRemaining(line: {
   return line.plannedMinor - line.committedMinor - line.paidMinor;
 }
 
+/**
+ * For whoever decides a request on a line: what the line has left now, and
+ * what approving would leave or how far over it would go. Null when the
+ * request is in another currency than the line's budget, which it would
+ * not count against.
+ */
+export function approvalHeadroom(
+  line: { name: string; plannedMinor: number; committedMinor: number; paidMinor: number },
+  budgetCurrency: string,
+  request: { amountMinor: number; currency: string },
+  locale: Locale = 'en',
+): { text: string; over: boolean } | null {
+  if (request.currency !== budgetCurrency) return null;
+  const money = (minor: number) => formatAmount(minor, budgetCurrency, locale);
+  const now = lineRemaining(line);
+  const after = now - request.amountMinor;
+  const before =
+    now < 0
+      ? translate(locale, 'budgets.headroom.alreadyOver', { line: line.name, over: money(-now) })
+      : translate(locale, 'budgets.headroom.left', { line: line.name, left: money(now) });
+  const then =
+    after < 0
+      ? translate(locale, 'budgets.headroom.thenOver', { over: money(-after) })
+      : translate(locale, 'budgets.headroom.thenLeft', { left: money(after) });
+  return { text: `${before}; ${then}`, over: after < 0 };
+}
+
 /** A line in the form, as typed; `key` keeps a new line's fields apart until it has an id. */
 export type LineDraft = {
   key: string;

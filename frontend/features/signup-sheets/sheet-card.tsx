@@ -1,13 +1,16 @@
 'use client';
 
+import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { SIGNUP_COMING_MAX } from '@robis/shared';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Button, InlineError, Pill } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { saveFile } from '../../lib/save-file.ts';
 import { dayWords } from '../reimbursements/reimbursement-model.ts';
 import { hoursWords } from '../service-hours/service-hours-model.ts';
 import { CreditPanel } from './credit-panel.tsx';
 import { failureKey } from './failure.ts';
+import { sheetCsv, sheetCsvName, sheetCsvReady } from './sheet-csv.ts';
 import { SheetForm } from './sheet-form.tsx';
 import {
   mineWords,
@@ -16,6 +19,7 @@ import {
   shiftAction,
   takenWords,
   timeWords,
+  turnoutWords,
 } from './signup-model.ts';
 import { type Sheet, type Shift, usePlace, useSheetActions } from './use-signup-sheets.ts';
 
@@ -66,6 +70,7 @@ export function SheetCard({
   }
   const titleId = `sheet-${sheet.id}-title`;
   const where = [dayWords(sheet.heldOn, today, locale), sheet.place].filter(Boolean).join(', ');
+  const turnout = turnoutWords(sheet, locale);
   return (
     <article
       id={`sheet-${sheet.id}`}
@@ -78,6 +83,7 @@ export function SheetCard({
             {sheet.title}
           </h3>
           <p className="text-sm text-muted">{where}</p>
+          {turnout ? <p className="text-xs tabular-nums text-muted">{turnout}</p> : null}
         </div>
         <SheetStatus sheet={sheet} />
       </header>
@@ -245,7 +251,7 @@ function KeeperButtons({
   onCredit: () => void;
   onGone: () => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const actions = useSheetActions(workspaceId);
   const [asking, setAsking] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
@@ -286,6 +292,25 @@ function KeeperButtons({
         >
           {t(closed ? 'signups.reopen' : 'signups.close')}
         </Button>
+        {sheetCsvReady(sheet) ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className={ACTION}
+            data-sheet-csv
+            aria-label={t('signups.csv.downloadFor', named)}
+            onClick={() =>
+              saveFile(
+                sheetCsvName(sheet.title, sheet.heldOn),
+                sheetCsv(sheet, locale),
+                'text/csv;charset=utf-8',
+              )
+            }
+          >
+            <DownloadSimpleIcon size={14} aria-hidden="true" />
+            {t('signups.csv.download')}
+          </Button>
+        ) : null}
         {sheet.held && !crediting ? (
           <Button
             ref={creditRef}

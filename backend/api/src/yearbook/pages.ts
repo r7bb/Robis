@@ -3,6 +3,7 @@ import type {
   YearbookBoard,
   YearbookContent,
   YearbookDecision,
+  YearbookEvent,
   YearbookMinutes,
   YearbookProof,
 } from './content.ts';
@@ -10,8 +11,9 @@ import { dayText, escapeHtml as e, momentText, page } from './html.ts';
 
 /**
  * The yearbook's reading pages (X4): contents, boards as they ended,
- * decisions with their dissent, approved minutes, proof of work pages and
- * contribution records. Plain HTML, every word escaped, no script.
+ * decisions with their dissent, approved minutes, sign-up events as
+ * totals, proof of work pages and contribution records. Plain HTML, every
+ * word escaped, no script.
  */
 
 const CATEGORY: Record<ContributionCategory, string> = {
@@ -52,6 +54,7 @@ function indexPage(content: YearbookContent): string {
     ['boards.html', 'Boards as they ended', content.boards.length],
     ['decisions.html', 'Decisions, with objections and concerns', content.decisions.length],
     ['minutes.html', 'Approved minutes', content.minutes.length],
+    ['events.html', 'Events from sign-up sheets', content.events.length],
     ['proofs.html', 'Proof of work pages', content.proofs.length],
     ['contributions.html', 'Contribution records', content.contributions.length],
   ];
@@ -68,7 +71,7 @@ function indexPage(content: YearbookContent): string {
   return page({
     workspace: content.workspace.name,
     title: `${content.workspace.name} yearbook`,
-    lead: `Made on ${momentText(content.madeAt)}${madeBy}. Contribution records cover ${dayText(content.period.from)} to ${dayText(content.period.to)}.`,
+    lead: `Made on ${momentText(content.madeAt)}${madeBy}. Contribution records and events cover ${dayText(content.period.from)} to ${dayText(content.period.to)}.`,
     body,
   });
 }
@@ -169,6 +172,30 @@ function minutesPage(content: YearbookContent, shared: Shared): string {
   });
 }
 
+/** Hours as a number: "4.5", "0.25", "12". */
+const HOURS = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+
+function eventRow(event: YearbookEvent): string {
+  return `<tr><th>${e(event.title)}</th><td>${e(dayText(event.heldOn))}</td><td>${e(
+    event.place ?? '',
+  )}</td><td>${event.shifts}</td><td>${event.taken} of ${event.places}</td><td>${HOURS.format(
+    event.hoursCredited,
+  )}</td></tr>`;
+}
+
+function eventsPage(content: YearbookContent, shared: Shared): string {
+  const rows = content.events.map(eventRow).join('');
+  const body = rows
+    ? `<table><thead><tr><th>Event</th><th>Held on</th><th>Place</th><th>Shifts</th><th>Places taken</th><th>Hours credited</th></tr></thead><tbody>${rows}</tbody></table>`
+    : none('No sign-up events held in this period.');
+  return page({
+    ...shared,
+    title: 'Events',
+    lead: `Sign-up sheets held from ${dayText(content.period.from)} to ${dayText(content.period.to)}, oldest first, with the places taken on their shifts and the hours credited to those who showed up. Totals only: nobody who signed up is named, and the waitlist holds no place.`,
+    body,
+  });
+}
+
 function proofSection(proof: YearbookProof): string {
   const rows = proof.categories
     .map(
@@ -224,6 +251,7 @@ export function readingPages(content: YearbookContent): Record<string, string> {
     'boards.html': boardsPage(content, shared),
     'decisions.html': decisionsPage(content, shared),
     'minutes.html': minutesPage(content, shared),
+    'events.html': eventsPage(content, shared),
     'proofs.html': proofsPage(content, shared),
     'contributions.html': contributionsPage(content, shared),
   };

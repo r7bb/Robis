@@ -9,6 +9,11 @@ import {
 } from '@robis/shared';
 import { failureKey } from '@robis/web/features/signup-sheets/failure.ts';
 import {
+  sheetCsv,
+  sheetCsvName,
+  sheetCsvReady,
+} from '@robis/web/features/signup-sheets/sheet-csv.ts';
+import {
   creditIds,
   creditLines,
   creditOutcome,
@@ -25,6 +30,7 @@ import {
   shiftAction,
   takenWords,
   timeWords,
+  turnoutWords,
 } from '@robis/web/features/signup-sheets/signup-model.ts';
 import { ApiError } from '@robis/web/lib/api.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
@@ -410,5 +416,95 @@ describe('the page', () => {
     // Once per sign-up and day, and the day after a month's last is the next month's first.
     expect(signupTomorrowKey('s-1', '2027-01-09')).toBe('signup:s-1:tomorrow:2027-01-09');
     expect(dayAfter('2026-12-31')).toBe('2027-01-01');
+  });
+});
+
+describe('how full a sheet is', () => {
+  const shift = (
+    spots: number,
+    taken: number,
+    waiting: number,
+    credited: (boolean | null)[] = [],
+  ) => ({
+    spots,
+    taken,
+    waiting,
+    people: credited.map((one) => ({ credited: one })),
+  });
+
+  test('across shifts: places taken of all places, and who waits', () => {
+    const sheet = { held: false, shifts: [shift(5, 5, 2), shift(4, 1, 0)] };
+    expect(turnoutWords(sheet)).toBe('6 of 9 places taken, 2 waiting');
+    expect(turnoutWords({ held: false, shifts: [shift(1, 0, 0), shift(0, 0, 0)] })).toBe(
+      '0 of 1 place taken',
+    );
+    expect(turnoutWords(sheet, 'es')).toBe('6 de 9 plazas ocupadas, 2 en espera');
+  });
+
+  test('one shift says nothing its own row does not, until credits are in', () => {
+    expect(turnoutWords({ held: false, shifts: [shift(5, 3, 1)] })).toBeNull();
+    expect(turnoutWords({ held: true, shifts: [shift(5, 3, 0, [true, false, true])] })).toBe(
+      '2 of 3 credited',
+    );
+  });
+
+  test('credits show only once the day has passed, and only to those who see them', () => {
+    expect(turnoutWords({ held: false, shifts: [shift(5, 2, 0, [true, false])] })).toBeNull();
+    expect(turnoutWords({ held: true, shifts: [shift(5, 2, 0, [null, null])] })).toBeNull();
+  });
+});
+
+describe('who signed up, as CSV', () => {
+  const person = (name: string, credited: boolean | null) => ({
+    name,
+    username: name.toLowerCase(),
+    credited,
+  });
+  const sheet = {
+    heldOn: '2026-12-30',
+    shifts: [
+      {
+        label: 'Sorting tins',
+        startsAt: '09:00',
+        endsAt: '12:00',
+        hours: 3,
+        people: [person('Ada', true), person('Bo', false)],
+      },
+      { label: 'Any time', startsAt: null, endsAt: null, hours: 1.5, people: [person('Cy', true)] },
+    ],
+  };
+
+  test('a row a person a shift, hours as a number, credited in words', () => {
+    expect(sheetCsv(sheet, 'en').split('\r\n')).toEqual([
+      'Name,Username,Shift,Day,Starts,Ends,Hours,Credited',
+      'Ada,ada,Sorting tins,2026-12-30,09:00,12:00,3,Yes',
+      'Bo,bo,Sorting tins,2026-12-30,09:00,12:00,3,No',
+      'Cy,cy,Any time,2026-12-30,,,1.5,Yes',
+      '',
+    ]);
+    expect(sheetCsv(sheet, 'es').split('\r\n')[1]).toBe(
+      'Ada,ada,Sorting tins,2026-12-30,09:00,12:00,3,Sí',
+    );
+  });
+
+  test('offered only to those who see credits, and only with someone on it; a formula kept as text', () => {
+    expect(sheetCsvReady(sheet)).toBe(true);
+    const member = {
+      ...sheet,
+      shifts: sheet.shifts.map((shift) => ({
+        ...shift,
+        people: shift.people.map((one) => ({ ...one, credited: null })),
+      })),
+    };
+    expect(sheetCsvReady(member)).toBe(false);
+    expect(sheetCsvReady({ ...sheet, shifts: [{ ...sheet.shifts[0]!, people: [] }] })).toBe(false);
+    const sly = {
+      ...sheet,
+      shifts: [{ ...sheet.shifts[0]!, people: [person('=HYPERLINK(1)', true)] }],
+    };
+    expect(sheetCsv(sly, 'en').split('\r\n')[1]?.startsWith("'=HYPERLINK(1)")).toBe(true);
+    expect(sheetCsvName('Food bank morning', '2026-12-30')).toBe(
+      'signups-food-bank-morning-2026-12-30.csv',
+    );
   });
 });

@@ -4,6 +4,7 @@ import { formatAmount, REIMBURSEMENT_REASON_MAX } from '@robis/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { LineHeadroom } from '../budgets/line-headroom.tsx';
 import { errorId, FIELD, Field } from './field.tsx';
 import { dayAfter, localDayOf } from './reimbursement-model.ts';
 import { type ReimbursementDetail as Detail, useRequestActions } from './use-reimbursements.ts';
@@ -102,6 +103,7 @@ function Decide({ workspaceId, request }: { workspaceId: string; request: Detail
       <h2 id={`${id}-title`} className="text-sm font-semibold text-content">
         {t('reimburse.decide.title')}
       </h2>
+      <LineHeadroom workspaceId={workspaceId} request={request} />
       <Button
         variant="primary"
         disabled={actions.approve.isPending}

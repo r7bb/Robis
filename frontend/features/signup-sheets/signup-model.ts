@@ -13,7 +13,7 @@ import {
 import { formatTimeOfDay } from '../../lib/i18n/format.ts';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
-import { translate } from '../../lib/i18n/translate.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 import { parseHours } from '../service-hours/service-hours-model.ts';
 
 /**
@@ -71,6 +71,55 @@ export function timeWords(
     from: formatTimeOfDay(shift.startsAt),
     to: formatTimeOfDay(shift.endsAt),
   });
+}
+
+/**
+ * How full a sheet is, in one line under its title: across two or more
+ * shifts, the places taken of all places and how many wait; once the day
+ * has passed, how many of those with a place were credited, for the
+ * owners and admins who see credits. Null when there is nothing a shift's
+ * own row does not already say.
+ */
+export function turnoutWords(
+  sheet: {
+    held: boolean;
+    shifts: readonly {
+      spots: number;
+      taken: number;
+      waiting: number;
+      people: readonly { credited: boolean | null }[];
+    }[];
+  },
+  locale: Locale = 'en',
+): string | null {
+  const sum = (pick: (shift: (typeof sheet.shifts)[number]) => number) =>
+    sheet.shifts.reduce((total, shift) => total + pick(shift), 0);
+  const parts: string[] = [];
+  if (sheet.shifts.length > 1) {
+    parts.push(
+      translatePlural(
+        locale,
+        'signups.turnout.places',
+        sum((shift) => shift.spots),
+        {
+          taken: sum((shift) => shift.taken),
+        },
+      ),
+    );
+    const waiting = sum((shift) => shift.waiting);
+    if (waiting > 0) parts.push(translate(locale, 'signups.turnout.waiting', { count: waiting }));
+  }
+  const people = sheet.shifts.flatMap((shift) => shift.people);
+  const seesCredits = people.some((person) => person.credited !== null);
+  if (sheet.held && seesCredits) {
+    parts.push(
+      translate(locale, 'signups.turnout.credited', {
+        credited: people.filter((person) => person.credited === true).length,
+        taken: people.length,
+      }),
+    );
+  }
+  return parts.length > 0 ? parts.join(', ') : null;
 }
 
 /** The reader's place on a shift, in words: null when they have none there. */

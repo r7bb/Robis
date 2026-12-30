@@ -31,6 +31,7 @@ nothing here needs a network or a server.
   boards.html          every board as it ended, its columns and issues
   decisions.html       decisions, with the objections and concerns on them
   minutes.html         approved minutes, every version, hashed and signed
+  events.html          sign-up events held, places taken and hours credited
   proofs.html          proof of work pages members published as listed
   contributions.html   each member's contribution record, as counts
   yearbook.json        all of the above as data
@@ -56,8 +57,8 @@ A yearbook carries its own public key, so the checks show its files are
 as they were signed; step 3 is what shows who signed them.
 
 Not here: direct messages, chat channels, email addresses, usernames,
-private boards the person who made it was not on, and proof of work pages
-their makers kept unlisted.
+private boards the person who made it was not on, who signed up for an
+event, and proof of work pages their makers kept unlisted.
 `;
 
 type Signer = {

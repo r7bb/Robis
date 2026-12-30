@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
-- **Download a budget as CSV.** A term budget can be downloaded as a CSV
-  file, one row a line, for a treasurer’s spreadsheet or a report to the
-  student activities office.
-- **This term’s budget in the welcome brief.** The welcome brief now shows
-  the budgets in use this term, with what is left to spend and the income
-  collected so far.
-- **Term budgets for clubs.** Seats has a Budget tab: plan a term’s spending
-  and income line by line, and see approved and paid reimbursements and
-  collected dues held against the plan.
+- **Events in the yearbook.** A club’s yearbook now has an Events page
+  listing each sign-up sheet held that year, with its shifts, places taken
+  and hours credited.
+- **Who signed up, as CSV.** Owners and admins can download who has a place
+  on a sign-up sheet as a CSV file, with each shift’s hours and who was
+  credited, for reporting volunteer hours.
+- **See the budget line before approving.** Whoever decides a reimbursement
+  now sees what its budget line has left, and what approving would leave or
+  how far over it would go.
 
 <!-- latest:end -->
 

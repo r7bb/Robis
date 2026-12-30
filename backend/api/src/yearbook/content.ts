@@ -72,6 +72,19 @@ export type YearbookContribution = {
   categories: { category: ContributionCategory; count: number | null; fewerThanTen: boolean }[];
 };
 
+/** A sign-up sheet held in the period, as totals: nobody who signed up is named. */
+export type YearbookEvent = {
+  title: string;
+  heldOn: string;
+  place: string | null;
+  shifts: number;
+  /** Places on all its shifts, and how many were taken: the waitlist holds none. */
+  places: number;
+  taken: number;
+  /** Hours credited to those who showed up, added up: each credit is its shift's hours. */
+  hoursCredited: number;
+};
+
 export type YearbookContent = {
   workspace: { name: string; slug: string };
   madeBy: string | null;
@@ -80,6 +93,8 @@ export type YearbookContent = {
   boards: YearbookBoard[];
   decisions: YearbookDecision[];
   minutes: YearbookMinutes[];
+  /** Oldest first. */
+  events: YearbookEvent[];
   proofs: YearbookProof[];
   contributions: YearbookContribution[];
 };

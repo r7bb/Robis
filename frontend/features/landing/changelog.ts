@@ -46,13 +46,89 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Events in the yearbook',
+    brief:
+      'A club’s yearbook now has an Events page listing each sign-up sheet held that year, with its shifts, places taken and hours credited.',
+    summary:
+      'The yearbook an owner or admin makes at the end of the year gains an Events page beside Boards, Decisions and Minutes: each sign-up sheet held in the yearbook’s period, oldest first, with the day, the place, how many shifts, places taken of all places, and the hours credited. It shows totals only, so nobody who signed up is named and the waitlist is not counted as a place. Hours count only while the credit stands, so hours credited and later withdrawn are left out. A period with no events says so. Yearbooks made earlier still check out as before.',
+    checked:
+      'Database tests check that sheets held in the period show in order with their places and credited hours, that one held before the period and one still to come do not, that no member’s name is on the page or in the data file, that the whole yearbook still verifies, and the empty page. Unit tests check the totals, the waitlist, withdrawn credits and the page. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Yearbook events',
+      where: 'Workspace settings, General, Export, Make a yearbook (owners and admins)',
+      layers: [
+        'Archive: an Events page with a table of sheets, linked from the contents, plus events in the yearbook’s data file.',
+        'Rules: totals only, never who signed up; credited hours only while the credit stands.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
+    title: 'Who signed up, as CSV',
+    brief:
+      'Owners and admins can download who has a place on a sign-up sheet as a CSV file, with each shift’s hours and who was credited, for reporting volunteer hours.',
+    summary:
+      'On the Sign-ups tab, an owner or admin sees Download CSV on a sheet with people on it. The file, such as signups-food-bank-morning-2026-12-30.csv, has a row for each person on each shift: their name and username, the shift, its day and times as the sheet gives them, its hours as a plain number, and whether they were credited. The waitlist is left out. It is made in the browser from the sheet on screen, so it holds only what its reader already sees; it does hold people’s names, so keep the file where the club keeps its records. Members never see the button.',
+    checked:
+      'Unit tests check the rows, the hours, the credited words in English and Spanish, a shift without times, that it is offered only to those who see credits and only with someone on the sheet, a formula in a name kept as text, and the file’s name. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Sign-up sheet CSV',
+      where: 'Seats, Sign-ups',
+      layers: [
+        'Screen: a Download CSV button for owners and admins on a sheet with people on it, in English and Spanish.',
+        'Rules: places only, never the waitlist; made from the sheet on screen; names in a formula kept as text.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
+    title: 'See the budget line before approving',
+    brief:
+      'Whoever decides a reimbursement now sees what its budget line has left, and what approving would leave or how far over it would go.',
+    summary:
+      'Above the Approve button on a request put on a budget line, one line reads, for example, Snacks has £20.00 left; approving leaves £5.00, or approving puts it £5.00 over, shown in red when it would go over. A line already over says so. It reads the line as the Budget tab does, counting approved and paid requests, so the request being decided is not counted twice. Nothing shows for a request on no line, on an archived budget, or in another currency than its budget.',
+    checked:
+      'Unit tests check what is left, what approving leaves, going over, a line already over, another currency, and the Spanish words. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Line headroom',
+      where: 'Seats, Reimbursements, a request',
+      layers: [
+        'Screen: one line above Approve with what the line has left and what approving leaves or puts over, in English and Spanish.',
+        'Rules: read from the budget every member may already read; nothing in another currency or on an archived budget.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
+    title: 'How full a sign-up sheet is, at a glance',
+    brief:
+      'Each sign-up sheet now says under its title how many places are taken of all its shifts, and once the day has passed, how many people were credited.',
+    summary:
+      'On the Sign-ups tab, a sheet with two or more shifts shows a line such as 6 of 9 places taken, 2 waiting, so it is clear which events fill and which need a push. After the day, owners and admins also see 5 of 6 credited, so a sheet still waiting for its hours stands out. A one-shift sheet adds nothing its own row does not already say until credits are in, and members never see who was credited.',
+    checked:
+      'Unit tests check the sums across shifts, a single place, the waiting count, Spanish, that a single shift says nothing new, and that credits show only after the day and only to those who see them. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Sheet turnout',
+      where: 'Seats, Sign-ups',
+      layers: [
+        'Screen: one line under each sheet’s title with places taken, waiting and credited, in English and Spanish.',
+        'Rules: worked out from the sheet already on screen; credits only after the day, only for owners and admins.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Download a budget as CSV',
     brief:
       'A term budget can be downloaded as a CSV file, one row a line, for a treasurer’s spreadsheet or a report to the student activities office.',
     summary:
       'On the Budget tab, Download CSV saves the budget open on screen as a file such as budget-spring-2027-2026-12-30.csv. Spending lines come first with what was planned, committed, paid, waiting and what remains, then income lines with what was planned and collected, each with its currency. Amounts are plain numbers a spreadsheet can add up, an overspent line shows as a negative one, and the headings are in your language. It holds the totals anyone who reads the budget already sees, never a request or who filed it. A line name a spreadsheet would read as a formula is kept as text.',
     checked:
-      'Unit tests check the rows and their order, the numbers, an overspent line’s negative remaining, the Spanish headings, a formula in a line name kept as text, the file’s name, and that minus 50 cents reads -0.50. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the rows and their order, the numbers, an overspent line’s negative remaining, the Spanish headings, a formula in a line name kept as text, the file’s name, and that minus 50 cents reads -0.50. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: Download CSV of Spring term saved budget-spring-term-2026-12-30.csv with the spending and income rows as described.',
     feature: {
       name: 'Budget CSV',
       where: 'Seats, Budget',
@@ -71,7 +147,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'For someone new to the club or to a seat, the welcome brief gains a Budget part after Dues: each budget whose days take in today, such as Spring 2027, with its days, what is left of the planned spending or how far over it went, and the income collected of what was planned. The name opens the Budget tab. Only the totals every member already reads on that tab show, never a request or who filed it, and the brief’s summary leaves budgets out.',
     checked:
-      'Database tests check that a member reads the budget in use today with its totals, while one archived and one starting later do not show; and that a guest and a course’s observer get none. Unit tests check the words in English and Spanish, left and over, income shown only when planned, and that budgets are never a line to summarise. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check that a member reads the budget in use today with its totals, while one archived and one starting later do not show; and that a guest and a course’s observer get none. Unit tests check the words in English and Spanish, left and over, income shown only when planned, and that budgets are never a line to summarise. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: a Spring term budget in the brief with its days, €150.00 left of €150.00 planned spending and €0.00 collected of €200.00 planned income.',
     feature: {
       name: 'Budget in the welcome brief',
       where: 'Seats, Welcome brief',
@@ -110,7 +186,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Below the yearly dates on Your day, each sign-up shift you hold a place on today or tomorrow shows in one line, such as Sorting tins, Food bank morning, with its times, the place and the workspace, and Today or Tomorrow on the right. Today’s are marked like today’s dates. The line opens the sheet on Sign-ups. The waitlist does not show, and nothing shows when you have no shifts, so the card looks as it did. It refreshes when someone signs up or leaves, and when organization mode is turned on or off. The plan below keeps today’s shifts clear like meetings, so no focus block lands in the middle of one, and a shift under way says so.',
     checked:
-      'Database tests check that a place today and one tomorrow both show with the right day, times, sheet, place and workspace; that the waitlist and another person’s place never show; that a shift the day after tomorrow does not; that nothing shows once organization mode is off; that a bad day is refused; and that an agent’s token gets nothing. Unit tests check that a sheet change refreshes Your day, that today’s timed shifts become busy blocks opening their sheet while tomorrow’s and untimed ones do not, and that focus blocks go around a shift. Lint, typecheck, knip and the docs link check pass. The list was seen on robis.me in the try-it sandbox on a phone-sized screen: Sorting tins, Food bank morning marked Today with its times and place, and Litter pick, Park clean-up for Tomorrow. Later the plan was seen there too: a shift at 3:00 PM showed as Sign-up shift, until 4:30 PM, with focus blocks before and after it. Shift times now read by your clock, as 3:00 PM or 15:00, on Your day, the Sign-ups tab and the day-before reminder, where they used to read 15:00 for everyone; a unit test checks both clocks.',
+      'Database tests check that a place today and one tomorrow both show with the right day, times, sheet, place and workspace; that the waitlist and another person’s place never show; that a shift the day after tomorrow does not; that nothing shows once organization mode is off; that a bad day is refused; and that an agent’s token gets nothing. Unit tests check that a sheet change refreshes Your day, that today’s timed shifts become busy blocks opening their sheet while tomorrow’s and untimed ones do not, and that focus blocks go around a shift. Lint, typecheck, knip and the docs link check pass. The list was seen on robis.me in the try-it sandbox on a phone-sized screen: Sorting tins, Food bank morning marked Today with its times and place, and Litter pick, Park clean-up for Tomorrow. Later the plan was seen there too: a shift at 3:00 PM showed as Sign-up shift, until 4:30 PM, with focus blocks before and after it. Shift times now read by your clock, as 3:00 PM or 15:00, on Your day, the Sign-ups tab and the day-before reminder, where they used to read 15:00 for everyone; a unit test checks both clocks, and 6:00 PM to 7:30 PM was seen on Your day and the Sign-ups tab on robis.me.',
     feature: {
       name: 'Your shifts on Your day',
       where: 'Home, Your day',

@@ -10,6 +10,7 @@ import {
 } from '@robis/shared';
 import { budgetCsv, budgetCsvName } from '@robis/web/features/budgets/budget-csv.ts';
 import {
+  approvalHeadroom,
   blankLine,
   briefBudgetWords,
   budgetDays,
@@ -356,5 +357,32 @@ describe('a budget as CSV', () => {
     expect(first?.startsWith(`"'=SUM(A1)"`) || first?.startsWith(`'=SUM(A1)`)).toBe(true);
     expect(budgetCsvName('Spring 2027', '2026-12-30')).toBe('budget-spring-2027-2026-12-30.csv');
     expect(budgetCsvName('!!!', '2026-12-30')).toBe('budget-term-2026-12-30.csv');
+  });
+});
+
+describe('before approving a request on a line', () => {
+  const line = { name: 'Snacks', plannedMinor: 15_000, committedMinor: 5_000, paidMinor: 8_000 };
+
+  test('what is left now, and what approving leaves or how far over it goes', () => {
+    expect(approvalHeadroom(line, 'GBP', { amountMinor: 1_500, currency: 'GBP' })).toEqual({
+      text: 'Snacks has £20.00 left; approving leaves £5.00.',
+      over: false,
+    });
+    expect(approvalHeadroom(line, 'GBP', { amountMinor: 2_500, currency: 'GBP' })).toEqual({
+      text: 'Snacks has £20.00 left; approving puts it £5.00 over.',
+      over: true,
+    });
+    const over = { ...line, paidMinor: 10_300 };
+    expect(approvalHeadroom(over, 'GBP', { amountMinor: 1_500, currency: 'GBP' })?.text).toBe(
+      'Snacks is already £3.00 over; approving puts it £18.00 over.',
+    );
+  });
+
+  test('nothing for a request in another currency, and Spanish words', () => {
+    expect(approvalHeadroom(line, 'GBP', { amountMinor: 1_500, currency: 'EUR' })).toBeNull();
+    const spanish = approvalHeadroom(line, 'EUR', { amountMinor: 2_500, currency: 'EUR' }, 'es');
+    expect(spanish?.text.replace(/\s/g, ' ')).toBe(
+      'A Snacks le quedan 20,00 €; si se aprueba, se excede en 5,00 €.',
+    );
   });
 });

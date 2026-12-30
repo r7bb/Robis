@@ -20,6 +20,7 @@
     "./automation-incoming": "./src/automation/incoming.ts",
     "./export-job": "./src/exports/job.ts",
     "./yearbook-assemble": "./src/yearbook/assemble.ts",
+    "./yearbook-events": "./src/yearbook/events.ts",
     "./yearbook-verify": "./src/yearbook/verify.ts",
     "./imports-csv": "./src/imports/csv.ts",
     "./imports-model": "./src/imports/model.ts",

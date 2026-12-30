@@ -6,6 +6,18 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Events in the yearbook** (2026-12-30). A club’s yearbook now has an
+  Events page listing each sign-up sheet held that year, with its shifts,
+  places taken and hours credited.
+- **Who signed up, as CSV** (2026-12-30). Owners and admins can download who
+  has a place on a sign-up sheet as a CSV file, with each shift’s hours and
+  who was credited, for reporting volunteer hours.
+- **See the budget line before approving** (2026-12-30). Whoever decides a
+  reimbursement now sees what its budget line has left, and what approving
+  would leave or how far over it would go.
+- **How full a sign-up sheet is, at a glance** (2026-12-30). Each sign-up
+  sheet now says under its title how many places are taken of all its
+  shifts, and once the day has passed, how many people were credited.
 - **Download a budget as CSV** (2026-12-30). A term budget can be downloaded
   as a CSV file, one row a line, for a treasurer’s spreadsheet or a report
   to the student activities office.

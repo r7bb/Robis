@@ -60,6 +60,7 @@ const NAV: readonly (readonly [string, string])[] = [
   ['boards.html', 'Boards'],
   ['decisions.html', 'Decisions'],
   ['minutes.html', 'Minutes'],
+  ['events.html', 'Events'],
   ['proofs.html', 'Proof of work'],
   ['contributions.html', 'Contribution records'],
   ['verify.html', 'Check this yearbook'],

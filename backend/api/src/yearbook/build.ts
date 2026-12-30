@@ -37,6 +37,7 @@ export async function buildYearbook(
     boards: content.boards.length,
     decisions: content.decisions.length,
     minutes: content.minutes.length,
+    events: content.events.length,
     proofs: content.proofs.length,
     contributions: content.contributions.length,
   };

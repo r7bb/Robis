@@ -2,22 +2,22 @@
   {
     "date": "2026-12-30",
     "area": "Product",
-    "title": "Download a budget as CSV",
-    "brief": "A term budget can be downloaded as a CSV file, one row a line, for a treasurer’s spreadsheet or a report to the student activities office.",
-    "slug": "download-a-budget-as-csv"
+    "title": "Events in the yearbook",
+    "brief": "A club’s yearbook now has an Events page listing each sign-up sheet held that year, with its shifts, places taken and hours credited.",
+    "slug": "events-in-the-yearbook"
   },
   {
     "date": "2026-12-30",
     "area": "Product",
-    "title": "This term’s budget in the welcome brief",
-    "brief": "The welcome brief now shows the budgets in use this term, with what is left to spend and the income collected so far.",
-    "slug": "this-terms-budget-in-the-welcome-brief"
+    "title": "Who signed up, as CSV",
+    "brief": "Owners and admins can download who has a place on a sign-up sheet as a CSV file, with each shift’s hours and who was credited, for reporting volunteer hours.",
+    "slug": "who-signed-up-as-csv"
   },
   {
     "date": "2026-12-30",
     "area": "Product",
-    "title": "Term budgets for clubs",
-    "brief": "Seats has a Budget tab: plan a term’s spending and income line by line, and see approved and paid reimbursements and collected dues held against the plan.",
-    "slug": "term-budgets-for-clubs"
+    "title": "See the budget line before approving",
+    "brief": "Whoever decides a reimbursement now sees what its budget line has left, and what approving would leave or how far over it would go.",
+    "slug": "see-the-budget-line-before-approving"
   }
 ]

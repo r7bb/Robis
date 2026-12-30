@@ -79,6 +79,26 @@ const content = {
     },
   ],
   minutes: [],
+  events: [
+    {
+      title: 'Bake <b>sale</b>',
+      heldOn: '2026-03-14',
+      place: null,
+      shifts: 1,
+      places: 4,
+      taken: 0,
+      hoursCredited: 0,
+    },
+    {
+      title: 'Food bank morning',
+      heldOn: '2026-11-07',
+      place: 'St Mary’s hall',
+      shifts: 2,
+      places: 5,
+      taken: 3,
+      hoursCredited: 4.5,
+    },
+  ],
   proofs: [],
   contributions: [
     {
@@ -124,6 +144,7 @@ describe('a yearbook', () => {
       'boards.html',
       'contributions.html',
       'decisions.html',
+      'events.html',
       'index.html',
       'manifest.json',
       'minutes.html',
@@ -240,6 +261,29 @@ describe('a yearbook', () => {
       encoder.encode('{"format":"robis-export"}'),
     );
     expect((await verifyYearbook(other, subtle)).problem).toBe('bad-manifest');
+  });
+
+  test('lists each sign-up event held, oldest first, as totals', () => {
+    const page = text(yearbook(), 'events.html');
+    const rows = [...page.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((row) => row[1]);
+    expect(rows).toHaveLength(3);
+    expect(rows[1]).toContain('Bake &lt;b&gt;sale&lt;/b&gt;');
+    expect(rows[1]).toContain('14 March 2026');
+    expect(rows[1]).toContain('0 of 4');
+    expect(rows[2]).toContain('Food bank morning');
+    expect(rows[2]).toContain('7 November 2026');
+    expect(rows[2]).toContain('St Mary’s hall');
+    expect(rows[2]).toContain('3 of 5');
+    expect(rows[2]).toContain('4.5');
+    expect(page).not.toContain('<b>sale');
+    expect(text(yearbook(), 'index.html')).toContain('href="events.html"');
+  });
+
+  test('with no sign-up events held, the events page says so', () => {
+    const files = filesOf(assembleYearbook({ ...content, events: [] }, signing));
+    const page = text(files, 'events.html');
+    expect(page).toContain('No sign-up events held in this period.');
+    expect(page).not.toContain('<table');
   });
 
   test('files given loose, with no folder, check the same', async () => {
