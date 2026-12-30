@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Copy the @names below the attendance expectation',
+    brief:
+      'When some members are below the club’s attendance expectation, the Attendance tab offers Copy @names below it, for a friendly reminder in chat.',
+    summary:
+      'Officers who set an attendance expectation usually want to nudge the people falling behind. Beside Everyone and Below it, a Copy @names below it button now copies their @names, separated by spaces, ready to paste into a chat message or a post so each of them is mentioned. It shows only to owners and admins and only while someone is below the expectation, and says Copied once it has worked, as the same button on the dues roster does.',
+    checked:
+      'A unit test checks the @names come in the table’s order, and that nobody is listed when everyone meets it, when no expectation is set, or when no meeting in the range had attendance taken. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'An attendance expectation for the term',
     brief:
       'On the Attendance tab, owners and admins can set the share of meetings members are asked to be at, see who is below it, and every member sees where they stand.',

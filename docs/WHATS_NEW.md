@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy the @names below the attendance expectation** (2026-12-30). When
+  some members are below the club’s attendance expectation, the Attendance
+  tab offers Copy @names below it, for a friendly reminder in chat.
 - **An attendance expectation for the term** (2026-12-30). On the Attendance
   tab, owners and admins can set the share of meetings members are asked to
   be at, see who is below it, and every member sees where they stand.

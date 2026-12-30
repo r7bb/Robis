@@ -126,6 +126,20 @@ export function filterByExpectation<L extends AttendanceLine>(
     : [...lines];
 }
 
+/**
+ * The @names of everyone below the expectation, in the order given, ready
+ * to paste into a reminder; empty when nobody is below or none is set.
+ */
+export function belowMentions(
+  lines: readonly AttendanceLine[],
+  meetings: number,
+  expectation: number | null,
+): string {
+  return filterByExpectation(lines, meetings, expectation, 'below')
+    .map((line) => `@${line.username}`)
+    .join(' ');
+}
+
 /** "Yes" or "No" for the CSV's expectation column; empty when none is set. */
 function standingCell(standing: Standing | null, locale: Locale): string {
   if (standing === null) return '';

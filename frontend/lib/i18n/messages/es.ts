@@ -8880,5 +8880,6 @@ export const es: Record<MessageKey, string> = {
   'attendance.filter.label': 'A quién mostrar',
   'attendance.filter.all': 'Todos',
   'attendance.filter.below': 'Por debajo',
+  'attendance.copyBelow': 'Copiar @nombres por debajo',
   'attendance.filter.noneBelow': 'En estas fechas nadie está por debajo.',
 };

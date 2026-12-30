@@ -1,11 +1,14 @@
 'use client';
 
+import { CopyIcon } from '@phosphor-icons/react';
 import { type FormEvent, useId, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { useCopy } from '../../lib/use-copy.ts';
 import { errorId, FIELD, Field } from '../reimbursements/field.tsx';
 import {
   type AttendanceLine,
+  belowMentions,
   type ExpectationFilter,
   expectationCounts,
   parseExpectation,
@@ -139,23 +142,52 @@ export function ExpectationSummary({
           ? t('attendance.expectation.keeperNone', { percent: expectation })
           : plural('attendance.expectation.keeper', counts.below, { percent: expectation })}
       </p>
-      <fieldset className="flex min-w-0 flex-wrap gap-1.5">
-        <legend className="sr-only">{t('attendance.filter.label')}</legend>
-        {(['all', 'below'] as const).map((choice) => (
-          <Button
-            key={choice}
-            size="sm"
-            className={ACTION}
-            variant={choice === filter ? 'secondary' : 'ghost'}
-            aria-pressed={choice === filter}
-            onClick={() => onFilter(choice)}
-          >
-            {t(choice === 'all' ? 'attendance.filter.all' : 'attendance.filter.below')}
-            <span className="tabular-nums text-accent-soft">{counts[choice]}</span>
-          </Button>
-        ))}
-      </fieldset>
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <fieldset className="flex min-w-0 flex-wrap gap-1.5">
+          <legend className="sr-only">{t('attendance.filter.label')}</legend>
+          {(['all', 'below'] as const).map((choice) => (
+            <Button
+              key={choice}
+              size="sm"
+              className={ACTION}
+              variant={choice === filter ? 'secondary' : 'ghost'}
+              aria-pressed={choice === filter}
+              onClick={() => onFilter(choice)}
+            >
+              {t(choice === 'all' ? 'attendance.filter.all' : 'attendance.filter.below')}
+              <span className="tabular-nums text-accent-soft">{counts[choice]}</span>
+            </Button>
+          ))}
+        </fieldset>
+        {counts.below > 0 ? (
+          <CopyBelow mentions={belowMentions(lines, meetings, expectation)} />
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+/** Copy the @names below the expectation, to paste into a reminder, as the dues roster does. */
+function CopyBelow({ mentions }: { mentions: string }) {
+  const { t } = useT();
+  const { said, copy } = useCopy();
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className={ACTION}
+      data-attendance-copy-below
+      onClick={() => void copy(mentions)}
+    >
+      <CopyIcon size={14} aria-hidden="true" />
+      <span aria-live="polite">
+        {said === 'copied'
+          ? t('copy.copied')
+          : said === 'failed'
+            ? t('copy.failed')
+            : t('attendance.copyBelow')}
+      </span>
+    </Button>
   );
 }
 

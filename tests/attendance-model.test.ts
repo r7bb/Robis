@@ -3,6 +3,7 @@ import { ATTENDANCE_DAYS_MAX, ATTENDANCE_DEFAULT_DAYS } from '@robis/shared';
 import {
   attendanceCsv,
   attendanceCsvName,
+  belowMentions,
   defaultRange,
   expectationCounts,
   filterByExpectation,
@@ -138,6 +139,19 @@ describe('attendanceCsv', () => {
 });
 
 describe('the attendance expectation', () => {
+  test('the @names below it, in order, ready for a reminder', () => {
+    const lines = [
+      { id: '1', name: 'Ana', username: 'ana', present: 5 },
+      { id: '2', name: 'Ben', username: 'ben', present: 2 },
+      { id: '3', name: 'Cy', username: 'cy', present: 1 },
+    ];
+    expect(belowMentions(lines, 5, 60)).toBe('@ben @cy');
+    expect(belowMentions(lines, 5, 20)).toBe('');
+    expect(belowMentions(lines, 5, null)).toBe('');
+    // No meetings in range: nobody is below.
+    expect(belowMentions(lines, 0, 60)).toBe('');
+  });
+
   test('meets it at exactly the share asked, compared in whole numbers', () => {
     // 3 of 5 is 60%: meets 60, not 61.
     expect(standingOf(3, 5, 60)).toBe('meets');

@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Copy the @names below the attendance expectation.** When some members
+  are below the club’s attendance expectation, the Attendance tab offers
+  Copy @names below it, for a friendly reminder in chat.
 - **An attendance expectation for the term.** On the Attendance tab, owners
   and admins can set the share of meetings members are asked to be at, see
   who is below it, and every member sees where they stand.
 - **Members check themselves in to a meeting.** The chair of a meeting can
   open check-in and show the room a six-character code; each person who
   types it is marked present, instead of the chair ticking every name.
-- **Dues and seats fit a phone.** On a phone the dues roster keeps its Paid
-  and Waived buttons in view, and the seats table shows every seat without
-  scrolling sideways.
 
 <!-- latest:end -->
 

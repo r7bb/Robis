@@ -8757,6 +8757,7 @@ export const en = {
   'attendance.filter.label': 'Who to show',
   'attendance.filter.all': 'Everyone',
   'attendance.filter.below': 'Below it',
+  'attendance.copyBelow': 'Copy @names below it',
   'attendance.filter.noneBelow': 'Nobody is below it in this range.',
 };
 
