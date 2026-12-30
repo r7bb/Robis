@@ -493,6 +493,10 @@ export type NotificationLine = {
   title?: string;
   body?: string;
   change?: string;
+  /** A sign-up shift's times ("HH:MM") and its sheet's place, for the reminder the day before. */
+  shiftFrom?: string;
+  shiftTo?: string;
+  place?: string;
   link: string;
 };
 
@@ -537,6 +541,9 @@ function cleaned(item: Omit<NotificationLine, 'kind' | 'link'>, w: Words) {
     title: oneLine(item.title),
     body: oneLine(item.body),
     change: oneLine(item.change),
+    shiftFrom: oneLine(item.shiftFrom),
+    shiftTo: oneLine(item.shiftTo),
+    place: oneLine(item.place),
   };
 }
 
@@ -587,6 +594,28 @@ function triageLine(p: LineParts): string {
  * (the body names it), or the requester told it was approved, sent back
  * (the body is the reason) or recorded paid. Its purpose is the title.
  */
+/**
+ * A sign-up sheet's notice: the shift is the body, the sheet the title.
+ * The day before the shift it says when and where; otherwise the reader
+ * moved up from the waitlist.
+ */
+function signupLine(p: LineParts): string {
+  const { c, w } = p;
+  const shift = c.body || w.t('line.aShift');
+  if (c.change !== 'tomorrow') return say(p, 'line.signupMovedUp', { shift, said: said(c.title) });
+  const times =
+    c.shiftFrom && c.shiftTo ? w.t('line.signupTimes', { from: c.shiftFrom, to: c.shiftTo }) : '';
+  const detail = [times, c.place]
+    .filter(Boolean)
+    .map((part) => `, ${part}`)
+    .join('');
+  return say(p, 'line.signupTomorrow', {
+    shift,
+    title: titled(p, 'line.aSignupSheet'),
+    detail,
+  });
+}
+
 function reimbursementLine(p: LineParts): string {
   const { c, w } = p;
   if (c.change === 'approved') return say(p, 'line.reimbursementApproved', { said: said(c.title) });
@@ -669,12 +698,7 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
     }),
   checkin_open: (p) => say(p, 'line.checkinOpen'),
   reimbursement: reimbursementLine,
-  // Moved up from a sign-up sheet's waitlist: the shift is the body, the sheet the title.
-  signup_sheet: (p) =>
-    say(p, 'line.signupMovedUp', {
-      shift: p.c.body || p.w.t('line.aShift'),
-      said: said(p.c.title),
-    }),
+  signup_sheet: signupLine,
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

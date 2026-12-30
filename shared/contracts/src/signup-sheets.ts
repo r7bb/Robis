@@ -62,3 +62,12 @@ export function shiftsOverlap(a: ShiftTimes, b: ShiftTimes): boolean {
   if (b.startsMinute === null || b.endsMinute === null) return false;
   return a.startsMinute < b.endsMinute && b.startsMinute < a.endsMinute;
 }
+
+/**
+ * The one name of the reminder the day before a shift, for one sign-up:
+ * its holder is told once however often the sweep runs or the worker
+ * restarts, and a sheet moved to another day is told again for its new day.
+ */
+export function signupTomorrowKey(signupId: string, heldOn: string): string {
+  return `signup:${signupId}:tomorrow:${heldOn}`;
+}

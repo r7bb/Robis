@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { minutesOfTime, shiftsOverlap, timeOfMinutes } from '@robis/shared';
+import { notificationLine } from '@robis/mailer';
+import {
+  dayAfter,
+  minutesOfTime,
+  shiftsOverlap,
+  signupTomorrowKey,
+  timeOfMinutes,
+} from '@robis/shared';
 import {
   creditIds,
   creditLines,
@@ -331,5 +338,37 @@ describe('the page', () => {
       body: 'You have a place on Sorting tins.',
     });
     expect(notificationHref(item)).toBe('/workspaces/ws-1/seats/signups#sheet-sheet-1');
+  });
+
+  test('the day before a shift reads as a reminder of when and where, in English and Spanish', () => {
+    const payload = {
+      sheetId: 'sheet-1',
+      title: 'Food bank morning',
+      body: 'Sorting tins',
+      change: 'tomorrow',
+      shiftFrom: '09:00',
+      shiftTo: '12:00',
+      place: 'St Mary’s hall',
+    };
+    const item = { kind: 'signup_sheet', workspaceId: 'ws-1', actorName: null, payload };
+    expect(describeNotification(item, TODAY, Date.now(), 'es')).toMatchObject({
+      actor: 'Mañana:',
+      did: 'Sorting tins en',
+      subject: 'Food bank morning',
+      body: 'de 09:00 a 12:00, St Mary’s hall',
+    });
+    const { place: _place, ...nowhere } = payload;
+    expect(describeNotification({ ...item, payload: nowhere }, TODAY).body).toBe('09:00 to 12:00');
+    const line = { kind: 'signup_sheet', actor: null, ...payload, link: '' };
+    expect(notificationLine(line, 'es')).toBe(
+      'Mañana: Sorting tins en Food bank morning, de 09:00 a 12:00, St Mary’s hall',
+    );
+    // Without `change`, the same kind is still a move up from the waitlist.
+    expect(notificationLine({ ...line, change: undefined })).toBe(
+      'You moved up from the waitlist and have a place on Sorting tins: Food bank morning',
+    );
+    // Once per sign-up and day, and the day after a month's last is the next month's first.
+    expect(signupTomorrowKey('s-1', '2027-01-09')).toBe('signup:s-1:tomorrow:2027-01-09');
+    expect(dayAfter('2026-12-31')).toBe('2027-01-01');
   });
 });

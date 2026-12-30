@@ -185,6 +185,9 @@ const en = {
   'line.aSeat': 'an approver',
   'line.signupMovedUp': 'You moved up from the waitlist and have a place on {shift}{said}',
   'line.aShift': 'a shift',
+  'line.signupTomorrow': 'Tomorrow: {shift} at {title}{detail}',
+  'line.signupTimes': '{from} to {to}',
+  'line.aSignupSheet': 'a sign-up sheet',
   'line.mention': '{actor} mentioned you on {place}{said}',
 
   'footer.mentions': 'You get this because mentions by email is on.',
@@ -407,6 +410,9 @@ const es: Record<WordKey, string> = {
   'line.aSeat': 'responsable de aprobar',
   'line.signupMovedUp': 'Saliste de la lista de espera y tienes un puesto en {shift}{said}',
   'line.aShift': 'un turno',
+  'line.signupTomorrow': 'Mañana: {shift} en {title}{detail}',
+  'line.signupTimes': 'de {from} a {to}',
+  'line.aSignupSheet': 'una hoja de turnos',
   'line.mention': '{actor} te mencionó en {place}{said}',
 
   'footer.mentions': 'Recibes esto porque tienes activadas las menciones por correo.',

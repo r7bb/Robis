@@ -398,6 +398,12 @@ export const WORKER_GRANTS: TableGrants = {
   // Who is told a cycle ends, or a release is due, tomorrow.
   cycles: ['select'],
   releases: ['select'],
+  // Who is reminded of a sign-up shift the day before, and of which: the
+  // sheet's title, day and place, the shift's label and times, and who
+  // holds a place. Never the keeper's note.
+  signup_sheets: ['select (id, workspace_id, title, held_on, place, closed_at)'],
+  signup_shifts: ['select (id, sheet_id, position, label, starts_minute, ends_minute)'],
+  signup_entries: ['select (id, shift_id, member_id, waitlisted, signed_up_at, credited_at)'],
   sessions: ['select', 'delete'],
   // Idempotency keys past their replay window (stage 3, item 30).
   mutations: ['select', 'delete'],

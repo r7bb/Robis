@@ -50,6 +50,7 @@ import { notifyHandlers } from './notify.ts';
 import { scanNudges } from './nudges.ts';
 import { RELEASE_DUE_JOB, runReleaseDueScan } from './release-due.ts';
 import type { Handlers } from './runner.ts';
+import { runSignupTomorrowScan, SIGNUP_TOMORROW_JOB } from './signup-tomorrow.ts';
 import { runTokenExpiryScan, TOKEN_EXPIRY_JOB } from './token-expiry.ts';
 import { webhookHandlers } from './webhook.ts';
 import { workspaceWebhookHandlers } from './workspace-webhook.ts';
@@ -168,6 +169,11 @@ export const runMeetingSoon = async (_payload: unknown, { db }: { db: Database }
   await runMeetingSoonScan(db);
 };
 
+/** Remind each volunteer with a place, the day before their shift. Runs every 15 minutes. */
+export const runSignupTomorrow = async (_payload: unknown, { db }: { db: Database }) => {
+  await runSignupTomorrowScan(db);
+};
+
 /** Tell each owner, once, of a personal token of theirs that stops within the week. */
 export const runTokenExpiry = async (_payload: unknown, { db }: { db: Database }) => {
   await runTokenExpiryScan(db);
@@ -204,6 +210,7 @@ export const handlers: Handlers = {
   [CHARTER_CHANGES_JOB]: runCharterChanges,
   [ISSUE_TARGET_JOB]: runIssueTarget,
   [MEETING_SOON_JOB]: runMeetingSoon,
+  [SIGNUP_TOMORROW_JOB]: runSignupTomorrow,
   [TOKEN_EXPIRY_JOB]: runTokenExpiry,
   // Rewind's daily board snapshots (R3), and one board's rebuilt on demand.
   [BOARD_SNAPSHOTS_JOB]: runBoardSnapshots,

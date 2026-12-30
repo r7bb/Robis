@@ -704,6 +704,7 @@ service hours record as approved (organization mode only).
 | Crediting hours twice, to the waitlist, or to someone who left | A credit names sign-ups; only those with a place and not yet credited count, each once: the moment and the service hours entry made are stored on the sign-up, so a repeat credits nothing. Hours are credited only once the sheet's day has come (409 `not_yet`), at the shift's hours in whole quarters, as approved entries decided by the owner or admin who credited them; an owner's or admin's own sign-up is credited as their own logged hours are, and shows as logged by a keeper. The credit holds each named member's place in the workspace before the sheet, as a removal takes it, so hours credited to someone being removed go with their other hours or are not made. Each credit is a `service_hours.approved` audit event with the day and the hours only, the member in its personal fields | `backend/api/src/signup-sheets/credit.ts`, `tests/signup-sheets.test.ts` |
 | A leaver's place blocking a shift | `forgetSignups` deletes a leaver's sign-ups when they leave or are removed, under a lock on their membership row and then each sheet and shift in id order, and the first in line on each shift they had a place on moves up and is told | `backend/api/src/signup-sheets/places.ts`, `backend/api/src/routes/members.ts`, `tests/signup-sheets.test.ts` |
 | A place held by someone who may no longer sign up, or a credited place freed for a second credit | A member made a guest gives up their places in the same change of role (`writeRoleChange` calls `forgetSignups`), so the waitlist moves up and nobody waits behind a place its holder cannot leave. A place whose hours are credited cannot be left (409 `credited`); hours credited and then withdrawn may be credited again, once | `backend/api/src/workspaces/role-change.ts`, `backend/api/src/signup-sheets/places.ts`, `backend/api/src/signup-sheets/credit.ts`, `tests/signup-sheets.test.ts` |
+| A reminder told to someone no longer taking part, or told twice | A worker sweep every 15 minutes reads, at the moment of telling, only people holding a place (not on the waitlist, not yet credited) on a shift of an open sheet whose day is tomorrow, who are still on the roster (owner, admin or member, a person and not an agent, account not deleted) of a workspace still in organization mode. Each reminder carries a key of the sign-up and the day, so it is made once however often the sweep runs or the worker restarts; someone who turned `signup_sheet` notices off gets nothing. The worker's role reads only the sheet, shift and sign-up columns it needs, never the keeper's note | `backend/worker/src/signup-tomorrow.ts`, `backend/database/src/roles.ts`, `tests/signup-tomorrow.test.ts` |
 
 **Left open.** Who signed up for which shift is shown to every member of
 the workspace, by design. A sheet's title, place and note are free text,
@@ -711,12 +712,18 @@ held only by their lengths. A member's sign-ups go when they leave the
 workspace and with their account; when an account is deleted, the
 waitlist behind it does not move up until someone else leaves. Moving up
 from the waitlist is told by the `signup_sheet` notification, which
-names the sheet and the shift and never who left. Sheet changes are audit
-events with the title and day, kept out of the activity feed; signing up
-and leaving are not in the audit trail. A sheet's day is a calendar day
-in UTC, so near midnight a member far from UTC may find it closed a few
-hours early or still open a few hours late. There is no reminder the day
-before. Writes are rate limited (120 a minute). Robis records who said
+names the sheet and the shift and never who left. Sheet changes are
+audit events with the title and day, kept out of the activity feed;
+signing up and leaving are not in the audit trail. A sheet's day is a
+calendar day in UTC, so near midnight a member far from UTC may find it
+closed a few hours early or still open a few hours late. The reminder
+the day before goes by the same UTC day, early in it, so for a member
+far west of UTC it comes the afternoon or evening two days before by
+their clock. It names the sheet, the shift, its times and the sheet's
+place, by the same `signup_sheet` notification; days off do not hold it
+back (a shift is often done on a day off), quiet hours and paused pushes
+keep it from pinging a phone, and by email it waits for the daily
+digest. Writes are rate limited (120 a minute). Robis records who said
 they would come and who an owner or admin marked as there; it does not
 check that the service happened.
 

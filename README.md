@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A reminder the day before a sign-up shift.** Everyone with a place on a
+  volunteer shift is now reminded the day before: which shift, on which
+  sheet, when and where.
 - **Volunteer sign-up sheets for clubs.** With organization mode on, a
   Sign-ups tab after Service hours lets owners and admins post an event’s
   shifts for members to claim, with a waitlist when a shift is full, and
@@ -171,10 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **A service hours goal for the term.** On the Service hours tab, owners
   and admins can set the approved hours each member is asked to reach, see
   who met it and who is below it, and every member sees where they stand.
-- **A service hours record for clubs and honour societies.** With
-  organization mode on, a Service hours tab beside Attendance lets each
-  member log their volunteer hours for an owner or admin to approve, and
-  keeps everyone’s approved totals.
 
 <!-- latest:end -->
 

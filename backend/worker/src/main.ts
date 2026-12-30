@@ -60,6 +60,7 @@ import { RELEASE_DUE_JOB } from './release-due.ts';
 import { Runner } from './runner.ts';
 import { saphaReplyHandler, saphaRetentionHandler } from './sapha-reply.ts';
 import { SHOTS_INTERVAL_MS, SHOTS_JOB, shotsHandler } from './shots.ts';
+import { SIGNUP_TOMORROW_INTERVAL_MS, SIGNUP_TOMORROW_JOB } from './signup-tomorrow.ts';
 import { storagePurgeHandler, workerStorage } from './storage-purge.ts';
 import {
   providerAgentModel,
@@ -188,6 +189,8 @@ async function scheduleMaintenance() {
     { kind: ISSUE_TARGET_JOB, delayMs: HOUR_MS },
     // And everyone in a meeting, about ten minutes before it starts: each minute.
     { kind: MEETING_SOON_JOB, delayMs: MEETING_SOON_INTERVAL_MS },
+    // And everyone with a place on a sign-up sheet's shift, the day before it.
+    { kind: SIGNUP_TOMORROW_JOB, delayMs: SIGNUP_TOMORROW_INTERVAL_MS },
     // And a personal token's owner, once, the week before it stops.
     { kind: TOKEN_EXPIRY_JOB, delayMs: HOUR_MS },
     // Conversations with Sapha past their 30 days.
@@ -332,6 +335,7 @@ reschedule(CHECKIN_ROUNDS_JOB, HOUR_MS);
 reschedule(CHARTER_CHANGES_JOB, CHARTER_CHANGES_INTERVAL_MS);
 reschedule(ISSUE_TARGET_JOB, HOUR_MS);
 reschedule(MEETING_SOON_JOB, MEETING_SOON_INTERVAL_MS);
+reschedule(SIGNUP_TOMORROW_JOB, SIGNUP_TOMORROW_INTERVAL_MS);
 reschedule(TOKEN_EXPIRY_JOB, HOUR_MS);
 reschedule(SAPHA_RETENTION_JOB, HOUR_MS);
 reschedule(DIRECT_RETENTION_JOB, HOUR_MS);

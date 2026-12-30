@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A reminder the day before a sign-up shift** (2026-12-30). Everyone with
+  a place on a volunteer shift is now reminded the day before: which shift,
+  on which sheet, when and where.
 - **Volunteer sign-up sheets for clubs** (2026-12-30). With organization
   mode on, a Sign-ups tab after Service hours lets owners and admins post an
   event’s shifts for members to claim, with a waitlist when a shift is full,

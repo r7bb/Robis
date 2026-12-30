@@ -176,6 +176,9 @@ export function lineOf(webOrigin: string, row: Row): NotificationLine {
     title: mailedTitle(payload),
     body: text('body'),
     change: text('change'),
+    shiftFrom: text('shiftFrom'),
+    shiftTo: text('shiftTo'),
+    place: text('place'),
     link: linkOf(webOrigin, row, payload),
   };
 }

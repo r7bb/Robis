@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'A reminder the day before a sign-up shift',
+    brief:
+      'Everyone with a place on a volunteer shift is now reminded the day before: which shift, on which sheet, when and where.',
+    summary:
+      'A reminder the day before is the simplest way to cut no-shows. The day before a sign-up sheet’s day, each person with a place on one of its shifts gets one notice, such as Tomorrow: Sorting tins at Food bank morning, 09:00 to 12:00, St Mary’s hall, which opens the sheet. A shift without times says only where. It comes in the inbox, by push, and by email in the daily digest, as the Sign-up sheets notice setting chooses, and turning that off stops it too. Nobody on the waitlist is reminded, nor anyone whose hours are already credited, a guest or someone who has left, and nothing is sent for a closed sheet or with organization mode off. Days off do not stop it, as shifts are often done on a day off. Each person hears once per shift, however often the check runs.',
+    checked:
+      'Database tests check that each person with a place on tomorrow’s shift is told once with the shift, its times and the sheet’s place, the inbox words, the link to the sheet and the email line; that a shift without times names only the place; that a second pass tells nobody again; and that nothing is said for a sheet today or the day after tomorrow, a closed sheet, the waitlist, a place already credited, someone made a guest or no longer in the workspace, a workspace with organization mode off, or someone who turned sign-up sheet notices off. A unit test checks the reminder in Spanish in the inbox and by email, that a move up from the waitlist still reads as before, the reminder’s key and the day after. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Volunteer sign-up sheets for clubs',
     brief:
       'With organization mode on, a Sign-ups tab after Service hours lets owners and admins post an event’s shifts for members to claim, with a waitlist when a shift is full, and credit the hours of those who came.',

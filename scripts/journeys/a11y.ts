@@ -287,7 +287,12 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
         ],
       },
     );
-    await api(page, `${ws}/signup-sheets/${sheet.id}/shifts/${sheet.shifts[0]!.id}/signup`, 'POST');
+    await api(
+      page,
+      `${ws}/signup-sheets/${sheet.id}/shifts/${sheet.shifts[0]!.id}/signup`,
+      'POST',
+      {},
+    );
     await check(checks, page, 'sign-up sheets', `${ws}/seats/signups`);
     // Self check-in, opened by the meeting's chair: the code shown large, with its buttons.
     // Motions, and so check-in, show where a voting seat is in use.

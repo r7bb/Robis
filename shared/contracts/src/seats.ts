@@ -54,6 +54,11 @@ export function dayBefore(day: string): string {
   return asDay(dayStart(day) - DAY_MS);
 }
 
+/** The day after `day`. */
+export function dayAfter(day: string): string {
+  return asDay(dayStart(day) + DAY_MS);
+}
+
 /**
  * The last day of a term that starts on `startsOn` and runs `months`
  * months: the day before the same date that many months on, or before the

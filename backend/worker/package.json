@@ -26,6 +26,7 @@
     "./decision-revisit": "./src/decision-revisit.ts",
     "./issue-target": "./src/issue-target.ts",
     "./meeting-soon": "./src/meeting-soon.ts",
+    "./signup-tomorrow": "./src/signup-tomorrow.ts",
     "./nudges": "./src/nudges.ts",
     "./webhook": "./src/webhook.ts",
     "./chat-messages": "./src/chat-messages.ts",

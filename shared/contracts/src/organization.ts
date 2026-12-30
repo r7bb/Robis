@@ -1,6 +1,7 @@
 import type { Locale } from './locales.ts';
 import type { QuorumRule } from './motions.ts';
 import type { OrgDateRule } from './org-dates.ts';
+import { can, ROLES } from './rbac.ts';
 
 /**
  * Organization mode (O8), without a database: the one switch "This is a
@@ -23,6 +24,14 @@ import type { OrgDateRule } from './org-dates.ts';
 
 export const ORGANIZATION_TEMPLATES = ['club', 'student_government'] as const;
 export type OrganizationTemplate = (typeof ORGANIZATION_TEMPLATES)[number];
+
+/**
+ * The roles on a club's roster, as the dues, attendance and service hours
+ * records and the sign-up reminder read it: those who may file
+ * reimbursements, members and up. Only people are on it, never an agent;
+ * each reader checks that beside the role.
+ */
+export const ROSTER_ROLES = ROLES.filter((role) => can(role, 'reimbursement:file'));
 
 /** Whether seats, handovers, motions, minutes and yearly dates are offered here. */
 export function seatsAvailable(workspace: { organizationMode: boolean }): boolean {

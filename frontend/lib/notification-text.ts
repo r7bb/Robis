@@ -66,8 +66,15 @@ type Item = {
     revisitOn?: string;
     /** A reimbursement request (`title` its purpose, `body` its seat or the reason it went back). */
     reimbursementId?: string;
-    /** A sign-up sheet (`title` its title, `body` the shift), for a place moved up into. */
+    /**
+     * A sign-up sheet (`title` its title, `body` the shift), for a place moved
+     * up into, or the day before the shift (`change` "tomorrow"), with the
+     * shift's times ("HH:MM") and the sheet's place when it has them.
+     */
     sheetId?: string;
+    shiftFrom?: string;
+    shiftTo?: string;
+    place?: string;
   };
 };
 
@@ -147,6 +154,31 @@ function signupMovedUp(
   };
 }
 
+/** A sign-up sheet's notice: the reminder the day before a shift, or a move up from the waitlist. */
+const signupNotice = (payload: Item['payload'], say: Say) =>
+  payload.change === 'tomorrow' ? signupTomorrow(payload, say) : signupMovedUp(payload, say);
+
+/**
+ * The day before a shift the reader has a place on: "Tomorrow: Sorting
+ * tins at Food bank morning", then when and where, as the sheet gives them.
+ */
+function signupTomorrow(
+  payload: Item['payload'],
+  say: Say,
+): ReturnType<typeof describeNotification> {
+  const times =
+    payload.shiftFrom && payload.shiftTo
+      ? say('signups.time', { from: payload.shiftFrom, to: payload.shiftTo })
+      : '';
+  const detail = [times, payload.place ?? ''].filter(Boolean).join(', ');
+  return {
+    actor: say('note.signupTomorrow'),
+    did: say('note.signupTomorrowShift', { shift: payload.body || say('note.aShift') }),
+    subject: payload.title ?? null,
+    body: detail || undefined,
+  };
+}
+
 /**
  * What Robis says itself, with nobody as the actor: a reminder you set,
  * your message nobody has answered, an issue of yours due tomorrow, and a
@@ -202,7 +234,7 @@ function robisSays(
       body: say('note.checkinOpenBody'),
     };
   }
-  if (item.kind === 'signup_sheet') return signupMovedUp(payload, say);
+  if (item.kind === 'signup_sheet') return signupNotice(payload, say);
   if (item.kind === 'decision_revisit') {
     return {
       actor: say('note.decisionRevisit'),
