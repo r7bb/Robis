@@ -11,10 +11,14 @@ import type { DayRange } from '../attendance/attendance-model.ts';
 import { FIELD } from '../reimbursements/field.tsx';
 import { dayWords } from '../reimbursements/reimbursement-model.ts';
 import { EntriesTable, WithdrawButton } from './entries-table.tsx';
+import { BelowGoalMark, GoalSummary } from './service-hours-goal.tsx';
 import {
   approvedTotal,
   type DecidedFilter,
+  filterByGoal,
   filterEntries,
+  type GoalFilter,
+  type HoursLine,
   hoursNumber,
   hoursWords,
   serviceHoursCsv,
@@ -37,9 +41,10 @@ type Decisions = ReturnType<typeof useDecisions>;
 
 /**
  * An owner's or admin's view: what waits for a decision (whatever its
- * day), everyone's approved hours in the range with a CSV of them, and
- * what was decided in the range, with Undo. Nobody decides on their own
- * hours, so those rows carry no buttons.
+ * day), everyone's approved hours in the range with a CSV of them and
+ * how each stands against the goal, and what was decided in the range,
+ * with Undo. Nobody decides on their own hours, so those rows carry no
+ * buttons.
  */
 export function KeeperView({
   workspaceId,
@@ -64,8 +69,8 @@ export function KeeperView({
     <div className="space-y-8">
       <section aria-labelledby="service-waiting" className="space-y-3">
         <h2 id="service-waiting" className="text-base font-semibold text-content">
-          {t('serviceHours.waitingHeading')}
-          <span className="ml-2 text-sm font-normal tabular-nums text-muted">
+          {t('serviceHours.waitingHeading')}{' '}
+          <span className="ml-1 text-sm font-normal tabular-nums text-muted">
             {plural('serviceHours.entries', data.pending.length)}
           </span>
         </h2>
@@ -187,9 +192,17 @@ function ReasonEditor({
   );
 }
 
-/** Everyone's approved hours in the range, most first, the sum above, and a CSV of them. */
+/**
+ * Everyone's approved hours in the range, most first, the sum above, and a
+ * CSV of them. With a goal set: how many met it, a filter, the @names
+ * below it to copy, and a mark in words on each line below it.
+ */
 function Totals({ data, range }: { data: ServiceRecord; range: DayRange }) {
   const { t, locale } = useT();
+  const [chosen, setChosen] = useState<GoalFilter>('all');
+  const { goal, people } = data;
+  const filter = goal === null ? 'all' : chosen;
+  const shown = filterByGoal(people, goal, filter);
   const today = localToday();
   const days = { from: dayWords(range.from, today, locale), to: dayWords(range.to, today, locale) };
   return (
@@ -199,9 +212,9 @@ function Totals({ data, range }: { data: ServiceRecord; range: DayRange }) {
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm tabular-nums text-content">
-          {t('serviceHours.totalLine', { hours: hoursWords(approvedTotal(data.people), locale) })}
+          {t('serviceHours.totalLine', { hours: hoursWords(approvedTotal(people), locale) })}
         </p>
-        {data.people.length > 0 ? (
+        {people.length > 0 ? (
           <Button
             size="sm"
             variant="ghost"
@@ -211,7 +224,7 @@ function Totals({ data, range }: { data: ServiceRecord; range: DayRange }) {
             onClick={() =>
               saveFile(
                 serviceHoursCsvName(range),
-                serviceHoursCsv(data.people, locale),
+                serviceHoursCsv(people, locale, goal),
                 'text/csv;charset=utf-8',
               )
             }
@@ -221,45 +234,73 @@ function Totals({ data, range }: { data: ServiceRecord; range: DayRange }) {
           </Button>
         ) : null}
       </div>
-      {data.people.length === 0 ? (
+      {goal !== null && people.length > 0 ? (
+        <GoalSummary lines={people} goal={goal} filter={filter} onFilter={setChosen} />
+      ) : null}
+      {people.length === 0 ? (
         <p className={EMPTY_BOX}>{t('serviceHours.rosterEmpty')}</p>
+      ) : shown.length === 0 ? (
+        <p className={EMPTY_BOX}>
+          {t(
+            filter === 'met'
+              ? 'serviceHours.goal.filter.noneMet'
+              : 'serviceHours.goal.filter.noneBelow',
+          )}
+        </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
-          <table className="w-full text-left text-sm sm:min-w-[28rem]">
-            <caption className="sr-only">{t('serviceHours.totalsCaption', days)}</caption>
-            <thead className="border-b border-line/60 text-xs text-muted">
-              <tr>
-                <th scope="col" className="px-4 py-2 font-medium">
-                  {t('serviceHours.col.name')}
-                </th>
-                <th scope="col" className="hidden px-4 py-2 font-medium sm:table-cell">
-                  {t('serviceHours.col.username')}
-                </th>
-                <th scope="col" className="px-4 py-2 text-right font-medium">
-                  {t('serviceHours.col.approved')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line/50">
-              {data.people.map((line) => (
-                <tr key={line.id} className="align-top">
-                  <th scope="row" className="px-4 py-2.5 font-medium text-content">
-                    {line.name}
-                    <span className="block text-xs font-normal text-faint sm:hidden">
-                      @{line.username}
-                    </span>
-                  </th>
-                  <td className="hidden px-4 py-2.5 text-muted sm:table-cell">@{line.username}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-content">
-                    {hoursNumber(line.approvedHours, locale)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TotalsTable lines={shown} goal={goal} caption={t('serviceHours.totalsCaption', days)} />
       )}
     </section>
+  );
+}
+
+/** Each person's approved hours, with "Below the goal" under those below it. */
+function TotalsTable({
+  lines,
+  goal,
+  caption,
+}: {
+  lines: readonly HoursLine[];
+  goal: number | null;
+  caption: string;
+}) {
+  const { t, locale } = useT();
+  return (
+    <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
+      <table className="w-full text-left text-sm sm:min-w-[28rem]">
+        <caption className="sr-only">{caption}</caption>
+        <thead className="border-b border-line/60 text-xs text-muted">
+          <tr>
+            <th scope="col" className="px-4 py-2 font-medium">
+              {t('serviceHours.col.name')}
+            </th>
+            <th scope="col" className="hidden px-4 py-2 font-medium sm:table-cell">
+              {t('serviceHours.col.username')}
+            </th>
+            <th scope="col" className="px-4 py-2 text-right font-medium">
+              {t('serviceHours.col.approved')}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line/50">
+          {lines.map((line) => (
+            <tr key={line.id} className="align-top">
+              <th scope="row" className="px-4 py-2.5 font-medium text-content">
+                {line.name}
+                <span className="block text-xs font-normal text-faint sm:hidden">
+                  @{line.username}
+                </span>
+              </th>
+              <td className="hidden px-4 py-2.5 text-muted sm:table-cell">@{line.username}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-content">
+                {hoursNumber(line.approvedHours, locale)}
+                <BelowGoalMark hours={line.approvedHours} goal={goal} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

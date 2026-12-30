@@ -105,8 +105,8 @@ export function ExportsPanel({ workspaceId }: { workspaceId: string }) {
               className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm"
             >
               <span className="text-content">
-                {t(KIND_TEXT[row.kind])} · {when(row.createdAt)}
-                <span className="ml-2 text-xs text-faint">
+                {t(KIND_TEXT[row.kind])} · {when(row.createdAt)}{' '}
+                <span className="ml-1 text-xs text-faint">
                   {t(STATUS_TEXT[row.status])}
                   {row.bytes !== null ? ` · ${fileSize(row.bytes)}` : ''}
                   {row.error ? ` · ${row.error}` : ''}

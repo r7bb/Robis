@@ -530,3 +530,28 @@ describe('the attendance expectation in the brief', () => {
     expect((await briefOf(observer, base)).body.attendanceExpectation).toBeNull();
   });
 });
+
+describe('the service hours goal in the brief', () => {
+  test('a member reads the club’s goal; none set reads as none', async () => {
+    const { owner, newcomer, base } = await group();
+    expect((await briefOf(newcomer, base)).body.serviceHoursGoal).toBeNull();
+    const set = await request(`${base}/service-hours-goal`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { hours: 20 },
+    });
+    expect(set.statusCode).toBe(200);
+    expect((await briefOf(newcomer, base)).body.serviceHoursGoal).toBe(20);
+  });
+
+  test('a guest and a course’s observer are not told it', async () => {
+    const { owner, guest, observer, base } = await group();
+    await request(`${base}/service-hours-goal`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { hours: 20 },
+    });
+    expect((await briefOf(guest, base)).body.serviceHoursGoal).toBeNull();
+    expect((await briefOf(observer, base)).body.serviceHoursGoal).toBeNull();
+  });
+});

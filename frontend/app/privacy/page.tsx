@@ -425,8 +425,11 @@ export default function PrivacyPage() {
         everyone’s hours and approve or decline them, with an optional short reason the member sees,
         and may download the approved totals as a CSV file made in their browser; each other member
         sees only their own. The entries are kept while you are in the workspace and deleted when
-        you leave it, and are included in the workspace’s export and in your own account copy. This
-        paragraph is a draft for lawyer review.
+        you leave it, and are included in the workspace’s export and in your own account copy.
+        Owners and admins may also set a service hours goal, the approved hours each member is asked
+        to reach, kept as a workspace setting and included in the workspace’s export: every member
+        sees it beside their own hours, and owners and admins see who is below it. This paragraph is
+        a draft for lawyer review.
       </p>
       {/* Draft for lawyer review: self check-in at a meeting. */}
       <p>

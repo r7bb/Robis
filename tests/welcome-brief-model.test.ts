@@ -109,12 +109,19 @@ describe('what the summary is given', () => {
       ],
     },
     attendanceExpectation: 60,
+    serviceHoursGoal: 20,
   };
 
   test('the reader’s own dues are never a line to summarise', () => {
     const text = JSON.stringify(briefSnippets(brief));
     expect(text).not.toContain('Spring term');
     expect(text).not.toContain(id(11));
+  });
+
+  test('the club’s service hours goal is never a line to summarise', () => {
+    const text = JSON.stringify(briefSnippets(brief)).toLowerCase();
+    expect(text).not.toContain('hour');
+    expect(text).not.toContain('goal');
   });
 
   test('one line per item, under the item’s own id, with titles and counts only', () => {
@@ -160,6 +167,7 @@ describe('what the summary is given', () => {
         seats: [],
         dues: { payingSeat: null, periods: [] },
         attendanceExpectation: null,
+        serviceHoursGoal: null,
       }),
     ).toEqual([]);
   });

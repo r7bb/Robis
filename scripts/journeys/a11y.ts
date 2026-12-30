@@ -261,7 +261,9 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     await page.waitFor(`!!document.querySelector(${JSON.stringify(expectationSummary)})`, WAIT_MS);
     await page.eval(`document.querySelector(${JSON.stringify(expectationSummary)})?.click()`);
     await checkHere(checks, page, 'the attendance expectation, open');
-    // Service hours with an entry logged, so the totals and decided tables are there to check.
+    // Service hours with an entry logged and a goal set, so the totals, the goal's summary
+    // and filter, and the decided tables are there to check.
+    await api(page, `${ws}/service-hours-goal`, 'PUT', { hours: 20 });
     await api(page, `${ws}/service-hours`, 'POST', {
       servedOn: new Date().toISOString().slice(0, 10),
       hours: 1.5,

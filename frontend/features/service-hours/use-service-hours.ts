@@ -80,3 +80,17 @@ export function useWithdraw(workspaceId: string) {
     onSettled: refresh,
   });
 }
+
+/**
+ * Set the workspace's service hours goal, in whole hours, or clear it with
+ * null: an owner's or admin's. Every range read so far is read again, as
+ * each carries the goal.
+ */
+export function useSetGoal(workspaceId: string) {
+  const refresh = useRefresh(workspaceId);
+  return useMutation({
+    mutationFn: (hours: number | null) =>
+      call(contracts['serviceHours.goal'], { params: { workspaceId }, body: { hours } }),
+    onSuccess: refresh,
+  });
+}

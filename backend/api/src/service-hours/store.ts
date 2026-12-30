@@ -4,12 +4,14 @@ import { and, asc, desc, eq, gte, inArray, lte, type SQL, sql } from 'drizzle-or
 import { ApiError } from '../errors.ts';
 import { onRoster } from '../organization/roster.ts';
 import { namesOf } from '../reimbursements/store.ts';
+import { goalOf } from './goal.ts';
 
 /**
  * The service hours record read for the API (organization mode): across a
  * range of days, the reader's own entries and sums, and for an owner or
  * admin everyone's approved hours, every entry still waiting and the
- * entries decided in the range. Only approved hours count. A day is in
+ * entries decided in the range, and the workspace's service hours goal,
+ * which every reader reads. Only approved hours count. A day is in
  * the range when it falls on one of its days, both ends included. Every
  * query is held to the workspace.
  */
@@ -157,7 +159,7 @@ export async function serviceRecord(
   range: { from: string; to: string },
 ) {
   const here = eq(serviceHours.workspaceId, workspaceId);
-  const [own, people, pending, decided] = await Promise.all([
+  const [own, people, pending, decided, goal] = await Promise.all([
     entriesWhere(
       db,
       and(here, eq(serviceHours.memberId, reader.userId), inRange(range)),
@@ -178,6 +180,7 @@ export async function serviceRecord(
           newestFirst,
         )
       : [],
+    goalOf(db, workspaceId),
   ]);
   const [mine, waiting, done] = await viewsOf(db, [own, pending, decided]);
   return {
@@ -190,5 +193,6 @@ export async function serviceRecord(
     people,
     pending: waiting!,
     decided: done!,
+    goal,
   };
 }

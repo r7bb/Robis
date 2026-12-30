@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-781 routes.
+782 routes.
 
 ## activity
 
@@ -5395,6 +5395,16 @@ Take back the decision on someone else’s entry, so it waits again. Owners and 
 - Answers: 200
 - Name: `serviceHours.undo`
 
+## service-hours-goal
+
+### `PUT /workspaces/{workspaceId}/service-hours-goal`
+
+Set the approved service hours each member is asked to reach, in whole hours from 1 to 500, or clear it with null. Owners and admins, never an agent.
+
+- Body: `hours` (required)
+- Answers: 200
+- Name: `serviceHours.goal`
+
 ## signals
 
 ### `GET /workspaces/{workspaceId}/signals`
@@ -6002,7 +6012,7 @@ Each board’s last seven days, for Sapha’s weekly summary: what shipped, what
 
 ### `GET /workspaces/{workspaceId}/welcome-brief`
 
-A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, and the club’s attendance expectation. Read only, each part as the reader may read it.
+A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, the club’s attendance expectation, and its service hours goal. Read only, each part as the reader may read it.
 
 - Answers: 200
 - Name: `joining.welcomeBrief`

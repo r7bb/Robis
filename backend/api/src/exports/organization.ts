@@ -24,6 +24,7 @@ import {
   seats,
   seatTerms,
   serviceHours,
+  serviceHoursGoals,
 } from '@robis/database';
 import { showsBreakdown } from '@robis/shared';
 import { and, count, eq, ne } from 'drizzle-orm';
@@ -33,7 +34,7 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
  * The organization layer of a workspace export: seats and who held them,
  * handovers, the yearly dates, motions and their votes, attendance and its
  * expectation, minutes, retrospectives, reimbursements, the dues record
- * and service hours. A student organization that leaves Robis takes with it what it
+ * and service hours with their goal. A student organization that leaves Robis takes with it what it
  * knows, as an admin reads it in the app.
  *
  * Left out on purpose: a secret ballot's record of which seats voted
@@ -251,7 +252,7 @@ async function duesRows(db: Executor, workspaceId: string) {
 
 /**
  * Service hours: every entry, waiting, approved or declined, with who
- * decided it and when. Owners and admins, the only ones who export, read
+ * decided it and when, and the goal. Owners and admins, the only ones who export, read
  * them all in the app. A leaver's entries are already gone with them.
  */
 async function serviceHourRows(db: Executor, workspaceId: string) {
@@ -260,6 +261,11 @@ async function serviceHourRows(db: Executor, workspaceId: string) {
       .select()
       .from(serviceHours)
       .where(eq(serviceHours.workspaceId, workspaceId)),
+    // The approved hours each member is asked to reach, which the record compares with.
+    'service-hours-goals.jsonl': await db
+      .select()
+      .from(serviceHoursGoals)
+      .where(eq(serviceHoursGoals.workspaceId, workspaceId)),
   };
 }
 

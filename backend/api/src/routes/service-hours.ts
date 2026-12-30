@@ -12,6 +12,7 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { setServiceHoursGoal } from '../service-hours/goal.ts';
 import { oneEntry, serviceRecord } from '../service-hours/store.ts';
 import { decideEntry, logEntry, undoDecision, withdrawEntry } from '../service-hours/write.ts';
 
@@ -26,6 +27,7 @@ const WRITES_PER_MINUTE = 120;
  * hours and reads only those; the owners and admins (`seat:manage`, the
  * attendance record's keepers) read everyone's and approve, decline or
  * undo the decision on anyone else's, and are refused (403) their own.
+ * Every reader reads the service hours goal; only the keepers set it.
  */
 export async function serviceHoursRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -130,6 +132,23 @@ export async function serviceHoursRoutes(app: FastifyInstance, opts: { db: Datab
       const actor = keeper(request);
       const { workspaceId } = currentMembership(request);
       return decided(request, (tx) => undoDecision(tx, actor, { workspaceId, entryId }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['serviceHours.goal'],
+    {
+      preHandler: [requireAuth, requireMembership(db, 'seat:manage'), requireSeats(db), limited],
+    },
+    async (request, { body: { hours } }) => {
+      if (currentUser(request).kind === 'agent') throw ApiError.forbidden();
+      const { workspaceId } = currentMembership(request);
+      await db.transaction((tx) =>
+        setServiceHoursGoal(tx, actorOf(request), { workspaceId, hours }),
+      );
+      await tell(request);
+      return { hours };
     },
   );
 

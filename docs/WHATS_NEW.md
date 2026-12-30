@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A service hours goal for the term** (2026-12-30). On the Service hours
+  tab, owners and admins can set the approved hours each member is asked to
+  reach, see who met it and who is below it, and every member sees where
+  they stand.
 - **A service hours record for clubs and honour societies** (2026-12-30).
   With organization mode on, a Service hours tab beside Attendance lets each
   member log their volunteer hours for an owner or admin to approve, and

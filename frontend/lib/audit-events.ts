@@ -103,6 +103,17 @@ const serviceHours =
     });
   };
 
+/** The service hours goal set to a number of hours, cleared, or (an entry without one) changed. */
+const serviceHoursGoal: Phrase = (p, locale) => {
+  if (typeof p.hours === 'number') {
+    return translatePlural(locale, 'audit.serviceHoursGoal.set', p.hours);
+  }
+  return say(
+    locale,
+    p.hours === null ? 'audit.serviceHoursGoal.cleared' : 'audit.serviceHoursGoal.changed',
+  );
+};
+
 /** A seat's handover, by the seat's name as the event recorded it. */
 const seatHandover =
   (key: MessageKey): Phrase =>
@@ -780,6 +791,7 @@ const PHRASES: Record<string, Phrase> = {
   'service_hours.declined': serviceHours('audit.serviceHours.declined'),
   'service_hours.undone': serviceHours('audit.serviceHours.undone'),
   'service_hours.withdrawn': serviceHours('audit.serviceHours.withdrawn'),
+  'workspace.service_hours_goal_set': serviceHoursGoal,
   // Handovers between a seat's holders (O3): by the seat's name.
   'handover.opened': seatHandover('audit.handover.opened'),
   'handover.item_done': (p, l) =>

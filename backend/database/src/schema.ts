@@ -7805,3 +7805,27 @@ export const serviceHours = pgTable(
     ),
   ],
 );
+
+/**
+ * A workspace's service hours goal (organization mode): the approved
+ * volunteer hours, in whole hours, each member is asked to reach, as an
+ * honour society or service club sets it at the start of a term. No row
+ * means none is set; clearing it deletes the row. The record compares each
+ * member's approved hours with it; nothing else hangs on it.
+ */
+export const serviceHoursGoals = pgTable(
+  'service_hours_goals',
+  {
+    workspaceId: uuid('workspace_id')
+      .primaryKey()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    hours: smallint('hours').notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('service_hours_goals_updated_by_idx').on(t.updatedBy),
+    // SERVICE_GOAL_MIN and _MAX, as the contracts hold them.
+    check('service_hours_goals_hours', sql`${t.hours} between 1 and 500`),
+  ],
+);

@@ -3,6 +3,8 @@ import { withoutHiddenMarks } from '../hidden-marks.ts';
 import { dueDateSchema, uuid } from '../schemas.ts';
 import {
   quartersOfHours,
+  SERVICE_GOAL_MAX,
+  SERVICE_GOAL_MIN,
   SERVICE_HOURS_STATUSES,
   SERVICE_NOTE_MAX,
   SERVICE_REASON_MAX,
@@ -18,8 +20,10 @@ import { contract, timestamp } from './contract.ts';
  * admin approves or declines each. Hours an owner or admin logs for
  * themselves count at once. Every route needs `reimbursement:file`
  * (members and up, never a guest or an agent). Owners and admins read
- * everyone's; every other member reads only their own. Ids in paths stay
- * plain strings: one that is not here is a 404.
+ * everyone's; every other member reads only their own. Owners and admins
+ * may set the workspace's service hours goal, which everyone who reads the
+ * record reads too. Ids in paths stay plain strings: one that is not here
+ * is a 404.
  */
 
 /** Text as written, without hidden marks, trimmed; blank is refused. */
@@ -46,6 +50,18 @@ const hours = z
   .refine((value) => quartersOfHours(value) !== null, 'Use quarter hours from 0.25 to 24');
 
 const status = z.enum(SERVICE_HOURS_STATUSES);
+
+/**
+ * The service hours goal: the approved hours each member is asked to
+ * reach, in whole hours from `SERVICE_GOAL_MIN` to `_MAX`; null when none
+ * is set.
+ */
+const goal = z
+  .number()
+  .int('Use a whole number of hours')
+  .min(SERVICE_GOAL_MIN, `Use ${SERVICE_GOAL_MIN} or more`)
+  .max(SERVICE_GOAL_MAX, `Use ${SERVICE_GOAL_MAX} or less`)
+  .nullable();
 
 /** A person as the record shows them; `name` is null once their account has gone. */
 const person = z.object({ id: uuid.nullable(), name: z.string().nullable() });
@@ -106,7 +122,20 @@ export const serviceHoursContracts = {
       pending: z.array(entry),
       /** For owners and admins: the entries approved or declined in the range, newest day first. */
       decided: z.array(entry),
+      /**
+       * The workspace's service hours goal, in whole hours, or null when
+       * none is set: everyone who reads the record reads it.
+       */
+      goal,
     }),
+  }),
+  'serviceHours.goal': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/service-hours-goal',
+    summary: `Set the approved service hours each member is asked to reach, in whole hours from ${SERVICE_GOAL_MIN} to ${SERVICE_GOAL_MAX}, or clear it with null. Owners and admins, never an agent.`,
+    params: workspaceParams,
+    body: z.object({ hours: goal }),
+    response: z.object({ hours: goal }),
   }),
   'serviceHours.log': contract({
     method: 'POST',

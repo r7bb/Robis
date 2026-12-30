@@ -2,6 +2,8 @@ import {
   csvCell,
   hoursOfQuarters,
   QUARTERS_PER_HOUR,
+  SERVICE_GOAL_MAX,
+  SERVICE_GOAL_MIN,
   SERVICE_QUARTERS_MAX,
   SERVICE_QUARTERS_MIN,
   SERVICE_WHAT_MAX,
@@ -16,7 +18,8 @@ import { dayWords, localDayOf } from '../reimbursements/reimbursement-model.ts';
  * The service hours record's sums and words without React (organization
  * mode): hours as typed into quarters, hours in words, what is wrong with
  * a new entry, a decision in words, the keeper's filter of decided
- * entries, and the CSV a keeper downloads. Days are calendar days,
+ * entries, how each person stands against the service hours goal, and the
+ * CSV a keeper downloads. Days are calendar days,
  * YYYY-MM-DD, so a test can fix the clock.
  */
 
@@ -112,6 +115,69 @@ export function approvedTotal(lines: readonly HoursLine[]): number {
   return hoursOfQuarters(quarters);
 }
 
+/** How someone's approved hours stand against the service hours goal. */
+export type GoalStanding = 'met' | 'below';
+
+/**
+ * How approved hours stand against the goal (whole hours, or null when
+ * none is set): met at the goal or above it, below it otherwise. Compared
+ * in whole quarters, so no rounding moves anyone across the line. Null
+ * when no goal is set.
+ */
+export function goalStanding(approvedHours: number, goal: number | null): GoalStanding | null {
+  if (goal === null) return null;
+  const quarters = Math.round(approvedHours * QUARTERS_PER_HOUR);
+  return quarters >= goal * QUARTERS_PER_HOUR ? 'met' : 'below';
+}
+
+/**
+ * The goal as typed: a whole number of hours from `SERVICE_GOAL_MIN` to
+ * `_MAX`, spaces around it ignored; null for anything else (empty, a
+ * fraction, a sign, out of range), for the field to say so.
+ */
+export function parseGoal(typed: string): number | null {
+  const text = typed.trim();
+  if (!/^\d{1,3}$/.test(text)) return null;
+  const value = Number(text);
+  return value >= SERVICE_GOAL_MIN && value <= SERVICE_GOAL_MAX ? value : null;
+}
+
+/** Whom the keeper's totals show: everyone, those who met the goal, or those below it. */
+export type GoalFilter = 'all' | GoalStanding;
+
+/** How many lines there are, and how many met the goal or are below it (none when it is not set). */
+export function goalCounts(
+  lines: readonly HoursLine[],
+  goal: number | null,
+): Record<GoalFilter, number> {
+  const standings = lines.map((line) => goalStanding(line.approvedHours, goal));
+  return {
+    all: lines.length,
+    met: standings.filter((standing) => standing === 'met').length,
+    below: standings.filter((standing) => standing === 'below').length,
+  };
+}
+
+/** The lines a filter shows, in the order given: a new list. */
+export function filterByGoal<L extends HoursLine>(
+  lines: readonly L[],
+  goal: number | null,
+  filter: GoalFilter,
+): L[] {
+  if (filter === 'all') return [...lines];
+  return lines.filter((line) => goalStanding(line.approvedHours, goal) === filter);
+}
+
+/**
+ * The @names of everyone below the goal, in the order given, ready to
+ * paste into a reminder; empty when nobody is below or none is set.
+ */
+export function belowGoalMentions(lines: readonly HoursLine[], goal: number | null): string {
+  return filterByGoal(lines, goal, 'below')
+    .map((line) => `@${line.username}`)
+    .join(' ');
+}
+
 const HEADER: readonly MessageKey[] = [
   'serviceHours.csv.col.name',
   'serviceHours.csv.col.username',
@@ -123,13 +189,25 @@ const HEADER: readonly MessageKey[] = [
  * a person, in the order given, with the hours as a plain number a
  * spreadsheet can sum (a point before any fraction, whatever the
  * language). Made in the browser from what is already on screen, so it
- * holds nothing the keeper cannot see. Headers are in the reader's
+ * holds nothing the keeper cannot see. With a goal set, a last column
+ * says whether each met it (Yes or No). Headers are in the reader's
  * language; a cell a spreadsheet would read as a formula is kept as text
  * (`csvCell`).
  */
-export function serviceHoursCsv(lines: readonly HoursLine[], locale: Locale): string {
-  const rows = lines.map((line) => [line.name, line.username, String(line.approvedHours)]);
-  const header = HEADER.map((key) => translate(locale, key));
+export function serviceHoursCsv(
+  lines: readonly HoursLine[],
+  locale: Locale,
+  goal: number | null = null,
+): string {
+  const rows = lines.map((line) => {
+    const row = [line.name, line.username, String(line.approvedHours)];
+    if (goal === null) return row;
+    const met = goalStanding(line.approvedHours, goal) === 'met';
+    return [...row, translate(locale, met ? 'serviceHours.csv.yes' : 'serviceHours.csv.no')];
+  });
+  const columns: readonly MessageKey[] =
+    goal === null ? HEADER : [...HEADER, 'serviceHours.csv.col.met'];
+  const header = columns.map((key) => translate(locale, key));
   return `${[header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 

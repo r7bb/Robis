@@ -183,6 +183,8 @@ describe('the page', () => {
         ['serviceHours.declineFor', 'serviceHours.decline'],
         ['serviceHours.undoFor', 'serviceHours.undo'],
         ['serviceHours.withdrawFor', 'serviceHours.withdraw'],
+        ['serviceHours.withdrawYesFor', 'serviceHours.withdrawYes'],
+        ['serviceHours.withdrawKeepFor', 'serviceHours.withdrawKeep'],
       ] as const;
       for (const [named, visible] of pairs) {
         expect(words[named].startsWith(words[visible])).toBe(true);

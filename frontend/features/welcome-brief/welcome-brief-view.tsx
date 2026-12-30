@@ -14,6 +14,7 @@ import { PageFrame } from '../workspace/page-frame.tsx';
 import { BriefAttendance } from './brief-attendance.tsx';
 import { BriefDues } from './brief-dues.tsx';
 import { WhoIsWho, YourSeat } from './brief-seats.tsx';
+import { BriefServiceHours } from './brief-service-hours.tsx';
 import { BRIEF_LINK, BRIEF_ROW, BRIEF_ROWS, KEY, NONE } from './brief-styles.ts';
 import { BriefSummary } from './brief-summary.tsx';
 import { briefHrefs, meetingHref } from './welcome-brief-model.ts';
@@ -174,6 +175,7 @@ function Loaded({ brief, workspaceId }: Props) {
         <WhoIsWho brief={brief} workspaceId={workspaceId} />
         <BriefDues brief={brief} workspaceId={workspaceId} />
         <BriefAttendance brief={brief} workspaceId={workspaceId} />
+        <BriefServiceHours brief={brief} workspaceId={workspaceId} />
       </div>
     </>
   );

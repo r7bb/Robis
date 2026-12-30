@@ -1765,6 +1765,13 @@
       "when": 1798633659568,
       "tag": "0251_service_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 252,
+      "version": "7",
+      "when": 1798636835977,
+      "tag": "0252_service_hours_goals",
+      "breakpoints": true
     }
   ]
 }

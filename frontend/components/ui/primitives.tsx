@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 import { roleLabel } from '../../lib/role-label.ts';
@@ -31,6 +31,8 @@ const SIZES = {
 } as const;
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** A plain prop in React 19, passed through to the button. */
+  ref?: Ref<HTMLButtonElement>;
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
 };

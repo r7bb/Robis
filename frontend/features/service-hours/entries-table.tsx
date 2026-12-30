@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { localToday } from '../../lib/due-date.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -134,7 +134,9 @@ function EntryRow({
 
 /**
  * Withdraw, on your own entry while it waits or, for an owner or admin,
- * one you logged yourself; named for what it was and its day.
+ * one you logged yourself; named for what it was and its day. Hours that
+ * already count ask first, in place: Withdraw it or Keep it, focus moving
+ * to Keep it and back to Withdraw when kept.
  */
 export function WithdrawButton({
   entry,
@@ -146,18 +148,53 @@ export function WithdrawButton({
   onWithdraw: (entryId: string) => void;
 }) {
   const { t, locale } = useT();
+  const [asking, setAsking] = useState(false);
+  const keep = useRef<HTMLButtonElement>(null);
+  const withdraw = useRef<HTMLButtonElement>(null);
+  const answered = useRef(false);
+  useEffect(() => {
+    if (asking) keep.current?.focus();
+    else if (answered.current) withdraw.current?.focus();
+  }, [asking]);
   if (entry.status !== 'pending' && !entry.loggedByKeeper) return null;
+  const named = { what: entry.what, day: dayWords(entry.servedOn, localToday(), locale) };
+  if (asking) {
+    return (
+      <span className="flex flex-wrap justify-end gap-1.5">
+        <Button
+          size="sm"
+          className="min-h-6"
+          disabled={busy}
+          aria-label={t('serviceHours.withdrawYesFor', named)}
+          onClick={() => onWithdraw(entry.id)}
+        >
+          {t('serviceHours.withdrawYes')}
+        </Button>
+        <Button
+          ref={keep}
+          size="sm"
+          variant="ghost"
+          className="min-h-6"
+          aria-label={t('serviceHours.withdrawKeepFor', named)}
+          onClick={() => {
+            answered.current = true;
+            setAsking(false);
+          }}
+        >
+          {t('serviceHours.withdrawKeep')}
+        </Button>
+      </span>
+    );
+  }
   return (
     <Button
+      ref={withdraw}
       size="sm"
       variant="ghost"
       className="min-h-6"
       disabled={busy}
-      aria-label={t('serviceHours.withdrawFor', {
-        what: entry.what,
-        day: dayWords(entry.servedOn, localToday(), locale),
-      })}
-      onClick={() => onWithdraw(entry.id)}
+      aria-label={t('serviceHours.withdrawFor', named)}
+      onClick={() => (entry.status === 'approved' ? setAsking(true) : onWithdraw(entry.id))}
     >
       {t('serviceHours.withdraw')}
     </Button>

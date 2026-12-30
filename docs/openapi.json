@@ -8112,7 +8112,7 @@
     "/workspaces/{workspaceId}/welcome-brief": {
       "get": {
         "operationId": "joining.welcomeBrief",
-        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, and the club’s attendance expectation. Read only, each part as the reader may read it.",
+        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, the club’s attendance expectation, and its service hours goal. Read only, each part as the reader may read it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -8618,6 +8618,18 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "serviceHoursGoal": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 500
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -8629,7 +8641,8 @@
                     "documents",
                     "seats",
                     "dues",
-                    "attendanceExpectation"
+                    "attendanceExpectation",
+                    "serviceHoursGoal"
                   ],
                   "additionalProperties": false
                 }
@@ -72849,6 +72862,18 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "goal": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 500
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -72856,7 +72881,8 @@
                     "mine",
                     "people",
                     "pending",
-                    "decided"
+                    "decided",
+                    "goal"
                   ],
                   "additionalProperties": false
                 }
@@ -73081,6 +73107,83 @@
                   },
                   "required": [
                     "entry"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/service-hours-goal": {
+      "put": {
+        "operationId": "serviceHours.goal",
+        "summary": "Set the approved service hours each member is asked to reach, in whole hours from 1 to 500, or clear it with null. Owners and admins, never an agent.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "hours": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "hours"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "hours": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 500
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hours"
                   ],
                   "additionalProperties": false
                 }

@@ -28,6 +28,10 @@ export const SERVICE_PENDING_MAX = 50;
 export const SERVICE_ENTRIES_MAX = 2_000;
 /** People one record lists at most: more than any club has. */
 export const SERVICE_ROSTER_MAX = 2_000;
+/** The least service hours goal a keeper may set, in whole hours. */
+export const SERVICE_GOAL_MIN = 1;
+/** The most: far past any term's requirement. */
+export const SERVICE_GOAL_MAX = 500;
 
 /** Hours as a number, from whole quarters: 6 quarters is 1.5 hours. */
 export function hoursOfQuarters(quarters: number): number {

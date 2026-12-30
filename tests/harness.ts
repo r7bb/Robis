@@ -140,6 +140,7 @@ const TABLES = [
   'meeting_presence',
   'quorum_rules',
   'attendance_expectations',
+  'service_hours_goals',
   'reimbursement_receipts',
   'reimbursement_steps',
   'reimbursement_requests',

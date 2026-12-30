@@ -3,6 +3,7 @@ import { DECISION_STATES } from '../decisions.ts';
 import { ISSUE_STATUSES } from '../domain.ts';
 import { DUES_MARKS } from '../dues.ts';
 import { uuid } from '../schemas.ts';
+import { SERVICE_GOAL_MAX, SERVICE_GOAL_MIN } from '../service-hours.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -111,6 +112,12 @@ const brief = z.object({
    * agent, or where seats are not offered, as with dues.
    */
   attendanceExpectation: z.number().int().min(1).max(100).nullable(),
+  /**
+   * The approved service hours the club asks each member to reach
+   * (organization mode), in whole hours; null when none is set, and for a
+   * guest, an agent, or where seats are not offered, as with dues.
+   */
+  serviceHoursGoal: z.number().int().min(SERVICE_GOAL_MIN).max(SERVICE_GOAL_MAX).nullable(),
 });
 
 export type WelcomeBrief = z.infer<typeof brief>;
@@ -120,7 +127,7 @@ export const welcomeBriefContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/welcome-brief',
     summary:
-      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, and the club’s attendance expectation. Read only, each part as the reader may read it.',
+      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark, the club’s attendance expectation, and its service hours goal. Read only, each part as the reader may read it.',
     params: workspaceParams,
     response: brief,
   }),

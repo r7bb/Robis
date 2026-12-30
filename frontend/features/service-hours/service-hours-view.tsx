@@ -12,6 +12,7 @@ import { RangeFields } from '../attendance/attendance-view.tsx';
 import { EntriesTable, WithdrawButton } from './entries-table.tsx';
 import { KeeperView } from './keeper-view.tsx';
 import { LogForm } from './log-form.tsx';
+import { GoalControl, OwnGoal } from './service-hours-goal.tsx';
 import { hoursWords } from './service-hours-model.ts';
 import { type ServiceRecord, useServiceHours, useWithdraw } from './use-service-hours.ts';
 
@@ -23,8 +24,10 @@ const EMPTY_BOX =
  * each member logs their own volunteer hours and an owner or admin
  * approves them. A member reads their own entries and sums; an owner or
  * admin reads what waits, everyone's approved hours with a CSV, and what
- * was decided. A guest reads nothing here. The range opens on the last 120
- * days, to today, as the attendance record does.
+ * was decided. Owners and admins set the service hours goal beside the
+ * range, and each reader sees how they, or everyone, stand against it. A
+ * guest reads nothing here. The range opens on the last 120 days, to
+ * today, as the attendance record does.
  */
 export function ServiceHoursView({
   workspaceId,
@@ -51,7 +54,16 @@ export function ServiceHoursView({
           {t('serviceHours.new')}
         </Button>
       )}
-      <RangeFields range={range} problem={problem} onChange={setRange} />
+      <div className="space-y-2">
+        <RangeFields range={range} problem={problem} onChange={setRange} />
+        {record.data?.mayKeep ? (
+          <GoalControl
+            key={record.data.goal ?? 'none'}
+            workspaceId={workspaceId}
+            goal={record.data.goal}
+          />
+        ) : null}
+      </div>
       {problem ? null : <RecordBody workspaceId={workspaceId} record={record} range={range} />}
     </div>
   );
@@ -95,7 +107,7 @@ function RecordBody({
 
 /**
  * A member's own hours in the range: how many are approved and how many
- * wait, then each entry, newest day first, with where it stands and
+ * wait, against the goal when one is set, then each entry, newest day first, with where it stands and
  * Withdraw on one still waiting.
  */
 function MemberView({ workspaceId, data }: { workspaceId: string; data: ServiceRecord }) {
@@ -113,6 +125,7 @@ function MemberView({ workspaceId, data }: { workspaceId: string; data: ServiceR
           pending: hoursWords(mine.pendingHours, locale),
         })}
       </p>
+      {data.goal === null ? null : <OwnGoal approvedHours={mine.approvedHours} goal={data.goal} />}
       {withdraw.isError ? <InlineError>{t('serviceHours.withdrawFailed')}</InlineError> : null}
       {mine.entries.length === 0 ? (
         <p className={EMPTY_BOX}>{t('serviceHours.mineEmpty')}</p>

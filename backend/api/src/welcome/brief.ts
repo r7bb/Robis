@@ -37,6 +37,7 @@ import { readableCharter } from '../handover/catch-up.ts';
 import { meetingsAhead } from '../handover/holdings.ts';
 import { seatsOfferedIn } from '../organization/store.ts';
 import { binderOf, ownedBy, seatList } from '../seats/store.ts';
+import { goalOf } from '../service-hours/goal.ts';
 
 /**
  * A welcome brief (X2): what the record says, for someone new to the
@@ -245,22 +246,28 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
     ...(charter ? [charter.documentId] : []),
     ...own.flatMap((seat) => (seat.binder ? [seat.binder.id] : [])),
   ]);
-  const [decided, boards, meetings, keyDocs, seatsInUse, dues, attendanceExpectation] =
-    await Promise.all([
-      reads('decision:read') ? decisionsInForce(db, reader) : nothing<never>(),
-      reads('project:read') ? boardsWithWork(db, reader) : nothing<never>(),
-      reads('meeting:read')
-        ? meetingsAhead(db, reader.workspaceId, { limit: BRIEF_MEETINGS })
-        : nothing<never>(),
-      reads('project:read') ? documentsKeptClose(db, reader, leaveOut) : nothing<never>(),
-      seatsHere ? whoIsWho(db, reader) : nothing<never>(),
-      seatsHere && reads('reimbursement:file')
-        ? duesForBrief(db, reader.workspaceId, reader.readerId)
-        : Promise.resolve(NO_DUES),
-      seatsHere && reads('reimbursement:file')
-        ? expectationOf(db, reader.workspaceId)
-        : Promise.resolve(null),
-    ]);
+  const member = seatsHere && reads('reimbursement:file');
+  const [
+    decided,
+    boards,
+    meetings,
+    keyDocs,
+    seatsInUse,
+    dues,
+    attendanceExpectation,
+    serviceHoursGoal,
+  ] = await Promise.all([
+    reads('decision:read') ? decisionsInForce(db, reader) : nothing<never>(),
+    reads('project:read') ? boardsWithWork(db, reader) : nothing<never>(),
+    reads('meeting:read')
+      ? meetingsAhead(db, reader.workspaceId, { limit: BRIEF_MEETINGS })
+      : nothing<never>(),
+    reads('project:read') ? documentsKeptClose(db, reader, leaveOut) : nothing<never>(),
+    seatsHere ? whoIsWho(db, reader) : nothing<never>(),
+    member ? duesForBrief(db, reader.workspaceId, reader.readerId) : Promise.resolve(NO_DUES),
+    member ? expectationOf(db, reader.workspaceId) : Promise.resolve(null),
+    member ? goalOf(db, reader.workspaceId) : Promise.resolve(null),
+  ]);
   return {
     charter,
     mySeats: own,
@@ -271,5 +278,6 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
     seats: seatsInUse,
     dues,
     attendanceExpectation,
+    serviceHoursGoal,
   };
 }

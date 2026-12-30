@@ -32,6 +32,7 @@ import {
   STORAGE_PURGE_JOB,
   seats,
   seatTerms,
+  serviceHoursGoals,
   WORKSPACE_EXPORT_JOB,
   workspaceExports,
 } from '@robis/database';
@@ -877,6 +878,26 @@ describe('a student organization’s export', () => {
       }),
     );
     expect(zip.text.get('README.txt')).toContain('service-hours.jsonl');
+  });
+
+  test('takes the service hours goal, and no other workspace’s', async () => {
+    const s = await senate();
+    const ws = `/workspaces/${s.workspaceId}`;
+    const set = await request(`${ws}/service-hours-goal`, {
+      method: 'PUT',
+      actor: s.admin,
+      payload: { hours: 20 },
+    });
+    expect(set.statusCode).toBe(200);
+    const elsewhere = await createWorkspace(s.owner, 'Chess Club');
+    const { ownerDb } = await getHarness();
+    await ownerDb.insert(serviceHoursGoals).values({ workspaceId: elsewhere.id, hours: 40 });
+
+    const zip = await downloaded(s.admin, s.workspaceId);
+    expect(zip.lines('service-hours-goals.jsonl')).toEqual([
+      expect.objectContaining({ workspaceId: s.workspaceId, hours: 20, updatedBy: s.admin.id }),
+    ]);
+    expect(zip.text.get('README.txt')).toContain('service-hours-goals.jsonl');
   });
 
   test('whoever may export may already read every submitted reimbursement request', () => {
