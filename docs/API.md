@@ -848,7 +848,7 @@ Remove a board template; boards made from it stay as they are.
 
 ### `GET /workspaces/{workspaceId}/calendar`
 
-The workspace's meeting occurrences in a window of at most nine days, and the issues due and the organization calendar's yearly dates on the dates it covers.
+The workspace's meeting occurrences in a window of at most nine days, and the issues due, the organization calendar's yearly dates and the volunteer sign-up sheets on the dates it covers.
 
 - Query: `from` (required), `to` (required), `firstDay` (required), `lastDay` (required)
 - Answers: 200

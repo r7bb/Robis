@@ -6,9 +6,9 @@ import {
   projectRowVisibleTo,
   projects,
 } from '@robis/database';
-import { contracts, occurrencesBetween, WEEK_WINDOW_MAX_HOURS } from '@robis/shared';
+import { can, contracts, occurrencesBetween, WEEK_WINDOW_MAX_HOURS } from '@robis/shared';
 import { and, asc, between, eq, isNull, lt, ne, sql } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { orgDatesInWindow } from '../org-dates/store.ts';
@@ -18,6 +18,7 @@ import {
   requireAuth,
   requireMembership,
 } from '../plugins/authz.ts';
+import { sheetsOnDays } from '../signup-sheets/store.ts';
 
 /**
  * The week view (B8): every meeting in the workspace that has an
@@ -26,6 +27,9 @@ import {
  * and cancelled issues are left out. Anyone who may read meetings may
  * read this; issues come too, as every role that reads meetings reads them,
  * and the organization calendar's yearly dates (O7) on the window's dates.
+ * The volunteer sign-up sheets held on those dates come only to those who
+ * may sign up (`reimbursement:file`: members and up, never a guest or an
+ * agent), as on the sign-ups page.
  */
 
 /** A week of a busy workspace is far fewer of either. */
@@ -89,6 +93,14 @@ async function weekMeetings(
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }
 
+/** Whether the reader may see the sign-up sheets: as on their own routes. */
+function readsSignups(request: FastifyRequest) {
+  return (
+    can(currentMembership(request).role, 'reimbursement:file') &&
+    currentUser(request).kind !== 'agent'
+  );
+}
+
 export async function weekRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
@@ -102,7 +114,7 @@ export async function weekRoutes(app: FastifyInstance, opts: { db: Database }) {
       const to = new Date(query.to);
       checkWindow(from, to, query.firstDay, query.lastDay);
 
-      const [occurrences, due, orgDates] = await Promise.all([
+      const [occurrences, due, orgDates, signupSheets] = await Promise.all([
         weekMeetings(db, workspaceId, currentUser(request).id, from, to),
         db
           .select({
@@ -129,8 +141,11 @@ export async function weekRoutes(app: FastifyInstance, opts: { db: Database }) {
           .orderBy(asc(issues.dueOn), asc(issues.number))
           .limit(ROWS_READ),
         orgDatesInWindow(db, workspaceId, query.firstDay, query.lastDay),
+        readsSignups(request)
+          ? sheetsOnDays(db, workspaceId, currentUser(request).id, query.firstDay, query.lastDay)
+          : [],
       ]);
-      return { meetings: occurrences, issues: due, orgDates };
+      return { meetings: occurrences, issues: due, orgDates, signupSheets };
     },
   );
 }

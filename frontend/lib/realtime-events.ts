@@ -140,8 +140,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['meetings', event.workspaceId],
       ];
     case 'signup_sheets.changed':
-      // Every sheet on the page: who signed up, the waitlists and each reader's own place.
-      return [['signup-sheets', event.workspaceId]];
+      // Every sheet on the page: who signed up, the waitlists and each reader's own place;
+      // and the week, which shows each sheet on its day with the reader's place.
+      return [
+        ['signup-sheets', event.workspaceId],
+        ['calendar-week', event.workspaceId],
+      ];
     case 'service_hours.changed':
       // Every range of the record read so far: each reader's own, or a keeper's all.
       return [['service-hours', event.workspaceId]];

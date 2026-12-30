@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Sign-up sheets on the calendar week.** The Calendar week now shows each
+  volunteer sign-up sheet on its day, marked when you have a place or it is
+  closed.
 - **Sign-up shifts in your calendar feed.** Each volunteer shift you have a
   place on now shows in your calendar app at its times, beside your meetings
   and organization dates.
 - **Sign-up sheets: clearer credits and safer edits.** Crediting hours now
   says how many ticked people were passed over, and changing a sheet can no
   longer make two shifts one person holds overlap.
-- **A reminder the day before a sign-up shift.** Everyone with a place on a
-  volunteer shift is now reminded the day before: which shift, on which
-  sheet, when and where.
 
 <!-- latest:end -->
 

@@ -126456,7 +126456,7 @@
     "/workspaces/{workspaceId}/calendar": {
       "get": {
         "operationId": "calendar.week",
-        "summary": "The workspace's meeting occurrences in a window of at most nine days, and the issues due and the organization calendar's yearly dates on the dates it covers.",
+        "summary": "The workspace's meeting occurrences in a window of at most nine days, and the issues due, the organization calendar's yearly dates and the volunteer sign-up sheets on the dates it covers.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -126686,12 +126686,46 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "signupSheets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "heldOn": {
+                            "type": "string"
+                          },
+                          "closed": {
+                            "type": "boolean"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "heldOn",
+                          "closed",
+                          "mine"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
                     "meetings",
                     "issues",
-                    "orgDates"
+                    "orgDates",
+                    "signupSheets"
                   ],
                   "additionalProperties": false
                 }

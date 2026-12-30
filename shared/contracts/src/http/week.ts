@@ -50,12 +50,27 @@ const orgDateOn = z.object({
   holderName: z.string().nullable(),
 });
 
+/**
+ * A volunteer sign-up sheet (organization mode) held on a day of the window,
+ * for a member who may sign up: never a guest or an agent.
+ */
+const signupSheetOn = z.object({
+  id: uuid,
+  title: z.string(),
+  /** The day it is held, YYYY-MM-DD. */
+  heldOn: z.string(),
+  /** Closed to new sign-ups by an owner or admin. */
+  closed: z.boolean(),
+  /** The reader holds a place on one of its shifts (the waitlist is not a place). */
+  mine: z.boolean(),
+});
+
 export const weekContracts = {
   'calendar.week': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/calendar',
     summary:
-      "The workspace's meeting occurrences in a window of at most nine days, and the issues due and the organization calendar's yearly dates on the dates it covers.",
+      "The workspace's meeting occurrences in a window of at most nine days, and the issues due, the organization calendar's yearly dates and the volunteer sign-up sheets on the dates it covers.",
     params: workspaceParams,
     query: z.object({
       from: z.iso.datetime({ offset: true }),
@@ -69,6 +84,11 @@ export const weekContracts = {
       issues: z.array(dueIssue),
       /** The organization calendar's yearly dates falling on the dates it covers. */
       orgDates: z.array(orgDateOn),
+      /**
+       * The sign-up sheets held on the dates it covers, by day then title;
+       * empty where seats are not offered, and for a guest or an agent.
+       */
+      signupSheets: z.array(signupSheetOn),
     }),
   }),
 };

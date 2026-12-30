@@ -146,6 +146,14 @@ describe('what an event makes stale', () => {
       ['workspace', W],
     ]);
   });
+
+  test('a sign-up sheet changed refreshes the sign-ups page and the week, which shows each sheet', () => {
+    const changed = { type: 'signup_sheets.changed', workspaceId: W, actorId: null } as const;
+    expect(staleKeys(changed)).toEqual([
+      ['signup-sheets', W],
+      ['calendar-week', W],
+    ]);
+  });
 });
 
 describe('coalescing', () => {

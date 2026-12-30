@@ -17,6 +17,7 @@ import { FreeTimeBar, ShareFreeButton } from './free-time-bar.tsx';
 import { hourWindow, nowInWindow, windowEdges } from './hour-window.ts';
 import { MeetingPeek } from './meeting-peek.tsx';
 import { OrgDateLines, orgDatesOn, type WeekOrgDate } from './org-date-lines.tsx';
+import { SignupSheetLines } from './signup-sheet-lines.tsx';
 import type { Span } from './use-create-drag.ts';
 import { useDueMove } from './use-due-move.ts';
 import { useFitHours } from './use-fit-hours.ts';
@@ -47,6 +48,7 @@ import {
   time,
 } from './week-parts.tsx';
 import { WeekPicker } from './week-picker.tsx';
+import { sheetsOn, type WeekSignupSheet } from './week-signups.ts';
 
 /**
  * The week (B8): the workspace's meetings laid out in your own time zone,
@@ -150,12 +152,15 @@ function AwayLine({ names }: { names: readonly string[] }) {
 }
 
 function DayHeading({
+  workspaceId,
   day,
   today,
   off,
   away,
   dates,
+  sheets,
 }: {
+  workspaceId: string;
   day: Day;
   today: boolean;
   off: boolean;
@@ -163,6 +168,8 @@ function DayHeading({
   away: readonly string[];
   /** The organization calendar's yearly dates that day (O7). */
   dates: readonly WeekOrgDate[];
+  /** The sign-up sheets held that day. */
+  sheets: readonly WeekSignupSheet[];
 }) {
   const { t } = useT();
   return (
@@ -184,6 +191,7 @@ function DayHeading({
       {off ? <p className="truncate text-[0.6875rem] text-muted">{t('calendar.dayOff')}</p> : null}
       <AwayLine names={away} />
       <OrgDateLines dates={dates} />
+      <SignupSheetLines workspaceId={workspaceId} sheets={sheets} />
     </div>
   );
 }
@@ -191,6 +199,7 @@ function DayHeading({
 type DueItem = { id: string; key: string; title: string };
 
 function PhoneList({
+  workspaceId,
   days,
   today,
   meetingsOn,
@@ -198,7 +207,9 @@ function PhoneList({
   isOff,
   awayOn,
   datesOn,
+  sheetsOnDay,
 }: {
+  workspaceId: string;
   days: Day[];
   today: Day;
   meetingsOn: (day: Day) => Occurrence[];
@@ -206,6 +217,7 @@ function PhoneList({
   isOff: (day: Day) => boolean;
   awayOn: (day: Day) => string[];
   datesOn: (day: Day) => WeekOrgDate[];
+  sheetsOnDay: (day: Day) => WeekSignupSheet[];
 }) {
   return (
     <ol className="space-y-2 sm:hidden">
@@ -219,6 +231,8 @@ function PhoneList({
           off={isOff(day)}
           away={awayOn(day)}
           dates={datesOn(day)}
+          sheets={sheetsOnDay(day)}
+          workspaceId={workspaceId}
         />
       ))}
     </ol>
@@ -231,6 +245,7 @@ function PhoneList({
  * so it is always easy to find.
  */
 function PhoneDay({
+  workspaceId,
   day,
   isToday,
   meetings,
@@ -238,7 +253,9 @@ function PhoneDay({
   off,
   away,
   dates,
+  sheets,
 }: {
+  workspaceId: string;
   day: Day;
   isToday: boolean;
   meetings: Occurrence[];
@@ -249,9 +266,12 @@ function PhoneDay({
   away: readonly string[];
   /** The organization calendar's yearly dates that day (O7). */
   dates: readonly WeekOrgDate[];
+  /** The sign-up sheets held that day. */
+  sheets: readonly WeekSignupSheet[];
 }) {
   const { t } = useT();
-  if (!isToday && meetings.length + due.length + dates.length === 0) {
+  const count = meetings.length + due.length + dates.length + sheets.length;
+  if (!isToday && count === 0) {
     return (
       <li className="flex items-baseline gap-3 rounded-lg border border-line/60 px-3 py-2 text-sm">
         <span className="w-12 shrink-0 whitespace-nowrap text-center text-xs font-medium text-faint">
@@ -279,6 +299,7 @@ function PhoneDay({
       </div>
       <div className="min-w-0 flex-1">
         <OrgDateLines dates={dates} roomy />
+        <SignupSheetLines workspaceId={workspaceId} sheets={sheets} roomy />
         <ul className="space-y-1.5 text-sm">
           {meetings.map((m) => (
             <li key={`${m.meetingId}-${m.week}`} className="flex items-center gap-2 text-content">
@@ -295,9 +316,7 @@ function PhoneDay({
               {issue.title}
             </li>
           ))}
-          {meetings.length + due.length + dates.length === 0 ? (
-            <li className="text-faint">{t('calendar.nothing')}</li>
-          ) : null}
+          {count === 0 ? <li className="text-faint">{t('calendar.nothing')}</li> : null}
         </ul>
       </div>
     </li>
@@ -329,6 +348,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const issues = data.data?.issues ?? [];
   const dueOn = (day: Day) => issues.filter((issue) => issue.dueOn === dateKey(day));
   const datesOn = (day: Day) => orgDatesOn(data.data?.orgDates, dateKey(day));
+  const sheetsOnDay = (day: Day) => sheetsOn(data.data?.signupSheets, dateKey(day));
   const { role } = useWorkspaceRole();
   const canMove = may(role, 'editIssue');
   const canSchedule = may(role, 'scheduleMeeting');
@@ -474,6 +494,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
       <FreeTimeBar freeTime={freeTime} days={week.days} today={today} zone={zone} busy={busy} />
 
       <PhoneList
+        workspaceId={workspaceId}
         days={week.days}
         today={today}
         meetingsOn={meetingsOn}
@@ -481,6 +502,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
         isOff={isOff}
         awayOn={awayOn}
         datesOn={datesOn}
+        sheetsOnDay={sheetsOnDay}
       />
 
       {/* Wider screens: the grid. */}
@@ -504,11 +526,13 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
               }`}
             >
               <DayHeading
+                workspaceId={workspaceId}
                 day={day}
                 today={sameDay(day, today)}
                 off={isOff(day)}
                 away={awayOn(day)}
                 dates={datesOn(day)}
+                sheets={sheetsOnDay(day)}
               />
               <DueStrip workspaceId={workspaceId} issues={dueOn(day)} movable={canMove} />
             </div>

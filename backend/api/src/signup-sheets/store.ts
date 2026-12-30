@@ -6,8 +6,9 @@ import {
   SIGNUP_SHEETS_MAX,
   timeOfMinutes,
 } from '@robis/shared';
-import { and, asc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, between, eq, gte, inArray } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { seatsOfferedIn } from '../organization/store.ts';
 
 /**
  * Sign-up sheets read for the API (organization mode): the sheets whose
@@ -226,4 +227,64 @@ export async function sheetsFor(db: Executor, workspaceId: string, reader: Sheet
     today: reader.today,
     sheets: await viewsOf(db, workspaceId, [...coming, ...passed], reader),
   };
+}
+
+/**
+ * The sheets held from `firstDay` to `lastDay` for the calendar week, by
+ * day then title, each saying whether it is closed and whether `userId`
+ * holds a place on one of its shifts (the waitlist is not a place). None
+ * where seats are not offered; the caller decides who may read them.
+ */
+export async function sheetsOnDays(
+  db: Executor,
+  workspaceId: string,
+  userId: string,
+  firstDay: string,
+  lastDay: string,
+) {
+  if (!(await seatsOfferedIn(db, workspaceId))) return [];
+  const sheets = await db
+    .select({
+      id: signupSheets.id,
+      title: signupSheets.title,
+      heldOn: signupSheets.heldOn,
+      closedAt: signupSheets.closedAt,
+    })
+    .from(signupSheets)
+    .where(
+      and(
+        eq(signupSheets.workspaceId, workspaceId),
+        between(signupSheets.heldOn, firstDay, lastDay),
+      ),
+    )
+    .orderBy(asc(signupSheets.heldOn), asc(signupSheets.title), asc(signupSheets.id))
+    .limit(SIGNUP_SHEETS_MAX);
+  if (sheets.length === 0) return [];
+  const placed = await db
+    .selectDistinct({ sheetId: signupShifts.sheetId })
+    .from(signupEntries)
+    .innerJoin(
+      signupShifts,
+      and(
+        eq(signupShifts.id, signupEntries.shiftId),
+        eq(signupShifts.workspaceId, signupEntries.workspaceId),
+      ),
+    )
+    .where(
+      and(
+        eq(signupEntries.workspaceId, workspaceId),
+        eq(signupEntries.memberId, userId),
+        eq(signupEntries.waitlisted, false),
+        inArray(
+          signupShifts.sheetId,
+          sheets.map((sheet) => sheet.id),
+        ),
+      ),
+    );
+  const mine = new Set(placed.map((row) => row.sheetId));
+  return sheets.map(({ closedAt, ...sheet }) => ({
+    ...sheet,
+    closed: closedAt !== null,
+    mine: mine.has(sheet.id),
+  }));
 }

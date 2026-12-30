@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Sign-up sheets on the calendar week',
+    brief:
+      'The Calendar week now shows each volunteer sign-up sheet on its day, marked when you have a place or it is closed.',
+    summary:
+      'Where a workspace has organization mode on, the Calendar week lists each sign-up sheet under its day, beside the yearly dates: its title, which opens the sheet on Sign-ups, and You have a place when you hold one, or Closed once it no longer takes sign-ups. On a phone a day with only a sheet on it gets its full card. Guests and agents do not see them, as on the Sign-ups page, and the week refreshes when someone signs up or leaves.',
+    checked:
+      'Database tests check that a sheet shows on its day with You have a place for the person holding one and not for someone on the waitlist or not signed up; that sheets come by day then title, a closed one says so and one outside the week is left out; that a guest and an agent get none; that organization mode off hides them; and that another workspace’s sheets never appear. Unit tests check the day filter, the link and that a sheet change refreshes the week. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Sign-up sheets on the calendar',
+      where: 'Calendar, Week',
+      layers: [
+        'Screen: one line per sheet under its day, linking to it on Sign-ups, with You have a place or Closed, in English and Spanish.',
+        'API: the week answer carries the sheets on its days, only for members who may sign up.',
+        'Database: sheets held in the week in the workspace, and whether the reader holds a place (not the waitlist) on one of their shifts.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Sign-up shifts in your calendar feed',
     brief:
       'Each volunteer shift you have a place on now shows in your calendar app at its times, beside your meetings and organization dates.',

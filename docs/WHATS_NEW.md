@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Sign-up sheets on the calendar week** (2026-12-30). The Calendar week
+  now shows each volunteer sign-up sheet on its day, marked when you have a
+  place or it is closed.
 - **Sign-up shifts in your calendar feed** (2026-12-30). Each volunteer
   shift you have a place on now shows in your calendar app at its times,
   beside your meetings and organization dates.
