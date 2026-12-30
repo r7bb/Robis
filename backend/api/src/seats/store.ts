@@ -54,6 +54,7 @@ function seatView(row: SeatRow, holder: SeatHolder | undefined) {
     duties: row.duties,
     voting: row.voting,
     termMonths: row.termMonths,
+    position: row.position,
     binderDocumentId: row.binderDocumentId,
     holder: holder ?? null,
     archivedAt: row.archivedAt,
@@ -70,9 +71,9 @@ export async function oneSeat(db: Executor, workspaceId: string, seatId: string,
 }
 
 /**
- * The workspace's seats: those in use in the order they were added, so a
- * template's come in its order, President first; then the archived,
- * newest archived first.
+ * The workspace's seats: those in use in their place in the list (the
+ * order they were added, so a template's come President first, unless an
+ * admin moved one); then the archived, newest archived first.
  */
 export async function seatList(db: Executor, workspaceId: string, today: string) {
   const [rows, holders] = await Promise.all([
@@ -83,6 +84,7 @@ export async function seatList(db: Executor, workspaceId: string, today: string)
       .orderBy(
         sql`${seats.archivedAt} is not null`,
         desc(seats.archivedAt),
+        asc(seats.position),
         asc(seats.createdAt),
         asc(sql`lower(${seats.name})`),
         asc(seats.id),

@@ -9,7 +9,8 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
 import { NewSeatForm } from './seat-form.tsx';
 import { sortSeats, termDay } from './seat-model.ts';
-import { type SeatSummary, useSeats } from './use-seats.ts';
+import { SeatMoveButtons } from './seat-move.tsx';
+import { type SeatSummary, useMoveSeat, useSeats } from './use-seats.ts';
 
 /**
  * The Seats page (O1): every role the group fills, who holds it today and
@@ -50,7 +51,7 @@ export function SeatsView({ workspaceId }: { workspaceId: string }) {
       {inUse.length === 0 ? (
         <NoSeats mayManage={mayManage} />
       ) : (
-        <SeatTable workspaceId={workspaceId} seats={inUse} />
+        <SeatTable workspaceId={workspaceId} seats={inUse} mayManage={mayManage} />
       )}
       {archived.length > 0 ? (
         <section aria-labelledby="seats-archived">
@@ -75,70 +76,105 @@ export function SeatsView({ workspaceId }: { workspaceId: string }) {
   );
 }
 
-/** Seat, holder, term end, binder: one row each, the seat's name opening its page. */
-function SeatTable({ workspaceId, seats }: { workspaceId: string; seats: readonly SeatSummary[] }) {
+/**
+ * Seat, holder, term end, binder: one row each, the seat's name opening its
+ * page. Admins and owners also move a seat up or down the list.
+ */
+function SeatTable({
+  workspaceId,
+  seats,
+  mayManage,
+}: {
+  workspaceId: string;
+  seats: readonly SeatSummary[];
+  mayManage: boolean;
+}) {
   const { t, locale } = useT();
+  const move = useMoveSeat(workspaceId);
   return (
-    <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
-      <table className="w-full min-w-[34rem] text-left text-sm">
-        <caption className="sr-only">{t('nav.seats')}</caption>
-        <thead>
-          <tr className="border-b border-line/60 text-xs text-muted">
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              {t('seats.col.seat')}
-            </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              {t('seats.col.holder')}
-            </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              {t('seats.col.termEnd')}
-            </th>
-            <th scope="col" className="px-4 py-2.5 font-medium">
-              {t('seats.col.binder')}
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line/50">
-          {seats.map((seat) => (
-            <tr key={seat.id} data-seat-row={seat.id}>
-              <th scope="row" className="px-4 py-2.5 font-medium">
-                <Link
-                  href={seatPath(workspaceId, seat.id)}
-                  className="inline-flex min-h-6 items-center gap-2 rounded text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                >
-                  {seat.name}
-                  {seat.voting ? (
-                    <span className="rounded-full border border-line px-1.5 text-[0.6875rem] font-normal text-muted">
-                      {t('seats.voting')}
-                    </span>
-                  ) : null}
-                </Link>
+    <div className="space-y-2">
+      <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
+        <table className="w-full min-w-[34rem] text-left text-sm">
+          <caption className="sr-only">{t('nav.seats')}</caption>
+          <thead>
+            <tr className="border-b border-line/60 text-xs text-muted">
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                {t('seats.col.seat')}
               </th>
-              <td className="px-4 py-2.5 text-content">
-                {seat.holder ? (
-                  (seat.holder.name ?? t('seat.formerMember'))
-                ) : (
-                  <span className="text-muted">{t('seats.vacant')}</span>
-                )}
-              </td>
-              <td className="px-4 py-2.5 tabular-nums text-muted">
-                {seat.holder ? termDay(seat.holder.endsOn, locale) : null}
-              </td>
-              <td className="px-4 py-2.5">
-                {seat.binderDocumentId ? (
-                  <Link
-                    href={documentHref(workspaceId, seat.binderDocumentId)}
-                    aria-label={t('seats.binderOpenNamed', { seat: seat.name })}
-                    className="inline-flex min-h-6 items-center rounded text-muted hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-                  >
-                    {t('seats.binderOpen')}
-                  </Link>
-                ) : null}
-              </td>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                {t('seats.col.holder')}
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                {t('seats.col.termEnd')}
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                {t('seats.col.binder')}
+              </th>
+              {mayManage ? (
+                <th scope="col" className="px-4 py-2.5 font-medium">
+                  {t('seats.col.order')}
+                </th>
+              ) : null}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-line/50">
+            {seats.map((seat, index) => (
+              <tr key={seat.id} data-seat-row={seat.id}>
+                <th scope="row" className="px-4 py-2.5 font-medium">
+                  <Link
+                    href={seatPath(workspaceId, seat.id)}
+                    className="inline-flex min-h-6 items-center gap-2 rounded text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                  >
+                    {seat.name}
+                    {seat.voting ? (
+                      <span className="rounded-full border border-line px-1.5 text-[0.6875rem] font-normal text-muted">
+                        {t('seats.voting')}
+                      </span>
+                    ) : null}
+                  </Link>
+                </th>
+                <td className="px-4 py-2.5 text-content">
+                  {seat.holder ? (
+                    (seat.holder.name ?? t('seat.formerMember'))
+                  ) : (
+                    <span className="text-muted">{t('seats.vacant')}</span>
+                  )}
+                </td>
+                <td className="px-4 py-2.5 tabular-nums text-muted">
+                  {seat.holder ? termDay(seat.holder.endsOn, locale) : null}
+                </td>
+                <td className="px-4 py-2.5">
+                  {seat.binderDocumentId ? (
+                    <Link
+                      href={documentHref(workspaceId, seat.binderDocumentId)}
+                      aria-label={t('seats.binderOpenNamed', { seat: seat.name })}
+                      className="inline-flex min-h-6 items-center rounded text-muted hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                    >
+                      {t('seats.binderOpen')}
+                    </Link>
+                  ) : null}
+                </td>
+                {mayManage ? (
+                  <td className="px-4 py-1.5">
+                    <SeatMoveButtons
+                      seatName={seat.name}
+                      first={index === 0}
+                      last={index === seats.length - 1}
+                      pending={move.isPending}
+                      onMove={(direction) => move.mutate({ seatId: seat.id, direction })}
+                    />
+                  </td>
+                ) : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {move.isError ? (
+        <p role="alert" className="text-sm text-danger-soft">
+          {t('seats.moveFailed')}
+        </p>
+      ) : null}
     </div>
   );
 }

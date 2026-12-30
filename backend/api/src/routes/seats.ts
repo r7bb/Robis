@@ -16,7 +16,14 @@ import { rateLimit } from '../plugins/rate-limit.ts';
 import { handoversOfSeat } from '../seat-handovers/store.ts';
 import { setSeatOwner, tellOwnerSet } from '../seats/owner.ts';
 import { binderOf, oneSeat, oneTerm, ownedBy, seatIn, seatList, termsOf } from '../seats/store.ts';
-import { archiveSeat, createSeat, endTerm, startTerm, updateSeat } from '../seats/write.ts';
+import {
+  archiveSeat,
+  createSeat,
+  endTerm,
+  moveSeat,
+  startTerm,
+  updateSeat,
+} from '../seats/write.ts';
 
 /** Seat and term changes one person makes in a minute: far more than any board meeting needs. */
 const WRITES_PER_MINUTE = 30;
@@ -119,6 +126,20 @@ export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
         archiveSeat(tx, auditActor(request), { workspaceId, seatId: row.id, today }),
       );
       return { seat: await oneSeat(db, workspaceId, row.id, today) };
+    },
+  );
+
+  serve(
+    app,
+    contracts['seats.move'],
+    { preHandler: managing },
+    async (request, { params: { seatId }, body: { direction } }) => {
+      const { workspaceId } = currentMembership(request);
+      const row = await seatIn(db, workspaceId, seatId);
+      await db.transaction((tx) =>
+        moveSeat(tx, auditActor(request), { workspaceId, seatId: row.id, direction }),
+      );
+      return { seats: await seatList(db, workspaceId, seatToday()) };
     },
   );
 

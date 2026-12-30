@@ -98,6 +98,11 @@ export async function createSeat(
     throw ApiError.conflict(`A workspace keeps at most ${SEATS_PER_WORKSPACE} seats`, 'too_many');
   }
   await assertNameFree(tx, workspaceId, input.name);
+  // Last in the list, archived seats included, so it never shares a place.
+  const [{ last } = { last: -1 }] = await tx
+    .select({ last: sql<number>`coalesce(max(${seats.position}), -1)::integer` })
+    .from(seats)
+    .where(eq(seats.workspaceId, workspaceId));
   const [seat] = await tx
     .insert(seats)
     .values({
@@ -108,8 +113,9 @@ export async function createSeat(
       voting: input.voting ?? false,
       ...(input.termMonths ? { termMonths: input.termMonths } : {}),
       createdBy: actor.id,
-      // The clock, not the transaction's start: seats a template adds in one
-      // go keep the template's order (President first), which lists them.
+      position: last + 1,
+      // The clock, not the transaction's start, so seats a template adds in
+      // one go are also told apart by when they were made.
       createdAt: sql`clock_timestamp()`,
     })
     .returning();
@@ -221,6 +227,47 @@ export async function archiveSeat(
     payload: { name: before.name },
   });
   return after!;
+}
+
+export type SeatMove = 'up' | 'down';
+
+/**
+ * Move a seat in use one place up or down the list, swapping places with
+ * the seat in use next to it; archived seats are passed over. Refused for
+ * an archived seat, and for one already first or last.
+ */
+export async function moveSeat(
+  tx: Tx,
+  actor: AuditActor,
+  { workspaceId, seatId, direction }: { workspaceId: string; seatId: string; direction: SeatMove },
+) {
+  await holdLock(tx, seatsLock(workspaceId));
+  const inUse = await tx
+    .select({ id: seats.id, name: seats.name, position: seats.position })
+    .from(seats)
+    .where(and(eq(seats.workspaceId, workspaceId), isNull(seats.archivedAt)))
+    .orderBy(seats.position, seats.createdAt, sql`lower(${seats.name})`, seats.id);
+  const at = inUse.findIndex((seat) => seat.id === seatId);
+  if (at === -1) throw ApiError.conflict('An archived seat has no place in the list', 'archived');
+  const other = inUse[direction === 'up' ? at - 1 : at + 1];
+  if (!other) throw ApiError.conflict('The seat is already at that end', 'at_end');
+  // Places by the order shown, so seats that shared a place come apart.
+  const order = inUse.map((seat) => seat.id);
+  order[at] = other.id;
+  order[direction === 'up' ? at - 1 : at + 1] = seatId;
+  const now = new Date();
+  for (const [place, id] of order.entries()) {
+    if (inUse.find((seat) => seat.id === id)?.position === place) continue;
+    await tx
+      .update(seats)
+      .set({ position: place, updatedAt: now })
+      .where(and(eq(seats.id, id), eq(seats.workspaceId, workspaceId)));
+  }
+  await recordAudit(tx, actor, {
+    ...about(workspaceId, seatId),
+    eventType: 'seat.moved',
+    payload: { name: inUse[at]!.name, direction },
+  });
 }
 
 /** A holder must be a person in this workspace, a member or above: not a guest, an agent or a stranger. */

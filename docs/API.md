@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-762 routes.
+763 routes.
 
 ## activity
 
@@ -5227,6 +5227,14 @@ Link a retrospective to an open handover: one already started, by id, or one sta
 - Body: `retroId`, `subjectKind`, `subjectId`
 - Answers: 200
 - Name: `seatHandovers.setRetro`
+
+### `POST /workspaces/{workspaceId}/seats/{seatId}/move`
+
+Move a seat in use one place up or down the list, swapping with the seat in use next to it. Refused with 409 for an archived seat, or one already at that end.
+
+- Body: `direction` (required)
+- Answers: 200
+- Name: `seats.move`
 
 ### `POST /workspaces/{workspaceId}/seats/{seatId}/terms`
 

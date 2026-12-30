@@ -29,17 +29,25 @@ export function seatOwnerLabel(seat: OwnerSeat, locale: Locale = 'en'): string {
   });
 }
 
-type Listed = { id: string; name: string; archivedAt: unknown; createdAt: string };
+type Listed = {
+  id: string;
+  name: string;
+  archivedAt: unknown;
+  position: number;
+  createdAt: string;
+};
 
 /**
- * Seats in use first, in the order they were added, so a template's come
- * in its order, President first; seats added at the same moment by name in
- * the reader's language. Then the archived.
+ * Seats in use first, by their place in the list (the order they were
+ * added, so a template's come President first, unless an admin moved one);
+ * seats in the same place by when they were added, then by name in the
+ * reader's language. Then the archived.
  */
 export function sortSeats<T extends Listed>(seats: readonly T[], locale: Locale = 'en'): T[] {
   return [...seats].sort(
     (a, b) =>
       Number(a.archivedAt !== null) - Number(b.archivedAt !== null) ||
+      a.position - b.position ||
       Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
       a.name.localeCompare(b.name, locale, { sensitivity: 'base' }) ||
       a.id.localeCompare(b.id),

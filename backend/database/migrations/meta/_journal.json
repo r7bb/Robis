@@ -1730,6 +1730,13 @@
       "when": 1798576090422,
       "tag": "0246_reimbursements_and_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 247,
+      "version": "7",
+      "when": 1798591744718,
+      "tag": "0247_seat_position",
+      "breakpoints": true
     }
   ]
 }

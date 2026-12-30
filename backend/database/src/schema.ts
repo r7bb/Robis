@@ -6794,6 +6794,12 @@ export const seats = pgTable(
     /** How long a term usually runs: a new term ends this many months on, unless told. */
     termMonths: smallint('term_months').notNull().default(12),
     /**
+     * Where it sits in the workspace's list of seats, smallest first: a new
+     * seat goes last, so a template's keep its order (President first), and
+     * an admin moves one up or down. Ties fall back to when it was made.
+     */
+    position: integer('position').notNull().default(0),
+    /**
      * Its binder (O2): a text document of how to do the job, made from the
      * binder template when the seat is made. Emptied if that document is deleted.
      */

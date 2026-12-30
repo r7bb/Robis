@@ -61,6 +61,8 @@ const seat = z.object({
   voting: z.boolean(),
   /** How long a term usually runs, in months. */
   termMonths: z.number().int(),
+  /** Its place in the list of seats, smallest first; ties go by when it was made. */
+  position: z.number().int(),
   /** Its binder: the document of how to do the job, or null if it was deleted. */
   binderDocumentId: uuid.nullable(),
   /** Today's holder, or null for a seat nobody holds today. */
@@ -182,6 +184,15 @@ export const seatContracts = {
       'Archive a seat nobody holds now or later: it is kept with its terms and what it owns, and has no holder.',
     params: seatParams,
     response: z.object({ seat }),
+  }),
+  'seats.move': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/seats/:seatId/move',
+    summary:
+      'Move a seat in use one place up or down the list, swapping with the seat in use next to it. Refused with 409 for an archived seat, or one already at that end.',
+    params: seatParams,
+    body: z.object({ direction: z.enum(['up', 'down']) }),
+    response: z.object({ seats: z.array(seat) }),
   }),
   'seats.startTerm': contract({
     method: 'POST',

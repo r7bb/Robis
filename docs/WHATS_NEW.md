@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Move a seat up or down the list** (2026-12-30). Admins and owners now
+  put the Seats list in the order their group uses: each seat has Move up
+  and Move down, and every seat picker follows the same order.
 - **Seats list in the order they were added, President first** (2026-12-29).
   The Seats page and every seat picker now list seats in the order they were
   added, so a template’s come as it sets them out, President first and the

@@ -717,6 +717,10 @@ const PHRASES: Record<string, Phrase> = {
   'seat.created': naming('audit.seat.created'),
   'seat.updated': naming('audit.seat.updated'),
   'seat.archived': naming('audit.seat.archived'),
+  'seat.moved': (p, l) =>
+    say(l, text(p, 'direction') === 'up' ? 'audit.seat.movedUp' : 'audit.seat.movedDown', {
+      name: text(p, 'name') ?? say(l, 'audit.unknown'),
+    }),
   'seat.term_started': (p, l) =>
     say(l, 'audit.seat.termStarted', {
       name: text(p, 'name') ?? say(l, 'audit.unknown'),

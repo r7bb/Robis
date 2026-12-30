@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Move a seat up or down the list.** Admins and owners now put the Seats
+  list in the order their group uses: each seat has Move up and Move down,
+  and every seat picker follows the same order.
 - **Seats list in the order they were added, President first.** The Seats
   page and every seat picker now list seats in the order they were added, so
   a template’s come as it sets them out, President first and the senators
@@ -172,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   on, the documents each seat owns sit under one Seat binders row in the
   sidebar instead of filling the Docs list, and the Seats table links each
   seat’s binder.
-- **A reimbursement step says who really decides it.** When the Treasurer
-  files her own request, or one officer already approved an earlier step,
-  the request no longer says it is waiting for them: it says an owner or
-  admin decides that step, as they do.
 
 <!-- latest:end -->
 

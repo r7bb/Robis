@@ -133,24 +133,68 @@ describe('a seat as the work shows its owner', () => {
     expect(seatOwnerLabel({ ...seat, archived: true })).toBe('Treasurer (archived)');
   });
 
-  test('seats in use first by name when added together, the archived last; only those in use are offered', () => {
+  test('seats in use first by name when in the same place, the archived last; only those in use are offered', () => {
     const at = '2026-09-01T10:00:00Z';
     const seats = [
-      { id: '3', name: 'secretary', archivedAt: null, createdAt: at },
-      { id: '1', name: 'Historian', archivedAt: '2026-01-01T00:00:00Z', createdAt: at },
-      { id: '2', name: 'President', archivedAt: null, createdAt: at },
+      { id: '3', name: 'secretary', archivedAt: null, position: 0, createdAt: at },
+      {
+        id: '1',
+        name: 'Historian',
+        archivedAt: '2026-01-01T00:00:00Z',
+        position: 0,
+        createdAt: at,
+      },
+      { id: '2', name: 'President', archivedAt: null, position: 0, createdAt: at },
     ];
     expect(sortSeats(seats).map((s) => s.name)).toEqual(['President', 'secretary', 'Historian']);
     expect(seatsToGive(seats).map((s) => s.name)).toEqual(['President', 'secretary']);
   });
 
-  test('seats in use keep the order they were added, as a template adds them', () => {
+  test('seats in the same place keep the order they were added', () => {
     const seats = [
-      { id: 'a', name: 'Treasurer', archivedAt: null, createdAt: '2026-09-01T10:00:00.002Z' },
-      { id: 'b', name: 'President', archivedAt: null, createdAt: '2026-09-01T10:00:00.001Z' },
-      { id: 'c', name: 'Events lead', archivedAt: null, createdAt: '2026-09-01T10:00:00.003Z' },
+      {
+        id: 'a',
+        name: 'Treasurer',
+        archivedAt: null,
+        position: 0,
+        createdAt: '2026-09-01T10:00:00.002Z',
+      },
+      {
+        id: 'b',
+        name: 'President',
+        archivedAt: null,
+        position: 0,
+        createdAt: '2026-09-01T10:00:00.001Z',
+      },
+      {
+        id: 'c',
+        name: 'Events lead',
+        archivedAt: null,
+        position: 0,
+        createdAt: '2026-09-01T10:00:00.003Z',
+      },
     ];
     expect(sortSeats(seats).map((s) => s.name)).toEqual(['President', 'Treasurer', 'Events lead']);
+  });
+
+  test('a seat’s place in the list comes before when it was added', () => {
+    const at = '2026-09-01T10:00:00Z';
+    const seats = [
+      { id: 'a', name: 'President', archivedAt: null, position: 2, createdAt: at },
+      {
+        id: 'b',
+        name: 'Social chair',
+        archivedAt: null,
+        position: 1,
+        createdAt: '2026-10-01T10:00:00Z',
+      },
+      { id: 'c', name: 'Treasurer', archivedAt: null, position: 0, createdAt: at },
+    ];
+    expect(seatsToGive(seats).map((s) => s.name)).toEqual([
+      'Treasurer',
+      'Social chair',
+      'President',
+    ]);
   });
 
   test('a term’s days carry their year', () => {

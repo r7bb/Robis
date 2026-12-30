@@ -54,3 +54,15 @@ export function useSetSeatOwner(workspaceId: string, kind: SeatOwnedKind, id: st
     },
   });
 }
+
+/** Move a seat one place up or down the list; every seats query reads again. */
+export function useMoveSeat(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ seatId, direction }: { seatId: string; direction: 'up' | 'down' }) =>
+      call(contracts['seats.move'], { params: { workspaceId, seatId }, body: { direction } }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: seatsKey(workspaceId) });
+    },
+  });
+}

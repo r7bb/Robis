@@ -467,6 +467,88 @@ describe('archiving', () => {
   });
 });
 
+describe('the order of seats', () => {
+  const names = async (ws: string, actor: Actor) =>
+    ((await request(`${ws}/seats`, { actor })).json().seats as Seat[]).map((seat) => seat.name);
+  const move = (ws: string, actor: Actor, seatId: string, direction: string) =>
+    request(`${ws}/seats/${seatId}/move`, { method: 'POST', actor, payload: { direction } });
+
+  test('a new seat goes last; an admin moves one up or down, with one event each', async () => {
+    const { owner, ws } = await group();
+    await addSeat(ws, owner, { name: 'Treasurer' });
+    const president = await addSeat(ws, owner, { name: 'President' });
+    await addSeat(ws, owner, { name: 'Archivist' });
+    expect(await names(ws, owner)).toEqual(['Treasurer', 'President', 'Archivist']);
+
+    const up = await move(ws, owner, president.id, 'up');
+    expect(up.statusCode).toBe(200);
+    expect((up.json().seats as Seat[]).map((seat) => seat.name)).toEqual([
+      'President',
+      'Treasurer',
+      'Archivist',
+    ]);
+    const down = await move(ws, owner, president.id, 'down');
+    expect(down.statusCode).toBe(200);
+    expect(await names(ws, owner)).toEqual(['Treasurer', 'President', 'Archivist']);
+
+    const events = (await eventsAbout([president.id])).filter((e) => e.eventType === 'seat.moved');
+    expect(events.map((e) => JSON.parse(String(e.payload)) as unknown)).toEqual([
+      { name: 'President', direction: 'up' },
+      { name: 'President', direction: 'down' },
+    ]);
+  });
+
+  test('a seat at an end goes no further, and the list is left as it was', async () => {
+    const { owner, ws } = await group();
+    const first = await addSeat(ws, owner, { name: 'President' });
+    const last = await addSeat(ws, owner, { name: 'Secretary' });
+    const top = await move(ws, owner, first.id, 'up');
+    expect(top.statusCode).toBe(409);
+    expect(top.json().error).toBe('at_end');
+    const bottom = await move(ws, owner, last.id, 'down');
+    expect(bottom.statusCode).toBe(409);
+    expect(await names(ws, owner)).toEqual(['President', 'Secretary']);
+    expect(
+      await eventsAbout([first.id, last.id]).then((all) => all.map((e) => e.eventType)),
+    ).not.toContain('seat.moved');
+  });
+
+  test('archived seats are passed over, and an archived one is not moved', async () => {
+    const { owner, ws } = await group();
+    await addSeat(ws, owner, { name: 'President' });
+    const historian = await addSeat(ws, owner, { name: 'Historian' });
+    const treasurer = await addSeat(ws, owner, { name: 'Treasurer' });
+    await request(`${ws}/seats/${historian.id}/archive`, { method: 'POST', actor: owner });
+
+    const up = await move(ws, owner, treasurer.id, 'up');
+    expect(up.statusCode).toBe(200);
+    expect(await names(ws, owner)).toEqual(['Treasurer', 'President', 'Historian']);
+    const archived = await move(ws, owner, historian.id, 'up');
+    expect(archived.statusCode).toBe(409);
+    expect(archived.json().error).toBe('archived');
+    // A seat added after a move still goes last.
+    await addSeat(ws, owner, { name: 'Events lead' });
+    expect((await names(ws, owner)).slice(0, 3)).toEqual(['Treasurer', 'President', 'Events lead']);
+  });
+
+  test('only admins and owners move seats; a stranger and another workspace find nothing', async () => {
+    const { owner, dana, guest, stranger, ws } = await group();
+    await addSeat(ws, owner, { name: 'President' });
+    const second = await addSeat(ws, owner, { name: 'Secretary' });
+    expect((await move(ws, dana, second.id, 'up')).statusCode).toBe(403);
+    expect((await move(ws, guest, second.id, 'up')).statusCode).toBe(403);
+    expect((await move(ws, stranger, second.id, 'up')).statusCode).toBe(404);
+    expect((await move(ws, owner, second.id, 'sideways')).statusCode).toBe(400);
+
+    const other = await createWorkspace(owner, 'Another group');
+    await turnOnOrganizationMode(owner, other.id);
+    const elsewhere = `/workspaces/${other.id}`;
+    await addSeat(elsewhere, owner, { name: 'Chair' });
+    expect((await move(elsewhere, owner, second.id, 'up')).statusCode).toBe(404);
+    expect(await names(ws, owner)).toEqual(['President', 'Secretary']);
+  });
+});
+
 describe('giving work to a seat', () => {
   test('whoever may change the item may; a guest may not, and a decision is its keeper’s', async () => {
     const { owner, dana, guest, stranger, workspace, ws } = await group();
