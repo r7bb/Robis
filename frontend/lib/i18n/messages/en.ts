@@ -8631,7 +8631,7 @@ export const en = {
   'dues.noteCancel': 'Cancel',
   'dues.markFailed': 'That mark was not saved. Try again.',
   'dues.csv.download': 'Download CSV',
-  'dues.csv.downloadFor': 'Download the {name} roster as CSV',
+  'dues.csv.downloadFor': 'Download CSV of the {name} roster',
   'dues.csv.col.name': 'Name',
   'dues.csv.col.username': 'Username',
   'dues.csv.col.status': 'Status',

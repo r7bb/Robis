@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { duesCsv, duesCsvName } from '@robis/web/features/dues/dues-csv.ts';
+import { en } from '@robis/web/lib/i18n/messages/en.ts';
+import { es } from '@robis/web/lib/i18n/messages/es.ts';
 
 /**
  * A dues roster as CSV, for a Treasurer’s spreadsheet: one row a member,
@@ -75,5 +77,13 @@ describe('duesCsvName', () => {
 
   test('a name with nothing to slug still gives a file name', () => {
     expect(duesCsvName('€€€', '2026-12-30')).toBe('dues-period-2026-12-30.csv');
+  });
+});
+
+describe('the download button', () => {
+  test('its name for a screen reader begins with the words on it, in each language', () => {
+    for (const words of [en, es]) {
+      expect(words['dues.csv.downloadFor'].startsWith(words['dues.csv.download'])).toBe(true);
+    }
   });
 });

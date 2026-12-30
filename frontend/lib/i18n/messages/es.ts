@@ -8749,7 +8749,7 @@ export const es: Record<MessageKey, string> = {
   'dues.noteCancel': 'Cancelar',
   'dues.markFailed': 'La marca no se guardó. Inténtalo de nuevo.',
   'dues.csv.download': 'Descargar CSV',
-  'dues.csv.downloadFor': 'Descargar la lista de {name} como CSV',
+  'dues.csv.downloadFor': 'Descargar CSV de la lista de {name}',
   'dues.csv.col.name': 'Nombre',
   'dues.csv.col.username': 'Usuario',
   'dues.csv.col.status': 'Estado',
