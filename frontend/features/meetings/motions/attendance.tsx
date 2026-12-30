@@ -1,10 +1,12 @@
 'use client';
 
 import { QUORUM_COUNT_MAX, type QuorumKind, type QuorumRule } from '@robis/shared';
+import Link from 'next/link';
 import { type FormEvent, useId, useState } from 'react';
 import { Button } from '../../../components/ui/primitives.tsx';
 import type { Member } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
+import { quorumLine } from './motion-model.ts';
 import { type Board, type MotionStep, useSetQuorumRule } from './use-motions.ts';
 
 /**
@@ -28,6 +30,7 @@ export function Attendance({
 }) {
   const { t } = useT();
   const { quorum } = board;
+  const line = quorumLine(quorum);
   const here = new Set(board.present.map((person) => person.userId));
   // People attend; an agent is never marked present.
   const people = members.filter((member) => member.kind === 'human');
@@ -35,13 +38,24 @@ export function Attendance({
     <div className="space-y-1.5">
       <p className="text-xs tabular-nums text-muted">
         <span className={quorum.met ? 'font-medium text-accent-soft' : 'font-medium text-content'}>
-          {t(quorum.met ? 'motion.quorumMet' : 'motion.quorumNotMet')}
+          {t(line.lead)}
         </span>{' '}
-        {t('motion.quorumCount', {
+        {t(line.detail, {
           present: quorum.present,
           seats: quorum.votingSeats,
           needed: quorum.needed,
         })}
+        {quorum.votingSeats === 0 && mayManageQuorum ? (
+          <>
+            {' '}
+            <Link
+              href={`/workspaces/${workspaceId}/seats`}
+              className="font-medium text-content underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+            >
+              {t('motion.quorumFillSeats')}
+            </Link>
+          </>
+        ) : null}
       </p>
       {board.you.chair ? (
         <details className="text-xs">

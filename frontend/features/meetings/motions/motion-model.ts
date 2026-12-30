@@ -55,3 +55,18 @@ export function seatLine(by: Motion['movedBy'] | null, fallback: string): string
   const seat = by.seatName ?? fallback;
   return by.name ? `${seat} (${by.name})` : seat;
 }
+
+/**
+ * The quorum line's two parts, as message keys: whether there is quorum,
+ * then the count of voting seats present. With no voting seat held there
+ * is nobody to count, so it says that instead of "0 of 0".
+ */
+export function quorumLine(quorum: Pick<Board['quorum'], 'met' | 'votingSeats'>): {
+  lead: MessageKey;
+  detail: MessageKey;
+} {
+  return {
+    lead: quorum.met ? 'motion.quorumMet' : 'motion.quorumNotMet',
+    detail: quorum.votingSeats === 0 ? 'motion.quorumNoSeats' : 'motion.quorumCount',
+  };
+}

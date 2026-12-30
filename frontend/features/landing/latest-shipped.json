@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "Motions say when nobody holds a voting seat",
+    "brief": "A meeting’s Motions no longer read 0 of 0 voting seats present when no voting seat is held; they say nobody holds one yet, with Fill a seat for an owner or admin.",
+    "slug": "motions-say-when-nobody-holds-a-voting-seat"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "A meeting’s card says when check-in is open",
     "brief": "While the chair has check-in open, the meeting’s card on Meetings shows Check-in is open beside Motions, one tap from the code field.",
     "slug": "a-meetings-card-says-when-check-in-is-open"
@@ -12,12 +19,5 @@
     "title": "The welcome brief tells a newcomer the attendance expectation",
     "brief": "Where the club has set an attendance expectation, a newcomer’s welcome brief now says how many meetings they are asked to be at, with a link to their own count.",
     "slug": "the-welcome-brief-tells-a-newcomer-the-attendance-expectation"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "Copy the @names below the attendance expectation",
-    "brief": "When some members are below the club’s attendance expectation, the Attendance tab offers Copy @names below it, for a friendly reminder in chat.",
-    "slug": "copy-the-names-below-the-attendance-expectation"
   }
 ]

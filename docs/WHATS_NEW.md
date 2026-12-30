@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Motions say when nobody holds a voting seat** (2026-12-30). A meeting’s
+  Motions no longer read 0 of 0 voting seats present when no voting seat is
+  held; they say nobody holds one yet, with Fill a seat for an owner or
+  admin.
 - **A meeting’s card says when check-in is open** (2026-12-30). While the
   chair has check-in open, the meeting’s card on Meetings shows Check-in is
   open beside Motions, one tap from the code field.

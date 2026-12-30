@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Motions say when nobody holds a voting seat',
+    brief:
+      'A meeting’s Motions no longer read 0 of 0 voting seats present when no voting seat is held; they say nobody holds one yet, with Fill a seat for an owner or admin.',
+    summary:
+      'In a new club every seat starts empty, and a meeting’s Motions used to say No quorum yet. 0 of 0 voting seats present; 1 needed, which reads like a fault. Now, while nobody holds a voting seat, the line says Nobody holds a voting seat yet, so no motion can be moved or voted on, and owners and admins get a Fill a seat link to the Seats page. Once a voting seat is held, the count comes back as before.',
+    checked:
+      'Unit tests check the line counts who is here when voting seats are held, quorum or not, and says nobody holds one when none is. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'A meeting’s card says when check-in is open',
     brief:
       'While the chair has check-in open, the meeting’s card on Meetings shows Check-in is open beside Motions, one tap from the code field.',

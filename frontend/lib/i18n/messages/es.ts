@@ -8371,6 +8371,9 @@ export const es: Record<MessageKey, string> = {
   'motion.quorumMet': 'Hay quórum.',
   'motion.quorumNotMet': 'Aún no hay quórum.',
   'motion.quorumCount': '{present} de {seats} cargos con voto presentes; se necesitan {needed}.',
+  'motion.quorumNoSeats':
+    'Nadie ocupa aún un cargo con voto, así que no se puede proponer ni votar ninguna moción.',
+  'motion.quorumFillSeats': 'Ocupar un cargo',
   'motion.whoIsHere': 'Quién está ({count})',
   'motion.markPresent': 'Marca quién está presente',
   'motion.presentList': 'Presentes: {names}',

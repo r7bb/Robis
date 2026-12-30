@@ -8260,6 +8260,8 @@ export const en = {
   'motion.quorumMet': 'Quorum.',
   'motion.quorumNotMet': 'No quorum yet.',
   'motion.quorumCount': '{present} of {seats} voting seats present; {needed} needed.',
+  'motion.quorumNoSeats': 'Nobody holds a voting seat yet, so no motion can be moved or voted on.',
+  'motion.quorumFillSeats': 'Fill a seat',
   'motion.whoIsHere': 'Who is here ({count})',
   'motion.markPresent': 'Mark who is present',
   'motion.presentList': 'Present: {names}',

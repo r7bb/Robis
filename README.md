@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Motions say when nobody holds a voting seat.** A meeting’s Motions no
+  longer read 0 of 0 voting seats present when no voting seat is held; they
+  say nobody holds one yet, with Fill a seat for an owner or admin.
 - **A meeting’s card says when check-in is open.** While the chair has
   check-in open, the meeting’s card on Meetings shows Check-in is open
   beside Motions, one tap from the code field.
@@ -171,9 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   the club has set an attendance expectation, a newcomer’s welcome brief now
   says how many meetings they are asked to be at, with a link to their own
   count.
-- **Copy the @names below the attendance expectation.** When some members
-  are below the club’s attendance expectation, the Attendance tab offers
-  Copy @names below it, for a friendly reminder in chat.
 
 <!-- latest:end -->
 
