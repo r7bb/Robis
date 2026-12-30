@@ -46,13 +46,51 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Copy a budget for next term',
+    brief:
+      'An owner or admin can start next term’s budget from this one, with the same lines and planned amounts and nothing spent carried over.',
+    summary:
+      'Copy for next term on a budget opens the new-budget form already filled in: the same spending and income lines with their planned amounts, starting the day after this budget ends and lasting as long. You give it the new term’s name, and can change any line or day before saving. Requests counted against the old budget stay there, and income lines leave their dues period behind, since next term’s dues are a new period you link once it exists.',
+    checked:
+      'Unit tests check the new days, that the lines keep their names, kinds and amounts with no ids or dues period, that it saves only once named, and the words in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Copy a budget',
+      where: 'Seats, Budget, a budget (owners and admins)',
+      layers: [
+        'Screen: a Copy for next term button that opens the new-budget form filled in; saving shows the new budget, in English and Spanish.',
+        'Rules: starts the day after the old one ends and lasts as long; lines are new, so spending and dues stay with the old budget.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
+    title: 'Copy a sign-up sheet for next time',
+    brief:
+      'An owner or admin can copy a sign-up sheet for its next time, a week on, with the same shifts and nobody’s place carried over.',
+    summary:
+      'For an event that comes round every week, such as a Saturday food bank, Copy for next time on a sheet opens the new-sheet form already filled in: the same title, place, note and shifts with their times, places and hours, on the same weekday a week later, or the first such day from today when the sheet is older. Nothing is saved until you save it, and you can change any of it first. Nobody’s place, the waitlist or credits come with the copy.',
+    checked:
+      'Unit tests check the next day a week on and from today, and that the copy keeps the title, place, note and shifts while every shift is new. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Copy a sheet',
+      where: 'Seats, Sign-ups, a sheet (owners and admins)',
+      layers: [
+        'Screen: a Copy for next time button that opens the new-sheet form filled in, focus coming back to it when the form closes, in English and Spanish.',
+        'Rules: a week on on the same weekday, never before today; shifts are new, so places, waitlist and credits stay with the old sheet.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Events in the yearbook',
     brief:
       'A club’s yearbook now has an Events page listing each sign-up sheet held that year, with its shifts, places taken and hours credited.',
     summary:
       'The yearbook an owner or admin makes at the end of the year gains an Events page beside Boards, Decisions and Minutes: each sign-up sheet held in the yearbook’s period, oldest first, with the day, the place, how many shifts, places taken of all places, and the hours credited. It shows totals only, so nobody who signed up is named and the waitlist is not counted as a place. Hours count only while the credit stands, so hours credited and later withdrawn are left out. A period with no events says so. Yearbooks made earlier still check out as before.',
     checked:
-      'Database tests check that sheets held in the period show in order with their places and credited hours, that one held before the period and one still to come do not, that no member’s name is on the page or in the data file, that the whole yearbook still verifies, and the empty page. Unit tests check the totals, the waitlist, withdrawn credits and the page. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check that sheets held in the period show in order with their places and credited hours, that one held before the period and one still to come do not, that no member’s name is on the page or in the data file, that the whole yearbook still verifies, and the empty page. Unit tests check the totals, the waitlist, withdrawn credits and the page. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me: the try-it sandbox does not make exports.',
     feature: {
       name: 'Yearbook events',
       where: 'Workspace settings, General, Export, Make a yearbook (owners and admins)',
@@ -71,7 +109,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'On the Sign-ups tab, an owner or admin sees Download CSV on a sheet with people on it. The file, such as signups-food-bank-morning-2026-12-30.csv, has a row for each person on each shift: their name and username, the shift, its day and times as the sheet gives them, its hours as a plain number, and whether they were credited. The waitlist is left out. It is made in the browser from the sheet on screen, so it holds only what its reader already sees; it does hold people’s names, so keep the file where the club keeps its records. Members never see the button.',
     checked:
-      'Unit tests check the rows, the hours, the credited words in English and Spanish, a shift without times, that it is offered only to those who see credits and only with someone on the sheet, a formula in a name kept as text, and the file’s name. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the rows, the hours, the credited words in English and Spanish, a shift without times, that it is offered only to those who see credits and only with someone on the sheet, a formula in a name kept as text, and the file’s name. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: Download CSV saved signups-food-bank-morning-2026-12-30.csv with the one person on it, their shift, times, hours and No for credited.',
     feature: {
       name: 'Sign-up sheet CSV',
       where: 'Seats, Sign-ups',
@@ -90,7 +128,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Above the Approve button on a request put on a budget line, one line reads, for example, Snacks has £20.00 left; approving leaves £5.00, or approving puts it £5.00 over, shown in red when it would go over. A line already over says so. It reads the line as the Budget tab does, counting approved and paid requests, so the request being decided is not counted twice. Nothing shows for a request on no line, on an archived budget, or in another currency than its budget.',
     checked:
-      'Unit tests check what is left, what approving leaves, going over, a line already over, another currency, and the Spanish words. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check what is left, what approving leaves, going over, a line already over, another currency, and the Spanish words. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me: the try-it sandbox has one person, who may not approve their own request.',
     feature: {
       name: 'Line headroom',
       where: 'Seats, Reimbursements, a request',
@@ -109,7 +147,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'On the Sign-ups tab, a sheet with two or more shifts shows a line such as 6 of 9 places taken, 2 waiting, so it is clear which events fill and which need a push. After the day, owners and admins also see 5 of 6 credited, so a sheet still waiting for its hours stands out. A one-shift sheet adds nothing its own row does not already say until credits are in, and members never see who was credited.',
     checked:
-      'Unit tests check the sums across shifts, a single place, the waiting count, Spanish, that a single shift says nothing new, and that credits show only after the day and only to those who see them. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the sums across shifts, a single place, the waiting count, Spanish, that a single shift says nothing new, and that credits show only after the day and only to those who see them. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: a two-shift sheet read 1 of 7 places taken, 0 of 1 credited.',
     feature: {
       name: 'Sheet turnout',
       where: 'Seats, Sign-ups',

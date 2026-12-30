@@ -8,6 +8,7 @@ import {
   SIGNUP_SPOTS_MAX,
   SIGNUP_SPOTS_MIN,
   SIGNUP_TITLE_MAX,
+  shiftDay,
   shiftsOverlap,
 } from '@robis/shared';
 import { formatTimeOfDay } from '../../lib/i18n/format.ts';
@@ -298,6 +299,30 @@ export function draftOf(sheet: SheetFacts, locale: Locale = 'en'): SheetDraft {
         useGrouping: false,
       }).format(shift.hours),
     })),
+  };
+}
+
+/** Days between one week's sheet and the next. */
+const WEEK_DAYS = 7;
+
+/** The first day a week or more after `heldOn` that is not before `today`: same weekday. */
+export function nextWeekOn(heldOn: string, today: string): string {
+  let day = shiftDay(heldOn, WEEK_DAYS);
+  while (day < today) day = shiftDay(day, WEEK_DAYS);
+  return day;
+}
+
+/**
+ * A sheet copied for its next time, as the new-sheet form opens: the same
+ * title, place, note and shifts, a week on (or the first same weekday from
+ * today), every shift new so nobody's place comes with it.
+ */
+export function copyDraft(sheet: SheetFacts, today: string, locale: Locale = 'en'): SheetDraft {
+  const kept = draftOf(sheet, locale);
+  return {
+    ...kept,
+    heldOn: nextWeekOn(sheet.heldOn, today),
+    shifts: kept.shifts.map(({ id: _id, ...shift }, index) => ({ ...shift, key: `copy-${index}` })),
   };
 }
 

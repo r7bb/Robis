@@ -6,6 +6,7 @@ import {
   leftOrOver,
   minorToDecimal,
   parsePlanned,
+  shiftDay,
 } from '@robis/shared';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
@@ -159,6 +160,39 @@ export function draftOf(
       kind: line.kind,
       planned: minorToDecimal(line.plannedMinor),
       duesPeriodId: line.dues?.periodId ?? '',
+    })),
+  };
+}
+
+const DAY_MS = 86_400_000;
+
+/** Whole calendar days from one day to another. */
+function daysFrom(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+}
+
+/**
+ * A new budget's draft from one to copy for next term: the same lines and
+ * planned amounts, starting the day after it ends and lasting as long.
+ * The name is left for the keeper, since the term has a new one, and no
+ * line keeps its dues period, since next term's dues are a new period.
+ */
+export function copyBudgetDraft(budget: {
+  startsOn: string;
+  endsOn: string;
+  lines: { name: string; kind: BudgetLineKind; plannedMinor: number }[];
+}): BudgetDraft {
+  const startsOn = shiftDay(budget.endsOn, 1);
+  return {
+    name: '',
+    startsOn,
+    endsOn: shiftDay(startsOn, daysFrom(budget.startsOn, budget.endsOn)),
+    lines: budget.lines.map((line, index) => ({
+      key: `copy-${index}`,
+      name: line.name,
+      kind: line.kind,
+      planned: minorToDecimal(line.plannedMinor),
+      duesPeriodId: '',
     })),
   };
 }

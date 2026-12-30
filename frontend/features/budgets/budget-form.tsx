@@ -19,6 +19,7 @@ import {
   type BudgetProblems,
   blankLine,
   checkBudget,
+  copyBudgetDraft,
   draftOf,
   droppedLines,
   type LineDraft,
@@ -49,16 +50,21 @@ export function BudgetForm({
   workspaceId,
   currency,
   budget,
+  copyOf,
   onDone,
 }: {
   workspaceId: string;
   currency: string;
   budget?: Budget;
+  /** A budget to start next term's from: saved as a new budget. */
+  copyOf?: Budget;
   onDone: (budgetId?: string) => void;
 }) {
   const { t } = useT();
   const id = useId();
-  const [draft, setDraft] = useState<BudgetDraft>(() => draftOf(budget));
+  const [draft, setDraft] = useState<BudgetDraft>(() =>
+    copyOf ? copyBudgetDraft(copyOf) : draftOf(budget),
+  );
   const [shown, setShown] = useState<BudgetProblems>({ line: {} });
   const next = useRef(1);
   const saving = useSaveBudget(workspaceId, budget?.id);
@@ -88,7 +94,13 @@ export function BudgetForm({
     <form
       noValidate
       onSubmit={submit}
-      aria-label={budget ? t('budgets.form.editLabel') : t('budgets.form.newLabel')}
+      aria-label={
+        budget
+          ? t('budgets.form.editLabel')
+          : copyOf
+            ? t('budgets.form.copyLabel', { name: copyOf.name })
+            : t('budgets.form.newLabel')
+      }
       className="space-y-4 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5"
     >
       <Field label={t('budgets.form.name')} id={`${id}-name`} error={problem(shown.name)}>

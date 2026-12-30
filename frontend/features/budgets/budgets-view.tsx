@@ -93,6 +93,7 @@ function BudgetsLoaded({ workspaceId, list }: { workspaceId: string; list: Budge
           budgetId={chosen.id}
           currency={currency}
           onGone={() => setChosenId(null)}
+          onMade={setChosenId}
         />
       ) : null}
       {archived.length > 0 ? (

@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Copy a budget for next term.** An owner or admin can start next term’s
+  budget from this one, with the same lines and planned amounts and nothing
+  spent carried over.
+- **Copy a sign-up sheet for next time.** An owner or admin can copy a
+  sign-up sheet for its next time, a week on, with the same shifts and
+  nobody’s place carried over.
 - **Events in the yearbook.** A club’s yearbook now has an Events page
   listing each sign-up sheet held that year, with its shifts, places taken
   and hours credited.
-- **Who signed up, as CSV.** Owners and admins can download who has a place
-  on a sign-up sheet as a CSV file, with each shift’s hours and who was
-  credited, for reporting volunteer hours.
-- **See the budget line before approving.** Whoever decides a reimbursement
-  now sees what its budget line has left, and what approving would leave or
-  how far over it would go.
 
 <!-- latest:end -->
 

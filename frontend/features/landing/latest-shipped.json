@@ -2,22 +2,22 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "Copy a budget for next term",
+    "brief": "An owner or admin can start next term’s budget from this one, with the same lines and planned amounts and nothing spent carried over.",
+    "slug": "copy-a-budget-for-next-term"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
+    "title": "Copy a sign-up sheet for next time",
+    "brief": "An owner or admin can copy a sign-up sheet for its next time, a week on, with the same shifts and nobody’s place carried over.",
+    "slug": "copy-a-sign-up-sheet-for-next-time"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "Events in the yearbook",
     "brief": "A club’s yearbook now has an Events page listing each sign-up sheet held that year, with its shifts, places taken and hours credited.",
     "slug": "events-in-the-yearbook"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "Who signed up, as CSV",
-    "brief": "Owners and admins can download who has a place on a sign-up sheet as a CSV file, with each shift’s hours and who was credited, for reporting volunteer hours.",
-    "slug": "who-signed-up-as-csv"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "See the budget line before approving",
-    "brief": "Whoever decides a reimbursement now sees what its budget line has left, and what approving would leave or how far over it would go.",
-    "slug": "see-the-budget-line-before-approving"
   }
 ]

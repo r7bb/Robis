@@ -15,6 +15,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { errorId, FIELD, Field } from '../reimbursements/field.tsx';
 import { failureKey } from './failure.ts';
 import {
+  copyDraft,
   draftOf,
   emptyShift,
   isReady,
@@ -39,10 +40,13 @@ const ACTION = 'min-h-6';
 export function SheetForm({
   workspaceId,
   sheet,
+  copyOf = null,
   onDone,
 }: {
   workspaceId: string;
   sheet: Sheet | null;
+  /** For a new sheet: the sheet it starts as a copy of, a week on. */
+  copyOf?: Sheet | null;
   onDone: () => void;
 }) {
   const { t, locale } = useT();
@@ -53,7 +57,9 @@ export function SheetForm({
   const [draft, setDraft] = useState<SheetDraft>(() =>
     sheet
       ? draftOf(sheet, locale)
-      : { title: '', heldOn: today, place: '', note: '', shifts: [emptyShift('new-0')] },
+      : copyOf
+        ? copyDraft(copyOf, today, locale)
+        : { title: '', heldOn: today, place: '', note: '', shifts: [emptyShift('new-0')] },
   );
   const [shown, setShown] = useState<SheetProblems>({ shifts: {} });
   const [focusKey, setFocusKey] = useState<string | null>(null);
@@ -97,7 +103,11 @@ export function SheetForm({
       noValidate
       onSubmit={submit}
       aria-label={
-        sheet ? t('signups.form.editLabel', { title: sheet.title }) : t('signups.form.newLabel')
+        sheet
+          ? t('signups.form.editLabel', { title: sheet.title })
+          : copyOf
+            ? t('signups.form.copyLabel', { title: copyOf.title })
+            : t('signups.form.newLabel')
       }
       className="space-y-4 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5"
     >

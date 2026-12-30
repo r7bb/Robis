@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Copy a budget for next term** (2026-12-30). An owner or admin can start
+  next term’s budget from this one, with the same lines and planned amounts
+  and nothing spent carried over.
+- **Copy a sign-up sheet for next time** (2026-12-30). An owner or admin can
+  copy a sign-up sheet for its next time, a week on, with the same shifts
+  and nobody’s place carried over.
 - **Events in the yearbook** (2026-12-30). A club’s yearbook now has an
   Events page listing each sign-up sheet held that year, with its shifts,
   places taken and hours credited.

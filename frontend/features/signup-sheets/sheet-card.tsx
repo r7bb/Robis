@@ -26,16 +26,17 @@ import { type Sheet, type Shift, usePlace, useSheetActions } from './use-signup-
 /** Each button is at least 24px high, as WCAG 2.2 asks of a target. */
 const ACTION = 'min-h-6';
 
-type Mode = 'view' | 'edit' | 'credit';
+type Mode = 'view' | 'edit' | 'credit' | 'copy';
 
 /**
  * A sign-up sheet as a card: its title, day and place, the keeper's note,
  * and each shift as a row with its time, "3 of 5 taken", who has a place,
  * the reader's own place, and a button to sign up, join the waitlist or
  * leave. An owner or admin also sees each waitlist and the sheet's
- * buttons: Edit, Close or Reopen, Delete while nobody has signed up, and
- * Credit hours once its day has come. Focus comes back to the button that
- * opened the edit or the credit panel when it closes.
+ * buttons: Edit, Copy for next time, Close or Reopen, Delete while nobody
+ * has signed up, and Credit hours once its day has come. Focus comes back
+ * to the button that opened the edit, the copy or the credit panel when it
+ * closes.
  */
 export function SheetCard({
   workspaceId,
@@ -55,10 +56,14 @@ export function SheetCard({
   const back = useRef<Mode | null>(null);
   const editButton = useRef<HTMLButtonElement>(null);
   const creditButton = useRef<HTMLButtonElement>(null);
+  const copyButton = useRef<HTMLButtonElement>(null);
   const place = usePlace(workspaceId);
   useEffect(() => {
     if (mode !== 'view' || back.current === null) return;
-    (back.current === 'edit' ? editButton : creditButton).current?.focus();
+    const opener = { edit: editButton, credit: creditButton, copy: copyButton, view: null }[
+      back.current
+    ];
+    opener?.current?.focus();
     back.current = null;
   }, [mode]);
   const leaveMode = () => {
@@ -68,6 +73,10 @@ export function SheetCard({
   if (mode === 'edit') {
     return <SheetForm workspaceId={workspaceId} sheet={sheet} onDone={leaveMode} />;
   }
+  const copying =
+    mode === 'copy' ? (
+      <SheetForm workspaceId={workspaceId} sheet={null} copyOf={sheet} onDone={leaveMode} />
+    ) : null;
   const titleId = `sheet-${sheet.id}-title`;
   const where = [dayWords(sheet.heldOn, today, locale), sheet.place].filter(Boolean).join(', ');
   const turnout = turnoutWords(sheet, locale);
@@ -112,7 +121,9 @@ export function SheetCard({
           crediting={mode === 'credit'}
           editRef={editButton}
           creditRef={creditButton}
+          copyRef={copyButton}
           onEdit={() => setMode('edit')}
+          onCopy={() => setMode('copy')}
           onCredit={() => setMode('credit')}
           onGone={onGone}
         />
@@ -120,6 +131,7 @@ export function SheetCard({
       {mode === 'credit' ? (
         <CreditPanel workspaceId={workspaceId} sheet={sheet} today={today} onClose={leaveMode} />
       ) : null}
+      {copying}
     </article>
   );
 }
@@ -238,7 +250,9 @@ function KeeperButtons({
   crediting,
   editRef,
   creditRef,
+  copyRef,
   onEdit,
+  onCopy,
   onCredit,
   onGone,
 }: {
@@ -247,7 +261,9 @@ function KeeperButtons({
   crediting: boolean;
   editRef: RefObject<HTMLButtonElement | null>;
   creditRef: RefObject<HTMLButtonElement | null>;
+  copyRef: RefObject<HTMLButtonElement | null>;
   onEdit: () => void;
+  onCopy: () => void;
   onCredit: () => void;
   onGone: () => void;
 }) {
@@ -278,6 +294,16 @@ function KeeperButtons({
           onClick={onEdit}
         >
           {t('signups.edit')}
+        </Button>
+        <Button
+          ref={copyRef}
+          size="sm"
+          variant="ghost"
+          className={ACTION}
+          aria-label={t('signups.copyFor', named)}
+          onClick={onCopy}
+        >
+          {t('signups.copy')}
         </Button>
         <Button
           size="sm"

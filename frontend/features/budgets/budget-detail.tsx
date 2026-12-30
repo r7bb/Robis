@@ -33,15 +33,19 @@ export function BudgetDetail({
   budgetId,
   currency,
   onGone,
+  onMade,
 }: {
   workspaceId: string;
   budgetId: string;
   currency: string;
   onGone: () => void;
+  /** A budget copied from this one for next term was saved. */
+  onMade: (budgetId: string) => void;
 }) {
   const { t } = useT();
   const found = useBudget(workspaceId, budgetId);
   const [editing, setEditing] = useState(false);
+  const [copying, setCopying] = useState(false);
   if (found.isError) {
     return (
       <p role="alert" className="text-sm text-danger-soft">
@@ -65,6 +69,19 @@ export function BudgetDetail({
       />
     );
   }
+  if (copying) {
+    return (
+      <BudgetForm
+        workspaceId={workspaceId}
+        currency={currency}
+        copyOf={budget}
+        onDone={(made) => {
+          setCopying(false);
+          if (made) onMade(made);
+        }}
+      />
+    );
+  }
   return (
     <div className="space-y-5">
       <BudgetSummary budget={budget} />
@@ -73,6 +90,7 @@ export function BudgetDetail({
           workspaceId={workspaceId}
           budget={budget}
           onEdit={() => setEditing(true)}
+          onCopy={() => setCopying(true)}
           onGone={onGone}
         />
       ) : null}
@@ -173,16 +191,18 @@ function DownloadCsv({ budget }: { budget: Budget }) {
   );
 }
 
-/** An owner's or admin's Edit, Archive or Bring back, and Delete, each archive or delete asking first. */
+/** An owner's or admin's Edit, Copy for next term, Archive or Bring back, and Delete, each archive or delete asking first. */
 function KeeperActions({
   workspaceId,
   budget,
   onEdit,
+  onCopy,
   onGone,
 }: {
   workspaceId: string;
   budget: Budget;
   onEdit: () => void;
+  onCopy: () => void;
   onGone: () => void;
 }) {
   const { t } = useT();
@@ -205,6 +225,15 @@ function KeeperActions({
             {t('budgets.edit')}
           </Button>
         ) : null}
+        <Button
+          size="sm"
+          variant="ghost"
+          className="min-h-6"
+          aria-label={t('budgets.copyFor', name)}
+          onClick={onCopy}
+        >
+          {t('budgets.copy')}
+        </Button>
         {inUse ? (
           <ConfirmButton
             ask={{ text: t('budgets.archive'), label: t('budgets.archiveFor', name) }}

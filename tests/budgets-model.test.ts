@@ -15,6 +15,7 @@ import {
   briefBudgetWords,
   budgetDays,
   checkBudget,
+  copyBudgetDraft,
   draftOf,
   droppedLines,
   lineRemaining,
@@ -384,5 +385,43 @@ describe('before approving a request on a line', () => {
     expect(spanish?.text.replace(/\s/g, ' ')).toBe(
       'A Snacks le quedan 20,00 €; si se aprueba, se excede en 5,00 €.',
     );
+  });
+});
+
+describe('copying a budget for next term', () => {
+  const autumn = {
+    startsOn: '2026-09-01',
+    endsOn: '2027-01-31',
+    lines: [
+      { name: 'Room hire', kind: 'spending' as const, plannedMinor: 50_000 },
+      { name: 'Dues', kind: 'income' as const, plannedMinor: 80_000 },
+    ],
+  };
+
+  test('starts the day after it ends and lasts as long, with the same lines and no ids', () => {
+    const draft = copyBudgetDraft(autumn);
+    expect([draft.name, draft.startsOn, draft.endsOn]).toEqual(['', '2027-02-01', '2027-07-03']);
+    expect(draft.lines).toEqual([
+      { key: 'copy-0', name: 'Room hire', kind: 'spending', planned: '500.00', duesPeriodId: '' },
+      { key: 'copy-1', name: 'Dues', kind: 'income', planned: '800.00', duesPeriodId: '' },
+    ]);
+    expect(budgetDatesHold(draft.startsOn, draft.endsOn)).toBe(true);
+  });
+
+  test('saves as a new budget once it has a name', () => {
+    const draft = copyBudgetDraft(autumn);
+    expect(checkBudget(draft).problems.name).toBeDefined();
+    const body = checkBudget({ ...draft, name: 'Spring' }).body;
+    expect(body?.lines.map((line) => [line.id, line.plannedMinor, line.duesPeriodId])).toEqual([
+      [undefined, 50_000, null],
+      [undefined, 80_000, null],
+    ]);
+  });
+
+  test('the copy button and its form have words in both languages', () => {
+    for (const messages of [en, es]) {
+      expect(messages['budgets.copyFor']).toStartWith(messages['budgets.copy']);
+      expect(messages['budgets.form.copyLabel']).toContain('{name}');
+    }
   });
 });

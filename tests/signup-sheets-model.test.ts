@@ -14,6 +14,7 @@ import {
   sheetCsvReady,
 } from '@robis/web/features/signup-sheets/sheet-csv.ts';
 import {
+  copyDraft,
   creditIds,
   creditLines,
   creditOutcome,
@@ -22,6 +23,7 @@ import {
   isReady,
   mineWords,
   namesWords,
+  nextWeekOn,
   type SheetDraft,
   type SheetFacts,
   type ShiftFacts,
@@ -506,5 +508,44 @@ describe('who signed up, as CSV', () => {
     expect(sheetCsvName('Food bank morning', '2026-12-30')).toBe(
       'signups-food-bank-morning-2026-12-30.csv',
     );
+  });
+});
+
+describe('a sheet copied for next time', () => {
+  test('a week on, or the first same weekday from today', () => {
+    expect(nextWeekOn('2026-12-30', '2026-12-30')).toBe('2027-01-06');
+    expect(nextWeekOn('2026-12-02', '2026-12-30')).toBe('2026-12-30');
+    expect(nextWeekOn('2026-12-01', '2026-12-30')).toBe('2027-01-05');
+  });
+
+  test('the same title, place, note and shifts, with no shift kept by its id', () => {
+    const sheet = {
+      title: 'Food bank morning',
+      heldOn: '2026-12-30',
+      place: 'St Mary’s hall',
+      note: 'Bring gloves',
+      shifts: [
+        { id: 'a', label: 'Sorting tins', startsAt: '09:00', endsAt: '12:00', spots: 4, hours: 3 },
+        { id: 'b', label: 'Any time', startsAt: null, endsAt: null, spots: 2, hours: 1.5 },
+      ],
+    } as unknown as Parameters<typeof copyDraft>[0];
+    const draft = copyDraft(sheet, '2026-12-30');
+    expect(draft).toMatchObject({
+      title: 'Food bank morning',
+      heldOn: '2027-01-06',
+      place: 'St Mary’s hall',
+      note: 'Bring gloves',
+    });
+    expect(draft.shifts).toEqual([
+      {
+        key: 'copy-0',
+        label: 'Sorting tins',
+        startsAt: '09:00',
+        endsAt: '12:00',
+        spots: '4',
+        hours: '3',
+      },
+      { key: 'copy-1', label: 'Any time', startsAt: '', endsAt: '', spots: '2', hours: '1.5' },
+    ]);
   });
 });
