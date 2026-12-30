@@ -4,6 +4,7 @@ import {
   CHECK_IN_WRONG_CODES_ALLOWED,
   contracts,
   isLocale,
+  isUuid,
   MOTION_WRITES_PER_MINUTE,
   seatToday,
 } from '@robis/shared';
@@ -286,8 +287,12 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
     { preHandler: [requireAuth, requireMembership(db, 'meeting:read'), offered, limited] },
     async (request, { params: { meetingId }, body: { code } }) => {
       const { actor, ctx } = contextOf(request);
-      const result = await countingWrongCodes(`${meetingId}:${actor.id}`, () =>
-        db.transaction((tx) => checkInSelf(tx, actor, { ...ctx, meetingId, code })),
+      // One counter per meeting, however the address spells its id: an
+      // upper-case copy of the same id must not start a fresh count.
+      const meeting = meetingId.toLowerCase();
+      if (!isUuid(meeting)) throw ApiError.notFound('Meeting not found');
+      const result = await countingWrongCodes(`${meeting}:${actor.id}`, () =>
+        db.transaction((tx) => checkInSelf(tx, actor, { ...ctx, meetingId: meeting, code })),
       );
       await tell(request, result.meetingId);
       return boardFor(request, result.meetingId);

@@ -403,6 +403,17 @@ describe('checking in', () => {
     expect((await checkIn(s.mtg.path, s.ana, code)).statusCode).toBe(429);
   });
 
+  test('spelling the meeting id in capitals does not start a fresh count', async () => {
+    const s = await club();
+    const { code } = await opened(s.mtg.path, s.chair);
+    const shouted = s.mtg.path.replace(s.mtg.id, s.mtg.id.toUpperCase());
+    for (let i = 0; i < CHECK_IN_WRONG_CODES_ALLOWED; i++) {
+      expect((await checkIn(s.mtg.path, s.ana, otherThan(code))).statusCode).toBe(400);
+    }
+    expect((await checkIn(shouted, s.ana, otherThan(code))).statusCode).toBe(429);
+    expect((await checkIn(shouted, s.ana, code)).statusCode).toBe(429);
+  });
+
   test('wrong codes for one meeting do not count against another', async () => {
     const s = await club();
     const other = await meeting(s.ws, s.chair, 'Committee');

@@ -101,20 +101,20 @@ function SeatTable({
           <caption className="sr-only">{t('nav.seats')}</caption>
           <thead>
             <tr className="border-b border-line/60 text-xs text-muted">
-              <th scope="col" className="px-4 py-2.5 font-medium">
+              <th scope="col" className="px-3 py-2.5 sm:px-4 font-medium">
                 {t('seats.col.seat')}
               </th>
-              <th scope="col" className="px-4 py-2.5 font-medium">
+              <th scope="col" className="px-3 py-2.5 sm:px-4 font-medium">
                 {t('seats.col.holder')}
               </th>
-              <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
+              <th scope="col" className="hidden px-3 py-2.5 sm:px-4 font-medium sm:table-cell">
                 {t('seats.col.termEnd')}
               </th>
-              <th scope="col" className="px-4 py-2.5 font-medium">
+              <th scope="col" className="px-3 py-2.5 sm:px-4 font-medium">
                 {t('seats.col.binder')}
               </th>
               {mayManage ? (
-                <th scope="col" className="px-4 py-2.5 font-medium">
+                <th scope="col" className="px-3 py-2.5 sm:px-4 font-medium">
                   {t('seats.col.order')}
                 </th>
               ) : null}
@@ -123,10 +123,10 @@ function SeatTable({
           <tbody className="divide-y divide-line/50">
             {seats.map((seat, index) => (
               <tr key={seat.id} data-seat-row={seat.id}>
-                <th scope="row" className="px-4 py-2.5 font-medium">
+                <th scope="row" className="px-3 py-2.5 sm:px-4 font-medium">
                   <Link
                     href={seatPath(workspaceId, seat.id)}
-                    className="inline-flex min-h-6 items-center gap-2 rounded text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                    className="inline-flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 rounded text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
                   >
                     {seat.name}
                     {seat.voting ? (
@@ -136,7 +136,7 @@ function SeatTable({
                     ) : null}
                   </Link>
                 </th>
-                <td className="px-4 py-2.5 text-content">
+                <td className="px-3 py-2.5 sm:px-4 text-content">
                   {seat.holder ? (
                     (seat.holder.name ?? t('seat.formerMember'))
                   ) : (
@@ -148,10 +148,10 @@ function SeatTable({
                     </span>
                   ) : null}
                 </td>
-                <td className="hidden px-4 py-2.5 tabular-nums text-muted sm:table-cell">
+                <td className="hidden px-3 py-2.5 sm:px-4 tabular-nums text-muted sm:table-cell">
                   {seat.holder ? termDay(seat.holder.endsOn, locale) : null}
                 </td>
-                <td className="px-4 py-2.5">
+                <td className="px-3 py-2.5 sm:px-4">
                   {seat.binderDocumentId ? (
                     <Link
                       href={documentHref(workspaceId, seat.binderDocumentId)}
@@ -163,7 +163,7 @@ function SeatTable({
                   ) : null}
                 </td>
                 {mayManage ? (
-                  <td className="px-4 py-1.5">
+                  <td className="px-3 py-1.5 sm:px-4">
                     <SeatMoveButtons
                       seatName={seat.name}
                       first={index === 0}
