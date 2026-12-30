@@ -28,6 +28,7 @@ import {
 } from '@robis/shared';
 import { and, asc, count, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
 import { decisionVisibleTo } from '../decisions/store.ts';
+import { duesToHandOn } from '../dues/store.ts';
 import type { SeatRow } from '../seats/store.ts';
 import { termsLock } from '../seats/write.ts';
 import { writeRoleChange } from '../workspaces/role-change.ts';
@@ -181,8 +182,9 @@ async function openWork(tx: Executor, seat: SeatRow) {
 /**
  * Open a handover from `from` to `to` (null while nobody is named),
  * opening `today`, with its checklist: the binder's sections, then the
- * seat's open work. The caller holds the seat (`holdSeat`) and has checked
- * that the term has no handover yet (`handoverTaken`).
+ * seat's open work, then for the paying seat its dues records in use.
+ * The caller holds the seat (`holdSeat`) and has checked that the term
+ * has no handover yet (`handoverTaken`).
  */
 export async function openHandover(
   tx: Tx,
@@ -196,10 +198,11 @@ export async function openHandover(
   },
 ): Promise<HandoverRow> {
   const { seat, from, to, today } = opening;
-  const [locale, binder, work] = await Promise.all([
+  const [locale, binder, work, dues] = await Promise.all([
     localeOf(tx, from.userId),
     binderWords(tx, seat),
     openWork(tx, seat),
+    duesToHandOn(tx, seat.workspaceId, seat.id),
   ]);
   const closesOn = handoverClosesOn(from, to);
   const [made] = await tx
@@ -215,7 +218,10 @@ export async function openHandover(
       createdBy: actor.id,
     })
     .returning();
-  const labels = handoverChecklist({ sections: binderSections(binder, locale), work }, locale);
+  const labels = handoverChecklist(
+    { sections: binderSections(binder, locale), work, dues },
+    locale,
+  );
   if (labels.length > 0) {
     await tx.insert(handoverItems).values(
       labels.map((label, position) => ({

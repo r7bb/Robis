@@ -308,6 +308,53 @@ describe('a handover, end to end on a frozen clock', () => {
     expect(await trailOf(workspace.id, 'member.role_changed')).toEqual([]);
   });
 
+  test('the paying seat’s checklist names each dues record in use; another seat’s does not', async () => {
+    const { owner, dana, eli, sam, workspace, ws, seatId } = await group();
+    const { db } = await getHarness();
+    const today = seatToday();
+    const period = (name: string) =>
+      request(`${ws}/dues`, {
+        method: 'POST',
+        actor: owner,
+        payload: { name, amountMinor: 1500, currency: 'GBP', dueOn: null },
+      });
+    expect((await period('Spring term')).statusCode).toBe(201);
+    const old = (await period('Last year')).json().period as { id: string };
+    const archived = await request(`${ws}/dues/${old.id}/archive`, {
+      method: 'POST',
+      actor: owner,
+    });
+    expect(archived.statusCode).toBe(200);
+    const other = await request(`${ws}/seats`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Secretary' },
+    });
+    const secretaryId = other.json().seat.id as string;
+    for (const [seat, from, to] of [
+      [seatId, dana, eli],
+      [secretaryId, sam, owner],
+    ] as const) {
+      await giveTerm(ws, owner, seat, {
+        userId: from.id,
+        startsOn: shiftDay(today, -300),
+        endsOn: shiftDay(today, 14),
+      });
+      await giveTerm(ws, owner, seat, { userId: to.id, startsOn: shiftDay(today, 15) });
+    }
+
+    expect((await runSeatHandovers(db, at(today))).opened).toBe(2);
+    const labels = async (seat: string) => {
+      const row = (await handoverRows(workspace.id)).find((r) => r.seatId === seat);
+      const got = await request(path(ws, seat, row!.id), { actor: sam });
+      return (got.json() as Detail).handover.items.map((item) => item.label);
+    };
+    const treasurer = await labels(seatId);
+    expect(treasurer.at(-1)).toBe('Hand on the “Spring term” dues record');
+    expect(treasurer.join('\n')).not.toContain('Last year');
+    expect((await labels(secretaryId)).join('\n')).not.toContain('dues');
+  });
+
   test('opens nothing for a term with no next term, until an admin names one', async () => {
     const { owner, dana, eli, workspace, ws, seatId } = await group();
     const { db } = await getHarness();

@@ -86,15 +86,21 @@ export type HandoverWork = { key: string; title: string };
 
 const CHECKLIST: Record<
   Locale,
-  { section: (heading: string) => string; work: (item: HandoverWork) => string }
+  {
+    section: (heading: string) => string;
+    work: (item: HandoverWork) => string;
+    dues: (period: string) => string;
+  }
 > = {
   en: {
     section: (heading) => `Go through “${heading}” in the binder together`,
     work: ({ key, title }) => `Hand on ${key}: ${title}`,
+    dues: (period) => `Hand on the “${period}” dues record`,
   },
   es: {
     section: (heading) => `Repasad juntos «${heading}» de la carpeta`,
     work: ({ key, title }) => `Pasar ${key}: ${title}`,
+    dues: (period) => `Pasar el registro de cuotas «${period}»`,
   },
 };
 
@@ -107,16 +113,23 @@ function clip(line: string): string {
 /**
  * A handover's checklist, in the outgoing holder's language: each binder
  * section to go through together, then each piece of the seat's open
- * work to hand on, at most `SEAT_HANDOVER_WORK_MAX` of those.
+ * work to hand on, at most `SEAT_HANDOVER_WORK_MAX` of those; for the
+ * paying seat, then each dues record in use by name (never its counts,
+ * which only whoever keeps the record sees).
  */
 export function handoverChecklist(
-  { sections, work }: { sections: readonly string[]; work: readonly HandoverWork[] },
+  {
+    sections,
+    work,
+    dues = [],
+  }: { sections: readonly string[]; work: readonly HandoverWork[]; dues?: readonly string[] },
   locale: Locale = 'en',
 ): string[] {
   const words = CHECKLIST[locale];
   return [
     ...sections.slice(0, SEAT_HANDOVER_SECTIONS_MAX).map(words.section),
     ...work.slice(0, SEAT_HANDOVER_WORK_MAX).map(words.work),
+    ...dues.slice(0, SEAT_HANDOVER_WORK_MAX).map(words.dues),
   ].map(clip);
 }
 

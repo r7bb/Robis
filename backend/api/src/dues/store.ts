@@ -7,7 +7,7 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import { can, DUES_ROSTER_MAX, isUuid, ROLES } from '@robis/shared';
-import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { chainOf, namesOf } from '../reimbursements/store.ts';
 
@@ -16,8 +16,9 @@ import { chainOf, namesOf } from '../reimbursements/store.ts';
  * periods with each reader's own mark, and a period's roster. The roster
  * is the workspace's members today who may file reimbursements (members
  * and up, people only): a guest or an agent is never on it, someone who
- * joins later is on it unmarked, and someone who left is not listed,
- * though their marks stay. Every query is held to the workspace.
+ * joins later is on it unmarked, and someone who left is not listed (their
+ * marks go with them, `forgetDuesMarks`). Every query is held to the
+ * workspace.
  */
 
 export type PeriodRow = typeof duesPeriods.$inferSelect;
@@ -62,6 +63,25 @@ export async function keeperOf(
   if (!seat) return { mayKeep: false, payingSeat };
   const holders = await seatHolders(db, workspaceId, today, [seat.id]);
   return { mayKeep: holders.get(seat.id)?.userId === reader.userId, payingSeat };
+}
+
+/**
+ * For a seat's handover checklist: the dues periods in use by name, oldest
+ * first, when `seatId` is the paying seat; none for any other seat. Names
+ * only, as every member already reads them.
+ */
+export async function duesToHandOn(
+  db: Executor,
+  workspaceId: string,
+  seatId: string,
+): Promise<string[]> {
+  if ((await payingSeatOf(db, workspaceId))?.id !== seatId) return [];
+  const rows = await db
+    .select({ name: duesPeriods.name })
+    .from(duesPeriods)
+    .where(and(eq(duesPeriods.workspaceId, workspaceId), isNull(duesPeriods.archivedAt)))
+    .orderBy(asc(duesPeriods.createdAt), asc(duesPeriods.id));
+  return rows.map((row) => row.name);
 }
 
 /** This workspace's period, or a 404; locked for a change when asked. */

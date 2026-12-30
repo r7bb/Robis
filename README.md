@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The Treasurer’s handover names the dues records.** When the paying
+  seat’s handover opens, its checklist ends with each dues record still in
+  use, so the next Treasurer knows which rosters are theirs to finish.
 - **Download a dues roster as CSV.** Whoever keeps the dues record can
   download a period’s roster as a CSV file for a spreadsheet or a committee
   report.
@@ -171,9 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   mode on, a Dues tab beside Seats keeps who paid each term’s membership
   dues: the Treasurer, owners and admins mark people paid or waived, and
   every member sees their own line.
-- **Move a seat up or down the list.** Admins and owners now put the Seats
-  list in the order their group uses: each seat has Move up and Move down,
-  and every seat picker follows the same order.
 
 <!-- latest:end -->
 

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The Treasurer’s handover names the dues records** (2026-12-30). When the
+  paying seat’s handover opens, its checklist ends with each dues record
+  still in use, so the next Treasurer knows which rosters are theirs to
+  finish.
 - **Download a dues roster as CSV** (2026-12-30). Whoever keeps the dues
   record can download a period’s roster as a CSV file for a spreadsheet or a
   committee report.

@@ -115,6 +115,20 @@ describe('the checklist', () => {
     ]);
   });
 
+  test('for the paying seat, ends with each dues record in use, without its counts', () => {
+    const work = [{ key: 'BUD-4', title: 'File the reimbursements' }];
+    expect(
+      handoverChecklist({ sections: [], work, dues: ['Spring term', 'Trip deposit'] }),
+    ).toEqual([
+      'Hand on BUD-4: File the reimbursements',
+      'Hand on the “Spring term” dues record',
+      'Hand on the “Trip deposit” dues record',
+    ]);
+    expect(handoverChecklist({ sections: [], work: [], dues: ['Primavera'] }, 'es')).toEqual([
+      'Pasar el registro de cuotas «Primavera»',
+    ]);
+  });
+
   test('caps the open work and clips a long line', () => {
     const work = Array.from({ length: 50 }, (_, i) => ({ key: `W-${i}`, title: 'x'.repeat(300) }));
     const lines = handoverChecklist({ sections: [], work });

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "The Treasurer’s handover names the dues records",
+    "brief": "When the paying seat’s handover opens, its checklist ends with each dues record still in use, so the next Treasurer knows which rosters are theirs to finish.",
+    "slug": "the-treasurers-handover-names-the-dues-records"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "Download a dues roster as CSV",
     "brief": "Whoever keeps the dues record can download a period’s roster as a CSV file for a spreadsheet or a committee report.",
     "slug": "download-a-dues-roster-as-csv"
@@ -12,12 +19,5 @@
     "title": "A dues record that stays when the Treasurer changes",
     "brief": "With organization mode on, a Dues tab beside Seats keeps who paid each term’s membership dues: the Treasurer, owners and admins mark people paid or waived, and every member sees their own line.",
     "slug": "a-dues-record-that-stays-when-the-treasurer-changes"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "Move a seat up or down the list",
-    "brief": "Admins and owners now put the Seats list in the order their group uses: each seat has Move up and Move down, and every seat picker follows the same order.",
-    "slug": "move-a-seat-up-or-down-the-list"
   }
 ]

@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'The Treasurer’s handover names the dues records',
+    brief:
+      'When the paying seat’s handover opens, its checklist ends with each dues record still in use, so the next Treasurer knows which rosters are theirs to finish.',
+    summary:
+      'A seat’s handover opens two weeks before a term ends with a checklist: the binder’s sections and the seat’s open work. For the paying seat, usually the Treasurer, it now also lists each dues period still in use, such as Hand on the “Spring term” dues record. Archived periods are left out, and other seats get no dues lines. The checklist shows only the period’s name, which every member already sees, never how many have paid, which stays with whoever keeps the record.',
+    checked:
+      'A database test opens a Treasurer’s and a Secretary’s handover on the same day: the Treasurer’s ends with the period in use and not the archived one, and the Secretary’s has no dues line. Unit tests check the words in English and Spanish. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Download a dues roster as CSV',
     brief:
       'Whoever keeps the dues record can download a period’s roster as a CSV file for a spreadsheet or a committee report.',
