@@ -61,7 +61,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { contracts } from '@robis/shared';
+import { contracts, seatToday } from '@robis/shared';
 import { and, eq, inArray, isNotNull, like, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { confirmItIsYou } from '../confirm-password.ts';
@@ -74,6 +74,7 @@ import { forgetInTrash } from '../issues/trash.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { secondFactorCheck } from '../second-factor.ts';
+import { forgetSignups } from '../signup-sheets/places.ts';
 import { twoFactorKeyOf } from '../two-factor-key.ts';
 
 /** What a deleted account is called wherever its work still shows. */
@@ -142,6 +143,16 @@ async function emptyAccount(tx: Tx, userId: string) {
     .where(eq(workspaceMembers.userId, userId))
     .orderBy(workspaceMembers.workspaceId)) {
     await holdProofs(tx, workspaceId, userId);
+  }
+  // Their places on sign-up sheets are given up as a leaver's are, each
+  // waitlist moving up behind them, before the rows go with the account.
+  // The same order as above: membership row, then each sheet and shift.
+  for (const { workspaceId } of await tx
+    .select({ workspaceId: workspaceMembers.workspaceId })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.userId, userId))
+    .orderBy(workspaceMembers.workspaceId)) {
+    await forgetSignups(tx, workspaceId, userId, seatToday());
   }
   // Deleted issues waiting in the Trash lose the same marks first, their rows
   // held, so a restore under way finishes before the live tables are emptied

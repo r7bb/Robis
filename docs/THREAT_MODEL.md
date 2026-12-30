@@ -709,8 +709,8 @@ service hours record as approved (organization mode only).
 **Left open.** Who signed up for which shift is shown to every member of
 the workspace, by design. A sheet's title, place and note are free text,
 held only by their lengths. A member's sign-ups go when they leave the
-workspace and with their account; when an account is deleted, the
-waitlist behind it does not move up until someone else leaves. Moving up
+workspace, are made a guest, or delete their account, and in each case
+the waitlist behind them moves up at once (`forgetSignups`). Moving up
 from the waitlist is told by the `signup_sheet` notification, which
 names the sheet and the shift and never who left. Sheet changes are
 audit events with the title and day, kept out of the activity feed;

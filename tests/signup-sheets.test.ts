@@ -9,6 +9,7 @@ import {
 import { seatToday } from '@robis/shared';
 import { and, eq, like } from 'drizzle-orm';
 import {
+  ACTOR_PASSWORD,
   type Actor,
   addMember,
   closeHarness,
@@ -735,6 +736,24 @@ describe('leaving the workspace', () => {
     expect(names(shifts[0]!.people)).toEqual(['Sam', 'Mia']);
     expect(shifts[0]!.waitlist).toEqual([]);
     expect(shifts[3]!.people).toEqual([]);
+    expect(await movedUpNotices(mia.id)).toHaveLength(1);
+  });
+
+  test('a deleted account gives up its places and the next in line moves up', async () => {
+    const { ws, owner, eli, sam, mia } = await club();
+    const sheet = await made(ws, owner);
+    await joined(ws, eli, sheet, 0);
+    await joined(ws, sam, sheet, 0);
+    await joined(ws, mia, sheet, 0);
+    const deleted = await request('/auth/me', {
+      method: 'DELETE',
+      actor: eli,
+      payload: { password: ACTOR_PASSWORD, workspaces: [] },
+    });
+    expect(deleted.statusCode).toBe(204);
+    const shift = (await sheetOf(ws, owner, sheet.id)).shifts[0]!;
+    expect(names(shift.people)).toEqual(['Sam', 'Mia']);
+    expect(shift.waitlist).toEqual([]);
     expect(await movedUpNotices(mia.id)).toHaveLength(1);
   });
 });
