@@ -12,6 +12,7 @@ const SAID: Readonly<Record<string, MessageKey>> = {
   spots_below_taken: 'signups.error.spots_below_taken',
   not_yet: 'signups.error.not_yet',
   too_many: 'signups.error.too_many',
+  credited: 'signups.error.credited',
 };
 
 /** What to say about a failed write: why the server refused it, or that it was not saved. */

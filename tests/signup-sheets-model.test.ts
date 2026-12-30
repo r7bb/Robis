@@ -7,6 +7,7 @@ import {
   signupTomorrowKey,
   timeOfMinutes,
 } from '@robis/shared';
+import { failureKey } from '@robis/web/features/signup-sheets/failure.ts';
 import {
   creditIds,
   creditLines,
@@ -24,6 +25,7 @@ import {
   takenWords,
   timeWords,
 } from '@robis/web/features/signup-sheets/signup-model.ts';
+import { ApiError } from '@robis/web/lib/api.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
 import { en } from '@robis/web/lib/i18n/messages/en.ts';
 import { es } from '@robis/web/lib/i18n/messages/es.ts';
@@ -110,6 +112,9 @@ describe('a shift in words', () => {
     const waiting = shift({ mine: { status: 'waiting', place: 2, credited: false } });
     expect(mineWords(waiting)).toBe('You are number 2 on the waitlist.');
     expect(mineWords(waiting, 'es')).toBe('Eres el número 2 de la lista de espera.');
+    const credited = shift({ mine: { status: 'taken', place: null, credited: true } });
+    expect(mineWords(credited)).toBe('You have a place, and your hours for it are credited.');
+    expect(mineWords(credited, 'es')).toBe('Tienes un puesto y tus horas ya están acreditadas.');
   });
 
   test('names as a short list, the rest counted', () => {
@@ -135,6 +140,12 @@ describe('the button a shift shows', () => {
     expect(shiftAction(sheet([placed]), placed)).toBe('leave');
     const waiting = shift({ taken: 2, mine: { status: 'waiting', place: 1, credited: false } });
     expect(shiftAction(sheet([waiting]), waiting)).toBe('leaveWaitlist');
+  });
+
+  test('a place whose hours are credited offers no Leave, and a refused leave says why', () => {
+    const credited = shift({ taken: 1, mine: { status: 'taken', place: null, credited: true } });
+    expect(shiftAction(sheet([credited]), credited)).toBeNull();
+    expect(failureKey(new ApiError(409, 'credited', 'Credited'))).toBe('signups.error.credited');
   });
 
   test('a shift crossing one you took says so instead; one that only touches it does not', () => {

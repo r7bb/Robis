@@ -8913,6 +8913,7 @@ export const en = {
   'signups.credits': '{hours} each',
   'signups.time': '{from} to {to}',
   'signups.youHavePlace': 'You have a place.',
+  'signups.youCredited': 'You have a place, and your hours for it are credited.',
   'signups.youWait': 'You are number {place} on the waitlist.',
   'signups.namesMore': '{names} and {more} more',
   'signups.namesAnd': '{names} and {last}',
@@ -8955,6 +8956,7 @@ export const en = {
   'signups.error.not_yet': 'Hours are credited once the day has come.',
   'signups.error.too_many':
     'This workspace has {max} sheets to come. Delete one, or wait for one’s day to pass.',
+  'signups.error.credited': 'Your hours for this shift are credited, so the place stays yours.',
   'signups.error.failed': 'That was not saved. Try again.',
   'signups.form.newLabel': 'New sign-up sheet',
   'signups.form.editLabel': 'Edit {title}',

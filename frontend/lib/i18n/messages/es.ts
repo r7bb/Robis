@@ -9041,6 +9041,7 @@ export const es: Record<MessageKey, string> = {
   'signups.credits': '{hours} cada uno',
   'signups.time': 'de {from} a {to}',
   'signups.youHavePlace': 'Tienes un puesto.',
+  'signups.youCredited': 'Tienes un puesto y tus horas ya están acreditadas.',
   'signups.youWait': 'Eres el número {place} de la lista de espera.',
   'signups.namesMore': '{names} y {more} más',
   'signups.namesAnd': '{names} y {last}',
@@ -9084,6 +9085,8 @@ export const es: Record<MessageKey, string> = {
   'signups.error.not_yet': 'Las horas se acreditan cuando llega el día.',
   'signups.error.too_many':
     'Este espacio tiene {max} hojas próximas. Elimina una o espera a que pase su día.',
+  'signups.error.credited':
+    'Tus horas de este turno ya están acreditadas, así que el puesto sigue siendo tuyo.',
   'signups.error.failed': 'No se guardó. Inténtalo de nuevo.',
   'signups.form.newLabel': 'Nueva hoja de turnos',
   'signups.form.editLabel': 'Editar {title}',

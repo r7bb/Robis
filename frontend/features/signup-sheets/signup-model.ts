@@ -72,7 +72,9 @@ export function timeWords(
 /** The reader's place on a shift, in words: null when they have none there. */
 export function mineWords(shift: ShiftFacts, locale: Locale = 'en'): string | null {
   if (!shift.mine) return null;
-  if (shift.mine.status === 'taken') return translate(locale, 'signups.youHavePlace');
+  if (shift.mine.status === 'taken') {
+    return translate(locale, shift.mine.credited ? 'signups.youCredited' : 'signups.youHavePlace');
+  }
   return translate(locale, 'signups.youWait', { place: shift.mine.place ?? 1 });
 }
 
@@ -117,6 +119,8 @@ export type ShiftAction = 'signUp' | 'joinWaitlist' | 'leave' | 'leaveWaitlist' 
 /** The button a shift shows: none once the sheet is closed or its day has passed. */
 export function shiftAction(sheet: SheetFacts, shift: ShiftFacts): ShiftAction {
   if (!sheet.open) return null;
+  // A place whose hours are credited stays: the server refuses to free it.
+  if (shift.mine?.credited) return null;
   if (shift.mine) return shift.mine.status === 'taken' ? 'leave' : 'leaveWaitlist';
   if (crossesMine(sheet, shift)) return 'crosses';
   return shift.taken >= shift.spots ? 'joinWaitlist' : 'signUp';
