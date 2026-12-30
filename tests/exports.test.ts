@@ -3,6 +3,7 @@ import { runApiJobs } from '@robis/api/automation-runner';
 import { runExportJob } from '@robis/api/export-job';
 import { loggableUrl } from '@robis/api/tracing';
 import {
+  attendanceExpectations,
   auditEvents,
   cycles,
   documents,
@@ -390,6 +391,7 @@ async function senate() {
     seatId: secretary!.id,
   });
   await db.insert(quorumRules).values({ workspaceId, kind: 'count', value: 3 });
+  await db.insert(attendanceExpectations).values({ workspaceId, percent: 60 });
 
   // Retrospectives: one on the open board, one on the private one.
   const cycleOn = async (projectId: string) =>
@@ -652,6 +654,7 @@ describe('a student organization’s export', () => {
       { name: 'Reregistration', seatId: s.seatIds.secretary },
     ]);
     expect(zip.lines('quorum-rules.jsonl')).toMatchObject([{ kind: 'count', value: 3 }]);
+    expect(zip.lines('attendance-expectations.jsonl')).toMatchObject([{ percent: 60 }]);
     expect(zip.lines('meeting-presence.jsonl')).toHaveLength(3);
     expect(zip.lines('handover-items.jsonl')).toMatchObject([{ label: 'Pass on the bank login' }]);
     // Its look back is on a private board the admin is not on: the link goes, the handover stays.

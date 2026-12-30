@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An attendance expectation for the term** (2026-12-30). On the Attendance
+  tab, owners and admins can set the share of meetings members are asked to
+  be at, see who is below it, and every member sees where they stand.
 - **Members check themselves in to a meeting** (2026-12-30). The chair of a
   meeting can open check-in and show the room a six-character code; each
   person who types it is marked present, instead of the chair ticking every

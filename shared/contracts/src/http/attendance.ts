@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { ATTENDANCE_DAYS_MAX } from '../attendance.ts';
+import {
+  ATTENDANCE_DAYS_MAX,
+  ATTENDANCE_EXPECTATION_MAX,
+  ATTENDANCE_EXPECTATION_MIN,
+} from '../attendance.ts';
 import { dueDateSchema, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -10,7 +14,9 @@ import { contract, timestamp } from './contract.ts';
  * Read only, from the presence the chair already marks on a meeting's
  * motions. Every route needs `reimbursement:file` (members and up, never a
  * guest or an agent). The owners and admins read everyone's count; every
- * other member reads only their own.
+ * other member reads only their own. The owners and admins may set the
+ * workspace's attendance expectation, which everyone who reads the record
+ * reads too.
  */
 
 const DAY_MS = 86_400_000;
@@ -26,6 +32,18 @@ const range = z
     message: `Keep the range to ${ATTENDANCE_DAYS_MAX} days`,
     path: ['to'],
   });
+
+/**
+ * The attendance expectation: the share of meetings with attendance taken
+ * a member is asked to be at, a whole percentage from
+ * `ATTENDANCE_EXPECTATION_MIN` to `_MAX`; null when none is set.
+ */
+const expectation = z
+  .number()
+  .int('Use a whole number')
+  .min(ATTENDANCE_EXPECTATION_MIN, `Use ${ATTENDANCE_EXPECTATION_MIN} or more`)
+  .max(ATTENDANCE_EXPECTATION_MAX, `Use ${ATTENDANCE_EXPECTATION_MAX} or less`)
+  .nullable();
 
 export const attendanceContracts = {
   'attendance.record': contract({
@@ -63,6 +81,19 @@ export const attendanceContracts = {
       mine: z.object({ present: z.number().int(), meetingIds: z.array(uuid) }).nullable(),
       /** Whether the reader reads everyone's count: an owner or admin. */
       mayKeep: z.boolean(),
+      /**
+       * The workspace's attendance expectation, a whole percentage, or
+       * null when none is set: everyone who reads the record reads it.
+       */
+      expectation,
     }),
+  }),
+  'attendance.expectation': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/attendance-expectation',
+    summary: `Set the share of meetings with attendance taken a member is asked to be at, a whole percentage from ${ATTENDANCE_EXPECTATION_MIN} to ${ATTENDANCE_EXPECTATION_MAX}, or clear it with null. Owners and admins, never an agent.`,
+    params: workspaceParams,
+    body: z.object({ expectation }),
+    response: z.object({ expectation }),
   }),
 };

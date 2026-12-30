@@ -1751,6 +1751,13 @@
       "when": 1798615528837,
       "tag": "0249_meeting_check_ins",
       "breakpoints": true
+    },
+    {
+      "idx": 250,
+      "version": "7",
+      "when": 1798618847321,
+      "tag": "0250_attendance_expectations",
+      "breakpoints": true
     }
   ]
 }

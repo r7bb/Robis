@@ -13,14 +13,23 @@ import { errorId, FIELD, Field } from '../reimbursements/field.tsx';
 import { dayWords } from '../reimbursements/reimbursement-model.ts';
 import { meetingHref } from '../welcome-brief/welcome-brief-model.ts';
 import {
+  ExpectationControl,
+  ExpectationSummary,
+  OwnExpectation,
+} from './attendance-expectation.tsx';
+import {
+  type AttendanceLine,
   attendanceCsv,
   attendanceCsvName,
   type DayRange,
   defaultRange,
+  type ExpectationFilter,
+  filterByExpectation,
   ownMeetings,
   rangeProblem,
   shareWords,
   sortedLines,
+  standingOf,
 } from './attendance-model.ts';
 import { type AttendanceRecord, useAttendance } from './use-attendance.ts';
 
@@ -34,8 +43,10 @@ const ACTION = 'min-h-6';
  * The Attendance page (organization mode), beside Seats and Dues: across
  * a range of days, how many of the meetings where the chair marked who was
  * present each member was at. Owners and admins read everyone, and may
- * download it as CSV; every other member reads their own count. A guest
- * reads nothing here. The range opens on the last 120 days, to today.
+ * download it as CSV; every other member reads their own count. Owners
+ * and admins set the attendance expectation beside the range, and each
+ * reader sees how they, or everyone, stand against it. A guest reads
+ * nothing here. The range opens on the last 120 days, to today.
  */
 export function AttendanceView({
   workspaceId,
@@ -53,7 +64,16 @@ export function AttendanceView({
   if (!member) return <p className="max-w-[60ch] text-sm text-muted">{t('attendance.guest')}</p>;
   return (
     <div className="space-y-6">
-      <RangeFields range={range} problem={problem} onChange={setRange} />
+      <div className="space-y-2">
+        <RangeFields range={range} problem={problem} onChange={setRange} />
+        {record.data?.mayKeep ? (
+          <ExpectationControl
+            key={record.data.expectation ?? 'none'}
+            workspaceId={workspaceId}
+            expectation={record.data.expectation}
+          />
+        ) : null}
+      </div>
       {problem ? null : <RecordBody record={record} range={range} workspaceId={workspaceId} />}
     </div>
   );
@@ -129,8 +149,19 @@ function RecordBody({
       <div aria-hidden="true" className="h-32 rounded-xl border border-line/50 bg-raised/60" />
     );
   }
-  if (record.data.meetings.length === 0)
-    return <p className={EMPTY_BOX}>{t('attendance.empty')}</p>;
+  const { expectation } = record.data;
+  if (record.data.meetings.length === 0) {
+    return (
+      <div className="space-y-2">
+        <p className={EMPTY_BOX}>{t('attendance.empty')}</p>
+        {expectation === null ? null : (
+          <p className="max-w-[60ch] text-sm text-muted">
+            {t('attendance.expectation.asks', { percent: expectation })}
+          </p>
+        )}
+      </div>
+    );
+  }
   return record.data.mayKeep ? (
     <KeeperView data={record.data} range={range} />
   ) : (
@@ -154,6 +185,13 @@ function MemberView({ data, workspaceId }: { data: AttendanceRecord; workspaceId
       <h2 id="attendance-mine" className="text-sm text-content">
         {plural('attendance.mine', data.meetings.length, { present: data.mine?.present ?? 0 })}
       </h2>
+      {data.expectation === null ? null : (
+        <OwnExpectation
+          present={data.mine?.present ?? 0}
+          meetings={data.meetings.length}
+          expectation={data.expectation}
+        />
+      )}
       <ul className="mt-3 divide-y divide-line/60 text-sm" data-attendance-mine>
         {own.map((meeting) => (
           <li key={meeting.id} className="flex items-center justify-between gap-3 py-1.5">
@@ -179,11 +217,17 @@ function MemberView({ data, workspaceId }: { data: AttendanceRecord; workspaceId
 /**
  * The keeper's view: how many meetings had attendance taken, everyone on
  * the roster most often present first with their share, and a CSV of it.
+ * With an expectation set: how many are below it, a filter for them, and
+ * a mark in words on each of their lines.
  */
 function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }) {
   const { t, plural, locale } = useT();
+  const [chosen, setChosen] = useState<ExpectationFilter>('all');
   const total = data.meetings.length;
+  const { expectation } = data;
   const lines = sortedLines(data.people);
+  const filter = expectation === null ? 'all' : chosen;
+  const shown = filterByExpectation(lines, total, expectation, filter);
   const today = localToday();
   const days = { from: dayWords(range.from, today, locale), to: dayWords(range.to, today, locale) };
   return (
@@ -204,7 +248,7 @@ function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }
             onClick={() =>
               saveFile(
                 attendanceCsvName(range),
-                attendanceCsv(lines, total, locale),
+                attendanceCsv(lines, total, locale, expectation),
                 'text/csv;charset=utf-8',
               )
             }
@@ -214,8 +258,19 @@ function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }
           </Button>
         ) : null}
       </div>
+      {expectation !== null && lines.length > 0 ? (
+        <ExpectationSummary
+          lines={lines}
+          meetings={total}
+          expectation={expectation}
+          filter={filter}
+          onFilter={setChosen}
+        />
+      ) : null}
       {lines.length === 0 ? (
         <p className={EMPTY_BOX}>{t('attendance.roster.empty')}</p>
+      ) : shown.length === 0 ? (
+        <p className={EMPTY_BOX}>{t('attendance.filter.noneBelow')}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
           <table className="w-full sm:min-w-[32rem] text-left text-sm">
@@ -237,7 +292,7 @@ function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }
               </tr>
             </thead>
             <tbody className="divide-y divide-line/50">
-              {lines.map((line) => (
+              {shown.map((line) => (
                 <tr key={line.id} className="align-top">
                   <th scope="row" className="px-4 py-2.5 font-medium text-content">
                     {line.name}
@@ -246,9 +301,7 @@ function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }
                   <td className="px-4 py-2.5 text-right tabular-nums text-content">
                     {line.present}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted">
-                    {shareWords(line.present, total, locale)}
-                  </td>
+                  <ShareCell line={line} total={total} expectation={expectation} />
                 </tr>
               ))}
             </tbody>
@@ -256,5 +309,29 @@ function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }
         </div>
       )}
     </section>
+  );
+}
+
+/** A line's share, and under it "Below 60%" when it is below the expectation: words, not colour alone. */
+function ShareCell({
+  line,
+  total,
+  expectation,
+}: {
+  line: AttendanceLine;
+  total: number;
+  expectation: number | null;
+}) {
+  const { t, locale } = useT();
+  const below = standingOf(line.present, total, expectation) === 'below';
+  return (
+    <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted">
+      {shareWords(line.present, total, locale)}
+      {below ? (
+        <span className="block text-xs text-content" data-attendance-below>
+          {t('attendance.expectation.belowMark', { percent: expectation ?? 0 })}
+        </span>
+      ) : null}
+    </td>
   );
 }

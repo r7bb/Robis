@@ -254,7 +254,13 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
       dueOn: null,
     });
     await check(checks, page, 'the dues record', `${ws}/seats/dues`);
+    // The attendance record with an expectation set, then its control opened, as a keeper reads it.
+    await api(page, `${ws}/attendance-expectation`, 'PUT', { expectation: 60 });
     await check(checks, page, 'the attendance record', `${ws}/seats/attendance`);
+    const expectationSummary = '[data-attendance-expectation] summary';
+    await page.waitFor(`!!document.querySelector(${JSON.stringify(expectationSummary)})`, WAIT_MS);
+    await page.eval(`document.querySelector(${JSON.stringify(expectationSummary)})?.click()`);
+    await checkHere(checks, page, 'the attendance expectation, open');
     // Self check-in, opened by the meeting's chair: the code shown large, with its buttons.
     // Motions, and so check-in, show where a voting seat is in use.
     await api(page, `${ws}/seats`, 'POST', { name: 'President', voting: true });

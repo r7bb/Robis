@@ -1,4 +1,5 @@
 import {
+  attendanceExpectations,
   duesMarks,
   duesPeriods,
   type Executor,
@@ -29,9 +30,10 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
 
 /**
  * The organization layer of a workspace export: seats and who held them,
- * handovers, the yearly dates, motions and their votes, minutes,
- * retrospectives, reimbursements and the dues record. A student organization that leaves
- * Robis takes with it what it knows, as an admin reads it in the app.
+ * handovers, the yearly dates, motions and their votes, attendance and its
+ * expectation, minutes, retrospectives, reimbursements and the dues
+ * record. A student organization that leaves Robis takes with it what it
+ * knows, as an admin reads it in the app.
  *
  * Left out on purpose: a secret ballot's record of which seats voted
  * (`motion_ballots`), a vote's totals the members' view does not show, who
@@ -113,6 +115,11 @@ async function motionRows(db: Executor, workspaceId: string, kept: Kept) {
       .select()
       .from(meetingPresence)
       .where(eq(meetingPresence.workspaceId, workspaceId)),
+    // The share of meetings members are asked to be at, which the record compares with.
+    'attendance-expectations.jsonl': await db
+      .select()
+      .from(attendanceExpectations)
+      .where(eq(attendanceExpectations.workspaceId, workspaceId)),
     // A motion on minutes the export leaves out keeps none of them: not
     // the minutes' id, and not a correction's text, which is the minutes'
     // own words.

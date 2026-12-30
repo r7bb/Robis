@@ -1,11 +1,14 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { attendanceExpectations, auditEvents } from '@robis/database';
 import { ATTENDANCE_DAYS_MAX } from '@robis/shared';
+import { and, asc, eq } from 'drizzle-orm';
 import {
   type Actor,
   addMember,
   closeHarness,
   createActor,
   createWorkspace,
+  getHarness,
   request,
   resetDatabase,
   turnOnOrganizationMode,
@@ -17,6 +20,8 @@ import {
  * each member was at. Owners and admins read everyone's count; every other
  * member reads only their own; guests, agents, strangers and other
  * workspaces find nothing. Read only, from the presence already kept.
+ * Owners and admins set the attendance expectation, which every reader of
+ * the record reads.
  */
 
 beforeEach(resetDatabase);
@@ -27,6 +32,7 @@ type Record = {
   people: { id: string; name: string; username: string; present: number }[];
   mine: { present: number; meetingIds: string[] } | null;
   mayKeep: boolean;
+  expectation: number | null;
 };
 
 const FROM = '2026-09-01';
@@ -219,5 +225,134 @@ describe('who may read it', () => {
       .toISOString()
       .slice(0, 10);
     expect((await record(ws, owner, `from=${FROM}&to=${longest}`)).meetings).toEqual([]);
+  });
+});
+
+/** Set (or with null, clear) the expectation as this person. */
+function putExpectation(ws: string, actor: Actor, expectation: unknown) {
+  return request(`${ws}/attendance-expectation`, {
+    method: 'PUT',
+    actor,
+    payload: { expectation },
+  });
+}
+
+/** The expectation events in the workspace's trail, oldest first, by payload. */
+async function expectationEvents(workspaceId: string) {
+  const { ownerDb } = await getHarness();
+  const rows = await ownerDb
+    .select({ payload: auditEvents.payload, actorId: auditEvents.actorId })
+    .from(auditEvents)
+    .where(
+      and(
+        eq(auditEvents.workspaceId, workspaceId),
+        eq(auditEvents.eventType, 'workspace.attendance_expectation_set'),
+      ),
+    )
+    .orderBy(asc(auditEvents.seq));
+  return rows.map((row) => ({ actorId: row.actorId, payload: JSON.parse(row.payload) }));
+}
+
+describe('the attendance expectation', () => {
+  test('none is set at first, for a keeper or a member', async () => {
+    const { ws, owner, sam } = await term();
+    expect((await record(ws, owner)).expectation).toBeNull();
+    expect((await record(ws, sam)).expectation).toBeNull();
+  });
+
+  test('an owner sets it, everyone who reads the record reads it, and the trail says who', async () => {
+    const { ws, owner, sam, workspace } = await term();
+    const set = await putExpectation(ws, owner, 60);
+    expect(set.statusCode).toBe(200);
+    expect(set.json().expectation).toBe(60);
+    expect((await record(ws, owner)).expectation).toBe(60);
+    // A member reads the club's rule too, beside their own count alone.
+    const asMember = await record(ws, sam);
+    expect(asMember).toMatchObject({ expectation: 60, people: [], mine: { present: 2 } });
+    expect(await expectationEvents(workspace.id)).toEqual([
+      { actorId: owner.id, payload: { percent: 60 } },
+    ]);
+  });
+
+  test('an admin changes it and clears it; each change is one event, a repeat none', async () => {
+    const { ws, owner, ada, sam, workspace } = await term();
+    await putExpectation(ws, owner, 60);
+    expect((await putExpectation(ws, ada, 75)).statusCode).toBe(200);
+    expect((await putExpectation(ws, ada, 75)).statusCode).toBe(200);
+    expect((await record(ws, sam)).expectation).toBe(75);
+    const cleared = await putExpectation(ws, ada, null);
+    expect(cleared.statusCode).toBe(200);
+    expect(cleared.json().expectation).toBeNull();
+    expect((await putExpectation(ws, ada, null)).statusCode).toBe(200);
+    expect((await record(ws, sam)).expectation).toBeNull();
+    const { ownerDb } = await getHarness();
+    const rows = await ownerDb
+      .select()
+      .from(attendanceExpectations)
+      .where(eq(attendanceExpectations.workspaceId, workspace.id));
+    expect(rows).toEqual([]);
+    expect((await expectationEvents(workspace.id)).map((event) => event.payload)).toEqual([
+      { percent: 60 },
+      { percent: 75 },
+      { percent: null },
+    ]);
+  });
+
+  test('the edges, 1 and 100, are taken', async () => {
+    const { ws, owner } = await society();
+    expect((await putExpectation(ws, owner, 1)).statusCode).toBe(200);
+    expect((await putExpectation(ws, owner, 100)).statusCode).toBe(200);
+    expect((await record(ws, owner)).expectation).toBe(100);
+  });
+
+  test('anything but a whole number from 1 to 100, or null, is refused and changes nothing', async () => {
+    const { ws, owner, workspace } = await society();
+    await putExpectation(ws, owner, 60);
+    for (const value of [0, 101, 50.5, -5, '60', 'sixty', true]) {
+      const refused = await putExpectation(ws, owner, value);
+      expect({ value, status: refused.statusCode }).toEqual({ value, status: 400 });
+    }
+    const missing = await request(`${ws}/attendance-expectation`, {
+      method: 'PUT',
+      actor: owner,
+      payload: {},
+    });
+    expect(missing.statusCode).toBe(400);
+    expect((await record(ws, owner)).expectation).toBe(60);
+    expect(await expectationEvents(workspace.id)).toHaveLength(1);
+  });
+
+  test('a member, a guest and an agent are refused; a stranger finds nothing', async () => {
+    const { ws, owner, sam, guest, stranger, workspace } = await society();
+    expect((await putExpectation(ws, sam, 60)).statusCode).toBe(403);
+    expect((await putExpectation(ws, guest, 60)).statusCode).toBe(403);
+    const agent = await agentOf(ws, owner);
+    const asAgent = await request(`${ws}/attendance-expectation`, {
+      method: 'PUT',
+      headers: agent,
+      payload: { expectation: 60 },
+    });
+    expect(asAgent.statusCode).toBe(403);
+    expect((await putExpectation(ws, stranger, 60)).statusCode).toBe(404);
+    expect((await record(ws, owner)).expectation).toBeNull();
+    expect(await expectationEvents(workspace.id)).toEqual([]);
+  });
+
+  test('organization mode off answers 404, and on again the expectation is still there', async () => {
+    const { ws, owner, workspace } = await society();
+    await putExpectation(ws, owner, 60);
+    await request(`${ws}/organization`, { method: 'PUT', actor: owner, payload: { on: false } });
+    expect((await putExpectation(ws, owner, 70)).statusCode).toBe(404);
+    expect((await putExpectation(ws, owner, null)).statusCode).toBe(404);
+    await turnOnOrganizationMode(owner, workspace.id);
+    expect((await record(ws, owner)).expectation).toBe(60);
+  });
+
+  test('one workspace’s expectation is never another’s', async () => {
+    const { ws, owner } = await society();
+    const other = await createWorkspace(owner, 'Chess Club');
+    await turnOnOrganizationMode(owner, other.id);
+    await putExpectation(ws, owner, 60);
+    expect((await record(`/workspaces/${other.id}`, owner)).expectation).toBeNull();
   });
 });

@@ -7048,6 +7048,30 @@ export const quorumRules = pgTable(
 );
 
 /**
+ * A workspace's attendance expectation (organization mode): the share of
+ * meetings with attendance taken, as a whole percentage, a member is asked
+ * to be at, as a club sets it at the start of a term. No row means none
+ * is set; clearing it deletes the row. The record compares each member's
+ * count with it; nothing else hangs on it.
+ */
+export const attendanceExpectations = pgTable(
+  'attendance_expectations',
+  {
+    workspaceId: uuid('workspace_id')
+      .primaryKey()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    percent: smallint('percent').notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('attendance_expectations_updated_by_idx').on(t.updatedBy),
+    // ATTENDANCE_EXPECTATION_MIN and _MAX, as the contracts hold them.
+    check('attendance_expectations_percent', sql`${t.percent} between 1 and 100`),
+  ],
+);
+
+/**
  * Who is present at a meeting (O4), marked by its chair: what quorum is
  * counted from. One row per person present; unmarking removes it.
  */

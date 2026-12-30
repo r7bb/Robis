@@ -1,6 +1,7 @@
 /**
  * Plain-language phrasing for the trail of motions and votes (O4), of
- * attendance and quorum, and of minutes (O5), beside `audit-events.ts`, which takes these in.
+ * attendance, quorum and the attendance expectation, and of minutes (O5),
+ * beside `audit-events.ts`, which takes these in.
  * A secret ballot's entry says that a seat voted and never how: its
  * payload carries no choice to read.
  */
@@ -74,6 +75,19 @@ const quorumRule: Phrase = (p, l) => {
   return say(l, 'audit.quorum.majority');
 };
 
+/** The attendance expectation set to a share, cleared, or (an entry without one) changed. */
+const attendanceExpectation: Phrase = (p, l) => {
+  if (typeof p.percent === 'number') {
+    return say(l, 'audit.attendanceExpectation.set', { percent: p.percent });
+  }
+  return say(
+    l,
+    p.percent === null
+      ? 'audit.attendanceExpectation.cleared'
+      : 'audit.attendanceExpectation.changed',
+  );
+};
+
 /** A step in a meeting's minutes or check-in, naming the meeting. */
 const aboutMeeting =
   (key: MessageKey): Phrase =>
@@ -96,6 +110,7 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'meeting.check_in_closed': aboutMeeting('audit.meeting.checkInClosed'),
   'meeting.checked_in': aboutMeeting('audit.meeting.checkedIn'),
   'workspace.quorum_rule_set': quorumRule,
+  'workspace.attendance_expectation_set': attendanceExpectation,
   'minutes.drafted': aboutMeeting('audit.minutes.drafted'),
   'minutes.submitted': aboutMeeting('audit.minutes.submitted'),
   'minutes.approved': aboutMeeting('audit.minutes.approved'),

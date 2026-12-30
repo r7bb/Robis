@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-774 routes.
+775 routes.
 
 ## activity
 
@@ -252,6 +252,16 @@ Across a range of days (UTC, both ends included, at most 400 apart): the meeting
 - Query: `from` (required), `to` (required)
 - Answers: 200
 - Name: `attendance.record`
+
+## attendance-expectation
+
+### `PUT /workspaces/{workspaceId}/attendance-expectation`
+
+Set the share of meetings with attendance taken a member is asked to be at, a whole percentage from 1 to 100, or clear it with null. Owners and admins, never an agent.
+
+- Body: `expectation` (required)
+- Answers: 200
+- Name: `attendance.expectation`
 
 ## audit
 

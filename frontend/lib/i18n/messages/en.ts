@@ -8390,6 +8390,9 @@ export const en = {
   'audit.quorum.majority': 'set quorum to a majority of voting seats',
   'audit.quorum.count': 'set quorum to {count} voting seats',
   'audit.quorum.share': 'set quorum to {share} per cent of voting seats',
+  'audit.attendanceExpectation.set': 'asked members to be at {percent} per cent of meetings',
+  'audit.attendanceExpectation.cleared': 'cleared the attendance expectation',
+  'audit.attendanceExpectation.changed': 'changed the attendance expectation',
   'audit.minutes.drafted': 'drafted the minutes of {title}',
   'audit.minutes.submitted': 'submitted the minutes of {title} for approval',
   'audit.minutes.approved': 'recorded the minutes of {title} as approved by motion',
@@ -8726,6 +8729,35 @@ export const en = {
   'attendance.csv.col.present': 'Present',
   'attendance.csv.col.meetings': 'Meetings',
   'attendance.csv.col.percent': 'Share (%)',
+  'attendance.csv.col.meets': 'Meets the expectation',
+  'attendance.csv.yes': 'Yes',
+  'attendance.csv.no': 'No',
+  'attendance.expectation.summarySet': 'Attendance expectation: {percent}%',
+  'attendance.expectation.summaryNone': 'Attendance expectation: none',
+  'attendance.expectation.field': 'Share of meetings each member is asked to be at',
+  'attendance.expectation.hint':
+    'A whole number from 1 to 100. Every member sees it beside their own count.',
+  'attendance.expectation.save': 'Save',
+  'attendance.expectation.saving': 'Saving…',
+  'attendance.expectation.clear': 'Clear',
+  'attendance.expectation.invalid': 'Use a whole number from 1 to 100.',
+  'attendance.expectation.failed': 'It was not saved. Try again.',
+  'attendance.expectation.asks': 'The club asks members to be at {percent}% of meetings.',
+  'attendance.expectation.keeper.one':
+    'The club asks members to be at {percent}% of meetings; {count} is below it.',
+  'attendance.expectation.keeper.other':
+    'The club asks members to be at {percent}% of meetings; {count} are below it.',
+  'attendance.expectation.keeperNone':
+    'The club asks members to be at {percent}% of meetings; nobody is below it.',
+  'attendance.expectation.member':
+    'The club asks members to be at {percent}% of meetings. You have been at {present} of {meetings}, {share}%.',
+  'attendance.expectation.memberMeets': 'That meets it.',
+  'attendance.expectation.memberBelow': 'That is below it.',
+  'attendance.expectation.belowMark': 'Below {percent}%',
+  'attendance.filter.label': 'Who to show',
+  'attendance.filter.all': 'Everyone',
+  'attendance.filter.below': 'Below it',
+  'attendance.filter.noneBelow': 'Nobody is below it in this range.',
 };
 
 export type MessageKey = keyof typeof en;

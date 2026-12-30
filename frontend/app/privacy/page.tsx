@@ -409,10 +409,13 @@ export default function PrivacyPage() {
       {/* Draft for lawyer review: the attendance record. */}
       <p>
         In a workspace with organization mode on, the attendance record counts how many meetings
-        each member was marked present at between two days. It stores nothing new: it adds up who
-        the chair marked present, which everyone who reads a meeting already sees. Owners and admins
-        read everyone’s count and may download it as a CSV file made in their browser; each other
-        member sees only their own. Someone who leaves the workspace is no longer listed. This
+        each member was marked present at between two days. It stores nothing new about anyone: it
+        adds up who the chair marked present, which everyone who reads a meeting already sees.
+        Owners and admins read everyone’s count and may download it as a CSV file made in their
+        browser; each other member sees only their own. Owners and admins may also set an attendance
+        expectation, a share of meetings members are asked to be at, kept as a workspace setting and
+        included in the workspace’s export: every member sees it beside their own count, and owners
+        and admins see who is below it. Someone who leaves the workspace is no longer listed. This
         paragraph is a draft for lawyer review.
       </p>
       {/* Draft for lawyer review: self check-in at a meeting. */}

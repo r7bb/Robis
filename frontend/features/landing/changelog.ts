@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'An attendance expectation for the term',
+    brief:
+      'On the Attendance tab, owners and admins can set the share of meetings members are asked to be at, see who is below it, and every member sees where they stand.',
+    summary:
+      'Many clubs set an attendance rule at the start of a term, such as being at 60% of meetings to stay in good standing or to vote. Owners and admins can now open Attendance expectation beside the From and To days, type a whole number from 1 to 100 and press Save, or Clear it again; none is set to begin with. Once it is set, the record says The club asks members to be at 60% of meetings; 3 are below it, each line below it says Below 60% under its share, in words rather than colour alone, and Everyone and Below it, each with its count, choose whom the table shows. The CSV gains a Meets the expectation column, Yes or No. Every other member reads the rule too, beside their own count, such as You have been at 4 of 6, 67%. That meets it. The comparison is exact, so 3 of 5 meets 60% and 2 of 3 is below 67%, and with no meetings in the range nobody is below it. Guests and agents cannot set it, and the change is kept in the trail and in the workspace export.',
+    checked:
+      'Database tests check that none is set at first, that an owner and an admin set, change and clear it with one entry in the trail for each change and none for a repeat, that a member reads it beside their own count, that 1 and 100 are taken while 0, 101, 50.5, a negative number, text, true and a missing value are refused and change nothing, that a member, a guest and an agent are refused and a stranger finds nothing, that it is refused while organization mode is off and kept for when it is on again, that one workspace’s expectation is never another’s, and that the workspace export holds it. Unit tests check meets and below at the exact edges, no meetings, no expectation, the counts and the filter, the field taking only whole numbers from 1 to 100, the trail in English and Spanish, and the CSV column in both languages. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Members check themselves in to a meeting',
     brief:
       'The chair of a meeting can open check-in and show the room a six-character code; each person who types it is marked present, instead of the chair ticking every name.',

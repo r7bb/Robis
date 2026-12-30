@@ -13,3 +13,7 @@ export const ATTENDANCE_MEETINGS_MAX = 500;
 export const ATTENDANCE_ROSTER_MAX = 2_000;
 /** The range the page opens on: this many days back to today. */
 export const ATTENDANCE_DEFAULT_DAYS = 120;
+/** The least attendance expectation a keeper may set, as a whole percentage of meetings. */
+export const ATTENDANCE_EXPECTATION_MIN = 1;
+/** The most: every meeting. */
+export const ATTENDANCE_EXPECTATION_MAX = 100;

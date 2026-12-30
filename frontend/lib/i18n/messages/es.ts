@@ -8504,6 +8504,10 @@ export const es: Record<MessageKey, string> = {
   'audit.quorum.majority': 'fijó el quórum en la mayoría de los cargos con voto',
   'audit.quorum.count': 'fijó el quórum en {count} cargos con voto',
   'audit.quorum.share': 'fijó el quórum en el {share} por ciento de los cargos con voto',
+  'audit.attendanceExpectation.set':
+    'pidió a los miembros ir al {percent} por ciento de las reuniones',
+  'audit.attendanceExpectation.cleared': 'quitó la asistencia esperada',
+  'audit.attendanceExpectation.changed': 'cambió la asistencia esperada',
   'audit.minutes.drafted': 'redactó las actas de {title}',
   'audit.minutes.submitted': 'presentó las actas de {title} para su aprobación',
   'audit.minutes.approved': 'registró las actas de {title} como aprobadas por moción',
@@ -8848,4 +8852,33 @@ export const es: Record<MessageKey, string> = {
   'attendance.csv.col.present': 'Presente',
   'attendance.csv.col.meetings': 'Reuniones',
   'attendance.csv.col.percent': 'Proporción (%)',
+  'attendance.csv.col.meets': 'Cumple la asistencia esperada',
+  'attendance.csv.yes': 'Sí',
+  'attendance.csv.no': 'No',
+  'attendance.expectation.summarySet': 'Asistencia esperada: {percent} %',
+  'attendance.expectation.summaryNone': 'Asistencia esperada: ninguna',
+  'attendance.expectation.field': 'Porcentaje de reuniones al que se pide ir a cada miembro',
+  'attendance.expectation.hint':
+    'Un número entero del 1 al 100. Cada miembro lo ve junto a su propio recuento.',
+  'attendance.expectation.save': 'Guardar',
+  'attendance.expectation.saving': 'Guardando…',
+  'attendance.expectation.clear': 'Quitar',
+  'attendance.expectation.invalid': 'Usa un número entero del 1 al 100.',
+  'attendance.expectation.failed': 'No se guardó. Inténtalo de nuevo.',
+  'attendance.expectation.asks': 'El club pide a los miembros ir al {percent} % de las reuniones.',
+  'attendance.expectation.keeper.one':
+    'El club pide a los miembros ir al {percent} % de las reuniones; {count} está por debajo.',
+  'attendance.expectation.keeper.other':
+    'El club pide a los miembros ir al {percent} % de las reuniones; {count} están por debajo.',
+  'attendance.expectation.keeperNone':
+    'El club pide a los miembros ir al {percent} % de las reuniones; nadie está por debajo.',
+  'attendance.expectation.member':
+    'El club pide a los miembros ir al {percent} % de las reuniones. Has ido a {present} de {meetings}, el {share} %.',
+  'attendance.expectation.memberMeets': 'Con eso lo cumples.',
+  'attendance.expectation.memberBelow': 'Con eso estás por debajo.',
+  'attendance.expectation.belowMark': 'Por debajo del {percent} %',
+  'attendance.filter.label': 'A quién mostrar',
+  'attendance.filter.all': 'Todos',
+  'attendance.filter.below': 'Por debajo',
+  'attendance.filter.noneBelow': 'En estas fechas nadie está por debajo.',
 };

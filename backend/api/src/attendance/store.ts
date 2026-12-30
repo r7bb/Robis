@@ -1,4 +1,11 @@
-import { type Executor, meetingPresence, meetings, users, workspaceMembers } from '@robis/database';
+import {
+  attendanceExpectations,
+  type Executor,
+  meetingPresence,
+  meetings,
+  users,
+  workspaceMembers,
+} from '@robis/database';
 import { ATTENDANCE_MEETINGS_MAX, ATTENDANCE_ROSTER_MAX } from '@robis/shared';
 import { and, asc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { onRoster } from '../organization/roster.ts';
@@ -82,9 +89,19 @@ async function countsOf(
     .limit(ATTENDANCE_ROSTER_MAX);
 }
 
+/** The workspace's attendance expectation, a whole percentage; null when none is set. */
+async function expectationOf(db: Executor, workspaceId: string): Promise<number | null> {
+  const [row] = await db
+    .select({ percent: attendanceExpectations.percent })
+    .from(attendanceExpectations)
+    .where(eq(attendanceExpectations.workspaceId, workspaceId));
+  return row?.percent ?? null;
+}
+
 /**
  * The record for a range: the meetings with attendance taken, the reader's
- * own count, and for an owner or admin (`mayKeep`) everyone's.
+ * own count, for an owner or admin (`mayKeep`) everyone's, and the
+ * workspace's attendance expectation, which every reader reads.
  */
 export async function attendanceRecord(
   db: Executor,
@@ -94,16 +111,18 @@ export async function attendanceRecord(
 ) {
   const taken = await meetingsTaken(db, workspaceId, range.from, range.to);
   const ids = taken.map((meeting) => meeting.id);
-  const [people, [own], attended] = await Promise.all([
+  const [people, [own], attended, expectation] = await Promise.all([
     reader.mayKeep ? countsOf(db, workspaceId, ids) : [],
     countsOf(db, workspaceId, ids, reader.userId),
     presentAt(db, workspaceId, ids, reader.userId),
+    expectationOf(db, workspaceId),
   ]);
   return {
     meetings: taken,
     people,
     mine: own ? { present: own.present, meetingIds: ids.filter((id) => attended.has(id)) } : null,
     mayKeep: reader.mayKeep,
+    expectation,
   };
 }
 
