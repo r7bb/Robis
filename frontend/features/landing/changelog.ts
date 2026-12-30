@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'The welcome brief tells a newcomer about dues',
+    brief:
+      'Someone new to a club now sees the dues in use in their welcome brief: what each costs, when it is due, and whether they have paid or who to ask.',
+    summary:
+      'Joining a club usually means paying membership dues, and a newcomer often does not know who to pay. With organization mode on, the welcome brief now ends with a Dues part listing each dues period in use, such as Spring term, £15.00 each, due 31 October, with the reader’s own line beside it: You paid on 3 October, Waived, or Not marked yet: ask the Treasurer. Each links to the Dues tab. It shows only the reader’s own mark, never anyone else’s, the counts or a note, and guests and a course’s observers see no dues. The optional summary of the brief is never given the reader’s dues.',
+    checked:
+      'Database tests check that a member reads each period in use with their own mark and the paying seat, that an archived period is left out, that another member sees only their own unmarked line with no counts or notes, that a guest and an observer read no dues, and that the summary is never given them. A unit test checks the summary lines leave the dues out. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'The Treasurer’s handover names the dues records',
     brief:
       'When the paying seat’s handover opens, its checklist ends with each dues record still in use, so the next Treasurer knows which rosters are theirs to finish.',

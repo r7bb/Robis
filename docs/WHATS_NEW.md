@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The welcome brief tells a newcomer about dues** (2026-12-30). Someone
+  new to a club now sees the dues in use in their welcome brief: what each
+  costs, when it is due, and whether they have paid or who to ask.
 - **The Treasurer’s handover names the dues records** (2026-12-30). When the
   paying seat’s handover opens, its checklist ends with each dues record
   still in use, so the next Treasurer knows which rosters are theirs to

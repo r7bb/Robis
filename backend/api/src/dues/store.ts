@@ -181,6 +181,36 @@ function periodView(row: PeriodRow, mine: MarkRow | undefined, counts: Counts | 
   };
 }
 
+/**
+ * For the welcome brief: the periods in use, newest first, each with the
+ * reader's own mark only (no note, no counts), and the paying seat to ask.
+ */
+export async function duesForBrief(db: Executor, workspaceId: string, userId: string) {
+  const [seat, rows, mine] = await Promise.all([
+    payingSeatOf(db, workspaceId),
+    db
+      .select()
+      .from(duesPeriods)
+      .where(and(eq(duesPeriods.workspaceId, workspaceId), isNull(duesPeriods.archivedAt)))
+      .orderBy(desc(duesPeriods.createdAt), desc(duesPeriods.id)),
+    ownMarks(db, workspaceId, userId),
+  ]);
+  return {
+    payingSeat: seat?.name ?? null,
+    periods: rows.map((row) => {
+      const mark = mine.get(row.id);
+      return {
+        id: row.id,
+        name: row.name,
+        amountMinor: row.amountMinor,
+        currency: row.currency,
+        dueOn: row.dueOn,
+        mine: mark ? { status: mark.status, markedAt: mark.markedAt } : null,
+      };
+    }),
+  };
+}
+
 /** One period, as the reader sees it. */
 export async function onePeriod(
   db: Executor,

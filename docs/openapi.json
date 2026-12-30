@@ -8112,7 +8112,7 @@
     "/workspaces/{workspaceId}/welcome-brief": {
       "get": {
         "operationId": "joining.welcomeBrief",
-        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, and the reader’s own seats with their binders and owned work. Read only, each part as the reader may read it.",
+        "summary": "A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark. Read only, each part as the reader may read it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -8514,6 +8514,98 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "dues": {
+                      "type": "object",
+                      "properties": {
+                        "payingSeat": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "periods": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "amountMinor": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "currency": {
+                                "type": "string"
+                              },
+                              "dueOn": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "mine": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "status": {
+                                        "type": "string",
+                                        "enum": [
+                                          "paid",
+                                          "waived"
+                                        ]
+                                      },
+                                      "markedAt": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "format": "date-time"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "status",
+                                      "markedAt"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "amountMinor",
+                              "currency",
+                              "dueOn",
+                              "mine"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "payingSeat",
+                        "periods"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -8523,7 +8615,8 @@
                     "boards",
                     "meetings",
                     "documents",
-                    "seats"
+                    "seats",
+                    "dues"
                   ],
                   "additionalProperties": false
                 }

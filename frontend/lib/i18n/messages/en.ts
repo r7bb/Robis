@@ -7650,6 +7650,7 @@ export const en = {
   'brief.kept.one': 'A favourite of {count} person',
   'brief.kept.other': 'A favourite of {count} people',
   'brief.seats': 'Who is who',
+  'brief.dues': 'Dues',
   'brief.vacant': 'Nobody holds it',
   'brief.summarise': 'Summarise with Sapha',
   'brief.summarising': 'Summarising…',

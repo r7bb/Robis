@@ -95,7 +95,26 @@ describe('what the summary is given', () => {
       { id: id(2), name: 'Treasurer', holderId: id(20), holderName: 'Dana' },
       { id: id(10), name: 'Secretary', holderId: null, holderName: null },
     ],
+    dues: {
+      payingSeat: 'Treasurer',
+      periods: [
+        {
+          id: id(11),
+          name: 'Spring term',
+          amountMinor: 1500,
+          currency: 'GBP',
+          dueOn: null,
+          mine: { status: 'paid', markedAt: '2026-10-03T10:00:00Z' },
+        },
+      ],
+    },
   };
+
+  test('the reader’s own dues are never a line to summarise', () => {
+    const text = JSON.stringify(briefSnippets(brief));
+    expect(text).not.toContain('Spring term');
+    expect(text).not.toContain(id(11));
+  });
 
   test('one line per item, under the item’s own id, with titles and counts only', () => {
     const lines = briefSnippets(brief);
@@ -138,6 +157,7 @@ describe('what the summary is given', () => {
         meetings: [],
         documents: [],
         seats: [],
+        dues: { payingSeat: null, periods: [] },
       }),
     ).toEqual([]);
   });

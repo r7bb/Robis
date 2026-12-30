@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The welcome brief tells a newcomer about dues.** Someone new to a club
+  now sees the dues in use in their welcome brief: what each costs, when it
+  is due, and whether they have paid or who to ask.
 - **The Treasurer’s handover names the dues records.** When the paying
   seat’s handover opens, its checklist ends with each dues record still in
   use, so the next Treasurer knows which rosters are theirs to finish.
 - **Download a dues roster as CSV.** Whoever keeps the dues record can
   download a period’s roster as a CSV file for a spreadsheet or a committee
   report.
-- **A dues record that stays when the Treasurer changes.** With organization
-  mode on, a Dues tab beside Seats keeps who paid each term’s membership
-  dues: the Treasurer, owners and admins mark people paid or waived, and
-  every member sees their own line.
 
 <!-- latest:end -->
 

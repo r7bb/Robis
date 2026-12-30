@@ -440,4 +440,68 @@ describe('the optional summary', () => {
     expect(given.snippets.length).toBeGreaterThan(0);
     for (const snippet of given.snippets) expect(items.has(snippet.id)).toBe(true);
   });
+
+  test('is never given the asker’s dues', async () => {
+    const { owner, newcomer, base } = await group();
+    await request(`${base}/assist`, { method: 'PUT', actor: owner, payload: { enabled: true } });
+    await duesPeriod(owner, base, 'Spring term');
+    expect((await briefOf(newcomer, base)).body.dues.periods).toHaveLength(1);
+    setAssist({ summarise: [] });
+    const asked = await request(`${base}/assist/brief`, { method: 'POST', actor: newcomer });
+    expect(asked.statusCode).toBe(201);
+    await runAssist();
+    expect(JSON.stringify(assistCalls[0]?.input)).not.toContain('Spring term');
+  });
+});
+
+async function duesPeriod(owner: Actor, base: string, name: string) {
+  return made<{ id: string }>(
+    owner,
+    `${base}/dues`,
+    { name, amountMinor: 1500, currency: 'GBP', dueOn: null },
+    'period',
+  );
+}
+
+describe('dues in the brief', () => {
+  test('a member reads each period in use with their own mark and who to ask; none archived', async () => {
+    const { owner, insider, newcomer, base } = await group();
+    const spring = await duesPeriod(owner, base, 'Spring term');
+    const old = await duesPeriod(owner, base, 'Last year');
+    const archived = await request(`${base}/dues/${old.id}/archive`, {
+      method: 'POST',
+      actor: owner,
+    });
+    expect(archived.statusCode).toBe(200);
+    const marked = await request(`${base}/dues/${spring.id}/marks/${newcomer.id}`, {
+      method: 'PUT',
+      actor: owner,
+      payload: { status: 'paid' },
+    });
+    expect(marked.statusCode).toBe(200);
+
+    const mine = (await briefOf(newcomer, base)).body.dues;
+    expect(mine.payingSeat).toBe('Treasurer');
+    expect(mine.periods).toEqual([
+      expect.objectContaining({
+        id: spring.id,
+        name: 'Spring term',
+        amountMinor: 1500,
+        currency: 'GBP',
+        dueOn: null,
+        mine: expect.objectContaining({ status: 'paid' }),
+      }),
+    ]);
+    // Their own mark only: never a note, never anyone else’s, never the counts.
+    const theirs = (await briefOf(insider, base)).body.dues;
+    expect(theirs.periods.map((p) => [p.name, p.mine])).toEqual([['Spring term', null]]);
+    expect(JSON.stringify(theirs)).not.toMatch(/paid|counts|note/);
+  });
+
+  test('a guest and a course’s observer read no dues', async () => {
+    const { owner, guest, observer, base } = await group();
+    await duesPeriod(owner, base, 'Spring term');
+    expect((await briefOf(guest, base)).body.dues).toEqual({ payingSeat: null, periods: [] });
+    expect((await briefOf(observer, base)).body.dues).toEqual({ payingSeat: null, periods: [] });
+  });
 });

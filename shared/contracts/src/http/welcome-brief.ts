@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DECISION_STATES } from '../decisions.ts';
 import { ISSUE_STATUSES } from '../domain.ts';
+import { DUES_MARKS } from '../dues.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
@@ -86,6 +87,24 @@ const brief = z.object({
       holderName: z.string().nullable(),
     }),
   ),
+  /**
+   * Dues periods in use (organization mode), newest first, each with the
+   * reader's own mark only, and the paying seat to ask; empty for a guest,
+   * an agent, or where seats are not offered. Never counts or notes.
+   */
+  dues: z.object({
+    payingSeat: z.string().nullable(),
+    periods: z.array(
+      z.object({
+        id: uuid,
+        name: z.string(),
+        amountMinor: z.number().int(),
+        currency: z.string(),
+        dueOn: z.string().nullable(),
+        mine: z.object({ status: z.enum(DUES_MARKS), markedAt: timestamp }).nullable(),
+      }),
+    ),
+  }),
 });
 
 export type WelcomeBrief = z.infer<typeof brief>;
@@ -95,7 +114,7 @@ export const welcomeBriefContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/welcome-brief',
     summary:
-      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, and the reader’s own seats with their binders and owned work. Read only, each part as the reader may read it.',
+      'A welcome brief for someone new here or new to a seat: the charter, decisions in force with their dissent counts, open work by board, meetings to come, key documents, who holds which seat, the reader’s own seats with their binders and owned work, and the dues in use with the reader’s own mark. Read only, each part as the reader may read it.',
     params: workspaceParams,
     response: brief,
   }),

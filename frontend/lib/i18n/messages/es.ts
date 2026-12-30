@@ -7748,6 +7748,7 @@ export const es: Record<MessageKey, string> = {
   'brief.kept.one': 'En favoritos de {count} persona',
   'brief.kept.other': 'En favoritos de {count} personas',
   'brief.seats': 'Quién es quién',
+  'brief.dues': 'Cuotas',
   'brief.vacant': 'Nadie lo ocupa',
   'brief.summarise': 'Resumir con Sapha',
   'brief.summarising': 'Resumiendo…',

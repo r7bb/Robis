@@ -31,6 +31,7 @@ import {
 } from '@robis/shared';
 import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import { decisionVisibleTo } from '../decisions/store.ts';
+import { duesForBrief } from '../dues/store.ts';
 import { readableCharter } from '../handover/catch-up.ts';
 import { meetingsAhead } from '../handover/holdings.ts';
 import { seatsOfferedIn } from '../organization/store.ts';
@@ -227,6 +228,9 @@ async function mySeats(db: Executor, reader: BriefReader) {
 
 const nothing = <T>(): Promise<T[]> => Promise.resolve([]);
 
+/** No dues: for a guest, an agent, or where seats are not offered. */
+const NO_DUES = { payingSeat: null, periods: [] };
+
 /** The reader's welcome brief, each part as they may read it. */
 export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<WelcomeBrief> {
   const { role } = reader;
@@ -240,7 +244,7 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
     ...(charter ? [charter.documentId] : []),
     ...own.flatMap((seat) => (seat.binder ? [seat.binder.id] : [])),
   ]);
-  const [decided, boards, meetings, keyDocs, seatsInUse] = await Promise.all([
+  const [decided, boards, meetings, keyDocs, seatsInUse, dues] = await Promise.all([
     reads('decision:read') ? decisionsInForce(db, reader) : nothing<never>(),
     reads('project:read') ? boardsWithWork(db, reader) : nothing<never>(),
     reads('meeting:read')
@@ -248,6 +252,9 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
       : nothing<never>(),
     reads('project:read') ? documentsKeptClose(db, reader, leaveOut) : nothing<never>(),
     seatsHere ? whoIsWho(db, reader) : nothing<never>(),
+    seatsHere && reads('reimbursement:file')
+      ? duesForBrief(db, reader.workspaceId, reader.readerId)
+      : Promise.resolve(NO_DUES),
   ]);
   return {
     charter,
@@ -257,5 +264,6 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
     meetings,
     documents: keyDocs,
     seats: seatsInUse,
+    dues,
   };
 }

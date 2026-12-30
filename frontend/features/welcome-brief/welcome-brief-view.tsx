@@ -11,6 +11,7 @@ import { boardHref, documentHref } from '../../lib/links.ts';
 import { decisionHref } from '../decisions/decision-model.ts';
 import { Part } from '../joining/catch-up-view.tsx';
 import { PageFrame } from '../workspace/page-frame.tsx';
+import { BriefDues } from './brief-dues.tsx';
 import { WhoIsWho, YourSeat } from './brief-seats.tsx';
 import { BRIEF_LINK, BRIEF_ROW, BRIEF_ROWS, KEY, NONE } from './brief-styles.ts';
 import { BriefSummary } from './brief-summary.tsx';
@@ -20,8 +21,8 @@ import { briefHrefs, meetingHref } from './welcome-brief-model.ts';
  * A welcome brief (X2), for someone new to the workspace or to a seat:
  * what the record says, as links. Their seat first when they hold one,
  * then the charter, decisions in force, open work by board, meetings to
- * come, key documents and who holds which seat. Every item is one the
- * reader can open; the server leaves out the rest.
+ * come, key documents, who holds which seat and any dues in use. Every
+ * item is one the reader can open; the server leaves out the rest.
  */
 
 const CHIP =
@@ -170,6 +171,7 @@ function Loaded({ brief, workspaceId }: Props) {
         <Meetings brief={brief} workspaceId={workspaceId} />
         <Documents brief={brief} workspaceId={workspaceId} />
         <WhoIsWho brief={brief} workspaceId={workspaceId} />
+        <BriefDues brief={brief} workspaceId={workspaceId} />
       </div>
     </>
   );
