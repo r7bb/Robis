@@ -8665,6 +8665,42 @@ export const en = {
   'dues.form.cancel': 'Cancel',
   'dues.form.failed': 'It was not saved. Try again.',
   'dues.form.tooMany': 'This workspace has {n} periods in use. Archive an old one first.',
+  'nav.attendance': 'Attendance',
+  'attendance.lead':
+    'How many meetings each member was at across a term, from who the chair marked present.',
+  'attendance.guest': 'Attendance is kept among the workspace’s members, so guests do not see it.',
+  'attendance.failed': 'The attendance record could not be loaded. Try again in a moment.',
+  'attendance.empty':
+    'No meeting in this range had attendance taken. The chair marks who is present on a meeting’s motions, and those meetings count here.',
+  'attendance.range.label': 'Which days to count',
+  'attendance.range.from': 'From',
+  'attendance.range.to': 'To',
+  'attendance.range.missing': 'Pick a day for both From and To.',
+  'attendance.range.backwards': 'Pick a To day on or after the From day.',
+  'attendance.range.tooLong': 'Keep the range to {n} days or fewer.',
+  'attendance.everyone': 'Everyone on the roster',
+  'attendance.keeperLead':
+    'Everyone on the roster today, most often present first. A repeating meeting counts once.',
+  'attendance.meetings.one': '{count} meeting with attendance taken',
+  'attendance.meetings.other': '{count} meetings with attendance taken',
+  'attendance.mine.one':
+    'You were present at {present} of {count} meeting with attendance taken in this range.',
+  'attendance.mine.other':
+    'You were present at {present} of {count} meetings with attendance taken in this range.',
+  'attendance.share': '{present} of {meetings} · {percent}%',
+  'attendance.caption': 'Attendance from {from} to {to}',
+  'attendance.col.name': 'Name',
+  'attendance.col.username': 'Username',
+  'attendance.col.present': 'Present',
+  'attendance.col.share': 'Share',
+  'attendance.roster.empty': 'Nobody is on the roster yet. Members are on it; guests are not.',
+  'attendance.csv.download': 'Download CSV',
+  'attendance.csv.downloadFor': 'Download CSV of attendance from {from} to {to}',
+  'attendance.csv.col.name': 'Name',
+  'attendance.csv.col.username': 'Username',
+  'attendance.csv.col.present': 'Present',
+  'attendance.csv.col.meetings': 'Meetings',
+  'attendance.csv.col.percent': 'Share (%)',
 };
 
 export type MessageKey = keyof typeof en;

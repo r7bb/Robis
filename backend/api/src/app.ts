@@ -49,6 +49,7 @@ import { askedForRoutes } from './routes/asked-for.ts';
 import { askRoutes } from './routes/asks.ts';
 import { assistRoutes } from './routes/assist.ts';
 import { attachmentRoutes } from './routes/attachments.ts';
+import { attendanceRoutes } from './routes/attendance.ts';
 import { auditRoutes } from './routes/audit.ts';
 import { authRoutes } from './routes/auth.ts';
 import { authRecoveryRoutes } from './routes/auth-recovery.ts';
@@ -643,6 +644,7 @@ export function buildApp({
   app.register(orgDateRoutes, { db });
   app.register(reimbursementRoutes, { db });
   app.register(duesRoutes, { db });
+  app.register(attendanceRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(organizationRoutes, { db });
   app.register(courseLinkRoutes, { db });

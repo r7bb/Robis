@@ -46,6 +46,7 @@ export const SEATS_TABS: readonly PageTab[] = [
   { path: 'seats/dates', label: 'nav.orgDates' },
   { path: 'seats/reimbursements', label: 'nav.reimbursements' },
   { path: 'seats/dues', label: 'nav.dues' },
+  { path: 'seats/attendance', label: 'nav.attendance' },
 ];
 
 /** Insights' figures, and what has changed across the workspace. */

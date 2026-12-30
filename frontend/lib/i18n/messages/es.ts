@@ -8783,4 +8783,42 @@ export const es: Record<MessageKey, string> = {
   'dues.form.cancel': 'Cancelar',
   'dues.form.failed': 'No se guardó. Inténtalo de nuevo.',
   'dues.form.tooMany': 'Este espacio tiene {n} periodos en uso. Archiva uno antiguo primero.',
+  'nav.attendance': 'Asistencia',
+  'attendance.lead':
+    'A cuántas reuniones fue cada miembro durante un periodo, según los presentes que marca quien preside.',
+  'attendance.guest':
+    'La asistencia queda entre los miembros del espacio, así que los invitados no la ven.',
+  'attendance.failed': 'No se pudo cargar la asistencia. Inténtalo de nuevo en un momento.',
+  'attendance.empty':
+    'En estas fechas no hay ninguna reunión con asistencia registrada. Quien preside marca a los presentes en las mociones de la reunión, y esas reuniones cuentan aquí.',
+  'attendance.range.label': 'Qué días contar',
+  'attendance.range.from': 'Desde',
+  'attendance.range.to': 'Hasta',
+  'attendance.range.missing': 'Elige un día en Desde y en Hasta.',
+  'attendance.range.backwards': 'Elige un día Hasta igual o posterior al día Desde.',
+  'attendance.range.tooLong': 'Elige como mucho {n} días.',
+  'attendance.everyone': 'Todos los de la lista',
+  'attendance.keeperLead':
+    'Todos los que están hoy en la lista, primero quienes más han asistido. Una reunión que se repite cuenta una vez.',
+  'attendance.meetings.one': '{count} reunión con asistencia registrada',
+  'attendance.meetings.other': '{count} reuniones con asistencia registrada',
+  'attendance.mine.one':
+    'Estuviste presente en {present} de {count} reunión con asistencia registrada en estas fechas.',
+  'attendance.mine.other':
+    'Estuviste presente en {present} de {count} reuniones con asistencia registrada en estas fechas.',
+  'attendance.share': '{present} de {meetings} · {percent} %',
+  'attendance.caption': 'Asistencia del {from} al {to}',
+  'attendance.col.name': 'Nombre',
+  'attendance.col.username': 'Usuario',
+  'attendance.col.present': 'Presente',
+  'attendance.col.share': 'Proporción',
+  'attendance.roster.empty':
+    'Aún no hay nadie en la lista. Están en ella los miembros; los invitados no.',
+  'attendance.csv.download': 'Descargar CSV',
+  'attendance.csv.downloadFor': 'Descargar CSV de la asistencia del {from} al {to}',
+  'attendance.csv.col.name': 'Nombre',
+  'attendance.csv.col.username': 'Usuario',
+  'attendance.csv.col.present': 'Presente',
+  'attendance.csv.col.meetings': 'Reuniones',
+  'attendance.csv.col.percent': 'Proporción (%)',
 };

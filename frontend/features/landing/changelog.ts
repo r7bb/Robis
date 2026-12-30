@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'An attendance record across a term',
+    brief:
+      'With organization mode on, an Attendance tab beside Dues counts how many meetings each member was marked present at between two days you pick.',
+    summary:
+      'Clubs often need to know who came to meetings over a term, for a good standing rule or a report to the students’ union. The chair already marks who is present on a meeting’s motions; the new Attendance tab adds those marks up. Pick a From and a To day, the last 120 days to begin with, and owners and admins see everyone on the roster today with how many of the meetings with attendance taken they were at, such as 4 of 6 · 67%, most often present first, with Download CSV for a spreadsheet. Every other member sees only their own count. Meetings where nobody was marked are left out, a repeating meeting counts once, and someone who has left the workspace is not listed. Guests and agents see none of it. Nothing new is stored: it reads the marks already kept.',
+    checked:
+      'Database tests check that an owner and an admin read everyone’s count and a member only their own, that meetings outside the range or with nobody marked are left out, that the last day counts whole, that another workspace’s meetings are never counted, that someone who left is not listed, that a guest and an agent are refused and a stranger finds nothing, that it is gone while organization mode is off, and that a missing, backwards or too long range is refused. Unit tests check the order, the shares including no meetings at all, the CSV in English and Spanish with formula-like names kept as text, the file name, and that the download button’s spoken name begins with its visible words. Every CSV Robis makes now also keeps a formula behind leading spaces as text, after a security review; a unit test checks it. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Copy who has not paid yet, for a reminder',
     brief:
       'On a dues roster, Copy @names not marked puts everyone left to mark on your clipboard as @names, ready to paste into a reminder.',

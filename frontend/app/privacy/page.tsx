@@ -406,6 +406,15 @@ export default function PrivacyPage() {
         and included in the workspace’s export and in your own account copy; Robis moves no money.
         This paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: the attendance record. */}
+      <p>
+        In a workspace with organization mode on, the attendance record counts how many meetings
+        each member was marked present at between two days. It stores nothing new: it adds up who
+        the chair marked present, which everyone who reads a meeting already sees. Owners and admins
+        read everyone’s count and may download it as a CSV file made in their browser; each other
+        member sees only their own. Someone who leaves the workspace is no longer listed. This
+        paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

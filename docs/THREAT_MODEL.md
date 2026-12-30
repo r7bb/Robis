@@ -645,6 +645,25 @@ keeper's note is free text and nothing stops personal detail in it
 beyond its 200 characters. Robis records that someone paid; it does not
 check that the money moved.
 
+## Attendance record
+
+Across a range of days, how many meetings with attendance taken each
+member was marked present at (organization mode only). Read only: it
+adds up the presence the chair already marks on a meeting's motions,
+and stores nothing new.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A member reading how often everyone else came | Only owners and admins (`seat:manage`, never an agent) get everyone's count; every other member gets `people: []` and their own count alone. Guests and agents take no part (`reimbursement:file`), a stranger gets a 404, so does a workspace with organization mode off, and every query is held to the workspace, the presence rows included. The range is checked (both days, from no later than to, at most 400 days) and the meetings and people listed are capped | `backend/api/src/attendance/store.ts`, `backend/api/src/routes/attendance.ts`, `shared/contracts/src/http/attendance.ts`, `tests/attendance.test.ts` |
+
+**Left open.** How often someone came to meetings is personal data, and
+a keeper can download it as CSV, made in their browser from what is on
+screen. Who was present at each meeting is already shown by name to
+everyone who reads that meeting's motions; this page only counts it.
+Someone who leaves the workspace is no longer listed, but the presence
+rows that name them stay with each meeting until their account is
+deleted.
+
 ## The demo
 
 `demo:life` signs the seeded teammates in with the public demo password

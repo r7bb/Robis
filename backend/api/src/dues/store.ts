@@ -6,9 +6,10 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { can, DUES_ROSTER_MAX, isUuid, ROLES } from '@robis/shared';
+import { DUES_ROSTER_MAX, isUuid } from '@robis/shared';
 import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { onRoster } from '../organization/roster.ts';
 import { chainOf, namesOf } from '../reimbursements/store.ts';
 
 /**
@@ -29,17 +30,6 @@ export type DuesReader = { userId: string; isAdmin: boolean };
 
 /** Archived periods a list shows at most, after those in use. */
 const PERIODS_LISTED_MAX = 200;
-
-/** The roles on a roster: those who may file reimbursements, members and up. */
-const ROSTER_ROLES = ROLES.filter((role) => can(role, 'reimbursement:file'));
-
-/** Whether a member row, joined to its user, is on the roster of `workspaceId`. */
-const onRoster = (workspaceId: string) =>
-  and(
-    eq(workspaceMembers.workspaceId, workspaceId),
-    inArray(workspaceMembers.role, ROSTER_ROLES),
-    eq(users.kind, 'human'),
-  );
 
 /** The paying seat (the first approving seat for reimbursements), or null where none is set. */
 async function payingSeatOf(db: Executor, workspaceId: string) {

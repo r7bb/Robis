@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-770 routes.
+771 routes.
 
 ## activity
 
@@ -242,6 +242,16 @@ Remove an image or PDF you added, or as an admin, any.
 
 - Answers: 204
 - Name: `attachments.delete`
+
+## attendance
+
+### `GET /workspaces/{workspaceId}/attendance`
+
+Across a range of days (UTC, both ends included, at most 400 apart): the meetings where attendance was taken, and how many of them you were marked present at. Owners and admins also get every member’s count.
+
+- Query: `from` (required), `to` (required)
+- Answers: 200
+- Name: `attendance.record`
 
 ## audit
 

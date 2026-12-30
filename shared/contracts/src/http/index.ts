@@ -7,6 +7,7 @@ import { approvalContracts } from './approvals.ts';
 import { askContracts } from './asks.ts';
 import { assistContracts } from './assist.ts';
 import { attachmentContracts } from './attachments.ts';
+import { attendanceContracts } from './attendance.ts';
 import { auditContracts } from './audit.ts';
 import { authContracts } from './auth.ts';
 import { automationContracts } from './automation.ts';
@@ -443,6 +444,7 @@ export const contracts = {
   ...orgDateContracts,
   ...reimbursementContracts,
   ...duesContracts,
+  ...attendanceContracts,
   ...notificationContracts,
   ...reminderContracts,
   ...repeatContracts,

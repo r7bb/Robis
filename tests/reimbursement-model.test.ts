@@ -175,6 +175,12 @@ describe('the treasurer’s CSV', () => {
     expect(csvCell('\tx')).toBe("'\tx");
     expect(csvCell('plain')).toBe('plain');
   });
+
+  test('a formula behind spaces, which some spreadsheets trim, is kept as text too', () => {
+    expect(csvCell(' =cmd')).toBe("' =cmd");
+    expect(csvCell('   @SUM(A1)')).toBe("'   @SUM(A1)");
+    expect(csvCell(' plain')).toBe(' plain');
+  });
 });
 
 describe('how a reimbursement notice reads', () => {

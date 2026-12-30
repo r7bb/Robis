@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **An attendance record across a term** (2026-12-30). With organization
+  mode on, an Attendance tab beside Dues counts how many meetings each
+  member was marked present at between two days you pick.
 - **Copy who has not paid yet, for a reminder** (2026-12-30). On a dues
   roster, Copy @names not marked puts everyone left to mark on your
   clipboard as @names, ready to paste into a reminder.

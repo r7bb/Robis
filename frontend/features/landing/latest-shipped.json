@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "An attendance record across a term",
+    "brief": "With organization mode on, an Attendance tab beside Dues counts how many meetings each member was marked present at between two days you pick.",
+    "slug": "an-attendance-record-across-a-term"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "Copy who has not paid yet, for a reminder",
     "brief": "On a dues roster, Copy @names not marked puts everyone left to mark on your clipboard as @names, ready to paste into a reminder.",
     "slug": "copy-who-has-not-paid-yet-for-a-reminder"
@@ -12,12 +19,5 @@
     "title": "The welcome brief tells a newcomer about dues",
     "brief": "Someone new to a club now sees the dues in use in their welcome brief: what each costs, when it is due, and whether they have paid or who to ask.",
     "slug": "the-welcome-brief-tells-a-newcomer-about-dues"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "The Treasurer’s handover names the dues records",
-    "brief": "When the paying seat’s handover opens, its checklist ends with each dues record still in use, so the next Treasurer knows which rosters are theirs to finish.",
-    "slug": "the-treasurers-handover-names-the-dues-records"
   }
 ]

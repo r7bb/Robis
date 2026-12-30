@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **An attendance record across a term.** With organization mode on, an
+  Attendance tab beside Dues counts how many meetings each member was marked
+  present at between two days you pick.
 - **Copy who has not paid yet, for a reminder.** On a dues roster, Copy
   @names not marked puts everyone left to mark on your clipboard as @names,
   ready to paste into a reminder.
 - **The welcome brief tells a newcomer about dues.** Someone new to a club
   now sees the dues in use in their welcome brief: what each costs, when it
   is due, and whether they have paid or who to ask.
-- **The Treasurer’s handover names the dues records.** When the paying
-  seat’s handover opens, its checklist ends with each dues record still in
-  use, so the next Treasurer knows which rosters are theirs to finish.
 
 <!-- latest:end -->
 

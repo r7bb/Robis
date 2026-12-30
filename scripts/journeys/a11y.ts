@@ -250,6 +250,7 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
       dueOn: null,
     });
     await check(checks, page, 'the dues record', `${ws}/seats/dues`);
+    await check(checks, page, 'the attendance record', `${ws}/seats/attendance`);
     await check(checks, page, 'account', '/account');
     await check(checks, page, 'account sign-in', '/account/sign-in');
     await check(checks, page, 'account notifications', '/account/notifications');
