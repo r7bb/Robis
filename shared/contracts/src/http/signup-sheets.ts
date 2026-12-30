@@ -224,4 +224,32 @@ export const signupSheetContracts = {
       sheet,
     }),
   }),
+  'signupSheets.mine': contract({
+    method: 'GET',
+    path: '/me/signup-shifts',
+    summary:
+      'The sign-up shifts you hold a place on (never a waitlist) on your day and the day after, in every workspace you are in, by day and then start time. An agent holds none.',
+    // The day comes from the browser, which knows where its day begins.
+    query: z.object({ on: dueDateSchema }),
+    response: z.object({
+      shifts: z.array(
+        z.object({
+          signupId: uuid,
+          workspaceId: uuid,
+          workspaceName: z.string(),
+          sheetId: uuid,
+          sheetTitle: z.string(),
+          /** The sheet's day. */
+          heldOn: z.string(),
+          place: z.string().nullable(),
+          label: z.string(),
+          /** "HH:MM", or null for a shift without times. */
+          startsAt: z.string().nullable(),
+          endsAt: z.string().nullable(),
+          /** 0 on the day asked about, 1 the day after. */
+          daysAway: z.number().int(),
+        }),
+      ),
+    }),
+  }),
 };

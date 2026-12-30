@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Your sign-up shifts on Your day',
+    brief:
+      'Your day on the home page now lists the volunteer shifts you have a place on today and tomorrow, across your workspaces.',
+    summary:
+      'Below the yearly dates on Your day, each sign-up shift you hold a place on today or tomorrow shows in one line, such as Sorting tins, Food bank morning, with its times, the place and the workspace, and Today or Tomorrow on the right. Today’s are marked like today’s dates. The line opens the sheet on Sign-ups. The waitlist does not show, and nothing shows when you have no shifts, so the card looks as it did. It refreshes when someone signs up or leaves, and when organization mode is turned on or off.',
+    checked:
+      'Database tests check that a place today and one tomorrow both show with the right day, times, sheet, place and workspace; that the waitlist and another person’s place never show; that a shift the day after tomorrow does not; that nothing shows once organization mode is off; that a bad day is refused; and that an agent’s token gets nothing. Unit tests check that a sheet change refreshes Your day. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Your shifts on Your day',
+      where: 'Home, Your day',
+      layers: [
+        'Screen: one line per shift below the yearly dates, today’s marked, opening the sheet, in English and Spanish.',
+        'API: your places for your day and the next, from your browser’s day, read at most 120 times a minute.',
+        'Database: the same query as the calendar feed, your places only, in workspaces with organization mode on.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'Sign-up sheets on the calendar week',
     brief:
       'The Calendar week now shows each volunteer sign-up sheet on its day, marked when you have a place or it is closed.',
@@ -92,7 +112,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'When an owner credits hours and some of those ticked had left the shift or were credited from another window meanwhile, the panel now says so: Credited 2 people. 1 ticked was passed over: they left the shift, or were credited already. Changing a sheet’s shift times is refused, with a reason, where someone holds two of its shifts that the new times would overlap, as signing up already refuses that pair. Reading the sign-up sheets and the service hours record is now limited to 120 times a minute for one person, like other lists.',
     checked:
-      'A database test checks that an edit moving a held shift into another of the same person’s is refused with overlap_held and that touching times still save; two more check that the 121st read in a minute of the sheets and of the service hours record is refused with 429. A unit test checks the passed-over count and its words in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A database test checks that an edit moving a held shift into another of the same person’s is refused with overlap_held and that touching times still save; two more check that the 121st read in a minute of the sheets and of the service hours record is refused with 429. A unit test checks the passed-over count and its words in English and Spanish. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: an edit moving a held shift into another was refused with overlap_held, and crediting after a ticked person left said Credited 1 person. 1 ticked was passed over.',
   },
   {
     date: '2026-12-30',

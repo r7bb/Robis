@@ -3,11 +3,16 @@
 import { type BodyOf, contracts, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import { staleKeys } from '../../lib/realtime-events.ts';
 
 type SheetList = ResponseOf<(typeof contracts)['signupSheets.list']>;
 export type Sheet = SheetList['sheets'][number];
 export type Shift = Sheet['shifts'][number];
 export type SheetBody = BodyOf<(typeof contracts)['signupSheets.create']>;
+export type MyShift = ResponseOf<(typeof contracts)['signupSheets.mine']>['shifts'][number];
+
+/** A shift someone else changed shows on Your day within this long, if realtime misses it. */
+const MY_SHIFTS_STALE_MS = 5 * 60_000;
 
 /**
  * Every sign-up sheet query of a workspace starts here, so one change, or
@@ -24,9 +29,16 @@ export function useSignupSheets(workspaceId: string, enabled = true) {
   });
 }
 
+/**
+ * After a change of one's own, read again all that the realtime
+ * `signup_sheets.changed` would: the sheets, the calendar week and Your
+ * day, so the page that made it does not wait on the event.
+ */
 function useRefresh(workspaceId: string) {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: sheetsKey(workspaceId) });
+  const event = { type: 'signup_sheets.changed', workspaceId, actorId: null } as const;
+  return () =>
+    Promise.all(staleKeys(event).map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }
 
 /** Make a sheet, or change one: an owner's or admin's. */
@@ -90,5 +102,19 @@ export function useCredit(workspaceId: string) {
       await refresh();
       await queryClient.invalidateQueries({ queryKey: ['service-hours', workspaceId] });
     },
+  });
+}
+
+/**
+ * The shifts you hold a place on, on your day `day` and the day after, in
+ * every workspace you are in. The realtime `signup_sheets.changed` reads
+ * them again.
+ */
+export function useMyShifts(day: string | null) {
+  return useQuery({
+    queryKey: ['my-signup-shifts', day],
+    queryFn: () => call(contracts['signupSheets.mine'], { query: { on: day ?? '' } }),
+    staleTime: MY_SHIFTS_STALE_MS,
+    enabled: day !== null,
   });
 }

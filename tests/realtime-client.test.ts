@@ -147,11 +147,12 @@ describe('what an event makes stale', () => {
     ]);
   });
 
-  test('a sign-up sheet changed refreshes the sign-ups page and the week, which shows each sheet', () => {
+  test('a sign-up sheet changed refreshes the sign-ups page, the week and your shifts on Your day', () => {
     const changed = { type: 'signup_sheets.changed', workspaceId: W, actorId: null } as const;
     expect(staleKeys(changed)).toEqual([
       ['signup-sheets', W],
       ['calendar-week', W],
+      ['my-signup-shifts'],
     ]);
   });
 });

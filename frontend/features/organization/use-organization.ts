@@ -7,7 +7,7 @@ import { workspaceQuery } from '../../lib/workspace-query.ts';
 
 /**
  * An admin turning organization mode on or off (O8), or starting from a
- * template; then the workspace, its seats, dates, meetings and the rail
+ * template; then the workspace, its seats, dates, shifts, meetings and the rail
  * read again, so what it turns on shows or goes at once.
  */
 export function useSetOrganization(workspaceId: string) {
@@ -23,6 +23,7 @@ export function useSetOrganization(workspaceId: string) {
           ['org-dates', workspaceId],
           ['calendar-week', workspaceId],
           ['my-org-dates'],
+          ['my-signup-shifts'],
           ['documents', workspaceId],
         ].map((queryKey) => client.invalidateQueries({ queryKey })),
       );

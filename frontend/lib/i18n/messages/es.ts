@@ -9145,6 +9145,9 @@ export const es: Record<MessageKey, string> = {
   'signups.creditPassedOver.other':
     'Se omitió a {count} personas marcadas: dejaron el turno o ya estaban acreditadas.',
   'signups.creditClose': 'Listo',
+  'signups.day.heading': 'Tus turnos',
+  'signups.day.shift': '{label}, {sheet}',
+  'signups.day.time': 'De {from} a {to}',
   'notify.kind.signup_sheet': 'Hojas de turnos',
   'notify.when.signup_sheet':
     'Sales de una lista de espera y obtienes un puesto en un turno, o tienes puesto en un turno de mañana.',

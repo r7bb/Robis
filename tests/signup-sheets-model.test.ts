@@ -329,13 +329,10 @@ describe('the page', () => {
     }
   });
 
-  test('a change reads every sheet again, and the calendar week that shows them', () => {
+  test('a change reads every sheet again, the calendar week that shows them, and Your day', () => {
     expect(
       staleKeys({ type: 'signup_sheets.changed', workspaceId: 'ws-1', actorId: null }),
-    ).toEqual([
-      ['signup-sheets', 'ws-1'],
-      ['calendar-week', 'ws-1'],
-    ]);
+    ).toEqual([['signup-sheets', 'ws-1'], ['calendar-week', 'ws-1'], ['my-signup-shifts']]);
   });
 
   test('the trail names the sheet by its title', () => {

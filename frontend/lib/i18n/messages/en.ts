@@ -9015,6 +9015,9 @@ export const en = {
   'signups.creditPassedOver.other':
     '{count} ticked were passed over: they left the shift, or were credited already.',
   'signups.creditClose': 'Done',
+  'signups.day.heading': 'Your sign-up shifts',
+  'signups.day.shift': '{label}, {sheet}',
+  'signups.day.time': '{from} to {to}',
   'notify.kind.signup_sheet': 'Sign-up sheets',
   'notify.when.signup_sheet':
     'You move up from a waitlist into a place on a shift, or a shift you have a place on is tomorrow.',

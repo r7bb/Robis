@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-791 routes.
+792 routes.
 
 ## activity
 
@@ -3301,6 +3301,14 @@ Change a saved reply’s name or words.
 - Body: `title`, `body`
 - Answers: 200
 - Name: `savedReplies.update`
+
+### `GET /me/signup-shifts`
+
+The sign-up shifts you hold a place on (never a waitlist) on your day and the day after, in every workspace you are in, by day and then start time. An agent holds none.
+
+- Query: `on` (required)
+- Answers: 200
+- Name: `signupSheets.mine`
 
 ### `GET /me/time-off`
 

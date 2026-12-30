@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Your sign-up shifts on Your day** (2026-12-30). Your day on the home
+  page now lists the volunteer shifts you have a place on today and
+  tomorrow, across your workspaces.
 - **Sign-up sheets on the calendar week** (2026-12-30). The Calendar week
   now shows each volunteer sign-up sheet on its day, marked when you have a
   place or it is closed.

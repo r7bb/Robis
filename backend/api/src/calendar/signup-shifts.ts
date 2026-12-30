@@ -13,7 +13,8 @@ import type { FeedEvent } from './ics.ts';
  * none that requires two-factor until they have it, by the same rule as
  * their organization dates. The id is the sign-up's, so a calendar app
  * moves the event when the sheet or shift changes rather than adding one.
- * Nothing about anyone else on the shift.
+ * Nothing about anyone else on the shift. The same shifts, today's and
+ * tomorrow's, show on their Your day (`signupSheets.mine`).
  */
 
 type Reader = Pick<AuthenticatedUser, 'id' | 'hasTwoFactor'>;
@@ -22,6 +23,7 @@ export type MyShift = {
   signupId: string;
   workspaceId: string;
   workspaceName: string;
+  sheetId: string;
   sheetTitle: string;
   heldOn: string;
   place: string | null;
@@ -44,6 +46,7 @@ export async function myShiftsBetween(
     .select({
       signupId: signupEntries.id,
       workspaceId: signupEntries.workspaceId,
+      sheetId: signupSheets.id,
       sheetTitle: signupSheets.title,
       heldOn: signupSheets.heldOn,
       place: signupSheets.place,

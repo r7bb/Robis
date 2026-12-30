@@ -7,6 +7,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
 import { DayDates } from '../org-dates/day-dates.tsx';
+import { DayShifts } from '../signup-sheets/day-shifts.tsx';
 import { type DaySlot, earlyNote, planDay, todayAt } from './day-plan.ts';
 import { CardLoading, HOME_TIME, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
@@ -28,7 +29,8 @@ type Slot = DaySlot<AssignedIssue>;
  * and the gaps between them given to the issues assigned to you, what is
  * due first, in focus blocks with a break after each. A bar across the top
  * shows the shape of the day at a glance; the list below says what is when.
- * Above it all, the organization calendar's yearly dates on your day (O7).
+ * Above it all, the organization calendar's yearly dates on your day (O7),
+ * and the sign-up shifts you hold a place on today and tomorrow.
  */
 export function YourDay({
   issues,
@@ -66,6 +68,7 @@ export function YourDay({
       aside={now ? <NextUp slots={slots} now={now} /> : null}
     >
       <DayDates now={now} />
+      <DayShifts now={now} />
       {!now || loading || meetings.isPending ? (
         <CardLoading />
       ) : meetings.isError ? (
