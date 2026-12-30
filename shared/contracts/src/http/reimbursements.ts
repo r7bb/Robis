@@ -34,12 +34,14 @@ const words = (max: number, blank: string) =>
     .pipe(z.string().min(1, blank));
 
 const purpose = words(REIMBURSEMENT_PURPOSE_MAX, 'Say what it was for');
-const amountMinor = z
+/** An amount in minor units, as a request or a dues period gives it. */
+export const amountMinor = z
   .number()
   .int('Give the amount in cents')
   .min(1, 'Give an amount above nothing')
   .max(REIMBURSEMENT_AMOUNT_MAX_MINOR, 'That is more than one request may ask for');
-const currency = z.enum(REIMBURSEMENT_CURRENCIES);
+/** One of the allowed currencies, as a request or a dues period gives it. */
+export const currency = z.enum(REIMBURSEMENT_CURRENCIES);
 const state = z.enum(REIMBURSEMENT_STATES);
 
 /** A person as a request shows them; `name` is null once their account has gone. */

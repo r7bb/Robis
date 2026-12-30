@@ -58,7 +58,7 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
  * it is the workspace's to answer, and leaves with the workspace's data.
  * Votes are counted, never listed, and a page's address and salt stay out.
  * The organization layer (seats, handovers, yearly dates, motions, minutes,
- * retrospectives and reimbursements) is read in `organization.ts`, with
+ * retrospectives, reimbursements and dues) is read in `organization.ts`, with
  * what it leaves out and why.
  */
 
@@ -391,7 +391,7 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     'decision-dissent.jsonl': (
       await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))
     ).filter((dissent) => decisionIds.has(dissent.decisionId)),
-    // Seats, handovers, yearly dates, motions, minutes, retrospectives and reimbursements.
+    // Seats, handovers, yearly dates, motions, minutes, retrospectives, reimbursements and dues.
     ...organization.rows,
   };
   return { workspace, rows, files };
@@ -453,7 +453,10 @@ their checklists, the yearly dates, the quorum rule and who was present,
 motions with roll call votes and their totals, minutes with every approved
 version, retrospectives with their cards, and reimbursement settings,
 approving seats, requests, their steps and receipts (the receipt files are
-under files/reimbursement-receipts/).
+under files/reimbursement-receipts/), and the dues record: each dues period
+and each member's mark of paid or waived, with who marked it, when, and
+any note. Robis moves no money; the dues record is what the group's
+keepers wrote down.
 A secret ballot's record of which seats voted is not included, and a
 vote's totals are only where members see them: once it is settled, for a
 roll call or three votes or more. A retrospective card gives its number of

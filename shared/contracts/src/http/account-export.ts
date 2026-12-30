@@ -4,6 +4,7 @@ import { CHAT_PROVIDERS } from '../chat-bridge.ts';
 import { CHECKIN_ANSWERS } from '../checkins.ts';
 import { COURSE_ANSWERS } from '../consent.ts';
 import { dashboardWidgetSchema } from '../dashboards.ts';
+import { DUES_MARKS } from '../dues.ts';
 import { MAIL_STOP_REASONS } from '../mail-stops.ts';
 import { ROLES } from '../rbac.ts';
 import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursements.ts';
@@ -195,6 +196,25 @@ const accountCopy = z.object({
         seat: z.string(),
         startsOn: z.string(),
         endsOn: z.string(),
+      }),
+    )
+    .default([]),
+  /**
+   * Your own dues marks (organization mode): for each dues period, paid or
+   * waived, when it was marked and any note left with it. No mark means not
+   * marked yet. Robis moves no money; this is the group's record.
+   */
+  duesMarks: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        period: z.string(),
+        amountMinor: z.number().int(),
+        currency: z.enum(REIMBURSEMENT_CURRENCIES),
+        dueOn: z.string().nullable(),
+        status: z.enum(DUES_MARKS),
+        note: z.string().nullable(),
+        markedAt: timestamp,
       }),
     )
     .default([]),

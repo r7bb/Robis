@@ -38,6 +38,7 @@ import { discussionContracts } from './discussion.ts';
 import { documentCommentContracts } from './document-comments.ts';
 import { documentTemplateContracts } from './document-templates.ts';
 import { documentContracts } from './documents.ts';
+import { duesContracts } from './dues.ts';
 import { emailChangeContracts } from './email-change.ts';
 import { emailInContracts } from './email-in.ts';
 import { exportContracts } from './exports.ts';
@@ -441,6 +442,7 @@ export const contracts = {
   ...motionContracts,
   ...orgDateContracts,
   ...reimbursementContracts,
+  ...duesContracts,
   ...notificationContracts,
   ...reminderContracts,
   ...repeatContracts,

@@ -1,4 +1,6 @@
 import {
+  duesMarks,
+  duesPeriods,
   type Executor,
   handoverItems,
   handovers,
@@ -28,7 +30,7 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
 /**
  * The organization layer of a workspace export: seats and who held them,
  * handovers, the yearly dates, motions and their votes, minutes,
- * retrospectives and reimbursements. A student organization that leaves
+ * retrospectives, reimbursements and the dues record. A student organization that leaves
  * Robis takes with it what it knows, as an admin reads it in the app.
  *
  * Left out on purpose: a secret ballot's record of which seats voted
@@ -220,6 +222,25 @@ async function reimbursementRows(db: Executor, workspaceId: string) {
   return { rows, files };
 }
 
+/**
+ * The dues record: every period, archived ones too, and every mark with
+ * who made it and its note. Owners and admins, the only ones who export,
+ * keep the record in the app and read all of it. Marks of people who have
+ * since left stay, as they do in the database: the record of who paid.
+ */
+async function duesRows(db: Executor, workspaceId: string) {
+  return {
+    'dues-periods.jsonl': await db
+      .select()
+      .from(duesPeriods)
+      .where(eq(duesPeriods.workspaceId, workspaceId)),
+    'dues-marks.jsonl': await db
+      .select()
+      .from(duesMarks)
+      .where(eq(duesMarks.workspaceId, workspaceId)),
+  };
+}
+
 /** The organization layer's rows, by file name, with the receipts they point at. */
 export async function organizationRows(db: Executor, workspaceId: string, kept: Kept) {
   const retro = await retroRows(db, workspaceId, kept);
@@ -232,6 +253,7 @@ export async function organizationRows(db: Executor, workspaceId: string, kept: 
     ...(await motionRows(db, workspaceId, kept)),
     ...retro.rows,
     ...money.rows,
+    ...(await duesRows(db, workspaceId)),
   };
   return { rows, files: money.files };
 }

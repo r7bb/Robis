@@ -242,6 +242,14 @@ export async function a11yJourney(checks: Checks, ports: readonly [number, numbe
     await api(page, `${ws}/organization`, 'PUT', { on: true });
     await check(checks, page, 'seats', `${ws}/seats`);
     await check(checks, page, 'the yearly dates', `${ws}/seats/dates`);
+    // The dues record, with a period so its roster and buttons are there to check.
+    await api(page, `${ws}/dues`, 'POST', {
+      name: 'Dues 2026 to 2027',
+      amountMinor: 1500,
+      currency: 'GBP',
+      dueOn: null,
+    });
+    await check(checks, page, 'the dues record', `${ws}/seats/dues`);
     await check(checks, page, 'account', '/account');
     await check(checks, page, 'account sign-in', '/account/sign-in');
     await check(checks, page, 'account notifications', '/account/notifications');

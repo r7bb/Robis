@@ -749,6 +749,20 @@ const PHRASES: Record<string, Phrase> = {
   'reimbursement.sent_back': naming('audit.reimbursement.sentBack', 'seatName'),
   'reimbursement.paid': naming('audit.reimbursement.paid', 'paidOn'),
   'reimbursement.settings_changed': fixed('audit.reimbursement.settingsChanged'),
+  // The dues record: the period by name; whose mark it was from the event's personal fields.
+  'dues.period_created': naming('audit.dues.periodCreated'),
+  'dues.period_updated': naming('audit.dues.periodUpdated'),
+  'dues.period_archived': naming('audit.dues.periodArchived'),
+  'dues.marked': (p, l) =>
+    say(l, text(p, 'status') === 'waived' ? 'audit.dues.waived' : 'audit.dues.paid', {
+      who: who(p, l),
+      name: text(p, 'name') ?? say(l, 'audit.unknown'),
+    }),
+  'dues.unmarked': (p, l) =>
+    say(l, 'audit.dues.unmarked', {
+      who: who(p, l),
+      name: text(p, 'name') ?? say(l, 'audit.unknown'),
+    }),
   // Handovers between a seat's holders (O3): by the seat's name.
   'handover.opened': seatHandover('audit.handover.opened'),
   'handover.item_done': (p, l) =>

@@ -1737,6 +1737,13 @@
       "when": 1798591744718,
       "tag": "0247_seat_position",
       "breakpoints": true
+    },
+    {
+      "idx": 248,
+      "version": "7",
+      "when": 1798597324003,
+      "tag": "0248_dues",
+      "breakpoints": true
     }
   ]
 }

@@ -99,7 +99,7 @@ single write, so both are fenced in.
 | Someone outside the workspace, or a member, getting the file | Asking, making a link and downloading all need `workspace:export` (admins and owners); agents can never hold it; every query is scoped to the workspace in the path | `backend/api/src/routes/exports.ts`, `shared/contracts/src/rbac.ts` |
 | A copied, logged or prefetched link | The link is a 256-bit token stored only as a hash; it lasts five minutes, works once and only with an admin's session; HEAD and cross-site requests are refused; the token is replaced in logged URLs | same, and `backend/api/src/plugins/tracing.ts` |
 | Credentials or addresses travelling in the file | Webhook secrets are dropped and webhook addresses cut to their origin; members appear by name and username, never email; storage keys and search indexes stay behind | `backend/api/src/exports/build.ts` |
-| An organization's record saying more than members see | Seats, terms, handovers, yearly dates, motions, minutes, retrospectives and reimbursements leave with the workspace. A secret ballot's record of which seats voted (`motion_ballots`) never does, and a vote's totals only once it is settled and where the members' view shows them (`showsBreakdown`); roll call votes leave by seat and person, as the trail keeps them. A retrospective card keeps its writer, shown on the board, and a count of its +1s, never who gave them. Retrospectives and minutes on a private board the admin is not on stay out, and a handover's or card's link to them is emptied. Reimbursement requests leave as admins and owners read them (every one submitted, never a draft), each receipt as a file under `files/` without its storage key. A person's own requests, drafts included but no receipt, and the seats they were given are in their account copy, never anyone else's | `backend/api/src/exports/organization.ts`, `backend/api/src/account/export-org.ts`, `tests/exports.test.ts`, `tests/account-export.test.ts` |
+| An organization's record saying more than members see | Seats, terms, handovers, yearly dates, motions, minutes, retrospectives and reimbursements leave with the workspace. A secret ballot's record of which seats voted (`motion_ballots`) never does, and a vote's totals only once it is settled and where the members' view shows them (`showsBreakdown`); roll call votes leave by seat and person, as the trail keeps them. A retrospective card keeps its writer, shown on the board, and a count of its +1s, never who gave them. Retrospectives and minutes on a private board the admin is not on stay out, and a handover's or card's link to them is emptied. Reimbursement requests leave as admins and owners read them (every one submitted, never a draft), each receipt as a file under `files/` without its storage key. The dues record leaves whole, every period and mark with its note, as its keepers read it. A person's own requests, drafts included but no receipt, the seats they were given and their own dues marks are in their account copy, never anyone else's | `backend/api/src/exports/organization.ts`, `backend/api/src/account/export-org.ts`, `tests/exports.test.ts`, `tests/account-export.test.ts` |
 | The file outliving the workspace or the need | Purged half an hour after its download, after seven days if never fetched, and with its workspace or its owner's account | `backend/api/src/exports/job.ts`, `backend/database/src/files.ts` |
 | A crafted import file | CSV and export files are size-limited as they stream in; every export line is validated against the schema (statuses and priorities from the fixed lists, lengths capped); ids are bounded or hashed; labels, comments and issues per import are capped; an import is one transaction under a per-board lock, and needs the role that makes labels | `backend/api/src/imports/`, `backend/storage/src/zip.ts` |
 | One build exhausting the API | Capped at 256 MB, checked against stored file sizes before anything is read; one build at a time per API instance, on a loop of its own | `backend/api/src/exports/build.ts`, `backend/api/src/automation/runner.ts` |
@@ -623,6 +623,27 @@ request deleted with its requester's account. Approved and paid
 requests outlive that account with their purpose and receipts, for the
 group's accounts, though the purpose is erased from the audit trail. Robis records
 that a request was paid; it does not check that the money moved.
+
+## Dues record
+
+For each dues period, a mark per member of paid or waived, with who
+marked it, when and a short note (organization mode only). No money
+moves through Robis.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A member reading who else has paid, or marking themselves paid | Only owners and admins and whoever holds the paying seat today (`seatHolders`, read on every request) read a roster or mark anyone; every other member gets their own line from the list and a 403 for the rest. Guests and agents take no part (`reimbursement:file`), a stranger or another workspace gets a 404, and every query is held to the workspace, with a workspace-bound key from a mark to its period. A former holder stops keeping the record the day their term ends. Its audit events are kept out of the activity feed; the member is in the event's personal fields, erased with their account, and the keeper's note is never in the trail | `backend/api/src/dues/store.ts`, `backend/api/src/routes/dues.ts`, `backend/api/src/routes/workspaces.ts`, `backend/database/migrations/0248_dues.sql`, `tests/dues.test.ts` |
+| Changing an old period's record | An archived period is read only (409 on every change), and a workspace keeps at most 20 periods in use. Every period change and every mark, change or undo is an audit event | `backend/api/src/dues/write.ts`, `tests/dues.test.ts` |
+
+**Left open.** Whether someone paid is personal data. A member's marks
+are deleted when they leave the workspace or are removed from it
+(`forgetDuesMarks`, beside the other things a leaver takes), and with
+their account; a keeper can undo a mark on someone made a guest since.
+The workspace export an admin downloads holds every mark with its note,
+and each member's account copy holds their own. A
+keeper's note is free text and nothing stops personal detail in it
+beyond its 200 characters. Robis records that someone paid; it does not
+check that the money moved.
 
 ## The demo
 

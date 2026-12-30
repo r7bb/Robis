@@ -257,6 +257,42 @@ describe('a copy of your account', () => {
     expect(theirs.seatTerms).toEqual([]);
   });
 
+  test('holds your own dues marks, with the note left with them, and no one else’s', async () => {
+    const ana = await createActor('Ana');
+    const bo = await createActor('Bo');
+    const workspace = await createWorkspace(ana, 'Chess Club');
+    await turnOnOrganizationMode(ana, workspace.id);
+    await addMember(ana, workspace.id, bo, 'MEMBER');
+    const ws = `/workspaces/${workspace.id}`;
+    const made = await request(`${ws}/dues`, {
+      method: 'POST',
+      actor: ana,
+      payload: { name: 'Autumn dues', amountMinor: 1500, currency: 'GBP', dueOn: null },
+    });
+    expect(made.statusCode).toBe(201);
+    const marked = await request(`${ws}/dues/${made.json().period.id}/marks/${bo.id}`, {
+      method: 'PUT',
+      actor: ana,
+      payload: { status: 'paid', note: 'Cash at the stall' },
+    });
+    expect(marked.statusCode).toBe(200);
+
+    const mine = (await exportFor(bo)).json();
+    expect(mine.duesMarks).toEqual([
+      expect.objectContaining({
+        workspace: 'Chess Club',
+        period: 'Autumn dues',
+        amountMinor: 1500,
+        currency: 'GBP',
+        dueOn: null,
+        status: 'paid',
+        note: 'Cash at the stall',
+      }),
+    ]);
+    expect(JSON.stringify(mine.duesMarks)).not.toContain(ana.id);
+    expect((await exportFor(ana)).json().duesMarks).toEqual([]);
+  });
+
   test('names documents you wrote in only where you are still a member', async () => {
     const ana = await createActor('Ana');
     const bo = await createActor('Bo');

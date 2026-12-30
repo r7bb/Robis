@@ -46,7 +46,7 @@ export type ListView = 'mine' | 'queue' | 'all';
 type Holders = Map<string, SeatHolder>;
 
 /** People's names by id; a gone account is not in the map. */
-async function namesOf(db: Executor, ids: readonly (string | null)[]) {
+export async function namesOf(db: Executor, ids: readonly (string | null)[]) {
   const wanted = [...new Set(ids.filter((id): id is string => id !== null))];
   if (wanted.length === 0) return new Map<string, string>();
   const rows = await db

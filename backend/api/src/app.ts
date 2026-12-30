@@ -93,6 +93,7 @@ import { documentLinkRoutes } from './routes/document-links.ts';
 import { documentTemplateRoutes } from './routes/document-templates.ts';
 import { documentVersionRoutes } from './routes/document-versions.ts';
 import { documentRoutes } from './routes/documents.ts';
+import { duesRoutes } from './routes/dues.ts';
 import { emailChangeRoutes } from './routes/email-change.ts';
 import { emailHookRoutes } from './routes/email-hook.ts';
 import { emailInRoutes } from './routes/email-in.ts';
@@ -641,6 +642,7 @@ export function buildApp({
   app.register(publicRecordRoutes, { db, keys: proofKeys });
   app.register(orgDateRoutes, { db });
   app.register(reimbursementRoutes, { db });
+  app.register(duesRoutes, { db });
   app.register(courseRoutes, { db });
   app.register(organizationRoutes, { db });
   app.register(courseLinkRoutes, { db });

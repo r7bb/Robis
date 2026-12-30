@@ -10,6 +10,7 @@ import {
   DECISION_SOURCE_KINDS,
   DECISION_STATES,
   DOCUMENT_KINDS,
+  DUES_MARKS,
   type EstimateScale,
   EXPORT_KINDS,
   FAVOURITE_KINDS,
@@ -7620,5 +7621,78 @@ export const reimbursementReceipts = pgTable(
         else ${t.contentType} = 'application/pdf' and ${t.name} is not null
           and ${t.width} is null and ${t.height} is null end`,
     ),
+  ],
+);
+
+/**
+ * A dues period (organization mode), such as a term's membership dues: its
+ * name, the amount each member owes in minor units and its currency, and
+ * if wanted the day it is due. A record only: no money moves through
+ * Robis. Archived once the period is over, and then read only; never
+ * deleted but with its workspace. At most DUES_PERIODS_MAX in use.
+ */
+export const duesPeriods = pgTable(
+  'dues_periods',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    currency: text('currency', { enum: REIMBURSEMENT_CURRENCIES }).notNull(),
+    dueOn: date('due_on', { mode: 'string' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    /** When it was archived; null while in use. An archived period is read only. */
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('dues_periods_workspace_idx').on(t.workspaceId, t.archivedAt),
+    index('dues_periods_created_by_idx').on(t.createdBy),
+    // DUES_NAME_MAX and REIMBURSEMENT_AMOUNT_MAX_MINOR, as the contracts hold them.
+    check('dues_periods_name_length', sql`char_length(${t.name}) between 1 and 80`),
+    check('dues_periods_amount', sql`${t.amountMinor} between 1 and 10000000`),
+    check(
+      'dues_periods_currency_known',
+      sql`${t.currency} in ('EUR', 'GBP', 'USD', 'CAD', 'AUD', 'CHF', 'MXN')`,
+    ),
+  ],
+);
+
+/**
+ * A member's mark for a dues period: paid, or waived, with who marked it,
+ * when, and a keeper's short note. No row means no mark: not paid yet.
+ * Marking again changes the row; undoing deletes it. It stays when the
+ * member leaves the workspace (the roster lists only those still in it),
+ * and goes with their account.
+ */
+export const duesMarks = pgTable(
+  'dues_marks',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    periodId: uuid('period_id')
+      .notNull()
+      .references(() => duesPeriods.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text('status', { enum: DUES_MARKS }).notNull(),
+    note: text('note'),
+    /** Who marked it; emptied when their account goes, so the mark stays. */
+    markedBy: uuid('marked_by').references(() => users.id, { onDelete: 'set null' }),
+    markedAt: timestamp('marked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.periodId, t.memberId] }),
+    index('dues_marks_workspace_idx').on(t.workspaceId),
+    index('dues_marks_member_idx').on(t.memberId),
+    index('dues_marks_marked_by_idx').on(t.markedBy),
+    check('dues_marks_status_known', sql`${t.status} in ('paid', 'waived')`),
+    // DUES_NOTE_MAX, as the contracts hold it.
+    check('dues_marks_note_length', sql`char_length(${t.note}) between 1 and 200`),
   ],
 );

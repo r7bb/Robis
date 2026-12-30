@@ -794,6 +794,47 @@ describe('a student organization’s export', () => {
     ).toEqual([path]);
   });
 
+  test('takes the dues record: every period, archived too, and every mark with its note', async () => {
+    const s = await senate();
+    const ws = `/workspaces/${s.workspaceId}`;
+    const period = async (name: string) => {
+      const made = await request(`${ws}/dues`, {
+        method: 'POST',
+        actor: s.admin,
+        payload: { name, amountMinor: 1500, currency: 'GBP', dueOn: '2026-10-31' },
+      });
+      expect(made.statusCode).toBe(201);
+      return made.json().period.id as string;
+    };
+    const autumn = await period('Autumn dues');
+    const spring = await period('Spring dues');
+    const marked = async (memberId: string, payload: unknown) =>
+      (
+        await request(`${ws}/dues/${autumn}/marks/${memberId}`, {
+          method: 'PUT',
+          actor: s.admin,
+          payload,
+        })
+      ).statusCode;
+    expect(await marked(s.owner.id, { status: 'paid', note: 'Bank transfer' })).toBe(200);
+    expect(await marked(s.admin.id, { status: 'waived' })).toBe(200);
+    await request(`${ws}/dues/${spring}/archive`, { method: 'POST', actor: s.admin });
+
+    const zip = await downloaded(s.admin, s.workspaceId);
+    expect(
+      zip
+        .lines('dues-periods.jsonl')
+        .map((row) => row.name)
+        .sort(),
+    ).toEqual(['Autumn dues', 'Spring dues']);
+    const marks = zip.lines('dues-marks.jsonl');
+    expect(marks).toHaveLength(2);
+    expect(marks).toContainEqual(
+      expect.objectContaining({ memberId: s.owner.id, status: 'paid', note: 'Bank transfer' }),
+    );
+    expect(zip.text.get('README.txt')).toContain('dues');
+  });
+
   test('whoever may export may already read every submitted reimbursement request', () => {
     for (const role of ROLES) {
       if (can(role, 'workspace:export')) expect(can(role, 'reimbursement:manage')).toBe(true);

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-763 routes.
+770 routes.
 
 ## activity
 
@@ -2186,6 +2186,60 @@ Restore this version: its words go into the document as one edit, which everyone
 
 - Answers: 200
 - Name: `documents.restoreVersion`
+
+## dues
+
+### `GET /workspaces/{workspaceId}/dues`
+
+The dues periods, those in use first and newest first, each with your own mark. Whoever keeps the record also gets how each roster stands.
+
+- Answers: 200
+- Name: `dues.list`
+
+### `POST /workspaces/{workspaceId}/dues`
+
+Add a dues period: its name, the amount each member owes in cents in one of the allowed currencies, and if wanted the day it is due.
+
+- Body: `name` (required), `amountMinor` (required), `currency` (required), `dueOn` (required)
+- Answers: 201
+- Name: `dues.create`
+
+### `GET /workspaces/{workspaceId}/dues/{periodId}`
+
+One period’s roster, for whoever keeps the record: every member of the workspace today (members and up, people only) by name, with their mark and who made it when.
+
+- Answers: 200
+- Name: `dues.roster`
+
+### `PATCH /workspaces/{workspaceId}/dues/{periodId}`
+
+Change a period’s name, amount, currency or due day; an archived period stays as it was.
+
+- Body: `name`, `amountMinor`, `currency`, `dueOn`
+- Answers: 200
+- Name: `dues.update`
+
+### `POST /workspaces/{workspaceId}/dues/{periodId}/archive`
+
+Archive a period once it is over: it is kept, read only, with every mark.
+
+- Answers: 200
+- Name: `dues.archive`
+
+### `DELETE /workspaces/{workspaceId}/dues/{periodId}/marks/{memberId}`
+
+Undo a member’s mark for a period, so it reads as not marked yet.
+
+- Answers: 204
+- Name: `dues.unmark`
+
+### `PUT /workspaces/{workspaceId}/dues/{periodId}/marks/{memberId}`
+
+Mark a member paid or waived for a period, with a short note if wanted; marking again changes it. A record only: no money moves through Robis.
+
+- Body: `status` (required), `note`
+- Answers: 200
+- Name: `dues.mark`
 
 ## email-in-domain
 

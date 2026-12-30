@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A dues record that stays when the Treasurer changes** (2026-12-30). With
+  organization mode on, a Dues tab beside Seats keeps who paid each term’s
+  membership dues: the Treasurer, owners and admins mark people paid or
+  waived, and every member sees their own line.
 - **Move a seat up or down the list** (2026-12-30). Admins and owners now
   put the Seats list in the order their group uses: each seat has Move up
   and Move down, and every seat picker follows the same order.

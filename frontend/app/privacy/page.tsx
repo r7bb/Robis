@@ -397,6 +397,15 @@ export default function PrivacyPage() {
         never what a receipt shows; what a request was for is kept there as the person’s own words
         and erased with their account. This paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: the dues record. */}
+      <p>
+        In a workspace with organization mode on, the group can keep a dues record: whether each
+        member paid or was let off each dues period, who marked it and when, and any short note,
+        kept while you are in the workspace and deleted when you leave it, read by its owners and
+        admins and by whoever holds the paying seat today, while each member sees only their own,
+        and included in the workspace’s export and in your own account copy; Robis moves no money.
+        This paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

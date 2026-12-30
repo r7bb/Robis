@@ -2,6 +2,13 @@
   {
     "date": "2026-12-30",
     "area": "Product",
+    "title": "A dues record that stays when the Treasurer changes",
+    "brief": "With organization mode on, a Dues tab beside Seats keeps who paid each term’s membership dues: the Treasurer, owners and admins mark people paid or waived, and every member sees their own line.",
+    "slug": "a-dues-record-that-stays-when-the-treasurer-changes"
+  },
+  {
+    "date": "2026-12-30",
+    "area": "Product",
     "title": "Move a seat up or down the list",
     "brief": "Admins and owners now put the Seats list in the order their group uses: each seat has Move up and Move down, and every seat picker follows the same order.",
     "slug": "move-a-seat-up-or-down-the-list"
@@ -12,12 +19,5 @@
     "title": "Seats list in the order they were added, President first",
     "brief": "The Seats page and every seat picker now list seats in the order they were added, so a template’s come as it sets them out, President first and the senators after, rather than A to Z.",
     "slug": "seats-list-in-the-order-they-were-added-president-first"
-  },
-  {
-    "date": "2026-12-29",
-    "area": "Product",
-    "title": "Seat binders fold into one row of the sidebar",
-    "brief": "With organization mode on, the documents each seat owns sit under one Seat binders row in the sidebar instead of filling the Docs list, and the Seats table links each seat’s binder.",
-    "slug": "seat-binders-fold-into-one-row-of-the-sidebar"
   }
 ]

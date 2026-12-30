@@ -1,4 +1,6 @@
 import {
+  duesMarks,
+  duesPeriods,
   type Executor,
   reimbursementReceipts,
   reimbursementRequests,
@@ -14,12 +16,14 @@ const ROWS_MAX = 2_000;
 /**
  * Organization mode in a person's own copy: the reimbursement requests they
  * filed (what for, how much, where each stands, and how many receipts went
- * with it; the receipt images stay on the request's page) and the seats
- * they were given, with each term's dates. Whatever workspace each is in,
- * and whether or not organization mode is on there now.
+ * with it; the receipt images stay on the request's page), the seats
+ * they were given, with each term's dates, and their own dues marks (paid
+ * or waived, when, and any note the keeper wrote). Whatever workspace each
+ * is in, and whether or not organization mode is on there now. Who marked
+ * them is another person, and stays out.
  */
 export async function organizationOf(db: Executor, userId: string) {
-  const [requests, terms] = await Promise.all([
+  const [requests, terms, dues] = await Promise.all([
     db
       .select({
         workspace: workspaces.name,
@@ -64,6 +68,29 @@ export async function organizationOf(db: Executor, userId: string) {
       .where(eq(seatTerms.userId, userId))
       .orderBy(asc(workspaces.name), asc(seatTerms.startsOn))
       .limit(ROWS_MAX),
+    db
+      .select({
+        workspace: workspaces.name,
+        period: duesPeriods.name,
+        amountMinor: duesPeriods.amountMinor,
+        currency: duesPeriods.currency,
+        dueOn: duesPeriods.dueOn,
+        status: duesMarks.status,
+        note: duesMarks.note,
+        markedAt: duesMarks.markedAt,
+      })
+      .from(duesMarks)
+      .innerJoin(
+        duesPeriods,
+        and(
+          eq(duesPeriods.id, duesMarks.periodId),
+          eq(duesPeriods.workspaceId, duesMarks.workspaceId),
+        ),
+      )
+      .innerJoin(workspaces, eq(workspaces.id, duesMarks.workspaceId))
+      .where(eq(duesMarks.memberId, userId))
+      .orderBy(asc(workspaces.name), asc(duesPeriods.createdAt))
+      .limit(ROWS_MAX),
   ]);
-  return { reimbursementRequests: requests, seatTerms: terms };
+  return { reimbursementRequests: requests, seatTerms: terms, duesMarks: dues };
 }
