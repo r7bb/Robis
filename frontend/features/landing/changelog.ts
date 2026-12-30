@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Dues and seats fit a phone',
+    brief:
+      'On a phone the dues roster keeps its Paid and Waived buttons in view, and the seats table shows every seat without scrolling sideways.',
+    summary:
+      'The dues roster and the seats table were wider than a phone screen, so the Paid and Waived buttons, or a seat’s binder and order, sat off to the right. On narrow screens the dues roster now shows who marked a member, and when, under their status rather than in a column of its own, and the seats table shows when a holder’s term ends under their name. Wider screens keep the columns as before. The row of page tabs also no longer shows a scrollbar on a phone, which covered the line under the tab you are on.',
+    checked:
+      'A layout change with no new logic, so no new tests; the existing dues and seats tests pass, as do lint, typecheck, knip and the docs link check.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'The tab you are on stays in sight on a phone',
     brief:
       'Where a row of tabs is wider than a phone screen, it now scrolls to show the one you are on, and the attendance table fits a phone without hiding the share.',

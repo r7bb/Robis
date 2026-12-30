@@ -54,7 +54,7 @@ export function PageTabs({
     <nav
       ref={row}
       aria-label={label}
-      className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+      className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
     >
       <ul className="flex min-w-max gap-1 border-b border-line">
         {tabs.map((tab) => {

@@ -164,7 +164,7 @@ export function DuesRoster({ workspaceId, period }: { workspaceId: string; perio
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
-          <table className="w-full min-w-[36rem] text-left text-sm">
+          <table className="w-full sm:min-w-[36rem] text-left text-sm">
             <caption className="sr-only">{t('dues.roster.caption', { name: period.name })}</caption>
             <thead className="border-b border-line/60 text-xs text-muted">
               <tr>
@@ -174,7 +174,7 @@ export function DuesRoster({ workspaceId, period }: { workspaceId: string; perio
                 <th scope="col" className="px-4 py-2 font-medium">
                   {t('dues.roster.status')}
                 </th>
-                <th scope="col" className="px-4 py-2 font-medium">
+                <th scope="col" className="hidden px-4 py-2 font-medium sm:table-cell">
                   {t('dues.roster.marked')}
                 </th>
                 {readOnly ? null : (
@@ -217,6 +217,7 @@ function RosterRow({
 }) {
   const { t, locale } = useT();
   const { member, mark } = line;
+  const marked = markedByWords(factsOf(line), today, locale);
   return (
     <tr className="align-top">
       <th scope="row" className="px-4 py-2.5 font-medium text-content">
@@ -226,10 +227,9 @@ function RosterRow({
       <td className="px-4 py-2.5 text-content">
         {t(STATUS_LABELS[mark?.status ?? 'unmarked'])}
         {mark?.note ? <span className="block text-xs text-muted">{mark.note}</span> : null}
+        {marked ? <span className="block text-xs text-muted sm:hidden">{marked}</span> : null}
       </td>
-      <td className="px-4 py-2.5 text-xs text-muted">
-        {markedByWords(factsOf(line), today, locale)}
-      </td>
+      <td className="hidden px-4 py-2.5 text-xs text-muted sm:table-cell">{marked}</td>
       {readOnly ? null : (
         <td className="px-4 py-2.5">
           <RowActions line={line} marks={marks} />

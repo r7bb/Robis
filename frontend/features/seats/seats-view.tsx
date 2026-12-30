@@ -97,7 +97,7 @@ function SeatTable({
   return (
     <div className="space-y-2">
       <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
-        <table className="w-full min-w-[34rem] text-left text-sm">
+        <table className="w-full sm:min-w-[34rem] text-left text-sm">
           <caption className="sr-only">{t('nav.seats')}</caption>
           <thead>
             <tr className="border-b border-line/60 text-xs text-muted">
@@ -107,7 +107,7 @@ function SeatTable({
               <th scope="col" className="px-4 py-2.5 font-medium">
                 {t('seats.col.holder')}
               </th>
-              <th scope="col" className="px-4 py-2.5 font-medium">
+              <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
                 {t('seats.col.termEnd')}
               </th>
               <th scope="col" className="px-4 py-2.5 font-medium">
@@ -142,8 +142,13 @@ function SeatTable({
                   ) : (
                     <span className="text-muted">{t('seats.vacant')}</span>
                   )}
+                  {seat.holder ? (
+                    <span className="block text-xs tabular-nums text-muted sm:hidden">
+                      {t('seats.col.termEnd')} {termDay(seat.holder.endsOn, locale)}
+                    </span>
+                  ) : null}
                 </td>
-                <td className="px-4 py-2.5 tabular-nums text-muted">
+                <td className="hidden px-4 py-2.5 tabular-nums text-muted sm:table-cell">
                   {seat.holder ? termDay(seat.holder.endsOn, locale) : null}
                 </td>
                 <td className="px-4 py-2.5">
