@@ -35,6 +35,12 @@ export function SignupSheetLines({
             <Link
               href={signupSheetHref(workspaceId, sheet.id)}
               title={[sheet.title, ...marks.map((mark) => mark.text)].join(', ')}
+              // One clean name, the title first: pieces in separate spans would be read with stray spaces.
+              aria-label={[
+                sheet.title,
+                ...marks.map((mark) => mark.text),
+                t('calendar.signupSheet'),
+              ].join(', ')}
               className={`flex min-h-6 min-w-0 flex-wrap items-center rounded-md text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft ${size}`}
             >
               <span className={`flex min-w-0 max-w-full items-center ${roomy ? 'gap-2' : 'gap-1'}`}>
@@ -46,11 +52,9 @@ export function SignupSheetLines({
               </span>
               {marks.map((mark) => (
                 <span key={mark.text} className={`whitespace-nowrap ${mark.tone}`}>
-                  <span className="sr-only">, </span>
                   {mark.text}
                 </span>
               ))}
-              <span className="sr-only">, {t('calendar.signupSheet')}</span>
             </Link>
           </li>
         );
