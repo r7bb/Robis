@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'The tab you are on stays in sight on a phone',
+    brief:
+      'Where a row of tabs is wider than a phone screen, it now scrolls to show the one you are on, and the attendance table fits a phone without hiding the share.',
+    summary:
+      'On a phone a row of page tabs such as Seats, Yearly dates, Reimbursements, Dues and Attendance is wider than the screen and scrolls sideways. Opening a tab near the end left it out of sight, so nothing showed where you were. The row now moves sideways, at once and without animation, so the tab you are on is in view with a little room beside it; the page itself does not move. The attendance table also drops the username column on narrow screens, so name, meetings present and share fit without scrolling sideways; the username is back on wider screens and in the CSV.',
+    checked:
+      'Unit tests check how far the row moves: not at all when the tab is already in view, enough to show a tab off the right edge or the left with room beside it, and never past the start. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'An attendance record across a term',
     brief:
       'With organization mode on, an Attendance tab beside Dues counts how many meetings each member was marked present at between two days you pick.',

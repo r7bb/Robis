@@ -3,8 +3,15 @@
 import type { Role } from '@robis/shared';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { useT } from '../../lib/i18n/locale-context.tsx';
-import { type PageTab, pageTabHref, settingsTabs, tabFor } from '../../lib/page-tabs.ts';
+import {
+  type PageTab,
+  pageTabHref,
+  scrollToShowTab,
+  settingsTabs,
+  tabFor,
+} from '../../lib/page-tabs.ts';
 
 /**
  * Pages side by side under one heading, as tabs (lib/page-tabs.ts): links,
@@ -29,9 +36,26 @@ export function PageTabs({
   const { t } = useT();
   const base = root ?? `/workspaces/${workspaceId}`;
   const current = tabFor(tabs, pathname, base);
+  const row = useRef<HTMLElement>(null);
+  // On a phone the row may be wider than the screen: bring the tab showing
+  // into view, at once and sideways only, so the page itself never moves.
+  useEffect(() => {
+    const nav = row.current;
+    const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!current || !nav || !link) return;
+    const to = scrollToShowTab(
+      { scrollLeft: nav.scrollLeft, width: nav.clientWidth },
+      { left: link.offsetLeft, width: link.offsetWidth },
+    );
+    if (to !== null) nav.scrollLeft = to;
+  }, [current]);
   if (tabs.length < 2) return null;
   return (
-    <nav aria-label={label} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav
+      ref={row}
+      aria-label={label}
+      className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+    >
       <ul className="flex min-w-max gap-1 border-b border-line">
         {tabs.map((tab) => {
           const here = tab === current;

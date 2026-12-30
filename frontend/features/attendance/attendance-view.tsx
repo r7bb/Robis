@@ -218,14 +218,14 @@ function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }
         <p className={EMPTY_BOX}>{t('attendance.roster.empty')}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line/70 bg-raised shadow-card">
-          <table className="w-full min-w-[32rem] text-left text-sm">
+          <table className="w-full sm:min-w-[32rem] text-left text-sm">
             <caption className="sr-only">{t('attendance.caption', days)}</caption>
             <thead className="border-b border-line/60 text-xs text-muted">
               <tr>
                 <th scope="col" className="px-4 py-2 font-medium">
                   {t('attendance.col.name')}
                 </th>
-                <th scope="col" className="px-4 py-2 font-medium">
+                <th scope="col" className="hidden px-4 py-2 font-medium sm:table-cell">
                   {t('attendance.col.username')}
                 </th>
                 <th scope="col" className="px-4 py-2 text-right font-medium">
@@ -242,11 +242,11 @@ function KeeperView({ data, range }: { data: AttendanceRecord; range: DayRange }
                   <th scope="row" className="px-4 py-2.5 font-medium text-content">
                     {line.name}
                   </th>
-                  <td className="px-4 py-2.5 text-muted">@{line.username}</td>
+                  <td className="hidden px-4 py-2.5 text-muted sm:table-cell">@{line.username}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums text-content">
                     {line.present}
                   </td>
-                  <td className="px-4 py-2.5 tabular-nums text-muted">
+                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted">
                     {shareWords(line.present, total, locale)}
                   </td>
                 </tr>

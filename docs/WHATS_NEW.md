@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The tab you are on stays in sight on a phone** (2026-12-30). Where a row
+  of tabs is wider than a phone screen, it now scrolls to show the one you
+  are on, and the attendance table fits a phone without hiding the share.
 - **An attendance record across a term** (2026-12-30). With organization
   mode on, an Attendance tab beside Dues counts how many meetings each
   member was marked present at between two days you pick.

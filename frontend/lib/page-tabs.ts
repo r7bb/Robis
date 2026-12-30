@@ -87,3 +87,22 @@ export function movedPageHref(
   const query = params.toString();
   return `/workspaces/${workspaceId}/${to}${query ? `?${query}` : ''}`;
 }
+
+/** Room left beside a tab brought into view, so it does not sit hard against the edge. */
+const TAB_ROOM_PX = 24;
+
+/**
+ * Where a sideways-scrolling row of tabs should scroll to so the tab
+ * showing is in view, with a little room beside it; null when it already
+ * is. Positions are in the row's own pixels, as `offsetLeft` gives them.
+ */
+export function scrollToShowTab(
+  row: { scrollLeft: number; width: number },
+  tab: { left: number; width: number },
+): number | null {
+  const right = tab.left + tab.width;
+  if (tab.left >= row.scrollLeft && right <= row.scrollLeft + row.width) return null;
+  const target =
+    tab.left < row.scrollLeft ? tab.left - TAB_ROOM_PX : right - row.width + TAB_ROOM_PX;
+  return Math.max(0, target);
+}
