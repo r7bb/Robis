@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Download a dues roster as CSV** (2026-12-30). Whoever keeps the dues
+  record can download a period’s roster as a CSV file for a spreadsheet or a
+  committee report.
 - **A dues record that stays when the Treasurer changes** (2026-12-30). With
   organization mode on, a Dues tab beside Seats keeps who paid each term’s
   membership dues: the Treasurer, owners and admins mark people paid or

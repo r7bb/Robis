@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Download a dues roster as CSV.** Whoever keeps the dues record can
+  download a period’s roster as a CSV file for a spreadsheet or a committee
+  report.
 - **A dues record that stays when the Treasurer changes.** With organization
   mode on, a Dues tab beside Seats keeps who paid each term’s membership
   dues: the Treasurer, owners and admins mark people paid or waived, and
@@ -171,10 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **Move a seat up or down the list.** Admins and owners now put the Seats
   list in the order their group uses: each seat has Move up and Move down,
   and every seat picker follows the same order.
-- **Seats list in the order they were added, President first.** The Seats
-  page and every seat picker now list seats in the order they were added, so
-  a template’s come as it sets them out, President first and the senators
-  after, rather than A to Z.
 
 <!-- latest:end -->
 

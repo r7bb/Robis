@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
+    title: 'Download a dues roster as CSV',
+    brief:
+      'Whoever keeps the dues record can download a period’s roster as a CSV file for a spreadsheet or a committee report.',
+    summary:
+      'A Treasurer often has to hand the committee or the students’ union a list of who has paid. Each roster on the Dues tab now has Download CSV: one row a member, with their status, the amount as a plain number a spreadsheet can add up, the currency, the day of the mark, who made it and any note. Headers and statuses are in your language. The file is made in your browser from the roster already on screen, so it holds nothing you could not already see, and only whoever keeps the record sees the button. Archived periods can be downloaded too.',
+    checked:
+      'Unit tests check the header and rows in English and Spanish, a plain number for the amount, empty cells where nobody has a mark, Former member for a mark by someone who has left, a name that a spreadsheet would read as a formula kept as text, commas quoted, and the file name. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-30',
+    area: 'Product',
     title: 'A dues record that stays when the Treasurer changes',
     brief:
       'With organization mode on, a Dues tab beside Seats keeps who paid each term’s membership dues: the Treasurer, owners and admins mark people paid or waived, and every member sees their own line.',
     summary:
       'Clubs collect dues each term and track them in a spreadsheet that tends to leave with the Treasurer. Now a keeper adds a dues period, such as Dues 2026 to 2027, with the amount each member owes and if wanted the day it is due, and works down the roster: Mark paid, Waive or Undo for each person, with a short note if needed, and a filter for those not marked yet. The roster is the workspace’s members and admins today, so a newcomer shows up unmarked, and someone who leaves takes their marks with them. Owners, admins and whoever holds the paying seat set for reimbursements keep the record; when their term ends, the next holder takes over. Everyone else sees only their own line, such as You paid on 3 October, or who to ask; guests see nothing. An old period can be archived and is then read only. Robis moves no money: this is a record only. Each change is in the audit trail but not the activity feed, and the record is in the workspace export and each member’s own marks in their account copy.',
     checked:
-      'Database tests check that owners, admins and the Treasurer keep the record while a member, a guest, an agent, a stranger and another workspace cannot; that the Treasurer stops on the day their term ends and the next holder starts; that a different paying seat brings its holder in; that marking, changing and undoing each write one audit event naming the member only in its personal fields and never the note; that joiners appear unmarked and leavers drop off with their marks deleted, in that workspace only; that a mark on someone made a guest since can still be undone; that archived periods are read only; that at most 20 periods are in use; that the activity feed carries no dues events; that organization mode off answers 404; and that the export and the account copy hold the marks. Unit tests check the counts, the filter and the status lines in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check that owners, admins and the Treasurer keep the record while a member, a guest, an agent, a stranger and another workspace cannot; that the Treasurer stops on the day their term ends and the next holder starts; that a different paying seat brings its holder in; that marking, changing and undoing each write one audit event naming the member only in its personal fields and never the note; that joiners appear unmarked and leavers drop off with their marks deleted, in that workspace only; that a mark on someone made a guest since can still be undone; that archived periods are read only; that at most 20 periods are in use; that the activity feed carries no dues events; that organization mode off answers 404; and that the export and the account copy hold the marks. Unit tests check the counts, the filter and the status lines in English and Spanish. Lint, typecheck, knip and the docs link check pass. Seen working on robis.me in a trial workspace: a new period, Mark paid, Waive and Undo, with the counts following.',
   },
   {
     date: '2026-12-30',

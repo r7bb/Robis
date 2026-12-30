@@ -1,11 +1,14 @@
 'use client';
 
+import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { DUES_NOTE_MAX, type DuesMark } from '@robis/shared';
 import { useId, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { saveFile } from '../../lib/save-file.ts';
 import { FIELD } from '../reimbursements/field.tsx';
 import { localDayOf } from '../reimbursements/reimbursement-model.ts';
+import { duesCsv, duesCsvName } from './dues-csv.ts';
 import {
   countWords,
   filterRoster,
@@ -27,6 +30,15 @@ function factsOf(line: DuesLine): MarkFacts | null {
         markedByName: mark.markedBy?.name ?? null,
       }
     : null;
+}
+
+/** A roster line as the CSV reads it, its mark's day the reader's own. */
+function csvLine(line: DuesLine) {
+  const facts = factsOf(line);
+  return {
+    member: line.member,
+    mark: facts && line.mark ? { ...facts, note: line.mark.note } : null,
+  };
 }
 
 /** Each row's buttons are at least 24px high, as WCAG 2.2 asks of a target. */
@@ -73,24 +85,45 @@ export function DuesRoster({ workspaceId, period }: { workspaceId: string; perio
             <span key={words}>{words}</span>
           ))}
         </p>
-        <fieldset className="flex min-w-0 flex-wrap gap-1.5">
-          <legend className="sr-only">{t('dues.filter.label')}</legend>
-          {(['all', 'unmarked'] as const).map((choice) => (
+        <div className="flex flex-wrap items-center gap-3">
+          <fieldset className="flex min-w-0 flex-wrap gap-1.5">
+            <legend className="sr-only">{t('dues.filter.label')}</legend>
+            {(['all', 'unmarked'] as const).map((choice) => (
+              <Button
+                key={choice}
+                size="sm"
+                className={ACTION}
+                variant={choice === filter ? 'secondary' : 'ghost'}
+                aria-pressed={choice === filter}
+                onClick={() => setFilter(choice)}
+              >
+                {t(choice === 'all' ? 'dues.filter.all' : 'dues.filter.unmarked')}
+                {choice === 'unmarked' ? (
+                  <span className="tabular-nums text-accent-soft">{counts.unmarked}</span>
+                ) : null}
+              </Button>
+            ))}
+          </fieldset>
+          {lines.length > 0 ? (
             <Button
-              key={choice}
               size="sm"
+              variant="ghost"
               className={ACTION}
-              variant={choice === filter ? 'secondary' : 'ghost'}
-              aria-pressed={choice === filter}
-              onClick={() => setFilter(choice)}
+              data-dues-csv
+              aria-label={t('dues.csv.downloadFor', { name: period.name })}
+              onClick={() =>
+                saveFile(
+                  duesCsvName(period.name, today),
+                  duesCsv(period, lines.map(csvLine), locale),
+                  'text/csv;charset=utf-8',
+                )
+              }
             >
-              {t(choice === 'all' ? 'dues.filter.all' : 'dues.filter.unmarked')}
-              {choice === 'unmarked' ? (
-                <span className="tabular-nums text-accent-soft">{counts.unmarked}</span>
-              ) : null}
+              <DownloadSimpleIcon size={14} aria-hidden="true" />
+              {t('dues.csv.download')}
             </Button>
-          ))}
-        </fieldset>
+          ) : null}
+        </div>
       </div>
       {failed ? <InlineError>{t('dues.markFailed')}</InlineError> : null}
       {shown.length === 0 ? (
