@@ -21,6 +21,7 @@ import { forgetDuesMarks } from '../dues/write.ts';
 import { ApiError } from '../errors.ts';
 import { forgetWatches } from '../issues/board-watches.ts';
 import { avatarOf } from '../media/avatars.ts';
+import { forgetPaperNotes } from '../meetings/paper-notes.ts';
 import {
   auditActor,
   currentMembership,
@@ -248,6 +249,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDuesMarks(tx, workspaceId, userId);
         await forgetServiceHours(tx, workspaceId, userId);
         await forgetSkillRatings(tx, workspaceId, userId);
+        await forgetPaperNotes(tx, workspaceId, userId);
         await forgetSignups(tx, workspaceId, userId, seatToday());
         const removed = await tx
           .delete(workspaceMembers)
@@ -325,6 +327,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDuesMarks(tx, workspaceId, actor.id);
         await forgetServiceHours(tx, workspaceId, actor.id);
         await forgetSkillRatings(tx, workspaceId, actor.id);
+        await forgetPaperNotes(tx, workspaceId, actor.id);
         await forgetSignups(tx, workspaceId, actor.id, seatToday());
         const left = await tx
           .delete(workspaceMembers)

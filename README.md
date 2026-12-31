@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Private notes on meeting papers.** Each meeting paper now has My notes,
+  your own words while you prepare, which only you can see in Robis, on the
+  meeting card and under the paper in its pack.
 - **A register of delegated authority.** Delegations, beside Seats and
   Skills, records who may decide or approve what, up to what limit and on
   whose authority, made to a seat or to a person.
 - **A skills matrix for the board.** Skills, beside Seats, keeps the skills
   a board needs and how each member rates themselves on them, with each
   skill’s cover and a Thin cover mark where no voting seat holder is strong.
-- **Surveys, starting with a board self-evaluation.** Surveys, beside
-  Decisions and Risks, asks the team questions to rate from 1 to 5 or answer
-  in words, with a ready-made board self-evaluation, and keeps the answers
-  without names.
 
 <!-- latest:end -->
 

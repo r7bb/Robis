@@ -510,6 +510,21 @@ export default function PrivacyPage() {
         name is taken off them and the delegations stay. This paragraph is a draft for lawyer
         review.
       </p>
+      {/* Draft for lawyer review: paper notes. */}
+      <p>
+        On a paper of a meeting you may write your own notes, up to 4,000 characters. Robis keeps
+        them along with the time you last saved them. Only you can see these notes in Robis: other
+        members, admins and owners cannot read them through the app, and they are left out of the
+        workspace’s export, the audit trail and live updates to others. They are still stored text
+        on the operator’s database, so people operating it with database access could read them, as
+        they could any other stored text. Notes on a paper go when the paper is taken off its
+        meeting or its document or meeting is deleted. A note on a paper whose document you can no
+        longer open stays stored, out of sight, until you leave the workspace. If you leave the
+        workspace or are removed, your notes there are deleted. Your own account copy lists your
+        notes with the meeting and paper they are on. When your account is deleted, your notes are
+        deleted with it. Copies in database backups last until those backups are replaced. This
+        paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

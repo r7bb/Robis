@@ -1,8 +1,13 @@
 import { type Database, publishEvent } from '@robis/database';
-import { contracts, MEETING_PAPER_WRITES_PER_MINUTE } from '@robis/shared';
+import {
+  contracts,
+  MEETING_PAPER_WRITES_PER_MINUTE,
+  PAPER_NOTE_WRITES_PER_MINUTE,
+} from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { saveNote } from '../meetings/paper-notes.ts';
 import {
   assertPaperShown,
   markRead,
@@ -29,8 +34,8 @@ const MY_PAPER_READS_PER_MINUTE = 30;
  * A meeting's papers (a board pack), for every meeting, not only in
  * organization mode. Whoever may read the meeting reads its papers, each
  * only where its document is theirs to open, and marks them as read for
- * themselves; whoever may manage the meeting (its organiser, or an admin)
- * sets them. A called-off meeting keeps its papers, read and set as ever.
+ * themselves, and keep their own notes on them that nobody else reads;
+ * whoever may manage the meeting (its organiser, or an admin) sets them. A called-off meeting keeps its papers, read and set as ever.
  * A stranger finds no workspace (404). Your day lists, across every
  * workspace, the meetings coming up with papers still to read.
  */
@@ -43,6 +48,14 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
   });
   const reading = [requireAuth, requireMembership(db, 'meeting:read')];
   const writing = [...reading, limited];
+  const noting = [
+    ...reading,
+    rateLimit({
+      name: 'meeting-paper-notes',
+      limit: PAPER_NOTE_WRITES_PER_MINUTE,
+      windowMs: 60_000,
+    }),
+  ];
   const mineLimited = rateLimit({
     name: 'my-meeting-papers',
     limit: MY_PAPER_READS_PER_MINUTE,
@@ -123,6 +136,21 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
     async (request, { params: { meetingId, documentId } }) => {
       await markRead(db, await paperFor(request, meetingId, documentId), true);
       return undefined;
+    },
+  );
+
+  // A note is the writer's own: no event and no trail, not even that one was written.
+  serve(
+    app,
+    contracts['meetingPapers.note'],
+    { preHandler: noting },
+    async (request, { params: { meetingId, documentId }, body: { text } }) => {
+      if (currentUser(request).kind === 'agent') {
+        throw ApiError.forbidden('People keep notes on papers, not agents');
+      }
+      const { workspaceId, userId, meeting } = await meetingFor(request, meetingId);
+      const paper = { workspaceId, meetingId: meeting.id, documentId };
+      return db.transaction((tx) => saveNote(tx, paper, userId, text));
     },
   );
 

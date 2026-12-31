@@ -44,6 +44,7 @@ import { checkinsOf } from './export-checkins.ts';
 import { documentConfirmationsOf } from './export-confirmations.ts';
 import { delegationsToYou } from './export-delegations.ts';
 import { organizationOf } from './export-org.ts';
+import { paperNotesOf } from './export-paper-notes.ts';
 import { proofPagesOf } from './export-proofs.ts';
 import { risksOwnedBy } from './export-risks.ts';
 import { skillRatingsOf } from './export-skills.ts';
@@ -588,6 +589,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     risksOwned,
     surveysAsked,
     skillRatings,
+    paperNotes,
     delegationsNamingYou,
     trail,
   ] = await Promise.all([
@@ -609,6 +611,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     risksOwnedBy(db, userId),
     surveysAskedOf(db, userId),
     skillRatingsOf(db, userId),
+    paperNotesOf(db, userId),
     delegationsToYou(db, userId),
     trailOf(db, userId),
   ]);
@@ -636,6 +639,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     risksOwned,
     surveysAsked,
     skillRatings,
+    paperNotes,
     delegations: delegationsNamingYou,
     ...trail,
   };

@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Private notes on meeting papers** (2026-12-31). Each meeting paper now
+  has My notes, your own words while you prepare, which only you can see in
+  Robis, on the meeting card and under the paper in its pack.
 - **A register of delegated authority** (2026-12-31). Delegations, beside
   Seats and Skills, records who may decide or approve what, up to what limit
   and on whose authority, made to a seat or to a person.

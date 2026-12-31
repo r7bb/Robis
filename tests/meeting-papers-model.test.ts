@@ -1,15 +1,19 @@
 import { describe, expect, test } from 'bun:test';
+import { contracts, PAPER_NOTE_MAX } from '@robis/shared';
 import {
   type ChosenPaper,
   MATCHES_SHOWN,
   matchingDocuments,
   movePaper,
+  NOTE_LEFT_SHOWN_FROM,
+  noteCharsLeft,
   readLine,
+  withMyNote,
   withoutPaper,
   withPaper,
 } from '@robis/web/features/meetings/papers/papers-model.ts';
 import { describeEvent } from '@robis/web/lib/audit-events.ts';
-import { translate } from '@robis/web/lib/i18n/translate.ts';
+import { translate, translatePlural } from '@robis/web/lib/i18n/translate.ts';
 
 /**
  * A meeting's papers without a database: the editor's list (moved, added
@@ -90,5 +94,48 @@ describe('the trail', () => {
       'set the papers for AGM',
     );
     expect(describeEvent('meeting.papers_set', {})).toBe('set the papers for');
+  });
+});
+
+describe('your own notes on a paper', () => {
+  const papers = [
+    { documentId: 'a', title: 'Accounts', myNote: null },
+    { documentId: 'b', title: 'Plan', myNote: 'Old words' },
+  ];
+
+  test('a saved note takes its paper’s place in a new list; the old list is left as it was', () => {
+    const next = withMyNote(papers, 'a', 'Ask about reserves');
+    expect(next.map((one) => one.myNote)).toEqual(['Ask about reserves', 'Old words']);
+    expect(next[1]).toBe(papers[1]);
+    expect(papers[0]?.myNote).toBeNull();
+    expect(withMyNote(papers, 'b', null).map((one) => one.myNote)).toEqual([null, null]);
+    expect(withMyNote(papers, 'nowhere', 'x')).toEqual(papers);
+  });
+
+  test.each([
+    [0, null],
+    [PAPER_NOTE_MAX - NOTE_LEFT_SHOWN_FROM - 1, null],
+    [PAPER_NOTE_MAX - NOTE_LEFT_SHOWN_FROM, NOTE_LEFT_SHOWN_FROM],
+    [PAPER_NOTE_MAX - 1, 1],
+    [PAPER_NOTE_MAX, 0],
+    [PAPER_NOTE_MAX + 5, 0],
+  ])('with %i characters written, the characters left shown are %p', (length, left) => {
+    expect(noteCharsLeft(length, PAPER_NOTE_MAX)).toBe(left);
+  });
+
+  test('the contract takes up to the cap and no more', () => {
+    const body = contracts['meetingPapers.note'].body;
+    expect(body.safeParse({ text: 'x'.repeat(PAPER_NOTE_MAX) }).success).toBe(true);
+    expect(body.safeParse({ text: 'x'.repeat(PAPER_NOTE_MAX + 1) }).success).toBe(false);
+    expect(body.safeParse({ text: '' }).success).toBe(true);
+  });
+
+  test('says only you can see them, and counts down in English and Spanish', () => {
+    expect(translate('en', 'paperNotes.onlyYou')).toBe('Only you can see these notes in Robis.');
+    expect(translate('es', 'paperNotes.onlyYou')).toBe('Solo tú puedes ver estas notas en Robis.');
+    expect(translatePlural('en', 'paperNotes.left', 1)).toBe('1 character left');
+    expect(translatePlural('en', 'paperNotes.left', 12)).toBe('12 characters left');
+    expect(translatePlural('es', 'paperNotes.left', 1)).toBe('Queda 1 carácter');
+    expect(translatePlural('es', 'paperNotes.left', 12)).toBe('Quedan 12 caracteres');
   });
 });

@@ -50,7 +50,7 @@ export function SurveyResults({ survey, results }: { survey: SurveyPage; results
       </div>
       <p className="text-sm tabular-nums text-muted">
         {plural('surveys.results.answered', results.answered)}
-        {shown ? '' : ` ${t('surveys.results.tooFew', { min: SURVEY_MIN_ANSWERS_SHOWN })}`}
+        {shown ? '' : `. ${t('surveys.results.tooFew', { min: SURVEY_MIN_ANSWERS_SHOWN })}`}
       </p>
       {shown ? (
         <ol className="space-y-3">

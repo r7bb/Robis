@@ -77,8 +77,8 @@ export function LoginForm({ initialMode }: { initialMode: Mode }) {
     await getSyncEngine().claimFor(userId);
 
     // The session cookie changed, so anything cached under the old identity
-    // is stale.
-    await queryClient.invalidateQueries();
+    // goes, rather than showing for a moment until it is fetched again.
+    queryClient.clear();
     router.replace('/workspaces');
   }
 

@@ -69,3 +69,24 @@ export function readLine(readCount: number, attendeeCount: number): ReadLine {
   if (attendeeCount <= 0 || readCount > attendeeCount) return { kind: 'count', read: readCount };
   return { kind: 'share', read: readCount, total: attendeeCount };
 }
+
+/** A paper as far as your own note on it goes. */
+type NotedPaper = { documentId: string; myNote: string | null };
+
+/** The papers with your note on one put in place of the old; the list given is left as it was. */
+export function withMyNote<T extends NotedPaper>(
+  papers: readonly T[],
+  documentId: string,
+  myNote: string | null,
+): T[] {
+  return papers.map((paper) => (paper.documentId === documentId ? { ...paper, myNote } : paper));
+}
+
+/** How near the end the characters left are shown. */
+export const NOTE_LEFT_SHOWN_FROM = 400;
+
+/** The characters left in a note, once few enough to be worth showing; null before then. */
+export function noteCharsLeft(length: number, max: number): number | null {
+  const left = Math.max(0, max - length);
+  return left <= NOTE_LEFT_SHOWN_FROM ? left : null;
+}

@@ -3,7 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useQueries } from '@tanstack/react-query';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { call } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../lib/page-title.ts';
@@ -16,6 +16,7 @@ import type { ActionsArising } from '../agenda/actions-arising-model.ts';
 import { PackActions } from '../agenda/pack-actions.tsx';
 import { PackAgenda } from '../agenda/pack-agenda.tsx';
 import { useActionsArising, useMeetingAgenda } from '../agenda/use-agenda.ts';
+import { PaperNoteEditor } from './paper-note.tsx';
 import { type MeetingPaper, useMeetingPapers } from './use-papers.ts';
 
 const BUTTON =
@@ -25,7 +26,8 @@ const BUTTON =
  * A meeting's pack: the meeting, its summary, its agenda items with their
  * times, the actions from the last meeting, and each of its papers in full, in reading order, one to a printed
  * sheet, to print or save as a PDF.
- * Only the papers the reader may open are in it, as on the meeting.
+ * Only the papers the reader may open are in it, as on the meeting. Under
+ * each, the reader's own notes on it, kept off the printed sheets.
  */
 export function MeetingPack({
   workspaceId,
@@ -92,6 +94,7 @@ export function MeetingPack({
             <PackPaper
               key={paper.documentId}
               workspaceId={workspaceId}
+              meetingId={meetingId}
               number={index + 1}
               paper={paper}
               text={texts[index]}
@@ -197,14 +200,16 @@ type PaperText = {
   data?: { document: { kind: string; text: string } };
 };
 
-/** One paper in full, starting a new printed sheet. */
+/** One paper in full, starting a new printed sheet, with your own notes under it on screen. */
 function PackPaper({
   workspaceId,
+  meetingId,
   number,
   paper,
   text,
 }: {
   workspaceId: string;
+  meetingId: string;
   number: number;
   paper: MeetingPaper;
   text: PaperText | undefined;
@@ -238,6 +243,33 @@ function PackPaper({
           <p className="text-sm text-muted">{t('meetingPack.whiteboard')}</p>
         )}
       </div>
+      <PackPaperNote workspaceId={workspaceId} meetingId={meetingId} paper={paper} />
     </article>
+  );
+}
+
+/** Your own notes under a paper in the pack: on screen only, never on the printed sheets. */
+function PackPaperNote({
+  workspaceId,
+  meetingId,
+  paper,
+}: {
+  workspaceId: string;
+  meetingId: string;
+  paper: MeetingPaper;
+}) {
+  const { t } = useT();
+  const headingId = useId();
+  return (
+    <section
+      data-print-hide=""
+      aria-labelledby={headingId}
+      className="mt-6 rounded-lg border border-line/70 bg-surface p-3"
+    >
+      <h3 id={headingId} className="text-xs font-medium text-muted">
+        {t('paperNotes.heading')}
+      </h3>
+      <PaperNoteEditor workspaceId={workspaceId} meetingId={meetingId} paper={paper} />
+    </section>
   );
 }

@@ -16,6 +16,7 @@ import {
 import { isUuid, MEETING_PAPERS_MAX } from '@robis/shared';
 import { and, asc, count, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { notesOfViewer } from './paper-notes.ts';
 
 /**
  * A meeting's papers (a board pack): the workspace documents to read
@@ -153,18 +154,19 @@ async function attendeeCount(db: Executor, workspaceId: string, meetingId: strin
   return row?.people ?? 0;
 }
 
-/** A meeting's papers as the viewer reads them. */
+/** A meeting's papers as the viewer reads them, with their own notes on each. */
 export async function papersOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
   viewer: { id: string; canEdit: boolean },
 ) {
-  const [meeting, papers, counts, mine, attendees] = await Promise.all([
+  const [meeting, papers, counts, mine, notes, attendees] = await Promise.all([
     meetingSummary(db, workspaceId, meetingId),
     visiblePapers(db, workspaceId, meetingId, viewer.id),
     readCounts(db, workspaceId, meetingId),
     readByViewer(db, workspaceId, meetingId, viewer.id),
+    notesOfViewer(db, workspaceId, meetingId, viewer.id),
     attendeeCount(db, workspaceId, meetingId),
   ]);
   return {
@@ -173,6 +175,8 @@ export async function papersOf(
       ...paper,
       readByMe: mine.has(paper.documentId),
       readCount: counts.get(paper.documentId) ?? 0,
+      // Only the viewer's own, and only on a paper they may still open.
+      myNote: notes.get(paper.documentId) ?? null,
     })),
     attendeeCount: attendees,
     canEdit: viewer.canEdit,

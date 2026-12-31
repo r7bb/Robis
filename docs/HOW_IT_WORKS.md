@@ -137,6 +137,19 @@ workspace, that you are asked to and have not declined, with the papers you
 may open and have not marked as read; marking the last one read takes the
 meeting off.
 
+**Notes on papers.** Each paper on a meeting has My notes, on the meeting
+card and under the paper in its pack: plain words of your own, up to 4,000
+characters, kept with Save, and a filled mark on the paper once you have
+some. Only you can see them in Robis: no other member, admin or owner reads
+them through the app, and they are left out of the workspace export, the
+audit trail and the realtime events (not even that a note was written is
+recorded). Anyone who may open the paper keeps notes on it, guests included;
+agents do not. Notes on a paper whose document you can no longer open are
+hidden there but stay in your account copy. Taking the paper off the
+meeting, or its document or meeting going, clears the notes on it; leaving
+or being removed from the workspace clears yours there, and deleting your
+account clears them all. The pack prints without them.
+
 **Meeting agendas.** A meeting's agenda lists its items in order, for every
 meeting; the agenda text written with the meeting stays as its summary.
 Its organiser or an admin adds up to 30 items, each with a title, a

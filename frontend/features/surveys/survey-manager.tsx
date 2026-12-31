@@ -37,7 +37,7 @@ export function SurveyManager({
       className="space-y-3 rounded-xl border border-line/70 bg-raised p-4 shadow-card sm:p-5"
     >
       <h2 id="survey-manage-heading" className="text-sm font-semibold text-content">
-        {t('surveys.manage.heading')}
+        {t(open ? 'surveys.manage.heading' : 'surveys.manage.headingClosed')}
       </h2>
       <Progress survey={survey} />
       {open ? <Waiting people={waiting} /> : null}
@@ -61,7 +61,7 @@ export function SurveyManager({
           {t('surveys.manage.remindedOn', { day: reviewedDay(String(survey.lastRemindedAt)) })}
         </p>
       ) : null}
-      <p className="text-xs text-muted">{t('surveys.manage.privacy')}</p>
+      {open ? <p className="text-xs text-muted">{t('surveys.manage.privacy')}</p> : null}
       {error ? <InlineError>{error}</InlineError> : null}
     </section>
   );
@@ -90,7 +90,8 @@ function Waiting({ people }: { people: NonNullable<SurveyPage['waiting']> }) {
   return (
     <div>
       <h3 id={headingId} className="mb-1 text-xs font-medium text-muted">
-        {t('surveys.manage.waiting')}{' '}
+        {t('surveys.manage.waiting')}
+        <span className="sr-only">:</span>{' '}
         <span className="tabular-nums text-faint">{people.length}</span>
       </h3>
       {people.length === 0 ? (

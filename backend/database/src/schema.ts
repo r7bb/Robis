@@ -7447,6 +7447,40 @@ export const meetingPaperReads = pgTable(
 );
 
 /**
+ * A person's own notes on a meeting's paper, made while preparing: one
+ * row per person per paper, read and written only by them. Taking the
+ * paper off the meeting, or the meeting or document going, clears them;
+ * leaving the workspace or deleting the account clears theirs.
+ */
+export const meetingPaperNotes = pgTable(
+  'meeting_paper_notes',
+  {
+    meetingId: uuid('meeting_id').notNull(),
+    documentId: uuid('document_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.meetingId, t.documentId, t.userId] }),
+    foreignKey({
+      name: 'meeting_paper_notes_paper_fk',
+      columns: [t.meetingId, t.documentId],
+      foreignColumns: [meetingPapers.meetingId, meetingPapers.documentId],
+    }).onDelete('cascade'),
+    index('meeting_paper_notes_workspace_user_idx').on(t.workspaceId, t.userId),
+    index('meeting_paper_notes_user_idx').on(t.userId),
+    // PAPER_NOTE_MAX, as the contracts hold it.
+    check('meeting_paper_notes_body_length', sql`char_length(${t.body}) between 1 and 4000`),
+  ],
+);
+
+/**
  * A meeting's agenda: its items in the order its organiser or an admin set,
  * the whole list replaced at each save. An item may name who brings it
  * and the document it rests on; either is emptied when its person's

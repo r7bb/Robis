@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { MEETING_PAPERS_MAX, MY_PAPERS_AHEAD_DAYS } from '../meeting-papers.ts';
-import { uuid } from '../schemas.ts';
+import { MEETING_PAPERS_MAX, MY_PAPERS_AHEAD_DAYS, PAPER_NOTE_MAX } from '../meeting-papers.ts';
+import { hasControlCharacters, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -25,6 +25,14 @@ const paper = z.object({
   readCount: z.number().int(),
   /** Who put it on the meeting; null once their account has gone. */
   addedByName: z.string().nullable(),
+  /** Your own notes on it, never anyone else's; null when you have none. */
+  myNote: z.string().nullable(),
+});
+
+/** Your own notes on a paper as saved: null once cleared. */
+const paperNote = z.object({
+  myNote: z.string().nullable(),
+  updatedAt: timestamp.nullable(),
 });
 
 const papersAnswer = z.object({
@@ -91,6 +99,21 @@ export const meetingPaperContracts = {
     summary: 'Mark a paper as read by you. Already marked changes nothing.',
     params: paperParams,
     response: null,
+  }),
+  'meetingPapers.note': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/papers/:documentId/note',
+    summary: `Save your own notes on a paper, at most ${PAPER_NOTE_MAX} characters; blank clears them. Only you read them: they are in no list, export or trail of anyone else’s. For people who may open the paper, not agents.`,
+    params: paperParams,
+    body: z.object({
+      text: z
+        .string()
+        .max(PAPER_NOTE_MAX, `Notes on a paper are at most ${PAPER_NOTE_MAX} characters`)
+        .refine((value) => !hasControlCharacters(value), {
+          message: 'Remove the control characters from the notes',
+        }),
+    }),
+    response: paperNote,
   }),
   'meetingPapers.unread': contract({
     method: 'DELETE',

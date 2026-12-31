@@ -584,20 +584,23 @@ export const updateChannelSchema = z
 export type UpdateChannelInput = z.infer<typeof updateChannelSchema>;
 
 /**
- * A message's words, in a room or a direct conversation: no control
- * characters other than line breaks and tabs. Nobody types them, and the
- * database refuses a NUL, which would otherwise be a server error.
+ * Control characters other than line breaks and tabs. Nobody types them,
+ * and the database refuses a NUL, which would otherwise be a server error.
  */
+export function hasControlCharacters(value: string): boolean {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
+  return /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value);
+}
+
+/** A message's words, in a room or a direct conversation: no control characters. */
 export const messageBodySchema = z
   .string()
   .trim()
   .min(1)
   .max(MESSAGE_MAX_LENGTH)
-  .refine(
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
-    (value) => !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value),
-    { message: 'Remove the control characters from the message' },
-  );
+  .refine((value) => !hasControlCharacters(value), {
+    message: 'Remove the control characters from the message',
+  });
 
 export const createMessageSchema = z.object({
   body: messageBodySchema,

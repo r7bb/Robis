@@ -1891,6 +1891,13 @@
       "when": 1798735255320,
       "tag": "0269_delegations",
       "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1798737648094,
+      "tag": "0270_paper_notes",
+      "breakpoints": true
     }
   ]
 }

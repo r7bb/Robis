@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-830 routes.
+831 routes.
 
 ## activity
 
@@ -3530,6 +3530,14 @@ Set a meeting’s papers, in order, at most 20: for its organiser or an admin. E
 - Body: `documentIds` (required)
 - Answers: 200
 - Name: `meetingPapers.set`
+
+### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/note`
+
+Save your own notes on a paper, at most 4000 characters; blank clears them. Only you read them: they are in no list, export or trail of anyone else’s. For people who may open the paper, not agents.
+
+- Body: `text` (required)
+- Answers: 200
+- Name: `meetingPapers.note`
 
 ### `DELETE /workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/read`
 

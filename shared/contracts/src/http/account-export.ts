@@ -335,6 +335,24 @@ const accountCopy = z.object({
     )
     .default([]),
   /**
+   * Your own notes on meeting papers: the workspace, the meeting and when
+   * it starts, the paper's title, what you wrote and when. Only yours, and
+   * in nobody else's copy or export. One on a paper whose document you may
+   * no longer open stays here until you leave the workspace.
+   */
+  paperNotes: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        meeting: z.string(),
+        meetingStartsAt: timestamp,
+        paper: z.string(),
+        note: z.string(),
+        updatedAt: timestamp,
+      }),
+    )
+    .default([]),
+  /**
    * The delegations of authority made to you by name (organization mode),
    * in workspaces you are in today: the workspace, what is delegated, its
    * limit as written, whether you may pass it on, and its days. One made

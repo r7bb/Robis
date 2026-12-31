@@ -35,6 +35,7 @@ import {
   issueWatchers,
   meetingAgendaItems,
   meetingAttendees,
+  meetingPaperNotes,
   memberInterestConfirmations,
   memberInterests,
   memberNow,
@@ -328,6 +329,8 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx
     .delete(memberInterestConfirmations)
     .where(eq(memberInterestConfirmations.userId, userId));
+  // Their own notes on meeting papers go: nobody else ever read them.
+  await tx.delete(meetingPaperNotes).where(eq(meetingPaperNotes.userId, userId));
   // Their ratings of themselves in skills matrices go: each is about them.
   // Skills they added stay on the list, no longer saying by whom.
   await tx.delete(boardSkillRatings).where(eq(boardSkillRatings.userId, userId));

@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../../lib/links.ts';
 import { EditPapers } from './edit-papers.tsx';
+import { PaperNoteEditor, PaperNoteToggle } from './paper-note.tsx';
 import { readLine } from './papers-model.ts';
 import { type MeetingPaper, useMarkPaperRead, useMeetingPapers } from './use-papers.ts';
 
@@ -18,8 +19,8 @@ const SMALL_BUTTON =
 /**
  * A meeting's papers (a board pack), opened from its card as its notes
  * are: the documents to read before it, in order, each a link, with your
- * own mark as read and how many have read it. Its organiser or an admin
- * adds, orders and removes them.
+ * own mark as read, how many have read it, and your own notes on it that
+ * nobody else sees. Its organiser or an admin adds, orders and removes them.
  */
 export function MeetingPapers({
   workspaceId,
@@ -93,6 +94,7 @@ function PapersPanel({
             <PaperRow
               key={paper.documentId}
               workspaceId={workspaceId}
+              meetingId={meetingId}
               paper={paper}
               attendeeCount={answer.data.attendeeCount}
               busy={mark.isPending && mark.variables?.documentId === paper.documentId}
@@ -119,15 +121,17 @@ function PapersPanel({
   );
 }
 
-/** One paper: its link, how many have read it, and your own mark. */
+/** One paper: its link, how many have read it, your own mark, and your own notes. */
 function PaperRow({
   workspaceId,
+  meetingId,
   paper,
   attendeeCount,
   busy,
   onMark,
 }: {
   workspaceId: string;
+  meetingId: string;
   paper: MeetingPaper;
   attendeeCount: number;
   busy: boolean;
@@ -135,6 +139,8 @@ function PaperRow({
 }) {
   const { t } = useT();
   const line = readLine(paper.readCount, attendeeCount);
+  const [noting, setNoting] = useState(false);
+  const notesId = useId();
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <Link
@@ -167,6 +173,20 @@ function PaperRow({
         />
         {t('meetingPapers.markRead')}
       </button>
+      <PaperNoteToggle
+        hasNote={paper.myNote !== null}
+        open={noting}
+        controls={notesId}
+        onToggle={() => setNoting((was) => !was)}
+      />
+      {noting ? (
+        <PaperNoteEditor
+          id={notesId}
+          workspaceId={workspaceId}
+          meetingId={meetingId}
+          paper={paper}
+        />
+      ) : null}
     </li>
   );
 }

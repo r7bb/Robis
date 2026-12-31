@@ -3,6 +3,7 @@
 import { contracts, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../../lib/api.ts';
+import { withMyNote } from './papers-model.ts';
 
 type PapersAnswer = ResponseOf<(typeof contracts)['meetingPapers.list']>;
 export type MeetingPaper = PapersAnswer['papers'][number];
@@ -55,5 +56,25 @@ export function useMarkPaperRead(workspaceId: string, meetingId: string) {
         queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
         queryClient.invalidateQueries({ queryKey: MY_MEETING_PAPERS_KEY }),
       ]),
+  });
+}
+
+/**
+ * Save your own notes on a paper (blank clears them), then put what was
+ * saved in the meeting's papers in place, for the card and the pack alike.
+ * Only you see them, so nothing else needs reading again.
+ */
+export function useSavePaperNote(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ documentId, text }: { documentId: string; text: string }) =>
+      call(contracts['meetingPapers.note'], {
+        params: { workspaceId, meetingId, documentId },
+        body: { text },
+      }),
+    onSuccess: (saved, { documentId }) =>
+      queryClient.setQueryData<PapersAnswer>(papersKey(workspaceId, meetingId), (old) =>
+        old ? { ...old, papers: withMyNote(old.papers, documentId, saved.myNote) } : old,
+      ),
   });
 }

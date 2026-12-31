@@ -58,7 +58,7 @@ export function ProviderSignupForm() {
         },
       });
       await getSyncEngine().claimFor(made.user.id);
-      await queryClient.invalidateQueries();
+      queryClient.clear();
       router.replace('/first-run');
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : t('auth.failed'));
