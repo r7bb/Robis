@@ -1,10 +1,11 @@
 import { SURVEY_QUESTIONS_MAX, type SurveyAudience, type SurveyQuestionKind } from '@robis/shared';
+import { localToday } from '../../lib/due-date.ts';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 
 /**
  * Surveys in the web app, without React: the ready-made board
- * self-evaluation, the new survey form's values and the body they make,
- * moving questions, and what an answer form still lacks.
+ * self-evaluation and meeting review, the new survey form's values and
+ * the body they make, moving questions, and what an answer form still lacks.
  */
 
 export const surveysHref = (workspaceId: string) => `/workspaces/${workspaceId}/surveys`;
@@ -14,6 +15,13 @@ export const surveyHref = (workspaceId: string, surveyId: string) =>
 
 type TemplateQuestion = { kind: SurveyQuestionKind; prompt: MessageKey; required: boolean };
 
+/** A ready-made survey: each part a message, so it reads in the reader's language. */
+type SurveyTemplate = {
+  title: MessageKey;
+  intro: MessageKey;
+  questions: readonly TemplateQuestion[];
+};
+
 /**
  * The board self-evaluation: eight statements to rate from strongly
  * disagree to strongly agree, on preparation, meeting time, roles,
@@ -21,11 +29,7 @@ type TemplateQuestion = { kind: SurveyQuestionKind; prompt: MessageKey; required
  * answer in words. Written for Robis; each prompt is a message, so it
  * reads in the reader's language.
  */
-export const BOARD_SELF_EVALUATION: {
-  title: MessageKey;
-  intro: MessageKey;
-  questions: readonly TemplateQuestion[];
-} = {
+export const BOARD_SELF_EVALUATION: SurveyTemplate = {
   title: 'surveys.template.title',
   intro: 'surveys.template.intro',
   questions: [
@@ -41,6 +45,38 @@ export const BOARD_SELF_EVALUATION: {
     { kind: 'text', prompt: 'surveys.template.less', required: false },
   ],
 };
+
+/**
+ * A meeting review: four statements to rate, on the papers, keeping to
+ * time, being heard and leaving with clear decisions, then one thing to
+ * change, to answer in words if wanted.
+ */
+export const MEETING_REVIEW: SurveyTemplate = {
+  title: 'surveys.review.title',
+  intro: 'surveys.review.intro',
+  questions: [
+    { kind: 'rating', prompt: 'surveys.review.papers', required: true },
+    { kind: 'rating', prompt: 'surveys.review.time', required: true },
+    { kind: 'rating', prompt: 'surveys.review.voice', required: true },
+    { kind: 'rating', prompt: 'surveys.review.outcome', required: true },
+    { kind: 'text', prompt: 'surveys.review.change', required: false },
+  ],
+};
+
+/** What a new survey starts from: nothing, or one of the ready-made ones. */
+export type SurveyStart = 'blank' | 'board' | 'review';
+
+const TEMPLATES: Record<Exclude<SurveyStart, 'blank'>, SurveyTemplate> = {
+  board: BOARD_SELF_EVALUATION,
+  review: MEETING_REVIEW,
+};
+
+/** A week from `now` on the reader's own calendar: a sensible first closing day to change. */
+export function aWeekOn(now: Date = new Date()): string {
+  const day = new Date(now);
+  day.setDate(day.getDate() + 7);
+  return localToday(day);
+}
 
 /** A question being written: `key` keeps its place in the list steady while it moves. */
 export type DraftQuestion = {
@@ -78,22 +114,42 @@ export function blankValues(closesOn: string): SurveyValues {
   };
 }
 
-/** The board self-evaluation in the reader's words, keeping who is asked and the closing day. */
+/**
+ * A ready-made survey (the board self-evaluation unless said) in the
+ * reader's words, keeping who is asked and the closing day.
+ */
 export function templateValues(
   values: SurveyValues,
   say: (key: MessageKey) => string,
+  template: SurveyTemplate = BOARD_SELF_EVALUATION,
 ): SurveyValues {
   return {
     ...values,
-    title: say(BOARD_SELF_EVALUATION.title),
-    intro: say(BOARD_SELF_EVALUATION.intro),
-    questions: BOARD_SELF_EVALUATION.questions.map((question) => ({
+    title: say(template.title),
+    intro: say(template.intro),
+    questions: template.questions.map((question) => ({
       key: newKey(),
       kind: question.kind,
       prompt: say(question.prompt),
       required: question.required,
     })),
   };
+}
+
+/**
+ * The form after picking where to start: blank, or a ready-made survey
+ * keeping who is asked and the closing day. A meeting review started from
+ * a meeting keeps that meeting's own title and introduction (`own`).
+ */
+export function startValues(
+  start: SurveyStart,
+  values: SurveyValues,
+  say: (key: MessageKey) => string,
+  own?: Pick<SurveyValues, 'title' | 'intro'>,
+): SurveyValues {
+  if (start === 'blank') return blankValues(values.closesOn);
+  const filled = templateValues(values, say, TEMPLATES[start]);
+  return start === 'review' && own ? { ...filled, title: own.title, intro: own.intro } : filled;
 }
 
 /** The list with the question at `index` moved `by` places, or as it was at either end. */

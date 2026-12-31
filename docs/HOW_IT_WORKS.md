@@ -277,8 +277,13 @@ it and brings them back if restored, unless its risk has filled up meanwhile.
 answer in words. An owner or admin opens one with a title, an introduction,
 who is asked (every member, whoever holds a voting seat today, or chosen
 members; never guests or agents) and the last day to answer, or starts from
-Board self-evaluation, 8 statements and 2 written questions in English or
-Spanish. Who is asked is fixed when it opens; each is told in the inbox and
+Board self-evaluation, 8 statements and 2 written questions, or Meeting
+review, 4 statements and 1 written question, in English or Spanish. On a
+meeting that has started or ended, Ask how it went opens the same form for
+owners and admins as a review of that meeting: titled for it, introduced
+with its day, asking those invited who are members, admins or owners now
+(every member when none are) and closing a week on, all of it theirs to
+change before it opens. Who is asked is fixed when it opens; each is told in the inbox and
 by email, and Your day lists Answer the survey until they do. Each person
 answers once. Robis keeps the day they answered, so it knows who has not,
 and writes the answers to a separate table with no name, user id or time,

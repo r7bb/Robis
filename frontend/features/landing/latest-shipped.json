@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Ask how a meeting went",
+    "brief": "Owners and admins can ask how a meeting went from its card once it has started: the new survey form opens filled in as a short review of that meeting, for those invited, to change before it opens.",
+    "slug": "ask-how-a-meeting-went"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Closed session agenda items",
     "brief": "In organization mode, whoever edits a meeting’s agenda can mark an item Closed session: members and up see its title and notes, and guests and agents see only that a closed item is on the agenda.",
     "slug": "closed-session-agenda-items"
@@ -12,12 +19,5 @@
     "title": "Quorum at risk, before the meeting",
     "brief": "In organization mode, a meeting’s card says when fewer voting seats have said yes than quorum needs, and the organiser, owners and admins see it on Your day the day before and on the day.",
     "slug": "quorum-at-risk-before-the-meeting"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Edit a meeting",
-    "brief": "A meeting’s card has Edit, so its organiser, an owner or an admin can change its title, start, length or join link without cancelling it and making it again.",
-    "slug": "edit-a-meeting"
   }
 ]

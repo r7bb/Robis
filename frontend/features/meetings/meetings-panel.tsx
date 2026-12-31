@@ -14,6 +14,7 @@ import { LinkedDecisions } from '../decisions/decision-parts.tsx';
 import { useMeetingNoticeDays, useSeatsOffered } from '../organization/use-organization.ts';
 import { useSeats } from '../seats/use-seats.ts';
 import { MeetingAgenda } from './agenda/agenda-section.tsx';
+import { AskHowItWent, type HowItWent } from './ask-how-it-went.tsx';
 import { EditMeeting } from './edit-meeting.tsx';
 import { mayEditMeeting, mayManageMeeting } from './edit-meeting-model.ts';
 import { ImportCalendar } from './import-calendar.tsx';
@@ -21,6 +22,7 @@ import { meetingBadge } from './meeting-badge.ts';
 import { MeetingCommittee } from './meeting-committee.tsx';
 import { MeetingNotes } from './meeting-notes.tsx';
 import { MeetingNotice } from './meeting-notice.tsx';
+import { mayAskHowItWent } from './meeting-review-model.ts';
 import { MeetingMinutes } from './minutes/minutes-section.tsx';
 import { MeetingMotions } from './motions/motions-section.tsx';
 import { MeetingPapers } from './papers/papers-section.tsx';
@@ -185,11 +187,14 @@ function MeetingCard({
   motions,
   publicRecordOn,
   committees,
+  review,
   onRespond,
   onCancel,
 }: {
   workspaceId?: string;
   meeting: Meeting;
+  /** Where to ask how it went, and who, for whoever may open a survey once it started; else null. */
+  review: HowItWent | null;
   /** Whether you may change its title, time, length and link: managed, not called off, not over. */
   canEdit: boolean;
   /** The days of notice the workspace's rules ask for (organization mode); null for none. */
@@ -305,6 +310,7 @@ function MeetingCard({
         </fieldset>
 
         <SaveMeeting workspaceId={workspaceId} meeting={meeting} />
+        <AskHowItWent meeting={meeting} review={review} />
 
         <ManageActions
           workspaceId={workspaceId}
@@ -455,6 +461,9 @@ export function MeetingsPanel({
                 motions={motions}
                 publicRecordOn={upcoming.data?.publicRecordOn ?? false}
                 committees={committees}
+                review={
+                  mayAskHowItWent(meeting, role, new Date()) ? { workspaceId, members } : null
+                }
                 onRespond={(response) => respond.mutate({ meetingId: meeting.id, response })}
                 onCancel={() => cancel.mutate(meeting.id)}
               />

@@ -16,11 +16,13 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { AttendeePicker, Field, INPUT, toggled } from '../meetings/meeting-form-parts.tsx';
 import {
+  aWeekOn,
   blankValues,
   bodyOf,
   formProblem,
+  type SurveyStart,
   type SurveyValues,
-  templateValues,
+  startValues,
 } from './survey-model.ts';
 import { QuestionsEditor } from './survey-questions-editor.tsx';
 import { useCreateSurvey } from './use-surveys.ts';
@@ -39,38 +41,36 @@ function failure(error: unknown, fallback: string): string | null {
   return error instanceof ApiError ? error.message : fallback;
 }
 
-/** A week from today: a sensible first closing day to change. */
-function aWeekOn(): string {
-  const day = new Date();
-  day.setDate(day.getDate() + 7);
-  return localToday(day);
-}
-
 /**
- * A new survey: start blank or from the board self-evaluation, then
- * write, reorder and remove its questions, choose who is asked and the
- * last day to answer. Says plainly how answers are kept.
+ * A new survey: start blank, from the board self-evaluation or from a
+ * meeting review, then write, reorder and remove its questions, choose
+ * who is asked and the last day to answer. Says plainly how answers are
+ * kept. Given `review` (a meeting's own review, from its card), it starts
+ * there, and picking Meeting review again brings back its title and
+ * introduction.
  */
 export function SurveyForm({
   workspaceId,
+  review,
   onDone,
   onCancel,
 }: {
   workspaceId: string;
+  review?: SurveyValues;
   onDone: (surveyId: string) => void;
   onCancel: () => void;
 }) {
   const { t } = useT();
-  const [values, setValues] = useState<SurveyValues>(() => blankValues(aWeekOn()));
-  const [fromTemplate, setFromTemplate] = useState(false);
+  const [values, setValues] = useState<SurveyValues>(() => review ?? blankValues(aWeekOn()));
+  const [start, setStart] = useState<SurveyStart>(review ? 'review' : 'blank');
   const [tried, setTried] = useState(false);
   const create = useCreateSurvey(workspaceId);
   const set = (change: Partial<SurveyValues>) => setValues((now) => ({ ...now, ...change }));
   const problem = formProblem(values);
 
-  function pickStart(template: boolean) {
-    setFromTemplate(template);
-    setValues((now) => (template ? templateValues(now, t) : blankValues(now.closesOn)));
+  function pickStart(next: SurveyStart) {
+    setStart(next);
+    setValues((now) => startValues(next, now, t, review));
   }
 
   function submit(event: FormEvent) {
@@ -83,7 +83,7 @@ export function SurveyForm({
   const error = failure(create.error, t('surveys.failed'));
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <StartFrom template={fromTemplate} onPick={pickStart} />
+      <StartFrom start={start} onPick={pickStart} />
       <TitleAndIntro values={values} onChange={set} />
       <QuestionsEditor questions={values.questions} onChange={(questions) => set({ questions })} />
       <Audience workspaceId={workspaceId} values={values} onChange={set} />
@@ -105,20 +105,36 @@ export function SurveyForm({
   );
 }
 
-/** A blank survey, or the board self-evaluation in the reader's words. */
-function StartFrom({ template, onPick }: { template: boolean; onPick: (t: boolean) => void }) {
+const STARTS: readonly { start: SurveyStart; name: MessageKey; help?: MessageKey }[] = [
+  { start: 'blank', name: 'surveys.form.blank' },
+  { start: 'board', name: 'surveys.form.template', help: 'surveys.form.templateHelp' },
+  { start: 'review', name: 'surveys.form.review', help: 'surveys.form.reviewHelp' },
+];
+
+/** A blank survey, or a ready-made one in the reader's words. */
+function StartFrom({
+  start,
+  onPick,
+}: {
+  start: SurveyStart;
+  onPick: (start: SurveyStart) => void;
+}) {
   const { t } = useT();
   return (
     <fieldset className="space-y-1.5">
       <legend className="mb-1 text-xs font-medium text-muted">{t('surveys.form.start')}</legend>
-      <div className="grid gap-1.5 sm:grid-cols-2">
-        <Choice name="survey-start" checked={!template} onPick={() => onPick(false)}>
-          <span className="block text-sm text-content">{t('surveys.form.blank')}</span>
-        </Choice>
-        <Choice name="survey-start" checked={template} onPick={() => onPick(true)}>
-          <span className="block text-sm text-content">{t('surveys.form.template')}</span>
-          <span className="block text-xs text-faint">{t('surveys.form.templateHelp')}</span>
-        </Choice>
+      <div className="grid gap-1.5 sm:grid-cols-3">
+        {STARTS.map((each) => (
+          <Choice
+            key={each.start}
+            name="survey-start"
+            checked={start === each.start}
+            onPick={() => onPick(each.start)}
+          >
+            <span className="block text-sm text-content">{t(each.name)}</span>
+            {each.help ? <span className="block text-xs text-faint">{t(each.help)}</span> : null}
+          </Choice>
+        ))}
       </div>
     </fieldset>
   );

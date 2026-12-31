@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Ask how a meeting went** (2026-12-31). Owners and admins can ask how a
+  meeting went from its card once it has started: the new survey form opens
+  filled in as a short review of that meeting, for those invited, to change
+  before it opens.
 - **Closed session agenda items** (2026-12-31). In organization mode,
   whoever edits a meeting’s agenda can mark an item Closed session: members
   and up see its title and notes, and guests and agents see only that a
