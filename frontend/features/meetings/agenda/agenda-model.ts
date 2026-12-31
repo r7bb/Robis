@@ -1,5 +1,5 @@
 import { AGENDA_ITEM_MINUTES_MAX, type AgendaPurpose } from '@robis/shared';
-import type { AgendaItem, AgendaItemBody } from './use-agenda.ts';
+import type { AgendaItem, AgendaItemBody, PreviousAgenda } from './use-agenda.ts';
 
 /**
  * A meeting's agenda without React: the items an editor works on before
@@ -35,6 +35,24 @@ export function draftFrom(item: AgendaItem): DraftItem {
     document: item.document,
     notes: item.notes ?? '',
   };
+}
+
+/**
+ * The meeting before's items as new ones for this agenda, keyed from
+ * `keyFrom` on: no ids, so the save adds them, and no documents, as each
+ * meeting has its own papers.
+ */
+export function draftsFromPrevious(items: PreviousAgenda['items'], keyFrom: number): DraftItem[] {
+  return items.map((item, index) => ({
+    key: `copied-${keyFrom + index}`,
+    id: null,
+    title: item.title,
+    purpose: item.purpose,
+    minutes: item.minutes === null ? '' : String(item.minutes),
+    presenter: item.presenter,
+    document: null,
+    notes: item.notes ?? '',
+  }));
 }
 
 /** A new, empty item. */

@@ -301,6 +301,36 @@ describe('drafting', () => {
     expect((await trail(drafted.id)).map((e) => e.eventType)).toEqual(['minutes.drafted']);
   });
 
+  test('follow the agenda: its items numbered in order, never a linked document’s title', async () => {
+    const s = await senate();
+    const doc = await ok<{ document: { id: string } }>(
+      await call(`${s.ws}/documents`, s.chair, 'POST', { title: 'Confidential salary review' }),
+      201,
+    );
+    await ok(await call(s.january.url, s.chair, 'PATCH', { agenda: 'Papers went out on Monday.' }));
+    await ok(
+      await call(`${s.january.url}/agenda`, s.chair, 'PUT', {
+        items: [
+          { title: 'Apologies', purpose: 'information' },
+          {
+            title: 'Budget for 2027',
+            purpose: 'decision',
+            minutes: 20,
+            presenterId: s.ana.id,
+            documentId: doc.document.id,
+          },
+          { title: 'Any other business', minutes: 1 },
+        ],
+      }),
+    );
+
+    const text = await textOf((await draft(s)).document.id);
+    expect(text).toContain(
+      '## Agenda\n\nPapers went out on Monday.\n\n1. Apologies (For information)\n2. Budget for 2027 (For decision, 20 minutes, presented by Ana)\n3. Any other business (For discussion, 1 minute)\n\n## Notes and reports',
+    );
+    expect(text).not.toContain('Confidential salary review');
+  });
+
   test('in the drafter’s language', async () => {
     const s = await senate();
     const { ownerDb } = await getHarness();

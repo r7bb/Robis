@@ -7,6 +7,7 @@ import { call } from '../../../lib/api.ts';
 type AgendaAnswer = ResponseOf<(typeof contracts)['meetingAgenda.list']>;
 export type AgendaItem = AgendaAnswer['items'][number];
 export type AgendaItemBody = BodyOf<(typeof contracts)['meetingAgenda.set']>['items'][number];
+export type PreviousAgenda = ResponseOf<(typeof contracts)['meetingAgenda.previous']>;
 
 /**
  * A meeting's agenda, under the meetings key, so the realtime
@@ -29,5 +30,13 @@ export function useSetAgenda(workspaceId: string, meetingId: string) {
     mutationFn: (items: AgendaItemBody[]) =>
       call(contracts['meetingAgenda.set'], { params: { workspaceId, meetingId }, body: { items } }),
     onSuccess: (answer) => queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer),
+  });
+}
+
+/** The agenda of the meeting before, read when asked for: nothing is saved until Save. */
+export function usePreviousAgenda(workspaceId: string, meetingId: string) {
+  return useMutation({
+    mutationFn: () =>
+      call(contracts['meetingAgenda.previous'], { params: { workspaceId, meetingId } }),
   });
 }

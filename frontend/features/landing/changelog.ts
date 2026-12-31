@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Minutes follow the agenda, and an agenda can start from the last one',
+    brief:
+      'Drafted minutes now list a meeting’s agenda items in order, and Edit agenda can copy the items of the meeting before.',
+    summary:
+      'When the chair drafts minutes for a meeting with agenda items, the Agenda part keeps the agenda text and then numbers each item with its purpose, its minutes and who presents it, such as 1. Budget for 2027 (For decision, 20 minutes, presented by Ana Ruiz), in the drafter’s language. A linked document’s title never appears, as minutes are read by everyone who may read the meeting and may later be published word for word. A meeting without items drafts exactly as before. In Edit agenda, while the list is empty, Copy the last agenda fills it with the items of the latest earlier meeting in the workspace that has any, one of the same title first, and says which meeting and day they came from. Documents stay behind, as each meeting has its own papers, and so does a presenter who has left; nothing is saved until Save.',
+    checked:
+      'Database tests check drafted minutes listing the items in order with purpose, minutes and presenter and without the linked document’s title, and the agenda to copy: a meeting of the same title preferred, else the latest earlier meeting with items, none when there is no such meeting, a presenter who has left dropped, documents left out, another workspace’s meetings never used, an admin allowed, and a member, a guest and an agent refused. Unit tests check the minutes text in English and Spanish, an item without minutes or presenter, the text unchanged with no items, and copied items saving as new ones. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Minutes from the agenda',
+      where: 'Meetings, a meeting’s Agenda and Minutes',
+      layers: [
+        'Screen: Copy the last agenda in the empty Edit agenda dialog, with a Copied from line naming the meeting and its day, in English and Spanish.',
+        'Rules: drafted minutes number the agenda items and never name their documents; the agenda to copy is read only by whoever may set this meeting’s agenda, never an agent, and comes only from this workspace.',
+        'Data: no new tables; the minutes record reads the agenda items in order, held to the workspace and the meeting.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'A structured agenda for meetings',
     brief:
       'A meeting’s agenda can now list its items in order, each with what it is for, its minutes, who presents it and its document, and shows when each item starts.',

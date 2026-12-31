@@ -1,6 +1,14 @@
-import { decisionSources, decisions, type Executor, meetings } from '@robis/database';
+import {
+  decisionSources,
+  decisions,
+  type Executor,
+  meetingAgendaItems,
+  meetings,
+  users,
+} from '@robis/database';
 import {
   decisionKey,
+  type MinutesAgendaItem,
   type MinutesMotion,
   type MinutesRecord,
   type MotionsBoard,
@@ -16,7 +24,8 @@ import { type MeetingRow, motionsBoard, type Viewer } from '../motions/store.ts'
  * who was present and whether that made quorum (counted with the seats
  * held on the meeting's day), its motions as the motions board shows them
  * (a secret ballot as totals at most, and none under three votes), and
- * the decisions taken in it. Every query is held to the workspace.
+ * the decisions taken in it, and its agenda items in order (never their
+ * documents). Every query is held to the workspace.
  */
 
 type Board = MotionsBoard['motions'][number];
@@ -82,6 +91,34 @@ async function decidedAt(db: Executor, workspaceId: string, meetingId: string) {
   return rows.map((row) => ({ key: decisionKey(row.number), title: row.title }));
 }
 
+/**
+ * The meeting's agenda items in order, each with its presenter's name. A
+ * linked document stays out: it may be one not everyone may open.
+ */
+async function agendaItemsOf(
+  db: Executor,
+  workspaceId: string,
+  meetingId: string,
+): Promise<MinutesAgendaItem[]> {
+  const rows = await db
+    .select({
+      title: meetingAgendaItems.title,
+      purpose: meetingAgendaItems.purpose,
+      minutes: meetingAgendaItems.minutes,
+      presenter: users.name,
+    })
+    .from(meetingAgendaItems)
+    .leftJoin(users, eq(users.id, meetingAgendaItems.presenterId))
+    .where(
+      and(
+        eq(meetingAgendaItems.workspaceId, workspaceId),
+        eq(meetingAgendaItems.meetingId, meetingId),
+      ),
+    )
+    .orderBy(asc(meetingAgendaItems.position));
+  return rows.map((row) => ({ ...row, presenter: row.presenter ?? null }));
+}
+
 /** The meeting's record, read for `viewer` (the drafter). */
 export async function meetingRecord(
   db: Executor,
@@ -110,9 +147,10 @@ export async function meetingRecord(
     canceledAt: row.canceledAt,
   };
   // Seats as they were held on the meeting's day, for quorum and the movers.
-  const [board, decided] = await Promise.all([
+  const [board, decided, agendaItems] = await Promise.all([
     motionsBoard(db, workspaceId, meeting, viewer, seatToday(row.startsAt)),
     decidedAt(db, workspaceId, meetingId),
+    agendaItemsOf(db, workspaceId, meetingId),
   ]);
   const { votingSeats, present, needed, met } = board.quorum;
   return {
@@ -122,6 +160,7 @@ export async function meetingRecord(
       startsAt: row.startsAt.toISOString(),
       timeZone: row.timeZone,
       agenda: row.agenda,
+      agendaItems,
       notes: row.notes,
       present: board.present.map((person) => person.name),
       quorum: { votingSeats, present, needed, met },

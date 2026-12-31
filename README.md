@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Minutes follow the agenda, and an agenda can start from the last one.**
+  Drafted minutes now list a meeting’s agenda items in order, and Edit
+  agenda can copy the items of the meeting before.
 - **A structured agenda for meetings.** A meeting’s agenda can now list its
   items in order, each with what it is for, its minutes, who presents it and
   its document, and shows when each item starts.
@@ -171,9 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   notice about a reimbursement request, or a sign-up sheet’s reminder the
   day before, could stop your notifications list from loading. It now loads
   with them.
-- **Find a time for a meeting.** Offer a few times for a meeting, let the
-  people you ask say which suit them, and turn the best one into the meeting
-  with one press.
 
 <!-- latest:end -->
 

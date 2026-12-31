@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Button, InlineError } from '../../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../../lib/api.ts';
+import { dateFormat } from '../../../lib/i18n/format.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { ToolDialog } from '../../board/tool-dialog.tsx';
 import { movePaper } from '../papers/papers-model.ts';
@@ -16,15 +17,22 @@ import {
   type DraftItem,
   draftFrom,
   draftProblem,
+  draftsFromPrevious,
   draftsToBody,
 } from './agenda-model.ts';
-import { type AgendaItem, useSetAgenda } from './use-agenda.ts';
+import {
+  type AgendaItem,
+  type PreviousAgenda,
+  usePreviousAgenda,
+  useSetAgenda,
+} from './use-agenda.ts';
 
 /**
  * Add an agenda, or Edit agenda once there is one: a dialog of items in
  * order, each with its title, purpose, minutes, presenter, document and
- * notes, moved up or down or removed by its own buttons. Nothing changes
- * until Save.
+ * notes, moved up or down or removed by its own buttons. An empty list
+ * may start from the agenda of the meeting before. Nothing changes until
+ * Save.
  */
 export function EditAgenda({
   workspaceId,
@@ -84,6 +92,55 @@ function useChoices(workspaceId: string, meetingId: string): Choices {
   };
 }
 
+type CopiedFrom = NonNullable<PreviousAgenda['from']>;
+
+/**
+ * Copy the last agenda: fills the empty list with the items of the
+ * meeting before, or says there is none. Nothing is saved.
+ */
+function CopyLastAgenda({
+  workspaceId,
+  meetingId,
+  onCopy,
+}: {
+  workspaceId: string;
+  meetingId: string;
+  onCopy: (answer: PreviousAgenda) => void;
+}) {
+  const { t } = useT();
+  const previous = usePreviousAgenda(workspaceId, meetingId);
+  const copy = () =>
+    previous.mutate(undefined, {
+      onSuccess: (answer) => {
+        if (answer.from) onCopy(answer);
+      },
+    });
+  return (
+    <div className="space-y-2">
+      <Button disabled={previous.isPending} onClick={copy}>
+        {previous.isPending ? t('meetingAgenda.copying') : t('meetingAgenda.copyLast')}
+      </Button>
+      {previous.data && previous.data.from === null ? (
+        <p role="status" className="text-xs text-muted">
+          {t('meetingAgenda.copyNone')}
+        </p>
+      ) : null}
+      {previous.isError ? <InlineError>{t('meetingAgenda.copyFailed')}</InlineError> : null}
+    </div>
+  );
+}
+
+/** Where the copied items came from: the meeting's title and its day. */
+function CopiedNote({ from }: { from: CopiedFrom }) {
+  const { t } = useT();
+  const date = dateFormat({ dateStyle: 'medium' }).format(new Date(from.startsAt));
+  return (
+    <p role="status" className="break-words text-xs text-muted">
+      {t('meetingAgenda.copiedFrom', { title: from.title, date })}
+    </p>
+  );
+}
+
 function AgendaEditor({
   workspaceId,
   meetingId,
@@ -98,6 +155,7 @@ function AgendaEditor({
   const { t } = useT();
   const [drafts, setDrafts] = useState<DraftItem[]>(initial);
   const [problemShown, setProblemShown] = useState(false);
+  const [copiedFrom, setCopiedFrom] = useState<CopiedFrom | null>(null);
   const nextKey = useRef(0);
   const choices = useChoices(workspaceId, meetingId);
   const save = useSetAgenda(workspaceId, meetingId);
@@ -115,6 +173,11 @@ function AgendaEditor({
     nextKey.current += 1;
     setDrafts((list) => [...list, blankDraft(`new-${nextKey.current}`)]);
   };
+  const copied = (answer: PreviousAgenda) => {
+    setDrafts(draftsFromPrevious(answer.items, nextKey.current + 1));
+    nextKey.current += answer.items.length;
+    setCopiedFrom(answer.from);
+  };
   const submit = () => {
     if (problem) {
       setProblemShown(true);
@@ -125,8 +188,12 @@ function AgendaEditor({
 
   return (
     <div className="space-y-4">
+      {copiedFrom ? <CopiedNote from={copiedFrom} /> : null}
       {drafts.length === 0 ? (
-        <p className="text-xs text-faint">{t('meetingAgenda.chosenNone')}</p>
+        <div className="space-y-2">
+          <p className="text-xs text-faint">{t('meetingAgenda.chosenNone')}</p>
+          <CopyLastAgenda workspaceId={workspaceId} meetingId={meetingId} onCopy={copied} />
+        </div>
       ) : (
         <ol className="space-y-3">
           {drafts.map((draft, index) => (

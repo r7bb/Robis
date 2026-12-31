@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Minutes follow the agenda, and an agenda can start from the last one",
+    "brief": "Drafted minutes now list a meeting’s agenda items in order, and Edit agenda can copy the items of the meeting before.",
+    "slug": "minutes-follow-the-agenda-and-an-agenda-can-start-from-the-last-one"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "A structured agenda for meetings",
     "brief": "A meeting’s agenda can now list its items in order, each with what it is for, its minutes, who presents it and its document, and shows when each item starts.",
     "slug": "a-structured-agenda-for-meetings"
@@ -12,12 +19,5 @@
     "title": "The inbox no longer fails after a reimbursement or sign-up notice",
     "brief": "A notice about a reimbursement request, or a sign-up sheet’s reminder the day before, could stop your notifications list from loading. It now loads with them.",
     "slug": "the-inbox-no-longer-fails-after-a-reimbursement-or-sign-up-notice"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Find a time for a meeting",
-    "brief": "Offer a few times for a meeting, let the people you ask say which suit them, and turn the best one into the meeting with one press.",
-    "slug": "find-a-time-for-a-meeting"
   }
 ]

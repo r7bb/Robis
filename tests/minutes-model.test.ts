@@ -37,12 +37,76 @@ const record = (over: Partial<MinutesRecord> = {}): MinutesRecord => ({
   startsAt: '2027-01-12T18:00:00.000Z',
   timeZone: 'Europe/London',
   agenda: '1. Spring fair\n2. Budget',
+  agendaItems: [],
   notes: 'The treasurer reported a balance of 420.',
   present: ['Ana Ruiz', 'Ben Ito', 'Cy Park'],
   quorum: { votingSeats: 3, present: 3, needed: 2, met: true },
   motions: [motion({})],
   decisions: [{ key: 'DEC-4', title: 'Hold the spring fair on the lawn.' }],
   ...over,
+});
+
+const quiet = (over: Partial<MinutesRecord> = {}) =>
+  record({
+    present: ['Ana Ruiz'],
+    quorum: { votingSeats: 3, present: 1, needed: 2, met: false },
+    motions: [],
+    decisions: [],
+    ...over,
+  });
+
+describe('the agenda in the minutes', () => {
+  test('with no items, the text is exactly as it was before agenda items', () => {
+    expect(draftMinutes(quiet(), 'en')).toBe(
+      '# Minutes: Senate, 12 January\n\nDate: 12 January 2027 at 18:00\n\n## Attendance\n\nPresent: Ana Ruiz.\n\nQuorum: 1 of 3 voting seats present, 2 needed. Quorum was not met.\n\n## Agenda\n\n1. Spring fair\n2. Budget\n\n## Notes and reports\n\nThe treasurer reported a balance of 420.\n\n## Motions\n\nNo motions were moved.\n\n## Decisions\n\nNo decisions were recorded.\n',
+    );
+    expect(draftMinutes(quiet({ agenda: null }), 'es')).toBe(
+      '# Actas: Senate, 12 January\n\nFecha: 12 de enero de 2027 a las 18:00\n\n## Asistencia\n\nPresentes: Ana Ruiz.\n\nQuórum: 1 de 3 cargos con voto presentes, se necesitan 2. No hubo quórum.\n\n## Orden del día\n\nNo se fijó un orden del día.\n\n## Notas e informes\n\nThe treasurer reported a balance of 420.\n\n## Mociones\n\nNo se presentaron mociones.\n\n## Decisiones\n\nNo se registraron decisiones.\n',
+    );
+  });
+
+  const items: MinutesRecord['agendaItems'] = [
+    { title: 'Budget for 2027', purpose: 'decision', minutes: 20, presenter: 'Ana Ruiz' },
+    { title: 'Spring fair', purpose: 'discussion', minutes: 1, presenter: null },
+    { title: 'Treasurer’s report', purpose: 'information', minutes: null, presenter: 'Ben Ito' },
+  ];
+
+  test('keeps the agenda as written, then numbers the items, in English', () => {
+    expect(
+      draftMinutes(quiet({ agenda: 'Papers went out on Monday.', agendaItems: items }), 'en'),
+    ).toContain(
+      '## Agenda\n\nPapers went out on Monday.\n\n1. Budget for 2027 (For decision, 20 minutes, presented by Ana Ruiz)\n2. Spring fair (For discussion, 1 minute)\n3. Treasurer’s report (For information, presented by Ben Ito)\n\n## Notes and reports',
+    );
+  });
+
+  test('in Spanish for a drafter who reads Spanish', () => {
+    expect(
+      draftMinutes(quiet({ agenda: 'Papers went out on Monday.', agendaItems: items }), 'es'),
+    ).toContain(
+      '## Orden del día\n\nPapers went out on Monday.\n\n1. Budget for 2027 (Para decidir, 20 minutos, lo presenta Ana Ruiz)\n2. Spring fair (Para debatir, 1 minuto)\n3. Treasurer’s report (Para informar, lo presenta Ben Ito)\n\n## Notas e informes',
+    );
+  });
+
+  test('with no written agenda, the items alone; an item with neither minutes nor presenter shows its purpose', () => {
+    const text = draftMinutes(
+      quiet({
+        agenda: '   ',
+        agendaItems: [
+          {
+            title: '  Any other\nbusiness ',
+            purpose: 'discussion',
+            minutes: null,
+            presenter: null,
+          },
+        ],
+      }),
+      'en',
+    );
+    expect(text).toContain(
+      '## Agenda\n\n1. Any other business (For discussion)\n\n## Notes and reports',
+    );
+    expect(text).not.toContain('No agenda was set.');
+  });
 });
 
 describe('a drafted record', () => {

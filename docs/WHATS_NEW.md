@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Minutes follow the agenda, and an agenda can start from the last one**
+  (2026-12-31). Drafted minutes now list a meeting’s agenda items in order,
+  and Edit agenda can copy the items of the meeting before.
 - **A structured agenda for meetings** (2026-12-31). A meeting’s agenda can
   now list its items in order, each with what it is for, its minutes, who
   presents it and its document, and shows when each item starts.

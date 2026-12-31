@@ -1,0 +1,100 @@
+import {
+  type Executor,
+  meetingAgendaItems,
+  meetings,
+  memberNow,
+  users,
+  workspaceMembers,
+} from '@robis/database';
+import { and, asc, desc, eq, inArray, lt, ne, sql } from 'drizzle-orm';
+import type { PaperMeeting } from './papers.ts';
+
+/**
+ * The agenda of the meeting before, to start a new one from: the items of
+ * the latest earlier meeting in the workspace that has any, one of the
+ * same title first (a weekly repeat is one meeting, so the one before it
+ * is usually the last meeting of that name). Every meeting of a workspace
+ * is read by everyone in it, so any of them may be the source. Documents
+ * stay behind, as each meeting has its own papers, and so does a
+ * presenter who is no longer in the workspace, whom a save would refuse.
+ */
+
+/** The latest earlier meeting with agenda items, one of the same title first; null for none. */
+async function sourceMeeting(db: Executor, workspaceId: string, meetingId: string) {
+  const [current] = await db
+    .select({ title: meetings.title, startsAt: meetings.startsAt })
+    .from(meetings)
+    .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
+  if (!current) return null;
+  const sameTitle = sql<boolean>`lower(btrim(${meetings.title})) = lower(btrim(${current.title}))`;
+  const [source] = await db
+    .select({ meetingId: meetings.id, title: meetings.title, startsAt: meetings.startsAt })
+    .from(meetings)
+    .where(
+      and(
+        eq(meetings.workspaceId, workspaceId),
+        ne(meetings.id, meetingId),
+        lt(meetings.startsAt, current.startsAt),
+        // Uncorrelated, as a one-table subquery names its columns bare.
+        inArray(
+          meetings.id,
+          db
+            .select({ id: meetingAgendaItems.meetingId })
+            .from(meetingAgendaItems)
+            .where(eq(meetingAgendaItems.workspaceId, workspaceId)),
+        ),
+      ),
+    )
+    .orderBy(desc(sameTitle), desc(meetings.startsAt))
+    .limit(1);
+  return source ?? null;
+}
+
+/** The source meeting's items in order, each presenter only while still in the workspace. */
+async function copiedItems(db: Executor, workspaceId: string, meetingId: string) {
+  const rows = await db
+    .select({
+      title: meetingAgendaItems.title,
+      purpose: meetingAgendaItems.purpose,
+      minutes: meetingAgendaItems.minutes,
+      presenterId: workspaceMembers.userId,
+      presenterName: users.name,
+      notes: meetingAgendaItems.notes,
+    })
+    .from(meetingAgendaItems)
+    .leftJoin(
+      workspaceMembers,
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, meetingAgendaItems.presenterId),
+        memberNow(),
+      ),
+    )
+    .leftJoin(users, eq(users.id, workspaceMembers.userId))
+    .where(
+      and(
+        eq(meetingAgendaItems.workspaceId, workspaceId),
+        eq(meetingAgendaItems.meetingId, meetingId),
+      ),
+    )
+    .orderBy(asc(meetingAgendaItems.position));
+  return rows.map(({ presenterId, presenterName, ...item }) => ({
+    ...item,
+    presenter:
+      presenterId && presenterName !== null ? { id: presenterId, name: presenterName } : null,
+  }));
+}
+
+/** The agenda to copy into `meeting`'s, and the meeting it comes from. */
+export async function previousAgenda(db: Executor, workspaceId: string, meeting: PaperMeeting) {
+  const source = await sourceMeeting(db, workspaceId, meeting.id);
+  if (!source) return { from: null, items: [] };
+  return {
+    from: {
+      meetingId: source.meetingId,
+      title: source.title,
+      startsAt: source.startsAt.toISOString(),
+    },
+    items: await copiedItems(db, workspaceId, source.meetingId),
+  };
+}

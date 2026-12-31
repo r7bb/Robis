@@ -139,7 +139,14 @@ workspace. An item's document shows only to people who may open it, and
 an editor who cannot see it keeps it by saving. The meeting's pack shows
 the agenda as a numbered list with times, purposes, presenters and the
 paper each item rests on, below the summary. The workspace export keeps
-every item.
+every item. Minutes drafted for the meeting follow its agenda: the agenda
+text, then each item numbered with its purpose, minutes and presenter,
+never its document, which may be one not everyone may open. While the list
+is empty, Copy the last agenda fills it with the items of the latest
+earlier meeting in the workspace that has any, one of the same title first,
+and says which meeting and day they came from. Documents stay behind, as
+each meeting has its own papers, and so does a presenter who has left the
+workspace; nothing is saved until Save.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 
@@ -217,7 +224,9 @@ workspace until someone turns it on, and every change is an audit event
   goes with a deleted account. It is the group's own record, not a filing
   with anyone else.
 - **Minutes**, drafted from the meeting and approved by a motion at the
-  next one; after that they change only by a correcting motion.
+  next one; after that they change only by a correcting motion. The draft
+  lists the agenda items in order, with purpose, minutes and presenter, and
+  never a linked document's title.
 - **The organization calendar**: yearly dates, such as the annual general
   meeting or next year's budget, that land on the Your day of whoever holds the
   seat on the date. By the same rule they reach each person's calendar

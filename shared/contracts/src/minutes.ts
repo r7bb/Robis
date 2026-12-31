@@ -1,4 +1,5 @@
 import type { Locale } from './locales.ts';
+import type { AgendaPurpose } from './meeting-agenda.ts';
 import {
   type MotionMethod,
   type MotionState,
@@ -79,6 +80,20 @@ export type MinutesMotion = {
   declared: readonly string[];
 };
 
+/**
+ * One item of the meeting's agenda as the minutes list it: never its
+ * document, which may be private, as the minutes are read by everyone who
+ * may read the meeting and may later be public word for word.
+ */
+export type MinutesAgendaItem = {
+  title: string;
+  purpose: AgendaPurpose;
+  /** The minutes planned for it; null when none were. */
+  minutes: number | null;
+  /** Who brought it, by name; null for nobody. */
+  presenter: string | null;
+};
+
 /** What Robis drafts minutes from: the meeting's record. */
 export type MinutesRecord = {
   title: string;
@@ -87,6 +102,8 @@ export type MinutesRecord = {
   /** The organiser's IANA zone, for the date as the meeting read it. */
   timeZone: string;
   agenda: string | null;
+  /** The structured agenda, in order; empty when it has none. */
+  agendaItems: readonly MinutesAgendaItem[];
   notes: string;
   /** Who was marked present, by name. */
   present: readonly string[];
@@ -106,6 +123,9 @@ type Words = {
   noVotingSeats: string;
   agenda: string;
   noAgenda: string;
+  purpose: Record<AgendaPurpose, string>;
+  itemMinutes: (count: number) => string;
+  presentedBy: (name: string) => string;
   notes: string;
   noNotes: string;
   motions: string;
@@ -140,6 +160,13 @@ const WORDS: Record<Locale, Words> = {
     noVotingSeats: 'Quorum: no voting seats are held.',
     agenda: 'Agenda',
     noAgenda: 'No agenda was set.',
+    purpose: {
+      decision: 'For decision',
+      discussion: 'For discussion',
+      information: 'For information',
+    },
+    itemMinutes: (count) => (count === 1 ? '1 minute' : `${count} minutes`),
+    presentedBy: (name) => `presented by ${name}`,
     notes: 'Notes and reports',
     noNotes: 'No notes were taken.',
     motions: 'Motions',
@@ -172,6 +199,13 @@ const WORDS: Record<Locale, Words> = {
     noVotingSeats: 'Quórum: no hay cargos con voto ocupados.',
     agenda: 'Orden del día',
     noAgenda: 'No se fijó un orden del día.',
+    purpose: {
+      decision: 'Para decidir',
+      discussion: 'Para debatir',
+      information: 'Para informar',
+    },
+    itemMinutes: (count) => (count === 1 ? '1 minuto' : `${count} minutos`),
+    presentedBy: (name) => `lo presenta ${name}`,
     notes: 'Notas e informes',
     noNotes: 'No se tomaron notas.',
     motions: 'Mociones',
@@ -254,6 +288,30 @@ function outcomeLines(motion: MinutesMotion, words: Words, locale: Locale): stri
   return lines;
 }
 
+/** Text on one line, however it was typed. */
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/** An agenda item numbered: "1. Budget (For decision, 20 minutes, presented by Ana Ruiz)". */
+function agendaLine(item: MinutesAgendaItem, number: number, words: Words): string {
+  const parts = [
+    words.purpose[item.purpose],
+    ...(item.minutes !== null ? [words.itemMinutes(item.minutes)] : []),
+    ...(item.presenter ? [words.presentedBy(oneLine(item.presenter))] : []),
+  ];
+  return `${number}. ${oneLine(item.title)} (${parts.join(', ')})`;
+}
+
+/**
+ * The agenda section: the agenda as written, then the items numbered when
+ * there are any. With no items it reads as it always has.
+ */
+function agendaSection(record: MinutesRecord, words: Words): string[] {
+  const written = record.agenda?.trim() ?? '';
+  if (record.agendaItems.length === 0) return [written || words.noAgenda];
+  const items = record.agendaItems.map((item, index) => agendaLine(item, index + 1, words));
+  return written ? [written, '', ...items] : items;
+}
+
 /** The motions section: each main motion numbered, its amendments after it. */
 function motionsSection(record: MinutesRecord, words: Words, locale: Locale): string[] {
   if (record.motions.length === 0) return [words.noMotions];
@@ -284,8 +342,9 @@ function motionsSection(record: MinutesRecord, words: Words, locale: Locale): st
 
 /**
  * The minutes Robis drafts from a meeting's record, as plain Markdown in
- * the drafter's language: date, attendance and quorum, agenda, notes,
- * motions with movers, seconders, method and result, and decisions.
+ * the drafter's language: date, attendance and quorum, agenda (its items
+ * numbered, never their documents), notes, motions with movers, seconders,
+ * method and result, and decisions.
  */
 export function draftMinutes(record: MinutesRecord, locale: Locale): string {
   const words = WORDS[locale];
@@ -297,7 +356,6 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
     record.decisions.length > 0
       ? record.decisions.map((one) => `- ${one.key}: ${one.title}`)
       : [words.noDecisions];
-  const agenda = record.agenda?.trim() ? record.agenda.trim() : words.noAgenda;
   const notes = record.notes.trim() ? record.notes.trim() : words.noNotes;
   return [
     `# ${words.title(record.title.trim())}`,
@@ -309,7 +367,7 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
     ...attendance.flatMap((line) => [line, '']),
     `## ${words.agenda}`,
     '',
-    agenda,
+    ...agendaSection(record, words),
     '',
     `## ${words.notes}`,
     '',

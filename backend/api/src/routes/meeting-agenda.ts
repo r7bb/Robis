@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { agendaOf, setAgenda } from '../meetings/agenda.ts';
+import { previousAgenda } from '../meetings/agenda-previous.ts';
 import { paperMeeting } from '../meetings/papers.ts';
 import {
   auditActor,
@@ -20,7 +21,8 @@ import { canManageMeeting } from './meetings.ts';
  * Whoever may read the meeting reads its agenda, each item's document only
  * where it is theirs to open; whoever may manage the meeting (its
  * organiser, or an admin) sets it, and never an agent. A called-off
- * meeting keeps its agenda. A stranger finds no workspace (404).
+ * meeting keeps its agenda. Whoever sets it may read the agenda of the
+ * meeting before, to copy. A stranger finds no workspace (404).
  */
 export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -41,6 +43,24 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
       const meeting = await paperMeeting(db, workspaceId, meetingId);
       const canEdit = user.kind !== 'agent' && canManageMeeting(meeting, user.id, role);
       return agendaOf(db, workspaceId, meeting.id, { id: user.id, canEdit });
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingAgenda.previous'],
+    { preHandler: reading },
+    async (request, { params: { meetingId } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const user = currentUser(request);
+      const meeting = await paperMeeting(db, workspaceId, meetingId);
+      if (user.kind === 'agent') {
+        throw ApiError.forbidden('People set a meeting’s agenda, not agents');
+      }
+      if (!canManageMeeting(meeting, user.id, role)) {
+        throw ApiError.forbidden('Only the meeting’s organiser or an admin sets its agenda');
+      }
+      return previousAgenda(db, workspaceId, meeting);
     },
   );
 

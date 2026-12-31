@@ -5,6 +5,7 @@ import {
   type DraftItem,
   draftFrom,
   draftProblem,
+  draftsFromPrevious,
   draftsToBody,
   minutesValue,
   paperNumber,
@@ -117,6 +118,55 @@ describe('the editor’s items', () => {
         documentId: 'd',
         notes: 'Bring the figures',
       },
+    ]);
+  });
+
+  test('copied from the meeting before, items are new ones without a document', () => {
+    const copied = draftsFromPrevious(
+      [
+        {
+          title: 'Budget',
+          purpose: 'decision',
+          minutes: 20,
+          presenter: { id: 'u1', name: 'Ana' },
+          notes: 'Bring the figures.',
+        },
+        {
+          title: 'Any other business',
+          purpose: 'discussion',
+          minutes: null,
+          presenter: null,
+          notes: null,
+        },
+      ],
+      7,
+    );
+    expect(copied).toEqual([
+      {
+        key: 'copied-7',
+        id: null,
+        title: 'Budget',
+        purpose: 'decision',
+        minutes: '20',
+        presenter: { id: 'u1', name: 'Ana' },
+        document: null,
+        notes: 'Bring the figures.',
+      },
+      {
+        key: 'copied-8',
+        id: null,
+        title: 'Any other business',
+        purpose: 'discussion',
+        minutes: '',
+        presenter: null,
+        document: null,
+        notes: '',
+      },
+    ]);
+    // Saved, they go as new items: no ids, no documents.
+    expect(draftsToBody(copied).map((item) => [item.id, item.documentId])).toEqual([
+      [undefined, null],
+      [undefined, null],
     ]);
   });
 

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-786 routes.
+787 routes.
 
 ## activity
 
@@ -3277,6 +3277,13 @@ Set a meeting’s agenda, in order, at most 30 items, replacing the one before: 
 - Answers: 200
 - Name: `meetingAgenda.set`
 
+### `GET /workspaces/{workspaceId}/meetings/{meetingId}/agenda/previous`
+
+The agenda of the meeting before, to copy into this one’s: the items of the latest earlier meeting in the workspace that has any, one of the same title first; null `from` when there is none. Without documents, and without a presenter no longer in the workspace. Nothing is saved. For the meeting’s organiser or an admin, never an agent.
+
+- Answers: 200
+- Name: `meetingAgenda.previous`
+
 ### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/attendance`
 
 Mark a member present at the meeting, or not: the chair’s. Quorum is counted from it.
@@ -3316,7 +3323,7 @@ A meeting’s minutes, if drafted: their state, document, approval and every app
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
 
-Draft the meeting’s minutes: a text document written from the record (date, attendance and quorum, agenda, notes, motions and decisions) in your language. The chair’s; once per meeting (409 minutes_exist).
+Draft the meeting’s minutes: a text document written from the record (date, attendance and quorum, agenda with its items numbered, notes, motions and decisions) in your language. The chair’s; once per meeting (409 minutes_exist).
 
 - Answers: 201
 - Name: `minutes.draft`

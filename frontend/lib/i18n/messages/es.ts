@@ -9129,6 +9129,12 @@ export const es: Record<MessageKey, string> = {
   'meetingAgenda.saving': 'Guardando…',
   'meetingAgenda.cancel': 'Cancelar',
   'meetingAgenda.saveFailed': 'No se guardó el orden del día. Inténtalo de nuevo.',
+  'meetingAgenda.copyLast': 'Copiar el último orden del día',
+  'meetingAgenda.copying': 'Copiando…',
+  'meetingAgenda.copyNone': 'Ninguna reunión anterior tiene un orden del día que copiar.',
+  'meetingAgenda.copyFailed': 'No se pudo copiar el último orden del día. Inténtalo de nuevo.',
+  'meetingAgenda.copiedFrom':
+    'Copiado de {title}, {date}. No se guarda nada hasta que pulses Guardar.',
   'audit.meeting.papersSet': 'fijó la documentación de',
   'audit.meeting.agendaSet': 'fijó el orden del día de',
   'nav.interests': 'Intereses',

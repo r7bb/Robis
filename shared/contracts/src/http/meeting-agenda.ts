@@ -48,6 +48,16 @@ const agendaAnswer = z.object({
   meetingMinutes: z.number().int(),
 });
 
+/** An item as the meeting before had it, to copy: no id, and no document. */
+const copiedItem = z.object({
+  title: z.string(),
+  purpose,
+  minutes: z.number().int().nullable(),
+  /** Who brought it; null for nobody, or someone no longer in the workspace. */
+  presenter: z.object({ id: uuid, name: z.string() }).nullable(),
+  notes: z.string().nullable(),
+});
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -92,5 +102,16 @@ export const meetingAgendaContracts = {
         }, 'Name each item once'),
     }),
     response: agendaAnswer,
+  }),
+  'meetingAgenda.previous': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/agenda/previous',
+    summary:
+      'The agenda of the meeting before, to copy into this one’s: the items of the latest earlier meeting in the workspace that has any, one of the same title first; null `from` when there is none. Without documents, and without a presenter no longer in the workspace. Nothing is saved. For the meeting’s organiser or an admin, never an agent.',
+    params: meetingParams,
+    response: z.object({
+      from: z.object({ meetingId: uuid, title: z.string(), startsAt: z.string() }).nullable(),
+      items: z.array(copiedItem),
+    }),
   }),
 } as const;
