@@ -18,6 +18,7 @@ import {
   HANDOFF_STATUSES,
   IDEA_STATES,
   INITIATIVE_STATUSES,
+  INTEREST_KINDS,
   ISSUE_PRIORITIES,
   ISSUE_STATUSES,
   ISSUE_TYPE_ICONS,
@@ -7417,6 +7418,65 @@ export const meetingPaperReads = pgTable(
     }).onDelete('cascade'),
     index('meeting_paper_reads_workspace_idx').on(t.workspaceId),
     index('meeting_paper_reads_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * The register of interests (organization mode): one entry a member keeps
+ * about themselves (a job, a directorship, shares, a gift or hospitality,
+ * a close relationship, or something else), in their own words. Only
+ * they change it; members of the workspace read it. Kept while they are
+ * in the workspace, and gone with their account.
+ */
+export const memberInterests = pgTable(
+  'member_interests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: INTEREST_KINDS }).notNull(),
+    description: text('description').notNull(),
+    since: date('since', { mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('member_interests_workspace_user_idx').on(t.workspaceId, t.userId),
+    index('member_interests_user_idx').on(t.userId),
+    check(
+      'member_interests_kind_known',
+      sql`${t.kind} in ('employment', 'directorship', 'shareholding', 'gift', 'relationship', 'other')`,
+    ),
+    // INTEREST_DESCRIPTION_MAX, as the contracts hold it.
+    check(
+      'member_interests_description_length',
+      sql`char_length(${t.description}) between 1 and 500`,
+    ),
+  ],
+);
+
+/**
+ * When a member last said their register of interests in a workspace was
+ * complete and up to date: one row each, moved on with every confirmation.
+ */
+export const memberInterestConfirmations = pgTable(
+  'member_interest_confirmations',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.userId] }),
+    index('member_interest_confirmations_user_idx').on(t.userId),
   ],
 );
 

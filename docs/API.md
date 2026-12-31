@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-772 routes.
+777 routes.
 
 ## activity
 
@@ -2420,6 +2420,45 @@ Each person’s open issues here, or only those in cycles running today: in prog
 - Query: `today`, `scope`
 - Answers: 200
 - Name: `insights.workload`
+
+## interests
+
+### `GET /workspaces/{workspaceId}/interests`
+
+The register of interests: each member today with an entry or a confirmation, and you always, by name, with their entries and when they last confirmed.
+
+- Answers: 200
+- Name: `interests.list`
+
+### `POST /workspaces/{workspaceId}/interests`
+
+Add an entry to your own register: its kind, a description and if wanted the day it began. At most 30 each.
+
+- Body: `kind` (required), `description` (required), `since`
+- Answers: 201
+- Name: `interests.create`
+
+### `DELETE /workspaces/{workspaceId}/interests/{entryId}`
+
+Remove one of your own entries.
+
+- Answers: 204
+- Name: `interests.remove`
+
+### `PATCH /workspaces/{workspaceId}/interests/{entryId}`
+
+Change one of your own entries: its kind, description or the day it began.
+
+- Body: `kind`, `description`, `since`
+- Answers: 200
+- Name: `interests.update`
+
+### `POST /workspaces/{workspaceId}/interests/confirm`
+
+Say your register is complete and up to date as of now.
+
+- Answers: 200
+- Name: `interests.confirm`
 
 ## invitations
 

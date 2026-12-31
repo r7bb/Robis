@@ -4,6 +4,7 @@ import { CHAT_PROVIDERS } from '../chat-bridge.ts';
 import { CHECKIN_ANSWERS } from '../checkins.ts';
 import { dashboardWidgetSchema } from '../dashboards.ts';
 import { DUES_MARKS } from '../dues.ts';
+import { INTEREST_KINDS } from '../interest-register.ts';
 import { MAIL_STOP_REASONS } from '../mail-stops.ts';
 import { ROLES } from '../rbac.ts';
 import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursements.ts';
@@ -240,6 +241,26 @@ const accountCopy = z.object({
         creditedAt: timestamp.nullable(),
       }),
     )
+    .default([]),
+  /**
+   * Your own register of interests (organization mode): what you declared,
+   * since when, and when you last confirmed it complete. Other people's
+   * entries are theirs, and stay out.
+   */
+  interests: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        kind: z.enum(INTEREST_KINDS),
+        description: z.string(),
+        since: z.string().nullable(),
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      }),
+    )
+    .default([]),
+  interestConfirmations: z
+    .array(z.object({ workspace: z.string(), confirmedAt: timestamp }))
     .default([]),
   /**
    * Your drafts ("Only me" documents not yet published): yours alone, so

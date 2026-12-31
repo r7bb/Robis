@@ -56,6 +56,7 @@ import { ideaContracts } from './ideas.ts';
 import { importContracts } from './imports.ts';
 import { initiativeContracts } from './initiatives.ts';
 import { insightContracts } from './insights.ts';
+import { interestRegisterContracts } from './interest-register.ts';
 import { inviteRequestContracts } from './invite-requests.ts';
 import { issueBlockContracts } from './issue-blocks.ts';
 import { issueDuplicateContracts } from './issue-duplicates.ts';
@@ -444,6 +445,7 @@ export const contracts = {
   ...minutesContracts,
   ...motionContracts,
   ...orgDateContracts,
+  ...interestRegisterContracts,
   ...reimbursementContracts,
   ...duesContracts,
   ...budgetContracts,

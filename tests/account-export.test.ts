@@ -368,6 +368,44 @@ describe('a copy of your account', () => {
     ]);
   });
 
+  test('holds your own register of interests and when you confirmed it, not anyone else’s', async () => {
+    const ana = await createActor('Ana');
+    const bo = await createActor('Bo');
+    const workspace = await createWorkspace(ana, 'Key Club');
+    await turnOnOrganizationMode(ana, workspace.id);
+    await addMember(ana, workspace.id, bo, 'MEMBER');
+    const register = `/workspaces/${workspace.id}/interests`;
+    const added = await request(register, {
+      method: 'POST',
+      actor: bo,
+      payload: {
+        kind: 'directorship',
+        description: 'Trustee of a local food bank',
+        since: '2024-05-01',
+      },
+    });
+    expect(added.statusCode).toBe(201);
+    expect((await request(`${register}/confirm`, { method: 'POST', actor: bo })).statusCode).toBe(
+      200,
+    );
+
+    const mine = (await exportFor(bo)).json();
+    expect(mine.interests).toEqual([
+      expect.objectContaining({
+        workspace: 'Key Club',
+        kind: 'directorship',
+        description: 'Trustee of a local food bank',
+        since: '2024-05-01',
+      }),
+    ]);
+    expect(mine.interestConfirmations).toEqual([
+      { workspace: 'Key Club', confirmedAt: expect.any(String) },
+    ]);
+    const hers = (await exportFor(ana)).json();
+    expect(hers.interests).toEqual([]);
+    expect(hers.interestConfirmations).toEqual([]);
+  });
+
   test('names documents you wrote in only where you are still a member', async () => {
     const ana = await createActor('Ana');
     const bo = await createActor('Bo');

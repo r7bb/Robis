@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'A register of interests',
+    brief:
+      'In organization mode, each member keeps a standing register of their interests (jobs, directorships, shares, gifts, close relationships) and confirms when it is up to date.',
+    summary:
+      'Interests, beside Seats and Yearly dates, opens with your own register: add an interest with its kind, a description and, if you like, the day it began; edit or remove it; and press Confirm my register is up to date. The page says when you last confirmed, and when an entry changed after that. Below is everyone else’s register by name, with what they declared and when they confirmed, or Nothing declared. Only the person themselves changes their entries, an owner or admin included. Members read it; guests and agents do not. The trail names the kind of entry and never the description. Your own entries and when you confirmed them are in your account copy. It is the group’s own record, not a filing with anyone else.',
+    checked:
+      'Database tests check adding, changing and removing your own entries, another member, an admin and the owner refused another’s entry, the 30 entry cap, the length and kind checks, confirming, who is listed and in what order, a leaver and an observer left out, guests, agents and strangers refused, the register gone with organization mode off, the trail without descriptions, the export, your own account copy and account deletion; unit tests check the changed since confirmed rule, the words, the contract and the copy. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Register of interests',
+      where: 'Seats, Interests (organization mode)',
+      layers: [
+        'Screen: your interests first with Add, Edit, Remove and Confirm, then everyone’s register by name, in English and Spanish.',
+        'Rules: members and up read it; each person changes only their own entries, at most 30; a confirmation is kept per person and not cleared by a change.',
+        'Data: two tables, entries and confirmations, in the workspace export and your own account copy, and removed with a deleted account.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Print a meeting’s papers',
     brief:
       'A meeting with papers now has a pack to print or save as a PDF: the meeting, its agenda and each paper in full, in reading order.',

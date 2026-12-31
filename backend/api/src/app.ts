@@ -116,6 +116,7 @@ import { initiativeRoutes } from './routes/initiatives.ts';
 import { insightRoutes } from './routes/insights.ts';
 import { insightBreakdownRoutes } from './routes/insights-breakdown.ts';
 import { triageInsightRoutes } from './routes/insights-triage.ts';
+import { interestRegisterRoutes } from './routes/interest-register.ts';
 import { invitationRoutes } from './routes/invitations.ts';
 import { inviteRequestRoutes } from './routes/invite-requests.ts';
 import { issueBlockRoutes } from './routes/issue-blocks.ts';
@@ -572,6 +573,7 @@ export function buildApp({
   app.register(meetingNoticeRoutes, { db });
   app.register(meetingNotesRoutes, { db });
   app.register(meetingPaperRoutes, { db });
+  app.register(interestRegisterRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });
   app.register(directRoutes, { db });

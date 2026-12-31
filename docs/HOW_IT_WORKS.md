@@ -173,6 +173,18 @@ workspace until someone turns it on, and every change is an audit event
   vote on the motion. A chair's count by voice or hands may hold no more
   votes than the seats present that did not declare; quorum still counts
   them. The minutes name the seats that declared and did not vote.
+- **The register of interests**: beside the seats, each member keeps a
+  standing list of what could bear on the group's decisions: jobs,
+  directorships, shareholdings, gifts and hospitality, close relationships
+  and anything else, each with a short description and, if wanted, the day
+  it began. Only the person themselves adds, changes or removes their
+  entries, an owner or admin included; every member reads the whole
+  register, guests and agents do not. A Confirm button records when each
+  person last said their register was complete and up to date, and the page
+  says when an entry changed after that. The trail names the kind of entry,
+  never the description. The register leaves with a workspace export and
+  goes with a deleted account. It is the group's own record, not a filing
+  with anyone else.
 - **Minutes**, drafted from the meeting and approved by a motion at the
   next one; after that they change only by a correcting motion.
 - **The organization calendar**: yearly dates, such as the annual general

@@ -2,6 +2,8 @@ import {
   duesMarks,
   duesPeriods,
   type Executor,
+  memberInterestConfirmations,
+  memberInterests,
   reimbursementReceipts,
   reimbursementRequests,
   seats,
@@ -27,12 +29,13 @@ const ROWS_MAX = 2_000;
  * they logged (the day, the hours, what they did, their note, where each
  * stands and any reason it was declined), and the shifts they signed up
  * for on sign-up sheets (the sheet, its day, the shift, a place or the
- * waitlist, and when their hours were credited). Whatever workspace each is in,
+ * waitlist, and when their hours were credited), and their own register of
+ * interests with when they last confirmed it. Whatever workspace each is in,
  * and whether or not organization mode is on there now. Who marked or
  * decided them is another person, and stays out; so does who else signed up.
  */
 export async function organizationOf(db: Executor, userId: string) {
-  const [requests, terms, dues, hours, signups] = await Promise.all([
+  const [requests, terms, dues, hours, signups, interests, confirmations] = await Promise.all([
     db
       .select({
         workspace: workspaces.name,
@@ -134,6 +137,27 @@ export async function organizationOf(db: Executor, userId: string) {
       .where(eq(signupEntries.memberId, userId))
       .orderBy(asc(workspaces.name), asc(signupSheets.heldOn), asc(signupEntries.signedUpAt))
       .limit(ROWS_MAX),
+    db
+      .select({
+        workspace: workspaces.name,
+        kind: memberInterests.kind,
+        description: memberInterests.description,
+        since: memberInterests.since,
+        createdAt: memberInterests.createdAt,
+        updatedAt: memberInterests.updatedAt,
+      })
+      .from(memberInterests)
+      .innerJoin(workspaces, eq(workspaces.id, memberInterests.workspaceId))
+      .where(eq(memberInterests.userId, userId))
+      .orderBy(asc(workspaces.name), asc(memberInterests.createdAt))
+      .limit(ROWS_MAX),
+    db
+      .select({ workspace: workspaces.name, confirmedAt: memberInterestConfirmations.confirmedAt })
+      .from(memberInterestConfirmations)
+      .innerJoin(workspaces, eq(workspaces.id, memberInterestConfirmations.workspaceId))
+      .where(eq(memberInterestConfirmations.userId, userId))
+      .orderBy(asc(workspaces.name))
+      .limit(ROWS_MAX),
   ]);
   return {
     reimbursementRequests: requests,
@@ -147,5 +171,7 @@ export async function organizationOf(db: Executor, userId: string) {
       ...signup,
       status: waitlisted ? ('waiting' as const) : ('taken' as const),
     })),
+    interests,
+    interestConfirmations: confirmations,
   };
 }

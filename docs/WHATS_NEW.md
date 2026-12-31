@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A register of interests** (2026-12-31). In organization mode, each
+  member keeps a standing register of their interests (jobs, directorships,
+  shares, gifts, close relationships) and confirms when it is up to date.
 - **Print a meeting’s papers** (2026-12-31). A meeting with papers now has a
   pack to print or save as a PDF: the meeting, its agenda and each paper in
   full, in reading order.

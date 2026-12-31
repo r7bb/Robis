@@ -29,6 +29,8 @@ import {
   issueStars,
   issueWatchers,
   meetingAttendees,
+  memberInterestConfirmations,
+  memberInterests,
   memberNow,
   messageReactions,
   mutations,
@@ -278,6 +280,12 @@ async function emptyAccount(tx: Tx, userId: string) {
     .delete(checkinRatings)
     .where(or(eq(checkinRatings.raterId, userId), eq(checkinRatings.rateeId, userId)));
   await tx.delete(checkinResponses).where(eq(checkinResponses.userId, userId));
+  // Their register of interests goes, entries and confirmations: each is
+  // about them, in their own words.
+  await tx.delete(memberInterests).where(eq(memberInterests.userId, userId));
+  await tx
+    .delete(memberInterestConfirmations)
+    .where(eq(memberInterestConfirmations.userId, userId));
   // Their direct messages go, as do the conversations they were in for
   // them: words written to a few people in private are not kept for those
   // people once the writer chose to leave entirely.

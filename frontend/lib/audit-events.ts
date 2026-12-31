@@ -11,6 +11,7 @@
  */
 
 import { AUTO_CLOSE_REASON, WORKFLOW_CATALOGUE, type WorkflowKey } from '@robis/shared';
+import { INTEREST_PHRASES } from './audit-interests.ts';
 import { MOTION_PHRASES } from './audit-motions.ts';
 import type { Locale } from './i18n/locales.ts';
 import { en, type MessageKey } from './i18n/messages/en.ts';
@@ -927,6 +928,7 @@ const ALL_PHRASES: Record<string, Phrase> = {
   ...PHRASES,
   ...WORK_PHRASES,
   ...MOTION_PHRASES,
+  ...INTEREST_PHRASES,
 };
 
 /**

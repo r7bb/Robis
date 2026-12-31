@@ -42,6 +42,7 @@ import {
 import { readDashboardWidgets, type SnapshotRow, widgetProjectIds } from '@robis/shared';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { interestRegisterRows } from './interest-register.ts';
 import { meetingPaperRows } from './meeting-papers.ts';
 import { organizationRows } from './organization.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
@@ -323,6 +324,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ).map((m) => without(m, 'searchVector')),
     // A meeting's papers, only where the export holds their documents.
     ...(await meetingPaperRows(db, workspaceId, (row) => docIds.has(row.documentId))),
+    // The register of interests, as every member reads it in the app.
+    ...(await interestRegisterRows(db, workspaceId)),
     'attachments.jsonl': attachmentRows.map((a) => ({
       ...without(a, 'storageKey'),
       file: fileOf.get(a.storageKey) ?? null,
@@ -464,6 +467,10 @@ under files/reimbursement-receipts/), and the dues record: each dues period
 and each member's mark of paid or waived, with who marked it, when, and
 any note. Robis moves no money; the dues record is what the group's
 keepers wrote down.
+The register of interests is in interest-register.jsonl: each entry a
+member keeps about themselves (its kind, their description and the day it
+began, if given), and when each member last confirmed their register was
+complete and up to date.
 Service hours are in service-hours.jsonl: each entry a member logged, the
 day, the hours in quarters of an hour, what they did and their note, and
 whether it waits, was approved or was declined, by whom and when. The
