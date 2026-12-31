@@ -11,7 +11,6 @@ import {
   motionTotals,
   motionVotes,
   quorumRules,
-  seatHolders,
   seats,
   users,
 } from '@robis/database';
@@ -32,11 +31,12 @@ import {
   type Role,
   showsBreakdown,
 } from '@robis/shared';
-import { and, asc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
 import { motionHints, watchListOf } from '../interests/hints.ts';
 import { proxyParts } from './proxy-read.ts';
+import { votingSeatsOnDays } from './voting-seats.ts';
 
 /**
  * Motions read for the API (O4): a meeting's motions as the reader sees
@@ -145,42 +145,12 @@ export async function votingSeats(
   workspaceId: string,
   today: string,
 ): Promise<VotingSeat[]> {
-  const rows = await db
-    .select({ id: seats.id, name: seats.name })
-    .from(seats)
-    .where(
-      and(eq(seats.workspaceId, workspaceId), eq(seats.voting, true), isNull(seats.archivedAt)),
-    )
-    .orderBy(asc(seats.name), asc(seats.id));
-  if (rows.length === 0) return [];
-  const holders = await seatHolders(
-    db,
-    workspaceId,
-    today,
-    rows.map((row) => row.id),
-  );
-  const people = await humans(
-    db,
-    [...holders.values()].map((holder) => holder.userId),
-  );
-  return rows
-    .filter((row) => people.has(holders.get(row.id)?.userId ?? ''))
-    .map((row) => ({ seatId: row.id, seatName: row.name, userId: holders.get(row.id)!.userId }));
-}
-
-/** Which of these accounts are people, not agents. */
-async function humans(db: Executor, ids: readonly (string | null)[]): Promise<Set<string>> {
-  const wanted = ids.filter((id): id is string => id !== null);
-  if (wanted.length === 0) return new Set();
-  const rows = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(and(inArray(users.id, wanted), eq(users.kind, 'human')));
-  return new Set(rows.map((row) => row.id));
+  const onDays = await votingSeatsOnDays(db, workspaceId, [today]);
+  return (onDays.get(today) ?? []).filter((seat) => seat.userId !== null);
 }
 
 /** The workspace's quorum rule: a majority of voting seats unless set. */
-async function quorumRuleOf(db: Executor, workspaceId: string): Promise<QuorumRule> {
+export async function quorumRuleOf(db: Executor, workspaceId: string): Promise<QuorumRule> {
   const [row] = await db
     .select({ kind: quorumRules.kind, value: quorumRules.value })
     .from(quorumRules)

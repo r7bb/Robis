@@ -4158,6 +4158,18 @@ export const es: Record<MessageKey, string> = {
     'Aviso con poca antelación: {count} días. Tus normas piden {asked}.',
   'meeting.shortNotice.mark.one': 'Poca antelación ({given} de {count} día)',
   'meeting.shortNotice.mark.other': 'Poca antelación ({given} de {count} días)',
+  'meeting.quorumRisk.line.one':
+    'Quórum en riesgo: {yes} de {count} cargo con voto ha dicho que sí, se necesitan {needed}.',
+  'meeting.quorumRisk.line.other':
+    'Quórum en riesgo: {yes} de {count} cargos con voto han dicho que sí, se necesitan {needed}.',
+  'meeting.quorumRisk.unanswered.one': '{count} no ha respondido.',
+  'meeting.quorumRisk.unanswered.other': '{count} no han respondido.',
+  'meeting.quorumRisk.day.heading': 'Reuniones con el quórum en riesgo',
+  'meeting.quorumRisk.day.title.one':
+    'Quórum en riesgo en {meeting}: {yes} de {count} cargo con voto ha dicho que sí.',
+  'meeting.quorumRisk.day.title.other':
+    'Quórum en riesgo en {meeting}: {yes} de {count} cargos con voto han dicho que sí.',
+  'meeting.quorumRisk.day.when': '{day}, {workspace}. Según las respuestas hasta ahora.',
   'meeting.committeeField': 'Comisión',
   'meeting.committeeNone': 'Ninguna',
   'meeting.committeeFilter': 'Comisión',

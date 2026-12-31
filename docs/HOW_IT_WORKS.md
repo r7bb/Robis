@@ -457,6 +457,18 @@ workspace until someone turns it on, and every change is an audit event
   Turning Allow proxies off stops new appointments and proxy votes and
   takes back no vote already cast. Robis records who voted for whom; the
   body’s own rules decide whether a proxy vote stands.
+- **Quorum at risk**: before a meeting starts, Robis reads the answers
+  so far from the holders of voting seats on the meeting’s day, counted
+  per seat as quorum is. Only a yes counts as expected; maybe, no answer
+  and not asked are uncertain, and a vacant seat is never a yes. When
+  fewer seats said yes than quorum needs, the meeting’s card says so in
+  the week before it starts (earlier, few have answered yet) in
+  counts, such as "Quorum at risk: 2 of 5 voting seats said yes, 3
+  needed. 3 have not answered.", and the organiser, owners and admins see
+  it on Your day the day before and on the day, on the meeting’s clock.
+  No email or push is sent. It is a heads-up from the answers, not a
+  forecast: quorum is still counted at the meeting from who is present,
+  and a proxy never adds to it.
 - **Notice of meetings**: off until an owner or admin fills in Days of
   notice for meetings in the organization settings, a whole number from 1
   to 60, to say what the body’s rules ask. Robis remembers when notice of

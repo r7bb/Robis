@@ -11,6 +11,7 @@ import { DayConfirms } from '../documents/confirm/day-confirms.tsx';
 import { DayReviews } from '../documents/day-reviews.tsx';
 import { DayInterests } from '../interests/day-interests.tsx';
 import { DayPapers } from '../meetings/papers/day-papers.tsx';
+import { DayQuorumRisks } from '../meetings/quorum-risk.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
 import { localDay } from '../org-dates/org-date-model.ts';
 import { DayResolutions } from '../resolutions/day-resolutions.tsx';
@@ -99,6 +100,7 @@ export function YourDay({
       <DayDelegations now={now} />
       <DayInterests now={now} />
       <DayPapers now={now} />
+      <DayQuorumRisks now={now} />
       <DayResolutions now={now} />
       {!now || loading || meetings.isPending ? (
         <CardLoading />

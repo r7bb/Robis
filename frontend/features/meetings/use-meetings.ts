@@ -85,6 +85,10 @@ export function useSetMeetingCommittee(workspaceId: string) {
   });
 }
 
+/** Your day's meetings with quorum at risk, across every workspace. */
+export const MY_QUORUM_RISKS_KEY = ['my-quorum-risks'] as const;
+
+/** Answer a meeting, then read its meetings again, and Your day's quorum at risk with them. */
 export function useRespondToMeeting(workspaceId: string) {
   const queryClient = useQueryClient();
 
@@ -94,7 +98,11 @@ export function useRespondToMeeting(workspaceId: string) {
         params: { workspaceId, meetingId },
         body: { response },
       }),
-    onSuccess: () => queryClient.invalidateQueries(invalidateAll(workspaceId)),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries(invalidateAll(workspaceId)),
+        queryClient.invalidateQueries({ queryKey: MY_QUORUM_RISKS_KEY }),
+      ]),
   });
 }
 

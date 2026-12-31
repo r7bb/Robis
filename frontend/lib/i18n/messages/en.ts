@@ -4104,6 +4104,18 @@ export const en = {
   'meeting.shortNotice.warning.other': 'Short notice: {count} days. Your rules ask for {asked}.',
   'meeting.shortNotice.mark.one': 'Short notice ({given} of {count} day)',
   'meeting.shortNotice.mark.other': 'Short notice ({given} of {count} days)',
+  'meeting.quorumRisk.line.one':
+    'Quorum at risk: {yes} of {count} voting seat said yes, {needed} needed.',
+  'meeting.quorumRisk.line.other':
+    'Quorum at risk: {yes} of {count} voting seats said yes, {needed} needed.',
+  'meeting.quorumRisk.unanswered.one': '{count} has not answered.',
+  'meeting.quorumRisk.unanswered.other': '{count} have not answered.',
+  'meeting.quorumRisk.day.heading': 'Meetings where quorum is at risk',
+  'meeting.quorumRisk.day.title.one':
+    'Quorum at risk for {meeting}: {yes} of {count} voting seat said yes.',
+  'meeting.quorumRisk.day.title.other':
+    'Quorum at risk for {meeting}: {yes} of {count} voting seats said yes.',
+  'meeting.quorumRisk.day.when': '{day}, {workspace}. From the answers so far.',
   'meeting.committeeField': 'Committee',
   'meeting.committeeNone': 'None',
   'meeting.committeeFilter': 'Committee',

@@ -29,6 +29,7 @@ import { insertMeeting } from '../meetings/create.ts';
 import { overtakeHeadsUps } from '../meetings/heads-up.ts';
 import { noticeBeforeEdit, withdrawIfReworded } from '../meetings/notice.ts';
 import { noticeDaysIn, noticeOnMove } from '../meetings/notice-period.ts';
+import { myQuorumRisks, quorumOutlooks } from '../meetings/quorum-outlook.ts';
 import { GRACE_MINUTES, lastStartOf, nextStartSql, withNext } from '../meetings/schedule.ts';
 import { storeMeetingResponse } from '../meetings/write.ts';
 import {
@@ -37,7 +38,12 @@ import {
   currentUser,
   requireAuth,
   requireMembership,
+  requirePicture,
 } from '../plugins/authz.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
+
+/** Your day asks on load and now and then after: far more than a person reads. */
+const MY_DAY_READS_PER_MINUTE = 30;
 
 /**
  * Scheduled meetings.
@@ -236,6 +242,23 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
 
   serve(
     app,
+    contracts['meetings.quorumRisks'],
+    {
+      preHandler: [
+        requireAuth,
+        requirePicture,
+        rateLimit({ name: 'my-quorum-risks', limit: MY_DAY_READS_PER_MINUTE, windowMs: 60_000 }),
+      ],
+    },
+    async (request) => {
+      const user = currentUser(request);
+      if (user.kind === 'agent') return { meetings: [] };
+      return { meetings: await myQuorumRisks(db, user, new Date()) };
+    },
+  );
+
+  serve(
+    app,
     contracts['meetings.list'],
     { preHandler: [requireAuth, requireMembership(db, 'meeting:read')] },
     async (request, { query: { scope, committeeId } }) => {
@@ -326,9 +349,22 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
       // Upcoming by the next occurrence: a weekly one comes round again.
       if (scope !== 'past')
         timed.sort((a, b) => a.nextStartsAt.getTime() - b.nextStartsAt.getTime());
+      // Quorum ahead of each meeting still to start, for whoever reads seats.
+      const outlooks = can(role, 'seat:read')
+        ? await quorumOutlooks(db, {
+            workspaceId,
+            meetings: timed,
+            attendeesOf: (meetingId) => byMeeting.get(meetingId) ?? [],
+            now: new Date(),
+          })
+        : new Map();
 
       return {
-        meetings: timed.map((row) => ({ ...row, attendees: byMeeting.get(row.id) ?? [] })),
+        meetings: timed.map((row) => ({
+          ...row,
+          attendees: byMeeting.get(row.id) ?? [],
+          quorumOutlook: outlooks.get(row.id) ?? null,
+        })),
         publicRecordOn: workspace?.on ?? false,
       };
     },

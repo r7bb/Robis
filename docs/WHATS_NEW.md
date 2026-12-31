@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Quorum at risk, before the meeting** (2026-12-31). In organization mode,
+  a meeting’s card says when fewer voting seats have said yes than quorum
+  needs, and the organiser, owners and admins see it on Your day the day
+  before and on the day.
 - **Edit a meeting** (2026-12-31). A meeting’s card has Edit, so its
   organiser, an owner or an admin can change its title, start, length or
   join link without cancelling it and making it again.

@@ -101,6 +101,7 @@ export * from './proxies.ts';
 export * from './public-record.ts';
 export * from './push.ts';
 export * from './quiet-hours.ts';
+export * from './quorum-outlook.ts';
 export * from './rbac.ts';
 export * from './reimbursements.ts';
 export * from './releases.ts';

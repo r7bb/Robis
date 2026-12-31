@@ -24,6 +24,7 @@ import { MeetingNotice } from './meeting-notice.tsx';
 import { MeetingMinutes } from './minutes/minutes-section.tsx';
 import { MeetingMotions } from './motions/motions-section.tsx';
 import { MeetingPapers } from './papers/papers-section.tsx';
+import { QuorumRiskLine } from './quorum-risk.tsx';
 import { SaveMeeting } from './save-meeting.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
 import { ShortNoticeMark } from './short-notice.tsx';
@@ -230,6 +231,7 @@ function MeetingCard({
         {meeting.repeatCount ? t('meeting.weekly', { count: meeting.repeatCount }) : ''}
       </p>
       <ShortNoticeMark notice={meeting.shortNotice} />
+      <QuorumRiskLine outlook={meeting.quorumOutlook} startsAt={meeting.nextStartsAt} />
       <MeetingCommittee
         workspaceId={workspaceId}
         meeting={meeting}

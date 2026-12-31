@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MEETING_NOTES_MAX_LENGTH } from '../follow-ups.ts';
+import { MY_QUORUM_RISKS_SHOWN } from '../quorum-outlook.ts';
 import {
   createMeetingSchema,
   respondToMeetingSchema,
@@ -60,6 +61,27 @@ export const shortNoticeSchema = z
   .object({ givenDays: z.number().int(), askedDays: z.number().int() })
   .nullable();
 
+/**
+ * Quorum ahead of a meeting still to start (organization mode), from the
+ * answers so far: the voting seats held on its day, counted per seat, and
+ * how their holders answered. A heads-up, never a promise; quorum is
+ * counted at the meeting. Null for a meeting past or called off, with no
+ * voting seat held on its day, or outside organization mode.
+ */
+const quorumOutlookSchema = z.object({
+  seats: z.number().int().nonnegative(),
+  yes: z.number().int().nonnegative(),
+  no: z.number().int().nonnegative(),
+  maybe: z.number().int().nonnegative(),
+  /** Held seats whose holder has not answered, or was not asked. */
+  unanswered: z.number().int().nonnegative(),
+  /** Voting seats nobody holds that day; not among `seats`. */
+  vacant: z.number().int().nonnegative(),
+  needed: z.number().int().nonnegative(),
+  /** Fewer seats said yes than quorum needs. */
+  atRisk: z.boolean(),
+});
+
 const attendee = z.object({
   userId: uuid,
   name: z.string(),
@@ -93,6 +115,24 @@ export const meetingContracts = {
       ),
     }),
   }),
+  'meetings.quorumRisks': contract({
+    method: 'GET',
+    path: '/me/quorum-risks',
+    summary: `Meetings you organise, or run as an owner or admin, in every workspace in organization mode you are in, starting today or tomorrow on the meeting’s clock, where fewer voting seats said yes than quorum needs; from the answers so far, soonest first, at most ${MY_QUORUM_RISKS_SHOWN}. An agent has none.`,
+    response: z.object({
+      meetings: z.array(
+        z.object({
+          meetingId: uuid,
+          workspaceId: uuid,
+          workspaceName: z.string(),
+          title: z.string(),
+          /** The next start: for a weekly meeting, its next week. */
+          startsAt: timestamp,
+          outlook: quorumOutlookSchema,
+        }),
+      ),
+    }),
+  }),
   'meetings.list': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/meetings',
@@ -115,6 +155,7 @@ export const meetingContracts = {
           /** Its committee's name, beside its id; null for none. */
           committeeName: z.string().nullable(),
           shortNotice: shortNoticeSchema,
+          quorumOutlook: quorumOutlookSchema.nullable(),
         }),
       ),
       /** Whether the workspace's public record is on, so a notice may go on it. */

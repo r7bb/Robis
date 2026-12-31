@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Quorum at risk, before the meeting",
+    "brief": "In organization mode, a meeting’s card says when fewer voting seats have said yes than quorum needs, and the organiser, owners and admins see it on Your day the day before and on the day.",
+    "slug": "quorum-at-risk-before-the-meeting"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Edit a meeting",
     "brief": "A meeting’s card has Edit, so its organiser, an owner or an admin can change its title, start, length or join link without cancelling it and making it again.",
     "slug": "edit-a-meeting"
@@ -12,12 +19,5 @@
     "title": "A notice period for meetings",
     "brief": "An owner or admin can write down how many days’ notice the board’s rules ask a meeting to have, and Robis marks a meeting called with less, on its card, in its pack and in its drafted minutes.",
     "slug": "a-notice-period-for-meetings"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Hints from your register of interests",
-    "brief": "An entry in your register of interests can name a company or person to watch for, and Robis tells you, and only you, when a motion, an agenda item or a meeting paper mentions it.",
-    "slug": "hints-from-your-register-of-interests"
   }
 ]

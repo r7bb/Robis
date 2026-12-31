@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Quorum at risk, before the meeting.** In organization mode, a meeting’s
+  card says when fewer voting seats have said yes than quorum needs, and the
+  organiser, owners and admins see it on Your day the day before and on the
+  day.
 - **Edit a meeting.** A meeting’s card has Edit, so its organiser, an owner
   or an admin can change its title, start, length or join link without
   cancelling it and making it again.
@@ -171,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   many days’ notice the board’s rules ask a meeting to have, and Robis marks
   a meeting called with less, on its card, in its pack and in its drafted
   minutes.
-- **Hints from your register of interests.** An entry in your register of
-  interests can name a company or person to watch for, and Robis tells you,
-  and only you, when a motion, an agenda item or a meeting paper mentions
-  it.
 
 <!-- latest:end -->
 

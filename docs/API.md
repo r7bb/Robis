@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-843 routes.
+844 routes.
 
 ## activity
 
@@ -3290,6 +3290,13 @@ Set your quiet hours: from and until as clock times in your time zone; a stretch
 - Body: `from` (required), `until` (required), `zone` (required)
 - Answers: 200
 - Name: `quietHours.set`
+
+### `GET /me/quorum-risks`
+
+Meetings you organise, or run as an owner or admin, in every workspace in organization mode you are in, starting today or tomorrow on the meeting’s clock, where fewer voting seats said yes than quorum needs; from the answers so far, soonest first, at most 10. An agent has none.
+
+- Answers: 200
+- Name: `meetings.quorumRisks`
 
 ### `GET /me/resolutions`
 
