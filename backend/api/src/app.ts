@@ -88,6 +88,7 @@ import { decisionRoutes } from './routes/decisions.ts';
 import { discussionRoutes } from './routes/discussion.ts';
 import { documentCommentRoutes } from './routes/document-comments.ts';
 import { documentLinkRoutes } from './routes/document-links.ts';
+import { documentReviewRoutes } from './routes/document-review.ts';
 import { documentTemplateRoutes } from './routes/document-templates.ts';
 import { documentVersionRoutes } from './routes/document-versions.ts';
 import { documentRoutes } from './routes/documents.ts';
@@ -552,6 +553,7 @@ export function buildApp({
   app.register(commentRoutes, { db });
   app.register(commentPinRoutes, { db });
   app.register(documentRoutes, { db });
+  app.register(documentReviewRoutes, { db });
   app.register(documentLinkRoutes, { db });
   app.register(documentTemplateRoutes, { db });
   app.register(documentVersionRoutes, { db });

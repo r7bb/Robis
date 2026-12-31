@@ -14,9 +14,11 @@ import { SaveDocAsTemplate } from '../doc-templates/save-doc-as-template.tsx';
 import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
 import { useSeatsOffered } from '../organization/use-organization.ts';
 import { type OwnerSeat, seatOwnerLabel } from '../seats/seat-model.ts';
+import { ReviewChoice, ReviewLine } from './document-review.tsx';
 import { DocumentTrail } from './document-trail.tsx';
 import { FollowDocument } from './follow-document.tsx';
 import { MoveDocument } from './move-document.tsx';
+import type { ReviewFields } from './review-model.ts';
 import { ShareLink } from './share-link.tsx';
 
 type HeaderDocument = {
@@ -26,7 +28,9 @@ type HeaderDocument = {
   parentId: string | null;
   /** The seat that owns it and who holds that seat today (O1), or null. */
   ownerSeat?: (OwnerSeat & { id: string }) | null;
-};
+  /** Who last marked it reviewed, while their account lasts. */
+  reviewedByName?: string | null;
+} & ReviewFields;
 
 /** What this person may do here, worked out by the page from their role. */
 export type HeaderRights = {
@@ -50,7 +54,8 @@ const ROOMY_MORE =
  * A document's head: the pages it sits in, its title with its marks
  * (Shared by link, Only me, Team charter unless the title says so), and beside the title one More
  * menu holding everything to do with it: share, follow, favourite,
- * comments, move, the team charter (admins), templates and delete. The actions stay mounted under More, so each
+ * comments, move, the team charter (admins), review dates, templates and delete.
+ * Below the title, when and by whom it was last reviewed, if it is reviewed. The actions stay mounted under More, so each
  * opens its own dialog as before (see `OverflowBar`).
  */
 export function DocumentHeader({
@@ -126,6 +131,14 @@ export function DocumentHeader({
             {document?.kind === 'text' && !draft ? (
               <CharterChoice key="charter" workspaceId={workspaceId} documentId={documentId} />
             ) : null}
+            {rights.canMove && document && !draft ? (
+              <ReviewChoice
+                key="review"
+                workspaceId={workspaceId}
+                documentId={documentId}
+                everyMonths={document.reviewMonths}
+              />
+            ) : null}
             {rights.canCreate && document?.kind === 'text' ? (
               <SaveDocAsTemplate
                 key="save-template"
@@ -151,6 +164,12 @@ export function DocumentHeader({
           </OverflowBar>
         </div>
       </div>
+      <ReviewLine
+        workspaceId={workspaceId}
+        documentId={documentId}
+        document={document}
+        canEdit={rights.canMove}
+      />
     </header>
   );
 }

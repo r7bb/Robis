@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-764 routes.
+767 routes.
 
 ## activity
 
@@ -1984,6 +1984,21 @@ Publish a draft to the workspace: everyone who can read documents sees it from n
 - Answers: 200
 - Name: `documents.publish`
 
+### `PUT /workspaces/{workspaceId}/documents/{documentId}/review`
+
+How often a document is reviewed, in months, or null to stop. Setting it starts the cycle now unless one is running; changing the months keeps its start. Not for a draft (409 draft_not_reviewed).
+
+- Body: `everyMonths` (required)
+- Answers: 200
+- Name: `documents.review`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/reviewed`
+
+Mark a document reviewed today: it records who and when, and starts the next cycle. Only while it has a review cycle (409 no_review_cycle).
+
+- Answers: 200
+- Name: `documents.reviewed`
+
 ### `POST /workspaces/{workspaceId}/documents/{documentId}/template`
 
 Keep a text document’s words as they read now as a template, under a name.
@@ -3488,7 +3503,7 @@ Take submitted minutes back to draft, to edit them again: the chair’s, and not
 
 ### `POST /workspaces/{workspaceId}/motions/{motionId}/close`
 
-Close the vote: the chair’s. A voice vote or show of hands needs the totals counted, at most one vote per voting seat present; a roll call or secret ballot is counted from the votes cast, and closes only with quorum. A secret ballot with fewer than three ballots is refused (409 too_few_ballots): void it instead. Adopted (more yes than no) becomes a decided decision linked to the meeting.
+Close the vote: the chair’s. A voice vote or show of hands needs the totals counted, at most one vote per voting seat present that has not declared an interest; a roll call or secret ballot is counted from the votes cast, and closes only with quorum. A secret ballot with fewer than three ballots is refused (409 too_few_ballots): void it instead. Adopted (more yes than no) becomes a decided decision linked to the meeting.
 
 - Body: `totals`
 - Answers: 200
@@ -3500,6 +3515,14 @@ Open debate on a seconded motion: the chair’s.
 
 - Answers: 200
 - Name: `motions.debate`
+
+### `POST /workspaces/{workspaceId}/motions/{motionId}/interests`
+
+Declare an interest (a conflict of interest) on an open motion for a voting seat you hold, with an optional note of up to 280 characters; you need not be marked present. It is kept for good and shown to everyone who reads the meeting, and the seat does not vote on the motion (a vote from it is 409 declared_interest). 409 already_voted for a seat that has voted on it, already_declared for a second declaration, not_open once the motion is settled.
+
+- Body: `seatId`, `note`
+- Answers: 200
+- Name: `motions.declareInterest`
 
 ### `POST /workspaces/{workspaceId}/motions/{motionId}/second`
 

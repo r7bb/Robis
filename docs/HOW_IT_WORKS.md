@@ -38,6 +38,10 @@ over a WebSocket gateway, so edits converge without a lock and without losing a
 keystroke.
 A thread of comments sits at the foot of each document, and Follow tells you of
 each new one; whoever starts a document or comments on it follows already.
+A policy or a handbook can carry review dates: how often it is read again
+(every 3, 6, 12 or 24 months), who last reviewed it and when, and when the next
+review is due. Marking it reviewed starts the next cycle and goes in the audit
+log; it changes neither the words nor when the document last changed.
 
 ![Two people editing one document](../imgs/08-document-collab.webp)
 
@@ -144,6 +148,13 @@ workspace until someone turns it on, and every change is an audit event
 - **Motions and votes** in meetings: move, second, amend and vote by
   voice, show of hands, roll call or secret ballot, with quorum counted
   from who is marked present. An adopted motion becomes a decision.
+- **Declaring an interest**: a holder of a voting seat with a stake in a
+  motion (a conflict of interest) declares it while the motion is open and
+  before voting, with a short note if they wish. The declaration is kept
+  for good, everyone who reads the meeting sees it, and that seat does not
+  vote on the motion. A chair's count by voice or hands may hold no more
+  votes than the seats present that did not declare; quorum still counts
+  them. The minutes name the seats that declared and did not vote.
 - **Minutes**, drafted from the meeting and approved by a motion at the
   next one; after that they change only by a correcting motion.
 - **The organization calendar**: yearly dates, such as the annual general

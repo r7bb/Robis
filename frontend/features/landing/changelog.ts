@@ -46,13 +46,52 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Review dates for documents',
+    brief:
+      'A policy, a handbook or any document can say how often it is read again, show when it was last reviewed and by whom, and be marked reviewed.',
+    summary:
+      'Review dates… under a document’s More sets how often it is read again: every 3, 6, 12 or 24 months, or not at all. Under the title the document then says when it was last reviewed and by whom, and when the next review is due, marked once that day has passed; anyone who can edit it can mark it reviewed, which starts the next cycle. A page inside a document shows Review due in the list of pages once its day has passed. Changing how often keeps the cycle’s start, stopping keeps who last reviewed it, and a review changes neither the words nor when the document was last changed. A draft has no review dates until it is published, and approved minutes keep theirs as they were.',
+    checked:
+      'Unit tests check the due day across short months and leap years, when a review is coming up or due, and the choices taken; database tests check setting, changing and stopping a cycle, marking it reviewed and who did, the audit entries, guests refused, drafts refused and another workspace’s document not found. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Review dates',
+      where: 'A document, More, Review dates…',
+      layers: [
+        'Screen: a Review dates… dialog, a line under the title with Mark as reviewed, and a Review due mark on pages inside a document, in English and Spanish.',
+        'Data: how often, when the cycle started, and who last reviewed it and when, on each document, in the audit log and the workspace export.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
+    title: 'Declare an interest on a motion',
+    brief:
+      'A board member with a stake in a motion can declare an interest, with a short note, and then does not vote on it; everyone who reads the meeting sees the declaration.',
+    summary:
+      'A holder of a voting seat can declare an interest (a conflict of interest) on a motion while it is open and before voting, with an optional note of up to 280 characters, without being marked present first. The declaration is kept for good, with no way to take it back, and every reader of the meeting sees it under the motion. That seat cannot vote on the motion, and a seat that has already voted cannot declare. When the chair counts a voice vote or a show of hands, the totals may not exceed the voting seats present less those that declared; quorum still counts them. Drafted minutes name the seats that declared an interest and did not vote, the workspace export keeps the declarations, and the record notes each one without its note.',
+    checked:
+      'The database tests for declaring an interest, motions, minutes, the workspace export, keys between workspace tables, account deletion, the account copy and the public record pass, one file at a time; unit tests check who may declare, the helper’s advice, the minutes line in English and Spanish and the record’s wording. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Declare an interest',
+      where: 'Meetings, a meeting, Motions (organization mode)',
+      layers: [
+        'Screen: a Declare an interest action with an optional note and a confirm, the declarations listed under the motion, and the vote buttons replaced by a line for a seat that declared, in English and Spanish.',
+        'Rules: open motions only, once per seat and never withdrawn; no vote after declaring and no declaring after voting; a chair’s count leaves out the seats present that declared.',
+        'Database: motion_interests (migration 0255), one row per motion and seat with its note, kept to the workspace.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Robis is for working teams: courses are gone',
     brief:
       'Course mode, course pages and the course landing page are removed, and organization mode is worded for associations, nonprofits and boards of directors.',
     summary:
       'Robis is now a tool for professional teams, which students can still use. Course mode, its observer, instructors’ course pages, forming teams from a roster and course schedules are removed, and their old addresses lead home. What was recorded while they were offered is kept, not deleted: rosters and course invitations are still removed after 7 and 30 days as before, and someone who was a course’s observer no longer reaches the team’s workspace. Organization mode now speaks to associations and boards: its templates are Association and Board of directors, with Directors as the voting seats and an annual general meeting, an annual return and next year’s budget among the yearly dates, and the yearbook is now an annual archive.',
     checked:
-      'Lint, typecheck, knip, the docs link check and the unit tests pass; the database tests for account deletion, export, invitations, decisions, retros, minutes, motions, handovers, the welcome brief, organization mode, new workspaces, the archive, a former observer and the leftover tidy pass, one file at a time. Not yet seen on robis.me.',
+      'Lint, typecheck, knip, the docs link check and the unit tests pass; the database tests for account deletion, export, invitations, decisions, retros, minutes, motions, handovers, the welcome brief, organization mode, new workspaces, the archive, a former observer and the leftover tidy pass, one file at a time. Seen on robis.me in the sandbox on a phone: the old course page leads home, the Board of directors template adds seven seats and five yearly dates, and the settings and How it works pages name associations and boards.',
   },
   {
     date: '2026-12-31',

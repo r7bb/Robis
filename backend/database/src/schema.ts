@@ -4221,6 +4221,17 @@ export const documents = pgTable(
     ownerSeatId: uuid('owner_seat_id').references((): AnyPgColumn => seats.id, {
       onDelete: 'set null',
     }),
+    /**
+     * Review dates: months between reviews, or null when it is not
+     * reviewed. The cycle counts from `review_from` (when it was set or
+     * last reviewed); `reviewed_at` and `reviewed_by` say who last read it
+     * again, and stay when reviewing stops.
+     */
+    reviewMonths: smallint('review_months'),
+    reviewFrom: timestamp('review_from', { withTimezone: true }),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    /** Emptied when their account goes. */
+    reviewedBy: uuid('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     searchVector: tsvector('search_vector').generatedAlwaysAs(
@@ -4241,6 +4252,11 @@ export const documents = pgTable(
     // The kinds the app knows (DOCUMENT_KINDS); anything else written past it is refused.
     check('documents_kind', sql`${t.kind} in ('text', 'whiteboard')`),
     check('documents_parent_not_self', sql`${t.parentId} <> ${t.id}`),
+    // A cycle always has its start; DOCUMENT_REVIEW_MONTHS_MAX is 24.
+    check(
+      'documents_review_cycle',
+      sql`(${t.reviewMonths} is null and ${t.reviewFrom} is null) or (${t.reviewMonths} between 1 and 24 and ${t.reviewFrom} is not null)`,
+    ),
   ],
 );
 
@@ -7305,6 +7321,40 @@ export const motionBallots = pgTable(
     primaryKey({ columns: [t.motionId, t.seatId] }),
     index('motion_ballots_workspace_idx').on(t.workspaceId),
     index('motion_ballots_seat_idx').on(t.seatId),
+  ],
+);
+
+/**
+ * Interests declared on a motion (a conflict of interest): a voting seat
+ * that says it has a stake, with an optional note, and so does not vote
+ * on it. Once per seat per motion, never withdrawn, and open to everyone
+ * who reads the meeting. Who declared for the seat is emptied when their
+ * account goes, as a roll call vote's is.
+ */
+export const motionInterests = pgTable(
+  'motion_interests',
+  {
+    motionId: uuid('motion_id')
+      .notNull()
+      .references(() => motions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    note: text('note'),
+    declaredAt: timestamp('declared_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // One declaration per seat per motion, enforced rather than checked first.
+    primaryKey({ columns: [t.motionId, t.seatId] }),
+    index('motion_interests_workspace_idx').on(t.workspaceId),
+    index('motion_interests_seat_idx').on(t.seatId),
+    index('motion_interests_user_idx').on(t.userId),
+    // MOTION_INTEREST_NOTE_MAX, as the contracts hold it.
+    check('motion_interests_note_length', sql`char_length(${t.note}) between 1 and 280`),
   ],
 );
 

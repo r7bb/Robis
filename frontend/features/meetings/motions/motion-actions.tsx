@@ -14,13 +14,15 @@ import {
 import { useId, useState } from 'react';
 import { Button } from '../../../components/ui/primitives.tsx';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
+import { DeclareInterest } from './declare-interest.tsx';
 import type { Board, Motion, MotionStep } from './use-motions.ts';
 
 /**
  * What can be pressed on one motion, for where the viewer stands: second,
  * open debate, call the vote (by a method, and only with quorum: the
  * reason it cannot is written beside it), vote, record the count, close
- * or void, withdraw. The server checks every one again.
+ * or void, withdraw, declare an interest. The server checks every one
+ * again.
  */
 export function MotionActions({
   motion,
@@ -60,8 +62,14 @@ export function MotionActions({
           {t('motion.amend')}
         </Button>
       ) : null}
-      {motion.state === 'voting' && castByHolders(motion.method) && viewer.voting ? (
-        <VoteButtons motion={motion} present={board.you.present} busy={busy} onStep={onStep} />
+      {motion.state === 'voting' && viewer.voting ? (
+        <OwnVote
+          motion={motion}
+          present={board.you.present}
+          declared={viewer.declared}
+          busy={busy}
+          onStep={onStep}
+        />
       ) : null}
       {canWithdraw ? (
         <Button
@@ -73,6 +81,7 @@ export function MotionActions({
           {t('motion.withdraw')}
         </Button>
       ) : null}
+      <DeclareInterest motion={motion} board={board} busy={busy} onStep={onStep} />
       {motion.state === 'debating' && viewer.chair ? (
         <CallVote board={board} situation={situation} busy={busy} motionId={id} onStep={onStep} />
       ) : null}
@@ -81,6 +90,28 @@ export function MotionActions({
       ) : null}
     </div>
   );
+}
+
+/**
+ * Where your own vote stands while the vote is open: a seat that declared
+ * an interest is told it does not vote, whatever the method; otherwise,
+ * where holders cast their own, the vote buttons.
+ */
+function OwnVote({
+  declared,
+  ...vote
+}: {
+  motion: Motion;
+  present: boolean;
+  declared: boolean;
+  busy: boolean;
+  onStep: (step: MotionStep) => void;
+}) {
+  const { t } = useT();
+  if (declared) {
+    return <span className="text-xs text-muted">{t('motion.interest.youDeclared')}</span>;
+  }
+  return castByHolders(vote.motion.method) ? <VoteButtons {...vote} /> : null;
 }
 
 /** Your vote; a roll call says first that every seat's vote will be read. */

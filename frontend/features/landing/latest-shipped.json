@@ -2,22 +2,22 @@
   {
     "date": "2026-12-31",
     "area": "Product",
-    "title": "Robis is for working teams: courses are gone",
-    "brief": "Course mode, course pages and the course landing page are removed, and organization mode is worded for associations, nonprofits and boards of directors.",
-    "slug": "robis-is-for-working-teams-courses-are-gone"
+    "title": "Review dates for documents",
+    "brief": "A policy, a handbook or any document can say how often it is read again, show when it was last reviewed and by whom, and be marked reviewed.",
+    "slug": "review-dates-for-documents"
   },
   {
     "date": "2026-12-31",
     "area": "Product",
-    "title": "Add a shift or a meeting to your calendar",
-    "brief": "A shift you have a place on, or a meeting still to come, can be saved as a calendar file, for anyone who does not subscribe to the calendar feed.",
-    "slug": "add-a-shift-or-a-meeting-to-your-calendar"
+    "title": "Declare an interest on a motion",
+    "brief": "A board member with a stake in a motion can declare an interest, with a short note, and then does not vote on it; everyone who reads the meeting sees the declaration.",
+    "slug": "declare-an-interest-on-a-motion"
   },
   {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "area": "Product",
-    "title": "Copy a budget for next period",
-    "brief": "An owner or admin can start the next period’s budget from this one, with the same lines and planned amounts and nothing spent carried over.",
-    "slug": "copy-a-budget-for-next-period"
+    "title": "Robis is for working teams: courses are gone",
+    "brief": "Course mode, course pages and the course landing page are removed, and organization mode is worded for associations, nonprofits and boards of directors.",
+    "slug": "robis-is-for-working-teams-courses-are-gone"
   }
 ]

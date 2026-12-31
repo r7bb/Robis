@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { documentReviewSchema } from '../document-review.ts';
 import { DOCUMENT_KINDS } from '../domain.ts';
 import { DOCUMENT_DEPTH_MAX } from '../limits.ts';
 import { MINUTES_STATES } from '../minutes.ts';
@@ -32,6 +33,12 @@ export const documentShape = z.object({
   draft: z.boolean().default(false),
   /** The seat that owns it (O1), or null. */
   ownerSeatId: uuid.nullable().default(null),
+  /** Months between reviews, or null when it is not reviewed. */
+  reviewMonths: z.number().int().nullable().default(null),
+  /** When the current review cycle started: set, or last reviewed. */
+  reviewFrom: timestamp.nullable().default(null),
+  /** When someone last marked it reviewed, kept when reviewing stops. */
+  reviewedAt: timestamp.nullable().default(null),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -75,6 +82,8 @@ export const documentContracts = {
         sharedByLink: z.boolean().default(false),
         /** The seat that owns it and who holds that seat today. */
         ownerSeat: seatOwnerShape,
+        /** Who last marked it reviewed, while their account lasts. */
+        reviewedByName: z.string().nullable().default(null),
         /**
          * The minutes it holds (O5), or null. Approved, it is read only:
          * every write to it answers 409 minutes_approved.
@@ -176,6 +185,24 @@ export const documentContracts = {
     summary: `Put a document inside another one in the workspace, or back at the top level with null. Never inside itself or one of its own pages, and at most ${DOCUMENT_DEPTH_MAX} levels deep counting the pages it brings. Approved minutes stay where they are (409 minutes_approved).`,
     params: documentParams,
     body: moveDocumentSchema,
+    response: z.object({ document: documentShape }),
+  }),
+  'documents.review': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/documents/:documentId/review',
+    summary:
+      'How often a document is reviewed, in months, or null to stop. Setting it starts the cycle now unless one is running; changing the months keeps its start. Not for a draft (409 draft_not_reviewed).',
+    params: documentParams,
+    body: documentReviewSchema,
+    response: z.object({ document: documentShape }),
+  }),
+  'documents.reviewed': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/documents/:documentId/reviewed',
+    summary:
+      'Mark a document reviewed today: it records who and when, and starts the next cycle. Only while it has a review cycle (409 no_review_cycle).',
+    params: documentParams,
+    body: z.object({}),
     response: z.object({ document: documentShape }),
   }),
   'documents.delete': contract({

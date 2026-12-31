@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Review dates for documents.** A policy, a handbook or any document can
+  say how often it is read again, show when it was last reviewed and by
+  whom, and be marked reviewed.
+- **Declare an interest on a motion.** A board member with a stake in a
+  motion can declare an interest, with a short note, and then does not vote
+  on it; everyone who reads the meeting sees the declaration.
 - **Robis is for working teams: courses are gone.** Course mode, course
   pages and the course landing page are removed, and organization mode is
   worded for associations, nonprofits and boards of directors.
-- **Add a shift or a meeting to your calendar.** A shift you have a place
-  on, or a meeting still to come, can be saved as a calendar file, for
-  anyone who does not subscribe to the calendar feed.
-- **Copy a budget for next period.** An owner or admin can start the next
-  period’s budget from this one, with the same lines and planned amounts and
-  nothing spent carried over.
 
 <!-- latest:end -->
 

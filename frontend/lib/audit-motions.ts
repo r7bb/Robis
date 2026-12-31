@@ -105,6 +105,7 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'motion.failed': motion('audit.motion.failed'),
   'motion.withdrawn': motion('audit.motion.withdrawn'),
   'motion.vote_voided': motion('audit.motion.voteVoided'),
+  'motion.interest_declared': motion('audit.motion.interestDeclared'),
   'meeting.attendance_set': attendance,
   'meeting.check_in_opened': aboutMeeting('audit.meeting.checkInOpened'),
   'meeting.check_in_closed': aboutMeeting('audit.meeting.checkInClosed'),

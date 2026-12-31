@@ -28,6 +28,7 @@ const motion = (over: Partial<MinutesMotion>): MinutesMotion => ({
   method: 'voice',
   result: { adopted: true, totals: { yes: 3, no: 1, abstain: 0 } },
   rollCall: null,
+  declared: [],
   ...over,
 });
 
@@ -127,6 +128,20 @@ describe('a drafted record', () => {
     // A roll call shows its numbers however few: naming the votes is what it is for.
     expect(text).toContain('Voted on by roll call: adopted. 1 yes, 1 no, 0 abstaining.');
     expect(text).toContain('President: yes; Treasurer: no.');
+  });
+
+  test('names the seats that declared an interest after the outcome, in English and Spanish', () => {
+    const declared = record({
+      motions: [motion({ declared: ['Secretary', 'Treasurer'] })],
+    });
+    expect(draftMinutes(declared, 'en')).toContain(
+      '- Voted on by voice vote: adopted. 3 yes, 1 no, 0 abstaining.\n- Declared an interest and did not vote: Secretary, Treasurer.',
+    );
+    expect(draftMinutes(declared, 'es')).toContain(
+      '- Declaración de interés, sin voto: Secretary, Treasurer.',
+    );
+    // No line when nobody declared.
+    expect(draftMinutes(record(), 'en')).not.toContain('Declared an interest');
   });
 });
 

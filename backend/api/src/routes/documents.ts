@@ -37,6 +37,8 @@ import {
   requireMembership,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { DOCUMENT_COLUMNS } from './document-columns.ts';
+import { reviewerName } from './document-review.ts';
 import { assertDocumentParentAllowed, boardMismatch, settleBoard } from './document-tree.ts';
 
 /** Drafts one person may publish a minute: far more than anyone writes. */
@@ -143,6 +145,9 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
           sharedByLink: Boolean(link),
           ownerSeat,
           minutes,
+          reviewedByName: document.reviewedAt
+            ? await reviewerName(db, workspaceId, documentId)
+            : null,
         },
       };
     },
@@ -376,19 +381,6 @@ export async function documentRoutes(app: FastifyInstance, opts: { db: Database 
     return document;
   }
 }
-
-/** What the API says of a document: never its editing state or its search copy. */
-const DOCUMENT_COLUMNS = {
-  id: documents.id,
-  title: documents.title,
-  kind: documents.kind,
-  projectId: documents.projectId,
-  parentId: documents.parentId,
-  draft: documents.draft,
-  ownerSeatId: documents.ownerSeatId,
-  createdAt: documents.createdAt,
-  updatedAt: documents.updatedAt,
-};
 
 /**
  * A page moved onto a private board is read by its people only from now

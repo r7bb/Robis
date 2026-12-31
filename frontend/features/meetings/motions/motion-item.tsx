@@ -6,6 +6,7 @@ import { Pill } from '../../../components/ui/primitives.tsx';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { decisionHref } from '../../decisions/decision-model.ts';
 import { MinutesMotionLine } from '../minutes/minutes-motion-line.tsx';
+import { InterestLines } from './declare-interest.tsx';
 import { MotionActions } from './motion-actions.tsx';
 import { MotionHelper } from './motion-helper.tsx';
 import { STATE_LABEL, seatLine, situationOf } from './motion-model.ts';
@@ -17,7 +18,8 @@ const LOUD = new Set(['voting', 'adopted']);
 /**
  * One motion: its state, who moved and seconded it, its words (and its
  * first words, once amended), the result as far as it may be shown, a
- * roll call's votes, what can be pressed, and the helper.
+ * roll call's votes, the interests declared on it, what can be pressed,
+ * and the helper.
  */
 export function MotionItem({
   workspaceId,
@@ -63,6 +65,7 @@ export function MotionItem({
         </p>
       ) : null}
       <Outcome workspaceId={workspaceId} motion={motion} />
+      <InterestLines interests={motion.interests} />
       <MotionActions
         motion={motion}
         board={board}

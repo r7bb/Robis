@@ -6,6 +6,7 @@ import {
   meetings,
   minutes,
   motionBallots,
+  motionInterests,
   motions,
   motionTotals,
   motionVotes,
@@ -36,7 +37,8 @@ import { ApiError } from '../errors.ts';
 
 /**
  * Motions read for the API (O4): a meeting's motions as the reader sees
- * them, with attendance, quorum and the reader's voting seats. Every query
+ * them, with attendance, quorum, the interests seats declared on them
+ * and the reader's voting seats. Every query
  * is held to the workspace. A secret ballot is read as totals only, and
  * only once closed; with fewer than three votes not even those.
  */
@@ -231,10 +233,28 @@ function resultOf(state: MotionState, method: MotionMethod | null, totals?: Moti
   return { adopted: state === 'adopted', totals: shown ? totals : null, tooFew: !shown };
 }
 
-/** The motions' votes, ballots and totals, each held to the workspace. */
+/** The interests declared on the motions, oldest first, by seat, held to the workspace. */
+function interestsOn(db: Executor, workspaceId: string, ids: string[]) {
+  return db
+    .select({
+      motionId: motionInterests.motionId,
+      seatId: motionInterests.seatId,
+      seatName: seats.name,
+      note: motionInterests.note,
+      declaredAt: motionInterests.declaredAt,
+    })
+    .from(motionInterests)
+    .innerJoin(seats, eq(seats.id, motionInterests.seatId))
+    .where(
+      and(eq(motionInterests.workspaceId, workspaceId), inArray(motionInterests.motionId, ids)),
+    )
+    .orderBy(asc(motionInterests.declaredAt), asc(seats.name), asc(seats.id));
+}
+
+/** The motions' votes, ballots, totals and declared interests, each held to the workspace. */
 async function tallies(db: Executor, workspaceId: string, ids: string[]) {
-  if (ids.length === 0) return { totals: [], votes: [], ballots: [] };
-  const [totals, votes, ballots] = await Promise.all([
+  if (ids.length === 0) return { totals: [], votes: [], ballots: [], interests: [] };
+  const [totals, votes, ballots, interests] = await Promise.all([
     db
       .select({
         motionId: motionTotals.motionId,
@@ -259,8 +279,9 @@ async function tallies(db: Executor, workspaceId: string, ids: string[]) {
       .select({ motionId: motionBallots.motionId, seatId: motionBallots.seatId })
       .from(motionBallots)
       .where(and(eq(motionBallots.workspaceId, workspaceId), inArray(motionBallots.motionId, ids))),
+    interestsOn(db, workspaceId, ids),
   ]);
-  return { totals, votes, ballots };
+  return { totals, votes, ballots, interests };
 }
 
 /** The minutes motions approve or correct, with the meetings they record. */
@@ -325,13 +346,14 @@ async function motionsOf(
   const ids = rows.map((row) => row.id);
   const decisionIds = rows.flatMap((row) => (row.decisionId ? [row.decisionId] : []));
   const minutesIds = [...new Set(rows.flatMap((row) => (row.minutesId ? [row.minutesId] : [])))];
-  const [{ totals, votes, ballots }, keys, named] = await Promise.all([
+  const [{ totals, votes, ballots, interests }, keys, named] = await Promise.all([
     tallies(db, workspaceId, ids),
     decisionKeys(db, workspaceId, decisionIds),
     minutesNamed(db, workspaceId, minutesIds),
   ]);
   const totalsBy = new Map(totals.map(({ motionId, ...counted }) => [motionId, counted]));
   const cast = { votesBy: group(votes), ballotsBy: group(ballots), yourSeatIds };
+  const declaredBy = group(interests);
   return rows.map((row) => {
     const decisionKeyOf = row.decisionId ? keys.get(row.decisionId) : undefined;
     return {
@@ -347,6 +369,12 @@ async function motionsOf(
         : null,
       result: resultOf(row.state, row.method, totalsBy.get(row.id)),
       ...votesShown(row, cast),
+      interests: (declaredBy.get(row.id) ?? []).map(({ seatId, seatName, note, declaredAt }) => ({
+        seatId,
+        seatName,
+        note,
+        declaredAt,
+      })),
       decision: row.decisionId && decisionKeyOf ? { id: row.decisionId, key: decisionKeyOf } : null,
       minutes: minutesLink(row, named),
       openedAt: row.openedAt,

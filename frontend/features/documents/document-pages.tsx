@@ -7,13 +7,15 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
+import { localToday } from '../../lib/due-date.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
 import { documentsQuery } from './documents-query.ts';
+import { reviewOf } from './review-model.ts';
 
 /**
- * The pages inside a document, under it: each one a link, and a way to
- * start another one inside this document. Hidden when printing; the paper
+ * The pages inside a document, under it: each one a link, marked when its
+ * review is due, and a way to start another one inside this document. Hidden when printing; the paper
  * copy is the document's own words.
  */
 export function DocumentPages({
@@ -34,6 +36,7 @@ export function DocumentPages({
   const roomInside = documents.isSuccess && canStartInside(all, documentId);
   const [adding, setAdding] = useState(false);
   const heading = useId();
+  const today = localToday();
 
   return (
     <section aria-labelledby={heading} data-print-hide="" className="mt-10 space-y-2">
@@ -71,6 +74,11 @@ export function DocumentPages({
                 ) : null}
                 {page.kind === 'whiteboard' ? (
                   <span className="shrink-0 text-xs text-faint">{t('doc.whiteboard')}</span>
+                ) : null}
+                {reviewOf(page, today)?.standing === 'due' ? (
+                  <span data-page-review-due="" className="shrink-0 text-xs text-danger-soft">
+                    {t('docReview.dueMark')}
+                  </span>
                 ) : null}
               </Link>
             </li>

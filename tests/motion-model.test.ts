@@ -96,7 +96,15 @@ const situation = (over: Partial<MotionSituation> = {}, viewer = {}): MotionSitu
   quorumMet: true,
   ballots: null,
   ...over,
-  viewer: { voting: true, present: true, mover: false, chair: false, voted: false, ...viewer },
+  viewer: {
+    voting: true,
+    present: true,
+    mover: false,
+    chair: false,
+    voted: false,
+    declared: false,
+    ...viewer,
+  },
 });
 
 describe('what can I do now?', () => {
@@ -151,6 +159,17 @@ describe('what can I do now?', () => {
     expect(
       motionAdvice(situation({ state: 'voting', method: 'hands' }, { voting: false, chair: true })),
     ).toEqual(['counted', 'closeVote']);
+  });
+
+  test('voting: a seat that declared an interest is told it does not vote, present or not', () => {
+    expect(
+      motionAdvice(situation({ state: 'voting', method: 'roll_call' }, { declared: true })),
+    ).toEqual(['declared']);
+    expect(
+      motionAdvice(
+        situation({ state: 'voting', method: 'secret' }, { declared: true, present: false }),
+      ),
+    ).toEqual(['declared']);
   });
 
   test('voting: not marked present, or a secret ballot short of three', () => {
@@ -236,5 +255,12 @@ describe('the record', () => {
     expect(describeEvent('motion.vote_voided', { excerpt: 'Buy chairs', method: 'secret' })).toBe(
       'voided the vote on a motion · Buy chairs',
     );
+    expect(
+      describeEvent('motion.interest_declared', {
+        excerpt: 'Hire the band',
+        seat: 'Secretary',
+        withNote: true,
+      }),
+    ).toBe('declared an interest as Secretary · Hire the band');
   });
 });

@@ -15,6 +15,7 @@ import { ApiError } from '../errors.ts';
 import { tellMinutesChanged } from '../minutes/tell.ts';
 import type { MinutesChanged } from '../minutes/write.ts';
 import { checkInSelf, closeCheckIn, openCheckIn } from '../motions/check-in.ts';
+import { declareInterest } from '../motions/interest.ts';
 import { meetingIn, motionsBoard, type Viewer } from '../motions/store.ts';
 import { castVote, closeVote, voidVote } from '../motions/vote.ts';
 import {
@@ -39,9 +40,9 @@ import type { ProofKeys } from '../proofs/signing.ts';
 
 /**
  * Motions and votes in a meeting (organization mode, O4). Whoever may read
- * the meeting reads its motions; moving, seconding and voting need a
- * member's `motion:take_part` (never a guest's or an agent's) and a
- * voting seat held today, which the writes check; the
+ * the meeting reads its motions; moving, seconding, voting and declaring
+ * an interest need a member's `motion:take_part` (never a guest's or an
+ * agent's) and a voting seat held today, which the writes check; the
  * chair's steps need the meeting's organiser or an admin. A stranger finds
  * no workspace (404). A motion may approve or correct minutes of an
  * earlier meeting (O5); closing it adopted signs them with `keys`. Each write answers with the meeting's motions as
@@ -196,6 +197,16 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
     async (request, { params: { motionId }, body }) => {
       const { actor, ctx } = contextOf(request);
       return write(request, (tx) => castVote(tx, actor, { ...ctx, motionId, ...body }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.declareInterest'],
+    { preHandler: takingPart },
+    async (request, { params: { motionId }, body }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => declareInterest(tx, actor, { ...ctx, motionId, ...body }));
     },
   );
 

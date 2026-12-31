@@ -42,6 +42,8 @@ function recorded(motion: Board): MinutesMotion {
       (motion.state === 'adopted' || motion.state === 'failed')
         ? motion.rollCall.map(({ seatName, vote }) => ({ seatName, vote }))
         : null,
+    // A seat that declared an interest never voted on it.
+    declared: motion.interests.map((one) => one.seatName),
   };
 }
 

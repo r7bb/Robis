@@ -881,6 +881,8 @@ const PHRASES: Record<string, Phrase> = {
   'document.deleted': naming('audit.document.deleted', 'title'),
   'document.moved': documentMoved,
   'document.published': naming('audit.document.published', 'title'),
+  'document.review_set': naming('audit.document.review_set', 'title'),
+  'document.reviewed': naming('audit.document.reviewed', 'title'),
   'document.version_restored': naming('audit.document.version_restored', 'title'),
   'document.link_shared': naming('audit.document.link_shared', 'title'),
   'document.link_changed': (p, l) =>

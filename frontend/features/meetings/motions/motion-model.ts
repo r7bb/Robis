@@ -4,8 +4,9 @@ import type { Board, Motion } from './use-motions.ts';
 
 /**
  * The Motions section's plain logic (O4), kept apart from React: where the
- * viewer stands on a motion, for the helper beside it, and how the list is
- * ordered (each motion, then its amendments).
+ * viewer stands on a motion, for the helper beside it, whether they may
+ * declare an interest on it, and how the list is ordered (each motion,
+ * then its amendments).
  */
 
 export const STATE_LABEL: Record<MotionState, MessageKey> = {
@@ -18,9 +19,28 @@ export const STATE_LABEL: Record<MotionState, MessageKey> = {
   withdrawn: 'motion.state.withdrawn',
 };
 
+/** The viewer's seats that declared an interest on a motion. */
+function yourDeclaredSeats(motion: Motion, board: Board): Set<string> {
+  const declared = new Set(motion.interests.map((one) => one.seatId));
+  return new Set(board.you.seats.filter((seat) => declared.has(seat.id)).map((seat) => seat.id));
+}
+
+/**
+ * Whether the viewer may declare an interest on a motion: it is open, and
+ * one of their voting seats has neither voted on it nor declared.
+ */
+export function mayDeclareInterest(motion: Motion, board: Board): boolean {
+  if (motionClosed(motion.state)) return false;
+  const declared = yourDeclaredSeats(motion, board);
+  return board.you.seats.some(
+    (seat) => !declared.has(seat.id) && !motion.yourSeatsVoted.includes(seat.id),
+  );
+}
+
 /** Where the viewer stands on one motion of the board. */
 export function situationOf(motion: Motion, board: Board): MotionSituation {
   const mine = new Set(board.you.seats.map((seat) => seat.id));
+  const declared = yourDeclaredSeats(motion, board);
   const amendments = board.motions.filter((m) => m.parentMotionId === motion.id);
   return {
     state: motion.state,
@@ -35,6 +55,7 @@ export function situationOf(motion: Motion, board: Board): MotionSituation {
       mover: motion.movedBy.seatId !== null && mine.has(motion.movedBy.seatId),
       chair: board.you.chair,
       voted: mine.size > 0 && board.you.seats.every((s) => motion.yourSeatsVoted.includes(s.id)),
+      declared: mine.size > 0 && declared.size === mine.size,
     },
   };
 }

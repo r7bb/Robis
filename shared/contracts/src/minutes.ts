@@ -75,6 +75,8 @@ export type MinutesMotion = {
   result: { adopted: boolean; totals: MotionTotals | null } | null;
   /** A roll call's votes by seat; null for any other method. */
   rollCall: readonly { seatName: string; vote: MotionVote }[] | null;
+  /** Seats that declared an interest on it, by name, and so did not vote. */
+  declared: readonly string[];
 };
 
 /** What Robis drafts minutes from: the meeting's record. */
@@ -116,6 +118,7 @@ type Words = {
   totals: (t: MotionTotals) => string;
   tooFew: string;
   vote: Record<MotionVote, string>;
+  declared: (seats: string) => string;
   open: string;
   withdrawn: string;
   aSeat: string;
@@ -149,6 +152,7 @@ const WORDS: Record<Locale, Words> = {
     totals: (t) => `${t.yes} yes, ${t.no} no, ${t.abstain} abstaining.`,
     tooFew: 'Too few votes to show a breakdown.',
     vote: { yes: 'yes', no: 'no', abstain: 'abstained' },
+    declared: (seats) => `Declared an interest and did not vote: ${seats}.`,
     open: 'Not voted on.',
     withdrawn: 'Withdrawn.',
     aSeat: 'a seat',
@@ -180,6 +184,7 @@ const WORDS: Record<Locale, Words> = {
     totals: (t) => `${t.yes} a favor, ${t.no} en contra, ${t.abstain} abstenciones.`,
     tooFew: 'Muy pocos votos para mostrar el desglose.',
     vote: { yes: 'a favor', no: 'en contra', abstain: 'abstención' },
+    declared: (seats) => `Declaración de interés, sin voto: ${seats}.`,
     open: 'No se votó.',
     withdrawn: 'Retirada.',
     aSeat: 'un cargo',
@@ -229,7 +234,8 @@ const quoted = (text: string) =>
  * How a motion ended, in words. The totals show only where they may: a
  * roll call, or three votes or more, checked here again whatever the
  * record says. A secret ballot's record holds totals at most, never who
- * chose what, so nothing here can name a secret vote.
+ * chose what, so nothing here can name a secret vote. Seats that
+ * declared an interest are named after the result: they did not vote.
  */
 function outcomeLines(motion: MinutesMotion, words: Words, locale: Locale): string[] {
   if (motion.state === 'withdrawn') return [words.withdrawn];
@@ -244,6 +250,7 @@ function outcomeLines(motion: MinutesMotion, words: Words, locale: Locale): stri
       `${motion.rollCall.map((one) => `${one.seatName}: ${words.vote[one.vote]}`).join('; ')}.`,
     );
   }
+  if (motion.declared.length > 0) lines.push(words.declared(motion.declared.join(', ')));
   return lines;
 }
 

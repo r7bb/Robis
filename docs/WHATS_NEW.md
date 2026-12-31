@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Review dates for documents** (2026-12-31). A policy, a handbook or any
+  document can say how often it is read again, show when it was last
+  reviewed and by whom, and be marked reviewed.
+- **Declare an interest on a motion** (2026-12-31). A board member with a
+  stake in a motion can declare an interest, with a short note, and then
+  does not vote on it; everyone who reads the meeting sees the declaration.
 - **Robis is for working teams: courses are gone** (2026-12-31). Course
   mode, course pages and the course landing page are removed, and
   organization mode is worded for associations, nonprofits and boards of

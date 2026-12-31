@@ -15,6 +15,7 @@ import {
   minutes,
   minutesVersions,
   motionBallots,
+  motionInterests,
   motions,
   motionTotals,
   motionVotes,
@@ -511,6 +512,13 @@ async function senate() {
   await db
     .insert(motionBallots)
     .values({ workspaceId, motionId: casting.id, seatId: treasurer!.id });
+  await db.insert(motionInterests).values({
+    workspaceId,
+    motionId: voice.id,
+    seatId: secretary!.id,
+    userId: owner.id,
+    note: 'I run the venue',
+  });
   await db.insert(motionTotals).values([
     { workspaceId, motionId: rollCall.id, yes: 1, no: 1, abstain: 0 },
     { workspaceId, motionId: secret.id, yes: 2, no: 1, abstain: 0 },
@@ -669,6 +677,10 @@ describe('a member organization’s export', () => {
         .map((row) => row.vote)
         .sort(),
     ).toEqual(['no', 'yes']);
+    // Interests declared on motions, with their notes, as every reader of the meeting sees them.
+    expect(zip.lines('motion-interests.jsonl')).toMatchObject([
+      { seatId: s.seatIds.secretary, note: 'I run the venue' },
+    ]);
     expect(zip.lines('minutes.jsonl')).toMatchObject([{ state: 'approved', version: 1 }]);
     expect(zip.lines('minutes-versions.jsonl')).toMatchObject([
       { version: 1, text: 'The senate funded the spring fair.' },

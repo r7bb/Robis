@@ -3,6 +3,7 @@ import { withoutHiddenMarks } from '../hidden-marks.ts';
 import { CHECK_IN_TYPED_MAX } from '../meeting-check-in.ts';
 import { MINUTES_ACTIONS, MINUTES_TEXT_MAX } from '../minutes.ts';
 import {
+  MOTION_INTEREST_NOTE_MAX,
   MOTION_METHODS,
   MOTION_STATES,
   MOTION_TEXT_MAX,
@@ -35,6 +36,14 @@ const motionText = z
   .max(MOTION_TEXT_MAX, `Keep it to ${MOTION_TEXT_MAX} characters`)
   .transform((text) => withoutHiddenMarks(text).trim())
   .pipe(z.string().min(1, 'Say what the motion is'));
+
+/** A declared interest's note as written, without hidden marks: trimmed, and blank means none. */
+const interestNote = z
+  .string()
+  .trim()
+  .max(MOTION_INTEREST_NOTE_MAX, `Keep it to ${MOTION_INTEREST_NOTE_MAX} characters`)
+  .transform((text) => withoutHiddenMarks(text).trim() || null)
+  .nullable();
 
 /** A seat as a motion names it: its name, and who held it when it acted. */
 const seatAct = z.object({
@@ -77,6 +86,19 @@ const motion = z.object({
   votedCount: z.number().int().nullable(),
   /** The viewer's voting seats that have voted on it. */
   yourSeatsVoted: z.array(uuid),
+  /**
+   * Seats that declared an interest on it (a conflict of interest), in the
+   * order declared, with their note: open to everyone who reads the
+   * meeting. A seat that declared does not vote on it.
+   */
+  interests: z.array(
+    z.object({
+      seatId: uuid,
+      seatName: z.string(),
+      note: z.string().nullable(),
+      declaredAt: timestamp,
+    }),
+  ),
   /** The decision it became, once adopted. */
   decision: z.object({ id: uuid, key: z.string() }).nullable(),
   /** The minutes it approves or corrects (O5), and the meeting they record. */
@@ -215,11 +237,19 @@ export const motionContracts = {
     body: seatChoice.extend({ vote: z.enum(MOTION_VOTES) }),
     response: board,
   }),
+  'motions.declareInterest': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/interests',
+    summary: `Declare an interest (a conflict of interest) on an open motion for a voting seat you hold, with an optional note of up to ${MOTION_INTEREST_NOTE_MAX} characters; you need not be marked present. It is kept for good and shown to everyone who reads the meeting, and the seat does not vote on the motion (a vote from it is 409 declared_interest). 409 already_voted for a seat that has voted on it, already_declared for a second declaration, not_open once the motion is settled.`,
+    params: motionParams,
+    body: seatChoice.extend({ note: interestNote.optional() }),
+    response: board,
+  }),
   'motions.close': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/motions/:motionId/close',
     summary:
-      'Close the vote: the chair’s. A voice vote or show of hands needs the totals counted, at most one vote per voting seat present; a roll call or secret ballot is counted from the votes cast, and closes only with quorum. A secret ballot with fewer than three ballots is refused (409 too_few_ballots): void it instead. Adopted (more yes than no) becomes a decided decision linked to the meeting.',
+      'Close the vote: the chair’s. A voice vote or show of hands needs the totals counted, at most one vote per voting seat present that has not declared an interest; a roll call or secret ballot is counted from the votes cast, and closes only with quorum. A secret ballot with fewer than three ballots is refused (409 too_few_ballots): void it instead. Adopted (more yes than no) becomes a decided decision linked to the meeting.',
     params: motionParams,
     body: z.object({
       totals: z

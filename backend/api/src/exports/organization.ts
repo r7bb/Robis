@@ -10,6 +10,7 @@ import {
   meetingPresence,
   minutes,
   minutesVersions,
+  motionInterests,
   motions,
   motionTotals,
   motionVotes,
@@ -37,9 +38,10 @@ import { type ExportFile, extensionOf, without } from './rows.ts';
 
 /**
  * The organization layer of a workspace export: seats and who held them,
- * handovers, the yearly dates, motions and their votes, attendance and its
- * expectation, minutes, retrospectives, reimbursements, the dues record,
- * service hours with their goal, sign-up sheets and term budgets. A student
+ * handovers, the yearly dates, motions with their votes and the interests
+ * declared on them, attendance and its expectation, minutes,
+ * retrospectives, reimbursements, the dues record, service hours with
+ * their goal, sign-up sheets and term budgets. A student
  * organization that leaves Robis takes with it what it knows, as an admin
  * reads it in the app.
  *
@@ -147,6 +149,13 @@ async function motionRows(db: Executor, workspaceId: string, kept: Kept) {
       .select()
       .from(motionVotes)
       .where(eq(motionVotes.workspaceId, workspaceId)),
+    // Interests declared on motions, with their notes: every reader of the
+    // meeting sees them by seat, and who declared for the seat is kept as a
+    // roll call vote's is.
+    'motion-interests.jsonl': await db
+      .select()
+      .from(motionInterests)
+      .where(eq(motionInterests.workspaceId, workspaceId)),
     'motion-totals.jsonl': totals,
     // Minutes kept in a document on a private board the exporter is not on stay out.
     'minutes.jsonl': minutesList,

@@ -1,4 +1,11 @@
-import { motionBallots, motions, motionTotals, motionVotes, type Tx } from '@robis/database';
+import {
+  motionBallots,
+  motionInterests,
+  motions,
+  motionTotals,
+  motionVotes,
+  type Tx,
+} from '@robis/database';
 import {
   castByHolders,
   countedByChair,
@@ -12,7 +19,7 @@ import {
   showsBreakdown,
   votesCast,
 } from '@robis/shared';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { type MinutesChanged, settleMinutes } from '../minutes/write.ts';
 import type { ProofKeys } from '../proofs/signing.ts';
@@ -27,14 +34,16 @@ import {
   noQuorum,
   seatActing,
 } from './common.ts';
+import { hasDeclared } from './interest.ts';
 import { type MotionRow, meetingIn, motionIn, quorumAt, votingSeats } from './store.ts';
 
 /**
  * Votes on a motion (O4): cast, closed or voided. A seat votes once (a
  * primary key, not a check first), only while its holder is marked
- * present; a secret ballot stores who voted apart from what they chose and
- * never the two together, and is not closed with fewer than three
- * ballots, only voided, which deletes it all unread.
+ * present, and never once the seat declared an interest on it; a secret
+ * ballot stores who voted apart from what they chose and never the two
+ * together, and is not closed with fewer than three ballots, only
+ * voided, which deletes it all unread.
  */
 
 /** Add one vote to a motion's totals, as one statement, so two votes never race. */
@@ -68,6 +77,12 @@ export async function castVote(
   const seat = seatActing(await votingSeats(tx, workspaceId, ctx.today), viewer, ctx.seatId);
   if (motion.state !== 'voting' || !castByHolders(motion.method)) {
     throw ApiError.conflict('This motion is not taking votes', 'not_voting');
+  }
+  if (await hasDeclared(tx, workspaceId, motion.id, seat.seatId)) {
+    throw ApiError.conflict(
+      'That seat declared an interest on this motion, so it does not vote on it',
+      'declared_interest',
+    );
   }
   await assertPresent(tx, workspaceId, meeting.id, viewer.id);
   const about = { method: motion.method, seatId: seat.seatId, seat: seat.seatName };
@@ -114,9 +129,55 @@ async function ballotsOn(tx: Tx, workspaceId: string, motionId: string) {
 }
 
 /**
+ * Of the voting seats present, how many declared an interest on the
+ * motion: they still count toward quorum, but cast no vote.
+ */
+async function declaredPresent(
+  tx: Tx,
+  workspaceId: string,
+  motionId: string,
+  presentSeatIds: readonly string[],
+) {
+  if (presentSeatIds.length === 0) return 0;
+  const [{ n } = { n: 0 }] = await tx
+    .select({ n: count() })
+    .from(motionInterests)
+    .where(
+      and(
+        eq(motionInterests.workspaceId, workspaceId),
+        eq(motionInterests.motionId, motionId),
+        inArray(motionInterests.seatId, [...presentSeatIds]),
+      ),
+    );
+  return n;
+}
+
+/** A chair's count may not hold more votes than the seats present that may vote. */
+async function assertCountFits(
+  tx: Tx,
+  ctx: { workspaceId: string; motionId: string; given: MotionTotals },
+  quorum: Awaited<ReturnType<typeof quorumAt>>,
+) {
+  const here = new Set(quorum.people.map((person) => person.userId));
+  const presentSeats = quorum.held
+    .filter((seat) => seat.userId !== null && here.has(seat.userId))
+    .map((seat) => seat.seatId);
+  const declared = await declaredPresent(tx, ctx.workspaceId, ctx.motionId, presentSeats);
+  const may = quorum.present - declared;
+  if (votesCast(ctx.given) <= may) return;
+  throw ApiError.badRequest(
+    declared === 0
+      ? `More votes than the ${quorum.present} voting seats present`
+      : `More votes than the ${may} voting seats present that may vote: ${declared} of the ${quorum.present} present declared an interest`,
+    'too_many_votes',
+  );
+}
+
+/**
  * The totals to settle a vote by: counted from the votes cast (with
  * quorum still held, and a secret ballot only from three ballots), or
- * given by the chair, at most one vote per voting seat present.
+ * given by the chair, at most one vote per voting seat present that has
+ * not declared an interest.
  */
 async function settledTotals(
   tx: Tx,
@@ -126,12 +187,7 @@ async function settledTotals(
   const quorum = await quorumAt(tx, workspaceId, motion.meetingId, ctx.today);
   if (!castByHolders(method)) {
     if (!given) throw ApiError.badRequest('Record the totals counted', 'totals_needed');
-    if (votesCast(given) > quorum.present) {
-      throw ApiError.badRequest(
-        `More votes than the ${quorum.present} voting seats present`,
-        'too_many_votes',
-      );
-    }
+    await assertCountFits(tx, { workspaceId, motionId: motion.id, given }, quorum);
     await tx.insert(motionTotals).values({ motionId: motion.id, workspaceId, ...given });
     return given;
   }

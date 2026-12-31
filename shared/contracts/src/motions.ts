@@ -31,6 +31,11 @@ import type { Locale } from './locales.ts';
  *   cast closes only while quorum still holds. A voice vote or a show of
  *   hands is the chair's count, at most one vote per voting seat present,
  *   and the record says the chair counted it.
+ * - A holder of a voting seat may declare an interest (a conflict of
+ *   interest) on an open motion it has not voted on, with a short note if
+ *   wanted. It is kept for good and shown to everyone who reads the
+ *   meeting, and the seat does not vote on that motion. A chair's count
+ *   leaves out the seats present that declared; quorum still counts them.
  */
 
 export const MOTION_STATES = [
@@ -77,6 +82,8 @@ export const MOTIONS_PER_MEETING = 200;
 export const MOTION_WRITES_PER_MINUTE = 60;
 /** The most votes of one kind a chair records by voice or hands. */
 export const MOTION_TOTAL_MAX = 1000;
+/** The longest note a seat gives when it declares an interest on a motion. */
+export const MOTION_INTEREST_NOTE_MAX = 280;
 
 /**
  * Fewer votes than this in all and a result shows no numbers: with one or
@@ -169,6 +176,8 @@ export type MotionSituation = {
     chair: boolean;
     /** Has voted with every voting seat they hold, where holders cast their own. */
     voted: boolean;
+    /** Has declared an interest on it with every voting seat they hold, so does not vote. */
+    declared: boolean;
   };
 };
 
@@ -185,6 +194,7 @@ export type MotionAdvice =
   | 'settleAmendment'
   | 'vote'
   | 'voted'
+  | 'declared'
   | 'notPresent'
   | 'counted'
   | 'closeVote'
@@ -231,6 +241,7 @@ const ADVICE_BY_STATE: Record<OpenState, (s: MotionSituation) => MotionAdvice[]>
 };
 
 function ownVote(viewer: MotionSituation['viewer']): MotionAdvice {
+  if (viewer.declared) return 'declared';
   if (viewer.voted) return 'voted';
   return viewer.present ? 'vote' : 'notPresent';
 }

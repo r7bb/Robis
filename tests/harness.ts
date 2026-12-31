@@ -132,6 +132,7 @@ const TABLES = [
   'handovers',
   'minutes_versions',
   'minutes',
+  'motion_interests',
   'motion_votes',
   'motion_ballots',
   'motion_totals',

@@ -357,6 +357,30 @@ describe('drafting', () => {
     expect(text.match(/President: /g)).toHaveLength(1);
     expect(text).not.toContain('2 yes, 0 no');
   });
+
+  test('name the seats that declared an interest and did not vote', async () => {
+    const s = await senate();
+    await present(s, s.january.url, [s.ana, s.ben, s.cy]);
+    const moved = await ok<Board>(
+      await call(`${s.january.url}/motions`, s.ana, 'POST', { text: 'Hire the band.' }),
+      201,
+    );
+    const id = moved.motions.at(-1)!.id;
+    await ok(await call(`${s.ws}/motions/${id}/second`, s.ben, 'POST', {}));
+    await ok(await call(`${s.ws}/motions/${id}/debate`, s.chair));
+    await ok(
+      await call(`${s.ws}/motions/${id}/interests`, s.cy, 'POST', { note: 'I play in the band.' }),
+    );
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'roll_call' }));
+    for (const voter of [s.ana, s.ben]) {
+      await ok(await call(`${s.ws}/motions/${id}/votes`, voter, 'POST', { vote: 'yes' }));
+    }
+    await ok(await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {}));
+
+    const text = await textOf((await draft(s)).document.id);
+    expect(text).toContain('President: yes; Treasurer: yes.');
+    expect(text).toContain('- Declared an interest and did not vote: Secretary.');
+  });
 });
 
 describe('who may draft and submit', () => {
