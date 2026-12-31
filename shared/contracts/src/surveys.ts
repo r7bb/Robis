@@ -52,6 +52,12 @@ export const SURVEY_RATING_MAX = 5;
  */
 export const SURVEY_MIN_ANSWERS_SHOWN = 3;
 
+/**
+ * The most surveys a workspace keeps open at once. Each one notifies the
+ * people it asks, so the cap also keeps a workspace from being flooded.
+ */
+export const SURVEYS_OPEN_MAX = 10;
+
 /** The most people a survey asks by name. */
 export const SURVEY_PEOPLE_MAX = 500;
 

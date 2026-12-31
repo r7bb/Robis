@@ -77,6 +77,7 @@ import { checkinRoutes } from './routes/checkins.ts';
 import { commentPinRoutes } from './routes/comment-pins.ts';
 import { commentReactionRoutes } from './routes/comment-reactions.ts';
 import { commentRoutes } from './routes/comments.ts';
+import { committeeRoutes } from './routes/committees.ts';
 import { consentRoutes } from './routes/consent.ts';
 import { contributionRoutes } from './routes/contribution.ts';
 import { customerRoutes } from './routes/customers.ts';
@@ -587,6 +588,7 @@ export function buildApp({
   app.register(resolutionRoutes, { db });
   app.register(interestRegisterRoutes, { db });
   app.register(skillsMatrixRoutes, { db });
+  app.register(committeeRoutes, { db });
   app.register(delegationRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });

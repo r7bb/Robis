@@ -10,6 +10,7 @@ import {
   SEAT_OWNED_KINDS,
   SEAT_TERM_MONTHS_MAX,
 } from '../seats.ts';
+import { SEAT_LIMIT_YEARS_MAX, SEAT_LIMIT_YEARS_MIN } from '../term-limits.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 import { handoverSummaryShape } from './seat-handovers.ts';
@@ -43,6 +44,25 @@ const prose = (max: number) =>
 
 const termMonths = z.number().int().min(1).max(SEAT_TERM_MONTHS_MAX);
 
+/** The most years in a row one person may hold a seat, or null for no limit. */
+const limitYears = z
+  .number()
+  .int('A whole number of years')
+  .min(SEAT_LIMIT_YEARS_MIN, `At least ${SEAT_LIMIT_YEARS_MIN} year`)
+  .max(SEAT_LIMIT_YEARS_MAX, `At most ${SEAT_LIMIT_YEARS_MAX} years`)
+  .nullable();
+
+/**
+ * Where a term held now or still to come stands against its seat's limit:
+ * the day its holder's run in a row (back-to-back terms of the same person)
+ * reaches it, and whether this term runs on or past that day. Null and
+ * false on a seat without a limit, and for a term already over.
+ */
+const limitFields = {
+  limitReachedOn: z.string().nullable(),
+  pastLimit: z.boolean(),
+};
+
 /** Who holds a seat today, and until when; `name` is null once their account has gone. */
 const holder = z.object({
   termId: uuid,
@@ -50,6 +70,7 @@ const holder = z.object({
   name: z.string().nullable(),
   startsOn: z.string(),
   endsOn: z.string(),
+  ...limitFields,
 });
 
 const seat = z.object({
@@ -61,6 +82,8 @@ const seat = z.object({
   voting: z.boolean(),
   /** How long a term usually runs, in months. */
   termMonths: z.number().int(),
+  /** The most years in a row one person may hold it, or null for no limit. */
+  limitYears: z.number().int().nullable(),
   /** Its place in the list of seats, smallest first; ties go by when it was made. */
   position: z.number().int(),
   /** Its binder: the document of how to do the job, or null if it was deleted. */
@@ -82,6 +105,7 @@ const term = z.object({
   startsOn: z.string(),
   endsOn: z.string(),
   state: z.enum(['past', 'current', 'upcoming']),
+  ...limitFields,
 });
 
 /** What a seat owns, as much as the reader may read (`board-access.ts`), newest first. */
@@ -130,7 +154,7 @@ export const seatContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/seats',
     summary:
-      'Add a seat: its name, and if wanted what it is for, its duties, whether it votes and how long a term runs (12 months unless told). Its binder is made with it, from the binder template.',
+      'Add a seat: its name, and if wanted what it is for, its duties, whether it votes, how long a term runs (12 months unless told) and the most years in a row one person may hold it (no limit unless told). Its binder is made with it, from the binder template.',
     params: workspaceParams,
     body: z.object({
       name: seatName,
@@ -138,6 +162,7 @@ export const seatContracts = {
       duties: prose(SEAT_DUTIES_MAX).optional(),
       voting: z.boolean().optional(),
       termMonths: termMonths.optional(),
+      limitYears: limitYears.optional(),
     }),
     status: 201,
     response: z.object({ seat }),
@@ -163,7 +188,7 @@ export const seatContracts = {
     method: 'PATCH',
     path: '/workspaces/:workspaceId/seats/:seatId',
     summary:
-      'Change a seat’s name, what it is for, its duties, whether it votes or how long a term runs; terms already set keep their days.',
+      'Change a seat’s name, what it is for, its duties, whether it votes, how long a term runs, or its limit of years in a row (null for none); terms already set keep their days.',
     params: seatParams,
     body: z
       .object({
@@ -172,6 +197,7 @@ export const seatContracts = {
         duties: prose(SEAT_DUTIES_MAX),
         voting: z.boolean(),
         termMonths,
+        limitYears,
       })
       .partial()
       .refine((v) => Object.keys(v).length > 0, 'No fields to update'),
@@ -198,13 +224,15 @@ export const seatContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/seats/:seatId/terms',
     summary:
-      'Give a seat to a member from a day (today unless told) to a day (a usual term on unless told). A term running then ends the day before; one that would overlap otherwise is refused with 409. What the seat owns moves to them with no change to it.',
+      'Give a seat to a member from a day (today unless told) to a day (a usual term on unless told). A term running then ends the day before; one that would overlap otherwise is refused with 409. On a seat with a limit, a term that carries the member’s back-to-back terms on to or past the day the limit is reached is refused with 409 past_term_limit, unless pastLimit is true: Robis records the exception, and whether one is allowed is for the body’s own rules. What the seat owns moves to them with no change to it.',
     params: seatParams,
     body: z
       .object({
         userId: uuid,
         startsOn: dueDateSchema.optional(),
         endsOn: dueDateSchema.optional(),
+        /** Record it even past the seat's limit of years in a row. */
+        pastLimit: z.boolean().optional(),
       })
       .refine(
         (v) => !v.startsOn || !v.endsOn || v.endsOn >= v.startsOn,

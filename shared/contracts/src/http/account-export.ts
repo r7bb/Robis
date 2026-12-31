@@ -372,6 +372,20 @@ const accountCopy = z.object({
     )
     .default([]),
   /**
+   * The board committees you sit on (organization mode), in workspaces you
+   * are in today: the workspace, the committee's name, and whether you
+   * chair it or are a member.
+   */
+  committees: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        name: z.string(),
+        role: z.enum(['chair', 'member']),
+      }),
+    )
+    .default([]),
+  /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to
    * their workspace and leave in its export.

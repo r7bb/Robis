@@ -80374,6 +80374,740 @@
         }
       }
     },
+    "/workspaces/{workspaceId}/committees": {
+      "get": {
+        "operationId": "committees.list",
+        "summary": "The register of board committees, in the order added, each with its chair and members.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "committees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "purpose": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "chair": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "userId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "userId",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "members": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "userId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "userId",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "termsDocument": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "termsReviewOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "reviewDue": {
+                            "type": "boolean"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              }
+                            ]
+                          },
+                          "updatedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "purpose",
+                          "chair",
+                          "members",
+                          "termsDocument",
+                          "termsReviewOn",
+                          "reviewDue",
+                          "mine",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "today": {
+                      "type": "string"
+                    },
+                    "canManage": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "committees",
+                    "today",
+                    "canManage"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "committees.create",
+        "summary": "Add a committee to the register, at most 40, one name once whatever its case.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "purpose": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chairId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "memberIds": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "termsDocumentId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "termsReviewOn": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "committee": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "purpose": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "chair": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "userId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "userId",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "termsDocument": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "termsReviewOn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "reviewDue": {
+                          "type": "boolean"
+                        },
+                        "mine": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          ]
+                        },
+                        "updatedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "purpose",
+                        "chair",
+                        "members",
+                        "termsDocument",
+                        "termsReviewOn",
+                        "reviewDue",
+                        "mine",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "committee"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/committees/{committeeId}": {
+      "patch": {
+        "operationId": "committees.update",
+        "summary": "Change a committee: its name, purpose, chair, terms of reference or review day, or set its members.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "committeeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "purpose": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chairId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "memberIds": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "termsDocumentId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "termsReviewOn": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "committee": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "purpose": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "chair": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "userId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "userId",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "termsDocument": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "termsReviewOn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "reviewDue": {
+                          "type": "boolean"
+                        },
+                        "mine": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          ]
+                        },
+                        "updatedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "purpose",
+                        "chair",
+                        "members",
+                        "termsDocument",
+                        "termsReviewOn",
+                        "reviewDue",
+                        "mine",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "committee"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "committees.remove",
+        "summary": "Take a committee off the register, its membership with it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "committeeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
     "/workspaces/{workspaceId}/delegations": {
       "get": {
         "operationId": "delegations.list",
@@ -125869,6 +126603,18 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "limitYears": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -125919,6 +126665,15 @@
                                   },
                                   "endsOn": {
                                     "type": "string"
+                                  },
+                                  "limitReachedOn": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "pastLimit": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -125926,7 +126681,9 @@
                                   "userId",
                                   "name",
                                   "startsOn",
-                                  "endsOn"
+                                  "endsOn",
+                                  "limitReachedOn",
+                                  "pastLimit"
                                 ],
                                 "additionalProperties": false
                               },
@@ -125989,6 +126746,7 @@
                           "duties",
                           "voting",
                           "termMonths",
+                          "limitYears",
                           "position",
                           "binderDocumentId",
                           "holder",
@@ -126016,7 +126774,7 @@
       },
       "post": {
         "operationId": "seats.create",
-        "summary": "Add a seat: its name, and if wanted what it is for, its duties, whether it votes and how long a term runs (12 months unless told). Its binder is made with it, from the binder template.",
+        "summary": "Add a seat: its name, and if wanted what it is for, its duties, whether it votes, how long a term runs (12 months unless told) and the most years in a row one person may hold it (no limit unless told). Its binder is made with it, from the binder template.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -126071,6 +126829,18 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 48
+                  },
+                  "limitYears": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -126119,6 +126889,18 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "position": {
                           "type": "integer",
@@ -126170,6 +126952,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -126177,7 +126968,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -126240,6 +127033,7 @@
                         "duties",
                         "voting",
                         "termMonths",
+                        "limitYears",
                         "position",
                         "binderDocumentId",
                         "holder",
@@ -126325,6 +127119,18 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "position": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -126375,6 +127181,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -126382,7 +127197,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -126445,6 +127262,7 @@
                         "duties",
                         "voting",
                         "termMonths",
+                        "limitYears",
                         "position",
                         "binderDocumentId",
                         "holder",
@@ -126495,6 +127313,15 @@
                               "current",
                               "upcoming"
                             ]
+                          },
+                          "limitReachedOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "pastLimit": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -126503,7 +127330,9 @@
                           "name",
                           "startsOn",
                           "endsOn",
-                          "state"
+                          "state",
+                          "limitReachedOn",
+                          "pastLimit"
                         ],
                         "additionalProperties": false
                       }
@@ -126726,7 +127555,7 @@
       },
       "patch": {
         "operationId": "seats.update",
-        "summary": "Change a seat’s name, what it is for, its duties, whether it votes or how long a term runs; terms already set keep their days.",
+        "summary": "Change a seat’s name, what it is for, its duties, whether it votes, how long a term runs, or its limit of years in a row (null for none); terms already set keep their days.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -126789,6 +127618,18 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 48
+                  },
+                  "limitYears": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -126834,6 +127675,18 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "position": {
                           "type": "integer",
@@ -126885,6 +127738,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -126892,7 +127754,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -126955,6 +127819,7 @@
                         "duties",
                         "voting",
                         "termMonths",
+                        "limitYears",
                         "position",
                         "binderDocumentId",
                         "holder",
@@ -127040,6 +127905,18 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "position": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -127090,6 +127967,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -127097,7 +127983,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -127160,6 +128048,7 @@
                         "duties",
                         "voting",
                         "termMonths",
+                        "limitYears",
                         "position",
                         "binderDocumentId",
                         "holder",
@@ -127270,6 +128159,18 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "limitYears": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "position": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -127320,6 +128221,15 @@
                                   },
                                   "endsOn": {
                                     "type": "string"
+                                  },
+                                  "limitReachedOn": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "pastLimit": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -127327,7 +128237,9 @@
                                   "userId",
                                   "name",
                                   "startsOn",
-                                  "endsOn"
+                                  "endsOn",
+                                  "limitReachedOn",
+                                  "pastLimit"
                                 ],
                                 "additionalProperties": false
                               },
@@ -127390,6 +128302,7 @@
                           "duties",
                           "voting",
                           "termMonths",
+                          "limitYears",
                           "position",
                           "binderDocumentId",
                           "holder",
@@ -127415,7 +128328,7 @@
     "/workspaces/{workspaceId}/seats/{seatId}/terms": {
       "post": {
         "operationId": "seats.startTerm",
-        "summary": "Give a seat to a member from a day (today unless told) to a day (a usual term on unless told). A term running then ends the day before; one that would overlap otherwise is refused with 409. What the seat owns moves to them with no change to it.",
+        "summary": "Give a seat to a member from a day (today unless told) to a day (a usual term on unless told). A term running then ends the day before; one that would overlap otherwise is refused with 409. On a seat with a limit, a term that carries the member’s back-to-back terms on to or past the day the limit is reached is refused with 409 past_term_limit, unless pastLimit is true: Robis records the exception, and whether one is allowed is for the body’s own rules. What the seat owns moves to them with no change to it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -127458,6 +128371,9 @@
                     "type": "string",
                     "format": "date",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "pastLimit": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -127506,6 +128422,18 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "position": {
                           "type": "integer",
@@ -127557,6 +128485,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -127564,7 +128501,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -127627,6 +128566,7 @@
                         "duties",
                         "voting",
                         "termMonths",
+                        "limitYears",
                         "position",
                         "binderDocumentId",
                         "holder",
@@ -127675,6 +128615,15 @@
                             "current",
                             "upcoming"
                           ]
+                        },
+                        "limitReachedOn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "pastLimit": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -127683,7 +128632,9 @@
                         "name",
                         "startsOn",
                         "endsOn",
-                        "state"
+                        "state",
+                        "limitReachedOn",
+                        "pastLimit"
                       ],
                       "additionalProperties": false
                     }
@@ -127790,6 +128741,18 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "position": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -127840,6 +128803,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -127847,7 +128819,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -127910,6 +128884,7 @@
                         "duties",
                         "voting",
                         "termMonths",
+                        "limitYears",
                         "position",
                         "binderDocumentId",
                         "holder",
@@ -127958,6 +128933,15 @@
                             "current",
                             "upcoming"
                           ]
+                        },
+                        "limitReachedOn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "pastLimit": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -127966,7 +128950,9 @@
                         "name",
                         "startsOn",
                         "endsOn",
-                        "state"
+                        "state",
+                        "limitReachedOn",
+                        "pastLimit"
                       ],
                       "additionalProperties": false
                     }
@@ -128116,7 +129102,7 @@
     "/workspaces/{workspaceId}/seats/{seatId}/handovers": {
       "post": {
         "operationId": "seatHandovers.open",
-        "summary": "Open a handover from the seat’s current holder by hand. Name the incoming member to start their term the day after; whether the outgoing holder is made a guest at the end is off unless chosen. Robis opens one by itself two weeks before a term ends.",
+        "summary": "Open a handover from the seat’s current holder by hand. Name the incoming member to start their term the day after (refused with 409 past_term_limit where that carries them past the seat’s limit, unless pastLimit is true); whether the outgoing holder is made a guest at the end is off unless chosen. Robis opens one by itself two weeks before a term ends.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -128151,6 +129137,9 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "removeAccess": {
+                    "type": "boolean"
+                  },
+                  "pastLimit": {
                     "type": "boolean"
                   }
                 }
@@ -128199,6 +129188,18 @@
                         },
                         "removeAccess": {
                           "type": "boolean"
+                        },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "createdAt": {
                           "anyOf": [
@@ -128264,6 +129265,15 @@
                             },
                             "endsOn": {
                               "type": "string"
+                            },
+                            "limitReachedOn": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pastLimit": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -128271,7 +129281,9 @@
                             "userId",
                             "name",
                             "startsOn",
-                            "endsOn"
+                            "endsOn",
+                            "limitReachedOn",
+                            "pastLimit"
                           ],
                           "additionalProperties": false
                         },
@@ -128308,6 +129320,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -128315,7 +129336,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -128443,6 +129466,7 @@
                         "opensOn",
                         "closesOn",
                         "removeAccess",
+                        "limitYears",
                         "createdAt",
                         "completedAt",
                         "from",
@@ -128634,6 +129658,18 @@
                         "removeAccess": {
                           "type": "boolean"
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -128698,6 +129734,15 @@
                             },
                             "endsOn": {
                               "type": "string"
+                            },
+                            "limitReachedOn": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pastLimit": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -128705,7 +129750,9 @@
                             "userId",
                             "name",
                             "startsOn",
-                            "endsOn"
+                            "endsOn",
+                            "limitReachedOn",
+                            "pastLimit"
                           ],
                           "additionalProperties": false
                         },
@@ -128742,6 +129789,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -128749,7 +129805,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -128877,6 +129935,7 @@
                         "opensOn",
                         "closesOn",
                         "removeAccess",
+                        "limitYears",
                         "createdAt",
                         "completedAt",
                         "from",
@@ -129085,6 +130144,18 @@
                         "removeAccess": {
                           "type": "boolean"
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -129149,6 +130220,15 @@
                             },
                             "endsOn": {
                               "type": "string"
+                            },
+                            "limitReachedOn": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pastLimit": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -129156,7 +130236,9 @@
                             "userId",
                             "name",
                             "startsOn",
-                            "endsOn"
+                            "endsOn",
+                            "limitReachedOn",
+                            "pastLimit"
                           ],
                           "additionalProperties": false
                         },
@@ -129193,6 +130275,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -129200,7 +130291,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -129328,6 +130421,7 @@
                         "opensOn",
                         "closesOn",
                         "removeAccess",
+                        "limitYears",
                         "createdAt",
                         "completedAt",
                         "from",
@@ -129519,6 +130613,18 @@
                         "removeAccess": {
                           "type": "boolean"
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -129583,6 +130689,15 @@
                             },
                             "endsOn": {
                               "type": "string"
+                            },
+                            "limitReachedOn": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pastLimit": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -129590,7 +130705,9 @@
                             "userId",
                             "name",
                             "startsOn",
-                            "endsOn"
+                            "endsOn",
+                            "limitReachedOn",
+                            "pastLimit"
                           ],
                           "additionalProperties": false
                         },
@@ -129627,6 +130744,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -129634,7 +130760,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -129762,6 +130890,7 @@
                         "opensOn",
                         "closesOn",
                         "removeAccess",
+                        "limitYears",
                         "createdAt",
                         "completedAt",
                         "from",
@@ -129980,6 +131109,18 @@
                         "removeAccess": {
                           "type": "boolean"
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -130044,6 +131185,15 @@
                             },
                             "endsOn": {
                               "type": "string"
+                            },
+                            "limitReachedOn": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pastLimit": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -130051,7 +131201,9 @@
                             "userId",
                             "name",
                             "startsOn",
-                            "endsOn"
+                            "endsOn",
+                            "limitReachedOn",
+                            "pastLimit"
                           ],
                           "additionalProperties": false
                         },
@@ -130088,6 +131240,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -130095,7 +131256,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -130223,6 +131386,7 @@
                         "opensOn",
                         "closesOn",
                         "removeAccess",
+                        "limitYears",
                         "createdAt",
                         "completedAt",
                         "from",
@@ -130447,6 +131611,18 @@
                         "removeAccess": {
                           "type": "boolean"
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -130511,6 +131687,15 @@
                             },
                             "endsOn": {
                               "type": "string"
+                            },
+                            "limitReachedOn": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pastLimit": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -130518,7 +131703,9 @@
                             "userId",
                             "name",
                             "startsOn",
-                            "endsOn"
+                            "endsOn",
+                            "limitReachedOn",
+                            "pastLimit"
                           ],
                           "additionalProperties": false
                         },
@@ -130555,6 +131742,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -130562,7 +131758,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -130690,6 +131888,7 @@
                         "opensOn",
                         "closesOn",
                         "removeAccess",
+                        "limitYears",
                         "createdAt",
                         "completedAt",
                         "from",
@@ -130911,6 +132110,18 @@
                         "removeAccess": {
                           "type": "boolean"
                         },
+                        "limitYears": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -130975,6 +132186,15 @@
                             },
                             "endsOn": {
                               "type": "string"
+                            },
+                            "limitReachedOn": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pastLimit": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -130982,7 +132202,9 @@
                             "userId",
                             "name",
                             "startsOn",
-                            "endsOn"
+                            "endsOn",
+                            "limitReachedOn",
+                            "pastLimit"
                           ],
                           "additionalProperties": false
                         },
@@ -131019,6 +132241,15 @@
                                 },
                                 "endsOn": {
                                   "type": "string"
+                                },
+                                "limitReachedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pastLimit": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -131026,7 +132257,9 @@
                                 "userId",
                                 "name",
                                 "startsOn",
-                                "endsOn"
+                                "endsOn",
+                                "limitReachedOn",
+                                "pastLimit"
                               ],
                               "additionalProperties": false
                             },
@@ -131154,6 +132387,7 @@
                         "opensOn",
                         "closesOn",
                         "removeAccess",
+                        "limitYears",
                         "createdAt",
                         "completedAt",
                         "from",
@@ -144082,6 +145316,34 @@
                         "additionalProperties": false
                       }
                     },
+                    "committees": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "workspace": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "chair",
+                              "member"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "workspace",
+                          "name",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "drafts": {
                       "type": "array",
                       "items": {
@@ -145228,6 +146490,7 @@
                     "skillRatings",
                     "paperNotes",
                     "delegations",
+                    "committees",
                     "drafts",
                     "favourites",
                     "dashboards",

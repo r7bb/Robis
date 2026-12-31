@@ -33,27 +33,29 @@ import {
 
 /**
  * The incoming term: the seat's next one, or a new one for `incoming`
- * from the day after the outgoing term, made as any term is. Refused when
- * the next term is already someone else's.
+ * from the day after the outgoing term, made as any term is (so refused
+ * past the seat's limit unless `pastLimit`). Refused when the next term is
+ * already someone else's.
  */
 async function incomingTerm(
   tx: Tx,
   actor: AuditActor & { id: string },
   seat: { id: string; workspaceId: string },
   from: HandoverTerm,
-  incoming: string | undefined,
+  incoming: { userId: string | undefined; pastLimit: boolean },
 ) {
   const next = await nextTermOf(tx, seat.workspaceId, seat.id, from);
-  if (!incoming) return next;
-  if (next && next.userId !== incoming) {
+  if (!incoming.userId) return next;
+  if (next && next.userId !== incoming.userId) {
     throw ApiError.conflict('The seat’s next term is someone else’s', 'next_term_set');
   }
   if (next) return next;
   const termId = await startTerm(tx, actor, {
     workspaceId: seat.workspaceId,
     seatId: seat.id,
-    userId: incoming,
+    userId: incoming.userId,
     startsOn: shiftDay(from.endsOn, 1),
+    pastLimit: incoming.pastLimit,
   });
   return termById(tx, seat.workspaceId, termId);
 }
@@ -72,6 +74,8 @@ export async function openByHand(
     today: string;
     incomingUserId?: string;
     removeAccess?: boolean;
+    /** Start the incoming term even past the seat's limit. */
+    pastLimit?: boolean;
   },
 ): Promise<string> {
   const { workspaceId, today } = asked;
@@ -84,7 +88,10 @@ export async function openByHand(
   if (await handoverTaken(tx, workspaceId, seat.id, from.id)) {
     throw ApiError.conflict('This term already has a handover', 'handover_exists');
   }
-  const to = await incomingTerm(tx, actor, seat, from, asked.incomingUserId);
+  const to = await incomingTerm(tx, actor, seat, from, {
+    userId: asked.incomingUserId,
+    pastLimit: asked.pastLimit ?? false,
+  });
   const made = await openHandover(tx, actor, {
     seat,
     from,

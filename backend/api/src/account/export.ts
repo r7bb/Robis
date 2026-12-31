@@ -41,6 +41,7 @@ import {
 import { type ChatProvider, decisionKey, readDashboardWidgets } from '@robis/shared';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import { checkinsOf } from './export-checkins.ts';
+import { committeesOf } from './export-committees.ts';
 import { documentConfirmationsOf } from './export-confirmations.ts';
 import { delegationsToYou } from './export-delegations.ts';
 import { organizationOf } from './export-org.ts';
@@ -591,6 +592,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     skillRatings,
     paperNotes,
     delegationsNamingYou,
+    committeesSatOn,
     trail,
   ] = await Promise.all([
     tokensOf(db, userId, names),
@@ -613,6 +615,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     skillRatingsOf(db, userId),
     paperNotesOf(db, userId),
     delegationsToYou(db, userId),
+    committeesOf(db, userId),
     trailOf(db, userId),
   ]);
   return {
@@ -641,6 +644,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     skillRatings,
     paperNotes,
     delegations: delegationsNamingYou,
+    committees: committeesSatOn,
     ...trail,
   };
 }

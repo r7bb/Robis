@@ -4,6 +4,8 @@ import {
   contracts,
   SEAT_DESCRIPTION_MAX,
   SEAT_DUTIES_MAX,
+  SEAT_LIMIT_YEARS_MAX,
+  SEAT_LIMIT_YEARS_MIN,
   SEAT_NAME_MAX,
   SEAT_TERM_MONTHS_DEFAULT,
   SEAT_TERM_MONTHS_MAX,
@@ -29,6 +31,8 @@ export type SeatDraft = {
   duties: string;
   voting: boolean;
   termMonths: number;
+  /** The most years in a row, as typed: blank for no limit. */
+  limitYears: string;
 };
 
 const EMPTY: SeatDraft = {
@@ -37,6 +41,7 @@ const EMPTY: SeatDraft = {
   duties: '',
   voting: false,
   termMonths: SEAT_TERM_MONTHS_DEFAULT,
+  limitYears: '',
 };
 
 /** What went wrong, in words: a name another seat has, or anything else. */
@@ -114,6 +119,23 @@ function SeatFields({
             className={FIELD}
           />
         </div>
+        <div className="w-40">
+          <label htmlFor={`${id}-limit`} className={LABEL}>
+            {t('seats.form.limitYears')}
+          </label>
+          <input
+            id={`${id}-limit`}
+            type="number"
+            inputMode="numeric"
+            min={SEAT_LIMIT_YEARS_MIN}
+            max={SEAT_LIMIT_YEARS_MAX}
+            step={1}
+            value={draft.limitYears}
+            aria-describedby={`${id}-limit-hint`}
+            onChange={(event) => onChange({ ...draft, limitYears: event.target.value })}
+            className={FIELD}
+          />
+        </div>
         <label className="inline-flex min-h-10 items-center gap-2 text-sm text-content">
           <input
             type="checkbox"
@@ -124,6 +146,9 @@ function SeatFields({
           {t('seats.form.voting')}
         </label>
       </div>
+      <p id={`${id}-limit-hint`} className="-mt-1 text-pretty text-xs leading-relaxed text-muted">
+        {t('seats.form.limitYearsHint')}
+      </p>
     </>
   );
 }
@@ -135,6 +160,7 @@ const bodyOf = (draft: SeatDraft) => ({
   duties: draft.duties.trim() || null,
   voting: draft.voting,
   termMonths: draft.termMonths,
+  limitYears: draft.limitYears.trim() === '' ? null : Number(draft.limitYears),
 });
 
 /** Add a seat (admins and owners); its page opens, with the binder made for it. */
@@ -177,7 +203,7 @@ export function NewSeatForm({ workspaceId, onDone }: { workspaceId: string; onDo
   );
 }
 
-/** Change a seat's words, whether it votes, or its usual term. */
+/** Change a seat's words, whether it votes, its usual term, or its limit of years in a row. */
 export function EditSeatForm({
   workspaceId,
   seatId,

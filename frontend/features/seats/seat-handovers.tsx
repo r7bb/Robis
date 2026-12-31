@@ -11,6 +11,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { termDay } from './seat-model.ts';
+import { PastLimit, refusedPastLimit } from './seat-terms.tsx';
 import { handoverHref } from './use-seat-handovers.ts';
 import { type SeatDetail, seatsKey } from './use-seats.ts';
 
@@ -84,15 +85,27 @@ export function SeatHandovers({
         </ul>
       )}
       {manages && !open && seat.holder ? (
-        <OpenHandover workspaceId={workspaceId} seatId={seat.id} />
+        <OpenHandover workspaceId={workspaceId} seatId={seat.id} limitYears={seat.limitYears} />
       ) : null}
     </section>
   );
 }
 
-/** Open a handover by hand: who comes in (or whoever holds the next term), and whether access goes at the end. */
-function OpenHandover({ workspaceId, seatId }: { workspaceId: string; seatId: string }) {
-  const { t } = useT();
+/**
+ * Open a handover by hand: who comes in (or whoever holds the next term),
+ * and whether access goes at the end. An incoming term the API refuses for
+ * the seat's limit says why, and can be opened anyway.
+ */
+function OpenHandover({
+  workspaceId,
+  seatId,
+  limitYears,
+}: {
+  workspaceId: string;
+  seatId: string;
+  limitYears: number | null;
+}) {
+  const { t, plural } = useT();
   const id = useId();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -101,19 +114,24 @@ function OpenHandover({ workspaceId, seatId }: { workspaceId: string; seatId: st
   const [incoming, setIncoming] = useState('');
   const [removeAccess, setRemoveAccess] = useState(false);
   const open = useMutation({
-    mutationFn: () =>
+    mutationFn: (pastLimit: boolean) =>
       call(contracts['seatHandovers.open'], {
         params: { workspaceId, seatId },
-        body: { removeAccess, ...(incoming ? { incomingUserId: incoming } : {}) },
+        body: {
+          removeAccess,
+          ...(incoming ? { incomingUserId: incoming } : {}),
+          ...(pastLimit ? { pastLimit } : {}),
+        },
       }),
     onSuccess: async (made) => {
       await queryClient.invalidateQueries({ queryKey: seatsKey(workspaceId) });
       router.push(handoverHref(workspaceId, seatId, made.handover.id));
     },
   });
+  const pastLimit = open.isError && refusedPastLimit(open.error);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!open.isPending) open.mutate();
+    if (!open.isPending) open.mutate(false);
   };
   return (
     <form
@@ -134,7 +152,10 @@ function OpenHandover({ workspaceId, seatId }: { workspaceId: string; seatId: st
         <select
           id={`${id}-who`}
           value={incoming}
-          onChange={(event) => setIncoming(event.target.value)}
+          onChange={(event) => {
+            open.reset();
+            setIncoming(event.target.value);
+          }}
           className={FIELD}
         >
           <option value="">{t('seatHandover.open.keepNext')}</option>
@@ -157,14 +178,23 @@ function OpenHandover({ workspaceId, seatId }: { workspaceId: string; seatId: st
       <p className="mt-1 text-pretty text-xs leading-relaxed text-muted">
         {t('seatHandover.removeAccess.note')}
       </p>
-      {open.isError ? (
+      {pastLimit && limitYears !== null ? (
+        <PastLimit
+          message={plural('seatHandover.open.pastLimit', limitYears)}
+          confirm={t('seatHandover.open.anyway')}
+          pending={open.isPending}
+          onConfirm={() => open.mutate(true)}
+        />
+      ) : open.isError ? (
         <div className="mt-2">
           <InlineError>{t(openFailure(open.error))}</InlineError>
         </div>
       ) : null}
-      <Button type="submit" variant="primary" className="mt-3" disabled={open.isPending}>
-        {t('seatHandover.open.submit')}
-      </Button>
+      {pastLimit && limitYears !== null ? null : (
+        <Button type="submit" variant="primary" className="mt-3" disabled={open.isPending}>
+          {t('seatHandover.open.submit')}
+        </Button>
+      )}
     </form>
   );
 }

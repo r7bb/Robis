@@ -13,6 +13,7 @@ import {
 import {
   binderText,
   binderTitle,
+  carriesPastLimit,
   dayBefore,
   type Locale,
   SEATS_PER_WORKSPACE,
@@ -66,6 +67,8 @@ export type SeatInput = {
   duties?: string | null;
   voting?: boolean;
   termMonths?: number;
+  /** The most years in a row one person may hold it; null for no limit. */
+  limitYears?: number | null;
 };
 
 /**
@@ -112,6 +115,7 @@ export async function createSeat(
       duties: input.duties ?? null,
       voting: input.voting ?? false,
       ...(input.termMonths ? { termMonths: input.termMonths } : {}),
+      limitYears: input.limitYears ?? null,
       createdBy: actor.id,
       position: last + 1,
       // The clock, not the transaction's start, so seats a template adds in
@@ -141,13 +145,17 @@ export async function createSeat(
       name: seat!.name,
       voting: seat!.voting,
       termMonths: seat!.termMonths,
+      limitYears: seat!.limitYears,
       binderDocumentId: binder.id,
     },
   });
   return { seat: made!, binderId: binder.id };
 }
 
-/** Change a seat's words, whether it votes, or its usual term; its terms keep their days. */
+/**
+ * Change a seat's words, whether it votes, its usual term or its limit in
+ * years; its terms keep their days, even any a lower limit leaves past it.
+ */
 export async function updateSeat(
   tx: Tx,
   actor: AuditActor,
@@ -172,6 +180,10 @@ export async function updateSeat(
     payload: {
       name: after!.name,
       ...(after!.name !== before.name ? { from: before.name } : {}),
+      // A changed limit is kept in the trail with what it was before.
+      ...(after!.limitYears !== before.limitYears
+        ? { limitYears: after!.limitYears, limitYearsFrom: before.limitYears }
+        : {}),
       fields: Object.keys(input).sort(),
     },
   });
@@ -323,8 +335,12 @@ async function shortenTerm(
  * Give a seat to a member from `startsOn` to `endsOn` (a usual term on,
  * unless told). A term running on `startsOn` that began before it ends
  * the day before, recorded as its end; any other overlap is refused, so a
- * seat has one holder on any day. This is the one write a change of
- * holder makes: what the seat owns is read through the term, not moved.
+ * seat has one holder on any day. On a seat with a limit, a term that
+ * carries the member's run in a row on to or past the day it is reached
+ * is refused unless `pastLimit` says to record it anyway (a body's rules
+ * may allow an exception; Robis records, it does not rule). This is the
+ * one write a change of holder makes: what the seat owns is read through
+ * the term, not moved.
  */
 export async function startTerm(
   tx: Tx,
@@ -335,6 +351,8 @@ export async function startTerm(
     userId: string;
     startsOn: string;
     endsOn?: string;
+    /** Record it even where it carries their run in a row past the seat's limit. */
+    pastLimit?: boolean;
   },
 ) {
   const { workspaceId, userId, startsOn } = asked;
@@ -364,6 +382,20 @@ export async function startTerm(
   if (clashing.some((other) => other !== givesWay)) {
     throw ApiError.conflict('Another term of this seat falls in those days', 'overlap');
   }
+  const pastLimit = carriesPastLimit(
+    others
+      .filter((other) => other.userId === userId)
+      .map((other) => (other === givesWay ? { ...other, endsOn: dayBefore(startsOn) } : other)),
+    fresh,
+    seat.limitYears,
+  );
+  if (pastLimit && !asked.pastLimit) {
+    const years = seat.limitYears === 1 ? '1 year' : `${seat.limitYears} years`;
+    throw ApiError.conflict(
+      `This term would carry them past the seat’s limit of ${years} in a row`,
+      'past_term_limit',
+    );
+  }
   if (givesWay) await shortenTerm(tx, actor, seat, givesWay, dayBefore(startsOn));
   const [term] = await tx
     .insert(seatTerms)
@@ -372,7 +404,14 @@ export async function startTerm(
   await recordAudit(tx, actor, {
     ...about(workspaceId, seat.id),
     eventType: 'seat.term_started',
-    payload: { name: seat.name, termId: term!.id, startsOn, endsOn },
+    // Recorded past the limit only when it was, and someone said to go ahead.
+    payload: {
+      name: seat.name,
+      termId: term!.id,
+      startsOn,
+      endsOn,
+      ...(pastLimit ? { pastLimit: true } : {}),
+    },
     personal: { subjectId: person.id, fields: { username: person.username } },
   });
   return term!.id;

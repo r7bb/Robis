@@ -249,7 +249,7 @@ in a random order and outside the audit trail; a key across question and
 kind means a rating can only answer a rating question. Owners and admins see
 who has not answered, remind them at most once a day, and may close it
 early; otherwise it closes the day after its last day, the next time anyone
-reads it. Results are totals and averages, with written answers in a new
+reads it. A workspace keeps at most 10 open at once. Results are totals and averages, with written answers in a new
 order on every read, and say only how many answered until 3 have; a question
 fewer than 3 answered shows only its count. Results wait until the survey
 has closed, so totals never move as people answer; then owners, admins and
@@ -279,13 +279,34 @@ whole matrix, guests and agents do not. The page lists each skill's cover,
 today rates themselves Strong (or no member, when nobody holds a voting
 seat), then the matrix itself, people by skills, filtered to voting seat
 holders or everyone; on a phone the table scrolls sideways with names
-kept in view. Someone who leaves or is removed drops out of it and their
-ratings are deleted, so none wait to show again if they rejoin. Owners and
+kept in view. Someone who leaves, is removed or is made a guest drops out
+of it and their ratings are deleted, so none wait to show again if they rejoin. Owners and
 admins may rename a skill, which keeps its ratings, or take it off the
 list, which deletes them. The trail names the
 skill, never a rating. The workspace export holds the list and the ratings
 of members today by person, your account copy holds your own ratings, and
 deleting an account removes them.
+
+**Committees.** In organization mode, Committees sits beside Skills and
+Delegations: a register of the board’s committees, such as Audit,
+Remuneration and Nominations. Owners and admins add a committee (a name,
+one name once whatever its case, and an optional purpose), choose its
+chair and up to 30 members from the people on the roster, link its terms
+of reference to a published document of the workspace, and set a day to
+review them; they may change it, set its members again, or remove it, its
+membership with it. The register holds at most 40 committees, in the order
+they were added. Every member reads it; guests and agents do not. Each
+card shows the chair, the members by name, the terms of reference and
+their review day, with a Your committee mark on the ones you sit on, and a
+Review due mark once the review day has come. The terms of reference link
+shows only to readers who may open that document: someone not on the
+private board it sits on sees Not linked. Someone who leaves, is removed or
+is made a guest is taken off every committee there and cleared as chair, in the same
+transaction, so nothing of theirs waits to show again if they rejoin;
+deleting an account does the same everywhere. The trail names the
+committee, never who sits on it. The workspace export holds the
+committees and their members today by person, and your account copy lists
+the committees you sit on and whether you chair them.
 
 **Delegations.** In organization mode, Delegations sits beside Seats and
 Skills: a register of delegated authority, saying who may decide or
@@ -362,6 +383,15 @@ workspace until someone turns it on, and every change is an audit event
   person at a time for a term, each with a binder: a document of how to do
   the job, owned by the seat. Issues, decisions and documents can belong to
   a seat, and pass to whoever holds it next.
+- **Term limits**: a seat can have a most years in a row, from 1 to 20,
+  set by an owner or admin in the seat's form. Robis counts a person's
+  back-to-back terms on that seat as one run (a term that starts the day
+  after the last one ends carries it on; a gap of a single day starts it
+  again) and shows the day the run reaches the limit beside the holder, and
+  in a warning tone when a term runs past it. Adding a term that would
+  carry someone past the limit is refused with the reason, and the form
+  offers Add it anyway: Robis records the limit and any exception in the
+  trail, and whether an exception is allowed is for the body's own rules.
 - **Handovers**: when a term ends, an overlap between the outgoing and
   incoming holders, a checklist, a letter to the next holder, and a Stop,
   Start, Continue retro for the board.

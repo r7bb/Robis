@@ -426,6 +426,10 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'skill.removed': naming('audit.skill.removed'),
   'skill.rated': naming('audit.skill.rated'),
   'skill.batch_added': fixed('audit.skill.batchAdded'),
+  // The register of board committees, by the committee's name; never who sits on it.
+  'committee.added': naming('audit.committee.added'),
+  'committee.changed': naming('audit.committee.changed'),
+  'committee.removed': naming('audit.committee.removed'),
   // The register of delegated authority, by what is delegated; never its limit or source.
   'delegation.added': naming('audit.delegation.added', 'what'),
   'delegation.changed': naming('audit.delegation.changed', 'what'),
@@ -783,8 +787,9 @@ const PHRASES: Record<string, Phrase> = {
     say(l, text(p, 'direction') === 'up' ? 'audit.seat.movedUp' : 'audit.seat.movedDown', {
       name: text(p, 'name') ?? say(l, 'audit.unknown'),
     }),
+  // Past the seat's limit of years in a row only when someone said to record it anyway.
   'seat.term_started': (p, l) =>
-    say(l, 'audit.seat.termStarted', {
+    say(l, p.pastLimit === true ? 'audit.seat.termStartedPastLimit' : 'audit.seat.termStarted', {
       name: text(p, 'name') ?? say(l, 'audit.unknown'),
       who: who(p, l),
       from: text(p, 'startsOn') ?? say(l, 'audit.unknown'),

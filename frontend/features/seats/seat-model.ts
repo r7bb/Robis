@@ -1,5 +1,5 @@
 import type { Locale } from '../../lib/i18n/locales.ts';
-import { translate } from '../../lib/i18n/translate.ts';
+import { translate, translatePlural } from '../../lib/i18n/translate.ts';
 
 /**
  * Seats' words without React (O1): how a seat that owns something is named
@@ -84,4 +84,47 @@ export function termRange(term: { startsOn: string; endsOn: string }, locale: Lo
     from: termDay(term.startsOn, locale),
     to: termDay(term.endsOn, locale),
   });
+}
+
+const LIMIT_DAY: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+};
+const limitDays: Record<Locale, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en-GB', LIMIT_DAY),
+  es: new Intl.DateTimeFormat('es', LIMIT_DAY),
+};
+
+/** A term held now or to come, as the API serves it against its seat's limit. */
+type LimitedTerm = { limitReachedOn: string | null; pastLimit: boolean };
+
+/** The line a term shows about its seat's limit, and its tone. */
+export type LimitLine = { tone: 'quiet' | 'warning'; text: string };
+
+/**
+ * What a term says about its seat's limit of years in a row: the day its
+ * holder's run reaches it, quietly ("Reaches the 6 year limit on 30 June
+ * 2028"), or, in a warning tone, that this term runs past it. Nothing on a
+ * seat without a limit, or for a term already over.
+ */
+export function limitLine(
+  term: LimitedTerm,
+  limitYears: number | null,
+  locale: Locale = 'en',
+): LimitLine | null {
+  if (limitYears === null || term.limitReachedOn === null) return null;
+  if (term.pastLimit) {
+    return {
+      tone: 'warning',
+      text: translatePlural(locale, 'seat.limit.past', limitYears),
+    };
+  }
+  return {
+    tone: 'quiet',
+    text: translatePlural(locale, 'seat.limit.reaches', limitYears, {
+      date: limitDays[locale].format(new Date(`${term.limitReachedOn}T00:00:00Z`)),
+    }),
+  };
 }

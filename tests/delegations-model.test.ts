@@ -105,6 +105,7 @@ describe('the register', () => {
     };
     expect(holderWords(seat)).toBe('Treasurer, held today by Dana');
     expect(holderWords({ ...seat, name: null, state: 'vacant' })).toBe('Treasurer, vacant today');
+    expect(holderWords(seat, 'en', true)).toBe('Treasurer');
     expect(holderWords({ ...seat, name: null, state: 'vacant' }, 'es')).toBe(
       'Treasurer, vacante hoy',
     );
@@ -194,8 +195,8 @@ describe('around the page', () => {
     expect(staleKeys(changed)).toEqual([['delegations', 'w1'], ['my-delegation-reviews']]);
   });
 
-  test('Delegations is a tab after Skills', () => {
-    const at = SEATS_TABS.findIndex((tab) => tab.path === 'seats/skills');
+  test('Delegations is a tab after Committees', () => {
+    const at = SEATS_TABS.findIndex((tab) => tab.path === 'seats/committees');
     expect(SEATS_TABS[at + 1]).toEqual({ path: 'seats/delegations', label: 'nav.delegations' });
   });
 

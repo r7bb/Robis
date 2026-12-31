@@ -6836,6 +6836,12 @@ export const seats = pgTable(
     /** How long a term usually runs: a new term ends this many months on, unless told. */
     termMonths: smallint('term_months').notNull().default(12),
     /**
+     * The most years in a row one person may hold it, as the body's rules
+     * say, or null for no limit. Robis counts back-to-back terms of the same
+     * person and records a term past it only when told to (`pastLimit`).
+     */
+    limitYears: smallint('limit_years'),
+    /**
      * Where it sits in the workspace's list of seats, smallest first: a new
      * seat goes last, so a template's keep its order (President first), and
      * an admin moves one up or down. Ties fall back to when it was made.
@@ -6867,6 +6873,8 @@ export const seats = pgTable(
     check('seats_description_length', sql`char_length(${t.description}) <= 500`),
     check('seats_duties_length', sql`char_length(${t.duties}) <= 4000`),
     check('seats_term_months', sql`${t.termMonths} between 1 and 48`),
+    // SEAT_LIMIT_YEARS_MIN and SEAT_LIMIT_YEARS_MAX, as the contracts hold them.
+    check('seats_limit_years', sql`${t.limitYears} is null or ${t.limitYears} between 1 and 20`),
   ],
 );
 
@@ -8982,5 +8990,77 @@ export const delegations = pgTable(
       sql`(${t.holderKind} = 'seat' and ${t.personId} is null) or (${t.holderKind} = 'person' and ${t.seatId} is null)`,
     ),
     check('delegations_days', sql`${t.endsOn} is null or ${t.endsOn} >= ${t.startsOn}`),
+  ],
+);
+
+/**
+ * The register of board committees (organization mode): Audit,
+ * Remuneration, Nominations and the like, kept by owners and admins, at
+ * most COMMITTEES_MAX each workspace, in the order they were added. One
+ * name once, whatever its case. A chair who leaves is cleared; a
+ * terms-of-reference document that goes empties its link.
+ */
+export const committees = pgTable(
+  'committees',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    purpose: text('purpose'),
+    chairId: uuid('chair_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Its terms of reference, a document of the same workspace. */
+    termsDocumentId: uuid('terms_document_id').references((): AnyPgColumn => documents.id, {
+      onDelete: 'set null',
+    }),
+    /** The day its terms of reference are next looked at. */
+    termsReviewOn: date('terms_review_on', { mode: 'string' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .default(sql`clock_timestamp()`),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('committees_name_key').on(t.workspaceId, sql`lower(${t.name})`),
+    // Leaving clears a chair; deleting an account does too.
+    index('committees_chair_idx').on(t.chairId),
+    index('committees_terms_document_idx').on(t.termsDocumentId),
+    index('committees_created_by_idx').on(t.createdBy),
+    // COMMITTEE_NAME_MAX and COMMITTEE_PURPOSE_MAX, as the contracts hold them.
+    check('committees_name_length', sql`char_length(${t.name}) between 1 and 80`),
+    check(
+      'committees_purpose_length',
+      sql`${t.purpose} is null or char_length(${t.purpose}) between 1 and 500`,
+    ),
+  ],
+);
+
+/**
+ * Who sits on each committee, its chair apart: people on the roster, at
+ * most COMMITTEE_MEMBERS_MAX a committee. Goes with the committee, when
+ * the person leaves or is removed, and with a deleted account.
+ */
+export const committeeMembers = pgTable(
+  'committee_members',
+  {
+    committeeId: uuid('committee_id')
+      .notNull()
+      .references(() => committees.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.committeeId, t.userId] }),
+    // Leaving a workspace forgets a person's places in it at once.
+    index('committee_members_workspace_user_idx').on(t.workspaceId, t.userId),
+    // The account copy reads one person's; deleting an account empties them.
+    index('committee_members_user_idx').on(t.userId),
   ],
 );

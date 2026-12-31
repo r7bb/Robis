@@ -26,6 +26,7 @@ import { charterContracts } from './charter.ts';
 import { chatBridgeContracts } from './chat-bridge.ts';
 import { chatReadContracts } from './chat-reads.ts';
 import { checkinContracts } from './checkins.ts';
+import { committeeContracts } from './committees.ts';
 import { type Contract, statusesOf } from './contract.ts';
 import { contributionContracts } from './contribution.ts';
 import { customerContracts } from './customers.ts';
@@ -463,6 +464,7 @@ export const contracts = {
   ...orgDateContracts,
   ...interestRegisterContracts,
   ...skillsMatrixContracts,
+  ...committeeContracts,
   ...delegationContracts,
   ...reimbursementContracts,
   ...duesContracts,

@@ -91,7 +91,7 @@ export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
       const today = seatToday();
       const seat = await oneSeat(db, workspaceId, seatId, today);
       const [terms, owns, binder, handovers] = await Promise.all([
-        termsOf(db, workspaceId, seat.id, today),
+        termsOf(db, workspaceId, seat, today),
         ownedBy(db, workspaceId, seat.id, viewerId),
         binderOf(db, workspaceId, seat.binderDocumentId, viewerId),
         handoversOfSeat(db, workspaceId, seat.id),
@@ -162,13 +162,12 @@ export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
             userId: body.userId,
             startsOn: body.startsOn ?? today,
             ...(body.endsOn ? { endsOn: body.endsOn } : {}),
+            pastLimit: body.pastLimit ?? false,
           },
         ),
       );
-      return {
-        seat: await oneSeat(db, workspaceId, row.id, today),
-        term: await oneTerm(db, workspaceId, row.id, termId, today),
-      };
+      const seat = await oneSeat(db, workspaceId, row.id, today);
+      return { seat, term: await oneTerm(db, workspaceId, seat, termId, today) };
     },
   );
 
@@ -181,7 +180,7 @@ export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
       const today = seatToday();
       const row = await seatIn(db, workspaceId, seatId);
       // Read first, so a term id that is not this seat's is a 404 before anything is locked.
-      const term = await oneTerm(db, workspaceId, row.id, termIdOf(termId), today);
+      const term = await oneTerm(db, workspaceId, row, termIdOf(termId), today);
       await db.transaction((tx) =>
         endTerm(tx, auditActor(request), {
           workspaceId,
@@ -190,10 +189,8 @@ export async function seatRoutes(app: FastifyInstance, opts: { db: Database }) {
           endsOn: body.endsOn ?? today,
         }),
       );
-      return {
-        seat: await oneSeat(db, workspaceId, row.id, today),
-        term: await oneTerm(db, workspaceId, row.id, term.id, today),
-      };
+      const seat = await oneSeat(db, workspaceId, row.id, today);
+      return { seat, term: await oneTerm(db, workspaceId, seat, term.id, today) };
     },
   );
 

@@ -22,8 +22,13 @@ function failure(error: unknown, fallback: MessageKey): MessageKey {
   return fallback;
 }
 
+/** Whether the API refused a term for carrying someone past the seat's limit. */
+export function refusedPastLimit(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'past_term_limit';
+}
+
 /** After a change of term or seat, everything about seats reads again. */
-function useSeatChange<T>(workspaceId: string, write: () => Promise<T>) {
+function useSeatChange<T, V = void>(workspaceId: string, write: (asked: V) => Promise<T>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: write,
@@ -34,7 +39,10 @@ function useSeatChange<T>(workspaceId: string, write: () => Promise<T>) {
 /**
  * Give the seat to a member for a term: from a day (today unless changed)
  * to a day (a usual term on, unless one is chosen). A term running then
- * ends the day before; what the seat owns goes to them as it stands.
+ * ends the day before; what the seat owns goes to them as it stands. One
+ * the API refuses for the seat's limit says why, and can be added anyway:
+ * Robis records the limit, the body's own rules say whether to make an
+ * exception.
  */
 export function GiveSeat({ workspaceId, seat }: { workspaceId: string; seat: SeatDetail['seat'] }) {
   const { t, plural } = useT();
@@ -44,15 +52,26 @@ export function GiveSeat({ workspaceId, seat }: { workspaceId: string; seat: Sea
   const [userId, setUserId] = useState('');
   const [startsOn, setStartsOn] = useState(seatToday());
   const [endsOn, setEndsOn] = useState('');
-  const give = useSeatChange(workspaceId, () =>
+  const give = useSeatChange(workspaceId, (pastLimit: boolean) =>
     call(contracts['seats.startTerm'], {
       params: { workspaceId, seatId: seat.id },
-      body: { userId, startsOn, ...(endsOn ? { endsOn } : {}) },
+      body: {
+        userId,
+        startsOn,
+        ...(endsOn ? { endsOn } : {}),
+        ...(pastLimit ? { pastLimit } : {}),
+      },
     }),
   );
+  const pastLimit = give.isError && refusedPastLimit(give.error);
+  // A changed field asks again, so a confirmation never carries over to other days or people.
+  const edit = (set: (value: string) => void) => (value: string) => {
+    give.reset();
+    set(value);
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (userId && !give.isPending) give.mutate();
+    if (userId && !give.isPending) give.mutate(false);
   };
   return (
     <form
@@ -75,7 +94,7 @@ export function GiveSeat({ workspaceId, seat }: { workspaceId: string; seat: Sea
             id={`${id}-who`}
             required
             value={userId}
-            onChange={(event) => setUserId(event.target.value)}
+            onChange={(event) => edit(setUserId)(event.target.value)}
             className={FIELD}
           >
             <option value="">{t('seat.give.pick')}</option>
@@ -95,7 +114,7 @@ export function GiveSeat({ workspaceId, seat }: { workspaceId: string; seat: Sea
             type="date"
             required
             value={startsOn}
-            onChange={(event) => setStartsOn(event.target.value)}
+            onChange={(event) => edit(setStartsOn)(event.target.value)}
             className={FIELD}
           />
         </div>
@@ -108,20 +127,59 @@ export function GiveSeat({ workspaceId, seat }: { workspaceId: string; seat: Sea
             type="date"
             min={startsOn}
             value={endsOn}
-            onChange={(event) => setEndsOn(event.target.value)}
+            onChange={(event) => edit(setEndsOn)(event.target.value)}
             className={FIELD}
           />
         </div>
       </div>
-      {give.isError ? (
+      {pastLimit && seat.limitYears !== null ? (
+        <PastLimit
+          message={plural('seat.give.pastLimit', seat.limitYears)}
+          confirm={t('seat.give.anyway')}
+          pending={give.isPending}
+          onConfirm={() => give.mutate(true)}
+        />
+      ) : give.isError ? (
         <div className="mt-2">
           <InlineError>{t(failure(give.error, 'seat.give.failed'))}</InlineError>
         </div>
       ) : null}
-      <Button type="submit" variant="primary" className="mt-3" disabled={!userId || give.isPending}>
-        {t('seat.give.submit')}
-      </Button>
+      {pastLimit && seat.limitYears !== null ? null : (
+        <Button
+          type="submit"
+          variant="primary"
+          className="mt-3"
+          disabled={!userId || give.isPending}
+        >
+          {t('seat.give.submit')}
+        </Button>
+      )}
     </form>
+  );
+}
+
+/**
+ * Why a term was refused for the seat's limit, and a button to record it
+ * anyway; the warning is announced when it appears.
+ */
+export function PastLimit({
+  message,
+  confirm,
+  pending,
+  onConfirm,
+}: {
+  message: string;
+  confirm: string;
+  pending: boolean;
+  onConfirm: () => void;
+}) {
+  return (
+    <div role="alert" className="mt-3 rounded-lg border border-amber-400/35 bg-amber-400/10 p-3">
+      <p className="max-w-[65ch] text-pretty text-sm leading-relaxed text-amber-300">{message}</p>
+      <Button className="mt-2" disabled={pending} onClick={onConfirm}>
+        {confirm}
+      </Button>
+    </div>
   );
 }
 

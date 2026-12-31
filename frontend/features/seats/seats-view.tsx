@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
 import { NewSeatForm } from './seat-form.tsx';
+import { SeatLimitLine } from './seat-limit.tsx';
 import { sortSeats, termDay } from './seat-model.ts';
 import { SeatMoveButtons } from './seat-move.tsx';
 import { type SeatSummary, useMoveSeat, useSeats } from './use-seats.ts';
@@ -146,6 +147,13 @@ function SeatTable({
                     <span className="block text-xs tabular-nums text-muted sm:hidden">
                       {t('seats.col.termEnd')} {termDay(seat.holder.endsOn, locale)}
                     </span>
+                  ) : null}
+                  {seat.holder ? (
+                    <SeatLimitLine
+                      term={seat.holder}
+                      limitYears={seat.limitYears}
+                      className="mt-0.5 max-w-[24ch]"
+                    />
                   ) : null}
                 </td>
                 <td className="hidden px-3 py-2.5 sm:px-4 tabular-nums text-muted sm:table-cell">

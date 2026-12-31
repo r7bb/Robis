@@ -115,7 +115,7 @@ export function DelegationCard({
       <dl className="mt-3 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
         <Fact label={t('delegations.to')}>
           <span className={delegation.holder.state === 'held' ? '' : 'text-muted'}>
-            {holderWords(delegation.holder, locale)}
+            {holderWords(delegation.holder, locale, delegation.endedOn !== null)}
           </span>
         </Fact>
         <Fact label={t('delegations.passOn')}>

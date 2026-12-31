@@ -30,11 +30,13 @@ type Holder = {
 /**
  * To whom a delegation is made and who holds it today, in the reader's
  * language: "Treasurer, held today by Dana", "Treasurer, vacant today",
- * "Dana", or "Someone who has left".
+ * "Dana", or "Someone who has left". An ended delegation names only the
+ * seat, since who holds it today no longer matters.
  */
-export function holderWords(holder: Holder, locale: Locale = 'en'): string {
+export function holderWords(holder: Holder, locale: Locale = 'en', ended = false): string {
   if (holder.kind === 'seat') {
     const seat = holder.seatName ?? translate(locale, 'delegations.holder.aSeat');
+    if (ended) return seat;
     return holder.state === 'held' && holder.name
       ? translate(locale, 'delegations.holder.seatHeld', { seat, name: holder.name })
       : translate(locale, 'delegations.holder.seatVacant', { seat });

@@ -42,6 +42,7 @@ import {
 import { readDashboardWidgets, type SnapshotRow, widgetProjectIds } from '@robis/shared';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { committeeRows } from './committees.ts';
 import { delegationRows } from './delegations.ts';
 import { documentConfirmationRows } from './document-confirmations.ts';
 import { interestRegisterRows } from './interest-register.ts';
@@ -346,6 +347,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ...(await surveyRows(db, workspaceId)),
     // The skills matrix: the list, and each member's own ratings by person.
     ...(await skillRows(db, workspaceId)),
+    // Board committees, and who sits on each by person; never anyone who has left.
+    ...(await committeeRows(db, workspaceId, docIds)),
     // The register of delegated authority, ended delegations included.
     ...(await delegationRows(db, workspaceId)),
     'attachments.jsonl': attachmentRows.map((a) => ({
@@ -527,6 +530,12 @@ skill) in its order, with its description, then each rating (type
 rating) a member on the roster today gave themselves, by person, with the
 skill and the level: none, some or strong. A skill a person has not rated
 has no line.
+Board committees are in committees.jsonl: each committee (type
+committee) in the order added, with its purpose, its chair (chairId and
+chairName, while they are a member here), its terms of reference
+(termsDocumentId, only where documents.jsonl holds that document) and
+the day they are next reviewed (termsReviewOn), then each place on a
+committee by person (type member), for members here today.
 The register of delegated authority is in delegations.jsonl: each
 delegation, ended ones included, with what is delegated, its limit as
 written, to whom (holderKind seat with seatId and seatName, or person

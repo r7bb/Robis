@@ -23,6 +23,7 @@ import {
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
+import { limitOfTerm, termsByPerson } from '../seats/limits.ts';
 import { seatIn } from '../seats/store.ts';
 
 /**
@@ -209,6 +210,16 @@ export async function handoverDetail(
     retroOf(db, row, viewer.userId),
   ]);
   if (!from) throw ApiError.notFound('Handover not found');
+  const byPerson = await termsByPerson(
+    db,
+    workspaceId,
+    seat.limitYears === null
+      ? []
+      : [from, ...(to ? [to] : [])].map((side) => ({ seatId: seat.id, userId: side.userId })),
+  );
+  const withLimit = <T extends { userId: string | null; startsOn: string; endsOn: string }>(
+    side: T,
+  ) => ({ ...side, ...limitOfTerm(byPerson, seat, side) });
   const open = row.state === 'open';
   const holders = { fromUserId: from.userId, toUserId: to?.userId ?? null };
   const tick = open && mayTickHandover(viewer, holders);
@@ -228,10 +239,12 @@ export async function handoverDetail(
       opensOn: row.opensOn,
       closesOn: row.closesOn,
       removeAccess: row.removeAccess,
+      /** The seat's limit in years in a row, or null for none. */
+      limitYears: seat.limitYears,
       createdAt: row.createdAt,
       completedAt: row.completedAt,
-      from,
-      to,
+      from: withLimit(from),
+      to: to ? withLimit(to) : null,
       items,
       letter,
       letterWritten: row.letterDocumentId !== null,

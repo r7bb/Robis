@@ -157,6 +157,8 @@ const TABLES = [
   'board_skill_ratings',
   'board_skills',
   'delegations',
+  'committee_members',
+  'committees',
   'meeting_paper_notes',
   'meeting_paper_reads',
   'meeting_papers',

@@ -1898,6 +1898,20 @@
       "when": 1798737648094,
       "tag": "0270_paper_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1798739263747,
+      "tag": "0271_committees",
+      "breakpoints": true
+    },
+    {
+      "idx": 272,
+      "version": "7",
+      "when": 1798746675306,
+      "tag": "0272_term_limits",
+      "breakpoints": true
     }
   ]
 }

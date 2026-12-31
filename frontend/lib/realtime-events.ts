@@ -144,6 +144,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'skills.changed':
       // A skill added, changed or taken off, or a rating: the matrix.
       return [['skills', event.workspaceId]];
+    case 'committees.changed':
+      // A committee added, changed or removed, or its members set: the register.
+      return [['committees', event.workspaceId]];
     case 'delegations.changed':
       // A delegation added, changed or ended: the register, and Your day's reviews.
       return [['delegations', event.workspaceId], ['my-delegation-reviews']];

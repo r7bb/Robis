@@ -14,6 +14,8 @@ import {
   checkinResponses,
   clearMailStop,
   commentReactions,
+  committeeMembers,
+  committees,
   type Database,
   dashboards,
   decisionFollows,
@@ -79,6 +81,7 @@ import { contracts, seatToday } from '@robis/shared';
 import { and, eq, inArray, isNotNull, like, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { forgetCourseRows } from '../account/course-leftovers.ts';
+import { forgetCommitteeMembership } from '../committees/write.ts';
 import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
 import type { Env } from '../env.ts';
@@ -89,6 +92,7 @@ import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { secondFactorCheck } from '../second-factor.ts';
 import { forgetSignups } from '../signup-sheets/places.ts';
+import { forgetSkillRatings } from '../skills/write.ts';
 import { twoFactorKeyOf } from '../two-factor-key.ts';
 
 /** What a deleted account is called wherever its work still shows. */
@@ -162,6 +166,11 @@ async function emptyAccount(tx: Tx, userId: string) {
     .where(eq(workspaceMembers.userId, userId))
     .orderBy(workspaceMembers.workspaceId)) {
     await forgetSignups(tx, workspaceId, userId, seatToday());
+    // Committee places and skill ratings go the way a leaver's do, behind
+    // the same membership lock, so a save naming them that is under way
+    // finishes first and its rows are deleted here, never left behind.
+    await forgetCommitteeMembership(tx, workspaceId, userId);
+    await forgetSkillRatings(tx, workspaceId, userId);
   }
   // Deleted issues waiting in the Trash lose the same marks first, their rows
   // held, so a restore under way finishes before the live tables are emptied
@@ -341,6 +350,11 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx.update(delegations).set({ personId: null }).where(eq(delegations.personId, userId));
   await tx.update(delegations).set({ createdBy: null }).where(eq(delegations.createdBy, userId));
   await tx.update(delegations).set({ endedBy: null }).where(eq(delegations.endedBy, userId));
+  // Their places on board committees go, and no committee is chaired by
+  // them now; committees they added stay, no longer saying by whom.
+  await tx.update(committees).set({ chairId: null }).where(eq(committees.chairId, userId));
+  await tx.delete(committeeMembers).where(eq(committeeMembers.userId, userId));
+  await tx.update(committees).set({ createdBy: null }).where(eq(committees.createdBy, userId));
   // Their direct messages go, as do the conversations they were in for
   // them: words written to a few people in private are not kept for those
   // people once the writer chose to leave entirely.

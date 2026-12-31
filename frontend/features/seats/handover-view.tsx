@@ -7,6 +7,7 @@ import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../lib/page-title.ts';
 import { HandoverChecklist, HandoverLetter, HandoverRetro } from './handover-parts.tsx';
+import { SeatLimitLine } from './seat-limit.tsx';
 import { termDay } from './seat-model.ts';
 import { type HandoverDetail, useHandoverChange, useSeatHandover } from './use-seat-handovers.ts';
 
@@ -81,9 +82,9 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: Handover
   );
 }
 
-/** Who goes, who comes, and the days they work side by side. */
+/** Who goes, who comes, the days they work side by side, and the seat's limit of years in a row. */
 function Facts({ detail }: { detail: HandoverDetail }) {
-  const { t, locale } = useT();
+  const { t, locale, plural } = useT();
   const { handover } = detail;
   const done = handover.state === 'completed';
   return (
@@ -99,6 +100,9 @@ function Facts({ detail }: { detail: HandoverDetail }) {
         <dt className="text-xs text-faint">{t('seatHandover.incoming')}</dt>
         <dd className="mt-0.5 text-sm text-content">
           {handover.to ? (handover.to.name ?? t('seat.formerMember')) : t('seatHandover.nobody')}
+          {handover.to && handover.state === 'open' ? (
+            <SeatLimitLine term={handover.to} limitYears={handover.limitYears} className="mt-0.5" />
+          ) : null}
         </dd>
       </div>
       <div>
@@ -110,6 +114,14 @@ function Facts({ detail }: { detail: HandoverDetail }) {
           })}
         </dd>
       </div>
+      {handover.limitYears !== null ? (
+        <div>
+          <dt className="text-xs text-faint">{t('seat.limit')}</dt>
+          <dd className="mt-0.5 text-sm text-content">
+            {plural('seat.limit.years', handover.limitYears)}
+          </dd>
+        </div>
+      ) : null}
     </dl>
   );
 }

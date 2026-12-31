@@ -16,6 +16,7 @@ import { can, contracts, liveStatus, outranks, type Role, rankOf, seatToday } fr
 import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { forgetChatLinks } from '../chat/forget.ts';
+import { forgetCommitteeMembership } from '../committees/write.ts';
 import { serve } from '../contract.ts';
 import { forgetDuesMarks } from '../dues/write.ts';
 import { ApiError } from '../errors.ts';
@@ -249,6 +250,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDuesMarks(tx, workspaceId, userId);
         await forgetServiceHours(tx, workspaceId, userId);
         await forgetSkillRatings(tx, workspaceId, userId);
+        await forgetCommitteeMembership(tx, workspaceId, userId);
         await forgetPaperNotes(tx, workspaceId, userId);
         await forgetSignups(tx, workspaceId, userId, seatToday());
         const removed = await tx
@@ -327,6 +329,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetDuesMarks(tx, workspaceId, actor.id);
         await forgetServiceHours(tx, workspaceId, actor.id);
         await forgetSkillRatings(tx, workspaceId, actor.id);
+        await forgetCommitteeMembership(tx, workspaceId, actor.id);
         await forgetPaperNotes(tx, workspaceId, actor.id);
         await forgetSignups(tx, workspaceId, actor.id, seatToday());
         const left = await tx

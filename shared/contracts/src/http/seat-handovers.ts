@@ -29,13 +29,19 @@ const letterPart = z
   .transform((text) => withoutHiddenMarks(text).trim())
   .pipe(z.string().min(1, 'Write a line or two'));
 
-/** A holder on either side: their term, and their name, null once their account has gone. */
+/**
+ * A holder on either side: their term, and their name, null once their
+ * account has gone; on a seat with a limit, the day their run in a row
+ * reaches it and whether this term runs past it.
+ */
 const side = z.object({
   termId: uuid,
   userId: uuid.nullable(),
   name: z.string().nullable(),
   startsOn: z.string(),
   endsOn: z.string(),
+  limitReachedOn: z.string().nullable(),
+  pastLimit: z.boolean(),
 });
 
 /** A handover in a seat's list. */
@@ -59,6 +65,8 @@ const handoverDetail = z.object({
     closesOn: z.string(),
     /** Whether the outgoing holder is made a guest when it completes. */
     removeAccess: z.boolean(),
+    /** The seat's limit of years in a row one person may hold it, or null for none. */
+    limitYears: z.number().int().nullable(),
     createdAt: timestamp,
     completedAt: timestamp.nullable(),
     from: side,
@@ -110,11 +118,13 @@ export const seatHandoverContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/seats/:seatId/handovers',
     summary:
-      'Open a handover from the seat’s current holder by hand. Name the incoming member to start their term the day after; whether the outgoing holder is made a guest at the end is off unless chosen. Robis opens one by itself two weeks before a term ends.',
+      'Open a handover from the seat’s current holder by hand. Name the incoming member to start their term the day after (refused with 409 past_term_limit where that carries them past the seat’s limit, unless pastLimit is true); whether the outgoing holder is made a guest at the end is off unless chosen. Robis opens one by itself two weeks before a term ends.',
     params: seatParams,
     body: z.object({
       incomingUserId: uuid.optional(),
       removeAccess: z.boolean().optional(),
+      /** Start the incoming term even past the seat's limit of years in a row. */
+      pastLimit: z.boolean().optional(),
     }),
     status: 201,
     response: handoverDetail,

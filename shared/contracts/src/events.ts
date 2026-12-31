@@ -217,6 +217,13 @@ export type ServerEvent =
    */
   | { type: 'delegations.changed'; workspaceId: string; actorId: null }
   /**
+   * The register of board committees changed: a committee added, changed
+   * or removed, or its members set (organization mode). No ids and no
+   * actor: the register is read again through the API, which only members
+   * read.
+   */
+  | { type: 'committees.changed'; workspaceId: string; actorId: null }
+  /**
    * A written resolution was proposed, answered, settled or withdrawn
    * (organization mode). No ids and no actor: the list is read again
    * through the API, which settles any whose closing time has passed.

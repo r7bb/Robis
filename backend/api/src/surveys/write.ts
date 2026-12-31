@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  holdLock,
   memberNow,
   notify,
   recordAudit,
@@ -16,12 +17,13 @@ import {
   type NotificationChange,
   type SentAnswer,
   SURVEY_REMIND_GAP_MS,
+  SURVEYS_OPEN_MAX,
   type SurveyAudience,
   type SurveyQuestionKind,
   shuffled,
   surveyPastClosing,
 } from '@robis/shared';
-import { and, eq, inArray, isNull, lt, ne, or, type SQL, sql } from 'drizzle-orm';
+import { and, count, eq, gte, inArray, isNull, lt, ne, or, type SQL, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { votingSeats } from '../motions/store.ts';
 import { countedPeople, questionsOf, type SurveyRow, surveyIn, waiting } from './store.ts';
@@ -112,6 +114,30 @@ async function tellPeople(
   );
 }
 
+/** One survey opens at a time in a workspace, so two at once cannot both pass the cap. */
+const openingLock = (workspaceId: string) => `surveys:${workspaceId}`;
+
+/** A 409 when the workspace already has as many surveys open as it may. */
+async function checkRoomToOpen(tx: Tx, workspaceId: string, today: string) {
+  await holdLock(tx, openingLock(workspaceId));
+  const [open] = await tx
+    .select({ n: count() })
+    .from(surveys)
+    .where(
+      and(
+        eq(surveys.workspaceId, workspaceId),
+        eq(surveys.state, 'open'),
+        gte(surveys.closesOn, today),
+      ),
+    );
+  if ((open?.n ?? 0) >= SURVEYS_OPEN_MAX) {
+    throw ApiError.conflict(
+      `Close a survey first: a workspace keeps at most ${SURVEYS_OPEN_MAX} open at once`,
+      'too_many_open',
+    );
+  }
+}
+
 /** Open a survey asking its audience, fixed now, and tell them. Returns its id. */
 export async function createSurvey(
   tx: Tx,
@@ -122,6 +148,7 @@ export async function createSurvey(
   if (input.closesOn < today) {
     throw ApiError.badRequest('Pick today or a later day to close it', 'closing_day');
   }
+  await checkRoomToOpen(tx, workspaceId, today);
   const people = await peopleAsked(tx, workspaceId, input, today);
   if (people.length === 0) {
     throw ApiError.conflict('Nobody in this workspace is left to ask', 'nobody_to_ask');

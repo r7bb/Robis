@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-831 routes.
+835 routes.
 
 ## activity
 
@@ -1263,6 +1263,38 @@ Add your reaction to a comment on an issue; adding it twice is one.
 
 - Answers: 200
 - Name: `comments.react`
+
+## committees
+
+### `GET /workspaces/{workspaceId}/committees`
+
+The register of board committees, in the order added, each with its chair and members.
+
+- Answers: 200
+- Name: `committees.list`
+
+### `POST /workspaces/{workspaceId}/committees`
+
+Add a committee to the register, at most 40, one name once whatever its case.
+
+- Body: `name` (required), `purpose`, `chairId`, `memberIds`, `termsDocumentId`, `termsReviewOn`
+- Answers: 201
+- Name: `committees.create`
+
+### `DELETE /workspaces/{workspaceId}/committees/{committeeId}`
+
+Take a committee off the register, its membership with it.
+
+- Answers: 204
+- Name: `committees.remove`
+
+### `PATCH /workspaces/{workspaceId}/committees/{committeeId}`
+
+Change a committee: its name, purpose, chair, terms of reference or review day, or set its members.
+
+- Body: `name`, `purpose`, `chairId`, `memberIds`, `termsDocumentId`, `termsReviewOn`
+- Answers: 200
+- Name: `committees.update`
 
 ## contribution
 
@@ -5412,9 +5444,9 @@ The workspace’s seats, those in use first by name, then the archived; each wit
 
 ### `POST /workspaces/{workspaceId}/seats`
 
-Add a seat: its name, and if wanted what it is for, its duties, whether it votes and how long a term runs (12 months unless told). Its binder is made with it, from the binder template.
+Add a seat: its name, and if wanted what it is for, its duties, whether it votes, how long a term runs (12 months unless told) and the most years in a row one person may hold it (no limit unless told). Its binder is made with it, from the binder template.
 
-- Body: `name` (required), `description`, `duties`, `voting`, `termMonths`
+- Body: `name` (required), `description`, `duties`, `voting`, `termMonths`, `limitYears`
 - Answers: 201
 - Name: `seats.create`
 
@@ -5427,9 +5459,9 @@ One seat: what it is for, its duties, who holds it, its terms past and to come, 
 
 ### `PATCH /workspaces/{workspaceId}/seats/{seatId}`
 
-Change a seat’s name, what it is for, its duties, whether it votes or how long a term runs; terms already set keep their days.
+Change a seat’s name, what it is for, its duties, whether it votes, how long a term runs, or its limit of years in a row (null for none); terms already set keep their days.
 
-- Body: `name`, `description`, `duties`, `voting`, `termMonths`
+- Body: `name`, `description`, `duties`, `voting`, `termMonths`, `limitYears`
 - Answers: 200
 - Name: `seats.update`
 
@@ -5442,9 +5474,9 @@ Archive a seat nobody holds now or later: it is kept with its terms and what it 
 
 ### `POST /workspaces/{workspaceId}/seats/{seatId}/handovers`
 
-Open a handover from the seat’s current holder by hand. Name the incoming member to start their term the day after; whether the outgoing holder is made a guest at the end is off unless chosen. Robis opens one by itself two weeks before a term ends.
+Open a handover from the seat’s current holder by hand. Name the incoming member to start their term the day after (refused with 409 past_term_limit where that carries them past the seat’s limit, unless pastLimit is true); whether the outgoing holder is made a guest at the end is off unless chosen. Robis opens one by itself two weeks before a term ends.
 
-- Body: `incomingUserId`, `removeAccess`
+- Body: `incomingUserId`, `removeAccess`, `pastLimit`
 - Answers: 201
 - Name: `seatHandovers.open`
 
@@ -5504,9 +5536,9 @@ Move a seat in use one place up or down the list, swapping with the seat in use 
 
 ### `POST /workspaces/{workspaceId}/seats/{seatId}/terms`
 
-Give a seat to a member from a day (today unless told) to a day (a usual term on unless told). A term running then ends the day before; one that would overlap otherwise is refused with 409. What the seat owns moves to them with no change to it.
+Give a seat to a member from a day (today unless told) to a day (a usual term on unless told). A term running then ends the day before; one that would overlap otherwise is refused with 409. On a seat with a limit, a term that carries the member’s back-to-back terms on to or past the day the limit is reached is refused with 409 past_term_limit, unless pastLimit is true: Robis records the exception, and whether one is allowed is for the body’s own rules. What the seat owns moves to them with no change to it.
 
-- Body: `userId` (required), `startsOn`, `endsOn`
+- Body: `userId` (required), `startsOn`, `endsOn`, `pastLimit`
 - Answers: 201
 - Name: `seats.startTerm`
 

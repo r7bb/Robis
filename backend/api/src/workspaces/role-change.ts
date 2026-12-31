@@ -7,14 +7,16 @@ import {
 } from '@robis/database';
 import { can, type Role, seatToday } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
+import { forgetCommitteeMembership } from '../committees/write.ts';
 import { forgetSignups } from '../signup-sheets/places.ts';
+import { forgetSkillRatings } from '../skills/write.ts';
 
 /**
  * One member's role changed, inside the caller's transaction, with all
  * that goes with it: a role that may not see its own record takes its
  * published pages down first (their lock before the membership row's, as
  * a publish takes them), a role that may no longer sign up gives up its
- * sign-up places, and the change is written to the trail. The caller has checked who may make it.
+ * sign-up places, committee places and skill ratings, and the change is written to the trail. The caller has checked who may make it.
  * Null when they are not a member here.
  */
 export async function writeRoleChange(
@@ -33,9 +35,13 @@ export async function writeRoleChange(
   if (!row) return null;
   // A role that may no longer sign up (a guest) gives up its places on
   // sign-up sheets, the waitlist moving up behind them: otherwise a place
-  // would be held by someone who cannot leave it, or handed to them.
+  // would be held by someone who cannot leave it, or handed to them. Their
+  // committee places and skill ratings go too, as a leaver's do, so none
+  // waits to show again if they are made a member once more.
   if (!can(to, 'reimbursement:file') && can(from, 'reimbursement:file')) {
     await forgetSignups(tx, workspaceId, userId, seatToday());
+    await forgetCommitteeMembership(tx, workspaceId, userId);
+    await forgetSkillRatings(tx, workspaceId, userId);
   }
   await recordAudit(tx, actor, {
     workspaceId,

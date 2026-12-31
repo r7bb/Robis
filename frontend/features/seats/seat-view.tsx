@@ -13,6 +13,7 @@ import { decisionHref } from '../decisions/decision-model.ts';
 import { SeatBriefLink } from '../welcome-brief/seat-brief-link.tsx';
 import { EditSeatForm } from './seat-form.tsx';
 import { SeatHandovers } from './seat-handovers.tsx';
+import { SeatLimitLine } from './seat-limit.tsx';
 import { termDay, termRange } from './seat-model.ts';
 import { ArchiveSeat, EndTerm, GiveSeat } from './seat-terms.tsx';
 import { type SeatDetail, useSeat } from './use-seats.ts';
@@ -82,6 +83,7 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: SeatDeta
             duties: seat.duties ?? '',
             voting: seat.voting,
             termMonths: seat.termMonths,
+            limitYears: seat.limitYears === null ? '' : String(seat.limitYears),
           }}
           onDone={() => setEditing(false)}
         />
@@ -119,9 +121,9 @@ function Loaded({ workspaceId, detail }: { workspaceId: string; detail: SeatDeta
   );
 }
 
-/** Who holds it and until when, and its binder. */
+/** Who holds it and until when, its limit of years in a row, and its binder. */
 function Facts({ workspaceId, detail }: { workspaceId: string; detail: SeatDetail }) {
-  const { t, locale } = useT();
+  const { t, locale, plural } = useT();
   const { seat, binder } = detail;
   return (
     <dl className="mt-6 grid gap-x-6 gap-y-3 border-t border-line/60 pt-5 sm:grid-cols-2">
@@ -134,6 +136,17 @@ function Facts({ workspaceId, detail }: { workspaceId: string; detail: SeatDetai
                 date: termDay(seat.holder.endsOn, locale),
               })
             : t('seats.vacant')}
+          {seat.holder ? (
+            <SeatLimitLine term={seat.holder} limitYears={seat.limitYears} className="mt-0.5" />
+          ) : null}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-faint">{t('seat.limit')}</dt>
+        <dd className="mt-0.5 text-sm text-content">
+          {seat.limitYears === null
+            ? t('seat.limit.none')
+            : plural('seat.limit.years', seat.limitYears)}
         </dd>
       </div>
       <div>
@@ -185,6 +198,7 @@ function Terms({
             >
               <span className="min-w-0 flex-1 text-sm text-content">
                 {term.name ?? t('seat.formerMember')}
+                <SeatLimitLine term={term} limitYears={seat.limitYears} className="mt-0.5" />
               </span>
               <span className="text-xs tabular-nums text-muted">{termRange(term, locale)}</span>
               <span className={CHIP}>{t(`seat.term.${term.state}`)}</span>

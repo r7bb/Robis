@@ -491,9 +491,23 @@ export default function PrivacyPage() {
         included, beside whether you hold a voting seat; guests cannot. The audit trail records that
         you rated a skill, not the rating. Owners and admins may rename a skill, which keeps your
         rating of it, or take it off the list, which deletes everyone’s ratings of it. If you leave
-        the workspace or are removed, your ratings there are deleted. The workspace’s export holds
-        the list and the ratings of its members by name, and your own account copy lists your
-        ratings. When your account is deleted, your ratings are deleted with it. This paragraph is a
+        the workspace, are removed or are made a guest, your ratings there are deleted. The
+        workspace’s export holds the list and the ratings of its members by name, and your own
+        account copy lists your ratings. When your account is deleted, your ratings are deleted with
+        it. This paragraph is a draft for lawyer review.
+      </p>
+      {/* Draft for lawyer review: board committees. */}
+      <p>
+        Where a workspace keeps a register of board committees, an owner or admin may name you as a
+        committee’s chair or one of its members. Robis keeps which committees you sit on and whether
+        you chair them, beside each committee’s name, purpose, terms of reference and review day,
+        and who added the committee. Every member of the workspace can read the register, your
+        places on committees included; guests cannot. The audit trail records the committee’s name
+        when it is added, changed or removed, never who sits on it. If you leave the workspace, are
+        removed or are made a guest, your places on its committees are deleted and you are no longer
+        named as a chair. The workspace’s export holds each committee and its members today by name,
+        never people who have left, and your own account copy lists the committees you sit on. When
+        your account is deleted, your places on committees are deleted with it. This paragraph is a
         draft for lawyer review.
       </p>
       {/* Draft for lawyer review: delegations. */}

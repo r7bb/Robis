@@ -2,22 +2,22 @@
   {
     "date": "2026-12-31",
     "area": "Product",
-    "title": "Private notes on meeting papers",
-    "brief": "Each meeting paper now has My notes, your own words while you prepare, which only you can see in Robis, on the meeting card and under the paper in its pack.",
-    "slug": "private-notes-on-meeting-papers"
+    "title": "Term limits on seats",
+    "brief": "A seat can now have a most years in a row. Robis counts each person’s back-to-back terms, shows the day they reach the limit, and asks before recording a term past it.",
+    "slug": "term-limits-on-seats"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Security",
+    "title": "A workspace keeps at most 10 surveys open at once",
+    "brief": "Opening an eleventh survey while ten are open is refused with a message to close one first, so the people asked are not flooded with notices.",
+    "slug": "a-workspace-keeps-at-most-10-surveys-open-at-once"
   },
   {
     "date": "2026-12-31",
     "area": "Product",
-    "title": "A register of delegated authority",
-    "brief": "Delegations, beside Seats and Skills, records who may decide or approve what, up to what limit and on whose authority, made to a seat or to a person.",
-    "slug": "a-register-of-delegated-authority"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "A skills matrix for the board",
-    "brief": "Skills, beside Seats, keeps the skills a board needs and how each member rates themselves on them, with each skill’s cover and a Thin cover mark where no voting seat holder is strong.",
-    "slug": "a-skills-matrix-for-the-board"
+    "title": "A register of board committees",
+    "brief": "Committees, beside Skills and Delegations, lists the board’s committees with what each is for, its chair and members, its terms of reference and when they are next reviewed.",
+    "slug": "a-register-of-board-committees"
   }
 ]

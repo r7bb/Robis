@@ -6,6 +6,15 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Term limits on seats** (2026-12-31). A seat can now have a most years in
+  a row. Robis counts each person’s back-to-back terms, shows the day they
+  reach the limit, and asks before recording a term past it.
+- **A workspace keeps at most 10 surveys open at once** (2026-12-31).
+  Opening an eleventh survey while ten are open is refused with a message to
+  close one first, so the people asked are not flooded with notices.
+- **A register of board committees** (2026-12-31). Committees, beside Skills
+  and Delegations, lists the board’s committees with what each is for, its
+  chair and members, its terms of reference and when they are next reviewed.
 - **Private notes on meeting papers** (2026-12-31). Each meeting paper now
   has My notes, your own words while you prepare, which only you can see in
   Robis, on the meeting card and under the paper in its pack.

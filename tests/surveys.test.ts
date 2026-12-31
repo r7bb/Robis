@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { auditEvents, surveyPeople } from '@robis/database';
-import { dayBefore, seatToday } from '@robis/shared';
+import { dayBefore, SURVEYS_OPEN_MAX, seatToday } from '@robis/shared';
 import { eq } from 'drizzle-orm';
 import {
   closeHarness,
@@ -13,6 +13,7 @@ import { addSeat } from './resolutions-setup.ts';
 import {
   act,
   answer,
+  closingPassed,
   create,
   names,
   noticesOf,
@@ -239,6 +240,24 @@ describe('who a survey asks', () => {
     const survey = await opened(s, surveyBody({ audience: 'voting_seats' }));
     expect(await askedIds(survey.id)).toEqual(sorted(s.ana.id, s.ben.id));
     expect(survey.progress).toEqual({ answered: 0, total: 2 });
+  });
+
+  test('keeps at most 10 open at once, and a closed or run-out one frees a place', async () => {
+    const s = await team();
+    const ids: string[] = [];
+    for (let i = 0; i < SURVEYS_OPEN_MAX; i += 1) {
+      ids.push((await opened(s, surveyBody({ title: `Survey ${i + 1}` }))).id);
+    }
+    const over = await create(s, s.owner, surveyBody({ title: 'One more' }));
+    expect(over.statusCode).toBe(409);
+    expect(over.json().error).toBe('too_many_open');
+    expect(await noticesOf(s.ana.id)).toHaveLength(SURVEYS_OPEN_MAX);
+    const [first, second] = ids as [string, string];
+    expect((await act(s, s.owner, first, 'close')).statusCode).toBe(200);
+    expect((await create(s, s.owner, surveyBody({ title: 'In its place' }))).statusCode).toBe(201);
+    expect((await create(s, s.owner, surveyBody())).statusCode).toBe(409);
+    await closingPassed(second);
+    expect((await create(s, s.owner, surveyBody())).statusCode).toBe(201);
   });
 
   test('voting seats with nobody holding one is refused', async () => {
