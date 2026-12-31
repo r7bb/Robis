@@ -19,22 +19,38 @@ import type { PaperMeeting } from './papers.ts';
  * presenter who is no longer in the workspace, whom a save would refuse.
  */
 
-/** The latest earlier meeting with agenda items, one of the same title first; null for none. */
-async function sourceMeeting(db: Executor, workspaceId: string, meetingId: string) {
+/**
+ * Where to look for the meeting before `meetingId`: the workspace's other
+ * meetings that start earlier, in the order to take them, one of the same
+ * title first and then the latest. Null when the meeting is not here.
+ */
+export async function earlierMeetings(db: Executor, workspaceId: string, meetingId: string) {
   const [current] = await db
     .select({ title: meetings.title, startsAt: meetings.startsAt })
     .from(meetings)
     .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
   if (!current) return null;
   const sameTitle = sql<boolean>`lower(btrim(${meetings.title})) = lower(btrim(${current.title}))`;
+  return {
+    where: and(
+      eq(meetings.workspaceId, workspaceId),
+      ne(meetings.id, meetingId),
+      lt(meetings.startsAt, current.startsAt),
+    ),
+    order: [desc(sameTitle), desc(meetings.startsAt)],
+  };
+}
+
+/** The latest earlier meeting with agenda items, one of the same title first; null for none. */
+async function sourceMeeting(db: Executor, workspaceId: string, meetingId: string) {
+  const earlier = await earlierMeetings(db, workspaceId, meetingId);
+  if (!earlier) return null;
   const [source] = await db
     .select({ meetingId: meetings.id, title: meetings.title, startsAt: meetings.startsAt })
     .from(meetings)
     .where(
       and(
-        eq(meetings.workspaceId, workspaceId),
-        ne(meetings.id, meetingId),
-        lt(meetings.startsAt, current.startsAt),
+        earlier.where,
         // Uncorrelated, as a one-table subquery names its columns bare.
         inArray(
           meetings.id,
@@ -45,7 +61,7 @@ async function sourceMeeting(db: Executor, workspaceId: string, meetingId: strin
         ),
       ),
     )
-    .orderBy(desc(sameTitle), desc(meetings.startsAt))
+    .orderBy(...earlier.order)
     .limit(1);
   return source ?? null;
 }

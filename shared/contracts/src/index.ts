@@ -1,6 +1,7 @@
 // First, before any schema: see the file.
 import './no-eval.ts';
 
+export * from './actions-arising.ts';
 export * from './admission.ts';
 export * from './answer-reminders.ts';
 export * from './approval.ts';

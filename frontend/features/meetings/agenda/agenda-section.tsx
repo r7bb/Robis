@@ -7,6 +7,7 @@ import { type ReactNode, useId, useState } from 'react';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../../lib/links.ts';
 import { formatTime } from '../../../lib/time.ts';
+import { ActionsArisingDisclosure } from './actions-arising.tsx';
 import { consentGroups, type NumberedItem } from './agenda-model.ts';
 import { PURPOSE_LABEL, PURPOSE_PILL } from './agenda-purpose.ts';
 import {
@@ -30,10 +31,10 @@ const LINK =
 /**
  * A meeting's agenda, opened from its card as its papers are: the items
  * in order, each with when it starts, what it is for, its minutes, who
- * brings it and its document. Its organiser or an admin edits it, and runs
- * it in the meeting: everyone sees the item running now and what the
- * finished ones took. Consent items come first, grouped, until one is
- * taken out for discussion.
+ * brings it and its document, under the actions from the last meeting.
+ * Its organiser or an admin edits it, and runs it in the meeting: everyone
+ * sees the item running now and what the finished ones took. Consent
+ * items come first, grouped, until one is taken out for discussion.
  */
 export function MeetingAgenda({
   workspaceId,
@@ -100,6 +101,7 @@ function AgendaPanel({ onClose, ...where }: AgendaWhere & { onClose: () => void 
           </button>
         </div>
       </div>
+      <ActionsArisingDisclosure workspaceId={workspaceId} meetingId={meetingId} />
       {answer.isPending ? (
         <p className="text-xs text-faint">{t('meetingAgenda.loading')}</p>
       ) : answer.isError ? (

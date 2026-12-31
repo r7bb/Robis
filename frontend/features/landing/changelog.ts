@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Actions from the last meeting',
+    brief:
+      'A meeting’s agenda now opens with the actions agreed at the meeting before, each with how its issue stands today.',
+    summary:
+      'Open a meeting’s Agenda and, above the items, Actions from the last meeting says how many are open and how many done, such as 3 open, 2 done. Opened, it lists every follow-up written in the notes of the meeting before (the latest earlier meeting whose notes hold any, one of the same title first, as Copy the last agenda looks), each with Open, Done or Cancelled and the issue’s key, which opens the issue, with whose it is and Done since then for one finished after that meeting ended. A follow-up never made into an issue reads as its line in the notes, ticked or not. An issue on a private board the reader is not on reads only as Private, with no key or title, and one deleted since reads as Gone. The meeting’s pack prints the same list under its own heading. It needs no new data: it reads the notes and the issues as they are.',
+    checked:
+      'Database tests check the meeting before found by title first and then by date, passing over later meetings and ones without follow-ups; no meeting before giving none; open, done and cancelled issues with their assignee and whether each was done since; an issue on a private board hidden, with no key, from a member, a guest and an owner not on it; a deleted issue and an unknown key reading as missing; and a stranger, another workspace’s meeting or no meeting finding nothing (404). Unit tests check how each status reads, the open and done counts and each action’s mark. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Actions from the last meeting',
+      where: 'Meetings, a meeting’s Agenda, Actions from the last meeting; and the meeting’s pack',
+      layers: [
+        'Screen: a quiet disclosure above the agenda items with the open and done counts, opening onto each action with its state, its issue’s key as a link, whose it is and Done since then; the same list in the printed pack.',
+        'Rules: anyone who may read the meeting reads them; an issue keeps its board’s access, so one on a private board the reader is not on shows only that it is private; cancelled, private and gone issues count as neither open nor done.',
+        'Data: no migration; the follow-ups are read from the earlier meeting’s notes and their keys looked up among the workspace’s issues, with when each was completed.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Read and confirm for documents',
     brief:
       'Ask people to confirm they have read a document such as a handbook or a code of conduct, and see who has, tied to the version of the text they read.',

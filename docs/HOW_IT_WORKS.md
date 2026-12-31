@@ -189,7 +189,13 @@ no item comes out, and the agenda says the consent agenda was moved, with
 the motion's state; a motion that fails or is withdrawn lets items come
 out again and another be moved. The meeting's pack lists the consent items
 under their own heading, the drafted minutes mark each one, and one taken
-out, and the export keeps both.
+out, and the export keeps both. Above the items, Actions from the last
+meeting lists the follow-ups in the notes of the meeting before (found as
+Copy the last agenda finds it, among meetings whose notes hold any), with
+how many are open and done; each reads Open, Done or Cancelled as its
+issue stands today, with the issue's key, whose it is and whether it was
+done since, and one on a private board the reader is not on reads only as
+Private. The pack prints the same list.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 

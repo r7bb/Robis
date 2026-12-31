@@ -255,6 +255,43 @@ function pullKept(item: AgendaItemInput, before: CurrentItem | undefined) {
   };
 }
 
+/** The consent agenda as it stands: its items in order, each with its title and whether it was taken out. */
+function consentShape(
+  rows: readonly { id?: string | undefined; title: string; consent: boolean; pulled: boolean }[],
+) {
+  return JSON.stringify(
+    rows.filter((row) => row.consent).map((row) => [row.id ?? null, row.title, row.pulled]),
+  );
+}
+
+/**
+ * While its consent agenda stands as a motion, a save keeps the consent
+ * items as the motion lists them: the same items, in the same order, with
+ * the same titles and the same ones taken out. Everything else may change.
+ */
+async function assertConsentKept(
+  tx: Tx,
+  ids: { workspaceId: string; meetingId: string },
+  current: readonly { id: string; title: string; consent: boolean; pulledAt: Date | null }[],
+  items: readonly AgendaItemInput[],
+) {
+  const before = consentShape(current.map((row) => ({ ...row, pulled: row.pulledAt !== null })));
+  const byId = new Map(current.map((row) => [row.id, row]));
+  const after = consentShape(
+    items.map((item) => ({
+      ...item,
+      pulled: Boolean(item.consent && item.id && byId.get(item.id)?.pulledAt),
+    })),
+  );
+  if (before === after) return;
+  if (await standingConsentMotion(tx, ids.workspaceId, ids.meetingId)) {
+    throw ApiError.conflict(
+      'The consent agenda is moved as a motion, so its items stay as they are until it is decided or withdrawn',
+      'consent_moved',
+    );
+  }
+}
+
 /**
  * Set a meeting's agenda, in order, inside the caller's transaction with
  * the meeting locked: the items before go and the ones asked for take
@@ -279,6 +316,8 @@ export async function setAgenda(
       endedAt: meetingAgendaItems.endedAt,
       pulledBy: meetingAgendaItems.pulledBy,
       pulledAt: meetingAgendaItems.pulledAt,
+      title: meetingAgendaItems.title,
+      consent: meetingAgendaItems.consent,
     })
     .from(meetingAgendaItems)
     .where(
@@ -286,7 +325,9 @@ export async function setAgenda(
         eq(meetingAgendaItems.workspaceId, workspaceId),
         eq(meetingAgendaItems.meetingId, meeting.id),
       ),
-    );
+    )
+    .orderBy(asc(meetingAgendaItems.position));
+  await assertConsentKept(tx, { workspaceId, meetingId: meeting.id }, currentRows, items);
   const current = new Map(currentRows.map((row) => [row.id, row]));
   const named = items.flatMap((item) => (item.documentId ? [item.documentId] : []));
   const linked = currentRows.flatMap((row) => (row.documentId ? [row.documentId] : []));

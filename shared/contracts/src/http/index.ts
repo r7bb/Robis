@@ -70,6 +70,7 @@ import { issueContracts } from './issues.ts';
 import { bulkIssueContracts } from './issues-bulk.ts';
 import { labelContracts } from './labels.ts';
 import { mailStopContracts } from './mail-stop.ts';
+import { meetingActionsContracts } from './meeting-actions.ts';
 import { meetingAgendaContracts } from './meeting-agenda.ts';
 import { meetingPaperContracts } from './meeting-papers.ts';
 import { meetingContracts } from './meetings.ts';
@@ -448,6 +449,7 @@ export const contracts = {
   ...meetingPaperContracts,
   ...documentConfirmationContracts,
   ...meetingAgendaContracts,
+  ...meetingActionsContracts,
   ...timePollContracts,
   ...minutesContracts,
   ...motionContracts,

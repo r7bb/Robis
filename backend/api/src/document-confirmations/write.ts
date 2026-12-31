@@ -177,7 +177,7 @@ export async function askToConfirm(
  * confirmations) and ask its people again about the text as it reads now.
  * Asked of everyone, everyone today; else those still counted.
  */
-export async function askAgain(tx: Tx, actor: Actor, at: At, dueOn: string | null) {
+export async function askAgain(tx: Tx, actor: Actor, at: At, given: string | null | undefined) {
   const round = await openRound(tx, at.workspaceId, at.document.id);
   if (!round) throw noRound();
   if ((await currentVersion(tx, at.document.id)) === round.contentHash) {
@@ -187,6 +187,10 @@ export async function askAgain(tx: Tx, actor: Actor, at: At, dueOn: string | nul
   const people = round.everyone
     ? await everyoneAsked(tx, at)
     : (await countedPeople(tx, round, at.document.projectId)).map((person) => person.userId);
+  // The same due day as before, unless another is given or it has passed.
+  const today = new Date().toISOString().slice(0, 10);
+  const kept = round.dueOn && round.dueOn >= today ? round.dueOn : null;
+  const dueOn = given === undefined ? kept : given;
   await openWith(tx, actor, at, { everyone: round.everyone, dueOn, people, again: true });
 }
 

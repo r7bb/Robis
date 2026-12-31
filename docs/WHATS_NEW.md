@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Actions from the last meeting** (2026-12-31). A meeting’s agenda now
+  opens with the actions agreed at the meeting before, each with how its
+  issue stands today.
 - **Read and confirm for documents** (2026-12-31). Ask people to confirm
   they have read a document such as a handbook or a code of conduct, and see
   who has, tied to the version of the text they read.

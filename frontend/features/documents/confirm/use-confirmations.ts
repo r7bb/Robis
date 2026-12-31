@@ -37,7 +37,8 @@ function send(ids: Ids, action: Action) {
     case 'again':
       return call(contracts['documentConfirmations.again'], {
         params: ids,
-        body: { dueOn: null },
+        // The round keeps its due day.
+        body: {},
       });
     case 'confirm':
       return call(contracts['documentConfirmations.confirm'], { params: ids, body: {} });

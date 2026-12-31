@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-804 routes.
+805 routes.
 
 ## activity
 
@@ -1936,7 +1936,7 @@ Ask people to confirm they have read a published document as it reads now: every
 
 ### `POST /workspaces/{workspaceId}/documents/{documentId}/confirmations/again`
 
-Ask again after the text changed: the open round closes (and is kept) and a new one asks the same people about the text as it reads now. Only when it changed (409 text_unchanged).
+Ask again after the text changed: the open round closes (and is kept) and a new one asks the same people about the text as it reads now, by the same due day unless another (or null for none) is given and while that day has not passed. Only when it changed (409 text_unchanged).
 
 - Body: `dueOn`
 - Answers: 201
@@ -3326,6 +3326,13 @@ Change a meeting you organise, or call it off. A new title or agenda takes its n
 - Body: `title`, `agenda`, `startsAt`, `durationMinutes`, `joinUrl`, `timeZone`, `repeatCount`
 - Answers: 200
 - Name: `meetings.update`
+
+### `GET /workspaces/{workspaceId}/meetings/{meetingId}/actions-arising`
+
+Actions from the last meeting: the follow-ups in the notes of the latest earlier meeting in the workspace whose notes hold any, one of the same title first, each with its issue as it stands now (open, done or canceled, its assignee, and whether it was done after that meeting ended). An issue on a private board you are not on reads only as hidden; a key no issue has any more reads as missing. Counts leave out cancelled, hidden and missing ones. Null `previous` when no earlier meeting has follow-ups.
+
+- Answers: 200
+- Name: `meetingActions.arising`
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/agenda`
 

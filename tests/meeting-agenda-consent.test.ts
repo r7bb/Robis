@@ -253,6 +253,30 @@ describe('moving the consent agenda', () => {
     expect(late.json().error).toBe('consent_moved');
   });
 
+  test('while it stands, a save keeps the consent items as the motion lists them', async () => {
+    const s = await board();
+    const { meeting, items } = await meetingWith(s, ROUTINE);
+    await pull(meeting, items[1]!.id, s.eve);
+    expect((await move(meeting, s.ana)).statusCode).toBe(201);
+    const sent = items.map(({ id, title, consent }) => ({ id, title, consent }));
+    const save = (list: typeof sent) =>
+      request(`${meeting}/agenda`, { method: 'PUT', actor: s.owner, payload: { items: list } });
+    // Anything but the consent items may change.
+    const kept = await save(sent.map((item, i) => (i === 2 ? { ...item, title: 'Budget' } : item)));
+    expect(kept.statusCode).toBe(200);
+    const retitled = await save(sent.map((item, i) => (i === 0 ? { ...item, title: 'X' } : item)));
+    expect(retitled.json().error).toBe('consent_moved');
+    const unticked = await save(
+      sent.map((item, i) => (i === 3 ? { ...item, consent: false } : item)),
+    );
+    expect(unticked.json().error).toBe('consent_moved');
+    const pulledBack = await save(
+      sent.map((item, i) => (i === 1 ? { ...item, consent: false } : item)),
+    );
+    expect(pulledBack.json().error).toBe('consent_moved');
+    expect((await agendaAs(meeting, s.ana)).items[0]!.title).toBe('Minutes of December');
+  });
+
   test('withdrawn, items come out again and another is moved, in its mover’s language', async () => {
     const s = await board();
     const { meeting, items } = await meetingWith(s, ROUTINE);

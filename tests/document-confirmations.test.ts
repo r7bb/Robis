@@ -197,6 +197,17 @@ describe('a changed text', () => {
     expect((await trail('document.confirm_asked'))[1]).toMatchObject({ again: true });
   });
 
+  test('asking again keeps the due day unless another is given', async () => {
+    const s = await office();
+    await ask(s, s.owner, { everyone: true, dueOn: '2099-01-31' });
+    await writeText(s.handbook, 'Be kind. Ask for help. Lock the door.');
+    const again = await act(s, s.owner, 'again');
+    expect(again.json().round.dueOn).toBe('2099-01-31');
+    await writeText(s.handbook, 'Be kind.');
+    const none = await act(s, s.owner, 'again', s.handbook, { dueOn: null });
+    expect(none.json().round.dueOn).toBeNull();
+  });
+
   test('a confirmation after the change names the text it was for', async () => {
     const s = await office();
     await ask(s, s.owner, { userIds: [s.ana.id, s.ben.id] });

@@ -3,6 +3,7 @@ import { contracts, MEETING_AGENDA_WRITES_PER_MINUTE, seatToday } from '@robis/s
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { actionsArising } from '../meetings/actions-arising.ts';
 import { agendaOf, setAgenda } from '../meetings/agenda.ts';
 import { consentViewer, moveConsentAgenda, pullItem } from '../meetings/agenda-consent.ts';
 import { previousAgenda } from '../meetings/agenda-previous.ts';
@@ -30,7 +31,9 @@ import { localeOf } from './seats.ts';
  * finish, start again), though not once the meeting is called off. A
  * member who takes part in motions takes an item out of the consent
  * agenda; in organization mode, a voting seat's holder moves the motion
- * to adopt it. A stranger finds no workspace (404).
+ * to adopt it. Whoever reads the agenda reads the actions from the last
+ * meeting above it, each issue only as far as its board lets them. A
+ * stranger finds no workspace (404).
  */
 export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -74,6 +77,17 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
       const meeting = await paperMeeting(db, workspaceId, meetingId);
       const canEdit = user.kind !== 'agent' && canManageMeeting(meeting, user.id, role);
       return answer(request, meeting.id, canEdit);
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingActions.arising'],
+    { preHandler: reading },
+    async (request, { params: { meetingId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const meeting = await paperMeeting(db, workspaceId, meetingId);
+      return actionsArising(db, workspaceId, meeting.id, currentUser(request).id);
     },
   );
 

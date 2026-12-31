@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Actions from the last meeting.** A meeting’s agenda now opens with the
+  actions agreed at the meeting before, each with how its issue stands
+  today.
 - **Read and confirm for documents.** Ask people to confirm they have read a
   document such as a handbook or a code of conduct, and see who has, tied to
   the version of the text they read.
 - **A consent agenda for routine items.** Routine agenda items can now be
   marked as consent items and adopted together by one motion, unless a
   member asks for one to be discussed.
-- **Minutes note the written resolutions since the last meeting.** In
-  organization mode, drafted minutes now end with the written resolutions
-  that passed, failed or lapsed since the last meeting, each with its count.
 
 <!-- latest:end -->
 

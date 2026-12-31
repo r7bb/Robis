@@ -113,9 +113,9 @@ export const documentConfirmationContracts = {
     method: 'POST',
     path: `${path}/again`,
     summary:
-      'Ask again after the text changed: the open round closes (and is kept) and a new one asks the same people about the text as it reads now. Only when it changed (409 text_unchanged).',
+      'Ask again after the text changed: the open round closes (and is kept) and a new one asks the same people about the text as it reads now, by the same due day unless another (or null for none) is given and while that day has not passed. Only when it changed (409 text_unchanged).',
     params: documentParams,
-    body: z.object({ dueOn: dueDateSchema.nullable().default(null) }),
+    body: z.object({ dueOn: dueDateSchema.nullable().optional() }),
     status: 201,
     response: roundAnswer,
   }),

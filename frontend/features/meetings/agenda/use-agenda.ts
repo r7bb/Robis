@@ -23,6 +23,18 @@ export function useMeetingAgenda(workspaceId: string, meetingId: string) {
   });
 }
 
+/**
+ * The actions from the last meeting, under the meetings key too, so a
+ * `meeting.changed` (as when notes are saved) reads them again.
+ */
+export function useActionsArising(workspaceId: string, meetingId: string) {
+  return useQuery({
+    queryKey: ['meetings', workspaceId, 'actions-arising', meetingId] as const,
+    queryFn: () =>
+      call(contracts['meetingActions.arising'], { params: { workspaceId, meetingId } }),
+  });
+}
+
 /** Set the agenda in order: the answer is the agenda as it now stands, put straight in the cache. */
 export function useSetAgenda(workspaceId: string, meetingId: string) {
   const queryClient = useQueryClient();

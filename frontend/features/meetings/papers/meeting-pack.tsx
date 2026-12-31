@@ -9,8 +9,10 @@ import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../lib/page-title.ts';
 import { formatDay, formatTime } from '../../../lib/time.ts';
 import { WorkspaceMarkdown } from '../../documents/workspace-markdown.tsx';
+import type { ActionsArising } from '../agenda/actions-arising-model.ts';
+import { PackActions } from '../agenda/pack-actions.tsx';
 import { PackAgenda } from '../agenda/pack-agenda.tsx';
-import { useMeetingAgenda } from '../agenda/use-agenda.ts';
+import { useActionsArising, useMeetingAgenda } from '../agenda/use-agenda.ts';
 import { type MeetingPaper, useMeetingPapers } from './use-papers.ts';
 
 const BUTTON =
@@ -18,7 +20,7 @@ const BUTTON =
 
 /**
  * A meeting's pack: the meeting, its summary, its agenda items with their
- * times, and each of its papers in full, in reading order, one to a printed
+ * times, the actions from the last meeting, and each of its papers in full, in reading order, one to a printed
  * sheet, to print or save as a PDF.
  * Only the papers the reader may open are in it, as on the meeting.
  */
@@ -32,6 +34,7 @@ export function MeetingPack({
   const { t } = useT();
   const answer = useMeetingPapers(workspaceId, meetingId);
   const agenda = useMeetingAgenda(workspaceId, meetingId);
+  const arising = useActionsArising(workspaceId, meetingId);
   const meeting = answer.data?.meeting;
   const papers = answer.data?.papers ?? [];
   const texts = useQueries({
@@ -46,7 +49,11 @@ export function MeetingPack({
   usePageTitle(
     meeting ? t('meetingPack.title', { meeting: meeting.title }) : t('meetingPapers.section'),
   );
-  const ready = answer.isSuccess && !agenda.isPending && texts.every((text) => !text.isPending);
+  const ready =
+    answer.isSuccess &&
+    !agenda.isPending &&
+    !arising.isPending &&
+    texts.every((text) => !text.isPending);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
@@ -69,6 +76,7 @@ export function MeetingPack({
           <PackHeader
             meeting={meeting}
             agenda={agenda.data}
+            arising={arising.data}
             paperIds={papers.map((paper) => paper.documentId)}
           >
             <Contents papers={papers} />
@@ -93,17 +101,20 @@ type PackAgendaAnswer = ReturnType<typeof useMeetingAgenda>['data'];
 
 /**
  * The pack's opening: the meeting, when it is, whether it was called off,
- * its agenda text and its agenda items, then the contents. With items below
+ * its agenda text, its agenda items and the actions from the last meeting,
+ * then the contents. With items below
  * it, the text is the meeting's summary.
  */
 function PackHeader({
   meeting,
   agenda,
+  arising,
   paperIds,
   children,
 }: {
   meeting: PackMeeting;
   agenda: PackAgendaAnswer;
+  arising: ActionsArising | undefined;
   paperIds: readonly string[];
   children: ReactNode;
 }) {
@@ -142,6 +153,7 @@ function PackHeader({
           paperIds={paperIds}
         />
       ) : null}
+      <PackActions arising={arising} />
       {children}
     </header>
   );
