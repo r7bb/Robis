@@ -6,6 +6,8 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Apologies and absent in the minutes** (2026-12-31). Drafted minutes now
+  list Apologies and Absent after Present, as board minutes usually do.
 - **Actions from the last meeting** (2026-12-31). A meeting’s agenda now
   opens with the actions agreed at the meeting before, each with how its
   issue stands today.

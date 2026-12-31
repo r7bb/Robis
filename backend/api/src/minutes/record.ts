@@ -3,10 +3,13 @@ import {
   decisions,
   type Executor,
   meetingAgendaItems,
+  meetingAttendees,
   meetings,
+  memberNow,
   resolutionSeats,
   resolutions,
   users,
+  workspaceMembers,
 } from '@robis/database';
 import {
   decisionKey,
@@ -23,12 +26,13 @@ import {
 import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, ne, type SQL, sql } from 'drizzle-orm';
 import { decisionOpenToAll } from '../decisions/store.ts';
 import { ApiError } from '../errors.ts';
-import { type MeetingRow, motionsBoard, type Viewer } from '../motions/store.ts';
+import { type MeetingRow, motionsBoard, type Viewer, votingSeats } from '../motions/store.ts';
 
 /**
  * A meeting's record, as minutes are drafted from it (O5): the meeting,
  * who was present and whether that made quorum (counted with the seats
- * held on the meeting's day), its motions as the motions board shows them
+ * held on the meeting's day), who sent apologies and which voting seat
+ * holders were absent (by name alone), its motions as the motions board shows them
  * (a secret ballot as totals at most, and none under three votes), and
  * the decisions taken in it, its agenda items in order (never their
  * documents), and the written resolutions decided since the last meeting
@@ -239,6 +243,88 @@ async function resolutionsSince(
   });
 }
 
+/**
+ * Who sent apologies, by name: those who said no to the meeting before it
+ * began and were not marked present. An answer with no time, or one given
+ * once it had begun, is no apology. Only people who are members of the
+ * workspace now, as the seats count only members: someone who has left
+ * is not named.
+ */
+async function apologiesFor(
+  db: Executor,
+  workspaceId: string,
+  meeting: { id: string; startsAt: Date },
+  present: ReadonlySet<string>,
+): Promise<{ userId: string; name: string }[]> {
+  const rows = await db
+    .select({ userId: users.id, name: users.name })
+    .from(meetingAttendees)
+    .innerJoin(
+      meetings,
+      and(eq(meetings.id, meetingAttendees.meetingId), eq(meetings.workspaceId, workspaceId)),
+    )
+    .innerJoin(
+      workspaceMembers,
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, meetingAttendees.userId),
+        memberNow(),
+      ),
+    )
+    .innerJoin(users, eq(users.id, meetingAttendees.userId))
+    .where(
+      and(
+        eq(meetingAttendees.meetingId, meeting.id),
+        eq(meetingAttendees.response, 'no'),
+        lt(meetingAttendees.respondedAt, meeting.startsAt),
+      ),
+    )
+    .orderBy(asc(users.name), asc(users.id));
+  return rows.filter((row) => !present.has(row.userId));
+}
+
+/**
+ * Who held a voting seat on the meeting's day (`day`) and was neither
+ * present nor sent apologies, by name, sorted as the present are. Empty
+ * when no voting seat is held: there is no invite list to guess from.
+ */
+async function absentFrom(
+  db: Executor,
+  workspaceId: string,
+  day: string,
+  accounted: ReadonlySet<string>,
+): Promise<string[]> {
+  const held = await votingSeats(db, workspaceId, day);
+  const missing = [
+    ...new Set(
+      held.flatMap((seat) =>
+        seat.userId !== null && !accounted.has(seat.userId) ? [seat.userId] : [],
+      ),
+    ),
+  ];
+  if (missing.length === 0) return [];
+  const rows = await db
+    .select({ name: users.name })
+    .from(users)
+    .where(inArray(users.id, missing))
+    .orderBy(asc(users.name), asc(users.id));
+  return rows.map((row) => row.name);
+}
+
+/** Present, apologies and absent, by name, each a person at most once. */
+async function attendanceOf(
+  db: Executor,
+  workspaceId: string,
+  meeting: { id: string; startsAt: Date },
+  present: readonly { userId: string }[],
+) {
+  const here = new Set(present.map((person) => person.userId));
+  const sorry = await apologiesFor(db, workspaceId, meeting, here);
+  const accounted = new Set([...here, ...sorry.map((person) => person.userId)]);
+  const absent = await absentFrom(db, workspaceId, seatToday(meeting.startsAt), accounted);
+  return { apologies: sorry.map((person) => person.name), absent };
+}
+
 /** The meeting's record, read for `viewer` (the drafter). */
 export async function meetingRecord(
   db: Executor,
@@ -273,7 +359,8 @@ export async function meetingRecord(
     agendaItemsOf(db, workspaceId, meetingId),
     resolutionsSince(db, workspaceId, row),
   ]);
-  const { votingSeats, present, needed, met } = board.quorum;
+  const attendance = await attendanceOf(db, workspaceId, row, board.present);
+  const { votingSeats: seatCount, present, needed, met } = board.quorum;
   return {
     meeting,
     record: {
@@ -284,7 +371,8 @@ export async function meetingRecord(
       agendaItems,
       notes: row.notes,
       present: board.present.map((person) => person.name),
-      quorum: { votingSeats, present, needed, met },
+      ...attendance,
+      quorum: { votingSeats: seatCount, present, needed, met },
       motions: inOrder(board.motions).map(recorded),
       decisions: decided,
       resolutions: resolved,

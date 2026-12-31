@@ -41,6 +41,8 @@ const record = (over: Partial<MinutesRecord> = {}): MinutesRecord => ({
   agendaItems: [],
   notes: 'The treasurer reported a balance of 420.',
   present: ['Ana Ruiz', 'Ben Ito', 'Cy Park'],
+  apologies: [],
+  absent: [],
   quorum: { votingSeats: 3, present: 3, needed: 2, met: true },
   motions: [motion({})],
   decisions: [{ key: 'DEC-4', title: 'Hold the spring fair on the lawn.' }],
@@ -209,6 +211,38 @@ describe('written resolutions since the last meeting', () => {
     expect(text).not.toContain('Written resolutions');
     expect(text).toEndWith('## Decisions\n\n- DEC-4: Hold the spring fair on the lawn.\n');
     expect(draftMinutes(record({ resolutions: [] }), 'es')).not.toContain('Resoluciones escritas');
+  });
+});
+
+describe('apologies and absences', () => {
+  const missed = () => quiet({ apologies: ['Ben Ito', 'Dee O’Hara'], absent: ['Cy Park'] });
+
+  test.each([
+    [
+      'en',
+      'Present: Ana Ruiz.\n\nApologies: Ben Ito, Dee O’Hara.\n\nAbsent: Cy Park.\n\nQuorum: 1 of 3',
+    ],
+    [
+      'es',
+      'Presentes: Ana Ruiz.\n\nExcusaron su asistencia: Ben Ito, Dee O’Hara.\n\nAusentes: Cy Park.\n\nQuórum: 1 de 3',
+    ],
+  ] as const)('follow the present, each on its own line, in %s', (locale, lines) => {
+    expect(draftMinutes(missed(), locale)).toContain(lines);
+  });
+
+  test('either is left out when empty', () => {
+    expect(draftMinutes(quiet({ absent: ['Cy Park'] }), 'en')).toContain(
+      'Present: Ana Ruiz.\n\nAbsent: Cy Park.\n\nQuorum:',
+    );
+    expect(draftMinutes(quiet({ apologies: ['Ben Ito'] }), 'es')).toContain(
+      'Presentes: Ana Ruiz.\n\nExcusaron su asistencia: Ben Ito.\n\nQuórum:',
+    );
+    for (const locale of ['en', 'es'] as const) {
+      const text = draftMinutes(quiet(), locale);
+      for (const word of ['Apologies', 'Absent', 'Excusaron', 'Ausentes']) {
+        expect(text).not.toContain(word);
+      }
+    }
   });
 });
 

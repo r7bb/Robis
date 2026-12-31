@@ -304,7 +304,12 @@ workspace until someone turns it on, and every change is an audit event
   next one; after that they change only by a correcting motion. The draft
   lists the agenda items in order, with purpose, minutes and presenter,
   each consent item marked as on the consent agenda and, if so, taken out
-  for discussion, and never a linked document's title. It ends with the written resolutions
+  for discussion, and never a linked document's title. Under attendance it
+  lists, after who was present, the apologies (members who said before the
+  meeting began that they would not come, and did not) and the absent
+  (holders of a voting seat on the meeting's day who neither came nor sent
+  apologies), by name alone; with no voting seats nobody is listed absent.
+  It ends with the written resolutions
   that passed, failed or lapsed since the last meeting that was not called
   off, each with its count and how many declared an interest, never who or
   the resolution's note.

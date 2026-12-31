@@ -90,7 +90,7 @@ export const minutesContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/meetings/:meetingId/minutes',
     summary:
-      'Draft the meeting’s minutes: a text document written from the record (date, attendance and quorum, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).',
+      'Draft the meeting’s minutes: a text document written from the record (date, attendance with apologies and absent voting seat holders by name, and quorum, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).',
     params: meetingParams,
     status: 201,
     response: answer,

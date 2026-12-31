@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Apologies and absent in the minutes',
+    brief:
+      'Drafted minutes now list Apologies and Absent after Present, as board minutes usually do.',
+    summary:
+      'When the chair drafts a meeting’s minutes, the attendance part keeps Present, then adds Apologies: the members who answered No to the meeting before it began and were not marked present. Then Absent: the holders of a voting seat on the meeting’s day who neither came nor sent apologies. Each line appears only when it names someone, in English or Spanish (Excusaron su asistencia and Ausentes). A No given after the start, or someone who said No but came, is no apology, and when the workspace holds no voting seats nobody is listed absent, so Robis never guesses from an invite list. Someone who has since left the workspace is named in neither. Only names are written.',
+    checked:
+      'Database tests check an apology listed for a No before the start from someone who did not come, a No after the start or with no time left out, someone who said No but came listed as present only, an absent voting seat holder who neither came nor apologised, nobody absent with no voting seats, and someone who has left named in neither. Unit tests check both lines in English and Spanish and that each is left out when empty. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Apologies and absent in the minutes',
+      where: 'Meetings, a meeting’s Minutes, Draft minutes from the record (organization mode)',
+      layers: [
+        'Screen: the drafted minutes’ Attendance part reads Present, then Apologies and Absent when either names anyone, in English and Spanish.',
+        'Rules: an apology is a No given before the meeting began by a member who was not marked present; absent is a voting seat holder on the meeting’s day who did neither; nobody is absent without voting seats; only members today are named.',
+        'Data: no migration; the minutes record reads the meeting’s answers and the voting seats held on its day, held to the workspace, and keeps names alone.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Actions from the last meeting',
     brief:
       'A meeting’s agenda now opens with the actions agreed at the meeting before, each with how its issue stands today.',
@@ -72,7 +92,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'On a published document, anyone who may edit it opens More, Ask people to confirm, and chooses everyone in the workspace who can open it (members, admins and owners, not guests or agents) or chosen people, guests among them, with a due day if wanted. Each person asked is told, sees who asked them on the document with an I have read this button, and finds it on Your day under To confirm, soonest due first. Whoever manages it sees 7 of 12 confirmed with a bar, who has confirmed and when, and who has not, by name; reminds those who have not, at most once a day; closes the round; and downloads it as CSV with each person’s time and version. A round stores the sha256 of the text as a reader is given it, and each confirmation stores the hash of the text it was for, so when the words change the page says Changed since people were asked and Ask again opens a new round on the new text, keeping the old one. Someone who leaves the workspace, or is taken off a private board, drops out of the count. It records who pressed the button and when, not that they understood or agreed.',
     checked:
-      'Database tests check asking everyone and chosen people, guests and agents refused as askers, people elsewhere or agents refused as people to ask, one open round per document in the code and in the database, drafts refused, another workspace finding nothing, a confirmation recording its hash and a second one changing nothing, confirming without being asked refused, a changed text flagged only to managers and Ask again closing the old round with nothing carried over, a later confirmation naming its other version, reminders going only to those waiting and once a day, closing, the inbox listing the notice, a private board’s document asking only its people and someone taken off it dropping out, a leaver dropping out, a deleted account’s confirmations going while its rounds stay, Your day’s order, the CSV with a formula kept as text, and the export. Unit tests check the hash, the count, the reminder gap, the order, the CSV cells, what the page shows whom and the inbox and email words. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check asking everyone and chosen people, guests and agents refused as askers, people elsewhere or agents refused as people to ask, one open round per document in the code and in the database, drafts refused, another workspace finding nothing, a confirmation recording its hash and a second one changing nothing, confirming without being asked refused, a changed text flagged only to managers and Ask again closing the old round with nothing carried over, a later confirmation naming its other version, reminders going only to those waiting and once a day, closing, the inbox listing the notice, a private board’s document asking only its people and someone taken off it dropping out, a leaver dropping out, a deleted account’s confirmations going while its rounds stay, Your day’s order, the CSV with a formula kept as text, and the export. Unit tests check the hash, the count, the reminder gap, the order, the CSV cells, what the page shows whom and the inbox and email words. Lint, typecheck, knip and the docs link check pass. Seen on robis.me at phone width: asking everyone from the document’s menu, the round showing 0 of 1 with its version, Your day listing it, I have read this making it 1 of 1, and closing the round.',
     feature: {
       name: 'Read and confirm',
       where:

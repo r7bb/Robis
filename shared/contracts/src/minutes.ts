@@ -130,6 +130,16 @@ export type MinutesRecord = {
   notes: string;
   /** Who was marked present, by name. */
   present: readonly string[];
+  /**
+   * Who sent apologies, by name: members who said before the meeting began
+   * that they would not come, and were not marked present.
+   */
+  apologies: readonly string[];
+  /**
+   * Who held a voting seat on the meeting's day and neither came nor sent
+   * apologies, by name; empty when no voting seat is held.
+   */
+  absent: readonly string[];
   quorum: { votingSeats: number; present: number; needed: number; met: boolean };
   motions: readonly MinutesMotion[];
   /** Decisions taken in the meeting, by key. */
@@ -147,6 +157,8 @@ type Words = {
   attendance: string;
   present: (names: string) => string;
   nobodyPresent: string;
+  apologies: (names: string) => string;
+  absent: (names: string) => string;
   quorum: (q: MinutesRecord['quorum']) => string;
   noVotingSeats: string;
   agenda: string;
@@ -191,6 +203,8 @@ const WORDS: Record<Locale, Words> = {
     attendance: 'Attendance',
     present: (names) => `Present: ${names}.`,
     nobodyPresent: 'No one was marked present.',
+    apologies: (names) => `Apologies: ${names}.`,
+    absent: (names) => `Absent: ${names}.`,
     quorum: (q) =>
       `Quorum: ${q.present} of ${q.votingSeats} voting seats present, ${q.needed} needed. ${
         q.met ? 'Quorum was met.' : 'Quorum was not met.'
@@ -250,6 +264,8 @@ const WORDS: Record<Locale, Words> = {
     attendance: 'Asistencia',
     present: (names) => `Presentes: ${names}.`,
     nobodyPresent: 'No se marcó a nadie como presente.',
+    apologies: (names) => `Excusaron su asistencia: ${names}.`,
+    absent: (names) => `Ausentes: ${names}.`,
     quorum: (q) =>
       `Quórum: ${q.present} de ${q.votingSeats} cargos con voto presentes, se necesitan ${q.needed}. ${
         q.met ? 'Hubo quórum.' : 'No hubo quórum.'
@@ -447,7 +463,8 @@ function resolutionsSection(record: MinutesRecord, words: Words, locale: Locale)
 
 /**
  * The minutes Robis drafts from a meeting's record, as plain Markdown in
- * the drafter's language: date, attendance and quorum, agenda (its items
+ * the drafter's language: date, attendance (present, then apologies and
+ * absent when any) and quorum, agenda (its items
  * numbered, never their documents), notes, motions with movers, seconders,
  * method and result, and decisions; then, only when there are any, the
  * written resolutions decided since the last meeting.
@@ -456,6 +473,8 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
   const words = WORDS[locale];
   const attendance = [
     record.present.length > 0 ? words.present(record.present.join(', ')) : words.nobodyPresent,
+    ...(record.apologies.length > 0 ? [words.apologies(record.apologies.join(', '))] : []),
+    ...(record.absent.length > 0 ? [words.absent(record.absent.join(', '))] : []),
     record.quorum.votingSeats > 0 ? words.quorum(record.quorum) : words.noVotingSeats,
   ];
   const decisions =

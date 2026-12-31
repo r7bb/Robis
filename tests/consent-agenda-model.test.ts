@@ -52,6 +52,8 @@ const record = (agendaItems: MinutesRecord['agendaItems']): MinutesRecord => ({
   agendaItems,
   notes: '',
   present: ['Ana Ruiz'],
+  apologies: [],
+  absent: [],
   quorum: { votingSeats: 3, present: 1, needed: 2, met: false },
   motions: [],
   decisions: [],
