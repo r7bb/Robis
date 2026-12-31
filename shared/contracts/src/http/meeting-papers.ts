@@ -3,6 +3,7 @@ import { MEETING_PAPERS_MAX, MY_PAPERS_AHEAD_DAYS, PAPER_NOTE_MAX } from '../mee
 import { hasControlCharacters, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
+import { shortNoticeSchema } from './meetings.ts';
 
 /**
  * A meeting's papers (a board pack): the workspace documents to read
@@ -45,6 +46,7 @@ const papersAnswer = z.object({
     canceled: z.boolean(),
     /** The board committee it is a meeting of; null for none. */
     committeeName: z.string().nullable(),
+    shortNotice: shortNoticeSchema,
   }),
   papers: z.array(paper),
   /** The people asked to the meeting who are in the workspace today. */

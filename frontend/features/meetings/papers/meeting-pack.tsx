@@ -17,6 +17,7 @@ import type { ActionsArising } from '../agenda/actions-arising-model.ts';
 import { PackActions } from '../agenda/pack-actions.tsx';
 import { PackAgenda } from '../agenda/pack-agenda.tsx';
 import { useActionsArising, useMeetingAgenda } from '../agenda/use-agenda.ts';
+import { ShortNoticeMark } from '../short-notice.tsx';
 import { PaperNoteEditor } from './paper-note.tsx';
 import { type MeetingPaper, useMeetingPapers } from './use-papers.ts';
 
@@ -156,6 +157,7 @@ function PackHeader({
           minutes: meeting.durationMinutes,
         })}
       </p>
+      <ShortNoticeMark notice={meeting.shortNotice} />
       {meeting.canceled ? (
         <p className="mt-2 text-sm text-danger-soft">{t('meetingPack.canceled')}</p>
       ) : null}

@@ -1,6 +1,11 @@
 'use client';
 
-import { contracts, type OrganizationTemplate, seatsAvailable } from '@robis/shared';
+import {
+  contracts,
+  noticeDaysInEffect,
+  type OrganizationTemplate,
+  seatsAvailable,
+} from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
@@ -49,6 +54,34 @@ export function useSetProxies(workspaceId: string) {
       );
     },
   });
+}
+
+/**
+ * An owner or admin setting the days of notice a meeting asks for, or
+ * none; then the workspace and its meetings (and their packs) read again,
+ * so short notice shows or goes at once.
+ */
+export function useSetMeetingNotice(workspaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (days: number | null) =>
+      call(contracts['organization.meetingNotice'], { params: { workspaceId }, body: { days } }),
+    onSuccess: async () => {
+      await Promise.all(
+        [
+          ['workspace', workspaceId],
+          ['meetings', workspaceId],
+        ].map((queryKey) => client.invalidateQueries({ queryKey })),
+      );
+    },
+  });
+}
+
+/** The days of notice a meeting asks for here: null outside organization mode or with none set. */
+export function useMeetingNoticeDays(workspaceId: string): number | null {
+  const workspace = useQuery({ ...workspaceQuery(workspaceId) });
+  const loaded = workspace.data?.workspace;
+  return loaded ? noticeDaysInEffect(loaded) : null;
 }
 
 /** Whether this workspace offers seats and all that hangs on them: organization mode (O8). */

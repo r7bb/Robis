@@ -9,7 +9,7 @@
 import { MOTION_METHODS, type MotionMethod, motionMethodWords } from '@robis/shared';
 import type { Locale } from './i18n/locales.ts';
 import type { MessageKey } from './i18n/messages/en.ts';
-import { translate, type Vars } from './i18n/translate.ts';
+import { translate, translatePlural, type Vars } from './i18n/translate.ts';
 
 type Payload = Record<string, unknown>;
 type Phrase = (payload: Payload, locale: Locale) => string;
@@ -117,6 +117,12 @@ const proxiesSet: Phrase = (p, l) => {
   return say(l, p.allow === false ? 'audit.proxies.stopped' : 'audit.proxies.changed');
 };
 
+/** Days of notice for meetings asked for, no longer asked for, or changed. */
+const meetingNoticeSet: Phrase = (p, l) => {
+  if (typeof p.days === 'number') return translatePlural(l, 'audit.meetingNotice.set', p.days);
+  return say(l, p.days === null ? 'audit.meetingNotice.cleared' : 'audit.meetingNotice.changed');
+};
+
 /** A step in a meeting's minutes or check-in, naming the meeting. */
 const aboutMeeting =
   (key: MessageKey): Phrase =>
@@ -143,6 +149,7 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'meeting.proxy_changed': proxyStep('audit.meeting.proxyChanged'),
   'meeting.proxy_revoked': proxyStep('audit.meeting.proxyRevoked'),
   'workspace.proxies_set': proxiesSet,
+  'workspace.meeting_notice_set': meetingNoticeSet,
   'workspace.quorum_rule_set': quorumRule,
   'workspace.attendance_expectation_set': attendanceExpectation,
   'minutes.drafted': aboutMeeting('audit.minutes.drafted'),

@@ -12,6 +12,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { toLocalInputValue } from '../../lib/time.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { AttendeePicker, DURATIONS, Field, INPUT, toggled } from './meeting-form-parts.tsx';
+import { ShortNoticeWarning } from './short-notice.tsx';
 import type { NewMeeting } from './types.ts';
 import type { CommitteeChoice } from './use-committee-choices.ts';
 
@@ -72,8 +73,11 @@ export function ScheduleDialog({
   initialStart = null,
   initialMinutes = null,
   committees = [],
+  noticeDays = null,
 }: {
   open: boolean;
+  /** The days of notice the workspace's rules ask for (organization mode); null for none. */
+  noticeDays?: number | null;
   /** The committees it may belong to (organization mode); none shows no field. */
   committees?: readonly CommitteeChoice[];
   /** Where it starts when it opens, as drawn on the calendar; else the next half hour. */
@@ -201,33 +205,37 @@ export function ScheduleDialog({
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field id={`${fieldId}-start`} label={t('meeting.starts')}>
-            <input
-              id={`${fieldId}-start`}
-              type="datetime-local"
-              value={startsAt}
-              onChange={(event) => setStartsAt(event.target.value)}
-              required
-              className={INPUT}
-            />
-          </Field>
+        <div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field id={`${fieldId}-start`} label={t('meeting.starts')}>
+              <input
+                id={`${fieldId}-start`}
+                type="datetime-local"
+                value={startsAt}
+                onChange={(event) => setStartsAt(event.target.value)}
+                required
+                className={INPUT}
+              />
+            </Field>
 
-          <Field id={`${fieldId}-duration`} label={t('meeting.duration')}>
-            <select
-              id={`${fieldId}-duration`}
-              value={durationMinutes}
-              onChange={(event) => setDurationMinutes(Number(event.target.value))}
-              className={INPUT}
-            >
-              {/* In minutes, as the usual lengths are, so a drawn 75 sits plainly between 60 and 90. */}
-              {durationsWith(initialMinutes).map((minutes) => (
-                <option key={minutes} value={minutes}>
-                  {t('meeting.minutes', { count: minutes })}
-                </option>
-              ))}
-            </select>
-          </Field>
+            <Field id={`${fieldId}-duration`} label={t('meeting.duration')}>
+              <select
+                id={`${fieldId}-duration`}
+                value={durationMinutes}
+                onChange={(event) => setDurationMinutes(Number(event.target.value))}
+                className={INPUT}
+              >
+                {/* In minutes, as the usual lengths are, so a drawn 75 sits plainly between 60 and 90. */}
+                {durationsWith(initialMinutes).map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {t('meeting.minutes', { count: minutes })}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          {/* Under the start, as it changes: a warning only, the meeting still saves. */}
+          <ShortNoticeWarning startsAt={startsAt} noticeDays={noticeDays} />
         </div>
 
         <Field id={`${fieldId}-repeat`} label={t('meeting.repeats')}>

@@ -19,7 +19,7 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { can, contracts, isUuid, type Role } from '@robis/shared';
+import { can, contracts, isUuid, noticeShort, type Role } from '@robis/shared';
 import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
@@ -28,6 +28,7 @@ import { committeeCheck, committeesShownTo } from '../meetings/committee.ts';
 import { insertMeeting } from '../meetings/create.ts';
 import { overtakeHeadsUps } from '../meetings/heads-up.ts';
 import { noticeBeforeEdit, withdrawIfReworded } from '../meetings/notice.ts';
+import { noticeDaysIn, noticeOnMove } from '../meetings/notice-period.ts';
 import { GRACE_MINUTES, lastStartOf, nextStartSql, withNext } from '../meetings/schedule.ts';
 import { storeMeetingResponse } from '../meetings/write.ts';
 import {
@@ -273,6 +274,7 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
           timeZone: meetings.timeZone,
           repeatCount: meetings.repeatCount,
           noticePublishedAt: meetings.noticePublishedAt,
+          noticeGivenAt: meetings.noticeGivenAt,
           committeeId: meetings.committeeId,
           committeeName: committees.name,
           // Whether people may check themselves in now (organization mode); never the code.
@@ -297,16 +299,29 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
         .orderBy(scope === 'past' ? sql`${meetings.lastStartsAt} desc` : nextStartSql(cutoff))
         .limit(50);
 
-      const [byMeeting, [workspace]] = await Promise.all([
+      const [byMeeting, [workspace], noticeDays] = await Promise.all([
         attendeesFor(rows.map((row) => row.id)),
         // Whether a notice may go on the public record; never its address.
         db
           .select({ on: sql<boolean>`${workspaces.publicRecordToken} is not null` })
           .from(workspaces)
           .where(eq(workspaces.id, workspaceId)),
+        noticeDaysIn(db, workspaceId),
       ]);
-      const timed = rows.map((row) =>
-        withNext(seesCommittees ? row : { ...row, committeeId: null, committeeName: null }, cutoff),
+      const timed = rows.map(({ noticeGivenAt, ...row }) =>
+        withNext(
+          {
+            ...(seesCommittees ? row : { ...row, committeeId: null, committeeName: null }),
+            // Short of the days of notice the rules ask for, counted to the first start.
+            shortNotice: noticeShort({
+              noticeGivenAt,
+              startsAt: row.startsAt,
+              noticeDays,
+              timeZone: row.timeZone,
+            }),
+          },
+          cutoff,
+        ),
       );
       // Upcoming by the next occurrence: a weekly one comes round again.
       if (scope !== 'past')
@@ -413,7 +428,12 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
         const before = await noticeBeforeEdit(tx, workspaceId, meetingId);
         const [edited] = await tx
           .update(meetings)
-          .set({ ...input, lastStartsAt: lastStartOf(schedule), updatedAt: new Date() })
+          .set({
+            ...input,
+            lastStartsAt: lastStartOf(schedule),
+            updatedAt: new Date(),
+            ...noticeOnMove(meeting.startsAt, schedule.startsAt),
+          })
           .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)))
           .returning();
 

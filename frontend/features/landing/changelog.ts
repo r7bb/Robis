@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'A notice period for meetings',
+    brief:
+      'An owner or admin can write down how many days’ notice the board’s rules ask a meeting to have, and Robis marks a meeting called with less, on its card, in its pack and in its drafted minutes.',
+    summary:
+      'In organization mode, Days of notice for meetings in the organization settings takes a whole number from 1 to 60, or nothing for none. Robis remembers when notice of each meeting was given: when it was made, and again whenever its start moves. A meeting with fewer whole days between then and its start shows “Short notice (3 of 7 days)” on its card and in its pack, to everyone who reads it. The form that makes a meeting says “Short notice: 3 days. Your rules ask for 7.” under the start as it changes, and saves all the same. Drafted minutes add “Called at short notice: 3 days given, 7 asked.” after the quorum. Robis records and warns; it never stops a meeting, and the board’s own rules decide what short notice means. Each change of the setting is in the audit trail, and the setting and when each meeting’s notice was given leave with the workspace export.',
+    checked:
+      'Database tests check the setting refused for a member, a guest and an agent and kept for an admin and the owner; 0, 61, 2.5 and a string refused; null accepted; an audit row only when it changes; 404 with organization mode off; a meeting two days out with seven asked short by 2 of 7 in the list and the pack, ten days out not; a meeting given notice long ago not short until its start moves, a new title leaving its notice as it was; nothing short with the setting off or organization mode off; another workspace untouched; drafted minutes saying it was called at short notice, and saying nothing when enough notice was given or none asked; the workspace export carrying the days and each meeting’s notice time. Unit tests check a week across both changes of the clocks in New York, exactly the days asked being enough, a minute less being short, starts already gone, the setting off, organization mode off, the contract’s bounds, the days as typed, the minutes line in English and Spanish, the trail’s words and the copy. The existing meetings, meeting notices, minutes, apologies, proxies, organization, exports and audit tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'A notice period for meetings',
+      where:
+        'Settings, Features: Days of notice for meetings; a meeting’s card, form and pack; drafted minutes (organization mode)',
+      layers: [
+        'Screen: a Days of notice for meetings field with Save in the organization settings; a live Short notice line under a new meeting’s start; a quiet Short notice mark on the card and in the pack.',
+        'Rules: whole days from when notice was given to the first start, counted down on the meeting’s clock; past meetings are read against the days asked now; exactly the days asked is enough; notice is given again when the start moves; an owner’s or admin’s setting, never an agent’s; only in organization mode; a warning that never stops a meeting.',
+        'Data: migration 0276 adds workspaces.meeting_notice_days (1 to 60 or null) and meetings.notice_given_at, with existing meetings counted from when they were made; the trail records each change of the days.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Hints from your register of interests',
     brief:
       'An entry in your register of interests can name a company or person to watch for, and Robis tells you, and only you, when a motion, an agenda item or a meeting paper mentions it.',

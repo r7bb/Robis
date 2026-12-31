@@ -11,7 +11,7 @@ import { formatDay, formatExact, formatTime } from '../../lib/time.ts';
 import { useScrollToHash } from '../../lib/use-scroll-to-hash.ts';
 import { DraftAgenda } from '../assist/draft-agenda.tsx';
 import { LinkedDecisions } from '../decisions/decision-parts.tsx';
-import { useSeatsOffered } from '../organization/use-organization.ts';
+import { useMeetingNoticeDays, useSeatsOffered } from '../organization/use-organization.ts';
 import { useSeats } from '../seats/use-seats.ts';
 import { MeetingAgenda } from './agenda/agenda-section.tsx';
 import { ImportCalendar } from './import-calendar.tsx';
@@ -24,6 +24,7 @@ import { MeetingMotions } from './motions/motions-section.tsx';
 import { MeetingPapers } from './papers/papers-section.tsx';
 import { SaveMeeting } from './save-meeting.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
+import { ShortNoticeMark } from './short-notice.tsx';
 import { TimePollDialog } from './time-polls/time-poll-dialog.tsx';
 import { TimePollsSection } from './time-polls/time-polls-section.tsx';
 import { useCreateTimePoll } from './time-polls/use-time-polls.ts';
@@ -183,6 +184,7 @@ function MeetingCard({
         })}
         {meeting.repeatCount ? t('meeting.weekly', { count: meeting.repeatCount }) : ''}
       </p>
+      <ShortNoticeMark notice={meeting.shortNotice} />
       <MeetingCommittee
         workspaceId={workspaceId}
         meeting={meeting}
@@ -353,6 +355,7 @@ export function MeetingsPanel({
   const voting =
     offered && (seats.data?.seats ?? []).some((seat) => seat.voting && !seat.archivedAt);
   const motions = voting ? { members, mayManageQuorum: can(role, 'seat:manage') } : null;
+  const noticeDays = useMeetingNoticeDays(workspaceId);
 
   const meetings = upcoming.data?.meetings ?? [];
   // A link to one meeting (from search) opens at it.
@@ -420,6 +423,7 @@ export function MeetingsPanel({
         open={scheduling}
         members={members}
         committees={committees}
+        noticeDays={noticeDays}
         currentUserId={currentUserId}
         saving={schedule.isPending}
         error={failure(schedule.error, t('meeting.scheduleFailed'))}

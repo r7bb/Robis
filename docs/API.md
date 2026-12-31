@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-842 routes.
+843 routes.
 
 ## activity
 
@@ -3519,7 +3519,7 @@ A meeting’s minutes, if drafted: their state, document, approval and every app
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
 
-Draft the meeting’s minutes: a text document written from the record (date, attendance with apologies, absent voting seat holders by name and the seats that voted by proxy (seat and proxy, never the instructions), and quorum, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).
+Draft the meeting’s minutes: a text document written from the record (date, attendance with apologies, absent voting seat holders by name and the seats that voted by proxy (seat and proxy, never the instructions), quorum, and whether it was called at short notice when the workspace asks for days of notice, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).
 
 - Answers: 201
 - Name: `minutes.draft`
@@ -4008,6 +4008,14 @@ Turn organization mode on or off (workspace:update; never an agent). On offers s
 - Body: `on` (required), `template`
 - Answers: 200
 - Name: `organization.set`
+
+### `PUT /workspaces/{workspaceId}/organization/meeting-notice`
+
+Set the days of notice a meeting asks for under the body’s own rules, 1 to 60, or null for none (workspace:update; never an agent; organization mode only). Robis then marks a meeting called with fewer days’ notice, counted from when it was made or last moved to its start; it never stops one.
+
+- Body: `days` (required)
+- Answers: 200
+- Name: `organization.meetingNotice`
 
 ### `PUT /workspaces/{workspaceId}/organization/proxies`
 

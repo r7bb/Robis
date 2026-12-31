@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MEETING_NOTICE_DAYS_MAX, MEETING_NOTICE_DAYS_MIN } from '../meeting-notice-period.ts';
 import { ORGANIZATION_TEMPLATES } from '../organization.ts';
 import { workspaceParams } from './common.ts';
 import { contract } from './contract.ts';
@@ -40,5 +41,16 @@ export const organizationContracts = {
     params: workspaceParams,
     body: z.object({ allow: z.boolean() }),
     response: z.object({ allowProxies: z.boolean() }),
+  }),
+  'organization.meetingNotice': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/organization/meeting-notice',
+    summary:
+      'Set the days of notice a meeting asks for under the body’s own rules, 1 to 60, or null for none (workspace:update; never an agent; organization mode only). Robis then marks a meeting called with fewer days’ notice, counted from when it was made or last moved to its start; it never stops one.',
+    params: workspaceParams,
+    body: z.object({
+      days: z.number().int().min(MEETING_NOTICE_DAYS_MIN).max(MEETING_NOTICE_DAYS_MAX).nullable(),
+    }),
+    response: z.object({ meetingNoticeDays: z.number().int().nullable() }),
   }),
 };

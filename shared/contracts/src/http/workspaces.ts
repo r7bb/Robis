@@ -50,6 +50,8 @@ const workspace = z.object({
   organizationMode: z.boolean().default(false),
   /** Holders of voting seats may appoint proxies at meetings; off until an owner or admin allows it. */
   allowProxies: z.boolean().default(false),
+  /** Days of notice a meeting asks for (organization mode), 1 to 60; null for none. */
+  meetingNoticeDays: z.number().int().nullable().default(null),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,

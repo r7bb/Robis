@@ -11,6 +11,7 @@ import {
   resolutions,
   users,
   workspaceMembers,
+  workspaces,
 } from '@robis/database';
 import {
   decisionKey,
@@ -27,6 +28,7 @@ import {
 import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, ne, type SQL, sql } from 'drizzle-orm';
 import { decisionOpenToAll } from '../decisions/store.ts';
 import { ApiError } from '../errors.ts';
+import { noticeColumns, shortNoticeOf } from '../meetings/notice-period.ts';
 import { proxyVotesRecord } from '../motions/proxy-read.ts';
 import { type MeetingRow, motionsBoard, type Viewer, votingSeats } from '../motions/store.ts';
 
@@ -36,7 +38,8 @@ import { type MeetingRow, motionsBoard, type Viewer, votingSeats } from '../moti
  * who was present and whether that made quorum (counted with the seats
  * held on the meeting's day), who sent apologies and which voting seat
  * holders were absent (by name alone), which seats voted by proxy and
- * through whom (never the instructions), its motions as the motions board shows them
+ * through whom (never the instructions), whether it was called at short
+ * notice, its motions as the motions board shows them
  * (a secret ballot as totals at most, and none under three votes), and
  * the decisions taken in it, its agenda items in order (never their
  * documents), and the written resolutions decided since the last meeting
@@ -347,8 +350,10 @@ export async function meetingRecord(
       agenda: meetings.agenda,
       notes: meetings.notes,
       committee: committees.name,
+      ...noticeColumns,
     })
     .from(meetings)
+    .innerJoin(workspaces, eq(workspaces.id, meetings.workspaceId))
     .leftJoin(
       committees,
       and(eq(committees.id, meetings.committeeId), eq(committees.workspaceId, workspaceId)),
@@ -386,6 +391,7 @@ export async function meetingRecord(
       // Seats a proxy voted for at this meeting: never the instructions.
       proxies,
       quorum: { votingSeats: seatCount, present, needed, met },
+      shortNotice: shortNoticeOf(row),
       motions: inOrder(board.motions).map(recorded),
       decisions: decided,
       resolutions: resolved,

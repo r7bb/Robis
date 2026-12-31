@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A notice period for meetings.** An owner or admin can write down how
+  many days’ notice the board’s rules ask a meeting to have, and Robis marks
+  a meeting called with less, on its card, in its pack and in its drafted
+  minutes.
 - **Hints from your register of interests.** An entry in your register of
   interests can name a company or person to watch for, and Robis tells you,
   and only you, when a motion, an agenda item or a meeting paper mentions
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   admin allows proxies, the holder of a voting seat can name another holder
   to cast the seat’s vote at a meeting they cannot attend, with instructions
   only the two of them and owners and admins read.
-- **A yearly reminder to confirm your register of interests.** Your day now
-  lists each workspace where you are due to confirm your register of
-  interests, and owners and admins see on the register how many members have
-  not confirmed in the last year.
 
 <!-- latest:end -->
 

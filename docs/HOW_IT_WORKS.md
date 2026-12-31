@@ -453,6 +453,24 @@ workspace until someone turns it on, and every change is an audit event
   Turning Allow proxies off stops new appointments and proxy votes and
   takes back no vote already cast. Robis records who voted for whom; the
   body’s own rules decide whether a proxy vote stands.
+- **Notice of meetings**: off until an owner or admin fills in Days of
+  notice for meetings in the organization settings, a whole number from 1
+  to 60, to say what the body’s rules ask. Robis remembers when notice of
+  each meeting was given: when it was made, and again whenever its start
+  moves. Days given are the whole days from then to the first start,
+  counted down on the clock in the meeting’s time zone, so six days and
+  23 hours is six days, a week across a change of the clocks is still
+  seven, and exactly the days asked is enough. Every meeting, past ones
+  included, is read against the days asked as they stand now. A meeting called with fewer shows a quiet Short notice
+  (3 of 7 days) on its card and in its pack, to everyone who reads it; the
+  form that makes a meeting says so under the start as the start changes,
+  and saves all the same. Drafted minutes add "Called at short notice: 3
+  days given, 7 asked." after the quorum line. Meetings made before this
+  setting existed count notice from when they were made. Robis records
+  and warns, and never stops a meeting; the body’s own rules decide what
+  short notice means and whether a meeting so called stands. Every change
+  of the setting is an audit event, and it leaves with the workspace
+  export.
 - **The register of interests**: beside the seats, each member keeps a
   standing list of what could bear on the group's decisions: jobs,
   directorships, shareholdings, gifts and hospitality, close relationships

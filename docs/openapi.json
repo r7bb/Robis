@@ -254,6 +254,19 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "meetingNoticeDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -312,6 +325,7 @@
                         "checkinEveryWeeks",
                         "organizationMode",
                         "allowProxies",
+                        "meetingNoticeDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -474,6 +488,19 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "meetingNoticeDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -532,6 +559,7 @@
                         "checkinEveryWeeks",
                         "organizationMode",
                         "allowProxies",
+                        "meetingNoticeDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -694,6 +722,19 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "meetingNoticeDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -752,6 +793,7 @@
                         "checkinEveryWeeks",
                         "organizationMode",
                         "allowProxies",
+                        "meetingNoticeDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt",
@@ -938,6 +980,19 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "meetingNoticeDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -987,6 +1042,7 @@
                         "checkinEveryWeeks",
                         "organizationMode",
                         "allowProxies",
+                        "meetingNoticeDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -1434,6 +1490,19 @@
                           "default": false,
                           "type": "boolean"
                         },
+                        "meetingNoticeDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "createdBy": {
                           "type": "string",
                           "format": "uuid",
@@ -1483,6 +1552,7 @@
                         "checkinEveryWeeks",
                         "organizationMode",
                         "allowProxies",
+                        "meetingNoticeDays",
                         "createdBy",
                         "createdAt",
                         "updatedAt"
@@ -57533,6 +57603,33 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "shortNotice": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "givenDays": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "askedDays": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "givenDays",
+                                  "askedDays"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -57552,7 +57649,8 @@
                           "organizerName",
                           "attendees",
                           "checkInOpen",
-                          "committeeName"
+                          "committeeName",
+                          "shortNotice"
                         ],
                         "additionalProperties": false
                       }
@@ -58677,6 +58775,33 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "shortNotice": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "givenDays": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "askedDays": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "givenDays",
+                                "askedDays"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -58685,7 +58810,8 @@
                         "startsAt",
                         "durationMinutes",
                         "canceled",
-                        "committeeName"
+                        "committeeName",
+                        "shortNotice"
                       ],
                       "additionalProperties": false
                     },
@@ -58847,6 +58973,33 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "shortNotice": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "givenDays": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "askedDays": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "givenDays",
+                                "askedDays"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -58855,7 +59008,8 @@
                         "startsAt",
                         "durationMinutes",
                         "canceled",
-                        "committeeName"
+                        "committeeName",
+                        "shortNotice"
                       ],
                       "additionalProperties": false
                     },
@@ -64859,7 +65013,7 @@
       },
       "post": {
         "operationId": "minutes.draft",
-        "summary": "Draft the meeting’s minutes: a text document written from the record (date, attendance with apologies, absent voting seat holders by name and the seats that voted by proxy (seat and proxy, never the instructions), and quorum, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).",
+        "summary": "Draft the meeting’s minutes: a text document written from the record (date, attendance with apologies, absent voting seat holders by name and the seats that voted by proxy (seat and proxy, never the instructions), quorum, and whether it was called at short notice when the workspace asks for days of notice, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).",
         "parameters": [
           {
             "name": "workspaceId",
@@ -132947,6 +133101,83 @@
                   },
                   "required": [
                     "allowProxies"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/organization/meeting-notice": {
+      "put": {
+        "operationId": "organization.meetingNotice",
+        "summary": "Set the days of notice a meeting asks for under the body’s own rules, 1 to 60, or null for none (workspace:update; never an agent; organization mode only). Robis then marks a meeting called with fewer days’ notice, counted from when it was made or last moved to its start; it never stops one.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "days"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "meetingNoticeDays": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "meetingNoticeDays"
                   ],
                   "additionalProperties": false
                 }

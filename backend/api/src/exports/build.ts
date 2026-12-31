@@ -198,6 +198,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
       name: workspaces.name,
       slug: workspaces.slug,
       theme: workspaces.theme,
+      // The days of notice its rules ask a meeting to have; null for none.
+      meetingNoticeDays: workspaces.meetingNoticeDays,
       createdAt: workspaces.createdAt,
     })
     .from(workspaces)
@@ -538,6 +540,10 @@ chairName, while they are a member here), its terms of reference
 the day they are next reviewed (termsReviewOn), then each place on a
 committee by person (type member), for members here today. A meeting of
 a committee carries its committeeId in meetings.jsonl; null for none.
+A meeting's noticeGivenAt in meetings.jsonl is when notice of it was
+given: when it was made, or last moved to a new start. The workspace in
+manifest.json carries meetingNoticeDays, the days of notice its rules ask
+a meeting to have; null for none.
 The register of delegated authority is in delegations.jsonl: each
 delegation, ended ones included, with what is delegated, its limit as
 written, to whom (holderKind seat with seatId and seatName, or person

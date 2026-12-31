@@ -3,6 +3,7 @@ import { contracts } from '@robis/shared';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { setMeetingNoticeDays } from '../meetings/notice-period.ts';
 import { setProxiesAllowed } from '../motions/proxy.ts';
 import { requireSeats } from '../organization/store.ts';
 import { switchOrganization, tellBindersMade } from '../organization/write.ts';
@@ -92,6 +93,35 @@ export async function organizationRoutes(app: FastifyInstance, { db }: { db: Dat
         setProxiesAllowed(tx, auditActor(request), { workspaceId, allow }),
       );
       return { allowProxies };
+    },
+  );
+
+  /**
+   * The days of notice a meeting asks for under the body's own rules, or
+   * none: an owner's or admin's, never an agent's, and only where
+   * organization mode is on. Robis warns of short notice; it never stops
+   * a meeting.
+   */
+  serve(
+    app,
+    contracts['organization.meetingNotice'],
+    {
+      preHandler: [
+        requireAuth,
+        requireMembership(db, 'workspace:update'),
+        requireSeats(db),
+        changeLimit,
+      ],
+    },
+    async (request, { body: { days } }) => {
+      const { workspaceId } = currentMembership(request);
+      if (currentUser(request).kind === 'agent') {
+        throw new ApiError(403, 'agent_organization', 'An agent never changes organization mode');
+      }
+      const meetingNoticeDays = await db.transaction((tx) =>
+        setMeetingNoticeDays(tx, auditActor(request), { workspaceId, days }),
+      );
+      return { meetingNoticeDays };
     },
   );
 }

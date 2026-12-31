@@ -4152,6 +4152,12 @@ export const es: Record<MessageKey, string> = {
   'meeting.repeats': 'Se repite',
   'meeting.noRepeat': 'No se repite',
   'meeting.committee': 'Comisión: {name}',
+  'meeting.shortNotice.warning.one':
+    'Aviso con poca antelación: {count} día. Tus normas piden {asked}.',
+  'meeting.shortNotice.warning.other':
+    'Aviso con poca antelación: {count} días. Tus normas piden {asked}.',
+  'meeting.shortNotice.mark.one': 'Poca antelación ({given} de {count} día)',
+  'meeting.shortNotice.mark.other': 'Poca antelación ({given} de {count} días)',
   'meeting.committeeField': 'Comisión',
   'meeting.committeeNone': 'Ninguna',
   'meeting.committeeFilter': 'Comisión',
@@ -7764,6 +7770,14 @@ export const es: Record<MessageKey, string> = {
   'organization.proxies.offNote':
     'Al desactivarlo no se nombran más apoderados ni se vota por poder. Los votos ya emitidos se quedan como están.',
   'organization.proxies.notChanged': 'Los votos por poder no cambiaron. Inténtalo de nuevo.',
+  'organization.notice.field': 'Días de aviso para las reuniones',
+  'organization.notice.help':
+    'Lo que piden tus normas. Robis avisa cuando una reunión se convoca con menos; nunca la impide.',
+  'organization.notice.save': 'Guardar',
+  'organization.notice.saved': 'Guardado',
+  'organization.notice.invalid':
+    'Un número entero de días del 1 al 60, o déjalo vacío para ninguno.',
+  'organization.notice.failed': 'Los días de aviso no cambiaron. Inténtalo de nuevo.',
   'audit.course.observerMade': 'nombró a {who} observador del curso',
   'audit.course.observerEnded': 'retiró a {who} como observador del curso',
   'audit.observer.overview': 'como observador, consultó quién del equipo está de acuerdo',
@@ -8651,6 +8665,10 @@ export const es: Record<MessageKey, string> = {
   'audit.proxies.allowed': 'permitió los votos por poder en las reuniones',
   'audit.proxies.stopped': 'dejó de permitir los votos por poder en las reuniones',
   'audit.proxies.changed': 'cambió si se permiten los votos por poder en las reuniones',
+  'audit.meetingNotice.set.one': 'pidió {count} día de aviso antes de las reuniones',
+  'audit.meetingNotice.set.other': 'pidió {count} días de aviso antes de las reuniones',
+  'audit.meetingNotice.cleared': 'dejó de pedir días de aviso antes de las reuniones',
+  'audit.meetingNotice.changed': 'cambió los días de aviso que piden las reuniones',
   'audit.meeting.present': 'marcó a {who} como presente en {title}',
   'audit.meeting.absent': 'marcó a {who} como ausente en {title}',
   'audit.meeting.checkInOpened': 'abrió el registro de asistencia de {title}',

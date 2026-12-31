@@ -76,6 +76,7 @@ export * from './mail-stops.ts';
 export * from './meeting-agenda.ts';
 export * from './meeting-check-in.ts';
 export * from './meeting-decisions.ts';
+export * from './meeting-notice-period.ts';
 export * from './meeting-papers.ts';
 export * from './meeting-soon.ts';
 export * from './mentions.ts';

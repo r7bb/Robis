@@ -7,6 +7,7 @@ import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { ScheduleDialog } from '../meetings/schedule-dialog.tsx';
 import { useCommitteeChoices } from '../meetings/use-committee-choices.ts';
 import { useScheduleMeeting } from '../meetings/use-meetings.ts';
+import { useMeetingNoticeDays } from '../organization/use-organization.ts';
 import type { Span } from './use-create-drag.ts';
 
 /**
@@ -20,6 +21,7 @@ export function useWeekScheduling(workspaceId: string, role: Role | undefined) {
   const schedule = useScheduleMeeting(workspaceId);
   const { list: members } = usePeople(workspaceId);
   const me = useMyId();
+  const noticeDays = useMeetingNoticeDays(workspaceId);
   // The span drawn (null start for the button: the dialog picks the next slot).
   // Kept after closing, so the dialog's lengths do not change while it leaves.
   const [drafting, setDrafting] = useState<{ span: Span | null; open: boolean } | null>(null);
@@ -34,6 +36,7 @@ export function useWeekScheduling(workspaceId: string, role: Role | undefined) {
       initialMinutes={drafting?.span?.minutes ?? null}
       members={members}
       committees={committees}
+      noticeDays={noticeDays}
       currentUserId={me}
       saving={schedule.isPending}
       error={schedule.error ? (schedule.error as Error).message : null}

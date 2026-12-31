@@ -9,6 +9,7 @@ import { ApiError } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
+import { NoticePolicy } from './notice-policy.tsx';
 import { useSetOrganization, useSetProxies } from './use-organization.ts';
 
 /** What the switch turns on, in the order a year meets them. */
@@ -75,6 +76,7 @@ export function OrganizationPolicy({ workspaceId }: { workspaceId: string }) {
         </p>
       </div>
       {on ? <ProxiesPolicy workspaceId={workspaceId} /> : null}
+      {on ? <NoticePolicy workspaceId={workspaceId} /> : null}
       {on ? <Templates workspaceId={workspaceId} /> : null}
       <div aria-live="polite">
         {set.error ? (

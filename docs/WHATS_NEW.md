@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A notice period for meetings** (2026-12-31). An owner or admin can write
+  down how many days’ notice the board’s rules ask a meeting to have, and
+  Robis marks a meeting called with less, on its card, in its pack and in
+  its drafted minutes.
 - **Hints from your register of interests** (2026-12-31). An entry in your
   register of interests can name a company or person to watch for, and Robis
   tells you, and only you, when a motion, an agenda item or a meeting paper

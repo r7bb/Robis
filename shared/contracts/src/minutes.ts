@@ -1,5 +1,6 @@
 import type { Locale } from './locales.ts';
 import type { AgendaPurpose } from './meeting-agenda.ts';
+import type { ShortNotice } from './meeting-notice-period.ts';
 import {
   type MotionMethod,
   type MotionState,
@@ -156,6 +157,11 @@ export type MinutesRecord = {
   resolutions: readonly MinutesResolution[];
   /** The board committee it was a meeting of, by name; absent or null for none. */
   committee?: string | null;
+  /**
+   * Fewer days of notice given than the workspace's rules ask for
+   * (organization mode); absent or null when enough was given or none asked.
+   */
+  shortNotice?: ShortNotice | null;
 };
 
 type Words = {
@@ -169,6 +175,7 @@ type Words = {
   absent: (names: string) => string;
   proxy: (seat: string, proxy: string) => string;
   quorum: (q: MinutesRecord['quorum']) => string;
+  shortNotice: (notice: ShortNotice) => string;
   noVotingSeats: string;
   agenda: string;
   noAgenda: string;
@@ -221,6 +228,8 @@ const WORDS: Record<Locale, Words> = {
         q.met ? 'Quorum was met.' : 'Quorum was not met.'
       }`,
     noVotingSeats: 'Quorum: no voting seats are held.',
+    shortNotice: ({ givenDays, askedDays }) =>
+      `Called at short notice: ${givenDays === 1 ? '1 day' : `${givenDays} days`} given, ${askedDays} asked.`,
     agenda: 'Agenda',
     noAgenda: 'No agenda was set.',
     purpose: {
@@ -284,6 +293,8 @@ const WORDS: Record<Locale, Words> = {
         q.met ? 'Hubo quórum.' : 'No hubo quórum.'
       }`,
     noVotingSeats: 'Quórum: no hay cargos con voto ocupados.',
+    shortNotice: ({ givenDays, askedDays }) =>
+      `Convocada con poca antelación: ${givenDays === 1 ? '1 día' : `${givenDays} días`} de aviso, se pedían ${askedDays}.`,
     agenda: 'Orden del día',
     noAgenda: 'No se fijó un orden del día.',
     purpose: {
@@ -478,7 +489,8 @@ function resolutionsSection(record: MinutesRecord, words: Words, locale: Locale)
  * The minutes Robis drafts from a meeting's record, as plain Markdown in
  * the drafter's language: its committee under the title when it has one,
  * date, attendance (present, then apologies,
- * absent and seats voting by proxy when any) and quorum, agenda (its items
+ * absent and seats voting by proxy when any), quorum, and whether it was
+ * called at short notice when it was, agenda (its items
  * numbered, never their documents), notes, motions with movers, seconders,
  * method and result, and decisions; then, only when there are any, the
  * written resolutions decided since the last meeting.
@@ -493,6 +505,7 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
       words.proxy(oneLine(one.seatName), oneLine(one.proxyName)),
     ),
     record.quorum.votingSeats > 0 ? words.quorum(record.quorum) : words.noVotingSeats,
+    ...(record.shortNotice ? [words.shortNotice(record.shortNotice)] : []),
   ];
   const decisions =
     record.decisions.length > 0

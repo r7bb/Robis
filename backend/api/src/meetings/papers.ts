@@ -13,10 +13,12 @@ import {
   type Tx,
   users,
   workspaceMembers,
+  workspaces,
 } from '@robis/database';
 import { isUuid, MEETING_PAPERS_MAX } from '@robis/shared';
 import { and, asc, count, eq, inArray, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { noticeColumns, shortNoticeOf } from './notice-period.ts';
 import { notesOfViewer } from './paper-notes.ts';
 
 /**
@@ -49,9 +51,12 @@ export async function paperMeeting(
   return meeting;
 }
 
-/** What a pack opens with: the meeting's title, committee, first start, length and agenda. */
+/**
+ * What a pack opens with: the meeting's title, committee, first start,
+ * length and agenda, and whether it was called at short notice.
+ */
 async function meetingSummary(db: Executor, workspaceId: string, meetingId: string) {
-  const [meeting] = await db
+  const [row] = await db
     .select({
       title: meetings.title,
       agenda: meetings.agenda,
@@ -59,15 +64,25 @@ async function meetingSummary(db: Executor, workspaceId: string, meetingId: stri
       durationMinutes: meetings.durationMinutes,
       canceled: sql<boolean>`${meetings.canceledAt} is not null`,
       committeeName: committees.name,
+      ...noticeColumns,
     })
     .from(meetings)
+    .innerJoin(workspaces, eq(workspaces.id, meetings.workspaceId))
     .leftJoin(
       committees,
       and(eq(committees.id, meetings.committeeId), eq(committees.workspaceId, workspaceId)),
     )
     .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
-  if (!meeting) throw ApiError.notFound('Meeting not found');
-  return { ...meeting, startsAt: meeting.startsAt.toISOString() };
+  if (!row) throw ApiError.notFound('Meeting not found');
+  return {
+    title: row.title,
+    agenda: row.agenda,
+    startsAt: row.startsAt.toISOString(),
+    durationMinutes: row.durationMinutes,
+    canceled: row.canceled,
+    committeeName: row.committeeName,
+    shortNotice: shortNoticeOf(row),
+  };
 }
 
 /** The papers the viewer may open, in order, without their reads. */

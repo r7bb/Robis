@@ -901,6 +901,13 @@ export const workspaces = pgTable(
      * votes and takes back nothing already cast.
      */
     allowProxies: boolean('allow_proxies').notNull().default(false),
+    /**
+     * Days of notice a meeting asks for under the body's own rules
+     * (organization mode), 1 to 60; null while off, as every workspace
+     * starts. An owner's or admin's setting. Robis warns when a meeting is
+     * called with less and never stops one.
+     */
+    meetingNoticeDays: smallint('meeting_notice_days'),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -919,6 +926,10 @@ export const workspaces = pgTable(
       sql`${t.checkinEveryWeeks} is null or ${t.checkinEveryWeeks} between 1 and 12`,
     ),
     check('workspaces_checkin_weekday', sql`${t.checkinWeekday} between 0 and 6`),
+    check(
+      'workspaces_meeting_notice_days',
+      sql`${t.meetingNoticeDays} is null or ${t.meetingNoticeDays} between 1 and 60`,
+    ),
     uniqueIndex('workspaces_changelog_token_key').on(t.changelogToken),
     uniqueIndex('workspaces_public_record_token_key').on(t.publicRecordToken),
     uniqueIndex('workspaces_slug_key').on(t.slug),
@@ -5370,6 +5381,12 @@ export const meetings = pgTable(
     committeeId: uuid('committee_id').references((): AnyPgColumn => committees.id, {
       onDelete: 'set null',
     }),
+    /**
+     * When notice of the meeting was given: when it was made, and again
+     * whenever its start moves. What a workspace's notice period (its
+     * `meeting_notice_days`) is measured from.
+     */
+    noticeGivenAt: timestamp('notice_given_at', { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     /** For search: the title weighs more than the agenda. */

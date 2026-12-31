@@ -51,6 +51,15 @@ const meeting = z.object({
   committeeId: uuid.nullable(),
 });
 
+/**
+ * Fewer whole days of notice given than the workspace's rules ask for
+ * (organization mode, with days of notice set); null when enough was
+ * given or none is asked. Everyone who reads the meeting sees it.
+ */
+export const shortNoticeSchema = z
+  .object({ givenDays: z.number().int(), askedDays: z.number().int() })
+  .nullable();
+
 const attendee = z.object({
   userId: uuid,
   name: z.string(),
@@ -105,6 +114,7 @@ export const meetingContracts = {
           checkInOpen: z.boolean(),
           /** Its committee's name, beside its id; null for none. */
           committeeName: z.string().nullable(),
+          shortNotice: shortNoticeSchema,
         }),
       ),
       /** Whether the workspace's public record is on, so a notice may go on it. */
