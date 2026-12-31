@@ -3,6 +3,7 @@ import {
   auditEvents,
   type Database,
   type Executor,
+  memberNow,
   recordAudit,
   removeWorkspace,
   twoFactor,
@@ -12,7 +13,7 @@ import {
 } from '@robis/database';
 import { contracts } from '@robis/shared';
 
-import { and, desc, eq, isNotNull, isNull, notLike } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, notLike } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
@@ -74,8 +75,7 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
         })
         .from(workspaceMembers)
         .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-        // A seat still marked as a course's observer is not listed (see findMembership).
-        .where(and(eq(workspaceMembers.userId, user.id), isNull(workspaceMembers.observerSince)))
+        .where(and(eq(workspaceMembers.userId, user.id), memberNow()))
         .orderBy(workspaces.createdAt);
 
       return { workspaces: rows };

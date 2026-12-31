@@ -1,6 +1,7 @@
 import {
   type Database,
   issues,
+  memberNow,
   projectRowVisibleTo,
   projects,
   workspaceMembers,
@@ -56,6 +57,7 @@ export async function myDueIssues(
         and(
           eq(workspaceMembers.workspaceId, issues.workspaceId),
           eq(workspaceMembers.userId, owner.id),
+          memberNow(),
         ),
       )
       .where(

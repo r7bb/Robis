@@ -4,6 +4,7 @@ import {
   type Executor,
   issueFieldValues,
   issues,
+  memberNow,
   recordAudit,
   type Tx,
   workspaceMembers,
@@ -114,6 +115,7 @@ async function membersAmong(tx: Executor, workspaceId: string, ids: readonly str
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         inArray(workspaceMembers.userId, [...ids]),
+        memberNow(),
       ),
     );
   return new Set(rows.map((row) => row.id));

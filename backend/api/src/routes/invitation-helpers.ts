@@ -1,6 +1,7 @@
 import {
   type AuditActor,
   type Database,
+  memberNow,
   notifications,
   queueInvitationMail,
   recordAudit,
@@ -141,7 +142,7 @@ export async function memberHasEmail(tx: Tx, workspaceId: string, email: string)
     .select({ one: sql<number>`1` })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(users.email, email)))
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), memberNow(), eq(users.email, email)))
     .limit(1);
   return Boolean(row);
 }

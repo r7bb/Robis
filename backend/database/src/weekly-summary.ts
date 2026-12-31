@@ -18,7 +18,7 @@ import { projectRowVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
 import { queueWeeklySummaryMail } from './mail-jobs.ts';
 import { DIGEST_HOUR_UTC } from './notification-email.ts';
-import { heldByTwoFactor } from './queries.ts';
+import { heldByTwoFactor, memberNow } from './queries.ts';
 import {
   issues,
   projects,
@@ -246,7 +246,7 @@ export async function weekOf(
     .select({ id: workspaces.id, name: workspaces.name })
     .from(workspaceMembers)
     .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-    .where(eq(workspaceMembers.userId, userId))
+    .where(and(eq(workspaceMembers.userId, userId), memberNow()))
     .orderBy(asc(workspaces.name));
   const week: WeeklyWorkspace[] = [];
   for (const workspace of memberships) {

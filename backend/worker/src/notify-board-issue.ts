@@ -3,6 +3,7 @@ import {
   boardWatchers,
   type Database,
   issues,
+  memberNow,
   NOTIFY_BOARD_ISSUE_JOB,
   notifications,
   notify,
@@ -57,6 +58,7 @@ async function watchersOf(db: Database, workspaceId: string, projectId: string) 
       and(
         eq(workspaceMembers.workspaceId, boardWatchers.workspaceId),
         eq(workspaceMembers.userId, boardWatchers.userId),
+        memberNow(),
       ),
     )
     .innerJoin(users, eq(users.id, boardWatchers.userId))

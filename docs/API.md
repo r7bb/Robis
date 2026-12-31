@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-767 routes.
+768 routes.
 
 ## activity
 
@@ -3000,6 +3000,14 @@ Make your calendar feed, replacing any other; its address is shown this once.
 
 - Answers: 201
 - Name: `calendar.createFeed`
+
+### `GET /me/document-reviews`
+
+Documents whose review is due or comes up within about two weeks of your day, in every workspace you are in, soonest first: those you started, last reviewed, or own through a seat you hold that day. Only where you may mark them reviewed. An agent has none.
+
+- Query: `on` (required)
+- Answers: 200
+- Name: `documents.reviewsMine`
 
 ### `POST /me/export`
 

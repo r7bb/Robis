@@ -1,6 +1,7 @@
 import {
   channelsFor,
   type Database,
+  memberNow,
   NOTIFY_SPACE_JOB,
   notify,
   type SpaceJob,
@@ -70,6 +71,7 @@ export async function peopleToTell(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         inArray(workspaceMembers.userId, asked),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );
@@ -103,6 +105,7 @@ async function mentionedIn(db: Database, reply: Reply, actorId: string): Promise
       and(
         eq(workspaceMembers.workspaceId, reply.workspaceId),
         inArray(users.username, handles),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

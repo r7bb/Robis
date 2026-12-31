@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Documents to review on Your day.** Your day now lists the documents
+  yours to review whose review is past its day or due within two weeks, in
+  every workspace you are in.
 - **Review dates for documents.** A policy, a handbook or any document can
   say how often it is read again, show when it was last reviewed and by
   whom, and be marked reviewed.
 - **Declare an interest on a motion.** A board member with a stake in a
   motion can declare an interest, with a short note, and then does not vote
   on it; everyone who reads the meeting sees the declaration.
-- **Robis is for working teams: courses are gone.** Course mode, course
-  pages and the course landing page are removed, and organization mode is
-  worded for associations, nonprofits and boards of directors.
 
 <!-- latest:end -->
 

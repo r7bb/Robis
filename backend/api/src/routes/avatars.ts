@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { resolveSession } from '@robis/auth';
-import { type Database, recordAccountEvent, users, workspaceMembers } from '@robis/database';
+import {
+  type Database,
+  memberNow,
+  recordAccountEvent,
+  users,
+  workspaceMembers,
+} from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import type { MediaStorage } from '@robis/storage';
 import { and, eq, sql } from 'drizzle-orm';
@@ -201,8 +207,10 @@ export async function avatarRoutes(
         .where(
           and(
             eq(workspaceMembers.userId, viewer.id),
+            memberNow(),
             sql`${workspaceMembers.workspaceId} in (
-              select workspace_id from workspace_members where user_id = ${userId}::uuid
+              select workspace_id from workspace_members
+               where user_id = ${userId}::uuid and observer_since is null
             )`,
           ),
         )

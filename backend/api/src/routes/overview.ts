@@ -4,6 +4,7 @@ import {
   type Database,
   issues,
   issueVisibleTo,
+  memberNow,
   projects,
   SANDBOX_STORAGE_QUOTA_BYTES,
   WORKSPACE_STORAGE_QUOTA_BYTES,
@@ -68,7 +69,7 @@ export async function readableWorkspaces(
     })
     .from(workspaceMembers)
     .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-    .where(eq(workspaceMembers.userId, user.id))
+    .where(and(eq(workspaceMembers.userId, user.id), memberNow()))
     .orderBy(workspaces.createdAt);
   return joined.filter((w) => !w.requireTwoFactor || user.hasTwoFactor);
 }
@@ -147,7 +148,7 @@ export async function overviewRoutes(app: FastifyInstance, opts: { db: Database 
                  row_number() OVER (PARTITION BY m.workspace_id ORDER BY m.created_at, u.id) AS rn,
                  (count(*) OVER (PARTITION BY m.workspace_id))::int AS total
           FROM workspace_members m JOIN users u ON u.id = m.user_id
-          WHERE m.workspace_id = ANY(${uuidArray(ids)})
+          WHERE m.workspace_id = ANY(${uuidArray(ids)}) AND m.observer_since IS NULL
         ) ranked
         WHERE rn <= ${MEMBERS_SHOWN}
         ORDER BY workspace_id, rn`),

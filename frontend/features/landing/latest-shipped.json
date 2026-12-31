@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Documents to review on Your day",
+    "brief": "Your day now lists the documents yours to review whose review is past its day or due within two weeks, in every workspace you are in.",
+    "slug": "documents-to-review-on-your-day"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Review dates for documents",
     "brief": "A policy, a handbook or any document can say how often it is read again, show when it was last reviewed and by whom, and be marked reviewed.",
     "slug": "review-dates-for-documents"
@@ -12,12 +19,5 @@
     "title": "Declare an interest on a motion",
     "brief": "A board member with a stake in a motion can declare an interest, with a short note, and then does not vote on it; everyone who reads the meeting sees the declaration.",
     "slug": "declare-an-interest-on-a-motion"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Robis is for working teams: courses are gone",
-    "brief": "Course mode, course pages and the course landing page are removed, and organization mode is worded for associations, nonprofits and boards of directors.",
-    "slug": "robis-is-for-working-teams-courses-are-gone"
   }
 ]

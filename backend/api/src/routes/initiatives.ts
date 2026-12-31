@@ -9,6 +9,7 @@ import {
   initiatives,
   issues,
   mayReadBoard,
+  memberNow,
   projectRowVisibleTo,
   projects,
   projectUpdates,
@@ -284,6 +285,7 @@ async function checkOwner(db: Executor, workspaceId: string, ownerId: string | n
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, ownerId),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

@@ -1,6 +1,7 @@
 import {
   type Database,
   enqueue,
+  memberNow,
   projects,
   publishEvent,
   REPEATS_JOB,
@@ -26,7 +27,13 @@ async function roleIn(db: Database, workspaceId: string, userId: string) {
     .select({ role: workspaceMembers.role })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)));
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        memberNow(),
+      ),
+    );
   return member?.role ?? null;
 }
 

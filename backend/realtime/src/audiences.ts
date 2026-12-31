@@ -5,6 +5,7 @@ import {
   directParticipants,
   documents,
   issues,
+  memberNow,
   projectMembers,
   projects,
   workspaceMembers,
@@ -49,6 +50,7 @@ export async function directParticipantIds(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, directParticipants.userId),
+        memberNow(),
         gte(directParticipants.joinedAt, workspaceMembers.createdAt),
       ),
     )

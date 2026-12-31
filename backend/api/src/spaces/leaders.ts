@@ -1,5 +1,6 @@
 import {
   type Database,
+  memberNow,
   spaceReplies,
   spaceReplyReactions,
   spaces,
@@ -35,6 +36,7 @@ const fromMembers = (workspaceId: string) =>
   and(
     eq(workspaceMembers.workspaceId, workspaceId),
     eq(workspaceMembers.userId, spaceReplyReactions.userId),
+    memberNow(),
   );
 
 /** Helpful marks received per author, from someone else, in the period. */
@@ -79,7 +81,9 @@ async function rankable(db: Database, workspaceId: string) {
     .select({ userId: workspaceMembers.userId })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(users.kind, 'human')));
+    .where(
+      and(eq(workspaceMembers.workspaceId, workspaceId), memberNow(), eq(users.kind, 'human')),
+    );
   return new Set(rows.map((row) => row.userId));
 }
 

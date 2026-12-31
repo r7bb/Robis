@@ -1,5 +1,6 @@
 import {
   type Database,
+  memberNow,
   type SaphaReplyJob,
   saphaConversations,
   saphaMessages,
@@ -77,7 +78,11 @@ async function mayAsk(db: Database, workspaceId: string, userId: string): Promis
     .from(workspaces)
     .innerJoin(
       workspaceMembers,
-      and(eq(workspaceMembers.workspaceId, workspaces.id), eq(workspaceMembers.userId, userId)),
+      and(
+        eq(workspaceMembers.workspaceId, workspaces.id),
+        eq(workspaceMembers.userId, userId),
+        memberNow(),
+      ),
     )
     .where(eq(workspaces.id, workspaceId));
   return row?.on === true;

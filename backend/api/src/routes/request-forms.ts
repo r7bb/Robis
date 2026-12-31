@@ -5,6 +5,7 @@ import {
   type Database,
   holdLock,
   issues,
+  memberNow,
   projects,
   publishEvent,
   recordAudit,
@@ -170,6 +171,7 @@ export async function filerOf(tx: Tx, form: { workspaceId: string; createdBy: st
     .where(
       and(
         eq(workspaceMembers.workspaceId, form.workspaceId),
+        memberNow(),
         form.createdBy
           ? or(
               and(

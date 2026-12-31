@@ -7,6 +7,7 @@ import {
   type Database,
   issues,
   mayReadBoard,
+  memberNow,
   projects,
   users,
   workspaceMembers,
@@ -75,6 +76,7 @@ async function makerMayRead(db: Database, feed: Feed, kind: ChatEvent): Promise<
       and(
         eq(workspaceMembers.workspaceId, feed.workspaceId),
         eq(workspaceMembers.userId, feed.createdBy),
+        memberNow(),
       ),
     );
   if (!maker || !can(maker.role, 'issue:read')) return false;

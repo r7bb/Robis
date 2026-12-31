@@ -6,6 +6,7 @@ import {
   type Database,
   issueBlocks,
   issues,
+  memberNow,
   projectRowVisibleTo,
   projects,
   releases,
@@ -354,6 +355,7 @@ async function people(db: Database, scope: ToolScope, input: Input<'people'>) {
     .where(
       and(
         eq(workspaceMembers.workspaceId, scope.workspaceId),
+        memberNow(),
         eq(users.kind, 'human'),
         isNull(users.deletedAt),
         input.name ? ilike(users.name, like(input.name)) : undefined,

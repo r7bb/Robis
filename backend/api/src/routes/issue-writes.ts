@@ -6,6 +6,7 @@ import {
   ISSUE_FIELDS,
   type IssueUnblockedJob,
   issues,
+  memberNow,
   NOTIFY_ASSIGNMENT_JOB,
   NOTIFY_ISSUE_UNBLOCKED_JOB,
   noticeWindow,
@@ -46,7 +47,11 @@ export async function assertAssignable(db: Executor, workspaceId: string, assign
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
     .where(
-      and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, assigneeId)),
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, assigneeId),
+        memberNow(),
+      ),
     )
     .limit(1);
 

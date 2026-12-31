@@ -1,6 +1,7 @@
 import {
   type Database,
   issues,
+  memberNow,
   NOTIFY_TRIAGE_ARRIVAL_JOB,
   NOTIFY_TRIAGE_OUTCOME_JOB,
   notify,
@@ -55,7 +56,13 @@ async function stillMember(db: Database, workspaceId: string, userId: string) {
   const [row] = await db
     .select({ userId: workspaceMembers.userId })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        memberNow(),
+      ),
+    )
     .limit(1);
   return Boolean(row);
 }

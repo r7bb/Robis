@@ -6,6 +6,7 @@ import {
   issuePullRequests,
   issueRelations,
   issues,
+  memberNow,
   projectRowVisibleTo,
   projects,
   users,
@@ -279,6 +280,7 @@ export async function briefFacts(
         and(
           eq(workspaceMembers.workspaceId, comments.workspaceId),
           eq(workspaceMembers.userId, comments.authorId),
+          memberNow(),
         ),
       )
       .where(and(eq(comments.workspaceId, workspaceId), eq(comments.issueId, issue.id)))

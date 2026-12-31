@@ -1,6 +1,7 @@
 import {
   chatIdentities,
   type Database,
+  memberNow,
   projectRowVisibleTo,
   projects,
   twoFactor,
@@ -48,6 +49,7 @@ export async function linkedMember(db: Database, asker: Someone) {
       and(
         eq(workspaceMembers.workspaceId, chatIdentities.workspaceId),
         eq(workspaceMembers.userId, chatIdentities.userId),
+        memberNow(),
       ),
     )
     .innerJoin(users, eq(users.id, chatIdentities.userId))

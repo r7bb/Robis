@@ -1,6 +1,7 @@
 import { parseMessageMentions, resolveMessageMentions } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Executor } from './index.ts';
+import { memberNow } from './queries.ts';
 import { notifications, users, workspaceMembers } from './schema.ts';
 
 /**
@@ -36,7 +37,13 @@ export async function documentCommentMentions(
     .select({ id: users.id, username: users.username })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), inArray(users.username, handles)));
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        memberNow(),
+        inArray(users.username, handles),
+      ),
+    );
 
   return bodies.map((body) =>
     resolveMessageMentions(body, members).map((member) => ({

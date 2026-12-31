@@ -6,6 +6,7 @@ import {
   directParticipants,
   encodeCursor,
   leaveConversation,
+  memberNow,
   pairKeyOf,
   recordAudit,
   users,
@@ -51,7 +52,13 @@ async function assertReachable(db: Database, workspaceId: string, me: string, us
     .select({ kind: users.kind })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        memberNow(),
+      ),
+    )
     .limit(1);
   // Agents take no part: they would be a way to read what is written.
   if (row?.kind !== 'human') throw notThere();

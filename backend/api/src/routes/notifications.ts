@@ -2,6 +2,7 @@ import {
   type Database,
   issueBlocks,
   issues,
+  memberNow,
   noticeVisibleTo,
   notifications,
   outsideTwoFactorWorkspaces,
@@ -75,6 +76,7 @@ async function issueStandings(
       and(
         eq(workspaceMembers.workspaceId, issues.workspaceId),
         eq(workspaceMembers.userId, userId),
+        memberNow(),
       ),
     )
     .leftJoin(issueBlocks, eq(issueBlocks.blockerId, issues.id))

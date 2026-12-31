@@ -40,6 +40,7 @@ export async function runIssueTargetScan(db: Database, now: Date = new Date()) {
       join projects p on p.id = i.project_id and p.workspace_id = i.workspace_id
       join users u on u.id = i.assignee_id and u.kind = 'human'
       join workspace_members m on m.workspace_id = i.workspace_id and m.user_id = u.id
+       and m.observer_since is null
       -- The board's own targets when it sets any, else the workspace's.
       cross join lateral (select coalesce(p.resolve_targets, w.resolve_targets) as targets) t
      where t.targets <> '{}'::jsonb

@@ -8,6 +8,7 @@ import {
   issues,
   issueTemplates,
   issueVisibleTo,
+  memberNow,
   projectRowVisibleTo,
   projects,
   recordAudit,
@@ -173,6 +174,7 @@ async function checkAction(
         and(
           eq(workspaceMembers.workspaceId, workspaceId),
           eq(workspaceMembers.userId, action.userId),
+          memberNow(),
         ),
       );
     if (!member) throw ApiError.badRequest('That person is not in this workspace', 'not_a_member');

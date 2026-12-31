@@ -2,6 +2,7 @@ import {
   type AuditActor,
   decisions,
   issues,
+  memberNow,
   projectRowVisibleTo,
   projects,
   type Tx,
@@ -88,6 +89,7 @@ async function assertTeammates(tx: Tx, ask: HandoverAsk) {
       and(
         eq(workspaceMembers.workspaceId, ask.workspaceId),
         inArray(workspaceMembers.userId, named),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

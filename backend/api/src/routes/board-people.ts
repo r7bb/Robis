@@ -13,6 +13,7 @@ import {
   ideaPages,
   issues,
   issueWatchers,
+  memberNow,
   projectMembers,
   projects,
   publishEvent,
@@ -92,6 +93,7 @@ async function peopleOn(db: Executor, workspaceId: string, projectId: string) {
       and(
         eq(workspaceMembers.workspaceId, projectMembers.workspaceId),
         eq(workspaceMembers.userId, projectMembers.userId),
+        memberNow(),
       ),
     )
     .where(
@@ -183,7 +185,11 @@ async function inWorkspace(db: Executor, workspaceId: string, ids: readonly stri
     .select({ userId: workspaceMembers.userId })
     .from(workspaceMembers)
     .where(
-      and(eq(workspaceMembers.workspaceId, workspaceId), inArray(workspaceMembers.userId, wanted)),
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        inArray(workspaceMembers.userId, wanted),
+        memberNow(),
+      ),
     );
   return rows.map((row) => row.userId);
 }
@@ -234,6 +240,7 @@ async function touchedNotOn(db: Executor, workspaceId: string, projectId: string
         eq(workspaceMembers.workspaceId, workspaceId),
         sql`${workspaceMembers.userId} in (select user_id from ${touched} as touched_)`,
         notInArray(workspaceMembers.userId, onBoard),
+        memberNow(),
       ),
     )
     .orderBy(asc(users.name))
@@ -372,6 +379,7 @@ async function headcounts(db: Executor, workspaceId: string, projectIds: readonl
       and(
         eq(workspaceMembers.workspaceId, projectMembers.workspaceId),
         eq(workspaceMembers.userId, projectMembers.userId),
+        memberNow(),
       ),
     )
     .where(

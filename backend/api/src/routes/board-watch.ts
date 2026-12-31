@@ -1,6 +1,7 @@
 import {
   boardWatchers,
   type Database,
+  memberNow,
   projectRowVisibleTo,
   projects,
   workspaceMembers,
@@ -111,6 +112,7 @@ export async function boardWatchRoutes(app: FastifyInstance, opts: { db: Databas
           and(
             eq(workspaceMembers.workspaceId, boardWatchers.workspaceId),
             eq(workspaceMembers.userId, userId),
+            memberNow(),
           ),
         )
         .where(

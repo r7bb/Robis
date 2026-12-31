@@ -19,6 +19,7 @@ import {
   issues,
   loadDocument,
   mailStopOf,
+  memberNow,
   messages,
   notificationSettings,
   passkeys,
@@ -335,6 +336,7 @@ async function documentWritingOf(db: Executor, userId: string) {
       and(
         eq(workspaceMembers.workspaceId, documentAuthorCounts.workspaceId),
         eq(workspaceMembers.userId, userId),
+        memberNow(),
       ),
     )
     .where(eq(documentAuthorCounts.userId, userId))

@@ -3,6 +3,7 @@ import {
   type Database,
   type Executor,
   holdLock,
+  memberNow,
   personalAccessTokens,
   recordAccountEvent,
   workspaceMembers,
@@ -54,7 +55,13 @@ async function keptTo(
   const rows = await db
     .select({ workspaceId: workspaceMembers.workspaceId })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.userId, userId), inArray(workspaceMembers.workspaceId, ids)));
+    .where(
+      and(
+        eq(workspaceMembers.userId, userId),
+        inArray(workspaceMembers.workspaceId, ids),
+        memberNow(),
+      ),
+    );
   if (rows.length !== ids.length) {
     throw ApiError.badRequest('Keep a token to workspaces you are in', 'token_workspaces');
   }

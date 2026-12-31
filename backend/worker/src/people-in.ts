@@ -1,4 +1,4 @@
-import { type Database, users, workspaceMembers } from '@robis/database';
+import { type Database, memberNow, users, workspaceMembers } from '@robis/database';
 import { and, eq, inArray } from 'drizzle-orm';
 
 /**
@@ -15,6 +15,7 @@ export async function peopleIn(db: Database, workspaceId: string, userIds: reado
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         inArray(workspaceMembers.userId, [...new Set(userIds)]),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

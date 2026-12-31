@@ -6,6 +6,7 @@ import {
   reviewDueOn,
   reviewStanding,
 } from '@robis/shared';
+import { reviewOf, reviewsComingUp } from '@robis/web/features/documents/review-model.ts';
 
 describe('reviewDueOn', () => {
   test.each([
@@ -42,5 +43,36 @@ describe('documentReviewSchema', () => {
 
   test.each([0, DOCUMENT_REVIEW_MONTHS_MAX + 1, 2.5])('refuses %p months', (months) => {
     expect(documentReviewSchema.safeParse({ everyMonths: months }).success).toBe(false);
+  });
+});
+
+describe('reviewOf and reviewsComingUp', () => {
+  // Midday, so the reader's own day is the same as the date written here.
+  const doc = (id: string, from: string, months: number) => ({
+    id,
+    reviewMonths: months,
+    reviewFrom: `${from}T12:00:00Z`,
+    reviewedAt: null,
+  });
+
+  test('a document with no cycle has no review', () => {
+    expect(
+      reviewOf({ reviewMonths: null, reviewFrom: null, reviewedAt: null }, '2027-06-01'),
+    ).toBeNull();
+  });
+
+  test('keeps what is due or coming up, soonest first, and leaves the rest', () => {
+    const shown = reviewsComingUp(
+      [
+        doc('later', '2027-05-20', 12),
+        doc('soon', '2027-05-08', 1),
+        doc('overdue', '2027-04-20', 1),
+      ],
+      '2027-06-01',
+    );
+    expect(shown.map(({ doc: d, review }) => [d.id, review.standing, review.dueOn])).toEqual([
+      ['overdue', 'due', '2027-05-20'],
+      ['soon', 'soon', '2027-06-08'],
+    ]);
   });
 });

@@ -26,6 +26,7 @@ import {
   labels,
   loadDocument,
   meetings,
+  memberNow,
   messages,
   projectMembers,
   projects,
@@ -204,7 +205,7 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(eq(workspaceMembers.workspaceId, workspaceId));
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), memberNow()));
 
   // Drafts are their writers' alone: they leave in each writer's account copy, never here.
   const docRows = await db

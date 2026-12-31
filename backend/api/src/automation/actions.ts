@@ -12,6 +12,7 @@ import {
   issueTemplates,
   labels,
   mayReadBoard,
+  memberNow,
   messages,
   notify,
   projects,
@@ -101,7 +102,13 @@ async function stillHere(tx: Tx, workspaceId: string, userId: string | null) {
   const [member] = await tx
     .select({ userId: workspaceMembers.userId })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)));
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        memberNow(),
+      ),
+    );
   return member !== undefined;
 }
 

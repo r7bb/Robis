@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { auditEvents, documents } from '@robis/database';
+import { auditEvents, documents, workspaceMembers } from '@robis/database';
 import { and, eq } from 'drizzle-orm';
 import {
   type Actor,
@@ -161,5 +161,90 @@ describe('marking it reviewed', () => {
     const { ownerDb } = await getHarness();
     await ownerDb.update(documents).set({ reviewedBy: null }).where(eq(documents.id, doc.id));
     expect((await read(owner, ws, doc.id)).reviewedByName).toBeNull();
+  });
+});
+
+describe('documents to review on Your day', () => {
+  const DAY_MS = 24 * 3600 * 1000;
+  const today = () => new Date().toISOString().slice(0, 10);
+  const mine = async (actor: Actor) => {
+    const res = await request(`/me/document-reviews?on=${today()}`, { actor });
+    expect(res.statusCode).toBe(200);
+    return res.json().documents as { id: string; title: string; workspaceName: string }[];
+  };
+  /** Start a cycle of `months` as if it had begun `daysAgo` days ago. */
+  async function cycle(actor: Actor, ws: string, id: string, months: number, daysAgo: number) {
+    expect((await setCycle(actor, ws, id, months)).statusCode).toBe(200);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(documents)
+      .set({ reviewFrom: new Date(Date.now() - daysAgo * DAY_MS) })
+      .where(eq(documents.id, id));
+  }
+
+  test('lists what you started that is due or coming up, soonest first, and no more', async () => {
+    const { owner, ws, doc } = await setUp();
+    const start = async (title: string) =>
+      (
+        await request(`${ws}/documents`, { method: 'POST', actor: owner, payload: { title } })
+      ).json().document as Shown;
+    const soon = await start('Expenses policy');
+    const later = await start('Handbook');
+    await cycle(owner, ws, doc.id, 1, 40); // overdue by about ten days
+    await cycle(owner, ws, soon.id, 1, 25); // due in about a week
+    await cycle(owner, ws, later.id, 12, 10); // most of a year away
+
+    const listed = await mine(owner);
+    expect(listed.map((d) => d.title)).toEqual(['Safeguarding policy', 'Expenses policy']);
+    expect(listed[0]?.workspaceName).toBe('Harbour Trust');
+  });
+
+  test('lists a document owned by a seat you hold, not someone else’s', async () => {
+    const { owner, member, ws } = await setUp();
+    expect(
+      (await request(`${ws}/organization`, { method: 'PUT', actor: owner, payload: { on: true } }))
+        .statusCode,
+    ).toBe(200);
+    const made = await request(`${ws}/seats`, {
+      method: 'POST',
+      actor: owner,
+      payload: { name: 'Secretary' },
+    });
+    expect(made.statusCode).toBe(201);
+    const seat = made.json().seat as { id: string; binderDocumentId: string };
+    expect(
+      (
+        await request(`${ws}/seats/${seat.id}/terms`, {
+          method: 'POST',
+          actor: owner,
+          payload: { userId: member.id },
+        })
+      ).statusCode,
+    ).toBe(201);
+    await cycle(owner, ws, seat.binderDocumentId, 1, 40);
+
+    expect((await mine(member)).map((d) => d.id)).toContain(seat.binderDocumentId);
+    const stranger = await createActor('Stranger');
+    expect(await mine(stranger)).toEqual([]);
+  });
+
+  test('a guest has none, even of a document they once reviewed as a member', async () => {
+    const { owner, member, workspace, ws, doc } = await setUp();
+    await cycle(owner, ws, doc.id, 1, 40);
+    await markReviewed(member, ws, doc.id);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(documents)
+      .set({ reviewFrom: new Date(Date.now() - 40 * DAY_MS) })
+      .where(eq(documents.id, doc.id));
+    expect((await mine(member)).map((d) => d.id)).toEqual([doc.id]);
+
+    await ownerDb
+      .update(workspaceMembers)
+      .set({ role: 'GUEST' })
+      .where(
+        and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, member.id)),
+      );
+    expect(await mine(member)).toEqual([]);
   });
 });

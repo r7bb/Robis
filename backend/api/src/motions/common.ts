@@ -1,6 +1,7 @@
 import {
   type AuditActor,
   meetingPresence,
+  memberNow,
   recordAudit,
   type Tx,
   users,
@@ -108,6 +109,7 @@ export async function attendee(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, userId),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

@@ -9,6 +9,7 @@ import {
   issues,
   issueVisibleTo,
   issueWatchers,
+  memberNow,
   publishEvent,
   queueAttachmentPurge,
   recordAgentChanges,
@@ -63,7 +64,13 @@ export async function recordMentions(
     .select({ id: users.id, username: users.username })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), inArray(users.username, handles)));
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        memberNow(),
+        inArray(users.username, handles),
+      ),
+    );
 
   const mentioned = resolveMessageMentions(body, members);
   if (mentioned.length === 0) return [];
@@ -101,6 +108,7 @@ async function mentionsFor(db: Database, workspaceId: string, commentIds: string
       and(
         eq(workspaceMembers.userId, commentMentions.userId),
         eq(workspaceMembers.workspaceId, workspaceId),
+        memberNow(),
       ),
     )
     .where(inArray(commentMentions.commentId, commentIds));

@@ -89,7 +89,7 @@ export async function workloadRoutes(app: FastifyInstance, opts: { db: Database 
           left join lateral (
             select sum(t.minutes) as minutes from time_entries t where t.issue_id = i.id
           ) spent on true
-         where m.workspace_id = ${workspaceId}
+         where m.workspace_id = ${workspaceId} and m.observer_since is null
          group by u.id, u.name
          order by open desc, u.name
       `);

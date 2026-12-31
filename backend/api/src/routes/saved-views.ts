@@ -5,6 +5,7 @@ import {
   type Database,
   holdLock,
   labels,
+  memberNow,
   milestones,
   pgErrorCode,
   recordAudit,
@@ -129,6 +130,7 @@ async function assertFilterInWorkspace(db: Database, workspaceId: string, filter
         and(
           eq(workspaceMembers.workspaceId, workspaceId),
           eq(workspaceMembers.userId, filter.assigneeId),
+          memberNow(),
         ),
       );
     if (!member) throw ApiError.badRequest('That person is not in this workspace', 'bad_filter');

@@ -3,6 +3,7 @@ import {
   type Database,
   documents,
   issues,
+  memberNow,
   notify,
   projectRowVisibleTo,
   projects,
@@ -66,7 +67,7 @@ export async function nudgeFor(db: Database, userId: string): Promise<Nudge | nu
     .select({ workspaceId: workspaceMembers.workspaceId, name: workspaces.name })
     .from(workspaceMembers)
     .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-    .where(eq(workspaceMembers.userId, userId));
+    .where(and(eq(workspaceMembers.userId, userId), memberNow()));
 
   if (memberships.length === 0) {
     return {
@@ -127,7 +128,7 @@ export async function nudgeFor(db: Database, userId: string): Promise<Nudge | nu
   const [memberCount] = await db
     .select({ n: count() })
     .from(workspaceMembers)
-    .where(eq(workspaceMembers.workspaceId, workspaceId));
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), memberNow()));
 
   if ((memberCount?.n ?? 0) <= 1) {
     return {

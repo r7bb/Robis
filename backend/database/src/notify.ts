@@ -7,18 +7,19 @@ import {
   type NotificationKind,
   UNMAILED_KINDS,
 } from '@robis/shared';
-import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, not, sql } from 'drizzle-orm';
 import { type BoardRef, boardRefKey, privateBoardsOf } from './board-access.ts';
 import { publishEvent } from './events.ts';
 import type { Executor } from './index.ts';
 import { queueNotificationMail } from './mail-jobs.ts';
-import { withTwoFactor } from './queries.ts';
+import { memberNow, withTwoFactor } from './queries.ts';
 import { enqueue } from './queue.ts';
 import {
   notificationSettings,
   notifications,
   pushSubscriptions,
   users,
+  workspaceMembers,
   workspaces,
 } from './schema.ts';
 
@@ -273,6 +274,32 @@ async function forWhoMayRead(
 }
 
 /**
+ * Of these notices, those for someone in a workspace they are not counted
+ * in: a seat still marked as a former course's observer is no member
+ * (`memberNow`), so it is told nothing of the workspace. An invitation is
+ * the exception, as it goes to people who are not in the workspace.
+ */
+async function forObserverSeats(
+  db: Executor,
+  items: readonly NotificationInput[],
+): Promise<Set<NotificationInput>> {
+  const asked = items.filter((item) => item.workspaceId && item.kind !== 'invitation');
+  if (asked.length === 0) return new Set();
+  const rows = await db
+    .select({ workspaceId: workspaceMembers.workspaceId, userId: workspaceMembers.userId })
+    .from(workspaceMembers)
+    .where(
+      and(
+        inArray(workspaceMembers.userId, [...new Set(asked.map((item) => item.userId))]),
+        inArray(workspaceMembers.workspaceId, [...new Set(asked.map((item) => item.workspaceId!))]),
+        not(memberNow()),
+      ),
+    );
+  const marked = new Set(rows.map((row) => `${row.workspaceId}:${row.userId}`));
+  return new Set(asked.filter((item) => marked.has(`${item.workspaceId}:${item.userId}`)));
+}
+
+/**
  * Make the notifications that the recipients' settings allow, each at most
  * once (the dedupe key). Returns the ids of the rows made, with their
  * channels, for whatever sends them on.
@@ -284,7 +311,11 @@ export async function notify(
   if (given.length === 0) return [];
   const kind = given[0]!.kind;
   if (given.some((item) => item.kind !== kind)) throw new Error('notify: one kind at a time');
-  const items = await forWhoMayRead(db, given);
+  const observed = await forObserverSeats(db, given);
+  const items = await forWhoMayRead(
+    db,
+    given.filter((item) => !observed.has(item)),
+  );
   if (items.length === 0) return [];
 
   const channels = isSetting(kind)

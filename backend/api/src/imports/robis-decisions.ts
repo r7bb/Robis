@@ -5,6 +5,7 @@ import {
   decisionSources,
   decisions,
   issueImports,
+  memberNow,
   recordAudit,
   type Tx,
   users,
@@ -128,6 +129,7 @@ async function peopleHere(tx: Tx, workspaceId: string, ids: readonly string[]) {
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         inArray(workspaceMembers.userId, [...new Set(wanted)]),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

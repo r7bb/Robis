@@ -2,6 +2,7 @@ import {
   type AuditActor,
   type Database,
   holdLock,
+  memberNow,
   projects,
   recordAudit,
   users,
@@ -38,7 +39,9 @@ async function membersByEmail(db: Database, workspaceId: string) {
     .select({ id: users.id, email: users.email })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), ne(users.kind, 'agent')));
+    .where(
+      and(eq(workspaceMembers.workspaceId, workspaceId), memberNow(), ne(users.kind, 'agent')),
+    );
   return new Map(rows.map((row) => [row.email.trim().toLowerCase(), row.id]));
 }
 

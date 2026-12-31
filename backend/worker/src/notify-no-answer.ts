@@ -5,6 +5,7 @@ import {
   directMessages,
   directParticipants,
   type Executor,
+  memberNow,
   messages,
   NO_ANSWER_JOB,
   type NoAnswerJob,
@@ -29,7 +30,13 @@ async function memberSince(tx: Executor, workspaceId: string, userId: string) {
   const [row] = await tx
     .select({ since: workspaceMembers.createdAt })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        memberNow(),
+      ),
+    )
     .limit(1);
   return row?.since ?? null;
 }

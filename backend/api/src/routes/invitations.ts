@@ -1,5 +1,6 @@
 import {
   type Database,
+  memberNow,
   notifications,
   publishEvent,
   recordAudit,
@@ -10,7 +11,7 @@ import {
   workspaces,
 } from '@robis/database';
 import { contracts, type InviteMemberInput, isUuid, MAX_PENDING_INVITATIONS } from '@robis/shared';
-import { and, asc, count, eq, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -127,6 +128,7 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
           and(
             eq(workspaceMembers.workspaceId, workspaceId),
             eq(workspaceMembers.userId, invitee.id),
+            memberNow(),
           ),
         )
         .limit(1);
@@ -390,8 +392,12 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
           const [added] = await tx
             .insert(workspaceMembers)
             .values({ workspaceId: invitation.workspaceId, userId: user.id, role })
-            .onConflictDoNothing({
+            // A seat still marked as a former course's observer counts as no
+            // member (`memberNow`), so joining takes it over as a new seat.
+            .onConflictDoUpdate({
               target: [workspaceMembers.workspaceId, workspaceMembers.userId],
+              set: { role, observerSince: null, createdAt: sql`now()` },
+              setWhere: isNotNull(workspaceMembers.observerSince),
             })
             .returning({ role: workspaceMembers.role });
           await closeTheRest(tx, invitation.workspaceId, addressee);

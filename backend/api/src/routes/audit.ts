@@ -3,6 +3,7 @@ import {
   auditEvents,
   type Database,
   listAuditEvents,
+  memberNow,
   recordAudit,
   toExported,
   users,
@@ -197,6 +198,7 @@ export async function auditRoutes(
         and(
           eq(workspaceMembers.workspaceId, workspaceId),
           eq(workspaceMembers.userId, auditEvents.actorId),
+          memberNow(),
         ),
       )
       .where(and(eq(auditEvents.workspaceId, workspaceId), isNotNull(auditEvents.actorId)));

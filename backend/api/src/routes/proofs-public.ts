@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   type Database,
+  memberNow,
   publishedProofs,
   users,
   workspaceMembers,
@@ -69,6 +70,7 @@ async function pageOf(db: Database, slug: string) {
       and(
         eq(workspaceMembers.workspaceId, publishedProofs.workspaceId),
         eq(workspaceMembers.userId, publishedProofs.userId),
+        memberNow(),
       ),
     )
     .where(eq(publishedProofs.slug, slug));

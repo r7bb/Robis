@@ -1,6 +1,7 @@
 import type { AuthenticatedUser } from '@robis/auth';
 import {
   type Executor,
+  memberNow,
   orgDates,
   seatHolders,
   seats,
@@ -193,6 +194,7 @@ export async function placesOf(db: Executor, user: Reader): Promise<Map<string, 
       .where(
         and(
           eq(workspaceMembers.userId, user.id),
+          memberNow(),
           user.hasTwoFactor ? undefined : eq(workspaces.requireTwoFactor, false),
         ),
       )

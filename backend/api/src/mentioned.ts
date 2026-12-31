@@ -1,4 +1,4 @@
-import { type Database, users, workspaceMembers } from '@robis/database';
+import { type Database, memberNow, users, workspaceMembers } from '@robis/database';
 import { parseMentions, parseMessageMentions, resolveHandles } from '@robis/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 
@@ -23,6 +23,12 @@ export async function mentionedMembers(
     .select({ id: users.id, username: users.username })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), inArray(users.username, handles)));
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        memberNow(),
+        inArray(users.username, handles),
+      ),
+    );
   return resolveHandles(handles, members).filter((member) => member.id !== authorId);
 }

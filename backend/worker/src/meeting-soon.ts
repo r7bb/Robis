@@ -2,6 +2,7 @@ import {
   type Database,
   meetingAttendees,
   meetings,
+  memberNow,
   notify,
   users,
   workspaceMembers,
@@ -59,6 +60,7 @@ async function attendeesNow(db: Database, meeting: Meeting) {
       and(
         eq(workspaceMembers.userId, users.id),
         eq(workspaceMembers.workspaceId, meetings.workspaceId),
+        memberNow(),
       ),
     )
     .where(

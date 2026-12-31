@@ -11,6 +11,7 @@ import {
   issueBlocks,
   issues,
   labels,
+  memberNow,
   milestones,
   pgErrorCode,
   projects,
@@ -290,6 +291,7 @@ async function factsFor(
           and(
             eq(workspaceMembers.workspaceId, item.workspaceId),
             inArray(workspaceMembers.userId, refs.users),
+            memberNow(),
           ),
         )
     : [];

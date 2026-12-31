@@ -8,6 +8,7 @@ import {
   meetingAttendees,
   meetingCheckIns,
   meetings,
+  memberNow,
   NOTIFY_MEETING_JOB,
   noticeWindow,
   publishEvent,
@@ -340,6 +341,7 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
                 and(
                   eq(workspaceMembers.workspaceId, workspaceId),
                   inArray(workspaceMembers.userId, [...requested]),
+                  memberNow(),
                 ),
               )
           : [];

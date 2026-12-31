@@ -6,6 +6,7 @@ import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
+import { DayReviews } from '../documents/day-reviews.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
 import { localDay } from '../org-dates/org-date-model.ts';
 import { shiftsForPlan } from '../signup-sheets/day-shift-plan.ts';
@@ -33,7 +34,8 @@ type Slot = DaySlot<AssignedIssue>;
  * due first, in focus blocks with a break after each. A bar across the top
  * shows the shape of the day at a glance; the list below says what is when.
  * Above it all, the organization calendar's yearly dates on your day (O7),
- * and the sign-up shifts you hold a place on today and tomorrow.
+ * the sign-up shifts you hold a place on today and tomorrow, and the
+ * documents yours to review that are due or coming up.
  */
 export function YourDay({
   issues,
@@ -77,6 +79,7 @@ export function YourDay({
     >
       <DayDates now={now} />
       <DayShifts now={now} />
+      <DayReviews now={now} />
       {!now || loading || meetings.isPending ? (
         <CardLoading />
       ) : meetings.isError ? (

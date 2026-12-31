@@ -29,6 +29,7 @@ import {
   issueStars,
   issueWatchers,
   meetingAttendees,
+  memberNow,
   messageReactions,
   mutations,
   notifications,
@@ -108,6 +109,7 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
           eq(workspaceMembers.workspaceId, decision.id),
           eq(workspaceMembers.userId, decision.to),
           ne(workspaceMembers.userId, userId),
+          memberNow(),
         ),
       )
       .returning({ userId: workspaceMembers.userId });

@@ -7,6 +7,7 @@ import {
   decisions,
   type Executor,
   holdLock,
+  memberNow,
   messages,
   notify,
   recordAudit,
@@ -80,6 +81,7 @@ export async function checkOwner(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, ownerId),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );
@@ -148,6 +150,7 @@ async function follow(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         inArray(workspaceMembers.userId, ids),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

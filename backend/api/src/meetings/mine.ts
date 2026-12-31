@@ -3,6 +3,7 @@ import {
   type Database,
   meetingAttendees,
   meetings,
+  memberNow,
   workspaceMembers,
   workspaces,
 } from '@robis/database';
@@ -66,6 +67,7 @@ export async function myOccurrences(
       and(
         eq(workspaceMembers.workspaceId, meetings.workspaceId),
         eq(workspaceMembers.userId, user.id),
+        memberNow(),
       ),
     )
     .where(

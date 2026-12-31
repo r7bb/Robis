@@ -3,6 +3,7 @@ import {
   channelReads,
   channels,
   type Database,
+  memberNow,
   messageReactions,
   messages,
   publishEvent,
@@ -197,6 +198,7 @@ export async function chatReadRoutes(app: FastifyInstance, opts: { db: Database 
           and(
             eq(workspaceMembers.workspaceId, workspaceId),
             eq(workspaceMembers.userId, channelReads.userId),
+            memberNow(),
           ),
         )
         .where(and(eq(channelReads.channelId, channel.id), ne(channelReads.userId, me)))

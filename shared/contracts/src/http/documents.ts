@@ -5,6 +5,7 @@ import { DOCUMENT_DEPTH_MAX } from '../limits.ts';
 import { MINUTES_STATES } from '../minutes.ts';
 import {
   createDocumentSchema,
+  dueDateSchema,
   moveDocumentSchema,
   updateDocumentSchema,
   uuid,
@@ -204,6 +205,27 @@ export const documentContracts = {
     params: documentParams,
     body: z.object({}),
     response: z.object({ document: documentShape }),
+  }),
+  'documents.reviewsMine': contract({
+    method: 'GET',
+    path: '/me/document-reviews',
+    summary:
+      'Documents whose review is due or comes up within about two weeks of your day, in every workspace you are in, soonest first: those you started, last reviewed, or own through a seat you hold that day. Only where you may mark them reviewed. An agent has none.',
+    // The day comes from the browser, which knows where its day begins.
+    query: z.object({ on: dueDateSchema }),
+    response: z.object({
+      documents: z.array(
+        z.object({
+          id: uuid,
+          title: z.string(),
+          workspaceId: uuid,
+          workspaceName: z.string(),
+          reviewMonths: z.number().int(),
+          reviewFrom: timestamp,
+          reviewedAt: timestamp.nullable(),
+        }),
+      ),
+    }),
   }),
   'documents.delete': contract({
     method: 'DELETE',

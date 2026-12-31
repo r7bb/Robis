@@ -5,6 +5,7 @@ import {
   cycles,
   type Database,
   issues,
+  memberNow,
   projectRowVisibleTo,
   projects,
   publishEvent,
@@ -107,6 +108,7 @@ async function celebratable(db: Database, workspaceId: string) {
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.celebrate, true),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );
@@ -233,6 +235,7 @@ async function withReactions<T extends { id: string }>(
         and(
           eq(workspaceMembers.workspaceId, celebrationReactions.workspaceId),
           eq(workspaceMembers.userId, celebrationReactions.userId),
+          memberNow(),
         ),
       )
       .where(

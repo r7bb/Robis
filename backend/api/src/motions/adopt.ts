@@ -1,6 +1,7 @@
 import {
   type AuditActor,
   decisions,
+  memberNow,
   recordAudit,
   seats,
   type Tx,
@@ -39,6 +40,7 @@ async function moverStill(tx: Tx, workspaceId: string, userId: string | null) {
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, userId),
+        memberNow(),
         eq(users.kind, 'human'),
       ),
     );

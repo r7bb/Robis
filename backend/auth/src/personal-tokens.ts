@@ -1,5 +1,6 @@
 import {
   type Executor,
+  memberNow,
   personalAccessTokens,
   recordAccountEvent,
   type Tx,
@@ -99,8 +100,7 @@ export async function resolvePersonalToken(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, users.id),
-        // A seat still marked as a course's observer opens nothing (see findMembership).
-        isNull(workspaceMembers.observerSince),
+        memberNow(),
       ),
     )
     .leftJoin(workspaces, eq(workspaces.id, workspaceId))

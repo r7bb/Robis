@@ -2,6 +2,7 @@ import { type SearchFilter, type SearchFilterKind, searchCreatedRange } from '@r
 import { and, eq, inArray } from 'drizzle-orm';
 import { boardVisibleTo } from './board-access.ts';
 import type { Executor } from './index.ts';
+import { memberNow } from './queries.ts';
 import { channels, projects, users, workspaceMembers } from './schema.ts';
 
 /**
@@ -65,6 +66,7 @@ export async function resolveSearchFilters(
             and(
               eq(workspaceMembers.userId, users.id),
               eq(workspaceMembers.workspaceId, workspaceId),
+              memberNow(),
             ),
           )
           .where(inArray(users.username, usernames)),

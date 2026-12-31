@@ -41,3 +41,16 @@ export function reviewDay(day: string): string {
 export function reviewedDay(at: string): string {
   return dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(at));
 }
+
+/** Of documents with a review cycle, those past their day or coming up on `today`, soonest first. */
+export function reviewsComingUp<T extends ReviewFields>(
+  docs: readonly T[],
+  today: string,
+): { doc: T; review: DocumentReview }[] {
+  return docs
+    .flatMap((doc) => {
+      const review = reviewOf(doc, today);
+      return review && review.standing !== 'ok' ? [{ doc, review }] : [];
+    })
+    .sort((a, b) => a.review.dueOn.localeCompare(b.review.dueOn));
+}

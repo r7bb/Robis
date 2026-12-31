@@ -1,4 +1,10 @@
-import { directBlocks, directParticipants, type Executor, workspaceMembers } from '@robis/database';
+import {
+  directBlocks,
+  directParticipants,
+  type Executor,
+  memberNow,
+  workspaceMembers,
+} from '@robis/database';
 import { and, desc, eq, gte, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 
 /**
@@ -24,6 +30,7 @@ export async function readersIn(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, directParticipants.userId),
+        memberNow(),
         gte(directParticipants.joinedAt, workspaceMembers.createdAt),
       ),
     )

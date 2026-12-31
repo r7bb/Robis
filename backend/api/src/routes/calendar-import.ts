@@ -1,4 +1,11 @@
-import { type Database, meetings, publishEvent, users, workspaceMembers } from '@robis/database';
+import {
+  type Database,
+  meetings,
+  memberNow,
+  publishEvent,
+  users,
+  workspaceMembers,
+} from '@robis/database';
 import { can, canonicalZone, contracts } from '@robis/shared';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -42,6 +49,7 @@ async function membersByEmail(db: Database, workspaceId: string, emails: string[
     .where(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
+        memberNow(),
         inArray(sql`lower(${users.email})`, emails),
       ),
     );

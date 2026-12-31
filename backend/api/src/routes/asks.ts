@@ -2,6 +2,7 @@ import {
   asks,
   channels,
   type Database,
+  memberNow,
   messages,
   notify,
   publishEvent,
@@ -162,6 +163,7 @@ export async function askRoutes(app: FastifyInstance, opts: { db: Database }) {
           and(
             eq(workspaceMembers.workspaceId, workspaceId),
             eq(workspaceMembers.userId, body.askedOfId),
+            memberNow(),
           ),
         )
         .limit(1);

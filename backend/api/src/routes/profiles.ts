@@ -6,6 +6,7 @@ import {
   type Database,
   enqueue,
   issueVisibleTo,
+  memberNow,
   messages,
   publishEvent,
   recordAudit,
@@ -91,7 +92,13 @@ async function findPerson(db: Database, workspaceId: string, userId: string) {
     })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        memberNow(),
+      ),
+    )
     .limit(1);
   return row ?? null;
 }

@@ -7,6 +7,7 @@ import {
   type Database,
   enqueue,
   issues,
+  memberNow,
   projects,
   WORKSPACE_WEBHOOK_JOB,
   type WorkspaceWebhookJob,
@@ -112,6 +113,7 @@ async function skipReason(db: Database, delivery: Delivery, webhook: Webhook) {
           and(
             eq(workspaceMembers.workspaceId, delivery.workspaceId),
             eq(workspaceMembers.userId, webhook.createdBy),
+            memberNow(),
           ),
         )
     : [];

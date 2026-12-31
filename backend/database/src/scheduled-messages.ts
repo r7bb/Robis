@@ -3,6 +3,7 @@ import { can, type Role } from '@robis/shared';
 import { and, eq, lte, sql } from 'drizzle-orm';
 import { publishEvent } from './events.ts';
 import type { Database, Executor } from './index.ts';
+import { memberNow } from './queries.ts';
 import { enqueue } from './queue.ts';
 import { messages, scheduledMessages, workspaceMembers } from './schema.ts';
 
@@ -62,6 +63,7 @@ export async function sendScheduledMessage(
         and(
           eq(workspaceMembers.workspaceId, claimed.workspaceId),
           eq(workspaceMembers.userId, claimed.authorId),
+          memberNow(),
         ),
       )
       .limit(1);

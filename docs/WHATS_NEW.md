@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Documents to review on Your day** (2026-12-31). Your day now lists the
+  documents yours to review whose review is past its day or due within two
+  weeks, in every workspace you are in.
 - **Review dates for documents** (2026-12-31). A policy, a handbook or any
   document can say how often it is read again, show when it was last
   reviewed and by whom, and be marked reviewed.

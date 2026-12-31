@@ -86,6 +86,17 @@ export async function withTwoFactor(
   return new Set(rows.map((row) => row.userId));
 }
 
+/**
+ * Whether a `workspace_members` row counts as a member today: every query
+ * that asks who is in a workspace, or which workspaces someone is in, adds
+ * this. A seat still marked as a former course's observer counts as no
+ * member anywhere. Courses are gone, and the team agreed only to an
+ * observer who saw counts, so the seat waits for an admin to remove it or
+ * invite them again. Pass the alias when the table is joined under one.
+ */
+export const memberNow = (seat: { observerSince: AnyColumn } = workspaceMembers) =>
+  isNull(seat.observerSince);
+
 export async function findMembership(
   db: Executor,
   workspaceId: string,
@@ -100,10 +111,7 @@ export async function findMembership(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.userId, userId),
-        // A seat still marked as a course's observer opens nothing. Courses
-        // are gone, and the team agreed only to an observer who saw counts,
-        // so the seat waits for an admin to remove it or invite them again.
-        isNull(workspaceMembers.observerSince),
+        memberNow(),
       ),
     )
     .limit(1);

@@ -8,6 +8,7 @@ import {
   hiddenBoardIds,
   issues,
   meetings,
+  memberNow,
   minutes,
   minutesVersions,
   projects,
@@ -379,7 +380,7 @@ export function readYearbook(
         .select({ id: users.id, name: users.name, role: workspaceMembers.role, kind: users.kind })
         .from(workspaceMembers)
         .innerJoin(users, eq(users.id, workspaceMembers.userId))
-        .where(eq(workspaceMembers.workspaceId, workspaceId))
+        .where(and(eq(workspaceMembers.workspaceId, workspaceId), memberNow()))
         .orderBy(asc(users.name));
       const names = new Map(memberRows.map((m) => [m.id, m.name]));
       const people = memberRows.filter((m) => m.role !== 'GUEST' && m.kind === 'human');

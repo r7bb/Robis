@@ -1,6 +1,7 @@
 import {
   type Database,
   decisions,
+  memberNow,
   notify,
   users,
   workspaceMembers,
@@ -82,6 +83,7 @@ export async function runDecisionRevisitScan(db: Database, now: Date = new Date(
       and(
         eq(workspaceMembers.userId, users.id),
         eq(workspaceMembers.workspaceId, decisions.workspaceId),
+        memberNow(),
       ),
     )
     .where(

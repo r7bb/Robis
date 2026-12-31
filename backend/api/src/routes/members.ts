@@ -5,6 +5,7 @@ import {
   type Executor,
   forgetDrafts,
   leaveAllConversations,
+  memberNow,
   publishEvent,
   recordAudit,
   takeDownProofs,
@@ -119,7 +120,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         })
         .from(workspaceMembers)
         .innerJoin(users, eq(users.id, workspaceMembers.userId))
-        .where(eq(workspaceMembers.workspaceId, workspaceId))
+        .where(and(eq(workspaceMembers.workspaceId, workspaceId), memberNow()))
         .orderBy(workspaceMembers.createdAt);
 
       /*

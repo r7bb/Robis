@@ -1,4 +1,4 @@
-import { type Database, feedMutes, follows, workspaceMembers } from '@robis/database';
+import { type Database, feedMutes, follows, memberNow, workspaceMembers } from '@robis/database';
 import { contracts, isUuid } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -52,7 +52,11 @@ export async function followRoutes(app: FastifyInstance, opts: { db: Database })
       .select({ id: workspaceMembers.userId })
       .from(workspaceMembers)
       .where(
-        and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)),
+        and(
+          eq(workspaceMembers.workspaceId, workspaceId),
+          eq(workspaceMembers.userId, userId),
+          memberNow(),
+        ),
       );
     if (!member) throw ApiError.notFound('Member not found');
     return { workspaceId, me };

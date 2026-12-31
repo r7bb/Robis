@@ -1,4 +1,4 @@
-import { type Database, issues, users, workspaceMembers } from '@robis/database';
+import { type Database, issues, memberNow, users, workspaceMembers } from '@robis/database';
 import { addDays, CLOSED_STATUSES, canonicalZone, wallOf } from '@robis/shared';
 import { and, eq, notInArray, type SQL, sql } from 'drizzle-orm';
 
@@ -42,7 +42,11 @@ export async function openByAssignee(db: Database, workspaceId: string, inIt: SQ
     .innerJoin(users, eq(users.id, issues.assigneeId))
     .innerJoin(
       workspaceMembers,
-      and(eq(workspaceMembers.userId, users.id), eq(workspaceMembers.workspaceId, workspaceId)),
+      and(
+        eq(workspaceMembers.userId, users.id),
+        eq(workspaceMembers.workspaceId, workspaceId),
+        memberNow(),
+      ),
     )
     .where(
       and(

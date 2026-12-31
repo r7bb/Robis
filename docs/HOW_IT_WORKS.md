@@ -42,6 +42,8 @@ A policy or a handbook can carry review dates: how often it is read again
 (every 3, 6, 12 or 24 months), who last reviewed it and when, and when the next
 review is due. Marking it reviewed starts the next cycle and goes in the audit
 log; it changes neither the words nor when the document last changed.
+When a review is due within two weeks, Your day lists the document for whoever
+started it, last reviewed it or holds the seat that owns it.
 
 ![Two people editing one document](../imgs/08-document-collab.webp)
 

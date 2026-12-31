@@ -1,6 +1,7 @@
 import {
   type Database,
   issues,
+  memberNow,
   notify,
   projects,
   users,
@@ -81,6 +82,7 @@ export async function runIssueDueScan(db: Database, now: Date = new Date()) {
       and(
         eq(workspaceMembers.userId, users.id),
         eq(workspaceMembers.workspaceId, issues.workspaceId),
+        memberNow(),
       ),
     )
     .where(
