@@ -9,6 +9,7 @@ import { useMinute } from '../../lib/use-minute.ts';
 import { DayDelegations } from '../delegations/day-delegations.tsx';
 import { DayConfirms } from '../documents/confirm/day-confirms.tsx';
 import { DayReviews } from '../documents/day-reviews.tsx';
+import { DayInterests } from '../interests/day-interests.tsx';
 import { DayPapers } from '../meetings/papers/day-papers.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
 import { localDay } from '../org-dates/org-date-model.ts';
@@ -45,7 +46,8 @@ type Slot = DaySlot<AssignedIssue>;
  * are asked to confirm you have read, the surveys waiting for your
  * answers, the risks you own that are due for
  * review, the delegations due for review where you keep the register
- * (owners and admins), the papers to read
+ * (owners and admins), the registers of interests you are due to confirm
+ * (never, a year or more ago, or changed since), the papers to read
  * before meetings, and the written resolutions waiting on your seat.
  */
 export function YourDay({
@@ -95,6 +97,7 @@ export function YourDay({
       <DaySurveys now={now} />
       <DayRisks now={now} />
       <DayDelegations now={now} />
+      <DayInterests now={now} />
       <DayPapers now={now} />
       <DayResolutions now={now} />
       {!now || loading || meetings.isPending ? (

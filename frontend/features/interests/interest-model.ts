@@ -1,12 +1,13 @@
-import type { InterestKind } from '@robis/shared';
+import type { InterestDueReason, InterestKind } from '@robis/shared';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 import { localDay } from '../org-dates/org-date-model.ts';
 
 /**
  * The register of interests' words without React: a kind in words, a day
- * as the page writes it, an entry shortened for a button's name, and the
- * register split into the reader's own line and everyone else's.
+ * as the page writes it, an entry shortened for a button's name, the
+ * register split into the reader's own line and everyone else's, and why
+ * someone is due to confirm, in words.
  */
 
 const TAGS: Record<Locale, string> = { en: 'en-GB', es: 'es' };
@@ -54,4 +55,40 @@ export function splitRegister<P extends { userId: string }>(
     me: people.find((person) => person.userId === mine) ?? null,
     others: people.filter((person) => person.userId !== mine),
   };
+}
+
+/** A confirmation is due again after a year, so an old one reads as at least this many months. */
+const MONTHS_IN_A_YEAR = 12;
+
+/** Whole calendar months from a moment to now, by UTC days, never fewer than a year's. */
+export function monthsSince(at: string, now: Date): number {
+  const then = new Date(at);
+  const months =
+    (now.getUTCFullYear() - then.getUTCFullYear()) * MONTHS_IN_A_YEAR +
+    (now.getUTCMonth() - then.getUTCMonth()) -
+    (now.getUTCDate() < then.getUTCDate() ? 1 : 0);
+  return Math.max(MONTHS_IN_A_YEAR, months);
+}
+
+/** The register's page in a workspace. */
+export const interestsHref = (workspaceId: string) => `/workspaces/${workspaceId}/seats/interests`;
+
+/**
+ * Your day's line for a register due to confirm: "Confirm your register of
+ * interests: last confirmed 14 months ago", "never confirmed", or "an entry
+ * changed since you confirmed".
+ */
+export function dueLine(
+  due: { reason: InterestDueReason; confirmedAt: string | null },
+  now: Date,
+  locale: Locale = 'en',
+): string {
+  const why =
+    due.reason === 'old' && due.confirmedAt !== null
+      ? translate(locale, 'interests.day.old', { count: monthsSince(due.confirmedAt, now) })
+      : translate(
+          locale,
+          due.reason === 'changed' ? 'interests.day.changed' : 'interests.day.never',
+        );
+  return translate(locale, 'interests.day.title', { why });
 }

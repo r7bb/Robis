@@ -9651,6 +9651,16 @@ export const es: Record<MessageKey, string> = {
   'interests.changedSince': 'Cambiado desde que lo confirmaste',
   'interests.confirmNote':
     'Confirmar dice que tu registro está completo y al día hoy. Vuelve a confirmarlo cuando algo cambie.',
+  'interests.due': 'Por confirmar',
+  'interests.dueCount.one':
+    '{count} persona no ha confirmado en el último año, o desde que cambió una entrada',
+  'interests.dueCount.other':
+    '{count} personas no han confirmado en el último año, o desde que cambió una entrada',
+  'interests.day.heading': 'Registros de intereses por confirmar',
+  'interests.day.title': 'Confirma tu registro de intereses: {why}',
+  'interests.day.never': 'nunca confirmado',
+  'interests.day.old': 'confirmado por última vez hace {count} meses',
+  'interests.day.changed': 'una entrada cambió desde que lo confirmaste',
   'audit.interest.added': 'añadió una entrada a su registro de intereses',
   'audit.interest.changed': 'cambió una entrada de su registro de intereses',
   'audit.interest.removed': 'quitó una entrada de su registro de intereses',

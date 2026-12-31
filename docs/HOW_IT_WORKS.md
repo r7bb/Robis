@@ -435,10 +435,19 @@ workspace until someone turns it on, and every change is an audit event
   entries, an owner or admin included; every member reads the whole
   register, guests and agents do not. A Confirm button records when each
   person last said their register was complete and up to date, and the page
-  says when an entry changed after that. The trail names the kind of entry,
-  never the description. The register leaves with a workspace export and
-  goes with a deleted account. It is the group's own record, not a filing
-  with anyone else.
+  says when an entry changed after that. A person is due to confirm again
+  when they never have, when their last confirmation is 365 days old or
+  more, or when an entry of theirs changed after it: Your day then lists
+  each such workspace with a link to its register and a plain line, such
+  as last confirmed 14 months ago, and confirming takes it off. Owners and
+  admins see a quiet line saying how many members have not confirmed in
+  the last year or since an entry changed, and a Due to confirm mark on
+  each person listed; everyone else sees only their own mark. Only members
+  and up are counted, never a guest, an agent or someone who left, and
+  only while organization mode is on. No notice or email is sent. The
+  trail names the kind of entry, never the description. The register
+  leaves with a workspace export and goes with a deleted account. It is the
+  group's own record, not a filing with anyone else.
 - **Written resolutions**: deciding a matter without meeting. A holder of a
   voting seat, an owner or an admin proposes one, with a note if wanted, a
   closing time an hour to 30 days ahead, and the rule it passes by:

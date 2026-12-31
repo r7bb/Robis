@@ -29,8 +29,12 @@ export function Field({
     <div>
       <label htmlFor={id} className="mb-1 block text-xs font-medium text-muted">
         {label}
+        {/* A real space, so the field is named "Purpose optional", not "Purposeoptional". */}
         {optional ? (
-          <span className="ml-1 font-normal text-faint">{t('meeting.optional')}</span>
+          <>
+            {' '}
+            <span className="font-normal text-faint">{t('meeting.optional')}</span>
+          </>
         ) : null}
       </label>
       {children}

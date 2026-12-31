@@ -16,10 +16,11 @@ const LIST =
  * The register of interests' page (organization mode), beside Seats: your
  * own entries first, to add to, change, remove and confirm; then
  * everyone else's, read only, by name. Nobody changes another's entries,
- * an owner or admin included.
+ * an owner or admin included. An owner or admin sees how many members
+ * are due to confirm and a mark on each; anyone else sees only their own.
  */
 export function InterestsView({ workspaceId }: { workspaceId: string }) {
-  const { t } = useT();
+  const { t, plural } = useT();
   const register = useInterestRegister(workspaceId);
   if (register.isError) {
     return (
@@ -30,9 +31,11 @@ export function InterestsView({ workspaceId }: { workspaceId: string }) {
   }
   if (register.isPending) return <LoadingRows />;
   const { me, others } = splitRegister(register.data.people, register.data.mine);
+  const due = new Set(register.data.due);
+  const dueCount = register.data.dueCount ?? 0;
   return (
     <div className="space-y-8">
-      {me ? <MyRegister workspaceId={workspaceId} me={me} /> : null}
+      {me ? <MyRegister workspaceId={workspaceId} me={me} due={due.has(me.userId)} /> : null}
       <section aria-labelledby="interests-everyone" className="space-y-3">
         <h2 id="interests-everyone" className="text-sm font-semibold text-content">
           {t('interests.everyone')}
@@ -40,12 +43,15 @@ export function InterestsView({ workspaceId }: { workspaceId: string }) {
         {register.data.canManage ? (
           <p className="text-pretty text-xs text-muted">{t('interests.adminNote')}</p>
         ) : null}
+        {dueCount > 0 ? (
+          <p className="text-pretty text-xs text-muted">{plural('interests.dueCount', dueCount)}</p>
+        ) : null}
         {others.length === 0 ? (
           <p className="text-sm text-muted">{t('interests.noOthers')}</p>
         ) : (
           <ul className="space-y-4">
             {others.map((person) => (
-              <PersonRegister key={person.userId} person={person} />
+              <PersonRegister key={person.userId} person={person} due={due.has(person.userId)} />
             ))}
           </ul>
         )}
@@ -67,7 +73,15 @@ function Confirmed({ at }: { at: string | null }) {
 }
 
 /** Your own entries, the form to add one, and the confirmation. */
-function MyRegister({ workspaceId, me }: { workspaceId: string; me: RegisterPerson }) {
+function MyRegister({
+  workspaceId,
+  me,
+  due,
+}: {
+  workspaceId: string;
+  me: RegisterPerson;
+  due: boolean;
+}) {
   const { t } = useT();
   const [adding, setAdding] = useState(false);
   const confirm = useConfirmRegister(workspaceId);
@@ -98,6 +112,7 @@ function MyRegister({ workspaceId, me }: { workspaceId: string; me: RegisterPers
       <div className="space-y-2 rounded-xl border border-line/60 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Confirmed at={at} />
+          {due ? <DueMark /> : null}
           {changed ? <Pill tone="accent">{t('interests.changedSince')}</Pill> : null}
         </div>
         <p className="text-pretty text-xs text-faint">{t('interests.confirmNote')}</p>
@@ -110,14 +125,24 @@ function MyRegister({ workspaceId, me }: { workspaceId: string; me: RegisterPers
   );
 }
 
-/** Someone else's register: their name, when they confirmed, and their entries. */
-function PersonRegister({ person }: { person: RegisterPerson }) {
+/** That someone is due to confirm: never, a year or more ago, or an entry changed since. */
+function DueMark() {
+  const { t } = useT();
+  return <Pill tone="accent">{t('interests.due')}</Pill>;
+}
+
+/**
+ * Someone else's register: their name, when they confirmed, whether they
+ * are due to confirm (shown to an owner or admin), and their entries.
+ */
+function PersonRegister({ person, due }: { person: RegisterPerson; due: boolean }) {
   const { t } = useT();
   return (
     <li>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
         <h3 className="text-sm font-medium text-content">{person.name}</h3>
         <Confirmed at={person.confirmedAt} />
+        {due ? <DueMark /> : null}
       </div>
       {person.entries.length === 0 ? (
         <p className="mt-1 text-sm text-faint">{t('interests.nothingDeclared')}</p>

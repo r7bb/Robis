@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A yearly reminder to confirm your register of interests** (2026-12-31).
+  Your day now lists each workspace where you are due to confirm your
+  register of interests, and owners and admins see on the register how many
+  members have not confirmed in the last year.
 - **Meetings that belong to a committee** (2026-12-31). A meeting can now
   belong to one of the board’s committees. The meeting card, its pack and
   its drafted minutes name the committee, Meetings filters by it, and each

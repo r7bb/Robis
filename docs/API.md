@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-835 routes.
+836 routes.
 
 ## activity
 
@@ -3185,6 +3185,13 @@ A copy of your account details, settings, workspaces, sign-ins, tokens and trail
 - Body: `password`, `code`
 - Answers: 200
 - Name: `account.export`
+
+### `GET /me/interest-confirmations`
+
+Every workspace in organization mode where you are a member and due to confirm your register of interests: never confirmed, last confirmed 365 days or more ago, or an entry changed since. By workspace name, at most 20. An agent has none.
+
+- Answers: 200
+- Name: `interests.dueMine`
 
 ### `GET /me/meeting-papers`
 

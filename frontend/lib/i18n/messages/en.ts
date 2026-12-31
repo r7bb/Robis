@@ -9520,6 +9520,16 @@ export const en = {
   'interests.changedSince': 'Changed since you confirmed',
   'interests.confirmNote':
     'Confirming says your register is complete and up to date today. Confirm again whenever something changes.',
+  'interests.due': 'Due to confirm',
+  'interests.dueCount.one':
+    '{count} person has not confirmed in the last year, or since an entry changed',
+  'interests.dueCount.other':
+    '{count} people have not confirmed in the last year, or since an entry changed',
+  'interests.day.heading': 'Registers of interests to confirm',
+  'interests.day.title': 'Confirm your register of interests: {why}',
+  'interests.day.never': 'never confirmed',
+  'interests.day.old': 'last confirmed {count} months ago',
+  'interests.day.changed': 'an entry changed since you confirmed',
   'audit.interest.added': 'added an entry to their register of interests',
   'audit.interest.changed': 'changed an entry in their register of interests',
   'audit.interest.removed': 'removed an entry from their register of interests',

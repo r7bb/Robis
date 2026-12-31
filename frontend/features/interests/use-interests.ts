@@ -10,6 +10,16 @@ export type InterestBody = BodyOf<(typeof contracts)['interests.create']>;
 
 const registerKey = (workspaceId: string) => ['interest-register', workspaceId] as const;
 
+/**
+ * Your day's registers due to confirm, across every workspace. No realtime
+ * event carries the register, so your own changes and confirmations make
+ * it stale here.
+ */
+const MY_DUE_KEY = ['my-interest-confirmations'] as const;
+
+/** A confirmation grows old over months: asked again after a few minutes at most. */
+const MY_DUE_STALE_MS = 5 * 60_000;
+
 /** The register: everyone on it by name, with their entries and when they last confirmed. */
 export function useInterestRegister(workspaceId: string) {
   return useQuery({
@@ -20,7 +30,11 @@ export function useInterestRegister(workspaceId: string) {
 
 function useRefresh(workspaceId: string) {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: registerKey(workspaceId) });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: registerKey(workspaceId) }),
+      queryClient.invalidateQueries({ queryKey: MY_DUE_KEY }),
+    ]);
 }
 
 /** Add one of your entries, or change one when `entryId` is given. */
@@ -51,5 +65,14 @@ export function useConfirmRegister(workspaceId: string) {
   return useMutation({
     mutationFn: () => call(contracts['interests.confirm'], { params: { workspaceId } }),
     onSuccess: refresh,
+  });
+}
+
+/** Every workspace where you are due to confirm your register, for Your day. */
+export function useMyDueRegisters() {
+  return useQuery({
+    queryKey: MY_DUE_KEY,
+    queryFn: () => call(contracts['interests.dueMine']),
+    staleTime: MY_DUE_STALE_MS,
   });
 }

@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A yearly reminder to confirm your register of interests.** Your day now
+  lists each workspace where you are due to confirm your register of
+  interests, and owners and admins see on the register how many members have
+  not confirmed in the last year.
 - **Meetings that belong to a committee.** A meeting can now belong to one
   of the board’s committees. The meeting card, its pack and its drafted
   minutes name the committee, Meetings filters by it, and each committee
@@ -171,9 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **Term limits on seats.** A seat can now have a most years in a row. Robis
   counts each person’s back-to-back terms, shows the day they reach the
   limit, and asks before recording a term past it.
-- **A workspace keeps at most 10 surveys open at once.** Opening an eleventh
-  survey while ten are open is refused with a message to close one first, so
-  the people asked are not flooded with notices.
 
 <!-- latest:end -->
 

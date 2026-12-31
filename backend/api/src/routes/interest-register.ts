@@ -3,7 +3,7 @@ import { can, contracts, INTEREST_WRITES_PER_MINUTE } from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
-import { entryView, registerOf } from '../interests/store.ts';
+import { dueOnRoster, entryView, myDueRegisters, registerOf } from '../interests/store.ts';
 import { addEntry, changeEntry, confirmRegister, removeEntry } from '../interests/write.ts';
 import { requireSeats } from '../organization/store.ts';
 import {
@@ -12,8 +12,12 @@ import {
   currentUser,
   requireAuth,
   requireMembership,
+  requirePicture,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+
+/** Your day asks on load and now and then after: far more than a person reads. */
+const MY_DUE_READS_PER_MINUTE = 30;
 
 /**
  * The register of interests (organization mode). Every route needs
@@ -22,7 +26,8 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * where seats are not offered, nor is this (`requireSeats`, 404). Every
  * member reads the whole register; each adds, changes, removes and
  * confirms only their own, and an owner or admin is refused (403) anyone
- * else's entry like everyone.
+ * else's entry like everyone. Who is due to confirm is told to an owner
+ * or admin for everyone, and to anyone else only for themselves.
  */
 export async function interestRegisterRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -46,10 +51,18 @@ export async function interestRegisterRoutes(app: FastifyInstance, opts: { db: D
   serve(app, contracts['interests.list'], { preHandler: reading }, async (request) => {
     const { workspaceId, role } = currentMembership(request);
     const user = currentUser(request);
+    const canManage = can(role, 'seat:manage') && user.kind !== 'agent';
+    const [people, due] = await Promise.all([
+      registerOf(db, workspaceId, user.id),
+      dueOnRoster(db, workspaceId, new Date()),
+    ]);
+    const shown = (userId: string) => due.has(userId) && (canManage || userId === user.id);
     return {
-      people: await registerOf(db, workspaceId, user.id),
+      people,
       mine: user.id,
-      canManage: can(role, 'seat:manage') && user.kind !== 'agent',
+      canManage,
+      due: people.filter((person) => shown(person.userId)).map((person) => person.userId),
+      dueCount: canManage ? due.size : null,
     };
   });
 
@@ -92,4 +105,25 @@ export async function interestRegisterRoutes(app: FastifyInstance, opts: { db: D
     const confirmedAt = await db.transaction((tx) => confirmRegister(tx, actor, workspaceId));
     return { confirmedAt };
   });
+
+  serve(
+    app,
+    contracts['interests.dueMine'],
+    {
+      preHandler: [
+        requireAuth,
+        requirePicture,
+        rateLimit({
+          name: 'my-interest-confirmations',
+          limit: MY_DUE_READS_PER_MINUTE,
+          windowMs: 60_000,
+        }),
+      ],
+    },
+    async (request) => {
+      const user = currentUser(request);
+      if (user.kind === 'agent') return { workspaces: [] };
+      return { workspaces: await myDueRegisters(db, user, new Date()) };
+    },
+  );
 }

@@ -5,9 +5,17 @@ import {
   memberNow,
   users,
   workspaceMembers,
+  workspaces,
 } from '@robis/database';
-import { isUuid } from '@robis/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import {
+  type InterestDueReason,
+  interestConfirmationDue,
+  isUuid,
+  MY_INTEREST_CONFIRMATIONS_SHOWN,
+  ROSTER_ROLES,
+  type UserKind,
+} from '@robis/shared';
+import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
 import { onRoster } from '../organization/roster.ts';
 
@@ -130,4 +138,131 @@ export async function registerOf(
     people.set(readerId, personOf(readerId, await nameOf(db, readerId)));
   }
   return [...people.values()].sort(byName);
+}
+
+/**
+ * Who on the roster today is due to confirm their register, and why: the
+ * whole roster, listed on the page or not. Organization mode is on, as
+ * the routes check before reading.
+ */
+export async function dueOnRoster(
+  db: Executor,
+  workspaceId: string,
+  now: Date,
+): Promise<Map<string, InterestDueReason>> {
+  const [roster, confirmations, changes] = await Promise.all([
+    db
+      .select({ userId: workspaceMembers.userId, role: workspaceMembers.role, kind: users.kind })
+      .from(workspaceMembers)
+      .innerJoin(users, eq(users.id, workspaceMembers.userId))
+      .where(onRosterNow(workspaceId)),
+    db
+      .select({
+        userId: memberInterestConfirmations.userId,
+        confirmedAt: memberInterestConfirmations.confirmedAt,
+      })
+      .from(memberInterestConfirmations)
+      .where(eq(memberInterestConfirmations.workspaceId, workspaceId)),
+    db
+      .select({ userId: memberInterests.userId, changedAt: max(memberInterests.updatedAt) })
+      .from(memberInterests)
+      .where(eq(memberInterests.workspaceId, workspaceId))
+      .groupBy(memberInterests.userId),
+  ]);
+  const confirmedOf = new Map(confirmations.map((row) => [row.userId, row.confirmedAt]));
+  const changedOf = new Map(changes.map((row) => [row.userId, row.changedAt]));
+  const due = new Map<string, InterestDueReason>();
+  for (const person of roster) {
+    const reason = interestConfirmationDue({
+      organizationMode: true,
+      role: person.role,
+      userKind: person.kind,
+      memberToday: true,
+      confirmedAt: confirmedOf.get(person.userId) ?? null,
+      lastChangedAt: changedOf.get(person.userId) ?? null,
+      now,
+    });
+    if (reason) due.set(person.userId, reason);
+  }
+  return due;
+}
+
+export type MyDueRegister = {
+  workspaceId: string;
+  workspaceName: string;
+  reason: InterestDueReason;
+  confirmedAt: Date | null;
+};
+
+/**
+ * Every workspace in organization mode where this person is a member and
+ * up today and due to confirm their register, by workspace name. Where a
+ * workspace asks for two-factor and they have none, it is left out, as
+ * its notices are.
+ */
+export async function myDueRegisters(
+  db: Executor,
+  user: { id: string; kind: UserKind; hasTwoFactor: boolean },
+  now: Date,
+): Promise<MyDueRegister[]> {
+  const [memberships, confirmations, changes] = await Promise.all([
+    db
+      .select({
+        workspaceId: workspaces.id,
+        workspaceName: workspaces.name,
+        organizationMode: workspaces.organizationMode,
+        role: workspaceMembers.role,
+      })
+      .from(workspaceMembers)
+      .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
+      .where(
+        and(
+          eq(workspaceMembers.userId, user.id),
+          memberNow(),
+          inArray(workspaceMembers.role, ROSTER_ROLES),
+          eq(workspaces.organizationMode, true),
+          user.hasTwoFactor ? undefined : eq(workspaces.requireTwoFactor, false),
+        ),
+      )
+      .orderBy(asc(workspaces.name), asc(workspaces.id)),
+    db
+      .select({
+        workspaceId: memberInterestConfirmations.workspaceId,
+        confirmedAt: memberInterestConfirmations.confirmedAt,
+      })
+      .from(memberInterestConfirmations)
+      .where(eq(memberInterestConfirmations.userId, user.id)),
+    db
+      .select({
+        workspaceId: memberInterests.workspaceId,
+        changedAt: max(memberInterests.updatedAt),
+      })
+      .from(memberInterests)
+      .where(eq(memberInterests.userId, user.id))
+      .groupBy(memberInterests.workspaceId),
+  ]);
+  const confirmedOf = new Map(confirmations.map((row) => [row.workspaceId, row.confirmedAt]));
+  const changedOf = new Map(changes.map((row) => [row.workspaceId, row.changedAt]));
+  const due: MyDueRegister[] = [];
+  for (const here of memberships) {
+    const confirmedAt = confirmedOf.get(here.workspaceId) ?? null;
+    const reason = interestConfirmationDue({
+      organizationMode: here.organizationMode,
+      role: here.role,
+      userKind: user.kind,
+      memberToday: true,
+      confirmedAt,
+      lastChangedAt: changedOf.get(here.workspaceId) ?? null,
+      now,
+    });
+    if (reason) {
+      due.push({
+        workspaceId: here.workspaceId,
+        workspaceName: here.workspaceName,
+        reason,
+        confirmedAt,
+      });
+    }
+  }
+  return due.slice(0, MY_INTEREST_CONFIRMATIONS_SHOWN);
 }

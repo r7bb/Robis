@@ -1,11 +1,14 @@
 import { z } from 'zod';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
 import {
+  INTEREST_CONFIRM_EVERY_DAYS,
   INTEREST_DESCRIPTION_MAX,
+  INTEREST_DUE_REASONS,
   INTEREST_ENTRIES_MAX,
   INTEREST_KINDS,
   INTEREST_SINCE_YEAR_MAX,
   INTEREST_SINCE_YEAR_MIN,
+  MY_INTEREST_CONFIRMATIONS_SHOWN,
 } from '../interest-register.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
@@ -58,6 +61,15 @@ const person = z.object({
   confirmedAt: timestamp.nullable(),
 });
 
+/** A workspace where you are due to confirm your register, and why. */
+const dueHere = z.object({
+  workspaceId: uuid,
+  workspaceName: z.string(),
+  reason: z.enum(INTEREST_DUE_REASONS),
+  /** When you last confirmed there, or null for never. */
+  confirmedAt: timestamp.nullable(),
+});
+
 export const interestRegisterContracts = {
   'interests.list': contract({
     method: 'GET',
@@ -71,6 +83,16 @@ export const interestRegisterContracts = {
       mine: uuid,
       /** Whether you are an owner or admin of the workspace; nobody changes another’s entries. */
       canManage: z.boolean(),
+      /**
+       * Who is due to confirm, of those listed: everyone for an owner or
+       * admin, and for anyone else only themselves.
+       */
+      due: z.array(uuid),
+      /**
+       * For an owner or admin, how many members today are due to confirm,
+       * listed or not; null for anyone else.
+       */
+      dueCount: z.number().int().nonnegative().nullable(),
     }),
   }),
   'interests.create': contract({
@@ -106,5 +128,11 @@ export const interestRegisterContracts = {
     summary: 'Say your register is complete and up to date as of now.',
     params: workspaceParams,
     response: z.object({ confirmedAt: timestamp }),
+  }),
+  'interests.dueMine': contract({
+    method: 'GET',
+    path: '/me/interest-confirmations',
+    summary: `Every workspace in organization mode where you are a member and due to confirm your register of interests: never confirmed, last confirmed ${INTEREST_CONFIRM_EVERY_DAYS} days or more ago, or an entry changed since. By workspace name, at most ${MY_INTEREST_CONFIRMATIONS_SHOWN}. An agent has none.`,
+    response: z.object({ workspaces: z.array(dueHere) }),
   }),
 } as const;
