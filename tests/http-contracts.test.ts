@@ -130,6 +130,10 @@ describe('route contracts', () => {
           'ownerSeatId',
           'parentId',
           'projectId',
+          // Its review dates, if it is reviewed: how often and since when.
+          'reviewFrom',
+          'reviewMonths',
+          'reviewedAt',
           'title',
           'updatedAt',
         ].sort(),
