@@ -1,4 +1,5 @@
 import {
+  AGENDA_PURPOSES,
   BOARD_FIELD_KINDS,
   type BoardReplay,
   BUDGET_LINE_KINDS,
@@ -7419,6 +7420,48 @@ export const meetingPaperReads = pgTable(
     }).onDelete('cascade'),
     index('meeting_paper_reads_workspace_idx').on(t.workspaceId),
     index('meeting_paper_reads_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * A meeting's agenda: its items in the order its organiser or an admin set,
+ * the whole list replaced at each save. An item may name who brings it
+ * and the document it rests on; either is emptied when its person's
+ * account or its document goes, and the item stays.
+ */
+export const meetingAgendaItems = pgTable(
+  'meeting_agenda_items',
+  {
+    id: id(),
+    meetingId: uuid('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    title: text('title').notNull(),
+    purpose: text('purpose', { enum: AGENDA_PURPOSES }).notNull().default('discussion'),
+    minutes: smallint('minutes'),
+    presenterId: uuid('presenter_id').references(() => users.id, { onDelete: 'set null' }),
+    documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
+    notes: text('notes'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('meeting_agenda_items_position_key').on(t.meetingId, t.position),
+    index('meeting_agenda_items_workspace_idx').on(t.workspaceId),
+    index('meeting_agenda_items_presenter_idx').on(t.presenterId),
+    index('meeting_agenda_items_document_idx').on(t.documentId),
+    // AGENDA_TITLE_MAX, AGENDA_ITEM_MINUTES_MAX and AGENDA_NOTES_MAX, as the contracts hold them.
+    check('meeting_agenda_items_title_length', sql`char_length(${t.title}) between 1 and 200`),
+    check('meeting_agenda_items_minutes', sql`${t.minutes} between 1 and 240`),
+    check('meeting_agenda_items_notes_length', sql`char_length(${t.notes}) between 1 and 1000`),
+    check(
+      'meeting_agenda_items_purpose_known',
+      sql`${t.purpose} in ('decision', 'discussion', 'information')`,
+    ),
   ],
 );
 

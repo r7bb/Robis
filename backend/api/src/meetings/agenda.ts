@@ -1,0 +1,278 @@
+import {
+  type AuditActor,
+  documents,
+  documentVisibleTo,
+  type Executor,
+  meetingAgendaItems,
+  meetings,
+  memberNow,
+  recordAudit,
+  type Tx,
+  users,
+  workspaceMembers,
+} from '@robis/database';
+import { type AgendaPurpose, agendaTimes } from '@robis/shared';
+import { and, asc, eq, inArray } from 'drizzle-orm';
+import { ApiError } from '../errors.ts';
+import type { PaperMeeting } from './papers.ts';
+
+/**
+ * A meeting's agenda: its items in order, each with what it is for, its
+ * minutes, who brings it and the document it rests on. A linked document
+ * keeps its own access: a reader who may not open it sees the item
+ * without it, and an editor who may not open it keeps it on save when the
+ * item comes back with its id and no document of its own. A save replaces
+ * the whole list in one go.
+ */
+
+/** One item as a save asks for it. */
+export type AgendaItemInput = {
+  id?: string | undefined;
+  title: string;
+  purpose: AgendaPurpose;
+  minutes?: number | null | undefined;
+  presenterId?: string | null | undefined;
+  documentId?: string | null | undefined;
+  notes: string | null;
+};
+
+/** The meeting's start and length, which the items' times run from. */
+async function meetingClock(db: Executor, workspaceId: string, meetingId: string) {
+  const [meeting] = await db
+    .select({ startsAt: meetings.startsAt, durationMinutes: meetings.durationMinutes })
+    .from(meetings)
+    .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
+  if (!meeting) throw ApiError.notFound('Meeting not found');
+  return meeting;
+}
+
+/** The items in order, each document only where the viewer may open it. */
+function itemRows(db: Executor, workspaceId: string, meetingId: string, viewerId: string) {
+  return db
+    .select({
+      id: meetingAgendaItems.id,
+      position: meetingAgendaItems.position,
+      title: meetingAgendaItems.title,
+      purpose: meetingAgendaItems.purpose,
+      minutes: meetingAgendaItems.minutes,
+      presenterId: meetingAgendaItems.presenterId,
+      presenterName: users.name,
+      documentId: documents.id,
+      documentTitle: documents.title,
+      notes: meetingAgendaItems.notes,
+    })
+    .from(meetingAgendaItems)
+    .leftJoin(users, eq(users.id, meetingAgendaItems.presenterId))
+    .leftJoin(
+      documents,
+      and(
+        eq(documents.id, meetingAgendaItems.documentId),
+        eq(documents.workspaceId, workspaceId),
+        documentVisibleTo(viewerId),
+      ),
+    )
+    .where(
+      and(
+        eq(meetingAgendaItems.workspaceId, workspaceId),
+        eq(meetingAgendaItems.meetingId, meetingId),
+      ),
+    )
+    .orderBy(asc(meetingAgendaItems.position));
+}
+
+/** A meeting's agenda as the viewer reads it. */
+export async function agendaOf(
+  db: Executor,
+  workspaceId: string,
+  meetingId: string,
+  viewer: { id: string; canEdit: boolean },
+) {
+  const [clock, rows] = await Promise.all([
+    meetingClock(db, workspaceId, meetingId),
+    itemRows(db, workspaceId, meetingId, viewer.id),
+  ]);
+  const timing = agendaTimes(clock.startsAt, rows, clock.durationMinutes);
+  return {
+    items: rows.map((row, index) => ({
+      id: row.id,
+      position: row.position,
+      title: row.title,
+      purpose: row.purpose,
+      minutes: row.minutes,
+      presenter:
+        row.presenterId && row.presenterName
+          ? { id: row.presenterId, name: row.presenterName }
+          : null,
+      document:
+        row.documentId && row.documentTitle !== null
+          ? { id: row.documentId, title: row.documentTitle }
+          : null,
+      notes: row.notes,
+      startsAt: timing.starts[index] ?? clock.startsAt.toISOString(),
+    })),
+    canEdit: viewer.canEdit,
+    totalMinutes: timing.totalMinutes,
+    meetingMinutes: clock.durationMinutes,
+  };
+}
+
+/** Of these documents, the ones in the workspace the editor may open, with whether each is a draft. */
+async function openable(tx: Tx, workspaceId: string, ids: readonly string[], viewerId: string) {
+  if (ids.length === 0) return new Map<string, boolean>();
+  const rows = await tx
+    .select({ id: documents.id, draft: documents.draft })
+    .from(documents)
+    .where(
+      and(
+        eq(documents.workspaceId, workspaceId),
+        inArray(documents.id, [...ids]),
+        documentVisibleTo(viewerId),
+      ),
+    );
+  return new Map(rows.map((row) => [row.id, row.draft]));
+}
+
+/** Of these people, the ones in the workspace today. */
+async function membersNow(tx: Tx, workspaceId: string, ids: readonly string[]) {
+  if (ids.length === 0) return new Set<string>();
+  const rows = await tx
+    .select({ userId: workspaceMembers.userId })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        inArray(workspaceMembers.userId, [...ids]),
+        memberNow(),
+      ),
+    );
+  return new Set(rows.map((row) => row.userId));
+}
+
+type CurrentItem = {
+  id: string;
+  presenterId: string | null;
+  documentId: string | null;
+  createdAt: Date;
+};
+
+/**
+ * The document an item ends up linked to: the one named, which must be a
+ * published document the editor may open; else, for an item already on
+ * the agenda, a document the editor may not open stays; else none.
+ */
+function linkedDocument(
+  item: AgendaItemInput,
+  before: CurrentItem | undefined,
+  seen: ReadonlyMap<string, boolean>,
+): string | null {
+  if (item.documentId) {
+    if (!seen.has(item.documentId)) {
+      throw ApiError.badRequest(
+        'An agenda item’s document must be one in this workspace that you can open',
+        'agenda_document_not_found',
+      );
+    }
+    if (seen.get(item.documentId)) {
+      throw ApiError.badRequest(
+        'Publish a draft before linking it to the agenda',
+        'agenda_document_is_draft',
+      );
+    }
+    return item.documentId;
+  }
+  const kept = before?.documentId ?? null;
+  return kept && !seen.has(kept) ? kept : null;
+}
+
+/**
+ * Refuse a presenter who is not in the workspace today, unless the item
+ * already on the agenda had them, so an agenda whose presenter has since
+ * left still saves.
+ */
+function assertPresenters(
+  items: readonly AgendaItemInput[],
+  current: ReadonlyMap<string, CurrentItem>,
+  members: ReadonlySet<string>,
+) {
+  const stranger = items.some((item) => {
+    if (!item.presenterId || members.has(item.presenterId)) return false;
+    const before = item.id ? current.get(item.id) : undefined;
+    return before?.presenterId !== item.presenterId;
+  });
+  if (stranger) {
+    throw ApiError.badRequest(
+      'A presenter must be someone in this workspace',
+      'presenter_not_member',
+    );
+  }
+}
+
+/**
+ * Set a meeting's agenda, in order, inside the caller's transaction with
+ * the meeting locked: the items before go and the ones asked for take
+ * their places. An item sent back with its id keeps that id, when it was
+ * added, and a document the editor may not open.
+ */
+export async function setAgenda(
+  tx: Tx,
+  actor: AuditActor & { id: string },
+  change: { workspaceId: string; meeting: PaperMeeting; items: readonly AgendaItemInput[] },
+) {
+  const { workspaceId, meeting, items } = change;
+  const currentRows = await tx
+    .select({
+      id: meetingAgendaItems.id,
+      presenterId: meetingAgendaItems.presenterId,
+      documentId: meetingAgendaItems.documentId,
+      createdAt: meetingAgendaItems.createdAt,
+    })
+    .from(meetingAgendaItems)
+    .where(
+      and(
+        eq(meetingAgendaItems.workspaceId, workspaceId),
+        eq(meetingAgendaItems.meetingId, meeting.id),
+      ),
+    );
+  const current = new Map(currentRows.map((row) => [row.id, row]));
+  const named = items.flatMap((item) => (item.documentId ? [item.documentId] : []));
+  const linked = currentRows.flatMap((row) => (row.documentId ? [row.documentId] : []));
+  const seen = await openable(tx, workspaceId, [...new Set([...named, ...linked])], actor.id);
+  const presenters = items.flatMap((item) => (item.presenterId ? [item.presenterId] : []));
+  assertPresenters(items, current, await membersNow(tx, workspaceId, [...new Set(presenters)]));
+
+  const now = new Date();
+  const rows = items.map((item, position) => {
+    const before = item.id ? current.get(item.id) : undefined;
+    return {
+      ...(before ? { id: before.id, createdAt: before.createdAt } : {}),
+      meetingId: meeting.id,
+      workspaceId,
+      position,
+      title: item.title,
+      purpose: item.purpose,
+      minutes: item.minutes ?? null,
+      presenterId: item.presenterId ?? null,
+      documentId: linkedDocument(item, before, seen),
+      notes: item.notes,
+      updatedAt: now,
+    };
+  });
+
+  await tx
+    .delete(meetingAgendaItems)
+    .where(
+      and(
+        eq(meetingAgendaItems.workspaceId, workspaceId),
+        eq(meetingAgendaItems.meetingId, meeting.id),
+      ),
+    );
+  if (rows.length > 0) await tx.insert(meetingAgendaItems).values(rows);
+
+  await recordAudit(tx, actor, {
+    workspaceId,
+    entityType: 'meeting',
+    entityId: meeting.id,
+    eventType: 'meeting.agenda_set',
+    payload: { title: meeting.title, count: rows.length },
+  });
+}

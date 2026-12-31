@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-784 routes.
+786 routes.
 
 ## activity
 
@@ -3261,6 +3261,21 @@ Change a meeting you organise, or call it off. A new title or agenda takes its n
 - Body: `title`, `agenda`, `startsAt`, `durationMinutes`, `joinUrl`, `timeZone`, `repeatCount`
 - Answers: 200
 - Name: `meetings.update`
+
+### `GET /workspaces/{workspaceId}/meetings/{meetingId}/agenda`
+
+A meeting’s agenda in order, each item with when it starts; an item’s document shows only if you may open it.
+
+- Answers: 200
+- Name: `meetingAgenda.list`
+
+### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/agenda`
+
+Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open.
+
+- Body: `items` (required)
+- Answers: 200
+- Name: `meetingAgenda.set`
 
 ### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/attendance`
 

@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A structured agenda for meetings.** A meeting’s agenda can now list its
+  items in order, each with what it is for, its minutes, who presents it and
+  its document, and shows when each item starts.
 - **The inbox no longer fails after a reimbursement or sign-up notice.** A
   notice about a reimbursement request, or a sign-up sheet’s reminder the
   day before, could stop your notifications list from loading. It now loads
@@ -171,9 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **Find a time for a meeting.** Offer a few times for a meeting, let the
   people you ask say which suit them, and turn the best one into the meeting
   with one press.
-- **Papers to read on Your day.** Your day now lists the meetings in the
-  next week that carry papers you have not read yet, in every workspace,
-  soonest first.
 
 <!-- latest:end -->
 

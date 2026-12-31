@@ -13,6 +13,7 @@ import { DraftAgenda } from '../assist/draft-agenda.tsx';
 import { LinkedDecisions } from '../decisions/decision-parts.tsx';
 import { useSeatsOffered } from '../organization/use-organization.ts';
 import { useSeats } from '../seats/use-seats.ts';
+import { MeetingAgenda } from './agenda/agenda-section.tsx';
 import { ImportCalendar } from './import-calendar.tsx';
 import { meetingBadge } from './meeting-badge.ts';
 import { MeetingNotes } from './meeting-notes.tsx';
@@ -219,7 +220,8 @@ function MeetingCard({
             meetingId={meeting.id}
             mayRecordDecision={canRecordDecision}
           />
-          {/* The documents to read before it, for every meeting. */}
+          {/* Its items in order, and the documents to read before it, for every meeting. */}
+          <MeetingAgenda workspaceId={workspaceId} meetingId={meeting.id} />
           <MeetingPapers workspaceId={workspaceId} meetingId={meeting.id} />
         </>
       ) : null}

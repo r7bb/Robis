@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'A structured agenda for meetings',
+    brief:
+      'A meeting’s agenda can now list its items in order, each with what it is for, its minutes, who presents it and its document, and shows when each item starts.',
+    summary:
+      'Agenda, on a meeting’s card beside Papers, lists the items in order, each with the time it starts, a mark saying For decision, For discussion or For information, its minutes, who presents it, a link to its document and any notes. Each start is counted on from the meeting’s start by the minutes of the items before it, and a line such as Runs 75 of 60 minutes turns to a warning tone when the items run over. The organiser or an admin presses Edit agenda to add up to 30 items, move them up or down, choose a presenter from the workspace and link a document, with the meeting’s papers offered first. The agenda text written with the meeting stays as its summary. The meeting’s pack shows the agenda as a numbered list with times, purposes, presenters and the paper each item rests on. A document shows only to people who may open it, and an editor who cannot see it keeps it on save. It works in every workspace, and the workspace export keeps every item.',
+    checked:
+      'Database tests check setting and reading an agenda in order with each start time, an admin allowed, a member, a guest and an agent refused (an agent even when it organises the meeting), more than 30 items, an empty title and minutes out of range refused, a presenter outside the workspace or who has left refused, an item keeping a presenter who has since left, a draft or another workspace’s document refused, replacing the list with ids kept, a presenter who deletes their account taken off the item, another workspace’s meeting not found, a document on a private board hidden from those not on it, an editor who cannot see it keeping it on save, a deleted document leaving its item, and the workspace export; unit tests check the start times, items without minutes, running over, the typed minutes, what a save sends and the trail. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Meeting agenda',
+      where: 'Meetings, a meeting’s Agenda',
+      layers: [
+        'Screen: an Agenda section on each meeting card with numbered items, start times, purpose marks and a Runs line, an Edit agenda dialog, and the agenda in the meeting’s pack, in English and Spanish.',
+        'Rules: whoever reads the meeting reads its agenda; its organiser or an admin sets it, never an agent; a presenter must be in the workspace and a document a published one the editor may open; a document shows only to those who may open it.',
+        'Data: agenda items (migration 0260), kept to the workspace and its meetings and documents by the database, in the workspace export.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'The inbox no longer fails after a reimbursement or sign-up notice',
     brief:
       'A notice about a reimbursement request, or a sign-up sheet’s reminder the day before, could stop your notifications list from loading. It now loads with them.',

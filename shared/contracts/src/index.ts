@@ -67,6 +67,7 @@ export * from './limits.ts';
 export * from './list-items.ts';
 export * from './locales.ts';
 export * from './mail-stops.ts';
+export * from './meeting-agenda.ts';
 export * from './meeting-check-in.ts';
 export * from './meeting-decisions.ts';
 export * from './meeting-papers.ts';

@@ -1821,6 +1821,13 @@
       "when": 1798703617394,
       "tag": "0259_time_polls",
       "breakpoints": true
+    },
+    {
+      "idx": 260,
+      "version": "7",
+      "when": 1798710746749,
+      "tag": "0260_meeting_agenda_items",
+      "breakpoints": true
     }
   ]
 }

@@ -28,6 +28,7 @@ import {
   holdProofs,
   issueStars,
   issueWatchers,
+  meetingAgendaItems,
   meetingAttendees,
   memberInterestConfirmations,
   memberInterests,
@@ -276,6 +277,11 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Their place on "find a time" polls goes, and their answers with it:
   // when they were free is about them. Polls they made stay, as meetings do.
   await tx.delete(timePollPeople).where(eq(timePollPeople.userId, userId));
+  // They present no agenda item any more; the items stay, as meetings do.
+  await tx
+    .update(meetingAgendaItems)
+    .set({ presenterId: null })
+    .where(eq(meetingAgendaItems.presenterId, userId));
   // So do their +1s on retrospective cards; the cards they wrote stay, as their comments do.
   await tx.delete(retroVotes).where(eq(retroVotes.userId, userId));
   // Their check in answers go, words and all, and every rating they gave or

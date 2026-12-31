@@ -3,19 +3,23 @@
 import { contracts } from '@robis/shared';
 import { useQueries } from '@tanstack/react-query';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { call } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../lib/page-title.ts';
 import { formatDay, formatTime } from '../../../lib/time.ts';
 import { WorkspaceMarkdown } from '../../documents/workspace-markdown.tsx';
+import { PackAgenda } from '../agenda/pack-agenda.tsx';
+import { useMeetingAgenda } from '../agenda/use-agenda.ts';
 import { type MeetingPaper, useMeetingPapers } from './use-papers.ts';
 
 const BUTTON =
   'inline-flex min-h-9 items-center rounded-md border border-line px-3 text-sm text-content transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
 
 /**
- * A meeting's pack: the meeting, its agenda and each of its papers in full,
- * in reading order, one to a printed sheet, to print or save as a PDF.
+ * A meeting's pack: the meeting, its summary, its agenda items with their
+ * times, and each of its papers in full, in reading order, one to a printed
+ * sheet, to print or save as a PDF.
  * Only the papers the reader may open are in it, as on the meeting.
  */
 export function MeetingPack({
@@ -27,6 +31,7 @@ export function MeetingPack({
 }) {
   const { t } = useT();
   const answer = useMeetingPapers(workspaceId, meetingId);
+  const agenda = useMeetingAgenda(workspaceId, meetingId);
   const meeting = answer.data?.meeting;
   const papers = answer.data?.papers ?? [];
   const texts = useQueries({
@@ -41,7 +46,7 @@ export function MeetingPack({
   usePageTitle(
     meeting ? t('meetingPack.title', { meeting: meeting.title }) : t('meetingPapers.section'),
   );
-  const ready = answer.isSuccess && texts.every((text) => !text.isPending);
+  const ready = answer.isSuccess && !agenda.isPending && texts.every((text) => !text.isPending);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
@@ -61,32 +66,13 @@ export function MeetingPack({
         </p>
       ) : (
         <>
-          <header>
-            <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
-              {meeting.title}
-            </h1>
-            <p className="mt-1 text-sm tabular-nums text-muted">
-              {t('meeting.when', {
-                day: formatDay(meeting.startsAt),
-                time: formatTime(meeting.startsAt),
-                minutes: meeting.durationMinutes,
-              })}
-            </p>
-            {meeting.canceled ? (
-              <p className="mt-2 text-sm text-danger-soft">{t('meetingPack.canceled')}</p>
-            ) : null}
-            {meeting.agenda ? (
-              <section aria-labelledby="pack-agenda" className="mt-5">
-                <h2 id="pack-agenda" className="text-sm font-semibold text-content">
-                  {t('meetingPack.agenda')}
-                </h2>
-                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
-                  {meeting.agenda}
-                </p>
-              </section>
-            ) : null}
+          <PackHeader
+            meeting={meeting}
+            agenda={agenda.data}
+            paperIds={papers.map((paper) => paper.documentId)}
+          >
             <Contents papers={papers} />
-          </header>
+          </PackHeader>
           {papers.map((paper, index) => (
             <PackPaper
               key={paper.documentId}
@@ -99,6 +85,65 @@ export function MeetingPack({
         </>
       )}
     </div>
+  );
+}
+
+type PackMeeting = NonNullable<ReturnType<typeof useMeetingPapers>['data']>['meeting'];
+type PackAgendaAnswer = ReturnType<typeof useMeetingAgenda>['data'];
+
+/**
+ * The pack's opening: the meeting, when it is, whether it was called off,
+ * its agenda text and its agenda items, then the contents. With items below
+ * it, the text is the meeting's summary.
+ */
+function PackHeader({
+  meeting,
+  agenda,
+  paperIds,
+  children,
+}: {
+  meeting: PackMeeting;
+  agenda: PackAgendaAnswer;
+  paperIds: readonly string[];
+  children: ReactNode;
+}) {
+  const { t } = useT();
+  const hasItems = (agenda?.items.length ?? 0) > 0;
+  return (
+    <header>
+      <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
+        {meeting.title}
+      </h1>
+      <p className="mt-1 text-sm tabular-nums text-muted">
+        {t('meeting.when', {
+          day: formatDay(meeting.startsAt),
+          time: formatTime(meeting.startsAt),
+          minutes: meeting.durationMinutes,
+        })}
+      </p>
+      {meeting.canceled ? (
+        <p className="mt-2 text-sm text-danger-soft">{t('meetingPack.canceled')}</p>
+      ) : null}
+      {meeting.agenda ? (
+        <section aria-labelledby="pack-agenda" className="mt-5">
+          <h2 id="pack-agenda" className="text-sm font-semibold text-content">
+            {t(hasItems ? 'meetingAgenda.summary' : 'meetingPack.agenda')}
+          </h2>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
+            {meeting.agenda}
+          </p>
+        </section>
+      ) : null}
+      {agenda ? (
+        <PackAgenda
+          items={agenda.items}
+          totalMinutes={agenda.totalMinutes}
+          meetingMinutes={agenda.meetingMinutes}
+          paperIds={paperIds}
+        />
+      ) : null}
+      {children}
+    </header>
   );
 }
 

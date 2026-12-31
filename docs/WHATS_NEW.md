@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A structured agenda for meetings** (2026-12-31). A meeting’s agenda can
+  now list its items in order, each with what it is for, its minutes, who
+  presents it and its document, and shows when each item starts.
 - **The inbox no longer fails after a reimbursement or sign-up notice**
   (2026-12-31). A notice about a reimbursement request, or a sign-up sheet’s
   reminder the day before, could stop your notifications list from loading.

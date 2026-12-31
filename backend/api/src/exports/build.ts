@@ -43,6 +43,7 @@ import { readDashboardWidgets, type SnapshotRow, widgetProjectIds } from '@robis
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { interestRegisterRows } from './interest-register.ts';
+import { meetingAgendaRows } from './meeting-agenda.ts';
 import { meetingPaperRows } from './meeting-papers.ts';
 import { organizationRows } from './organization.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
@@ -325,6 +326,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ).map((m) => without(m, 'searchVector')),
     // A meeting's papers, only where the export holds their documents.
     ...(await meetingPaperRows(db, workspaceId, (row) => docIds.has(row.documentId))),
+    // Agendas, each item's document named only where the export holds it.
+    ...(await meetingAgendaRows(db, workspaceId, docIds)),
     // "Find a time" polls, their times counted, never who answered what.
     ...(await timePollRows(db, workspaceId)),
     // The register of interests, as every member reads it in the app.
@@ -460,6 +463,9 @@ Webhook rules keep only the origin of their address, and never their secret.
 Meeting join links are included as members see them in the app.
 Meeting papers are in meeting-papers.jsonl, in their order, with how many
 people marked each as read, not who.
+Meeting agendas are in meeting-agenda.jsonl: each item in its order, with
+its purpose, minutes, presenter, notes and document, the document left out
+where this export does not hold it.
 "Find a time" polls are in time-polls.jsonl: each poll, how many people it
 asked, and its candidate times with how many said yes, if need be or no,
 not who said which.

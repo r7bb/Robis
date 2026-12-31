@@ -125,6 +125,22 @@ workspace, that you are asked to and have not declined, with the papers you
 may open and have not marked as read; marking the last one read takes the
 meeting off.
 
+**Meeting agendas.** A meeting's agenda lists its items in order, for every
+meeting; the agenda text written with the meeting stays as its summary.
+Its organiser or an admin adds up to 30 items, each with a title, a
+purpose (For decision, For discussion or For information), the minutes it
+should take, who presents it and a document it rests on, the meeting's
+papers offered first, and notes; moves them up or down; and saves them at
+once. Agents may not. Everyone who reads the meeting sees each item with
+the time it starts, counted on from the meeting's start by the minutes of
+the items before it, and a line such as Runs 75 of 60 minutes, in a
+warning tone when the items run over. A presenter must be in the
+workspace. An item's document shows only to people who may open it, and
+an editor who cannot see it keeps it by saving. The meeting's pack shows
+the agenda as a numbered list with times, purposes, presenters and the
+paper each item rests on, below the summary. The workspace export keeps
+every item.
+
 ![The meetings panel](../imgs/28-meetings.webp)
 
 **Search across everything.** Issues, documents, comments, chat messages,

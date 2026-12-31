@@ -132,6 +132,7 @@ import { bulkIssueRoutes } from './routes/issues-bulk.ts';
 import { labelRoutes } from './routes/labels.ts';
 import { mailEventRoutes } from './routes/mail-events.ts';
 import { mailStopRoutes } from './routes/mail-stop.ts';
+import { meetingAgendaRoutes } from './routes/meeting-agenda.ts';
 import { meetingNoticeRoutes } from './routes/meeting-notice.ts';
 import { meetingPaperRoutes } from './routes/meeting-papers.ts';
 import { meetingRoutes } from './routes/meetings.ts';
@@ -574,6 +575,7 @@ export function buildApp({
   app.register(meetingNoticeRoutes, { db });
   app.register(meetingNotesRoutes, { db });
   app.register(meetingPaperRoutes, { db });
+  app.register(meetingAgendaRoutes, { db });
   app.register(timePollRoutes, { db });
   app.register(interestRegisterRoutes, { db });
   app.register(notificationRoutes, { db });

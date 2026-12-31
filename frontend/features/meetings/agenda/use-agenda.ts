@@ -1,0 +1,33 @@
+'use client';
+
+import { type BodyOf, contracts, type ResponseOf } from '@robis/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { call } from '../../../lib/api.ts';
+
+type AgendaAnswer = ResponseOf<(typeof contracts)['meetingAgenda.list']>;
+export type AgendaItem = AgendaAnswer['items'][number];
+export type AgendaItemBody = BodyOf<(typeof contracts)['meetingAgenda.set']>['items'][number];
+
+/**
+ * A meeting's agenda, under the meetings key, so the realtime
+ * `meeting.changed` (sent when an agenda is set) reads it again.
+ */
+const agendaKey = (workspaceId: string, meetingId: string) =>
+  ['meetings', workspaceId, 'agenda', meetingId] as const;
+
+export function useMeetingAgenda(workspaceId: string, meetingId: string) {
+  return useQuery({
+    queryKey: agendaKey(workspaceId, meetingId),
+    queryFn: () => call(contracts['meetingAgenda.list'], { params: { workspaceId, meetingId } }),
+  });
+}
+
+/** Set the agenda in order: the answer is the agenda as it now stands, put straight in the cache. */
+export function useSetAgenda(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (items: AgendaItemBody[]) =>
+      call(contracts['meetingAgenda.set'], { params: { workspaceId, meetingId }, body: { items } }),
+    onSuccess: (answer) => queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer),
+  });
+}

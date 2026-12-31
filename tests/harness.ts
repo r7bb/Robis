@@ -143,6 +143,7 @@ const TABLES = [
   'time_poll_people',
   'time_poll_options',
   'time_polls',
+  'meeting_agenda_items',
   'meeting_paper_reads',
   'meeting_papers',
   'meeting_check_ins',
