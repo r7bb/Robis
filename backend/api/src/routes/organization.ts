@@ -3,6 +3,8 @@ import { contracts } from '@robis/shared';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { setProxiesAllowed } from '../motions/proxy.ts';
+import { requireSeats } from '../organization/store.ts';
 import { switchOrganization, tellBindersMade } from '../organization/write.ts';
 import {
   auditActor,
@@ -62,6 +64,34 @@ export async function organizationRoutes(app: FastifyInstance, { db }: { db: Dat
         organizationMode: body.on,
         applied: { template: applied.template, seatsAdded, datesAdded, quorumSet },
       };
+    },
+  );
+
+  /**
+   * Allow proxies at meetings, or stop allowing them: an owner's or
+   * admin's, never an agent's, and only where organization mode is on.
+   */
+  serve(
+    app,
+    contracts['organization.proxies'],
+    {
+      preHandler: [
+        requireAuth,
+        requireMembership(db, 'workspace:update'),
+        requireSeats(db),
+        changeLimit,
+      ],
+    },
+    async (request, { body: { allow } }) => {
+      const { workspaceId } = currentMembership(request);
+      const user = currentUser(request);
+      if (user.kind === 'agent') {
+        throw new ApiError(403, 'agent_organization', 'An agent never changes organization mode');
+      }
+      const allowProxies = await db.transaction((tx) =>
+        setProxiesAllowed(tx, auditActor(request), { workspaceId, allow }),
+      );
+      return { allowProxies };
     },
   );
 }

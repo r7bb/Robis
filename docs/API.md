@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-836 routes.
+841 routes.
 
 ## activity
 
@@ -3512,7 +3512,7 @@ A meeting’s minutes, if drafted: their state, document, approval and every app
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
 
-Draft the meeting’s minutes: a text document written from the record (date, attendance with apologies and absent voting seat holders by name, and quorum, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).
+Draft the meeting’s minutes: a text document written from the record (date, attendance with apologies, absent voting seat holders by name and the seats that voted by proxy (seat and proxy, never the instructions), and quorum, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).
 
 - Answers: 201
 - Name: `minutes.draft`
@@ -3591,6 +3591,29 @@ Mark a paper as read by you. Already marked changes nothing.
 
 - Answers: 204
 - Name: `meetingPapers.read`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/proxies`
+
+Appoint a proxy for a voting seat you hold on the meeting’s day: another person who holds a voting seat that day, never yourself, a guest or an agent (400 proxy_self, bad_proxy), with optional instructions of up to 500 characters, read only by you, the proxy, and owners and admins. One per seat per meeting (409 proxy_exists: change it instead). 409 proxies_off unless the workspace allows proxies, meeting_over once the meeting has ended.
+
+- Body: `seatId`, `proxyUserId` (required), `instructions`
+- Answers: 201
+- Name: `motions.proxyAppoint`
+
+### `DELETE /workspaces/{workspaceId}/meetings/{meetingId}/proxies/{seatId}`
+
+Revoke the proxy for a voting seat you hold, until the seat has voted on any of the meeting’s motions (409 proxy_locked). Allowed even while proxies are turned off.
+
+- Answers: 200
+- Name: `motions.proxyRevoke`
+
+### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/proxies/{seatId}`
+
+Change the proxy for a voting seat you hold, or their instructions, until the seat has voted on any of the meeting’s motions (409 proxy_locked). 404 when the seat has no proxy here.
+
+- Body: `proxyUserId` (required), `instructions`
+- Answers: 200
+- Name: `motions.proxyChange`
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/response`
 
@@ -3826,6 +3849,14 @@ Declare an interest (a conflict of interest) on an open motion for a voting seat
 - Answers: 200
 - Name: `motions.declareInterest`
 
+### `POST /workspaces/{workspaceId}/motions/{motionId}/proxy-votes`
+
+Vote once for a seat whose proxy you hold at this meeting, in a roll call or secret ballot, apart from your own seat’s vote. Only while proxies are allowed (409 proxies_off), you are marked present, and the seat’s holder is not (409 holder_present). A seat that declared an interest does not vote (409 declared_interest); your own seat’s declaration does not stop it. 403 not_your_proxy when you do not hold its proxy here.
+
+- Body: `seatId` (required), `vote` (required)
+- Answers: 200
+- Name: `motions.castByProxy`
+
 ### `POST /workspaces/{workspaceId}/motions/{motionId}/second`
 
 Second a motion, as the holder of a voting seat other than the one that moved it.
@@ -3970,6 +4001,14 @@ Turn organization mode on or off (workspace:update; never an agent). On offers s
 - Body: `on` (required), `template`
 - Answers: 200
 - Name: `organization.set`
+
+### `PUT /workspaces/{workspaceId}/organization/proxies`
+
+Allow proxies, or stop allowing them (workspace:update; never an agent; organization mode only). Allowed, the holder of a voting seat may appoint another holder to cast the seat’s vote at a meeting they cannot attend. Off by default; turning it off stops new appointments and proxy votes, and takes back no vote already cast.
+
+- Body: `allow` (required)
+- Answers: 200
+- Name: `organization.proxies`
 
 ## people
 

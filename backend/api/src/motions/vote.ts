@@ -8,6 +8,7 @@ import {
 } from '@robis/database';
 import {
   castByHolders,
+  chairCountCap,
   countedByChair,
   type Locale,
   MOTION_MIN_VOTES_SHOWN,
@@ -35,7 +36,15 @@ import {
   seatActing,
 } from './common.ts';
 import { hasDeclared } from './interest.ts';
-import { type MotionRow, meetingIn, motionIn, quorumAt, votingSeats } from './store.ts';
+import { seatsVotingByProxy } from './proxy-read.ts';
+import {
+  type MotionRow,
+  meetingIn,
+  motionIn,
+  quorumAt,
+  type VotingSeat,
+  votingSeats,
+} from './store.ts';
 
 /**
  * Votes on a motion (O4): cast, closed or voided. A seat votes once (a
@@ -85,27 +94,45 @@ export async function castVote(
     );
   }
   await assertPresent(tx, workspaceId, meeting.id, viewer.id);
-  const about = { method: motion.method, seatId: seat.seatId, seat: seat.seatName };
+  await recordVote(tx, actor, { workspaceId, motion, seat, userId: viewer.id, vote: ctx.vote });
+  return motion.meetingId;
+}
+
+/**
+ * Record one seat's vote, once: a roll call stores the vote and who cast
+ * it; a secret ballot stores only that the seat voted, and adds the vote
+ * to the totals in the same transaction. The trail says when a proxy cast
+ * it, and for a secret ballot never how.
+ */
+export async function recordVote(
+  tx: Tx,
+  actor: Actor,
+  cast: {
+    workspaceId: string;
+    motion: MotionRow;
+    seat: VotingSeat;
+    userId: string;
+    vote: MotionVote;
+    byProxy?: boolean;
+  },
+) {
+  const { workspaceId, motion, seat, vote } = cast;
+  const about = {
+    method: motion.method,
+    seatId: seat.seatId,
+    seat: seat.seatName,
+    ...(cast.byProxy ? { byProxy: true } : {}),
+  };
   if (motion.method === 'roll_call') {
-    const [cast] = await tx
+    const [stored] = await tx
       .insert(motionVotes)
-      .values({
-        motionId: motion.id,
-        workspaceId,
-        seatId: seat.seatId,
-        userId: viewer.id,
-        vote: ctx.vote,
-      })
+      .values({ motionId: motion.id, workspaceId, seatId: seat.seatId, userId: cast.userId, vote })
       .onConflictDoNothing()
       .returning({ seatId: motionVotes.seatId });
-    if (!cast) throw alreadyVoted();
-    await countIn(tx, workspaceId, motion.id, ctx.vote);
-    await event(tx, actor, workspaceId, motion, {
-      eventType: 'motion.vote_cast',
-      ...about,
-      vote: ctx.vote,
-    });
-    return motion.meetingId;
+    if (!stored) throw alreadyVoted();
+    await countIn(tx, workspaceId, motion.id, vote);
+    await event(tx, actor, workspaceId, motion, { eventType: 'motion.vote_cast', ...about, vote });
+    return;
   }
   const [ballot] = await tx
     .insert(motionBallots)
@@ -113,10 +140,9 @@ export async function castVote(
     .onConflictDoNothing()
     .returning({ seatId: motionBallots.seatId });
   if (!ballot) throw alreadyVoted();
-  await countIn(tx, workspaceId, motion.id, ctx.vote);
+  await countIn(tx, workspaceId, motion.id, vote);
   // That the seat voted, never how.
   await event(tx, actor, workspaceId, motion, { eventType: 'motion.vote_cast', ...about });
-  return motion.meetingId;
 }
 
 /** How many seats have cast a secret ballot on a motion. */
@@ -129,8 +155,9 @@ async function ballotsOn(tx: Tx, workspaceId: string, motionId: string) {
 }
 
 /**
- * Of the voting seats present, how many declared an interest on the
- * motion: they still count toward quorum, but cast no vote.
+ * Of the voting seats present or voting by proxy, how many declared an
+ * interest on the motion: those present still count toward quorum, but
+ * none casts a vote.
  */
 async function declaredPresent(
   tx: Tx,
@@ -152,23 +179,40 @@ async function declaredPresent(
   return n;
 }
 
-/** A chair's count may not hold more votes than the seats present that may vote. */
+/** Why a chair's count was refused, in words: what it may hold, and why. */
+function tooManyVotes(present: number, byProxy: number, declared: number) {
+  const may = chairCountCap({ present, byProxy, declared });
+  if (byProxy === 0) {
+    return declared === 0
+      ? `More votes than the ${present} voting seats present`
+      : `More votes than the ${may} voting seats present that may vote: ${declared} of the ${present} present declared an interest`;
+  }
+  const seats = `${present} voting seats present and ${byProxy} voting by proxy`;
+  return declared === 0
+    ? `More votes than the ${seats}`
+    : `More votes than the ${may} voting seats that may vote: ${declared} of the ${seats} declared an interest`;
+}
+
+/**
+ * A chair's count may not hold more votes than the voting seats present
+ * and voting by proxy, less those of them that declared an interest.
+ */
 async function assertCountFits(
   tx: Tx,
-  ctx: { workspaceId: string; motionId: string; given: MotionTotals },
+  ctx: { workspaceId: string; motionId: string; meetingId: string; given: MotionTotals },
   quorum: Awaited<ReturnType<typeof quorumAt>>,
 ) {
   const here = new Set(quorum.people.map((person) => person.userId));
   const presentSeats = quorum.held
     .filter((seat) => seat.userId !== null && here.has(seat.userId))
     .map((seat) => seat.seatId);
-  const declared = await declaredPresent(tx, ctx.workspaceId, ctx.motionId, presentSeats);
-  const may = quorum.present - declared;
+  const byProxy = await seatsVotingByProxy(tx, ctx.workspaceId, ctx.meetingId, quorum);
+  const counted = [...presentSeats, ...byProxy];
+  const declared = await declaredPresent(tx, ctx.workspaceId, ctx.motionId, counted);
+  const may = chairCountCap({ present: quorum.present, byProxy: byProxy.length, declared });
   if (votesCast(ctx.given) <= may) return;
   throw ApiError.badRequest(
-    declared === 0
-      ? `More votes than the ${quorum.present} voting seats present`
-      : `More votes than the ${may} voting seats present that may vote: ${declared} of the ${quorum.present} present declared an interest`,
+    tooManyVotes(quorum.present, byProxy.length, declared),
     'too_many_votes',
   );
 }
@@ -187,7 +231,11 @@ async function settledTotals(
   const quorum = await quorumAt(tx, workspaceId, motion.meetingId, ctx.today);
   if (!castByHolders(method)) {
     if (!given) throw ApiError.badRequest('Record the totals counted', 'totals_needed');
-    await assertCountFits(tx, { workspaceId, motionId: motion.id, given }, quorum);
+    await assertCountFits(
+      tx,
+      { workspaceId, motionId: motion.id, meetingId: motion.meetingId, given },
+      quorum,
+    );
     await tx.insert(motionTotals).values({ motionId: motion.id, workspaceId, ...given });
     return given;
   }

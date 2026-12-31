@@ -48,6 +48,8 @@ const workspace = z.object({
   checkinEveryWeeks: z.number().int().nullable().default(null),
   /** This is a member organization (O8): seats, handovers, motions, minutes and yearly dates. */
   organizationMode: z.boolean().default(false),
+  /** Holders of voting seats may appoint proxies at meetings; off until an owner or admin allows it. */
+  allowProxies: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
   updatedAt: timestamp,

@@ -510,6 +510,24 @@ export default function PrivacyPage() {
         your account is deleted, your places on committees are deleted with it. This paragraph is a
         draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: proxies at meetings. */}
+      <p>
+        Where a workspace allows proxies, the holder of a voting seat may name another holder to
+        cast the seat’s vote at one meeting, with instructions if they wish. Robis keeps the
+        meeting, the seat, who appointed, who the proxy is, the instructions and when it was made or
+        changed. Everyone who can read the meeting sees which seat votes by proxy and through whom;
+        the instructions are read only by the holder who appointed, the proxy, and the workspace’s
+        owners and admins. They are never in the minutes, the audit trail or the workspace’s export.
+        The audit trail records that a proxy was named, changed or revoked, with the seat and the
+        proxy, and a vote cast by proxy as the proxy’s, saying it was by proxy; for a secret ballot
+        it records only that the seat voted. Drafted minutes name the seat and the proxy. If you
+        leave the workspace, are removed, are made a guest or no longer hold a voting seat, the
+        proxies you gave or hold for meetings not yet started end. The workspace’s export holds each
+        proxy without its instructions, and your own account copy lists the proxies you gave, with
+        your instructions, and those you hold, without the instructions given to you. When your
+        account is deleted, every proxy you gave or held is deleted with it; votes already cast
+        stay. This paragraph is a draft for lawyer review.
+      </p>
       {/* Draft for lawyer review: delegations. */}
       <p>
         Where a workspace keeps a register of delegated authority, an owner or admin may record a

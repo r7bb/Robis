@@ -88,6 +88,7 @@ import type { Env } from '../env.ts';
 import { ApiError } from '../errors.ts';
 import { forgetPersonInFields } from '../issues/field-values.ts';
 import { forgetInTrash } from '../issues/trash.ts';
+import { deleteProxiesOf, forgetProxies } from '../motions/proxy.ts';
 import { currentUser, requireAuth } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { secondFactorCheck } from '../second-factor.ts';
@@ -171,6 +172,7 @@ async function emptyAccount(tx: Tx, userId: string) {
     // finishes first and its rows are deleted here, never left behind.
     await forgetCommitteeMembership(tx, workspaceId, userId);
     await forgetSkillRatings(tx, workspaceId, userId);
+    await forgetProxies(tx, workspaceId, userId);
   }
   // Deleted issues waiting in the Trash lose the same marks first, their rows
   // held, so a restore under way finishes before the live tables are emptied
@@ -355,6 +357,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx.update(committees).set({ chairId: null }).where(eq(committees.chairId, userId));
   await tx.delete(committeeMembers).where(eq(committeeMembers.userId, userId));
   await tx.update(committees).set({ createdBy: null }).where(eq(committees.createdBy, userId));
+  // Every proxy they gave or held goes, past meetings' too, with the
+  // instructions in them; the votes a proxy cast stay, as any vote does.
+  await deleteProxiesOf(tx, userId);
   // Their direct messages go, as do the conversations they were in for
   // them: words written to a few people in private are not kept for those
   // people once the writer chose to leave entirely.

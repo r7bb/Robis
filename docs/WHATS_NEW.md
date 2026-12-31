@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Proxy voting at meetings, off unless turned on** (2026-12-31). Where an
+  owner or admin allows proxies, the holder of a voting seat can name
+  another holder to cast the seat’s vote at a meeting they cannot attend,
+  with instructions only the two of them and owners and admins read.
 - **A yearly reminder to confirm your register of interests** (2026-12-31).
   Your day now lists each workspace where you are due to confirm your
   register of interests, and owners and admins see on the register how many

@@ -22,6 +22,7 @@ import {
 } from '@robis/shared';
 import { and, count, eq, isNull, ne, sql } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { endStaleProxies } from '../motions/proxy.ts';
 import { startDocument } from '../routes/documents.ts';
 import { type SeatRow, seatIn } from './store.ts';
 
@@ -187,6 +188,8 @@ export async function updateSeat(
       fields: Object.keys(input).sort(),
     },
   });
+  // A seat that no longer votes takes its proxies at meetings ahead with it.
+  if (before.voting && after!.voting === false) await endStaleProxies(tx, workspaceId);
   return after!;
 }
 
@@ -414,6 +417,8 @@ export async function startTerm(
     },
     personal: { subjectId: person.id, fields: { username: person.username } },
   });
+  // A new holder: proxies the last one gave for meetings ahead no longer stand.
+  await endStaleProxies(tx, workspaceId);
   return term!.id;
 }
 
@@ -453,4 +458,6 @@ export async function endTerm(
   }
   if (endsOn === term.endsOn) return;
   await shortenTerm(tx, actor, seat, term, endsOn);
+  // Proxies given or held through this seat for meetings past its end go.
+  await endStaleProxies(tx, workspaceId);
 }

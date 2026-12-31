@@ -893,6 +893,14 @@ export const workspaces = pgTable(
      * turning it off deletes this workspace's `usage_counts`.
      */
     usageCountsOptIn: boolean('usage_counts_opt_in').notNull().default(false),
+    /**
+     * Allow proxies (organization mode): an owner's or admin's switch, off
+     * for every workspace until one turns it on. While on, the holder of a
+     * voting seat may appoint another holder to cast the seat's vote at a
+     * meeting they cannot attend. Off stops new appointments and proxy
+     * votes and takes back nothing already cast.
+     */
+    allowProxies: boolean('allow_proxies').notNull().default(false),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -7400,6 +7408,55 @@ export const motionInterests = pgTable(
     index('motion_interests_user_idx').on(t.userId),
     // MOTION_INTEREST_NOTE_MAX, as the contracts hold it.
     check('motion_interests_note_length', sql`char_length(${t.note}) between 1 and 280`),
+  ],
+);
+
+/**
+ * Proxies at a meeting (organization mode, while the workspace allows
+ * them): the holder of a voting seat names another holder of a voting
+ * seat to cast the seat's vote at one meeting they cannot attend, with
+ * instructions if wanted. One per seat per meeting. The instructions are
+ * read only by the holder who appointed, the proxy and owners and admins;
+ * everyone who reads the meeting sees that the seat votes by proxy and
+ * through whom. Leaving, losing the seat or a deleted account ends the
+ * proxies of meetings not yet started.
+ */
+export const meetingProxies = pgTable(
+  'meeting_proxies',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    meetingId: uuid('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+    appointedBy: uuid('appointed_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    proxyUserId: uuid('proxy_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    instructions: text('instructions'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    // One proxy per seat per meeting, enforced rather than checked first.
+    primaryKey({ columns: [t.meetingId, t.seatId] }),
+    index('meeting_proxies_workspace_idx').on(t.workspaceId),
+    index('meeting_proxies_seat_idx').on(t.seatId),
+    // Leaving or a deleted account ends the proxies a person gave or holds.
+    index('meeting_proxies_appointed_by_idx').on(t.appointedBy),
+    index('meeting_proxies_proxy_user_idx').on(t.proxyUserId),
+    // PROXY_INSTRUCTIONS_MAX, as the contracts hold it.
+    check(
+      'meeting_proxies_instructions_length',
+      sql`${t.instructions} is null or char_length(${t.instructions}) between 1 and 500`,
+    ),
+    check('meeting_proxies_not_self', sql`${t.appointedBy} <> ${t.proxyUserId}`),
   ],
 );
 

@@ -34,11 +34,12 @@ import {
 import { and, asc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
+import { proxyParts } from './proxy-read.ts';
 
 /**
  * Motions read for the API (O4): a meeting's motions as the reader sees
- * them, with attendance, quorum, the interests seats declared on them
- * and the reader's voting seats. Every query
+ * them, with attendance, quorum, the interests seats declared on them,
+ * the seats voting by proxy and the reader's voting seats. Every query
  * is held to the workspace. A secret ballot is read as totals only, and
  * only once closed; with fewer than three votes not even those.
  */
@@ -457,11 +458,18 @@ export async function motionsBoard(
     checkInState(db, workspaceId, meeting),
   ]);
   const yours = quorum.held.filter((seat) => seat.userId === viewer.id && !viewer.agent);
+  const proxies = await proxyParts(
+    db,
+    { workspaceId, meetingId: meeting.id, viewer, today },
+    quorum,
+    (day) => votingSeats(db, workspaceId, day),
+  );
+  // The seats you vote for: your own, and those whose proxy you hold here.
   const list = await motionsOf(
     db,
     workspaceId,
     meeting.id,
-    new Set(yours.map((seat) => seat.seatId)),
+    new Set([...yours.map((seat) => seat.seatId), ...proxies.voteFor.map((seat) => seat.seatId)]),
   );
   return {
     motions: list,
@@ -474,6 +482,7 @@ export async function motionsBoard(
       met: quorum.met,
     },
     checkIn,
+    proxies,
     you: {
       chair: isChair(meeting, viewer),
       seats: yours.map((seat) => ({ id: seat.seatId, name: seat.seatName })),

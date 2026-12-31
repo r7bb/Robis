@@ -15,6 +15,8 @@ import { useId, useState } from 'react';
 import { Button } from '../../../components/ui/primitives.tsx';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { DeclareInterest } from './declare-interest.tsx';
+import { ownVoteIn } from './motion-model.ts';
+import { ProxyVotes } from './proxy-votes.tsx';
 import type { Board, Motion, MotionStep } from './use-motions.ts';
 
 /**
@@ -69,12 +71,14 @@ export function MotionActions({
       {motion.state === 'voting' && viewer.voting ? (
         <OwnVote
           motion={motion}
+          voted={ownVoteIn(motion, board)}
           present={board.you.present}
           declared={viewer.declared}
           busy={busy}
           onStep={onStep}
         />
       ) : null}
+      <ProxyVotes motion={motion} board={board} busy={busy} onStep={onStep} />
       {canWithdraw ? (
         <Button
           size="sm"
@@ -106,6 +110,7 @@ function OwnVote({
   ...vote
 }: {
   motion: Motion;
+  voted: boolean;
   present: boolean;
   declared: boolean;
   busy: boolean;
@@ -121,17 +126,20 @@ function OwnVote({
 /** Your vote; a roll call says first that every seat's vote will be read. */
 function VoteButtons({
   motion,
+  voted,
   present,
   busy,
   onStep,
 }: {
   motion: Motion;
+  /** Your own seat's vote is in (a vote you cast by proxy is another seat's). */
+  voted: boolean;
   present: boolean;
   busy: boolean;
   onStep: (step: MotionStep) => void;
 }) {
   const { t } = useT();
-  if (motion.yourSeatsVoted.length > 0) {
+  if (voted) {
     return <span className="text-xs text-muted">{t('motion.youVoted')}</span>;
   }
   if (!present) return <span className="text-xs text-muted">{t('motion.notPresent')}</span>;

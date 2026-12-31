@@ -31,6 +31,26 @@ export function useSetOrganization(workspaceId: string) {
   });
 }
 
+/**
+ * An owner or admin allowing proxies at meetings, or no longer; then the
+ * workspace and every meeting's motions read again, so it shows at once.
+ */
+export function useSetProxies(workspaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (allow: boolean) =>
+      call(contracts['organization.proxies'], { params: { workspaceId }, body: { allow } }),
+    onSuccess: async () => {
+      await Promise.all(
+        [
+          ['workspace', workspaceId],
+          ['motions', workspaceId],
+        ].map((queryKey) => client.invalidateQueries({ queryKey })),
+      );
+    },
+  });
+}
+
 /** Whether this workspace offers seats and all that hangs on them: organization mode (O8). */
 export function useSeatsOffered(workspaceId: string): boolean {
   const workspace = useQuery({ ...workspaceQuery(workspaceId) });

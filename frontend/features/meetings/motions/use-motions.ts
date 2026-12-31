@@ -49,7 +49,16 @@ export type MotionStep =
   | { kind: 'close'; motionId: string; totals?: MotionTotals }
   | { kind: 'void'; motionId: string }
   | { kind: 'withdraw'; motionId: string }
-  | { kind: 'presence'; userId: string; present: boolean };
+  | { kind: 'presence'; userId: string; present: boolean }
+  /** A vote cast for a seat whose proxy the viewer holds here. */
+  | { kind: 'proxyVote'; motionId: string; seatId: string; vote: MotionVote }
+  | {
+      kind: 'appointProxy' | 'changeProxy';
+      seatId: string;
+      proxyUserId: string;
+      instructions: string;
+    }
+  | { kind: 'revokeProxy'; seatId: string };
 
 type Seat = Pick<BodyOf<(typeof contracts)['motions.second']>, 'seatId'>;
 
@@ -101,6 +110,42 @@ function send(workspaceId: string, meetingId: string, step: MotionStep, seat: Se
       return call(contracts['motions.attendance'], {
         params: { workspaceId, meetingId },
         body: { userId: step.userId, present: step.present },
+      });
+    default:
+      return sendProxy(workspaceId, meetingId, step);
+  }
+}
+
+type ProxyStep = Extract<
+  MotionStep,
+  { kind: 'proxyVote' | 'appointProxy' | 'changeProxy' | 'revokeProxy' }
+>;
+
+/** A proxy step: a vote by proxy, or naming, changing or revoking one. */
+function sendProxy(workspaceId: string, meetingId: string, step: ProxyStep) {
+  switch (step.kind) {
+    case 'proxyVote':
+      return call(contracts['motions.castByProxy'], {
+        params: { workspaceId, motionId: step.motionId },
+        body: { seatId: step.seatId, vote: step.vote },
+      });
+    case 'appointProxy':
+      return call(contracts['motions.proxyAppoint'], {
+        params: { workspaceId, meetingId },
+        body: {
+          seatId: step.seatId,
+          proxyUserId: step.proxyUserId,
+          instructions: step.instructions,
+        },
+      });
+    case 'changeProxy':
+      return call(contracts['motions.proxyChange'], {
+        params: { workspaceId, meetingId, seatId: step.seatId },
+        body: { proxyUserId: step.proxyUserId, instructions: step.instructions },
+      });
+    case 'revokeProxy':
+      return call(contracts['motions.proxyRevoke'], {
+        params: { workspaceId, meetingId, seatId: step.seatId },
       });
   }
 }

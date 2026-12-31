@@ -32,4 +32,13 @@ export const organizationContracts = {
       applied: applied.nullable(),
     }),
   }),
+  'organization.proxies': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/organization/proxies',
+    summary:
+      'Allow proxies, or stop allowing them (workspace:update; never an agent; organization mode only). Allowed, the holder of a voting seat may appoint another holder to cast the seat’s vote at a meeting they cannot attend. Off by default; turning it off stops new appointments and proxy votes, and takes back no vote already cast.',
+    params: workspaceParams,
+    body: z.object({ allow: z.boolean() }),
+    response: z.object({ allowProxies: z.boolean() }),
+  }),
 };

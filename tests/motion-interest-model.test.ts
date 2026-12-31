@@ -42,6 +42,7 @@ const board = (seats: string[], motions: Motion[] = []): Board => ({
   present: [],
   quorum: { rule: { kind: 'majority' }, votingSeats: 3, present: 0, needed: 2, met: false },
   checkIn: { open: false, expiresAt: null },
+  proxies: { allowed: false, open: false, seats: [], appointable: [], choices: [], voteFor: [] },
   you: {
     chair: false,
     seats: seats.map((id) => ({ id, name: id === PRESIDENT ? 'President' : 'Treasurer' })),

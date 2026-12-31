@@ -10,6 +10,7 @@ import { Attendance } from './attendance.tsx';
 import { CheckIn } from './check-in.tsx';
 import { MotionItem } from './motion-item.tsx';
 import { motionThreads } from './motion-model.ts';
+import { Proxies } from './proxies.tsx';
 import { type Board, type MotionStep, useMotionStep, useMotions } from './use-motions.ts';
 
 const TOGGLE =
@@ -98,8 +99,13 @@ function MotionsPanel({
   const step = useMotionStep(workspaceId, meetingId, seatId);
   const [amending, setAmending] = useState<string | null>(null);
 
-  function run(next: MotionStep) {
-    step.mutate(next, { onSuccess: () => setAmending(null) });
+  function run(next: MotionStep, done?: () => void) {
+    step.mutate(next, {
+      onSuccess: () => {
+        setAmending(null);
+        done?.();
+      },
+    });
   }
 
   return (
@@ -134,6 +140,8 @@ function MotionsPanel({
           members={members}
           mayManageQuorum={mayManageQuorum}
           busy={step.isPending}
+          error={step.isError ? (step.error as Error).message : null}
+          onClearError={step.reset}
           seatId={seatId}
           amending={amending}
           onSeat={setSeatId}
@@ -158,6 +166,8 @@ function Floor({
   members,
   mayManageQuorum,
   busy,
+  error,
+  onClearError,
   seatId,
   amending,
   onSeat,
@@ -171,11 +181,13 @@ function Floor({
   members: readonly Member[];
   mayManageQuorum: boolean;
   busy: boolean;
+  error: string | null;
+  onClearError: () => void;
   seatId: string | null;
   amending: string | null;
   onSeat: (seatId: string) => void;
   onAmend: (motionId: string | null) => void;
-  onStep: (step: MotionStep) => void;
+  onStep: (step: MotionStep, done?: () => void) => void;
 }) {
   const { t } = useT();
   const threads = motionThreads(board.motions);
@@ -191,6 +203,13 @@ function Floor({
         onStep={onStep}
       />
       <CheckIn workspaceId={workspaceId} meetingId={meetingId} board={board} />
+      <Proxies
+        board={board}
+        busy={busy}
+        error={error}
+        onStep={onStep}
+        onClearError={onClearError}
+      />
       {board.you.seats.length > 1 ? (
         <SeatPicker board={board} seatId={seatId} onSeat={onSeat} />
       ) : null}

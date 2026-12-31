@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Proxy voting at meetings, off unless turned on.** Where an owner or
+  admin allows proxies, the holder of a voting seat can name another holder
+  to cast the seat’s vote at a meeting they cannot attend, with instructions
+  only the two of them and owners and admins read.
 - **A yearly reminder to confirm your register of interests.** Your day now
   lists each workspace where you are due to confirm your register of
   interests, and owners and admins see on the register how many members have
@@ -172,9 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   of the board’s committees. The meeting card, its pack and its drafted
   minutes name the committee, Meetings filters by it, and each committee
   shows its next meeting and how many it has held.
-- **Term limits on seats.** A seat can now have a most years in a row. Robis
-  counts each person’s back-to-back terms, shows the day they reach the
-  limit, and asks before recording a term past it.
 
 <!-- latest:end -->
 

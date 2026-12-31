@@ -159,6 +159,7 @@ const TABLES = [
   'delegations',
   'committee_members',
   'committees',
+  'meeting_proxies',
   'meeting_paper_notes',
   'meeting_paper_reads',
   'meeting_papers',

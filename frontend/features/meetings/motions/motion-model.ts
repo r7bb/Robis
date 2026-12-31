@@ -1,12 +1,12 @@
-import { type MotionSituation, type MotionState, motionClosed } from '@robis/shared';
+import { castByHolders, type MotionSituation, type MotionState, motionClosed } from '@robis/shared';
 import type { MessageKey } from '../../../lib/i18n/messages/en.ts';
 import type { Board, Motion } from './use-motions.ts';
 
 /**
  * The Motions section's plain logic (O4), kept apart from React: where the
  * viewer stands on a motion, for the helper beside it, whether they may
- * declare an interest on it, and how the list is ordered (each motion,
- * then its amendments).
+ * declare an interest on it, how the list is ordered (each motion, then
+ * its amendments), and where they stand with proxies.
  */
 
 export const STATE_LABEL: Record<MotionState, MessageKey> = {
@@ -58,6 +58,47 @@ export function situationOf(motion: Motion, board: Board): MotionSituation {
       declared: mine.size > 0 && declared.size === mine.size,
     },
   };
+}
+
+/** Whether the vote of one of the viewer's own seats is in on a motion (not one they hold by proxy). */
+export function ownVoteIn(motion: Motion, board: Board): boolean {
+  return board.you.seats.some((seat) => motion.yourSeatsVoted.includes(seat.id));
+}
+
+export type ProxySeat = Board['proxies']['voteFor'][number];
+
+/**
+ * Where a seat whose proxy the viewer holds stands on one motion: null
+ * while it takes no votes cast in Robis (not open, or by voice or hands);
+ * otherwise turned off, declared, voted, its holder present (who votes
+ * themselves), the viewer not yet marked present, or ready to vote.
+ */
+export type ProxyVoteState = 'off' | 'declared' | 'voted' | 'holderHere' | 'notPresent' | 'vote';
+
+export function proxyVoteState(
+  motion: Motion,
+  board: Board,
+  seat: ProxySeat,
+): ProxyVoteState | null {
+  if (motion.state !== 'voting' || !castByHolders(motion.method)) return null;
+  if (!board.proxies.allowed) return 'off';
+  if (motion.interests.some((one) => one.seatId === seat.seatId)) return 'declared';
+  if (motion.yourSeatsVoted.includes(seat.seatId)) return 'voted';
+  if (!seat.inUse) return 'holderHere';
+  if (!board.you.present) return 'notPresent';
+  return 'vote';
+}
+
+/** The viewer's seats they may appoint a proxy for now: proxies open, and none named yet. */
+export function seatsToAppointFor(board: Board): Board['proxies']['appointable'] {
+  if (!board.proxies.open) return [];
+  const named = new Set(board.proxies.seats.map((one) => one.seatId));
+  return board.proxies.appointable.filter((seat) => !named.has(seat.id));
+}
+
+/** The line every reader sees for a seat with a proxy: in use, or its holder present. */
+export function proxyLineKey(one: Board['proxies']['seats'][number]): MessageKey {
+  return one.inUse ? 'motion.proxy.line' : 'motion.proxy.lineHolderHere';
 }
 
 /** Main motions in the order moved, each with its amendments in theirs. */

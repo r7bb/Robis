@@ -8,6 +8,7 @@ import {
   handoverItems,
   handovers,
   meetingPresence,
+  meetingProxies,
   minutes,
   minutesVersions,
   motionInterests,
@@ -156,6 +157,12 @@ async function motionRows(db: Executor, workspaceId: string, kept: Kept) {
       .select()
       .from(motionInterests)
       .where(eq(motionInterests.workspaceId, workspaceId)),
+    // Proxies at meetings: which seat, who appointed, who votes for it and
+    // when, never the instructions, which only the holder, the proxy and
+    // owners and admins read in the app.
+    'meeting-proxies.jsonl': (
+      await db.select().from(meetingProxies).where(eq(meetingProxies.workspaceId, workspaceId))
+    ).map((row) => without(row, 'instructions')),
     'motion-totals.jsonl': totals,
     // Minutes kept in a document on a private board the exporter is not on stay out.
     'minutes.jsonl': minutesList,

@@ -140,6 +140,11 @@ export type MinutesRecord = {
    * apologies, by name; empty when no voting seat is held.
    */
   absent: readonly string[];
+  /**
+   * The seats that voted by proxy, their holder not present: the seat and
+   * the proxy, by name. Never the instructions. Absent or empty when none.
+   */
+  proxies?: readonly { seatName: string; proxyName: string }[];
   quorum: { votingSeats: number; present: number; needed: number; met: boolean };
   motions: readonly MinutesMotion[];
   /** Decisions taken in the meeting, by key. */
@@ -162,6 +167,7 @@ type Words = {
   nobodyPresent: string;
   apologies: (names: string) => string;
   absent: (names: string) => string;
+  proxy: (seat: string, proxy: string) => string;
   quorum: (q: MinutesRecord['quorum']) => string;
   noVotingSeats: string;
   agenda: string;
@@ -209,6 +215,7 @@ const WORDS: Record<Locale, Words> = {
     nobodyPresent: 'No one was marked present.',
     apologies: (names) => `Apologies: ${names}.`,
     absent: (names) => `Absent: ${names}.`,
+    proxy: (seat, proxy) => `${seat}, by proxy (${proxy}).`,
     quorum: (q) =>
       `Quorum: ${q.present} of ${q.votingSeats} voting seats present, ${q.needed} needed. ${
         q.met ? 'Quorum was met.' : 'Quorum was not met.'
@@ -271,6 +278,7 @@ const WORDS: Record<Locale, Words> = {
     nobodyPresent: 'No se marcó a nadie como presente.',
     apologies: (names) => `Excusaron su asistencia: ${names}.`,
     absent: (names) => `Ausentes: ${names}.`,
+    proxy: (seat, proxy) => `${seat}, por poder (${proxy}).`,
     quorum: (q) =>
       `Quórum: ${q.present} de ${q.votingSeats} cargos con voto presentes, se necesitan ${q.needed}. ${
         q.met ? 'Hubo quórum.' : 'No hubo quórum.'
@@ -469,8 +477,8 @@ function resolutionsSection(record: MinutesRecord, words: Words, locale: Locale)
 /**
  * The minutes Robis drafts from a meeting's record, as plain Markdown in
  * the drafter's language: its committee under the title when it has one,
- * date, attendance (present, then apologies and
- * absent when any) and quorum, agenda (its items
+ * date, attendance (present, then apologies,
+ * absent and seats voting by proxy when any) and quorum, agenda (its items
  * numbered, never their documents), notes, motions with movers, seconders,
  * method and result, and decisions; then, only when there are any, the
  * written resolutions decided since the last meeting.
@@ -481,6 +489,9 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
     record.present.length > 0 ? words.present(record.present.join(', ')) : words.nobodyPresent,
     ...(record.apologies.length > 0 ? [words.apologies(record.apologies.join(', '))] : []),
     ...(record.absent.length > 0 ? [words.absent(record.absent.join(', '))] : []),
+    ...(record.proxies ?? []).map((one) =>
+      words.proxy(oneLine(one.seatName), oneLine(one.proxyName)),
+    ),
     record.quorum.votingSeats > 0 ? words.quorum(record.quorum) : words.noVotingSeats,
   ];
   const decisions =

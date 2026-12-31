@@ -39,12 +39,23 @@ const motion =
     return words ? `${line} · ${words}` : line;
   };
 
-/** A vote cast: a roll call names the vote; a secret ballot only that the seat voted. */
+/**
+ * A vote cast: a roll call names the vote; a secret ballot only that the
+ * seat voted. A vote a proxy cast says so.
+ */
 const voteCast: Phrase = (p, l) => {
   const seat = seatOf(p, l);
   const method = methodOf(p);
   const vote = text(p, 'vote');
-  if (method === 'roll_call' && (vote === 'yes' || vote === 'no' || vote === 'abstain')) {
+  const known = vote === 'yes' || vote === 'no' || vote === 'abstain';
+  if (p.byProxy === true) {
+    if (method === 'roll_call' && known) {
+      return say(l, `audit.motion.rollCallByProxy.${vote}`, { seat });
+    }
+    if (method === 'secret') return say(l, 'audit.motion.secretBallotByProxy', { seat });
+    return say(l, 'audit.motion.votedByProxy', { seat });
+  }
+  if (method === 'roll_call' && known) {
     return say(l, `audit.motion.rollCall.${vote}`, { seat });
   }
   if (method === 'secret') return say(l, 'audit.motion.secretBallot', { seat });
@@ -88,6 +99,24 @@ const attendanceExpectation: Phrase = (p, l) => {
   );
 };
 
+/** A proxy named, changed or revoked: the seat, the proxy and the meeting; never the instructions. */
+const proxyStep =
+  (key: MessageKey): Phrase =>
+  (p, l) => {
+    const username = text(p, 'username');
+    return say(l, key, {
+      who: username ? `@${username}` : say(l, 'audit.aMember'),
+      seat: seatOf(p, l),
+      title: text(p, 'title') ?? say(l, 'audit.motion.aMeeting'),
+    });
+  };
+
+/** Proxies allowed, or no longer allowed. */
+const proxiesSet: Phrase = (p, l) => {
+  if (p.allow === true) return say(l, 'audit.proxies.allowed');
+  return say(l, p.allow === false ? 'audit.proxies.stopped' : 'audit.proxies.changed');
+};
+
 /** A step in a meeting's minutes or check-in, naming the meeting. */
 const aboutMeeting =
   (key: MessageKey): Phrase =>
@@ -110,6 +139,10 @@ export const MOTION_PHRASES: Record<string, Phrase> = {
   'meeting.check_in_opened': aboutMeeting('audit.meeting.checkInOpened'),
   'meeting.check_in_closed': aboutMeeting('audit.meeting.checkInClosed'),
   'meeting.checked_in': aboutMeeting('audit.meeting.checkedIn'),
+  'meeting.proxy_appointed': proxyStep('audit.meeting.proxyAppointed'),
+  'meeting.proxy_changed': proxyStep('audit.meeting.proxyChanged'),
+  'meeting.proxy_revoked': proxyStep('audit.meeting.proxyRevoked'),
+  'workspace.proxies_set': proxiesSet,
   'workspace.quorum_rule_set': quorumRule,
   'workspace.attendance_expectation_set': attendanceExpectation,
   'minutes.drafted': aboutMeeting('audit.minutes.drafted'),

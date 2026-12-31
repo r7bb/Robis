@@ -515,7 +515,8 @@ a name.
 The organization layer is here too: seats and their terms, handovers and
 their checklists, the yearly dates, the quorum rule and who was present,
 motions with roll call votes, their totals and the interests declared on
-them, minutes with every approved version, retrospectives with their cards, and reimbursement settings,
+them, the proxies at meetings in meeting-proxies.jsonl (the seat, who
+appointed, who votes for it, never the instructions), minutes with every approved version, retrospectives with their cards, and reimbursement settings,
 approving seats, requests, their steps and receipts (the receipt files are
 under files/reimbursement-receipts/), and the dues record: each dues period
 and each member's mark of paid or waived, with who marked it, when, and

@@ -11,7 +11,8 @@ import {
   MOTION_VOTES,
   QUORUM_COUNT_MAX,
 } from '../motions.ts';
-import { uuid } from '../schemas.ts';
+import { PROXY_INSTRUCTIONS_MAX } from '../proxies.ts';
+import { hasControlCharacters, uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -84,7 +85,7 @@ const motion = z.object({
     .nullable(),
   /** While a roll call or secret ballot is open: how many seats have voted. */
   votedCount: z.number().int().nullable(),
-  /** The viewer's voting seats that have voted on it. */
+  /** The viewer's voting seats, and seats whose proxy they hold here, that have voted on it. */
   yourSeatsVoted: z.array(uuid),
   /**
    * Seats that declared an interest on it (a conflict of interest), in the
@@ -133,6 +134,32 @@ const quorumRule = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('share'), value: z.number().int().min(1).max(100) }),
 ]);
 
+/**
+ * A seat voting by proxy at the meeting: through whom, whether it is used
+ * now, and the instructions only for whoever may read them.
+ */
+const proxy = z.object({
+  seatId: uuid,
+  seatName: z.string(),
+  /** Who casts the seat's vote, by name. */
+  proxy: z.object({ userId: uuid, name: z.string() }),
+  /** Used now: the seat's holder is not marked present, so the proxy votes for it. */
+  inUse: z.boolean(),
+  /**
+   * Fixed: the seat has voted on one of the meeting's motions, so the
+   * holder no longer changes or revokes it.
+   */
+  locked: z.boolean(),
+  /** You appointed it, as the seat's holder. */
+  yours: z.boolean(),
+  /**
+   * The holder's instructions to the proxy: read only by the holder who
+   * appointed, the proxy, and owners and admins. Null for everyone else,
+   * and when none were given.
+   */
+  instructions: z.string().nullable(),
+});
+
 /** A meeting's motions, with attendance, quorum and where the viewer stands. */
 const board = z.object({
   motions: z.array(motion),
@@ -151,6 +178,21 @@ const board = z.object({
    * code: only the chair sees it, once, when check-in opens.
    */
   checkIn: z.object({ open: z.boolean(), expiresAt: timestamp.nullable() }),
+  /** Proxies at this meeting, and where the reader stands with them. */
+  proxies: z.object({
+    /** The workspace allows proxies now: off unless an owner or admin turns it on. */
+    allowed: z.boolean(),
+    /** One may still be appointed for this meeting: allowed, not called off and not over. */
+    open: z.boolean(),
+    /** The seats with a proxy at this meeting, by seat name: seen by everyone who reads it. */
+    seats: z.array(proxy),
+    /** The voting seats you hold on the meeting's day, for which you may appoint a proxy. */
+    appointable: z.array(z.object({ id: uuid, name: z.string() })),
+    /** Who you may name as a proxy: others holding a voting seat on the meeting's day. */
+    choices: z.array(z.object({ userId: uuid, name: z.string() })),
+    /** The seats whose vote you cast by proxy at this meeting. */
+    voteFor: z.array(z.object({ seatId: uuid, seatName: z.string(), inUse: z.boolean() })),
+  }),
   you: z.object({
     /** The meeting's chair: its organiser, or an admin. */
     chair: z.boolean(),
@@ -181,6 +223,25 @@ const aboutMinutes = z.discriminatedUnion('action', [
 
 /** Which of your voting seats acts, when you hold more than one. */
 const seatChoice = z.object({ seatId: uuid.optional() });
+
+const seatParams = meetingParams.extend({ seatId: z.string() });
+
+/** Instructions to a proxy as written, without hidden marks: trimmed, and blank means none. */
+const proxyInstructions = z
+  .string()
+  .trim()
+  .max(PROXY_INSTRUCTIONS_MAX, `Keep it to ${PROXY_INSTRUCTIONS_MAX} characters`)
+  .refine((value) => !hasControlCharacters(value), {
+    message: 'Remove the control characters from the instructions',
+  })
+  .transform((text) => withoutHiddenMarks(text).trim() || null)
+  .nullable();
+
+/** Who is named proxy, and what they are asked to do. */
+const proxyBody = z.object({
+  proxyUserId: uuid,
+  instructions: proxyInstructions.optional(),
+});
 
 export const motionContracts = {
   'motions.list': contract({
@@ -237,6 +298,15 @@ export const motionContracts = {
       'Vote once for a voting seat you hold, in a roll call or secret ballot. A roll call records the seat’s vote; a secret ballot records only that the seat voted, and adds the vote to the totals.',
     params: motionParams,
     body: seatChoice.extend({ vote: z.enum(MOTION_VOTES) }),
+    response: board,
+  }),
+  'motions.castByProxy': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/motions/:motionId/proxy-votes',
+    summary:
+      'Vote once for a seat whose proxy you hold at this meeting, in a roll call or secret ballot, apart from your own seat’s vote. Only while proxies are allowed (409 proxies_off), you are marked present, and the seat’s holder is not (409 holder_present). A seat that declared an interest does not vote (409 declared_interest); your own seat’s declaration does not stop it. 403 not_your_proxy when you do not hold its proxy here.',
+    params: motionParams,
+    body: z.object({ seatId: uuid, vote: z.enum(MOTION_VOTES) }),
     response: board,
   }),
   'motions.declareInterest': contract({
@@ -313,6 +383,32 @@ export const motionContracts = {
       'Check yourself in with the code the chair shows the room, and be marked present: a person in the workspace, never an agent. Spaces, dashes and small letters in the code are ignored. 400 wrong_code for a code that is not this meeting’s, 409 check_in_closed when check-in is not open (closed, or three hours gone), 429 too_many_codes after five wrong codes for one meeting.',
     params: meetingParams,
     body: z.object({ code: z.string().trim().min(1, 'Type the code').max(CHECK_IN_TYPED_MAX) }),
+    response: board,
+  }),
+  'motions.proxyAppoint': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/proxies',
+    summary: `Appoint a proxy for a voting seat you hold on the meeting’s day: another person who holds a voting seat that day, never yourself, a guest or an agent (400 proxy_self, bad_proxy), with optional instructions of up to ${PROXY_INSTRUCTIONS_MAX} characters, read only by you, the proxy, and owners and admins. One per seat per meeting (409 proxy_exists: change it instead). 409 proxies_off unless the workspace allows proxies, meeting_over once the meeting has ended.`,
+    params: meetingParams,
+    body: seatChoice.extend(proxyBody.shape),
+    status: 201,
+    response: board,
+  }),
+  'motions.proxyChange': contract({
+    method: 'PUT',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/proxies/:seatId',
+    summary:
+      'Change the proxy for a voting seat you hold, or their instructions, until the seat has voted on any of the meeting’s motions (409 proxy_locked). 404 when the seat has no proxy here.',
+    params: seatParams,
+    body: proxyBody,
+    response: board,
+  }),
+  'motions.proxyRevoke': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/proxies/:seatId',
+    summary:
+      'Revoke the proxy for a voting seat you hold, until the seat has voted on any of the meeting’s motions (409 proxy_locked). Allowed even while proxies are turned off.',
+    params: seatParams,
     response: board,
   }),
   'motions.quorumRule': contract({

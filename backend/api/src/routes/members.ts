@@ -23,6 +23,7 @@ import { ApiError } from '../errors.ts';
 import { forgetWatches } from '../issues/board-watches.ts';
 import { avatarOf } from '../media/avatars.ts';
 import { forgetPaperNotes } from '../meetings/paper-notes.ts';
+import { forgetProxies } from '../motions/proxy.ts';
 import {
   auditActor,
   currentMembership,
@@ -251,6 +252,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetServiceHours(tx, workspaceId, userId);
         await forgetSkillRatings(tx, workspaceId, userId);
         await forgetCommitteeMembership(tx, workspaceId, userId);
+        await forgetProxies(tx, workspaceId, userId);
         await forgetPaperNotes(tx, workspaceId, userId);
         await forgetSignups(tx, workspaceId, userId, seatToday());
         const removed = await tx
@@ -330,6 +332,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetServiceHours(tx, workspaceId, actor.id);
         await forgetSkillRatings(tx, workspaceId, actor.id);
         await forgetCommitteeMembership(tx, workspaceId, actor.id);
+        await forgetProxies(tx, workspaceId, actor.id);
         await forgetPaperNotes(tx, workspaceId, actor.id);
         await forgetSignups(tx, workspaceId, actor.id, seatToday());
         const left = await tx

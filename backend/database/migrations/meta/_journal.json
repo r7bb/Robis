@@ -1919,6 +1919,13 @@
       "when": 1798750084000,
       "tag": "0273_committee_meetings",
       "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1798753684000,
+      "tag": "0274_meeting_proxies",
+      "breakpoints": true
     }
   ]
 }

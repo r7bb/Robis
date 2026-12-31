@@ -16,6 +16,7 @@ import { tellMinutesChanged } from '../minutes/tell.ts';
 import type { MinutesChanged } from '../minutes/write.ts';
 import { checkInSelf, closeCheckIn, openCheckIn } from '../motions/check-in.ts';
 import { declareInterest } from '../motions/interest.ts';
+import { appointProxy, castByProxy, changeProxy, revokeProxy } from '../motions/proxy.ts';
 import { meetingIn, motionsBoard, type Viewer } from '../motions/store.ts';
 import { castVote, closeVote, voidVote } from '../motions/vote.ts';
 import {
@@ -42,7 +43,8 @@ import type { ProofKeys } from '../proofs/signing.ts';
  * Motions and votes in a meeting (organization mode, O4). Whoever may read
  * the meeting reads its motions; moving, seconding, voting and declaring
  * an interest need a member's `motion:take_part` (never a guest's or an
- * agent's) and a voting seat held today, which the writes check; the
+ * agent's) and a voting seat held today, which the writes check, as do
+ * appointing, changing and revoking a proxy and voting by one; the
  * chair's steps need the meeting's organiser or an admin. A stranger finds
  * no workspace (404). A motion may approve or correct minutes of an
  * earlier meeting (O5); closing it adopted signs them with `keys`. Each write answers with the meeting's motions as
@@ -197,6 +199,46 @@ export async function motionRoutes(app: FastifyInstance, opts: { db: Database; k
     async (request, { params: { motionId }, body }) => {
       const { actor, ctx } = contextOf(request);
       return write(request, (tx) => castVote(tx, actor, { ...ctx, motionId, ...body }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.castByProxy'],
+    { preHandler: takingPart },
+    async (request, { params: { motionId }, body }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => castByProxy(tx, actor, { ...ctx, motionId, ...body }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.proxyAppoint'],
+    { preHandler: takingPart },
+    async (request, { params: { meetingId }, body }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => appointProxy(tx, actor, { ...ctx, meetingId, ...body }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.proxyChange'],
+    { preHandler: takingPart },
+    async (request, { params: { meetingId, seatId }, body }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => changeProxy(tx, actor, { ...ctx, meetingId, seatId, ...body }));
+    },
+  );
+
+  serve(
+    app,
+    contracts['motions.proxyRevoke'],
+    { preHandler: takingPart },
+    async (request, { params: { meetingId, seatId } }) => {
+      const { actor, ctx } = contextOf(request);
+      return write(request, (tx) => revokeProxy(tx, actor, { ...ctx, meetingId, seatId }));
     },
   );
 

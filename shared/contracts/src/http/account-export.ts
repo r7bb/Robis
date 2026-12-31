@@ -386,6 +386,26 @@ const accountCopy = z.object({
     )
     .default([]),
   /**
+   * Proxies at meetings (organization mode) you gave or hold, in
+   * workspaces you are in today: the workspace, the meeting and when it
+   * starts, the seat, who appointed and who is proxy, and the
+   * instructions only where you gave them.
+   */
+  proxies: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        meeting: z.string(),
+        startsAt: timestamp,
+        seat: z.string(),
+        role: z.enum(['gave', 'hold']),
+        appointedBy: z.string(),
+        proxy: z.string(),
+        instructions: z.string().nullable(),
+      }),
+    )
+    .default([]),
+  /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to
    * their workspace and leave in its export.

@@ -9,7 +9,7 @@ import { ApiError } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import type { MessageKey } from '../../lib/i18n/messages/en.ts';
 import { workspaceQuery } from '../../lib/workspace-query.ts';
-import { useSetOrganization } from './use-organization.ts';
+import { useSetOrganization, useSetProxies } from './use-organization.ts';
 
 /** What the switch turns on, in the order a year meets them. */
 const TURNS_ON: readonly MessageKey[] = [
@@ -74,6 +74,7 @@ export function OrganizationPolicy({ workspaceId }: { workspaceId: string }) {
           {t('organization.offNote')}
         </p>
       </div>
+      {on ? <ProxiesPolicy workspaceId={workspaceId} /> : null}
       {on ? <Templates workspaceId={workspaceId} /> : null}
       <div aria-live="polite">
         {set.error ? (
@@ -85,6 +86,55 @@ export function OrganizationPolicy({ workspaceId }: { workspaceId: string }) {
         ) : null}
       </div>
     </section>
+  );
+}
+
+/**
+ * Allow proxies (organization mode): off until an owner or admin turns it
+ * on. Says what it allows, that a seat voting by proxy never counts toward
+ * quorum, and what turning it off does.
+ */
+function ProxiesPolicy({ workspaceId }: { workspaceId: string }) {
+  const { t } = useT();
+  const workspace = useQuery({ ...workspaceQuery(workspaceId) });
+  const set = useSetProxies(workspaceId);
+  const loaded = workspace.data?.workspace;
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h3 id="organization-proxies-title" className="text-xs font-medium text-content">
+            {t('organization.proxies.title')}
+          </h3>
+          <p className="mt-1 max-w-[60ch] text-xs leading-relaxed text-muted">
+            {t('organization.proxies.about')}
+          </p>
+        </div>
+        <Switch
+          checked={loaded?.allowProxies === true}
+          onChange={(next) => set.mutate(next)}
+          disabled={!loaded || set.isPending}
+          labelledBy="organization-proxies-title"
+        />
+      </div>
+      <p className="mt-2 max-w-[60ch] text-xs leading-relaxed text-muted">
+        {t('organization.proxies.quorum')}
+      </p>
+      <p className="mt-2 max-w-[60ch] text-xs leading-relaxed text-faint">
+        {t('organization.proxies.offNote')}
+      </p>
+      <div aria-live="polite">
+        {set.error ? (
+          <div className="mt-3">
+            <InlineError>
+              {set.error instanceof ApiError
+                ? set.error.message
+                : t('organization.proxies.notChanged')}
+            </InlineError>
+          </div>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

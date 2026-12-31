@@ -27,6 +27,7 @@ import {
 import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, ne, type SQL, sql } from 'drizzle-orm';
 import { decisionOpenToAll } from '../decisions/store.ts';
 import { ApiError } from '../errors.ts';
+import { proxyVotesRecord } from '../motions/proxy-read.ts';
 import { type MeetingRow, motionsBoard, type Viewer, votingSeats } from '../motions/store.ts';
 
 /**
@@ -34,7 +35,8 @@ import { type MeetingRow, motionsBoard, type Viewer, votingSeats } from '../moti
  * and the committee it is a meeting of,
  * who was present and whether that made quorum (counted with the seats
  * held on the meeting's day), who sent apologies and which voting seat
- * holders were absent (by name alone), its motions as the motions board shows them
+ * holders were absent (by name alone), which seats voted by proxy and
+ * through whom (never the instructions), its motions as the motions board shows them
  * (a secret ballot as totals at most, and none under three votes), and
  * the decisions taken in it, its agenda items in order (never their
  * documents), and the written resolutions decided since the last meeting
@@ -360,11 +362,12 @@ export async function meetingRecord(
     canceledAt: row.canceledAt,
   };
   // Seats as they were held on the meeting's day, for quorum and the movers.
-  const [board, decided, agendaItems, resolved] = await Promise.all([
+  const [board, decided, agendaItems, resolved, proxies] = await Promise.all([
     motionsBoard(db, workspaceId, meeting, viewer, seatToday(row.startsAt)),
     decidedAt(db, workspaceId, meetingId),
     agendaItemsOf(db, workspaceId, meetingId),
     resolutionsSince(db, workspaceId, row),
+    proxyVotesRecord(db, workspaceId, meetingId),
   ]);
   const attendance = await attendanceOf(db, workspaceId, row, board.present);
   const { votingSeats: seatCount, present, needed, met } = board.quorum;
@@ -380,6 +383,8 @@ export async function meetingRecord(
       notes: row.notes,
       present: board.present.map((person) => person.name),
       ...attendance,
+      // Seats a proxy voted for at this meeting: never the instructions.
+      proxies,
       quorum: { votingSeats: seatCount, present, needed, met },
       motions: inOrder(board.motions).map(recorded),
       decisions: decided,

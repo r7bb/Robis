@@ -427,6 +427,32 @@ workspace until someone turns it on, and every change is an audit event
   vote on the motion. A chair's count by voice or hands may hold no more
   votes than the seats present that did not declare; quorum still counts
   them. The minutes name the seats that declared and did not vote.
+- **Proxies**: off until an owner or admin turns on Allow proxies in the
+  organization settings. Then the holder of a voting seat on a meeting’s
+  day may appoint one proxy for that seat at that meeting: another person
+  who holds a voting seat that day (never themselves, a guest or an
+  agent), with instructions if they wish. The holder changes or revokes
+  it until the seat has voted on any of the meeting’s motions. A proxy is
+  used only while the seat’s holder is not present: a holder who is
+  present votes themselves. In a roll call or secret ballot the proxy
+  casts the seat’s vote as its own separate vote, and a secret ballot
+  still records only that the seat voted, never how. By voice or show of
+  hands the chair’s count may hold one vote for each voting seat present
+  and each voting by proxy, less the seats that declared an interest.
+  Quorum counts only people present: a seat voting by proxy never adds to
+  it. A seat that declared an interest on a motion does not vote on it,
+  by proxy or otherwise; a proxy’s own declared interest belongs to their
+  own seat and does not stop them casting the other seat’s vote. Everyone
+  who reads the meeting sees which seat votes by proxy and through whom;
+  the instructions are read only by the holder, the proxy and owners and
+  admins, and stay out of the minutes, the trail and the workspace
+  export. The minutes list each seat that voted by proxy, such as
+  "Treasurer, by proxy (Jane Doe)". Leaving the workspace, being made a
+  guest or losing the voting seat ends the proxies a person gave or holds
+  for meetings not yet started; deleting an account removes them all.
+  Turning Allow proxies off stops new appointments and proxy votes and
+  takes back no vote already cast. Robis records who voted for whom; the
+  body’s own rules decide whether a proxy vote stands.
 - **The register of interests**: beside the seats, each member keeps a
   standing list of what could bear on the group's decisions: jobs,
   directorships, shareholdings, gifts and hospitality, close relationships

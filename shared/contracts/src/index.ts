@@ -95,6 +95,7 @@ export * from './plain-words.ts';
 export * from './plan-order.ts';
 export * from './project-templates.ts';
 export * from './proofs.ts';
+export * from './proxies.ts';
 export * from './public-record.ts';
 export * from './push.ts';
 export * from './quiet-hours.ts';
