@@ -482,6 +482,34 @@ export default function PrivacyPage() {
         goes and your answers stay, still without your name. This paragraph is a draft for lawyer
         review.
       </p>
+      {/* Draft for lawyer review: skills matrix. */}
+      <p>
+        Where a workspace keeps a skills matrix, you may rate yourself on each skill on its list as
+        None, Some or Strong. Robis keeps each rating you give with when you last changed it, and
+        only you can set, change or clear your own; owners and admins keep the list of skills but
+        cannot rate you. Every member of the workspace can read the whole matrix, your ratings
+        included, beside whether you hold a voting seat; guests cannot. The audit trail records that
+        you rated a skill, not the rating. Owners and admins may rename a skill, which keeps your
+        rating of it, or take it off the list, which deletes everyone’s ratings of it. If you leave
+        the workspace or are removed, your ratings there are deleted. The workspace’s export holds
+        the list and the ratings of its members by name, and your own account copy lists your
+        ratings. When your account is deleted, your ratings are deleted with it. This paragraph is a
+        draft for lawyer review.
+      </p>
+      {/* Draft for lawyer review: delegations. */}
+      <p>
+        Where a workspace keeps a register of delegated authority, an owner or admin may record a
+        delegation made to you by name: what you may decide or approve, any limit, whether you may
+        pass it on, its source and its days. Robis keeps each delegation with who added it and, if
+        it was ended, who ended it and on which day. You are told when one is made to you, or to a
+        seat you hold. Every member of the workspace can read the register; guests cannot. The audit
+        trail records what is delegated, not its limit or source. If you leave the workspace or are
+        removed, a delegation made to you stays in the register as a record of the workspace, read
+        as made to someone who has left. The workspace’s export holds the register, and your own
+        account copy lists the delegations made to you by name. When your account is deleted, your
+        name is taken off them and the delegations stay. This paragraph is a draft for lawyer
+        review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

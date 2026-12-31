@@ -2,22 +2,22 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "A register of delegated authority",
+    "brief": "Delegations, beside Seats and Skills, records who may decide or approve what, up to what limit and on whose authority, made to a seat or to a person.",
+    "slug": "a-register-of-delegated-authority"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
+    "title": "A skills matrix for the board",
+    "brief": "Skills, beside Seats, keeps the skills a board needs and how each member rates themselves on them, with each skill’s cover and a Thin cover mark where no voting seat holder is strong.",
+    "slug": "a-skills-matrix-for-the-board"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Surveys, starting with a board self-evaluation",
     "brief": "Surveys, beside Decisions and Risks, asks the team questions to rate from 1 to 5 or answer in words, with a ready-made board self-evaluation, and keeps the answers without names.",
     "slug": "surveys-starting-with-a-board-self-evaluation"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "A risk register",
-    "brief": "Risks, beside Decisions, keeps what could go wrong: likelihood and impact from 1 to 5, an owner, what is done about it, a review day and the issues that reduce it, with a 5 by 5 heat map.",
-    "slug": "a-risk-register"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Apologies and absent in the minutes",
-    "brief": "Drafted minutes now list Apologies and Absent after Present, as board minutes usually do.",
-    "slug": "apologies-and-absent-in-the-minutes"
   }
 ]

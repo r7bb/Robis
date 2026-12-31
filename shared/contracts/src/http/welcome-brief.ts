@@ -50,6 +50,11 @@ const brief = z.object({
         decisions: z.array(ownedDecision),
         documents: z.array(named),
       }),
+      /**
+       * Authority delegated to the seat and in force today (organization
+       * mode): what, and up to what limit; empty for a guest or an agent.
+       */
+      delegations: z.array(z.object({ id: uuid, what: z.string(), limit: z.string().nullable() })),
     }),
   ),
   /** Decisions in force (decided, not replaced), newest first, with how much dissent each has. */

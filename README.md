@@ -164,15 +164,16 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A register of delegated authority.** Delegations, beside Seats and
+  Skills, records who may decide or approve what, up to what limit and on
+  whose authority, made to a seat or to a person.
+- **A skills matrix for the board.** Skills, beside Seats, keeps the skills
+  a board needs and how each member rates themselves on them, with each
+  skill’s cover and a Thin cover mark where no voting seat holder is strong.
 - **Surveys, starting with a board self-evaluation.** Surveys, beside
   Decisions and Risks, asks the team questions to rate from 1 to 5 or answer
   in words, with a ready-made board self-evaluation, and keeps the answers
   without names.
-- **A risk register.** Risks, beside Decisions, keeps what could go wrong:
-  likelihood and impact from 1 to 5, an owner, what is done about it, a
-  review day and the issues that reduce it, with a 5 by 5 heat map.
-- **Apologies and absent in the minutes.** Drafted minutes now list
-  Apologies and Absent after Present, as board minutes usually do.
 
 <!-- latest:end -->
 

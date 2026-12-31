@@ -9,6 +9,7 @@ import {
   DECISION_REPLACE_KINDS,
   DECISION_SOURCE_KINDS,
   DECISION_STATES,
+  DELEGATION_HOLDER_KINDS,
   DOCUMENT_KINDS,
   DUES_MARKS,
   type EstimateScale,
@@ -4801,7 +4802,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet', 'document_confirm', 'risk', 'survey')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet', 'document_confirm', 'risk', 'survey', 'delegation')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -8813,5 +8814,139 @@ export const surveyAnswers = pgTable(
       'survey_answers_matches_kind',
       sql`(${t.kind} = 'rating' and ${t.rating} between 1 and 5 and ${t.text} is null) or (${t.kind} = 'text' and ${t.rating} is null and char_length(${t.text}) between 1 and 2000)`,
     ),
+  ],
+);
+
+/**
+ * The board skills matrix's list (organization mode): the skills a board
+ * needs, kept by owners and admins, at most SKILLS_MAX each workspace, in
+ * the order they were added (clock_timestamp, so a template added in one
+ * statement keeps its order). One name once, whatever its case.
+ */
+export const boardSkills = pgTable(
+  'board_skills',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .default(sql`clock_timestamp()`),
+  },
+  (t) => [
+    uniqueIndex('board_skills_name_key').on(t.workspaceId, sql`lower(${t.name})`),
+    index('board_skills_created_by_idx').on(t.createdBy),
+    // SKILL_NAME_MAX and SKILL_DESCRIPTION_MAX, as the contracts hold them.
+    check('board_skills_name_length', sql`char_length(${t.name}) between 1 and 80`),
+    check(
+      'board_skills_description_length',
+      sql`${t.description} is null or char_length(${t.description}) between 1 and 200`,
+    ),
+  ],
+);
+
+/**
+ * Each member's rating of themselves on a skill: 0 None, 1 Some, 2 Strong.
+ * One row a person a skill, only ever written by that person; no row is
+ * not rated. Goes with the skill, and with a deleted account.
+ */
+export const boardSkillRatings = pgTable(
+  'board_skill_ratings',
+  {
+    skillId: uuid('skill_id')
+      .notNull()
+      .references(() => boardSkills.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    level: smallint('level').notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.skillId, t.userId] }),
+    index('board_skill_ratings_workspace_idx').on(t.workspaceId),
+    // The account copy reads one person's ratings; deleting an account empties them.
+    index('board_skill_ratings_user_idx').on(t.userId),
+    check('board_skill_ratings_level_range', sql`${t.level} between 0 and 2`),
+  ],
+);
+
+/**
+ * The register of delegated authority (organization mode): who may decide
+ * or approve what, up to what limit, on whose authority. Made to a seat,
+ * so it follows whoever holds the seat on a day, or to a named person; one
+ * to a person who leaves stays as it was and reads as no longer held, and
+ * one to a deleted account loses the person. Kept by owners and admins, at
+ * most DELEGATIONS_MAX each workspace, ended ones included: ending one
+ * marks the day and keeps it.
+ */
+export const delegations = pgTable(
+  'delegations',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** What is delegated: "Approve spending". */
+    what: text('what').notNull(),
+    /** Up to what, in words; never a sum the app reads. */
+    limitText: text('limit_text'),
+    /** To a seat or to a person; which of the two columns below it names. */
+    holderKind: text('holder_kind', { enum: DELEGATION_HOLDER_KINDS }).notNull(),
+    seatId: uuid('seat_id').references((): AnyPgColumn => seats.id, { onDelete: 'set null' }),
+    personId: uuid('person_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Whether the holder may pass it on. */
+    mayPassOn: boolean('may_pass_on').notNull().default(false),
+    /** The decision it rests on, if one; emptied if that decision goes. */
+    decisionId: uuid('decision_id').references((): AnyPgColumn => decisions.id, {
+      onDelete: 'set null',
+    }),
+    /** The source in words: "Board meeting 12 March". */
+    sourceText: text('source_text'),
+    startsOn: date('starts_on', { mode: 'string' }).notNull(),
+    /** The last day it is in force, if one is set. */
+    endsOn: date('ends_on', { mode: 'string' }),
+    reviewOn: date('review_on', { mode: 'string' }).notNull(),
+    /** The day someone ended it; it stays in the register. */
+    endedOn: date('ended_on', { mode: 'string' }),
+    endedBy: uuid('ended_by').references(() => users.id, { onDelete: 'set null' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    // The register, and Your day's reviews, read a workspace's by review day.
+    index('delegations_workspace_idx').on(t.workspaceId, t.reviewOn),
+    index('delegations_seat_idx').on(t.seatId),
+    // The account copy reads one person's; deleting an account clears them.
+    index('delegations_person_idx').on(t.personId),
+    index('delegations_decision_idx').on(t.decisionId),
+    index('delegations_created_by_idx').on(t.createdBy),
+    index('delegations_ended_by_idx').on(t.endedBy),
+    // DELEGATION_WHAT_MAX, DELEGATION_LIMIT_MAX and DELEGATION_SOURCE_MAX, as the contracts hold them.
+    check('delegations_what_length', sql`char_length(${t.what}) between 1 and 120`),
+    check(
+      'delegations_limit_length',
+      sql`${t.limitText} is null or char_length(${t.limitText}) between 1 and 60`,
+    ),
+    check(
+      'delegations_source_length',
+      sql`${t.sourceText} is null or char_length(${t.sourceText}) between 1 and 200`,
+    ),
+    check('delegations_holder_kind', sql`${t.holderKind} in ('seat', 'person')`),
+    // A seat's never names a person, nor a person's a seat; either may be
+    // emptied (a deleted account), never filled with the other.
+    check(
+      'delegations_holder_column',
+      sql`(${t.holderKind} = 'seat' and ${t.personId} is null) or (${t.holderKind} = 'person' and ${t.seatId} is null)`,
+    ),
+    check('delegations_days', sql`${t.endsOn} is null or ${t.endsOn} >= ${t.startsOn}`),
   ],
 );

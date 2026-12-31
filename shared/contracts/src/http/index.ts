@@ -32,6 +32,7 @@ import { customerContracts } from './customers.ts';
 import { cycleContracts } from './cycles.ts';
 import { dashboardContracts } from './dashboards.ts';
 import { decisionContracts } from './decisions.ts';
+import { delegationContracts } from './delegations.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
 import { documentCommentContracts } from './document-comments.ts';
@@ -116,6 +117,7 @@ import { sidebarGroupsContracts } from './sidebar-groups.ts';
 import { signInProviderContracts } from './sign-in-providers.ts';
 import { signalContracts } from './signals.ts';
 import { signupSheetContracts } from './signup-sheets.ts';
+import { skillsMatrixContracts } from './skills-matrix.ts';
 import { spaceContracts } from './spaces.ts';
 import { starContracts } from './stars.ts';
 import { statusContracts } from './status.ts';
@@ -460,6 +462,8 @@ export const contracts = {
   ...resolutionContracts,
   ...orgDateContracts,
   ...interestRegisterContracts,
+  ...skillsMatrixContracts,
+  ...delegationContracts,
   ...reimbursementContracts,
   ...duesContracts,
   ...budgetContracts,

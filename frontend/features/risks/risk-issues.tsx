@@ -4,7 +4,7 @@ import { LinkSimpleIcon, PlusIcon } from '@phosphor-icons/react';
 import { contracts, RISK_ISSUES_MAX } from '@robis/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../../components/ui/primitives.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
@@ -46,6 +46,7 @@ export function RiskIssues({
   const { t } = useT();
   const queryClient = useQueryClient();
   const [picking, setPicking] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
   const linkedIds = new Set(risk.issues.flatMap((issue) => ('id' in issue ? [issue.id] : [])));
   const room = roomForIssue(risk.issues);
   const refresh = (issueId: string) =>
@@ -70,6 +71,8 @@ export function RiskIssues({
         params: { workspaceId, riskId: risk.id, issueId },
       }),
     onSettled: (_done, _error, issueId) => refresh(issueId),
+    // The row and its Unlink button go away, so focus would fall to the page.
+    onSuccess: () => heading.current?.focus(),
   });
 
   function makeIssue() {
@@ -85,10 +88,18 @@ export function RiskIssues({
 
   return (
     <section aria-labelledby="risk-issues" className="mt-6">
-      <h2 id="risk-issues" className="mb-1.5 text-sm font-semibold text-content">
+      <h2
+        ref={heading}
+        id="risk-issues"
+        tabIndex={-1}
+        className="mb-1.5 text-sm font-semibold text-content outline-none"
+      >
         {t('risks.issues.heading')}
         {risk.issues.length > 0 ? (
-          <span className="ml-1.5 font-normal tabular-nums text-faint">{risk.issues.length}</span>
+          <>
+            <span className="sr-only">: </span>
+            <span className="ml-1.5 font-normal tabular-nums text-faint">{risk.issues.length}</span>
+          </>
         ) : null}
       </h2>
       {risk.issues.length > 0 ? (

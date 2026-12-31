@@ -2,6 +2,7 @@ import {
   closedStatusList,
   decisionDissents,
   decisions,
+  delegations,
   documents,
   documentVisibleTo,
   type Executor,
@@ -29,7 +30,7 @@ import {
   seatTermIsNew,
   type WelcomeBrief,
 } from '@robis/shared';
-import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm';
 import { expectationOf } from '../attendance/store.ts';
 import { budgetsForBrief } from '../budgets/store.ts';
 import { decisionVisibleTo } from '../decisions/store.ts';
@@ -200,14 +201,37 @@ async function termsHeld(db: Executor, { workspaceId, readerId, today }: BriefRe
   return [...firstOfEach.values()];
 }
 
-/** The reader's seats with their binders and the open work each owns that the reader may read. */
-async function mySeats(db: Executor, reader: BriefReader) {
+/** Authority delegated to a seat and in force today, the soonest reviewed first. */
+function delegatedTo(db: Executor, { workspaceId, today }: BriefReader, seatId: string) {
+  return db
+    .select({ id: delegations.id, what: delegations.what, limit: delegations.limitText })
+    .from(delegations)
+    .where(
+      and(
+        eq(delegations.workspaceId, workspaceId),
+        eq(delegations.holderKind, 'seat'),
+        eq(delegations.seatId, seatId),
+        lte(delegations.startsOn, today),
+        isNull(delegations.endedOn),
+        or(isNull(delegations.endsOn), gte(delegations.endsOn, today)),
+      ),
+    )
+    .orderBy(asc(delegations.reviewOn), asc(delegations.what), asc(delegations.id))
+    .limit(BRIEF_OWNED);
+}
+
+/**
+ * The reader's seats with their binders, the open work each owns that the
+ * reader may read, and the authority delegated to each, for a member.
+ */
+async function mySeats(db: Executor, reader: BriefReader, member: boolean) {
   const held = await termsHeld(db, reader);
   return Promise.all(
     held.map(async (term) => {
-      const [binder, owns] = await Promise.all([
+      const [binder, owns, delegated] = await Promise.all([
         binderOf(db, reader.workspaceId, term.binderDocumentId, reader.readerId),
         ownedBy(db, reader.workspaceId, term.id, reader.readerId),
+        member ? delegatedTo(db, reader, term.id) : Promise.resolve([]),
       ]);
       return {
         id: term.id,
@@ -224,6 +248,7 @@ async function mySeats(db: Executor, reader: BriefReader) {
             .slice(0, BRIEF_OWNED),
           documents: owns.documents.filter((doc) => doc.id !== binder?.id).slice(0, BRIEF_OWNED),
         },
+        delegations: delegated,
       };
     }),
   );
@@ -239,15 +264,17 @@ export async function welcomeBrief(db: Executor, reader: BriefReader): Promise<W
   const { role } = reader;
   const reads = (permission: Parameters<typeof can>[1]) => can(role, permission);
   const seatsHere = reads('seat:read') && (await seatsOfferedIn(db, reader.workspaceId));
+  const member = seatsHere && reads('reimbursement:file');
   const [charter, own] = await Promise.all([
     reads('project:read') ? readableCharter(db, reader) : Promise.resolve(null),
-    seatsHere ? mySeats(db, reader) : nothing<Awaited<ReturnType<typeof mySeats>>[number]>(),
+    seatsHere
+      ? mySeats(db, reader, member)
+      : nothing<Awaited<ReturnType<typeof mySeats>>[number]>(),
   ]);
   const leaveOut = new Set<string>([
     ...(charter ? [charter.documentId] : []),
     ...own.flatMap((seat) => (seat.binder ? [seat.binder.id] : [])),
   ]);
-  const member = seatsHere && reads('reimbursement:file');
   const [
     decided,
     boards,

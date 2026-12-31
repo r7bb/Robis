@@ -7,14 +7,15 @@ import { StatusBadge } from '../../components/ui/badges.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref, issueHref, personHref } from '../../lib/links.ts';
 import { decisionHref } from '../decisions/decision-model.ts';
+import { delegationHref } from '../delegations/delegation-model.ts';
 import { Part } from '../joining/catch-up-view.tsx';
 import { termDay } from '../seats/seat-model.ts';
 import { BRIEF_LINK, BRIEF_ROW, BRIEF_ROWS, KEY, NONE } from './brief-styles.ts';
 
 /**
  * The welcome brief's seat parts (X2): for a seat holder, their seat with
- * its term, its binder first, and the open work it owns that they may read;
- * for everyone, who holds which seat today.
+ * its term, its binder first, the open work it owns that they may read,
+ * and the authority delegated to it; for everyone, who holds which seat today.
  */
 
 type MySeat = WelcomeBrief['mySeats'][number];
@@ -55,6 +56,32 @@ function SeatWork({ seat, workspaceId }: { seat: MySeat; workspaceId: string }) 
   );
 }
 
+/** Authority delegated to the seat and in force today; nothing at all when there is none. */
+function SeatDelegations({ seat, workspaceId }: { seat: MySeat; workspaceId: string }) {
+  const { t } = useT();
+  if (seat.delegations.length === 0) return null;
+  return (
+    <>
+      <h3 className="mt-4 text-xs font-medium text-muted">{t('brief.seatDelegations')}</h3>
+      <ul className={`mt-1 ${BRIEF_ROWS}`}>
+        {seat.delegations.map((delegation) => (
+          <li key={delegation.id} className={`${BRIEF_ROW} flex-wrap`}>
+            <Link
+              href={delegationHref(workspaceId, delegation.id)}
+              className={`${BRIEF_LINK} min-w-0`}
+            >
+              <span className="min-w-0 break-words">{delegation.what}</span>
+            </Link>
+            {delegation.limit ? (
+              <span className="min-w-0 break-words text-muted">{delegation.limit}</span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** One seat the reader holds, or is about to. */
 export function YourSeat({ seat, workspaceId }: { seat: MySeat; workspaceId: string }) {
   const { t, locale } = useT();
@@ -81,6 +108,7 @@ export function YourSeat({ seat, workspaceId }: { seat: MySeat; workspaceId: str
       )}
       <h3 className="mt-4 text-xs font-medium text-muted">{t('brief.seatWork')}</h3>
       <SeatWork seat={seat} workspaceId={workspaceId} />
+      <SeatDelegations seat={seat} workspaceId={workspaceId} />
     </Part>
   );
 }

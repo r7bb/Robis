@@ -93,7 +93,7 @@ function commentedLinkOf(base: string, id: (key: string) => string | null): stri
   return null;
 }
 
-/** A page of its own a notice names: a decision, a risk, a survey, a reimbursement request, a sign-up sheet, a poll. */
+/** A page of its own a notice names: a decision, a risk, a survey, a delegation, a reimbursement request, a sign-up sheet, a poll. */
 function pageLinkOf(base: string, id: (key: string) => string | null): string | null {
   const decisionId = id('decisionId');
   if (decisionId) return `${base}/decisions/${decisionId}`;
@@ -103,6 +103,9 @@ function pageLinkOf(base: string, id: (key: string) => string | null): string | 
   // A survey: its page, where the person asked answers it.
   const surveyId = id('surveyId');
   if (surveyId) return `${base}/surveys/${surveyId}`;
+  // A delegation of authority: the Delegations tab, at that delegation.
+  const delegationId = id('delegationId');
+  if (delegationId) return `${base}/seats/delegations#delegation-${delegationId}`;
   // A reimbursement request: its page, which shows it to whoever may read it.
   const reimbursementId = id('reimbursementId');
   if (reimbursementId) return `${base}/seats/reimbursements/${reimbursementId}`;

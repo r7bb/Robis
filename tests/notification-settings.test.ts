@@ -61,6 +61,7 @@ const KINDS = [
   'document_confirm',
   'risk',
   'survey',
+  'delegation',
 ];
 
 async function settingsOf(actor: Actor) {

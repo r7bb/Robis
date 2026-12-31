@@ -6,6 +6,7 @@ import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
+import { DayDelegations } from '../delegations/day-delegations.tsx';
 import { DayConfirms } from '../documents/confirm/day-confirms.tsx';
 import { DayReviews } from '../documents/day-reviews.tsx';
 import { DayPapers } from '../meetings/papers/day-papers.tsx';
@@ -43,7 +44,8 @@ type Slot = DaySlot<AssignedIssue>;
  * documents yours to review that are due or coming up, the documents you
  * are asked to confirm you have read, the surveys waiting for your
  * answers, the risks you own that are due for
- * review, the papers to read
+ * review, the delegations due for review where you keep the register
+ * (owners and admins), the papers to read
  * before meetings, and the written resolutions waiting on your seat.
  */
 export function YourDay({
@@ -92,6 +94,7 @@ export function YourDay({
       <DayConfirms now={now} />
       <DaySurveys now={now} />
       <DayRisks now={now} />
+      <DayDelegations now={now} />
       <DayPapers now={now} />
       <DayResolutions now={now} />
       {!now || loading || meetings.isPending ? (

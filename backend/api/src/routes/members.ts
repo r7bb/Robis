@@ -30,6 +30,7 @@ import {
 } from '../plugins/authz.ts';
 import { forgetServiceHours } from '../service-hours/write.ts';
 import { forgetSignups } from '../signup-sheets/places.ts';
+import { forgetSkillRatings } from '../skills/write.ts';
 import { writeRoleChange } from '../workspaces/role-change.ts';
 import { isAgentRole, stopTriaging } from './agents.ts';
 import { forgetDashboards } from './dashboards.ts';
@@ -246,6 +247,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetChatLinks(tx, workspaceId, userId);
         await forgetDuesMarks(tx, workspaceId, userId);
         await forgetServiceHours(tx, workspaceId, userId);
+        await forgetSkillRatings(tx, workspaceId, userId);
         await forgetSignups(tx, workspaceId, userId, seatToday());
         const removed = await tx
           .delete(workspaceMembers)
@@ -322,6 +324,7 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
         await forgetChatLinks(tx, workspaceId, actor.id);
         await forgetDuesMarks(tx, workspaceId, actor.id);
         await forgetServiceHours(tx, workspaceId, actor.id);
+        await forgetSkillRatings(tx, workspaceId, actor.id);
         await forgetSignups(tx, workspaceId, actor.id, seatToday());
         const left = await tx
           .delete(workspaceMembers)

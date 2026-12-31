@@ -86,6 +86,11 @@ function seatLines(seat: WelcomeBrief['mySeats'][number]): Line[] {
       author: 'Seat decision',
       text: `${decision.key} ${decision.title}`,
     })),
+    ...seat.delegations.map((delegation) => ({
+      id: delegation.id,
+      author: 'Seat delegation',
+      text: delegation.limit ? `${delegation.what}, ${delegation.limit}` : delegation.what,
+    })),
   ];
 }
 

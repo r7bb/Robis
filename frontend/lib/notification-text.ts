@@ -88,6 +88,8 @@ type Item = {
     riskKey?: string;
     /** A survey (`title` its title) you are asked to answer, or reminded to. */
     surveyId?: string;
+    /** A delegation of authority (`title` what is delegated), made to you or your seat. */
+    delegationId?: string;
   };
 };
 
@@ -389,6 +391,16 @@ function riskNote(payload: Item['payload'], actor: string, say: Say) {
   };
 }
 
+/** Someone delegated authority to you, or to the seat you hold. */
+function delegationNote(payload: Item['payload'], actor: string, say: Say) {
+  return {
+    actor,
+    did: say('note.delegationToYou'),
+    subject: payload.title ?? say('note.aDelegation'),
+    body: undefined,
+  };
+}
+
 /** Where a question marked as asked before was first asked, when known. */
 function firstAsked(title: string | undefined, say: Say): string | undefined {
   return title ? say('note.firstAsked', { title }) : undefined;
@@ -480,6 +492,8 @@ export function describeNotification(
       return riskNote(payload, actor, say);
     case 'survey':
       return surveyNote(payload, actor, say);
+    case 'delegation':
+      return delegationNote(payload, actor, say);
     case 'charter':
       return {
         actor,
@@ -586,13 +600,14 @@ function triageOutcome(payload: Item['payload'], say: Say) {
 
 /**
  * A record with a page of its own: a decision to look at again (or one
- * replaced, or made from a written resolution), a risk, a survey, a reimbursement request, a
+ * replaced, or made from a written resolution), a risk, a survey, a delegation, a reimbursement request, a
  * sign-up sheet, or a written resolution.
  */
 function recordPlace(ws: string, payload: Item['payload']): string | null {
   if (payload.decisionId) return `${ws}/decisions/${payload.decisionId}`;
   if (payload.riskId) return `${ws}/risks/${payload.riskId}`;
   if (payload.surveyId) return `${ws}/surveys/${payload.surveyId}`;
+  if (payload.delegationId) return `${ws}/seats/delegations#delegation-${payload.delegationId}`;
   if (payload.reimbursementId) return `${ws}/seats/reimbursements/${payload.reimbursementId}`;
   if (payload.sheetId) return `${ws}/seats/signups#sheet-${payload.sheetId}`;
   if (payload.resolutionId) return `${ws}/seats/resolutions#resolution-${payload.resolutionId}`;

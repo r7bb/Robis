@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-819 routes.
+830 routes.
 
 ## activity
 
@@ -1538,6 +1538,38 @@ The decisions that name one issue, document, meeting or thread as a source, for 
 - Query: `kind` (required), `refId` (required)
 - Answers: 200
 - Name: `decisions.linked`
+
+## delegations
+
+### `GET /workspaces/{workspaceId}/delegations`
+
+The register of delegated authority: in force first, then not yet started, then ended, each with who holds it today.
+
+- Answers: 200
+- Name: `delegations.list`
+
+### `POST /workspaces/{workspaceId}/delegations`
+
+Add a delegation to the register, to a seat or a person. At most 200 not yet ended. The person named, or the seat’s holder today, is told.
+
+- Body: `what` (required), `limit`, `to` (required), `mayPassOn`, `decisionId`, `sourceText`, `startsOn` (required), `endsOn`, `reviewOn` (required)
+- Answers: 201
+- Name: `delegations.create`
+
+### `PATCH /workspaces/{workspaceId}/delegations/{delegationId}`
+
+Change a delegation that has not been ended. Made to someone new, they are told; an ended one is kept as it was.
+
+- Body: `what`, `limit`, `to`, `mayPassOn`, `decisionId`, `sourceText`, `startsOn`, `endsOn`, `reviewOn`
+- Answers: 200
+- Name: `delegations.update`
+
+### `POST /workspaces/{workspaceId}/delegations/{delegationId}/end`
+
+End a delegation today. It stays in the register, marked ended on the day; one already ended is refused.
+
+- Answers: 200
+- Name: `delegations.end`
 
 ## direct
 
@@ -3090,6 +3122,14 @@ Make your calendar feed, replacing any other; its address is shown this once.
 
 - Answers: 201
 - Name: `calendar.createFeed`
+
+### `GET /me/delegation-reviews`
+
+For owners and admins: delegations whose review day is on or before your day and that have not ended, in every workspace where you keep the register, the longest waiting first, at most 20. An agent has none.
+
+- Query: `on` (required)
+- Answers: 200
+- Name: `delegations.reviewsMine`
 
 ### `GET /me/document-confirmations`
 
@@ -5620,6 +5660,54 @@ Sign up for a shift, or join its waitlist when it is full, while the sheet is op
 
 - Answers: 200
 - Name: `signupSheets.join`
+
+## skills
+
+### `GET /workspaces/{workspaceId}/skills`
+
+The skills matrix: the list of skills in order, each with its cover, and every member today by name with their own ratings.
+
+- Answers: 200
+- Name: `skills.list`
+
+### `POST /workspaces/{workspaceId}/skills`
+
+Add a skill to the list, with a short description if wanted. At most 30; a name already on it is refused.
+
+- Body: `name` (required), `description`
+- Answers: 201
+- Name: `skills.create`
+
+### `DELETE /workspaces/{workspaceId}/skills/{skillId}`
+
+Take a skill off the list, and everyone’s ratings of it with it.
+
+- Answers: 204
+- Name: `skills.remove`
+
+### `PATCH /workspaces/{workspaceId}/skills/{skillId}`
+
+Change a skill’s name or description; everyone’s ratings stay with it.
+
+- Body: `name`, `description`
+- Answers: 200
+- Name: `skills.update`
+
+### `PUT /workspaces/{workspaceId}/skills/{skillId}/rating`
+
+Rate yourself on a skill: 0 None, 1 Some or 2 Strong, or null to take your rating off. Only ever your own.
+
+- Body: `level` (required)
+- Answers: 200
+- Name: `skills.rate`
+
+### `POST /workspaces/{workspaceId}/skills/batch`
+
+Add several skills at once, as from a template: those already on the list are passed over, and no more are added than the 30 the list holds.
+
+- Body: `skills` (required)
+- Answers: 200
+- Name: `skills.addMany`
 
 ## social-extras
 

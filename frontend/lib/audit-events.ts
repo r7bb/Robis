@@ -420,6 +420,16 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'survey.created': naming('audit.survey.created', 'title'),
   'survey.reminded': naming('audit.survey.reminded', 'title'),
   'survey.closed': naming('audit.survey.closed', 'title'),
+  // The skills matrix, by the skill's name. A rating's level is never in the trail.
+  'skill.added': naming('audit.skill.added'),
+  'skill.changed': naming('audit.skill.changed'),
+  'skill.removed': naming('audit.skill.removed'),
+  'skill.rated': naming('audit.skill.rated'),
+  'skill.batch_added': fixed('audit.skill.batchAdded'),
+  // The register of delegated authority, by what is delegated; never its limit or source.
+  'delegation.added': naming('audit.delegation.added', 'what'),
+  'delegation.changed': naming('audit.delegation.changed', 'what'),
+  'delegation.ended': naming('audit.delegation.ended', 'what'),
   // An issue linked to a risk or taken off it: both by their keys, never their words.
   'risk.issue_linked': (p, l) => riskIssue(p, l, 'audit.risk.issueLinked'),
   'risk.issue_unlinked': (p, l) => riskIssue(p, l, 'audit.risk.issueUnlinked'),

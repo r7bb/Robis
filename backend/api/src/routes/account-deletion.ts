@@ -3,6 +3,8 @@ import {
   agentHandoffs,
   attachments,
   authTokens,
+  boardSkillRatings,
+  boardSkills,
   boardWatchers,
   calendarFeeds,
   celebrationReactions,
@@ -15,6 +17,7 @@ import {
   type Database,
   dashboards,
   decisionFollows,
+  delegations,
   deletedPrivateBoards,
   deleteProofsOf,
   deleteStories,
@@ -325,6 +328,16 @@ async function emptyAccount(tx: Tx, userId: string) {
   await tx
     .delete(memberInterestConfirmations)
     .where(eq(memberInterestConfirmations.userId, userId));
+  // Their ratings of themselves in skills matrices go: each is about them.
+  // Skills they added stay on the list, no longer saying by whom.
+  await tx.delete(boardSkillRatings).where(eq(boardSkillRatings.userId, userId));
+  await tx.update(boardSkills).set({ createdBy: null }).where(eq(boardSkills.createdBy, userId));
+  // Delegations made to them by name stay in the register, as governance
+  // records, naming nobody now: they read as made to someone who has left.
+  // Those they added or ended stay too, no longer saying by whom.
+  await tx.update(delegations).set({ personId: null }).where(eq(delegations.personId, userId));
+  await tx.update(delegations).set({ createdBy: null }).where(eq(delegations.createdBy, userId));
+  await tx.update(delegations).set({ endedBy: null }).where(eq(delegations.endedBy, userId));
   // Their direct messages go, as do the conversations they were in for
   // them: words written to a few people in private are not kept for those
   // people once the writer chose to leave entirely.

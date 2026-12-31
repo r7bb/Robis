@@ -250,6 +250,57 @@ written in one transaction, and database backups and server logs may keep
 technical traces, so someone with direct access to the database could still
 work out who answered what; Robis itself never does.
 
+**Skills matrix.** In organization mode, Skills sits beside Seats and the
+register of interests: the skills a board needs, and how each member rates
+themselves on them, so a gap shows before the one person who covers it
+steps down. Owners and admins keep the list, up to 30 skills, each a name
+and an optional short description, one name once whatever its case; while
+it is empty, Start from the board template adds eight (Finance and audit,
+Legal and governance, Risk, Strategy, Technology and data, People and
+culture, Fundraising or commercial, Sector knowledge) in English or
+Spanish. Each member rates only themselves, None, Some or Strong, and may
+change or clear a rating at any time; no route takes whose rating it is,
+so an owner or admin rates nobody else either. Every member reads the
+whole matrix, guests and agents do not. The page lists each skill's cover,
+"2 strong, 1 some", with a Thin cover mark where no voting seat holder
+today rates themselves Strong (or no member, when nobody holds a voting
+seat), then the matrix itself, people by skills, filtered to voting seat
+holders or everyone; on a phone the table scrolls sideways with names
+kept in view. Someone who leaves or is removed drops out of it and their
+ratings are deleted, so none wait to show again if they rejoin. Owners and
+admins may rename a skill, which keeps its ratings, or take it off the
+list, which deletes them. The trail names the
+skill, never a rating. The workspace export holds the list and the ratings
+of members today by person, your account copy holds your own ratings, and
+deleting an account removes them.
+
+**Delegations.** In organization mode, Delegations sits beside Seats and
+Skills: a register of delegated authority, saying who may decide or
+approve what, up to what limit, and on whose authority. Owners and admins
+add a delegation (what is delegated, an optional limit in words such as
+"up to £5,000 a payment", never a sum the app reads), made to a seat or to
+a named member; whether it may be passed on; its source, a decision in the
+record that every member may read, words such as "Board meeting 12 March",
+or both; a start day, an optional end day and a review day. Made to a
+seat, it follows whoever holds the seat on the day, read from the seat’s
+terms, so a new holder takes it on with no change to it; the register says
+who holds it today, or that the seat is vacant. Every member reads the
+register, grouped In force today, Not yet started and Ended; guests and
+agents do not. Ending one keeps it, marked ended on the day, and an ended
+one is kept as it was; the register holds at most 200 not yet ended, so
+ending one frees its place. The person named, or the seat’s holder today, is told in the
+inbox and by email, never the one who made it, and again only when it is
+made to someone new. Your day lists to owners and admins the delegations
+whose review day has come and that have not ended, and a seat holder’s
+welcome brief lists the authority delegated to their seat. A delegation to
+someone who leaves or is removed is left as it is, a governance record,
+and reads as made to someone who has left; nothing is deleted when someone
+leaves, so leaving takes no lock on the register. Deleting an account
+empties the person from their delegations, which then read the same way.
+The trail names what is delegated, never its limit or source. The
+workspace export holds the whole register, and your account copy lists the
+delegations made to you by name.
+
 **Search across everything.** Issues, documents, comments, chat messages,
 Spaces threads and replies, and meetings, through Postgres full-text
 search.

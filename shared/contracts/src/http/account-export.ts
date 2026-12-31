@@ -11,6 +11,7 @@ import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursement
 import { RISK_STATUSES } from '../risks.ts';
 import { uuid } from '../schemas.ts';
 import { SERVICE_HOURS_STATUSES } from '../service-hours.ts';
+import { SKILL_LEVEL_WORDS } from '../skills-matrix.ts';
 import { SURVEY_COPY_NOTE, SURVEY_STATES } from '../surveys.ts';
 import { TIME_POLL_ANSWERS } from '../time-polls.ts';
 import { contract, timestamp } from './contract.ts';
@@ -318,6 +319,40 @@ const accountCopy = z.object({
       ),
     })
     .default({ note: SURVEY_COPY_NOTE, surveys: [] }),
+  /**
+   * Your own ratings in skills matrices (organization mode): the workspace,
+   * the skill and the level you gave yourself, and when. Other people's
+   * ratings are theirs, and stay out.
+   */
+  skillRatings: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        skill: z.string(),
+        level: z.enum(SKILL_LEVEL_WORDS),
+        updatedAt: timestamp,
+      }),
+    )
+    .default([]),
+  /**
+   * The delegations of authority made to you by name (organization mode),
+   * in workspaces you are in today: the workspace, what is delegated, its
+   * limit as written, whether you may pass it on, and its days. One made
+   * to a seat is the seat's, in the workspace's export.
+   */
+  delegations: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        what: z.string(),
+        limit: z.string().nullable(),
+        mayPassOn: z.boolean(),
+        startsOn: z.string(),
+        endsOn: z.string().nullable(),
+        endedOn: z.string().nullable(),
+      }),
+    )
+    .default([]),
   /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to

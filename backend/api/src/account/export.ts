@@ -42,9 +42,11 @@ import { type ChatProvider, decisionKey, readDashboardWidgets } from '@robis/sha
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import { checkinsOf } from './export-checkins.ts';
 import { documentConfirmationsOf } from './export-confirmations.ts';
+import { delegationsToYou } from './export-delegations.ts';
 import { organizationOf } from './export-org.ts';
 import { proofPagesOf } from './export-proofs.ts';
 import { risksOwnedBy } from './export-risks.ts';
+import { skillRatingsOf } from './export-skills.ts';
 import { surveysAskedOf } from './export-surveys.ts';
 import { timePollAnswersOf } from './export-time-polls.ts';
 
@@ -585,6 +587,8 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     documentConfirmations,
     risksOwned,
     surveysAsked,
+    skillRatings,
+    delegationsNamingYou,
     trail,
   ] = await Promise.all([
     tokensOf(db, userId, names),
@@ -604,6 +608,8 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     documentConfirmationsOf(db, userId),
     risksOwnedBy(db, userId),
     surveysAskedOf(db, userId),
+    skillRatingsOf(db, userId),
+    delegationsToYou(db, userId),
     trailOf(db, userId),
   ]);
   return {
@@ -629,6 +635,8 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     documentConfirmations,
     risksOwned,
     surveysAsked,
+    skillRatings,
+    delegations: delegationsNamingYou,
     ...trail,
   };
 }

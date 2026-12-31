@@ -82,6 +82,7 @@ describe('what the summary is given', () => {
           decisions: [],
           documents: [],
         },
+        delegations: [],
       },
     ],
     decisions: [

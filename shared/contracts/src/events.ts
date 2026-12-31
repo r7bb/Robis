@@ -205,6 +205,18 @@ export type ServerEvent =
    */
   | { type: 'surveys.changed'; workspaceId: string; actorId: null }
   /**
+   * The skills matrix's list of skills changed, or someone rated themselves
+   * (organization mode). No ids and no actor: the matrix is read again
+   * through the API, which only members read.
+   */
+  | { type: 'skills.changed'; workspaceId: string; actorId: null }
+  /**
+   * The register of delegated authority changed: a delegation added,
+   * changed or ended (organization mode). No ids and no actor: the register
+   * is read again through the API, which only members read.
+   */
+  | { type: 'delegations.changed'; workspaceId: string; actorId: null }
+  /**
    * A written resolution was proposed, answered, settled or withdrawn
    * (organization mode). No ids and no actor: the list is read again
    * through the API, which settles any whose closing time has passed.

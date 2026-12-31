@@ -718,6 +718,8 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
     say(p, p.c.change === 'survey_reminder' ? 'line.surveyReminder' : 'line.surveyOpen', {
       title: titled(p, 'line.aSurvey'),
     }),
+  // A delegation of authority made to them, or to the seat they hold, by someone else.
+  delegation: (p) => say(p, 'line.delegationToYou', { title: titled(p, 'line.aDelegation') }),
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

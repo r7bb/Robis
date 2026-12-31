@@ -42,6 +42,7 @@ import {
 import { readDashboardWidgets, type SnapshotRow, widgetProjectIds } from '@robis/shared';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { delegationRows } from './delegations.ts';
 import { documentConfirmationRows } from './document-confirmations.ts';
 import { interestRegisterRows } from './interest-register.ts';
 import { meetingAgendaRows } from './meeting-agenda.ts';
@@ -50,6 +51,7 @@ import { organizationRows } from './organization.ts';
 import { resolutionRows } from './resolutions.ts';
 import { riskRows } from './risks.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
+import { skillRows } from './skills.ts';
 import { surveyRows } from './surveys.ts';
 import { timePollRows } from './time-polls.ts';
 
@@ -342,6 +344,10 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ...(await resolutionRows(db, workspaceId, decisionIds)),
     // Surveys with their totals from three answers, never who answered what.
     ...(await surveyRows(db, workspaceId)),
+    // The skills matrix: the list, and each member's own ratings by person.
+    ...(await skillRows(db, workspaceId)),
+    // The register of delegated authority, ended delegations included.
+    ...(await delegationRows(db, workspaceId)),
     'attachments.jsonl': attachmentRows.map((a) => ({
       ...without(a, 'storageKey'),
       file: fileOf.get(a.storageKey) ?? null,
@@ -516,6 +522,17 @@ The register of interests is in interest-register.jsonl: each entry a
 member keeps about themselves (its kind, their description and the day it
 began, if given), and when each member last confirmed their register was
 complete and up to date.
+The skills matrix is in skills.jsonl: each skill on the list (type
+skill) in its order, with its description, then each rating (type
+rating) a member on the roster today gave themselves, by person, with the
+skill and the level: none, some or strong. A skill a person has not rated
+has no line.
+The register of delegated authority is in delegations.jsonl: each
+delegation, ended ones included, with what is delegated, its limit as
+written, to whom (holderKind seat with seatId and seatName, or person
+with personId), whether it may be passed on (mayPassOn), its source
+(decisionId and decisionKey, sourceText), its days (startsOn, endsOn,
+reviewOn) and the day it was ended (endedOn).
 Service hours are in service-hours.jsonl: each entry a member logged, the
 day, the hours in quarters of an hour, what they did and their note, and
 whether it waits, was approved or was declined, by whom and when. The

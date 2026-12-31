@@ -141,6 +141,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'surveys.changed':
       // A survey opened, answered, reminded or closed: the list, each page, and Your day's list.
       return [['surveys', event.workspaceId], ['my-surveys']];
+    case 'skills.changed':
+      // A skill added, changed or taken off, or a rating: the matrix.
+      return [['skills', event.workspaceId]];
+    case 'delegations.changed':
+      // A delegation added, changed or ended: the register, and Your day's reviews.
+      return [['delegations', event.workspaceId], ['my-delegation-reviews']];
     case 'document_confirmations.changed':
       // A round asked, confirmed, reminded or closed: each document's round, and Your day's list.
       return [['document-confirmations', event.workspaceId], ['my-document-confirmations']];
