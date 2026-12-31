@@ -87,6 +87,7 @@ import { dashboardRoutes } from './routes/dashboards.ts';
 import { decisionRoutes } from './routes/decisions.ts';
 import { discussionRoutes } from './routes/discussion.ts';
 import { documentCommentRoutes } from './routes/document-comments.ts';
+import { documentConfirmationRoutes } from './routes/document-confirmations.ts';
 import { documentLinkRoutes } from './routes/document-links.ts';
 import { documentReviewRoutes } from './routes/document-review.ts';
 import { documentTemplateRoutes } from './routes/document-templates.ts';
@@ -559,6 +560,7 @@ export function buildApp({
   app.register(commentPinRoutes, { db });
   app.register(documentRoutes, { db });
   app.register(documentReviewRoutes, { db });
+  app.register(documentConfirmationRoutes, { db });
   app.register(documentLinkRoutes, { db });
   app.register(documentTemplateRoutes, { db });
   app.register(documentVersionRoutes, { db });

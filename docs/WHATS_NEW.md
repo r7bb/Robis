@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Read and confirm for documents** (2026-12-31). Ask people to confirm
+  they have read a document such as a handbook or a code of conduct, and see
+  who has, tied to the version of the text they read.
 - **A consent agenda for routine items** (2026-12-31). Routine agenda items
   can now be marked as consent items and adopted together by one motion,
   unless a member asks for one to be discussed.

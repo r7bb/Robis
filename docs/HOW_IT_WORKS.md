@@ -47,6 +47,18 @@ started it, last reviewed it or holds the seat that owns it. In an organization,
 the Yearly dates page lists every document on a review cycle under the dates,
 the one due first at the top, with the seat that owns it and its next and last
 review.
+Whoever may edit a published document can ask people to read and confirm it:
+everyone in the workspace who can open it, or chosen people, guests among them,
+with a due day if wanted. Each person asked sees who asked and an I have read
+this button, and Your day lists it under To confirm. Whoever manages it sees
+7 of 12 confirmed and who has and has not, reminds those who have not (once a
+day), closes the round or downloads it as CSV. A round is tied to the text as it
+read when asked by a sha256 of its words, and each confirmation records the
+hash of the text it was for; when the words change, the page says so and Ask
+again opens a new round, so nobody's confirmation carries to a text they did
+not read. It records who confirmed and when; it is not a signature. The rounds
+are in the workspace export, and each person's own account copy holds what
+they were asked to confirm and whether they did.
 
 ![Two people editing one document](../imgs/08-document-collab.webp)
 

@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Read and confirm for documents.** Ask people to confirm they have read a
+  document such as a handbook or a code of conduct, and see who has, tied to
+  the version of the text they read.
 - **A consent agenda for routine items.** Routine agenda items can now be
   marked as consent items and adopted together by one motion, unless a
   member asks for one to be discussed.
 - **Minutes note the written resolutions since the last meeting.** In
   organization mode, drafted minutes now end with the written resolutions
   that passed, failed or lapsed since the last meeting, each with its count.
-- **A reminder a day before a written resolution closes.** In organization
-  mode, a seat holder who has not answered a written resolution is now
-  reminded once, a day before it closes.
 
 <!-- latest:end -->
 

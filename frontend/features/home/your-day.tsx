@@ -6,6 +6,7 @@ import { formatClock } from '../../lib/i18n/format.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
+import { DayConfirms } from '../documents/confirm/day-confirms.tsx';
 import { DayReviews } from '../documents/day-reviews.tsx';
 import { DayPapers } from '../meetings/papers/day-papers.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
@@ -37,7 +38,8 @@ type Slot = DaySlot<AssignedIssue>;
  * shows the shape of the day at a glance; the list below says what is when.
  * Above it all, the organization calendar's yearly dates on your day (O7),
  * the sign-up shifts you hold a place on today and tomorrow, the
- * documents yours to review that are due or coming up, the papers to read
+ * documents yours to review that are due or coming up, the documents you
+ * are asked to confirm you have read, the papers to read
  * before meetings, and the written resolutions waiting on your seat.
  */
 export function YourDay({
@@ -83,6 +85,7 @@ export function YourDay({
       <DayDates now={now} />
       <DayShifts now={now} />
       <DayReviews now={now} />
+      <DayConfirms now={now} />
       <DayPapers now={now} />
       <DayResolutions now={now} />
       {!now || loading || meetings.isPending ? (

@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-796 routes.
+804 routes.
 
 ## activity
 
@@ -1919,6 +1919,57 @@ Comment on a document; you follow it from then on. Its followers and anyone it @
 - Answers: 201
 - Name: `documentComments.create`
 
+### `GET /workspaces/{workspaceId}/documents/{documentId}/confirmations`
+
+A document’s read and confirm round: the open one, or else the last one closed. You see whether you are asked; whoever may edit the document also sees who has confirmed and whether the text changed since.
+
+- Answers: 200
+- Name: `documentConfirmations.get`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/confirmations`
+
+Ask people to confirm they have read a published document as it reads now: every member who may open it, or up to 500 people named, with an optional due day. For whoever may edit it. One open round per document (409 round_open); not for a draft (409 draft_not_asked).
+
+- Body: `everyone`, `userIds`, `dueOn`
+- Answers: 201
+- Name: `documentConfirmations.ask`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/confirmations/again`
+
+Ask again after the text changed: the open round closes (and is kept) and a new one asks the same people about the text as it reads now. Only when it changed (409 text_unchanged).
+
+- Body: `dueOn`
+- Answers: 201
+- Name: `documentConfirmations.again`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/confirmations/close`
+
+Close the open round. It is kept, with who confirmed, and nobody more may confirm it.
+
+- Answers: 200
+- Name: `documentConfirmations.close`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/confirmations/confirm`
+
+Confirm you have read the document: records when, and the hash of the text as it reads now. Only for someone asked in the open round (403 not_asked). Already confirmed changes nothing.
+
+- Answers: 200
+- Name: `documentConfirmations.confirm`
+
+### `GET /workspaces/{workspaceId}/documents/{documentId}/confirmations/csv`
+
+The round shown as CSV, for whoever may edit the document: each person counted, when they confirmed and the version they confirmed. A cell that would be a formula is kept as text.
+
+- Answers: 200
+- Name: `documentConfirmations.csv`
+
+### `POST /workspaces/{workspaceId}/documents/{documentId}/confirmations/remind`
+
+Remind everyone asked who has not confirmed, by a notification. At most once a day per round (409 reminded_recently).
+
+- Answers: 200
+- Name: `documentConfirmations.remind`
+
 ### `DELETE /workspaces/{workspaceId}/documents/{documentId}/follow`
 
 Stop following a document.
@@ -3039,6 +3090,13 @@ Make your calendar feed, replacing any other; its address is shown this once.
 
 - Answers: 201
 - Name: `calendar.createFeed`
+
+### `GET /me/document-confirmations`
+
+Documents you are asked to confirm you have read and have not, in every workspace you are in, soonest due first, at most 20. Only those you may still open. An agent has none.
+
+- Answers: 200
+- Name: `documentConfirmations.mine`
 
 ### `GET /me/document-reviews`
 

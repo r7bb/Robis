@@ -58,6 +58,7 @@ const KINDS = [
   'charter',
   'reimbursement',
   'signup_sheet',
+  'document_confirm',
 ];
 
 async function settingsOf(actor: Actor) {

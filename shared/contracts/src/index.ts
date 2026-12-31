@@ -33,6 +33,7 @@ export * from './decision-dissent.ts';
 export * from './decisions.ts';
 export * from './demo.ts';
 export * from './demo-workspace.ts';
+export * from './document-confirmations.ts';
 export * from './document-links.ts';
 export * from './document-review.ts';
 export * from './document-templates.ts';

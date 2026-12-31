@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Read and confirm for documents",
+    "brief": "Ask people to confirm they have read a document such as a handbook or a code of conduct, and see who has, tied to the version of the text they read.",
+    "slug": "read-and-confirm-for-documents"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "A consent agenda for routine items",
     "brief": "Routine agenda items can now be marked as consent items and adopted together by one motion, unless a member asks for one to be discussed.",
     "slug": "a-consent-agenda-for-routine-items"
@@ -12,12 +19,5 @@
     "title": "Minutes note the written resolutions since the last meeting",
     "brief": "In organization mode, drafted minutes now end with the written resolutions that passed, failed or lapsed since the last meeting, each with its count.",
     "slug": "minutes-note-the-written-resolutions-since-the-last-meeting"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "A reminder a day before a written resolution closes",
-    "brief": "In organization mode, a seat holder who has not answered a written resolution is now reminded once, a day before it closes.",
-    "slug": "a-reminder-a-day-before-a-written-resolution-closes"
   }
 ]

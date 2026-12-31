@@ -18,6 +18,8 @@ import {
   deletedPrivateBoards,
   deleteProofsOf,
   deleteStories,
+  documentConfirmPeople,
+  documentConfirmRounds,
   documentLinks,
   documentWatchers,
   enqueue,
@@ -287,6 +289,14 @@ async function emptyAccount(tx: Tx, userId: string) {
     .update(meetingAgendaItems)
     .set({ pulledBy: null })
     .where(eq(meetingAgendaItems.pulledBy, userId));
+  // Their read and confirm places go, confirmations and all, as their
+  // register of interests' confirmations do: each says what they read and
+  // when. Rounds they asked stay, no longer saying by whom.
+  await tx.delete(documentConfirmPeople).where(eq(documentConfirmPeople.userId, userId));
+  await tx
+    .update(documentConfirmRounds)
+    .set({ askedBy: null })
+    .where(eq(documentConfirmRounds.askedBy, userId));
   // So do their +1s on retrospective cards; the cards they wrote stay, as their comments do.
   await tx.delete(retroVotes).where(eq(retroVotes.userId, userId));
   // Their check in answers go, words and all, and every rating they gave or

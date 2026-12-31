@@ -9,6 +9,7 @@ import { ErrorState } from '../../../../../../components/ui/primitives.tsx';
 import { CharterBar } from '../../../../../../features/charter/charter-bar.tsx';
 import { LinkedDecisions } from '../../../../../../features/decisions/decision-parts.tsx';
 import { useCommentsShown } from '../../../../../../features/documents/comments-shown.ts';
+import { ConfirmSection } from '../../../../../../features/documents/confirm/confirm-section.tsx';
 import { DocumentComments } from '../../../../../../features/documents/document-comments.tsx';
 import { DocumentEditor } from '../../../../../../features/documents/document-editor.tsx';
 import { DocumentHeader } from '../../../../../../features/documents/document-header.tsx';
@@ -123,6 +124,10 @@ function DocumentView() {
         documentId={documentId}
         canPublish={canMove}
       />
+
+      {meta.isPending ? null : (
+        <ConfirmSection workspaceId={workspaceId} documentId={documentId} draft={isDraft} />
+      )}
 
       {meta.isPending ? null : (
         <DocumentBody

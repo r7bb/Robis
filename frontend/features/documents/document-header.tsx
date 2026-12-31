@@ -14,6 +14,7 @@ import { SaveDocAsTemplate } from '../doc-templates/save-doc-as-template.tsx';
 import { FavouriteToggle } from '../favourites/favourite-toggle.tsx';
 import { useSeatsOffered } from '../organization/use-organization.ts';
 import { type OwnerSeat, seatOwnerLabel } from '../seats/seat-model.ts';
+import { AskConfirmChoice } from './confirm/ask-confirm.tsx';
 import { ReviewChoice, ReviewLine } from './document-review.tsx';
 import { DocumentTrail } from './document-trail.tsx';
 import { FollowDocument } from './follow-document.tsx';
@@ -54,7 +55,7 @@ const ROOMY_MORE =
  * A document's head: the pages it sits in, its title with its marks
  * (Shared by link, Only me, Team charter unless the title says so), and beside the title one More
  * menu holding everything to do with it: share, follow, favourite,
- * comments, move, the team charter (admins), review dates, templates and delete.
+ * comments, move, the team charter (admins), review dates, read and confirm, templates and delete.
  * Below the title, when and by whom it was last reviewed, if it is reviewed. The actions stay mounted under More, so each
  * opens its own dialog as before (see `OverflowBar`).
  */
@@ -139,6 +140,13 @@ export function DocumentHeader({
                 everyMonths={document.reviewMonths}
               />
             ) : null}
+            <AskConfirmChoice
+              key="confirm"
+              workspaceId={workspaceId}
+              documentId={documentId}
+              canEdit={rights.canMove}
+              draft={draft}
+            />
             {rights.canCreate && document?.kind === 'text' ? (
               <SaveDocAsTemplate
                 key="save-template"

@@ -433,6 +433,18 @@ export default function PrivacyPage() {
         when you leave it, and are included in the workspace’s export and in your own account copy.
         This paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: read and confirm. */}
+      <p>
+        Anyone who may edit a document may ask you to confirm you have read it. When you press I
+        have read this, Robis records that you did, when, and a fingerprint of the text you were
+        shown (a SHA-256 hash of its words), and the audit trail records it too. Whoever may edit
+        the document sees your name, whether you have confirmed and when, and may download that
+        list. If you have not confirmed, they may send you a reminder, at most once a day. Your
+        confirmations are kept with the request, are included in the workspace’s export and in your
+        own account copy, and are deleted with your account; once you leave the workspace you are no
+        longer shown or counted. They record that you pressed the button, not that you agreed with
+        anything. This paragraph is a draft for lawyer review.
+      </p>
       {/* Draft for lawyer review: self check-in at a meeting. */}
       <p>
         A meeting’s chair may open check-in, which shows a short code to the room for three hours at

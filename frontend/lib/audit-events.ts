@@ -890,6 +890,10 @@ const PHRASES: Record<string, Phrase> = {
   'document.published': naming('audit.document.published', 'title'),
   'document.review_set': naming('audit.document.review_set', 'title'),
   'document.reviewed': naming('audit.document.reviewed', 'title'),
+  'document.confirm_asked': naming('audit.document.confirm_asked', 'title'),
+  'document.confirmed': naming('audit.document.confirmed', 'title'),
+  'document.confirm_reminded': naming('audit.document.confirm_reminded', 'title'),
+  'document.confirm_closed': naming('audit.document.confirm_closed', 'title'),
   'document.version_restored': naming('audit.document.version_restored', 'title'),
   'document.link_shared': naming('audit.document.link_shared', 'title'),
   'document.link_changed': (p, l) =>

@@ -264,6 +264,24 @@ const accountCopy = z.object({
     .array(z.object({ workspace: z.string(), confirmedAt: timestamp }))
     .default([]),
   /**
+   * Each time you were asked to read and confirm a document: when, by when,
+   * whether and when you confirmed, and the start of the fingerprint of the
+   * text you confirmed. The title only while you may still open it; who
+   * asked, and who else was asked, stay out.
+   */
+  documentConfirmations: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        document: z.string().nullable(),
+        askedAt: timestamp,
+        dueOn: z.string().nullable(),
+        confirmedAt: timestamp.nullable(),
+        version: z.string().nullable(),
+      }),
+    )
+    .default([]),
+  /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to
    * their workspace and leave in its export.

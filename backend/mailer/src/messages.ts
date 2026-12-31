@@ -706,6 +706,11 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
   checkin_open: (p) => say(p, 'line.checkinOpen'),
   reimbursement: reimbursementLine,
   signup_sheet: signupLine,
+  // Asked to confirm a document is read, or reminded by whoever may manage the round.
+  document_confirm: (p) =>
+    say(p, p.c.change === 'confirm_reminder' ? 'line.confirmReminder' : 'line.confirmAsked', {
+      title: titled(p, 'line.aDocument'),
+    }),
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

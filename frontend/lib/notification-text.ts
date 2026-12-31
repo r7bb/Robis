@@ -103,6 +103,12 @@ const RESOLUTION_BY_ROBIS: Record<string, MessageKey> = {
   resolution_lapsed: 'note.resolution.lapsed',
 };
 
+/** Asked to confirm you have read a document, or reminded to, by whoever manages the round. */
+function confirmNote(payload: Item['payload'], actor: string, say: Say) {
+  const did = payload.change === 'confirm_reminder' ? 'note.confirmReminder' : 'note.confirmAsked';
+  return { actor, did: say(did), subject: payload.title ?? say('note.aDocument'), body: undefined };
+}
+
 /**
  * A meeting's change, a poll, or a written resolution opened for your
  * seat; one closing soon, or how one ended, is said by Robis itself,
@@ -447,6 +453,8 @@ export function describeNotification(
         subject: payload.title ?? payload.decisionKey ?? say('note.aDecision'),
         body: undefined,
       };
+    case 'document_confirm':
+      return confirmNote(payload, actor, say);
     case 'charter':
       return {
         actor,

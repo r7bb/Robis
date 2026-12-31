@@ -4796,7 +4796,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet', 'document_confirm')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -8515,6 +8515,80 @@ export const resolutionSeats = pgTable(
     check(
       'resolution_seats_declared_note',
       sql`${t.declaredNote} is null or (${t.declared} and char_length(${t.declaredNote}) between 1 and 280)`,
+    ),
+  ],
+);
+
+/**
+ * Read and confirm: a round of asking people to confirm they have read a
+ * published document (a handbook, a code of conduct). It is tied to the
+ * text as it read when asked (`content_hash`, sha256 of the words a reader
+ * sees), so a confirmation never carries to a later text: asking again
+ * opens a new round and closes this one, which is kept. At most one round
+ * per document is open. Who asked is emptied when their account goes.
+ */
+export const documentConfirmRounds = pgTable(
+  'document_confirm_rounds',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    contentHash: text('content_hash').notNull(),
+    askedBy: uuid('asked_by').references(() => users.id, { onDelete: 'set null' }),
+    /** Asked of every member who could open it then, rather than chosen people. */
+    everyone: boolean('everyone').notNull().default(false),
+    dueOn: date('due_on', { mode: 'string' }),
+    createdAt: createdAt(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    lastRemindedAt: timestamp('last_reminded_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('document_confirm_rounds_workspace_idx').on(t.workspaceId),
+    index('document_confirm_rounds_document_idx').on(t.documentId, t.createdAt),
+    index('document_confirm_rounds_asked_by_idx').on(t.askedBy),
+    // One open round per document, enforced rather than checked first.
+    uniqueIndex('document_confirm_rounds_open_key')
+      .on(t.documentId)
+      .where(sql`${t.closedAt} is null`),
+    check('document_confirm_rounds_hash', sql`${t.contentHash} ~ '^[0-9a-f]{64}$'`),
+  ],
+);
+
+/**
+ * The people a round asks, and each one's confirmation: when, and the
+ * hash of the text they confirmed, always both or neither. The person's
+ * account going takes their rows with it.
+ */
+export const documentConfirmPeople = pgTable(
+  'document_confirm_people',
+  {
+    roundId: uuid('round_id')
+      .notNull()
+      .references(() => documentConfirmRounds.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    confirmedHash: text('confirmed_hash'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.roundId, t.userId] }),
+    index('document_confirm_people_workspace_idx').on(t.workspaceId),
+    index('document_confirm_people_user_idx').on(t.userId),
+    check(
+      'document_confirm_people_confirmed',
+      sql`(${t.confirmedAt} is null) = (${t.confirmedHash} is null)`,
+    ),
+    check(
+      'document_confirm_people_hash',
+      sql`${t.confirmedHash} is null or ${t.confirmedHash} ~ '^[0-9a-f]{64}$'`,
     ),
   ],
 );

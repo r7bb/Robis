@@ -185,6 +185,13 @@ export type ServerEvent =
    */
   | { type: 'time_polls.changed'; workspaceId: string; actorId: null }
   /**
+   * A document's read and confirm round was opened, confirmed, reminded or
+   * closed. No ids and no actor: who was asked and who confirmed is read
+   * again through the API, which lists people only to those who may edit
+   * the document.
+   */
+  | { type: 'document_confirmations.changed'; workspaceId: string; actorId: null }
+  /**
    * A written resolution was proposed, answered, settled or withdrawn
    * (organization mode). No ids and no actor: the list is read again
    * through the API, which settles any whose closing time has passed.

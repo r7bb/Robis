@@ -34,6 +34,9 @@ export const NOTIFICATION_CHANGES = [
   'resolution_passed',
   'resolution_failed',
   'resolution_lapsed',
+  // Read and confirm: asked to confirm you have read a document, and reminded.
+  'confirm_asked',
+  'confirm_reminder',
 ] as const;
 
 export type NotificationChange = (typeof NOTIFICATION_CHANGES)[number];

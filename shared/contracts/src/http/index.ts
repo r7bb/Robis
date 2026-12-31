@@ -35,6 +35,7 @@ import { decisionContracts } from './decisions.ts';
 import { directContracts } from './direct.ts';
 import { discussionContracts } from './discussion.ts';
 import { documentCommentContracts } from './document-comments.ts';
+import { documentConfirmationContracts } from './document-confirmations.ts';
 import { documentTemplateContracts } from './document-templates.ts';
 import { documentContracts } from './documents.ts';
 import { duesContracts } from './dues.ts';
@@ -445,6 +446,7 @@ export const contracts = {
   ...issueHistoryContracts,
   ...meetingContracts,
   ...meetingPaperContracts,
+  ...documentConfirmationContracts,
   ...meetingAgendaContracts,
   ...timePollContracts,
   ...minutesContracts,

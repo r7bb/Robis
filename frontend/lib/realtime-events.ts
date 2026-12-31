@@ -133,6 +133,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['calendar-week', event.workspaceId],
         ['notifications'],
       ];
+    case 'document_confirmations.changed':
+      // A round asked, confirmed, reminded or closed: each document's round, and Your day's list.
+      return [['document-confirmations', event.workspaceId], ['my-document-confirmations']];
     case 'time_polls.changed':
       // A poll answered or closed: its tallies and who has answered.
       return [['meetings', event.workspaceId, 'time-polls']];

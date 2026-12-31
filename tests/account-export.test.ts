@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { accountEvents, documentAuthorCounts, documents, workspaceMembers } from '@robis/database';
 import { and, eq } from 'drizzle-orm';
+import { act, ask, office } from './document-confirmations-fixture.ts';
 import {
   ACTOR_PASSWORD,
   type Actor,
@@ -404,6 +405,28 @@ describe('a copy of your account', () => {
     const hers = (await exportFor(ana)).json();
     expect(hers.interests).toEqual([]);
     expect(hers.interestConfirmations).toEqual([]);
+  });
+
+  test('holds the documents you were asked to confirm and whether you did', async () => {
+    const s = await office();
+    expect((await ask(s, s.ana, { userIds: [s.ben.id], dueOn: '2099-01-31' })).statusCode).toBe(
+      201,
+    );
+    expect((await act(s, s.ben, 'confirm')).statusCode).toBe(200);
+
+    const mine = (await exportFor(s.ben)).json();
+    expect(mine.documentConfirmations).toEqual([
+      {
+        workspace: expect.any(String),
+        document: 'Staff handbook',
+        askedAt: expect.any(String),
+        dueOn: '2099-01-31',
+        confirmedAt: expect.any(String),
+        version: expect.stringMatching(/^[0-9a-f]{12}$/),
+      },
+    ]);
+    expect(JSON.stringify(mine.documentConfirmations)).not.toContain('Ana');
+    expect((await exportFor(s.ana)).json().documentConfirmations).toEqual([]);
   });
 
   test('names documents you wrote in only where you are still a member', async () => {

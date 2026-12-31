@@ -46,13 +46,34 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Read and confirm for documents',
+    brief:
+      'Ask people to confirm they have read a document such as a handbook or a code of conduct, and see who has, tied to the version of the text they read.',
+    summary:
+      'On a published document, anyone who may edit it opens More, Ask people to confirm, and chooses everyone in the workspace who can open it (members, admins and owners, not guests or agents) or chosen people, guests among them, with a due day if wanted. Each person asked is told, sees who asked them on the document with an I have read this button, and finds it on Your day under To confirm, soonest due first. Whoever manages it sees 7 of 12 confirmed with a bar, who has confirmed and when, and who has not, by name; reminds those who have not, at most once a day; closes the round; and downloads it as CSV with each person’s time and version. A round stores the sha256 of the text as a reader is given it, and each confirmation stores the hash of the text it was for, so when the words change the page says Changed since people were asked and Ask again opens a new round on the new text, keeping the old one. Someone who leaves the workspace, or is taken off a private board, drops out of the count. It records who pressed the button and when, not that they understood or agreed.',
+    checked:
+      'Database tests check asking everyone and chosen people, guests and agents refused as askers, people elsewhere or agents refused as people to ask, one open round per document in the code and in the database, drafts refused, another workspace finding nothing, a confirmation recording its hash and a second one changing nothing, confirming without being asked refused, a changed text flagged only to managers and Ask again closing the old round with nothing carried over, a later confirmation naming its other version, reminders going only to those waiting and once a day, closing, the inbox listing the notice, a private board’s document asking only its people and someone taken off it dropping out, a leaver dropping out, a deleted account’s confirmations going while its rounds stay, Your day’s order, the CSV with a formula kept as text, and the export. Unit tests check the hash, the count, the reminder gap, the order, the CSV cells, what the page shows whom and the inbox and email words. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Read and confirm',
+      where:
+        'A document, More, Ask people to confirm; the Read and confirm panel under its title; Your day, To confirm',
+      layers: [
+        'Screen: an ask dialog with everyone or chosen people and a due day; for someone asked, who asked and I have read this; for a manager, the count with a bar, Confirmed and Not yet lists, Remind those who have not, Close the round, Download CSV and, after a change, Ask again; a To confirm list on Your day.',
+        'Rules: whoever may edit the document asks, reminds, closes and reads names; each person confirms only for themselves, never an agent; one open round per document; reminders once a day; only people in the workspace today who can open it count.',
+        'Data: migration 0264 adds document_confirm_rounds with the text’s sha256 and a partial unique index for one open round, document_confirm_people with each confirmation’s time and hash, and a document_confirm notification kind.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'A consent agenda for routine items',
     brief:
       'Routine agenda items can now be marked as consent items and adopted together by one motion, unless a member asks for one to be discussed.',
     summary:
       'In Edit agenda, each item has a Consent item box, for routine business such as last minutes, reports for information or routine appointments: adopted with the others in one vote unless someone asks to discuss it. The agenda groups consent items first under Consent agenda, with how many there are. Any member who takes part in motions, never a guest or an agent, may press Ask to discuss on one; it then reads Taken out for discussion by their name and joins the ordinary list. In organization mode, a holder of a voting seat presses Move the consent agenda: Robis moves one motion, in the mover’s language, such as That the consent agenda be adopted: 1. Minutes of December; 2. Appoint the auditor, listing the items not taken out, and opens Motions, where it is seconded and voted on like any motion and, adopted, becomes a decision. Once it is moved no item comes out; if it fails or is withdrawn, items may come out again and it may be moved again. It is never amended. The meeting’s pack lists consent items under their own heading, drafted minutes mark each one and any taken out, and the export keeps both.',
     checked:
-      'Database tests check the counts and who may do what on the agenda, a take-out by a member recorded once and refused for a guest, an agent and an item not on the consent agenda, take-outs outside organization mode with no motion there (404), another workspace finding nothing, a save keeping a take-out while the item stays a consent item and unticking clearing it, a deleted account leaving its take-out without a name, only a voting seat’s holder moving it, nothing to move refused, the motion’s words listing only items not taken out, a second move and later take-outs refused, a withdrawn motion letting items out and a Spanish speaker moving it again in Spanish, no amendment, adoption making a decision with those words, and the export’s fields. Unit tests check the motion’s words in English and Spanish, the grouping, the minutes’ marks and the trail’s words. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check the counts and who may do what on the agenda, a take-out by a member recorded once and refused for a guest, an agent and an item not on the consent agenda, take-outs outside organization mode with no motion there (404), another workspace finding nothing, a save keeping a take-out while the item stays a consent item and unticking clearing it, a deleted account leaving its take-out without a name, only a voting seat’s holder moving it, nothing to move refused, the motion’s words listing only items not taken out, a second move and later take-outs refused, a withdrawn motion letting items out and a Spanish speaker moving it again in Spanish, no amendment, adoption making a decision with those words, and the export’s fields. Unit tests check the motion’s words in English and Spanish, the grouping, the minutes’ marks and the trail’s words. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox at phone width: two consent items shown first, one taken out for discussion, and Move the consent agenda making the motion with the one left.',
     feature: {
       name: 'Consent agenda',
       where:
