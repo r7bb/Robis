@@ -100,8 +100,9 @@ async function decidedAt(db: Executor, workspaceId: string, meetingId: string) {
 }
 
 /**
- * The meeting's agenda items in order, each with its presenter's name and,
- * once the chair ran it, the minutes it took. A linked document stays out:
+ * The meeting's agenda items in order, each with its presenter's name,
+ * whether it was on the consent agenda (and taken out) and, once the
+ * chair ran it, the minutes it took. A linked document stays out:
  * it may be one not everyone may open.
  */
 async function agendaItemsOf(
@@ -117,6 +118,8 @@ async function agendaItemsOf(
       presenter: users.name,
       startedAt: meetingAgendaItems.startedAt,
       endedAt: meetingAgendaItems.endedAt,
+      consent: meetingAgendaItems.consent,
+      pulledAt: meetingAgendaItems.pulledAt,
     })
     .from(meetingAgendaItems)
     .leftJoin(users, eq(users.id, meetingAgendaItems.presenterId))
@@ -127,10 +130,11 @@ async function agendaItemsOf(
       ),
     )
     .orderBy(asc(meetingAgendaItems.position));
-  return rows.map(({ startedAt, endedAt, ...row }) => ({
+  return rows.map(({ startedAt, endedAt, consent, pulledAt, ...row }) => ({
     ...row,
     presenter: row.presenter ?? null,
     tookMinutes: tookMinutes(startedAt?.toISOString() ?? null, endedAt?.toISOString() ?? null),
+    consent: consent ? (pulledAt ? 'pulled' : 'listed') : null,
   }));
 }
 

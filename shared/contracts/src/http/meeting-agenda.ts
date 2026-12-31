@@ -7,6 +7,7 @@ import {
   AGENDA_TITLE_MAX,
   MEETING_AGENDA_MAX,
 } from '../meeting-agenda.ts';
+import { MOTION_STATES } from '../motions.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
 import { contract } from './contract.ts';
@@ -41,6 +42,32 @@ const agendaItem = z.object({
   startedAt: z.string().nullable(),
   /** When the chair moved on from it; null while it runs or before. */
   endedAt: z.string().nullable(),
+  /** On the consent agenda: adopted with the other consent items by one motion. */
+  consent: z.boolean(),
+  /**
+   * Taken out of the consent agenda for discussion, by whom (null once
+   * their account has gone) and when; null while it stays on, or for an
+   * item not on it.
+   */
+  pulled: z
+    .object({ by: z.object({ id: uuid, name: z.string() }).nullable(), at: z.string() })
+    .nullable(),
+});
+
+/** The consent agenda as it stands, and what the reader may do with it. */
+const consentSummary = z.object({
+  /** How many items are on the consent agenda, taken out ones included. */
+  items: z.number().int(),
+  /** How many of them were taken out for discussion. */
+  pulled: z.number().int(),
+  /** The motion moved to adopt it, while one stands (not failed or withdrawn); else null. */
+  motionId: uuid.nullable(),
+  /** That motion's state; null with none. */
+  motionState: z.enum(MOTION_STATES).nullable(),
+  /** Whether you may take an item out (a member who takes part in motions, never an agent or a guest). */
+  mayPull: z.boolean(),
+  /** Whether you may move it (organization mode, holding a voting seat today). */
+  mayMove: z.boolean(),
 });
 
 const agendaAnswer = z.object({
@@ -53,6 +80,7 @@ const agendaAnswer = z.object({
   meetingMinutes: z.number().int(),
   /** The item running now in the meeting, and since when; null when none is. */
   running: z.object({ itemId: uuid, startedAt: z.string() }).nullable(),
+  consent: consentSummary,
 });
 
 /** An item as the meeting before had it, to copy: no id, and no document. */
@@ -63,6 +91,8 @@ const copiedItem = z.object({
   /** Who brought it; null for nobody, or someone no longer in the workspace. */
   presenter: z.object({ id: uuid, name: z.string() }).nullable(),
   notes: z.string().nullable(),
+  /** Whether it was on the consent agenda. */
+  consent: z.boolean(),
 });
 
 const optionalText = (max: number) =>
@@ -83,6 +113,8 @@ const agendaItemInput = z.object({
   presenterId: uuid.nullable().optional(),
   documentId: uuid.nullable().optional(),
   notes: optionalText(AGENDA_NOTES_MAX),
+  /** On the consent agenda. Off, it is no longer taken out either. */
+  consent: z.boolean().default(false),
 });
 
 export const meetingAgendaContracts = {
@@ -97,7 +129,7 @@ export const meetingAgendaContracts = {
   'meetingAgenda.set': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/meetings/:meetingId/agenda',
-    summary: `Set a meeting’s agenda, in order, at most ${MEETING_AGENDA_MAX} items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open.`,
+    summary: `Set a meeting’s agenda, in order, at most ${MEETING_AGENDA_MAX} items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.`,
     params: meetingParams,
     body: z.object({
       items: z
@@ -117,6 +149,24 @@ export const meetingAgendaContracts = {
       'Run the agenda in the meeting: `start` starts the first item (409 agenda_running once any has started); `next` ends the running item and starts the next not yet started, or only ends it after the last; `finish` ends the running item and starts none; both need one running (409 agenda_not_running); `reset` clears every item’s times. For the meeting’s organiser or an admin, never an agent; not for a cancelled meeting (409 meeting_canceled) or one without items (409 agenda_empty). Answers with the agenda as it now stands.',
     params: meetingParams,
     body: z.object({ action: z.enum(AGENDA_STEPS) }),
+    response: agendaAnswer,
+  }),
+  'meetingAgenda.pull': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/agenda/:itemId/pull',
+    summary:
+      'Take an item off the consent agenda to discuss it: any member who takes part in motions, never a guest or an agent; not for a cancelled meeting (409 meeting_canceled). 409 not_consent for an item not on it; 409 consent_moved once a motion to adopt the consent agenda stands. Taking out an item already taken out changes nothing. Answers with the agenda as it now stands.',
+    params: meetingParams.extend({ itemId: z.string() }),
+    response: agendaAnswer,
+  }),
+  'meetingAgenda.moveConsent': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/agenda/consent-motion',
+    summary:
+      'Move one motion to adopt the consent agenda, in organization mode, as the holder of a voting seat, through the same checks as any motion. Robis writes its words in your language, listing the consent items not taken out, in order. 409 consent_empty with none; 409 consent_moved while one stands (not failed or withdrawn); 409 consent_too_long when the list is longer than a motion holds. It is then seconded, debated and voted on like any motion, and never amended. Answers with the agenda as it now stands.',
+    params: meetingParams,
+    body: z.object({ seatId: uuid.optional() }),
+    status: 201,
     response: agendaAnswer,
   }),
   'meetingAgenda.previous': contract({

@@ -159,7 +159,25 @@ clock, one item runs at a time, and every open page follows each step at
 once. The clock on the page reads the time every 30 seconds, only while an
 item runs and the tab is in view. Editing the agenda keeps the times of the
 items kept, and drafted minutes add what each item run took, such as took
-24 minutes. A cancelled meeting's agenda cannot be run.
+24 minutes. A cancelled meeting's agenda cannot be run. An item may be a
+consent item, ticked in Edit agenda: routine business such as last
+minutes, reports for information or routine appointments, adopted with
+the others in one vote unless someone asks to discuss it. The agenda
+groups those first under Consent agenda, with how many there are, and any
+member who takes part in motions (never a guest or an agent) may press Ask
+to discuss on one; it then reads Taken out for discussion by its name and
+joins the ordinary list, and the trail records who took which out. Saving
+the agenda keeps a take-out while the item stays a consent item;
+unticking it clears the take-out. In organization mode a holder of a
+voting seat presses Move the consent agenda, which moves one motion whose
+words Robis writes in the mover's language, such as That the consent
+agenda be adopted: 1. Minutes of December; 2. Appoint the auditor, listing
+the consent items not taken out, in order, and opens Motions. From then on
+no item comes out, and the agenda says the consent agenda was moved, with
+the motion's state; a motion that fails or is withdrawn lets items come
+out again and another be moved. The meeting's pack lists the consent items
+under their own heading, the drafted minutes mark each one, and one taken
+out, and the export keeps both.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 
@@ -216,7 +234,10 @@ workspace until someone turns it on, and every change is an audit event
   Start, Continue retro for the board.
 - **Motions and votes** in meetings: move, second, amend and vote by
   voice, show of hands, roll call or secret ballot, with quorum counted
-  from who is marked present. An adopted motion becomes a decision.
+  from who is marked present. An adopted motion becomes a decision. A
+  meeting's consent agenda is adopted by one motion, moved from the agenda
+  with words Robis writes; it is seconded and voted on like any other, and
+  never amended: an item to change is taken out for discussion first.
 - **Declaring an interest**: a holder of a voting seat with a stake in a
   motion (a conflict of interest) declares it while the motion is open and
   before voting, with a short note if they wish. The declaration is kept
@@ -263,8 +284,9 @@ workspace until someone turns it on, and every change is an audit event
   body is for its own rules to say.
 - **Minutes**, drafted from the meeting and approved by a motion at the
   next one; after that they change only by a correcting motion. The draft
-  lists the agenda items in order, with purpose, minutes and presenter, and
-  never a linked document's title. It ends with the written resolutions
+  lists the agenda items in order, with purpose, minutes and presenter,
+  each consent item marked as on the consent agenda and, if so, taken out
+  for discussion, and never a linked document's title. It ends with the written resolutions
   that passed, failed or lapsed since the last meeting that was not called
   off, each with its count and how many declared an interest, never who or
   the resolution's note.

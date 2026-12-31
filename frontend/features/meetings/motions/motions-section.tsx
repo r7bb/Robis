@@ -31,6 +31,8 @@ export function MeetingMotions({
   members,
   mayManageQuorum,
   checkInOpen = false,
+  open: shown,
+  onOpenChange,
 }: {
   workspaceId: string;
   meetingId: string;
@@ -40,9 +42,14 @@ export function MeetingMotions({
   mayManageQuorum: boolean;
   /** Whether self check-in is open now, from the meetings list: offers a way straight in. */
   checkInOpen?: boolean;
+  /** Open or closed from outside (the agenda opens it once the consent agenda is moved). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = shown ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   if (!open) {
     return (
       <div className="flex flex-wrap items-center gap-x-1">

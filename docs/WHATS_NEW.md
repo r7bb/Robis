@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A consent agenda for routine items** (2026-12-31). Routine agenda items
+  can now be marked as consent items and adopted together by one motion,
+  unless a member asks for one to be discussed.
 - **Minutes note the written resolutions since the last meeting**
   (2026-12-31). In organization mode, drafted minutes now end with the
   written resolutions that passed, failed or lapsed since the last meeting,

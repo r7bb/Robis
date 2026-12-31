@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'A consent agenda for routine items',
+    brief:
+      'Routine agenda items can now be marked as consent items and adopted together by one motion, unless a member asks for one to be discussed.',
+    summary:
+      'In Edit agenda, each item has a Consent item box, for routine business such as last minutes, reports for information or routine appointments: adopted with the others in one vote unless someone asks to discuss it. The agenda groups consent items first under Consent agenda, with how many there are. Any member who takes part in motions, never a guest or an agent, may press Ask to discuss on one; it then reads Taken out for discussion by their name and joins the ordinary list. In organization mode, a holder of a voting seat presses Move the consent agenda: Robis moves one motion, in the mover’s language, such as That the consent agenda be adopted: 1. Minutes of December; 2. Appoint the auditor, listing the items not taken out, and opens Motions, where it is seconded and voted on like any motion and, adopted, becomes a decision. Once it is moved no item comes out; if it fails or is withdrawn, items may come out again and it may be moved again. It is never amended. The meeting’s pack lists consent items under their own heading, drafted minutes mark each one and any taken out, and the export keeps both.',
+    checked:
+      'Database tests check the counts and who may do what on the agenda, a take-out by a member recorded once and refused for a guest, an agent and an item not on the consent agenda, take-outs outside organization mode with no motion there (404), another workspace finding nothing, a save keeping a take-out while the item stays a consent item and unticking clearing it, a deleted account leaving its take-out without a name, only a voting seat’s holder moving it, nothing to move refused, the motion’s words listing only items not taken out, a second move and later take-outs refused, a withdrawn motion letting items out and a Spanish speaker moving it again in Spanish, no amendment, adoption making a decision with those words, and the export’s fields. Unit tests check the motion’s words in English and Spanish, the grouping, the minutes’ marks and the trail’s words. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Consent agenda',
+      where:
+        'Meetings, a meeting’s Agenda, Edit agenda, Consent item; then Consent agenda in the agenda panel',
+      layers: [
+        'Screen: a Consent item box with a one-line hint in Edit agenda; a Consent agenda group with its count, Ask to discuss on each item, Taken out for discussion by a name, and Move the consent agenda, then Moved as a motion with its state and Open Motions.',
+        'Rules: members who take part in motions take items out until the motion stands; only a voting seat’s holder moves it, in organization mode, through the same checks as any motion; it is never amended, and a failed or withdrawn one lets items out again.',
+        'Data: migration 0263 adds consent, pulled_by and pulled_at to agenda items, consent_agenda to motions, one standing consent motion per meeting, and a take-out only on a consent item.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Minutes note the written resolutions since the last meeting',
     brief:
       'In organization mode, drafted minutes now end with the written resolutions that passed, failed or lapsed since the last meeting, each with its count.',
@@ -92,7 +113,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'On the Resolutions tab beside Seats, a holder of a voting seat, an owner or an admin proposes a resolution with a note if wanted, a closing time an hour to 30 days ahead (a week unless changed) and the rule it passes by: unanimous, where every voting seat agrees and an abstention fails it, or majority, where more than half of all the voting seats agree, counted of every seat and not only those who answer. The voting seats held then are fixed on it, and whoever holds each seat today answers Agree, Disagree or Abstain, changes the answer while it is open, or declares an interest instead, which a unanimous count leaves out. It closes as soon as the outcome is settled, or lapses at its closing time; the proposer or an admin may withdraw it. A passed resolution becomes a decided decision linked from the card. Every member reads the count, such as 2 agree, 1 to answer of 3 seats, and each seat’s answer with who gave it; the holders are told when one opens and how it ended, and Your day lists those waiting on your seat. Robis records the answers and the count; it does not say whether that is a valid written consent for any particular body.',
     checked:
-      'Unit tests check the outcome under each rule, with abstentions, declared seats and every seat declared, counting a majority of all the seats, the state at the closing time, the closing time range, the decision’s line in English and Spanish, the count line, the form’s default and bounds, the trail and inbox words and the tab. Database tests check proposing by a seat holder and an admin and refusing a plain member, a guest and an agent, organization mode off and another workspace not found, answering and changing an answer, an early pass making a decided decision with the resolution as its source, early failures, declaring an interest, lapsing when read after the closing time and refusing a late answer, withdrawing by the proposer or an admin only, a seat handed on answered by its new holder, the inbox reading after a notice, Your day’s list, the workspace export and an answer kept under Deleted user after an account is deleted. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the outcome under each rule, with abstentions, declared seats and every seat declared, counting a majority of all the seats, the state at the closing time, the closing time range, the decision’s line in English and Spanish, the count line, the form’s default and bounds, the trail and inbox words and the tab. Database tests check proposing by a seat holder and an admin and refusing a plain member, a guest and an agent, organization mode off and another workspace not found, answering and changing an answer, an early pass making a decided decision with the resolution as its source, early failures, declaring an interest, lapsing when read after the closing time and refusing a late answer, withdrawing by the proposer or an admin only, a seat handed on answered by its new holder, the inbox reading after a notice, Your day’s list, the workspace export and an answer kept under Deleted user after an account is deleted. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox at phone width: a unanimous resolution proposed from the Resolutions tab, listed for Your day, passed by Agree and recorded as a decision, with the inbox still reading.',
     feature: {
       name: 'Written resolutions',
       where: 'Seats, Resolutions (organization mode)',

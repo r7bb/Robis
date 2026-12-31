@@ -7217,6 +7217,13 @@ export const motions = pgTable(
      * approval, `minutes_text` for a correction. Checked again on adoption.
      */
     minutesTextHash: text('minutes_text_hash'),
+    /**
+     * Moved to adopt the meeting's consent agenda: its words list the
+     * consent items not taken out, written by Robis. A main motion, never
+     * about minutes; at most one per meeting that has not failed or been
+     * withdrawn.
+     */
+    consentAgenda: boolean('consent_agenda').notNull().default(false),
     /** When the vote was called, and when it was settled (or withdrawn). */
     openedAt: timestamp('opened_at', { withTimezone: true }),
     closedAt: timestamp('closed_at', { withTimezone: true }),
@@ -7231,6 +7238,13 @@ export const motions = pgTable(
     index('motions_seconded_by_user_idx').on(t.secondedByUserId),
     index('motions_decision_idx').on(t.decisionId).where(sql`${t.decisionId} is not null`),
     index('motions_minutes_idx').on(t.minutesId).where(sql`${t.minutesId} is not null`),
+    uniqueIndex('motions_one_consent_agenda')
+      .on(t.meetingId)
+      .where(sql`${t.consentAgenda} and ${t.state} not in ('failed', 'withdrawn')`),
+    check(
+      'motions_consent_agenda_main',
+      sql`not ${t.consentAgenda} or (${t.parentMotionId} is null and ${t.minutesId} is null)`,
+    ),
     check(
       'motions_minutes_action_known',
       sql`${t.minutesAction} is null or ${t.minutesAction} in ('approve', 'correct')`,
@@ -7453,11 +7467,23 @@ export const meetingAgendaItems = pgTable(
     startedAt: timestamp('started_at', { withTimezone: true }),
     /** When the chair moved on from it; null while it runs or before. */
     endedAt: timestamp('ended_at', { withTimezone: true }),
+    /**
+     * On the consent agenda: adopted with the other routine items by one
+     * motion, unless someone takes it out to discuss it.
+     */
+    consent: boolean('consent').notNull().default(false),
+    /** Who took a consent item out for discussion; null once their account goes. */
+    pulledBy: uuid('pulled_by').references(() => users.id, { onDelete: 'set null' }),
+    /** When a consent item was taken out for discussion; null while it stays on. */
+    pulledAt: timestamp('pulled_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     uniqueIndex('meeting_agenda_items_position_key').on(t.meetingId, t.position),
+    index('meeting_agenda_items_pulled_by_idx')
+      .on(t.pulledBy)
+      .where(sql`${t.pulledBy} is not null`),
     // At most one item of a meeting runs at a time.
     uniqueIndex('meeting_agenda_items_one_running')
       .on(t.meetingId)
@@ -7476,6 +7502,11 @@ export const meetingAgendaItems = pgTable(
     check(
       'meeting_agenda_items_times',
       sql`${t.endedAt} is null or (${t.startedAt} is not null and ${t.endedAt} >= ${t.startedAt})`,
+    ),
+    // Only a consent item is taken out, and whoever took it out took it out at a time.
+    check(
+      'meeting_agenda_items_pulled',
+      sql`(${t.pulledAt} is null or ${t.consent}) and (${t.pulledBy} is null or ${t.pulledAt} is not null)`,
     ),
   ],
 );

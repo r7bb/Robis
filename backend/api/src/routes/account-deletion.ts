@@ -282,6 +282,11 @@ async function emptyAccount(tx: Tx, userId: string) {
     .update(meetingAgendaItems)
     .set({ presenterId: null })
     .where(eq(meetingAgendaItems.presenterId, userId));
+  // An item they took out of a consent agenda stays out, no longer saying by whom.
+  await tx
+    .update(meetingAgendaItems)
+    .set({ pulledBy: null })
+    .where(eq(meetingAgendaItems.pulledBy, userId));
   // So do their +1s on retrospective cards; the cards they wrote stay, as their comments do.
   await tx.delete(retroVotes).where(eq(retroVotes.userId, userId));
   // Their check in answers go, words and all, and every rating they gave or

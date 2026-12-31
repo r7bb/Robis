@@ -21,6 +21,8 @@ export type DraftItem = {
   presenter: { id: string; name: string } | null;
   document: { id: string; title: string } | null;
   notes: string;
+  /** On the consent agenda. */
+  consent: boolean;
 };
 
 /** An item on the agenda, ready to change. */
@@ -34,6 +36,7 @@ export function draftFrom(item: AgendaItem): DraftItem {
     presenter: item.presenter,
     document: item.document,
     notes: item.notes ?? '',
+    consent: item.consent,
   };
 }
 
@@ -52,6 +55,7 @@ export function draftsFromPrevious(items: PreviousAgenda['items'], keyFrom: numb
     presenter: item.presenter,
     document: null,
     notes: item.notes ?? '',
+    consent: item.consent,
   }));
 }
 
@@ -66,6 +70,7 @@ export function blankDraft(key: string): DraftItem {
     presenter: null,
     document: null,
     notes: '',
+    consent: false,
   };
 }
 
@@ -105,6 +110,7 @@ export function draftsToBody(drafts: readonly DraftItem[]): AgendaItemBody[] {
       presenterId: draft.presenter?.id ?? null,
       documentId: draft.document?.id ?? null,
       notes: notes === '' ? null : notes,
+      consent: draft.consent,
     };
   });
 }
@@ -118,4 +124,21 @@ export function withFields(draft: DraftItem, fields: Partial<Omit<DraftItem, 'ke
 export function paperNumber(documentId: string, paperIds: readonly string[]): number | null {
   const index = paperIds.indexOf(documentId);
   return index === -1 ? null : index + 1;
+}
+
+/** An item with its number on the whole agenda, from 1. */
+export type NumberedItem = { item: AgendaItem; number: number };
+
+/**
+ * The agenda split for reading: the consent items still on the consent
+ * agenda, grouped first, then every other item in order (one taken out
+ * for discussion among them). Each keeps its number on the whole agenda.
+ */
+export function consentGroups(items: readonly AgendaItem[]): {
+  consent: NumberedItem[];
+  rest: NumberedItem[];
+} {
+  const numbered = items.map((item, index) => ({ item, number: index + 1 }));
+  const onIt = ({ item }: NumberedItem) => item.consent && item.pulled === null;
+  return { consent: numbered.filter(onIt), rest: numbered.filter((one) => !onIt(one)) };
 }

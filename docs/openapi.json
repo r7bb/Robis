@@ -55197,6 +55197,54 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "consent": {
+                            "type": "boolean"
+                          },
+                          "pulled": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "by": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "at": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "by",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -55210,7 +55258,9 @@
                           "notes",
                           "startsAt",
                           "startedAt",
-                          "endedAt"
+                          "endedAt",
+                          "consent",
+                          "pulled"
                         ],
                         "additionalProperties": false
                       }
@@ -55252,6 +55302,67 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "pulled": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "motionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "motionState": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "moved",
+                                "seconded",
+                                "debating",
+                                "voting",
+                                "adopted",
+                                "failed",
+                                "withdrawn"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mayPull": {
+                          "type": "boolean"
+                        },
+                        "mayMove": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pulled",
+                        "motionId",
+                        "motionState",
+                        "mayPull",
+                        "mayMove"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -55259,7 +55370,8 @@
                     "canEdit",
                     "totalMinutes",
                     "meetingMinutes",
-                    "running"
+                    "running",
+                    "consent"
                   ],
                   "additionalProperties": false
                 }
@@ -55270,7 +55382,7 @@
       },
       "put": {
         "operationId": "meetingAgenda.set",
-        "summary": "Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open.",
+        "summary": "Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -55370,6 +55482,10 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "consent": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -55502,6 +55618,54 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "consent": {
+                            "type": "boolean"
+                          },
+                          "pulled": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "by": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "at": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "by",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -55515,7 +55679,9 @@
                           "notes",
                           "startsAt",
                           "startedAt",
-                          "endedAt"
+                          "endedAt",
+                          "consent",
+                          "pulled"
                         ],
                         "additionalProperties": false
                       }
@@ -55557,6 +55723,67 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "pulled": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "motionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "motionState": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "moved",
+                                "seconded",
+                                "debating",
+                                "voting",
+                                "adopted",
+                                "failed",
+                                "withdrawn"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mayPull": {
+                          "type": "boolean"
+                        },
+                        "mayMove": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pulled",
+                        "motionId",
+                        "motionState",
+                        "mayPull",
+                        "mayMove"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -55564,7 +55791,8 @@
                     "canEdit",
                     "totalMinutes",
                     "meetingMinutes",
-                    "running"
+                    "running",
+                    "consent"
                   ],
                   "additionalProperties": false
                 }
@@ -55740,6 +55968,54 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "consent": {
+                            "type": "boolean"
+                          },
+                          "pulled": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "by": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "at": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "by",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -55753,7 +56029,9 @@
                           "notes",
                           "startsAt",
                           "startedAt",
-                          "endedAt"
+                          "endedAt",
+                          "consent",
+                          "pulled"
                         ],
                         "additionalProperties": false
                       }
@@ -55795,6 +56073,67 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "pulled": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "motionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "motionState": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "moved",
+                                "seconded",
+                                "debating",
+                                "voting",
+                                "adopted",
+                                "failed",
+                                "withdrawn"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mayPull": {
+                          "type": "boolean"
+                        },
+                        "mayMove": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pulled",
+                        "motionId",
+                        "motionState",
+                        "mayPull",
+                        "mayMove"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -55802,7 +56141,684 @@
                     "canEdit",
                     "totalMinutes",
                     "meetingMinutes",
-                    "running"
+                    "running",
+                    "consent"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/meetings/{meetingId}/agenda/{itemId}/pull": {
+      "post": {
+        "operationId": "meetingAgenda.pull",
+        "summary": "Take an item off the consent agenda to discuss it: any member who takes part in motions, never a guest or an agent; not for a cancelled meeting (409 meeting_canceled). 409 not_consent for an item not on it; 409 consent_moved once a motion to adopt the consent agenda stands. Taking out an item already taken out changes nothing. Answers with the agenda as it now stands.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "meetingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "purpose": {
+                            "type": "string",
+                            "enum": [
+                              "decision",
+                              "discussion",
+                              "information"
+                            ]
+                          },
+                          "minutes": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "presenter": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "document": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "consent": {
+                            "type": "boolean"
+                          },
+                          "pulled": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "by": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "at": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "by",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "title",
+                          "purpose",
+                          "minutes",
+                          "presenter",
+                          "document",
+                          "notes",
+                          "startsAt",
+                          "startedAt",
+                          "endedAt",
+                          "consent",
+                          "pulled"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "totalMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "meetingMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "running": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "itemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "startedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "itemId",
+                            "startedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "pulled": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "motionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "motionState": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "moved",
+                                "seconded",
+                                "debating",
+                                "voting",
+                                "adopted",
+                                "failed",
+                                "withdrawn"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mayPull": {
+                          "type": "boolean"
+                        },
+                        "mayMove": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pulled",
+                        "motionId",
+                        "motionState",
+                        "mayPull",
+                        "mayMove"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "canEdit",
+                    "totalMinutes",
+                    "meetingMinutes",
+                    "running",
+                    "consent"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/meetings/{meetingId}/agenda/consent-motion": {
+      "post": {
+        "operationId": "meetingAgenda.moveConsent",
+        "summary": "Move one motion to adopt the consent agenda, in organization mode, as the holder of a voting seat, through the same checks as any motion. Robis writes its words in your language, listing the consent items not taken out, in order. 409 consent_empty with none; 409 consent_moved while one stands (not failed or withdrawn); 409 consent_too_long when the list is longer than a motion holds. It is then seconded, debated and voted on like any motion, and never amended. Answers with the agenda as it now stands.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "meetingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "seatId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "purpose": {
+                            "type": "string",
+                            "enum": [
+                              "decision",
+                              "discussion",
+                              "information"
+                            ]
+                          },
+                          "minutes": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "presenter": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "document": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "consent": {
+                            "type": "boolean"
+                          },
+                          "pulled": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "by": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "at": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "by",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "title",
+                          "purpose",
+                          "minutes",
+                          "presenter",
+                          "document",
+                          "notes",
+                          "startsAt",
+                          "startedAt",
+                          "endedAt",
+                          "consent",
+                          "pulled"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "totalMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "meetingMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "running": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "itemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "startedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "itemId",
+                            "startedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "pulled": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "motionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "motionState": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "moved",
+                                "seconded",
+                                "debating",
+                                "voting",
+                                "adopted",
+                                "failed",
+                                "withdrawn"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mayPull": {
+                          "type": "boolean"
+                        },
+                        "mayMove": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "pulled",
+                        "motionId",
+                        "motionState",
+                        "mayPull",
+                        "mayMove"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "canEdit",
+                    "totalMinutes",
+                    "meetingMinutes",
+                    "running",
+                    "consent"
                   ],
                   "additionalProperties": false
                 }
@@ -55932,6 +56948,9 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "consent": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -55939,7 +56958,8 @@
                           "purpose",
                           "minutes",
                           "presenter",
-                          "notes"
+                          "notes",
+                          "consent"
                         ],
                         "additionalProperties": false
                       }
@@ -59135,6 +60155,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -59205,6 +60228,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -59880,6 +60904,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -59950,6 +60977,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -60572,6 +61600,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -60642,6 +61673,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -61246,6 +62278,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -61316,6 +62351,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -61945,6 +62981,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -62015,6 +63054,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -62648,6 +63688,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -62718,6 +63761,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -63351,6 +64395,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -63421,6 +64468,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -64063,6 +65111,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -64133,6 +65184,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -64737,6 +65789,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -64807,6 +65862,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -65411,6 +66467,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -65481,6 +66540,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -66110,6 +67170,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -66180,6 +67243,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -66803,6 +67867,9 @@
                                   }
                                 ]
                               },
+                              "consentAgenda": {
+                                "type": "boolean"
+                              },
                               "openedAt": {
                                 "anyOf": [
                                   {
@@ -66873,6 +67940,7 @@
                               "interests",
                               "decision",
                               "minutes",
+                              "consentAgenda",
                               "openedAt",
                               "closedAt",
                               "createdAt"
@@ -67485,6 +68553,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -67555,6 +68626,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"
@@ -68180,6 +69252,9 @@
                               }
                             ]
                           },
+                          "consentAgenda": {
+                            "type": "boolean"
+                          },
                           "openedAt": {
                             "anyOf": [
                               {
@@ -68250,6 +69325,7 @@
                           "interests",
                           "decision",
                           "minutes",
+                          "consentAgenda",
                           "openedAt",
                           "closedAt",
                           "createdAt"

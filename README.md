@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A consent agenda for routine items.** Routine agenda items can now be
+  marked as consent items and adopted together by one motion, unless a
+  member asks for one to be discussed.
 - **Minutes note the written resolutions since the last meeting.** In
   organization mode, drafted minutes now end with the written resolutions
   that passed, failed or lapsed since the last meeting, each with its count.
 - **A reminder a day before a written resolution closes.** In organization
   mode, a seat holder who has not answered a written resolution is now
   reminded once, a day before it closes.
-- **Written resolutions: decide without meeting.** In organization mode, the
-  voting seats can now decide a matter in writing by a closing time,
-  unanimously or by a majority of every seat, and a resolution that passes
-  becomes a decision.
 
 <!-- latest:end -->
 

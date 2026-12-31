@@ -65,6 +65,9 @@ async function assertAmendable(tx: Tx, workspaceId: string, meetingId: string, m
   if (parent.parentMotionId) {
     throw ApiError.conflict('An amendment is not amended again', 'amendment_of_amendment');
   }
+  if (parent.consentAgenda) {
+    throw ApiError.conflict('A consent motion is not amended', 'consent_motion_not_amended');
+  }
   if (parent.state !== 'debating') {
     throw ApiError.conflict('A motion is amended while it is debated', 'not_in_debate');
   }
@@ -127,6 +130,8 @@ export async function moveMotion(
     minutes?: AboutMinutes;
     /** The mover's language, for the words of a motion about minutes. */
     locale: Locale;
+    /** To adopt the consent agenda, in words Robis wrote (`meetings/agenda-consent.ts`). */
+    consentAgenda?: boolean;
   },
 ): Promise<string> {
   const { workspaceId, viewer } = ctx;
@@ -157,6 +162,7 @@ export async function moveMotion(
       movedByUserId: viewer.id,
       parentMotionId: ctx.parentMotionId ?? null,
       ...minutesColumns(ctx.minutes, aboutMinutes),
+      consentAgenda: ctx.consentAgenda ?? false,
     })
     .returning();
   await event(tx, actor, workspaceId, made!, {
@@ -164,6 +170,7 @@ export async function moveMotion(
     seatId: seat.seatId,
     seat: seat.seatName,
     ...(ctx.parentMotionId ? { amends: ctx.parentMotionId } : {}),
+    ...(ctx.consentAgenda ? { consentAgenda: true } : {}),
     ...(ctx.minutes && aboutMinutes
       ? {
           minutesId: ctx.minutes.id,

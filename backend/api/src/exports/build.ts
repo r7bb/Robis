@@ -469,7 +469,10 @@ people marked each as read, not who.
 Meeting agendas are in meeting-agenda.jsonl: each item in its order, with
 its purpose, minutes, presenter, notes and document, the document left out
 where this export does not hold it, and when it started and ended in the
-meeting (startedAt, endedAt; null when it was not run).
+meeting (startedAt, endedAt; null when it was not run). An item on the
+consent agenda has consent true, and pulledBy and pulledAt once a member
+took it out for discussion. A motion moved to adopt a consent agenda has
+consentAgenda true in motions.jsonl.
 "Find a time" polls are in time-polls.jsonl: each poll, how many people it
 asked, and its candidate times with how many said yes, if need be or no,
 not who said which.

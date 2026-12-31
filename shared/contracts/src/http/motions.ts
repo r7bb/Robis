@@ -120,6 +120,8 @@ const motion = z.object({
       textHash: z.string(),
     })
     .nullable(),
+  /** Moved to adopt the meeting's consent agenda, in words Robis wrote: never amended. */
+  consentAgenda: z.boolean(),
   openedAt: timestamp.nullable(),
   closedAt: timestamp.nullable(),
   createdAt: timestamp,

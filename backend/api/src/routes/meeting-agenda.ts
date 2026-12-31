@@ -1,12 +1,14 @@
 import { type Database, publishEvent } from '@robis/database';
-import { contracts, MEETING_AGENDA_WRITES_PER_MINUTE } from '@robis/shared';
-import type { FastifyInstance } from 'fastify';
+import { contracts, MEETING_AGENDA_WRITES_PER_MINUTE, seatToday } from '@robis/shared';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { agendaOf, setAgenda } from '../meetings/agenda.ts';
+import { consentViewer, moveConsentAgenda, pullItem } from '../meetings/agenda-consent.ts';
 import { previousAgenda } from '../meetings/agenda-previous.ts';
 import { lockRunMeeting, stepAgenda } from '../meetings/agenda-run.ts';
 import { paperMeeting } from '../meetings/papers.ts';
+import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
   currentMembership,
@@ -16,6 +18,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { canManageMeeting } from './meetings.ts';
+import { localeOf } from './seats.ts';
 
 /**
  * A meeting's agenda, for every meeting, not only in organization mode.
@@ -25,7 +28,9 @@ import { canManageMeeting } from './meetings.ts';
  * meeting keeps its agenda. Whoever sets it may read the agenda of the
  * meeting before, to copy, and runs it in the meeting (start, next,
  * finish, start again), though not once the meeting is called off. A
- * stranger finds no workspace (404).
+ * member who takes part in motions takes an item out of the consent
+ * agenda; in organization mode, a voting seat's holder moves the motion
+ * to adopt it. A stranger finds no workspace (404).
  */
 export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -35,6 +40,29 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
     windowMs: 60_000,
   });
   const reading = [requireAuth, requireMembership(db, 'meeting:read')];
+  const takingPart = [requireAuth, requireMembership(db, 'motion:take_part'), limited];
+
+  /** The agenda as the asker now reads it. */
+  async function answer(request: FastifyRequest, meetingId: string, canEdit?: boolean) {
+    const { workspaceId, role } = currentMembership(request);
+    const user = currentUser(request);
+    const agent = user.kind === 'agent';
+    const mayEdit =
+      canEdit ??
+      (!agent && canManageMeeting(await paperMeeting(db, workspaceId, meetingId), user.id, role));
+    const may = await consentViewer(db, workspaceId, { id: user.id, role, agent });
+    return agendaOf(db, workspaceId, meetingId, { id: user.id, canEdit: mayEdit, ...may });
+  }
+
+  /** Tell open pages the meeting changed. */
+  function tell(request: FastifyRequest, meetingId: string) {
+    return publishEvent(db, {
+      type: 'meeting.changed',
+      workspaceId: currentMembership(request).workspaceId,
+      meetingId,
+      actorId: currentUser(request).id,
+    });
+  }
 
   serve(
     app,
@@ -45,7 +73,7 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
       const user = currentUser(request);
       const meeting = await paperMeeting(db, workspaceId, meetingId);
       const canEdit = user.kind !== 'agent' && canManageMeeting(meeting, user.id, role);
-      return agendaOf(db, workspaceId, meeting.id, { id: user.id, canEdit });
+      return answer(request, meeting.id, canEdit);
     },
   );
 
@@ -90,13 +118,8 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
         );
         return locked;
       });
-      await publishEvent(db, {
-        type: 'meeting.changed',
-        workspaceId,
-        meetingId: meeting.id,
-        actorId: user.id,
-      });
-      return agendaOf(db, workspaceId, meeting.id, { id: user.id, canEdit: true });
+      await tell(request, meeting.id);
+      return answer(request, meeting.id, true);
     },
   );
 
@@ -122,13 +145,66 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
         await stepAgenda(tx, auditActor(request), { workspaceId, meeting: locked, action });
         return locked;
       });
+      await tell(request, meeting.id);
+      return answer(request, meeting.id, true);
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingAgenda.pull'],
+    { preHandler: takingPart },
+    async (request, { params: { meetingId, itemId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const user = currentUser(request);
+      if (user.kind === 'agent') {
+        throw ApiError.forbidden('People take items off the consent agenda, not agents');
+      }
+      const actor = { ...auditActor(request), id: user.id };
+      const pulled = await db.transaction((tx) =>
+        pullItem(tx, actor, { workspaceId, meetingId, itemId }),
+      );
+      if (pulled.changed) await tell(request, pulled.meetingId);
+      return answer(request, pulled.meetingId);
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingAgenda.moveConsent'],
+    // Only where organization mode offers motions, as their own routes are.
+    {
+      preHandler: [
+        requireAuth,
+        requireMembership(db, 'motion:take_part'),
+        requireSeats(db),
+        limited,
+      ],
+    },
+    async (request, { params: { meetingId }, body: { seatId } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const user = currentUser(request);
+      const actor = { ...auditActor(request), id: user.id };
+      const viewer = { id: user.id, role, agent: user.kind === 'agent' };
+      const locale = await localeOf(db, user.id);
+      const moved = await db.transaction((tx) =>
+        moveConsentAgenda(tx, actor, {
+          workspaceId,
+          viewer,
+          today: seatToday(),
+          meetingId,
+          seatId,
+          locale,
+        }),
+      );
+      await tell(request, moved);
       await publishEvent(db, {
-        type: 'meeting.changed',
+        type: 'motions.changed',
         workspaceId,
-        meetingId: meeting.id,
-        actorId: user.id,
+        meetingId: moved,
+        actorId: null,
       });
-      return agendaOf(db, workspaceId, meeting.id, { id: user.id, canEdit: true });
+      return answer(request, moved);
     },
   );
 }

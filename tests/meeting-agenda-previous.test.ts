@@ -30,6 +30,7 @@ type Previous = {
     minutes: number | null;
     presenter: { id: string; name: string } | null;
     notes: string | null;
+    consent: boolean;
   }[];
 };
 
@@ -93,7 +94,7 @@ describe('the agenda of the meeting before', () => {
     const now = await meeting(s.ws, s.organiser, 'Board', 0);
     await setAgenda(s.ws, s.organiser, older, [{ title: 'Old item' }]);
     await setAgenda(s.ws, s.organiser, last, [
-      { title: 'Apologies', purpose: 'information', minutes: 5 },
+      { title: 'Apologies', purpose: 'information', minutes: 5, consent: true },
       {
         title: 'Accounts',
         purpose: 'decision',
@@ -113,13 +114,21 @@ describe('the agenda of the meeting before', () => {
       startsAt: new Date(BASE - 7 * DAY_MS).toISOString(),
     });
     expect(got.items).toEqual([
-      { title: 'Apologies', purpose: 'information', minutes: 5, presenter: null, notes: null },
+      {
+        title: 'Apologies',
+        purpose: 'information',
+        minutes: 5,
+        presenter: null,
+        notes: null,
+        consent: true,
+      },
       {
         title: 'Accounts',
         purpose: 'decision',
         minutes: 20,
         presenter: { id: s.ana.id, name: 'Ana' },
         notes: 'Approve them.',
+        consent: false,
       },
     ]);
     expect(JSON.stringify(got)).not.toContain('document');
@@ -155,7 +164,14 @@ describe('the agenda of the meeting before', () => {
       );
     const got = await previous(s.ws, now, s.organiser);
     expect(got.items).toEqual([
-      { title: 'Report', purpose: 'discussion', minutes: null, presenter: null, notes: null },
+      {
+        title: 'Report',
+        purpose: 'discussion',
+        minutes: null,
+        presenter: null,
+        notes: null,
+        consent: false,
+      },
     ]);
   });
 

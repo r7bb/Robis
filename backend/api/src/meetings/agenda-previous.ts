@@ -60,6 +60,7 @@ async function copiedItems(db: Executor, workspaceId: string, meetingId: string)
       presenterId: workspaceMembers.userId,
       presenterName: users.name,
       notes: meetingAgendaItems.notes,
+      consent: meetingAgendaItems.consent,
     })
     .from(meetingAgendaItems)
     .leftJoin(

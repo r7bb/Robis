@@ -30,6 +30,7 @@ const motion = (over: Partial<Motion> = {}): Motion => ({
   interests: [],
   decision: null,
   minutes: null,
+  consentAgenda: false,
   openedAt: null,
   closedAt: null,
   createdAt: '2027-01-14T18:00:00.000Z',

@@ -95,6 +95,8 @@ describe('the editor’s items', () => {
       startsAt: START,
       startedAt: null,
       endedAt: null,
+      consent: true,
+      pulled: null,
     });
     expect(kept).toMatchObject({ key: 'item-1', minutes: '20', notes: '' });
     const fresh = draft({
@@ -111,6 +113,7 @@ describe('the editor’s items', () => {
         presenterId: 'ana',
         documentId: null,
         notes: null,
+        consent: true,
       },
       {
         title: 'New',
@@ -119,6 +122,7 @@ describe('the editor’s items', () => {
         presenterId: null,
         documentId: 'd',
         notes: 'Bring the figures',
+        consent: false,
       },
     ]);
   });
@@ -132,6 +136,7 @@ describe('the editor’s items', () => {
           minutes: 20,
           presenter: { id: 'u1', name: 'Ana' },
           notes: 'Bring the figures.',
+          consent: true,
         },
         {
           title: 'Any other business',
@@ -139,6 +144,7 @@ describe('the editor’s items', () => {
           minutes: null,
           presenter: null,
           notes: null,
+          consent: false,
         },
       ],
       7,
@@ -153,6 +159,7 @@ describe('the editor’s items', () => {
         presenter: { id: 'u1', name: 'Ana' },
         document: null,
         notes: 'Bring the figures.',
+        consent: true,
       },
       {
         key: 'copied-8',
@@ -163,6 +170,7 @@ describe('the editor’s items', () => {
         presenter: null,
         document: null,
         notes: '',
+        consent: false,
       },
     ]);
     // Saved, they go as new items: no ids, no documents.

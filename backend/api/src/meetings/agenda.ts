@@ -13,7 +13,9 @@ import {
 } from '@robis/database';
 import { type AgendaPurpose, agendaTimes } from '@robis/shared';
 import { and, asc, eq, inArray } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
+import { type ConsentViewer, consentSummary, standingConsentMotion } from './agenda-consent.ts';
 import type { PaperMeeting } from './papers.ts';
 
 /**
@@ -22,7 +24,8 @@ import type { PaperMeeting } from './papers.ts';
  * keeps its own access: a reader who may not open it sees the item
  * without it, and an editor who may not open it keeps it on save when the
  * item comes back with its id and no document of its own. A save replaces
- * the whole list in one go.
+ * the whole list in one go. An item may be on the consent agenda
+ * (`agenda-consent.ts`), and taken out of it for discussion.
  */
 
 /** One item as a save asks for it. */
@@ -34,7 +37,11 @@ export type AgendaItemInput = {
   presenterId?: string | null | undefined;
   documentId?: string | null | undefined;
   notes: string | null;
+  consent: boolean;
 };
+
+/** Who took a consent item out. */
+const puller = alias(users, 'puller');
 
 /** The meeting's start and length, which the items' times run from. */
 async function meetingClock(db: Executor, workspaceId: string, meetingId: string) {
@@ -62,9 +69,14 @@ function itemRows(db: Executor, workspaceId: string, meetingId: string, viewerId
       notes: meetingAgendaItems.notes,
       startedAt: meetingAgendaItems.startedAt,
       endedAt: meetingAgendaItems.endedAt,
+      consent: meetingAgendaItems.consent,
+      pulledById: puller.id,
+      pulledByName: puller.name,
+      pulledAt: meetingAgendaItems.pulledAt,
     })
     .from(meetingAgendaItems)
     .leftJoin(users, eq(users.id, meetingAgendaItems.presenterId))
+    .leftJoin(puller, eq(puller.id, meetingAgendaItems.pulledBy))
     .leftJoin(
       documents,
       and(
@@ -82,16 +94,27 @@ function itemRows(db: Executor, workspaceId: string, meetingId: string, viewerId
     .orderBy(asc(meetingAgendaItems.position));
 }
 
+type ItemRow = Awaited<ReturnType<typeof itemRows>>[number];
+
+/** Who took an item out of the consent agenda, and when; null while it stays on. */
+function pulledOf(row: ItemRow) {
+  if (!row.pulledAt) return null;
+  const by =
+    row.pulledById && row.pulledByName ? { id: row.pulledById, name: row.pulledByName } : null;
+  return { by, at: row.pulledAt.toISOString() };
+}
+
 /** A meeting's agenda as the viewer reads it. */
 export async function agendaOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewer: { id: string; canEdit: boolean },
+  viewer: { id: string; canEdit: boolean } & ConsentViewer,
 ) {
-  const [clock, rows] = await Promise.all([
+  const [clock, rows, motion] = await Promise.all([
     meetingClock(db, workspaceId, meetingId),
     itemRows(db, workspaceId, meetingId, viewer.id),
+    standingConsentMotion(db, workspaceId, meetingId),
   ]);
   const timing = agendaTimes(clock.startsAt, rows, clock.durationMinutes);
   const running = rows.find((row) => row.startedAt && !row.endedAt);
@@ -114,6 +137,8 @@ export async function agendaOf(
       startsAt: timing.starts[index] ?? clock.startsAt.toISOString(),
       startedAt: row.startedAt?.toISOString() ?? null,
       endedAt: row.endedAt?.toISOString() ?? null,
+      consent: row.consent,
+      pulled: pulledOf(row),
     })),
     canEdit: viewer.canEdit,
     totalMinutes: timing.totalMinutes,
@@ -121,6 +146,7 @@ export async function agendaOf(
     running: running?.startedAt
       ? { itemId: running.id, startedAt: running.startedAt.toISOString() }
       : null,
+    consent: consentSummary(rows, motion, { mayPull: viewer.mayPull, mayMove: viewer.mayMove }),
   };
 }
 
@@ -163,6 +189,8 @@ type CurrentItem = {
   createdAt: Date;
   startedAt: Date | null;
   endedAt: Date | null;
+  pulledBy: string | null;
+  pulledAt: Date | null;
 };
 
 /**
@@ -217,12 +245,23 @@ function assertPresenters(
   }
 }
 
+/** A consent item keeps being taken out; an item no longer on the consent agenda is not. */
+function pullKept(item: AgendaItemInput, before: CurrentItem | undefined) {
+  const kept = item.consent && before?.pulledAt ? before : null;
+  return {
+    consent: item.consent,
+    pulledBy: kept?.pulledBy ?? null,
+    pulledAt: kept?.pulledAt ?? null,
+  };
+}
+
 /**
  * Set a meeting's agenda, in order, inside the caller's transaction with
  * the meeting locked: the items before go and the ones asked for take
  * their places. An item sent back with its id keeps that id, when it was
- * added, when it ran in the meeting, and a document the editor may not
- * open; a new item has not run.
+ * added, when it ran in the meeting, a document the editor may not open,
+ * and, while it stays a consent item, being taken out of the consent
+ * agenda; a new item has not run, nor been taken out.
  */
 export async function setAgenda(
   tx: Tx,
@@ -238,6 +277,8 @@ export async function setAgenda(
       createdAt: meetingAgendaItems.createdAt,
       startedAt: meetingAgendaItems.startedAt,
       endedAt: meetingAgendaItems.endedAt,
+      pulledBy: meetingAgendaItems.pulledBy,
+      pulledAt: meetingAgendaItems.pulledAt,
     })
     .from(meetingAgendaItems)
     .where(
@@ -275,6 +316,7 @@ export async function setAgenda(
       presenterId: item.presenterId ?? null,
       documentId: linkedDocument(item, before, seen),
       notes: item.notes,
+      ...pullKept(item, before),
       updatedAt: now,
     };
   });

@@ -116,6 +116,7 @@ function MeetingCard({
   const { t, plural } = useT();
   const mine = responseOf(meeting, currentUserId);
   const accepted = countAccepted(meeting);
+  const [motionsOpen, setMotionsOpen] = useState(false);
 
   return (
     <article className="rounded-lg border border-line/70 bg-raised p-4 shadow-card">
@@ -221,7 +222,11 @@ function MeetingCard({
             mayRecordDecision={canRecordDecision}
           />
           {/* Its items in order, and the documents to read before it, for every meeting. */}
-          <MeetingAgenda workspaceId={workspaceId} meetingId={meeting.id} />
+          <MeetingAgenda
+            workspaceId={workspaceId}
+            meetingId={meeting.id}
+            onShowMotions={() => setMotionsOpen(true)}
+          />
           <MeetingPapers workspaceId={workspaceId} meetingId={meeting.id} />
         </>
       ) : null}
@@ -233,6 +238,8 @@ function MeetingCard({
           members={motions.members}
           mayManageQuorum={motions.mayManageQuorum}
           checkInOpen={meeting.checkInOpen}
+          open={motionsOpen}
+          onOpenChange={setMotionsOpen}
         />
       ) : null}
       {/* Minutes go where motions do: a later meeting approves them by motion (O5). */}

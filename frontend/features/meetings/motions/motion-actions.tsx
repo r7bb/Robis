@@ -57,7 +57,11 @@ export function MotionActions({
           {t('motion.openDebate')}
         </Button>
       ) : null}
-      {motion.state === 'debating' && onAmend && viewer.voting && !situation.amendment ? (
+      {motion.state === 'debating' &&
+      onAmend &&
+      viewer.voting &&
+      !situation.amendment &&
+      !motion.consentAgenda ? (
         <Button size="sm" variant="ghost" disabled={busy} onClick={onAmend}>
           {t('motion.amend')}
         </Button>

@@ -53,3 +53,32 @@ export function usePreviousAgenda(workspaceId: string, meetingId: string) {
       call(contracts['meetingAgenda.previous'], { params: { workspaceId, meetingId } }),
   });
 }
+
+/** Take an item off the consent agenda to discuss it: the answer goes straight in the cache. */
+export function usePullItem(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (itemId: string) =>
+      call(contracts['meetingAgenda.pull'], { params: { workspaceId, meetingId, itemId } }),
+    onSuccess: (answer) => queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer),
+  });
+}
+
+/**
+ * Move the consent agenda as one motion: the agenda answer goes in the
+ * cache, and the meeting's motions read again to show it.
+ */
+export function useMoveConsent(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      call(contracts['meetingAgenda.moveConsent'], {
+        params: { workspaceId, meetingId },
+        body: {},
+      }),
+    onSuccess: async (answer) => {
+      queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer);
+      await queryClient.invalidateQueries({ queryKey: ['motions', workspaceId, meetingId] });
+    },
+  });
+}

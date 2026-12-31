@@ -1842,6 +1842,13 @@
       "when": 1798714406067,
       "tag": "0262_written_resolutions",
       "breakpoints": true
+    },
+    {
+      "idx": 263,
+      "version": "7",
+      "when": 1798719295211,
+      "tag": "0263_consent_agenda",
+      "breakpoints": true
     }
   ]
 }

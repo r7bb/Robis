@@ -95,6 +95,8 @@ export type MinutesAgendaItem = {
   presenter: string | null;
   /** The whole minutes it took when the chair ran it; null or absent when it never ran to an end. */
   tookMinutes?: number | null;
+  /** On the consent agenda: `listed` while it stayed on, `pulled` once taken out; absent or null when not. */
+  consent?: 'listed' | 'pulled' | null;
 };
 
 /**
@@ -150,6 +152,7 @@ type Words = {
   agenda: string;
   noAgenda: string;
   purpose: Record<AgendaPurpose, string>;
+  consent: Record<'listed' | 'pulled', string>;
   itemMinutes: (count: number) => string;
   presentedBy: (name: string) => string;
   took: (minutes: number) => string;
@@ -200,6 +203,7 @@ const WORDS: Record<Locale, Words> = {
       discussion: 'For discussion',
       information: 'For information',
     },
+    consent: { listed: 'consent agenda', pulled: 'consent agenda, taken out for discussion' },
     itemMinutes: (count) => (count === 1 ? '1 minute' : `${count} minutes`),
     presentedBy: (name) => `presented by ${name}`,
     took: (minutes) =>
@@ -258,6 +262,7 @@ const WORDS: Record<Locale, Words> = {
       discussion: 'Para debatir',
       information: 'Para informar',
     },
+    consent: { listed: 'asunto de trámite', pulled: 'asunto de trámite, retirado para debate' },
     itemMinutes: (count) => (count === 1 ? '1 minuto' : `${count} minutos`),
     presentedBy: (name) => `lo presenta ${name}`,
     took: (minutes) =>
@@ -373,10 +378,12 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 /**
  * An agenda item numbered: "1. Budget (For decision, 20 minutes, presented
  * by Ana Ruiz)", and once it was run, "; took 24 minutes" before the close.
+ * A consent item says so after its purpose, and whether it was taken out.
  */
 function agendaLine(item: MinutesAgendaItem, number: number, words: Words): string {
   const parts = [
     words.purpose[item.purpose],
+    ...(item.consent ? [words.consent[item.consent]] : []),
     ...(item.minutes !== null ? [words.itemMinutes(item.minutes)] : []),
     ...(item.presenter ? [words.presentedBy(oneLine(item.presenter))] : []),
   ];

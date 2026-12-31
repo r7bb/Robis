@@ -377,6 +377,7 @@ async function motionsOf(
       })),
       decision: row.decisionId && decisionKeyOf ? { id: row.decisionId, key: decisionKeyOf } : null,
       minutes: minutesLink(row, named),
+      consentAgenda: row.consentAgenda,
       openedAt: row.openedAt,
       closedAt: row.closedAt,
       createdAt: row.createdAt,

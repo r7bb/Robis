@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-794 routes.
+796 routes.
 
 ## activity
 
@@ -3278,11 +3278,26 @@ A meeting’s agenda in order, each item with when it starts; an item’s docume
 
 ### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/agenda`
 
-Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open.
+Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.
 
 - Body: `items` (required)
 - Answers: 200
 - Name: `meetingAgenda.set`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/agenda/{itemId}/pull`
+
+Take an item off the consent agenda to discuss it: any member who takes part in motions, never a guest or an agent; not for a cancelled meeting (409 meeting_canceled). 409 not_consent for an item not on it; 409 consent_moved once a motion to adopt the consent agenda stands. Taking out an item already taken out changes nothing. Answers with the agenda as it now stands.
+
+- Answers: 200
+- Name: `meetingAgenda.pull`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/agenda/consent-motion`
+
+Move one motion to adopt the consent agenda, in organization mode, as the holder of a voting seat, through the same checks as any motion. Robis writes its words in your language, listing the consent items not taken out, in order. 409 consent_empty with none; 409 consent_moved while one stands (not failed or withdrawn); 409 consent_too_long when the list is longer than a motion holds. It is then seconded, debated and voted on like any motion, and never amended. Answers with the agenda as it now stands.
+
+- Body: `seatId`
+- Answers: 201
+- Name: `meetingAgenda.moveConsent`
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/agenda/previous`
 

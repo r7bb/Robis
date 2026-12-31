@@ -143,4 +143,44 @@ describe('a workspace export', () => {
     expect(run[0]!.endedAt).not.toBeNull();
     expect(zip.text.get('README.txt')).toContain('when it started and ended');
   });
+
+  test('holds which items were on the consent agenda, and who took one out and when', async () => {
+    const owner = await createActor('Owner');
+    const ana = await createActor('Ana');
+    const workspace = await createWorkspace(owner, 'Harbour Trust');
+    await addMember(owner, workspace.id, ana, 'MEMBER');
+    const ws = `/workspaces/${workspace.id}`;
+    const meeting = (
+      await request(`${ws}/meetings`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title: 'AGM', startsAt: new Date(Date.now() + 3_600_000) },
+      })
+    ).json().meeting.id as string;
+    const agenda = `${ws}/meetings/${meeting}/agenda`;
+    const set = await request(agenda, {
+      method: 'PUT',
+      actor: owner,
+      payload: {
+        items: [
+          { title: 'Minutes', consent: true },
+          { title: 'Reports', consent: true },
+          { title: 'Plan' },
+        ],
+      },
+    });
+    const reports = set.json().items[1].id as string;
+    const pulled = await request(`${agenda}/${reports}/pull`, { method: 'POST', actor: ana });
+    expect(pulled.statusCode).toBe(200);
+    const at = pulled.json().items[1].pulled.at as string;
+
+    const zip = await downloaded(owner, workspace.id);
+    const lines = zip.lines('meeting-agenda.jsonl');
+    expect(lines.map((line) => [line.title, line.consent, line.pulledBy, line.pulledAt])).toEqual([
+      ['Minutes', true, null, null],
+      ['Reports', true, ana.id, at],
+      ['Plan', false, null, null],
+    ]);
+    expect(zip.text.get('README.txt')).toContain('took it out for discussion');
+  });
 });

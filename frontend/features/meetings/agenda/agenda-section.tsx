@@ -3,10 +3,11 @@
 import { FileTextIcon, PrinterIcon } from '@phosphor-icons/react';
 import { agendaProgress, type RunningProgress, tookMinutes } from '@robis/shared';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../../lib/links.ts';
 import { formatTime } from '../../../lib/time.ts';
+import { consentGroups, type NumberedItem } from './agenda-model.ts';
 import { PURPOSE_LABEL, PURPOSE_PILL } from './agenda-purpose.ts';
 import {
   PaceLine,
@@ -16,6 +17,7 @@ import {
   TookNote,
   useAgendaClock,
 } from './agenda-run.tsx';
+import { ConsentGroup, ConsentMark } from './consent-agenda.tsx';
 import { EditAgenda } from './edit-agenda.tsx';
 import { type AgendaAnswer, type AgendaItem, useMeetingAgenda } from './use-agenda.ts';
 
@@ -30,14 +32,18 @@ const LINK =
  * in order, each with when it starts, what it is for, its minutes, who
  * brings it and its document. Its organiser or an admin edits it, and runs
  * it in the meeting: everyone sees the item running now and what the
- * finished ones took.
+ * finished ones took. Consent items come first, grouped, until one is
+ * taken out for discussion.
  */
 export function MeetingAgenda({
   workspaceId,
   meetingId,
+  onShowMotions,
 }: {
   workspaceId: string;
   meetingId: string;
+  /** Opens the meeting's Motions, where a consent agenda moved is seconded and voted on. */
+  onShowMotions?: (() => void) | undefined;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -49,19 +55,24 @@ export function MeetingAgenda({
     );
   }
   return (
-    <AgendaPanel workspaceId={workspaceId} meetingId={meetingId} onClose={() => setOpen(false)} />
+    <AgendaPanel
+      workspaceId={workspaceId}
+      meetingId={meetingId}
+      onShowMotions={onShowMotions}
+      onClose={() => setOpen(false)}
+    />
   );
 }
 
-function AgendaPanel({
-  workspaceId,
-  meetingId,
-  onClose,
-}: {
+/** Which meeting's agenda, and the way to its Motions. */
+type AgendaWhere = {
   workspaceId: string;
   meetingId: string;
-  onClose: () => void;
-}) {
+  onShowMotions?: (() => void) | undefined;
+};
+
+function AgendaPanel({ onClose, ...where }: AgendaWhere & { onClose: () => void }) {
+  const { workspaceId, meetingId } = where;
   const { t } = useT();
   const headingId = useId();
   const answer = useMeetingAgenda(workspaceId, meetingId);
@@ -98,7 +109,7 @@ function AgendaPanel({
       ) : items.length === 0 ? (
         <p className="text-xs text-faint">{t('meetingAgenda.none')}</p>
       ) : (
-        <AgendaList workspaceId={workspaceId} meetingId={meetingId} agenda={answer.data} />
+        <AgendaList {...where} agenda={answer.data} />
       )}
     </section>
   );
@@ -106,18 +117,11 @@ function AgendaPanel({
 
 /**
  * The items as the meeting runs them: the chair's buttons, how the meeting
- * stands against its plan, the items with the running one's clock, the
- * Runs line and the print link.
+ * stands against its plan, the consent agenda grouped first, the other
+ * items with the running one's clock, the Runs line and the print link.
  */
-function AgendaList({
-  workspaceId,
-  meetingId,
-  agenda,
-}: {
-  workspaceId: string;
-  meetingId: string;
-  agenda: AgendaAnswer;
-}) {
+function AgendaList({ agenda, ...where }: AgendaWhere & { agenda: AgendaAnswer }) {
+  const { workspaceId, meetingId } = where;
   const { t } = useT();
   const { items } = agenda;
   const now = useAgendaClock(agenda.running?.itemId ?? null);
@@ -130,17 +134,7 @@ function AgendaList({
         <RunControls workspaceId={workspaceId} meetingId={meetingId} phase={progress.phase} />
       ) : null}
       <PaceLine progress={progress} />
-      <ol className="space-y-2.5">
-        {items.map((item, index) => (
-          <AgendaRow
-            key={item.id}
-            workspaceId={workspaceId}
-            number={index + 1}
-            item={item}
-            running={progress.running?.index === index ? progress.running : null}
-          />
-        ))}
-      </ol>
+      <GroupedItems {...where} agenda={agenda} running={progress.running} />
       <RunLine total={agenda.totalMinutes} length={agenda.meetingMinutes} />
       <Link
         href={`/workspaces/${workspaceId}/meetings/${meetingId}/pack`}
@@ -150,6 +144,80 @@ function AgendaList({
         {t('meetingAgenda.print')}
       </Link>
     </>
+  );
+}
+
+/** The consent agenda's items grouped first, then the rest in order. */
+function GroupedItems({
+  workspaceId,
+  meetingId,
+  onShowMotions,
+  agenda,
+  running,
+}: AgendaWhere & { agenda: AgendaAnswer; running: RunningProgress | null }) {
+  const { consent } = agenda;
+  const groups = consentGroups(agenda.items);
+  const mayPull = consent.mayPull && consent.motionId === null;
+  const rows = (list: readonly NumberedItem[]) => (
+    <ItemRows
+      workspaceId={workspaceId}
+      meetingId={meetingId}
+      list={list}
+      running={running}
+      mayPull={mayPull}
+    />
+  );
+  return (
+    <>
+      {groups.consent.length > 0 ? (
+        <ConsentGroup
+          workspaceId={workspaceId}
+          meetingId={meetingId}
+          consent={consent}
+          count={groups.consent.length}
+          onShowMotions={onShowMotions}
+        >
+          {rows(groups.consent)}
+        </ConsentGroup>
+      ) : null}
+      {groups.rest.length > 0 ? rows(groups.rest) : null}
+    </>
+  );
+}
+
+/** Items in a list, each with its number on the whole agenda and what the consent agenda adds. */
+function ItemRows({
+  workspaceId,
+  meetingId,
+  list,
+  running,
+  mayPull,
+}: {
+  workspaceId: string;
+  meetingId: string;
+  list: readonly NumberedItem[];
+  running: RunningProgress | null;
+  mayPull: boolean;
+}) {
+  return (
+    <ol className="space-y-2.5">
+      {list.map(({ item, number }) => (
+        <AgendaRow
+          key={item.id}
+          workspaceId={workspaceId}
+          number={number}
+          item={item}
+          running={running?.index === number - 1 ? running : null}
+        >
+          <ConsentMark
+            workspaceId={workspaceId}
+            meetingId={meetingId}
+            item={item}
+            mayPull={mayPull}
+          />
+        </AgendaRow>
+      ))}
+    </ol>
   );
 }
 
@@ -168,20 +236,22 @@ export function RunLine({ total, length }: { total: number; length: number }) {
 /**
  * One item: its start, number and title, then what it is for, its minutes,
  * presenter and document. The item running now stands out with its clock;
- * a finished one is muted, with the minutes it took.
+ * a finished one is muted, with the minutes it took. `children` goes
+ * last: what the consent agenda adds.
  */
 function AgendaRow({
   workspaceId,
   number,
   item,
   running,
+  children,
 }: {
   workspaceId: string;
   number: number;
   item: AgendaItem;
   running: RunningProgress | null;
+  children?: ReactNode;
 }) {
-  const { t, plural } = useT();
   const took = running ? null : tookMinutes(item.startedAt, item.endedAt);
   return (
     <li
@@ -200,28 +270,45 @@ function AgendaRow({
             <RunningClock running={running} />
           </p>
         ) : null}
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted">
-          {took !== null ? <TookNote minutes={took} /> : null}
-          <span className={`rounded-full px-1.5 py-0.5 font-medium ${PURPOSE_PILL[item.purpose]}`}>
-            {t(PURPOSE_LABEL[item.purpose])}
-          </span>
-          {item.minutes !== null ? (
-            <span className="tabular-nums">{plural('meetingAgenda.minutes', item.minutes)}</span>
-          ) : null}
-          {item.presenter ? (
-            <span>{t('meetingAgenda.presentedBy', { name: item.presenter.name })}</span>
-          ) : null}
-          {item.document ? (
-            <Link href={documentHref(workspaceId, item.document.id)} className={LINK}>
-              <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="min-w-0 break-words">{item.document.title}</span>
-            </Link>
-          ) : null}
-        </div>
+        <ItemDetails workspaceId={workspaceId} item={item} took={took} />
         {item.notes ? (
           <p className="mt-1 whitespace-pre-wrap break-words text-xs text-muted">{item.notes}</p>
         ) : null}
+        {children}
       </div>
     </li>
+  );
+}
+
+/** An item's line of details: what it took, its purpose, minutes, presenter and document. */
+function ItemDetails({
+  workspaceId,
+  item,
+  took,
+}: {
+  workspaceId: string;
+  item: AgendaItem;
+  took: number | null;
+}) {
+  const { t, plural } = useT();
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted">
+      {took !== null ? <TookNote minutes={took} /> : null}
+      <span className={`rounded-full px-1.5 py-0.5 font-medium ${PURPOSE_PILL[item.purpose]}`}>
+        {t(PURPOSE_LABEL[item.purpose])}
+      </span>
+      {item.minutes !== null ? (
+        <span className="tabular-nums">{plural('meetingAgenda.minutes', item.minutes)}</span>
+      ) : null}
+      {item.presenter ? (
+        <span>{t('meetingAgenda.presentedBy', { name: item.presenter.name })}</span>
+      ) : null}
+      {item.document ? (
+        <Link href={documentHref(workspaceId, item.document.id)} className={LINK}>
+          <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="min-w-0 break-words">{item.document.title}</span>
+        </Link>
+      ) : null}
+    </div>
   );
 }

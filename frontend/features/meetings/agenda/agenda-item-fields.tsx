@@ -128,6 +128,21 @@ export function AgendaItemFields({
             />
           </Field>
         </div>
+        <div>
+          <label className="flex min-h-6 cursor-pointer items-center gap-2 text-sm text-content">
+            <input
+              type="checkbox"
+              checked={draft.consent}
+              aria-describedby={`${id}-consent-hint`}
+              onChange={(event) => set({ consent: event.target.checked })}
+              className="size-4 shrink-0 accent-accent"
+            />
+            {t('meetingAgenda.consent.checkbox')}
+          </label>
+          <p id={`${id}-consent-hint`} className="pl-6 text-xs text-faint">
+            {t('meetingAgenda.consent.hint')}
+          </p>
+        </div>
         <Field id={`${id}-presenter`} label={t('meetingAgenda.presenterLabel')} optional>
           <select
             id={`${id}-presenter`}
