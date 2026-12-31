@@ -96,7 +96,12 @@ export async function resolvePersonalToken(
     .innerJoin(users, and(eq(users.id, personalAccessTokens.userId), eq(users.kind, 'human')))
     .leftJoin(
       workspaceMembers,
-      and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, users.id)),
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, users.id),
+        // A seat still marked as a course's observer opens nothing (see findMembership).
+        isNull(workspaceMembers.observerSince),
+      ),
     )
     .leftJoin(workspaces, eq(workspaces.id, workspaceId))
     .where(

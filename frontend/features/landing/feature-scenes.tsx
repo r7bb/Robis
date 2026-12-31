@@ -1,4 +1,4 @@
-import { CheckCircleIcon, ChecksIcon, CursorIcon, EyeIcon } from '@phosphor-icons/react';
+import { ChecksIcon, CursorIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
 /*
@@ -278,64 +278,4 @@ export function TeamScene() {
 /** A teammate's pointer, as the app draws one. */
 function Pointer() {
   return <CursorIcon aria-hidden="true" weight="fill" className="size-4 text-content" />;
-}
-
-/** How your three teammates answered about you in the last check in: counts, never who. */
-const ANSWERS = [
-  { label: 'Yes', count: 2, tint: 'bg-tint-lime text-tint-lime-ink' },
-  { label: 'Partly', count: 1, tint: 'bg-tint-amber text-tint-amber-ink' },
-  { label: 'No', count: 0, tint: 'bg-content/10 text-content' },
-] as const;
-
-/**
- * A team working for a course: a decision set down with its reason, the
- * charter everyone agrees to, a check in read as counts, and the
- * instructor's view, which shows counts for those who said yes.
- */
-export function CourseScene() {
-  return (
-    <div className="grid h-full content-center gap-3 sm:grid-cols-2">
-      <div className="rounded-xl border border-line bg-surface p-4 sm:row-span-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs text-muted">DEC-7</span>
-          <span className={`${CHIP} bg-content/10 text-content`}>
-            <Swap n={1} from="Proposed" to="Decided" />
-          </span>
-        </div>
-        <p className="mt-2 text-[1.05rem] font-semibold leading-snug text-content">
-          Present the survey results on Thursday
-        </p>
-        <p className="mt-2 text-sm leading-snug text-muted">
-          Why: everyone can make Thursday, and the data is in by then.
-        </p>
-        <Step n={2} className="mt-3 flex text-sm leading-snug text-muted">
-          Set aside: Friday, as two of us work then.
-        </Step>
-      </div>
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-        <span className="text-sm font-semibold text-content">Team charter</span>
-        <span className="flex items-center gap-1.5 text-xs text-muted">
-          <CheckCircleIcon aria-hidden="true" weight="fill" className="size-4 text-tint-lime-ink" />
-          <Swap n={3} from="3 of 4 agreed" to="4 of 4 agreed" />
-        </span>
-      </div>
-      <div className="rounded-xl border border-line bg-surface px-4 py-3">
-        <span className="text-sm font-semibold text-content">Did what they agreed</span>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {ANSWERS.map((answer) => (
-            <Step key={answer.label} n={4} className={`${CHIP} ${answer.tint}`}>
-              {answer.label} {answer.count}
-            </Step>
-          ))}
-        </div>
-      </div>
-      <Step
-        n={5}
-        className="flex items-center gap-2 rounded-xl bg-content/[0.06] px-4 py-2.5 text-sm text-content sm:col-span-2"
-      >
-        <EyeIcon aria-hidden="true" weight="bold" className="size-4 shrink-0" />
-        Your instructor saw the team’s counts on Monday
-      </Step>
-    </div>
-  );
 }

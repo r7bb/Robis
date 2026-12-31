@@ -12,11 +12,10 @@ import {
 } from '@robis/database';
 import { contracts } from '@robis/shared';
 
-import { and, desc, eq, isNotNull, isNull, notInArray, notLike, or } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, notLike } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { confirmPassword } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
-import { hiddenFromObserver, viewerOf } from '../course/store.ts';
 import { ApiError } from '../errors.ts';
 import { switchOrganization, tellBindersMade } from '../organization/write.ts';
 import {
@@ -75,7 +74,8 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
         })
         .from(workspaceMembers)
         .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
-        .where(eq(workspaceMembers.userId, user.id))
+        // A seat still marked as a course's observer is not listed (see findMembership).
+        .where(and(eq(workspaceMembers.userId, user.id), isNull(workspaceMembers.observerSince)))
         .orderBy(workspaces.createdAt);
 
       return { workspaces: rows };
@@ -360,10 +360,6 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
     { preHandler: [requireAuth, requireMembership(db, 'workspace:read')] },
     async (request) => {
       const { workspaceId } = currentMembership(request);
-      // A course's observer reads nothing done by someone who has not said
-      // yes (D5): the feed is a record of who did what.
-      const hidden = await hiddenFromObserver(db, workspaceId, viewerOf(request));
-
       const events = await db
         .select({
           id: auditEvents.id,
@@ -406,9 +402,6 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
             // Nor the budgets' changes, which the Budget tab shows to
             // members as they stand (`budgets/store.ts`).
             notLike(auditEvents.eventType, 'budget.%'),
-            hidden && hidden.size > 0
-              ? or(isNull(auditEvents.actorId), notInArray(auditEvents.actorId, [...hidden]))
-              : undefined,
             // Nothing about a private board the viewer is not on, who was
             // added to it included (board-access.ts).
             auditEntryVisibleTo(currentUser(request).id, workspaceId),

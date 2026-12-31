@@ -6,12 +6,16 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Robis is for working teams: courses are gone** (2026-12-31). Course
+  mode, course pages and the course landing page are removed, and
+  organization mode is worded for associations, nonprofits and boards of
+  directors.
 - **Add a shift or a meeting to your calendar** (2026-12-31). A shift you
   have a place on, or a meeting still to come, can be saved as a calendar
   file, for anyone who does not subscribe to the calendar feed.
-- **Copy a budget for next term** (2026-12-30). An owner or admin can start
-  next term’s budget from this one, with the same lines and planned amounts
-  and nothing spent carried over.
+- **Copy a budget for next period** (2026-12-30). An owner or admin can
+  start the next period’s budget from this one, with the same lines and
+  planned amounts and nothing spent carried over.
 - **Copy a sign-up sheet for next time** (2026-12-30). An owner or admin can
   copy a sign-up sheet for its next time, a week on, with the same shifts
   and nobody’s place carried over.

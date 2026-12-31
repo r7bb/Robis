@@ -61,6 +61,7 @@ export const ACCOUNT_EVENT_TYPES = [
   'auth.sign_in_linked',
   'auth.sign_in_unlinked',
   // An answer to course mode in a workspace (D5): yes or no, to which words.
+  // Course mode is gone; kept so older events in someone's history still read.
   'auth.course_answered',
   // Mail asked for again, after a bounce or spam complaint had stopped it.
   'auth.mail_resumed',

@@ -194,26 +194,13 @@ export default function PrivacyPage() {
         for review.
       </p>
       <p>
-        An admin can say a workspace is for a course, which is off by default. That turns on check
-        ins, offers a team charter and lets the admin make one guest, such as the instructor, the
-        observer. Each person in the team is first shown what is recorded and who can see it, and
-        asked yes or no. Robis keeps the answer, the version of the words it was given to and when,
-        in the workspace and in that person’s own account history; a no, or no answer yet, keeps
-        them in the team. The observer sees, only for those who said yes, their contribution record
-        as counts per kind of work over whole weeks (below ten, only that there were fewer than ten,
-        none included, and never the events behind them), the check ins added up for the whole team
-        once a round has closed (and only when at least five in the team said yes, three answered
-        and three rated), and the team’s decisions without who proposed or made them. There is one
-        observer at a time. The observer never sees anyone’s individual ratings, who rated whom, or
-        any note. Anyone who has not said yes appears to the observer only by name, as not yet
-        agreed, and their doings are left out of what the observer reads in the activity log and on
-        profiles. Each time the observer opens one of these views, the audit trail records when and
-        what, and the team can see it in the workspace’s activity. Turning course mode off ends the
-        observer at once and deletes every answer, so turning it on again asks everyone afresh. Your
-        answers, and whether you are an observer, are in the copy of your account you can download;
-        your answer goes when you leave the workspace, when your role in it changes, or when you
-        delete your account. Agents are never observers and are never asked. This paragraph is a
-        draft for lawyer review, as is how long any of it is kept.
+        Robis used to offer course mode, with an observer, and course pages for instructors; it no
+        longer does. What was recorded while it was offered (answers to course mode, courses and
+        their schedules) is kept, and nothing in Robis shows it. Rosters are still deleted after 7
+        days and course invitations after 30, as before. Someone who was a course's observer no
+        longer reaches the team's workspace. Your answers go when you leave the workspace or delete
+        your account, and deleting your account also ends your place teaching any course. This
+        paragraph is a draft for lawyer review.
       </p>
       <p>
         Photos you share (on issues, in chat, as stories, on your profile and on the feed) are
@@ -330,9 +317,9 @@ export default function PrivacyPage() {
         records who turned it on or off. This paragraph is a draft for lawyer review.
       </p>
       {/* Yearbook (X4): drafted for lawyer review, like every paragraph on this page. */}
-      <h2>Yearbooks</h2>
+      <h2>Annual archives</h2>
       <p>
-        A workspace owner or admin can make a yearbook: a folder of plain pages, built and
+        A workspace owner or admin can make an annual archive: a folder of plain pages, built and
         downloaded the way a workspace export is, and kept for the same week. It holds the
         workspace’s name, every board with its columns and the titles, keys, priority, due days and
         assignee’s name of the issues on it, the workspace’s decisions with their options and the
@@ -385,17 +372,18 @@ export default function PrivacyPage() {
         details and PDFs without their metadata, as with any file. A request and its receipts are
         read by the person who asked, by whoever holds one of its approving seats today or decided a
         step of it, and by the workspace’s owners and admins; a draft by the person who asked alone.
-        They are not in the workspace’s activity feed, on the public record or in a yearbook. A
-        submitted request and its receipts are in the export a workspace admin downloads; a draft is
-        not. The requests you filed, drafts included but without their receipts, and the seats you
-        were given are in the copy of your account you can download. Robis moves no money: marking a
-        request paid only records the day. Requests and receipts are kept while the workspace stands
-        and go with it. When an account is deleted, its requests go with it, receipts and all,
-        unless the group already approved or paid them: those stay for the group’s accounts, shown
-        as from &ldquo;Deleted user&rdquo;. A draft, a request still waiting, one sent back or one
-        withdrawn is deleted, with the notices that named it. The audit trail records each step,
-        never what a receipt shows; what a request was for is kept there as the person’s own words
-        and erased with their account. This paragraph is a draft for lawyer review.
+        They are not in the workspace’s activity feed, on the public record or in an annual archive.
+        A submitted request and its receipts are in the export a workspace admin downloads; a draft
+        is not. The requests you filed, drafts included but without their receipts, and the seats
+        you were given are in the copy of your account you can download. Robis moves no money:
+        marking a request paid only records the day. Requests and receipts are kept while the
+        workspace stands and go with it. When an account is deleted, its requests go with it,
+        receipts and all, unless the group already approved or paid them: those stay for the group’s
+        accounts, shown as from &ldquo;Deleted user&rdquo;. A draft, a request still waiting, one
+        sent back or one withdrawn is deleted, with the notices that named it. The audit trail
+        records each step, never what a receipt shows; what a request was for is kept there as the
+        person’s own words and erased with their account. This paragraph is a draft for lawyer
+        review.
       </p>
       {/* Draft for lawyer review: the dues record. */}
       <p>

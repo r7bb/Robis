@@ -42,10 +42,4 @@ describe('a decision state badge', () => {
       '{t(STATE_WORDS[state])}',
     );
   });
-
-  test('the course observer’s list uses the same badge', () => {
-    expect(source('frontend/features/course/observer-view.tsx')).toContain(
-      '<StateBadge state={decision.status} />',
-    );
-  });
 });

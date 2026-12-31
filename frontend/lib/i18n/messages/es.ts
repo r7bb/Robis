@@ -42,7 +42,7 @@ export const es: Record<MessageKey, string> = {
   'settings.features': 'Funciones',
   'settings.features.title': 'Funciones',
   'settings.features.lead':
-    'Las partes de Robis que usa este equipo y cómo funciona cada una aquí: asistencia, puestas en común, historias, mensajes directos, cursos y páginas de prueba de trabajo.',
+    'Las partes de Robis que usa este equipo y cómo funciona cada una aquí: asistencia, puestas en común, historias, mensajes directos y páginas de prueba de trabajo.',
   'settings.nothingForYou':
     'Los propietarios y administradores cambian estos ajustes. Las demás pestañas están abiertas para ti.',
   'sidebar.group.plan': 'Planificar',
@@ -64,7 +64,6 @@ export const es: Record<MessageKey, string> = {
   'more.about.contribution':
     'Lo que alguien hizo aquí en un periodo, contado a partir de lo que guarda Robis.',
   'more.about.checkins': 'Cada pocas semanas, cada persona cuenta cómo le fue el trabajo.',
-  'more.about.observer': 'Lo que este equipo comparte contigo como su observador.',
   'meetings.views': 'Formas de ver las reuniones',
   'meetings.view.list': 'Lista',
   'insights.tabs': 'Partes de Análisis',
@@ -554,7 +553,7 @@ export const es: Record<MessageKey, string> = {
   'entry.invitedTo': 'te invitó a',
   'entry.invitationBody': 'Acéptala o recházala en tu página de espacios de trabajo.',
   'entry.exportBody': 'Descárgala una vez, desde los ajustes del espacio de trabajo.',
-  'entry.yearbookOf': 'El anuario de',
+  'entry.yearbookOf': 'El archivo anual de',
   'entry.yearbookIsReady': 'está listo',
   'entry.yearbookBody': 'Descárgalo una vez, desde los ajustes del espacio de trabajo.',
   'entry.moreComments.one': 'y {count} comentario más',
@@ -2041,8 +2040,6 @@ export const es: Record<MessageKey, string> = {
   'template.software.description': 'Lanzar un producto: errores, funciones y versiones.',
   'template.event.label': 'Planificación de eventos',
   'template.event.description': 'Organizar un evento: lugar, ponentes, entradas y el propio día.',
-  'template.coursework.label': 'Estudios',
-  'template.coursework.description': 'Sacar adelante un curso: lecturas, trabajos y exámenes.',
   'newBoard.button': 'Tablero nuevo',
   'newBoard.empty': 'Vacío',
   'newBoard.starters.one': '{description} {count} tarea para empezar.',
@@ -5047,11 +5044,11 @@ export const es: Record<MessageKey, string> = {
   'exports.status.downloaded': 'Descargada',
   'exports.status.expired': 'Caducada, archivo eliminado',
   'exports.kind.data': 'Exportación',
-  'exports.kind.yearbook': 'Anuario',
-  'exports.yearbookTitle': 'Anuario',
+  'exports.kind.yearbook': 'Archivo anual',
+  'exports.yearbookTitle': 'Archivo anual',
   'exports.yearbookLead':
-    'Al final de un trimestre o de un curso, guarda lo que el equipo decidió e hizo: los tableros como terminaron, las decisiones con sus objeciones y reparos, las actas aprobadas, las páginas de prueba de trabajo públicas y el registro de contribución de cada persona en cifras. Es una carpeta de páginas sencillas que se abre en cualquier navegador sin red, y su página de verificación comprueba cada archivo con una lista firmada con la clave de pruebas de Robis, así que un archivo editado se nota. Los mensajes directos, el chat, las direcciones de correo y los tableros privados en los que no estás quedan fuera. Se prepara y se descarga como una exportación.',
-  'exports.yearbookStart': 'Hacer un anuario',
+    'Al final de un año o de un proyecto, guarda lo que el equipo decidió e hizo: los tableros como terminaron, las decisiones con sus objeciones y reparos, las actas aprobadas, las páginas de prueba de trabajo públicas y el registro de contribución de cada persona en cifras. Es una carpeta de páginas sencillas que se abre en cualquier navegador sin red, y su página de verificación comprueba cada archivo con una lista firmada con la clave de pruebas de Robis, así que un archivo editado se nota. Los mensajes directos, el chat, las direcciones de correo y los tableros privados en los que no estás quedan fuera. Se prepara y se descarga como una exportación.',
+  'exports.yearbookStart': 'Hacer un archivo anual',
   'myInvites.title': 'Invitaciones',
   'myInvites.joined': 'Te uniste a {name}.',
   'myInvites.declined': 'Rechazaste la invitación a {name}.',
@@ -5077,7 +5074,7 @@ export const es: Record<MessageKey, string> = {
   'profile.imageChat': 'Publicada en el chat {when}',
   'profile.linkCopied': 'Enlace copiado',
   'profile.worksAt': 'Trabaja en',
-  'profile.school': 'Centro de estudios',
+  'profile.school': 'Formación',
   'profile.basedIn': 'Vive en',
   'profile.website': 'Sitio web',
   'profile.joined': 'Se unió',
@@ -5108,7 +5105,7 @@ export const es: Record<MessageKey, string> = {
   'profile.pronounsPlaceholder': 'ella, él, elle…',
   'profile.work': 'Trabajo',
   'profile.workPlaceholder': 'Dónde trabajas…',
-  'profile.schoolPlaceholder': 'Dónde estudias o estudiaste…',
+  'profile.schoolPlaceholder': 'Dónde estudiaste…',
   'profile.location': 'Ubicación',
   'profile.locationPlaceholder': 'Tu ciudad, o en remoto…',
   'profile.websitePlaceholder': 'ejemplo.com…',
@@ -6744,7 +6741,7 @@ export const es: Record<MessageKey, string> = {
   'huddle.microphoneNumber': 'Micrófono {number}',
   'huddle.holdSpace': 'Mantén pulsada la barra espaciadora para hablar mientras estás en silencio.',
   'huddle.peerNote':
-    'El sonido va directamente entre vuestros navegadores y nunca se graba ni se guarda. En algunas redes estrictas de trabajo o de centros de estudio, puede que no os conectéis si quien gestiona Robis no añade un servidor de retransmisión.',
+    'El sonido va directamente entre vuestros navegadores y nunca se graba ni se guarda. En algunas redes estrictas de trabajo, puede que no os conectéis si quien gestiona Robis no añade un servidor de retransmisión.',
   'huddle.whoIsIn': 'Quién está en la llamada',
   'huddle.you': '{name} (tú)',
   'huddle.speaking': 'Hablando',
@@ -6933,7 +6930,6 @@ export const es: Record<MessageKey, string> = {
   'decision.dissentRecording': 'Registrando…',
   'decision.dissentFailed': 'No se registró. Inténtalo de nuevo.',
   'decision.dissentOn': 'Desacuerdos registrados sobre {key}',
-  'decision.dissentSomeone': 'Un miembro del equipo',
   'decision.save': 'Guardar',
   'decision.cancel': 'Cancelar',
   'decision.mayNotPropose': 'Tu rol puede leer decisiones, pero no proponerlas.',
@@ -7303,112 +7299,22 @@ export const es: Record<MessageKey, string> = {
   'audit.charter.agreed': 'dio su acuerdo a la carta del equipo',
   'audit.charter.agreedAgain': 'volvió a dar su acuerdo a la carta del equipo, tal como está ahora',
   'audit.charter.aDocument': 'un documento',
-  'nav.observer': 'Vista de observador',
-  'course.title': 'Este equipo es para un curso',
-  'course.policy.off':
-    'Para un equipo de estudiantes. Al activarlo se activan las puestas en común cada 4 semanas, se ofrece una carta del equipo, se llevan registros de contribución y puedes nombrar observador a un invitado, como el profesor. Antes se pregunta a todo el equipo.',
-  'course.policy.on':
-    'Activado. Las puestas en común, los registros de contribución y la carta del equipo funcionan juntos, y un invitado que elijas puede observar.',
-  'course.policy.offNote':
-    'Al desactivarlo, el observador deja de serlo al momento y se olvidan todas las respuestas, así que al activarlo de nuevo se pregunta otra vez a todos. Se conservan los registros y las puestas en común.',
-  'course.policy.tally': '{agreed} de {asked} del equipo están de acuerdo',
-  'course.policy.nobody': 'Aún no hay nadie del equipo a quien preguntar.',
-  'course.policy.who': 'Quién está de acuerdo',
-  'course.policy.agreedList': 'De acuerdo',
-  'course.policy.notYetList': 'Aún no de acuerdo',
-  'course.policy.noneYet': 'Nadie todavía.',
-  'course.policy.allAgreed': 'Todos están de acuerdo.',
-  'course.policy.checkinsOn':
-    'Las puestas en común están activadas. Cambia cada cuánto en Puestas en común.',
-  'course.policy.checkinsOff':
-    'Las puestas en común están desactivadas. Actívalas en Puestas en común.',
-  'course.policy.charterNone':
-    'Aún no hay carta del equipo. Empieza una con la plantilla lista para usar; después se pide a todo el equipo que dé su acuerdo.',
-  'course.policy.charterSet': 'El equipo tiene una carta.',
-  'course.policy.charterStart': 'Empezar la carta del equipo',
-  'course.policy.charterStarting': 'Empezando…',
-  'course.policy.charterOpen': 'Abrir la carta del equipo',
-  'course.policy.observer': 'Observador',
-  'course.policy.observerLead':
-    'Un invitado que elijas, como el profesor. Solo lee recuentos, de quienes estén de acuerdo, y cada consulta aparece en Actividad. Un observador cada vez: elegir a otro ocupa su lugar. Antes invítalo como invitado en Personas.',
-  'course.policy.noGuests': 'Aún no hay invitados.',
-  'course.notChanged': 'No se ha cambiado. Inténtalo de nuevo.',
-  'course.explain.title': 'Qué se registra y quién puede verlo',
-  'course.explain.recorded': 'Qué se registra',
-  'course.explain.r1':
-    'Tu registro de contribución: lo que hiciste aquí, como recuentos por tipo de trabajo, a partir de la actividad que Robis ya guarda. Nunca una puntuación.',
-  'course.explain.r2':
-    'Tus respuestas a las puestas en común cada pocas semanas: qué hiciste, qué te frenó y si cada compañero hizo lo que acordó.',
-  'course.explain.r3': 'Si diste tu acuerdo a la carta del equipo, cuando la hay.',
-  'course.explain.who': 'Quién puede verlo',
-  'course.explain.w1':
-    'Tú ves todo lo tuyo. Tus compañeros ven tu registro de contribución, como ahora.',
-  'course.explain.w2': 'Nadie ve nunca tus valoraciones de compañeros con tu nombre.',
-  'course.explain.w3':
-    'El observador, solo si dices que sí: tu registro de contribución como recuentos, las puestas en común sumadas para todo el equipo y las decisiones del equipo. Nunca tus valoraciones, nunca quién valoró a quién, nunca tus notas.',
-  'course.explain.w4':
-    'Cada vez que el observador consulta algo, el equipo puede ver cuándo y qué en Actividad.',
-  'course.explain.no':
-    'Si dices que no, sigues en el equipo y el observador solo ve tu nombre, marcado como aún no de acuerdo. Puedes cambiar tu respuesta cuando quieras en la página Contribución.',
-  'course.ask.title': 'Tu equipo es para un curso',
-  'course.ask.lead':
-    'No se muestra nada sobre ti al observador si no dices que sí. Antes, lee lo que significa.',
-  'course.ask.yes': 'Estoy de acuerdo',
-  'course.ask.no': 'No estoy de acuerdo',
-  'course.ask.later': 'Más tarde',
-  'course.ask.saving': 'Guardando…',
-  'course.ask.changed': 'Ha cambiado lo que registra el modo curso. Vuelve a leerlo y responde.',
-  'course.mine.agreed':
-    'Diste tu acuerdo el {when}. El observador puede ver tu registro como recuentos.',
-  'course.mine.declined': 'Dijiste que no el {when}. El observador solo ve tu nombre.',
-  'course.mine.none': 'Aún no has respondido. El observador solo ve tu nombre.',
-  'course.mine.change': 'Cambiar mi respuesta',
-  'course.mine.title': 'Modo curso',
-  'observer.title': 'Vista de observador',
-  'observer.lead':
-    'Lo que este equipo comparte contigo como observador, en recuentos. Cada vez que abres una parte de esta página, el equipo puede ver que lo hiciste.',
-  'observer.notObserver': 'Solo el observador del curso puede abrir esta página.',
-  'observer.loadFailed': 'No se ha podido cargar. Inténtalo de nuevo.',
-  'observer.team': 'El equipo',
-  'observer.agreedLead': 'Elige a alguien que esté de acuerdo para ver su registro.',
-  'observer.nobody': 'Aún no hay nadie del equipo de acuerdo.',
-  'observer.notYet': 'Aún no de acuerdo',
-  'observer.notYetLead': 'No se muestra nada sobre estas personas.',
-  'observer.recordOf': 'Registro de {name}',
-  'observer.under': 'Menos de 10',
-  'observer.period': 'Semanas completas, del {from} al {to}',
-  'observer.tenRule':
-    'Se cuenta en semanas completas, de lunes a domingo. Por debajo de diez, un recuento parece más de lo que es, así que solo ves que fueron menos de diez, ninguno incluido. Los eventos en sí se quedan en el equipo.',
-  'observer.checkins': 'Puestas en común',
-  'observer.checkinsLead':
-    'Cada ronda ya cerrada, para todo el equipo, contando solo a quienes están de acuerdo.',
-  'observer.noRounds': 'Aún no ha terminado ninguna ronda.',
-  'observer.round': 'Ronda del {day}',
-  'observer.answered': '{answered} de {agreed} respondieron',
-  'observer.ratings':
-    '¿Hicieron los compañeros lo que acordaron?: {yes} sí, {partly} en parte, {no} no',
-  'observer.tooFew':
-    'Las cifras solo se muestran cuando al menos {agreed} del equipo están de acuerdo, {answered} respondieron y {raters} valoraron a sus compañeros. Esta ronda tuvo menos, así que solo se muestran sus fechas.',
-  'observer.decisions': 'Decisiones',
-  'observer.noDecisions': 'Aún no hay decisiones registradas.',
   'audit.course.on': 'activó el modo curso',
   'audit.course.off': 'desactivó el modo curso',
   'audit.organization.on': 'activó el modo organización',
   'audit.organization.off': 'desactivó el modo organización',
   'audit.organization.template': 'empezó con la plantilla de {template}: {seats}, {dates}',
-  'audit.organization.templateClub': 'club',
-  'audit.organization.templateGovernment': 'gobierno estudiantil',
+  'audit.organization.templateClub': 'asociación',
+  'audit.organization.templateGovernment': 'junta directiva',
   'audit.organization.seats.one': '{count} cargo',
   'audit.organization.seats.other': '{count} cargos',
   'audit.organization.dates.one': '{count} fecha',
   'audit.organization.dates.other': '{count} fechas',
-  'organization.title': 'Esto es una organización estudiantil',
+  'organization.title': 'Esto es una organización de miembros',
   'organization.off':
-    'Para un club, una asociación o un gobierno estudiantil: un grupo que cambia de cargos cada año y no debe perder lo que sabe.',
+    'Para una asociación, una entidad sin ánimo de lucro o una junta: un grupo que cambia de cargos y no debe perder lo que sabe.',
   'organization.on':
     'Activado. Los cargos, los relevos, las mociones, las actas y el calendario de la organización están activos para todos aquí.',
-  'organization.courseOn':
-    'Este equipo es para un curso. Desactiva antes el modo curso: un espacio es un equipo de curso o una organización, no las dos cosas.',
   'organization.turnsOnTitle': 'Lo que activa, todo junto',
   'organization.turnsOn.seats':
     'Cargos con mandato, como Presidencia o Tesorería, cada uno con una carpeta de cómo hacer el trabajo.',
@@ -7423,13 +7329,13 @@ export const es: Record<MessageKey, string> = {
     'Desactivarlo los oculta de nuevo y no borra nada; activarlo los devuelve tal como estaban.',
   'organization.templatesTitle': 'Empezar con una plantilla',
   'organization.templatesLead':
-    'Cada una añade cargos, cada uno con su carpeta, y un año de fechas habituales. Cada fecha es un punto de partida: muévela al día de tu centro. Usarla otra vez solo añade lo que falta.',
-  'organization.template.club': 'Club',
+    'Cada una añade cargos, cada uno con su carpeta, y un año de fechas habituales. Cada fecha es un punto de partida: muévela al día de tu organización. Usarla otra vez solo añade lo que falta.',
+  'organization.template.club': 'Asociación',
   'organization.template.clubAbout':
     'Presidencia, Tesorería, Secretaría y Responsable de eventos, cada uno con voto, y las fechas habituales del año.',
-  'organization.template.government': 'Gobierno estudiantil',
+  'organization.template.government': 'Junta directiva',
   'organization.template.governmentAbout':
-    'Presidencia, Vicepresidencia, Tesorería y Secretaría, tres Senadurías con voto, mayoría para el quórum y las fechas habituales del año.',
+    'Presidencia, Vicepresidencia, Tesorería y Secretaría, tres Vocalías con voto, mayoría para el quórum y las fechas habituales del año.',
   'organization.templateUse': 'Usar {name}',
   'organization.templateAdded': 'Se añadieron {seats} y {dates}.',
   'organization.templateNothing': 'Nada que añadir: ya estaba todo.',
@@ -7440,16 +7346,16 @@ export const es: Record<MessageKey, string> = {
   'workspaceKind.legend': 'Qué tipo de espacio de trabajo',
   'workspaceKind.team': 'Un equipo',
   'workspaceKind.teamAbout': 'Tableros, documentos y chat para sacar el trabajo adelante.',
-  'workspaceKind.organization': 'Una organización estudiantil',
+  'workspaceKind.organization': 'Una organización de miembros',
   'workspaceKind.organizationAbout':
     'Añade cargos, relevos, mociones, actas y un calendario anual. Puedes cambiarlo luego en Ajustes, Funciones.',
   'workspaceKind.startLegend': 'Empezar con',
-  'workspaceKind.start.club': 'Club',
+  'workspaceKind.start.club': 'Asociación',
   'workspaceKind.start.clubAbout':
     'Cuatro cargos que votan cada uno, y las fechas habituales del año.',
-  'workspaceKind.start.student_government': 'Gobierno estudiantil',
+  'workspaceKind.start.student_government': 'Junta directiva',
   'workspaceKind.start.student_governmentAbout':
-    'Cargos, tres senadurías que votan, un quórum y las fechas habituales del año.',
+    'Cargos, tres vocalías que votan, un quórum y las fechas habituales del año.',
   'workspaceKind.start.none': 'Sin plantilla',
   'workspaceKind.start.noneAbout': 'Aún no se añade nada: tú añades los cargos y las fechas.',
   'organization.only': 'Los cargos forman parte del modo organización, que aquí está desactivado.',
@@ -7469,10 +7375,6 @@ export const es: Record<MessageKey, string> = {
   'signIns.courseYes': 'Dijiste que sí al modo curso en {workspace}',
   'signIns.courseNo': 'Dijiste que no al modo curso en {workspace}',
   'signIns.courseAnswered': 'Respondiste sobre el modo curso',
-  'firstRun.course': 'Este equipo es para un curso',
-  'firstRun.courseLead':
-    'Activa las puestas en común cada 4 semanas, una carta del equipo y los registros de contribución, y te deja añadir un observador, como el profesor. Antes se pregunta a todo el equipo.',
-  'people.observer': 'Observador',
   // Private boards: who may read a board, its People and the admins' list.
   'boardPeople.button': 'Personas',
   'boardPeople.title': 'Quién está en este tablero',
@@ -7755,13 +7657,14 @@ export const es: Record<MessageKey, string> = {
   'brief.seats': 'Quién es quién',
   'brief.dues': 'Cuotas',
   'brief.attendance': 'Asistencia',
-  'brief.attendance.expectation': 'El club pide a los miembros ir al {percent} % de las reuniones.',
+  'brief.attendance.expectation':
+    'La organización pide a los miembros ir al {percent} % de las reuniones.',
   'brief.attendance.own': 'Ver tu propio recuento',
   'brief.serviceHours': 'Horas de servicio',
   'brief.serviceHours.goal.one':
-    'El club pide a cada miembro alcanzar {count} hora de servicio aprobada.',
+    'La organización pide a cada miembro alcanzar {count} hora de servicio aprobada.',
   'brief.serviceHours.goal.other':
-    'El club pide a cada miembro alcanzar {count} horas de servicio aprobadas.',
+    'La organización pide a cada miembro alcanzar {count} horas de servicio aprobadas.',
   'brief.serviceHours.own': 'Ver tus propias horas',
   'brief.budget': 'Presupuesto',
   'brief.budget.left': 'Quedan {left} de {planned} de gasto previsto',
@@ -7779,194 +7682,10 @@ export const es: Record<MessageKey, string> = {
   'brief.seatLinkLead':
     'Tu resumen de bienvenida reúne su carpeta, su trabajo abierto y el resto del registro.',
   'brief.seatLink': 'Leer tu resumen de bienvenida',
-  // Un curso por encima de los espacios de los equipos: el lado del docente.
-  'courses.title': 'Cursos que impartes',
-  'courses.lead':
-    'Un curso reúne a sus equipos de estudiantes en un solo lugar. Lees cada equipo como lo lee su observador: solo recuentos, de quienes aceptaron, y el equipo ve cada consulta en su Actividad.',
-  'courses.home': 'Cursos que impartes',
-  'courses.none': 'Todavía no impartes ningún curso.',
-  'courses.new': 'Nuevo curso',
-  'courses.name': 'Nombre',
-  'courses.term': 'Periodo',
-  'courses.code': 'Código (opcional)',
-  'courses.create': 'Crear curso',
-  'courses.creating': 'Creando…',
-  'courses.mayNot':
-    'Confirma tu dirección de correo para crear un curso. Un entorno de prueba no puede crearlo.',
-  'courses.teams.one': '{count} equipo',
-  'courses.teams.other': '{count} equipos',
-  'courses.role.owner': 'Propietario',
-  'courses.role.instructor': 'Docente',
-  'courses.failed': 'No se hizo. Inténtalo de nuevo.',
-  'courses.loadFailed': 'No se pudo cargar. Inténtalo de nuevo.',
-  'courses.back': 'Todos los cursos',
-  'coursePage.teams': 'Equipos',
-  'coursePage.teamsLead':
-    'Cada equipo tiene su propio espacio. Abre uno para leerlo como lo lee su observador.',
-  'coursePage.noTeams':
-    'Todavía no hay equipos. Forma equipos abajo, o pide a un equipo que ya esté en modo curso que se una.',
-  'coursePage.open': 'Leer como observador',
-  'coursePage.off': 'El modo curso está desactivado en este equipo, así que no hay nada que leer.',
-  'coursePage.remove': 'Quitar del curso',
-  'coursePage.ask': 'Pedir a un equipo que se una',
-  'coursePage.askLead':
-    'Pega la dirección de un equipo en modo curso, o su id. Su propietario dice sí o no, y no se comparte nada hasta que diga sí.',
-  'coursePage.askField': 'Dirección del equipo',
-  'coursePage.askSend': 'Pedir',
-  'coursePage.asked':
-    'Pedido. Si es un equipo en modo curso, su propietario ve tu petición en los ajustes del equipo.',
-  'coursePage.waiting': 'Esperando respuesta',
-  'coursePage.waitingFor': 'Equipo {id}, pedido {when}',
-  'coursePage.withdraw': 'Retirar',
-  'coursePage.instructors': 'Docentes',
-  'coursePage.instructorsLead':
-    'Cada uno lee todos los equipos como lo hace su observador, y nada más.',
-  'coursePage.addField': 'Su dirección de correo',
-  'coursePage.add': 'Pedir que imparta',
-  'coursePage.leave': 'Dejar el curso',
-  'coursePage.removeInstructor': 'Quitar a {name}',
-  'coursePage.delete': 'Eliminar curso',
-  'coursePage.deleteLead': 'Los equipos siguen como están, ya fuera del curso.',
-  'coursePage.deleteSure': 'Sí, eliminarlo',
-  'coursePage.cancel': 'Cancelar',
-  'courseTeam.lead':
-    'Lo que este equipo comparte con los docentes de su curso, como recuentos. Cada vez que abres una parte de esta página, el equipo puede ver que lo hiciste.',
-  // El lado del equipo en su curso.
-  'courseLink.title': 'Tu curso',
-  'courseLink.on':
-    'Este equipo está en {course}, {term}. Sus docentes leen lo que lee un observador: registros de contribución como recuentos de quienes aceptaron, revisiones sumadas para el equipo y las decisiones. Cada consulta aparece en Actividad.',
-  'courseLink.instructors': 'Impartido por {names}',
-  'courseLink.leave': 'Dejar el curso',
-  'courseLink.leaveSure': 'Sí, dejarlo',
-  'courseLink.cancel': 'Cancelar',
-  'courseLink.requestLead':
-    '{course}, {term}, impartido por {names}, pide a este equipo que se una. Si dices que sí, sus docentes leen este equipo como lo hace un observador.',
-  'courseLink.accept': 'Unirse al curso',
-  'courseLink.decline': 'Decir que no',
-  'courseLink.failed': 'No se cambió. Inténtalo de nuevo.',
-  'teamHealth.title': 'Lo que ve el profesorado',
-  'teamHealth.lead':
-    'Cuatro señales sencillas sobre el equipo en conjunto, con una fecha y sin nombres. El profesorado del curso ve lo mismo en la página del curso.',
-  'teamHealth.courseLead':
-    'Cada equipo de un vistazo: cuatro señales sencillas con una fecha, sobre el equipo en conjunto y nunca sobre nadie por su nombre. Cada equipo ve las suyas.',
-  'teamHealth.flagged': 'Conviene revisar:',
-  'teamHealth.checkin.answered': 'La mitad o más respondió a la puesta en común que cerró el {day}',
-  'teamHealth.checkin.missed':
-    'Menos de la mitad respondió a la puesta en común que cerró el {day}',
-  'teamHealth.checkin.no_round': 'Todavía no ha cerrado ninguna puesta en común',
-  'teamHealth.charter.agreed': 'Carta del equipo acordada por todos, {day}',
-  'teamHealth.charter.not_agreed':
-    'La carta del equipo aún no está acordada por todos, pedida el {day}',
-  'teamHealth.charter.none': 'Todavía no se ha elegido una carta del equipo',
-  'teamHealth.board.moving': 'Una tarjeta se movió en el tablero por última vez el {day}',
-  'teamHealth.board.quiet': 'Nada se ha movido en el tablero desde el {day}',
-  'teamHealth.board.never': 'Todavía no se ha movido nada en el tablero',
-  'teamHealth.decisions.recent': 'Última decisión el {day}',
-  'teamHealth.decisions.quiet': 'Ninguna decisión desde el {day}',
-  'teamHealth.decisions.never': 'Todavía no hay decisiones',
-  'teamHealth.failed': 'No se pudo leer la salud del equipo. Inténtalo de nuevo.',
-  'formTeams.problem.instructor_email': 'es la dirección de alguien que imparte este curso.',
-  // DRAFT for lawyer review: the instructor's statement before a roster is read.
-  'formTeams.allowed':
-    'Tengo permiso para compartir con Robis los nombres y direcciones de estos estudiantes para formar equipos, y tienen 16 años o más.',
-  'formTeams.allowedNote': 'Texto provisional, pendiente de revisión.',
-  'formTeams.confirm.one':
-    'Se enviará {count} invitación por correo, una a cada persona de la lista.',
-  'formTeams.confirm.other':
-    'Se enviarán {count} invitaciones por correo, una a cada persona de la lista.',
-  'formTeams.limits':
-    'El correo de invitaciones de curso se envía de forma escalonada: algunas pueden salir otro día, y una dirección que ya recibió dos invitaciones de curso esta semana no recibe ninguna por correo (la invitación la espera al iniciar sesión). Las invitaciones duran 30 días.',
-  'coursePage.mail':
-    'Correo de invitaciones esta semana: {sent} enviadas, {waiting} esperando otro día, {held} sin enviar.',
-  'coursePage.deleteTeam': 'Eliminar equipo',
-  'coursePage.deleteTeamLead':
-    'Nadie se ha unido a {name}. ¿Eliminarlo junto con sus invitaciones pendientes?',
-  'coursePage.empty': 'Nadie se ha unido todavía',
-  'coursePage.addLead':
-    'Solo se convierte en docente cuando dice que sí, en su propia página de cursos.',
-  'coursePage.addSent':
-    'Pedido. Si esa dirección tiene una cuenta de Robis, lo verá en su página de cursos.',
-  'coursePage.invited': 'Pedido, sin respuesta todavía',
-  'coursePage.invitedLine': '{email}, pedido el {when}',
-  'courses.invitations': 'Te piden impartir',
-  'courses.invitationLine': '{course}, {term}, de {name}',
-  'courses.invitationLineNoName': '{course}, {term}',
-  'courses.accept': 'Impartir este curso',
-  'courses.decline': 'Decir que no',
-  'courseLink.owner': 'La persona propietaria de tu equipo es {name}.',
-  'courseLink.noOwner': 'Este equipo todavía no tiene propietario.',
-  'teamHealth.tooFew':
-    'Menos de cinco personas del equipo han dicho que sí al modo curso, así que no se muestra ninguna señal.',
+  // Older trail rows from courses, which are gone from the app.
   'audit.course.linked': 'puso el equipo en el curso',
   'audit.course.unlinked': 'quitó el equipo del curso',
   'audit.course.declined': 'dijo que no a unirse al curso',
-  // Formar los equipos de un curso a partir de una lista.
-  'formTeams.title': 'Formar equipos',
-  'formTeams.lead':
-    'Pega o sube la lista de la clase. Robis propone equipos, y puedes mover personas entre ellos antes de crearlos.',
-  'formTeams.fair':
-    'Los equipos se forman solo a partir de habilidades y horas libres. Robis nunca lee el género, la raza ni ninguna otra columna, y no guarda ninguna.',
-  'formTeams.personal':
-    'La lista contiene nombres y direcciones de correo. Se guarda solo hasta que creas los equipos, o siete días como mucho, y después se elimina; solo quedan las invitaciones.',
-  'formTeams.age':
-    'Cada estudiante confirma que tiene al menos {age} años al crear su cuenta de Robis; Robis no es para nadie más joven.',
-  'formTeams.format':
-    'Una persona por línea, tras una línea de encabezado: name,email,skills,free. Las habilidades y las horas libres son opcionales. Las habilidades se separan con punto y coma. Las horas libres son un día de la semana en inglés y horas enteras, separadas con punto y coma, como Mon 9-12;Wed 14-17, con un mismo reloj para toda la clase.',
-  'formTeams.paste': 'Lista (CSV)',
-  'formTeams.upload': 'O elige un archivo CSV',
-  'formTeams.min': 'Equipo más pequeño',
-  'formTeams.max': 'Equipo más grande',
-  'formTeams.propose': 'Proponer equipos',
-  'formTeams.proposing': 'Proponiendo…',
-  'formTeams.problems': 'Corrige estas líneas y vuelve a intentarlo. No se guardó nada.',
-  'formTeams.problemLine': 'Línea {line}: {problem}',
-  'formTeams.problem.no_header': 'no hay línea de encabezado.',
-  'formTeams.problem.no_name_column': 'el encabezado no tiene columna name.',
-  'formTeams.problem.no_email_column': 'el encabezado no tiene columna email.',
-  'formTeams.problem.too_long': 'la lista es demasiado larga para leerla.',
-  'formTeams.problem.too_many_people':
-    'una lista tiene como máximo 400 personas; esta es la primera que lo supera.',
-  'formTeams.problem.missing_name': 'no hay nombre.',
-  'formTeams.problem.name_too_long': 'el nombre tiene más de 120 caracteres.',
-  'formTeams.problem.bad_email': 'eso no es una dirección de correo.',
-  'formTeams.problem.duplicate_email': 'esa dirección de correo está en una línea anterior.',
-  'formTeams.problem.too_many_skills': 'más de 12 habilidades.',
-  'formTeams.problem.skill_too_long': 'una habilidad tiene más de 40 caracteres.',
-  'formTeams.problem.bad_free':
-    'las horas libres no se entienden, escríbelas como Mon 9-12;Wed 14-17.',
-  'formTeams.problem.bad_quotes': 'se abren comillas que nunca se cierran.',
-  'formTeams.ignored': 'No se leyó: {columns}.',
-  'formTeams.unformed.sizes':
-    'Ningún número de equipos mantiene todos los equipos dentro de esos tamaños. Amplíalos.',
-  'formTeams.unformed.empty': 'La lista no tiene a nadie.',
-  'formTeams.proposal': 'Equipos propuestos',
-  'formTeams.proposalLead':
-    'Cambia el nombre de un equipo o mueve a quien quieras a otro, y después créalos. Cada estudiante recibe por correo una invitación al nuevo espacio de su equipo, en modo curso. La primera persona en unirse es su propietaria; tú lo lees como su observador.',
-  'formTeams.teamName': 'Nombre del equipo {n}',
-  'formTeams.moveTo': 'Equipo de {name}',
-  'formTeams.teamN': 'Equipo {n}',
-  'formTeams.people.one': '{count} persona',
-  'formTeams.people.other': '{count} personas',
-  'formTeams.skillsLabel': 'Habilidades cubiertas',
-  'formTeams.skills': 'Habilidades: {skills}',
-  'formTeams.noSkills': 'Sin habilidades indicadas',
-  'formTeams.hoursLabel': 'Horas en que todos están libres',
-  'formTeams.shared': 'Todos libres: {hours}',
-  'formTeams.noShared': 'Ninguna hora en que todos estén libres',
-  'formTeams.hours': '{day} {from}-{to}',
-  'formTeams.alone.one': '{count} persona no comparte ninguna hora libre con su equipo',
-  'formTeams.alone.other': '{count} personas no comparten ninguna hora libre con su equipo',
-  'formTeams.outside': 'Fuera de los tamaños que pediste, de {min} a {max}',
-  'formTeams.create': 'Crear equipos',
-  'formTeams.creating': 'Creando equipos…',
-  'formTeams.discard': 'Descartar la lista',
-  'formTeams.day.0': 'lun',
-  'formTeams.day.1': 'mar',
-  'formTeams.day.2': 'mié',
-  'formTeams.day.3': 'jue',
-  'formTeams.day.4': 'vie',
-  'formTeams.day.5': 'sáb',
-  'formTeams.day.6': 'dom',
   'sapha.why.line': 'Qué decidimos sobre {topic}, y por qué',
   'sapha.why.looking': 'Buscando en las decisiones…',
   'sapha.why.failed':
@@ -7980,86 +7699,11 @@ export const es: Record<MessageKey, string> = {
   'sapha.why.proposedBy': 'Propuesta por {name} el {when}, aún sin decidir',
   'sapha.why.proposedOn': 'Propuesta el {when}, aún sin decidir',
   'sapha.why.sources': 'Dónde se dijo',
-  // A course's schedule from its syllabus (instructors), and adding it (a team's owners or admins).
-  'courseSchedule.title': 'Calendario',
-  'courseSchedule.lead':
-    'Pega las fechas del curso, una por línea: una fecha y luego lo que pasa ese día. Una línea que empieza por “Revisión” o “Check in” es una ronda de revisión; cualquier otra es un hito. Las líneas que empiezan por # son notas y se omiten.',
-  'courseSchedule.consent':
-    'Publicar no cambia ningún equipo. Las personas propietarias o administradoras de cada equipo ven el calendario y deciden si lo añaden a uno de sus tableros y a sus revisiones.',
-  'courseSchedule.published': 'Versión {version} publicada el {when}.',
-  'courseSchedule.teamsAdded.one': '{added} de {count} equipo lo ha añadido.',
-  'courseSchedule.teamsAdded.other': '{added} de {count} equipos lo han añadido.',
-  'courseSchedule.paste': 'Fechas, una por línea',
-  'courseSchedule.upload': 'O lee un archivo de calendario (.ics)',
-  'courseSchedule.check': 'Comprobar calendario',
-  'courseSchedule.checking': 'Comprobando…',
-  'courseSchedule.publish': 'Publicar para los equipos',
-  'courseSchedule.publishing': 'Publicando…',
-  'courseSchedule.icsLeft':
-    'El archivo de calendario se leyó en el cuadro de arriba. Se dejó fuera o se cambió:',
-  'courseSchedule.icsLine': 'Línea {line} del archivo: {note}',
-  'courseSchedule.ics.too_long': 'el archivo es demasiado largo para leerlo',
-  'courseSchedule.ics.not_a_calendar': 'esto no es un archivo de calendario',
-  'courseSchedule.ics.no_start': 'un evento cuya fecha no se pudo leer, dejado fuera',
-  'courseSchedule.ics.cancelled': 'un evento cancelado, dejado fuera',
-  'courseSchedule.ics.repeats':
-    'un evento que se repite: solo se lee su primera fecha, así que añade las demás como líneas',
-  'courseSchedule.ics.too_many_events': 'más de {items} eventos; el resto se dejó fuera',
-  'courseSchedule.problems':
-    'Algunas líneas no se pudieron leer. No se publica nada hasta corregirlas:',
-  'courseSchedule.problemLine': 'Línea {line}: {problem}',
-  'courseSchedule.problem.too_long': 'el calendario es demasiado largo',
-  'courseSchedule.problem.line_too_long': 'la línea es demasiado larga',
-  'courseSchedule.problem.no_date':
-    'no empieza por una fecha (escribe 2027-02-03, 3 feb 2027 o 3 de febrero)',
-  'courseSchedule.problem.bad_date': 'esa fecha no existe',
-  'courseSchedule.problem.no_title': 'una fecha sin nada después',
-  'courseSchedule.problem.title_too_long': 'el título tiene más de {max} caracteres',
-  'courseSchedule.problem.too_many_items':
-    'más de {items} elementos; esta línea y el resto no se leyeron',
-  'courseSchedule.problem.too_many_milestones':
-    'más de {boardMax} hitos, más de los que caben en un tablero',
-  'courseSchedule.problem.too_many_problems':
-    'más de {problems} líneas no se pudieron leer; esta línea y el resto no se leyeron',
-  'courseSchedule.problem.same_title': 'un segundo hito con el mismo nombre',
-  'courseSchedule.problem.same_day': 'una segunda ronda de revisión el mismo día',
-  'courseSchedule.found.one': '{count} elemento, por fecha:',
-  'courseSchedule.found.other': '{count} elementos, por fecha:',
-  'courseSchedule.nothing': 'Aún no hay nada que publicar: ninguna línea tiene fecha y título.',
-  'courseSchedule.rhythm.one':
-    'Las rondas de revisión se abren cada semana el {weekday}, desde el {day}.',
-  'courseSchedule.rhythm.other':
-    'Las rondas de revisión se abren cada {count} semanas el {weekday}, desde el {day}.',
-  'courseSchedule.rhythmNearest':
-    'Robis abre las rondas a un ritmo regular y estas fechas no están igual de espaciadas, así que este es el más cercano a ellas.',
-  'courseSchedule.rhythmKeeps':
-    'Las rondas siguen a este ritmo hasta que el equipo desactive las revisiones.',
-  'courseSchedule.kind.checkin': 'Ronda de revisión',
-  'courseSchedule.kind.milestone': 'Hito',
-  'courseSchedule.team.title': 'Tu curso tiene un calendario',
-  'courseSchedule.team.changed': 'Tu curso cambió su calendario',
-  'courseSchedule.team.added': 'Calendario del curso añadido',
-  'courseSchedule.team.lead.one': '{course} publicó {count} fecha para el curso.',
-  'courseSchedule.team.lead.other': '{course} publicó {count} fechas para el curso.',
-  'courseSchedule.team.addedOn':
-    'Añadido el {when}. Si el curso lo cambia, se te preguntará de nuevo aquí.',
-  'courseSchedule.team.consent':
-    'Al añadirlo, sus hitos van al tablero que elijas y se ajustan tus revisiones. Un hito con el mismo nombre pasa a la nueva fecha; no se quita nada. Nada cambia hasta que lo añadas.',
-  'courseSchedule.team.noBoard': 'Crea primero un tablero y luego añádele el calendario.',
-  'courseSchedule.team.board': 'Tablero',
-  'courseSchedule.team.add': 'Añadir a este equipo',
-  'courseSchedule.team.update': 'Añadir los cambios',
-  'courseSchedule.team.failed':
-    'No se pudo añadir el calendario. Vuelve a intentarlo en un momento.',
-  'courseSchedule.team.rhythmSets': 'Al añadirlo, las revisiones de tu equipo pasan a este ritmo.',
-  'courseSchedule.change.new': 'Nuevo',
-  'courseSchedule.change.same': 'Ya está',
-  'courseSchedule.change.moves': 'Pasa del {from}',
-  'courseSchedule.change.gainsDay': 'Recibe esta fecha',
+  // Older trail rows from course schedules, which are gone from the app.
   'audit.course.schedulePublished': 'publicó un calendario para el curso',
   'audit.course.scheduleAdded': 'añadió el calendario del curso al tablero',
   'nav.seats': 'Cargos',
-  'more.about.seats': 'Quién ocupa cada cargo este periodo y el trabajo que lo acompaña.',
+  'more.about.seats': 'Quién ocupa cada cargo ahora y el trabajo que lo acompaña.',
   'seats.lead':
     'Los cargos que tu grupo cubre cada periodo. El trabajo asignado a un cargo va a quien lo ocupe y pasa con él.',
   'seats.listFailed': 'No se pudieron cargar los cargos. Inténtalo de nuevo en un momento.',
@@ -8380,7 +8024,7 @@ export const es: Record<MessageKey, string> = {
   'motion.moveAmendment': 'Presentar la enmienda',
   'motion.newLabel': 'Presentar una moción',
   'motion.move': 'Presentar',
-  'motion.placeholder': 'Que la asociación…',
+  'motion.placeholder': 'Que la junta…',
   'motion.cancel': 'Cancelar',
   'motion.onlyVotingSeats':
     'Solo quienes ocupan cargos con voto presentan, apoyan y votan mociones. Puedes seguirlo aquí.',
@@ -8890,15 +8534,16 @@ export const es: Record<MessageKey, string> = {
   'attendance.expectation.clear': 'Quitar',
   'attendance.expectation.invalid': 'Usa un número entero del 1 al 100.',
   'attendance.expectation.failed': 'No se guardó. Inténtalo de nuevo.',
-  'attendance.expectation.asks': 'El club pide a los miembros ir al {percent} % de las reuniones.',
+  'attendance.expectation.asks':
+    'La organización pide a los miembros ir al {percent} % de las reuniones.',
   'attendance.expectation.keeper.one':
-    'El club pide a los miembros ir al {percent} % de las reuniones; {count} está por debajo.',
+    'La organización pide a los miembros ir al {percent} % de las reuniones; {count} está por debajo.',
   'attendance.expectation.keeper.other':
-    'El club pide a los miembros ir al {percent} % de las reuniones; {count} están por debajo.',
+    'La organización pide a los miembros ir al {percent} % de las reuniones; {count} están por debajo.',
   'attendance.expectation.keeperNone':
-    'El club pide a los miembros ir al {percent} % de las reuniones; nadie está por debajo.',
+    'La organización pide a los miembros ir al {percent} % de las reuniones; nadie está por debajo.',
   'attendance.expectation.member':
-    'El club pide a los miembros ir al {percent} % de las reuniones. Has ido a {present} de {meetings}, el {share} %.',
+    'La organización pide a los miembros ir al {percent} % de las reuniones. Has ido a {present} de {meetings}, el {share} %.',
   'attendance.expectation.memberMeets': 'Con eso lo cumples.',
   'attendance.expectation.memberBelow': 'Con eso estás por debajo.',
   'attendance.expectation.belowMark': 'Por debajo del {percent} %',
@@ -9016,8 +8661,8 @@ export const es: Record<MessageKey, string> = {
   'serviceHours.goal.failed': 'No se guardó. Inténtalo de nuevo.',
   'serviceHours.goal.keeper.one': 'Han alcanzado la meta de {count} hora: {met} de {all}.',
   'serviceHours.goal.keeper.other': 'Han alcanzado la meta de {count} horas: {met} de {all}.',
-  'serviceHours.goal.member.one': 'Llevas {hours} de la {count} hora que pide el club.',
-  'serviceHours.goal.member.other': 'Llevas {hours} de las {count} horas que pide el club.',
+  'serviceHours.goal.member.one': 'Llevas {hours} de la {count} hora que pide la organización.',
+  'serviceHours.goal.member.other': 'Llevas {hours} de las {count} horas que pide la organización.',
   'serviceHours.goal.memberMet': 'Has alcanzado la meta.',
   'serviceHours.goal.memberBelow': 'Con eso estás por debajo de la meta.',
   'serviceHours.goal.belowMark': 'Por debajo de la meta',
@@ -9034,7 +8679,7 @@ export const es: Record<MessageKey, string> = {
   'audit.serviceHoursGoal.changed': 'cambió la meta de horas de servicio',
   'nav.signups': 'Turnos',
   'signups.lead':
-    'Turnos para los eventos del club que los miembros reservan, con lista de espera cuando uno se llena y horas acreditadas después del día.',
+    'Turnos para los eventos de la organización que los miembros reservan, con lista de espera cuando uno se llena y horas acreditadas después del día.',
   'signups.guest':
     'Las hojas de turnos quedan entre los miembros del espacio, así que los invitados no las ven.',
   'signups.failed': 'No se pudieron cargar las hojas de turnos. Inténtalo de nuevo en un momento.',
@@ -9195,7 +8840,7 @@ export const es: Record<MessageKey, string> = {
   'audit.signupSheet.deleted': 'eliminó la hoja de turnos', // Presupuestos del curso (modo organización).
   'nav.budget': 'Presupuesto',
   'budgets.lead':
-    'El plan de gastos e ingresos del curso, partida por partida, junto a los reembolsos y las cuotas que cuentan contra él.',
+    'Un plan de gastos e ingresos, partida por partida, junto a los reembolsos y las cuotas que cuentan contra él.',
   'budgets.noMoney':
     'Solo un plan y un registro: ningún dinero pasa por Robis. Los reembolsos aprobados y pagados cuentan contra una partida de gasto, y las cuotas pagadas cuentan en una partida de ingreso vinculada a un periodo de cuotas.',
   'budgets.guest':
@@ -9204,7 +8849,7 @@ export const es: Record<MessageKey, string> = {
   'budgets.oneFailed': 'No se pudo cargar este presupuesto. Inténtalo de nuevo en un momento.',
   'budgets.new': 'Nuevo presupuesto',
   'budgets.empty.keeper':
-    'Aún no hay presupuestos. Empieza con Nuevo presupuesto: ponle nombre al curso, indica sus días y añade una partida por cada cosa en la que pienses gastar o que pienses ingresar.',
+    'Aún no hay presupuestos. Empieza con Nuevo presupuesto: ponle nombre al periodo, indica sus días y añade una partida por cada cosa en la que pienses gastar o que pienses ingresar.',
   'budgets.empty.member':
     'Aún no hay presupuestos. Cuando un propietario o administrador planifique uno, sus partidas y totales aparecerán aquí.',
   'budgets.inUseHeading': 'Presupuestos en uso',
@@ -9258,8 +8903,8 @@ export const es: Record<MessageKey, string> = {
   'budgets.line.requests.other': '{count} solicitudes en esta partida',
   'budgets.edit': 'Editar',
   'budgets.editFor': 'Editar {name}',
-  'budgets.copy': 'Copiar para el próximo curso',
-  'budgets.copyFor': 'Copiar para el próximo curso: {name}',
+  'budgets.copy': 'Copiar para el próximo periodo',
+  'budgets.copyFor': 'Copiar para el próximo periodo: {name}',
   'budgets.archive': 'Archivar',
   'budgets.archiveFor': 'Archivar {name}',
   'budgets.archiveConfirm': '¿Archivar {name}? Se conserva, de solo lectura.',
@@ -9295,7 +8940,7 @@ export const es: Record<MessageKey, string> = {
   'budgets.kind.income': 'Ingreso',
   'budgets.form.newLabel': 'Nuevo presupuesto',
   'budgets.form.editLabel': 'Editar presupuesto',
-  'budgets.form.copyLabel': 'Presupuesto del próximo curso, copiado de {name}',
+  'budgets.form.copyLabel': 'Presupuesto del próximo periodo, copiado de {name}',
   'budgets.form.name': 'Nombre',
   'budgets.form.namePlaceholder': 'Primavera 2027',
   'budgets.form.nameMissing': 'Ponle nombre al presupuesto',

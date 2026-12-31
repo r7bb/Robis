@@ -6,7 +6,7 @@ import { lineRemaining } from './budget-model.ts';
 
 /**
  * One budget as CSV, for a treasurer's spreadsheet or a report to the
- * student activities office: a row a line, spending first, with each
+ * finance office or an auditor: a row a line, spending first, with each
  * amount as a plain number a spreadsheet can sum. Made in the browser from
  * the budget already on screen, so it holds nothing the reader cannot
  * already see: totals only, never a request or who filed it. Headers and

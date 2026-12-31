@@ -117,7 +117,6 @@ describe('the built-in templates', () => {
         'Planificación de eventos',
         'Organizar un evento: lugar, ponentes, entradas y el propio día.',
       ],
-      coursework: ['Estudios', 'Sacar adelante un curso: lecturas, trabajos y exámenes.'],
     });
   });
 });
@@ -128,13 +127,11 @@ describe('a new board’s choices', () => {
       'Empty',
       'Software',
       'Event planning',
-      'Coursework',
     ]);
     expect(BOARD_STARTS.map((start) => boardStartLabel(start, 'es'))).toEqual([
       'Vacío',
       'Software',
       'Planificación de eventos',
-      'Estudios',
     ]);
   });
 

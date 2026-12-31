@@ -16,8 +16,8 @@ import {
 /**
  * Your own view beside your teammates’, and rater practice. Each person
  * answers the check in question about themselves too: kept on their own
- * answer, apart from the ratings, never counted among them in results,
- * the observer’s team counts or the account copy, and shown back only to
+ * answer, apart from the ratings, never counted among them in results
+ * or the account copy, and shown back only to
  * them, beside their teammates’ counts once there are enough. Practice
  * keeps only whether a person did it, per workspace.
  */

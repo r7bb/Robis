@@ -172,7 +172,7 @@ export const createWorkspaceSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase alphanumeric with single hyphens')
     .optional(),
   /**
-   * Make it a student organization (O8): organization mode on, and the
+   * Make it a member organization (O8): organization mode on, and the
    * template's seats, dates and quorum if one is named, in the same
    * transaction as the workspace. Left out, it is a team, as before.
    */

@@ -125,10 +125,10 @@ describe('the goal in words', () => {
       '12 of 30 met the 20 hour goal.',
     );
     expect(translatePlural('en', 'serviceHours.goal.member', 20, { hours: '12.5' })).toBe(
-      'You have 12.5 of the club’s 20 hours.',
+      'You have 12.5 of the organization’s 20 hours.',
     );
     expect(translatePlural('es', 'serviceHours.goal.member', 20, { hours: '12,5' })).toBe(
-      'Llevas 12,5 de las 20 horas que pide el club.',
+      'Llevas 12,5 de las 20 horas que pide la organización.',
     );
   });
 

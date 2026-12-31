@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { auditEvents } from '@robis/database';
+import { auditEvents, workspaceMembers } from '@robis/database';
 import { and, eq } from 'drizzle-orm';
 import {
   type Actor,
@@ -17,8 +17,7 @@ import {
  * Retrospectives: one per cycle or milestone of a board, three columns of
  * cards, a +1 once per person, any card made an issue or a decision
  * through their own write paths, closed to read only, kept to their
- * workspace and board, read but never written by a guest, and never
- * shown to a course team's observer.
+ * workspace and board, and read but never written by a guest.
  */
 
 beforeEach(resetDatabase);
@@ -322,29 +321,21 @@ describe('who sees and writes', () => {
     expect((await request(`${ws}/retros/${retro.id}`, { actor: ana })).statusCode).toBe(404);
   });
 
-  test('a course team’s observer sees no retrospective at all', async () => {
-    const { owner, ana, guest, ws, project, cycle } = await team();
+  test('a guest with the old course observer flag reads nothing', async () => {
+    const { ana, guest, workspace, ws, project, cycle } = await team();
     const { retro } = await started(ana, ws, project.id, {
       subjectKind: 'cycle',
       subjectId: cycle.id,
     });
-    expect(
-      (
-        await request(`${ws}/course`, {
-          method: 'PUT',
-          actor: owner,
-          payload: { on: true, timeZone: 'Europe/London' },
-        })
-      ).statusCode,
-    ).toBe(200);
-    const made = await request(`${ws}/course/observers/${guest.id}`, {
-      method: 'PUT',
-      actor: owner,
-      payload: { observer: true },
-    });
-    expect(made.statusCode).toBe(200);
-    expect((await request(`${ws}/retros/${retro.id}`, { actor: guest })).statusCode).toBe(403);
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(workspaceMembers)
+      .set({ observerSince: new Date() })
+      .where(
+        and(eq(workspaceMembers.workspaceId, workspace.id), eq(workspaceMembers.userId, guest.id)),
+      );
+    expect((await request(`${ws}/retros/${retro.id}`, { actor: guest })).statusCode).toBe(404);
     const listed = await request(`${ws}/projects/${project.id}/retros`, { actor: guest });
-    expect(listed.statusCode).toBe(403);
+    expect(listed.statusCode).toBe(404);
   });
 });

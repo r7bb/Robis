@@ -57,10 +57,9 @@ export async function setSocialExtras(
 
 /**
  * The pack's default for a workspace turning on a mode that is about
- * keeping a record, course mode today and organization mode when it comes:
- * off, unless an owner already chose. Called in the transaction that turns
- * the mode on; says whether it turned the pack off, for that mode's audit
- * event. Organization mode calls this from its own turn-on, as course mode does.
+ * keeping a record, such as organization mode: off, unless an owner
+ * already chose. Called in the transaction that turns the mode on; says
+ * whether it turned the pack off, for that mode's audit event.
  */
 export async function quietSocialExtras(tx: Tx, workspaceId: string): Promise<boolean> {
   const turnedOff = await tx

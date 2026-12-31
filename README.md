@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Robis is for working teams: courses are gone.** Course mode, course
+  pages and the course landing page are removed, and organization mode is
+  worded for associations, nonprofits and boards of directors.
 - **Add a shift or a meeting to your calendar.** A shift you have a place
   on, or a meeting still to come, can be saved as a calendar file, for
   anyone who does not subscribe to the calendar feed.
-- **Copy a budget for next term.** An owner or admin can start next term’s
-  budget from this one, with the same lines and planned amounts and nothing
-  spent carried over.
-- **Copy a sign-up sheet for next time.** An owner or admin can copy a
-  sign-up sheet for its next time, a week on, with the same shifts and
-  nobody’s place carried over.
+- **Copy a budget for next period.** An owner or admin can start the next
+  period’s budget from this one, with the same lines and planned amounts and
+  nothing spent carried over.
 
 <!-- latest:end -->
 
@@ -191,7 +191,6 @@ Every picture above is captured from the running app by
 Where it stands, and what needs a legal review before real users, is in
 <a href="docs/HOW_IT_WORKS.md">How it works</a>; what comes next is in
 <a href="docs/ROADMAP.md">the roadmap</a>; adding a language is in
-<a href="docs/LANGUAGES.md">Languages</a>; running a course is in
-<a href="docs/COURSE_GUIDE.md">the course guide</a>; working on the code is in
+<a href="docs/LANGUAGES.md">Languages</a>; working on the code is in
 <a href="docs/GETTING_STARTED.md">Developing Robis</a>.
 </sub>

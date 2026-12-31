@@ -234,7 +234,6 @@ export function MemberList({
                     <StatusEmoji status={member.status} />
                     <AwayMark timeOff={member.timeOff} />
                     {member.kind === 'agent' && <AgentBadge />}
-                    <ObserverMark observer={member.observer} />
                     <span className="text-xs text-faint">
                       @{member.username}
                       {shownEmail(member.email) ? ` · ${member.email}` : ''}
@@ -368,17 +367,6 @@ function LeaveOrRemove({
     <Button variant="ghost" size="sm" onClick={() => onPick('leave')} className="-my-1 min-h-9">
       {t('handover.leaveButton')}
     </Button>
-  );
-}
-
-/** A course's observer, marked for everyone to see who reads the team's counts (D5). */
-function ObserverMark({ observer }: { observer: boolean }) {
-  const { t } = useT();
-  if (!observer) return null;
-  return (
-    <span className="rounded-full border border-line px-1.5 text-[0.6875rem] text-muted">
-      {t('people.observer')}
-    </span>
   );
 }
 

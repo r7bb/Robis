@@ -7,7 +7,7 @@ import { and, eq } from 'drizzle-orm';
 import { type Actor, getHarness, request } from './harness.ts';
 
 /**
- * Checks shared by the seed's course workspace and the demo workspace: a
+ * Checks for the demo workspace: a
  * meeting already held whose notes recorded a decision and made an issue,
  * and a retrospective with cards, +1s and a card turned into a decision.
  * Each link is followed both ways: the notes' keys to the rows, the rows

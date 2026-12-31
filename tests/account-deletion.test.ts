@@ -2,6 +2,9 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import {
   attachments,
   commentReactions,
+  courseConsents,
+  courseInstructors,
+  courses,
   jobs,
   messageReactions,
   processErasureRequests,
@@ -9,7 +12,7 @@ import {
   roomPollVotes,
   users,
 } from '@robis/database';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import {
   ACTOR_PASSWORD,
   type Actor,
@@ -326,5 +329,74 @@ describe('deleting your account', () => {
     expect(processed).toBe(1);
 
     expect(await personalTrace([before!.email, before!.name, before!.username])).toEqual([]);
+  });
+});
+
+/*
+ * Courses are gone from the app, but their tables keep the rows made while
+ * they were (`account/course-leftovers.ts`): a person's own rows still go
+ * with them.
+ */
+describe('rows left from courses', () => {
+  test('deleting an account takes its answers and its place teaching; a course passes on or goes', async () => {
+    const ines = await createActor('Ines');
+    const cora = await createActor('Cora');
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner, 'Old course team');
+    await addMember(owner, workspace.id, ines, 'MEMBER');
+    const { ownerDb } = await getHarness();
+    await ownerDb.insert(courseConsents).values([
+      { workspaceId: workspace.id, userId: ines.id, answer: 'yes', version: '2026-12-27' },
+      { workspaceId: workspace.id, userId: owner.id, answer: 'no', version: '2026-12-27' },
+    ]);
+    const [shared] = await ownerDb
+      .insert(courses)
+      .values({ name: 'Shared', term: 'Spring', createdBy: ines.id })
+      .returning({ id: courses.id });
+    const [alone] = await ownerDb
+      .insert(courses)
+      .values({ name: 'Alone', term: 'Spring', createdBy: ines.id })
+      .returning({ id: courses.id });
+    await ownerDb.insert(courseInstructors).values([
+      { courseId: shared!.id, userId: ines.id, role: 'owner' },
+      { courseId: shared!.id, userId: cora.id, role: 'instructor' },
+      { courseId: alone!.id, userId: ines.id, role: 'owner' },
+    ]);
+
+    const gone = await deleteAccount(ines, { password: ACTOR_PASSWORD, workspaces: [] });
+    expect(gone.statusCode).toBe(204);
+
+    const answers = await ownerDb.select({ userId: courseConsents.userId }).from(courseConsents);
+    expect(answers.map((row) => row.userId)).toEqual([owner.id]);
+    expect(
+      await ownerDb.select().from(courseInstructors).where(eq(courseInstructors.userId, ines.id)),
+    ).toEqual([]);
+    expect(await ownerDb.select().from(courses).where(eq(courses.id, alone!.id))).toEqual([]);
+    const [heir] = await ownerDb
+      .select({ role: courseInstructors.role })
+      .from(courseInstructors)
+      .where(
+        and(eq(courseInstructors.courseId, shared!.id), eq(courseInstructors.userId, cora.id)),
+      );
+    expect(heir?.role).toBe('owner');
+  });
+
+  test('leaving a workspace takes your answer there, and nobody else’s', async () => {
+    const owner = await createActor('Owner');
+    const ada = await createActor('Ada');
+    const workspace = await createWorkspace(owner, 'Old course team');
+    await addMember(owner, workspace.id, ada, 'MEMBER');
+    const { ownerDb } = await getHarness();
+    await ownerDb.insert(courseConsents).values([
+      { workspaceId: workspace.id, userId: ada.id, answer: 'yes', version: '2026-12-27' },
+      { workspaceId: workspace.id, userId: owner.id, answer: 'yes', version: '2026-12-27' },
+    ]);
+    const left = await request(`/workspaces/${workspace.id}/members/me`, {
+      method: 'DELETE',
+      actor: ada,
+    });
+    expect([200, 204]).toContain(left.statusCode);
+    const answers = await ownerDb.select({ userId: courseConsents.userId }).from(courseConsents);
+    expect(answers.map((row) => row.userId)).toEqual([owner.id]);
   });
 });

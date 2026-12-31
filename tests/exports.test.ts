@@ -640,7 +640,7 @@ async function senate() {
   };
 }
 
-describe('a student organization’s export', () => {
+describe('a member organization’s export', () => {
   test('takes its seats, handovers, dates, motions, minutes, retrospectives and reimbursements', async () => {
     const s = await senate();
     const zip = await downloaded(s.admin, s.workspaceId);

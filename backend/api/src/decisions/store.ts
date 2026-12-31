@@ -24,7 +24,6 @@ import {
 } from '@robis/shared';
 import { and, asc, eq, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { isObserverSeat } from '../course/store.ts';
 import { ApiError } from '../errors.ts';
 import { dissentOf } from './dissent.ts';
 import { type SourceView, sourcesFor } from './sources.ts';
@@ -212,21 +211,8 @@ async function boardWhenDecided(
   return { projectId: board, at: verification?.event?.at ?? row.decidedAt };
 }
 
-/**
- * Whether this reader is the course's observer here, who reads a team's
- * decisions and takes no part in them. Asked only of a person who is a guest.
- */
-export async function readerObserves(db: Executor, workspaceId: string, reader: DecisionActor) {
-  if (reader.agent || reader.role !== 'GUEST') return false;
-  return isObserverSeat(db, workspaceId, reader.id);
-}
-
 /** What this reader may do to the decision, as the page offers it. */
-function mayOf(
-  row: DecisionRow & { state: DecisionState },
-  reader: DecisionActor,
-  observer: boolean,
-) {
+function mayOf(row: DecisionRow & { state: DecisionState }, reader: DecisionActor) {
   const people = { ownerId: row.ownerId, proposedById: row.proposedById };
   const may = (action: Parameters<typeof mayActOnDecision>[3]) =>
     mayActOnDecision(row.state, people, reader, action);
@@ -241,7 +227,7 @@ function mayOf(
     supersede: may('supersede'),
     addSource: may('add_source'),
     follow: may('follow'),
-    dissent: mayDissent(row.state, { role: reader.role, agent: reader.agent, observer }),
+    dissent: mayDissent(row.state, { role: reader.role, agent: reader.agent }),
   };
 }
 
@@ -284,7 +270,6 @@ export async function decisionDetail(
     .leftJoin(proposer, eq(proposer.id, decisions.proposedById))
     .leftJoin(decider, eq(decider.id, decisions.decidedById))
     .where(and(eq(decisions.id, row.id), eq(decisions.workspaceId, workspaceId)));
-  const observer = await readerObserves(db, workspaceId, reader);
   const [options, sources, history, dissent, verification, replaces, replacedBy, [following]] =
     await Promise.all([
       db
@@ -302,7 +287,7 @@ export async function decisionDetail(
         .orderBy(asc(decisionOptions.position)),
       sourcesFor(db, workspaceId, row.id, reader),
       historyOf(db, workspaceId, row.id),
-      dissentOf(db, workspaceId, row.id, { observer }),
+      dissentOf(db, workspaceId, row.id),
       verifyDecision(db, workspaceId, row.id),
       linkOf(db, workspaceId, row.replacesId, reader.id),
       linkOf(db, workspaceId, row.supersededById, reader.id),
@@ -364,6 +349,6 @@ export async function decisionDetail(
       reader.id,
     ),
     following: following !== undefined,
-    may: mayOf(row, reader, observer),
+    may: mayOf(row, reader),
   };
 }

@@ -255,7 +255,7 @@ export async function exportRoutes(
         .select({ slug: workspaces.slug })
         .from(workspaces)
         .where(eq(workspaces.id, workspaceId));
-      const name = `${slugify(workspace?.slug ?? 'workspace') || 'workspace'}-${found.kind === 'yearbook' ? 'yearbook' : 'export'}.zip`;
+      const name = `${slugify(workspace?.slug ?? 'workspace') || 'workspace'}-${found.kind === 'yearbook' ? 'annual-archive' : 'export'}.zip`;
       return reply
         .header('content-type', 'application/zip')
         .header('content-length', String(object.size))

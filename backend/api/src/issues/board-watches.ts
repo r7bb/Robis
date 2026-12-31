@@ -15,8 +15,9 @@ import { and, eq, sql } from 'drizzle-orm';
  * boards and following its documents and decisions: a watch left behind
  * would wake again, unseen, if they came back. Their agreement to its team
  * charter goes too: it is theirs, and says nothing once they are not in
- * the team (the trail keeps the `charter.agreed` event). So does their
- * answer to course mode: asked again if they come back. And they come off
+ * the team (the trail keeps the `charter.agreed` event). So does any
+ * answer they gave to course mode while courses were in the app (the table
+ * is kept, and the answer is theirs). And they come off
  * every private board they were on: coming back is not being let back in.
  */
 export async function forgetWatches(tx: Executor, workspaceId: string, userId: string) {

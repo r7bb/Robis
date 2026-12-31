@@ -167,7 +167,6 @@ function gatheringPaths({ world, ws, release, initiative }: Busy) {
     `${ws}/people/${owner}/activity-days`,
     `${ws}/contribution?user=${owner}`,
     `${ws}/contribution`,
-    `${ws}/observer/people/${owner}`,
     `${ws}/initiatives`,
     `${ws}/initiatives/${initiative.id}`,
     `${ws}/releases`,

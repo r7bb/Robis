@@ -23,7 +23,6 @@ import {
 import { and, count, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
-import { isObserverSeat } from '../course/store.ts';
 import { ApiError } from '../errors.ts';
 import {
   auditActor,
@@ -54,20 +53,17 @@ import { goesToTriage } from './triage-rules.ts';
 /**
  * Retrospectives (see `retros.ts` in the contracts for who may do what).
  * Every route reads the workspace (`issue:read`) and then asks
- * `mayActOnRetro`, so a guest reads and an observer is refused alike
- * everywhere; a write to a closed one is a 409, not a 403. Cards become
- * issues through `fileIssue` and decisions through `proposeDecision`, the
- * paths every other issue and decision takes, in the same transaction as
- * the card's link to them.
+ * `mayActOnRetro`, so a guest reads alike everywhere; a write to a closed
+ * one is a 409, not a 403. Cards become issues through `fileIssue` and
+ * decisions through `proposeDecision`, the paths every other issue and
+ * decision takes, in the same transaction as the card's link to them.
  */
 
 /** The reader as `mayActOnRetro` sees them. */
-async function readerOf(db: Executor, request: FastifyRequest): Promise<RetroReader> {
+function readerOf(request: FastifyRequest): RetroReader {
   const user = currentUser(request);
-  const { workspaceId, role } = currentMembership(request);
-  const agent = user.kind === 'agent';
-  const observer = role === 'GUEST' && !agent && (await isObserverSeat(db, workspaceId, user.id));
-  return { id: user.id, actor: { role, agent, observer } };
+  const { role } = currentMembership(request);
+  return { id: user.id, actor: { role, agent: user.kind === 'agent' } };
 }
 
 /** Refused unless the reader may: a 409 when only its being closed stands in the way. */
@@ -76,11 +72,7 @@ function demand(reader: RetroReader, closed: boolean, action: RetroAction) {
   if (closed && mayActOnRetro(reader.actor, false, action)) {
     throw ApiError.conflict('This retrospective is closed', 'retro_closed');
   }
-  throw ApiError.forbidden(
-    reader.actor.observer
-      ? 'A retrospective is the team’s own'
-      : 'You cannot do that in this retrospective',
-  );
+  throw ApiError.forbidden('You cannot do that in this retrospective');
 }
 
 /** The cycle's or milestone's name, if it is on this board; a 404 otherwise. */
@@ -148,7 +140,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
     retroDetail(db, currentMembership(request).workspaceId, retroId, reader);
 
   serve(app, contracts['retros.list'], { preHandler: reading }, async (request, { params }) => {
-    const reader = await readerOf(db, request);
+    const reader = readerOf(request);
     demand(reader, false, 'read');
     const { workspaceId } = currentMembership(request);
     const project = await loadProject(db, workspaceId, params.projectId, reader.id);
@@ -160,7 +152,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
     contracts['retros.create'],
     { preHandler: writing },
     async (request, { params, body }) => {
-      const reader = await readerOf(db, request);
+      const reader = readerOf(request);
       demand(reader, false, 'write');
       const { workspaceId } = currentMembership(request);
       const project = await loadProject(db, workspaceId, params.projectId, reader.id);
@@ -188,7 +180,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
   );
 
   serve(app, contracts['retros.get'], { preHandler: reading }, async (request, { params }) => {
-    const reader = await readerOf(db, request);
+    const reader = readerOf(request);
     const retro = await retroIn(
       db,
       currentMembership(request).workspaceId,
@@ -204,7 +196,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
     contracts['retros.addCard'],
     { preHandler: writing },
     async (request, { params, body }) => {
-      const reader = await readerOf(db, request);
+      const reader = readerOf(request);
       const { workspaceId } = currentMembership(request);
       const retro = await db.transaction(async (tx) => {
         // Held for the insert, so two cards added at once cannot both pass the
@@ -240,7 +232,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
     contracts['retros.vote'],
     { preHandler: writing },
     async (request, { params, body }) => {
-      const reader = await readerOf(db, request);
+      const reader = readerOf(request);
       const { workspaceId } = currentMembership(request);
       const retro = await db.transaction(async (tx) => {
         const row = await retroIn(tx, workspaceId, params.retroId, reader.id, { lock: 'share' });
@@ -272,7 +264,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
     contracts['retros.cardToIssue'],
     { preHandler: writing },
     async (request, { params }) => {
-      const reader = await readerOf(db, request);
+      const reader = readerOf(request);
       const user = currentUser(request);
       const { workspaceId } = currentMembership(request);
       const { retro, issueId } = await db.transaction(async (tx) => {
@@ -326,7 +318,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
     contracts['retros.cardToDecision'],
     { preHandler: writing },
     async (request, { params }) => {
-      const reader = await readerOf(db, request);
+      const reader = readerOf(request);
       const { workspaceId, role } = currentMembership(request);
       const retro = await db.transaction(async (tx) => {
         const row = await retroIn(tx, workspaceId, params.retroId, reader.id, { lock: 'share' });
@@ -349,7 +341,7 @@ export async function retroRoutes(app: FastifyInstance, opts: { db: Database }) 
   );
 
   serve(app, contracts['retros.close'], { preHandler: writing }, async (request, { params }) => {
-    const reader = await readerOf(db, request);
+    const reader = readerOf(request);
     const { workspaceId } = currentMembership(request);
     const retro = await db.transaction(async (tx) => {
       const row = await retroIn(tx, workspaceId, params.retroId, reader.id, { lock: 'update' });

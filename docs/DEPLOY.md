@@ -182,12 +182,6 @@ run those in a window with writers stopped.
 - Optionally `MAIL_EVENTS_TOKEN` on the API, so bounces and complaints
   reported by Brevo stop mail to an address: see
   [Bounces and complaints](#bounces-and-complaints).
-- Optionally `COURSE_INVITES_PER_DAY` on the API (default 200): how many
-  course invitation mails ("Form teams") go out a day across all courses.
-  The rest wait for the following days, so a large class never uses up the
-  mail provider's daily quota. Set it below that quota, leaving room for
-  sign-up, reset and notification mail. An instructor sees on the course
-  page how many were sent and how many wait.
 - Object storage (`STORAGE_DRIVER=s3` and its `S3_*` settings), or local
   disk at an absolute `MEDIA_DIR`.
 - `NODE_ENV=production` on every service; nothing guesses it.

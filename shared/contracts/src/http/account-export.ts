@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { ANSWER_REMINDER_PLACES } from '../answer-reminders.ts';
 import { CHAT_PROVIDERS } from '../chat-bridge.ts';
 import { CHECKIN_ANSWERS } from '../checkins.ts';
-import { COURSE_ANSWERS } from '../consent.ts';
 import { dashboardWidgetSchema } from '../dashboards.ts';
 import { DUES_MARKS } from '../dues.ts';
 import { MAIL_STOP_REASONS } from '../mail-stops.ts';
@@ -150,22 +149,6 @@ const accountCopy = z.object({
       }),
     )
     .default([]),
-  /**
-   * Your answers to course mode (D5): in which workspace, yes or no, the
-   * version of the words you answered, and when.
-   */
-  courseAnswers: z
-    .array(
-      z.object({
-        workspace: z.string(),
-        answer: z.enum(COURSE_ANSWERS),
-        version: z.string(),
-        answeredAt: timestamp,
-      }),
-    )
-    .default([]),
-  /** Workspaces where you are the course's observer, and since when. */
-  observing: z.array(z.object({ workspace: z.string(), since: timestamp })).default([]),
   /**
    * Reimbursement requests you filed (organization mode): what for, how
    * much in minor units, where each stands and how many receipts went with

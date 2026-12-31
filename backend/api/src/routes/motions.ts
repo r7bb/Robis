@@ -40,8 +40,8 @@ import type { ProofKeys } from '../proofs/signing.ts';
 /**
  * Motions and votes in a meeting (organization mode, O4). Whoever may read
  * the meeting reads its motions; moving, seconding and voting need a
- * member's `motion:take_part` (never a guest's, an observer's or an
- * agent's) and a voting seat held today, which the writes check; the
+ * member's `motion:take_part` (never a guest's or an agent's) and a
+ * voting seat held today, which the writes check; the
  * chair's steps need the meeting's organiser or an admin. A stranger finds
  * no workspace (404). A motion may approve or correct minutes of an
  * earlier meeting (O5); closing it adopted signs them with `keys`. Each write answers with the meeting's motions as

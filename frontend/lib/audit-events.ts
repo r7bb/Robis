@@ -606,7 +606,10 @@ const about =
   (p, l) =>
     say(l, key, { who: who(p, l) });
 
-/** What the observer looked at: a member's record and its days, or a part of the page. */
+/**
+ * What the observer looked at: a member's record and its days, or a part of
+ * the page. Courses are gone from the app; kept so older trail rows still read.
+ */
 function observerViewed(p: Payload, l: Locale): string {
   const view = text(p, 'view');
   if (view === 'record') {
@@ -717,6 +720,7 @@ const PHRASES: Record<string, Phrase> = {
   'workspace.checkins_cleared': fixed('audit.checkins.cleared'),
   // That someone answered, never what they said or about whom.
   'checkin.answered': fixed('audit.checkin.answered'),
+  // Course mode and its observer are gone; these stay so older trail rows still read.
   'workspace.course_mode': turned('audit.course.on', 'audit.course.off'),
   'workspace.organization_mode': turned('audit.organization.on', 'audit.organization.off'),
   'workspace.organization_template': (p, l) =>
@@ -824,7 +828,8 @@ const PHRASES: Record<string, Phrase> = {
     )(p, l),
   'handover.completed': seatHandover('audit.handover.completed'),
   'handover.cancelled': seatHandover('audit.handover.cancelled'),
-  // The team's course, and who asked: the course by name.
+  // The team's course, and who asked: the course by name. Courses are gone
+  // from the app; these stay so older trail rows still read.
   'course.linked': naming('audit.course.linked', 'course'),
   'course.unlinked': naming('audit.course.unlinked', 'course'),
   'course.request_declined': naming('audit.course.declined', 'course'),

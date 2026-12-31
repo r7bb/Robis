@@ -178,13 +178,6 @@ export const PERMISSIONS = [
    * chooses the charter is an admin's call (`workspace:update`).
    */
   'charter:agree',
-  /**
-   * Read a course team's records as its observer (D5): the contribution
-   * records of those who said yes, check ins as team counts, and the
-   * decisions. In no role: only a guest an admin made the observer holds
-   * it (`mayObserve`), and every read is written to the audit trail.
-   */
-  'observer:read',
 
   /**
    * Read the workspace's seats (organization mode, O1): each seat, who
@@ -201,7 +194,7 @@ export const PERMISSIONS = [
   /**
    * Move, second and vote on motions in a meeting (O4), and only while
    * holding a voting seat, which the route checks too. A member's: a
-   * guest, an observer or an agent never takes part in a vote.
+   * guest or an agent never takes part in a vote.
    */
   'motion:take_part',
   /**
@@ -240,7 +233,7 @@ const READ_ONLY: readonly Permission[] = [
   // Decisions read as issues do: a guest on the work sees what was decided about it.
   'decision:read',
   // Who holds which seat is as open as who is in the workspace; an advisor
-  // (an observer, a guest) reads it too.
+  // (a guest) reads it too.
   'seat:read',
 ];
 
@@ -386,8 +379,7 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * contribution record is for the people in the team, never read by a
  * token on anyone's behalf, a check in is one person's own word
  * about themselves and their teammates, agreeing to the team's charter is
- * a person's word, observing a course team is a person's job, and so is
- * a vote in a meeting, and setting the dates that land on people's days.
+ * a person's word, and so is a vote in a meeting, and setting the dates that land on people's days.
  * Nor does an agent ask for money, approve it, or say who approves it.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
@@ -398,7 +390,6 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'checkin:answer',
   'checkin:configure',
   'charter:agree',
-  'observer:read',
   'motion:take_part',
   'org_date:manage',
   'reimbursement:file',
@@ -412,16 +403,6 @@ export function can(role: Role, permission: Permission): boolean {
 /** Whether an agent holding `role` may use `permission`: as `can`, less what agents never do. */
 export function agentCan(role: Role, permission: Permission): boolean {
   return can(role, permission) && !AGENT_WITHHELD.includes(permission);
-}
-
-/**
- * Whether someone may read as a course team's observer (`observer:read`).
- * Not a fifth role: a flag on a guest's own seat, so it goes when they
- * leave or stop being a guest, and every check of a role elsewhere stays
- * as it is. Never an agent, whatever its role.
- */
-export function mayObserve(member: { role: Role; observer: boolean; agent: boolean }): boolean {
-  return !member.agent && member.role === 'GUEST' && member.observer;
 }
 
 export function permissionsFor(role: Role): Permission[] {

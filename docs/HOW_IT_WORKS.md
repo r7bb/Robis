@@ -125,12 +125,12 @@ thing has the same colour everywhere. The rules are in
 
 ## Organization mode
 
-For a club, a society or a student government: a group that changes its
-officers every year and must not lose what it knows. One setting, **This
-is a student organization**, under Workspace settings, Features, beside
-course mode. Admins and owners turn it on or off; agents never do. It is
-off for every workspace until someone turns it on, and every change is an
-audit event (`workspace.organization_mode`).
+For an association, a nonprofit or a board of directors: a group whose
+officers change and must not lose what it knows. One setting, **This
+is a member organization**, under Workspace settings, Features. Admins
+and owners turn it on or off; agents never do. It is off for every
+workspace until someone turns it on, and every change is an audit event
+(`workspace.organization_mode`).
 
 **What it turns on, together:**
 
@@ -146,8 +146,8 @@ audit event (`workspace.organization_mode`).
   from who is marked present. An adopted motion becomes a decision.
 - **Minutes**, drafted from the meeting and approved by a motion at the
   next one; after that they change only by a correcting motion.
-- **The organization calendar**: yearly dates, such as the involvement
-  fair or a budget deadline, that land on the Your day of whoever holds the
+- **The organization calendar**: yearly dates, such as the annual general
+  meeting or next year's budget, that land on the Your day of whoever holds the
   seat on the date. By the same rule they reach each person's calendar
   feed, if they have one: this year's day and next year's, all day, titled
   with the date's name and the seat it is for, never who holds it. An
@@ -157,34 +157,28 @@ Without it none of these are there: the Seats page is not listed, the
 meeting card has no Motions or Minutes, there are no reimbursements, and
 their routes answer not found, as they do for someone outside the
 workspace. Turning it on also turns the Social extras pack off, unless an
-owner already chose, as course mode does.
-
-**Not a course as well.** A workspace is a course team or an organization,
-never both: while course mode is on the setting waits, and the other way
-round, with a plain reason (`course_on`, `organization_on`). Both stay
-free to use check ins, which any workspace can turn on. The course
-observer is course mode's alone for now.
+owner already chose.
 
 **Two templates.** With the mode on, an admin may start from one:
 
-- **Club**: President, Treasurer, Secretary and Events lead, each with a
-  vote.
-- **Student government**: President, Vice president, Treasurer and
-  Secretary, and Senator 1 to 3 as the voting seats, with a majority of
+- **Association** (stored as `club`): President, Treasurer, Secretary and
+  Events lead, each with a vote.
+- **Board of directors** (stored as `student_government`): President, Vice
+  president, Treasurer and Secretary, and Director 1 to 3 as the voting seats, with a majority of
   voting seats for quorum (set only where no quorum was set before).
 
-Both add five yearly dates: registering the organization again, the
-involvement fair, the budget request deadline, elections and training for
-new officers, each on a seat or on everyone, and each a starting point to
-move to the school's own day. Names are in the language of whoever applies
+Both add five yearly dates: the annual return, the annual general
+meeting, next year's budget, elections and the induction of new officers,
+each on a seat or on everyone, and each a starting point to move to the
+organization's own day. Names are in the language of whoever applies
 it (English or Spanish). A template runs in one transaction, adds only
 what is missing (seats and dates in use, matched by name in any case), and
 records one `workspace.organization_template` event beside each seat's and
 date's own; used again, it adds nothing and records nothing.
 
 **Chosen at the start.** New workspace, on the home and in the first run,
-asks what kind it is: a team (the default, as before) or a student
-organization starting from Club, Student government or no template. An
+asks what kind it is: a team (the default, as before) or a member
+organization starting from Association, Board of directors or no template. An
 organization is made with the mode on and its template applied in the
 same transaction as the workspace, audited as the setting is; if any
 step fails, no workspace is made.

@@ -25,9 +25,9 @@ import {
 
 /**
  * Organization mode (O8): an admin's switch turns on seats, handovers,
- * motions, minutes and the organization calendar together; it is never on
- * beside course mode; a template adds seats with binders, yearly dates and
- * a quorum, once, in one go, with one event in the trail. A workspace that
+ * motions, minutes and the organization calendar together; a template
+ * adds seats with binders, yearly dates and a quorum, once, in one go,
+ * with one event in the trail. A workspace that
  * has not turned it on is as it was: none of them are there.
  */
 
@@ -145,7 +145,7 @@ describe('the switch', () => {
     expect((await setMode(ws, stranger, { on: true })).statusCode).toBe(404);
   });
 
-  test('it turns the Social extras pack off where nobody chose, as course mode does', async () => {
+  test('it turns the Social extras pack off where nobody chose', async () => {
     const { owner, workspace, ws } = await group();
     const { ownerDb } = await getHarness();
     await ownerDb
@@ -231,36 +231,17 @@ describe('the switch', () => {
   });
 });
 
-describe('beside course mode', () => {
-  test('a course team cannot also be an organization', async () => {
+describe('a workspace left in course mode', () => {
+  test('turns organization mode on as any other does', async () => {
     const { owner, workspace, ws } = await group();
-    expect(
-      (await request(`${ws}/course`, { method: 'PUT', actor: owner, payload: { on: true } }))
-        .statusCode,
-    ).toBe(200);
-    const refused = await setMode(ws, owner, { on: true, template: 'club' });
-    expect(refused.statusCode).toBe(409);
-    expect(refused.json().error).toBe('course_on');
-    expect(await seatsOf(workspace.id)).toEqual([]);
-    expect(await eventsOf(workspace.id, 'workspace.organization_mode')).toEqual([]);
-  });
-
-  test('an organization cannot also be a course team', async () => {
-    const { owner, workspace, ws } = await group();
-    await setMode(ws, owner, { on: true });
-    const refused = await request(`${ws}/course`, {
-      method: 'PUT',
-      actor: owner,
-      payload: { on: true },
-    });
-    expect(refused.statusCode).toBe(409);
-    expect(refused.json().error).toBe('organization_on');
     const { ownerDb } = await getHarness();
-    const [row] = await ownerDb
-      .select({ course: workspaces.courseMode })
-      .from(workspaces)
+    await ownerDb
+      .update(workspaces)
+      .set({ courseMode: true })
       .where(eq(workspaces.id, workspace.id));
-    expect(row?.course).toBe(false);
+    const on = await setMode(ws, owner, { on: true, template: 'club' });
+    expect(on.statusCode).toBe(200);
+    expect(await seatsOf(workspace.id)).toHaveLength(4);
   });
 });
 
@@ -299,11 +280,11 @@ describe('templates', () => {
         .map((date) => [date.name, date.seatId ? seatName.get(date.seatId) : null])
         .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     ).toEqual([
-      ['Budget request deadline', 'Treasurer'],
+      ['Annual general meeting', 'Events lead'],
       ['Elections', null],
-      ['Involvement fair', 'Events lead'],
-      ['Register the organization again', 'President'],
-      ['Training for new officers', 'President'],
+      ['File the annual return', 'Secretary'],
+      ['Induction for new officers', 'President'],
+      ['Next year’s budget due', 'Treasurer'],
     ]);
     const [quorum] = await ownerDb
       .select()
@@ -360,7 +341,7 @@ describe('templates', () => {
         .filter((seat) => seat.voting)
         .map((seat) => seat.name)
         .sort(),
-    ).toEqual(['Senator 1', 'Senator 2', 'Senator 3']);
+    ).toEqual(['Director 1', 'Director 2', 'Director 3']);
     const { ownerDb } = await getHarness();
     const [quorum] = await ownerDb
       .select({ kind: quorumRules.kind, value: quorumRules.value })
@@ -388,9 +369,9 @@ describe('templates', () => {
       'Vice president',
       'Treasurer',
       'Secretary',
-      'Senator 1',
-      'Senator 2',
-      'Senator 3',
+      'Director 1',
+      'Director 2',
+      'Director 3',
       'Archivist',
     ]);
   });

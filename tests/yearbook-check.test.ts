@@ -346,6 +346,6 @@ describe('verify.html', () => {
     const files = yearbook();
     expect(text(files, 'boards.html')).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(text(files, 'boards.html')).not.toContain('<script>alert(1)');
-    expect(text(files, 'index.html')).toContain('Robotics &lt;Club&gt; yearbook');
+    expect(text(files, 'index.html')).toContain('Robotics &lt;Club&gt; annual archive');
   });
 });

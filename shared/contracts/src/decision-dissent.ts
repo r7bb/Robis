@@ -22,18 +22,17 @@ export const DECISION_DISSENT_PER_MINUTE = 10;
 export const DECISION_DISSENT_PER_PERSON = 5;
 
 /** Who is posting, as the dissent rule sees them. */
-export type DissentActor = { role: Role; agent: boolean; observer: boolean };
+export type DissentActor = { role: Role; agent: boolean };
 
 /**
  * Whether `actor` may post dissent on a decision in `state`. Anyone who
  * reads the decision may, guests included, as they may comment: it is a
- * person's word, so never an agent's, and never the course observer's,
- * who reads a team's record and does not take part in it. A decision
+ * person's word, so never an agent's. A decision
  * already superseded or reversed is closed: its dissent stays, and new
  * dissent goes on the decision that replaced it.
  */
 export function mayDissent(state: DecisionState, actor: DissentActor): boolean {
-  if (actor.agent || actor.observer) return false;
+  if (actor.agent) return false;
   if (state !== 'proposed' && state !== 'decided') return false;
   return can(actor.role, 'decision:read');
 }

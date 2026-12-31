@@ -12,7 +12,6 @@ import {
   checkinResponses,
   clearMailStop,
   commentReactions,
-  courseConsents,
   type Database,
   dashboards,
   decisionFollows,
@@ -64,9 +63,9 @@ import {
 import { contracts, seatToday } from '@robis/shared';
 import { and, eq, inArray, isNotNull, like, ne, or, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
+import { forgetCourseRows } from '../account/course-leftovers.ts';
 import { confirmItIsYou } from '../confirm-password.ts';
 import { serve } from '../contract.ts';
-import { forgetInstructor } from '../courses/write.ts';
 import type { Env } from '../env.ts';
 import { ApiError } from '../errors.ts';
 import { forgetPersonInFields } from '../issues/field-values.ts';
@@ -102,7 +101,7 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
   if (decision.action === 'transfer') {
     const [heir] = await tx
       .update(workspaceMembers)
-      // An heir who observed a course stops: only a guest observes (D5).
+      // The kept observer_since column may be set only on a guest's seat.
       .set({ role: 'OWNER', observerSince: null })
       .where(
         and(
@@ -118,12 +117,6 @@ async function settleWorkspace(tx: Tx, userId: string, decision: Decision) {
         'transfer_target_not_member',
       );
     }
-    // A new role, so their course answer is asked again (D5).
-    await tx
-      .delete(courseConsents)
-      .where(
-        and(eq(courseConsents.workspaceId, decision.id), eq(courseConsents.userId, decision.to)),
-      );
     return;
   }
   await removeWorkspace(tx, decision.id);
@@ -252,11 +245,10 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Their agreements to team charters go: each says what they agreed to.
   // The trail keeps its `charter.agreed` events, as it keeps their other acts.
   await tx.delete(charterAgreements).where(eq(charterAgreements.userId, userId));
-  // Their answers to course mode go too: each says what they agreed to.
-  await tx.delete(courseConsents).where(eq(courseConsents.userId, userId));
-  // They stop teaching every course: each they owned passes to another
-  // instructor or, with nobody left, goes; its teams stay as they are.
-  await forgetInstructor(tx, userId);
+  // Their rows in the kept course tables go too: their answers to course
+  // mode, and their place teaching any course (courses are no longer in
+  // the app, but the rows made while they were are still theirs).
+  await forgetCourseRows(tx, userId);
   await tx
     .update(workspaceCharters)
     .set({ chosenBy: null })

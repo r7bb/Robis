@@ -13,7 +13,7 @@ import { closeHarness, createActor, getHarness, request, resetDatabase } from '.
 
 /**
  * What kind of workspace, chosen as it is made (O8): a team, as before, or
- * a student organization, with organization mode on and a template's
+ * a member organization, with organization mode on and a template's
  * seats, dates and quorum added in the same transaction as the workspace,
  * audited as the switch in Settings, Features audits them.
  */
@@ -83,11 +83,11 @@ describe('a team, as before', () => {
   });
 });
 
-describe('a student organization', () => {
-  test('a Student government: mode on, its seats, dates and quorum, audited as the switch', async () => {
+describe('a member organization', () => {
+  test('a Board of directors: mode on, its seats, dates and quorum, audited as the switch', async () => {
     const owner = await createActor('Owner');
     const made = await create(owner, {
-      name: 'Student council',
+      name: 'Harbour Trust board',
       organization: { template: 'student_government' },
     });
     expect(made.statusCode).toBe(201);
@@ -95,11 +95,11 @@ describe('a student organization', () => {
     expect(workspace.organizationMode).toBe(true);
     expect(await stored(workspace.id)).toEqual({ organizationMode: true, socialExtras: false });
     expect(await seatNamesOf(workspace.id)).toEqual([
+      'Director 1',
+      'Director 2',
+      'Director 3',
       'President',
       'Secretary',
-      'Senator 1',
-      'Senator 2',
-      'Senator 3',
       'Treasurer',
       'Vice president',
     ]);

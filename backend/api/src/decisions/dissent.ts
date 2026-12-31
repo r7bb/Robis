@@ -26,16 +26,10 @@ function dissentHash(dissent: { kind: DecisionDissentKind; body: string }): stri
 }
 
 /**
- * A decision's dissent, oldest first, with who wrote each, except to a
- * course's observer, who reads decisions without who made them. The caller
+ * A decision's dissent, oldest first, with who wrote each. The caller
  * has already found the decision readable to whoever asks (`decisionIn`).
  */
-export async function dissentOf(
-  db: Executor,
-  workspaceId: string,
-  decisionId: string,
-  { observer = false }: { observer?: boolean } = {},
-) {
+export async function dissentOf(db: Executor, workspaceId: string, decisionId: string) {
   const rows = await db
     .select({
       id: decisionDissents.id,
@@ -55,11 +49,7 @@ export async function dissentOf(
     )
     .orderBy(asc(decisionDissents.createdAt), asc(decisionDissents.id))
     .limit(DISSENT_SHOWN);
-  return rows.map((row) =>
-    observer
-      ? { ...row, authorId: null, authorName: null, authorHidden: true }
-      : { ...row, authorName: row.authorName ?? null, authorHidden: false },
-  );
+  return rows.map((row) => ({ ...row, authorName: row.authorName ?? null }));
 }
 
 /**

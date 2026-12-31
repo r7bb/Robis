@@ -11,9 +11,9 @@
  *                                  this on every start; see compose.yaml)
  *
  * Engineering has decisions (seed-decisions.ts), and beside it are the
- * workspaces in seed-extra.ts, a course team's among them (seed-course.ts);
- * both made through the API's own writes, so the decided decisions and the
- * audit trail verify. The stack mounts each of these files beside the API.
+ * workspaces in seed-extra.ts; both made through the API's own writes, so
+ * the decided decisions and the audit trail verify. The stack mounts each of
+ * these files beside the API.
  *
  * The default is a single account. The `--team` roster exists because presence,
  * live collaboration and the role model are only observable with more than one
@@ -49,7 +49,7 @@ import {
 import { loadConfig } from '@robis/shared/config';
 import { and, eq, inArray } from 'drizzle-orm';
 import { ENGINEERING_DECISIONS } from './seed-decisions.ts';
-import { EXTRA_SLUGS, type SeedEnv, seedExtraWorkspaces } from './seed-extra.ts';
+import { EXTRA_SLUGS, seedExtraWorkspaces } from './seed-extra.ts';
 
 // The seed is demo data with a public password; it has no business near a
 // real deployment, and the API would refuse that password there anyway.
@@ -60,7 +60,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 // Then the rest, failing closed: see `loadConfig`.
-const { databaseUrl: DATABASE_URL, webOrigin } = loadConfig(process.env, { webOrigin: true });
+const { databaseUrl: DATABASE_URL } = loadConfig(process.env);
 
 const FIXTURE_CONSENT = {
   ageConfirmedAt: new Date(),
@@ -70,12 +70,6 @@ const FIXTURE_CONSENT = {
 };
 
 const PASSWORD = process.env.SEED_PASSWORD ?? DEMO_PASSWORD;
-
-/** For the course workspace's proof of work page: read here, never made or written anywhere. */
-const SEED_ENV: SeedEnv = {
-  webOrigin,
-  proofSigningKey: process.env.PROOF_SIGNING_KEY ?? '',
-};
 
 const WITH_TEAM = process.argv.includes('--team');
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -264,7 +258,6 @@ try {
         db,
         existing.id,
         new Map(roster.map((r) => [r.email, r.id])),
-        SEED_ENV,
       );
       console.log(
         added.length > 0
@@ -552,7 +545,7 @@ try {
     ),
   );
 
-  const extra = await seedExtraWorkspaces(db, ownerId, idByEmail, SEED_ENV);
+  const extra = await seedExtraWorkspaces(db, ownerId, idByEmail);
 
   const who = WITH_TEAM ? `${PEOPLE.length} users` : '1 user';
   console.log(

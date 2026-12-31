@@ -337,15 +337,9 @@ describe('only what the reader may read', () => {
     expectNoSecrets(body);
   });
 
-  test('a course’s observer reads no more than a guest', async () => {
-    const { guest, observer, base } = await group();
-    const watched = await briefOf(observer, base);
-    expect(watched.status).toBe(200);
-    expectNoSecrets(watched.body);
-    const asGuest = await briefOf(guest, base);
-    expect(watched.body.decisions).toEqual(asGuest.body.decisions);
-    expect(watched.body.boards).toEqual(asGuest.body.boards);
-    expect(watched.body.documents).toEqual(asGuest.body.documents);
+  test('a seat still marked as a course’s observer reads no brief at all', async () => {
+    const { observer, base } = await group();
+    expect((await briefOf(observer, base)).status).toBe(404);
   });
 
   test('someone on the private board reads it there', async () => {
@@ -498,11 +492,10 @@ describe('dues in the brief', () => {
     expect(JSON.stringify(theirs)).not.toMatch(/paid|counts|note/);
   });
 
-  test('a guest and a course’s observer read no dues', async () => {
-    const { owner, guest, observer, base } = await group();
+  test('a guest reads no dues', async () => {
+    const { owner, guest, base } = await group();
     await duesPeriod(owner, base, 'Spring term');
     expect((await briefOf(guest, base)).body.dues).toEqual({ payingSeat: null, periods: [] });
-    expect((await briefOf(observer, base)).body.dues).toEqual({ payingSeat: null, periods: [] });
   });
 });
 
@@ -519,15 +512,14 @@ describe('the attendance expectation in the brief', () => {
     expect((await briefOf(newcomer, base)).body.attendanceExpectation).toBe(60);
   });
 
-  test('a guest and a course’s observer are not told it', async () => {
-    const { owner, guest, observer, base } = await group();
+  test('a guest is not told it', async () => {
+    const { owner, guest, base } = await group();
     await request(`${base}/attendance-expectation`, {
       method: 'PUT',
       actor: owner,
       payload: { expectation: 60 },
     });
     expect((await briefOf(guest, base)).body.attendanceExpectation).toBeNull();
-    expect((await briefOf(observer, base)).body.attendanceExpectation).toBeNull();
   });
 });
 
@@ -544,15 +536,14 @@ describe('the service hours goal in the brief', () => {
     expect((await briefOf(newcomer, base)).body.serviceHoursGoal).toBe(20);
   });
 
-  test('a guest and a course’s observer are not told it', async () => {
-    const { owner, guest, observer, base } = await group();
+  test('a guest is not told it', async () => {
+    const { owner, guest, base } = await group();
     await request(`${base}/service-hours-goal`, {
       method: 'PUT',
       actor: owner,
       payload: { hours: 20 },
     });
     expect((await briefOf(guest, base)).body.serviceHoursGoal).toBeNull();
-    expect((await briefOf(observer, base)).body.serviceHoursGoal).toBeNull();
   });
 });
 
@@ -599,8 +590,8 @@ describe('this term’s budget in the brief', () => {
     ]);
   });
 
-  test('a guest and a course’s observer are not told it', async () => {
-    const { owner, guest, observer, base } = await group();
+  test('a guest is not told it', async () => {
+    const { owner, guest, base } = await group();
     const today = seatToday();
     await request(`${base}/budgets`, {
       method: 'POST',
@@ -613,6 +604,5 @@ describe('this term’s budget in the brief', () => {
       },
     });
     expect((await briefOf(guest, base)).body.budgets).toEqual([]);
-    expect((await briefOf(observer, base)).body.budgets).toEqual([]);
   });
 });

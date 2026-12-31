@@ -116,7 +116,6 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
           statusText: users.statusText,
           statusUntil: users.statusUntil,
           timeOff: users.timeOff,
-          observerSince: workspaceMembers.observerSince,
         })
         .from(workspaceMembers)
         .innerJoin(users, eq(users.id, workspaceMembers.userId))
@@ -143,11 +142,9 @@ export async function memberRoutes(app: FastifyInstance, opts: { db: Database })
             statusText,
             statusUntil,
             timeOff,
-            observerSince,
             ...member
           }) => ({
             ...member,
-            observer: observerSince !== null,
             status: liveStatus({ statusEmoji, statusText, statusUntil }, now),
             timeOff: seesTimeOff ? timeOff.filter((day) => day >= fromDay) : [],
             // An agent's address is a placeholder nobody reads (B5).

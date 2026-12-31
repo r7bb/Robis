@@ -16,7 +16,7 @@ import { es } from '@robis/web/lib/i18n/messages/es.ts';
  * where it sits on a decision's page.
  */
 
-const person = { agent: false, observer: false };
+const person = { agent: false };
 
 describe('who may record dissent', () => {
   test('anyone who reads a decision, in every role, while it is proposed or decided', () => {
@@ -26,11 +26,10 @@ describe('who may record dissent', () => {
     }
   });
 
-  test('never an agent, never the observer, and never on a replaced decision', () => {
+  test('never an agent, and never on a replaced decision', () => {
     for (const role of ROLES) {
-      expect(mayDissent('decided', { role, agent: true, observer: false })).toBe(false);
+      expect(mayDissent('decided', { role, agent: true })).toBe(false);
     }
-    expect(mayDissent('decided', { role: 'GUEST', agent: false, observer: true })).toBe(false);
     const closed = DECISION_STATES.filter((state) => state !== 'proposed' && state !== 'decided');
     expect(closed).toEqual(['superseded', 'reversed']);
     for (const state of closed) {

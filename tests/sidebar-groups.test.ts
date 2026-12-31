@@ -41,14 +41,12 @@ const everything = {
   contribution: true,
   direct: true,
   checkins: true,
-  observer: true,
   seats: true,
 };
 const nothing = {
   contribution: false,
   direct: false,
   checkins: false,
-  observer: false,
   seats: false,
 };
 const morePaths = (section: 'plan' | 'know', allowed = everything) =>
@@ -134,7 +132,6 @@ describe('More', () => {
       'dashboards',
       'contribution',
       'checkins',
-      'observer',
     ]);
   });
 
@@ -173,11 +170,6 @@ describe('More', () => {
   test('Seats show only where seats are offered (organization mode, O8)', () => {
     expect(morePaths('plan', { ...nothing, seats: true })).toContain('seats');
     expect(morePaths('plan', { ...everything, seats: false })).not.toContain('seats');
-  });
-
-  test('the observer view shows only to the course’s observer', () => {
-    expect(morePaths('know', { ...nothing, observer: true })).toContain('observer');
-    expect(morePaths('know', { ...everything, observer: false })).not.toContain('observer');
   });
 
   test('its row is marked on More and on every page it lists, and nowhere else', () => {

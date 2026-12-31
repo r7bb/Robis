@@ -24,7 +24,6 @@ export type SettingsSectionId =
   | 'stories'
   | 'direct'
   | 'reports'
-  | 'course'
   | 'organization'
   | 'proof'
   | 'usage-counts'
@@ -87,8 +86,6 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
       { id: 'stories', permission: 'story:configure' },
       { id: 'direct', permission: 'direct:configure' },
       { id: 'reports', permission: 'direct:reports' },
-      { id: 'course', permission: 'workspace:update' },
-      // Beside course mode: a workspace is a course team or an organization (O8).
       { id: 'organization', permission: 'workspace:update' },
       { id: 'proof', permission: 'workspace:update' },
       { id: 'usage-counts', permission: 'usage:configure' },

@@ -5,7 +5,7 @@ import { Chapter, ChapterTitle } from './chapter.tsx';
 import { ORGANIZATIONS } from './story-copy.ts';
 
 /**
- * A short, plain section for student organizations (O8): what organization
+ * A short, plain section for member organizations (O8): what organization
  * mode is for and the four things it turns on, as words only. No demo and
  * no figures: the fuller account is on How it works.
  */

@@ -267,16 +267,15 @@ middle, the chat on the right.
   opens its own page (`/more`) listing every other page as a card with a
   mark and one sentence on what it is for, under Plan (Initiatives,
   Releases, Customers, Decisions, Signals, Plan my week) and Know
-  (Insights, Saved, Dashboards, Contribution, Check ins, the observer
-  view), each kept to those who may open it as before. The More row is
-  marked while you are on More or any page it lists; the calendar marks
-  Calendar, not Meetings. The Inbox and search stay in the top bar and
-  are not repeated, and the workspace's theme is chosen on the General
-  tab of its settings. Rows are 44 px in the phone's drawer and 32 px
-  from `md` up (`rail-link.tsx`). `lib/sidebar-nav.ts` holds the lists.
-  The folded and hidden groups a person chose before are still kept with
-  the account (`/auth/me/sidebar-groups`), but the rail no longer reads
-  them.
+  (Insights, Saved, Dashboards, Contribution, Check ins), each kept to
+  those who may open it as before. The More row is marked while you are on
+  More or any page it lists; the calendar marks Calendar, not Meetings.
+  The Inbox and search stay in the top bar and are not repeated, and the
+  workspace's theme is chosen on the General tab of its settings. Rows are
+  44 px in the phone's drawer and 32 px from `md` up (`rail-link.tsx`).
+  `lib/sidebar-nav.ts` holds the lists. The folded and hidden groups a
+  person chose before are still kept with the account
+  (`/auth/me/sidebar-groups`), but the rail no longer reads them.
 - **Pages with views** are tabs under the page's lead (`PageTabs`), each
   its own address: Meetings and its Calendar (`/meetings/calendar`),
   Insights and its Activity (`/insights/activity`). The old `/calendar`
@@ -431,7 +430,6 @@ Each rule has a test that holds it.
   the light. Only the landing's first screen holds it back, while the
   giant name says the same thing.
 - **Say what is missing.** Public pages that describe a quality (the
-  accessibility page, the page for course teams) list what is not there
-  yet beside what is, tie each claim to the update that shipped it, and
-  never claim conformance (`tests/accessibility-page.test.ts`,
-  `tests/for-courses.test.ts`).
+  accessibility page) list what is not there yet beside what is, tie each
+  claim to the update that shipped it, and never claim conformance
+  (`tests/accessibility-page.test.ts`).

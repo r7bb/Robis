@@ -52,15 +52,13 @@ async function availableSlug(db: Executor, base: string): Promise<string> {
 
 /**
  * Make a workspace with its owner and its #general channel, audited. Shared
- * by the create route, the demo workspace (C5) and a course's teams. A
- * course's team is made with no owner (`owner: false`): its maker, the
- * instructor, has no seat in it, and the first student to join owns it.
+ * by the create route and the demo workspace (C5).
  */
 export async function insertWorkspace(
   tx: Tx,
   actor: AuditActor,
   userId: string,
-  input: { name: string; slug?: string; demo?: boolean; owner?: boolean },
+  input: { name: string; slug?: string; demo?: boolean },
 ) {
   const slug = input.slug ?? (await availableSlug(tx, slugify(input.name)));
 
@@ -85,9 +83,7 @@ export async function insertWorkspace(
 
   // Creating a workspace you cannot administer would be useless, so the
   // owner membership is part of the same transaction, not a follow-up call.
-  if (input.owner !== false) {
-    await tx.insert(workspaceMembers).values({ workspaceId: created.id, userId, role: 'OWNER' });
-  }
+  await tx.insert(workspaceMembers).values({ workspaceId: created.id, userId, role: 'OWNER' });
 
   /*
    * Every workspace starts with somewhere to talk.

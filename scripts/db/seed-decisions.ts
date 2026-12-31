@@ -3,9 +3,8 @@
  * it set aside, written to match the work on their boards and in their
  * rooms. Each set has one decided, one superseded by another, one with a
  * day to look at it again and one proposed from a chat message. Made by
- * `seed.ts` and `seed-course.ts` through the API's own writes, and by
- * demo:day through the API, in a workspace that has none yet (Launch's
- * only that way).
+ * `seed.ts` through the API's own writes, and by demo:day through the
+ * API, in a workspace that has none yet (Launch's only that way).
  */
 
 import type { DemoDecisionSet } from '@robis/api/demo-decisions';
@@ -83,67 +82,6 @@ export const ENGINEERING_DECISIONS: DemoDecisionSet = {
   },
 };
 
-/** The course team: a usability study for their course project. */
-export const COURSE_DECISIONS: DemoDecisionSet = {
-  decided: {
-    title: 'Five participants in each round of testing',
-    statement: 'Each round of usability testing has five participants, one session each.',
-    rationale:
-      'Five sessions show most of the problems one round can find, and they fit into a week of evening slots.',
-    confidence: 'medium',
-    options: [
-      { label: 'Five participants', chosen: true },
-      {
-        label: 'Ten participants',
-        chosen: false,
-        reason: 'Two weeks of sessions for few new findings.',
-      },
-    ],
-  },
-  superseded: {
-    title: 'Recruit participants from our own course',
-    statement: 'Participants for the first round come from our own course.',
-    rationale: 'Classmates are easy to reach and can come to a session between lectures.',
-    confidence: 'medium',
-    options: [
-      { label: 'Classmates', chosen: true },
-      { label: 'People outside the course', chosen: false, reason: 'Harder to find in time.' },
-    ],
-  },
-  replacement: {
-    title: 'Recruit participants from outside the course',
-    statement: 'Participants come from outside our course, through the library’s noticeboard.',
-    rationale:
-      'Classmates had seen the app at our demo day, so they never got stuck where a new person would. Our tutor agreed the noticeboard is fine for a study this small.',
-    confidence: 'high',
-    options: [
-      { label: 'People outside the course', chosen: true },
-      { label: 'Classmates', chosen: false, reason: 'They already knew the app.' },
-    ],
-  },
-  revisit: {
-    title: 'Meet twice a week until the first round is written up',
-    statement: 'We meet on Tuesdays and Thursdays until the first round’s findings are written up.',
-    rationale: 'Recruiting and sessions need quick answers. Look again once the write-up is in.',
-    confidence: 'medium',
-    revisitInDays: 21,
-    options: [
-      { label: 'Twice a week', chosen: true },
-      { label: 'Once a week', chosen: false, reason: 'Too slow while sessions are being booked.' },
-    ],
-  },
-  fromMessage: {
-    message:
-      'Shall we each own one task in the test script, from writing it to writing up what we saw? Then nothing falls between us.',
-    title: 'Each person owns one task in the test script',
-    statement:
-      'Each of us owns one task in the test script: writing it, running it in the sessions and writing up what we saw.',
-    rationale: 'Shared tasks were the ones nobody finished last term.',
-    confidence: 'medium',
-    options: [],
-  },
-};
-
 /** Launch: the public launch of the app. Made by demo:day only. */
 export const LAUNCH_DECISIONS: DemoDecisionSet = {
   decided: {
@@ -214,5 +152,4 @@ export const LAUNCH_DECISIONS: DemoDecisionSet = {
 export const DECISIONS_BY_SLUG: Readonly<Record<string, DemoDecisionSet>> = {
   engineering: ENGINEERING_DECISIONS,
   launch: LAUNCH_DECISIONS,
-  'group-project': COURSE_DECISIONS,
 };

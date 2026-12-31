@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-801 routes.
+764 routes.
 
 ## activity
 
@@ -1290,255 +1290,6 @@ Check a stretch of the audit trail a record names: every event present, unchange
 - Answers: 200
 - Name: `contribution.verify`
 
-## course
-
-### `GET /workspaces/{workspaceId}/course`
-
-Whether this team is for a course, your own answer to what is recorded and who can see it, who in the team has agreed, and who observes.
-
-- Answers: 200
-- Name: `course.get`
-
-### `PUT /workspaces/{workspaceId}/course`
-
-Turn course mode on or off (workspace:update). On turns on check ins every 4 weeks if they were off, and asks each member in the team. Off ends any observer.
-
-- Body: `on` (required), `timeZone`
-- Answers: 200
-- Name: `course.set`
-
-### `PUT /workspaces/{workspaceId}/course/consent`
-
-Your answer, as a person in the team: yes, the observer may read your record as counts; or no. Refused with 409 when the words changed since the page showed them. Kept in your account’s own history too.
-
-- Body: `answer` (required), `version` (required)
-- Answers: 200
-- Name: `course.answer`
-
-### `DELETE /workspaces/{workspaceId}/course/link`
-
-An owner takes the team off its course; its instructors stop reading it at once.
-
-- Answers: 200
-- Name: `course.link.leave`
-
-### `GET /workspaces/{workspaceId}/course/link`
-
-For the team: the course it is linked to and who teaches it, and, for its owners, courses asking it to join.
-
-- Answers: 200
-- Name: `course.link.get`
-
-### `PUT /workspaces/{workspaceId}/course/link/{courseId}`
-
-An owner’s yes or no to a course asking this team to join. Yes needs course mode on, and the team on no other course.
-
-- Body: `accept` (required)
-- Answers: 200
-- Name: `course.link.answer`
-
-### `PUT /workspaces/{workspaceId}/course/observers/{userId}`
-
-Make a guest the observer, or stop (member:set_role). Only a guest who is a person, only while course mode is on.
-
-- Body: `observer` (required)
-- Answers: 200
-- Name: `course.setObserver`
-
-### `GET /workspaces/{workspaceId}/course/schedule`
-
-For the team: its course’s published schedule, the version it added, and, with a board, what adding would do to that board’s milestones.
-
-- Query: `projectId`
-- Answers: 200
-- Name: `course.schedule.get`
-
-### `POST /workspaces/{workspaceId}/course/schedule`
-
-An owner or admin adds the course’s schedule: its milestones to a board of the team’s (same name moves, none removed) and its check in rhythm. Adding a version already added changes nothing; a version that changed meanwhile is refused.
-
-- Body: `projectId` (required), `version` (required), `timeZone`
-- Answers: 200
-- Name: `course.schedule.add`
-
-## courses
-
-### `GET /courses`
-
-The courses you teach, with how many teams each has.
-
-- Answers: 200
-- Name: `courses.list`
-
-### `POST /courses`
-
-Make a course (a name, a term, an optional code); you are its owner. A person with a confirmed address only, never a sandbox or an agent; at most 40 at once.
-
-- Body: `name` (required), `term` (required), `code`
-- Answers: 201
-- Name: `courses.create`
-
-### `DELETE /courses/{courseId}`
-
-Delete a course (its owner). Its teams stay as they are, no longer linked to anything.
-
-- Answers: 204
-- Name: `courses.delete`
-
-### `GET /courses/{courseId}`
-
-A course you teach: its instructors, its linked teams and the teams asked to join.
-
-- Answers: 200
-- Name: `courses.get`
-
-### `GET /courses/{courseId}/health`
-
-For an instructor: each linked team’s health at a glance, four plain signals with a date and no names (check in round missed, charter not agreed, board quiet, no decisions lately). Each team sees its own. Teams not in course mode are left out.
-
-- Answers: 200
-- Name: `courses.health`
-
-### `DELETE /courses/{courseId}/instructor-invitations/{invitationId}`
-
-Withdraw an invitation to teach the course (the course’s owner).
-
-- Answers: 204
-- Name: `courses.withdrawInstructor`
-
-### `POST /courses/{courseId}/instructors`
-
-Ask someone to teach the course with you, by address (the course’s owner). They become an instructor only when they say yes, on their courses page. Answered the same whether or not the address has an account.
-
-- Body: `email` (required)
-- Answers: 202
-- Name: `courses.addInstructor`
-
-### `DELETE /courses/{courseId}/instructors/{userId}`
-
-Remove an instructor (the owner), or leave the course yourself. An owner who leaves hands the course to the instructor there longest; the last to leave deletes it.
-
-- Answers: 204
-- Name: `courses.removeInstructor`
-
-### `DELETE /courses/{courseId}/roster`
-
-Delete the roster and its proposal without making teams.
-
-- Answers: 204
-- Name: `courses.roster.discard`
-
-### `GET /courses/{courseId}/roster`
-
-The teams proposed from a roster, if one is waiting to be made into teams.
-
-- Answers: 200
-- Name: `courses.roster.get`
-
-### `POST /courses/{courseId}/roster`
-
-Read a roster (CSV: name, email, optional skills and free times) and propose teams within the sizes, from skills and free hours alone. Any bad line is reported by number and nothing is kept; otherwise the roster replaces any before it until teams are made.
-
-- Body: `csv` (required), `min` (required), `max` (required), `allowed` (required)
-- Answers: 200
-- Name: `courses.roster.propose`
-
-### `POST /courses/{courseId}/roster/teams`
-
-Make the teams as finally arranged: one course mode workspace each, linked to the course, every person invited by email. The roster is then deleted; only the invitations remain.
-
-- Body: `teams` (required), `timeZone`, `confirmInvitations` (required)
-- Answers: 201
-- Name: `courses.roster.createTeams`
-
-### `GET /courses/{courseId}/schedule`
-
-The course’s published schedule, if any, and how many linked teams have added this version.
-
-- Answers: 200
-- Name: `courses.schedule.get`
-
-### `PUT /courses/{courseId}/schedule`
-
-Publish the schedule, replacing the one before (its version counts up). Refused with any problem. Teams see it and choose whether to add it; nothing in a team changes until they do.
-
-- Body: `text` (required)
-- Answers: 200
-- Name: `courses.schedule.publish`
-
-### `POST /courses/{courseId}/schedule/preview`
-
-Read a schedule without keeping it: its items in date order, problems by line, and the check in rhythm its rounds become.
-
-- Body: `text` (required)
-- Answers: 200
-- Name: `courses.schedule.preview`
-
-### `POST /courses/{courseId}/teams`
-
-Ask a course mode team to join, by its address or id. The team’s owner says yes or no; nothing is linked until they do. Answered the same whatever the address names.
-
-- Body: `workspace` (required)
-- Answers: 202
-- Name: `courses.askTeam`
-
-### `DELETE /courses/{courseId}/teams/{workspaceId}`
-
-Take a team off the course, or withdraw the request to join. The team stays.
-
-- Answers: 204
-- Name: `courses.removeTeam`
-
-### `GET /courses/{courseId}/teams/{workspaceId}/observer`
-
-For an instructor, on a linked team in course mode: what the team’s observer reads, the people who agreed by name and the rest only as not yet agreed. In the team’s activity.
-
-- Answers: 200
-- Name: `courses.team.overview`
-
-### `GET /courses/{courseId}/teams/{workspaceId}/observer/checkins`
-
-For an instructor: the team’s check in rounds as counts for the whole team, as the observer reads them. In the team’s activity.
-
-- Answers: 200
-- Name: `courses.team.checkins`
-
-### `GET /courses/{courseId}/teams/{workspaceId}/observer/decisions`
-
-For an instructor: the team’s decisions without who made them, as the observer reads them. In the team’s activity.
-
-- Answers: 200
-- Name: `courses.team.decisions`
-
-### `GET /courses/{courseId}/teams/{workspaceId}/observer/people/{userId}`
-
-For an instructor: one agreed member’s record as counts, as the team’s observer reads it. In the team’s activity.
-
-- Query: `from`, `to`
-- Answers: 200
-- Name: `courses.team.record`
-
-### `DELETE /courses/{courseId}/teams/{workspaceId}/workspace`
-
-Delete a team the course made that nobody has joined (the course’s owner), with its waiting invitations.
-
-- Answers: 204
-- Name: `courses.deleteTeam`
-
-### `DELETE /courses/invitations/{invitationId}`
-
-Say no to teaching a course you were asked to.
-
-- Answers: 204
-- Name: `courses.invitation.decline`
-
-### `POST /courses/invitations/{invitationId}`
-
-Say yes to teaching a course you were asked to, by your confirmed address: you become one of its instructors.
-
-- Answers: 200
-- Name: `courses.invitation.accept`
-
 ## customers
 
 ### `GET /workspaces/{workspaceId}/customers`
@@ -1726,7 +1477,7 @@ Mark a proposed decision decided: its owner or an admin, never an agent. Its wor
 
 ### `POST /workspaces/{workspaceId}/decisions/{decisionId}/dissent`
 
-Record an objection or a concern on a proposed or decided decision. It never blocks the decision, is committed to in the audit trail by a hash of its words, and cannot be edited or taken back. Not an agent, and not the course observer.
+Record an objection or a concern on a proposed or decided decision. It never blocks the decision, is committed to in the audit trail by a hash of its words, and cannot be edited or taken back. Not an agent.
 
 - Body: `kind` (required), `body` (required)
 - Answers: 201
@@ -3853,37 +3604,6 @@ Mark every notification read.
 - Answers: 200
 - Name: `notifications.readAll`
 
-## observer
-
-### `GET /workspaces/{workspaceId}/observer`
-
-For the observer: the people in the team, those who agreed by name with a way to their record, the rest only as not yet agreed. Written to the audit trail.
-
-- Answers: 200
-- Name: `observer.overview`
-
-### `GET /workspaces/{workspaceId}/observer/checkins`
-
-For the observer: each check in round that is over, as counts for the team as a whole among those who agreed: how many answered, and every rating added up. Shown only with at least 5 agreed, 3 answers and 3 raters; below that the round is its dates and tooFewToShow. Never one person’s ratings, never who rated whom, never a note. Written to the audit trail.
-
-- Answers: 200
-- Name: `observer.checkins`
-
-### `GET /workspaces/{workspaceId}/observer/decisions`
-
-For the observer: the team’s decisions, newest first, without who proposed, owns or decided each. Written to the audit trail.
-
-- Answers: 200
-- Name: `observer.decisions`
-
-### `GET /workspaces/{workspaceId}/observer/people/{userId}`
-
-For the observer: one agreed member's contribution record as counts per category, in whole weeks (Monday to Sunday by UTC, the period asked for widened to them), below 10 events only that there were fewer, never the events. 404 for anyone who has not agreed. Written to the audit trail.
-
-- Query: `from`, `to`
-- Answers: 200
-- Name: `observer.record`
-
 ## org-dates
 
 ### `GET /workspaces/{workspaceId}/org-dates`
@@ -3920,7 +3640,7 @@ Archive a yearly date: it is kept, and lands on nobody’s day from now on.
 
 ### `PUT /workspaces/{workspaceId}/organization`
 
-Turn organization mode on or off (workspace:update; never an agent). On offers seats and their binders, handovers, motions and votes, minutes and the organization calendar together, and turns the Social extras pack off unless an owner already chose; refused while course mode is on. With a template (on only), adds its seats, each with a binder, its yearly dates and its quorum, skipping any already there by name. Off hides them and deletes nothing.
+Turn organization mode on or off (workspace:update; never an agent). On offers seats and their binders, handovers, motions and votes, minutes and the organization calendar together, and turns the Social extras pack off unless an owner already chose. With a template (on only), adds its seats, each with a binder, its yearly dates and its quorum, skipping any already there by name. Off hides them and deletes nothing.
 
 - Body: `on` (required), `template`
 - Answers: 200
@@ -6214,7 +5934,7 @@ The workspaces you are a member of, oldest first.
 
 ### `POST /workspaces`
 
-Make a workspace, with you as its owner and a #general channel. With `organization`, it is a student organization: organization mode on and, with a template, its seats (each with a binder), yearly dates and quorum, in the same transaction and audited as the switch in Settings is (never an agent). Left out, it is a team, as before.
+Make a workspace, with you as its owner and a #general channel. With `organization`, it is a member organization: organization mode on and, with a template, its seats (each with a binder), yearly dates and quorum, in the same transaction and audited as the switch in Settings is (never an agent). Left out, it is a team, as before.
 
 - Body: `name` (required), `slug`, `organization`
 - Answers: 201

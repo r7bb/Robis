@@ -63,10 +63,8 @@ http on 127.0.0.1, so its services run in development mode. Set
 The stack seeds the demo accounts on its first start, so there is nothing
 to create: open <http://localhost:3000> and sign in as `rohit@robis.test`
 with `robis-demo-password`, owner of the Engineering, Design and Launch
-workspaces and of Group project, a course team's workspace with a charter,
-a check in round already over and Mia as its observer (Alex, John and Mia
-sign in the same way, in a mix of roles). Engineering and Group project
-have decisions: one decided, one superseded, one to look at again and one
+workspaces (Alex, John and Mia sign in the same way, in a mix of roles).
+Engineering has decisions: one decided, one superseded, one to look at again and one
 proposed from a chat message. Later starts leave the accounts and anything
 changed in them alone, and add any demo workspace that is missing. The
 sandbox's demo workspace has its own decisions about its website relaunch.

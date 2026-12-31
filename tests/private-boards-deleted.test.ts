@@ -378,27 +378,6 @@ describe('the decisions of a private board', () => {
     expect(await exportAs(world, admin)).not.toContain(SECRET_TITLE);
     expect(await exportAs(world, world.owner)).toContain(SECRET_TITLE);
 
-    // The observer: one at a time, first one who was not on the board.
-    const on = await request(`${ws(world)}/course`, {
-      method: 'PUT',
-      actor: world.owner,
-      payload: { on: true, timeZone: 'Europe/London' },
-    });
-    expect(on.statusCode).toBe(200);
-    for (const [who, sees] of [
-      [world.outsiders.guest, false],
-      [world.insiders.insideGuest, true],
-    ] as const) {
-      const named = await request(`${ws(world)}/course/observers/${who.id}`, {
-        method: 'PUT',
-        actor: world.owner,
-        payload: { observer: true },
-      });
-      expect(named.statusCode).toBe(200);
-      const body = await read(world, '/observer/decisions', who);
-      expect([who.id, body.includes(SECRET_TITLE)]).toEqual([who.id, sees]);
-    }
-
     // Revisit notices: its former person hears; an owner who was never on it does not.
     const { workerDb } = await getHarness();
     await runDecisionRevisitScan(workerDb, new Date('2026-12-28T12:00:00Z'));

@@ -14,7 +14,6 @@ import {
 import { workspaceQuery } from '../../lib/workspace-query.ts';
 import { AssistPolicy } from '../assist/assist-policy.tsx';
 import { CheckinsPolicy } from '../checkins/checkins-policy.tsx';
-import { CoursePolicy } from '../course/course-policy.tsx';
 import { DirectPolicy } from '../direct/direct-policy.tsx';
 import { DirectReports } from '../direct/direct-safety.tsx';
 import { SharedDocumentLinks } from '../documents/shared-links-admin.tsx';
@@ -61,8 +60,6 @@ function section(id: SettingsSectionId, workspaceId: string, role: Role): ReactN
       return <DirectPolicy workspaceId={workspaceId} />;
     case 'reports':
       return <DirectReports workspaceId={workspaceId} />;
-    case 'course':
-      return <CoursePolicy workspaceId={workspaceId} />;
     case 'organization':
       return <OrganizationPolicy workspaceId={workspaceId} />;
     case 'proof':

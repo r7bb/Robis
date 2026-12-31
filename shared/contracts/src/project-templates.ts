@@ -6,7 +6,7 @@ import type { IssuePriority } from './domain.ts';
  * write first, all to do, which the team then edits or deletes.
  */
 
-export const PROJECT_TEMPLATES = ['software', 'event', 'coursework'] as const;
+export const PROJECT_TEMPLATES = ['software', 'event'] as const;
 export type ProjectTemplate = (typeof PROJECT_TEMPLATES)[number];
 
 type StarterIssue = { title: string; priority: IssuePriority };
@@ -34,17 +34,6 @@ export const TEMPLATE_DETAILS: Readonly<
       { title: 'Open ticket sales', priority: 'HIGH' },
       { title: 'Arrange catering', priority: 'MEDIUM' },
       { title: 'Send the reminder the day before', priority: 'LOW' },
-    ],
-  },
-  coursework: {
-    label: 'Coursework',
-    description: 'Get through a course: readings, assignments and exams.',
-    issues: [
-      { title: 'Read the syllabus and note every deadline', priority: 'HIGH' },
-      { title: 'Start the first assignment', priority: 'HIGH' },
-      { title: 'Form a study group', priority: 'MEDIUM' },
-      { title: 'Book office hours before the midterm', priority: 'MEDIUM' },
-      { title: 'Make a revision plan for the final', priority: 'LOW' },
     ],
   },
 };

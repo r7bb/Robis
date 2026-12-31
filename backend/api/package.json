@@ -4,9 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./course-leftovers-sweep": "./src/account/course-leftovers-sweep.ts",
     "./app": "./src/app.ts",
-    "./course-sends": "./src/courses/sends.ts",
-    "./course-sweep": "./src/courses/sweep.ts",
     "./message-post": "./src/routes/message-post.ts",
     "./message-mentions": "./src/routes/message-mentions.ts",
     "./calendar": "./src/routes/calendar.ts",
@@ -50,7 +49,6 @@
     "./workload": "./src/routes/workload.ts",
     "./reimbursement-access": "./src/reimbursements/access.ts",
     "./demo-decisions": "./src/workspaces/demo-decisions.ts",
-    "./demo-course": "./src/workspaces/demo-course.ts",
     "./demo-meeting": "./src/workspaces/demo-meeting.ts",
     "./demo-retro": "./src/workspaces/demo-retro.ts",
     "./proof-publish": "./src/proofs/publish.ts",

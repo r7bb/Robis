@@ -157,7 +157,7 @@ export function mayManageHandover(actor: HandoverActor): boolean {
 /**
  * Whether someone may tick its checklist and link its retrospective: the
  * outgoing or incoming holder, while still a member above guest, or an
- * admin. Never an agent, a guest or a course team's observer (a guest).
+ * admin. Never an agent or a guest.
  */
 export function mayTickHandover(
   actor: HandoverActor,

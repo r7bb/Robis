@@ -26,9 +26,9 @@ import {
   decisionKey,
   ISSUE_STATUSES,
   minutesStatement,
-  observedCount,
   periodBounds,
   shiftDay,
+  tenRuledCount,
 } from '@robis/shared';
 import { and, asc, between, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Asked } from '../contribution/items.ts';
@@ -346,7 +346,7 @@ async function contributionsOf(
       person: person.name,
       categories: categories.map(({ category, count, items }) => ({
         category: category as ContributionCategory,
-        ...observedCount(count ?? items.length),
+        ...tenRuledCount(count ?? items.length),
       })),
     });
   }

@@ -27,7 +27,6 @@ export const LOST_WAYS = [
 /** The public pages a mistyped address may have meant (`nearestPage`). */
 export const NEAR_PAGES = [
   { label: 'How it works', href: '/how-it-works' },
-  { label: 'For course teams', href: '/for-courses' },
   { label: 'What’s new', href: '/whats-new' },
   { label: 'Try it for a day', href: '/try' },
   { label: 'Download', href: '/download' },

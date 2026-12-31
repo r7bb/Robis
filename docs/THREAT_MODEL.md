@@ -385,37 +385,26 @@ period, so verifying it walks them all, up to the cap. Counts of characters
 are counts of edits: pasting a page counts as much as writing it, up to the
 cap per update.
 
-## Courses
+## Course data left behind
 
-An instructor's course above team workspaces: instructors read each linked
-team as its observer does, and "Form teams" makes workspaces from a roster
-and emails everyone on it.
+Courses (course mode, its observer, instructors' course pages, Form teams
+and course schedules) were removed from the app on 2026-12-31. Their
+tables and columns are kept, with the rows made while they were offered,
+and nothing in the app reads or writes them except as below.
 
 | Threat | In the way today | Where |
 | --- | --- | --- |
-| "Form teams" used to send mail in bulk | An account makes teams only from 72 hours old; 100 course invitations a day while under 14 days old, 400 after, counted from a record of every one sent and checked under the account's lock (the whole run refused with 429 and what is left); one run a day per course; 200 live teams made through courses per account; the number of invitations confirmed in the request; 5 runs an hour per person | `backend/api/src/courses/sends.ts`, `backend/api/src/courses/roster.ts`, `tests/course-teams.test.ts` |
-| The mail provider's daily quota used up | Course invitation mail is paced across all courses (`COURSE_INVITES_PER_DAY`, default 200), the rest queued for later days; a mailbox gets two course invitation mails a week at most from everyone together (its address lowercased, without a +tag, Gmail dots and domains folded), further invitations made but not mailed; addresses kept only as an HMAC-SHA256 under a key derived from the audit keys | `backend/api/src/courses/sends.ts` |
-| An instructor owning a team they observe | Roster rows with an instructor's address are refused; the first person into an empty team owns it, never someone who teaches the course; nobody in one of a course's teams, or invited to one, can accept teaching it; everyone in the team sees whose team it is | `backend/api/src/courses/invites.ts`, `backend/api/src/courses/roster.ts` |
-| Invitations and empty teams left behind | Course invitations stand on the course while the team is linked to it, for 30 days; an hourly sweep deletes lapsed ones, rosters older than 7 days and teams a course made that nobody ever joined and nobody is invited to; deleting a course, taking a team off it, or its last instructor leaving removes the teams it made that nobody ever joined; the course owner may delete one too. A team anyone ever joined is its people's and is never removed this way, even once everyone has left | `backend/api/src/courses/sweep.ts`, `backend/api/src/courses/write.ts`, `tests/course-teams.test.ts` |
-| Someone made an instructor without saying yes | Adding someone asks them; they become an instructor only by accepting, matched by their confirmed address; the asking answers the same for any address | `backend/api/src/courses/instructor-invites.ts`, `tests/courses.test.ts` |
-| Team health pointing at one person | Only people who said yes to course mode are counted; every signal reads too few to show below five of them; days, never times; no names or counts | `shared/contracts/src/team-health.ts`, `backend/api/src/courses/health.ts`, `tests/course-health.test.ts` |
-| Asking teams to join as a way to pester them | Five requests wait on a team at most; 20 asks a day per person; course mode off takes the team off its course | `backend/api/src/courses/write.ts`, `backend/api/src/courses/link.ts` |
-
-Before a roster is read, the instructor ticks: "I am allowed to share these
-students’ names and addresses with Robis for forming teams, and they are 16
-or older." **That wording is a draft for lawyer review.**
+| A seat still flagged as an observer reading the team's work | The team agreed only to an observer who saw counts, so the flag opens nothing: the workspace is not listed for them and every route and the live socket answer not found, as for a stranger. An admin may remove the seat, or invite them again | `backend/database/src/queries.ts` (`findMembership`), `backend/auth/src/sessions.ts`, `backend/auth/src/personal-tokens.ts`, `backend/api/src/routes/workspaces.ts`, `tests/former-observer.test.ts` |
+| A course invitation still waiting letting someone in | It stands only on its sender's word, and whoever sent it from a course is not in the team, so accepting it lapses and records `member.invite_lapsed` | `backend/api/src/routes/invitations.ts` |
+| Names and addresses on a roster, or old invitations, lingering | The hourly tidy still runs on what is left, on the same days as before: invitations after 30 days, rosters after 7, the record of sends after 8, and teams a course made that nobody joined | `backend/api/src/account/course-leftovers-sweep.ts`, `tests/course-leftovers-sweep.test.ts` |
+| Someone's course rows outliving their account | Deleting an account deletes their answers to course mode and their place teaching any course; a course they owned passes to another instructor or, with nobody left, goes, with the teams it made that nobody ever joined. Leaving a workspace deletes their answer there | `backend/api/src/account/course-leftovers.ts`, `backend/api/src/issues/board-watches.ts` |
 
 **Left open.**
 
-- A team made through a course, joined, and then taken off it no longer
-  counts toward the 200.
-- The weekly limit per mailbox is shared by every sender, so someone else
-  can use it up and an instructor's invitation then goes unmailed; the
-  invitation still waits for the student in Robis when they sign in.
-- Pacing is shared too: when many accounts send on one day, course mail
-  can wait several days for room in the daily budget.
-- An invitation to teach keeps the invited address for up to 30 days,
-  until it is accepted, declined, withdrawn or swept.
+- The course rows themselves (courses, their teams' links, consents) stay
+  until the owner decides to drop the tables.
+- The account copy no longer lists answers to course mode or an observer
+  flag, though those rows may still exist.
 
 ## Rewind
 

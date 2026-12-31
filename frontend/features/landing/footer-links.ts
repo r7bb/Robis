@@ -6,7 +6,6 @@ export type FooterGroup = { title: string; links: readonly FooterLink[] };
 const PRODUCT: readonly FooterLink[] = [
   { label: 'Overview', href: '/' },
   { label: 'How it works', href: '/how-it-works' },
-  { label: 'For course teams', href: '/for-courses' },
   { label: 'What’s new', href: '/whats-new' },
   { label: 'Download the app', href: '/download' },
   { label: 'Try it without an account', href: '/try' },

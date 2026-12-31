@@ -2,7 +2,7 @@
 
 Where Robis is, what is left, and what is deliberately not being built.
 
-Status (2026-12-29): **9600 TypeScript tests, 230 Python tests (two of
+Status (2026-12-29): **9430 TypeScript tests, 230 Python tests (two of
 them skipped in CI), lint and typecheck clean, production build passing.** This is the one place test counts are kept; a
 test (`tests/doc-links.test.ts`) refuses a count anywhere else, so the other
 documents point here instead of drifting.
@@ -86,8 +86,8 @@ and stale-issue nudges on a `SKIP LOCKED` job queue.
 
 **First run and empty views (C5).** A new account goes from sign-up to a
 board with work on it in nine clicks: a workspace, its look and a teammate,
-then a first project from a template (software, event planning,
-coursework). Every empty view says what goes there, in its guide's words,
+then a first project from a template (software or event planning).
+Every empty view says what goes there, in its guide's words,
 with the one button that fills it, and a demo workspace with a board, a
 document, a channel and a meeting can be opened from the first run.
 
@@ -237,14 +237,17 @@ note or who rated whom. Anyone who has not said yes is a name marked not
 yet agreed, left out of the rest. Every observer read is an
 `observer.viewed` audit event the team sees in Activity, and turning
 course mode off ends the observer at once. Agents are never observers
-([proposal](proposals/decisions-and-contribution.md), Part 2).
+([proposal](proposals/decisions-and-contribution.md), Part 2). **Removed
+on 2026-12-30**, with every other course feature, when Robis turned to
+professional teams; the tables stay with their rows (see
+[THREAT_MODEL.md](THREAT_MODEL.md#course-data-left-behind)).
 
 **Organization mode (O8).** One setting, This is a student organization,
 turns on seats with terms and binders, handovers, motions and votes,
-minutes and the organization calendar together, and is never on beside
-course mode. Club and Student government templates add seats, yearly
-dates and, for a student government, a quorum, once; off hides it all and
-deletes nothing ([HOW_IT_WORKS.md](HOW_IT_WORKS.md#organization-mode),
+minutes and the organization calendar together. Club and Student
+government templates add seats, yearly dates and, for a student
+government, a quorum, once; off hides it all and deletes nothing
+([HOW_IT_WORKS.md](HOW_IT_WORKS.md#organization-mode),
 [proposal](proposals/rewind-organizations-and-more.md), Part 2).
 
 **Security checks (E3).** Trivy scans the repository and the images, an
@@ -274,9 +277,8 @@ published numbers, a screenshot script that drives a real browser.
 the name, whose letters answer the pointer and which docks into the header
 as the page turns to day; then the promise over a board whose tiles can be
 dragged, a dark chapter of the questions a team asks, a lime chapter with
-the answers, five feature tiles with small moving scenes of the app (the
-last for a team working for a course or a project), how to
-start in three steps, a few plain questions as folder tabs, and the way
+the answers, four feature tiles with small moving scenes of the app, how
+to start in three steps, a few plain questions as folder tabs, and the way
 in. Since 2026-12-24 the landing is kept short and plain, and the
 hands-on parts are on How it works: cut the network while editing a card
 and watch both edits merge, make an automation rule and watch it act on
@@ -284,8 +286,8 @@ sample issues, try the duplicate finder and the planner against the live
 models (rate limited per network address, text not stored), the rest of
 the app at a glance, the newer parts grouped by the job they do, each
 linked to its What's new entry, what decisions, contribution records,
-check ins, the charter and course mode keep and who sees each, and the
-engineering questions. The public pages share a search
+check ins, the charter and organization mode keep and who sees each, and
+the engineering questions. The public pages share a search
 (Cmd K, Ctrl K or a slash), and the not-found page offers the page a
 mistyped address meant. Its
 motion pauses off screen and in hidden tabs and stops under reduced
@@ -478,9 +480,9 @@ real users. The terms and privacy pages are drafts for the same review, and
 the minimum age (16) is a placeholder. What each account agreed to is
 stored (the age confirmation, the terms version and when), and so is its
 answer when the terms change; how long those records are kept is part of
-the same review. The privacy notice's paragraphs on
-contribution records, check ins and course mode are drafts for the same
-review, and so is how long check in answers are kept (today, until the
+the same review. The privacy notice's paragraphs on contribution records,
+check ins and the course data left behind are drafts for the same review,
+and so is how long check in answers are kept (today, until the
 workspace is deleted, an owner clears them or the person deletes
 their account).
 

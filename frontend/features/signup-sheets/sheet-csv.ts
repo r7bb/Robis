@@ -5,7 +5,7 @@ import { translate } from '../../lib/i18n/translate.ts';
 
 /**
  * Who came to a sign-up sheet as CSV, for the owners and admins who credit
- * hours and report them, for example to a campus volunteering office: a row
+ * hours and report them, for example to a funder or a volunteering partner: a row
  * a person a shift, in the sheet's order, with the hours as a plain number
  * and whether they were credited. Made in the browser from the sheet on
  * screen, so it holds nothing its reader cannot already see; the waitlist

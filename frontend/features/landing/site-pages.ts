@@ -9,7 +9,6 @@
 export const SITE_PAGES: readonly string[] = [
   '/',
   '/how-it-works',
-  '/for-courses',
   '/whats-new',
   '/download',
   '/status',

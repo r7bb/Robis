@@ -19,8 +19,9 @@ import { mcpFetch } from './mcp-harness.ts';
 /**
  * The Social extras pack (X6): stories, the picture a day and its memes,
  * and Different shots behind one owner's switch. Done when: a new workspace
- * has it off, a workspace from before the pack keeps what it had, course
- * mode turns off a pack nobody chose, and turning it on shows the extras
+ * has it off, a workspace from before the pack keeps what it had,
+ * organization mode turns off a pack nobody chose (`organization.test.ts`),
+ * and turning it on shows the extras
  * again, with nothing deleted in between.
  */
 
@@ -144,53 +145,6 @@ describe('a workspace from before the pack', () => {
     });
     expect((await postStory(owner, workspace.id)).statusCode).toBe(409);
     expect((await workspaceOf(owner, workspace.id)).socialExtras).toBeNull();
-  });
-});
-
-describe('course mode', () => {
-  const courseOn = (owner: Actor, id: string) =>
-    request(`${ws(id)}/course`, {
-      method: 'PUT',
-      actor: owner,
-      payload: { on: true, timeZone: 'Europe/London' },
-    });
-
-  async function courseEvent(workspaceId: string) {
-    const { ownerDb } = await getHarness();
-    const [event] = await ownerDb
-      .select({ payload: auditEvents.payload })
-      .from(auditEvents)
-      .where(
-        and(
-          eq(auditEvents.workspaceId, workspaceId),
-          eq(auditEvents.eventType, 'workspace.course_mode'),
-        ),
-      );
-    return JSON.parse(event!.payload as unknown as string);
-  }
-
-  test('turns off a pack nobody chose, and says so in the trail', async () => {
-    const owner = await createActor('Owner');
-    const workspace = await createWorkspace(owner);
-    await asBeforeThePack(workspace.id);
-    expect((await courseOn(owner, workspace.id)).statusCode).toBe(200);
-    expect((await workspaceOf(owner, workspace.id)).socialExtras).toBe(false);
-    expect((await postStory(owner, workspace.id)).statusCode).toBe(409);
-    expect(await courseEvent(workspace.id)).toMatchObject({ socialExtrasTurnedOff: true });
-  });
-
-  test('a new course workspace has it off, and an owner’s choice of on is kept', async () => {
-    const owner = await createActor('Owner');
-    const fresh = await createWorkspace(owner, 'Course team');
-    expect((await courseOn(owner, fresh.id)).statusCode).toBe(200);
-    expect((await workspaceOf(owner, fresh.id)).socialExtras).toBe(false);
-
-    const chosen = await createWorkspace(owner, 'Chosen team');
-    await turnOnSocialExtras(owner, chosen.id);
-    expect((await courseOn(owner, chosen.id)).statusCode).toBe(200);
-    expect((await workspaceOf(owner, chosen.id)).socialExtras).toBe(true);
-    expect(await courseEvent(chosen.id)).toMatchObject({ socialExtrasTurnedOff: false });
-    expect((await postStory(owner, chosen.id)).statusCode).toBe(201);
   });
 });
 

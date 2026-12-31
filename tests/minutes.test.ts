@@ -360,13 +360,15 @@ describe('drafting', () => {
 });
 
 describe('who may draft and submit', () => {
-  test('a stranger finds nothing; a guest, an observer, an agent or another member may not', async () => {
+  test('a stranger or an old observer finds nothing; a guest, an agent or another member may not', async () => {
     const s = await senate();
     for (const path of [`${s.january.url}/minutes`]) {
       expect((await call(path, s.stranger, 'GET')).statusCode).toBe(404);
       expect((await call(path, s.stranger)).statusCode).toBe(404);
+      // A seat still marked as a course's observer opens nothing.
+      expect((await call(path, s.watcher, 'GET')).statusCode).toBe(404);
     }
-    for (const actor of [s.guest, s.watcher, s.member, s.ana]) {
+    for (const actor of [s.guest, s.member, s.ana]) {
       const refused = await call(`${s.january.url}/minutes`, actor);
       expect(refused.statusCode).toBe(403);
     }
@@ -385,7 +387,7 @@ describe('who may draft and submit', () => {
 
     const drafted = await draft(s);
     expect((await call(`${s.ws}/minutes/${drafted.id}/submit`, s.stranger)).statusCode).toBe(404);
-    for (const actor of [s.guest, s.watcher, s.member, s.ana]) {
+    for (const actor of [s.guest, s.member, s.ana]) {
       expect((await call(`${s.ws}/minutes/${drafted.id}/submit`, actor)).statusCode).toBe(403);
     }
     const agentSubmit = await request(`${s.ws}/minutes/${drafted.id}/submit`, {

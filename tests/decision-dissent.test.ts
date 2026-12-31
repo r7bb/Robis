@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { auditEvents, decisionDissents } from '@robis/database';
+import { auditEvents, decisionDissents, workspaceMembers } from '@robis/database';
 import {
   contracts,
   DECISION_DISSENT_MAX,
@@ -22,11 +22,11 @@ import { bearer, privateBoardWorld } from './private-board-fixture.ts';
 
 /**
  * Recorded dissent (X1): anyone who reads a decision records an objection
- * or a concern on it, a guest included, never an agent or the course's
- * observer. It never blocks the decision, is committed to in the audit
- * trail by a hash of its words, is shown in the decision's history and
- * first on its page, and can never be edited or taken back. A stranger,
- * and someone off the decision's private board, get a 404.
+ * or a concern on it, a guest included, never an agent. It never blocks
+ * the decision, is committed to in the audit trail by a hash of its words,
+ * is shown in the decision's history and first on its page, and can never
+ * be edited or taken back. A stranger, and someone off the decision's
+ * private board, get a 404.
  */
 
 beforeEach(resetDatabase);
@@ -147,7 +147,7 @@ describe('recording dissent', () => {
     expect(after.json().dissent.map((d: Dissent) => d.kind)).toEqual(['objection', 'concern']);
   });
 
-  test('a guest may; an agent and the course observer may not', async () => {
+  test('a guest may, an agent may not, and an old observer seat opens nothing', async () => {
     const { owner, guest, workspace, ws } = await team();
     const { decision } = await proposed(owner, ws);
     expect((await read(guest, ws, decision.id)).may.dissent).toBe(true);
@@ -170,39 +170,23 @@ describe('recording dissent', () => {
     );
     expect(byAgent.statusCode).toBe(403);
 
-    const observer = await createActor('Observer');
-    await addMember(owner, workspace.id, observer, 'GUEST');
-    const course = await request(`${ws}/course`, {
-      method: 'PUT',
-      actor: owner,
-      payload: { on: true, timeZone: 'Europe/London' },
-    });
-    expect(course.statusCode).toBe(200);
-    const made = await request(`${ws}/course/observers/${observer.id}`, {
-      method: 'PUT',
-      actor: owner,
-      payload: { observer: true },
-    });
-    expect(made.statusCode).toBe(200);
-    const seen = await read(observer, ws, decision.id);
-    expect(seen.may.dissent).toBe(false);
-    // The observer reads what was said, without who said it, and adds nothing to it.
-    expect(seen.dissent).toEqual([
-      expect.objectContaining({
-        body: 'From outside',
-        authorId: null,
-        authorName: null,
-        authorHidden: true,
-      }),
-    ]);
-    const byObserver = await dissent(
-      ws,
-      decision.id,
-      { kind: 'concern', body: 'As the tutor' },
-      { actor: observer },
-    );
-    expect(byObserver.statusCode).toBe(403);
+    // A seat still marked as a course's observer opens nothing, now that
+    // courses are gone: the team agreed only to counts.
+    const flagged = await createActor('Flagged');
+    await addMember(owner, workspace.id, flagged, 'GUEST');
     const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(workspaceMembers)
+      .set({ observerSince: new Date() })
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, workspace.id),
+          eq(workspaceMembers.userId, flagged.id),
+        ),
+      );
+    expect((await request(`${ws}/decisions/${decision.id}`, { actor: flagged })).statusCode).toBe(
+      404,
+    );
     expect(await ownerDb.select().from(decisionDissents)).toHaveLength(1);
   });
 

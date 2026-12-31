@@ -66,7 +66,7 @@ export function FirstRunFlow() {
   usePageTitle(t(TITLES[step]));
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [name, setName] = useState('');
-  // A team unless the person picks a student organization (O8).
+  // A team unless the person picks a member organization (O8).
   const [kind, setKind] = useState(DEFAULT_KIND);
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [username, setUsername] = useState('');
@@ -75,8 +75,6 @@ export function FirstRunFlow() {
   const [editedName, setProjectName] = useState<string | null>(null);
   const projectName = editedName ?? t('firstRun.firstProject');
   const [template, setTemplate] = useState<BoardStart>('software');
-  // A coursework board offers course mode (D5); unticked until the person chooses it.
-  const [forCourse, setForCourse] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -137,12 +135,6 @@ export function FirstRunFlow() {
         params: { workspaceId: workspaceId! },
         body: newBoardBody(projectName, template),
       });
-      if (template === 'coursework' && forCourse) {
-        await call(contracts['course.set'], {
-          params: { workspaceId: workspaceId! },
-          body: { on: true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
-        });
-      }
       router.replace(boardHref(workspaceId!, made.project.id));
     });
   };
@@ -282,21 +274,6 @@ export function FirstRunFlow() {
               </label>
             ))}
           </fieldset>
-          {template === 'coursework' ? (
-            <label className="flex items-start gap-2 rounded-lg border border-line bg-raised p-2.5 text-sm text-content">
-              <input
-                type="checkbox"
-                name="for-course"
-                checked={forCourse}
-                onChange={(event) => setForCourse(event.currentTarget.checked)}
-                className="mt-1 size-4 shrink-0 accent-accent"
-              />
-              <span>
-                {t('firstRun.course')}
-                <span className="block text-xs text-muted">{t('firstRun.courseLead')}</span>
-              </span>
-            </label>
-          ) : null}
           <button type="submit" className={PRIMARY} disabled={busy}>
             {t('firstRun.createProject')}
           </button>

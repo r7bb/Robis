@@ -29,6 +29,6 @@ describe('a new board', () => {
   });
 
   test('empty is offered first, then each template', () => {
-    expect(BOARD_STARTS).toEqual(['blank', 'software', 'event', 'coursework']);
+    expect(BOARD_STARTS).toEqual(['blank', 'software', 'event']);
   });
 });

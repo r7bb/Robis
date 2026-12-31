@@ -20,10 +20,14 @@ import { WEEKLY_UPDATE_JOB } from '@robis/shared';
 import { storageFromEnv } from '@robis/storage';
 import { startTracingFromEnv } from '@robis/telemetry';
 import { setLogService } from '@robis/telemetry/log';
+import {
+  COURSE_LEFTOVERS_JOB,
+  courseLeftoversHandler,
+  scheduleCourseLeftovers,
+} from './account/course-leftovers-sweep.ts';
 import { buildApp, rateStoreFromEnv } from './app.ts';
 import { startApiRunner, startAutomationRunner } from './automation/runner.ts';
 import { scheduledRulesHandler, scheduleScheduledRules } from './automation/schedule.ts';
-import { COURSE_SWEEP_JOB, courseSweepHandler, scheduleCourseSweep } from './courses/sweep.ts';
 import { autoCyclesHandler, scheduleAutoCycles } from './cycles/auto.ts';
 import { loadEnv } from './env.ts';
 import { runExportJob } from './exports/job.ts';
@@ -142,16 +146,16 @@ const stopWeeklyUpdates = startApiRunner(db, app.log, 'weekly-update', {
   [WEEKLY_UPDATE_JOB]: weeklyUpdateHandler(db, app.log),
 });
 
+// What courses left behind: lapsed invitations, old rosters, teams nobody joined.
+await scheduleCourseLeftovers(db);
+const stopCourseLeftovers = startApiRunner(db, app.log, 'course-leftovers', {
+  [COURSE_LEFTOVERS_JOB]: courseLeftoversHandler(db, app.log),
+});
+
 // Visitors' sandboxes past their day are removed here, with what they hold.
 await scheduleSandboxRemoval(db);
 const stopSandboxes = startApiRunner(db, app.log, 'sandboxes', {
   [SANDBOX_JOB]: sandboxHandler(db, app.log),
-});
-
-// Courses tidied: lapsed invitations, old rosters, and teams nobody joined.
-await scheduleCourseSweep(db);
-const stopCourseSweep = startApiRunner(db, app.log, 'course-sweep', {
-  [COURSE_SWEEP_JOB]: courseSweepHandler(db, app.log),
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
@@ -172,7 +176,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await stopUpdateDrafts();
     await stopWeeklyUpdates();
     await stopSandboxes();
-    await stopCourseSweep();
+    await stopCourseLeftovers();
     // A failed sign-in is recorded just after its reply; let those land.
     await settleDeferredAccountEvents();
     await settleAgentSteps();

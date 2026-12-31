@@ -40,7 +40,6 @@ import {
 import { type ChatProvider, decisionKey, readDashboardWidgets } from '@robis/shared';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import { checkinsOf } from './export-checkins.ts';
-import { courseOf } from './export-course.ts';
 import { organizationOf } from './export-org.ts';
 import { proofPagesOf } from './export-proofs.ts';
 
@@ -574,7 +573,6 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     written,
     chatLinks,
     checkins,
-    course,
     proofPages,
     organization,
     trail,
@@ -590,7 +588,6 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     documentWritingOf(db, userId),
     chatLinksOf(db, userId),
     checkinsOf(db, userId, now),
-    courseOf(db, userId),
     proofPagesOf(db, userId),
     organizationOf(db, userId),
     trailOf(db, userId),
@@ -612,7 +609,6 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     documentWriting: written,
     chatLinks,
     ...checkins,
-    ...course,
     proofPages,
     ...organization,
     ...trail,

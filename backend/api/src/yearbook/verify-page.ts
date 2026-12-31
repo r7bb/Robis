@@ -37,22 +37,22 @@ const WIRING = `
     valid: 'The signature over the list holds for key ',
     invalid: 'The signature does not hold: the list was changed, or signed with another key than the one named.',
     unsupported: 'This browser cannot check Ed25519 signatures, so the signature was not checked. A recent Chrome, Edge, Firefox or Safari can, or check it by hand as README.txt says.',
-    unsigned: 'This yearbook carries no signature: it was made while no signing key was set, so nothing here shows where it came from.',
+    unsigned: 'This archive carries no signature: it was made while no signing key was set, so nothing here shows where it came from.',
     unreadable: 'signature.json is missing or cannot be read.'
   };
   function show(report) {
     out.textContent = '';
     if (report.problem === 'no-manifest') {
-      say('Failed. There is no manifest.json in what you chose. Choose the yearbook’s own folder.', 'bad');
+      say('Failed. There is no manifest.json in what you chose. Choose the archive’s own folder.', 'bad');
       return;
     }
     if (report.problem === 'bad-manifest') {
-      say('Failed. manifest.json is not a yearbook’s list of files.', 'bad');
+      say('Failed. manifest.json is not an archive’s list of files.', 'bad');
       return;
     }
     if (report.outcome === 'passed') say('Passed. Every file matches the signed list.', 'good');
     else if (report.outcome === 'files-only') say('The files match their list, but the signature was not checked.', 'good');
-    else say('Failed. This is not the yearbook as it was made.', 'bad');
+    else say('Failed. This is not the archive as it was made.', 'bad');
     say(report.matched + ' files match their SHA-256.');
     say(report.signature === 'valid' ? SIGNATURE.valid + report.keyId + '.' : SIGNATURE[report.signature]);
     list('Changed since it was made:', report.changed);
@@ -127,7 +127,7 @@ function verifyScript(): string {
 /** verify.html for a yearbook made for `workspace` by the site at `issuer`. */
 export function verifyPage(workspace: string, issuer: string): string {
   const keys = `${issuer}${PROOF_KEYS_PATH}`;
-  const body = `<label for="folder">Choose the yearbook’s folder</label>
+  const body = `<label for="folder">Choose the archive’s folder</label>
 <input id="folder" type="file" webkitdirectory multiple>
 <label for="files">Or choose every file in it</label>
 <input id="files" type="file" multiple>
@@ -143,8 +143,8 @@ export function verifyPage(workspace: string, issuer: string): string {
 <p>A yearbook carries its own public key, so this page shows the files are as they were signed, not who signed them. To know the key is the site’s, compare the key id shown above with the list at <code>${e(keys)}</code>, from any computer. Nothing here is sent anywhere: the files are read in this browser.</p>`;
   return page({
     workspace,
-    title: 'Check this yearbook',
-    lead: 'Choose this yearbook’s folder. Every file is checked on this computer, with no network.',
+    title: 'Check this archive',
+    lead: 'Choose this archive’s folder. Every file is checked on this computer, with no network.',
     body,
     script: verifyScript(),
   });

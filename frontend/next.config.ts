@@ -45,6 +45,10 @@ const GUESSED_PAGES: readonly (readonly [string, string])[] = [
   ['/features', '/how-it-works'],
   ['/docs', '/how-it-works'],
   ['/about', '/how-it-works'],
+  // The course pages, gone with the course features: links to them land somewhere useful.
+  ['/for-courses', '/'],
+  ['/courses', '/workspaces'],
+  ['/courses/:path*', '/workspaces'],
 ];
 
 /** Pages whose URL carries a single-use token. */

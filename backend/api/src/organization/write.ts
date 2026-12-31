@@ -20,7 +20,6 @@ import {
   type TemplateSeat,
 } from '@robis/shared';
 import { and, eq, isNull } from 'drizzle-orm';
-import { checkinsLock } from '../course/write.ts';
 import { ApiError } from '../errors.ts';
 import { setQuorumRule } from '../motions/write.ts';
 import { createOrgDate } from '../org-dates/write.ts';
@@ -35,25 +34,23 @@ import { quietSocialExtras } from '../workspaces/social-extras.ts';
 
 type Actor = AuditActor & { id: string };
 
+/** The switch and a template take it, so the two never cross. */
+const modeLock = (workspaceId: string) => `organization-mode:${workspaceId}`;
+
 /**
- * Organization mode on or off. On is refused while course mode is on (a
- * workspace is one or the other), and turns the Social extras pack off
+ * Organization mode on or off. On turns the Social extras pack off
  * unless an owner already chose (X6). Off hides seats and all that hangs
  * on them and deletes nothing. Asked for the state it is already in, it
  * changes nothing and records nothing.
  */
 async function setOrganizationMode(tx: Tx, actor: AuditActor, workspaceId: string, on: boolean) {
-  // The lock course mode takes too, so the two never cross.
-  await holdLock(tx, checkinsLock(workspaceId));
+  await holdLock(tx, modeLock(workspaceId));
   const [before] = await tx
-    .select({ on: workspaces.organizationMode, course: workspaces.courseMode })
+    .select({ on: workspaces.organizationMode })
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId));
   if (!before) throw ApiError.notFound('Workspace not found');
   if (before.on === on) return;
-  if (on && before.course) {
-    throw ApiError.conflict('This team is for a course; turn off course mode first', 'course_on');
-  }
   await tx
     .update(workspaces)
     .set({ organizationMode: on, updatedAt: new Date() })
@@ -149,7 +146,7 @@ async function applyOrganizationTemplate(
 ): Promise<TemplateApplied & { binderIds: string[] }> {
   const { actor, workspaceId } = maker;
   // One at a time, and never across the switch: two at once add each seat once.
-  await holdLock(tx, checkinsLock(workspaceId));
+  await holdLock(tx, modeLock(workspaceId));
   const [row] = await tx
     .select({ on: workspaces.organizationMode })
     .from(workspaces)

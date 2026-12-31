@@ -16,7 +16,7 @@ describe('createWorkspaceBody', () => {
     });
   });
 
-  test('a student organization names its template, or none', () => {
+  test('a member organization names its template, or none', () => {
     expect(createWorkspaceBody('Council', { kind: 'organization', start: 'club' })).toEqual({
       name: 'Council',
       organization: { template: 'club' },

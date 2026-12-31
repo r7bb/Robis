@@ -16,7 +16,7 @@ const PILL =
 type Choice = { kind: WorkspaceKind; start: OrganizationStart };
 
 /**
- * A team or a student organization (O8), and for an organization the
+ * A team or a member organization (O8), and for an organization the
  * template it starts from: each a group of radios under its legend, with
  * one line under it saying what the chosen one does.
  */

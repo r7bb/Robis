@@ -33,7 +33,6 @@ type NavLink = {
 const LINKS: readonly NavLink[] = [
   { label: 'What’s new', href: '/whats-new' },
   { label: 'How it works', href: '/how-it-works' },
-  { label: 'For courses', href: '/for-courses', wide: true },
   { label: 'Download', href: '/download', phone: true },
   { label: 'Source', href: REPO, external: true },
 ];

@@ -45,7 +45,7 @@ import { waysIn } from '../../features/landing/ways-in.ts';
  * 5. The smart parts to try (a rule, the duplicate finder, the planner)
  *    and everything Robis does, moved here from the landing to keep that
  *    page short, then the newer parts in four tiles by the job they do,
- *    and a team on the record (decisions and course mode): what each part
+ *    and a team on the record (decisions and organization mode): what each part
  *    keeps and who sees it.
  * 6. The engineering, kept because it is checkable: the pieces over one
  *    database, the 404 that is not a 403, the decisions, the stack, and

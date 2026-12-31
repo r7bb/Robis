@@ -33,8 +33,6 @@ const member = z.object({
   pronouns: z.string().nullable().default(null),
   /** The days they are away, from yesterday on, in order; none when they set none. */
   timeOff: z.array(z.string()).default([]),
-  /** A guest an admin made the course's observer (D5), shown to everyone here. */
-  observer: z.boolean().default(false),
 });
 
 /** An invitation as the workspace that sent it sees it. */

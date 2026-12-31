@@ -21,7 +21,7 @@ export type SidebarLink = {
   path: string;
   label: MessageKey;
   /** Shown only to those who may open it, or only where it is turned on. */
-  only?: 'contribution' | 'direct' | 'checkins' | 'observer' | 'seats';
+  only?: 'contribution' | 'direct' | 'checkins' | 'seats';
 };
 
 /** A page on More: its name, and one plain sentence on what it is for. */
@@ -73,7 +73,6 @@ export const MORE_SECTIONS: readonly MoreSection[] = [
         only: 'contribution',
       },
       { path: 'checkins', label: 'nav.checkins', about: 'more.about.checkins', only: 'checkins' },
-      { path: 'observer', label: 'nav.observer', about: 'more.about.observer', only: 'observer' },
     ],
   },
 ];

@@ -29,11 +29,10 @@ const TEMPLATE_WORDS: Record<OrganizationTemplate, { name: MessageKey; about: Me
 };
 
 /**
- * An admin's setting "This is a student organization" (O8): one switch that
+ * An admin's setting "This is a member organization" (O8): one switch that
  * turns on seats, handovers, motions, minutes and the organization calendar
  * together, saying first what each is. On, it offers the two templates to
- * start from. Never beside course mode: while that is on, the switch says
- * why it waits.
+ * start from.
  */
 export function OrganizationPolicy({ workspaceId }: { workspaceId: string }) {
   const { t } = useT();
@@ -41,7 +40,6 @@ export function OrganizationPolicy({ workspaceId }: { workspaceId: string }) {
   const set = useSetOrganization(workspaceId);
   const loaded = workspace.data?.workspace;
   const on = loaded?.organizationMode === true;
-  const course = loaded?.courseMode === true;
 
   return (
     <section
@@ -61,13 +59,10 @@ export function OrganizationPolicy({ workspaceId }: { workspaceId: string }) {
         <Switch
           checked={on}
           onChange={(next) => set.mutate({ on: next })}
-          disabled={!loaded || set.isPending || (course && !on)}
+          disabled={!loaded || set.isPending}
           labelledBy="organization-policy-title"
         />
       </div>
-      {course && !on ? (
-        <p className="mt-3 max-w-[60ch] text-xs text-muted">{t('organization.courseOn')}</p>
-      ) : null}
       <div className="mt-4 border-t border-line pt-4">
         <h3 className="text-xs font-medium text-content">{t('organization.turnsOnTitle')}</h3>
         <ul className="mt-2 max-w-[60ch] list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted">

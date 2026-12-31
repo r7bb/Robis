@@ -189,11 +189,6 @@ const decisionDissent = z.object({
   authorId: uuid.nullable(),
   /** Null once the account is gone: the words stay, as a comment's do. */
   authorName: z.string().nullable(),
-  /**
-   * Who wrote it is left out for a course's observer, who reads a team's
-   * decisions without who made them: then both the above are null.
-   */
-  authorHidden: z.boolean(),
   createdAt: timestamp,
 });
 
@@ -240,7 +235,7 @@ const decisionDetail = z.object({
     supersede: z.boolean(),
     addSource: z.boolean(),
     follow: z.boolean(),
-    /** Record an objection or concern: anyone who reads it, but an agent or the observer. */
+    /** Record an objection or concern: anyone who reads it, but an agent. */
     dissent: z.boolean(),
   }),
 });
@@ -384,7 +379,7 @@ export const decisionContracts = {
     method: 'POST',
     path: '/workspaces/:workspaceId/decisions/:decisionId/dissent',
     summary:
-      'Record an objection or a concern on a proposed or decided decision. It never blocks the decision, is committed to in the audit trail by a hash of its words, and cannot be edited or taken back. Not an agent, and not the course observer.',
+      'Record an objection or a concern on a proposed or decided decision. It never blocks the decision, is committed to in the audit trail by a hash of its words, and cannot be edited or taken back. Not an agent.',
     params: decisionParams,
     body: z.object({ kind: z.enum(DECISION_DISSENT_KINDS), body: dissentWords }),
     status: 201,

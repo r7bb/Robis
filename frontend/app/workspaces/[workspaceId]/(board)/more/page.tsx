@@ -6,7 +6,6 @@ import {
   CalendarCheckIcon,
   ChartLineUpIcon,
   ClipboardTextIcon,
-  EyeIcon,
   FlagBannerIcon,
   GaugeIcon,
   HandshakeIcon,
@@ -37,7 +36,6 @@ const MARKS: Readonly<Record<string, Icon>> = {
   dashboards: GaugeIcon,
   contribution: ListChecksIcon,
   checkins: ClipboardTextIcon,
-  observer: EyeIcon,
 };
 
 const CARD =

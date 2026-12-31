@@ -30,15 +30,13 @@ const ISSUE_TITLE_MAX = 200;
 /** What can be done to a retrospective. */
 export type RetroAction = 'read' | 'write' | 'close' | 'make_issue' | 'make_decision';
 
-/** Who is acting: their role, whether an agent, and whether the course team's observer. */
-export type RetroActor = { role: Role; agent: boolean; observer: boolean };
+/** Who is acting: their role, and whether an agent. */
+export type RetroActor = { role: Role; agent: boolean };
 
 /**
  * Whether `actor` may do `action` to a retrospective, closed or not.
  *
- * - It is read by anyone who may read the board's issues, guests too, but
- *   never by a course team's observer: who wrote which card is the team's
- *   own, and the observer reads counts only.
+ * - It is read by anyone who may read the board's issues, guests too.
  * - Cards are added and +1'd, and it is started and closed, by whoever may
  *   edit the board's issues. A card becomes an issue for whoever may file
  *   one, and a decision for whoever may propose one.
@@ -46,7 +44,7 @@ export type RetroActor = { role: Role; agent: boolean; observer: boolean };
  * - Closed, it is read and nothing else.
  */
 export function mayActOnRetro(actor: RetroActor, closed: boolean, action: RetroAction): boolean {
-  if (actor.observer || !can(actor.role, 'issue:read')) return false;
+  if (!can(actor.role, 'issue:read')) return false;
   if (action === 'read') return true;
   if (actor.agent || closed) return false;
   switch (action) {

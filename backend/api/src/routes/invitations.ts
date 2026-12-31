@@ -13,7 +13,6 @@ import { contracts, type InviteMemberInput, isUuid, MAX_PENDING_INVITATIONS } fr
 import { and, asc, count, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve, shape } from '../contract.ts';
-import { joiningRole } from '../courses/invites.ts';
 import { ApiError } from '../errors.ts';
 import {
   assertHasAgreed,
@@ -34,6 +33,7 @@ import {
   invitationNotice,
   memberHasEmail,
   sendAddressInvitation,
+  senderStillStands,
   usernameOf,
 } from './invitation-helpers.ts';
 import { assertCanGrant } from './members.ts';
@@ -72,7 +72,7 @@ async function assertSenderHasRoom(tx: Tx, senderId: string) {
   const [outstanding] = await tx
     .select({ n: count() })
     .from(workspaceInvitations)
-    // A course's invitations have their own limits (`courses/sends.ts`).
+    // Invitations left from courses (no longer in the app) never counted here.
     .where(
       and(eq(workspaceInvitations.invitedBy, senderId), isNull(workspaceInvitations.courseId)),
     );
@@ -372,7 +372,8 @@ export async function invitationRoutes(app: FastifyInstance, opts: { db: Databas
           if (!invitation) throw ApiError.notFound('Invitation not found');
 
           const personal = { subjectId: user.id, fields: { username: user.username } };
-          const role = await joiningRole(tx, invitation, user.id);
+          // Only as good as its sender's word; one left from a course lapses here.
+          const role = (await senderStillStands(tx, invitation)) ? invitation.role : null;
           if (!role) {
             // Closed, and said so in the trail, but nobody joins on it.
             await recordAudit(tx, auditActor(request), {

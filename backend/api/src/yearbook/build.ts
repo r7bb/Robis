@@ -30,7 +30,7 @@ export async function buildYearbook(
   const total = entries.reduce((sum, entry) => sum + entry.data.byteLength, 0);
   if (total > MAX_YEARBOOK_BYTES) {
     throw new YearbookTooLarge(
-      `The yearbook passed ${MAX_YEARBOOK_BYTES / 1024 / 1024} MB, the most one can hold.`,
+      `The annual archive passed ${MAX_YEARBOOK_BYTES / 1024 / 1024} MB, the most one can hold.`,
     );
   }
   const counts = {

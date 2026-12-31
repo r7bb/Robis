@@ -3,20 +3,14 @@ import { runAutomationJobs } from '@robis/api/automation-runner';
 import { automationRuns, comments } from '@robis/database';
 import { eq } from 'drizzle-orm';
 import { type Actor, closeHarness, getHarness, request, resetDatabase } from './harness.ts';
-import {
-  expectNothingOf,
-  privateBoardWorld,
-  SECRET_TITLE,
-  type World,
-} from './private-board-fixture.ts';
+import { privateBoardWorld, SECRET_TITLE, type World } from './private-board-fixture.ts';
 
 /**
  * Private boards and what runs for someone: an automation rule acts for
  * the admin who wrote it, so it never sees, comments on or moves an issue
  * on a private board they are not on, and a webhook naming a hidden key is
- * answered as one naming no issue at all. The observer reads no decision
- * kept on a private board, and a private board is never kept as a board
- * template for the whole workspace.
+ * answered as one naming no issue at all. A private board is never kept
+ * as a board template for the whole workspace.
  */
 
 setDefaultTimeout(60_000);
@@ -154,48 +148,6 @@ describe('an incoming webhook naming a key', () => {
       .where(eq(automationRuns.ruleId, made.rule.id));
     expect(notes).toHaveLength(2);
     expect(notes[0]!.note).toBe(notes[1]!.note);
-  });
-});
-
-describe('the observer', () => {
-  test('reads no decision kept on a private board it is not on', async () => {
-    const world = await privateBoardWorld();
-    const { owner } = world;
-    const decide = (title: string, projectId: string) =>
-      request(`${ws(world)}/decisions`, {
-        method: 'POST',
-        actor: owner,
-        payload: { title, statement: 'We keep it', projectId },
-      });
-    expect((await decide(`${SECRET_TITLE} decision`, world.board.id)).statusCode).toBe(201);
-    expect((await decide('Open decision', world.open.id)).statusCode).toBe(201);
-    const on = await request(`${ws(world)}/course`, {
-      method: 'PUT',
-      actor: owner,
-      payload: { on: true, timeZone: 'Europe/London' },
-    });
-    expect(on.statusCode).toBe(200);
-    const observe = (userId: string) =>
-      request(`${ws(world)}/course/observers/${userId}`, {
-        method: 'PUT',
-        actor: owner,
-        payload: { observer: true },
-      });
-    expect((await observe(world.outsiders.guest.id)).statusCode).toBe(200);
-    const outside = await request(`${ws(world)}/observer/decisions`, {
-      actor: world.outsiders.guest,
-    });
-    expect(outside.statusCode).toBe(200);
-    expect(outside.body).toContain('Open decision');
-    expectNothingOf(world, outside.body, 'outside observer decisions');
-
-    // One observer at a time: now the guest who is on the board.
-    expect((await observe(world.insiders.insideGuest.id)).statusCode).toBe(200);
-    const inside = await request(`${ws(world)}/observer/decisions`, {
-      actor: world.insiders.insideGuest,
-    });
-    expect(inside.statusCode).toBe(200);
-    expect(inside.body).toContain(SECRET_TITLE);
   });
 });
 

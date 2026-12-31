@@ -583,11 +583,12 @@ describe('who may do what', () => {
     ).toBe(404);
   });
 
-  test('guests, observers and agents read it and write nothing', async () => {
+  test('guests and agents read it and write nothing; an old observer seat opens nothing', async () => {
     const { guest, observer, agentHeaders, ws, seatId, detail } = await opened();
     const here = path(ws, seatId, detail.handover.id);
     const itemAt = `${here}/items/${detail.handover.items[0]!.id}`;
-    for (const actor of [guest, observer]) {
+    expect((await request(here, { actor: observer })).statusCode).toBe(404);
+    for (const actor of [guest]) {
       const got = await request(here, { actor });
       expect(got.statusCode).toBe(200);
       expect((got.json() as Detail).may).toEqual({

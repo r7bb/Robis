@@ -33,9 +33,7 @@ export function DissentList({ dissent }: { dissent: readonly Dissent[] }) {
         <li key={entry.id} className="rounded-lg border border-line/70 bg-raised px-3 py-2.5">
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
             <span className="font-medium text-content">
-              {entry.authorHidden
-                ? t('decision.dissentSomeone')
-                : (entry.authorName ?? t('decision.formerMember'))}
+              {entry.authorName ?? t('decision.formerMember')}
             </span>
             <span className="text-xs text-muted">{t(DISSENT_WORDS[entry.kind].name)}</span>
             <time

@@ -33,7 +33,6 @@ import {
   decisionDetail,
   decisionIn,
   decisionVisibleTo,
-  readerObserves,
   summaries,
   summaryOf,
 } from '../decisions/store.ts';
@@ -466,9 +465,9 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
   );
 
   /*
-   * Recorded dissent (X1): anyone who reads the decision, but an agent or
-   * the course observer. A stranger, or someone off its private board, got
-   * a 404 from `decisionIn` before anything else. There is no route that
+   * Recorded dissent (X1): anyone who reads the decision, but an agent. A
+   * stranger, or someone off its private board, got a 404 from `decisionIn`
+   * before anything else. There is no route that
    * edits or removes one, on purpose: dissent stands as written.
    */
   serve(
@@ -479,17 +478,12 @@ export async function decisionRoutes(app: FastifyInstance, opts: { db: Database 
       const { workspaceId } = currentMembership(request);
       const reader = readerOf(request);
       const id = decisionIdOf(decisionId);
-      const observer = await readerObserves(db, workspaceId, reader);
       await db.transaction(async (tx) => {
         const row = await decisionIn(tx, workspaceId, id, reader.id, { lock: true });
         // Replaced is a 409 from `recordDissent`; who is asking is a 403 here.
         const asOpen = row.state === 'proposed' ? row.state : 'decided';
-        if (!mayDissent(asOpen, { role: reader.role, agent: reader.agent, observer })) {
-          throw ApiError.forbidden(
-            observer
-              ? 'The observer reads a team’s decisions and does not take part in them'
-              : 'An agent cannot record dissent; a person does',
-          );
+        if (!mayDissent(asOpen, { role: reader.role, agent: reader.agent })) {
+          throw ApiError.forbidden('An agent cannot record dissent; a person does');
         }
         await recordDissent(tx, { ...auditActor(request), id: reader.id }, row, body);
       });

@@ -204,7 +204,7 @@ async function made(owner: Actor, ws: string) {
   const link = await request(`${ws}/exports/${id}/link`, { method: 'POST', actor: owner });
   const got = await request((link.json().url as string).replace(/^\/api/, ''), { actor: owner });
   expect(got.statusCode).toBe(200);
-  expect(String(got.headers['content-disposition'])).toContain('-yearbook.zip');
+  expect(String(got.headers['content-disposition'])).toContain('-annual-archive.zip');
   return readZip(new Uint8Array(got.rawPayload), 10_000_000).map((entry) => ({
     path: entry.name,
     bytes: entry.data,

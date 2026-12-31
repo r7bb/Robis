@@ -2,9 +2,8 @@
  * More demo workspaces beside Engineering, so the signed-in home has a
  * constellation rather than a single star: each in its own theme, with the
  * team in different roles, and issues spread over the last two weeks so
- * the activity sparklines have a shape; and a course team's workspace
- * (`seed-course.ts`). Used by `seed.ts`, on a fresh seed and on
- * `--if-missing`, which adds whichever of these is not there yet.
+ * the activity sparklines have a shape. Used by `seed.ts`, on a fresh seed
+ * and on `--if-missing`, which adds whichever of these is not there yet.
  */
 
 import {
@@ -26,7 +25,6 @@ import {
   type ThemeId,
 } from '@robis/shared';
 import { eq } from 'drizzle-orm';
-import { COURSE_WORKSPACE } from './seed-course.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -48,24 +46,12 @@ export type SeededWorkspace = {
   idByEmail: ReadonlyMap<string, string>;
 };
 
-/** What the seed was started with, for work done once a workspace is made. */
-export type SeedEnv = {
-  /** The web app's origin: a published page names it as its issuer. */
-  webOrigin: string;
-  /** The proof of work signing seed, or '' when the seed was not given one. */
-  proofSigningKey: string;
-};
-
 export type ExtraWorkspace = {
   name: string;
   theme: ThemeId;
   /** By email; the owner first. Anyone not seeded is skipped. */
   roles: Record<string, Role>;
   project: { key: string; name: string; description: string; issues: ExtraIssue[] };
-  /** More of its own, in the same transaction, once the rest is made. */
-  fill?: (tx: Tx, made: SeededWorkspace) => Promise<void>;
-  /** More of its own once the workspace is committed: what reads it in its own transaction. */
-  after?: (db: Database, made: SeededWorkspace, env: SeedEnv) => Promise<void>;
 };
 
 export const EXTRA_WORKSPACES: readonly ExtraWorkspace[] = [
@@ -179,7 +165,6 @@ export const EXTRA_WORKSPACES: readonly ExtraWorkspace[] = [
       ],
     },
   },
-  COURSE_WORKSPACE,
 ];
 
 /** Slugs the seed owns, so a full re-seed can clear them first. */
@@ -271,15 +256,13 @@ async function seedOne(
   for (const entry of entries) {
     await recordAudit(db, actor, { ...entry, workspaceId: workspace!.id });
   }
-  const made = {
+  return {
     workspaceId: workspace!.id,
     projectId: project!.id,
     channelId: general!.id,
     ownerId,
     idByEmail,
   };
-  await spec.fill?.(db, made);
-  return made;
 }
 
 /**
@@ -290,7 +273,6 @@ export async function seedExtraWorkspaces(
   db: Database,
   ownerId: string,
   idByEmail: ReadonlyMap<string, string>,
-  env: SeedEnv,
 ): Promise<string[]> {
   const made: string[] = [];
   for (const spec of EXTRA_WORKSPACES) {
@@ -306,7 +288,6 @@ export async function seedExtraWorkspaces(
       return seedOne(tx, spec, ownerId, idByEmail);
     });
     if (!created) continue;
-    await spec.after?.(db, created, env);
     made.push(spec.name);
   }
   return made;

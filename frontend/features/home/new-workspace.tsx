@@ -9,7 +9,7 @@ import { WorkspaceKindChoice } from './workspace-kind-choice.tsx';
 /**
  * "New workspace" that opens into its own name field in place, rather than
  * a form that is always on screen, with what kind it is under the name: a
- * team unless the person picks a student organization (O8). Escape, or
+ * team unless the person picks a member organization (O8). Escape, or
  * leaving the form with no name, closes it.
  */
 export function NewWorkspace({

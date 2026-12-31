@@ -12,8 +12,7 @@
  * API. Then the day turns to the owner: issues given to them with due days
  * from overdue to later this week, teammates naming them so the inbox has
  * unread mentions, and today's meetings. Then decisions, where a seeded
- * workspace has none yet, and in the course workspace the charter agreed
- * to and an observer (day-decisions.ts).
+ * workspace has none yet (day-decisions.ts).
  *
  * Last, and development only: what the burst made is moved back over the
  * past two weeks in the local database (day-history.ts), so the home's
@@ -40,7 +39,7 @@ import {
   someoneWhoMay,
 } from './crew.ts';
 import { localDay } from './day-dates.ts';
-import { courseDay, decisionSetFor, makeDecisions } from './day-decisions.ts';
+import { decisionSetFor, makeDecisions } from './day-decisions.ts';
 import { databaseNow, spreadHistory } from './day-history.ts';
 import { assignToOwner, meetToday, mentionOwner, type Owner } from './day-owner.ts';
 import {
@@ -62,7 +61,7 @@ const stack: Stack = {
 };
 const OWNER = { email: 'rohit@robis.test', name: 'Rohit' };
 /** The seeded workspaces: the only ones whose history is moved. */
-const SEEDED = new Set(['engineering', 'design', 'launch', 'group-project']);
+const SEEDED = new Set(['engineering', 'design', 'launch']);
 /** After a refusal for too many requests, a short rest. */
 const REST_AFTER_LIMIT_MS = 15_000;
 /** How many actions each workspace's burst picks at random, besides its opening and closing rounds. */
@@ -185,11 +184,8 @@ async function ownersDay(places: readonly Place[], owner: Owner) {
   return { assigned: given.length, mentions, meetings };
 }
 
-/**
- * Decisions in each seeded workspace that has none yet, and a course
- * workspace's day: the charter agreed to and an observer (day-decisions.ts).
- */
-async function decisionsAndCourse(
+/** Decisions in each seeded workspace that has none yet (day-decisions.ts). */
+async function decisionsIn(
   places: readonly Place[],
   owner: Owner,
   workspaces: readonly Workspace[],
@@ -199,19 +195,12 @@ async function decisionsAndCourse(
   for (const place of places) {
     const slug = workspaces.find((w) => w.id === place.workspaceId)?.slug ?? '';
     const set = decisionSetFor(slug);
-    if (set) {
-      const writer = worker(place) ?? owner;
-      const step = () => makeDecisions(owner, writer, place.workspaceId, set, today);
-      const n = await attempt(`decisions in ${place.name}`, step, 0, log);
-      if (n > 0) log(`${owner.name} recorded ${n} decisions in ${place.name}`);
-      count(made, 'decisions', n);
-    }
-    const team = [owner, ...place.people.filter((person) => person.role !== 'GUEST')];
-    const step = () => courseDay(owner, team, place.workspaceId);
-    const course = await attempt(`the course in ${place.name}`, step, null, log);
-    if (!course) continue;
-    count(made, 'charter agreements', course.agreed);
-    count(made, 'observers', course.observer);
+    if (!set) continue;
+    const writer = worker(place) ?? owner;
+    const step = () => makeDecisions(owner, writer, place.workspaceId, set, today);
+    const n = await attempt(`decisions in ${place.name}`, step, 0, log);
+    if (n > 0) log(`${owner.name} recorded ${n} decisions in ${place.name}`);
+    count(made, 'decisions', n);
   }
   return made;
 }
@@ -246,7 +235,7 @@ async function main() {
     const to = await databaseNow();
     log(`the burst's window: ${from} to ${to}`);
     const theirs = await ownersDay(places, owner);
-    const decided = await decisionsAndCourse(places, owner, workspaces);
+    const decided = await decisionsIn(places, owner, workspaces);
     const seeded = workspaces.filter((w) => SEEDED.has(w.slug)).map((w) => w.id);
     const history = await attempt(
       'moving the burst into the past two weeks',

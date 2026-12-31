@@ -2,8 +2,6 @@ import {
   BOARD_FIELD_KINDS,
   type BoardReplay,
   BUDGET_LINE_KINDS,
-  COURSE_ROLES,
-  COURSE_TEAM_STATES,
   type DashboardWidget,
   DECISION_CONFIDENCE,
   DECISION_DISSENT_KINDS,
@@ -46,7 +44,6 @@ import {
   RETRO_COLUMNS,
   type ResolveTargets,
   ROLES,
-  type ScheduleEntry,
   SEAT_HANDOVER_STATES,
   SERVICE_HOURS_STATUSES,
   SPACE_THREAD_KINDS,
@@ -864,10 +861,9 @@ export const workspaces = pgTable(
     checkinTimeZone: text('checkin_time_zone').notNull().default('UTC'),
     checkinSince: date('checkin_since', { mode: 'string' }),
     /**
-     * This team is for a course (D5): turning it on turns on check ins, the
-     * charter prompt and contribution records, asks each member what will
-     * be recorded and who can see it (`course_consents`), and lets an admin
-     * make a guest the observer. Off unless an admin turns it on.
+     * Kept unused on purpose: course mode (D5) was removed from the app.
+     * Old rows keep their value and nothing reads it; dropping the column
+     * would delete that data, so it stays.
      */
     courseMode: boolean('course_mode').notNull().default(false),
     /**
@@ -969,10 +965,9 @@ export const workspaceMembers = pgTable(
      */
     firstWeek: jsonb('first_week'),
     /**
-     * Since when this guest is the course's observer (D5), or null. A flag
-     * on a guest's seat rather than a fifth role: it goes with the seat, and
-     * the check below keeps it to guests, so a guest made a member stops
-     * observing in the same change.
+     * Kept unused on purpose: the course observer (D5) was removed from the
+     * app. Old rows keep their value and nothing reads it; the check and
+     * index below stay with it, so no migration drops them.
      */
     observerSince: timestamp('observer_since', { withTimezone: true }),
     createdAt: createdAt(),
@@ -990,6 +985,21 @@ export const workspaceMembers = pgTable(
       .where(sql`observer_since is not null`),
   ],
 );
+
+/*
+ * The course tables below (course_consents, courses, course_instructors,
+ * course_teams, course_roster, course_invite_sends,
+ * course_instructor_invitations, course_schedules, course_schedule_adds)
+ * and workspace_invitations.course_id are kept unused on purpose: the
+ * course features were removed from the app, and their rows stay in the
+ * database untouched. Do not delete them here, or a generated migration
+ * would drop that data. Account deletion still clears a person's own rows
+ * in them (`account/course-leftovers.ts`).
+ */
+const COURSE_ROLES = ['owner', 'instructor'] as const;
+const COURSE_TEAM_STATES = ['requested', 'linked'] as const;
+/** One item of an old course schedule, as it was stored. */
+type CourseScheduleItem = { on: string; kind: 'milestone' | 'checkin'; title: string };
 
 /**
  * A member's answer to course mode (D5): yes, the observer may read my
@@ -1229,14 +1239,14 @@ export const courseSchedules = pgTable(
       .references(() => courses.id, { onDelete: 'cascade' }),
     version: integer('version').notNull().default(1),
     /** In date order: `{ on, kind, title }`, as `syllabus.ts` read them. */
-    items: jsonb('items').$type<ScheduleEntry[]>().notNull(),
+    items: jsonb('items').$type<CourseScheduleItem[]>().notNull(),
     publishedBy: uuid('published_by').references(() => users.id, { onDelete: 'set null' }),
     publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index('course_schedules_published_by_idx').on(t.publishedBy),
     check('course_schedules_version', sql`${t.version} >= 1`),
-    // SYLLABUS_ITEMS_MAX, as the contracts hold it.
+    // The most items a schedule held when courses were in the app.
     check(
       'course_schedules_items_count',
       sql`jsonb_typeof(${t.items}) = 'array' and jsonb_array_length(${t.items}) between 1 and 60`,

@@ -620,9 +620,6 @@ describe('making a board', () => {
       name: 'Gala',
       template: 'event',
     });
-    expect(read('create a project Thesis from coursework')).toMatchObject({
-      template: 'coursework',
-    });
   });
 
   test('a name holding with or from, quoted or not, stays whole', () => {

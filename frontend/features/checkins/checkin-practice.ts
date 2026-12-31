@@ -55,7 +55,7 @@ const WORDS: Record<Locale, Record<PracticeId, Words>> = {
     missed: {
       name: 'Teammate C',
       about:
-        'Teammate C missed two of the three meetings this stretch and told the team only after the second. They agreed to draft the report’s method section, and a first draft arrived on the last day at about half the length agreed. They apologised and said they had exams.',
+        'Teammate C missed two of the three meetings this stretch and told the team only after the second. They agreed to draft the report’s method section, and a first draft arrived on the last day at about half the length agreed. They apologised and said another deadline had taken their week.',
       lookFor:
         'Partly is for work started but not finished as agreed. A reason for missing something is worth a note, but it does not change what was done.',
     },
@@ -78,7 +78,7 @@ const WORDS: Record<Locale, Record<PracticeId, Words>> = {
     missed: {
       name: 'Integrante C',
       about:
-        'Integrante C faltó a dos de las tres reuniones de este periodo y solo avisó al equipo después de la segunda. Se comprometió a redactar la sección de método del informe, y el primer borrador llegó el último día con la mitad de la extensión acordada. Pidió disculpas y dijo que tenía exámenes.',
+        'Integrante C faltó a dos de las tres reuniones de este periodo y solo avisó al equipo después de la segunda. Se comprometió a redactar la sección de método del informe, y el primer borrador llegó el último día con la mitad de la extensión acordada. Pidió disculpas y dijo que otra entrega le había ocupado la semana.',
       lookFor:
         'En parte sirve para el trabajo empezado pero no terminado como se acordó. Un motivo para faltar merece una nota, pero no cambia lo que se hizo.',
     },

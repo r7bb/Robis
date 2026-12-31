@@ -19,7 +19,7 @@ export function useBoardRetros(workspaceId: string, projectId: string) {
   return useQuery({
     queryKey: boardRetrosKey(workspaceId, projectId),
     queryFn: () => call(contracts['retros.list'], { params: { workspaceId, projectId } }),
-    // An observer is refused: that is an answer, not a fault to try again.
+    // A refusal is an answer, not a fault to try again.
     retry: false,
     staleTime: 30_000,
   });

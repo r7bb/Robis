@@ -9,8 +9,8 @@
  * workspace made before the pack has, and means "as before": the pack is
  * not in the way, and each extra keeps its own switch (stories theirs,
  * the picture and the shots their chosen agent). New workspaces are made
- * with it off, and turning on a mode for a course (or, later, an
- * organization) turns off one nobody has chosen for.
+ * with it off, and turning on organization mode turns off one nobody has
+ * chosen for.
  */
 
 /** What the pack holds, in the order the settings name them. */
@@ -23,8 +23,8 @@ export function socialExtrasOn(stored: boolean | null | undefined): boolean {
 }
 
 /**
- * What a workspace that turns on a mode for a course or an organization
- * stores next: off if nobody has chosen, and whatever an owner chose kept.
+ * What a workspace that turns on a mode such as organization mode stores
+ * next: off if nobody has chosen, and whatever an owner chose kept.
  */
 export function socialExtrasForMode(stored: boolean | null): boolean {
   return stored ?? false;

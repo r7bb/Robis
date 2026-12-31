@@ -172,7 +172,6 @@ describe('the decision permissions', () => {
       'checkin:answer',
       'checkin:configure',
       'charter:agree',
-      'observer:read',
       // An agent never moves, seconds or votes on a motion.
       'motion:take_part',
       // Nor manages the organization's yearly dates.

@@ -22,7 +22,7 @@ const VERSION = 1;
 const encoder = new TextEncoder();
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
-const readme = (content: YearbookContent, keys: string) => `${content.workspace.name} yearbook
+const readme = (content: YearbookContent, keys: string) => `${content.workspace.name} annual archive
 
 Made on ${content.madeAt} (UTC) with Robis. Open index.html in any browser:
 nothing here needs a network or a server.

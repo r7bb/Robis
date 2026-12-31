@@ -27,11 +27,7 @@ export type Feature = {
   tint: Tint;
 };
 
-/**
- * Five things Robis does, each shown in a small scene of the app
- * (`feature-scenes.tsx`). The last is for a team that works together for a
- * course or a project, and says in plain words who sees what.
- */
+/** Four things Robis does, each shown in a small scene of the app (`feature-scenes.tsx`). */
 export const FEATURES: readonly Feature[] = [
   {
     title: 'The answers live on the card',
@@ -77,17 +73,6 @@ export const FEATURES: readonly Feature[] = [
     ],
     tint: 'lilac',
   },
-  {
-    title: 'For a course or a team project',
-    body: 'Keep what the team decided and why, see who did what as plain counts, and check in every few weeks. An instructor can look on, at counts only, for the people who say yes.',
-    points: [
-      'Decisions with their reasons',
-      'Counts, never a score',
-      'Check ins and a team charter',
-      'The team sees what the instructor viewed',
-    ],
-    tint: 'sage',
-  },
 ];
 
 export type Step = { title: string; body: string };
@@ -109,13 +94,13 @@ export const STEPS: readonly Step[] = [
 ];
 
 /**
- * One small section for student organizations (`organizations.tsx`), under
+ * One small section for member organizations (`organizations.tsx`), under
  * the feature tiles: what organization mode is for, in plain words, with
  * no demo and no figures, and a way to the fuller account on How it works.
  */
 export const ORGANIZATIONS = {
-  title: 'For a club or a student government',
-  body: 'Officers change every year, and what they knew tends to leave with them. Turn on organization mode and the work belongs to the role rather than the person, so whoever comes next finds it where the last one left it.',
+  title: 'For associations, nonprofits and boards of directors',
+  body: 'Officers change, and what they knew tends to leave with them. Turn on organization mode and the work belongs to the role rather than the person, so whoever comes next finds it where the last one left it.',
   points: [
     'Roles with terms, each with its own notes',
     'A handover, with a letter to whoever comes next',

@@ -72,16 +72,10 @@ const PAGES: readonly SiteItem[] = [
     body: 'planner plan tasks project model machine learning ml try',
   },
   {
-    title: 'Decisions, course mode and organization mode',
+    title: 'Decisions and organization mode',
     hint: 'What a team keeps on the record',
     href: `/how-it-works#${RECORD_ANCHOR}`,
-    body: 'decisions contribution records counts check ins team charter course students instructor observer consent organization club student government seats officers handover motions minutes',
-  },
-  {
-    title: 'For course teams',
-    hint: 'Group projects in a course',
-    href: '/for-courses',
-    body: 'course instructor teacher students class group project roster teams check ins proof observer university',
+    body: 'decisions contribution records counts check ins team charter organization association nonprofit board of directors seats officers handover motions minutes',
   },
   {
     title: 'Accessibility',

@@ -31,11 +31,11 @@ describe('the switch', () => {
     expect(seatsAvailable({ organizationMode: false })).toBe(false);
   });
 
-  test('an admin finds it on Features, beside course mode', () => {
+  test('an admin finds it on Features, after the reports', () => {
     const features = settingsPage('features');
     const ids = features.sections.map((section) => section.id);
     expect(ids).toContain('organization');
-    expect(ids.indexOf('organization')).toBe(ids.indexOf('course') + 1);
+    expect(ids.indexOf('organization')).toBe(ids.indexOf('reports') + 1);
     expect(sectionsFor(features, 'ADMIN')).toContain('organization');
     expect(sectionsFor(features, 'MEMBER')).not.toContain('organization');
     expect(settingsSectionHref('w1', 'organization', 'organization-policy')).toBe(
@@ -64,7 +64,7 @@ describe('the switch', () => {
         seatsAdded: 7,
         datesAdded: 5,
       }),
-    ).toBe('started from the student government template: 7 seats, 5 dates');
+    ).toBe('started from the board of directors template: 7 seats, 5 dates');
     expect(describeEvent('workspace.organization_mode', { enabled: true }, 'es')).not.toBe(
       'workspace.organization_mode',
     );
@@ -98,7 +98,7 @@ describe('the templates', () => {
     }
   });
 
-  test('a club’s four officers each hold a vote, with no quorum set', () => {
+  test('an association’s four officers each hold a vote, with no quorum set', () => {
     const club = organizationTemplate('club');
     expect(club.seats.map((seat) => seat.name)).toEqual([
       'President',
@@ -110,29 +110,29 @@ describe('the templates', () => {
     expect(club.quorum).toBeNull();
   });
 
-  test('a student government’s senators vote, with a majority for quorum', () => {
+  test('a board’s directors vote, with a majority for quorum', () => {
     const government = organizationTemplate('student_government');
     const voting = government.seats.filter((seat) => seat.voting).map((seat) => seat.name);
-    expect(voting).toEqual(['Senator 1', 'Senator 2', 'Senator 3']);
+    expect(voting).toEqual(['Director 1', 'Director 2', 'Director 3']);
     expect(government.seats.map((seat) => seat.name)).toContain('Vice president');
     expect(government.quorum).toEqual({ kind: 'majority' });
   });
 
-  test('each has the year’s usual dates, every one to be moved to the school’s own day', () => {
+  test('each has the year’s usual dates, every one to be moved to the organization’s own day', () => {
     for (const id of ORGANIZATION_TEMPLATES) {
       const dates = organizationTemplate(id).dates;
       expect(dates.map((date) => date.name)).toEqual([
-        'Register the organization again',
-        'Involvement fair',
-        'Budget request deadline',
+        'File the annual return',
+        'Annual general meeting',
+        'Next year’s budget due',
         'Elections',
-        'Training for new officers',
+        'Induction for new officers',
       ]);
-      expect(dates.find((date) => date.name === 'Budget request deadline')?.seatName).toBe(
+      expect(dates.find((date) => date.name === 'Next year’s budget due')?.seatName).toBe(
         'Treasurer',
       );
       expect(dates.find((date) => date.name === 'Elections')?.seatName).toBeNull();
-      for (const date of dates) expect(date.notes).toContain('your school’s own day');
+      for (const date of dates) expect(date.notes).toContain('your organization’s own day');
     }
   });
 

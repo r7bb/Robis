@@ -2,7 +2,6 @@
 
 import { type CreateWorkspaceInput, contracts, DEFAULT_THEME, resolveTheme } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MyInvitations } from '../../components/my-invitations.tsx';
@@ -192,12 +191,6 @@ export default function WorkspacesPage() {
               {t('home.yourWorkspaces')}
             </h2>
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/courses"
-                className="inline-flex min-h-9 items-center rounded text-sm text-muted underline-offset-2 transition-colors hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
-              >
-                {t('courses.home')}
-              </Link>
               <NewWorkspace
                 onCreate={(body) => createWorkspace.mutateAsync(body)}
                 pending={createWorkspace.isPending}

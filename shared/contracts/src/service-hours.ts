@@ -22,9 +22,9 @@ export const SERVICE_WHAT_MAX = 200;
 export const SERVICE_NOTE_MAX = 500;
 /** A keeper's short reason for declining an entry. */
 export const SERVICE_REASON_MAX = 200;
-/** Entries one member may have waiting at once: a term's worth, and never enough to bury a club's queue. */
+/** Entries one member may have waiting at once: a season's worth, and never enough to bury an organization's queue. */
 export const SERVICE_PENDING_MAX = 50;
-/** Entries one read lists at most, in each of its lists: more than a club logs in a year. */
+/** Entries one read lists at most, in each of its lists: more than an organization logs in a year. */
 export const SERVICE_ENTRIES_MAX = 2_000;
 /** People one record lists at most: more than any club has. */
 export const SERVICE_ROSTER_MAX = 2_000;

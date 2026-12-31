@@ -5,20 +5,20 @@ import { can, ROLES } from './rbac.ts';
 
 /**
  * Organization mode (O8), without a database: the one switch "This is a
- * student organization", and the two templates an admin may start from.
+ * member organization", and the two templates an admin may start from: an
+ * association (stored as `club`) and a board (stored as
+ * `student_government`, the id kept so existing workspaces read the same).
  *
  * Organization mode turns on, together, what a group that changes its
  * leaders every year needs: seats with terms and a binder each (O1, O2),
  * handovers between holders (O3), motions and votes in meetings (O4),
- * minutes approved by motion (O5) and the organization calendar (O7). It
- * is its own mode beside course mode, and never on at the same time: a
- * workspace is a course team or an organization. Turning it off hides
- * those parts again and deletes nothing; turning it on brings them back as
- * they were.
+ * minutes approved by motion (O5) and the organization calendar (O7).
+ * Turning it off hides those parts again and deletes nothing; turning it
+ * on brings them back as they were.
  *
  * A template is a starting point, not a rule: seats with a binder each, a
- * year of generic dates (every one to be moved to the school's own day),
- * and for a student government its quorum. Applying one again adds only
+ * year of generic dates (every one to be moved to the organization's own
+ * day), and for a board its quorum. Applying one again adds only
  * what is missing, matched by name, so it never makes a second President.
  */
 
@@ -26,7 +26,7 @@ export const ORGANIZATION_TEMPLATES = ['club', 'student_government'] as const;
 export type OrganizationTemplate = (typeof ORGANIZATION_TEMPLATES)[number];
 
 /**
- * The roles on a club's roster, as the dues, attendance and service hours
+ * The roles on an organization's roster, as the dues, attendance and service hours
  * records and the sign-up reminder read it: those who may file
  * reimbursements, members and up. Only people are on it, never an agent;
  * each reader checks that beside the role.
@@ -66,8 +66,8 @@ type TemplatePlan = {
 };
 
 const MOVE_IT: Words = {
-  en: 'A starting date: move it to your school’s own day.',
-  es: 'Una fecha de partida: muévela al día de tu centro.',
+  en: 'A starting date: move it to your organization’s own day.',
+  es: 'Una fecha de partida: muévela al día de tu organización.',
 };
 
 const PRESIDENT: Omit<SeatPlan, 'voting'> = {
@@ -97,31 +97,31 @@ const SECRETARY: Omit<SeatPlan, 'voting'> = {
   },
 };
 
-/** The first Monday of September: when many groups register again. */
-const REREGISTER: OrgDateRule = { kind: 'weekday', month: 9, weekday: 1, nth: 1 };
+/** The first Monday of September: a usual time to file the year's return. */
+const ANNUAL_RETURN: OrgDateRule = { kind: 'weekday', month: 9, weekday: 1, nth: 1 };
 /** The second Wednesday of September. */
-const FAIR: OrgDateRule = { kind: 'weekday', month: 9, weekday: 3, nth: 2 };
+const GENERAL_MEETING: OrgDateRule = { kind: 'weekday', month: 9, weekday: 3, nth: 2 };
 /** The last working day of October. */
 const BUDGET: OrgDateRule = { kind: 'workday', month: 10, nth: -1 };
 
-const reregister = (seat: string): DatePlan => ({
-  name: { en: 'Register the organization again', es: 'Volver a registrar la organización' },
+const annualReturn = (seat: string): DatePlan => ({
+  name: { en: 'File the annual return', es: 'Presentar la memoria anual' },
   notes: MOVE_IT,
-  rule: REREGISTER,
+  rule: ANNUAL_RETURN,
   leadDays: 14,
   seat,
 });
 
-const fair = (seat: string): DatePlan => ({
-  name: { en: 'Involvement fair', es: 'Feria de asociaciones' },
+const generalMeeting = (seat: string): DatePlan => ({
+  name: { en: 'Annual general meeting', es: 'Asamblea general anual' },
   notes: MOVE_IT,
-  rule: FAIR,
+  rule: GENERAL_MEETING,
   leadDays: 21,
   seat,
 });
 
 const budget: DatePlan = {
-  name: { en: 'Budget request deadline', es: 'Plazo para pedir presupuesto' },
+  name: { en: 'Next year’s budget due', es: 'Presupuesto del próximo año' },
   notes: MOVE_IT,
   rule: BUDGET,
   leadDays: 14,
@@ -137,25 +137,25 @@ const elections = (rule: OrgDateRule): DatePlan => ({
 });
 
 const training = (rule: OrgDateRule): DatePlan => ({
-  name: { en: 'Training for new officers', es: 'Formación para los nuevos cargos' },
+  name: { en: 'Induction for new officers', es: 'Acogida de los nuevos cargos' },
   notes: MOVE_IT,
   rule,
   leadDays: 14,
   seat: 'president',
 });
 
-const senator = (n: number): SeatPlan => ({
-  key: `senator-${n}`,
-  name: { en: `Senator ${n}`, es: `Senaduría ${n}` },
+const director = (n: number): SeatPlan => ({
+  key: `director-${n}`,
+  name: { en: `Director ${n}`, es: `Vocalía ${n}` },
   description: {
-    en: 'Represents students, and moves and votes on motions.',
-    es: 'Representa al estudiantado, y presenta y vota mociones.',
+    en: 'Sits on the board, and moves and votes on motions.',
+    es: 'Forma parte de la junta, y presenta y vota mociones.',
   },
   voting: true,
 });
 
 const PLANS: Readonly<Record<OrganizationTemplate, TemplatePlan>> = {
-  // A club's officers decide together, so each holds a vote.
+  // An association's officers decide together, so each holds a vote.
   club: {
     seats: [
       { ...PRESIDENT, voting: true },
@@ -165,15 +165,15 @@ const PLANS: Readonly<Record<OrganizationTemplate, TemplatePlan>> = {
         key: 'events',
         name: { en: 'Events lead', es: 'Responsable de eventos' },
         description: {
-          en: 'Plans the group’s events and its stand at the involvement fair.',
-          es: 'Organiza los eventos del grupo y su puesto en la feria de asociaciones.',
+          en: 'Plans the group’s events and its annual general meeting.',
+          es: 'Organiza los eventos del grupo y su asamblea general anual.',
         },
         voting: true,
       },
     ],
     dates: [
-      reregister('president'),
-      fair('events'),
+      annualReturn('secretary'),
+      generalMeeting('events'),
       budget,
       // The second Tuesday of April, then the first Monday of May.
       elections({ kind: 'weekday', month: 4, weekday: 2, nth: 2 }),
@@ -181,7 +181,7 @@ const PLANS: Readonly<Record<OrganizationTemplate, TemplatePlan>> = {
     ],
     quorum: null,
   },
-  // The officers run the government; the senators vote on its motions.
+  // The officers run the organization; the directors vote on its motions.
   student_government: {
     seats: [
       { ...PRESIDENT, voting: false },
@@ -196,13 +196,13 @@ const PLANS: Readonly<Record<OrganizationTemplate, TemplatePlan>> = {
       },
       { ...TREASURER, voting: false },
       { ...SECRETARY, voting: false },
-      senator(1),
-      senator(2),
-      senator(3),
+      director(1),
+      director(2),
+      director(3),
     ],
     dates: [
-      reregister('secretary'),
-      fair('vice-president'),
+      annualReturn('secretary'),
+      generalMeeting('president'),
       budget,
       // The second Tuesday of March, then the first Monday of April.
       elections({ kind: 'weekday', month: 3, weekday: 2, nth: 2 }),

@@ -63,7 +63,7 @@ const NAV: readonly (readonly [string, string])[] = [
   ['events.html', 'Events'],
   ['proofs.html', 'Proof of work'],
   ['contributions.html', 'Contribution records'],
-  ['verify.html', 'Check this yearbook'],
+  ['verify.html', 'Check this archive'],
 ];
 
 function policyOf(script: string | null): string {

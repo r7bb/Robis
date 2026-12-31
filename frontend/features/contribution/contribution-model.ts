@@ -32,11 +32,6 @@ export function periodDates(id: PeriodId, today: string): { from: string; to: st
   return { from: start.toISOString().slice(0, 10), to: today };
 }
 
-/** Today as a UTC day, for a page that counts on the UTC clock. */
-export function utcToday(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}
-
 /** Today on the clock of `zone`, which is how a record counts its days. */
 export function todayIn(zone: string, now: Date = new Date()): string {
   return dayIn(now, zone);

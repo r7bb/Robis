@@ -2,10 +2,10 @@ import type { Tint } from '../../lib/tints.ts';
 
 /**
  * How it works on a team that keeps itself on the record (`record.tsx`):
- * decisions, contribution records, check ins with the team charter,
- * course mode with its observer, and organization mode for a club or a
- * student government. Each tile says what is kept and who sees
- * it, in plain words, and names the What's new entry that shipped it, so
+ * decisions, contribution records, check ins with the team charter, and
+ * organization mode for an association, a nonprofit or a board of
+ * directors. Each tile says what is kept and who sees it, in plain words,
+ * and names the What's new entry that shipped it, so
  * the tests can hold each one to an entry that exists
  * (tests/how-it-works-record.test.ts). Plain data, so it is checked
  * without React.
@@ -105,50 +105,17 @@ export const RECORD_TILES: readonly RecordTile[] = [
     entry: 'Team check ins every few weeks, with results as counts and never who',
   },
   {
-    title: 'Course mode and the observer',
-    lead: 'An instructor looks on, and the team sees each look.',
-    tint: 'coral',
-    points: [
-      {
-        label: 'One setting',
-        line: 'This team is for a course turns on check ins, offers the team charter, and lets an admin make one guest, such as the instructor, the observer.',
-      },
-      {
-        label: 'Asked first',
-        line: 'Everyone is shown what is recorded and who can see it, and answers yes or no. Saying no keeps you in the team, and you can change your answer later.',
-      },
-      {
-        label: 'What the observer sees',
-        line: 'For those who said yes: their contribution counts, each check in round as counts for the whole team, and the decisions without who made them. Never a rating, a note, or who rated whom.',
-      },
-      {
-        label: 'Not agreed',
-        line: 'Someone who has not said yes is only a name to the observer, marked not yet agreed, with nothing of theirs shown.',
-      },
-      {
-        label: 'Every look',
-        line: 'Each thing the observer opens is written to the activity trail, so the team sees when and what. Turning course mode off ends the observer at once.',
-      },
-    ],
-    where: 'Workspace settings, This team is for a course',
-    entry: 'Course mode, with an observer who sees counts only',
-  },
-  {
     title: 'Organization mode',
-    lead: 'For a club or a student government, whose officers change every year.',
+    lead: 'For an association, a nonprofit or a board of directors, whose officers change.',
     tint: 'sage',
     points: [
       {
         label: 'One setting',
-        line: 'This is a student organization turns on, together: seats with terms and a binder each, handovers between holders, motions and votes in meetings, minutes approved by a motion, and yearly dates that land on whoever holds the seat.',
-      },
-      {
-        label: 'Not a course',
-        line: 'A workspace is a course team or an organization, never both. While course mode is on the setting waits, and the other way round. Check ins stay available to both.',
+        line: 'This is a member organization turns on, together: seats with terms and a binder each, handovers between holders, motions and votes in meetings, minutes approved by a motion, and yearly dates that land on whoever holds the seat.',
       },
       {
         label: 'Two templates',
-        line: 'Club adds a President, Treasurer, Secretary and Events lead, each with a vote. Student government adds a President, Vice president, Treasurer and Secretary, three Senators who vote, and a majority for quorum. Both add five yearly dates, from registering again to training new officers, each to be moved to your school’s own day. Using one again adds only what is missing.',
+        line: 'Association adds a President, Treasurer, Secretary and Events lead, each with a vote. Board of directors adds a President, Vice president, Treasurer and Secretary, three Directors who vote, and a majority for quorum. Both add five yearly dates, from the annual return to inducting new officers, each to be moved to your organization’s own day. Using one again adds only what is missing.',
       },
       {
         label: 'Off again',
@@ -159,7 +126,7 @@ export const RECORD_TILES: readonly RecordTile[] = [
         line: 'Admins and owners turn it on or off; agents never do. Everyone in the workspace, guests too, reads the seats and who holds them.',
       },
     ],
-    where: 'Workspace settings, Features, This is a student organization',
+    where: 'Workspace settings, Features, This is a member organization',
     entry: 'Organization mode, with a club and a student government template',
   },
 ];

@@ -166,7 +166,7 @@ export const PROMPTS = {
     'with a title, on a board if one is named), template (a new issue from a template: the template’s name as template, the issue’s title if said),',
     'plan (put an issue, by its key, into its cycle or a release: into is cycle or release, a cycle’s or release’s name said as the title), unplan (take an issue, by its key, out of its cycle or release: into says which),',
     'newCycle (plan a new cycle from today: its length in days if one is said, so two weeks is 14, on a board if one is named), newRelease (plan a new release, with no issue: its name as the title, the day it is aimed at as when),',
-    'newBoard (make a new board, also called a project: its name as the title, and template only when software, event planning or coursework is said; a request for a board is always newBoard, never template, which files an issue),',
+    'newBoard (make a new board, also called a project: its name as the title, and template only when software or event planning is said; a request for a board is always newBoard, never template, which files an issue),',
     'projectPlan (plan the building of an app, site or other product and its tasks: what is to be built as the title, on a board if one is named; planning a cycle or release is newCycle or newRelease),',
     'accept (take an issue waiting in triage, by its key, onto its board), decline (turn an issue in triage away, by its key, with the reason said as reason),',
     'remind (about an issue, at a time), schedule (a meeting with a',

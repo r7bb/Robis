@@ -20,7 +20,7 @@ export const organizationContracts = {
     method: 'PUT',
     path: '/workspaces/:workspaceId/organization',
     summary:
-      'Turn organization mode on or off (workspace:update; never an agent). On offers seats and their binders, handovers, motions and votes, minutes and the organization calendar together, and turns the Social extras pack off unless an owner already chose; refused while course mode is on. With a template (on only), adds its seats, each with a binder, its yearly dates and its quorum, skipping any already there by name. Off hides them and deletes nothing.',
+      'Turn organization mode on or off (workspace:update; never an agent). On offers seats and their binders, handovers, motions and votes, minutes and the organization calendar together, and turns the Social extras pack off unless an owner already chose. With a template (on only), adds its seats, each with a binder, its yearly dates and its quorum, skipping any already there by name. Off hides them and deletes nothing.',
     params: workspaceParams,
     body: z.object({
       on: z.boolean(),

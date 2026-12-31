@@ -70,7 +70,7 @@ function indexPage(content: YearbookContent): string {
 <p class="muted">README.txt says how to run the same checks by hand.</p>`;
   return page({
     workspace: content.workspace.name,
-    title: `${content.workspace.name} yearbook`,
+    title: `${content.workspace.name} annual archive`,
     lead: `Made on ${momentText(content.madeAt)}${madeBy}. Contribution records and events cover ${dayText(content.period.from)} to ${dayText(content.period.to)}.`,
     body,
   });
@@ -104,7 +104,7 @@ function boardsPage(content: YearbookContent, shared: Shared): string {
   return page({
     ...shared,
     title: 'Boards as they ended',
-    lead: `Every board, its columns and the issues in each, as they stood on ${momentText(content.madeAt)}. Private boards the person who made this yearbook was not on are left out.`,
+    lead: `Every board, its columns and the issues in each, as they stood on ${momentText(content.madeAt)}. Private boards the person who made this archive was not on are left out.`,
     body,
   });
 }

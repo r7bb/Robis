@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Robis is for working teams: courses are gone',
+    brief:
+      'Course mode, course pages and the course landing page are removed, and organization mode is worded for associations, nonprofits and boards of directors.',
+    summary:
+      'Robis is now a tool for professional teams, which students can still use. Course mode, its observer, instructors’ course pages, forming teams from a roster and course schedules are removed, and their old addresses lead home. What was recorded while they were offered is kept, not deleted: rosters and course invitations are still removed after 7 and 30 days as before, and someone who was a course’s observer no longer reaches the team’s workspace. Organization mode now speaks to associations and boards: its templates are Association and Board of directors, with Directors as the voting seats and an annual general meeting, an annual return and next year’s budget among the yearly dates, and the yearbook is now an annual archive.',
+    checked:
+      'Lint, typecheck, knip, the docs link check and the unit tests pass; the database tests for account deletion, export, invitations, decisions, retros, minutes, motions, handovers, the welcome brief, organization mode, new workspaces, the archive, a former observer and the leftover tidy pass, one file at a time. Not yet seen on robis.me.',
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Add a shift or a meeting to your calendar',
     brief:
       'A shift you have a place on, or a meeting still to come, can be saved as a calendar file, for anyone who does not subscribe to the calendar feed.',
     summary:
       'Add to calendar saves a calendar file (.ics) that any calendar app opens, made in your browser from what is on screen. On a shift you have a place on: the shift and sheet as its title, its times as the sheet gives them, or all of its day when it has none, the place, and a link back to Sign-ups. On a meeting: every occurrence still to come of a weekly repeat, each at its own time so a clock change does not move it, with the agenda and join link. Saving again updates the same events, and a calendar that also has the feed shows a meeting once. A waitlist place, a called-off meeting or one that is over has no button. The calendar feed and these files now share one writer.',
     checked:
-      'Unit tests check when each button shows, the shift times and all-day case, a weekly repeat across the London clock change, the feed’s event ids, the agenda, join link and link back, the file names, and the words in English and Spanish; the calendar feed tests pass on the shared writer. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check when each button shows, the shift times and all-day case, a weekly repeat across the London clock change, the feed’s event ids, the agenda, join link and link back, the file names, and the words in English and Spanish; the calendar feed tests pass on the shared writer. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: a held shift and a meeting each saved a calendar file with the right times, title and link.',
     feature: {
       name: 'Save to calendar',
       where: 'Seats, Sign-ups, a shift you have a place on; Meetings, a meeting',
@@ -65,18 +76,18 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-30',
     area: 'Product',
-    title: 'Copy a budget for next term',
+    title: 'Copy a budget for next period',
     brief:
-      'An owner or admin can start next term’s budget from this one, with the same lines and planned amounts and nothing spent carried over.',
+      'An owner or admin can start the next period’s budget from this one, with the same lines and planned amounts and nothing spent carried over.',
     summary:
-      'Copy for next term on a budget opens the new-budget form already filled in: the same spending and income lines with their planned amounts, starting the day after this budget ends and lasting as long. You give it the new term’s name, and can change any line or day before saving. Requests counted against the old budget stay there, and income lines leave their dues period behind, since next term’s dues are a new period you link once it exists.',
+      'Copy for next period on a budget opens the new-budget form already filled in: the same spending and income lines with their planned amounts, starting the day after this budget ends and lasting as long. You give it the new period’s name, and can change any line or day before saving. Requests counted against the old budget stay there, and income lines leave their dues period behind, since the next dues are a new period you link once it exists.',
     checked:
-      'Unit tests check the new days, a full year with a leap day in it staying under a year, that the lines keep their names, kinds and amounts with no ids or dues period, that it saves only once named, and the words in English and Spanish. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the new days, a full year with a leap day in it staying under a year, that the lines keep their names, kinds and amounts with no ids or dues period, that it saves only once named, and the words in English and Spanish. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: a budget from 1 January to 31 December 2028 copied to 1 January to 31 December 2029 with its lines, and saved.',
     feature: {
       name: 'Copy a budget',
       where: 'Seats, Budget, a budget (owners and admins)',
       layers: [
-        'Screen: a Copy for next term button that opens the new-budget form filled in; saving shows the new budget, in English and Spanish.',
+        'Screen: a Copy for next period button that opens the new-budget form filled in; saving shows the new budget, in English and Spanish.',
         'Rules: starts the day after the old one ends and lasts as long; lines are new, so spending and dues stay with the old budget.',
       ],
     },
@@ -90,7 +101,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'For an event that comes round every week, such as a Saturday food bank, Copy for next time on a sheet opens the new-sheet form already filled in: the same title, place, note and shifts with their times, places and hours, on the same weekday a week later, or the first such day from today when the sheet is older. Nothing is saved until you save it, and you can change any of it first. Nobody’s place, the waitlist or credits come with the copy.',
     checked:
-      'Unit tests check the next day a week on and from today, and that the copy keeps the title, place, note and shifts while every shift is new. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check the next day a week on and from today, and that the copy keeps the title, place, note and shifts while every shift is new. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: the copy came filled in a week on and saved, and focus came back to the button.',
     feature: {
       name: 'Copy a sheet',
       where: 'Seats, Sign-ups, a sheet (owners and admins)',

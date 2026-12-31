@@ -156,7 +156,7 @@ const HEADER: readonly MessageKey[] = [
 ];
 
 /**
- * The record as CSV, for a committee report or the students' union: a row
+ * The record as CSV, for a committee or board report: a row
  * a person, in the order given, with the counts and the share as plain
  * numbers a spreadsheet can sum, and whether each meets the attendance
  * expectation (Yes or No; empty when none is set). Made in the browser

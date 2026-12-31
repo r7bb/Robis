@@ -13,7 +13,7 @@ import { boardRetrosKey, retroHref, retroKey, useBoardRetros } from './use-retro
  * A cycle's or milestone's retrospective, among its tools: Retrospective
  * opens the one it has; Start a retrospective begins it, for whoever may
  * edit the board's issues. Nothing shows to someone who may not read
- * retrospectives (a course team's observer), nor while the list loads.
+ * retrospectives, nor while the list loads.
  */
 export function RetroEntry({
   workspaceId,

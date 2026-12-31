@@ -46,9 +46,7 @@ const workspace = z.object({
   resolveTargets: resolveTargetsSchema.default({}),
   /** Team check ins: a round every this many weeks; null while off, as they start. */
   checkinEveryWeeks: z.number().int().nullable().default(null),
-  /** This team is for a course (D5): charter, check ins, records and an observer. */
-  courseMode: z.boolean().default(false),
-  /** This is a student organization (O8): seats, handovers, motions, minutes and yearly dates. */
+  /** This is a member organization (O8): seats, handovers, motions, minutes and yearly dates. */
   organizationMode: z.boolean().default(false),
   createdBy: uuid,
   createdAt: timestamp,
@@ -90,7 +88,7 @@ export const workspaceContracts = {
     method: 'POST',
     path: '/workspaces',
     summary:
-      'Make a workspace, with you as its owner and a #general channel. With `organization`, it is a student organization: organization mode on and, with a template, its seats (each with a binder), yearly dates and quorum, in the same transaction and audited as the switch in Settings is (never an agent). Left out, it is a team, as before.',
+      'Make a workspace, with you as its owner and a #general channel. With `organization`, it is a member organization: organization mode on and, with a template, its seats (each with a binder), yearly dates and quorum, in the same transaction and audited as the switch in Settings is (never an agent). Left out, it is a team, as before.',
     body: createWorkspaceSchema,
     status: 201,
     response: z.object({ workspace: workspaceWithRole }),

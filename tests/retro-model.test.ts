@@ -14,11 +14,7 @@ import { lastEnded } from '@robis/web/features/cycles/cycle-days.ts';
  * order cards stand in their columns, and the titles a card becomes.
  */
 
-const person = (role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'GUEST') => ({
-  role,
-  agent: false,
-  observer: false,
-});
+const person = (role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'GUEST') => ({ role, agent: false });
 const ACTIONS: RetroAction[] = ['read', 'write', 'close', 'make_issue', 'make_decision'];
 const allowed = (actor: Parameters<typeof mayActOnRetro>[0], closed = false) =>
   ACTIONS.filter((action) => mayActOnRetro(actor, closed, action));
@@ -38,9 +34,8 @@ describe('who may act on a retrospective', () => {
     expect(allowed(person('MEMBER'), true)).toEqual(['read']);
   });
 
-  test('an agent reads; a course team’s observer sees none of it', () => {
-    expect(allowed({ role: 'MEMBER', agent: true, observer: false })).toEqual(['read']);
-    expect(allowed({ role: 'GUEST', agent: false, observer: true })).toEqual([]);
+  test('an agent reads, and nothing more', () => {
+    expect(allowed({ role: 'MEMBER', agent: true })).toEqual(['read']);
   });
 });
 

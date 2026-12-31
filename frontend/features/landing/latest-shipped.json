@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Robis is for working teams: courses are gone",
+    "brief": "Course mode, course pages and the course landing page are removed, and organization mode is worded for associations, nonprofits and boards of directors.",
+    "slug": "robis-is-for-working-teams-courses-are-gone"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Add a shift or a meeting to your calendar",
     "brief": "A shift you have a place on, or a meeting still to come, can be saved as a calendar file, for anyone who does not subscribe to the calendar feed.",
     "slug": "add-a-shift-or-a-meeting-to-your-calendar"
@@ -9,15 +16,8 @@
   {
     "date": "2026-12-30",
     "area": "Product",
-    "title": "Copy a budget for next term",
-    "brief": "An owner or admin can start next term’s budget from this one, with the same lines and planned amounts and nothing spent carried over.",
-    "slug": "copy-a-budget-for-next-term"
-  },
-  {
-    "date": "2026-12-30",
-    "area": "Product",
-    "title": "Copy a sign-up sheet for next time",
-    "brief": "An owner or admin can copy a sign-up sheet for its next time, a week on, with the same shifts and nobody’s place carried over.",
-    "slug": "copy-a-sign-up-sheet-for-next-time"
+    "title": "Copy a budget for next period",
+    "brief": "An owner or admin can start the next period’s budget from this one, with the same lines and planned amounts and nothing spent carried over.",
+    "slug": "copy-a-budget-for-next-period"
   }
 ]

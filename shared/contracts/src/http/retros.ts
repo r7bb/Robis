@@ -8,10 +8,9 @@ import { contract, timestamp } from './contract.ts';
 /**
  * Retrospectives: one for a board's cycle or milestone, in three columns,
  * with cards members add and +1, each able to become an issue or a
- * decision. Read by anyone who may read the board, never by a course
- * team's observer; written by whoever may edit its issues while it is
- * open; read only once closed. Ids in paths stay plain strings: one that
- * is not here is a 404.
+ * decision. Read by anyone who may read the board; written by whoever may
+ * edit its issues while it is open; read only once closed. Ids in paths
+ * stay plain strings: one that is not here is a 404.
  */
 
 const projectParams = workspaceParams.extend({ projectId: z.string() });

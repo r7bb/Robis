@@ -601,21 +601,21 @@ describe('who may take part', () => {
     const move = (headers: { actor?: Actor; headers?: Record<string, string> }) =>
       request(`${s.mtg}/motions`, { method: 'POST', ...headers, payload: { text: 'Mine' } });
 
-    // A seat that does not vote, a member with no seat, a guest, an observer, an agent.
+    // A seat that does not vote, a member with no seat, a guest, an agent.
     for (const actor of [s.dee, s.chair]) {
       const refused = await move({ actor });
       expect(refused.statusCode).toBe(403);
     }
-    for (const actor of [s.guest, s.watcher]) {
-      expect((await move({ actor })).statusCode).toBe(403);
-    }
+    expect((await move({ actor: s.guest })).statusCode).toBe(403);
     expect((await move({ headers: s.agent })).statusCode).toBe(403);
-    // A stranger finds nothing at all.
+    // A stranger finds nothing at all, nor does a seat still marked as a
+    // course's observer.
     expect((await move({ actor: s.stranger })).statusCode).toBe(404);
+    expect((await move({ actor: s.watcher })).statusCode).toBe(404);
     expect((await request(`${s.mtg}/motions`, { actor: s.stranger })).statusCode).toBe(404);
 
     // Everyone in the workspace reads them.
-    for (const actor of [s.guest, s.watcher, s.dee]) {
+    for (const actor of [s.guest, s.dee]) {
       expect((await request(`${s.mtg}/motions`, { actor })).statusCode).toBe(200);
     }
 
@@ -652,7 +652,7 @@ describe('who may take part', () => {
     await ok(await call(`${s.ws}/motions/${id}/debate`, s.chair));
     await present(s, [s.ana, s.ben, s.cy]);
     await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'secret' }));
-    for (const actor of [s.dee, s.chair, s.guest, s.watcher]) {
+    for (const actor of [s.dee, s.chair, s.guest]) {
       const refused = await call(`${s.ws}/motions/${id}/votes`, actor, 'POST', { vote: 'yes' });
       expect(refused.statusCode).toBe(403);
     }

@@ -61,13 +61,22 @@ export type ContributionViewer = { role: Role; userId: string };
 /**
  * Whether `viewer` may read `subjectId`'s record: their own with
  * `contribution:read_own`, anyone else's with `contribution:read_team`.
- * The one place the question is answered. A course's observer (D5) is a
- * guest and never reads a record here: only counts per category, through
- * the observer's own routes, for members who said yes.
+ * The one place the question is answered.
  */
 export function mayReadContribution(viewer: ContributionViewer, subjectId: string): boolean {
   if (viewer.userId === subjectId) return can(viewer.role, 'contribution:read_own');
   return can(viewer.role, 'contribution:read_team');
+}
+
+/**
+ * One category's count where its events are not listed: the ten rule kept,
+ * so below ten there is no figure. None and nine read the same: fewer than
+ * ten, with no word of whether there were any.
+ */
+export function tenRuledCount(events: number): { count: number | null; fewerThanTen: boolean } {
+  return events >= CONTRIBUTION_MIN_COUNT
+    ? { count: events, fewerThanTen: false }
+    : { count: null, fewerThanTen: true };
 }
 
 /** One category as the record gives it, after the ten rule. */

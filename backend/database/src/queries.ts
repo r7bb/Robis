@@ -1,5 +1,5 @@
 import { isUuid, type Role } from '@robis/shared';
-import { type AnyColumn, and, eq, inArray, isNotNull, notExists, sql } from 'drizzle-orm';
+import { type AnyColumn, and, eq, inArray, isNotNull, isNull, notExists, sql } from 'drizzle-orm';
 import type { Executor } from './index.ts';
 import { twoFactor, workspaceMembers, workspaces } from './schema.ts';
 
@@ -96,7 +96,16 @@ export async function findMembership(
   const [member] = await db
     .select({ role: workspaceMembers.role })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.userId, userId),
+        // A seat still marked as a course's observer opens nothing. Courses
+        // are gone, and the team agreed only to an observer who saw counts,
+        // so the seat waits for an admin to remove it or invite them again.
+        isNull(workspaceMembers.observerSince),
+      ),
+    )
     .limit(1);
 
   return member ?? null;

@@ -224,7 +224,7 @@ export async function seatHandoverRoutes(app: FastifyInstance, opts: { db: Datab
       const actor = { ...auditActor(request), id: user.id };
       const reader = {
         id: user.id,
-        actor: { role, agent: user.kind === 'agent', observer: false },
+        actor: { role, agent: user.kind === 'agent' },
       };
       let startedOn: string | null = null;
       let retroId = '';

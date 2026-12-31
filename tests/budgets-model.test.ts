@@ -388,7 +388,7 @@ describe('before approving a request on a line', () => {
   });
 });
 
-describe('copying a budget for next term', () => {
+describe('copying a budget for next period', () => {
   const autumn = {
     startsOn: '2026-09-01',
     endsOn: '2027-01-31',

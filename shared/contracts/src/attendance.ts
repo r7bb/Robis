@@ -7,7 +7,7 @@
 
 /** The longest range one record covers, in days: a term or a year, with room to spare. */
 export const ATTENDANCE_DAYS_MAX = 400;
-/** Meetings one record counts at most, the earliest first: more than a club holds in a year. */
+/** Meetings one record counts at most, the earliest first: more than an organization holds in a year. */
 export const ATTENDANCE_MEETINGS_MAX = 500;
 /** People one record lists at most: more than any club has. */
 export const ATTENDANCE_ROSTER_MAX = 2_000;
