@@ -117,10 +117,10 @@ export async function interestRegisterRoutes(app: FastifyInstance, opts: { db: D
     contracts['interests.meetingHints'],
     { preHandler: [requireAuth, requireMembership(db, 'meeting:read')] },
     async (request, { params: { meetingId } }) => {
-      const { workspaceId } = currentMembership(request);
+      const { workspaceId, role } = currentMembership(request);
       const user = currentUser(request);
       const meeting = await paperMeeting(db, workspaceId, meetingId);
-      const viewer = { id: user.id, agent: user.kind === 'agent' };
+      const viewer = { id: user.id, agent: user.kind === 'agent', role };
       return { hints: await meetingHints(db, workspaceId, meeting.id, viewer) };
     },
   );

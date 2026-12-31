@@ -1,5 +1,10 @@
 import { type Database, publishEvent } from '@robis/database';
-import { contracts, MEETING_AGENDA_WRITES_PER_MINUTE, seatToday } from '@robis/shared';
+import {
+  contracts,
+  MEETING_AGENDA_WRITES_PER_MINUTE,
+  readsClosedSession,
+  seatToday,
+} from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
@@ -33,6 +38,8 @@ import { localeOf } from './seats.ts';
  * agenda; in organization mode, a voting seat's holder moves the motion
  * to adopt it. Whoever reads the agenda reads the actions from the last
  * meeting above it, each issue only as far as its board lets them. A
+ * closed session item reads in full only for members and up; a guest or
+ * an agent gets it with no title, notes, presenter or document. A
  * stranger finds no workspace (404).
  */
 export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Database }) {
@@ -54,7 +61,13 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
       canEdit ??
       (!agent && canManageMeeting(await paperMeeting(db, workspaceId, meetingId), user.id, role));
     const may = await consentViewer(db, workspaceId, { id: user.id, role, agent });
-    return agendaOf(db, workspaceId, meetingId, { id: user.id, canEdit: mayEdit, ...may });
+    const readsClosed = readsClosedSession({ role, agent });
+    return agendaOf(db, workspaceId, meetingId, {
+      id: user.id,
+      canEdit: mayEdit,
+      readsClosed,
+      ...may,
+    });
   }
 
   /** Tell open pages the meeting changed. */
@@ -105,7 +118,7 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
       if (!canManageMeeting(meeting, user.id, role)) {
         throw ApiError.forbidden('Only the meeting’s organiser or an admin sets its agenda');
       }
-      return previousAgenda(db, workspaceId, meeting);
+      return previousAgenda(db, workspaceId, meeting, readsClosedSession({ role, agent: false }));
     },
   );
 
@@ -128,7 +141,12 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
         await setAgenda(
           tx,
           { ...auditActor(request), id: user.id },
-          { workspaceId, meeting: locked, items },
+          {
+            workspaceId,
+            meeting: locked,
+            items,
+            readsClosed: readsClosedSession({ role, agent: false }),
+          },
         );
         return locked;
       });

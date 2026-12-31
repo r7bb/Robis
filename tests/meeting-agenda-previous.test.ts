@@ -31,6 +31,7 @@ type Previous = {
     presenter: { id: string; name: string } | null;
     notes: string | null;
     consent: boolean;
+    closed: boolean;
   }[];
 };
 
@@ -121,6 +122,7 @@ describe('the agenda of the meeting before', () => {
         presenter: null,
         notes: null,
         consent: true,
+        closed: false,
       },
       {
         title: 'Accounts',
@@ -129,6 +131,7 @@ describe('the agenda of the meeting before', () => {
         presenter: { id: s.ana.id, name: 'Ana' },
         notes: 'Approve them.',
         consent: false,
+        closed: false,
       },
     ]);
     expect(JSON.stringify(got)).not.toContain('document');
@@ -171,6 +174,7 @@ describe('the agenda of the meeting before', () => {
         presenter: null,
         notes: null,
         consent: false,
+        closed: false,
       },
     ]);
   });

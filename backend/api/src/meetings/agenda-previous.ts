@@ -7,6 +7,7 @@ import {
   workspaceMembers,
 } from '@robis/database';
 import { and, asc, desc, eq, inArray, lt, ne, sql } from 'drizzle-orm';
+import { seatsOfferedIn } from '../organization/store.ts';
 import type { PaperMeeting } from './papers.ts';
 
 /**
@@ -17,6 +18,10 @@ import type { PaperMeeting } from './papers.ts';
  * is read by everyone in it, so any of them may be the source. Documents
  * stay behind, as each meeting has its own papers, and so does a
  * presenter who is no longer in the workspace, whom a save would refuse.
+ * A closed session item stays closed while organization mode is on; off,
+ * it comes as an open item, as a save would refuse a new closed one.
+ * Whoever may not read closed items copies none of them; today only
+ * members and up set an agenda, so this guards a future role.
  */
 
 /**
@@ -67,8 +72,29 @@ async function sourceMeeting(db: Executor, workspaceId: string, meetingId: strin
 }
 
 /** The source meeting's items in order, each presenter only while still in the workspace. */
-async function copiedItems(db: Executor, workspaceId: string, meetingId: string) {
-  const rows = await db
+async function copiedItems(
+  db: Executor,
+  workspaceId: string,
+  meetingId: string,
+  readsClosed: boolean,
+) {
+  const [rows, organizationMode] = await Promise.all([
+    itemsOf(db, workspaceId, meetingId),
+    seatsOfferedIn(db, workspaceId),
+  ]);
+  return rows
+    .filter((row) => readsClosed || !row.closed)
+    .map(({ presenterId, presenterName, closed, ...item }) => ({
+      ...item,
+      closed: closed && organizationMode,
+      presenter:
+        presenterId && presenterName !== null ? { id: presenterId, name: presenterName } : null,
+    }));
+}
+
+/** The source meeting's item rows in order. */
+function itemsOf(db: Executor, workspaceId: string, meetingId: string) {
+  return db
     .select({
       title: meetingAgendaItems.title,
       purpose: meetingAgendaItems.purpose,
@@ -77,6 +103,7 @@ async function copiedItems(db: Executor, workspaceId: string, meetingId: string)
       presenterName: users.name,
       notes: meetingAgendaItems.notes,
       consent: meetingAgendaItems.consent,
+      closed: meetingAgendaItems.closed,
     })
     .from(meetingAgendaItems)
     .leftJoin(
@@ -95,15 +122,15 @@ async function copiedItems(db: Executor, workspaceId: string, meetingId: string)
       ),
     )
     .orderBy(asc(meetingAgendaItems.position));
-  return rows.map(({ presenterId, presenterName, ...item }) => ({
-    ...item,
-    presenter:
-      presenterId && presenterName !== null ? { id: presenterId, name: presenterName } : null,
-  }));
 }
 
 /** The agenda to copy into `meeting`'s, and the meeting it comes from. */
-export async function previousAgenda(db: Executor, workspaceId: string, meeting: PaperMeeting) {
+export async function previousAgenda(
+  db: Executor,
+  workspaceId: string,
+  meeting: PaperMeeting,
+  readsClosed: boolean,
+) {
   const source = await sourceMeeting(db, workspaceId, meeting.id);
   if (!source) return { from: null, items: [] };
   return {
@@ -112,6 +139,6 @@ export async function previousAgenda(db: Executor, workspaceId: string, meeting:
       title: source.title,
       startsAt: source.startsAt.toISOString(),
     },
-    items: await copiedItems(db, workspaceId, source.meetingId),
+    items: await copiedItems(db, workspaceId, source.meetingId, readsClosed),
   };
 }

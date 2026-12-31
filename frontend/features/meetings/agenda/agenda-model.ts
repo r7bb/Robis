@@ -23,6 +23,8 @@ export type DraftItem = {
   notes: string;
   /** On the consent agenda. */
   consent: boolean;
+  /** Discussed in closed session (organization mode); never with `consent`. */
+  closed: boolean;
 };
 
 /** An item on the agenda, ready to change. */
@@ -30,13 +32,15 @@ export function draftFrom(item: AgendaItem): DraftItem {
   return {
     key: item.id,
     id: item.id,
-    title: item.title,
+    // An editor reads every item in full; the empty title is never sent.
+    title: item.title ?? '',
     purpose: item.purpose,
     minutes: item.minutes === null ? '' : String(item.minutes),
     presenter: item.presenter,
     document: item.document,
     notes: item.notes ?? '',
     consent: item.consent,
+    closed: item.closed,
   };
 }
 
@@ -56,6 +60,7 @@ export function draftsFromPrevious(items: PreviousAgenda['items'], keyFrom: numb
     document: null,
     notes: item.notes ?? '',
     consent: item.consent,
+    closed: item.closed,
   }));
 }
 
@@ -71,6 +76,7 @@ export function blankDraft(key: string): DraftItem {
     document: null,
     notes: '',
     consent: false,
+    closed: false,
   };
 }
 
@@ -111,13 +117,28 @@ export function draftsToBody(drafts: readonly DraftItem[]): AgendaItemBody[] {
       documentId: draft.document?.id ?? null,
       notes: notes === '' ? null : notes,
       consent: draft.consent,
+      closed: draft.closed,
     };
   });
 }
 
-/** The item with some of its fields changed. */
+/**
+ * The item with some of its fields changed. A closed session item is
+ * never on the consent agenda: turning one on turns the other off.
+ */
 export function withFields(draft: DraftItem, fields: Partial<Omit<DraftItem, 'key' | 'id'>>) {
-  return { ...draft, ...fields };
+  const next = { ...draft, ...fields };
+  if (fields.closed) return { ...next, consent: false };
+  if (fields.consent) return { ...next, closed: false };
+  return next;
+}
+
+/**
+ * Whether the editor offers Closed session for this item: in organization
+ * mode, or for an item already closed, so it can be opened again.
+ */
+export function closedOffered(draft: DraftItem, organizationMode: boolean): boolean {
+  return organizationMode || draft.closed;
 }
 
 /** Which of the meeting's papers, numbered from 1, a document is; null when it is none of them. */

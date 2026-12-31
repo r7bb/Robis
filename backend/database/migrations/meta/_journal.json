@@ -1940,6 +1940,13 @@
       "when": 1798760884000,
       "tag": "0276_meeting_notice",
       "breakpoints": true
+    },
+    {
+      "idx": 277,
+      "version": "7",
+      "when": 1798764484000,
+      "tag": "0277_agenda_closed_session",
+      "breakpoints": true
     }
   ]
 }

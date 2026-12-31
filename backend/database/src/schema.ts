@@ -7608,6 +7608,12 @@ export const meetingAgendaItems = pgTable(
     pulledBy: uuid('pulled_by').references(() => users.id, { onDelete: 'set null' }),
     /** When a consent item was taken out for discussion; null while it stays on. */
     pulledAt: timestamp('pulled_at', { withTimezone: true }),
+    /**
+     * Discussed in closed session (organization mode): only members and up
+     * read its title, notes and presenter; everyone else who reads the
+     * meeting sees that a closed item is there. Never also a consent item.
+     */
+    closed: boolean('closed').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -7640,6 +7646,8 @@ export const meetingAgendaItems = pgTable(
       'meeting_agenda_items_pulled',
       sql`(${t.pulledAt} is null or ${t.consent}) and (${t.pulledBy} is null or ${t.pulledAt} is not null)`,
     ),
+    // A closed session item is never also on the consent agenda.
+    check('meeting_agenda_items_closed_not_consent', sql`not (${t.closed} and ${t.consent})`),
   ],
 );
 

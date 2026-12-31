@@ -495,8 +495,10 @@ its purpose, minutes, presenter, notes and document, the document left out
 where this export does not hold it, and when it started and ended in the
 meeting (startedAt, endedAt; null when it was not run). An item on the
 consent agenda has consent true, and pulledBy and pulledAt once a member
-took it out for discussion. A motion moved to adopt a consent agenda has
-consentAgenda true in motions.jsonl.
+took it out for discussion. A closed session item has closed true and
+keeps its title and notes here, as an export is taken by owners and admins.
+A motion moved to adopt a consent agenda has consentAgenda true in
+motions.jsonl.
 Read and confirm rounds are in document-confirm-rounds.jsonl: each time
 people were asked to confirm they had read a document, the sha256 of its
 text then (contentHash), who asked, the due day and when it closed. Each

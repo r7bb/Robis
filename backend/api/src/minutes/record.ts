@@ -42,7 +42,7 @@ import { type MeetingRow, motionsBoard, type Viewer, votingSeats } from '../moti
  * notice, its motions as the motions board shows them
  * (a secret ballot as totals at most, and none under three votes), and
  * the decisions taken in it, its agenda items in order (never their
- * documents), and the written resolutions decided since the last meeting
+ * documents; a closed session item only marked so, to be counted), and the written resolutions decided since the last meeting
  * (never their notes, nor who declared an interest). Every query is held
  * to the workspace.
  */
@@ -131,6 +131,7 @@ async function agendaItemsOf(
       endedAt: meetingAgendaItems.endedAt,
       consent: meetingAgendaItems.consent,
       pulledAt: meetingAgendaItems.pulledAt,
+      closed: meetingAgendaItems.closed,
     })
     .from(meetingAgendaItems)
     .leftJoin(users, eq(users.id, meetingAgendaItems.presenterId))
@@ -141,9 +142,10 @@ async function agendaItemsOf(
       ),
     )
     .orderBy(asc(meetingAgendaItems.position));
-  return rows.map(({ startedAt, endedAt, consent, pulledAt, ...row }) => ({
+  return rows.map(({ startedAt, endedAt, consent, pulledAt, closed, ...row }) => ({
     ...row,
-    presenter: row.presenter ?? null,
+    // A closed item is only counted: its words never reach the minutes.
+    ...(closed ? { title: '', presenter: null, closed } : { presenter: row.presenter ?? null }),
     tookMinutes: tookMinutes(startedAt?.toISOString() ?? null, endedAt?.toISOString() ?? null),
     consent: consent ? (pulledAt ? 'pulled' : 'listed') : null,
   }));

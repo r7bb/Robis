@@ -349,6 +349,7 @@ export default function PrivacyPage() {
         Motions and decisions name seats, such as President, not people. Approved minutes are shown
         word for word as they were approved, so they show the display names of the people they
         record as present and of seat holders beside their seats, and anything else written in them.
+        Minutes Robis drafts count the agenda items discussed in closed session and never name them.
         While the page is on, a meeting’s organiser or an admin may also publish that meeting’s
         notice there: its title, when it starts, whether it is online and its agenda as written, so
         a name or anything else written in the agenda is public with it. The notice stays until the

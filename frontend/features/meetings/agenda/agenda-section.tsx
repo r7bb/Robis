@@ -18,6 +18,7 @@ import {
   TookNote,
   useAgendaClock,
 } from './agenda-run.tsx';
+import { ClosedMark, ItemTitle, useItemTitleText } from './closed-session.tsx';
 import { ConsentGroup, ConsentMark } from './consent-agenda.tsx';
 import { EditAgenda } from './edit-agenda.tsx';
 import { type AgendaAnswer, type AgendaItem, useMeetingAgenda } from './use-agenda.ts';
@@ -34,7 +35,9 @@ const LINK =
  * brings it and its document, under the actions from the last meeting.
  * Its organiser or an admin edits it, and runs it in the meeting: everyone
  * sees the item running now and what the finished ones took. Consent
- * items come first, grouped, until one is taken out for discussion.
+ * items come first, grouped, until one is taken out for discussion. A
+ * closed session item shows a lock, or "Closed session item" alone to a
+ * reader the server gives no title.
  */
 export function MeetingAgenda({
   workspaceId,
@@ -125,10 +128,12 @@ function AgendaPanel({ onClose, ...where }: AgendaWhere & { onClose: () => void 
 function AgendaList({ agenda, ...where }: AgendaWhere & { agenda: AgendaAnswer }) {
   const { workspaceId, meetingId } = where;
   const { t } = useT();
+  const titleText = useItemTitleText();
   const { items } = agenda;
   const now = useAgendaClock(agenda.running?.itemId ?? null);
   const progress = agendaProgress(items, now);
-  const runningTitle = progress.running ? (items[progress.running.index]?.title ?? null) : null;
+  const runningItem = progress.running ? items[progress.running.index] : undefined;
+  const runningTitle = runningItem ? titleText(runningItem) : null;
   return (
     <>
       <RunAnnouncer phase={progress.phase} title={runningTitle} />
@@ -265,7 +270,7 @@ function AgendaRow({
       </span>
       <div className="min-w-0 flex-1">
         <p className={`break-words text-sm ${took === null ? 'text-content' : 'text-muted'}`}>
-          <span className="tabular-nums text-faint">{number}.</span> {item.title}
+          <span className="tabular-nums text-faint">{number}.</span> <ItemTitle item={item} />
         </p>
         {running ? (
           <p className="mt-1 text-xs text-content">
@@ -296,6 +301,7 @@ function ItemDetails({
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted">
       {took !== null ? <TookNote minutes={took} /> : null}
+      <ClosedMark item={item} />
       <span className={`rounded-full px-1.5 py-0.5 font-medium ${PURPOSE_PILL[item.purpose]}`}>
         {t(PURPOSE_LABEL[item.purpose])}
       </span>

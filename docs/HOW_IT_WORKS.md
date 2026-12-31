@@ -221,7 +221,25 @@ no item comes out, and the agenda says the consent agenda was moved, with
 the motion's state; a motion that fails or is withdrawn lets items come
 out again and another be moved. The meeting's pack lists the consent items
 under their own heading, the drafted minutes mark each one, and one taken
-out, and the export keeps both. Above the items, Actions from the last
+out, and the export keeps both. In organization mode an item may instead
+be a closed session item (also called in camera or executive session),
+for matters such as personnel, legal advice or negotiations: whoever
+edits the agenda ticks Closed session, and the item leaves the consent
+agenda, as it cannot be on both. Members, admins and owners see its title,
+notes, presenter and document, with a lock and Closed session beside it.
+A guest or an agent reading the meeting gets the item with none of those,
+and sees Closed session item in its place, with its purpose, minutes and
+start time, in the agenda, the pack and while the agenda runs. A guest
+never sets or copies an agenda. A linked document keeps its own
+visibility, so a paper for a closed item belongs on a private board. Search
+does not index agenda items, and interest hints only ever reach members.
+Drafted minutes never name a closed item: a Closed session part after
+the agenda says only how many there were, such as 2 items were discussed
+in closed session, so approved minutes on the public record carry none of
+their words either. Copy the last agenda keeps the flag while organization mode
+is on; an item already closed stays closed if the mode is turned off,
+but no new item can be marked closed then. The workspace export, which
+only owners and admins take, keeps closed items whole. Above the items, Actions from the last
 meeting lists the follow-ups in the notes of the meeting before (found as
 Copy the last agenda finds it, among meetings whose notes hold any), with
 how many are open and done; each reads Open, Done or Cancelled as its
@@ -547,7 +565,8 @@ workspace until someone turns it on, and every change is an audit event
   next one; after that they change only by a correcting motion. The draft
   lists the agenda items in order, with purpose, minutes and presenter,
   each consent item marked as on the consent agenda and, if so, taken out
-  for discussion, and never a linked document's title. Under attendance it
+  for discussion, and never a linked document's title; closed session
+  items are only counted, in a Closed session part, never named. Under attendance it
   lists, after who was present, the apologies (members who said before the
   meeting began that they would not come, and did not) and the absent
   (holders of a voting seat on the meeting's day who neither came nor sent

@@ -98,6 +98,8 @@ export type MinutesAgendaItem = {
   tookMinutes?: number | null;
   /** On the consent agenda: `listed` while it stayed on, `pulled` once taken out; absent or null when not. */
   consent?: 'listed' | 'pulled' | null;
+  /** Discussed in closed session: counted apart, never listed; absent or false when not. */
+  closed?: boolean | null;
 };
 
 /**
@@ -179,6 +181,9 @@ type Words = {
   noVotingSeats: string;
   agenda: string;
   noAgenda: string;
+  allClosed: string;
+  closedSession: string;
+  closedDiscussed: (count: number) => string;
   purpose: Record<AgendaPurpose, string>;
   consent: Record<'listed' | 'pulled', string>;
   itemMinutes: (count: number) => string;
@@ -232,6 +237,12 @@ const WORDS: Record<Locale, Words> = {
       `Called at short notice: ${givenDays === 1 ? '1 day' : `${givenDays} days`} given, ${askedDays} asked.`,
     agenda: 'Agenda',
     noAgenda: 'No agenda was set.',
+    allClosed: 'Every item was taken in closed session.',
+    closedSession: 'Closed session',
+    closedDiscussed: (count) =>
+      count === 1
+        ? '1 item was discussed in closed session.'
+        : `${count} items were discussed in closed session.`,
     purpose: {
       decision: 'For decision',
       discussion: 'For discussion',
@@ -297,6 +308,12 @@ const WORDS: Record<Locale, Words> = {
       `Convocada con poca antelación: ${givenDays === 1 ? '1 día' : `${givenDays} días`} de aviso, se pedían ${askedDays}.`,
     agenda: 'Orden del día',
     noAgenda: 'No se fijó un orden del día.',
+    allClosed: 'Todos los asuntos se trataron a puerta cerrada.',
+    closedSession: 'Sesión a puerta cerrada',
+    closedDiscussed: (count) =>
+      count === 1
+        ? 'Se trató 1 punto en sesión a puerta cerrada.'
+        : `Se trataron ${count} puntos en sesión a puerta cerrada.`,
     purpose: {
       decision: 'Para decidir',
       discussion: 'Para debatir',
@@ -432,14 +449,32 @@ function agendaLine(item: MinutesAgendaItem, number: number, words: Words): stri
 }
 
 /**
- * The agenda section: the agenda as written, then the items numbered when
- * there are any. With no items it reads as it always has.
+ * The agenda section: the agenda as written, then the items not taken in
+ * closed session, numbered, when there are any. With no items it reads
+ * as it always has.
  */
 function agendaSection(record: MinutesRecord, words: Words): string[] {
   const written = record.agenda?.trim() ?? '';
-  if (record.agendaItems.length === 0) return [written || words.noAgenda];
-  const items = record.agendaItems.map((item, index) => agendaLine(item, index + 1, words));
+  const open = record.agendaItems.filter((item) => !item.closed);
+  if (open.length === 0) {
+    const none = record.agendaItems.length === 0 ? words.noAgenda : words.allClosed;
+    return written ? [written] : [none];
+  }
+  const items = open.map((item, index) => agendaLine(item, index + 1, words));
   return written ? [written, '', ...items] : items;
+}
+
+/**
+ * The closed session part, after the agenda: how many items were
+ * discussed in closed session, and nothing of what they were: never a
+ * title, notes, presenter or purpose, as minutes may be read by anyone who
+ * may open them and may later be public word for word. Empty when no item
+ * was closed.
+ */
+function closedSessionPart(record: MinutesRecord, words: Words): string[] {
+  const closed = record.agendaItems.filter((item) => item.closed).length;
+  if (closed === 0) return [];
+  return [`## ${words.closedSession}`, '', words.closedDiscussed(closed), ''];
 }
 
 /** The motions section: each main motion numbered, its amendments after it. */
@@ -491,7 +526,8 @@ function resolutionsSection(record: MinutesRecord, words: Words, locale: Locale)
  * date, attendance (present, then apologies,
  * absent and seats voting by proxy when any), quorum, and whether it was
  * called at short notice when it was, agenda (its items
- * numbered, never their documents), notes, motions with movers, seconders,
+ * numbered, never their documents), the closed session part when any
+ * item was closed (a count alone), notes, motions with movers, seconders,
  * method and result, and decisions; then, only when there are any, the
  * written resolutions decided since the last meeting.
  */
@@ -526,6 +562,7 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
     '',
     ...agendaSection(record, words),
     '',
+    ...closedSessionPart(record, words),
     `## ${words.notes}`,
     '',
     notes,

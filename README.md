@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Closed session agenda items.** In organization mode, whoever edits a
+  meeting’s agenda can mark an item Closed session: members and up see its
+  title and notes, and guests and agents see only that a closed item is on
+  the agenda.
 - **Quorum at risk, before the meeting.** In organization mode, a meeting’s
   card says when fewer voting seats have said yes than quorum needs, and the
   organiser, owners and admins see it on Your day the day before and on the
@@ -171,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **Edit a meeting.** A meeting’s card has Edit, so its organiser, an owner
   or an admin can change its title, start, length or join link without
   cancelling it and making it again.
-- **A notice period for meetings.** An owner or admin can write down how
-  many days’ notice the board’s rules ask a meeting to have, and Robis marks
-  a meeting called with less, on its card, in its pack and in its drafted
-  minutes.
 
 <!-- latest:end -->
 

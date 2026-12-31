@@ -25,6 +25,7 @@ export * from './charter.ts';
 export * from './chat-bridge.ts';
 export * from './checkins.ts';
 export * from './checklist.ts';
+export * from './closed-session.ts';
 export * from './committees.ts';
 export * from './consent.ts';
 export * from './consent-agenda.ts';

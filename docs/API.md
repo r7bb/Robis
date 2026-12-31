@@ -3437,14 +3437,14 @@ Actions from the last meeting: the follow-ups in the notes of the latest earlier
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/agenda`
 
-A meeting’s agenda in order, each item with when it starts; an item’s document shows only if you may open it.
+A meeting’s agenda in order, each item with when it starts; an item’s document shows only if you may open it, and a closed session item’s title, notes, presenter and document only to members and up.
 
 - Answers: 200
 - Name: `meetingAgenda.list`
 
 ### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/agenda`
 
-Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.
+Set a meeting’s agenda, in order, at most 30 items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item is marked closed only in organization mode (400 closed_needs_organization; one already closed may stay so) and never also as a consent item (400 closed_not_consent); an editor who may not read closed items edits no agenda that has or would have one (403 closed_needs_member). An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.
 
 - Body: `items` (required)
 - Answers: 200
@@ -3467,7 +3467,7 @@ Move one motion to adopt the consent agenda, in organization mode, as the holder
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/agenda/previous`
 
-The agenda of the meeting before, to copy into this one’s: the items of the latest earlier meeting in the workspace that has any, one of the same title first; null `from` when there is none. Without documents, and without a presenter no longer in the workspace. Nothing is saved. For the meeting’s organiser or an admin, never an agent.
+The agenda of the meeting before, to copy into this one’s: the items of the latest earlier meeting in the workspace that has any, one of the same title first; null `from` when there is none. Without documents, and without a presenter no longer in the workspace; closed session items only for whoever may read them. Nothing is saved. For the meeting’s organiser or an admin, never an agent.
 
 - Answers: 200
 - Name: `meetingAgenda.previous`

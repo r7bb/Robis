@@ -9682,6 +9682,11 @@ export const es: Record<MessageKey, string> = {
   'meetingAgenda.consent.moved': 'Presentados en una moción',
   'meetingAgenda.consent.openMotions': 'Abrir mociones',
   'meetingAgenda.consent.failed': 'No se pudo hacer. Inténtalo de nuevo.',
+  'meetingAgenda.closed.mark': 'A puerta cerrada',
+  'meetingAgenda.closed.item': 'Asunto a puerta cerrada',
+  'meetingAgenda.closed.checkbox': 'A puerta cerrada',
+  'meetingAgenda.closed.hint':
+    'Solo miembros, administradores y propietarios ven su título y sus notas. Los invitados ven que hay un asunto a puerta cerrada en el orden del día. Un documento enlazado sigue tan visible como ya era, así que guárdalo en un tablero privado.',
   'meetingPack.consent': 'Asuntos de trámite',
   'meetingActions.heading': 'Acciones de la última reunión',
   'meetingActions.open.one': '{count} pendiente',

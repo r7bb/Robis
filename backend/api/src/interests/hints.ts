@@ -11,6 +11,8 @@ import {
   type InterestHintText,
   type InterestWatch,
   interestHints,
+  type Role,
+  readsClosedSession,
 } from '@robis/shared';
 import { and, asc, eq, isNotNull } from 'drizzle-orm';
 import { visiblePapers } from '../meetings/papers.ts';
@@ -23,6 +25,9 @@ import { seatsOfferedIn } from '../organization/store.ts';
  * for that member, while they are on the roster today (a member and up, a
  * person, not an observer): never a guest, an observer or an agent, and
  * never from another workspace's entries. A reminder, never a block.
+ * A closed session item's words are read only for a reader of closed
+ * session items, which everyone on the roster is; the check stays here
+ * so a hint never quotes one to anyone else.
  */
 
 export type HintViewer = { id: string; agent: boolean };
@@ -68,12 +73,15 @@ export function motionHints(
 
 type MeetingHintKind = 'agenda_item' | 'paper';
 
-/** The agenda items' titles and notes, and the titles of the papers the viewer may open. */
+/**
+ * The agenda items' titles and notes (a closed item's only when the
+ * viewer `readsClosed`), and the titles of the papers the viewer may open.
+ */
 async function meetingTexts(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewerId: string,
+  viewer: { id: string; readsClosed: boolean },
 ) {
   const [items, papers] = await Promise.all([
     db
@@ -87,10 +95,11 @@ async function meetingTexts(
         and(
           eq(meetingAgendaItems.workspaceId, workspaceId),
           eq(meetingAgendaItems.meetingId, meetingId),
+          viewer.readsClosed ? undefined : eq(meetingAgendaItems.closed, false),
         ),
       )
       .orderBy(asc(meetingAgendaItems.position)),
-    visiblePapers(db, workspaceId, meetingId, viewerId),
+    visiblePapers(db, workspaceId, meetingId, viewer.id),
   ]);
   const texts: InterestHintText<MeetingHintKind>[] = [
     ...items.flatMap(({ id, title, notes }) => [
@@ -119,12 +128,16 @@ export async function meetingHints(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewer: HintViewer,
+  viewer: HintViewer & { role: Role },
 ) {
   if (!(await seatsOfferedIn(db, workspaceId))) return [];
   const watch = await watchListOf(db, workspaceId, viewer);
   if (watch.length === 0) return [];
-  const { texts, titles } = await meetingTexts(db, workspaceId, meetingId, viewer.id);
+  const readsClosed = readsClosedSession(viewer);
+  const { texts, titles } = await meetingTexts(db, workspaceId, meetingId, {
+    id: viewer.id,
+    readsClosed,
+  });
   return interestHints(watch, texts).map((hint) => ({
     ...hint,
     title: titles.get(`${hint.kind}:${hint.id}`) ?? '',

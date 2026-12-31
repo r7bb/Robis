@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Closed session agenda items** (2026-12-31). In organization mode,
+  whoever edits a meeting’s agenda can mark an item Closed session: members
+  and up see its title and notes, and guests and agents see only that a
+  closed item is on the agenda.
 - **Quorum at risk, before the meeting** (2026-12-31). In organization mode,
   a meeting’s card says when fewer voting seats have said yes than quorum
   needs, and the organiser, owners and admins see it on Your day the day

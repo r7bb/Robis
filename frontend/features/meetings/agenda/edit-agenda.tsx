@@ -9,6 +9,7 @@ import { ApiError, call } from '../../../lib/api.ts';
 import { dateFormat } from '../../../lib/i18n/format.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { ToolDialog } from '../../board/tool-dialog.tsx';
+import { useSeatsOffered } from '../../organization/use-organization.ts';
 import { movePaper } from '../papers/papers-model.ts';
 import { useMeetingPapers } from '../papers/use-papers.ts';
 import { AgendaItemFields, type Choices } from './agenda-item-fields.tsx';
@@ -30,7 +31,8 @@ import {
 /**
  * Add an agenda, or Edit agenda once there is one: a dialog of items in
  * order, each with its title, purpose, minutes, presenter, document and
- * notes, moved up or down or removed by its own buttons. An empty list
+ * notes (and, in organization mode, whether it is a closed session item),
+ * moved up or down or removed by its own buttons. An empty list
  * may start from the agenda of the meeting before. Nothing changes until
  * Save.
  */
@@ -80,8 +82,10 @@ function useChoices(workspaceId: string, meetingId: string): Choices {
     queryFn: () => call(contracts['members.list'], { params: { workspaceId } }),
   });
   const papers = useMeetingPapers(workspaceId, meetingId);
+  const organizationMode = useSeatsOffered(workspaceId);
   return {
     workspaceId,
+    organizationMode,
     people: (members.data?.members ?? [])
       .filter((member) => member.kind !== 'agent')
       .map((member) => ({ id: member.userId, name: member.name })),

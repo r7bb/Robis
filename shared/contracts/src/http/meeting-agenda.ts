@@ -16,8 +16,10 @@ import { contract } from './contract.ts';
  * A meeting's agenda: its items in order, for every meeting. Whoever may
  * read the meeting reads its agenda; whoever may manage the meeting (its
  * organiser, or an admin) sets it, never an agent. An item's document
- * shows only to readers who may open it. Ids in paths stay plain strings:
- * one that is not here is a 404.
+ * shows only to readers who may open it. A closed session item
+ * (organization mode) shows in full only to members and up; anyone else
+ * gets it with no title, notes, presenter or document. Ids in paths stay
+ * plain strings: one that is not here is a 404.
  */
 
 const meetingParams = workspaceParams.extend({ meetingId: z.string() });
@@ -27,15 +29,18 @@ const purpose = z.enum(AGENDA_PURPOSES);
 const agendaItem = z.object({
   id: uuid,
   position: z.number().int(),
-  title: z.string(),
+  /** Null for a closed session item you may not read (a guest or an agent). */
+  title: z.string().nullable(),
   purpose,
   /** The minutes planned for it; null when none were. */
   minutes: z.number().int().nullable(),
-  /** Who brings it; null for nobody, or once their account has gone. */
+  /** Who brings it; null for nobody, once their account has gone, or a closed item you may not read. */
   presenter: z.object({ id: uuid, name: z.string() }).nullable(),
-  /** The document it rests on; null for none, or one you may not open. */
+  /** The document it rests on; null for none, one you may not open, or a closed item you may not read. */
   document: z.object({ id: uuid, title: z.string() }).nullable(),
   notes: z.string().nullable(),
+  /** Discussed in closed session (organization mode): read in full by members and up only. */
+  closed: z.boolean(),
   /** When it starts: the meeting's start, moved on by the minutes of the items before it. */
   startsAt: z.string(),
   /** When the chair started it in the meeting; null until then. */
@@ -93,6 +98,8 @@ const copiedItem = z.object({
   notes: z.string().nullable(),
   /** Whether it was on the consent agenda. */
   consent: z.boolean(),
+  /** Whether it was a closed session item; false once organization mode is off. */
+  closed: z.boolean(),
 });
 
 const optionalText = (max: number) =>
@@ -115,6 +122,8 @@ const agendaItemInput = z.object({
   notes: optionalText(AGENDA_NOTES_MAX),
   /** On the consent agenda. Off, it is no longer taken out either. */
   consent: z.boolean().default(false),
+  /** Discussed in closed session: only in organization mode, and never with `consent`. */
+  closed: z.boolean().default(false),
 });
 
 export const meetingAgendaContracts = {
@@ -122,14 +131,14 @@ export const meetingAgendaContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/meetings/:meetingId/agenda',
     summary:
-      'A meeting’s agenda in order, each item with when it starts; an item’s document shows only if you may open it.',
+      'A meeting’s agenda in order, each item with when it starts; an item’s document shows only if you may open it, and a closed session item’s title, notes, presenter and document only to members and up.',
     params: meetingParams,
     response: agendaAnswer,
   }),
   'meetingAgenda.set': contract({
     method: 'PUT',
     path: '/workspaces/:workspaceId/meetings/:meetingId/agenda',
-    summary: `Set a meeting’s agenda, in order, at most ${MEETING_AGENDA_MAX} items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.`,
+    summary: `Set a meeting’s agenda, in order, at most ${MEETING_AGENDA_MAX} items, replacing the one before: for its organiser or an admin, never an agent. A presenter must be in the workspace; a document must be a published one of the workspace you may open. An item is marked closed only in organization mode (400 closed_needs_organization; one already closed may stay so) and never also as a consent item (400 closed_not_consent); an editor who may not read closed items edits no agenda that has or would have one (403 closed_needs_member). An item sent back with its id and no document keeps a document you may not open, and stays taken out of the consent agenda while it stays on it.`,
     params: meetingParams,
     body: z.object({
       items: z
@@ -173,7 +182,7 @@ export const meetingAgendaContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/meetings/:meetingId/agenda/previous',
     summary:
-      'The agenda of the meeting before, to copy into this one’s: the items of the latest earlier meeting in the workspace that has any, one of the same title first; null `from` when there is none. Without documents, and without a presenter no longer in the workspace. Nothing is saved. For the meeting’s organiser or an admin, never an agent.',
+      'The agenda of the meeting before, to copy into this one’s: the items of the latest earlier meeting in the workspace that has any, one of the same title first; null `from` when there is none. Without documents, and without a presenter no longer in the workspace; closed session items only for whoever may read them. Nothing is saved. For the meeting’s organiser or an admin, never an agent.',
     params: meetingParams,
     response: z.object({
       from: z.object({ meetingId: uuid, title: z.string(), startsAt: z.string() }).nullable(),

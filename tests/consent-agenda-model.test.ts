@@ -101,6 +101,7 @@ const item = (title: string, consent: boolean, pulled = false): AgendaItem => ({
   presenter: null,
   document: null,
   notes: null,
+  closed: false,
   startsAt: '2030-01-14T10:00:00.000Z',
   startedAt: null,
   endedAt: null,

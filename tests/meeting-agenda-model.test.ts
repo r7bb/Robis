@@ -92,6 +92,7 @@ describe('the editor’s items', () => {
       presenter: { id: 'ana', name: 'Ana' },
       document: null,
       notes: null,
+      closed: false,
       startsAt: START,
       startedAt: null,
       endedAt: null,
@@ -114,6 +115,7 @@ describe('the editor’s items', () => {
         documentId: null,
         notes: null,
         consent: true,
+        closed: false,
       },
       {
         title: 'New',
@@ -123,6 +125,7 @@ describe('the editor’s items', () => {
         documentId: 'd',
         notes: 'Bring the figures',
         consent: false,
+        closed: false,
       },
     ]);
   });
@@ -137,6 +140,7 @@ describe('the editor’s items', () => {
           presenter: { id: 'u1', name: 'Ana' },
           notes: 'Bring the figures.',
           consent: true,
+          closed: false,
         },
         {
           title: 'Any other business',
@@ -145,6 +149,7 @@ describe('the editor’s items', () => {
           presenter: null,
           notes: null,
           consent: false,
+          closed: true,
         },
       ],
       7,
@@ -160,6 +165,7 @@ describe('the editor’s items', () => {
         document: null,
         notes: 'Bring the figures.',
         consent: true,
+        closed: false,
       },
       {
         key: 'copied-8',
@@ -171,6 +177,7 @@ describe('the editor’s items', () => {
         document: null,
         notes: '',
         consent: false,
+        closed: true,
       },
     ]);
     // Saved, they go as new items: no ids, no documents.

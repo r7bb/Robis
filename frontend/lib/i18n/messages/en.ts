@@ -9546,6 +9546,11 @@ export const en = {
   'meetingAgenda.consent.moved': 'Moved as a motion',
   'meetingAgenda.consent.openMotions': 'Open Motions',
   'meetingAgenda.consent.failed': 'That did not go through. Try again.',
+  'meetingAgenda.closed.mark': 'Closed session',
+  'meetingAgenda.closed.item': 'Closed session item',
+  'meetingAgenda.closed.checkbox': 'Closed session',
+  'meetingAgenda.closed.hint':
+    'Only members and up see its title and notes. Guests see that a closed item is on the agenda. A linked document stays as open as it is, so keep it on a private board.',
   'meetingPack.consent': 'Consent agenda',
   'meetingActions.heading': 'Actions from the last meeting',
   'meetingActions.open.one': '{count} open',

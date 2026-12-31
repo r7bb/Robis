@@ -5,13 +5,16 @@ import { formatTime } from '../../../lib/time.ts';
 import { consentGroups, type NumberedItem, paperNumber } from './agenda-model.ts';
 import { PURPOSE_LABEL } from './agenda-purpose.ts';
 import { RunLine } from './agenda-section.tsx';
+import { ClosedMark, ItemTitle } from './closed-session.tsx';
 import type { AgendaItem } from './use-agenda.ts';
 
 /**
  * The agenda in a meeting's pack: each item numbered, with when it starts,
  * what it is for, its minutes and presenter, and which of the pack's papers
  * it rests on. The consent agenda's items come first, under their own
- * heading; one taken out for discussion is among the rest.
+ * heading; one taken out for discussion is among the rest. A closed
+ * session item says so, or is "Closed session item" alone for a reader
+ * the server gives no title.
  */
 export function PackAgenda({
   items,
@@ -77,9 +80,12 @@ function PackItems({
             </span>
             <div className="min-w-0 flex-1">
               <p className="break-words font-medium">
-                {number}. {item.title}
+                {number}. <ItemTitle item={item} />
               </p>
-              <p className="break-words text-xs text-muted">{details.join(' · ')}</p>
+              <p className="break-words text-xs text-muted">
+                <ClosedMark item={item} className="mr-1.5" />
+                {details.join(' · ')}
+              </p>
               {item.notes ? (
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-xs text-muted">
                   {item.notes}

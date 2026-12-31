@@ -1,6 +1,6 @@
 'use client';
 
-import { CaretDownIcon, CaretUpIcon, XIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, CaretUpIcon, LockSimpleIcon, XIcon } from '@phosphor-icons/react';
 import {
   AGENDA_ITEM_MINUTES_MAX,
   AGENDA_NOTES_MAX,
@@ -12,7 +12,7 @@ import { useId } from 'react';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { Field, INPUT } from '../meeting-form-parts.tsx';
 import { AgendaDocumentPicker } from './agenda-document-picker.tsx';
-import { type DraftItem, withFields } from './agenda-model.ts';
+import { closedOffered, type DraftItem, withFields } from './agenda-model.ts';
 import { PURPOSE_LABEL } from './agenda-purpose.ts';
 
 const ICON_BUTTON =
@@ -23,6 +23,8 @@ export type Choices = {
   workspaceId: string;
   people: readonly { id: string; name: string }[];
   papers: readonly { id: string; title: string }[];
+  /** Organization mode, where an item may be discussed in closed session. */
+  organizationMode: boolean;
 };
 
 /** One item in the editor: its fields, and buttons to move it or take it off. */
@@ -143,6 +145,9 @@ export function AgendaItemFields({
             {t('meetingAgenda.consent.hint')}
           </p>
         </div>
+        {closedOffered(draft, choices.organizationMode) ? (
+          <ClosedCheckbox id={id} checked={draft.closed} onChange={(closed) => set({ closed })} />
+        ) : null}
         <Field id={`${id}-presenter`} label={t('meetingAgenda.presenterLabel')} optional>
           <select
             id={`${id}-presenter`}
@@ -178,5 +183,36 @@ export function AgendaItemFields({
         </Field>
       </fieldset>
     </li>
+  );
+}
+
+/** Closed session: on, the item leaves the consent agenda, and the other way round. */
+function ClosedCheckbox({
+  id,
+  checked,
+  onChange,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (closed: boolean) => void;
+}) {
+  const { t } = useT();
+  return (
+    <div>
+      <label className="flex min-h-6 cursor-pointer items-center gap-2 text-sm text-content">
+        <input
+          type="checkbox"
+          checked={checked}
+          aria-describedby={`${id}-closed-hint`}
+          onChange={(event) => onChange(event.target.checked)}
+          className="size-4 shrink-0 accent-accent"
+        />
+        {t('meetingAgenda.closed.checkbox')}
+        <LockSimpleIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+      </label>
+      <p id={`${id}-closed-hint`} className="pl-6 text-xs text-faint">
+        {t('meetingAgenda.closed.hint')}
+      </p>
+    </div>
   );
 }

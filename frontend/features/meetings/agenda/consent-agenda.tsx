@@ -156,7 +156,7 @@ export function ConsentMark({
       <button
         type="button"
         disabled={pull.isPending}
-        aria-label={t('meetingAgenda.consent.pullLabel', { title: item.title })}
+        aria-label={t('meetingAgenda.consent.pullLabel', { title: item.title ?? '' })}
         onClick={() => pull.mutate(item.id)}
         className={`-ml-2 ${QUIET}`}
       >

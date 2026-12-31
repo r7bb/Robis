@@ -11,10 +11,16 @@ import {
   users,
   workspaceMembers,
 } from '@robis/database';
-import { type AgendaPurpose, agendaTimes } from '@robis/shared';
+import {
+  type AgendaPurpose,
+  agendaTimes,
+  closedAgendaRefusal,
+  shownAgendaItem,
+} from '@robis/shared';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
+import { seatsOfferedIn } from '../organization/store.ts';
 import { type ConsentViewer, consentSummary, standingConsentMotion } from './agenda-consent.ts';
 import type { PaperMeeting } from './papers.ts';
 
@@ -25,7 +31,9 @@ import type { PaperMeeting } from './papers.ts';
  * without it, and an editor who may not open it keeps it on save when the
  * item comes back with its id and no document of its own. A save replaces
  * the whole list in one go. An item may be on the consent agenda
- * (`agenda-consent.ts`), and taken out of it for discussion.
+ * (`agenda-consent.ts`), and taken out of it for discussion. In
+ * organization mode an item may instead be discussed in closed session:
+ * only members and up read its title, notes, presenter and document.
  */
 
 /** One item as a save asks for it. */
@@ -38,6 +46,7 @@ export type AgendaItemInput = {
   documentId?: string | null | undefined;
   notes: string | null;
   consent: boolean;
+  closed: boolean;
 };
 
 /** Who took a consent item out. */
@@ -70,6 +79,7 @@ function itemRows(db: Executor, workspaceId: string, meetingId: string, viewerId
       startedAt: meetingAgendaItems.startedAt,
       endedAt: meetingAgendaItems.endedAt,
       consent: meetingAgendaItems.consent,
+      closed: meetingAgendaItems.closed,
       pulledById: puller.id,
       pulledByName: puller.name,
       pulledAt: meetingAgendaItems.pulledAt,
@@ -104,12 +114,41 @@ function pulledOf(row: ItemRow) {
   return { by, at: row.pulledAt.toISOString() };
 }
 
-/** A meeting's agenda as the viewer reads it. */
+/** One item as the agenda answer gives it, before a closed session hides it. */
+function itemOf(row: ItemRow, startsAt: string) {
+  return {
+    id: row.id,
+    position: row.position,
+    title: row.title,
+    purpose: row.purpose,
+    minutes: row.minutes,
+    presenter:
+      row.presenterId && row.presenterName
+        ? { id: row.presenterId, name: row.presenterName }
+        : null,
+    document:
+      row.documentId && row.documentTitle !== null
+        ? { id: row.documentId, title: row.documentTitle }
+        : null,
+    notes: row.notes,
+    closed: row.closed,
+    startsAt,
+    startedAt: row.startedAt?.toISOString() ?? null,
+    endedAt: row.endedAt?.toISOString() ?? null,
+    consent: row.consent,
+    pulled: pulledOf(row),
+  };
+}
+
+/**
+ * A meeting's agenda as the viewer reads it: a closed session item in
+ * full only for one who `readsClosed` (members and up, never an agent).
+ */
 export async function agendaOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewer: { id: string; canEdit: boolean } & ConsentViewer,
+  viewer: { id: string; canEdit: boolean; readsClosed: boolean } & ConsentViewer,
 ) {
   const [clock, rows, motion] = await Promise.all([
     meetingClock(db, workspaceId, meetingId),
@@ -119,27 +158,12 @@ export async function agendaOf(
   const timing = agendaTimes(clock.startsAt, rows, clock.durationMinutes);
   const running = rows.find((row) => row.startedAt && !row.endedAt);
   return {
-    items: rows.map((row, index) => ({
-      id: row.id,
-      position: row.position,
-      title: row.title,
-      purpose: row.purpose,
-      minutes: row.minutes,
-      presenter:
-        row.presenterId && row.presenterName
-          ? { id: row.presenterId, name: row.presenterName }
-          : null,
-      document:
-        row.documentId && row.documentTitle !== null
-          ? { id: row.documentId, title: row.documentTitle }
-          : null,
-      notes: row.notes,
-      startsAt: timing.starts[index] ?? clock.startsAt.toISOString(),
-      startedAt: row.startedAt?.toISOString() ?? null,
-      endedAt: row.endedAt?.toISOString() ?? null,
-      consent: row.consent,
-      pulled: pulledOf(row),
-    })),
+    items: rows.map((row, index) =>
+      shownAgendaItem(
+        itemOf(row, timing.starts[index] ?? clock.startsAt.toISOString()),
+        viewer.readsClosed,
+      ),
+    ),
     canEdit: viewer.canEdit,
     totalMinutes: timing.totalMinutes,
     meetingMinutes: clock.durationMinutes,
@@ -292,6 +316,45 @@ async function assertConsentKept(
   }
 }
 
+const CLOSED_REFUSALS = {
+  closed_not_consent: 'A closed session item cannot also be on the consent agenda',
+  closed_needs_organization: 'Only in organization mode may an item be discussed in closed session',
+} as const;
+
+/**
+ * Refuse any save over closed items from an editor who may not read them,
+ * a closed item that is also a consent item, and an item newly marked
+ * closed while organization mode is off. An item already closed
+ * may stay closed, so an agenda still saves once the mode is off.
+ */
+async function assertClosedAllowed(
+  tx: Tx,
+  workspaceId: string,
+  current: readonly { id: string; closed: boolean }[],
+  items: readonly AgendaItemInput[],
+  readsClosed: boolean,
+) {
+  // Whoever may not read closed items would save over words they never
+  // saw, or lift the mark, so they edit no such agenda. Today only members
+  // and up set an agenda, so this guards a future role.
+  if (!readsClosed && [...current, ...items].some((item) => item.closed)) {
+    throw new ApiError(
+      403,
+      'closed_needs_member',
+      'Only members, admins and owners edit an agenda with a closed session item',
+    );
+  }
+  if (!items.some((item) => item.closed)) return;
+  const closedBefore = new Set(current.flatMap((row) => (row.closed ? [row.id] : [])));
+  const checked = items.map((item) => ({
+    closed: item.closed,
+    consent: item.consent,
+    wasClosed: item.id !== undefined && closedBefore.has(item.id),
+  }));
+  const refusal = closedAgendaRefusal(checked, await seatsOfferedIn(tx, workspaceId));
+  if (refusal) throw ApiError.badRequest(CLOSED_REFUSALS[refusal], refusal);
+}
+
 /**
  * Set a meeting's agenda, in order, inside the caller's transaction with
  * the meeting locked: the items before go and the ones asked for take
@@ -303,9 +366,15 @@ async function assertConsentKept(
 export async function setAgenda(
   tx: Tx,
   actor: AuditActor & { id: string },
-  change: { workspaceId: string; meeting: PaperMeeting; items: readonly AgendaItemInput[] },
+  change: {
+    workspaceId: string;
+    meeting: PaperMeeting;
+    items: readonly AgendaItemInput[];
+    /** Whether the editor may read closed session items. */
+    readsClosed: boolean;
+  },
 ) {
-  const { workspaceId, meeting, items } = change;
+  const { workspaceId, meeting, items, readsClosed } = change;
   const currentRows = await tx
     .select({
       id: meetingAgendaItems.id,
@@ -318,6 +387,7 @@ export async function setAgenda(
       pulledAt: meetingAgendaItems.pulledAt,
       title: meetingAgendaItems.title,
       consent: meetingAgendaItems.consent,
+      closed: meetingAgendaItems.closed,
     })
     .from(meetingAgendaItems)
     .where(
@@ -327,6 +397,7 @@ export async function setAgenda(
       ),
     )
     .orderBy(asc(meetingAgendaItems.position));
+  await assertClosedAllowed(tx, workspaceId, currentRows, items, readsClosed);
   await assertConsentKept(tx, { workspaceId, meetingId: meeting.id }, currentRows, items);
   const current = new Map(currentRows.map((row) => [row.id, row]));
   const named = items.flatMap((item) => (item.documentId ? [item.documentId] : []));
@@ -357,6 +428,7 @@ export async function setAgenda(
       presenterId: item.presenterId ?? null,
       documentId: linkedDocument(item, before, seen),
       notes: item.notes,
+      closed: item.closed,
       ...pullKept(item, before),
       updatedAt: now,
     };
