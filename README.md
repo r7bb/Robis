@@ -164,14 +164,14 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A risk register.** Risks, beside Decisions, keeps what could go wrong:
+  likelihood and impact from 1 to 5, an owner, what is done about it and a
+  review day, with a 5 by 5 heat map.
 - **Apologies and absent in the minutes.** Drafted minutes now list
   Apologies and Absent after Present, as board minutes usually do.
 - **Actions from the last meeting.** A meeting’s agenda now opens with the
   actions agreed at the meeting before, each with how its issue stands
   today.
-- **Read and confirm for documents.** Ask people to confirm they have read a
-  document such as a handbook or a code of conduct, and see who has, tied to
-  the version of the text they read.
 
 <!-- latest:end -->
 

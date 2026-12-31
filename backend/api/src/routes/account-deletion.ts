@@ -49,6 +49,7 @@ import {
   reimbursementRequests,
   removeWorkspace,
   retroVotes,
+  risks,
   roomPollVotes,
   STORAGE_PURGE_JOB,
   sessions,
@@ -297,6 +298,9 @@ async function emptyAccount(tx: Tx, userId: string) {
     .update(documentConfirmRounds)
     .set({ askedBy: null })
     .where(eq(documentConfirmRounds.askedBy, userId));
+  // Risks they own are owned by nobody now, for someone in the team to take
+  // on; the risks stay, as decisions do, and so does who added them.
+  await tx.update(risks).set({ ownerId: null }).where(eq(risks.ownerId, userId));
   // So do their +1s on retrospective cards; the cards they wrote stay, as their comments do.
   await tx.delete(retroVotes).where(eq(retroVotes.userId, userId));
   // Their check in answers go, words and all, and every rating they gave or

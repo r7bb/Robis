@@ -405,6 +405,9 @@ const WORK_PHRASES: Record<string, Phrase> = {
   'decision.reversed': deciding('audit.decision.reversed'),
   'decision.source_added': deciding('audit.decision.sourceAdded'),
   'decision.dissent_added': deciding('audit.decision.dissentAdded'),
+  // The risk register: by its key and title, as decisions.
+  'risk.created': deciding('audit.risk.created'),
+  'risk.updated': deciding('audit.risk.updated'),
   'charter.chosen': (p, l) =>
     say(l, 'audit.charter.chosen', {
       title: text(p, 'title') ?? say(l, 'audit.charter.aDocument'),

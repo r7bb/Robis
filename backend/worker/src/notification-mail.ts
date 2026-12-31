@@ -93,10 +93,13 @@ function commentedLinkOf(base: string, id: (key: string) => string | null): stri
   return null;
 }
 
-/** A page of its own a notice names: a decision, a reimbursement request, a sign-up sheet, a poll. */
+/** A page of its own a notice names: a decision, a risk, a reimbursement request, a sign-up sheet, a poll. */
 function pageLinkOf(base: string, id: (key: string) => string | null): string | null {
   const decisionId = id('decisionId');
   if (decisionId) return `${base}/decisions/${decisionId}`;
+  // A risk in the register: its page.
+  const riskId = id('riskId');
+  if (riskId) return `${base}/risks/${riskId}`;
   // A reimbursement request: its page, which shows it to whoever may read it.
   const reimbursementId = id('reimbursementId');
   if (reimbursementId) return `${base}/seats/reimbursements/${reimbursementId}`;

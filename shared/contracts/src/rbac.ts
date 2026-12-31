@@ -218,6 +218,14 @@ export const PERMISSIONS = [
    * (they filed it, or approved an earlier step) or that nobody holds.
    */
   'reimbursement:manage',
+
+  /** Read the workspace's risk register. */
+  'risk:read',
+  /**
+   * Add risks to the register and change them: who owns one, how likely and
+   * how bad it is, what is done about it. A member's; agents never hold it.
+   */
+  'risk:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -235,6 +243,8 @@ const READ_ONLY: readonly Permission[] = [
   // Who holds which seat is as open as who is in the workspace; an advisor
   // (a guest) reads it too.
   'seat:read',
+  // The risk register reads as decisions do: a guest on the work sees what could go wrong.
+  'risk:read',
 ];
 
 /*
@@ -298,6 +308,8 @@ const MEMBER: readonly Permission[] = [
   'motion:take_part',
   // The group's money is among its members; a guest is outside it.
   'reimbursement:file',
+  // The team keeps its own risk register; a guest reads it, as decisions.
+  'risk:manage',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -380,7 +392,8 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * token on anyone's behalf, a check in is one person's own word
  * about themselves and their teammates, agreeing to the team's charter is
  * a person's word, and so is a vote in a meeting, and setting the dates that land on people's days.
- * Nor does an agent ask for money, approve it, or say who approves it.
+ * Nor does an agent ask for money, approve it, or say who approves it,
+ * nor add or change a risk: an agent reads the register, and that is all.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
@@ -394,6 +407,7 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'org_date:manage',
   'reimbursement:file',
   'reimbursement:manage',
+  'risk:manage',
 ];
 
 export function can(role: Role, permission: Permission): boolean {

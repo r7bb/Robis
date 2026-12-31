@@ -37,6 +37,8 @@ export const NOTIFICATION_CHANGES = [
   // Read and confirm: asked to confirm you have read a document, and reminded.
   'confirm_asked',
   'confirm_reminder',
+  // The risk register: someone made you the owner of a risk.
+  'risk_owner',
 ] as const;
 
 export type NotificationChange = (typeof NOTIFICATION_CHANGES)[number];

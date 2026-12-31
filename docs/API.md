@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-805 routes.
+810 routes.
 
 ## activity
 
@@ -3219,6 +3219,14 @@ Open written resolutions waiting on a seat you hold today, in every workspace in
 - Answers: 200
 - Name: `resolutions.mine`
 
+### `GET /me/risk-reviews`
+
+Risks you own whose review day is on or before your day and that are not closed, in every workspace you are in, the longest waiting first, at most 20. An agent has none.
+
+- Query: `on` (required)
+- Answers: 200
+- Name: `risks.reviewsMine`
+
 ### `GET /me/saved-replies`
 
 Your saved replies, by name.
@@ -5191,6 +5199,39 @@ Close a retrospective: from then on it is read only.
 
 - Answers: 200
 - Name: `retros.close`
+
+## risks
+
+### `GET /workspaces/{workspaceId}/risks`
+
+A workspace’s risks, the highest score (likelihood times impact) first, then the soonest review day, at most 500. Filtered by status (`standing` is every status but closed) and owner.
+
+- Query: `status`, `ownerId`
+- Answers: 200
+- Name: `risks.list`
+
+### `POST /workspaces/{workspaceId}/risks`
+
+Add a risk to the register: a title, its likelihood and impact from 1 to 5, and if wanted a description, an owner (a person in the workspace), what is done about it, a status (open unless said) and a day to review it. For members, admins and owners; an owner other than you is told.
+
+- Body: `title` (required), `description`, `likelihood` (required), `impact` (required), `ownerId`, `mitigation`, `status`, `reviewOn`
+- Answers: 201
+- Name: `risks.create`
+
+### `GET /workspaces/{workspaceId}/risks/{riskId}`
+
+One risk, with its owner, what is done about it and its review day.
+
+- Answers: 200
+- Name: `risks.get`
+
+### `PATCH /workspaces/{workspaceId}/risks/{riskId}`
+
+Change a risk: any of its fields. Closing it records when; opening it again clears that. A new owner other than you is told.
+
+- Body: `title`, `description`, `likelihood`, `impact`, `ownerId`, `mitigation`, `status`, `reviewOn`
+- Answers: 200
+- Name: `risks.update`
 
 ## sapha
 

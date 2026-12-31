@@ -8,6 +8,7 @@ import { INTEREST_KINDS } from '../interest-register.ts';
 import { MAIL_STOP_REASONS } from '../mail-stops.ts';
 import { ROLES } from '../rbac.ts';
 import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursements.ts';
+import { RISK_STATUSES } from '../risks.ts';
 import { uuid } from '../schemas.ts';
 import { SERVICE_HOURS_STATUSES } from '../service-hours.ts';
 import { TIME_POLL_ANSWERS } from '../time-polls.ts';
@@ -278,6 +279,20 @@ const accountCopy = z.object({
         dueOn: z.string().nullable(),
         confirmedAt: timestamp.nullable(),
         version: z.string().nullable(),
+      }),
+    )
+    .default([]),
+  /**
+   * The risks you own in the risk register, in workspaces you are in today:
+   * each one's workspace, key, title and status.
+   */
+  risksOwned: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        key: z.string(),
+        title: z.string(),
+        status: z.enum(RISK_STATUSES),
       }),
     )
     .default([]),

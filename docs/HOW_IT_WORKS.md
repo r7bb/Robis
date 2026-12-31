@@ -199,6 +199,21 @@ Private. The pack prints the same list.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 
+**Risks.** Risks, beside Decisions, is the workspace's risk register: what
+could go wrong, how likely it is and how much it would hurt (each 1 to 5),
+who owns it, what is being done about it, a status (Open, Mitigating,
+Accepted or Closed) and a day to look at it again. Each is keyed RISK-1,
+RISK-2 in its workspace and scored likelihood times impact, low up to 4,
+medium up to 9 and high from 10; the list puts the highest score first, then
+the soonest review. A 5 by 5 heat map counts the risks not closed by
+likelihood and impact; it is a table, numbers in every cell, and pressing a
+count narrows the list to that cell. Members, admins and owners add and
+change risks; guests and agents only read them. An owner must be a person
+in the workspace and is told when someone else names them; Your day lists
+the risks you own whose review day has come. The list downloads as CSV, the
+register is in the workspace export, each change is in the audit trail, and
+when an account is deleted its risks stay with no owner.
+
 **Search across everything.** Issues, documents, comments, chat messages,
 Spaces threads and replies, and meetings, through Postgres full-text
 search.

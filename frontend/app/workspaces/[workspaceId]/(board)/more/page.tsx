@@ -14,6 +14,7 @@ import {
   ListChecksIcon,
   RocketLaunchIcon,
   ScalesIcon,
+  ShieldWarningIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
@@ -28,6 +29,7 @@ const MARKS: Readonly<Record<string, Icon>> = {
   releases: RocketLaunchIcon,
   customers: HandshakeIcon,
   decisions: ScalesIcon,
+  risks: ShieldWarningIcon,
   seats: IdentificationBadgeIcon,
   signals: BroadcastIcon,
   plan: CalendarCheckIcon,

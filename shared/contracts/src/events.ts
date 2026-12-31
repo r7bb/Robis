@@ -192,6 +192,12 @@ export type ServerEvent =
    */
   | { type: 'document_confirmations.changed'; workspaceId: string; actorId: null }
   /**
+   * A risk in the register was added or changed. No ids and no actor: the
+   * register is read again through the API, as everyone in the workspace
+   * reads it.
+   */
+  | { type: 'risks.changed'; workspaceId: string; actorId: null }
+  /**
    * A written resolution was proposed, answered, settled or withdrawn
    * (organization mode). No ids and no actor: the list is read again
    * through the API, which settles any whose closing time has passed.

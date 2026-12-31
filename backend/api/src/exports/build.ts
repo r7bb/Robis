@@ -48,6 +48,7 @@ import { meetingAgendaRows } from './meeting-agenda.ts';
 import { meetingPaperRows } from './meeting-papers.ts';
 import { organizationRows } from './organization.ts';
 import { resolutionRows } from './resolutions.ts';
+import { riskRows } from './risks.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
 import { timePollRows } from './time-polls.ts';
 
@@ -410,6 +411,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     'decision-dissent.jsonl': (
       await db.select().from(decisionDissents).where(eq(decisionDissents.workspaceId, workspaceId))
     ).filter((dissent) => decisionIds.has(dissent.decisionId)),
+    // The risk register, as everyone in the workspace reads it.
+    ...(await riskRows(db, workspaceId)),
     // Seats, handovers, yearly dates, motions, minutes, retrospectives, reimbursements, dues,
     // service hours, sign-up sheets and term budgets.
     ...organization.rows,
@@ -463,6 +466,10 @@ left for updates, if any, and their number of votes.
 Decisions keep their options and the sources they came from, by kind and
 id, and the objections and concerns recorded on them; who follows a
 decision is not included.
+The risk register is in risks.jsonl: each risk with its key (RISK-3), its
+likelihood and impact from 1 to 5, its owner (ownerId), what is done about
+it (mitigation), its status, its review day (reviewOn) and when it was
+closed.
 Private boards the person who asked for this export is not on are left
 out, with all that belongs to them.
 Webhook rules keep only the origin of their address, and never their secret.

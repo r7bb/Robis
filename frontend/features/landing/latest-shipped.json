@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "A risk register",
+    "brief": "Risks, beside Decisions, keeps what could go wrong: likelihood and impact from 1 to 5, an owner, what is done about it and a review day, with a 5 by 5 heat map.",
+    "slug": "a-risk-register"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Apologies and absent in the minutes",
     "brief": "Drafted minutes now list Apologies and Absent after Present, as board minutes usually do.",
     "slug": "apologies-and-absent-in-the-minutes"
@@ -12,12 +19,5 @@
     "title": "Actions from the last meeting",
     "brief": "A meeting’s agenda now opens with the actions agreed at the meeting before, each with how its issue stands today.",
     "slug": "actions-from-the-last-meeting"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Read and confirm for documents",
-    "brief": "Ask people to confirm they have read a document such as a handbook or a code of conduct, and see who has, tied to the version of the text they read.",
-    "slug": "read-and-confirm-for-documents"
   }
 ]

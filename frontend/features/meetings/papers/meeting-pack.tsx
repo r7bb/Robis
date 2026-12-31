@@ -9,6 +9,9 @@ import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../lib/page-title.ts';
 import { formatDay, formatTime } from '../../../lib/time.ts';
 import { WorkspaceMarkdown } from '../../documents/workspace-markdown.tsx';
+import { PackRisks } from '../../risks/pack-risks.tsx';
+import { DEFAULT_FILTERS, listQuery } from '../../risks/risk-model.ts';
+import { type Risk, useRisks } from '../../risks/use-risks.ts';
 import type { ActionsArising } from '../agenda/actions-arising-model.ts';
 import { PackActions } from '../agenda/pack-actions.tsx';
 import { PackAgenda } from '../agenda/pack-agenda.tsx';
@@ -35,6 +38,8 @@ export function MeetingPack({
   const answer = useMeetingPapers(workspaceId, meetingId);
   const agenda = useMeetingAgenda(workspaceId, meetingId);
   const arising = useActionsArising(workspaceId, meetingId);
+  // The same query the pack's high risks read, so printing waits for them.
+  const risks = useRisks(workspaceId, listQuery(DEFAULT_FILTERS));
   const meeting = answer.data?.meeting;
   const papers = answer.data?.papers ?? [];
   const texts = useQueries({
@@ -53,6 +58,7 @@ export function MeetingPack({
     answer.isSuccess &&
     !agenda.isPending &&
     !arising.isPending &&
+    !risks.isPending &&
     texts.every((text) => !text.isPending);
 
   return (
@@ -77,6 +83,7 @@ export function MeetingPack({
             meeting={meeting}
             agenda={agenda.data}
             arising={arising.data}
+            risks={risks.data?.risks}
             paperIds={papers.map((paper) => paper.documentId)}
           >
             <Contents papers={papers} />
@@ -101,7 +108,8 @@ type PackAgendaAnswer = ReturnType<typeof useMeetingAgenda>['data'];
 
 /**
  * The pack's opening: the meeting, when it is, whether it was called off,
- * its agenda text, its agenda items and the actions from the last meeting,
+ * its agenda text, its agenda items, the actions from the last meeting
+ * and the high risks,
  * then the contents. With items below
  * it, the text is the meeting's summary.
  */
@@ -109,12 +117,14 @@ function PackHeader({
   meeting,
   agenda,
   arising,
+  risks,
   paperIds,
   children,
 }: {
   meeting: PackMeeting;
   agenda: PackAgendaAnswer;
   arising: ActionsArising | undefined;
+  risks: readonly Risk[] | undefined;
   paperIds: readonly string[];
   children: ReactNode;
 }) {
@@ -154,6 +164,7 @@ function PackHeader({
         />
       ) : null}
       <PackActions arising={arising} />
+      <PackRisks risks={risks} />
       {children}
     </header>
   );

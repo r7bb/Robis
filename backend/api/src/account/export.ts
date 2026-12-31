@@ -44,6 +44,7 @@ import { checkinsOf } from './export-checkins.ts';
 import { documentConfirmationsOf } from './export-confirmations.ts';
 import { organizationOf } from './export-org.ts';
 import { proofPagesOf } from './export-proofs.ts';
+import { risksOwnedBy } from './export-risks.ts';
 import { timePollAnswersOf } from './export-time-polls.ts';
 
 /**
@@ -581,6 +582,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     timePollAnswers,
     organization,
     documentConfirmations,
+    risksOwned,
     trail,
   ] = await Promise.all([
     tokensOf(db, userId, names),
@@ -598,6 +600,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     timePollAnswersOf(db, userId),
     organizationOf(db, userId),
     documentConfirmationsOf(db, userId),
+    risksOwnedBy(db, userId),
     trailOf(db, userId),
   ]);
   return {
@@ -621,6 +624,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     timePollAnswers,
     ...organization,
     documentConfirmations,
+    risksOwned,
     ...trail,
   };
 }

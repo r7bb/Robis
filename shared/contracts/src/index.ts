@@ -106,6 +106,7 @@ export * from './resolve-target.ts';
 export * from './retros.ts';
 export * from './rewind.ts';
 export * from './rewind-view.ts';
+export * from './risks.ts';
 export * from './room-polls.ts';
 export * from './safe-href.ts';
 export * from './sandbox.ts';

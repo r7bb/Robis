@@ -148,6 +148,7 @@ const TABLES = [
   'meeting_agenda_items',
   'document_confirm_people',
   'document_confirm_rounds',
+  'risks',
   'meeting_paper_reads',
   'meeting_papers',
   'meeting_check_ins',

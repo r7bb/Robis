@@ -83,6 +83,9 @@ type Item = {
      * closing within a day while your seat has not answered, or settled.
      */
     resolutionId?: string;
+    /** A risk in the register (`title` its title), for someone made its owner. */
+    riskId?: string;
+    riskKey?: string;
   };
 };
 
@@ -368,6 +371,16 @@ function issueLine(item: Item, actor: string, say: Say) {
   };
 }
 
+/** Someone made you the owner of a risk in the register. */
+function riskNote(payload: Item['payload'], actor: string, say: Say) {
+  return {
+    actor,
+    did: say('note.riskOwner'),
+    subject: payload.title ?? payload.riskKey ?? say('note.aRisk'),
+    body: undefined,
+  };
+}
+
 /** Where a question marked as asked before was first asked, when known. */
 function firstAsked(title: string | undefined, say: Say): string | undefined {
   return title ? say('note.firstAsked', { title }) : undefined;
@@ -455,6 +468,8 @@ export function describeNotification(
       };
     case 'document_confirm':
       return confirmNote(payload, actor, say);
+    case 'risk':
+      return riskNote(payload, actor, say);
     case 'charter':
       return {
         actor,
@@ -561,11 +576,12 @@ function triageOutcome(payload: Item['payload'], say: Say) {
 
 /**
  * A record with a page of its own: a decision to look at again (or one
- * replaced, or made from a written resolution), a reimbursement request, a
+ * replaced, or made from a written resolution), a risk, a reimbursement request, a
  * sign-up sheet, or a written resolution.
  */
 function recordPlace(ws: string, payload: Item['payload']): string | null {
   if (payload.decisionId) return `${ws}/decisions/${payload.decisionId}`;
+  if (payload.riskId) return `${ws}/risks/${payload.riskId}`;
   if (payload.reimbursementId) return `${ws}/seats/reimbursements/${payload.reimbursementId}`;
   if (payload.sheetId) return `${ws}/seats/signups#sheet-${payload.sheetId}`;
   if (payload.resolutionId) return `${ws}/seats/resolutions#resolution-${payload.resolutionId}`;

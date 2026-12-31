@@ -83,6 +83,7 @@ export const NOTIFICATION_KINDS = [
   'reimbursement',
   'signup_sheet',
   'document_confirm',
+  'risk',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

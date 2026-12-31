@@ -174,6 +174,7 @@ import { requestFormRoutes } from './routes/request-forms.ts';
 import { resolutionRoutes } from './routes/resolutions.ts';
 import { retroRoutes } from './routes/retros.ts';
 import { rewindRoutes } from './routes/rewind.ts';
+import { riskRoutes } from './routes/risks.ts';
 import { roomPollRoutes } from './routes/room-polls.ts';
 import { sandboxRoutes } from './routes/sandbox.ts';
 import { saphaChatRoutes } from './routes/sapha-chat.ts';
@@ -645,6 +646,7 @@ export function buildApp({
   app.register(signalRoutes, { db, suggestions: suggest });
   app.register(initiativeRoutes, { db });
   app.register(decisionRoutes, { db });
+  app.register(riskRoutes, { db });
   app.register(charterRoutes, { db });
   app.register(seatRoutes, { db });
   app.register(seatHandoverRoutes, { db });

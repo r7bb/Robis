@@ -179,6 +179,8 @@ describe('the decision permissions', () => {
       // Nor asks for money, approves it, or says who approves it.
       'reimbursement:file',
       'reimbursement:manage',
+      // Nor adds or changes a risk: an agent reads the register.
+      'risk:manage',
     ]);
     // A contribution record is for people, never read through a token.
     expect(agentCan('MEMBER', 'contribution:read_own')).toBe(false);

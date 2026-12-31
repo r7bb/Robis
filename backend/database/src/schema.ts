@@ -48,6 +48,7 @@ import {
   RESOLUTION_STATES,
   RETRO_COLUMNS,
   type ResolveTargets,
+  RISK_STATUSES,
   ROLES,
   SEAT_HANDOVER_STATES,
   SERVICE_HOURS_STATUSES,
@@ -4796,7 +4797,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet', 'document_confirm')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet', 'document_confirm', 'risk')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -8590,5 +8591,60 @@ export const documentConfirmPeople = pgTable(
       'document_confirm_people_hash',
       sql`${t.confirmedHash} is null or ${t.confirmedHash} ~ '^[0-9a-f]{64}$'`,
     ),
+  ],
+);
+
+/**
+ * The risk register: what could go wrong, keyed `RISK-3` per workspace,
+ * rated for likelihood and impact from 1 to 5 (the score is the two
+ * multiplied, worked out where it is read), with an owner, what is done
+ * about it, a status and a day to review it. Its history is kept to
+ * `updated_at` and the trail. An owner's account deleted leaves the risk
+ * with nobody owning it (`set null`, and the deletion clears it first).
+ */
+export const risks = pgTable(
+  'risks',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** Sequential within the workspace, without gaps: taken under a lock per workspace. */
+    number: integer('number').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    likelihood: smallint('likelihood').notNull(),
+    impact: smallint('impact').notNull(),
+    ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'set null' }),
+    mitigation: text('mitigation'),
+    status: text('status', { enum: RISK_STATUSES }).notNull().default('open'),
+    /** The day to look at it again; a calendar day, the same wherever read. */
+    reviewOn: date('review_on', { mode: 'string' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    /** When it was closed; set only while it is closed. */
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('risks_workspace_number_key').on(t.workspaceId, t.number),
+    index('risks_workspace_status_idx').on(t.workspaceId, t.status),
+    // Your day reads the risks one person owns, and the deletion of an account clears them.
+    index('risks_owner_idx').on(t.ownerId, t.reviewOn),
+    index('risks_created_by_idx').on(t.createdBy),
+    check('risks_number_positive', sql`${t.number} > 0`),
+    check('risks_title_length', sql`char_length(${t.title}) between 1 and 200`),
+    check(
+      'risks_description_length',
+      sql`${t.description} is null or char_length(${t.description}) between 1 and 4000`,
+    ),
+    check(
+      'risks_mitigation_length',
+      sql`${t.mitigation} is null or char_length(${t.mitigation}) between 1 and 4000`,
+    ),
+    check('risks_likelihood_scale', sql`${t.likelihood} between 1 and 5`),
+    check('risks_impact_scale', sql`${t.impact} between 1 and 5`),
+    check('risks_status_known', sql`${t.status} in ('open', 'mitigating', 'accepted', 'closed')`),
+    check('risks_closed_at', sql`(${t.status} = 'closed') = (${t.closedAt} is not null)`),
   ],
 );

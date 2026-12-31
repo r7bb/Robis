@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'A risk register',
+    brief:
+      'Risks, beside Decisions, keeps what could go wrong: likelihood and impact from 1 to 5, an owner, what is done about it and a review day, with a 5 by 5 heat map.',
+    summary:
+      'Each risk is keyed RISK-1, RISK-2 in its workspace and scored likelihood times impact, low up to 4, medium up to 9 and high from 10, and the list puts the highest score first, then the soonest review day. Above it, a heat map counts the risks not closed by likelihood (5 at the top) and impact (1 on the left); it is a table with a number in every cell, and pressing a count narrows the list to that cell, pressed again to show all. A risk has a title, a description, an owner (a person in the workspace), what is being done about it, a status (Open, Mitigating, Accepted or Closed) and a day to review it, all changed on its own page. Members, admins and owners add and change risks; guests and agents only read them. Someone made the owner by another person is told, in the inbox and by email as their settings say, and Your day lists the risks you own whose review day has come, and a meeting’s pack lists the five highest risks not closed that score high. An owner who leaves the workspace reads as no owner. The list downloads as CSV, the register is in the workspace export, your own account copy lists the risks you own, and every change is in the audit trail. When an account is deleted, its risks stay with no owner.',
+    checked:
+      'Database tests check adding a risk keyed RISK-1 and numbers counting up in each workspace on its own; eight refused bodies, among them an unknown field, ratings of 0, 6 or 2.5 and no title; a change keeping what was not sent, and when it closed set, kept and cleared; the audit trail naming the fields changed; admins and owners writing, a guest and an agent reading but refused writes (403), a stranger and another workspace finding nothing (404); an owner refused unless a person in the workspace, told when someone else names them, not told when naming themselves or with risk notices off; the list ordered by score and filtered by status and owner; Your day listing risks due today or before and not closed, the longest waiting first, and none after leaving the workspace or for an agent; account deletion leaving a risk without an owner; an owner who has left reading as no owner and dropping out of the list by owner; the workspace export holding every risk; and the account copy naming owned risks only while a member. Unit tests check the key, the score and its bands, the order, the heat map counts and the cell filter, the CSV with a formula kept as text, the pack’s high risks (only high and not closed, at most five, with the total), the permissions, and how the notice, the email line, the trail and the live refresh read. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'A risk register',
+      where:
+        'More, Risks (beside Decisions); a risk’s own page; Your day, Risks to review; a meeting’s pack, High risks',
+      layers: [
+        'Screen: a heat map table of counts you can press to filter, a list with key, title, score as likelihood × impact, owner, status and review day folding to one column on a phone, a New risk dialog, a page to edit each risk, and CSV.',
+        'Rules: members, admins and owners write; guests and agents read; an owner must be a person in the workspace today and is told when someone else names them; Your day lists owned risks due for review that are not closed.',
+        'Data: migration 0265 adds the risks table with a number per workspace and checks on every rating, length and status; it is in the workspace export and the account copy, and deleting an account clears its ownership.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Apologies and absent in the minutes',
     brief:
       'Drafted minutes now list Apologies and Absent after Present, as board minutes usually do.',
@@ -72,7 +93,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Open a meeting’s Agenda and, above the items, Actions from the last meeting says how many are open and how many done, such as 3 open, 2 done. Opened, it lists every follow-up written in the notes of the meeting before (the latest earlier meeting whose notes hold any, one of the same title first, as Copy the last agenda looks), each with Open, Done or Cancelled and the issue’s key, which opens the issue, with whose it is and Done since then for one finished after that meeting ended. A follow-up never made into an issue reads as its line in the notes, ticked or not. An issue on a private board the reader is not on reads only as Private, with no key or title, and one deleted since reads as Gone. The meeting’s pack prints the same list under its own heading. It needs no new data: it reads the notes and the issues as they are.',
     checked:
-      'Database tests check the meeting before found by title first and then by date, passing over later meetings and ones without follow-ups; no meeting before giving none; open, done and cancelled issues with their assignee and whether each was done since; an issue on a private board hidden, with no key, from a member, a guest and an owner not on it; a deleted issue and an unknown key reading as missing; and a stranger, another workspace’s meeting or no meeting finding nothing (404). Unit tests check how each status reads, the open and done counts and each action’s mark. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check the meeting before found by title first and then by date, passing over later meetings and ones without follow-ups; no meeting before giving none; open, done and cancelled issues with their assignee and whether each was done since; an issue on a private board hidden, with no key, from a member, a guest and an owner not on it; a deleted issue and an unknown key reading as missing; and a stranger, another workspace’s meeting or no meeting finding nothing (404). Unit tests check how each status reads, the open and done counts and each action’s mark. Lint, typecheck, knip and the docs link check pass. Seen on robis.me at phone width: the agenda card listing the two follow-ups from the meeting before, one with its issue key, and the meeting pack listing them.',
     feature: {
       name: 'Actions from the last meeting',
       where: 'Meetings, a meeting’s Agenda, Actions from the last meeting; and the meeting’s pack',

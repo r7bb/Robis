@@ -103,6 +103,7 @@ import { requestFormContracts } from './request-forms.ts';
 import { resolutionContracts } from './resolutions.ts';
 import { retroContracts } from './retros.ts';
 import { rewindContracts } from './rewind.ts';
+import { riskContracts } from './risks.ts';
 import { roomPollContracts } from './room-polls.ts';
 import { saphaChatContracts } from './sapha-chat.ts';
 import { savedReplyContracts } from './saved-replies.ts';
@@ -418,6 +419,7 @@ export const contracts = {
   ...signalContracts,
   ...initiativeContracts,
   ...decisionContracts,
+  ...riskContracts,
   ...boardDependencyContracts,
   ...hillChartContracts,
   ...approvalContracts,

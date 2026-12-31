@@ -711,6 +711,8 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
     say(p, p.c.change === 'confirm_reminder' ? 'line.confirmReminder' : 'line.confirmAsked', {
       title: titled(p, 'line.aDocument'),
     }),
+  // Made the owner of a risk in the register by someone else.
+  risk: (p) => say(p, 'line.riskOwner', { title: titled(p, 'line.aRisk') }),
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {

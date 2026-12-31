@@ -454,6 +454,15 @@ export default function PrivacyPage() {
         member’s wrong codes for that meeting, by account, for three hours, and then forgets them.
         This paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: risk register. */}
+      <p>
+        A member may name you as the owner of a risk in the workspace’s risk register. Everyone in
+        the workspace, guests included, then sees your name beside that risk, and you are told
+        unless you named yourself or turned those notices off. The register, with who owns each
+        risk, is included in the workspace’s export, and your own account copy lists the risks you
+        own in workspaces you are still in. When your account is deleted, the risks stay and no
+        longer name an owner. This paragraph is a draft for lawyer review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and
