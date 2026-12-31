@@ -132,6 +132,7 @@ import { labelRoutes } from './routes/labels.ts';
 import { mailEventRoutes } from './routes/mail-events.ts';
 import { mailStopRoutes } from './routes/mail-stop.ts';
 import { meetingNoticeRoutes } from './routes/meeting-notice.ts';
+import { meetingPaperRoutes } from './routes/meeting-papers.ts';
 import { meetingRoutes } from './routes/meetings.ts';
 import { memberRoutes } from './routes/members.ts';
 import { messageBroadcastRoutes } from './routes/message-broadcast.ts';
@@ -570,6 +571,7 @@ export function buildApp({
   app.register(meetingRoutes, { db });
   app.register(meetingNoticeRoutes, { db });
   app.register(meetingNotesRoutes, { db });
+  app.register(meetingPaperRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });
   app.register(directRoutes, { db });

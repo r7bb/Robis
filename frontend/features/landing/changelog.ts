@@ -46,13 +46,52 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Papers for a meeting',
+    brief:
+      'A meeting can carry its papers: the documents to read before it, in order, each with a Mark as read button and how many of the people asked have read it.',
+    summary:
+      'Open Papers on a meeting to see the documents to read before it, in reading order, each a link to the document. Mark as read is your own mark, taken back with a second press, and each paper says how many of the people asked to the meeting have read it; only people still in the workspace count. The meeting’s organiser or an admin adds papers from the workspace’s published documents by title, moves them up and down and removes them, up to 20, and saves them in one go. A paper taken off loses its reads; one kept keeps them. Each reader sees only the papers whose documents they may open, so a paper on a private board shows only to its people, and an editor who cannot see it does not remove it by saving. Every meeting has papers, in organization mode or not.',
+    checked:
+      'Database tests check setting papers in order with the audit entry, an admin allowed and a member or guest refused, drafts and another workspace’s documents refused, more than 20 refused, a paper on a private board hidden from those not on it and kept by their save, marking and unmarking read twice, the count leaving out a leaver and a former observer, a paper taken off losing its reads, and the workspace export holding the papers with their counts and not the readers; unit tests check the editor’s list, the search, the read line and the audit line. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Meeting papers',
+      where: 'Meetings, a meeting, Papers',
+      layers: [
+        'Screen: a Papers section on each meeting with a link and Mark as read per paper, n of m read, and an Add papers dialog that finds, orders and removes documents, in English and Spanish.',
+        'Rules: the organiser or an admin sets them; published documents of the workspace the editor may open, at most 20; each reader sees only papers they may open; counts are of people in the workspace today.',
+        'Database: meeting_papers and meeting_paper_reads (migration 0257), kept to the workspace; taking a paper off clears its reads.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
+    title: 'A register of document reviews',
+    brief:
+      'In an organization, the Yearly dates page now lists every document on a review cycle, the one due first at the top, with its owner and its next and last review.',
+    summary:
+      'Under the yearly dates, Document reviews lists every published document that is read again on a cycle: its title, how often, the seat that owns it, the day its next review is due and the day it was last reviewed. The one due first is at the top; a review past its day is marked Review due, and one due within two weeks Due soon. Each title opens the document, where Mark as reviewed starts its next cycle. Drafts are left out, and with nothing on a cycle the page says how to set one.',
+    checked:
+      'Unit tests check that every published document on a cycle is listed with the one due first at the top, and that a draft is left out. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Review register',
+      where: 'Seats, Yearly dates',
+      layers: [
+        'Screen: a list under the yearly dates with each document’s owner, next review and last review, marked when due, in English and Spanish.',
+        'Rules: published documents on a review cycle only, ordered by the day the next review is due in the reader’s own day.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Documents to review on Your day',
     brief:
       'Your day now lists the documents yours to review whose review is past its day or due within two weeks, in every workspace you are in.',
     summary:
       'A document is yours to review when you started it, last reviewed it, or hold the seat that owns it. Once its review is due within two weeks, Your day lists it below your shifts with the day it is due and its workspace, soonest first, and marks it once that day has passed; it links straight to the document, where Mark as reviewed takes it off the list. Only where you may edit documents, so never as a guest, and nothing at all when there is nothing to review.',
     checked:
-      'Database tests check that what you started is listed soonest first with what is far off left out, that a seat’s document reaches whoever holds the seat and nobody else, and that a guest has none; unit tests check which reviews are due or coming up and their order. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check that what you started is listed soonest first with what is far off left out, that a seat’s document reaches whoever holds the seat and nobody else, and that a guest has none; unit tests check which reviews are due or coming up and their order. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen, with the browser’s clock moved three weeks on: a document reviewed monthly was listed on Your day with its due day and workspace.',
     feature: {
       name: 'Reviews on Your day',
       where: 'Home, Your day',

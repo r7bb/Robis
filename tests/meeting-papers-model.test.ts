@@ -1,0 +1,94 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  type ChosenPaper,
+  MATCHES_SHOWN,
+  matchingDocuments,
+  movePaper,
+  readLine,
+  withoutPaper,
+  withPaper,
+} from '@robis/web/features/meetings/papers/papers-model.ts';
+import { describeEvent } from '@robis/web/lib/audit-events.ts';
+import { translate } from '@robis/web/lib/i18n/translate.ts';
+
+/**
+ * A meeting's papers without a database: the editor's list (moved, added
+ * to and taken from, each time a new list), the documents its search
+ * offers, how a paper's reads are put, and the trail's line.
+ */
+
+const paper = (documentId: string, title = documentId): ChosenPaper => ({ documentId, title });
+const doc = (id: string, title: string, draft = false) => ({ id, title, draft });
+
+describe('the editor’s list of papers', () => {
+  const list = [paper('a'), paper('b'), paper('c')];
+
+  test('moves a paper up or down one place, leaving the list it was given alone', () => {
+    expect(movePaper(list, 1, -1).map((p) => p.documentId)).toEqual(['b', 'a', 'c']);
+    expect(movePaper(list, 1, 1).map((p) => p.documentId)).toEqual(['a', 'c', 'b']);
+    expect(list.map((p) => p.documentId)).toEqual(['a', 'b', 'c']);
+  });
+
+  test('stays as it was when a paper is already at that end, or is not there', () => {
+    expect(movePaper(list, 0, -1)).toEqual(list);
+    expect(movePaper(list, 2, 1)).toEqual(list);
+    expect(movePaper(list, 7, -1)).toEqual(list);
+  });
+
+  test('adds a paper at the end, once, and never past the most a meeting carries', () => {
+    expect(withPaper(list, paper('d'), 20).map((p) => p.documentId)).toEqual(['a', 'b', 'c', 'd']);
+    expect(withPaper(list, paper('b'), 20)).toEqual(list);
+    expect(withPaper(list, paper('d'), 3)).toEqual(list);
+  });
+
+  test('takes a paper off', () => {
+    expect(withoutPaper(list, 'b').map((p) => p.documentId)).toEqual(['a', 'c']);
+    expect(withoutPaper(list, 'z')).toEqual(list);
+  });
+});
+
+describe('the documents the search offers', () => {
+  const documents = [
+    doc('1', 'Annual accounts'),
+    doc('2', 'Accounts draft', true),
+    doc('3', 'Chair’s report'),
+    doc('4', 'Plan for the year'),
+  ];
+
+  test('are published ones whose title holds the words, in any case, not already chosen', () => {
+    expect(matchingDocuments(documents, '  ACCOUNTS ', []).map((d) => d.id)).toEqual(['1']);
+    expect(matchingDocuments(documents, '', [paper('3')]).map((d) => d.id)).toEqual(['1', '4']);
+  });
+
+  test('are at most a handful at once', () => {
+    const many = Array.from({ length: MATCHES_SHOWN + 5 }, (_, i) => doc(`${i}`, `Paper ${i}`));
+    expect(matchingDocuments(many, 'paper', [])).toHaveLength(MATCHES_SHOWN);
+  });
+});
+
+describe('how a paper’s reads are put', () => {
+  test.each([
+    [2, 5, { kind: 'share', read: 2, total: 5 }],
+    [0, 3, { kind: 'share', read: 0, total: 3 }],
+    [4, 3, { kind: 'count', read: 4 }],
+    [1, 0, { kind: 'count', read: 1 }],
+  ] as const)('%i read of %i asked', (read, asked, expected) => {
+    expect(readLine(read, asked)).toEqual(expected);
+  });
+
+  test('reads as plain words in English and Spanish', () => {
+    expect(translate('en', 'meetingPapers.readOf', { read: 2, total: 5 })).toBe('2 of 5 read');
+    expect(translate('es', 'meetingPapers.readOf', { read: 2, total: 5 })).toBe(
+      '2 de 5 lo han leído',
+    );
+  });
+});
+
+describe('the trail', () => {
+  test('says the papers were set and for which meeting', () => {
+    expect(describeEvent('meeting.papers_set', { title: 'AGM', count: 2 })).toBe(
+      'set the papers for AGM',
+    );
+    expect(describeEvent('meeting.papers_set', {})).toBe('set the papers for');
+  });
+});

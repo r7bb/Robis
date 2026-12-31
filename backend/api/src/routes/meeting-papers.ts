@@ -1,0 +1,116 @@
+import { type Database, publishEvent } from '@robis/database';
+import { contracts, MEETING_PAPER_WRITES_PER_MINUTE } from '@robis/shared';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { serve } from '../contract.ts';
+import { ApiError } from '../errors.ts';
+import {
+  assertPaperShown,
+  markRead,
+  paperMeeting,
+  papersOf,
+  setPapers,
+} from '../meetings/papers.ts';
+import {
+  auditActor,
+  currentMembership,
+  currentUser,
+  requireAuth,
+  requireMembership,
+} from '../plugins/authz.ts';
+import { rateLimit } from '../plugins/rate-limit.ts';
+import { canManageMeeting } from './meetings.ts';
+
+/**
+ * A meeting's papers (a board pack), for every meeting, not only in
+ * organization mode. Whoever may read the meeting reads its papers, each
+ * only where its document is theirs to open, and marks them as read for
+ * themselves; whoever may manage the meeting (its organiser, or an admin)
+ * sets them. A called-off meeting keeps its papers, read and set as ever.
+ * A stranger finds no workspace (404).
+ */
+export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Database }) {
+  const { db } = opts;
+  const limited = rateLimit({
+    name: 'meeting-papers',
+    limit: MEETING_PAPER_WRITES_PER_MINUTE,
+    windowMs: 60_000,
+  });
+  const reading = [requireAuth, requireMembership(db, 'meeting:read')];
+  const writing = [...reading, limited];
+
+  /** The meeting, and whether the asker may set its papers. */
+  async function meetingFor(request: FastifyRequest, meetingId: string) {
+    const { workspaceId, role } = currentMembership(request);
+    const userId = currentUser(request).id;
+    const meeting = await paperMeeting(db, workspaceId, meetingId);
+    return { workspaceId, userId, meeting, canEdit: canManageMeeting(meeting, userId, role) };
+  }
+
+  /** The paper, shown to the asker, that a person (never an agent) marks for themselves. */
+  async function paperFor(request: FastifyRequest, meetingId: string, documentId: string) {
+    const { workspaceId, userId, meeting } = await meetingFor(request, meetingId);
+    await assertPaperShown(db, workspaceId, meeting.id, documentId, userId);
+    if (currentUser(request).kind === 'agent') {
+      throw ApiError.forbidden('People mark papers as read, not agents');
+    }
+    return { workspaceId, meetingId: meeting.id, documentId, userId };
+  }
+
+  serve(
+    app,
+    contracts['meetingPapers.list'],
+    { preHandler: reading },
+    async (request, { params: { meetingId } }) => {
+      const { workspaceId, userId, meeting, canEdit } = await meetingFor(request, meetingId);
+      return papersOf(db, workspaceId, meeting.id, { id: userId, canEdit });
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingPapers.set'],
+    { preHandler: writing },
+    async (request, { params: { meetingId }, body: { documentIds } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const userId = currentUser(request).id;
+      await db.transaction(async (tx) => {
+        // Locked, so two saves queue, and checked as it stands.
+        const meeting = await paperMeeting(tx, workspaceId, meetingId, { lock: true });
+        if (!canManageMeeting(meeting, userId, role)) {
+          throw ApiError.forbidden('Only the meeting’s organiser or an admin sets its papers');
+        }
+        await setPapers(
+          tx,
+          { ...auditActor(request), id: userId },
+          {
+            workspaceId,
+            meeting,
+            documentIds,
+          },
+        );
+      });
+      await publishEvent(db, { type: 'meeting.changed', workspaceId, meetingId, actorId: userId });
+      return papersOf(db, workspaceId, meetingId, { id: userId, canEdit: true });
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingPapers.read'],
+    { preHandler: writing },
+    async (request, { params: { meetingId, documentId } }) => {
+      await markRead(db, await paperFor(request, meetingId, documentId), true);
+      return undefined;
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingPapers.unread'],
+    { preHandler: writing },
+    async (request, { params: { meetingId, documentId } }) => {
+      await markRead(db, await paperFor(request, meetingId, documentId), false);
+      return undefined;
+    },
+  );
+}

@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Papers for a meeting.** A meeting can carry its papers: the documents to
+  read before it, in order, each with a Mark as read button and how many of
+  the people asked have read it.
+- **A register of document reviews.** In an organization, the Yearly dates
+  page now lists every document on a review cycle, the one due first at the
+  top, with its owner and its next and last review.
 - **Documents to review on Your day.** Your day now lists the documents
   yours to review whose review is past its day or due within two weeks, in
   every workspace you are in.
-- **Review dates for documents.** A policy, a handbook or any document can
-  say how often it is read again, show when it was last reviewed and by
-  whom, and be marked reviewed.
-- **Declare an interest on a motion.** A board member with a stake in a
-  motion can declare an interest, with a short note, and then does not vote
-  on it; everyone who reads the meeting sees the declaration.
 
 <!-- latest:end -->
 

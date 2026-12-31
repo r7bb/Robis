@@ -95,15 +95,21 @@ export async function loadMeeting(
  * only the `manage_any` holders are left, which is the right answer: an
  * orphaned meeting should not be editable by whoever happens to be looking.
  */
+export function canManageMeeting(
+  meeting: Pick<MeetingRow, 'organizerId'>,
+  userId: string,
+  role: Parameters<typeof can>[0],
+): boolean {
+  const isOrganizer = meeting.organizerId !== null && meeting.organizerId === userId;
+  return isOrganizer ? can(role, 'meeting:manage_own') : can(role, 'meeting:manage_any');
+}
+
 export function assertCanManage(
   meeting: MeetingRow,
   userId: string,
   role: Parameters<typeof can>[0],
 ) {
-  const isOrganizer = meeting.organizerId !== null && meeting.organizerId === userId;
-  const allowed = isOrganizer ? can(role, 'meeting:manage_own') : can(role, 'meeting:manage_any');
-
-  if (!allowed) throw ApiError.forbidden();
+  if (!canManageMeeting(meeting, userId, role)) throw ApiError.forbidden();
 }
 
 /**

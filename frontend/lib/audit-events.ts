@@ -920,6 +920,7 @@ const PHRASES: Record<string, Phrase> = {
       text(p, 'title'),
     ),
   'meeting.responded': meetingResponded,
+  'meeting.papers_set': naming('audit.meeting.papersSet', 'title'),
 };
 
 const ALL_PHRASES: Record<string, Phrase> = {

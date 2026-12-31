@@ -54,3 +54,19 @@ export function reviewsComingUp<T extends ReviewFields>(
     })
     .sort((a, b) => a.review.dueOn.localeCompare(b.review.dueOn));
 }
+
+/**
+ * The review register: every published document on a review cycle, the
+ * one due first at the top, each with where it stands on `today`.
+ */
+export function reviewRegister<T extends ReviewFields & { draft: boolean }>(
+  docs: readonly T[],
+  today: string,
+): { doc: T; review: DocumentReview }[] {
+  return docs
+    .flatMap((doc) => {
+      const review = doc.draft ? null : reviewOf(doc, today);
+      return review ? [{ doc, review }] : [];
+    })
+    .sort((a, b) => a.review.dueOn.localeCompare(b.review.dueOn));
+}

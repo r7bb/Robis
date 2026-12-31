@@ -43,7 +43,10 @@ A policy or a handbook can carry review dates: how often it is read again
 review is due. Marking it reviewed starts the next cycle and goes in the audit
 log; it changes neither the words nor when the document last changed.
 When a review is due within two weeks, Your day lists the document for whoever
-started it, last reviewed it or holds the seat that owns it.
+started it, last reviewed it or holds the seat that owns it. In an organization,
+the Yearly dates page lists every document on a review cycle under the dates,
+the one due first at the top, with the seat that owns it and its next and last
+review.
 
 ![Two people editing one document](../imgs/08-document-collab.webp)
 
@@ -93,6 +96,17 @@ the meeting or the workspace hears, and after a stop it says nothing of a
 meeting already under way. It is never emailed, a day you marked as away
 gets none, paused pushes leave it waiting in the inbox, and Meetings
 starting can be turned off on the account page.
+
+**Meeting papers.** A meeting can carry its papers, the documents to read
+before it, in order. Its organiser or an admin adds up to 20 of the
+workspace's published documents by title, orders and removes them, and
+saves them at once. Everyone who reads the meeting sees the papers whose
+documents they may open, each a link with Mark as read, and how many of the
+people asked have read it; only people still in the workspace count, and
+who read what is never listed. A paper on a private board shows only to its
+people, and an editor who cannot see it does not remove it by saving. Taking
+a paper off clears its reads. The workspace export keeps the papers with
+their counts.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 

@@ -19,6 +19,7 @@ import { MeetingNotes } from './meeting-notes.tsx';
 import { MeetingNotice } from './meeting-notice.tsx';
 import { MeetingMinutes } from './minutes/minutes-section.tsx';
 import { MeetingMotions } from './motions/motions-section.tsx';
+import { MeetingPapers } from './papers/papers-section.tsx';
 import { SaveMeeting } from './save-meeting.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
 import type { Meeting, MeetingAnswer } from './types.ts';
@@ -209,11 +210,15 @@ function MeetingCard({
         ) : null}
       </div>
       {workspaceId ? (
-        <MeetingNotes
-          workspaceId={workspaceId}
-          meetingId={meeting.id}
-          mayRecordDecision={canRecordDecision}
-        />
+        <>
+          <MeetingNotes
+            workspaceId={workspaceId}
+            meetingId={meeting.id}
+            mayRecordDecision={canRecordDecision}
+          />
+          {/* The documents to read before it, for every meeting. */}
+          <MeetingPapers workspaceId={workspaceId} meetingId={meeting.id} />
+        </>
       ) : null}
       {workspaceId && motions ? (
         <MeetingMotions

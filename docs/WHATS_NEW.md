@@ -6,6 +6,12 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Papers for a meeting** (2026-12-31). A meeting can carry its papers: the
+  documents to read before it, in order, each with a Mark as read button and
+  how many of the people asked have read it.
+- **A register of document reviews** (2026-12-31). In an organization, the
+  Yearly dates page now lists every document on a review cycle, the one due
+  first at the top, with its owner and its next and last review.
 - **Documents to review on Your day** (2026-12-31). Your day now lists the
   documents yours to review whose review is past its day or due within two
   weeks, in every workspace you are in.

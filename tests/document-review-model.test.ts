@@ -6,7 +6,11 @@ import {
   reviewDueOn,
   reviewStanding,
 } from '@robis/shared';
-import { reviewOf, reviewsComingUp } from '@robis/web/features/documents/review-model.ts';
+import {
+  reviewOf,
+  reviewRegister,
+  reviewsComingUp,
+} from '@robis/web/features/documents/review-model.ts';
 
 describe('reviewDueOn', () => {
   test.each([
@@ -74,5 +78,36 @@ describe('reviewOf and reviewsComingUp', () => {
       ['overdue', 'due', '2027-05-20'],
       ['soon', 'soon', '2027-06-08'],
     ]);
+  });
+});
+
+describe('reviewRegister', () => {
+  const doc = (id: string, from: string | null, months: number | null, draft = false) => ({
+    id,
+    draft,
+    reviewMonths: months,
+    reviewFrom: from === null ? null : `${from}T12:00:00Z`,
+    reviewedAt: null,
+  });
+
+  test('lists every published document on a cycle, the one due first at the top', () => {
+    const shown = reviewRegister(
+      [
+        doc('later', '2027-05-20', 12),
+        doc('none', null, null),
+        doc('overdue', '2027-04-20', 1),
+        doc('soon', '2027-05-08', 1),
+      ],
+      '2027-06-01',
+    );
+    expect(shown.map(({ doc: d, review }) => [d.id, review.standing])).toEqual([
+      ['overdue', 'due'],
+      ['soon', 'soon'],
+      ['later', 'ok'],
+    ]);
+  });
+
+  test('leaves out a draft, which has no review yet', () => {
+    expect(reviewRegister([doc('draft', '2027-05-20', 12, true)], '2027-06-01')).toEqual([]);
   });
 });

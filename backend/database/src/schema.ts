@@ -65,6 +65,7 @@ import {
   customType,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -7355,6 +7356,67 @@ export const motionInterests = pgTable(
     index('motion_interests_user_idx').on(t.userId),
     // MOTION_INTEREST_NOTE_MAX, as the contracts hold it.
     check('motion_interests_note_length', sql`char_length(${t.note}) between 1 and 280`),
+  ],
+);
+
+/**
+ * A meeting's papers (a board pack): the workspace documents to read
+ * before it, in the order its organiser or an admin set. A paper is only a
+ * pointer: the document keeps its own access, so each reader sees only the
+ * papers whose documents they may open. Removing a document takes it off
+ * every meeting.
+ */
+export const meetingPapers = pgTable(
+  'meeting_papers',
+  {
+    meetingId: uuid('meeting_id')
+      .notNull()
+      .references(() => meetings.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    /** Who put it on the meeting; emptied when their account goes. */
+    addedBy: uuid('added_by').references(() => users.id, { onDelete: 'set null' }),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.meetingId, t.documentId] }),
+    index('meeting_papers_workspace_idx').on(t.workspaceId),
+    index('meeting_papers_document_idx').on(t.documentId),
+  ],
+);
+
+/**
+ * Who has marked a meeting's paper as read: one row per person per paper,
+ * their own and taken back at will. Taking the paper off the meeting
+ * clears its reads; the person's account going clears theirs.
+ */
+export const meetingPaperReads = pgTable(
+  'meeting_paper_reads',
+  {
+    meetingId: uuid('meeting_id').notNull(),
+    documentId: uuid('document_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    readAt: timestamp('read_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.meetingId, t.documentId, t.userId] }),
+    foreignKey({
+      name: 'meeting_paper_reads_paper_fk',
+      columns: [t.meetingId, t.documentId],
+      foreignColumns: [meetingPapers.meetingId, meetingPapers.documentId],
+    }).onDelete('cascade'),
+    index('meeting_paper_reads_workspace_idx').on(t.workspaceId),
+    index('meeting_paper_reads_user_idx').on(t.userId),
   ],
 );
 

@@ -68,6 +68,7 @@ export * from './locales.ts';
 export * from './mail-stops.ts';
 export * from './meeting-check-in.ts';
 export * from './meeting-decisions.ts';
+export * from './meeting-papers.ts';
 export * from './meeting-soon.ts';
 export * from './mentions.ts';
 export * from './message-marks.ts';

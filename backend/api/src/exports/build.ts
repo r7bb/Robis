@@ -42,6 +42,7 @@ import {
 import { readDashboardWidgets, type SnapshotRow, widgetProjectIds } from '@robis/shared';
 import { type MediaStorage, writeZip, type ZipEntry } from '@robis/storage';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { meetingPaperRows } from './meeting-papers.ts';
 import { organizationRows } from './organization.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
 
@@ -320,6 +321,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     'meetings.jsonl': (
       await db.select().from(meetings).where(eq(meetings.workspaceId, workspaceId))
     ).map((m) => without(m, 'searchVector')),
+    // A meeting's papers, only where the export holds their documents.
+    ...(await meetingPaperRows(db, workspaceId, (row) => docIds.has(row.documentId))),
     'attachments.jsonl': attachmentRows.map((a) => ({
       ...without(a, 'storageKey'),
       file: fileOf.get(a.storageKey) ?? null,
@@ -449,6 +452,8 @@ Private boards the person who asked for this export is not on are left
 out, with all that belongs to them.
 Webhook rules keep only the origin of their address, and never their secret.
 Meeting join links are included as members see them in the app.
+Meeting papers are in meeting-papers.jsonl, in their order, with how many
+people marked each as read, not who.
 
 The organization layer is here too: seats and their terms, handovers and
 their checklists, the yearly dates, the quorum rule and who was present,

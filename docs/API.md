@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-768 routes.
+772 routes.
 
 ## activity
 
@@ -3297,6 +3297,35 @@ Put a meeting’s notice on the workspace’s public record, or take it off: its
 - Body: `published` (required)
 - Answers: 200
 - Name: `meetings.notice`
+
+### `GET /workspaces/{workspaceId}/meetings/{meetingId}/papers`
+
+A meeting’s papers in order, each with whether you have read it and how many have, leaving out any document you may not open.
+
+- Answers: 200
+- Name: `meetingPapers.list`
+
+### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/papers`
+
+Set a meeting’s papers, in order, at most 20: for its organiser or an admin. Each must be a published document of the workspace you may open. Papers kept keep their reads; a paper taken off loses them.
+
+- Body: `documentIds` (required)
+- Answers: 200
+- Name: `meetingPapers.set`
+
+### `DELETE /workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/read`
+
+Take back your mark that a paper was read. Not marked changes nothing.
+
+- Answers: 204
+- Name: `meetingPapers.unread`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/read`
+
+Mark a paper as read by you. Already marked changes nothing.
+
+- Answers: 204
+- Name: `meetingPapers.read`
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/response`
 
