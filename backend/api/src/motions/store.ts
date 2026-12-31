@@ -19,6 +19,7 @@ import {
   can,
   castByHolders,
   decisionKey,
+  type InterestWatch,
   isUuid,
   type MotionMethod,
   type MotionState,
@@ -34,12 +35,14 @@ import {
 import { and, asc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { ApiError } from '../errors.ts';
+import { motionHints, watchListOf } from '../interests/hints.ts';
 import { proxyParts } from './proxy-read.ts';
 
 /**
  * Motions read for the API (O4): a meeting's motions as the reader sees
  * them, with attendance, quorum, the interests seats declared on them,
- * the seats voting by proxy and the reader's voting seats. Every query
+ * the seats voting by proxy, the reader's voting seats and, for the
+ * reader alone, the names from their register of interests each mentions. Every query
  * is held to the workspace. A secret ballot is read as totals only, and
  * only once closed; with fewer than three votes not even those.
  */
@@ -327,7 +330,7 @@ async function motionsOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  yourSeatIds: ReadonlySet<string>,
+  yours: { seatIds: ReadonlySet<string>; watch: readonly InterestWatch[] },
 ) {
   const rows: Listed[] = await db
     .select({
@@ -353,8 +356,9 @@ async function motionsOf(
     minutesNamed(db, workspaceId, minutesIds),
   ]);
   const totalsBy = new Map(totals.map(({ motionId, ...counted }) => [motionId, counted]));
-  const cast = { votesBy: group(votes), ballotsBy: group(ballots), yourSeatIds };
+  const cast = { votesBy: group(votes), ballotsBy: group(ballots), yourSeatIds: yours.seatIds };
   const declaredBy = group(interests);
+  const hintsBy = motionHints(yours.watch, rows);
   return rows.map((row) => {
     const decisionKeyOf = row.decisionId ? keys.get(row.decisionId) : undefined;
     return {
@@ -376,6 +380,7 @@ async function motionsOf(
         note,
         declaredAt,
       })),
+      yourInterestHints: hintsBy.get(row.id) ?? [],
       decision: row.decisionId && decisionKeyOf ? { id: row.decisionId, key: decisionKeyOf } : null,
       minutes: minutesLink(row, named),
       consentAgenda: row.consentAgenda,
@@ -458,19 +463,20 @@ export async function motionsBoard(
     checkInState(db, workspaceId, meeting),
   ]);
   const yours = quorum.held.filter((seat) => seat.userId === viewer.id && !viewer.agent);
-  const proxies = await proxyParts(
-    db,
-    { workspaceId, meetingId: meeting.id, viewer, today },
-    quorum,
-    (day) => votingSeats(db, workspaceId, day),
-  );
+  const [proxies, watch] = await Promise.all([
+    proxyParts(db, { workspaceId, meetingId: meeting.id, viewer, today }, quorum, (day) =>
+      votingSeats(db, workspaceId, day),
+    ),
+    watchListOf(db, workspaceId, viewer),
+  ]);
   // The seats you vote for: your own, and those whose proxy you hold here.
-  const list = await motionsOf(
-    db,
-    workspaceId,
-    meeting.id,
-    new Set([...yours.map((seat) => seat.seatId), ...proxies.voteFor.map((seat) => seat.seatId)]),
-  );
+  const list = await motionsOf(db, workspaceId, meeting.id, {
+    seatIds: new Set([
+      ...yours.map((seat) => seat.seatId),
+      ...proxies.voteFor.map((seat) => seat.seatId),
+    ]),
+    watch,
+  });
   return {
     motions: list,
     present: quorum.people,

@@ -471,8 +471,18 @@ workspace until someone turns it on, and every change is an audit event
   each person listed; everyone else sees only their own mark. Only members
   and up are counted, never a guest, an agent or someone who left, and
   only while organization mode is on. No notice or email is sent. The
-  trail names the kind of entry, never the description. The register
-  leaves with a workspace export and goes with a deleted account. It is the
+  trail names the kind of entry, never the description. An entry may also
+  carry a name to watch for, such as a company or a person, of 2 to 80
+  characters. Where a motion, an agenda item's title or notes, or the title
+  of a meeting paper the person may open mentions that name as a whole
+  phrase (whatever its case, accents or spacing), Robis tells that person
+  and nobody else: a quiet line on the motion, with Declare it while their
+  voting seat may still declare, and a From your register note in the
+  meeting pack that is never printed. Nobody else sees the name in the app,
+  an owner or admin included; guests, observers and agents get no hints,
+  and a hint blocks nothing. The register leaves with a workspace export
+  without the names to watch for, which leave only with each person's own
+  account copy, and it goes with a deleted account. It is the
   group's own record, not a filing with anyone else.
 - **Written resolutions**: deciding a matter without meeting. A holder of a
   voting seat, an owner or an admin proposes one, with a note if wanted, a

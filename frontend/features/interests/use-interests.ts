@@ -10,6 +10,9 @@ export type InterestBody = BodyOf<(typeof contracts)['interests.create']>;
 
 const registerKey = (workspaceId: string) => ['interest-register', workspaceId] as const;
 
+/** Every meeting's hints from your register; your own changes make them stale. */
+const HINTS_KEY = ['interest-hints'] as const;
+
 /**
  * Your day's registers due to confirm, across every workspace. No realtime
  * event carries the register, so your own changes and confirmations make
@@ -34,6 +37,7 @@ function useRefresh(workspaceId: string) {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: registerKey(workspaceId) }),
       queryClient.invalidateQueries({ queryKey: MY_DUE_KEY }),
+      queryClient.invalidateQueries({ queryKey: HINTS_KEY }),
     ]);
 }
 
@@ -74,5 +78,14 @@ export function useMyDueRegisters() {
     queryKey: MY_DUE_KEY,
     queryFn: () => call(contracts['interests.dueMine']),
     staleTime: MY_DUE_STALE_MS,
+  });
+}
+
+/** A meeting's agenda items and papers that mention a name you watch for, for you alone. */
+export function useMeetingInterestHints(workspaceId: string, meetingId: string) {
+  return useQuery({
+    queryKey: [...HINTS_KEY, workspaceId, meetingId],
+    queryFn: () =>
+      call(contracts['interests.meetingHints'], { params: { workspaceId, meetingId } }),
   });
 }

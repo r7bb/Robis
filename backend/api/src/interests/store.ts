@@ -29,13 +29,17 @@ import { onRoster } from '../organization/roster.ts';
 
 export type EntryRow = typeof memberInterests.$inferSelect;
 
-/** An entry as the API shows it. */
-export function entryView(row: EntryRow) {
+/**
+ * An entry as the API shows it to `readerId`: the name it watches for only
+ * to the entry's own person, and null to anyone else.
+ */
+export function entryView(row: EntryRow, readerId: string = row.userId) {
   return {
     id: row.id,
     kind: row.kind,
     description: row.description,
     since: row.since,
+    watchFor: row.userId === readerId ? row.watchFor : null,
     updatedAt: row.updatedAt,
   };
 }
@@ -129,7 +133,8 @@ export async function registerOf(
     people.get(userId) ?? { userId, name, entries: [], confirmedAt: null };
   for (const { entry, name } of entries) {
     const person = personOf(entry.userId, name);
-    people.set(entry.userId, { ...person, entries: [...person.entries, entryView(entry)] });
+    const shown = entryView(entry, readerId);
+    people.set(entry.userId, { ...person, entries: [...person.entries, shown] });
   }
   for (const { userId, name, confirmedAt } of confirmations) {
     people.set(userId, { ...personOf(userId, name), confirmedAt });

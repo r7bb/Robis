@@ -100,6 +100,12 @@ const motion = z.object({
       declaredAt: timestamp,
     }),
   ),
+  /**
+   * The names you watch for in your own register of interests that its
+   * words mention, for you alone: a reminder to think about declaring.
+   * Empty for everyone else, and for a guest, an observer or an agent.
+   */
+  yourInterestHints: z.array(z.object({ entryId: uuid, watchFor: z.string() })),
   /** The decision it became, once adopted. */
   decision: z.object({ id: uuid, key: z.string() }).nullable(),
   /** The minutes it approves or corrects (O5), and the meeting they record. */

@@ -7763,6 +7763,9 @@ export const memberInterests = pgTable(
     kind: text('kind', { enum: INTEREST_KINDS }).notNull(),
     description: text('description').notNull(),
     since: date('since', { mode: 'string' }),
+    // A name to watch for in meetings' motions, agenda items and papers;
+    // hints from it go to the entry's own person alone.
+    watchFor: text('watch_for'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -7777,6 +7780,11 @@ export const memberInterests = pgTable(
     check(
       'member_interests_description_length',
       sql`char_length(${t.description}) between 1 and 500`,
+    ),
+    // INTEREST_WATCH_FOR_MIN and INTEREST_WATCH_FOR_MAX, as the contracts hold them.
+    check(
+      'member_interests_watch_for_length',
+      sql`${t.watchFor} is null or char_length(${t.watchFor}) between 2 and 80`,
     ),
   ],
 );

@@ -63,6 +63,7 @@ export * from './ideas.ts';
 export * from './images.ts';
 export * from './initiative-rollup.ts';
 export * from './inline-marks.ts';
+export * from './interest-hints.ts';
 export * from './interest-register.ts';
 export * from './issue-graph.ts';
 export * from './issue-keys.ts';

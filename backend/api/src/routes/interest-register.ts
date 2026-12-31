@@ -3,8 +3,10 @@ import { can, contracts, INTEREST_WRITES_PER_MINUTE } from '@robis/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { meetingHints } from '../interests/hints.ts';
 import { dueOnRoster, entryView, myDueRegisters, registerOf } from '../interests/store.ts';
 import { addEntry, changeEntry, confirmRegister, removeEntry } from '../interests/write.ts';
+import { paperMeeting } from '../meetings/papers.ts';
 import { requireSeats } from '../organization/store.ts';
 import {
   auditActor,
@@ -27,7 +29,11 @@ const MY_DUE_READS_PER_MINUTE = 30;
  * member reads the whole register; each adds, changes, removes and
  * confirms only their own, and an owner or admin is refused (403) anyone
  * else's entry like everyone. Who is due to confirm is told to an owner
- * or admin for everyone, and to anyone else only for themselves.
+ * or admin for everyone, and to anyone else only for themselves. The
+ * hints on a meeting (which of its agenda items and papers mention a name
+ * you watch for) need only `meeting:read`, as the pack does, and are
+ * empty for anyone not on the roster today and where organization mode is
+ * off.
  */
 export async function interestRegisterRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -105,6 +111,19 @@ export async function interestRegisterRoutes(app: FastifyInstance, opts: { db: D
     const confirmedAt = await db.transaction((tx) => confirmRegister(tx, actor, workspaceId));
     return { confirmedAt };
   });
+
+  serve(
+    app,
+    contracts['interests.meetingHints'],
+    { preHandler: [requireAuth, requireMembership(db, 'meeting:read')] },
+    async (request, { params: { meetingId } }) => {
+      const { workspaceId } = currentMembership(request);
+      const user = currentUser(request);
+      const meeting = await paperMeeting(db, workspaceId, meetingId);
+      const viewer = { id: user.id, agent: user.kind === 'agent' };
+      return { hints: await meetingHints(db, workspaceId, meeting.id, viewer) };
+    },
+  );
 
   serve(
     app,

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Hints from your register of interests",
+    "brief": "An entry in your register of interests can name a company or person to watch for, and Robis tells you, and only you, when a motion, an agenda item or a meeting paper mentions it.",
+    "slug": "hints-from-your-register-of-interests"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Proxy voting at meetings, off unless turned on",
     "brief": "Where an owner or admin allows proxies, the holder of a voting seat can name another holder to cast the seat’s vote at a meeting they cannot attend, with instructions only the two of them and owners and admins read.",
     "slug": "proxy-voting-at-meetings-off-unless-turned-on"
@@ -12,12 +19,5 @@
     "title": "A yearly reminder to confirm your register of interests",
     "brief": "Your day now lists each workspace where you are due to confirm your register of interests, and owners and admins see on the register how many members have not confirmed in the last year.",
     "slug": "a-yearly-reminder-to-confirm-your-register-of-interests"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Meetings that belong to a committee",
-    "brief": "A meeting can now belong to one of the board’s committees. The meeting card, its pack and its drafted minutes name the committee, Meetings filters by it, and each committee shows its next meeting and how many it has held.",
-    "slug": "meetings-that-belong-to-a-committee"
   }
 ]

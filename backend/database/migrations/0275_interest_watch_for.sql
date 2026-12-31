@@ -1,0 +1,2 @@
+ALTER TABLE "member_interests" ADD COLUMN "watch_for" text;--> statement-breakpoint
+ALTER TABLE "member_interests" ADD CONSTRAINT "member_interests_watch_for_length" CHECK ("member_interests"."watch_for" is null or char_length("member_interests"."watch_for") between 2 and 80);

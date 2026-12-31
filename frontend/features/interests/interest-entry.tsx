@@ -7,7 +7,10 @@ import { InterestForm } from './interest-form.tsx';
 import { interestDay, kindWords, shortDescription } from './interest-model.ts';
 import { type InterestEntry, useRemoveInterest } from './use-interests.ts';
 
-/** What an entry says: its kind, the description in full, and the day it began. */
+/**
+ * What an entry says: its kind, the description in full, the day it began
+ * and, on your own, the name it watches for.
+ */
 function EntryWords({ entry }: { entry: InterestEntry }) {
   const { t, locale } = useT();
   return (
@@ -19,6 +22,11 @@ function EntryWords({ entry }: { entry: InterestEntry }) {
       {entry.since ? (
         <p className="mt-0.5 text-xs text-faint">
           {t('interests.since', { day: interestDay(entry.since, locale) })}
+        </p>
+      ) : null}
+      {entry.watchFor ? (
+        <p className="mt-0.5 break-words text-xs text-faint">
+          {t('interests.watchingFor', { name: entry.watchFor })}
         </p>
       ) : null}
     </div>

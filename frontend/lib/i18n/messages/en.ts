@@ -9589,6 +9589,17 @@ export const en = {
   'interests.day.never': 'never confirmed',
   'interests.day.old': 'last confirmed {count} months ago',
   'interests.day.changed': 'an entry changed since you confirmed',
+  'interests.form.watchFor': 'Name to watch for (optional)',
+  'interests.form.watchForHelp':
+    'A company or person’s name. Robis tells you, and only you, when a motion or agenda item mentions it.',
+  'interests.watchingFor': 'Watching for: {name}',
+  'interests.hint.motion': 'This mentions {names}, from your register of interests.',
+  'interests.hint.declare': 'Declare it',
+  'interests.hint.packHeading': 'From your register',
+  'interests.hint.packLead':
+    'Only you see this, and it is not printed. These mention a name you watch for:',
+  'interests.hint.agendaItem': 'Agenda item: {title}, mentions {names}',
+  'interests.hint.paper': 'Paper: {title}, mentions {names}',
   'audit.interest.added': 'added an entry to their register of interests',
   'audit.interest.changed': 'changed an entry in their register of interests',
   'audit.interest.removed': 'removed an entry from their register of interests',

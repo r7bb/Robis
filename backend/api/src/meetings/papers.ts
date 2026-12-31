@@ -71,7 +71,7 @@ async function meetingSummary(db: Executor, workspaceId: string, meetingId: stri
 }
 
 /** The papers the viewer may open, in order, without their reads. */
-async function visiblePapers(
+export async function visiblePapers(
   db: Executor,
   workspaceId: string,
   meetingId: string,

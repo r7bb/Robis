@@ -5,6 +5,8 @@ import {
   INTEREST_ENTRIES_MAX,
   INTEREST_KINDS,
   INTEREST_SINCE_YEAR_MIN,
+  INTEREST_WATCH_FOR_MAX,
+  INTEREST_WATCH_FOR_MIN,
   type InterestKind,
 } from '@robis/shared';
 import { type FormEvent, useId, useState } from 'react';
@@ -19,15 +21,19 @@ const FIELD =
 const LABEL = 'mb-1 block text-xs font-medium text-muted';
 const SINCE_MIN = `${INTEREST_SINCE_YEAR_MIN}-01-01`;
 
-type Draft = { kind: InterestKind; description: string; since: string };
+type Draft = { kind: InterestKind; description: string; since: string; watchFor: string };
 
 const draftOf = (entry: InterestEntry | undefined): Draft => ({
   kind: entry?.kind ?? 'employment',
   description: entry?.description ?? '',
   since: entry?.since ?? '',
+  watchFor: entry?.watchFor ?? '',
 });
 
-/** Add one of your interests, or change one: its kind, description and the day it began. */
+/**
+ * Add one of your interests, or change one: its kind, description, the day
+ * it began and a name to watch for in meetings.
+ */
 export function InterestForm({
   workspaceId,
   entry,
@@ -48,7 +54,12 @@ export function InterestForm({
     event.preventDefault();
     if (save.isPending || blank) return;
     save.mutate(
-      { kind: draft.kind, description: draft.description, since: draft.since || null },
+      {
+        kind: draft.kind,
+        description: draft.description,
+        since: draft.since || null,
+        watchFor: draft.watchFor.trim() || null,
+      },
       { onSuccess: onDone },
     );
   };
@@ -109,6 +120,11 @@ export function InterestForm({
           {t('interests.form.hint')}
         </p>
       </div>
+      <WatchForField
+        id={`${id}-watch`}
+        value={draft.watchFor}
+        onChange={(watchFor) => setDraft({ ...draft, watchFor })}
+      />
       {save.isError ? (
         <InlineError>
           {full
@@ -127,5 +143,39 @@ export function InterestForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** The name to watch for: optional, and its hints go to you alone. */
+function WatchForField({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useT();
+  return (
+    <div>
+      <label htmlFor={id} className={LABEL}>
+        {t('interests.form.watchFor')}
+      </label>
+      <input
+        id={id}
+        type="text"
+        autoComplete="off"
+        minLength={INTEREST_WATCH_FOR_MIN}
+        maxLength={INTEREST_WATCH_FOR_MAX}
+        value={value}
+        aria-describedby={`${id}-help`}
+        onChange={(event) => onChange(event.target.value)}
+        className={FIELD}
+      />
+      <p id={`${id}-help`} className="mt-1 text-pretty text-xs text-faint">
+        {t('interests.form.watchForHelp')}
+      </p>
+    </div>
   );
 }

@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Hints from your register of interests** (2026-12-31). An entry in your
+  register of interests can name a company or person to watch for, and Robis
+  tells you, and only you, when a motion, an agenda item or a meeting paper
+  mentions it.
 - **Proxy voting at meetings, off unless turned on** (2026-12-31). Where an
   owner or admin allows proxies, the holder of a voting seat can name
   another holder to cast the seat’s vote at a meeting they cannot attend,

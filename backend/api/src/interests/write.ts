@@ -15,14 +15,19 @@ import { type EntryRow, entryIn } from './store.ts';
  * Changes to the register of interests (organization mode). Each person
  * changes only their own entries: an owner or admin reads everyone's, and
  * may not put words in anyone else's. The trail says what happened and
- * the kind of entry, never the description, which stays in the register.
+ * the kind of entry, never the description or the name it watches for.
  * Changing an entry leaves the confirmation as it was; the page says when
  * an entry changed after it.
  */
 
 type Actor = AuditActor & { id: string };
 
-type EntryInput = { kind: InterestKind; description: string; since?: string | null };
+type EntryInput = {
+  kind: InterestKind;
+  description: string;
+  since?: string | null;
+  watchFor?: string | null;
+};
 
 function trail(tx: Tx, actor: Actor, row: EntryRow, eventType: string) {
   return recordAudit(tx, actor, {
@@ -76,6 +81,7 @@ export async function addEntry(
       kind: input.kind,
       description: input.description,
       since: input.since ?? null,
+      watchFor: input.watchFor ?? null,
     })
     .returning();
   if (!row) throw new Error('member_interests insert returned no row');
@@ -90,13 +96,14 @@ export async function changeEntry(
   ctx: { workspaceId: string; entryId: string; input: Partial<EntryInput> },
 ): Promise<EntryRow> {
   const before = await ownEntry(tx, actor, ctx.workspaceId, ctx.entryId);
-  const { kind, description, since } = ctx.input;
+  const { kind, description, since, watchFor } = ctx.input;
   const [row] = await tx
     .update(memberInterests)
     .set({
       ...(kind === undefined ? {} : { kind }),
       ...(description === undefined ? {} : { description }),
       ...(since === undefined ? {} : { since }),
+      ...(watchFor === undefined ? {} : { watchFor }),
       updatedAt: sql`now()`,
     })
     .where(eq(memberInterests.id, before.id))

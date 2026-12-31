@@ -2,11 +2,13 @@
 
 import { countedByChair } from '@robis/shared';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Pill } from '../../../components/ui/primitives.tsx';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { decisionHref } from '../../decisions/decision-model.ts';
 import { MinutesMotionLine } from '../minutes/minutes-motion-line.tsx';
 import { InterestLines } from './declare-interest.tsx';
+import { InterestHintLine } from './interest-hint.tsx';
 import { MotionActions } from './motion-actions.tsx';
 import { MotionHelper } from './motion-helper.tsx';
 import { STATE_LABEL, seatLine, situationOf } from './motion-model.ts';
@@ -18,8 +20,8 @@ const LOUD = new Set(['voting', 'adopted']);
 /**
  * One motion: its state, who moved and seconded it, its words (and its
  * first words, once amended), the result as far as it may be shown, a
- * roll call's votes, the interests declared on it, what can be pressed,
- * and the helper.
+ * roll call's votes, the interests declared on it, a reminder from the
+ * viewer's own register of interests, what can be pressed, and the helper.
  */
 export function MotionItem({
   workspaceId,
@@ -39,6 +41,7 @@ export function MotionItem({
   const { t } = useT();
   const situation = situationOf(motion, board);
   const someone = t('motion.aSeat');
+  const [declaring, setDeclaring] = useState(false);
   return (
     <article className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted">
@@ -66,6 +69,12 @@ export function MotionItem({
       ) : null}
       <Outcome workspaceId={workspaceId} motion={motion} />
       <InterestLines interests={motion.interests} />
+      <InterestHintLine
+        motion={motion}
+        board={board}
+        declaring={declaring}
+        onDeclare={() => setDeclaring(true)}
+      />
       <MotionActions
         motion={motion}
         board={board}
@@ -73,6 +82,7 @@ export function MotionItem({
         busy={busy}
         onStep={onStep}
         onAmend={onAmend}
+        declaring={{ open: declaring, setOpen: setDeclaring }}
       />
       <MotionHelper situation={situation} />
     </article>

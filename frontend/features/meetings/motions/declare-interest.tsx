@@ -1,7 +1,7 @@
 'use client';
 
 import { MOTION_INTEREST_NOTE_MAX } from '@robis/shared';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../../components/ui/primitives.tsx';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { mayDeclareInterest } from './motion-model.ts';
@@ -12,23 +12,32 @@ import type { Board, Motion, MotionStep } from './use-motions.ts';
  * action that opens a small form with an optional note and says, before
  * it is confirmed, that everyone who reads the meeting will see it and
  * that the seat will not vote. Nothing is sent until it is confirmed.
- * Shown only to a viewer who may still declare on the motion.
+ * Shown only to a viewer who may still declare on the motion. Whether it
+ * is open is the card's, so a hint from the register can open it too.
  */
 export function DeclareInterest({
   motion,
   board,
   busy,
   onStep,
+  open,
+  setOpen,
 }: {
   motion: Motion;
   board: Board;
   busy: boolean;
   onStep: (step: MotionStep) => void;
+  open: boolean;
+  setOpen: (open: boolean) => void;
 }) {
   const { t } = useT();
   const id = useId();
-  const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  // Opened, the note takes the focus, wherever it was opened from.
+  useEffect(() => {
+    if (open) noteRef.current?.focus();
+  }, [open]);
 
   if (!mayDeclareInterest(motion, board)) return null;
   if (!open) {
@@ -60,6 +69,7 @@ export function DeclareInterest({
         {t('motion.interest.noteLabel')}
       </label>
       <textarea
+        ref={noteRef}
         id={`${id}-note`}
         value={note}
         onChange={(event) => setNote(event.target.value)}

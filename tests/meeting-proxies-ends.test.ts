@@ -23,6 +23,9 @@ import {
 import {
   allowProxies,
   appoint,
+  byProxy,
+  call,
+  inDebate,
   meetingIn,
   ok,
   present,
@@ -181,8 +184,12 @@ describe('drafted minutes', () => {
     const s = await trust();
     await allowProxies(s);
     await ok(await appoint(s, s.ben, s.cy, { instructions: INSTRUCTIONS }), 201);
-    await begin(s.meetingId);
     await present(s, [s.ana, s.cy]);
+    const id = await inDebate(s, 'Sell the old boathouse.');
+    await ok(await call(`${s.ws}/motions/${id}/vote`, s.chair, 'POST', { method: 'roll_call' }));
+    await ok(await byProxy(s, id, s.cy, s.seats.treasurer.id, 'yes'));
+    await ok(await call(`${s.ws}/motions/${id}/close`, s.chair, 'POST', {}));
+    await begin(s.meetingId);
     const part = await attendance(s, s.meetingId);
     expect(part).toBe(
       'Present: Ana, Cy.\n\nAbsent: Ben.\n\nTreasurer, by proxy (Cy).\n\nQuorum: 2 of 3 voting seats present, 2 needed. Quorum was met.',

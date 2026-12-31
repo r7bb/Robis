@@ -197,6 +197,7 @@ const motion = (over: Partial<Motion> = {}): Motion => ({
   votedCount: 0,
   yourSeatsVoted: [],
   interests: [],
+  yourInterestHints: [],
   decision: null,
   minutes: null,
   consentAgenda: false,

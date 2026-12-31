@@ -248,7 +248,8 @@ const accountCopy = z.object({
     .default([]),
   /**
    * Your own register of interests (organization mode): what you declared,
-   * since when, and when you last confirmed it complete. Other people's
+   * since when, the name each entry watches for, and when you last
+   * confirmed it complete. Other people's
    * entries are theirs, and stay out.
    */
   interests: z
@@ -258,6 +259,7 @@ const accountCopy = z.object({
         kind: z.enum(INTEREST_KINDS),
         description: z.string(),
         since: z.string().nullable(),
+        watchFor: z.string().nullable(),
         createdAt: timestamp,
         updatedAt: timestamp,
       }),

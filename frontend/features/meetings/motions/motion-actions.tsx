@@ -33,6 +33,7 @@ export function MotionActions({
   busy,
   onStep,
   onAmend,
+  declaring,
 }: {
   motion: Motion;
   board: Board;
@@ -40,6 +41,8 @@ export function MotionActions({
   busy: boolean;
   onStep: (step: MotionStep) => void;
   onAmend: (() => void) | null;
+  /** Whether the declare-an-interest form is open, and how to open or close it. */
+  declaring: { open: boolean; setOpen: (open: boolean) => void };
 }) {
   const { t } = useT();
   const { viewer } = situation;
@@ -89,7 +92,14 @@ export function MotionActions({
           {t('motion.withdraw')}
         </Button>
       ) : null}
-      <DeclareInterest motion={motion} board={board} busy={busy} onStep={onStep} />
+      <DeclareInterest
+        motion={motion}
+        board={board}
+        busy={busy}
+        onStep={onStep}
+        open={declaring.open}
+        setOpen={declaring.setOpen}
+      />
       {motion.state === 'debating' && viewer.chair ? (
         <CallVote board={board} situation={situation} busy={busy} motionId={id} onStep={onStep} />
       ) : null}

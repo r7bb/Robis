@@ -1,4 +1,4 @@
-import type { InterestDueReason, InterestKind } from '@robis/shared';
+import type { InterestDueReason, InterestHintEntry, InterestKind } from '@robis/shared';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 import { localDay } from '../org-dates/org-date-model.ts';
@@ -6,8 +6,8 @@ import { localDay } from '../org-dates/org-date-model.ts';
 /**
  * The register of interests' words without React: a kind in words, a day
  * as the page writes it, an entry shortened for a button's name, the
- * register split into the reader's own line and everyone else's, and why
- * someone is due to confirm, in words.
+ * register split into the reader's own line and everyone else's, why
+ * someone is due to confirm, and the names a hint mentions, in words.
  */
 
 const TAGS: Record<Locale, string> = { en: 'en-GB', es: 'es' };
@@ -91,4 +91,10 @@ export function dueLine(
           due.reason === 'changed' ? 'interests.day.changed' : 'interests.day.never',
         );
   return translate(locale, 'interests.day.title', { why });
+}
+
+/** The names a hint mentions, as the reader's language joins a list: "Harbour Boats and Kestrel". */
+export function hintNames(entries: readonly InterestHintEntry[], locale: Locale = 'en'): string {
+  const names = entries.map((entry) => entry.watchFor);
+  return new Intl.ListFormat(TAGS[locale], { type: 'conjunction' }).format(names);
 }

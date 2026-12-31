@@ -66261,6 +66261,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -66413,6 +66434,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -67157,6 +67179,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -67309,6 +67352,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -68000,6 +68044,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -68152,6 +68217,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -68825,6 +68891,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -68977,6 +69064,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -69675,6 +69763,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -69827,6 +69936,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -70529,6 +70639,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -70681,6 +70812,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -71384,6 +71516,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -71536,6 +71689,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -72238,6 +72392,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -72390,6 +72565,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -73101,6 +73277,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -73253,6 +73450,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -73926,6 +74124,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -74078,6 +74297,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -74751,6 +74971,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -74903,6 +75144,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -75601,6 +75843,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -75753,6 +76016,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -76445,6 +76709,27 @@
                                   "additionalProperties": false
                                 }
                               },
+                              "yourInterestHints": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "entryId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "watchFor": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "entryId",
+                                    "watchFor"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
                               "decision": {
                                 "anyOf": [
                                   {
@@ -76597,6 +76882,7 @@
                               "votedCount",
                               "yourSeatsVoted",
                               "interests",
+                              "yourInterestHints",
                               "decision",
                               "minutes",
                               "consentAgenda",
@@ -77278,6 +77564,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -77430,6 +77737,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -78124,6 +78432,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -78276,6 +78605,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -78986,6 +79316,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -79138,6 +79489,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -79851,6 +80203,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -80003,6 +80376,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -80682,6 +81056,27 @@
                               "additionalProperties": false
                             }
                           },
+                          "yourInterestHints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "decision": {
                             "anyOf": [
                               {
@@ -80834,6 +81229,7 @@
                           "votedCount",
                           "yourSeatsVoted",
                           "interests",
+                          "yourInterestHints",
                           "decision",
                           "minutes",
                           "consentAgenda",
@@ -84970,6 +85366,12 @@
                                     "null"
                                   ]
                                 },
+                                "watchFor": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
                                 "updatedAt": {
                                   "anyOf": [
                                     {
@@ -84989,6 +85391,7 @@
                                 "kind",
                                 "description",
                                 "since",
+                                "watchFor",
                                 "updatedAt"
                               ],
                               "additionalProperties": false
@@ -85069,7 +85472,7 @@
       },
       "post": {
         "operationId": "interests.create",
-        "summary": "Add an entry to your own register: its kind, a description and if wanted the day it began. At most 30 each.",
+        "summary": "Add an entry to your own register: its kind, a description and if wanted the day it began and a name to watch for. At most 30 each.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -85116,6 +85519,12 @@
                       {
                         "type": "null"
                       }
+                    ]
+                  },
+                  "watchFor": {
+                    "type": [
+                      "string",
+                      "null"
                     ]
                   }
                 },
@@ -85164,6 +85573,12 @@
                             "null"
                           ]
                         },
+                        "watchFor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "updatedAt": {
                           "anyOf": [
                             {
@@ -85183,6 +85598,7 @@
                         "kind",
                         "description",
                         "since",
+                        "watchFor",
                         "updatedAt"
                       ],
                       "additionalProperties": false
@@ -85202,7 +85618,7 @@
     "/workspaces/{workspaceId}/interests/{entryId}": {
       "patch": {
         "operationId": "interests.update",
-        "summary": "Change one of your own entries: its kind, description or the day it began.",
+        "summary": "Change one of your own entries: its kind, description, the day it began or the name it watches for.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -85258,6 +85674,12 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "watchFor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 }
               }
@@ -85301,6 +85723,12 @@
                             "null"
                           ]
                         },
+                        "watchFor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "updatedAt": {
                           "anyOf": [
                             {
@@ -85320,6 +85748,7 @@
                         "kind",
                         "description",
                         "since",
+                        "watchFor",
                         "updatedAt"
                       ],
                       "additionalProperties": false
@@ -85406,6 +85835,102 @@
                   },
                   "required": [
                     "confirmedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/meetings/{meetingId}/interest-hints": {
+      "get": {
+        "operationId": "interests.meetingHints",
+        "summary": "The agenda items (title or notes) and papers (title) of a meeting that mention a name you watch for in your own register of interests, for you alone. None where organization mode is off, and none for a guest, an observer or an agent.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "meetingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "hints": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "agenda_item",
+                              "paper"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "entries": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "entryId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "watchFor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entryId",
+                                "watchFor"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "title",
+                          "entries"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "hints"
                   ],
                   "additionalProperties": false
                 }
@@ -150822,6 +151347,12 @@
                               "null"
                             ]
                           },
+                          "watchFor": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -150854,6 +151385,7 @@
                           "kind",
                           "description",
                           "since",
+                          "watchFor",
                           "createdAt",
                           "updatedAt"
                         ],

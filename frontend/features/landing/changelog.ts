@@ -46,6 +46,27 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Hints from your register of interests',
+    brief:
+      'An entry in your register of interests can name a company or person to watch for, and Robis tells you, and only you, when a motion, an agenda item or a meeting paper mentions it.',
+    summary:
+      'In organization mode, each entry in your register of interests has an optional Name to watch for, such as Harbour Boats, of 2 to 80 characters. When a motion on a meeting’s Motions area mentions it as a whole phrase, whatever its case, accents or spacing, the motion shows you a quiet line: This mentions Harbour Boats, from your register of interests. While your voting seat may still declare on it, a Declare it button beside the line opens the declare an interest form. A meeting’s pack shows a From your register note listing the agenda items (by title or notes) and the papers (by title) that mention a name you watch for; the note is on screen only and never printed. Harbour Boats is not found in Harbour Boatshed. Nobody else sees your hints or your name to watch for in the app, an owner or admin included, and a guest, an observer or an agent gets none. The hints never block anything: declaring stays your choice. The name leaves with your account copy, never the workspace export, and goes with a deleted account.',
+    checked:
+      'Database tests check the entry’s owner seeing the motion, agenda item and paper that mention their name and not the agenda item that says Harbour Boatshed; another member seeing only their own, and an admin, the owner, a guest and an agent seeing none on the motions or the pack; a member made a guest seeing none, and an observer reading neither; another workspace’s entries never used; none with organization mode off while the pack’s hints still answer; 404 for a stranger and another workspace’s meeting; the name kept, trimmed, changed and cleared, shown in the register to its owner alone; the name refused too short, too long or with control characters on add and change; account deletion removing it; the account copy holding it and the workspace export not. Unit tests also check a name found with hidden marks in the words. The existing register of interests, interests due, motion interests, motions, proxies, minutes, meeting papers, paper notes, agenda, exports and account deletion tests still pass. Unit tests check matching whatever the case, whole phrases only, accents and other scripts, runs of spaces, blanks, several names and texts in order, a title and its notes never joined, the contract’s limits, the names joined in English and Spanish, and the copy. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Hints from your register of interests',
+      where:
+        'Seats, Interests: Name to watch for; a meeting’s Motions area; a meeting’s pack (organization mode)',
+      layers: [
+        'Screen: a Name to watch for field on each entry, shown back only on your own; a quiet line on a motion that mentions it, with Declare it while your seat may still declare; a From your register note in the pack, hidden when printing.',
+        'Rules: whole phrases only, whatever the case, accents or spacing; for the entry’s own person alone, while they are a member and up today, never a guest, an observer or an agent; only this workspace’s entries; only papers you may open; a reminder that blocks nothing.',
+        'Data: migration 0275 adds member_interests.watch_for, 2 to 80 characters or null; the trail never holds it; it leaves with the account copy and never the workspace export.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Proxy voting at meetings, off unless turned on',
     brief:
       'Where an owner or admin allows proxies, the holder of a voting seat can name another holder to cast the seat’s vote at a meeting they cannot attend, with instructions only the two of them and owners and admins read.',

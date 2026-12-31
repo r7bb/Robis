@@ -9,6 +9,7 @@ import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { usePageTitle } from '../../../lib/page-title.ts';
 import { formatDay, formatTime } from '../../../lib/time.ts';
 import { WorkspaceMarkdown } from '../../documents/workspace-markdown.tsx';
+import { PackInterestHints } from '../../interests/pack-hints.tsx';
 import { PackRisks } from '../../risks/pack-risks.tsx';
 import { DEFAULT_FILTERS, listQuery } from '../../risks/risk-model.ts';
 import { type Risk, useRisks } from '../../risks/use-risks.ts';
@@ -87,6 +88,7 @@ export function MeetingPack({
             arising={arising.data}
             risks={risks.data?.risks}
             paperIds={papers.map((paper) => paper.documentId)}
+            note={<PackInterestHints workspaceId={workspaceId} meetingId={meetingId} />}
           >
             <Contents papers={papers} />
           </PackHeader>
@@ -111,6 +113,7 @@ type PackAgendaAnswer = ReturnType<typeof useMeetingAgenda>['data'];
 
 /**
  * The pack's opening: the meeting, when it is, whether it was called off,
+ * the reader's own note of what mentions their register of interests,
  * its agenda text, its agenda items, the actions from the last meeting
  * and the high risks,
  * then the contents. With items below
@@ -122,6 +125,7 @@ function PackHeader({
   arising,
   risks,
   paperIds,
+  note,
   children,
 }: {
   meeting: PackMeeting;
@@ -129,6 +133,8 @@ function PackHeader({
   arising: ActionsArising | undefined;
   risks: readonly Risk[] | undefined;
   paperIds: readonly string[];
+  /** On screen only, never printed. */
+  note: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useT();
@@ -153,6 +159,7 @@ function PackHeader({
       {meeting.canceled ? (
         <p className="mt-2 text-sm text-danger-soft">{t('meetingPack.canceled')}</p>
       ) : null}
+      {note}
       {meeting.agenda ? (
         <section aria-labelledby="pack-agenda" className="mt-5">
           <h2 id="pack-agenda" className="text-sm font-semibold text-content">

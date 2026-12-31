@@ -383,6 +383,7 @@ describe('a copy of your account', () => {
         kind: 'directorship',
         description: 'Trustee of a local food bank',
         since: '2024-05-01',
+        watchFor: 'Northside Food Bank',
       },
     });
     expect(added.statusCode).toBe(201);
@@ -397,6 +398,7 @@ describe('a copy of your account', () => {
         kind: 'directorship',
         description: 'Trustee of a local food bank',
         since: '2024-05-01',
+        watchFor: 'Northside Food Bank',
       }),
     ]);
     expect(mine.interestConfirmations).toEqual([

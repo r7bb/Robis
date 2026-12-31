@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-841 routes.
+842 routes.
 
 ## activity
 
@@ -2547,9 +2547,9 @@ The register of interests: each member today with an entry or a confirmation, an
 
 ### `POST /workspaces/{workspaceId}/interests`
 
-Add an entry to your own register: its kind, a description and if wanted the day it began. At most 30 each.
+Add an entry to your own register: its kind, a description and if wanted the day it began and a name to watch for. At most 30 each.
 
-- Body: `kind` (required), `description` (required), `since`
+- Body: `kind` (required), `description` (required), `since`, `watchFor`
 - Answers: 201
 - Name: `interests.create`
 
@@ -2562,9 +2562,9 @@ Remove one of your own entries.
 
 ### `PATCH /workspaces/{workspaceId}/interests/{entryId}`
 
-Change one of your own entries: its kind, description or the day it began.
+Change one of your own entries: its kind, description, the day it began or the name it watches for.
 
-- Body: `kind`, `description`, `since`
+- Body: `kind`, `description`, `since`, `watchFor`
 - Answers: 200
 - Name: `interests.update`
 
@@ -3502,6 +3502,13 @@ Open self check-in, or open it again: the chair’s. Answers with a new six-char
 
 - Answers: 201
 - Name: `motions.checkInOpen`
+
+### `GET /workspaces/{workspaceId}/meetings/{meetingId}/interest-hints`
+
+The agenda items (title or notes) and papers (title) of a meeting that mention a name you watch for in your own register of interests, for you alone. None where organization mode is off, and none for a guest, an observer or an agent.
+
+- Answers: 200
+- Name: `interests.meetingHints`
 
 ### `GET /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
 

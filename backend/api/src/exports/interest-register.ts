@@ -9,8 +9,9 @@ import { asc, eq } from 'drizzle-orm';
 /**
  * The register of interests in a workspace export: every entry with whose
  * it is (id and name), its kind, description and the day it began, and
- * when each person last confirmed their register. As every member reads
- * them in the app.
+ * when each person last confirmed their register, as every member reads
+ * them in the app. Never the names to watch for: those are each person's
+ * own, and leave only with their account copy.
  */
 export async function interestRegisterRows(db: Executor, workspaceId: string) {
   const [entries, confirmations] = await Promise.all([

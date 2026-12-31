@@ -524,8 +524,8 @@ any note. Robis moves no money; the dues record is what the group's
 keepers wrote down.
 The register of interests is in interest-register.jsonl: each entry a
 member keeps about themselves (its kind, their description and the day it
-began, if given), and when each member last confirmed their register was
-complete and up to date.
+began; never the name each keeps to watch for), and when each member
+last confirmed their register was complete and up to date.
 The skills matrix is in skills.jsonl: each skill on the list (type
 skill) in its order, with its description, then each rating (type
 rating) a member on the roster today gave themselves, by person, with the

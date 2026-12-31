@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
+import { INTEREST_WATCH_FOR_MAX, INTEREST_WATCH_FOR_MIN } from '../interest-hints.ts';
 import {
   INTEREST_CONFIRM_EVERY_DAYS,
   INTEREST_DESCRIPTION_MAX,
@@ -25,6 +26,7 @@ import { contract, timestamp } from './contract.ts';
  */
 
 const entryParams = workspaceParams.extend({ entryId: z.string() });
+const meetingParams = workspaceParams.extend({ meetingId: z.string() });
 
 /** A description as written, trimmed and without hidden marks; nothing but those is blank. */
 const description = z
@@ -34,6 +36,22 @@ const description = z
   .max(INTEREST_DESCRIPTION_MAX, `Keep it to ${INTEREST_DESCRIPTION_MAX} characters`)
   .transform((text) => withoutHiddenMarks(text).trim())
   .pipe(z.string().min(1, 'Describe the interest'));
+
+/**
+ * A name to watch for, such as a company or a person: trimmed, without
+ * hidden marks, no control characters, 2 to 80 characters.
+ */
+const watchFor = z
+  .string()
+  .trim()
+  .refine((text) => !/\p{Cc}/u.test(text), 'Remove the control characters from the name')
+  .transform((text) => withoutHiddenMarks(text).trim())
+  .pipe(
+    z
+      .string()
+      .min(INTEREST_WATCH_FOR_MIN, `Use at least ${INTEREST_WATCH_FOR_MIN} characters`)
+      .max(INTEREST_WATCH_FOR_MAX, `Keep it to ${INTEREST_WATCH_FOR_MAX} characters`),
+  );
 
 /** The day it began, if known: a real day from 1900 on. */
 const since = z.iso.date().refine((day) => {
@@ -49,6 +67,11 @@ const entry = z.object({
   description: z.string(),
   /** The day it began, or null when not given. */
   since: z.string().nullable(),
+  /**
+   * The name it watches for in meetings' motions, agenda items and papers:
+   * only ever on your own entries, null on everyone else's and when none.
+   */
+  watchFor: z.string().nullable(),
   /** When it was added or last changed, to compare with the confirmation. */
   updatedAt: timestamp,
 });
@@ -59,6 +82,17 @@ const person = z.object({
   entries: z.array(entry),
   /** When they last said their register was complete and up to date, or null. */
   confirmedAt: timestamp.nullable(),
+});
+
+const hintEntry = z.object({ entryId: uuid, watchFor: z.string() });
+
+/** An agenda item or a paper of a meeting that mentions a name you watch for. */
+const meetingHint = z.object({
+  kind: z.enum(['agenda_item', 'paper']),
+  /** The agenda item's id, or the paper's document id. */
+  id: uuid,
+  title: z.string(),
+  entries: z.array(hintEntry),
 });
 
 /** A workspace where you are due to confirm your register, and why. */
@@ -98,19 +132,25 @@ export const interestRegisterContracts = {
   'interests.create': contract({
     method: 'POST',
     path: '/workspaces/:workspaceId/interests',
-    summary: `Add an entry to your own register: its kind, a description and if wanted the day it began. At most ${INTEREST_ENTRIES_MAX} each.`,
+    summary: `Add an entry to your own register: its kind, a description and if wanted the day it began and a name to watch for. At most ${INTEREST_ENTRIES_MAX} each.`,
     params: workspaceParams,
-    body: z.object({ kind, description, since: since.nullable().optional() }),
+    body: z.object({
+      kind,
+      description,
+      since: since.nullable().optional(),
+      watchFor: watchFor.nullable().optional(),
+    }),
     status: 201,
     response: z.object({ entry }),
   }),
   'interests.update': contract({
     method: 'PATCH',
     path: '/workspaces/:workspaceId/interests/:entryId',
-    summary: 'Change one of your own entries: its kind, description or the day it began.',
+    summary:
+      'Change one of your own entries: its kind, description, the day it began or the name it watches for.',
     params: entryParams,
     body: z
-      .object({ kind, description, since: since.nullable() })
+      .object({ kind, description, since: since.nullable(), watchFor: watchFor.nullable() })
       .partial()
       .refine((v) => Object.keys(v).length > 0, 'No fields to update'),
     response: z.object({ entry }),
@@ -128,6 +168,14 @@ export const interestRegisterContracts = {
     summary: 'Say your register is complete and up to date as of now.',
     params: workspaceParams,
     response: z.object({ confirmedAt: timestamp }),
+  }),
+  'interests.meetingHints': contract({
+    method: 'GET',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/interest-hints',
+    summary:
+      'The agenda items (title or notes) and papers (title) of a meeting that mention a name you watch for in your own register of interests, for you alone. None where organization mode is off, and none for a guest, an observer or an agent.',
+    params: meetingParams,
+    response: z.object({ hints: z.array(meetingHint) }),
   }),
   'interests.dueMine': contract({
     method: 'GET',

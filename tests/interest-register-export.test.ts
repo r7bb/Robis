@@ -18,8 +18,8 @@ import {
 
 /**
  * The register of interests leaves with a workspace export: each entry with
- * whose it is, its kind, description and the day it began, and when each
- * person last confirmed their register.
+ * whose it is, its kind, description, the day it began and the name it
+ * watches for, and when each person last confirmed their register.
  */
 
 beforeEach(resetDatabase);
@@ -67,6 +67,7 @@ describe('a workspace export', () => {
         kind: 'shareholding',
         description: 'Shares in a family bakery',
         since: '2020-06-01',
+        watchFor: 'Crumb and Co',
       },
     });
     expect(made.statusCode).toBe(201);
@@ -86,6 +87,7 @@ describe('a workspace export', () => {
       },
       { type: 'confirmation', userId: ana.id, name: 'Ana' },
     ]);
+    expect(zip.lines('interest-register.jsonl')[0]).not.toHaveProperty('watchFor');
     expect(zip.text.get('README.txt')).toContain('interest-register.jsonl');
   });
 });

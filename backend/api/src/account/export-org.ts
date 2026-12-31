@@ -143,6 +143,7 @@ export async function organizationOf(db: Executor, userId: string) {
         kind: memberInterests.kind,
         description: memberInterests.description,
         since: memberInterests.since,
+        watchFor: memberInterests.watchFor,
         createdAt: memberInterests.createdAt,
         updatedAt: memberInterests.updatedAt,
       })
