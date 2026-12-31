@@ -94,8 +94,12 @@ plan them and guests read them; deleting one, for whoever may manage the
 board, leaves its issues on the board in no milestone. Each change is in the
 audit trail and reaches everyone with the board open at once.
 
-**Meetings.** Schedule, invite, answer. Moving the time clears everyone else's
-yes, because a yes was for a time. Next up in the top bar names the meeting
+**Meetings.** Schedule, invite, answer. Edit on a meeting's card, for its
+organiser, an owner or an admin while it is neither cancelled nor over,
+changes its title, start, length or join link; only what changed is sent,
+and a new start or length tells its invitees, never whoever changed it.
+Moving the time clears everyone else's yes, because a yes was for a time.
+Next up in the top bar names the meeting
 under way or starting within the hour, with Join near its time, and the
 home's Your day plans the rest of the day around your meetings.
 About ten minutes before a meeting starts, and before each week of a

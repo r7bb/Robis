@@ -14,6 +14,8 @@ import { LinkedDecisions } from '../decisions/decision-parts.tsx';
 import { useMeetingNoticeDays, useSeatsOffered } from '../organization/use-organization.ts';
 import { useSeats } from '../seats/use-seats.ts';
 import { MeetingAgenda } from './agenda/agenda-section.tsx';
+import { EditMeeting } from './edit-meeting.tsx';
+import { mayEditMeeting, mayManageMeeting } from './edit-meeting-model.ts';
 import { ImportCalendar } from './import-calendar.tsx';
 import { meetingBadge } from './meeting-badge.ts';
 import { MeetingCommittee } from './meeting-committee.tsx';
@@ -134,11 +136,50 @@ const RESPONSES: { value: MeetingAnswer; label: MessageKey }[] = [
   { value: 'no', label: 'calendar.peekNo' },
 ];
 
+/** Edit and Cancel at the end of a card's actions, for whoever may use them. */
+function ManageActions({
+  workspaceId,
+  meeting,
+  canEdit,
+  canCancel,
+  noticeDays,
+  onCancel,
+}: {
+  workspaceId?: string;
+  meeting: Meeting;
+  canEdit: boolean;
+  canCancel: boolean;
+  noticeDays: number | null;
+  onCancel: () => void;
+}) {
+  const { t } = useT();
+  const editable = canEdit && workspaceId !== undefined;
+  if (!editable && !canCancel) return null;
+  return (
+    <div className="-mr-1.5 ml-auto flex items-center gap-1">
+      {editable ? (
+        <EditMeeting workspaceId={workspaceId} meeting={meeting} noticeDays={noticeDays} />
+      ) : null}
+      {canCancel ? (
+        <button
+          type="button"
+          onClick={onCancel}
+          className="min-h-6 rounded px-1.5 py-0.5 text-[0.6875rem] text-faint transition-colors hover:text-danger-soft"
+        >
+          {t('meeting.cancel')}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function MeetingCard({
   workspaceId,
   meeting,
   currentUserId,
   canCancel,
+  canEdit,
+  noticeDays,
   canRecordDecision,
   motions,
   publicRecordOn,
@@ -148,6 +189,10 @@ function MeetingCard({
 }: {
   workspaceId?: string;
   meeting: Meeting;
+  /** Whether you may change its title, time, length and link: managed, not called off, not over. */
+  canEdit: boolean;
+  /** The days of notice the workspace's rules ask for (organization mode); null for none. */
+  noticeDays: number | null;
   /** The committees it may be put in, for whoever may manage it (organization mode). */
   committees: readonly CommitteeChoice[];
   currentUserId: string | null;
@@ -259,15 +304,14 @@ function MeetingCard({
 
         <SaveMeeting workspaceId={workspaceId} meeting={meeting} />
 
-        {canCancel ? (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="-mr-1.5 ml-auto rounded px-1.5 py-0.5 text-[0.6875rem] text-faint transition-colors hover:text-danger-soft"
-          >
-            {t('meeting.cancel')}
-          </button>
-        ) : null}
+        <ManageActions
+          workspaceId={workspaceId}
+          meeting={meeting}
+          canEdit={canEdit}
+          canCancel={canCancel}
+          noticeDays={noticeDays}
+          onCancel={onCancel}
+        />
       </div>
       {workspaceId ? (
         <>
@@ -402,11 +446,9 @@ export function MeetingsPanel({
                 workspaceId={workspaceId}
                 meeting={meeting}
                 currentUserId={currentUserId}
-                canCancel={
-                  meeting.organizerId === currentUserId
-                    ? can(role, 'meeting:manage_own')
-                    : can(role, 'meeting:manage_any')
-                }
+                canCancel={mayManageMeeting(meeting, currentUserId, role)}
+                canEdit={mayEditMeeting(meeting, currentUserId, role, new Date())}
+                noticeDays={noticeDays}
                 canRecordDecision={can(role, 'decision:propose')}
                 motions={motions}
                 publicRecordOn={upcoming.data?.publicRecordOn ?? false}

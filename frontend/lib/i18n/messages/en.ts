@@ -4127,6 +4127,17 @@ export const en = {
   'meeting.invite': 'Invite',
   'meeting.scheduling': 'Scheduling…',
   'meeting.scheduleButton': 'Schedule',
+  'meeting.edit': 'Edit',
+  'meeting.editFor': 'Edit: {title}',
+  'meeting.editHeading': 'Edit meeting',
+  'meeting.editLead':
+    'Invitees are told when its time or length changes. A new time asks them again whether they’re coming.',
+  'meeting.editRepeats':
+    'This meeting repeats weekly, and the start shown is its first meeting. A new start moves the whole series: it runs again from that day for the same number of weeks.',
+  'meeting.editSave': 'Save',
+  'meeting.editSaving': 'Saving…',
+  'meeting.editFailed': 'The meeting could not be changed. Try again in a moment.',
+  'meeting.updated': 'Meeting updated',
   'meeting.notes': 'Notes',
   'meeting.notesLoading': 'Loading notes…',
   'meeting.notesFailed': 'Could not load the notes.',

@@ -4182,6 +4182,17 @@ export const es: Record<MessageKey, string> = {
   'meeting.invite': 'Invitar',
   'meeting.scheduling': 'Programando…',
   'meeting.scheduleButton': 'Programar',
+  'meeting.edit': 'Editar',
+  'meeting.editFor': 'Editar: {title}',
+  'meeting.editHeading': 'Editar la reunión',
+  'meeting.editLead':
+    'Se avisa a los invitados si cambian la hora o la duración. Una hora nueva les vuelve a preguntar si vienen.',
+  'meeting.editRepeats':
+    'Esta reunión se repite cada semana, y el inicio que se muestra es su primera reunión. Un inicio nuevo mueve toda la serie: vuelve a empezar ese día con el mismo número de semanas.',
+  'meeting.editSave': 'Guardar',
+  'meeting.editSaving': 'Guardando…',
+  'meeting.editFailed': 'No se pudo cambiar la reunión. Inténtalo de nuevo en un momento.',
+  'meeting.updated': 'Reunión actualizada',
   'meeting.notes': 'Notas',
   'meeting.notesLoading': 'Cargando notas…',
   'meeting.notesFailed': 'No se pudieron cargar las notas.',

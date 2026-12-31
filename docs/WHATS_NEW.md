@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Edit a meeting** (2026-12-31). A meeting’s card has Edit, so its
+  organiser, an owner or an admin can change its title, start, length or
+  join link without cancelling it and making it again.
 - **A notice period for meetings** (2026-12-31). An owner or admin can write
   down how many days’ notice the board’s rules ask a meeting to have, and
   Robis marks a meeting called with less, on its card, in its pack and in

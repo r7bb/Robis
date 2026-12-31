@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Edit a meeting.** A meeting’s card has Edit, so its organiser, an owner
+  or an admin can change its title, start, length or join link without
+  cancelling it and making it again.
 - **A notice period for meetings.** An owner or admin can write down how
   many days’ notice the board’s rules ask a meeting to have, and Robis marks
   a meeting called with less, on its card, in its pack and in its drafted
@@ -172,10 +175,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   interests can name a company or person to watch for, and Robis tells you,
   and only you, when a motion, an agenda item or a meeting paper mentions
   it.
-- **Proxy voting at meetings, off unless turned on.** Where an owner or
-  admin allows proxies, the holder of a voting seat can name another holder
-  to cast the seat’s vote at a meeting they cannot attend, with instructions
-  only the two of them and owners and admins read.
 
 <!-- latest:end -->
 

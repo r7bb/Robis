@@ -332,6 +332,33 @@ describe('a meeting change', () => {
     expect(await inbox(alice)).toEqual([]);
   });
 
+  test('a new length alone is a move too, told once, while answers given stay', async () => {
+    const { alice, bob, workspace } = await team();
+    const meeting = await meetingWith(alice, bob, workspace.id);
+    const path = `/workspaces/${workspace.id}/meetings/${meeting.id}`;
+    await request(`${path}/response`, {
+      method: 'POST',
+      payload: { response: 'yes' },
+      actor: bob,
+    });
+
+    const edited = await request(path, {
+      method: 'PATCH',
+      payload: { durationMinutes: 90 },
+      actor: alice,
+    });
+    expect(edited.statusCode).toBe(200);
+    await runJobs();
+
+    expect((await inbox(bob)).map((n) => n.payload.change)).toEqual(['moved']);
+    expect(await inbox(alice)).toEqual([]);
+    const listed = (await request(`/workspaces/${workspace.id}/meetings`, { actor: bob })).json();
+    const row = listed.meetings.find((one: { id: string }) => one.id === meeting.id);
+    expect(row.attendees.find((a: { userId: string }) => a.userId === bob.id)?.response).toBe(
+      'yes',
+    );
+  });
+
   test('a save that changes nothing, or only the agenda, tells nobody', async () => {
     const { alice, bob, workspace } = await team();
     const meeting = await meetingWith(alice, bob, workspace.id);

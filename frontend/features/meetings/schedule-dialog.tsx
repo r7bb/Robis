@@ -1,18 +1,14 @@
 'use client';
 
-import {
-  MEETING_AGENDA_MAX_LENGTH,
-  MEETING_MAX_MINUTES,
-  MEETING_MIN_MINUTES,
-} from '@robis/shared/limits';
+import { MEETING_AGENDA_MAX_LENGTH } from '@robis/shared/limits';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { toLocalInputValue } from '../../lib/time.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
-import { AttendeePicker, DURATIONS, Field, INPUT, toggled } from './meeting-form-parts.tsx';
-import { ShortNoticeWarning } from './short-notice.tsx';
+import { durationsWith, JoinLinkField, TitleField, WhenFields } from './meeting-fields.tsx';
+import { AttendeePicker, Field, INPUT, toggled } from './meeting-form-parts.tsx';
 import type { NewMeeting } from './types.ts';
 import type { CommitteeChoice } from './use-committee-choices.ts';
 
@@ -29,15 +25,6 @@ import type { CommitteeChoice } from './use-committee-choices.ts';
 /** Weekly repeats on offer (B8): a month, a quarter, half a year, a year. */
 const REPEATS = [4, 8, 13, 26, 52] as const;
 
-/** The lengths on offer, with one drawn on the calendar among them in order. */
-function durationsWith(drawn: number | null): number[] {
-  const all = new Set<number>(DURATIONS);
-  if (drawn !== null) all.add(drawn);
-  return [...all]
-    .filter((minutes) => minutes >= MEETING_MIN_MINUTES && minutes <= MEETING_MAX_MINUTES)
-    .sort((a, b) => a - b);
-}
-
 /** Round up to the next half hour: nobody schedules a meeting for 2:07. */
 function nextSlot(): Date {
   const date = new Date();
@@ -45,21 +32,6 @@ function nextSlot(): Date {
   date.setMinutes(date.getMinutes() + (30 - (date.getMinutes() % 30)));
 
   return date;
-}
-
-/**
- * A room name with enough entropy that it cannot be guessed.
- *
- * The link is the only thing protecting the room, so a readable slug like
- * `robis-standup` would be a room anyone could walk into. 128 bits of
- * randomness via `crypto` -- `Math.random` is not suitable for something
- * acting as a credential.
- */
-function generateRoomUrl(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  const slug = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-
-  return `https://meet.jit.si/robis-${slug}`;
 }
 
 export function ScheduleDialog({
@@ -193,50 +165,18 @@ export function ScheduleDialog({
           </p>
         </header>
 
-        <Field id={`${fieldId}-title`} label={t('meeting.title')}>
-          <input
-            id={`${fieldId}-title`}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            maxLength={200}
-            required
-            placeholder={t('meeting.titlePlaceholder')}
-            className={INPUT}
-          />
-        </Field>
+        <TitleField id={`${fieldId}-title`} value={title} onChange={setTitle} />
 
-        <div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field id={`${fieldId}-start`} label={t('meeting.starts')}>
-              <input
-                id={`${fieldId}-start`}
-                type="datetime-local"
-                value={startsAt}
-                onChange={(event) => setStartsAt(event.target.value)}
-                required
-                className={INPUT}
-              />
-            </Field>
-
-            <Field id={`${fieldId}-duration`} label={t('meeting.duration')}>
-              <select
-                id={`${fieldId}-duration`}
-                value={durationMinutes}
-                onChange={(event) => setDurationMinutes(Number(event.target.value))}
-                className={INPUT}
-              >
-                {/* In minutes, as the usual lengths are, so a drawn 75 sits plainly between 60 and 90. */}
-                {durationsWith(initialMinutes).map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {t('meeting.minutes', { count: minutes })}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          {/* Under the start, as it changes: a warning only, the meeting still saves. */}
-          <ShortNoticeWarning startsAt={startsAt} noticeDays={noticeDays} />
-        </div>
+        <WhenFields
+          id={fieldId}
+          startsAt={startsAt}
+          onStartsAt={setStartsAt}
+          minutes={durationMinutes}
+          onMinutes={setDurationMinutes}
+          offered={durationsWith(initialMinutes)}
+          noticeStart={startsAt}
+          noticeDays={noticeDays}
+        />
 
         <Field id={`${fieldId}-repeat`} label={t('meeting.repeats')}>
           <select
@@ -286,30 +226,7 @@ export function ScheduleDialog({
           />
         </Field>
 
-        <Field id={`${fieldId}-link`} label={t('meeting.joinLink')} optional>
-          <div className="flex gap-2">
-            <input
-              id={`${fieldId}-link`}
-              type="url"
-              value={joinUrl}
-              onChange={(event) => setJoinUrl(event.target.value)}
-              placeholder="https://…"
-              className={INPUT}
-            />
-
-            <Button size="sm" onClick={() => setJoinUrl(generateRoomUrl())}>
-              {t('meeting.generate')}
-            </Button>
-          </div>
-
-          {/*
-           * Said plainly, because it is the one thing on this form that
-           * involves anyone outside Robis. "Generate" mints a URL for the
-           * public Jitsi instance; Robis does not run it, does not book it,
-           * and cannot promise it will be there.
-           */}
-          <p className="mt-1 text-[0.625rem] text-faint">{t('meeting.generateNote')}</p>
-        </Field>
+        <JoinLinkField id={`${fieldId}-link`} value={joinUrl} onChange={setJoinUrl} />
 
         <AttendeePicker
           legend={t('meeting.invite')}

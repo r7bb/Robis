@@ -3,6 +3,7 @@
 import { contracts } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
+import type { MeetingChanges } from './edit-meeting-model.ts';
 import type { Meeting, MeetingAnswer, MeetingResponse, NewMeeting } from './types.ts';
 
 /**
@@ -52,6 +53,17 @@ export function useScheduleMeeting(workspaceId: string) {
   return useMutation({
     mutationFn: (meeting: NewMeeting) =>
       call(contracts['meetings.create'], { params: { workspaceId }, body: meeting }),
+    onSuccess: () => queryClient.invalidateQueries(invalidateAll(workspaceId)),
+  });
+}
+
+/** Change a meeting's title, time, length or join link: only the fields given. */
+export function useUpdateMeeting(workspaceId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ meetingId, changes }: { meetingId: string; changes: MeetingChanges }) =>
+      call(contracts['meetings.update'], { params: { workspaceId, meetingId }, body: changes }),
     onSuccess: () => queryClient.invalidateQueries(invalidateAll(workspaceId)),
   });
 }
