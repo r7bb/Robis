@@ -106,6 +106,9 @@ function pageLinkOf(base: string, id: (key: string) => string | null): string | 
   // A poll asking when they are free: the meetings page, at that poll.
   const pollId = id('pollId');
   if (pollId) return `${base}/meetings#time-poll-${encodeURIComponent(pollId)}`;
+  // A written resolution: the Resolutions tab, at that resolution.
+  const resolutionId = id('resolutionId');
+  if (resolutionId) return `${base}/seats/resolutions#resolution-${resolutionId}`;
   return null;
 }
 

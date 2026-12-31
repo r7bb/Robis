@@ -27,6 +27,13 @@ export const NOTIFICATION_CHANGES = [
   'paid',
   // A sign-up sheet's reminder the day before.
   'tomorrow',
+  // Written resolutions (organization mode): one opened for your seat, a day
+  // before it closes while your seat has not answered, and how it ended.
+  'resolution_open',
+  'resolution_closing',
+  'resolution_passed',
+  'resolution_failed',
+  'resolution_lapsed',
 ] as const;
 
 export type NotificationChange = (typeof NOTIFICATION_CHANGES)[number];

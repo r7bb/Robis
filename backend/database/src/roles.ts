@@ -404,6 +404,16 @@ export const WORKER_GRANTS: TableGrants = {
   signup_sheets: ['select (id, workspace_id, title, held_on, place, closed_at)'],
   signup_shifts: ['select (id, sheet_id, position, label, starts_minute, ends_minute)'],
   signup_entries: ['select (id, shift_id, member_id, waitlisted, signed_up_at, credited_at)'],
+  // Who is reminded a day before a written resolution closes: its opening
+  // words, state and times, the seats fixed on it and whether each answered
+  // or declared, and who holds each seat today. Never its note, nor a
+  // declared interest's note.
+  resolutions: ['select (id, workspace_id, text, state, closes_at, created_at)'],
+  resolution_seats: [
+    'select (resolution_id, workspace_id, seat_id, answer, declared, answered_by)',
+  ],
+  seats: ['select (id, workspace_id, archived_at)'],
+  seat_terms: ['select (id, seat_id, workspace_id, user_id, starts_on, ends_on)'],
   sessions: ['select', 'delete'],
   // Idempotency keys past their replay window (stage 3, item 30).
   mutations: ['select', 'delete'],

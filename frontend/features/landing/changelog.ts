@@ -46,6 +46,46 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'A reminder a day before a written resolution closes',
+    brief:
+      'In organization mode, a seat holder who has not answered a written resolution is now reminded once, a day before it closes.',
+    summary:
+      'Within a day of a written resolution’s closing time, each person holding one of its seats today whose seat has neither answered nor declared an interest gets one notice, Written resolution closes within a day, with its opening words, linking to it on the Resolutions tab. An interest a seat’s earlier holder declared does not count, as on Your day. A resolution opened a day or less before it closes is not reminded, since its opening notice came only just before, and one already settled, withdrawn or past its time says nothing. It goes by the same settings as the other resolution notices: meeting notices turned off mean nothing, quiet hours and paused pushes hold it back, and a workspace that requires two-factor sends no mail or push to someone without it.',
+    checked:
+      'Database tests run the sweep directly and check that only holders who have not answered are told, not a holder who answered or declared, the new holder when the declaration was an earlier holder’s, nobody twice on a second pass, nobody for a resolution opened a day or less before it closes, closing later than a day, past its time, passed or withdrawn, nothing with organization mode off or meeting notices off, the inbox reading with the notice in it, and the email line and link. Unit tests check the reminder’s timing at its edges, its key, the inbox words in English and Spanish and the notice’s change word. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Reminder before a resolution closes',
+      where: 'Inbox and email, from Seats, Resolutions (organization mode)',
+      layers: [
+        'Screen: an inbox line, Written resolution closes within a day, with the resolution’s opening words, linking to it on the Resolutions tab, in English and Spanish, and the same line in the email digest.',
+        'Worker: a sweep every quarter of an hour finds open resolutions closing within the day and opened more than a day before, and tells each current holder of a seat still to answer, once per resolution.',
+        'Data: no migration; the notice’s dedupe key keeps it to once, and the worker’s role reads only the resolution columns it needs, never a note.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
+    title: 'Written resolutions: decide without meeting',
+    brief:
+      'In organization mode, the voting seats can now decide a matter in writing by a closing time, unanimously or by a majority of every seat, and a resolution that passes becomes a decision.',
+    summary:
+      'On the Resolutions tab beside Seats, a holder of a voting seat, an owner or an admin proposes a resolution with a note if wanted, a closing time an hour to 30 days ahead (a week unless changed) and the rule it passes by: unanimous, where every voting seat agrees and an abstention fails it, or majority, where more than half of all the voting seats agree, counted of every seat and not only those who answer. The voting seats held then are fixed on it, and whoever holds each seat today answers Agree, Disagree or Abstain, changes the answer while it is open, or declares an interest instead, which a unanimous count leaves out. It closes as soon as the outcome is settled, or lapses at its closing time; the proposer or an admin may withdraw it. A passed resolution becomes a decided decision linked from the card. Every member reads the count, such as 2 agree, 1 to answer of 3 seats, and each seat’s answer with who gave it; the holders are told when one opens and how it ended, and Your day lists those waiting on your seat. Robis records the answers and the count; it does not say whether that is a valid written consent for any particular body.',
+    checked:
+      'Unit tests check the outcome under each rule, with abstentions, declared seats and every seat declared, counting a majority of all the seats, the state at the closing time, the closing time range, the decision’s line in English and Spanish, the count line, the form’s default and bounds, the trail and inbox words and the tab. Database tests check proposing by a seat holder and an admin and refusing a plain member, a guest and an agent, organization mode off and another workspace not found, answering and changing an answer, an early pass making a decided decision with the resolution as its source, early failures, declaring an interest, lapsing when read after the closing time and refusing a late answer, withdrawing by the proposer or an admin only, a seat handed on answered by its new holder, the inbox reading after a notice, Your day’s list, the workspace export and an answer kept under Deleted user after an account is deleted. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Written resolutions',
+      where: 'Seats, Resolutions (organization mode)',
+      layers: [
+        'Screen: a Propose form with the rule explained in one line each, cards with the state, the closing time, the count in words, Agree, Disagree and Abstain as pressed buttons, Declare an interest, the roll of seats and a link to the decision, and a list on Your day, in English and Spanish.',
+        'Rules: the voting seats are fixed when it opens and the seat’s holder today answers; it settles as soon as the outcome is clear, inside a transaction with the row locked, or lapses when next read after its closing time; agents never propose or answer.',
+        'Data: migration 0262 adds resolutions and their fixed seats with checks on the rule, the state and an answer beside a declaration, keys that keep each row in its workspace, and a resolution as a decision source.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Run the agenda during the meeting',
     brief:
       'The chair can now run a meeting’s agenda item by item, and everyone sees the item running, what each finished item took and whether the meeting is behind.',

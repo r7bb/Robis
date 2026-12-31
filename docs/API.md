@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-788 routes.
+794 routes.
 
 ## activity
 
@@ -3154,6 +3154,13 @@ Set your quiet hours: from and until as clock times in your time zone; a stretch
 - Answers: 200
 - Name: `quietHours.set`
 
+### `GET /me/resolutions`
+
+Open written resolutions waiting on a seat you hold today, in every workspace in organization mode where you may answer: the seat has neither answered nor declared an interest. Soonest to close first, at most 10. An agent has none.
+
+- Answers: 200
+- Name: `resolutions.mine`
+
 ### `GET /me/saved-replies`
 
 Your saved replies, by name.
@@ -5010,6 +5017,44 @@ Pause, resume or change a repeat; its next run is worked out again.
 - Body: `title`, `description`, `priority`, `assigneeId`, `cadence`, `weekday`, `monthDay`, `hour`, `timeZone`, `paused`
 - Answers: 200
 - Name: `repeats.update`
+
+## resolutions
+
+### `GET /workspaces/{workspaceId}/resolutions`
+
+Every open written resolution, soonest to close first, then the latest closed, 50 in all. One whose closing time has passed is settled first.
+
+- Answers: 200
+- Name: `resolutions.list`
+
+### `POST /workspaces/{workspaceId}/resolutions`
+
+Propose a written resolution to the voting seats held now, which are fixed on it: by a holder of one, an owner or an admin. It passes when every seat that has not declared an interest agrees (unanimous), or when more than half of all its seats agree (majority), and closes between an hour and 30 days from now. 409 no_voting_seats when nobody holds one; 400 closing_time for a time out of range. The holders are told.
+
+- Body: `text` (required), `note`, `rule` (required), `closesAt` (required)
+- Answers: 201
+- Name: `resolutions.create`
+
+### `GET /workspaces/{workspaceId}/resolutions/{resolutionId}`
+
+One written resolution, settled first if its closing time has passed.
+
+- Answers: 200
+- Name: `resolutions.get`
+
+### `POST /workspaces/{workspaceId}/resolutions/{resolutionId}/answers`
+
+Answer for a seat fixed on an open resolution that you hold today (Agree, Disagree or Abstain), or change its answer; or declare an interest for it instead, with a note of up to 280 characters, kept for good and clearing any answer. Settles it at once when the outcome is clear: passed, it becomes a decided decision. 409 declared_interest for a seat that declared, not_open once settled, closed when its closing time has passed (it is settled then).
+
+- Answers: 200
+- Name: `resolutions.answer`
+
+### `POST /workspaces/{workspaceId}/resolutions/{resolutionId}/withdraw`
+
+Withdraw an open written resolution: its proposer’s, an owner’s or an admin’s. It is kept, read only.
+
+- Answers: 200
+- Name: `resolutions.withdraw`
 
 ## resolve-targets
 

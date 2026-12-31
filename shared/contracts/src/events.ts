@@ -185,6 +185,12 @@ export type ServerEvent =
    */
   | { type: 'time_polls.changed'; workspaceId: string; actorId: null }
   /**
+   * A written resolution was proposed, answered, settled or withdrawn
+   * (organization mode). No ids and no actor: the list is read again
+   * through the API, which settles any whose closing time has passed.
+   */
+  | { type: 'resolutions.changed'; workspaceId: string; actorId: null }
+  /**
    * A sign-up sheet was made, changed, closed, reopened or deleted, or
    * someone signed up, left or moved up from a waitlist (organization
    * mode). No ids and no actor: who signed up is read again through the

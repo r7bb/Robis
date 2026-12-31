@@ -507,6 +507,11 @@ const MEETING_DID: Readonly<Record<string, WordKey>> = {
   canceled: 'line.meeting.canceled',
   poll: 'line.meeting.poll',
   scheduled: 'line.meeting.scheduled',
+  resolution_open: 'line.meeting.resolutionOpen',
+  resolution_closing: 'line.resolution.closing',
+  resolution_passed: 'line.resolution.passed',
+  resolution_failed: 'line.resolution.failed',
+  resolution_lapsed: 'line.resolution.lapsed',
 };
 
 /** Control characters, zero-width ones and the marks that reverse text: never shown as meant. */

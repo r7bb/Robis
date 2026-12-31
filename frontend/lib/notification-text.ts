@@ -78,6 +78,11 @@ type Item = {
     shiftFrom?: string;
     shiftTo?: string;
     place?: string;
+    /**
+     * A written resolution (`title` its opening words), opened for your seat,
+     * closing within a day while your seat has not answered, or settled.
+     */
+    resolutionId?: string;
   };
 };
 
@@ -87,7 +92,32 @@ const MEETING_DID: Record<string, MessageKey> = {
   canceled: 'note.meeting.canceled',
   poll: 'note.meeting.poll',
   scheduled: 'note.meeting.scheduled',
+  resolution_open: 'note.meeting.resolutionOpen',
 };
+
+/** A written resolution closing soon, or how one ended: Robis says so itself, nobody to name. */
+const RESOLUTION_BY_ROBIS: Record<string, MessageKey> = {
+  resolution_closing: 'note.resolution.closing',
+  resolution_passed: 'note.resolution.passed',
+  resolution_failed: 'note.resolution.failed',
+  resolution_lapsed: 'note.resolution.lapsed',
+};
+
+/**
+ * A meeting's change, a poll, or a written resolution opened for your
+ * seat; one closing soon, or how one ended, is said by Robis itself,
+ * nobody to name.
+ */
+function meetingNote(payload: Item['payload'], actor: string, say: Say) {
+  const robis = RESOLUTION_BY_ROBIS[payload.change ?? ''];
+  if (robis) return { actor: say(robis), did: '', subject: payload.title ?? null, body: undefined };
+  return {
+    actor,
+    did: say(MEETING_DID[payload.change ?? 'changed'] ?? 'note.meeting.changed'),
+    subject: payload.title ?? say('note.aMeeting'),
+    body: undefined,
+  };
+}
 
 /**
  * A day a note is about (an issue or a release due, a cycle ending), as the
@@ -371,12 +401,7 @@ export function describeNotification(
         body: payload.excerpt,
       };
     case 'meeting':
-      return {
-        actor,
-        did: say(MEETING_DID[payload.change ?? 'changed'] ?? 'note.meeting.changed'),
-        subject: payload.title ?? say('note.aMeeting'),
-        body: undefined,
-      };
+      return meetingNote(payload, actor, say);
     case 'space_reply':
       return {
         actor,
@@ -528,12 +553,14 @@ function triageOutcome(payload: Item['payload'], say: Say) {
 
 /**
  * A record with a page of its own: a decision to look at again (or one
- * replaced), a reimbursement request, or a sign-up sheet.
+ * replaced, or made from a written resolution), a reimbursement request, a
+ * sign-up sheet, or a written resolution.
  */
 function recordPlace(ws: string, payload: Item['payload']): string | null {
   if (payload.decisionId) return `${ws}/decisions/${payload.decisionId}`;
   if (payload.reimbursementId) return `${ws}/seats/reimbursements/${payload.reimbursementId}`;
   if (payload.sheetId) return `${ws}/seats/signups#sheet-${payload.sheetId}`;
+  if (payload.resolutionId) return `${ws}/seats/resolutions#resolution-${payload.resolutionId}`;
   return null;
 }
 

@@ -26,6 +26,11 @@ describe('the change a notice carries', () => {
     'tomorrow',
     'poll',
     'scheduled',
+    'resolution_open',
+    'resolution_closing',
+    'resolution_passed',
+    'resolution_failed',
+    'resolution_lapsed',
   ])('%s is one the notifications list knows', (change) => {
     expect(NOTIFICATION_CHANGES).toContain(change as (typeof NOTIFICATION_CHANGES)[number]);
   });

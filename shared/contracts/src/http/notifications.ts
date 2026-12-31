@@ -32,6 +32,8 @@ const payload = z.looseObject({
   overtaken: z.enum(['canceled', 'moved']).optional(),
   /** A "find a time" poll you are asked to answer. */
   pollId: z.string().optional(),
+  /** A written resolution opened for your seat, closing within a day, or how one ended (organization mode). */
+  resolutionId: z.string().optional(),
   /**
    * A decision followed: superseded or reversed by a newer one; the team
    * charter, chosen or changed; and a meeting's time to find (`poll`) or

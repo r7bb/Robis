@@ -46,6 +46,7 @@ import { interestRegisterRows } from './interest-register.ts';
 import { meetingAgendaRows } from './meeting-agenda.ts';
 import { meetingPaperRows } from './meeting-papers.ts';
 import { organizationRows } from './organization.ts';
+import { resolutionRows } from './resolutions.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
 import { timePollRows } from './time-polls.ts';
 
@@ -332,6 +333,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ...(await timePollRows(db, workspaceId)),
     // The register of interests, as every member reads it in the app.
     ...(await interestRegisterRows(db, workspaceId)),
+    // Written resolutions with each seat's answer, as every member reads them.
+    ...(await resolutionRows(db, workspaceId, decisionIds)),
     'attachments.jsonl': attachmentRows.map((a) => ({
       ...without(a, 'storageKey'),
       file: fileOf.get(a.storageKey) ?? null,

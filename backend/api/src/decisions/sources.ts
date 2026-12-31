@@ -11,6 +11,7 @@ import {
   meetings,
   messages,
   projects,
+  resolutions,
   spaceReplies,
   spaceThreads,
 } from '@robis/database';
@@ -36,6 +37,8 @@ const READ_PERMISSION: Record<DecisionSourceKind, Permission> = {
   issue: 'issue:read',
   document: 'project:read',
   comment: 'comment:read',
+  // A written resolution reads as the meetings do (organization mode).
+  resolution: 'meeting:read',
 };
 
 /** Who is reading: a document draft is its writer's alone. */
@@ -194,6 +197,15 @@ async function findAll(
             draftOf: r.draft ? r.createdBy : null,
           },
         ]),
+      );
+    }
+    case 'resolution': {
+      const rows = await db
+        .select({ id: resolutions.id, text: resolutions.text })
+        .from(resolutions)
+        .where(and(eq(resolutions.workspaceId, workspaceId), inArray(resolutions.id, list)));
+      return new Map(
+        rows.map((r) => [r.id, { ...NOTHING_ELSE, title: null, excerpt: excerptOf(r.text) }]),
       );
     }
     case 'comment': {

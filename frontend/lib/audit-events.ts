@@ -18,6 +18,7 @@ import {
 } from '@robis/shared';
 import { INTEREST_PHRASES } from './audit-interests.ts';
 import { MOTION_PHRASES } from './audit-motions.ts';
+import { RESOLUTION_PHRASES } from './audit-resolutions.ts';
 import type { Locale } from './i18n/locales.ts';
 import { en, type MessageKey } from './i18n/messages/en.ts';
 import { type PluralKey, translate, translatePlural, type Vars } from './i18n/translate.ts';
@@ -954,6 +955,7 @@ const ALL_PHRASES: Record<string, Phrase> = {
   ...WORK_PHRASES,
   ...MOTION_PHRASES,
   ...INTEREST_PHRASES,
+  ...RESOLUTION_PHRASES,
 };
 
 /**

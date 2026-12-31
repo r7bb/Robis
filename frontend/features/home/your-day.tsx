@@ -10,6 +10,7 @@ import { DayReviews } from '../documents/day-reviews.tsx';
 import { DayPapers } from '../meetings/papers/day-papers.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
 import { localDay } from '../org-dates/org-date-model.ts';
+import { DayResolutions } from '../resolutions/day-resolutions.tsx';
 import { shiftsForPlan } from '../signup-sheets/day-shift-plan.ts';
 import { DayShifts } from '../signup-sheets/day-shifts.tsx';
 import { useMyShifts } from '../signup-sheets/use-signup-sheets.ts';
@@ -35,8 +36,9 @@ type Slot = DaySlot<AssignedIssue>;
  * due first, in focus blocks with a break after each. A bar across the top
  * shows the shape of the day at a glance; the list below says what is when.
  * Above it all, the organization calendar's yearly dates on your day (O7),
- * the sign-up shifts you hold a place on today and tomorrow, and the
- * documents yours to review that are due or coming up.
+ * the sign-up shifts you hold a place on today and tomorrow, the
+ * documents yours to review that are due or coming up, the papers to read
+ * before meetings, and the written resolutions waiting on your seat.
  */
 export function YourDay({
   issues,
@@ -82,6 +84,7 @@ export function YourDay({
       <DayShifts now={now} />
       <DayReviews now={now} />
       <DayPapers now={now} />
+      <DayResolutions now={now} />
       {!now || loading || meetings.isPending ? (
         <CardLoading />
       ) : meetings.isError ? (

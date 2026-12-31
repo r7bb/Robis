@@ -123,6 +123,8 @@ const TABLES = [
   'retro_votes',
   'retro_cards',
   'retros',
+  'resolution_seats',
+  'resolutions',
   'decision_dissents',
   'decision_follows',
   'decision_chat_sources',

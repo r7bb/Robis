@@ -136,6 +136,14 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'time_polls.changed':
       // A poll answered or closed: its tallies and who has answered.
       return [['meetings', event.workspaceId, 'time-polls']];
+    case 'resolutions.changed':
+      // A written resolution proposed, answered or settled: its count and roll,
+      // Your day's list of those waiting on you, and a decision it became.
+      return [
+        ['resolutions', event.workspaceId],
+        ['my-resolutions'],
+        ['decisions', event.workspaceId],
+      ];
     case 'motions.changed':
       // The meetings list too: a card says when self check-in is open.
       return [

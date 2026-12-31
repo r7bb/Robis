@@ -98,6 +98,7 @@ import { releaseContracts } from './releases.ts';
 import { reminderContracts } from './reminders.ts';
 import { repeatContracts } from './repeats.ts';
 import { requestFormContracts } from './request-forms.ts';
+import { resolutionContracts } from './resolutions.ts';
 import { retroContracts } from './retros.ts';
 import { rewindContracts } from './rewind.ts';
 import { roomPollContracts } from './room-polls.ts';
@@ -448,6 +449,7 @@ export const contracts = {
   ...timePollContracts,
   ...minutesContracts,
   ...motionContracts,
+  ...resolutionContracts,
   ...orgDateContracts,
   ...interestRegisterContracts,
   ...reimbursementContracts,

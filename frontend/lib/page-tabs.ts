@@ -47,6 +47,7 @@ export const SEATS_TABS: readonly PageTab[] = [
   { path: 'seats', label: 'nav.seats' },
   { path: 'seats/dates', label: 'nav.orgDates' },
   { path: 'seats/interests', label: 'nav.interests' },
+  { path: 'seats/resolutions', label: 'nav.resolutions' },
   { path: 'seats/reimbursements', label: 'nav.reimbursements' },
   { path: 'seats/dues', label: 'nav.dues' },
   { path: 'seats/budget', label: 'nav.budget' },

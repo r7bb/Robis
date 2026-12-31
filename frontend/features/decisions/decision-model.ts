@@ -104,6 +104,7 @@ export const SOURCE_WORDS: Record<DecisionSourceKind, MessageKey> = {
   issue: 'decision.source.issue',
   document: 'decision.source.document',
   comment: 'decision.source.comment',
+  resolution: 'decision.source.resolution',
 };
 
 /** What a hidden source says in place of itself. */
@@ -115,6 +116,7 @@ export const HIDDEN_WORDS: Record<DecisionSourceKind, MessageKey> = {
   issue: 'decision.hidden.issue',
   document: 'decision.hidden.document',
   comment: 'decision.hidden.issue',
+  resolution: 'decision.hidden.resolution',
 };
 
 export type VerifyState = 'proposed' | 'intact' | 'changed' | 'event_altered' | 'event_missing';
@@ -167,6 +169,8 @@ export function sourceHref(workspaceId: string, source: ShownSource): string | n
       return source.issueId ? `${base}/issues/${source.issueId}#comment-${source.refId}` : null;
     case 'document':
       return `${base}/documents/${source.refId}`;
+    case 'resolution':
+      return `${base}/seats/resolutions#resolution-${source.refId}`;
   }
 }
 

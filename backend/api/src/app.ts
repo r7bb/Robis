@@ -170,6 +170,7 @@ import { releaseRoutes } from './routes/releases.ts';
 import { reminderRoutes } from './routes/reminders.ts';
 import { repeatRoutes } from './routes/repeats.ts';
 import { requestFormRoutes } from './routes/request-forms.ts';
+import { resolutionRoutes } from './routes/resolutions.ts';
 import { retroRoutes } from './routes/retros.ts';
 import { rewindRoutes } from './routes/rewind.ts';
 import { roomPollRoutes } from './routes/room-polls.ts';
@@ -577,6 +578,7 @@ export function buildApp({
   app.register(meetingPaperRoutes, { db });
   app.register(meetingAgendaRoutes, { db });
   app.register(timePollRoutes, { db });
+  app.register(resolutionRoutes, { db });
   app.register(interestRegisterRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });

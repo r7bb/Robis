@@ -30,7 +30,7 @@ import type { MeetingRow, MotionRow, Viewer } from './store.ts';
  */
 
 /** The person who moved it, while still a person in the workspace; else nobody. */
-async function moverStill(tx: Tx, workspaceId: string, userId: string | null) {
+export async function moverStill(tx: Tx, workspaceId: string, userId: string | null) {
   if (!userId) return null;
   const [person] = await tx
     .select({ id: users.id })

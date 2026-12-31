@@ -34,6 +34,8 @@ export const DECISION_SOURCE_KINDS = [
   'issue',
   'document',
   'comment',
+  // A written resolution that passed (organization mode).
+  'resolution',
 ] as const;
 export type DecisionSourceKind = (typeof DECISION_SOURCE_KINDS)[number];
 

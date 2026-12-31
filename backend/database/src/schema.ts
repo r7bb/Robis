@@ -43,6 +43,9 @@ import {
   REIMBURSEMENT_DECISIONS,
   REIMBURSEMENT_STATES,
   REPEAT_CADENCES,
+  RESOLUTION_ANSWERS,
+  RESOLUTION_RULES,
+  RESOLUTION_STATES,
   RETRO_COLUMNS,
   type ResolveTargets,
   ROLES,
@@ -2997,7 +3000,7 @@ export const decisionSources = pgTable(
     index('decision_sources_ref_idx').on(t.workspaceId, t.kind, t.refId),
     check(
       'decision_sources_kind_known',
-      sql`${t.kind} in ('message', 'thread', 'reply', 'meeting', 'issue', 'document', 'comment')`,
+      sql`${t.kind} in ('message', 'thread', 'reply', 'meeting', 'issue', 'document', 'comment', 'resolution')`,
     ),
   ],
 );
@@ -8394,5 +8397,93 @@ export const budgetLines = pgTable(
     check('budget_lines_kind_known', sql`${t.kind} in ('spending', 'income')`),
     // Only an income line collects dues.
     check('budget_lines_dues_income', sql`${t.duesPeriodId} is null or ${t.kind} = 'income'`),
+  ],
+);
+
+/**
+ * Written resolutions (organization mode): a matter the voting seats
+ * decide without meeting, by every seat agreeing (`unanimous`) or more
+ * than half of them (`majority`), before a closing time. Settled as soon
+ * as the outcome is clear, or at that time; passed, it becomes a decided
+ * decision. Kept, read only, however it ends. Who proposed it is emptied
+ * when their account goes, as a motion's mover is.
+ */
+export const resolutions = pgTable(
+  'resolutions',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    note: text('note'),
+    rule: text('rule', { enum: RESOLUTION_RULES }).notNull(),
+    state: text('state', { enum: RESOLUTION_STATES }).notNull().default('open'),
+    closesAt: timestamp('closes_at', { withTimezone: true }).notNull(),
+    proposedBy: uuid('proposed_by').references(() => users.id, { onDelete: 'set null' }),
+    /** When it passed, failed, lapsed or was withdrawn. */
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    /** The decision a passed resolution became. */
+    decisionId: uuid('decision_id').references(() => decisions.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('resolutions_workspace_idx').on(t.workspaceId, t.state, t.closesAt),
+    index('resolutions_proposed_by_idx').on(t.proposedBy),
+    index('resolutions_decision_idx').on(t.decisionId).where(sql`${t.decisionId} is not null`),
+    // RESOLUTION_TEXT_MAX and RESOLUTION_NOTE_MAX, as the contracts hold them.
+    check('resolutions_text_length', sql`char_length(${t.text}) between 1 and 2000`),
+    check('resolutions_note_length', sql`char_length(${t.note}) between 1 and 1000`),
+    check('resolutions_rule_known', sql`${t.rule} in ('unanimous', 'majority')`),
+    check(
+      'resolutions_state_known',
+      sql`${t.state} in ('open', 'passed', 'failed', 'withdrawn', 'lapsed')`,
+    ),
+    // Settled exactly when it is no longer open; only a passed one names a decision.
+    check('resolutions_closed_at', sql`(${t.state} = 'open') = (${t.closedAt} is null)`),
+    check('resolutions_decision_passed', sql`${t.decisionId} is null or ${t.state} = 'passed'`),
+  ],
+);
+
+/**
+ * The voting seats fixed on a written resolution when it opened, and each
+ * seat's answer: one row per seat, its answer changed at will while it is
+ * open, or an interest declared instead (kept for good, with a note if
+ * given). Who answered for the seat is emptied when their account goes,
+ * as a roll call vote's is.
+ */
+export const resolutionSeats = pgTable(
+  'resolution_seats',
+  {
+    resolutionId: uuid('resolution_id')
+      .notNull()
+      .references(() => resolutions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    seatId: uuid('seat_id')
+      .notNull()
+      .references(() => seats.id, { onDelete: 'cascade' }),
+    answer: text('answer', { enum: RESOLUTION_ANSWERS }),
+    declared: boolean('declared').notNull().default(false),
+    declaredNote: text('declared_note'),
+    answeredBy: uuid('answered_by').references(() => users.id, { onDelete: 'set null' }),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.resolutionId, t.seatId] }),
+    index('resolution_seats_workspace_idx').on(t.workspaceId),
+    index('resolution_seats_seat_idx').on(t.seatId),
+    index('resolution_seats_answered_by_idx').on(t.answeredBy),
+    check(
+      'resolution_seats_answer_known',
+      sql`${t.answer} is null or ${t.answer} in ('agree', 'disagree', 'abstain')`,
+    ),
+    // A declared seat does not answer; a note only beside a declaration (RESOLUTION_INTEREST_NOTE_MAX).
+    check('resolution_seats_declared_silent', sql`not (${t.declared} and ${t.answer} is not null)`),
+    check(
+      'resolution_seats_declared_note',
+      sql`${t.declaredNote} is null or (${t.declared} and char_length(${t.declaredNote}) between 1 and 280)`,
+    ),
   ],
 );

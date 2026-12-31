@@ -164,15 +164,16 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A reminder a day before a written resolution closes.** In organization
+  mode, a seat holder who has not answered a written resolution is now
+  reminded once, a day before it closes.
+- **Written resolutions: decide without meeting.** In organization mode, the
+  voting seats can now decide a matter in writing by a closing time,
+  unanimously or by a majority of every seat, and a resolution that passes
+  becomes a decision.
 - **Run the agenda during the meeting.** The chair can now run a meeting’s
   agenda item by item, and everyone sees the item running, what each
   finished item took and whether the meeting is behind.
-- **Minutes follow the agenda, and an agenda can start from the last one.**
-  Drafted minutes now list a meeting’s agenda items in order, and Edit
-  agenda can copy the items of the meeting before.
-- **A structured agenda for meetings.** A meeting’s agenda can now list its
-  items in order, each with what it is for, its minutes, who presents it and
-  its document, and shows when each item starts.
 
 <!-- latest:end -->
 

@@ -236,6 +236,31 @@ workspace until someone turns it on, and every change is an audit event
   never the description. The register leaves with a workspace export and
   goes with a deleted account. It is the group's own record, not a filing
   with anyone else.
+- **Written resolutions**: deciding a matter without meeting. A holder of a
+  voting seat, an owner or an admin proposes one, with a note if wanted, a
+  closing time an hour to 30 days ahead, and the rule it passes by:
+  unanimous (every voting seat agrees) or majority (more than half of all
+  the voting seats agree, counted of every seat, not only those who
+  answer). The voting seats held at that moment are fixed on it, and
+  whoever holds each seat today answers for it: Agree, Disagree or
+  Abstain, changed at will while it is open, or an interest declared
+  instead, kept for good while they hold the seat (an interest is the
+  person's own, so a new holder answers afresh). Under unanimous an abstention fails it, as it is
+  not agreement, and a seat that declared is left out of "every", as a
+  motion's count leaves it out; under majority a declared seat still
+  counts among the seats and cannot agree. It closes as soon as the
+  outcome is settled either way, or at its closing time, when it lapses
+  (settled the next time anyone reads or answers it). The proposer or an
+  admin may withdraw it while it is open. Passed, it becomes a decided
+  decision with the resolution as its source; however it ends, it is kept,
+  read only. Every member reads each seat's answer and who gave it, as a
+  roll call is read, and the holders are told when one opens and how it
+  ended. A day before one closes, each holder whose seat has neither
+  answered nor declared is reminded once, unless it opened a day or less
+  before closing (`backend/worker/src/resolution-closing.ts`). Your day
+  lists the ones waiting on your seat. Robis records the
+  answers and the count; whether that is a valid written consent for your
+  body is for its own rules to say.
 - **Minutes**, drafted from the meeting and approved by a motion at the
   next one; after that they change only by a correcting motion. The draft
   lists the agenda items in order, with purpose, minutes and presenter, and

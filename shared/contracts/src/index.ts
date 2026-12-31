@@ -98,6 +98,7 @@ export * from './reimbursements.ts';
 export * from './releases.ts';
 export * from './repeats.ts';
 export * from './request-forms.ts';
+export * from './resolutions.ts';
 export * from './resolve-target.ts';
 export * from './retros.ts';
 export * from './rewind.ts';

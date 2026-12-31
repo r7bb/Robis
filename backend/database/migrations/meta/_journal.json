@@ -1835,6 +1835,13 @@
       "when": 1798713204460,
       "tag": "0261_agenda_item_times",
       "breakpoints": true
+    },
+    {
+      "idx": 262,
+      "version": "7",
+      "when": 1798714406067,
+      "tag": "0262_written_resolutions",
+      "breakpoints": true
     }
   ]
 }

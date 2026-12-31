@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A reminder a day before a written resolution closes** (2026-12-31). In
+  organization mode, a seat holder who has not answered a written resolution
+  is now reminded once, a day before it closes.
+- **Written resolutions: decide without meeting** (2026-12-31). In
+  organization mode, the voting seats can now decide a matter in writing by
+  a closing time, unanimously or by a majority of every seat, and a
+  resolution that passes becomes a decision.
 - **Run the agenda during the meeting** (2026-12-31). The chair can now run
   a meeting’s agenda item by item, and everyone sees the item running, what
   each finished item took and whether the meeting is behind.

@@ -2,22 +2,22 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "A reminder a day before a written resolution closes",
+    "brief": "In organization mode, a seat holder who has not answered a written resolution is now reminded once, a day before it closes.",
+    "slug": "a-reminder-a-day-before-a-written-resolution-closes"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
+    "title": "Written resolutions: decide without meeting",
+    "brief": "In organization mode, the voting seats can now decide a matter in writing by a closing time, unanimously or by a majority of every seat, and a resolution that passes becomes a decision.",
+    "slug": "written-resolutions-decide-without-meeting"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Run the agenda during the meeting",
     "brief": "The chair can now run a meeting’s agenda item by item, and everyone sees the item running, what each finished item took and whether the meeting is behind.",
     "slug": "run-the-agenda-during-the-meeting"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Minutes follow the agenda, and an agenda can start from the last one",
-    "brief": "Drafted minutes now list a meeting’s agenda items in order, and Edit agenda can copy the items of the meeting before.",
-    "slug": "minutes-follow-the-agenda-and-an-agenda-can-start-from-the-last-one"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "A structured agenda for meetings",
-    "brief": "A meeting’s agenda can now list its items in order, each with what it is for, its minutes, who presents it and its document, and shows when each item starts.",
-    "slug": "a-structured-agenda-for-meetings"
   }
 ]
