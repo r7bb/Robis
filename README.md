@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Papers to read on Your day.** Your day now lists the meetings in the
+  next week that carry papers you have not read yet, in every workspace,
+  soonest first.
 - **A register of interests.** In organization mode, each member keeps a
   standing register of their interests (jobs, directorships, shares, gifts,
   close relationships) and confirms when it is up to date.
 - **Print a meeting’s papers.** A meeting with papers now has a pack to
   print or save as a PDF: the meeting, its agenda and each paper in full, in
   reading order.
-- **Papers for a meeting.** A meeting can carry its papers: the documents to
-  read before it, in order, each with a Mark as read button and how many of
-  the people asked have read it.
 
 <!-- latest:end -->
 

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Papers to read on Your day',
+    brief:
+      'Your day now lists the meetings in the next week that carry papers you have not read yet, in every workspace, soonest first.',
+    summary:
+      'Below the documents to review, Your day shows one row for each meeting in the next seven days with papers still to read: Read 2 papers for Board, the day, time and workspace, and the titles of the papers left. The row opens the meeting, and marking its last paper read there takes the row away. Only meetings you are asked to and have not declined are listed, never one called off, and only papers whose documents you may open count. A weekly meeting is listed once, at its next start. Nothing shows when there is nothing to read.',
+    checked:
+      'Database tests check the unread papers in order with the soonest meeting first, a read paper and a fully read meeting dropping out, meetings over a week ahead, past, called off, declined or not yours left out, a weekly meeting at its next start, a paper on a private board neither listed nor counted, a workspace you left or are a former observer in left out, and an agent’s token refused; unit tests check picking each meeting’s next start and the papers left. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Papers to read',
+      where: 'Home, Your day',
+      layers: [
+        'Screen: one row per meeting with the papers left and their titles, linking to the meeting, in English and Spanish; marking a paper read refreshes it.',
+        'Rules: meetings you are asked to and have not declined, not called off, starting within seven days, in workspaces you are in today, with papers you may open.',
+        'Data: read from the meeting papers and read marks already kept, at most ten meetings, with no new table.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'A register of interests',
     brief:
       'In organization mode, each member keeps a standing register of their interests (jobs, directorships, shares, gifts, close relationships) and confirms when it is up to date.',

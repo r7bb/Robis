@@ -108,7 +108,10 @@ people, and an editor who cannot see it does not remove it by saving. Taking
 a paper off clears its reads. The workspace export keeps the papers with
 their counts. Print the papers opens the meeting's pack: its time,
 agenda and list of papers, then each paper in full on a sheet of its own, to
-print or save as a PDF.
+print or save as a PDF. Your day lists the meetings in the next week, in every
+workspace, that you are asked to and have not declined, with the papers you
+may open and have not marked as read; marking the last one read takes the
+meeting off.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 

@@ -7,6 +7,7 @@ import { useT } from '../../lib/i18n/locale-context.tsx';
 import { meetingState } from '../../lib/today.ts';
 import { useMinute } from '../../lib/use-minute.ts';
 import { DayReviews } from '../documents/day-reviews.tsx';
+import { DayPapers } from '../meetings/papers/day-papers.tsx';
 import { DayDates } from '../org-dates/day-dates.tsx';
 import { localDay } from '../org-dates/org-date-model.ts';
 import { shiftsForPlan } from '../signup-sheets/day-shift-plan.ts';
@@ -80,6 +81,7 @@ export function YourDay({
       <DayDates now={now} />
       <DayShifts now={now} />
       <DayReviews now={now} />
+      <DayPapers now={now} />
       {!now || loading || meetings.isPending ? (
         <CardLoading />
       ) : meetings.isError ? (

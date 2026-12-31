@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-777 routes.
+778 routes.
 
 ## activity
 
@@ -3055,6 +3055,13 @@ A copy of your account details, settings, workspaces, sign-ins, tokens and trail
 - Body: `password`, `code`
 - Answers: 200
 - Name: `account.export`
+
+### `GET /me/meeting-papers`
+
+Meetings you are asked to and have not declined, in every workspace you are in, starting within 7 days, that carry papers you may open and have not marked as read; soonest first. Called-off meetings are left out. An agent has none.
+
+- Answers: 200
+- Name: `meetingPapers.mine`
 
 ### `GET /me/meetings`
 

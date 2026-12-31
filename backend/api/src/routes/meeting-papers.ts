@@ -10,15 +10,20 @@ import {
   papersOf,
   setPapers,
 } from '../meetings/papers.ts';
+import { myPapersToRead } from '../meetings/papers-day.ts';
 import {
   auditActor,
   currentMembership,
   currentUser,
   requireAuth,
   requireMembership,
+  requirePicture,
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import { canManageMeeting } from './meetings.ts';
+
+/** Your day asks on load and now and then after: far more than a person reads. */
+const MY_PAPER_READS_PER_MINUTE = 30;
 
 /**
  * A meeting's papers (a board pack), for every meeting, not only in
@@ -26,7 +31,8 @@ import { canManageMeeting } from './meetings.ts';
  * only where its document is theirs to open, and marks them as read for
  * themselves; whoever may manage the meeting (its organiser, or an admin)
  * sets them. A called-off meeting keeps its papers, read and set as ever.
- * A stranger finds no workspace (404).
+ * A stranger finds no workspace (404). Your day lists, across every
+ * workspace, the meetings coming up with papers still to read.
  */
 export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -37,6 +43,11 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
   });
   const reading = [requireAuth, requireMembership(db, 'meeting:read')];
   const writing = [...reading, limited];
+  const mineLimited = rateLimit({
+    name: 'my-meeting-papers',
+    limit: MY_PAPER_READS_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   /** The meeting, and whether the asker may set its papers. */
   async function meetingFor(request: FastifyRequest, meetingId: string) {
@@ -55,6 +66,17 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
     }
     return { workspaceId, meetingId: meeting.id, documentId, userId };
   }
+
+  serve(
+    app,
+    contracts['meetingPapers.mine'],
+    { preHandler: [requireAuth, requirePicture, mineLimited] },
+    async (request) => {
+      const user = currentUser(request);
+      if (user.kind === 'agent') return { meetings: [] };
+      return { meetings: await myPapersToRead(db, user, new Date()) };
+    },
+  );
 
   serve(
     app,

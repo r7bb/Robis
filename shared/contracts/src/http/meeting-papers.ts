@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { MEETING_PAPERS_MAX } from '../meeting-papers.ts';
+import { MEETING_PAPERS_MAX, MY_PAPERS_AHEAD_DAYS } from '../meeting-papers.ts';
 import { uuid } from '../schemas.ts';
 import { workspaceParams } from './common.ts';
-import { contract } from './contract.ts';
+import { contract, timestamp } from './contract.ts';
 
 /**
  * A meeting's papers (a board pack): the workspace documents to read
@@ -43,7 +43,27 @@ const papersAnswer = z.object({
   canEdit: z.boolean(),
 });
 
+/** A meeting coming up with papers you have yet to read, for Your day. */
+const meetingToReadFor = z.object({
+  meetingId: uuid,
+  workspaceId: uuid,
+  workspaceName: z.string(),
+  title: z.string(),
+  /** The next start: for a weekly meeting, its next week. */
+  startsAt: timestamp,
+  /** The papers you may open and have not marked as read, in order. */
+  unread: z.array(z.object({ documentId: uuid, title: z.string() })),
+  /** How many papers on the meeting you may open, read or not. */
+  total: z.number().int(),
+});
+
 export const meetingPaperContracts = {
+  'meetingPapers.mine': contract({
+    method: 'GET',
+    path: '/me/meeting-papers',
+    summary: `Meetings you are asked to and have not declined, in every workspace you are in, starting within ${MY_PAPERS_AHEAD_DAYS} days, that carry papers you may open and have not marked as read; soonest first. Called-off meetings are left out. An agent has none.`,
+    response: z.object({ meetings: z.array(meetingToReadFor) }),
+  }),
   'meetingPapers.list': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/meetings/:meetingId/papers',

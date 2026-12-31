@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Papers to read on Your day** (2026-12-31). Your day now lists the
+  meetings in the next week that carry papers you have not read yet, in
+  every workspace, soonest first.
 - **A register of interests** (2026-12-31). In organization mode, each
   member keeps a standing register of their interests (jobs, directorships,
   shares, gifts, close relationships) and confirms when it is up to date.

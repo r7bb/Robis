@@ -36,6 +36,7 @@
     "./chat-commands": "./src/chat/commands.ts",
     "./chat-link-code": "./src/chat/link-code.ts",
     "./meeting-check-in": "./src/motions/check-in.ts",
+    "./meeting-papers-day": "./src/meetings/papers-day.ts",
     "./chat-decision-words": "./src/chat/decision-words.ts",
     "./chat-slack-reply": "./src/chat/slack-reply.ts",
     "./avatars": "./src/routes/avatars.ts",
