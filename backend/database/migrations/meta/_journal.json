@@ -1912,6 +1912,13 @@
       "when": 1798746675306,
       "tag": "0272_term_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 273,
+      "version": "7",
+      "when": 1798750084000,
+      "tag": "0273_committee_meetings",
+      "breakpoints": true
     }
   ]
 }

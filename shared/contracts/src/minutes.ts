@@ -149,10 +149,13 @@ export type MinutesRecord = {
    * last meeting began and by this one's start, oldest first; empty when none did.
    */
   resolutions: readonly MinutesResolution[];
+  /** The board committee it was a meeting of, by name; absent or null for none. */
+  committee?: string | null;
 };
 
 type Words = {
   title: (meeting: string) => string;
+  committee: (name: string) => string;
   date: string;
   attendance: string;
   present: (names: string) => string;
@@ -199,6 +202,7 @@ type Words = {
 const WORDS: Record<Locale, Words> = {
   en: {
     title: (meeting) => `Minutes: ${meeting}`,
+    committee: (name) => `Committee: ${name}`,
     date: 'Date',
     attendance: 'Attendance',
     present: (names) => `Present: ${names}.`,
@@ -260,6 +264,7 @@ const WORDS: Record<Locale, Words> = {
   },
   es: {
     title: (meeting) => `Actas: ${meeting}`,
+    committee: (name) => `Comisión: ${name}`,
     date: 'Fecha',
     attendance: 'Asistencia',
     present: (names) => `Presentes: ${names}.`,
@@ -463,7 +468,8 @@ function resolutionsSection(record: MinutesRecord, words: Words, locale: Locale)
 
 /**
  * The minutes Robis drafts from a meeting's record, as plain Markdown in
- * the drafter's language: date, attendance (present, then apologies and
+ * the drafter's language: its committee under the title when it has one,
+ * date, attendance (present, then apologies and
  * absent when any) and quorum, agenda (its items
  * numbered, never their documents), notes, motions with movers, seconders,
  * method and result, and decisions; then, only when there are any, the
@@ -482,9 +488,11 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
       ? record.decisions.map((one) => `- ${one.key}: ${one.title}`)
       : [words.noDecisions];
   const notes = record.notes.trim() ? record.notes.trim() : words.noNotes;
+  const committee = record.committee ? oneLine(record.committee) : '';
   return [
     `# ${words.title(record.title.trim())}`,
     '',
+    ...(committee ? [words.committee(committee), ''] : []),
     `${words.date}: ${dateOf(record, locale)}`,
     '',
     `## ${words.attendance}`,

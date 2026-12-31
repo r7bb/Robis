@@ -535,7 +535,8 @@ committee) in the order added, with its purpose, its chair (chairId and
 chairName, while they are a member here), its terms of reference
 (termsDocumentId, only where documents.jsonl holds that document) and
 the day they are next reviewed (termsReviewOn), then each place on a
-committee by person (type member), for members here today.
+committee by person (type member), for members here today. A meeting of
+a committee carries its committeeId in meetings.jsonl; null for none.
 The register of delegated authority is in delegations.jsonl: each
 delegation, ended ones included, with what is delegated, its limit as
 written, to whom (holderKind seat with seatId and seatName, or person

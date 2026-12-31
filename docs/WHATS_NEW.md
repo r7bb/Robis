@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Meetings that belong to a committee** (2026-12-31). A meeting can now
+  belong to one of the board’s committees. The meeting card, its pack and
+  its drafted minutes name the committee, Meetings filters by it, and each
+  committee shows its next meeting and how many it has held.
 - **Term limits on seats** (2026-12-31). A seat can now have a most years in
   a row. Robis counts each person’s back-to-back terms, shows the day they
   reach the limit, and asks before recording a term past it.

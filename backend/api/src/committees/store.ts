@@ -11,18 +11,24 @@ import {
 import { isUuid, sitsOn, termsReviewIsDue } from '@robis/shared';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { meetingsOfCommittees } from '../meetings/committee.ts';
 import { onRoster } from '../organization/roster.ts';
 
 /**
  * Reading the register of board committees (organization mode). Every
  * member reads all of it. A chair or member is shown only while they are
  * on the roster here today; a terms-of-reference document only while the
- * reader may open it. Every query is held to the workspace.
+ * reader may open it. Each committee's next meeting and how many it has
+ * held are read only for a reader who may read meetings. Every query is
+ * held to the workspace.
  */
 
 export type CommitteeRow = typeof committees.$inferSelect;
 
 type Person = { userId: string; name: string };
+
+/** Who reads, on which day, and whether they may read meetings. */
+type Reader = { viewerId: string; today: string; seesMeetings: boolean };
 
 /** Everyone on the roster today among `userIds`, by name, with their names. */
 async function onRosterAmong(db: Executor, workspaceId: string, userIds: readonly string[]) {
@@ -84,13 +90,16 @@ async function viewsOf(
   db: Executor,
   workspaceId: string,
   rows: readonly CommitteeRow[],
-  ctx: { viewerId: string; today: string },
+  ctx: Reader,
 ) {
-  const members = await membersOf(
-    db,
-    workspaceId,
-    rows.map((row) => row.id),
-  );
+  const ids = rows.map((row) => row.id);
+  const [members, meetingsOf] = await Promise.all([
+    membersOf(db, workspaceId, ids),
+    meetingsOfCommittees(db, workspaceId, ids, {
+      seesMeetings: ctx.seesMeetings,
+      now: new Date(),
+    }),
+  ]);
   const people = await onRosterAmong(db, workspaceId, [
     ...new Set([
       ...rows.flatMap((row) => (row.chairId ? [row.chairId] : [])),
@@ -115,6 +124,7 @@ async function viewsOf(
       termsDocument: (row.termsDocumentId && docs.get(row.termsDocumentId)) || null,
       termsReviewOn: row.termsReviewOn,
       reviewDue: termsReviewIsDue(row.termsReviewOn, ctx.today),
+      ...meetingsOf(row.id),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
@@ -128,7 +138,7 @@ export type CommitteeView = Awaited<ReturnType<typeof viewsOf>>[number];
 export async function registerOf(
   db: Executor,
   workspaceId: string,
-  ctx: { viewerId: string; today: string },
+  ctx: Reader,
 ): Promise<CommitteeView[]> {
   const rows = await db
     .select()
@@ -162,7 +172,7 @@ export async function committeeView(
   db: Executor,
   workspaceId: string,
   committeeId: string,
-  ctx: { viewerId: string; today: string },
+  ctx: Reader,
 ): Promise<CommitteeView> {
   const row = await committeeIn(db, workspaceId, committeeId);
   const [view] = await viewsOf(db, workspaceId, [row], ctx);

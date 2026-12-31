@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  committees,
   documents,
   documentVisibleTo,
   type Executor,
@@ -48,7 +49,7 @@ export async function paperMeeting(
   return meeting;
 }
 
-/** What a pack opens with: the meeting's title, first start, length and agenda. */
+/** What a pack opens with: the meeting's title, committee, first start, length and agenda. */
 async function meetingSummary(db: Executor, workspaceId: string, meetingId: string) {
   const [meeting] = await db
     .select({
@@ -57,8 +58,13 @@ async function meetingSummary(db: Executor, workspaceId: string, meetingId: stri
       startsAt: meetings.startsAt,
       durationMinutes: meetings.durationMinutes,
       canceled: sql<boolean>`${meetings.canceledAt} is not null`,
+      committeeName: committees.name,
     })
     .from(meetings)
+    .leftJoin(
+      committees,
+      and(eq(committees.id, meetings.committeeId), eq(committees.workspaceId, workspaceId)),
+    )
     .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
   if (!meeting) throw ApiError.notFound('Meeting not found');
   return { ...meeting, startsAt: meeting.startsAt.toISOString() };
@@ -159,9 +165,9 @@ export async function papersOf(
   db: Executor,
   workspaceId: string,
   meetingId: string,
-  viewer: { id: string; canEdit: boolean },
+  viewer: { id: string; canEdit: boolean; seesCommittee: boolean },
 ) {
-  const [meeting, papers, counts, mine, notes, attendees] = await Promise.all([
+  const [summary, papers, counts, mine, notes, attendees] = await Promise.all([
     meetingSummary(db, workspaceId, meetingId),
     visiblePapers(db, workspaceId, meetingId, viewer.id),
     readCounts(db, workspaceId, meetingId),
@@ -169,6 +175,8 @@ export async function papersOf(
     notesOfViewer(db, workspaceId, meetingId, viewer.id),
     attendeeCount(db, workspaceId, meetingId),
   ]);
+  // Guests and agents never learn which committee a meeting is for.
+  const meeting = viewer.seesCommittee ? summary : { ...summary, committeeName: null };
   return {
     meeting,
     papers: papers.map((paper) => ({

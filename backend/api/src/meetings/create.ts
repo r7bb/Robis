@@ -14,6 +14,8 @@ export type NewMeetingRow = {
   joinUrl: string | null;
   timeZone: string;
   repeatCount: number | null;
+  /** A committee of the same workspace, checked by the caller; none when absent. */
+  committeeId?: string | null;
 };
 
 export async function insertMeeting(

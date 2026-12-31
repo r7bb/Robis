@@ -164,13 +164,16 @@ describe('around the page', () => {
     ).toEqual(['Audit', 'Nominations']);
   });
 
-  test('the trail names the committee, and open pages read the register again', () => {
+  test('the trail names the committee, and open pages read the register and the meetings again', () => {
     expect(describeEvent('committee.added', { name: 'Audit' })).toBe('added the committee Audit');
     expect(describeEvent('committee.removed', { name: 'Audit' }, 'es')).toBe(
       'quitó la comisión Audit',
     );
     const changed: ServerEvent = { type: 'committees.changed', workspaceId: 'w1', actorId: null };
-    expect(staleKeys(changed)).toEqual([['committees', 'w1']]);
+    expect(staleKeys(changed)).toEqual([
+      ['committees', 'w1'],
+      ['meetings', 'w1'],
+    ]);
   });
 
   test('Committees is a tab after Skills', () => {

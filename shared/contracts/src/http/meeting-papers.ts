@@ -43,6 +43,8 @@ const papersAnswer = z.object({
     startsAt: z.string(),
     durationMinutes: z.number().int(),
     canceled: z.boolean(),
+    /** The board committee it is a meeting of; null for none. */
+    committeeName: z.string().nullable(),
   }),
   papers: z.array(paper),
   /** The people asked to the meeting who are in the workspace today. */

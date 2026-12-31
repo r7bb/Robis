@@ -5354,6 +5354,14 @@ export const meetings = pgTable(
      * until someone chooses otherwise.
      */
     noticePublishedAt: timestamp('notice_published_at', { withTimezone: true }),
+    /**
+     * The board committee it is a meeting of (organization mode), one of
+     * the same workspace; null for a meeting of no committee. A committee
+     * taken off the register leaves its meetings, without the link.
+     */
+    committeeId: uuid('committee_id').references((): AnyPgColumn => committees.id, {
+      onDelete: 'set null',
+    }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     /** For search: the title weighs more than the agenda. */
@@ -5374,6 +5382,8 @@ export const meetings = pgTable(
     index('meetings_workspace_notice_idx')
       .on(t.workspaceId, t.lastStartsAt)
       .where(sql`${t.noticePublishedAt} is not null`),
+    // A committee's meetings, for its register card and the filter; removing one clears them.
+    index('meetings_committee_idx').on(t.committeeId, t.lastStartsAt),
     check(
       'meetings_repeat_count',
       sql`${t.repeatCount} is null or ${t.repeatCount} between 2 and 52`,

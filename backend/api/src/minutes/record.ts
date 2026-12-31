@@ -1,4 +1,5 @@
 import {
+  committees,
   decisionSources,
   decisions,
   type Executor,
@@ -29,7 +30,8 @@ import { ApiError } from '../errors.ts';
 import { type MeetingRow, motionsBoard, type Viewer, votingSeats } from '../motions/store.ts';
 
 /**
- * A meeting's record, as minutes are drafted from it (O5): the meeting,
+ * A meeting's record, as minutes are drafted from it (O5): the meeting
+ * and the committee it is a meeting of,
  * who was present and whether that made quorum (counted with the seats
  * held on the meeting's day), who sent apologies and which voting seat
  * holders were absent (by name alone), its motions as the motions board shows them
@@ -342,8 +344,13 @@ export async function meetingRecord(
       timeZone: meetings.timeZone,
       agenda: meetings.agenda,
       notes: meetings.notes,
+      committee: committees.name,
     })
     .from(meetings)
+    .leftJoin(
+      committees,
+      and(eq(committees.id, meetings.committeeId), eq(committees.workspaceId, workspaceId)),
+    )
     .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
   if (!row) throw ApiError.notFound('Meeting not found');
   const meeting: MeetingRow = {
@@ -365,6 +372,7 @@ export async function meetingRecord(
     meeting,
     record: {
       title: row.title,
+      committee: row.committee,
       startsAt: row.startsAt.toISOString(),
       timeZone: row.timeZone,
       agenda: row.agenda,

@@ -681,6 +681,8 @@ export const createMeetingSchema = z.object({
   /** The organiser's zone, which a repeat keeps its time of day in. */
   timeZone: timeZoneSchema.default('UTC'),
   repeatCount: repeatCountSchema.optional(),
+  /** The board committee it is a meeting of, one of this workspace (organization mode). */
+  committeeId: uuid.nullable().optional(),
 });
 export type CreateMeetingInput = z.infer<typeof createMeetingSchema>;
 
@@ -693,6 +695,8 @@ export const updateMeetingSchema = z
     joinUrl: joinUrlSchema.nullable(),
     timeZone: timeZoneSchema,
     repeatCount: repeatCountSchema,
+    /** A committee of this workspace, or null for none. */
+    committeeId: uuid.nullable(),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: 'No fields to update' });

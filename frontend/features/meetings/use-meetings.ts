@@ -13,16 +13,25 @@ import type { Meeting, MeetingAnswer, MeetingResponse, NewMeeting } from './type
  * Exporting the builder rather than spelling the array out in both places
  * means a rename cannot silently stop refreshing one of them.
  */
-function meetingsKey(workspaceId: string, scope: MeetingScope) {
-  return ['meetings', workspaceId, scope] as const;
+function meetingsKey(workspaceId: string, scope: MeetingScope, committeeId: string | null) {
+  return ['meetings', workspaceId, scope, committeeId ?? 'all'] as const;
 }
 
 export type MeetingScope = 'upcoming' | 'past';
 
-export function useMeetings(workspaceId: string, scope: MeetingScope = 'upcoming') {
+/** Upcoming or past meetings; only one committee's when `committeeId` is given. */
+export function useMeetings(
+  workspaceId: string,
+  scope: MeetingScope = 'upcoming',
+  committeeId: string | null = null,
+) {
   return useQuery({
-    queryKey: meetingsKey(workspaceId, scope),
-    queryFn: () => call(contracts['meetings.list'], { params: { workspaceId }, query: { scope } }),
+    queryKey: meetingsKey(workspaceId, scope, committeeId),
+    queryFn: () =>
+      call(contracts['meetings.list'], {
+        params: { workspaceId },
+        query: committeeId ? { scope, committeeId } : { scope },
+      }),
     /*
      * "in 20 minutes" goes stale on its own, with no server change to notice.
      * A slow poll keeps the countdown honest without a socket event for the
@@ -44,6 +53,23 @@ export function useScheduleMeeting(workspaceId: string) {
     mutationFn: (meeting: NewMeeting) =>
       call(contracts['meetings.create'], { params: { workspaceId }, body: meeting }),
     onSuccess: () => queryClient.invalidateQueries(invalidateAll(workspaceId)),
+  });
+}
+
+/** Put a meeting in a committee of the workspace, or in none. */
+export function useSetMeetingCommittee(workspaceId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ meetingId, committeeId }: { meetingId: string; committeeId: string | null }) =>
+      call(contracts['meetings.update'], {
+        params: { workspaceId, meetingId },
+        body: { committeeId },
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['committees', workspaceId] });
+      return queryClient.invalidateQueries(invalidateAll(workspaceId));
+    },
   });
 }
 

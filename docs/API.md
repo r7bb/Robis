@@ -1268,7 +1268,7 @@ Add your reaction to a comment on an issue; adding it twice is one.
 
 ### `GET /workspaces/{workspaceId}/committees`
 
-The register of board committees, in the order added, each with its chair and members.
+The register of board committees, in the order added, each with its chair and members, its next meeting and how many it has held.
 
 - Answers: 200
 - Name: `committees.list`
@@ -3385,9 +3385,9 @@ Revoke one of your tokens; the next request that carries it is refused.
 
 ### `GET /workspaces/{workspaceId}/meetings`
 
-Upcoming meetings, soonest first (and those that ended in the last half hour), or past and called-off ones, latest first.
+Upcoming meetings, soonest first (and those that ended in the last half hour), or past and called-off ones, latest first; only one committee’s when asked.
 
-- Query: `scope`
+- Query: `scope`, `committeeId`
 - Answers: 200
 - Name: `meetings.list`
 
@@ -3395,7 +3395,7 @@ Upcoming meetings, soonest first (and those that ended in the last half hour), o
 
 Schedule a meeting; the organiser is an attendee who has said yes.
 
-- Body: `title` (required), `agenda`, `startsAt` (required), `durationMinutes`, `joinUrl`, `attendeeIds`, `timeZone`, `repeatCount`
+- Body: `title` (required), `agenda`, `startsAt` (required), `durationMinutes`, `joinUrl`, `attendeeIds`, `timeZone`, `repeatCount`, `committeeId`
 - Answers: 201
 - Name: `meetings.create`
 
@@ -3410,7 +3410,7 @@ Delete a meeting you organise.
 
 Change a meeting you organise, or call it off. A new title or agenda takes its notice off the public record, to be published again by choice; a new time alone keeps it up.
 
-- Body: `title`, `agenda`, `startsAt`, `durationMinutes`, `joinUrl`, `timeZone`, `repeatCount`
+- Body: `title`, `agenda`, `startsAt`, `durationMinutes`, `joinUrl`, `timeZone`, `repeatCount`, `committeeId`
 - Answers: 200
 - Name: `meetings.update`
 

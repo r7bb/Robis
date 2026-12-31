@@ -1,0 +1,4 @@
+ALTER TABLE "meetings" ADD COLUMN "committee_id" uuid;--> statement-breakpoint
+ALTER TABLE "meetings" ADD CONSTRAINT "meetings_committee_id_committees_id_fk" FOREIGN KEY ("committee_id") REFERENCES "public"."committees"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "meetings_committee_idx" ON "meetings" USING btree ("committee_id","last_starts_at");--> statement-breakpoint
+ALTER TABLE "meetings" ADD CONSTRAINT "meetings_committee_id_ws_fk" FOREIGN KEY ("workspace_id", "committee_id") REFERENCES "committees" ("workspace_id", "id") DEFERRABLE INITIALLY DEFERRED;

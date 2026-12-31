@@ -57283,7 +57283,7 @@
     "/workspaces/{workspaceId}/meetings": {
       "get": {
         "operationId": "meetings.list",
-        "summary": "Upcoming meetings, soonest first (and those that ended in the last half hour), or past and called-off ones, latest first.",
+        "summary": "Upcoming meetings, soonest first (and those that ended in the last half hour), or past and called-off ones, latest first; only one committee’s when asked.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -57306,6 +57306,16 @@
                 "upcoming",
                 "past"
               ]
+            }
+          },
+          {
+            "name": "committeeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -57441,6 +57451,18 @@
                               }
                             ]
                           },
+                          "committeeId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "organizerName": {
                             "type": [
                               "string",
@@ -57480,6 +57502,12 @@
                           },
                           "checkInOpen": {
                             "type": "boolean"
+                          },
+                          "committeeName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -57495,9 +57523,11 @@
                           "repeatCount",
                           "nextStartsAt",
                           "noticePublishedAt",
+                          "committeeId",
                           "organizerName",
                           "attendees",
-                          "checkInOpen"
+                          "checkInOpen",
+                          "committeeName"
                         ],
                         "additionalProperties": false
                       }
@@ -57596,6 +57626,18 @@
                         "type": "integer",
                         "minimum": 2,
                         "maximum": 52
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "committeeId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       },
                       {
                         "type": "null"
@@ -57740,6 +57782,18 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "committeeId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -57754,7 +57808,8 @@
                         "timeZone",
                         "repeatCount",
                         "nextStartsAt",
-                        "noticePublishedAt"
+                        "noticePublishedAt",
+                        "committeeId"
                       ],
                       "additionalProperties": false
                     }
@@ -57848,6 +57903,18 @@
                         "type": "integer",
                         "minimum": 2,
                         "maximum": 52
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "committeeId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       },
                       {
                         "type": "null"
@@ -57988,6 +58055,18 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "committeeId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -58002,7 +58081,8 @@
                         "timeZone",
                         "repeatCount",
                         "nextStartsAt",
-                        "noticePublishedAt"
+                        "noticePublishedAt",
+                        "committeeId"
                       ],
                       "additionalProperties": false
                     }
@@ -58566,6 +58646,12 @@
                         },
                         "canceled": {
                           "type": "boolean"
+                        },
+                        "committeeName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -58573,7 +58659,8 @@
                         "agenda",
                         "startsAt",
                         "durationMinutes",
-                        "canceled"
+                        "canceled",
+                        "committeeName"
                       ],
                       "additionalProperties": false
                     },
@@ -58729,6 +58816,12 @@
                         },
                         "canceled": {
                           "type": "boolean"
+                        },
+                        "committeeName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -58736,7 +58829,8 @@
                         "agenda",
                         "startsAt",
                         "durationMinutes",
-                        "canceled"
+                        "canceled",
+                        "committeeName"
                       ],
                       "additionalProperties": false
                     },
@@ -80377,7 +80471,7 @@
     "/workspaces/{workspaceId}/committees": {
       "get": {
         "operationId": "committees.list",
-        "summary": "The register of board committees, in the order added, each with its chair and members.",
+        "summary": "The register of board committees, in the order added, each with its chair and members, its next meeting and how many it has held.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -80501,6 +80595,50 @@
                           "mine": {
                             "type": "boolean"
                           },
+                          "nextMeeting": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "startsAt": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "date-time"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "startsAt"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "heldCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "createdAt": {
                             "anyOf": [
                               {
@@ -80538,6 +80676,8 @@
                           "termsReviewOn",
                           "reviewDue",
                           "mine",
+                          "nextMeeting",
+                          "heldCount",
                           "createdAt",
                           "updatedAt"
                         ],
@@ -80764,6 +80904,50 @@
                         "mine": {
                           "type": "boolean"
                         },
+                        "nextMeeting": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "startsAt": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "startsAt"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "heldCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -80801,6 +80985,8 @@
                         "termsReviewOn",
                         "reviewDue",
                         "mine",
+                        "nextMeeting",
+                        "heldCount",
                         "createdAt",
                         "updatedAt"
                       ],
@@ -81025,6 +81211,50 @@
                         "mine": {
                           "type": "boolean"
                         },
+                        "nextMeeting": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "startsAt": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "startsAt"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "heldCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -81062,6 +81292,8 @@
                         "termsReviewOn",
                         "reviewDue",
                         "mine",
+                        "nextMeeting",
+                        "heldCount",
                         "createdAt",
                         "updatedAt"
                       ],

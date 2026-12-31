@@ -1,5 +1,6 @@
 import {
   type AuditActor,
+  committees,
   type Database,
   type Executor,
   enqueue,
@@ -23,10 +24,11 @@ import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { committeeCheck, committeesShownTo } from '../meetings/committee.ts';
 import { insertMeeting } from '../meetings/create.ts';
 import { overtakeHeadsUps } from '../meetings/heads-up.ts';
 import { noticeBeforeEdit, withdrawIfReworded } from '../meetings/notice.ts';
-import { lastStartOf, withNext } from '../meetings/schedule.ts';
+import { GRACE_MINUTES, lastStartOf, nextStartSql, withNext } from '../meetings/schedule.ts';
 import { storeMeetingResponse } from '../meetings/write.ts';
 import {
   auditActor,
@@ -45,9 +47,6 @@ import {
  * dependency -- and that provider's data handling -- on the request path for
  * a feature whose real job is "everyone can see what is happening when".
  */
-
-/** How long a finished meeting keeps showing in the upcoming list. */
-const GRACE_MINUTES = 30;
 
 type MeetingRow = {
   id: string;
@@ -192,20 +191,6 @@ async function queueMeetingNotice(
   await enqueue(tx, NOTIFY_MEETING_JOB, job);
 }
 
-/**
- * A meeting's next start as SQL, to within the hour a clock change moves
- * it (B8): a one-off's start, or a repeat's first start plus whole weeks
- * up to `cutoff`. Orders the upcoming page so it holds the soonest fifty;
- * the exact order is set from the shared occurrence rules after.
- */
-function nextStartSql(cutoff: Date) {
-  const at = sql`${cutoff.toISOString()}::timestamptz`;
-  return sql`case when ${meetings.repeatCount} is null or ${meetings.startsAt} >= ${at}
-    then ${meetings.startsAt}
-    else ${meetings.startsAt} + ceil(extract(epoch from (${at} - ${meetings.startsAt})) / 604800) * interval '7 days'
-  end`;
-}
-
 export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
 
@@ -252,8 +237,10 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
     app,
     contracts['meetings.list'],
     { preHandler: [requireAuth, requireMembership(db, 'meeting:read')] },
-    async (request, { query: { scope } }) => {
-      const { workspaceId } = currentMembership(request);
+    async (request, { query: { scope, committeeId } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      // Guests and agents never learn which committee a meeting is for.
+      const seesCommittees = committeesShownTo(role);
 
       /*
        * "Upcoming" includes a meeting that started a little while ago.
@@ -286,6 +273,8 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
           timeZone: meetings.timeZone,
           repeatCount: meetings.repeatCount,
           noticePublishedAt: meetings.noticePublishedAt,
+          committeeId: meetings.committeeId,
+          committeeName: committees.name,
           // Whether people may check themselves in now (organization mode); never the code.
           checkInOpen: sql<boolean>`exists (
             select 1 from ${meetingCheckIns} c
@@ -294,7 +283,17 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
         })
         .from(meetings)
         .leftJoin(users, eq(users.id, meetings.organizerId))
-        .where(and(eq(meetings.workspaceId, workspaceId), timeFilter))
+        .leftJoin(
+          committees,
+          and(eq(committees.id, meetings.committeeId), eq(committees.workspaceId, workspaceId)),
+        )
+        .where(
+          and(
+            eq(meetings.workspaceId, workspaceId),
+            timeFilter,
+            committeeId && seesCommittees ? eq(meetings.committeeId, committeeId) : undefined,
+          ),
+        )
         .orderBy(scope === 'past' ? sql`${meetings.lastStartsAt} desc` : nextStartSql(cutoff))
         .limit(50);
 
@@ -306,7 +305,9 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
           .from(workspaces)
           .where(eq(workspaces.id, workspaceId)),
       ]);
-      const timed = rows.map((row) => withNext(row, cutoff));
+      const timed = rows.map((row) =>
+        withNext(seesCommittees ? row : { ...row, committeeId: null, committeeName: null }, cutoff),
+      );
       // Upcoming by the next occurrence: a weekly one comes round again.
       if (scope !== 'past')
         timed.sort((a, b) => a.nextStartsAt.getTime() - b.nextStartsAt.getTime());
@@ -324,7 +325,7 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
     { preHandler: [requireAuth, requireMembership(db, 'meeting:create')] },
     async (request, { body: input }) => {
       const user = currentUser(request);
-      const { workspaceId } = currentMembership(request);
+      const { workspaceId, role } = currentMembership(request);
 
       /*
        * Invitees are intersected with the workspace roster.
@@ -352,8 +353,10 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
               )
           : [];
 
-      const created = await db.transaction((tx) =>
-        insertMeeting(
+      const created = await db.transaction(async (tx) => {
+        // A committee of this workspace, or none (organization mode).
+        await committeeCheck(tx, workspaceId, input.committeeId, role);
+        return insertMeeting(
           tx,
           { ...auditActor(request), id: user.id },
           workspaceId,
@@ -365,10 +368,11 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
             joinUrl: input.joinUrl ?? null,
             timeZone: input.timeZone,
             repeatCount: input.repeatCount ?? null,
+            committeeId: input.committeeId ?? null,
           },
           invitees.map((invitee) => invitee.userId),
-        ),
-      );
+        );
+      });
 
       await publishEvent(db, {
         type: 'meeting.changed',
@@ -405,6 +409,7 @@ export async function meetingRoutes(app: FastifyInstance, opts: { db: Database }
       };
 
       const updated = await db.transaction(async (tx) => {
+        await committeeCheck(tx, workspaceId, input.committeeId, role);
         const before = await noticeBeforeEdit(tx, workspaceId, meetingId);
         const [edited] = await tx
           .update(meetings)

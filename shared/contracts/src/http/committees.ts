@@ -75,6 +75,13 @@ const committee = z.object({
   reviewDue: z.boolean(),
   /** Whether you sit on it, as chair or member. */
   mine: z.boolean(),
+  /**
+   * Its next meeting still to come (or under way), at its next start; null
+   * when none is planned or you may not read meetings.
+   */
+  nextMeeting: z.object({ id: uuid, title: z.string(), startsAt: timestamp }).nullable(),
+  /** How many of its meetings have begun, a weekly one counted once; called-off ones left out. */
+  heldCount: z.number().int(),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -84,7 +91,7 @@ export const committeeContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/committees',
     summary:
-      'The register of board committees, in the order added, each with its chair and members.',
+      'The register of board committees, in the order added, each with its chair and members, its next meeting and how many it has held.',
     params: workspaceParams,
     response: z.object({
       committees: z.array(committee),

@@ -7,6 +7,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
+import { committeesShownTo } from '../meetings/committee.ts';
 import { saveNote } from '../meetings/paper-notes.ts';
 import {
   assertPaperShown,
@@ -97,7 +98,8 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
     { preHandler: reading },
     async (request, { params: { meetingId } }) => {
       const { workspaceId, userId, meeting, canEdit } = await meetingFor(request, meetingId);
-      return papersOf(db, workspaceId, meeting.id, { id: userId, canEdit });
+      const seesCommittee = committeesShownTo(currentMembership(request).role);
+      return papersOf(db, workspaceId, meeting.id, { id: userId, canEdit, seesCommittee });
     },
   );
 
@@ -125,7 +127,11 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
         );
       });
       await publishEvent(db, { type: 'meeting.changed', workspaceId, meetingId, actorId: userId });
-      return papersOf(db, workspaceId, meetingId, { id: userId, canEdit: true });
+      return papersOf(db, workspaceId, meetingId, {
+        id: userId,
+        canEdit: true,
+        seesCommittee: committeesShownTo(role),
+      });
     },
   );
 

@@ -19,7 +19,9 @@ import { rateLimit } from '../plugins/rate-limit.ts';
  * The register of board committees (organization mode). Reading needs
  * `reimbursement:file`: members and up, never a guest or an agent, as the
  * register of delegations and the skills matrix do; adding, changing and
- * removing committees needs `seat:manage` (owners and admins). A stranger
+ * removing committees needs `seat:manage` (owners and admins). Each
+ * committee's next meeting and how many it has held are there only for a
+ * reader who may read meetings (`meeting:read`). A stranger
  * finds no workspace (404); where seats are not offered, nor is this
  * (`requireSeats`, 404). Every change tells open pages, which read the
  * register again.
@@ -51,7 +53,11 @@ export async function committeeRoutes(app: FastifyInstance, opts: { db: Database
     const user = currentUser(request);
     const today = seatToday();
     return {
-      committees: await registerOf(db, workspaceId, { viewerId: user.id, today }),
+      committees: await registerOf(db, workspaceId, {
+        viewerId: user.id,
+        today,
+        seesMeetings: can(role, 'meeting:read'),
+      }),
       today,
       canManage: can(role, 'seat:manage') && user.kind !== 'agent',
     };
@@ -70,6 +76,7 @@ export async function committeeRoutes(app: FastifyInstance, opts: { db: Database
         committee: await committeeView(db, workspaceId, row.id, {
           viewerId: actor.id,
           today: seatToday(),
+          seesMeetings: can(currentMembership(request).role, 'meeting:read'),
         }),
       };
     },
@@ -90,6 +97,7 @@ export async function committeeRoutes(app: FastifyInstance, opts: { db: Database
         committee: await committeeView(db, workspaceId, committeeId, {
           viewerId: actor.id,
           today: seatToday(),
+          seesMeetings: can(currentMembership(request).role, 'meeting:read'),
         }),
       };
     },

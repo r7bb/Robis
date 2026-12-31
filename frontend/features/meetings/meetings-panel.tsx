@@ -1,7 +1,7 @@
 'use client';
 
 import { can, type Role } from '@robis/shared';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { EmptyView } from '../../components/empty-view.tsx';
 import { Button, InlineError, Pill } from '../../components/ui/primitives.tsx';
 import { ApiError, type Member } from '../../lib/api.ts';
@@ -16,6 +16,7 @@ import { useSeats } from '../seats/use-seats.ts';
 import { MeetingAgenda } from './agenda/agenda-section.tsx';
 import { ImportCalendar } from './import-calendar.tsx';
 import { meetingBadge } from './meeting-badge.ts';
+import { MeetingCommittee } from './meeting-committee.tsx';
 import { MeetingNotes } from './meeting-notes.tsx';
 import { MeetingNotice } from './meeting-notice.tsx';
 import { MeetingMinutes } from './minutes/minutes-section.tsx';
@@ -27,6 +28,7 @@ import { TimePollDialog } from './time-polls/time-poll-dialog.tsx';
 import { TimePollsSection } from './time-polls/time-polls-section.tsx';
 import { useCreateTimePoll } from './time-polls/use-time-polls.ts';
 import type { Meeting, MeetingAnswer } from './types.ts';
+import { type CommitteeChoice, useCommitteeChoices } from './use-committee-choices.ts';
 import {
   countAccepted,
   type MeetingScope,
@@ -83,6 +85,48 @@ function ScopeTabs({
   );
 }
 
+/** An empty list: no meetings at all, or none of the committee chosen. */
+function NoMeetings({ workspaceId, filtered }: { workspaceId: string; filtered: boolean }) {
+  const { t } = useT();
+  if (!filtered) return <EmptyView view="meetings" workspaceId={workspaceId} />;
+  return <p className="text-sm text-muted">{t('meeting.committeeEmpty')}</p>;
+}
+
+/** Only one committee's meetings, or all of them: shown only where there are committees. */
+function CommitteeFilter({
+  choices,
+  value,
+  onChange,
+}: {
+  choices: readonly CommitteeChoice[];
+  value: string | null;
+  onChange: (committeeId: string | null) => void;
+}) {
+  const { t } = useT();
+  const id = useId();
+  if (choices.length === 0) return null;
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <label htmlFor={id} className="shrink-0 text-xs text-muted">
+        {t('meeting.committeeFilter')}
+      </label>
+      <select
+        id={id}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value || null)}
+        className="min-w-0 max-w-full truncate rounded-md border border-line bg-surface px-2 py-1 text-xs text-content outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60"
+      >
+        <option value="">{t('meeting.committeeAll')}</option>
+        {choices.map((one) => (
+          <option key={one.id} value={one.id}>
+            {one.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 const RESPONSES: { value: MeetingAnswer; label: MessageKey }[] = [
   { value: 'yes', label: 'calendar.peekYes' },
   { value: 'maybe', label: 'calendar.peekMaybe' },
@@ -97,11 +141,14 @@ function MeetingCard({
   canRecordDecision,
   motions,
   publicRecordOn,
+  committees,
   onRespond,
   onCancel,
 }: {
   workspaceId?: string;
   meeting: Meeting;
+  /** The committees it may be put in, for whoever may manage it (organization mode). */
+  committees: readonly CommitteeChoice[];
   currentUserId: string | null;
   canCancel: boolean;
   /** Whether the public record is on, so its notice may be published there. */
@@ -136,6 +183,12 @@ function MeetingCard({
         })}
         {meeting.repeatCount ? t('meeting.weekly', { count: meeting.repeatCount }) : ''}
       </p>
+      <MeetingCommittee
+        workspaceId={workspaceId}
+        meeting={meeting}
+        mayChange={canCancel}
+        choices={committees}
+      />
 
       {meeting.agenda ? (
         // Clamped rather than truncated to one line: an agenda is usually a
@@ -283,8 +336,12 @@ export function MeetingsPanel({
   const [polling, setPolling] = useState(false);
   // Upcoming, or what has been: where the notes of a meeting just held are.
   const [scope, setScope] = useState<MeetingScope>('upcoming');
+  // The committees a meeting may belong to (organization mode), and the one shown.
+  const committees = useCommitteeChoices(workspaceId, role);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const committeeId = committees.some((one) => one.id === chosen) ? chosen : null;
 
-  const upcoming = useMeetings(workspaceId, scope);
+  const upcoming = useMeetings(workspaceId, scope, committeeId);
   const schedule = useScheduleMeeting(workspaceId);
   const findTime = useCreateTimePoll(workspaceId);
   const respond = useRespondToMeeting(workspaceId);
@@ -323,14 +380,17 @@ export function MeetingsPanel({
 
       <TimePollsSection workspaceId={workspaceId} />
 
-      <ScopeTabs scope={scope} onChange={setScope} />
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+        <ScopeTabs scope={scope} onChange={setScope} />
+        <CommitteeFilter choices={committees} value={committeeId} onChange={setChosen} />
+      </div>
 
       {upcoming.isError ? (
         <InlineError>{t('meeting.loadFailed')}</InlineError>
       ) : upcoming.isPending ? (
         <p className="text-xs text-faint">{t('meeting.loading')}</p>
       ) : meetings.length === 0 ? (
-        <EmptyView view="meetings" workspaceId={workspaceId} />
+        <NoMeetings workspaceId={workspaceId} filtered={committeeId !== null} />
       ) : (
         <ul className="space-y-3">
           {meetings.map((meeting) => (
@@ -347,6 +407,7 @@ export function MeetingsPanel({
                 canRecordDecision={can(role, 'decision:propose')}
                 motions={motions}
                 publicRecordOn={upcoming.data?.publicRecordOn ?? false}
+                committees={committees}
                 onRespond={(response) => respond.mutate({ meetingId: meeting.id, response })}
                 onCancel={() => cancel.mutate(meeting.id)}
               />
@@ -358,6 +419,7 @@ export function MeetingsPanel({
       <ScheduleDialog
         open={scheduling}
         members={members}
+        committees={committees}
         currentUserId={currentUserId}
         saving={schedule.isPending}
         error={failure(schedule.error, t('meeting.scheduleFailed'))}

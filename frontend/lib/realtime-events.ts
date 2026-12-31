@@ -134,6 +134,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['meetings', event.workspaceId],
         ['calendar-week', event.workspaceId],
         ['notifications'],
+        // A committee's next meeting and how many it has held, on the register.
+        ['committees', event.workspaceId],
       ];
     case 'risks.changed':
       // A risk added or changed: the register, each risk's page, and Your day's reviews.
@@ -145,8 +147,12 @@ export function staleKeys(event: ServerEvent): unknown[][] {
       // A skill added, changed or taken off, or a rating: the matrix.
       return [['skills', event.workspaceId]];
     case 'committees.changed':
-      // A committee added, changed or removed, or its members set: the register.
-      return [['committees', event.workspaceId]];
+      // A committee added, changed or removed, or its members set: the register,
+      // and the meetings, which name their committee.
+      return [
+        ['committees', event.workspaceId],
+        ['meetings', event.workspaceId],
+      ];
     case 'delegations.changed':
       // A delegation added, changed or ended: the register, and Your day's reviews.
       return [['delegations', event.workspaceId], ['my-delegation-reviews']];

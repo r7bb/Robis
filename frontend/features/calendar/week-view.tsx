@@ -352,7 +352,7 @@ export function WeekView({ workspaceId }: { workspaceId: string }) {
   const { role } = useWorkspaceRole();
   const canMove = may(role, 'editIssue');
   const canSchedule = may(role, 'scheduleMeeting');
-  const scheduling = useWeekScheduling(workspaceId);
+  const scheduling = useWeekScheduling(workspaceId, role);
   const awayOn = useAwayOn(workspaceId);
   const daysOff = useWorkspaceDaysOff(workspaceId);
   const isOff = useMemo(() => {

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Meetings that belong to a committee",
+    "brief": "A meeting can now belong to one of the board’s committees. The meeting card, its pack and its drafted minutes name the committee, Meetings filters by it, and each committee shows its next meeting and how many it has held.",
+    "slug": "meetings-that-belong-to-a-committee"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "Term limits on seats",
     "brief": "A seat can now have a most years in a row. Robis counts each person’s back-to-back terms, shows the day they reach the limit, and asks before recording a term past it.",
     "slug": "term-limits-on-seats"
@@ -12,12 +19,5 @@
     "title": "A workspace keeps at most 10 surveys open at once",
     "brief": "Opening an eleventh survey while ten are open is refused with a message to close one first, so the people asked are not flooded with notices.",
     "slug": "a-workspace-keeps-at-most-10-surveys-open-at-once"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "A register of board committees",
-    "brief": "Committees, beside Skills and Delegations, lists the board’s committees with what each is for, its chair and members, its terms of reference and when they are next reviewed.",
-    "slug": "a-register-of-board-committees"
   }
 ]

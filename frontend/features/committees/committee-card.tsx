@@ -5,6 +5,7 @@ import { type ReactNode, useState } from 'react';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
+import { formatDay } from '../../lib/time.ts';
 import { reviewDay } from '../documents/review-model.ts';
 import { CommitteeForm } from './committee-form.tsx';
 import { type Committee, useRemoveCommittee } from './use-committees.ts';
@@ -30,8 +31,9 @@ const Quiet = ({ children }: { children: ReactNode }) => (
 
 /**
  * One committee in the register: its name and purpose, its chair and
- * members, its terms of reference (only when the reader may open them)
- * and the day they are next reviewed. Owners and admins edit it, or remove
+ * members, its terms of reference (only when the reader may open them),
+ * the day they are next reviewed, its next meeting (linked to it) and how
+ * many meetings it has held. Owners and admins edit it, or remove
  * it after being asked; `onRemoved` moves focus once it is gone.
  */
 export function CommitteeCard({
@@ -111,6 +113,24 @@ export function CommitteeCard({
           ) : (
             <Quiet>{t('committees.noReview')}</Quiet>
           )}
+        </Fact>
+        <Fact label={t('committees.nextMeeting')}>
+          {committee.nextMeeting ? (
+            <Link
+              href={`/workspaces/${workspaceId}/meetings#meeting-${committee.nextMeeting.id}`}
+              className={LINK}
+            >
+              {t('committees.nextMeetingLink', {
+                title: committee.nextMeeting.title,
+                day: formatDay(committee.nextMeeting.startsAt),
+              })}
+            </Link>
+          ) : (
+            <Quiet>{t('committees.noNextMeeting')}</Quiet>
+          )}
+        </Fact>
+        <Fact label={t('committees.held')}>
+          <span className="tabular-nums">{committee.heldCount}</span>
         </Fact>
       </dl>
       {canManage && mode === 'remove' ? (

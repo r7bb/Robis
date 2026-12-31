@@ -13,6 +13,7 @@ import { toLocalInputValue } from '../../lib/time.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
 import { AttendeePicker, DURATIONS, Field, INPUT, toggled } from './meeting-form-parts.tsx';
 import type { NewMeeting } from './types.ts';
+import type { CommitteeChoice } from './use-committee-choices.ts';
 
 /**
  * Schedule a meeting.
@@ -70,8 +71,11 @@ export function ScheduleDialog({
   onSubmit,
   initialStart = null,
   initialMinutes = null,
+  committees = [],
 }: {
   open: boolean;
+  /** The committees it may belong to (organization mode); none shows no field. */
+  committees?: readonly CommitteeChoice[];
   /** Where it starts when it opens, as drawn on the calendar; else the next half hour. */
   initialStart?: Date | null;
   /** How long, as drawn on the calendar; else half an hour. */
@@ -96,6 +100,7 @@ export function ScheduleDialog({
   const [repeatCount, setRepeatCount] = useState<number | null>(null);
   const [joinUrl, setJoinUrl] = useState('');
   const [invited, setInvited] = useState<Set<string>>(new Set());
+  const [committeeId, setCommitteeId] = useState('');
 
   /*
    * `open` is a prop, but `<dialog>` keeps its own open state, so the two are
@@ -125,6 +130,7 @@ export function ScheduleDialog({
     setDurationMinutes(initialMinutes ?? 30);
     setJoinUrl('');
     setInvited(new Set());
+    setCommitteeId('');
   }, [open, initialStart, initialMinutes]);
 
   function toggle(userId: string) {
@@ -154,6 +160,8 @@ export function ScheduleDialog({
       // across clock changes (B8).
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       repeatCount,
+      // Only one still on offer: a committee removed meanwhile is none.
+      committeeId: committees.some((one) => one.id === committeeId) ? committeeId : null,
     });
   }
 
@@ -239,6 +247,24 @@ export function ScheduleDialog({
             ))}
           </select>
         </Field>
+
+        {committees.length > 0 ? (
+          <Field id={`${fieldId}-committee`} label={t('meeting.committeeField')} optional>
+            <select
+              id={`${fieldId}-committee`}
+              value={committeeId}
+              onChange={(event) => setCommitteeId(event.target.value)}
+              className={INPUT}
+            >
+              <option value="">{t('meeting.committeeNone')}</option>
+              {committees.map((one) => (
+                <option key={one.id} value={one.id}>
+                  {one.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
 
         <Field id={`${fieldId}-agenda`} label={t('meeting.agenda')} optional>
           <textarea

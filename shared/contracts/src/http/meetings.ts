@@ -47,6 +47,8 @@ const meeting = z.object({
    * online or not, agenda; never the join link); null while it is not there.
    */
   noticePublishedAt: timestamp.nullable(),
+  /** The board committee it is a meeting of (organization mode); null for none. */
+  committeeId: uuid.nullable(),
 });
 
 const attendee = z.object({
@@ -86,10 +88,14 @@ export const meetingContracts = {
     method: 'GET',
     path: '/workspaces/:workspaceId/meetings',
     summary:
-      'Upcoming meetings, soonest first (and those that ended in the last half hour), or past and called-off ones, latest first.',
+      'Upcoming meetings, soonest first (and those that ended in the last half hour), or past and called-off ones, latest first; only one committee’s when asked.',
     params: workspaceParams,
     // Anything but `past` reads as upcoming, as it always has.
-    query: z.object({ scope: z.enum(['upcoming', 'past']).catch('upcoming').optional() }),
+    query: z.object({
+      scope: z.enum(['upcoming', 'past']).catch('upcoming').optional(),
+      /** Only the meetings of this committee. */
+      committeeId: uuid.optional(),
+    }),
     response: z.object({
       meetings: z.array(
         meeting.extend({
@@ -97,6 +103,8 @@ export const meetingContracts = {
           attendees: z.array(attendee),
           /** Whether self check-in is open now (organization mode); never its code. */
           checkInOpen: z.boolean(),
+          /** Its committee's name, beside its id; null for none. */
+          committeeName: z.string().nullable(),
         }),
       ),
       /** Whether the workspace's public record is on, so a notice may go on it. */

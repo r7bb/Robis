@@ -1,9 +1,11 @@
 'use client';
 
+import type { Role } from '@robis/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useMyId, usePeople } from '../../lib/use-people.ts';
 import { ScheduleDialog } from '../meetings/schedule-dialog.tsx';
+import { useCommitteeChoices } from '../meetings/use-committee-choices.ts';
 import { useScheduleMeeting } from '../meetings/use-meetings.ts';
 import type { Span } from './use-create-drag.ts';
 
@@ -12,8 +14,9 @@ import type { Span } from './use-create-drag.ts';
  * the New meeting button, named in the usual dialog. The drawn block stays
  * in view until the dialog closes, and the week reloads once it is made.
  */
-export function useWeekScheduling(workspaceId: string) {
+export function useWeekScheduling(workspaceId: string, role: Role | undefined) {
   const queryClient = useQueryClient();
+  const committees = useCommitteeChoices(workspaceId, role);
   const schedule = useScheduleMeeting(workspaceId);
   const { list: members } = usePeople(workspaceId);
   const me = useMyId();
@@ -30,6 +33,7 @@ export function useWeekScheduling(workspaceId: string) {
       initialStart={drafting?.span?.start ?? null}
       initialMinutes={drafting?.span?.minutes ?? null}
       members={members}
+      committees={committees}
       currentUserId={me}
       saving={schedule.isPending}
       error={schedule.error ? (schedule.error as Error).message : null}

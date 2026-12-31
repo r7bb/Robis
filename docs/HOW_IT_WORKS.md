@@ -108,6 +108,21 @@ the meeting or the workspace hears, and after a stop it says nothing of a
 meeting already under way. It is never emailed, a day you marked as away
 gets none, paused pushes leave it waiting in the inbox, and Meetings
 starting can be turned off on the account page.
+In organization mode, a meeting may belong to one of the workspace’s
+committees: Schedule a meeting offers a Committee choice (None unless
+chosen) where there are committees, and whoever may manage the meeting
+(its organiser, an owner or an admin) changes it on the meeting’s card,
+where a new choice waits for Save. Only members and up choose one, and
+only while organization mode is on; anyone who may edit the meeting can
+clear it. Guests and agents never see which committee a meeting is for,
+on the card, in the filter or in the pack, as the register itself is kept
+from them. The card names the committee in a quiet line, a Committee filter above the
+list shows one committee’s meetings, the meeting pack names it under the
+title, and drafted minutes name it under their heading. Only a committee
+of the same workspace can be chosen: the API refuses any other, and the
+database refuses one too. A committee taken off the register leaves its
+meetings as they were, without the link. The workspace export carries
+each meeting’s committeeId.
 
 **Find a time.** When nobody knows yet which time suits everyone, Find a
 time beside Schedule a meeting offers two to twelve candidate times, each
@@ -298,7 +313,11 @@ membership with it. The register holds at most 40 committees, in the order
 they were added. Every member reads it; guests and agents do not. Each
 card shows the chair, the members by name, the terms of reference and
 their review day, with a Your committee mark on the ones you sit on, and a
-Review due mark once the review day has come. The terms of reference link
+Review due mark once the review day has come. Each card also shows the
+committee’s next meeting, by title and day and linked to it on Meetings,
+and how many of its meetings have been held (begun and not called off, a
+weekly one counted once), read as the meetings themselves are read. The
+terms of reference link
 shows only to readers who may open that document: someone not on the
 private board it sits on sees Not linked. Someone who leaves, is removed or
 is made a guest is taken off every committee there and cleared as chair, in the same

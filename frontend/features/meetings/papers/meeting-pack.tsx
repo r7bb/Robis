@@ -138,6 +138,11 @@ function PackHeader({
       <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
         {meeting.title}
       </h1>
+      {meeting.committeeName ? (
+        <p className="mt-1 break-words text-sm text-content">
+          {t('meeting.committee', { name: meeting.committeeName })}
+        </p>
+      ) : null}
       <p className="mt-1 text-sm tabular-nums text-muted">
         {t('meeting.when', {
           day: formatDay(meeting.startsAt),
