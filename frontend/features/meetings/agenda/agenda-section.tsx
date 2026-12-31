@@ -188,7 +188,7 @@ function AgendaRow({
       aria-current={running ? 'step' : undefined}
       className={`flex gap-3 ${running ? '-mx-2 rounded-md bg-accent/10 px-2 py-1.5 ring-1 ring-accent/30' : ''}`}
     >
-      <span className="w-11 shrink-0 pt-0.5 text-xs tabular-nums text-muted">
+      <span className="w-16 shrink-0 whitespace-nowrap pt-0.5 text-xs tabular-nums text-muted">
         {formatTime(item.startsAt)}
       </span>
       <div className="min-w-0 flex-1">

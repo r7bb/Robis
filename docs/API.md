@@ -3338,7 +3338,7 @@ A meeting’s minutes, if drafted: their state, document, approval and every app
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/minutes`
 
-Draft the meeting’s minutes: a text document written from the record (date, attendance and quorum, agenda with its items numbered, notes, motions and decisions) in your language. The chair’s; once per meeting (409 minutes_exist).
+Draft the meeting’s minutes: a text document written from the record (date, attendance and quorum, agenda with its items numbered, notes, motions and decisions, then any written resolutions that passed, failed or lapsed since the last meeting, with their counts and never their notes) in your language. The chair’s; once per meeting (409 minutes_exist).
 
 - Answers: 201
 - Name: `minutes.draft`

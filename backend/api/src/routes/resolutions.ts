@@ -60,8 +60,8 @@ function contextOf(request: FastifyRequest) {
 const told = (db: Database, workspaceId: string) =>
   publishEvent(db, { type: 'resolutions.changed', workspaceId, actorId: null });
 
-/** Settle what is due, telling open pages when anything was. */
-async function settled(db: Database, workspaceId: string) {
+/** Settle what is due, telling open pages when anything was; minutes drafts do too. */
+export async function settleDueResolutions(db: Database, workspaceId: string) {
   const now = new Date();
   if ((await settleDue(db, workspaceId, seatToday(now), now)) > 0) await told(db, workspaceId);
 }
@@ -104,7 +104,7 @@ function mineRoute(app: FastifyInstance, db: Database) {
 function readRoutes(app: FastifyInstance, db: Database, reading: Guards) {
   serve(app, contracts['resolutions.list'], { preHandler: reading }, async (request) => {
     const { workspaceId, role } = currentMembership(request);
-    await settled(db, workspaceId);
+    await settleDueResolutions(db, workspaceId);
     const viewer = viewerOf(request);
     const today = seatToday();
     const [list, held] = await Promise.all([
@@ -121,7 +121,7 @@ function readRoutes(app: FastifyInstance, db: Database, reading: Guards) {
     contracts['resolutions.get'],
     { preHandler: reading },
     async (request, { params: { resolutionId } }) => {
-      await settled(db, currentMembership(request).workspaceId);
+      await settleDueResolutions(db, currentMembership(request).workspaceId);
       return { resolution: await viewFor(db, request, resolutionId) };
     },
   );

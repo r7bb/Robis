@@ -22,6 +22,7 @@ import {
 } from '../plugins/authz.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
 import type { ProofKeys } from '../proofs/signing.ts';
+import { settleDueResolutions } from './resolutions.ts';
 
 /**
  * Minutes of a meeting (organization mode, O5). Whoever may read the
@@ -87,6 +88,8 @@ export async function minutesRoutes(app: FastifyInstance, opts: { db: Database; 
     async (request, { params: { meetingId } }) => {
       const user = currentUser(request);
       const locale = await localeOf(user.id);
+      // A resolution past its closing time lapses as it is read: so the draft lists it.
+      await settleDueResolutions(db, currentMembership(request).workspaceId);
       return write(request, (tx) =>
         draftMinutes(
           tx,

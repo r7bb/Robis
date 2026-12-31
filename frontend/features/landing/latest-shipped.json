@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Minutes note the written resolutions since the last meeting",
+    "brief": "In organization mode, drafted minutes now end with the written resolutions that passed, failed or lapsed since the last meeting, each with its count.",
+    "slug": "minutes-note-the-written-resolutions-since-the-last-meeting"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "A reminder a day before a written resolution closes",
     "brief": "In organization mode, a seat holder who has not answered a written resolution is now reminded once, a day before it closes.",
     "slug": "a-reminder-a-day-before-a-written-resolution-closes"
@@ -12,12 +19,5 @@
     "title": "Written resolutions: decide without meeting",
     "brief": "In organization mode, the voting seats can now decide a matter in writing by a closing time, unanimously or by a majority of every seat, and a resolution that passes becomes a decision.",
     "slug": "written-resolutions-decide-without-meeting"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Run the agenda during the meeting",
-    "brief": "The chair can now run a meeting’s agenda item by item, and everyone sees the item running, what each finished item took and whether the meeting is behind.",
-    "slug": "run-the-agenda-during-the-meeting"
   }
 ]

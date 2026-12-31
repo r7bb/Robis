@@ -4,18 +4,23 @@ import {
   type Executor,
   meetingAgendaItems,
   meetings,
+  resolutionSeats,
+  resolutions,
   users,
 } from '@robis/database';
 import {
   decisionKey,
+  MINUTES_RESOLUTIONS_MAX,
   type MinutesAgendaItem,
   type MinutesMotion,
   type MinutesRecord,
+  type MinutesResolution,
   type MotionsBoard,
+  resolutionCounts,
   seatToday,
   tookMinutes,
 } from '@robis/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, ne, type SQL, sql } from 'drizzle-orm';
 import { decisionOpenToAll } from '../decisions/store.ts';
 import { ApiError } from '../errors.ts';
 import { type MeetingRow, motionsBoard, type Viewer } from '../motions/store.ts';
@@ -25,8 +30,10 @@ import { type MeetingRow, motionsBoard, type Viewer } from '../motions/store.ts'
  * who was present and whether that made quorum (counted with the seats
  * held on the meeting's day), its motions as the motions board shows them
  * (a secret ballot as totals at most, and none under three votes), and
- * the decisions taken in it, and its agenda items in order (never their
- * documents). Every query is held to the workspace.
+ * the decisions taken in it, its agenda items in order (never their
+ * documents), and the written resolutions decided since the last meeting
+ * (never their notes, nor who declared an interest). Every query is held
+ * to the workspace.
  */
 
 type Board = MotionsBoard['motions'][number];
@@ -127,6 +134,107 @@ async function agendaItemsOf(
   }));
 }
 
+/**
+ * When the meeting before this one began: the latest in the workspace
+ * that starts before it and was not called off. Null when there is none.
+ */
+async function lastMeetingStart(
+  db: Executor,
+  workspaceId: string,
+  meeting: { id: string; startsAt: Date },
+): Promise<Date | null> {
+  const [before] = await db
+    .select({ startsAt: meetings.startsAt })
+    .from(meetings)
+    .where(
+      and(
+        eq(meetings.workspaceId, workspaceId),
+        ne(meetings.id, meeting.id),
+        lt(meetings.startsAt, meeting.startsAt),
+        isNull(meetings.canceledAt),
+      ),
+    )
+    .orderBy(desc(meetings.startsAt))
+    .limit(1);
+  return before?.startsAt ?? null;
+}
+
+/**
+ * When a resolution closed. One settled past its closing time (a lapse,
+ * or a fail found then) is marked when it was next read, which may be
+ * days later, so the earlier of the two is when it really ended.
+ */
+const endedAt = sql<Date>`least(${resolutions.closedAt}, ${resolutions.closesAt})`;
+
+/**
+ * Written resolutions that closed after the last meeting began and by
+ * this one's start, oldest first, with their counts. Withdrawn and open
+ * ones stay out, and so do the note and who declared an interest.
+ */
+async function resolutionsSince(
+  db: Executor,
+  workspaceId: string,
+  meeting: { id: string; startsAt: Date },
+): Promise<MinutesResolution[]> {
+  const since = await lastMeetingStart(db, workspaceId, meeting);
+  const instant = (at: Date) => sql`${at.toISOString()}::timestamptz`;
+  const bounds: SQL[] = [
+    eq(resolutions.workspaceId, workspaceId),
+    inArray(resolutions.state, ['passed', 'failed', 'lapsed']),
+    lte(endedAt, instant(meeting.startsAt)),
+    ...(since ? [gt(endedAt, instant(since))] : []),
+  ];
+  const rows = await db
+    .select({
+      id: resolutions.id,
+      text: resolutions.text,
+      state: resolutions.state,
+      rule: resolutions.rule,
+      // Read back as the column reads, a Date.
+      endedAt: sql<Date>`${endedAt}`.mapWith(resolutions.closesAt),
+    })
+    .from(resolutions)
+    .where(and(...bounds))
+    .orderBy(asc(endedAt), asc(resolutions.createdAt))
+    .limit(MINUTES_RESOLUTIONS_MAX);
+  if (rows.length === 0) return [];
+  const seats = await db
+    .select({
+      resolutionId: resolutionSeats.resolutionId,
+      answer: resolutionSeats.answer,
+      declared: resolutionSeats.declared,
+    })
+    .from(resolutionSeats)
+    .where(
+      and(
+        eq(resolutionSeats.workspaceId, workspaceId),
+        inArray(
+          resolutionSeats.resolutionId,
+          rows.map((row) => row.id),
+        ),
+      ),
+    );
+  return rows.map((row) => {
+    const {
+      agree,
+      disagree,
+      abstain,
+      declared,
+      seats: count,
+    } = resolutionCounts(
+      row.rule,
+      seats.filter((seat) => seat.resolutionId === row.id),
+    );
+    return {
+      text: row.text,
+      state: row.state as MinutesResolution['state'],
+      closedAt: row.endedAt.toISOString(),
+      rule: row.rule,
+      counts: { agree, disagree, abstain, declared, seats: count },
+    };
+  });
+}
+
 /** The meeting's record, read for `viewer` (the drafter). */
 export async function meetingRecord(
   db: Executor,
@@ -155,10 +263,11 @@ export async function meetingRecord(
     canceledAt: row.canceledAt,
   };
   // Seats as they were held on the meeting's day, for quorum and the movers.
-  const [board, decided, agendaItems] = await Promise.all([
+  const [board, decided, agendaItems, resolved] = await Promise.all([
     motionsBoard(db, workspaceId, meeting, viewer, seatToday(row.startsAt)),
     decidedAt(db, workspaceId, meetingId),
     agendaItemsOf(db, workspaceId, meetingId),
+    resolutionsSince(db, workspaceId, row),
   ]);
   const { votingSeats, present, needed, met } = board.quorum;
   return {
@@ -174,6 +283,7 @@ export async function meetingRecord(
       quorum: { votingSeats, present, needed, met },
       motions: inOrder(board.motions).map(recorded),
       decisions: decided,
+      resolutions: resolved,
     },
   };
 }

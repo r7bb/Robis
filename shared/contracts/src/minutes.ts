@@ -8,6 +8,7 @@ import {
   motionMethodWords,
   showsBreakdown,
 } from './motions.ts';
+import type { ResolutionRule } from './resolutions.ts';
 
 /**
  * Minutes of a meeting (organization mode, O5), without a database or
@@ -96,6 +97,24 @@ export type MinutesAgendaItem = {
   tookMinutes?: number | null;
 };
 
+/**
+ * A written resolution decided since the last meeting, as the minutes
+ * note it: what was decided, how and when, and how many answered which
+ * way. Never its note, nor which seats declared an interest or why: only
+ * how many did.
+ */
+export type MinutesResolution = {
+  text: string;
+  state: 'passed' | 'failed' | 'lapsed';
+  /** When it closed, as an ISO instant: its closing time for one settled after it. */
+  closedAt: string;
+  rule: ResolutionRule;
+  counts: { agree: number; disagree: number; abstain: number; declared: number; seats: number };
+};
+
+/** The most written resolutions one meeting's minutes list. */
+export const MINUTES_RESOLUTIONS_MAX = 50;
+
 /** What Robis drafts minutes from: the meeting's record. */
 export type MinutesRecord = {
   title: string;
@@ -113,6 +132,11 @@ export type MinutesRecord = {
   motions: readonly MinutesMotion[];
   /** Decisions taken in the meeting, by key. */
   decisions: readonly { key: string; title: string }[];
+  /**
+   * Written resolutions that closed (passed, failed or lapsed) after the
+   * last meeting began and by this one's start, oldest first; empty when none did.
+   */
+  resolutions: readonly MinutesResolution[];
 };
 
 type Words = {
@@ -147,6 +171,14 @@ type Words = {
   aSeat: string;
   decisions: string;
   noDecisions: string;
+  resolutions: string;
+  resolutionEnded: Record<
+    MinutesResolution['state'],
+    (date: string, rule: ResolutionRule) => string
+  >;
+  /** The count, part by part: agree always, the rest only when any. */
+  resolutionCounts: (c: MinutesResolution['counts']) => string[];
+  resolutionSeats: (seats: number) => string;
 };
 
 const WORDS: Record<Locale, Words> = {
@@ -192,6 +224,21 @@ const WORDS: Record<Locale, Words> = {
     aSeat: 'a seat',
     decisions: 'Decisions',
     noDecisions: 'No decisions were recorded.',
+    resolutions: 'Written resolutions since the last meeting',
+    resolutionEnded: {
+      passed: (date, rule) =>
+        `Passed ${rule === 'unanimous' ? 'unanimously' : 'by majority'} in writing on ${date}`,
+      failed: (date, rule) =>
+        `Failed in writing on ${date}, needing ${rule === 'unanimous' ? 'every seat' : 'a majority'}`,
+      lapsed: (date) => `Lapsed on ${date} without the answers it needed`,
+    },
+    resolutionCounts: (c) => [
+      `${c.agree} agree`,
+      ...(c.disagree > 0 ? [`${c.disagree} disagree`] : []),
+      ...(c.abstain > 0 ? [`${c.abstain} abstaining`] : []),
+      ...(c.declared > 0 ? [`${c.declared} declared an interest and did not answer`] : []),
+    ],
+    resolutionSeats: (seats) => (seats === 1 ? '1 voting seat' : `${seats} voting seats`),
   },
   es: {
     title: (meeting) => `Actas: ${meeting}`,
@@ -235,6 +282,21 @@ const WORDS: Record<Locale, Words> = {
     aSeat: 'un cargo',
     decisions: 'Decisiones',
     noDecisions: 'No se registraron decisiones.',
+    resolutions: 'Resoluciones escritas desde la última reunión',
+    resolutionEnded: {
+      passed: (date, rule) =>
+        `Aprobada ${rule === 'unanimous' ? 'por unanimidad' : 'por mayoría'} por escrito el ${date}`,
+      failed: (date, rule) =>
+        `Rechazada por escrito el ${date}; necesitaba ${rule === 'unanimous' ? 'todos los cargos' : 'una mayoría'}`,
+      lapsed: (date) => `Caducó el ${date} sin las respuestas que necesitaba`,
+    },
+    resolutionCounts: (c) => [
+      `${c.agree} a favor`,
+      ...(c.disagree > 0 ? [`${c.disagree} en contra`] : []),
+      ...(c.abstain > 0 ? [`${c.abstain} ${c.abstain === 1 ? 'abstención' : 'abstenciones'}`] : []),
+      ...(c.declared > 0 ? [`${c.declared} con interés declarado, sin responder`] : []),
+    ],
+    resolutionSeats: (seats) => (seats === 1 ? '1 cargo con voto' : `${seats} cargos con voto`),
   },
 };
 
@@ -244,22 +306,28 @@ export function minutesTitle(meetingTitle: string, locale: Locale): string {
   return title.length <= TITLE_MAX ? title : `${title.slice(0, TITLE_MAX - 1).trimEnd()}…`;
 }
 
-/** The meeting's start, as it read where it was held. */
-function dateOf(record: MinutesRecord, locale: Locale): string {
-  const at = new Date(record.startsAt);
-  const options: Intl.DateTimeFormatOptions = { dateStyle: 'long', timeStyle: 'short' };
+/** An instant as it read in `timeZone`, or in UTC for a zone this runtime does not know. */
+function formatIn(
+  at: Date,
+  timeZone: string,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  const tag = locale === 'es' ? 'es' : 'en-GB';
   try {
-    return new Intl.DateTimeFormat(locale === 'es' ? 'es' : 'en-GB', {
-      ...options,
-      timeZone: record.timeZone,
-    }).format(at);
+    return new Intl.DateTimeFormat(tag, { ...options, timeZone }).format(at);
   } catch {
     // A zone this runtime does not know: the instant in UTC, which is still right.
-    return new Intl.DateTimeFormat(locale === 'es' ? 'es' : 'en-GB', {
-      ...options,
-      timeZone: 'UTC',
-    }).format(at);
+    return new Intl.DateTimeFormat(tag, { ...options, timeZone: 'UTC' }).format(at);
   }
+}
+
+/** The meeting's start, as it read where it was held. */
+function dateOf(record: MinutesRecord, locale: Locale): string {
+  return formatIn(new Date(record.startsAt), record.timeZone, locale, {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  });
 }
 
 /** A seat as it acted: "President (Ana Ruiz)", or the seat alone once the person has gone. */
@@ -356,10 +424,26 @@ function motionsSection(record: MinutesRecord, words: Words, locale: Locale): st
 }
 
 /**
+ * The written resolutions part: each one's words quoted, numbered, then
+ * how and when it ended, on its day where the meeting was held, and the
+ * count. How many seats declared an interest, never which.
+ */
+function resolutionsSection(record: MinutesRecord, words: Words, locale: Locale): string[] {
+  return record.resolutions.flatMap((one, index) => {
+    const day = formatIn(new Date(one.closedAt), record.timeZone, locale, { dateStyle: 'long' });
+    const ended = words.resolutionEnded[one.state](day, one.rule);
+    const count = words.resolutionCounts(one.counts).join(', ');
+    const line = `${ended}: ${count} (${words.resolutionSeats(one.counts.seats)}).`;
+    return [`### ${index + 1}.`, '', quoted(one.text), '', `- ${line}`, ''];
+  });
+}
+
+/**
  * The minutes Robis drafts from a meeting's record, as plain Markdown in
  * the drafter's language: date, attendance and quorum, agenda (its items
  * numbered, never their documents), notes, motions with movers, seconders,
- * method and result, and decisions.
+ * method and result, and decisions; then, only when there are any, the
+ * written resolutions decided since the last meeting.
  */
 export function draftMinutes(record: MinutesRecord, locale: Locale): string {
   const words = WORDS[locale];
@@ -396,6 +480,9 @@ export function draftMinutes(record: MinutesRecord, locale: Locale): string {
     '',
     ...decisions,
     '',
+    ...(record.resolutions.length > 0
+      ? [`## ${words.resolutions}`, '', ...resolutionsSection(record, words, locale)]
+      : []),
   ].join('\n');
 }
 

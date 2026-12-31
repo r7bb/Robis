@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Minutes note the written resolutions since the last meeting**
+  (2026-12-31). In organization mode, drafted minutes now end with the
+  written resolutions that passed, failed or lapsed since the last meeting,
+  each with its count.
 - **A reminder a day before a written resolution closes** (2026-12-31). In
   organization mode, a seat holder who has not answered a written resolution
   is now reminded once, a day before it closes.

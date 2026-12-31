@@ -43,7 +43,7 @@ export function PackAgenda({
           ].filter((part): part is string => part !== null);
           return (
             <li key={item.id} className="flex gap-3 break-inside-avoid">
-              <span className="w-11 shrink-0 tabular-nums text-muted">
+              <span className="w-20 shrink-0 whitespace-nowrap tabular-nums text-muted">
                 {formatTime(item.startsAt)}
               </span>
               <div className="min-w-0 flex-1">

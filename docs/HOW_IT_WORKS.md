@@ -264,7 +264,10 @@ workspace until someone turns it on, and every change is an audit event
 - **Minutes**, drafted from the meeting and approved by a motion at the
   next one; after that they change only by a correcting motion. The draft
   lists the agenda items in order, with purpose, minutes and presenter, and
-  never a linked document's title.
+  never a linked document's title. It ends with the written resolutions
+  that passed, failed or lapsed since the last meeting that was not called
+  off, each with its count and how many declared an interest, never who or
+  the resolution's note.
 - **The organization calendar**: yearly dates, such as the annual general
   meeting or next year's budget, that land on the Your day of whoever holds the
   seat on the date. By the same rule they reach each person's calendar

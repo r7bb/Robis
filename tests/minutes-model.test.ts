@@ -4,6 +4,7 @@ import {
   lineDiff,
   type MinutesMotion,
   type MinutesRecord,
+  type MinutesResolution,
   minutesMotionText,
   minutesReadOnly,
   minutesStatement,
@@ -43,6 +44,7 @@ const record = (over: Partial<MinutesRecord> = {}): MinutesRecord => ({
   quorum: { votingSeats: 3, present: 3, needed: 2, met: true },
   motions: [motion({})],
   decisions: [{ key: 'DEC-4', title: 'Hold the spring fair on the lawn.' }],
+  resolutions: [],
   ...over,
 });
 
@@ -139,6 +141,74 @@ describe('an agenda run in the meeting', () => {
     expect(draftMinutes(quiet({ agenda: null, agendaItems: run }), 'es')).toContain(
       '## Orden del día\n\n1. Budget for 2027 (Para decidir, 20 minutos, lo presenta Ana Ruiz; duró 24 minutos)\n2. Spring fair (Para debatir; duró 1 minuto)\n3. Apologies (Para informar, 2 minutos; duró menos de un minuto)\n4. Any other business (Para debatir, 5 minutos)\n\n## Notas e informes',
     );
+  });
+});
+
+describe('written resolutions since the last meeting', () => {
+  const counts = (over: Partial<MinutesResolution['counts']> = {}) => ({
+    agree: 0,
+    disagree: 0,
+    abstain: 0,
+    declared: 0,
+    seats: 3,
+    ...over,
+  });
+  const resolved: MinutesResolution[] = [
+    {
+      text: 'Approve the 2027 budget',
+      state: 'passed',
+      closedAt: '2027-01-05T10:00:00.000Z',
+      rule: 'unanimous',
+      counts: counts({ agree: 3 }),
+    },
+    {
+      text: 'Buy a new kettle\nfor the hall',
+      state: 'passed',
+      closedAt: '2027-01-08T10:00:00.000Z',
+      rule: 'majority',
+      counts: counts({ agree: 3, disagree: 1, abstain: 1, seats: 5 }),
+    },
+    {
+      text: 'Rename the hall',
+      state: 'failed',
+      closedAt: '2027-01-09T10:00:00.000Z',
+      rule: 'unanimous',
+      counts: counts({ agree: 2, abstain: 1 }),
+    },
+    {
+      text: 'Paint the fence',
+      state: 'lapsed',
+      closedAt: '2027-01-10T10:00:00.000Z',
+      rule: 'majority',
+      counts: counts({ agree: 1, declared: 1 }),
+    },
+  ];
+
+  test('come after the decisions, each quoted with how and when it ended and the count', () => {
+    expect(draftMinutes(quiet({ resolutions: resolved }), 'en')).toEndWith(
+      '## Decisions\n\nNo decisions were recorded.\n\n## Written resolutions since the last meeting\n\n### 1.\n\n> Approve the 2027 budget\n\n- Passed unanimously in writing on 5 January 2027: 3 agree (3 voting seats).\n\n### 2.\n\n> Buy a new kettle\n> for the hall\n\n- Passed by majority in writing on 8 January 2027: 3 agree, 1 disagree, 1 abstaining (5 voting seats).\n\n### 3.\n\n> Rename the hall\n\n- Failed in writing on 9 January 2027, needing every seat: 2 agree, 1 abstaining (3 voting seats).\n\n### 4.\n\n> Paint the fence\n\n- Lapsed on 10 January 2027 without the answers it needed: 1 agree, 1 declared an interest and did not answer (3 voting seats).\n',
+    );
+  });
+
+  test('in Spanish for a drafter who reads Spanish', () => {
+    expect(draftMinutes(quiet({ resolutions: resolved }), 'es')).toEndWith(
+      '## Decisiones\n\nNo se registraron decisiones.\n\n## Resoluciones escritas desde la última reunión\n\n### 1.\n\n> Approve the 2027 budget\n\n- Aprobada por unanimidad por escrito el 5 de enero de 2027: 3 a favor (3 cargos con voto).\n\n### 2.\n\n> Buy a new kettle\n> for the hall\n\n- Aprobada por mayoría por escrito el 8 de enero de 2027: 3 a favor, 1 en contra, 1 abstención (5 cargos con voto).\n\n### 3.\n\n> Rename the hall\n\n- Rechazada por escrito el 9 de enero de 2027; necesitaba todos los cargos: 2 a favor, 1 abstención (3 cargos con voto).\n\n### 4.\n\n> Paint the fence\n\n- Caducó el 10 de enero de 2027 sin las respuestas que necesitaba: 1 a favor, 1 con interés declarado, sin responder (3 cargos con voto).\n',
+    );
+  });
+
+  test('are dated on the day where the meeting was held', () => {
+    const late: MinutesResolution = { ...resolved[0]!, closedAt: '2027-01-05T23:30:00.000Z' };
+    expect(draftMinutes(quiet({ resolutions: [late] }), 'en')).toContain('on 5 January 2027:');
+    expect(draftMinutes(quiet({ timeZone: 'Asia/Tokyo', resolutions: [late] }), 'en')).toContain(
+      'on 6 January 2027:',
+    );
+  });
+
+  test('with none, the part is absent and the text ends at the decisions', () => {
+    const text = draftMinutes(record({ resolutions: [] }), 'en');
+    expect(text).not.toContain('Written resolutions');
+    expect(text).toEndWith('## Decisions\n\n- DEC-4: Hold the spring fair on the lawn.\n');
+    expect(draftMinutes(record({ resolutions: [] }), 'es')).not.toContain('Resoluciones escritas');
   });
 });
 
