@@ -1,0 +1,4 @@
+ALTER TABLE "meeting_agenda_items" ADD COLUMN "started_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "meeting_agenda_items" ADD COLUMN "ended_at" timestamp with time zone;--> statement-breakpoint
+CREATE UNIQUE INDEX "meeting_agenda_items_one_running" ON "meeting_agenda_items" USING btree ("meeting_id") WHERE "meeting_agenda_items"."started_at" is not null and "meeting_agenda_items"."ended_at" is null;--> statement-breakpoint
+ALTER TABLE "meeting_agenda_items" ADD CONSTRAINT "meeting_agenda_items_times" CHECK ("meeting_agenda_items"."ended_at" is null or ("meeting_agenda_items"."started_at" is not null and "meeting_agenda_items"."ended_at" >= "meeting_agenda_items"."started_at"));

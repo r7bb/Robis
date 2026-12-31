@@ -93,6 +93,8 @@ describe('the editor’s items', () => {
       document: null,
       notes: null,
       startsAt: START,
+      startedAt: null,
+      endedAt: null,
     });
     expect(kept).toMatchObject({ key: 'item-1', minutes: '20', notes: '' });
     const fresh = draft({

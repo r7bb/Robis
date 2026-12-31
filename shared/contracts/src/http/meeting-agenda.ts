@@ -3,6 +3,7 @@ import {
   AGENDA_ITEM_MINUTES_MAX,
   AGENDA_NOTES_MAX,
   AGENDA_PURPOSES,
+  AGENDA_STEPS,
   AGENDA_TITLE_MAX,
   MEETING_AGENDA_MAX,
 } from '../meeting-agenda.ts';
@@ -36,6 +37,10 @@ const agendaItem = z.object({
   notes: z.string().nullable(),
   /** When it starts: the meeting's start, moved on by the minutes of the items before it. */
   startsAt: z.string(),
+  /** When the chair started it in the meeting; null until then. */
+  startedAt: z.string().nullable(),
+  /** When the chair moved on from it; null while it runs or before. */
+  endedAt: z.string().nullable(),
 });
 
 const agendaAnswer = z.object({
@@ -46,6 +51,8 @@ const agendaAnswer = z.object({
   totalMinutes: z.number().int(),
   /** How long the meeting is. */
   meetingMinutes: z.number().int(),
+  /** The item running now in the meeting, and since when; null when none is. */
+  running: z.object({ itemId: uuid, startedAt: z.string() }).nullable(),
 });
 
 /** An item as the meeting before had it, to copy: no id, and no document. */
@@ -101,6 +108,15 @@ export const meetingAgendaContracts = {
           return new Set(ids).size === ids.length;
         }, 'Name each item once'),
     }),
+    response: agendaAnswer,
+  }),
+  'meetingAgenda.step': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/agenda/step',
+    summary:
+      'Run the agenda in the meeting: `start` starts the first item (409 agenda_running once any has started); `next` ends the running item and starts the next not yet started, or only ends it after the last; `finish` ends the running item and starts none; both need one running (409 agenda_not_running); `reset` clears every item’s times. For the meeting’s organiser or an admin, never an agent; not for a cancelled meeting (409 meeting_canceled) or one without items (409 agenda_empty). Answers with the agenda as it now stands.',
+    params: meetingParams,
+    body: z.object({ action: z.enum(AGENDA_STEPS) }),
     response: agendaAnswer,
   }),
   'meetingAgenda.previous': contract({

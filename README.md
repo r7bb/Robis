@@ -164,16 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Run the agenda during the meeting.** The chair can now run a meeting’s
+  agenda item by item, and everyone sees the item running, what each
+  finished item took and whether the meeting is behind.
 - **Minutes follow the agenda, and an agenda can start from the last one.**
   Drafted minutes now list a meeting’s agenda items in order, and Edit
   agenda can copy the items of the meeting before.
 - **A structured agenda for meetings.** A meeting’s agenda can now list its
   items in order, each with what it is for, its minutes, who presents it and
   its document, and shows when each item starts.
-- **The inbox no longer fails after a reimbursement or sign-up notice.** A
-  notice about a reimbursement request, or a sign-up sheet’s reminder the
-  day before, could stop your notifications list from loading. It now loads
-  with them.
 
 <!-- latest:end -->
 

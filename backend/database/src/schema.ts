@@ -7446,11 +7446,19 @@ export const meetingAgendaItems = pgTable(
     presenterId: uuid('presenter_id').references(() => users.id, { onDelete: 'set null' }),
     documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
     notes: text('notes'),
+    /** When the chair started this item in the meeting; null until then. */
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    /** When the chair moved on from it; null while it runs or before. */
+    endedAt: timestamp('ended_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     uniqueIndex('meeting_agenda_items_position_key').on(t.meetingId, t.position),
+    // At most one item of a meeting runs at a time.
+    uniqueIndex('meeting_agenda_items_one_running')
+      .on(t.meetingId)
+      .where(sql`${t.startedAt} is not null and ${t.endedAt} is null`),
     index('meeting_agenda_items_workspace_idx').on(t.workspaceId),
     index('meeting_agenda_items_presenter_idx').on(t.presenterId),
     index('meeting_agenda_items_document_idx').on(t.documentId),
@@ -7461,6 +7469,10 @@ export const meetingAgendaItems = pgTable(
     check(
       'meeting_agenda_items_purpose_known',
       sql`${t.purpose} in ('decision', 'discussion', 'information')`,
+    ),
+    check(
+      'meeting_agenda_items_times',
+      sql`${t.endedAt} is null or (${t.startedAt} is not null and ${t.endedAt} >= ${t.startedAt})`,
     ),
   ],
 );

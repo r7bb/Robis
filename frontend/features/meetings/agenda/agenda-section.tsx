@@ -1,14 +1,23 @@
 'use client';
 
 import { FileTextIcon, PrinterIcon } from '@phosphor-icons/react';
+import { agendaProgress, type RunningProgress, tookMinutes } from '@robis/shared';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../../lib/links.ts';
 import { formatTime } from '../../../lib/time.ts';
 import { PURPOSE_LABEL, PURPOSE_PILL } from './agenda-purpose.ts';
+import {
+  PaceLine,
+  RunAnnouncer,
+  RunControls,
+  RunningClock,
+  TookNote,
+  useAgendaClock,
+} from './agenda-run.tsx';
 import { EditAgenda } from './edit-agenda.tsx';
-import { type AgendaItem, useMeetingAgenda } from './use-agenda.ts';
+import { type AgendaAnswer, type AgendaItem, useMeetingAgenda } from './use-agenda.ts';
 
 const TOGGLE =
   '-ml-2 mt-1 inline-flex min-h-6 items-center rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
@@ -19,7 +28,9 @@ const LINK =
 /**
  * A meeting's agenda, opened from its card as its papers are: the items
  * in order, each with when it starts, what it is for, its minutes, who
- * brings it and its document. Its organiser or an admin edits it.
+ * brings it and its document. Its organiser or an admin edits it, and runs
+ * it in the meeting: everyone sees the item running now and what the
+ * finished ones took.
  */
 export function MeetingAgenda({
   workspaceId,
@@ -87,23 +98,58 @@ function AgendaPanel({
       ) : items.length === 0 ? (
         <p className="text-xs text-faint">{t('meetingAgenda.none')}</p>
       ) : (
-        <>
-          <ol className="space-y-2.5">
-            {items.map((item, index) => (
-              <AgendaRow key={item.id} workspaceId={workspaceId} number={index + 1} item={item} />
-            ))}
-          </ol>
-          <RunLine total={answer.data.totalMinutes} length={answer.data.meetingMinutes} />
-          <Link
-            href={`/workspaces/${workspaceId}/meetings/${meetingId}/pack`}
-            className={`${LINK} gap-1.5 text-xs`}
-          >
-            <PrinterIcon aria-hidden="true" className="size-4" />
-            {t('meetingAgenda.print')}
-          </Link>
-        </>
+        <AgendaList workspaceId={workspaceId} meetingId={meetingId} agenda={answer.data} />
       )}
     </section>
+  );
+}
+
+/**
+ * The items as the meeting runs them: the chair's buttons, how the meeting
+ * stands against its plan, the items with the running one's clock, the
+ * Runs line and the print link.
+ */
+function AgendaList({
+  workspaceId,
+  meetingId,
+  agenda,
+}: {
+  workspaceId: string;
+  meetingId: string;
+  agenda: AgendaAnswer;
+}) {
+  const { t } = useT();
+  const { items } = agenda;
+  const now = useAgendaClock(agenda.running?.itemId ?? null);
+  const progress = agendaProgress(items, now);
+  const runningTitle = progress.running ? (items[progress.running.index]?.title ?? null) : null;
+  return (
+    <>
+      <RunAnnouncer phase={progress.phase} title={runningTitle} />
+      {agenda.canEdit ? (
+        <RunControls workspaceId={workspaceId} meetingId={meetingId} phase={progress.phase} />
+      ) : null}
+      <PaceLine progress={progress} />
+      <ol className="space-y-2.5">
+        {items.map((item, index) => (
+          <AgendaRow
+            key={item.id}
+            workspaceId={workspaceId}
+            number={index + 1}
+            item={item}
+            running={progress.running?.index === index ? progress.running : null}
+          />
+        ))}
+      </ol>
+      <RunLine total={agenda.totalMinutes} length={agenda.meetingMinutes} />
+      <Link
+        href={`/workspaces/${workspaceId}/meetings/${meetingId}/pack`}
+        className={`${LINK} gap-1.5 text-xs`}
+      >
+        <PrinterIcon aria-hidden="true" className="size-4" />
+        {t('meetingAgenda.print')}
+      </Link>
+    </>
   );
 }
 
@@ -119,27 +165,43 @@ export function RunLine({ total, length }: { total: number; length: number }) {
   );
 }
 
-/** One item: its start, number and title, then what it is for, its minutes, presenter and document. */
+/**
+ * One item: its start, number and title, then what it is for, its minutes,
+ * presenter and document. The item running now stands out with its clock;
+ * a finished one is muted, with the minutes it took.
+ */
 function AgendaRow({
   workspaceId,
   number,
   item,
+  running,
 }: {
   workspaceId: string;
   number: number;
   item: AgendaItem;
+  running: RunningProgress | null;
 }) {
   const { t, plural } = useT();
+  const took = running ? null : tookMinutes(item.startedAt, item.endedAt);
   return (
-    <li className="flex gap-3">
+    <li
+      aria-current={running ? 'step' : undefined}
+      className={`flex gap-3 ${running ? '-mx-2 rounded-md bg-accent/10 px-2 py-1.5 ring-1 ring-accent/30' : ''}`}
+    >
       <span className="w-11 shrink-0 pt-0.5 text-xs tabular-nums text-muted">
         {formatTime(item.startsAt)}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="break-words text-sm text-content">
+        <p className={`break-words text-sm ${took === null ? 'text-content' : 'text-muted'}`}>
           <span className="tabular-nums text-faint">{number}.</span> {item.title}
         </p>
+        {running ? (
+          <p className="mt-1 text-xs text-content">
+            <RunningClock running={running} />
+          </p>
+        ) : null}
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted">
+          {took !== null ? <TookNote minutes={took} /> : null}
           <span className={`rounded-full px-1.5 py-0.5 font-medium ${PURPOSE_PILL[item.purpose]}`}>
             {t(PURPOSE_LABEL[item.purpose])}
           </span>

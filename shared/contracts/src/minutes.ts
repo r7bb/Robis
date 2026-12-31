@@ -92,6 +92,8 @@ export type MinutesAgendaItem = {
   minutes: number | null;
   /** Who brought it, by name; null for nobody. */
   presenter: string | null;
+  /** The whole minutes it took when the chair ran it; null or absent when it never ran to an end. */
+  tookMinutes?: number | null;
 };
 
 /** What Robis drafts minutes from: the meeting's record. */
@@ -126,6 +128,7 @@ type Words = {
   purpose: Record<AgendaPurpose, string>;
   itemMinutes: (count: number) => string;
   presentedBy: (name: string) => string;
+  took: (minutes: number) => string;
   notes: string;
   noNotes: string;
   motions: string;
@@ -167,6 +170,10 @@ const WORDS: Record<Locale, Words> = {
     },
     itemMinutes: (count) => (count === 1 ? '1 minute' : `${count} minutes`),
     presentedBy: (name) => `presented by ${name}`,
+    took: (minutes) =>
+      minutes < 1
+        ? 'took under a minute'
+        : `took ${minutes === 1 ? '1 minute' : `${minutes} minutes`}`,
     notes: 'Notes and reports',
     noNotes: 'No notes were taken.',
     motions: 'Motions',
@@ -206,6 +213,10 @@ const WORDS: Record<Locale, Words> = {
     },
     itemMinutes: (count) => (count === 1 ? '1 minuto' : `${count} minutos`),
     presentedBy: (name) => `lo presenta ${name}`,
+    took: (minutes) =>
+      minutes < 1
+        ? 'duró menos de un minuto'
+        : `duró ${minutes === 1 ? '1 minuto' : `${minutes} minutos`}`,
     notes: 'Notas e informes',
     noNotes: 'No se tomaron notas.',
     motions: 'Mociones',
@@ -291,14 +302,18 @@ function outcomeLines(motion: MinutesMotion, words: Words, locale: Locale): stri
 /** Text on one line, however it was typed. */
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-/** An agenda item numbered: "1. Budget (For decision, 20 minutes, presented by Ana Ruiz)". */
+/**
+ * An agenda item numbered: "1. Budget (For decision, 20 minutes, presented
+ * by Ana Ruiz)", and once it was run, "; took 24 minutes" before the close.
+ */
 function agendaLine(item: MinutesAgendaItem, number: number, words: Words): string {
   const parts = [
     words.purpose[item.purpose],
     ...(item.minutes !== null ? [words.itemMinutes(item.minutes)] : []),
     ...(item.presenter ? [words.presentedBy(oneLine(item.presenter))] : []),
   ];
-  return `${number}. ${oneLine(item.title)} (${parts.join(', ')})`;
+  const took = item.tookMinutes == null ? '' : `; ${words.took(item.tookMinutes)}`;
+  return `${number}. ${oneLine(item.title)} (${parts.join(', ')}${took})`;
 }
 
 /**

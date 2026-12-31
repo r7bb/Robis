@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-787 routes.
+788 routes.
 
 ## activity
 
@@ -3283,6 +3283,14 @@ The agenda of the meeting before, to copy into this one’s: the items of the la
 
 - Answers: 200
 - Name: `meetingAgenda.previous`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/agenda/step`
+
+Run the agenda in the meeting: `start` starts the first item (409 agenda_running once any has started); `next` ends the running item and starts the next not yet started, or only ends it after the last; `finish` ends the running item and starts none; both need one running (409 agenda_not_running); `reset` clears every item’s times. For the meeting’s organiser or an admin, never an agent; not for a cancelled meeting (409 meeting_canceled) or one without items (409 agenda_empty). Answers with the agenda as it now stands.
+
+- Body: `action` (required)
+- Answers: 200
+- Name: `meetingAgenda.step`
 
 ### `PUT /workspaces/{workspaceId}/meetings/{meetingId}/attendance`
 

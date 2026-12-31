@@ -146,7 +146,20 @@ is empty, Copy the last agenda fills it with the items of the latest
 earlier meeting in the workspace that has any, one of the same title first,
 and says which meeting and day they came from. Documents stay behind, as
 each meeting has its own papers, and so does a presenter who has left the
-workspace; nothing is saved until Save.
+workspace; nothing is saved until Save. In the meeting, the organiser or an
+admin runs the agenda from its panel: Start the agenda starts the first
+item, Next item ends the one running and starts the next not yet run, and
+Finish ends it; Start again, after a check, clears every item's times.
+Everyone reading the agenda sees the item running highlighted, as Now 12 of
+20 minutes or, in a warning tone, Now 4 minutes over; finished items muted
+with what they took; and a line such as Running 6 minutes behind, Running 3
+minutes ahead or On time, counted from the running item's planned start, or
+Finished 5 minutes late once it stops. The times come from the database's
+clock, one item runs at a time, and every open page follows each step at
+once. The clock on the page reads the time every 30 seconds, only while an
+item runs and the tab is in view. Editing the agenda keeps the times of the
+items kept, and drafted minutes add what each item run took, such as took
+24 minutes. A cancelled meeting's agenda cannot be run.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 

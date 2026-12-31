@@ -1,10 +1,10 @@
 'use client';
 
-import { type BodyOf, contracts, type ResponseOf } from '@robis/shared';
+import { type AgendaStep, type BodyOf, contracts, type ResponseOf } from '@robis/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../../lib/api.ts';
 
-type AgendaAnswer = ResponseOf<(typeof contracts)['meetingAgenda.list']>;
+export type AgendaAnswer = ResponseOf<(typeof contracts)['meetingAgenda.list']>;
 export type AgendaItem = AgendaAnswer['items'][number];
 export type AgendaItemBody = BodyOf<(typeof contracts)['meetingAgenda.set']>['items'][number];
 export type PreviousAgenda = ResponseOf<(typeof contracts)['meetingAgenda.previous']>;
@@ -29,6 +29,19 @@ export function useSetAgenda(workspaceId: string, meetingId: string) {
   return useMutation({
     mutationFn: (items: AgendaItemBody[]) =>
       call(contracts['meetingAgenda.set'], { params: { workspaceId, meetingId }, body: { items } }),
+    onSuccess: (answer) => queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer),
+  });
+}
+
+/** Run the agenda one step (start, next, finish, reset): the answer goes straight in the cache. */
+export function useAgendaStep(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: AgendaStep) =>
+      call(contracts['meetingAgenda.step'], {
+        params: { workspaceId, meetingId },
+        body: { action },
+      }),
     onSuccess: (answer) => queryClient.setQueryData(agendaKey(workspaceId, meetingId), answer),
   });
 }

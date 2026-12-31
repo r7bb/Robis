@@ -5,6 +5,7 @@ import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { agendaOf, setAgenda } from '../meetings/agenda.ts';
 import { previousAgenda } from '../meetings/agenda-previous.ts';
+import { lockRunMeeting, stepAgenda } from '../meetings/agenda-run.ts';
 import { paperMeeting } from '../meetings/papers.ts';
 import {
   auditActor,
@@ -22,7 +23,9 @@ import { canManageMeeting } from './meetings.ts';
  * where it is theirs to open; whoever may manage the meeting (its
  * organiser, or an admin) sets it, and never an agent. A called-off
  * meeting keeps its agenda. Whoever sets it may read the agenda of the
- * meeting before, to copy. A stranger finds no workspace (404).
+ * meeting before, to copy, and runs it in the meeting (start, next,
+ * finish, start again), though not once the meeting is called off. A
+ * stranger finds no workspace (404).
  */
 export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Database }) {
   const { db } = opts;
@@ -85,6 +88,38 @@ export async function meetingAgendaRoutes(app: FastifyInstance, opts: { db: Data
           { ...auditActor(request), id: user.id },
           { workspaceId, meeting: locked, items },
         );
+        return locked;
+      });
+      await publishEvent(db, {
+        type: 'meeting.changed',
+        workspaceId,
+        meetingId: meeting.id,
+        actorId: user.id,
+      });
+      return agendaOf(db, workspaceId, meeting.id, { id: user.id, canEdit: true });
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingAgenda.step'],
+    { preHandler: [...reading, limited] },
+    async (request, { params: { meetingId }, body: { action } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const user = currentUser(request);
+      const meeting = await db.transaction(async (tx) => {
+        // Locked, so two steps queue and each reads the items as the last one left them.
+        const locked = await lockRunMeeting(tx, workspaceId, meetingId);
+        if (user.kind === 'agent') {
+          throw ApiError.forbidden('People run a meeting’s agenda, not agents');
+        }
+        if (!canManageMeeting(locked, user.id, role)) {
+          throw ApiError.forbidden('Only the meeting’s organiser or an admin runs its agenda');
+        }
+        if (locked.canceledAt) {
+          throw ApiError.conflict('That meeting was cancelled', 'meeting_canceled');
+        }
+        await stepAgenda(tx, auditActor(request), { workspaceId, meeting: locked, action });
         return locked;
       });
       await publishEvent(db, {

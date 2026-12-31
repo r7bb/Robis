@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Run the agenda during the meeting** (2026-12-31). The chair can now run
+  a meeting’s agenda item by item, and everyone sees the item running, what
+  each finished item took and whether the meeting is behind.
 - **Minutes follow the agenda, and an agenda can start from the last one**
   (2026-12-31). Drafted minutes now list a meeting’s agenda items in order,
   and Edit agenda can copy the items of the meeting before.

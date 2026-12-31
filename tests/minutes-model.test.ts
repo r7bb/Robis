@@ -109,6 +109,39 @@ describe('the agenda in the minutes', () => {
   });
 });
 
+describe('an agenda run in the meeting', () => {
+  const run: MinutesRecord['agendaItems'] = [
+    {
+      title: 'Budget for 2027',
+      purpose: 'decision',
+      minutes: 20,
+      presenter: 'Ana Ruiz',
+      tookMinutes: 24,
+    },
+    { title: 'Spring fair', purpose: 'discussion', minutes: null, presenter: null, tookMinutes: 1 },
+    { title: 'Apologies', purpose: 'information', minutes: 2, presenter: null, tookMinutes: 0 },
+    {
+      title: 'Any other business',
+      purpose: 'discussion',
+      minutes: 5,
+      presenter: null,
+      tookMinutes: null,
+    },
+  ];
+
+  test('each item run says what it took; one never run reads as planned', () => {
+    expect(draftMinutes(quiet({ agenda: null, agendaItems: run }), 'en')).toContain(
+      '## Agenda\n\n1. Budget for 2027 (For decision, 20 minutes, presented by Ana Ruiz; took 24 minutes)\n2. Spring fair (For discussion; took 1 minute)\n3. Apologies (For information, 2 minutes; took under a minute)\n4. Any other business (For discussion, 5 minutes)\n\n## Notes and reports',
+    );
+  });
+
+  test('in Spanish for a drafter who reads Spanish', () => {
+    expect(draftMinutes(quiet({ agenda: null, agendaItems: run }), 'es')).toContain(
+      '## Orden del día\n\n1. Budget for 2027 (Para decidir, 20 minutos, lo presenta Ana Ruiz; duró 24 minutos)\n2. Spring fair (Para debatir; duró 1 minuto)\n3. Apologies (Para informar, 2 minutos; duró menos de un minuto)\n4. Any other business (Para debatir, 5 minutos)\n\n## Notas e informes',
+    );
+  });
+});
+
 describe('a drafted record', () => {
   test('holds the date, attendance and quorum, agenda, notes, motions and decisions', () => {
     const text = draftMinutes(record(), 'en');

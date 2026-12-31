@@ -12,6 +12,7 @@ import {
   isMinutesLocked,
   loadDocument,
   MinutesLockedError,
+  meetingAgendaItems,
   meetings,
   minutes,
   minutesVersions,
@@ -329,6 +330,28 @@ describe('drafting', () => {
       '## Agenda\n\nPapers went out on Monday.\n\n1. Apologies (For information)\n2. Budget for 2027 (For decision, 20 minutes, presented by Ana)\n3. Any other business (For discussion, 1 minute)\n\n## Notes and reports',
     );
     expect(text).not.toContain('Confidential salary review');
+  });
+
+  test('an item run in the meeting says what it took; one never run reads as planned', async () => {
+    const s = await senate();
+    const set = await call(`${s.january.url}/agenda`, s.chair, 'PUT', {
+      items: [
+        { title: 'Budget for 2027', purpose: 'decision', minutes: 20, presenterId: s.ana.id },
+        { title: 'Any other business', minutes: 5 },
+      ],
+    });
+    const [budget] = (await ok<{ items: { id: string }[] }>(set)).items;
+    const { ownerDb } = await getHarness();
+    const started = new Date(Date.UTC(2030, 0, 12, 18, 0));
+    await ownerDb
+      .update(meetingAgendaItems)
+      .set({ startedAt: started, endedAt: new Date(started.getTime() + 24 * 60_000) })
+      .where(eq(meetingAgendaItems.id, budget!.id));
+
+    const text = await textOf((await draft(s)).document.id);
+    expect(text).toContain(
+      '1. Budget for 2027 (For decision, 20 minutes, presented by Ana; took 24 minutes)\n2. Any other business (For discussion, 5 minutes)\n',
+    );
   });
 
   test('in the drafter’s language', async () => {

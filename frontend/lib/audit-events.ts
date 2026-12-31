@@ -10,7 +10,12 @@
  * names, keys and titles stay as they were written.
  */
 
-import { AUTO_CLOSE_REASON, WORKFLOW_CATALOGUE, type WorkflowKey } from '@robis/shared';
+import {
+  type AgendaStep,
+  AUTO_CLOSE_REASON,
+  WORKFLOW_CATALOGUE,
+  type WorkflowKey,
+} from '@robis/shared';
 import { INTEREST_PHRASES } from './audit-interests.ts';
 import { MOTION_PHRASES } from './audit-motions.ts';
 import type { Locale } from './i18n/locales.ts';
@@ -923,11 +928,26 @@ const PHRASES: Record<string, Phrase> = {
   'meeting.responded': meetingResponded,
   'meeting.papers_set': naming('audit.meeting.papersSet', 'title'),
   'meeting.agenda_set': naming('audit.meeting.agendaSet', 'title'),
+  'meeting.agenda_step': (p, l) => named(l, AGENDA_STEP_KEYS[agendaStepOf(p)], text(p, 'title')),
   'time_poll.created': naming('audit.timePoll.created', 'title'),
   'time_poll.scheduled': naming('audit.timePoll.scheduled', 'title'),
   'time_poll.closed': naming('audit.timePoll.closed', 'title'),
   'time_poll.deleted': naming('audit.timePoll.deleted', 'title'),
 };
+
+/** A step through a meeting's agenda, as the trail names it. */
+const AGENDA_STEP_KEYS = {
+  start: 'audit.meeting.agendaStep.start',
+  next: 'audit.meeting.agendaStep.next',
+  finish: 'audit.meeting.agendaStep.finish',
+  reset: 'audit.meeting.agendaStep.reset',
+} as const satisfies Record<AgendaStep, MessageKey>;
+
+/** The step a payload names; an unknown one reads as a move to the next item. */
+function agendaStepOf(payload: Payload): AgendaStep {
+  const action = text(payload, 'action');
+  return action && Object.hasOwn(AGENDA_STEP_KEYS, action) ? (action as AgendaStep) : 'next';
+}
 
 const ALL_PHRASES: Record<string, Phrase> = {
   ...PHRASES,

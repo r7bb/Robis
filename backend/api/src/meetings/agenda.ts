@@ -60,6 +60,8 @@ function itemRows(db: Executor, workspaceId: string, meetingId: string, viewerId
       documentId: documents.id,
       documentTitle: documents.title,
       notes: meetingAgendaItems.notes,
+      startedAt: meetingAgendaItems.startedAt,
+      endedAt: meetingAgendaItems.endedAt,
     })
     .from(meetingAgendaItems)
     .leftJoin(users, eq(users.id, meetingAgendaItems.presenterId))
@@ -92,6 +94,7 @@ export async function agendaOf(
     itemRows(db, workspaceId, meetingId, viewer.id),
   ]);
   const timing = agendaTimes(clock.startsAt, rows, clock.durationMinutes);
+  const running = rows.find((row) => row.startedAt && !row.endedAt);
   return {
     items: rows.map((row, index) => ({
       id: row.id,
@@ -109,10 +112,15 @@ export async function agendaOf(
           : null,
       notes: row.notes,
       startsAt: timing.starts[index] ?? clock.startsAt.toISOString(),
+      startedAt: row.startedAt?.toISOString() ?? null,
+      endedAt: row.endedAt?.toISOString() ?? null,
     })),
     canEdit: viewer.canEdit,
     totalMinutes: timing.totalMinutes,
     meetingMinutes: clock.durationMinutes,
+    running: running?.startedAt
+      ? { itemId: running.id, startedAt: running.startedAt.toISOString() }
+      : null,
   };
 }
 
@@ -153,6 +161,8 @@ type CurrentItem = {
   presenterId: string | null;
   documentId: string | null;
   createdAt: Date;
+  startedAt: Date | null;
+  endedAt: Date | null;
 };
 
 /**
@@ -211,7 +221,8 @@ function assertPresenters(
  * Set a meeting's agenda, in order, inside the caller's transaction with
  * the meeting locked: the items before go and the ones asked for take
  * their places. An item sent back with its id keeps that id, when it was
- * added, and a document the editor may not open.
+ * added, when it ran in the meeting, and a document the editor may not
+ * open; a new item has not run.
  */
 export async function setAgenda(
   tx: Tx,
@@ -225,6 +236,8 @@ export async function setAgenda(
       presenterId: meetingAgendaItems.presenterId,
       documentId: meetingAgendaItems.documentId,
       createdAt: meetingAgendaItems.createdAt,
+      startedAt: meetingAgendaItems.startedAt,
+      endedAt: meetingAgendaItems.endedAt,
     })
     .from(meetingAgendaItems)
     .where(
@@ -244,7 +257,15 @@ export async function setAgenda(
   const rows = items.map((item, position) => {
     const before = item.id ? current.get(item.id) : undefined;
     return {
-      ...(before ? { id: before.id, createdAt: before.createdAt } : {}),
+      // Kept as they were: its id, when it was added, and when it ran.
+      ...(before
+        ? {
+            id: before.id,
+            createdAt: before.createdAt,
+            startedAt: before.startedAt,
+            endedAt: before.endedAt,
+          }
+        : {}),
       meetingId: meeting.id,
       workspaceId,
       position,

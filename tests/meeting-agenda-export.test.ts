@@ -17,7 +17,8 @@ import {
 
 /**
  * A meeting's agenda leaves with a workspace export: every item in order,
- * with its purpose, minutes, presenter, notes and document.
+ * with its purpose, minutes, presenter, notes and document, and when it
+ * ran in the meeting.
  */
 
 beforeEach(resetDatabase);
@@ -100,5 +101,46 @@ describe('a workspace export', () => {
       },
     ]);
     expect(zip.text.get('README.txt')).toContain('meeting-agenda.jsonl');
+  });
+
+  test('holds when each item started and ended in the meeting', async () => {
+    const owner = await createActor('Owner');
+    const workspace = await createWorkspace(owner, 'Harbour Trust');
+    const ws = `/workspaces/${workspace.id}`;
+    const meeting = (
+      await request(`${ws}/meetings`, {
+        method: 'POST',
+        actor: owner,
+        payload: { title: 'AGM', startsAt: new Date(Date.now() + 3_600_000) },
+      })
+    ).json().meeting.id as string;
+    const agenda = `${ws}/meetings/${meeting}/agenda`;
+    await request(agenda, {
+      method: 'PUT',
+      actor: owner,
+      payload: { items: [{ title: 'Welcome' }, { title: 'Plan' }, { title: 'Close' }] },
+    });
+    for (const action of ['start', 'next']) {
+      const stepped = await request(`${agenda}/step`, {
+        method: 'POST',
+        actor: owner,
+        payload: { action },
+      });
+      expect(stepped.statusCode).toBe(200);
+    }
+    const run = (await request(agenda, { actor: owner })).json().items as {
+      startedAt: string | null;
+      endedAt: string | null;
+    }[];
+
+    const zip = await downloaded(owner, workspace.id);
+    const lines = zip.lines('meeting-agenda.jsonl');
+    expect(lines.map((line) => [line.title, line.startedAt, line.endedAt])).toEqual([
+      ['Welcome', run[0]!.startedAt, run[0]!.endedAt],
+      ['Plan', run[1]!.startedAt, null],
+      ['Close', null, null],
+    ]);
+    expect(run[0]!.endedAt).not.toBeNull();
+    expect(zip.text.get('README.txt')).toContain('when it started and ended');
   });
 });

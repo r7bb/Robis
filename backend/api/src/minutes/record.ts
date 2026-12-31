@@ -13,6 +13,7 @@ import {
   type MinutesRecord,
   type MotionsBoard,
   seatToday,
+  tookMinutes,
 } from '@robis/shared';
 import { and, asc, eq } from 'drizzle-orm';
 import { decisionOpenToAll } from '../decisions/store.ts';
@@ -92,8 +93,9 @@ async function decidedAt(db: Executor, workspaceId: string, meetingId: string) {
 }
 
 /**
- * The meeting's agenda items in order, each with its presenter's name. A
- * linked document stays out: it may be one not everyone may open.
+ * The meeting's agenda items in order, each with its presenter's name and,
+ * once the chair ran it, the minutes it took. A linked document stays out:
+ * it may be one not everyone may open.
  */
 async function agendaItemsOf(
   db: Executor,
@@ -106,6 +108,8 @@ async function agendaItemsOf(
       purpose: meetingAgendaItems.purpose,
       minutes: meetingAgendaItems.minutes,
       presenter: users.name,
+      startedAt: meetingAgendaItems.startedAt,
+      endedAt: meetingAgendaItems.endedAt,
     })
     .from(meetingAgendaItems)
     .leftJoin(users, eq(users.id, meetingAgendaItems.presenterId))
@@ -116,7 +120,11 @@ async function agendaItemsOf(
       ),
     )
     .orderBy(asc(meetingAgendaItems.position));
-  return rows.map((row) => ({ ...row, presenter: row.presenter ?? null }));
+  return rows.map(({ startedAt, endedAt, ...row }) => ({
+    ...row,
+    presenter: row.presenter ?? null,
+    tookMinutes: tookMinutes(startedAt?.toISOString() ?? null, endedAt?.toISOString() ?? null),
+  }));
 }
 
 /** The meeting's record, read for `viewer` (the drafter). */

@@ -46,6 +46,26 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Run the agenda during the meeting',
+    brief:
+      'The chair can now run a meeting’s agenda item by item, and everyone sees the item running, what each finished item took and whether the meeting is behind.',
+    summary:
+      'In a meeting’s Agenda, the organiser or an admin presses Start the agenda, then Next item as the meeting moves on, and Finish at the end; Start again, after a check, clears the times for a mistaken start. Everyone reading the agenda sees the item running highlighted with Now and its clock, such as 12 of 20 minutes, or 4 minutes over in a warning tone; finished items muted with what they took, such as Took 18 minutes; and a line saying Running 6 minutes behind, Running 3 minutes ahead or On time, then Finished 5 minutes late once it stops. Every open page follows each step at once, and the clock on the page reads the time every 30 seconds, only while an item runs and the tab is in view. Editing the agenda keeps the times of the items kept. Drafted minutes add what each item run took, such as took 24 minutes, and the workspace export keeps when each item started and ended.',
+    checked:
+      'Database tests check starting, moving on, finishing and starting again with the times in order, the next step past the last item ending it, starting twice and moving on before starting refused, an agenda without items and a cancelled meeting refused, an admin allowed and a member, a guest and an agent refused, another workspace’s meeting not found, a save keeping the times of items sent back and none for new ones, the database refusing two running items or an end before a start, drafted minutes saying what an item took, and the workspace export holding the times. Unit tests check the running clock within and over its minutes and without any, running behind, ahead and on time, a later week of a weekly meeting, a finished agenda, what an item took, the minutes text in English and Spanish, and the trail. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Run the agenda',
+      where: 'Meetings, a meeting’s Agenda',
+      layers: [
+        'Screen: Start the agenda, Next item, Finish and Start again in the Agenda panel for the chair; the running item highlighted with its clock, finished items with what they took, and a Running behind, ahead or On time line for everyone, in English and Spanish.',
+        'Rules: only the organiser or an admin runs the agenda, never an agent, and not for a cancelled meeting; times come from the database’s clock, and a save keeps the times of the items it keeps.',
+        'Data: migration 0261 adds when each agenda item started and ended, with one running item per meeting and an end only after a start held by the database.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Minutes follow the agenda, and an agenda can start from the last one',
     brief:
       'Drafted minutes now list a meeting’s agenda items in order, and Edit agenda can copy the items of the meeting before.',
