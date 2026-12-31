@@ -99,6 +99,7 @@ import {
 } from '../plugins/authz.ts';
 import { withIdempotency } from '../plugins/idempotency.ts';
 import { rateLimit } from '../plugins/rate-limit.ts';
+import { assertMayFileFor, linkIssue, risksOfIssue } from '../risks/issues.ts';
 import type { SuggestionClient } from '../suggestions.ts';
 import { activeAgentOf } from '../workflows/catalogue.ts';
 import { assertCycleOn } from './cycles.ts';
@@ -768,6 +769,9 @@ export async function issueRoutes(
           asked: input.triage === true,
         });
       if (input.assigneeId) await assertAssignable(db, workspaceId, input.assigneeId);
+      // Asked of the body, so a guest asking for one is refused rather than ignored.
+      if (body.riskId)
+        await assertMayFileFor(db, workspaceId, { role, kind: user.kind }, body.riskId);
 
       return withIdempotency(db, request, reply, 201, async () => {
         const issue = await db.transaction(async (tx) => {
@@ -788,6 +792,11 @@ export async function issueRoutes(
           if ((filed.status === 'DONE' || filed.approvalAskedAt) && !filed.triageEnteredAt) {
             await assertRequiredFilled(tx, at);
           }
+          // Made to reduce a risk: linked with it, or neither is kept.
+          if (input.riskId) {
+            const writer = { ...auditActor(request), id: user.id };
+            await linkIssue(tx, workspaceId, writer, input.riskId, filed);
+          }
           return {
             ...filed,
             fields: input.fields ? await fieldValuesOf(tx, workspaceId, filed.id) : {},
@@ -801,6 +810,9 @@ export async function issueRoutes(
           issueId: issue.id,
           actorId: user.id,
         });
+        if (input.riskId) {
+          await publishEvent(db, { type: 'risks.changed', workspaceId, actorId: null });
+        }
 
         return shape(contracts['issues.create'], { issue });
       });
@@ -832,6 +844,7 @@ export async function issueRoutes(
       const history = await statusHistory(db, issue);
       const fields = await fieldValuesOf(db, workspaceId, issueId);
       const ownerSeat = await seatOwnerOf(db, workspaceId, issue.ownerSeatId, seatToday());
+      const reduces = await risksOfIssue(db, workspaceId, issueId);
 
       return {
         issue: {
@@ -844,6 +857,7 @@ export async function issueRoutes(
           ...history,
           fields,
           ownerSeat,
+          risks: reduces,
         },
       };
     },

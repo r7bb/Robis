@@ -11,16 +11,18 @@ import { usePageTitle } from '../../lib/page-title.ts';
 import { usePeople } from '../../lib/use-people.ts';
 import { reviewDay, reviewedDay } from '../documents/review-model.ts';
 import { RiskForm } from './risk-form.tsx';
+import { RiskIssues } from './risk-issues.tsx';
 import { RiskScore, RiskStatusBadge } from './risk-parts.tsx';
-import { type Risk, useRisk } from './use-risks.ts';
+import { type Risk, type RiskPage, useRisk } from './use-risks.ts';
 
 const BACK =
   'inline-flex items-center gap-1 rounded text-sm text-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft';
 
 /**
  * One risk: its key, title, score, owner, status and review day, what
- * could happen and what is being done. Members, admins and owners edit it
- * in place; everyone else reads it.
+ * could happen and what is being done, and the issues that reduce it.
+ * Members, admins and owners edit it in place and link issues; everyone
+ * else reads it.
  */
 export function RiskDetail({
   workspaceId,
@@ -66,7 +68,7 @@ function Loaded({
   mayManage,
 }: {
   workspaceId: string;
-  risk: Risk;
+  risk: RiskPage;
   mayManage: boolean;
 }) {
   const { t } = useT();
@@ -103,6 +105,7 @@ function Loaded({
       <Facts risk={risk} />
       <Words heading={t('risks.field.description')} text={risk.description} />
       <Words heading={t('risks.field.mitigation')} text={risk.mitigation} />
+      <RiskIssues workspaceId={workspaceId} risk={risk} mayManage={mayManage} />
       <Dates workspaceId={workspaceId} risk={risk} />
     </article>
   );

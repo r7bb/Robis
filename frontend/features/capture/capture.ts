@@ -15,9 +15,15 @@ const ASKED = 'robis:capture';
 
 /**
  * Words the sheet starts with, from somewhere an issue is being made out of
- * (a thread in a space): a title to edit, and a description filed with it.
+ * (a thread in a space, a risk): a title to edit, and a description filed
+ * with it. Made to reduce a risk, the first issue filed is linked to it.
  */
-export type CaptureStart = { title: string; description: string; from: string };
+export type CaptureStart = {
+  title: string;
+  description: string;
+  from: string;
+  riskId?: string;
+};
 
 type Asked = { projectId: string | null; start: CaptureStart | null };
 

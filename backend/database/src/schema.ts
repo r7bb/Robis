@@ -8648,3 +8648,31 @@ export const risks = pgTable(
     check('risks_closed_at', sql`(${t.status} = 'closed') = (${t.closedAt} is not null)`),
   ],
 );
+
+/**
+ * Issues that reduce a risk: the work done about it, on any board of the
+ * same workspace. An issue keeps its board's access, so one on a private
+ * board shows only as hidden to someone not on it. An issue deleted to the
+ * Trash takes its links with it, and brings them back if it is restored.
+ */
+export const riskIssues = pgTable(
+  'risk_issues',
+  {
+    riskId: uuid('risk_id')
+      .notNull()
+      .references(() => risks.id, { onDelete: 'cascade' }),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    linkedBy: uuid('linked_by').references(() => users.id, { onDelete: 'set null' }),
+    linkedAt: timestamp('linked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.riskId, t.issueId] }),
+    // The risks an issue reduces, read from its page.
+    index('risk_issues_issue_idx').on(t.issueId),
+  ],
+);

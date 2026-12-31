@@ -9,7 +9,8 @@ import { isUuid } from './uuid.ts';
  * off it and would go with it: its comments (with their mentions and
  * reactions), files, labels, watchers, stars, waiting-on and related
  * links, customer requests, time logged, chat thread links, pull requests,
- * import marks and its values for its board's own fields, and which issues were its sub-issues or its copies.
+ * import marks, its values for its board's own fields and the risks it
+ * reduces, and which issues were its sub-issues or its copies.
  * Each row is kept as Postgres wrote it (`to_jsonb`), column names and all.
  *
  * Bringing one back keeps what still makes sense: a label, person, cycle,
@@ -52,6 +53,8 @@ export type IssueSnapshot = {
   fieldValues?: readonly SnapshotRow[];
   /** The mails it was filed from or answered by (email in); absent from older copies. */
   emailMessages?: readonly SnapshotRow[];
+  /** Its links to the risks it reduces; absent from copies taken before risks had them. */
+  riskLinks?: readonly SnapshotRow[];
   /** Its sub-issues, left standing on their own when it went. */
   subIssueIds: readonly string[];
   /** Issues marked copies of it, unmarked when it went. */
@@ -76,6 +79,7 @@ export const SNAPSHOT_LISTS = [
   'imports',
   'fieldValues',
   'emailMessages',
+  'riskLinks',
 ] as const;
 export type SnapshotList = (typeof SNAPSHOT_LISTS)[number];
 
@@ -99,6 +103,8 @@ export type SnapshotReferences = {
   requestForms: string[];
   /** Its board's own fields it had values for. */
   fields: string[];
+  /** The risks it reduced. */
+  risks: string[];
 };
 
 const unique = (values: readonly (string | null)[]) => [
@@ -126,6 +132,7 @@ export function snapshotReferences(snapshot: IssueSnapshot): SnapshotReferences 
       ...snapshot.stars.map((s) => str(s, 'user_id')),
       ...snapshot.timeEntries.map((t) => str(t, 'user_id')),
       ...snapshot.threadLinks.map((t) => str(t, 'linked_by')),
+      ...(snapshot.riskLinks ?? []).map((r) => str(r, 'linked_by')),
       // A person field's value is a person's id: asked about with the rest.
       ...(snapshot.fieldValues ?? []).map((v) =>
         typeof v.value === 'string' && isUuid(v.value) ? v.value : null,
@@ -147,6 +154,7 @@ export function snapshotReferences(snapshot: IssueSnapshot): SnapshotReferences 
     threads: unique(snapshot.threadLinks.map((t) => str(t, 'thread_id'))),
     requestForms: unique([str(issue, 'request_form_id')]),
     fields: unique((snapshot.fieldValues ?? []).map((v) => str(v, 'field_id'))),
+    risks: unique((snapshot.riskLinks ?? []).map((r) => str(r, 'risk_id'))),
   };
 }
 
@@ -188,6 +196,8 @@ export type RestoreFacts = {
   requestForms: ReadonlySet<string>;
   /** Its board's own fields still there, as they are now. */
   fields: ReadonlyMap<string, BoardFieldLike>;
+  /** Risks still in the register with room for one more issue (`RISK_ISSUES_MAX`). */
+  risks: ReadonlySet<string>;
 };
 
 /** The rows to write back, table by table, and the links to mend on other issues. */
@@ -326,6 +336,11 @@ export function planRestore(snapshot: IssueSnapshot, facts: RestoreFacts): Resto
       emailMessages: (snapshot.emailMessages ?? []).filter(
         (row) => str(row, 'project_id') === str(snapshot.issue, 'project_id'),
       ),
+      // A risk still there and not full takes it back; who linked it only while their account stands.
+      riskLinks: standing(snapshot.riskLinks ?? [], [['risk_id', facts.risks]]).map((row) => ({
+        ...row,
+        ...keepIf(row, 'linked_by', facts.liveUsers),
+      })),
     },
     reattachSubIssues: snapshot.subIssueIds.filter((id) => facts.freeSubIssues.has(id)),
     remarkDuplicates: snapshot.duplicateIds.filter((id) => facts.freeDuplicates.has(id)),
@@ -358,6 +373,10 @@ export function forgetPersonInSnapshot(snapshot: IssueSnapshot, userId: string):
     timeEntries: snapshot.timeEntries.map((t) => (notTheirs(t) ? t : { ...t, note: null })),
     // A person field naming them is cleared, as on live issues.
     fieldValues: (snapshot.fieldValues ?? []).filter((v) => v.value !== userId),
+    // The risk links they made stay, no longer saying by whom.
+    riskLinks: (snapshot.riskLinks ?? []).map((r) =>
+      str(r, 'linked_by') === userId ? { ...r, linked_by: null } : r,
+    ),
   };
 }
 

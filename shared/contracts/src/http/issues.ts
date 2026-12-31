@@ -3,6 +3,7 @@ import { fieldValueOutput } from '../board-fields.ts';
 import { ISSUE_PRIORITIES, ISSUE_STATUSES, USER_KINDS } from '../domain.ts';
 import { MESSAGE_REACTIONS } from '../limits.ts';
 import { SUB_ISSUES_FROM_LIST_MAX } from '../list-items.ts';
+import { RISK_STATUSES } from '../risks.ts';
 import {
   createCommentSchema,
   createIssueSchema,
@@ -253,6 +254,17 @@ export const issueContracts = {
           .default([]),
         /** The seat that owns it and who holds that seat today: "Treasurer (Dana)". */
         ownerSeat: seatOwnerShape,
+        /** Risks in the register it reduces, by key: "Reduces RISK-3". */
+        risks: z
+          .array(
+            z.object({
+              id: uuid,
+              key: z.string(),
+              title: z.string(),
+              status: z.enum(RISK_STATUSES),
+            }),
+          )
+          .default([]),
       }),
     }),
   }),

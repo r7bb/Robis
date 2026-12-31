@@ -68,6 +68,7 @@ function issueFiled(read: CaptureRead, carried: CaptureStart | null) {
     ...(dueOn ? { dueOn } : {}),
     ...(labelIds.length ? { labelIds } : {}),
     ...(carried ? { description: carried.description } : {}),
+    ...(carried?.riskId ? { riskId: carried.riskId } : {}),
   };
 }
 
@@ -191,7 +192,9 @@ function CaptureSheet({
             : ''}
         </p>
         {carried ? (
-          <p className="text-xs text-muted">{t('capture.linkBack', { from: carried.from })}</p>
+          <p className="text-xs text-muted">
+            {t(carried.riskId ? 'capture.linksRisk' : 'capture.linkBack', { from: carried.from })}
+          </p>
         ) : null}
         {boards.length === 0 && projects.isSuccess ? (
           <p className="text-sm text-muted">{t('capture.noBoards')}</p>

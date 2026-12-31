@@ -34,6 +34,7 @@ import { useCommands } from '../command/command-provider.tsx';
 import { LinkedDecisions } from '../decisions/decision-parts.tsx';
 import { HandToAgent } from '../handoffs/hand-to-agent.tsx';
 import { HandoffStrip } from '../handoffs/handoff-strip.tsx';
+import { IssueRisks } from '../risks/issue-risks.tsx';
 import { useAskSaphaAbout } from '../sapha/panel/sapha-panel-provider.tsx';
 import { noteTrashed } from '../trash/trashed-store.ts';
 import { IssueProposals } from '../workflows/issue-proposals.tsx';
@@ -283,6 +284,7 @@ export function IssueDetail({
                 setTitle(null);
               }}
             />
+            <IssueRisks workspaceId={workspaceId} risks={data.risks} />
           </div>
 
           {/* Stacked, the properties come before the words (two to a line, or folded on a phone). */}

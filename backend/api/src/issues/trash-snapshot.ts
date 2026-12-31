@@ -16,6 +16,7 @@ import {
   issueStars,
   issues,
   issueWatchers,
+  riskIssues,
   spaceThreadIssues,
   type Tx,
   timeEntries,
@@ -59,6 +60,7 @@ export const LIST_TABLES: Readonly<Record<SnapshotList, PgTable>> = {
   imports: issueImports,
   fieldValues: issueFieldValues,
   emailMessages: emailInMessages,
+  riskLinks: riskIssues,
 };
 
 /** A jsonb value as the driver hands it: parsed already, or as text. */

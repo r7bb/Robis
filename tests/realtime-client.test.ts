@@ -74,7 +74,7 @@ describe('what an event makes stale', () => {
     ]);
   });
 
-  test('a new issue refreshes its project’s issues, the project list, its triage inbox, what is blocked and the graphs, the Feed, Insights, its board’s cycles, Signals, the Trash, board dependencies, the hill and its hand-off', () => {
+  test('a new issue refreshes its project’s issues, the project list, its triage inbox, what is blocked and the graphs, the Feed, Insights, its board’s cycles, Signals, the Trash, board dependencies, the hill, its hand-off and the risks it may reduce', () => {
     expect(staleKeys(issueCreated)).toEqual([
       ['issues', W, 'p1'],
       ['projects', W],
@@ -102,6 +102,7 @@ describe('what an event makes stale', () => {
       ['board-dependencies', W],
       ['hill', W, 'p1'],
       ['handoffs', W],
+      ['risks', W],
     ]);
   });
 

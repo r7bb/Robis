@@ -61,6 +61,8 @@ export function staleKeys(event: ServerEvent): unknown[][] {
         ['hill', event.workspaceId, event.projectId],
         // Where an issue's hand-off to a coding agent stands.
         ['handoffs', event.workspaceId],
+        // A risk's page shows how the issues that reduce it stand.
+        ['risks', event.workspaceId],
       ];
     case 'project.created':
     case 'project.deleted':

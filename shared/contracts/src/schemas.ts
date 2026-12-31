@@ -389,6 +389,12 @@ export const createIssueSchema = z.object({
    * the workspace's, or the whole filing is refused (`bad_label`).
    */
   labelIds: z.array(uuid).max(ISSUE_LABELS_MAX).optional(),
+  /**
+   * A risk in the register it is made to reduce, linked as it is filed, in
+   * the same transaction: for those who may change the register, or the
+   * whole filing is refused.
+   */
+  riskId: uuid.optional(),
 });
 export type CreateIssueInput = z.infer<typeof createIssueSchema>;
 

@@ -262,6 +262,7 @@ describe('an issue back from the Trash', () => {
     threads: new Set(),
     fields: new Map(),
     requestForms: new Set(),
+    risks: new Set(),
   });
   const snapshot = {
     version: 1,

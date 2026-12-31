@@ -1,12 +1,15 @@
 import {
+  type ArisingState,
   type HeatCell,
   inHeatCell,
+  RISK_ISSUES_MAX,
   RISK_STANDING,
   type RiskBand,
   type RiskStatus,
   riskBand,
   riskScore,
 } from '@robis/shared';
+import { type CaptureStart, captureTitle } from '../capture/capture.ts';
 
 /**
  * What the risk register page shows, worked out from the list as the API
@@ -86,4 +89,38 @@ export function packRisks<T extends { likelihood: number; impact: number; status
     (risk) => risk.status !== 'closed' && riskBand(riskScore(risk)) === 'high',
   );
   return { shown: high.slice(0, PACK_RISKS_SHOWN), total: high.length };
+}
+
+/** The words an issue made from a risk starts with, in the reader's language. */
+type ReduceWords = {
+  /** Before the risk's title: "Reduce RISK-3:". */
+  lead: string;
+  /** Filed as its description, with a link back to the risk. */
+  description: string;
+};
+
+/**
+ * Quick capture's start for an issue made to reduce a risk: the title
+ * "Reduce RISK-3: <title>" cut to what an issue takes, a description with
+ * the link back, and the risk, linked as the issue is filed.
+ */
+export function riskIssueStart(
+  risk: { id: string; key: string; title: string },
+  words: ReduceWords,
+): CaptureStart {
+  const title = `${words.lead} ${risk.title}`.replace(/\s+/g, ' ');
+  return {
+    title: captureTitle(title),
+    description: words.description,
+    from: risk.key,
+    riskId: risk.id,
+  };
+}
+
+/** An issue linked to a risk, as its page has it. */
+type LinkedIssue = { state: ArisingState | 'hidden' };
+
+/** Whether one more issue may be linked: fewer than `RISK_ISSUES_MAX` already. */
+export function roomForIssue(linked: readonly LinkedIssue[]): boolean {
+  return linked.length < RISK_ISSUES_MAX;
 }

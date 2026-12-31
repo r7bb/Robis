@@ -1,55 +1,18 @@
 'use client';
 
 import { contracts } from '@robis/shared';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { call } from '../../../lib/api.ts';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
 import { ON_TINT_FAINT } from '../../../lib/selection-ink.ts';
-import { useDebounced } from '../../../lib/use-debounced.ts';
 import type { CardPlace } from '../../chat/issue-hover-card.ts';
-import { type IssueChoice, issueChoices, looksLikeIssueKey } from '../../spaces/spaces-model.ts';
+import { useIssueChoices } from '../../issues/issue-link-picker.tsx';
+import type { IssueChoice } from '../../spaces/spaces-model.ts';
 
-/** How long typing rests before the picker searches. */
-const SEARCH_PAUSE_MS = 200;
 const NONE_LINKED: ReadonlySet<string> = new Set();
 export const PICKER_WIDTH = 320;
-
-/** Issues to choose from: the one a typed key names, then the workspace search's issues. */
-function useChoices(workspaceId: string, typed: string) {
-  const query = useDebounced(typed.trim(), SEARCH_PAUSE_MS);
-  const byKey = useQuery({
-    queryKey: ['issue-key', workspaceId, query.toUpperCase()],
-    queryFn: () =>
-      call(contracts['issues.byKey'], { params: { workspaceId, key: query } }).catch(() => null),
-    enabled: looksLikeIssueKey(query),
-    staleTime: 30_000,
-  });
-  const found = useQuery({
-    queryKey: ['issue-link-search', workspaceId, query],
-    queryFn: () =>
-      call(contracts['search.workspace'], {
-        params: { workspaceId },
-        query: { q: query, type: 'issue', limit: 8 },
-      }),
-    enabled: query.length > 1,
-    staleTime: 30_000,
-    placeholderData: keepPreviousData,
-  });
-  const keyed: IssueChoice | null =
-    looksLikeIssueKey(query) && byKey.data ? { ...byKey.data.issue } : null;
-  const hits: IssueChoice[] = (found.data?.results ?? []).map((hit) => ({
-    id: hit.issueId ?? hit.id,
-    title: hit.title,
-    key: null,
-  }));
-  return {
-    query,
-    choices: query ? issueChoices(keyed, hits, NONE_LINKED) : [],
-    searching: found.isFetching || byKey.isFetching,
-  };
-}
 
 /**
  * Find an issue to name in the document, by its key or its words; the
@@ -72,7 +35,7 @@ export function IssuePicker({
   const [typed, setTyped] = useState('');
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState(false);
-  const { query, choices, searching } = useChoices(workspaceId, typed);
+  const { query, choices, searching } = useIssueChoices(workspaceId, typed, NONE_LINKED);
   const listId = useId();
 
   async function pick(choice: IssueChoice) {

@@ -212,7 +212,15 @@ change risks; guests and agents only read them. An owner must be a person
 in the workspace and is told when someone else names them; Your day lists
 the risks you own whose review day has come. The list downloads as CSV, the
 register is in the workspace export, each change is in the audit trail, and
-when an account is deleted its risks stay with no owner.
+when an account is deleted its risks stay with no owner. A risk's page lists
+the issues that reduce it, from any board, each with its key, title, whether
+it is open, done or cancelled, and who has it: Link an issue finds one by key
+or words, Make an issue opens quick capture with "Reduce RISK-3:" and the
+risk's title, linked as it is filed, and Unlink takes one off, at most 50 to
+a risk. An issue keeps its board's access, so one on a private board you are
+not on shows only as an issue you cannot open; an issue's own page says
+which risks it reduces. An issue deleted to the Trash takes its links with
+it and brings them back if restored, unless its risk has filled up meanwhile.
 
 **Search across everything.** Issues, documents, comments, chat messages,
 Spaces threads and replies, and meetings, through Postgres full-text

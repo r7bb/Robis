@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../../lib/api.ts';
 import type { listQuery } from './risk-model.ts';
 
-export type Risk = ResponseOf<(typeof contracts)['risks.get']>['risk'];
+export type Risk = ResponseOf<(typeof contracts)['risks.list']>['risks'][number];
+/** A risk as its own page reads it: with the issues that reduce it. */
+export type RiskPage = ResponseOf<(typeof contracts)['risks.get']>['risk'];
 type CreateBody = BodyOf<(typeof contracts)['risks.create']>;
 type UpdateBody = BodyOf<(typeof contracts)['risks.update']>;
 

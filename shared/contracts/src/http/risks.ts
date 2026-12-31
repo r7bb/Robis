@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { ARISING_STATES } from '../actions-arising.ts';
 import { withoutHiddenMarks } from '../hidden-marks.ts';
 import {
   MY_RISK_REVIEWS_SHOWN,
+  RISK_ISSUES_MAX,
   RISK_SCALE_MAX,
   RISK_SCALE_MIN,
   RISK_STANDING,
@@ -88,6 +90,23 @@ const riskShape = z.object({
 
 const riskParams = workspaceParams.extend({ riskId: z.string() });
 
+/** An issue linked to a risk, as the reader may see it. */
+const riskIssue = z.discriminatedUnion('state', [
+  z.object({
+    /** How it stands: done and cancelled as they are, every other status open. */
+    state: z.enum(ARISING_STATES),
+    id: uuid,
+    key: z.string(),
+    title: z.string(),
+    /** Whose it is; null for nobody. */
+    assignee: z.object({ name: z.string() }).nullable(),
+  }),
+  /** On a private board the reader is not on: no key, no title, no state. */
+  z.object({ state: z.literal('hidden') }),
+]);
+
+const riskIssueParams = riskParams.extend({ issueId: z.string() });
+
 /** A risk of yours to look at again, for Your day. */
 const riskToReview = z.object({
   id: uuid,
@@ -114,9 +133,11 @@ export const riskContracts = {
   'risks.get': contract({
     method: 'GET',
     path: '/workspaces/:workspaceId/risks/:riskId',
-    summary: 'One risk, with its owner, what is done about it and its review day.',
+    summary: `One risk, with its owner, what is done about it and its review day, and the issues that reduce it (at most ${RISK_ISSUES_MAX}, oldest link first). An issue on a private board the reader is not on says only that it is hidden.`,
     params: riskParams,
-    response: z.object({ risk: riskShape }),
+    response: z.object({
+      risk: riskShape.extend({ issues: z.array(riskIssue) }),
+    }),
   }),
   'risks.create': contract({
     method: 'POST',
@@ -149,6 +170,24 @@ export const riskContracts = {
       .strict()
       .refine((v) => Object.keys(v).length > 0, 'No fields to update'),
     response: z.object({ risk: riskShape }),
+  }),
+  'risks.linkIssue': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/risks/:riskId/issues',
+    summary: `Link an issue that reduces the risk: one of this workspace you can open, or 404. Linking one already linked changes nothing. ${RISK_ISSUES_MAX} issues at most to a risk. For members, admins and owners.`,
+    params: riskParams,
+    body: z.object({ issueId: z.string() }).strict(),
+    status: 204,
+    response: null,
+  }),
+  'risks.unlinkIssue': contract({
+    method: 'DELETE',
+    path: '/workspaces/:workspaceId/risks/:riskId/issues/:issueId',
+    summary:
+      'Take an issue off the risk; the issue itself stays. One not linked, or one you cannot open, changes nothing. For members, admins and owners.',
+    params: riskIssueParams,
+    status: 204,
+    response: null,
   }),
   'risks.reviewsMine': contract({
     method: 'GET',

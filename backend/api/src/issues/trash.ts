@@ -20,6 +20,8 @@ import {
   recordAudit,
   releases,
   requestForms,
+  riskIssues,
+  risks,
   scheduleRecurring,
   spaceThreads,
   TRASH_PURGE_JOB,
@@ -34,6 +36,7 @@ import {
   forgetPersonInSnapshot,
   planRestore,
   type RestoreFacts,
+  RISK_ISSUES_MAX,
   SNAPSHOT_LISTS,
   type SnapshotRow,
   snapshotFileBytes,
@@ -248,6 +251,34 @@ async function fieldsStill(
   return new Map(rows.map((row) => [row.id, fieldLike(row)]));
 }
 
+/**
+ * Risks among `ids` still in the workspace with room for one more issue,
+ * each held until the restore is written, so a link made meanwhile waits.
+ */
+async function risksWithRoom(tx: Executor, workspaceId: string, ids: readonly string[]) {
+  if (ids.length === 0) return new Set<string>();
+  const held = await tx
+    .select({ id: risks.id })
+    .from(risks)
+    .where(and(eq(risks.workspaceId, workspaceId), inArray(risks.id, [...ids])))
+    .orderBy(asc(risks.id))
+    .for('update');
+  if (held.length === 0) return new Set<string>();
+  const full = await tx
+    .select({ id: riskIssues.riskId })
+    .from(riskIssues)
+    .where(
+      inArray(
+        riskIssues.riskId,
+        held.map((risk) => risk.id),
+      ),
+    )
+    .groupBy(riskIssues.riskId)
+    .having(sql`count(*) >= ${RISK_ISSUES_MAX}`);
+  const fullIds = idSet(full);
+  return new Set([...idSet(held)].filter((id) => !fullIds.has(id)));
+}
+
 /** What still stands, in the issue's own workspace and board, for `planRestore`. */
 async function factsFor(
   tx: Tx,
@@ -314,6 +345,7 @@ async function factsFor(
     threads: await existing(tx, spaceThreads, item.workspaceId, refs.threads),
     requestForms: await onBoard(tx, requestForms, at, refs.requestForms),
     fields: await fieldsStill(tx, at, refs.fields),
+    risks: await risksWithRoom(tx, item.workspaceId, refs.risks),
   };
 }
 

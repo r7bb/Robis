@@ -424,6 +424,7 @@ describe('values in the Trash', () => {
       customers: new Set(),
       threads: new Set(),
       requestForms: new Set(),
+      risks: new Set(),
       fields: new Map([
         [NOTE, field({ id: NOTE })],
         [REVIEWER, field({ id: REVIEWER, kind: 'person' })],

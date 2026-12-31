@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-810 routes.
+812 routes.
 
 ## activity
 
@@ -4372,7 +4372,7 @@ A page of a project's issues, newest first, with a cursor for the next.
 
 File an issue; it takes the next number in its project.
 
-- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `typeId`, `position`, `triage`, `fields`, `labelIds`
+- Body: `id`, `title` (required), `description`, `status`, `priority`, `assigneeId`, `dueOn`, `estimateMinutes`, `estimatePoints`, `parentId`, `typeId`, `position`, `triage`, `fields`, `labelIds`, `riskId`
 - Answers: 201
 - Name: `issues.create`
 
@@ -5220,7 +5220,7 @@ Add a risk to the register: a title, its likelihood and impact from 1 to 5, and 
 
 ### `GET /workspaces/{workspaceId}/risks/{riskId}`
 
-One risk, with its owner, what is done about it and its review day.
+One risk, with its owner, what is done about it and its review day, and the issues that reduce it (at most 50, oldest link first). An issue on a private board the reader is not on says only that it is hidden.
 
 - Answers: 200
 - Name: `risks.get`
@@ -5232,6 +5232,21 @@ Change a risk: any of its fields. Closing it records when; opening it again clea
 - Body: `title`, `description`, `likelihood`, `impact`, `ownerId`, `mitigation`, `status`, `reviewOn`
 - Answers: 200
 - Name: `risks.update`
+
+### `POST /workspaces/{workspaceId}/risks/{riskId}/issues`
+
+Link an issue that reduces the risk: one of this workspace you can open, or 404. Linking one already linked changes nothing. 50 issues at most to a risk. For members, admins and owners.
+
+- Body: `issueId` (required)
+- Answers: 204
+- Name: `risks.linkIssue`
+
+### `DELETE /workspaces/{workspaceId}/risks/{riskId}/issues/{issueId}`
+
+Take an issue off the risk; the issue itself stays. One not linked, or one you cannot open, changes nothing. For members, admins and owners.
+
+- Answers: 204
+- Name: `risks.unlinkIssue`
 
 ## sapha
 

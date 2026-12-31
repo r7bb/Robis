@@ -346,6 +346,14 @@ const fixed =
   (_p, locale) =>
     say(locale, key);
 
+/** An issue linked to a risk or taken off it: "linked WEB-12 to RISK-3". */
+function riskIssue(p: Payload, locale: Locale, key: MessageKey): string {
+  return say(locale, key, {
+    issue: text(p, 'issueKey') ?? say(locale, 'audit.risk.anIssue'),
+    risk: text(p, 'key') ?? say(locale, 'audit.risk.aRisk'),
+  });
+}
+
 /** A decision by its key, with its title when known: "decided DEC-3 · Use Postgres". */
 const deciding =
   (key: MessageKey): Phrase =>
@@ -408,6 +416,9 @@ const WORK_PHRASES: Record<string, Phrase> = {
   // The risk register: by its key and title, as decisions.
   'risk.created': deciding('audit.risk.created'),
   'risk.updated': deciding('audit.risk.updated'),
+  // An issue linked to a risk or taken off it: both by their keys, never their words.
+  'risk.issue_linked': (p, l) => riskIssue(p, l, 'audit.risk.issueLinked'),
+  'risk.issue_unlinked': (p, l) => riskIssue(p, l, 'audit.risk.issueUnlinked'),
   'charter.chosen': (p, l) =>
     say(l, 'audit.charter.chosen', {
       title: text(p, 'title') ?? say(l, 'audit.charter.aDocument'),

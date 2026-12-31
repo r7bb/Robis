@@ -27,6 +27,9 @@ export const RISKS_PER_MINUTE = 30;
 /** The most risks to review Your day lists. */
 export const MY_RISK_REVIEWS_SHOWN = 20;
 
+/** The most issues one risk links to: the work done about it, well past what one needs. */
+export const RISK_ISSUES_MAX = 50;
+
 const RISK_KEY_PREFIX = 'RISK';
 
 /** A risk's key from its number: `RISK-3`. */
