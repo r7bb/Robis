@@ -47,6 +47,22 @@ export async function paperMeeting(
   return meeting;
 }
 
+/** What a pack opens with: the meeting's title, first start, length and agenda. */
+async function meetingSummary(db: Executor, workspaceId: string, meetingId: string) {
+  const [meeting] = await db
+    .select({
+      title: meetings.title,
+      agenda: meetings.agenda,
+      startsAt: meetings.startsAt,
+      durationMinutes: meetings.durationMinutes,
+      canceled: sql<boolean>`${meetings.canceledAt} is not null`,
+    })
+    .from(meetings)
+    .where(and(eq(meetings.id, meetingId), eq(meetings.workspaceId, workspaceId)));
+  if (!meeting) throw ApiError.notFound('Meeting not found');
+  return { ...meeting, startsAt: meeting.startsAt.toISOString() };
+}
+
 /** The papers the viewer may open, in order, without their reads. */
 async function visiblePapers(
   db: Executor,
@@ -144,13 +160,15 @@ export async function papersOf(
   meetingId: string,
   viewer: { id: string; canEdit: boolean },
 ) {
-  const [papers, counts, mine, attendees] = await Promise.all([
+  const [meeting, papers, counts, mine, attendees] = await Promise.all([
+    meetingSummary(db, workspaceId, meetingId),
     visiblePapers(db, workspaceId, meetingId, viewer.id),
     readCounts(db, workspaceId, meetingId),
     readByViewer(db, workspaceId, meetingId, viewer.id),
     attendeeCount(db, workspaceId, meetingId),
   ]);
   return {
+    meeting,
     papers: papers.map((paper) => ({
       ...paper,
       readByMe: mine.has(paper.documentId),

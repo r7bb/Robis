@@ -164,15 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Print a meeting’s papers.** A meeting with papers now has a pack to
+  print or save as a PDF: the meeting, its agenda and each paper in full, in
+  reading order.
 - **Papers for a meeting.** A meeting can carry its papers: the documents to
   read before it, in order, each with a Mark as read button and how many of
   the people asked have read it.
 - **A register of document reviews.** In an organization, the Yearly dates
   page now lists every document on a review cycle, the one due first at the
   top, with its owner and its next and last review.
-- **Documents to review on Your day.** Your day now lists the documents
-  yours to review whose review is past its day or due within two weeks, in
-  every workspace you are in.
 
 <!-- latest:end -->
 

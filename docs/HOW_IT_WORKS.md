@@ -106,7 +106,9 @@ people asked have read it; only people still in the workspace count, and
 who read what is never listed. A paper on a private board shows only to its
 people, and an editor who cannot see it does not remove it by saving. Taking
 a paper off clears its reads. The workspace export keeps the papers with
-their counts.
+their counts. Print the papers opens the meeting's pack: its time,
+agenda and list of papers, then each paper in full on a sheet of its own, to
+print or save as a PDF.
 
 ![The meetings panel](../imgs/28-meetings.webp)
 

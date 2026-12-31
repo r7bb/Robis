@@ -28,6 +28,14 @@ const paper = z.object({
 });
 
 const papersAnswer = z.object({
+  /** The meeting itself, so its pack can open with it. */
+  meeting: z.object({
+    title: z.string(),
+    agenda: z.string().nullable(),
+    startsAt: z.string(),
+    durationMinutes: z.number().int(),
+    canceled: z.boolean(),
+  }),
   papers: z.array(paper),
   /** The people asked to the meeting who are in the workspace today. */
   attendeeCount: z.number().int(),

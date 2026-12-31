@@ -1,0 +1,169 @@
+'use client';
+
+import { contracts } from '@robis/shared';
+import { useQueries } from '@tanstack/react-query';
+import Link from 'next/link';
+import { call } from '../../../lib/api.ts';
+import { useT } from '../../../lib/i18n/locale-context.tsx';
+import { usePageTitle } from '../../../lib/page-title.ts';
+import { formatDay, formatTime } from '../../../lib/time.ts';
+import { WorkspaceMarkdown } from '../../documents/workspace-markdown.tsx';
+import { type MeetingPaper, useMeetingPapers } from './use-papers.ts';
+
+const BUTTON =
+  'inline-flex min-h-9 items-center rounded-md border border-line px-3 text-sm text-content transition-colors hover:bg-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:opacity-50';
+
+/**
+ * A meeting's pack: the meeting, its agenda and each of its papers in full,
+ * in reading order, one to a printed sheet, to print or save as a PDF.
+ * Only the papers the reader may open are in it, as on the meeting.
+ */
+export function MeetingPack({
+  workspaceId,
+  meetingId,
+}: {
+  workspaceId: string;
+  meetingId: string;
+}) {
+  const { t } = useT();
+  const answer = useMeetingPapers(workspaceId, meetingId);
+  const meeting = answer.data?.meeting;
+  const papers = answer.data?.papers ?? [];
+  const texts = useQueries({
+    queries: papers.map((paper) => ({
+      queryKey: ['document', workspaceId, paper.documentId],
+      queryFn: () =>
+        call(contracts['documents.get'], {
+          params: { workspaceId, documentId: paper.documentId },
+        }),
+    })),
+  });
+  usePageTitle(
+    meeting ? t('meetingPack.title', { meeting: meeting.title }) : t('meetingPapers.section'),
+  );
+  const ready = answer.isSuccess && texts.every((text) => !text.isPending);
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
+      <div data-print-hide="" className="mb-6 flex flex-wrap items-center gap-2">
+        <Link href={`/workspaces/${workspaceId}/meetings#meeting-${meetingId}`} className={BUTTON}>
+          {t('meetingPack.back')}
+        </Link>
+        <button type="button" className={BUTTON} disabled={!ready} onClick={() => window.print()}>
+          {t('meetingPack.print')}
+        </button>
+      </div>
+      {answer.isPending ? (
+        <p className="text-sm text-faint">{t('meetingPapers.loading')}</p>
+      ) : answer.isError || !meeting ? (
+        <p role="alert" className="text-sm text-danger-soft">
+          {t('meetingPapers.loadFailed')}
+        </p>
+      ) : (
+        <>
+          <header>
+            <h1 className="text-balance text-xl font-semibold tracking-tight text-content">
+              {meeting.title}
+            </h1>
+            <p className="mt-1 text-sm tabular-nums text-muted">
+              {t('meeting.when', {
+                day: formatDay(meeting.startsAt),
+                time: formatTime(meeting.startsAt),
+                minutes: meeting.durationMinutes,
+              })}
+            </p>
+            {meeting.canceled ? (
+              <p className="mt-2 text-sm text-danger-soft">{t('meetingPack.canceled')}</p>
+            ) : null}
+            {meeting.agenda ? (
+              <section aria-labelledby="pack-agenda" className="mt-5">
+                <h2 id="pack-agenda" className="text-sm font-semibold text-content">
+                  {t('meetingPack.agenda')}
+                </h2>
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-content">
+                  {meeting.agenda}
+                </p>
+              </section>
+            ) : null}
+            <Contents papers={papers} />
+          </header>
+          {papers.map((paper, index) => (
+            <PackPaper
+              key={paper.documentId}
+              workspaceId={workspaceId}
+              number={index + 1}
+              paper={paper}
+              text={texts[index]}
+            />
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The papers in reading order, numbered as they follow. */
+function Contents({ papers }: { papers: readonly MeetingPaper[] }) {
+  const { t } = useT();
+  return (
+    <section aria-labelledby="pack-contents" className="mt-5">
+      <h2 id="pack-contents" className="text-sm font-semibold text-content">
+        {t('meetingPack.contents')}
+      </h2>
+      {papers.length === 0 ? (
+        <p className="mt-1 text-sm text-faint">{t('meetingPapers.none')}</p>
+      ) : (
+        <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-content">
+          {papers.map((paper) => (
+            <li key={paper.documentId}>{paper.title}</li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+type PaperText = {
+  isPending: boolean;
+  isError: boolean;
+  data?: { document: { kind: string; text: string } };
+};
+
+/** One paper in full, starting a new printed sheet. */
+function PackPaper({
+  workspaceId,
+  number,
+  paper,
+  text,
+}: {
+  workspaceId: string;
+  number: number;
+  paper: MeetingPaper;
+  text: PaperText | undefined;
+}) {
+  const { t } = useT();
+  const document = text?.data?.document;
+  return (
+    <article
+      data-pack-paper={paper.documentId}
+      className="mt-10 border-t border-line/70 pt-6 print:mt-0 print:break-before-page print:border-0 print:pt-0"
+    >
+      <h2 className="text-lg font-semibold text-content">
+        {number}. {paper.title}
+      </h2>
+      <div className="mt-3">
+        {!text || text.isPending ? (
+          <p className="text-sm text-faint">{t('meetingPapers.loading')}</p>
+        ) : text.isError || !document ? (
+          <p role="alert" className="text-sm text-danger-soft">
+            {t('meetingPack.paperFailed')}
+          </p>
+        ) : document.kind === 'text' ? (
+          <WorkspaceMarkdown workspaceId={workspaceId} text={document.text} headingStart={3} />
+        ) : (
+          <p className="text-sm text-muted">{t('meetingPack.whiteboard')}</p>
+        )}
+      </div>
+    </article>
+  );
+}

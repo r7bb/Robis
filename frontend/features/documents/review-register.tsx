@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { Pill } from '../../components/ui/primitives.tsx';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { documentHref } from '../../lib/links.ts';
-import { localDay } from '../org-dates/org-date-model.ts';
+import { localDay, orgDay } from '../org-dates/org-date-model.ts';
 import { useSeats } from '../seats/use-seats.ts';
 import { documentsQuery } from './documents-query.ts';
-import { type DocumentReview, reviewDay, reviewedDay, reviewRegister } from './review-model.ts';
+import { type DocumentReview, reviewRegister } from './review-model.ts';
 
 /**
  * The review register, under the organization calendar: every document
@@ -71,7 +71,7 @@ function RegisterRow({
   seat: string | null;
   review: DocumentReview;
 }) {
-  const { t, plural } = useT();
+  const { t, plural, locale } = useT();
   return (
     <li data-review-row="" className="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3">
       <div className="min-w-0 flex-1 basis-60">
@@ -89,12 +89,14 @@ function RegisterRow({
       <dl className="grid min-w-0 basis-56 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
         <dt className="text-faint">{t('docReview.register.next')}</dt>
         <dd className="tabular-nums text-content">
-          <time dateTime={review.dueOn}>{reviewDay(review.dueOn)}</time>
+          <time dateTime={review.dueOn}>{orgDay(review.dueOn, locale)}</time>
         </dd>
         <dt className="text-faint">{t('docReview.register.last')}</dt>
         <dd className="tabular-nums text-content">
           {review.reviewedAt ? (
-            <time dateTime={review.reviewedAt}>{reviewedDay(review.reviewedAt)}</time>
+            <time dateTime={review.reviewedAt}>
+              {orgDay(localDay(new Date(review.reviewedAt)), locale)}
+            </time>
           ) : (
             t('docReview.register.notYet')
           )}

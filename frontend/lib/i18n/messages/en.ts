@@ -8936,6 +8936,7 @@ export const en = {
   'meetingPapers.searchLoading': 'Loading documents…',
   'meetingPapers.searchFailed': 'The documents could not be loaded.',
   'meetingPapers.noMatches': 'No documents match.',
+  'meetingPapers.noneLeft': 'No more documents to add.',
   'meetingPapers.addOne': 'Add',
   'meetingPapers.addOneLabel': 'Add {title}',
   'meetingPapers.full': 'A meeting has at most {max} papers.',
@@ -8943,6 +8944,15 @@ export const en = {
   'meetingPapers.saving': 'Saving…',
   'meetingPapers.cancel': 'Cancel',
   'meetingPapers.saveFailed': 'The papers were not saved. Try again.',
+  'meetingPack.title': 'Papers for {meeting}',
+  'meetingPack.back': 'Back to meetings',
+  'meetingPack.print': 'Print or save as PDF',
+  'meetingPack.agenda': 'Agenda',
+  'meetingPack.contents': 'Papers',
+  'meetingPack.canceled': 'This meeting was called off.',
+  'meetingPack.whiteboard': 'A whiteboard: open it in Robis to see it.',
+  'meetingPack.paperFailed': 'This paper could not be loaded.',
+  'meetingPack.open': 'Print the papers',
   'audit.meeting.papersSet': 'set the papers for',
 };
 

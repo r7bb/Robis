@@ -54612,6 +54612,39 @@
                   "$schema": "https://json-schema.org/draft/2020-12/schema",
                   "type": "object",
                   "properties": {
+                    "meeting": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "agenda": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "startsAt": {
+                          "type": "string"
+                        },
+                        "durationMinutes": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "canceled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "agenda",
+                        "startsAt",
+                        "durationMinutes",
+                        "canceled"
+                      ],
+                      "additionalProperties": false
+                    },
                     "papers": {
                       "type": "array",
                       "items": {
@@ -54666,6 +54699,7 @@
                     }
                   },
                   "required": [
+                    "meeting",
                     "papers",
                     "attendeeCount",
                     "canEdit"
@@ -54734,6 +54768,39 @@
                   "$schema": "https://json-schema.org/draft/2020-12/schema",
                   "type": "object",
                   "properties": {
+                    "meeting": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "agenda": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "startsAt": {
+                          "type": "string"
+                        },
+                        "durationMinutes": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "canceled": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "agenda",
+                        "startsAt",
+                        "durationMinutes",
+                        "canceled"
+                      ],
+                      "additionalProperties": false
+                    },
                     "papers": {
                       "type": "array",
                       "items": {
@@ -54788,6 +54855,7 @@
                     }
                   },
                   "required": [
+                    "meeting",
                     "papers",
                     "attendeeCount",
                     "canEdit"

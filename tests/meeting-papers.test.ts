@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { auditEvents, meetingPaperReads, workspaceMembers } from '@robis/database';
+import { auditEvents, meetingPaperReads, meetings, workspaceMembers } from '@robis/database';
 import { MEETING_PAPERS_MAX } from '@robis/shared';
 import { and, eq } from 'drizzle-orm';
 import {
@@ -31,7 +31,18 @@ type Paper = {
   readCount: number;
   addedByName: string | null;
 };
-type Papers = { papers: Paper[]; attendeeCount: number; canEdit: boolean };
+type Papers = {
+  meeting: {
+    title: string;
+    agenda: string | null;
+    startsAt: string;
+    durationMinutes: number;
+    canceled: boolean;
+  };
+  papers: Paper[];
+  attendeeCount: number;
+  canEdit: boolean;
+};
 
 async function makeDocument(ws: string, actor: Actor, title: string, extra: object = {}) {
   const made = await request(`${ws}/documents`, {
@@ -189,6 +200,25 @@ describe('setting a meeting’s papers', () => {
 });
 
 describe('what each reader sees', () => {
+  test('opens with the meeting itself, for its pack', async () => {
+    const s = await board();
+    const asAna = await listed(s, s.ana);
+    expect(asAna.meeting).toMatchObject({
+      title: 'Board, 14 January',
+      agenda: null,
+      canceled: false,
+    });
+    expect(Number.isNaN(Date.parse(asAna.meeting.startsAt))).toBe(false);
+    expect(asAna.meeting.durationMinutes).toBeGreaterThan(0);
+
+    const { ownerDb } = await getHarness();
+    await ownerDb
+      .update(meetings)
+      .set({ canceledAt: new Date() })
+      .where(eq(meetings.id, s.meetingId));
+    expect((await listed(s, s.ana)).meeting.canceled).toBe(true);
+  });
+
   test('a paper on a private board shows only to its people, and an outsider’s save keeps it', async () => {
     const s = await board();
     const made = await request(`${s.ws}/projects`, {

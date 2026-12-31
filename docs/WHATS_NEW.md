@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Print a meeting’s papers** (2026-12-31). A meeting with papers now has a
+  pack to print or save as a PDF: the meeting, its agenda and each paper in
+  full, in reading order.
 - **Papers for a meeting** (2026-12-31). A meeting can carry its papers: the
   documents to read before it, in order, each with a Mark as read button and
   how many of the people asked have read it.

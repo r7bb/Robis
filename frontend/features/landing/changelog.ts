@@ -46,13 +46,32 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'Print a meeting’s papers',
+    brief:
+      'A meeting with papers now has a pack to print or save as a PDF: the meeting, its agenda and each paper in full, in reading order.',
+    summary:
+      'Print the papers, under a meeting’s papers, opens its pack: the meeting’s title, day and length, a note if it was called off, its agenda and the list of papers, then each paper in full, numbered in reading order. Printed, each paper starts on a sheet of its own and the buttons are left off. Only the papers you may open are in your pack, as on the meeting, and a whiteboard says to open it in Robis.',
+    checked:
+      'A database test checks that the papers come with the meeting’s title, start, length and agenda, and that a called-off meeting says so. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Meeting pack',
+      where: 'Meetings, a meeting, Papers, Print the papers',
+      layers: [
+        'Screen: one page with the meeting, its agenda, the list of papers and each paper in full, one to a printed sheet, in English and Spanish.',
+        'Rules: the papers the reader may open, in reading order; the meeting comes with its papers in one answer.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Papers for a meeting',
     brief:
       'A meeting can carry its papers: the documents to read before it, in order, each with a Mark as read button and how many of the people asked have read it.',
     summary:
       'Open Papers on a meeting to see the documents to read before it, in reading order, each a link to the document. Mark as read is your own mark, taken back with a second press, and each paper says how many of the people asked to the meeting have read it; only people still in the workspace count. The meeting’s organiser or an admin adds papers from the workspace’s published documents by title, moves them up and down and removes them, up to 20, and saves them in one go. A paper taken off loses its reads; one kept keeps them. Each reader sees only the papers whose documents they may open, so a paper on a private board shows only to its people, and an editor who cannot see it does not remove it by saving. Every meeting has papers, in organization mode or not.',
     checked:
-      'Database tests check setting papers in order with the audit entry, an admin allowed and a member or guest refused, drafts and another workspace’s documents refused, more than 20 refused, a paper on a private board hidden from those not on it and kept by their save, marking and unmarking read twice, the count leaving out a leaver and a former observer, a paper taken off losing its reads, and the workspace export holding the papers with their counts and not the readers; unit tests check the editor’s list, the search, the read line and the audit line. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check setting papers in order with the audit entry, an admin allowed and a member or guest refused, drafts and another workspace’s documents refused, more than 20 refused, a paper on a private board hidden from those not on it and kept by their save, marking and unmarking read twice, the count leaving out a leaver and a former observer, a paper taken off losing its reads, and the workspace export holding the papers with their counts and not the readers; unit tests check the editor’s list, the search, the read line and the audit line. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: a document added in the Papers dialog showed 0 of 1 read, and Mark as read turned it to 1 of 1 read.',
     feature: {
       name: 'Meeting papers',
       where: 'Meetings, a meeting, Papers',
@@ -72,7 +91,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Under the yearly dates, Document reviews lists every published document that is read again on a cycle: its title, how often, the seat that owns it, the day its next review is due and the day it was last reviewed. The one due first is at the top; a review past its day is marked Review due, and one due within two weeks Due soon. Each title opens the document, where Mark as reviewed starts its next cycle. Drafts are left out, and with nothing on a cycle the page says how to set one.',
     checked:
-      'Unit tests check that every published document on a cycle is listed with the one due first at the top, and that a draft is left out. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check that every published document on a cycle is listed with the one due first at the top, and that a draft is left out. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen, with the browser’s clock moved on: a document reviewed every 6 months was listed under the yearly dates with its next review and marked Due soon.',
     feature: {
       name: 'Review register',
       where: 'Seats, Yearly dates',

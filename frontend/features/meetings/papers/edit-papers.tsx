@@ -214,7 +214,9 @@ function DocumentSearch({
       ) : documents.isError ? (
         <InlineError>{t('meetingPapers.searchFailed')}</InlineError>
       ) : matches.length === 0 ? (
-        <p className="text-xs text-faint">{t('meetingPapers.noMatches')}</p>
+        <p className="text-xs text-faint">
+          {t(query.trim() === '' ? 'meetingPapers.noneLeft' : 'meetingPapers.noMatches')}
+        </p>
       ) : (
         <ul className="space-y-1">
           {matches.map((doc) => (

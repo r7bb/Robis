@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircleIcon, FileTextIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, FileTextIcon, PrinterIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { useT } from '../../../lib/i18n/locale-context.tsx';
@@ -101,6 +101,15 @@ function PapersPanel({
           ))}
         </ol>
       )}
+      {papers.length > 0 ? (
+        <Link
+          href={`/workspaces/${workspaceId}/meetings/${meetingId}/pack`}
+          className="inline-flex min-h-6 items-center gap-1.5 rounded text-xs text-accent-soft underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+        >
+          <PrinterIcon aria-hidden="true" className="size-4" />
+          {t('meetingPack.open')}
+        </Link>
+      ) : null}
       {mark.isError ? (
         <p role="alert" className="text-xs text-danger-soft">
           {t('meetingPapers.markFailed')}
