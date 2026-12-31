@@ -46,6 +46,7 @@ import { interestRegisterRows } from './interest-register.ts';
 import { meetingPaperRows } from './meeting-papers.ts';
 import { organizationRows } from './organization.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
+import { timePollRows } from './time-polls.ts';
 
 /**
  * What a workspace export holds (C6), as JSON lines, one file per kind,
@@ -324,6 +325,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ).map((m) => without(m, 'searchVector')),
     // A meeting's papers, only where the export holds their documents.
     ...(await meetingPaperRows(db, workspaceId, (row) => docIds.has(row.documentId))),
+    // "Find a time" polls, their times counted, never who answered what.
+    ...(await timePollRows(db, workspaceId)),
     // The register of interests, as every member reads it in the app.
     ...(await interestRegisterRows(db, workspaceId)),
     'attachments.jsonl': attachmentRows.map((a) => ({
@@ -457,6 +460,9 @@ Webhook rules keep only the origin of their address, and never their secret.
 Meeting join links are included as members see them in the app.
 Meeting papers are in meeting-papers.jsonl, in their order, with how many
 people marked each as read, not who.
+"Find a time" polls are in time-polls.jsonl: each poll, how many people it
+asked, and its candidate times with how many said yes, if need be or no,
+not who said which.
 
 The organization layer is here too: seats and their terms, handovers and
 their checklists, the yearly dates, the quorum rule and who was present,

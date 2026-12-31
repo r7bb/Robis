@@ -782,6 +782,18 @@ and can untick anyone. A database copy taken while a code works can be
 searched for it offline (six characters is a small space), which is why
 codes last three hours at most.
 
+## Finding a time for a meeting
+
+Whoever may schedule a meeting offers two to twelve times to people in
+the workspace; the people asked say Yes, If need be or No to each, and
+its maker or an admin makes the meeting at one.
+
+| Threat | In the way today | Where |
+| --- | --- | --- |
+| A poll read, answered or settled by someone it does not concern | Only the people asked (the maker always among them) list a poll or answer it, each for themselves; anyone else in the workspace gets a 404 for it, and an admin who was not asked may schedule, close or delete it but not answer (403). Scheduling, closing and deleting need its maker (`meeting:manage_own`) or an admin (`meeting:manage_any`); another person asked gets 403. People answer, never agents (403), and an agent cannot be asked. Everyone asked must be in the workspace today and a person (400 `person_not_found`, the same for an id that is nobody), so a poll cannot put a stranger's name on a list or confirm that an account exists. A stranger finds no workspace (404); a poll of another workspace is a 404 | `backend/api/src/time-polls/read.ts`, `backend/api/src/routes/time-polls.ts`, `tests/time-polls.test.ts` |
+| A poll settled twice, or answered after it closed | Scheduling and closing hold the poll `FOR UPDATE` and answering holds it `FOR SHARE`, so an answer waits for a schedule under way and then finds it closed (409 `poll_closed`); a second schedule or close is 409 too. The meeting is made by the same `insertMeeting` as one scheduled by hand, in the same transaction that closes the poll, with only the people asked who are still in the workspace. A time of another poll is refused (400 `option_not_found`), and the database refuses an answer whose time is not its poll's, or a row that points across workspaces (`*_ws_fk`) | `backend/api/src/time-polls/write.ts`, `backend/database/migrations/0259_time_polls.sql`, `tests/time-polls.test.ts`, `tests/workspace-bound-keys.test.ts` |
+| Who said what, told to more people than need it | Everyone asked sees the counts for each time and who has answered at all, never anyone else's answers; the `time_poll.*` audit events carry the title, never an answer, and answers are not on the trail; the workspace's activity feed leaves polls out. The workspace export keeps each poll with its counts, not who said which. A person's account copy holds their own answers without the poll's words, and deleting an account removes their place on every poll and their answers | `backend/api/src/exports/time-polls.ts`, `backend/api/src/account/export-time-polls.ts`, `backend/api/src/routes/account-deletion.ts`, `tests/time-polls-export.test.ts` |
+
 ## The demo
 
 `demo:life` signs the seeded teammates in with the public demo password

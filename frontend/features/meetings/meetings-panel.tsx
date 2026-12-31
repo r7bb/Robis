@@ -22,6 +22,9 @@ import { MeetingMotions } from './motions/motions-section.tsx';
 import { MeetingPapers } from './papers/papers-section.tsx';
 import { SaveMeeting } from './save-meeting.tsx';
 import { ScheduleDialog } from './schedule-dialog.tsx';
+import { TimePollDialog } from './time-polls/time-poll-dialog.tsx';
+import { TimePollsSection } from './time-polls/time-polls-section.tsx';
+import { useCreateTimePoll } from './time-polls/use-time-polls.ts';
 import type { Meeting, MeetingAnswer } from './types.ts';
 import {
   countAccepted,
@@ -248,6 +251,12 @@ function MeetingCard({
   );
 }
 
+/** What a failed save says: the server's own words where it gave them, else the fallback. */
+function failure(error: Error | null, fallback: string): string | null {
+  if (error instanceof ApiError) return error.message;
+  return error ? fallback : null;
+}
+
 /** What is coming up, and the button that adds to it. */
 export function MeetingsPanel({
   workspaceId,
@@ -262,11 +271,13 @@ export function MeetingsPanel({
 }) {
   const { t } = useT();
   const [scheduling, setScheduling] = useState(false);
+  const [polling, setPolling] = useState(false);
   // Upcoming, or what has been: where the notes of a meeting just held are.
   const [scope, setScope] = useState<MeetingScope>('upcoming');
 
   const upcoming = useMeetings(workspaceId, scope);
   const schedule = useScheduleMeeting(workspaceId);
+  const findTime = useCreateTimePoll(workspaceId);
   const respond = useRespondToMeeting(workspaceId);
   const cancel = useCancelMeeting(workspaceId);
   // Motions are offered in organization mode (O8), where the workspace has
@@ -293,9 +304,15 @@ export function MeetingsPanel({
           >
             {t('meeting.schedule')}
           </Button>
+          {/* Offer a few times first, when nobody knows yet which suits everyone. */}
+          <Button className="w-full sm:w-auto" onClick={() => setPolling(true)}>
+            {t('timePoll.find')}
+          </Button>
           <ImportCalendar workspaceId={workspaceId} />
         </div>
       ) : null}
+
+      <TimePollsSection workspaceId={workspaceId} />
 
       <ScopeTabs scope={scope} onChange={setScope} />
 
@@ -334,15 +351,18 @@ export function MeetingsPanel({
         members={members}
         currentUserId={currentUserId}
         saving={schedule.isPending}
-        error={
-          schedule.error instanceof ApiError
-            ? schedule.error.message
-            : schedule.error
-              ? t('meeting.scheduleFailed')
-              : null
-        }
+        error={failure(schedule.error, t('meeting.scheduleFailed'))}
         onCancel={() => setScheduling(false)}
         onSubmit={(meeting) => schedule.mutate(meeting, { onSuccess: () => setScheduling(false) })}
+      />
+      <TimePollDialog
+        open={polling}
+        members={members}
+        currentUserId={currentUserId}
+        saving={findTime.isPending}
+        error={failure(findTime.error, t('timePoll.createFailed'))}
+        onCancel={() => setPolling(false)}
+        onSubmit={(poll) => findTime.mutate(poll, { onSuccess: () => setPolling(false) })}
       />
     </div>
   );

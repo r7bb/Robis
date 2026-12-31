@@ -51,6 +51,7 @@ import {
   STORY_REACTIONS,
   SUGGESTION_ACTIONS,
   SUGGESTION_KINDS,
+  TIME_POLL_ANSWERS,
   UPDATE_DRAFT_STATUSES,
   type UpdateDraftCounts,
   USER_KINDS,
@@ -7418,6 +7419,123 @@ export const meetingPaperReads = pgTable(
     }).onDelete('cascade'),
     index('meeting_paper_reads_workspace_idx').on(t.workspaceId),
     index('meeting_paper_reads_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * A "find a time" poll: candidate times for a meeting, offered by someone
+ * who may schedule one, to the people asked. Its maker or an admin picks a
+ * time, and the meeting made from it is kept here; or closes it without
+ * one. Only the people asked see it.
+ */
+export const timePolls = pgTable(
+  'time_polls',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    note: text('note'),
+    durationMinutes: integer('duration_minutes').notNull(),
+    /** The maker's IANA zone, which the meeting made from it keeps. */
+    timeZone: text('time_zone').notNull().default('UTC'),
+    /** Who offered it; emptied when their account goes. */
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    /** The meeting scheduled from it, once one was. */
+    meetingId: uuid('meeting_id').references(() => meetings.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    index('time_polls_workspace_idx').on(t.workspaceId, t.createdAt),
+    index('time_polls_created_by_idx').on(t.createdBy),
+    index('time_polls_meeting_idx').on(t.meetingId),
+    // TIME_POLL_TITLE_MAX and TIME_POLL_NOTE_MAX, as the contracts hold them.
+    check('time_polls_title_length', sql`char_length(${t.title}) between 1 and 200`),
+    check('time_polls_note_length', sql`char_length(${t.note}) between 1 and 1000`),
+    // MEETING_MIN_MINUTES to MEETING_MAX_MINUTES, as a meeting allows.
+    check('time_polls_duration', sql`${t.durationMinutes} between 15 and 1440`),
+    // A meeting is only ever made from a poll as it closes.
+    check('time_polls_meeting_closed', sql`${t.meetingId} is null or ${t.closedAt} is not null`),
+  ],
+);
+
+/** One candidate time of a poll, each named once. */
+export const timePollOptions = pgTable(
+  'time_poll_options',
+  {
+    id: id(),
+    pollId: uuid('poll_id')
+      .notNull()
+      .references(() => timePolls.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    position: smallint('position').notNull(),
+  },
+  (t) => [
+    uniqueIndex('time_poll_options_poll_starts_key').on(t.pollId, t.startsAt),
+    index('time_poll_options_workspace_idx').on(t.workspaceId),
+  ],
+);
+
+/** The people a poll asks, its maker always among them. */
+export const timePollPeople = pgTable(
+  'time_poll_people',
+  {
+    pollId: uuid('poll_id')
+      .notNull()
+      .references(() => timePolls.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pollId, t.userId] }),
+    index('time_poll_people_workspace_idx').on(t.workspaceId),
+    index('time_poll_people_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * What one person asked said of one candidate time: their own, changed at
+ * will while the poll is open. Taken off the poll, or gone with their
+ * account, their answers go too.
+ */
+export const timePollAnswers = pgTable(
+  'time_poll_answers',
+  {
+    pollId: uuid('poll_id')
+      .notNull()
+      .references(() => timePolls.id, { onDelete: 'cascade' }),
+    optionId: uuid('option_id')
+      .notNull()
+      .references(() => timePollOptions.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    answer: text('answer', { enum: TIME_POLL_ANSWERS }).notNull(),
+    answeredAt: timestamp('answered_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.optionId, t.userId] }),
+    foreignKey({
+      name: 'time_poll_answers_person_fk',
+      columns: [t.pollId, t.userId],
+      foreignColumns: [timePollPeople.pollId, timePollPeople.userId],
+    }).onDelete('cascade'),
+    index('time_poll_answers_poll_user_idx').on(t.pollId, t.userId),
+    index('time_poll_answers_workspace_idx').on(t.workspaceId),
+    index('time_poll_answers_user_idx').on(t.userId),
+    check('time_poll_answers_answer', sql`${t.answer} in ('yes', 'maybe', 'no')`),
   ],
 );
 

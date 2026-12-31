@@ -8,7 +8,14 @@ import {
   workspaceMembers,
   workspaces,
 } from '@robis/database';
-import { dayAfter, ROSTER_ROLES, seatToday, signupTomorrowKey, timeOfMinutes } from '@robis/shared';
+import {
+  dayAfter,
+  type NotificationChange,
+  ROSTER_ROLES,
+  seatToday,
+  signupTomorrowKey,
+  timeOfMinutes,
+} from '@robis/shared';
 import { log } from '@robis/telemetry/log';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 
@@ -96,7 +103,7 @@ async function tellAbout(db: Database, sheet: Sheet) {
         body: place.label,
         heldOn: sheet.heldOn,
         // Not a move up from the waitlist: the reminder the day before.
-        change: 'tomorrow',
+        change: 'tomorrow' satisfies NotificationChange,
         ...(place.startsMinute !== null && place.endsMinute !== null
           ? {
               shiftFrom: timeOfMinutes(place.startsMinute),

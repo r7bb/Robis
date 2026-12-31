@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ISSUE_PRIORITIES } from '../domain.ts';
+import { NOTIFICATION_CHANGES } from '../notification-changes.ts';
 import { uuid } from '../schemas.ts';
 import { contract, timestamp } from './contract.ts';
 
@@ -29,20 +30,14 @@ const payload = z.looseObject({
   joinUrl: z.string().optional(),
   /** Set on a heads-up once its meeting is called off or moved, so it no longer counts down. */
   overtaken: z.enum(['canceled', 'moved']).optional(),
-  /** A decision followed: superseded or reversed by a newer one; and the team charter, chosen or changed. */
-  change: z
-    .enum([
-      'moved',
-      'changed',
-      'canceled',
-      'accepted',
-      'declined',
-      'duplicate',
-      'superseded',
-      'reversed',
-      'chosen',
-    ])
-    .optional(),
+  /** A "find a time" poll you are asked to answer. */
+  pollId: z.string().optional(),
+  /**
+   * A decision followed: superseded or reversed by a newer one; the team
+   * charter, chosen or changed; and a meeting's time to find (`poll`) or
+   * found (`scheduled`).
+   */
+  change: z.enum(NOTIFICATION_CHANGES).optional(),
   /** Replies and answers in spaces (C3). */
   threadId: z.string().optional(),
   replyId: z.string().optional(),

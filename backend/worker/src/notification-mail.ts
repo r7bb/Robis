@@ -93,6 +93,22 @@ function commentedLinkOf(base: string, id: (key: string) => string | null): stri
   return null;
 }
 
+/** A page of its own a notice names: a decision, a reimbursement request, a sign-up sheet, a poll. */
+function pageLinkOf(base: string, id: (key: string) => string | null): string | null {
+  const decisionId = id('decisionId');
+  if (decisionId) return `${base}/decisions/${decisionId}`;
+  // A reimbursement request: its page, which shows it to whoever may read it.
+  const reimbursementId = id('reimbursementId');
+  if (reimbursementId) return `${base}/seats/reimbursements/${reimbursementId}`;
+  // A sign-up sheet: the Sign-ups tab, at that sheet.
+  const sheetId = id('sheetId');
+  if (sheetId) return `${base}/seats/signups#sheet-${sheetId}`;
+  // A poll asking when they are free: the meetings page, at that poll.
+  const pollId = id('pollId');
+  if (pollId) return `${base}/meetings#time-poll-${encodeURIComponent(pollId)}`;
+  return null;
+}
+
 /** A place in a workspace a notification names by id: an issue, a message, a thread, a cycle, a release. */
 function placeLinkOf(base: string, payload: Record<string, unknown>): string | null {
   const id = (key: string) => (typeof payload[key] === 'string' ? (payload[key] as string) : null);
@@ -111,14 +127,8 @@ function placeLinkOf(base: string, payload: Record<string, unknown>): string | n
   if (channelId && messageId) {
     return `${base}?channel=${encodeURIComponent(channelId)}#message-${messageId}`;
   }
-  const decisionId = id('decisionId');
-  if (decisionId) return `${base}/decisions/${decisionId}`;
-  // A reimbursement request: its page, which shows it to whoever may read it.
-  const reimbursementId = id('reimbursementId');
-  if (reimbursementId) return `${base}/seats/reimbursements/${reimbursementId}`;
-  // A sign-up sheet: the Sign-ups tab, at that sheet.
-  const sheetId = id('sheetId');
-  if (sheetId) return `${base}/seats/signups#sheet-${sheetId}`;
+  const page = pageLinkOf(base, id);
+  if (page) return page;
   const threadId = id('threadId');
   if (threadId) {
     const reply = id('replyId');

@@ -43,6 +43,7 @@ import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import { checkinsOf } from './export-checkins.ts';
 import { organizationOf } from './export-org.ts';
 import { proofPagesOf } from './export-proofs.ts';
+import { timePollAnswersOf } from './export-time-polls.ts';
 
 /**
  * A copy of the account details Robis keeps about one person, gathered for
@@ -576,6 +577,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     chatLinks,
     checkins,
     proofPages,
+    timePollAnswers,
     organization,
     trail,
   ] = await Promise.all([
@@ -591,6 +593,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     chatLinksOf(db, userId),
     checkinsOf(db, userId, now),
     proofPagesOf(db, userId),
+    timePollAnswersOf(db, userId),
     organizationOf(db, userId),
     trailOf(db, userId),
   ]);
@@ -612,6 +615,7 @@ export async function accountCopy(db: Executor, userId: string, now: Date = new 
     chatLinks,
     ...checkins,
     proofPages,
+    timePollAnswers,
     ...organization,
     ...trail,
   };

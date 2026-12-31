@@ -97,6 +97,18 @@ meeting already under way. It is never emailed, a day you marked as away
 gets none, paused pushes leave it waiting in the inbox, and Meetings
 starting can be turned off on the account page.
 
+**Find a time.** When nobody knows yet which time suits everyone, Find a
+time beside Schedule a meeting offers two to twelve candidate times, each
+still to come, to the people you ask. They see the poll above the meetings
+and say Yes, If need be or No to each time; everyone asked sees the counts
+and how many have answered, never who said what, and only people still in
+the workspace count. The time with the most yes, then the most if need be,
+is marked as the best so far. Its maker or an admin picks Schedule at this
+time, and the meeting is made as one scheduled by hand, with the poll's
+note as its agenda and the people asked invited; the poll closes. The
+people asked are told when a poll asks them and when its meeting is set.
+Closed polls stay listed for two weeks.
+
 **Meeting papers.** A meeting can carry its papers, the documents to read
 before it, in order. Its organiser or an admin adds up to 20 of the
 workspace's published documents by title, orders and removes them, and

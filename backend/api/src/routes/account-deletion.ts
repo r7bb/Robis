@@ -57,6 +57,7 @@ import {
   type Tx,
   timeBlocks,
   timeEntries,
+  timePollPeople,
   users,
   workspaceCharters,
   workspaceInvitations,
@@ -272,6 +273,9 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Their votes in room polls go as their reactions do: each says who chose
   // what. Polls they started stay, as their other messages do.
   await tx.delete(roomPollVotes).where(eq(roomPollVotes.userId, userId));
+  // Their place on "find a time" polls goes, and their answers with it:
+  // when they were free is about them. Polls they made stay, as meetings do.
+  await tx.delete(timePollPeople).where(eq(timePollPeople.userId, userId));
   // So do their +1s on retrospective cards; the cards they wrote stay, as their comments do.
   await tx.delete(retroVotes).where(eq(retroVotes.userId, userId));
   // Their check in answers go, words and all, and every rating they gave or

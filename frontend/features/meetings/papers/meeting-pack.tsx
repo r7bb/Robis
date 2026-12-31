@@ -159,7 +159,13 @@ function PackPaper({
             {t('meetingPack.paperFailed')}
           </p>
         ) : document.kind === 'text' ? (
-          <WorkspaceMarkdown workspaceId={workspaceId} text={document.text} headingStart={3} />
+          // The title is the paper's heading above, so a first line repeating it is left out.
+          <WorkspaceMarkdown
+            workspaceId={workspaceId}
+            text={document.text}
+            title={paper.title}
+            headingStart={3}
+          />
         ) : (
           <p className="text-sm text-muted">{t('meetingPack.whiteboard')}</p>
         )}

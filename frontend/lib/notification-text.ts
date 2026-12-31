@@ -56,6 +56,8 @@ type Item = {
     conversationId?: string;
     /** A meeting, and for a heads-up the occurrence it is about (ISO instants). */
     meetingId?: string;
+    /** A "find a time" poll the reader is asked to answer. */
+    pollId?: string;
     startsAt?: string;
     endsAt?: string;
     /** Set on a heads-up once its meeting is called off or moved. */
@@ -83,6 +85,8 @@ const MEETING_DID: Record<string, MessageKey> = {
   moved: 'note.meeting.moved',
   changed: 'note.meeting.changed',
   canceled: 'note.meeting.canceled',
+  poll: 'note.meeting.poll',
+  scheduled: 'note.meeting.scheduled',
 };
 
 /**
@@ -560,6 +564,17 @@ function directPlace(ws: string, conversationId: string, messageId: string | und
   return `${ws}/direct?c=${encodeURIComponent(conversationId)}${at}`;
 }
 
+/**
+ * A poll asking when the reader is free, or a meeting changed or about to
+ * start: the meetings page, at that poll or meeting.
+ */
+function meetingsPlace(ws: string, payload: Item['payload']): string | null {
+  if (payload.pollId) return `${ws}/meetings#time-poll-${encodeURIComponent(payload.pollId)}`;
+  return payload.meetingId
+    ? `${ws}/meetings#meeting-${encodeURIComponent(payload.meetingId)}`
+    : null;
+}
+
 /** Where an entry about an issue, a meeting, a thread or a cycle leads. */
 export function notificationHref(item: Item): string {
   const { payload, workspaceId } = item;
@@ -588,8 +603,7 @@ export function notificationHref(item: Item): string {
     // A mention in a post, or in a comment on one: the feed, at the post.
     payload.postId ? `${ws}/feed#post-${payload.postId}` : null,
     payload.releaseId ? `${ws}/releases` : null,
-    // A meeting changed or about to start: the meetings page, at that meeting.
-    payload.meetingId ? `${ws}/meetings#meeting-${encodeURIComponent(payload.meetingId)}` : null,
+    meetingsPlace(ws, payload),
     payload.cycleId && payload.projectId
       ? boardHref(workspaceId, payload.projectId, { filter: { cycleId: payload.cycleId } })
       : null,

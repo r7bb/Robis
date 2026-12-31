@@ -46,13 +46,44 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2026-12-31',
     area: 'Product',
+    title: 'The inbox no longer fails after a reimbursement or sign-up notice',
+    brief:
+      'A notice about a reimbursement request, or a sign-up sheet’s reminder the day before, could stop your notifications list from loading. It now loads with them.',
+    summary:
+      'Every notice says what changed with a word such as moved or reversed, and the notifications list is checked against the words it knows before it is sent. Reimbursement notices (waiting, approved, to pay, sent back, paid) and the sign-up reminder (tomorrow) used words the check did not know, so one of them in your inbox made the whole list fail. The words now live in one list that the check reads, and each place that sends a notice is held to that list, so a word missing from it fails the build instead of your inbox.',
+    checked:
+      'Found while adding poll notices: the check refused these words. A test checks that every word a notice may carry passes the check and an unknown word still does not; typecheck fails if a sender uses a word not on the list. Lint, typecheck, knip and the docs link check pass.',
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
+    title: 'Find a time for a meeting',
+    brief:
+      'Offer a few times for a meeting, let the people you ask say which suit them, and turn the best one into the meeting with one press.',
+    summary:
+      'Find a time, beside Schedule a meeting, takes a title, a length, an optional note, the people to ask and two to twelve candidate times, each still to come. The people asked see the poll above the meetings with each time in their own time zone, and press Yes, If need be or No for each. Everyone asked sees how many said each and how many of them have answered, never who said what. The time with the most yes, then the most if need be, is marked Best so far. The maker or an admin presses Schedule at this time, and the meeting is made as one scheduled by hand, with the note as its agenda and the people asked invited, and the poll closes; they can also close or delete it. The people asked hear when a poll asks them and when its meeting is set. It works in every workspace.',
+    checked:
+      'Database tests check making a poll with its times in order, the people asked told, fewer than two or more than twelve times, a time twice, a past time and someone outside the workspace or an agent refused, a guest and an agent unable to make one, answering for yourself and changing it, the counts and who has answered, someone not asked or an agent refused, a closed poll refusing answers, a leaver no longer counted, scheduling making the meeting with the poll’s people and closing it, a second schedule refused, an admin allowed and another member refused, closing, deleting, another workspace’s poll not found, the workspace export, your own account copy and account deletion; unit tests check the best time, the times being typed, the trail and the notices. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+    feature: {
+      name: 'Find a time',
+      where: 'Meetings, Find a time',
+      layers: [
+        'Screen: a Find a time dialog with rows of day and start, and poll cards above the meetings with Yes, If need be and No per time, the counts, Best so far and Schedule at this time, in English and Spanish.',
+        'Rules: whoever may schedule a meeting makes a poll for people in the workspace; only the people asked see and answer it; its maker or an admin schedules, closes or deletes it, and the meeting is made the same way as by hand.',
+        'Data: polls, their times, the people asked and their answers (migration 0259), kept to the workspace, in the workspace export with counts only and in your own account copy.',
+      ],
+    },
+  },
+  {
+    date: '2026-12-31',
+    area: 'Product',
     title: 'Papers to read on Your day',
     brief:
       'Your day now lists the meetings in the next week that carry papers you have not read yet, in every workspace, soonest first.',
     summary:
       'Below the documents to review, Your day shows one row for each meeting in the next seven days with papers still to read: Read 2 papers for Board, the day, time and workspace, and the titles of the papers left. The row opens the meeting, and marking its last paper read there takes the row away. Only meetings you are asked to and have not declined are listed, never one called off, and only papers whose documents you may open count. A weekly meeting is listed once, at its next start. Nothing shows when there is nothing to read.',
     checked:
-      'Database tests check the unread papers in order with the soonest meeting first, a read paper and a fully read meeting dropping out, meetings over a week ahead, past, called off, declined or not yours left out, a weekly meeting at its next start, a paper on a private board neither listed nor counted, a workspace you left or are a former observer in left out, and an agent’s token refused; unit tests check picking each meeting’s next start and the papers left. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check the unread papers in order with the soonest meeting first, a read paper and a fully read meeting dropping out, meetings over a week ahead, past, called off, declined or not yours left out, a weekly meeting at its next start, a paper on a private board neither listed nor counted, a workspace you left or are a former observer in left out, and an agent’s token refused; unit tests check picking each meeting’s next start and the papers left. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: a meeting tomorrow with one paper showed on Your day as Read 1 paper, with its day, workspace and the paper’s title, linking to the meeting.',
     feature: {
       name: 'Papers to read',
       where: 'Home, Your day',
@@ -72,7 +103,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Interests, beside Seats and Yearly dates, opens with your own register: add an interest with its kind, a description and, if you like, the day it began; edit or remove it; and press Confirm my register is up to date. The page says when you last confirmed, and when an entry changed after that. Below is everyone else’s register by name, with what they declared and when they confirmed, or Nothing declared. Only the person themselves changes their entries, an owner or admin included. Members read it; guests and agents do not. The trail names the kind of entry and never the description. Your own entries and when you confirmed them are in your account copy. It is the group’s own record, not a filing with anyone else.',
     checked:
-      'Database tests check adding, changing and removing your own entries, another member, an admin and the owner refused another’s entry, the 30 entry cap, the length and kind checks, confirming, who is listed and in what order, a leaver and an observer left out, guests, agents and strangers refused, the register gone with organization mode off, the trail without descriptions, the export, your own account copy and account deletion; unit tests check the changed since confirmed rule, the words, the contract and the copy. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Database tests check adding, changing and removing your own entries, another member, an admin and the owner refused another’s entry, the 30 entry cap, the length and kind checks, confirming, who is listed and in what order, a leaver and an observer left out, guests, agents and strangers refused, the register gone with organization mode off, the trail without descriptions, the export, your own account copy and account deletion; unit tests check the changed since confirmed rule, the words, the contract and the copy. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: an interest added as a directorship showed under Your interests with Edit and Remove, and Confirm my register is up to date showed the day confirmed.',
     feature: {
       name: 'Register of interests',
       where: 'Seats, Interests (organization mode)',
@@ -92,7 +123,7 @@ export const CHANGELOG: readonly Entry[] = [
     summary:
       'Print the papers, under a meeting’s papers, opens its pack: the meeting’s title, day and length, a note if it was called off, its agenda and the list of papers, then each paper in full, numbered in reading order. Printed, each paper starts on a sheet of its own and the buttons are left off. Only the papers you may open are in your pack, as on the meeting, and a whiteboard says to open it in Robis.',
     checked:
-      'A database test checks that the papers come with the meeting’s title, start, length and agenda, and that a called-off meeting says so. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'A database test checks that the papers come with the meeting’s title, start, length and agenda, and that a called-off meeting says so. Lint, typecheck, knip and the docs link check pass. Seen on robis.me in the try-it sandbox on a phone-sized screen: the pack showed the meeting’s day and length, its agenda, the list of papers and the paper in full.',
     feature: {
       name: 'Meeting pack',
       where: 'Meetings, a meeting, Papers, Print the papers',

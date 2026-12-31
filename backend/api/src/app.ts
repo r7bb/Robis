@@ -196,6 +196,7 @@ import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
 import { timeBlockRoutes } from './routes/time-blocks.ts';
 import { timeEntryRoutes } from './routes/time-entries.ts';
 import { timeOffRoutes } from './routes/time-off.ts';
+import { timePollRoutes } from './routes/time-polls.ts';
 import { todayRoutes } from './routes/today.ts';
 import { trashRoutes } from './routes/trash.ts';
 import { triageRoutes } from './routes/triage.ts';
@@ -573,6 +574,7 @@ export function buildApp({
   app.register(meetingNoticeRoutes, { db });
   app.register(meetingNotesRoutes, { db });
   app.register(meetingPaperRoutes, { db });
+  app.register(timePollRoutes, { db });
   app.register(interestRegisterRoutes, { db });
   app.register(notificationRoutes, { db });
   app.register(chatReadRoutes, { db });

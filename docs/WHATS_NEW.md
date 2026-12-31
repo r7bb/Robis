@@ -6,6 +6,13 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The inbox no longer fails after a reimbursement or sign-up notice**
+  (2026-12-31). A notice about a reimbursement request, or a sign-up sheet’s
+  reminder the day before, could stop your notifications list from loading.
+  It now loads with them.
+- **Find a time for a meeting** (2026-12-31). Offer a few times for a
+  meeting, let the people you ask say which suit them, and turn the best one
+  into the meeting with one press.
 - **Papers to read on Your day** (2026-12-31). Your day now lists the
   meetings in the next week that carry papers you have not read yet, in
   every workspace, soonest first.

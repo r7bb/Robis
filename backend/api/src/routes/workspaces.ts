@@ -399,6 +399,9 @@ export async function workspaceRoutes(app: FastifyInstance, opts: { db: Database
             // Nor the sign-up sheets' changes, which the Sign-ups tab shows
             // as they stand (`signups/store.ts`).
             notLike(auditEvents.eventType, 'signup_sheet.%'),
+            // Nor "find a time" polls, which only the people asked see
+            // (`time-polls/read.ts`).
+            notLike(auditEvents.eventType, 'time_poll.%'),
             // Nor the budgets' changes, which the Budget tab shows to
             // members as they stand (`budgets/store.ts`).
             notLike(auditEvents.eventType, 'budget.%'),

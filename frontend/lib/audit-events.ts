@@ -922,6 +922,10 @@ const PHRASES: Record<string, Phrase> = {
     ),
   'meeting.responded': meetingResponded,
   'meeting.papers_set': naming('audit.meeting.papersSet', 'title'),
+  'time_poll.created': naming('audit.timePoll.created', 'title'),
+  'time_poll.scheduled': naming('audit.timePoll.scheduled', 'title'),
+  'time_poll.closed': naming('audit.timePoll.closed', 'title'),
+  'time_poll.deleted': naming('audit.timePoll.deleted', 'title'),
 };
 
 const ALL_PHRASES: Record<string, Phrase> = {

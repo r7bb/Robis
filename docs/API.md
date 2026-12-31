@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-778 routes.
+784 routes.
 
 ## activity
 
@@ -5812,6 +5812,53 @@ Move one of your time blocks, or change how long it is.
 - Body: `startsAt` (required), `endsAt` (required)
 - Answers: 200
 - Name: `timeBlocks.update`
+
+## time-polls
+
+### `GET /workspaces/{workspaceId}/time-polls`
+
+The polls you are asked to: every open one, and those closed in the last 14 days; open ones first, newest first.
+
+- Answers: 200
+- Name: `timePolls.list`
+
+### `POST /workspaces/{workspaceId}/time-polls`
+
+Offer 2 to 12 candidate times for a meeting, each still to come and named once, to people in the workspace (at most 50). For whoever may schedule a meeting; its maker is always asked. The people asked are told.
+
+- Body: `title` (required), `note`, `durationMinutes` (required), `timeZone` (required), `options` (required), `peopleIds` (required)
+- Answers: 201
+- Name: `timePolls.create`
+
+### `DELETE /workspaces/{workspaceId}/time-polls/{pollId}`
+
+Delete a poll and its answers. For its maker or an admin; a meeting made from it stays.
+
+- Answers: 204
+- Name: `timePolls.delete`
+
+### `PUT /workspaces/{workspaceId}/time-polls/{pollId}/answers`
+
+Say Yes, If need be or No to some of an open poll’s times, for yourself; for the people asked, never an agent. A time left out keeps the answer it had.
+
+- Body: `answers` (required)
+- Answers: 200
+- Name: `timePolls.answer`
+
+### `POST /workspaces/{workspaceId}/time-polls/{pollId}/close`
+
+Close an open poll without making a meeting. For its maker or an admin.
+
+- Answers: 200
+- Name: `timePolls.close`
+
+### `POST /workspaces/{workspaceId}/time-polls/{pollId}/schedule`
+
+Make the meeting at one of an open poll’s times, with its title, note as the agenda, length and zone, and the people asked who are still in the workspace; the poll closes. For its maker or an admin.
+
+- Body: `optionId` (required)
+- Answers: 200
+- Name: `timePolls.schedule`
 
 ## today
 

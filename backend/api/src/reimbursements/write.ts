@@ -14,6 +14,7 @@ import {
 } from '@robis/database';
 import {
   afterApproval,
+  type NotificationChange,
   type ReimbursementCurrency,
   requesterMayEdit,
   requesterMayWithdraw,
@@ -86,7 +87,8 @@ const facts = (row: RequestRow) => ({
     : {}),
 });
 
-type Change = 'waiting' | 'approved' | 'to_pay' | 'sent_back' | 'paid';
+/** Each must be a word the notifications list knows, or the list would not parse. */
+type Change = Extract<NotificationChange, 'waiting' | 'approved' | 'to_pay' | 'sent_back' | 'paid'>;
 
 /** Tell people of a change to a request: once per change, as the dedupe key says. */
 async function tell(

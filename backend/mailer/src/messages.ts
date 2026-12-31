@@ -505,6 +505,8 @@ const MEETING_DID: Readonly<Record<string, WordKey>> = {
   moved: 'line.meeting.moved',
   changed: 'line.meeting.changed',
   canceled: 'line.meeting.canceled',
+  poll: 'line.meeting.poll',
+  scheduled: 'line.meeting.scheduled',
 };
 
 /** Control characters, zero-width ones and the marks that reverse text: never shown as meant. */

@@ -6,12 +6,12 @@ import {
   MEETING_MIN_MINUTES,
 } from '@robis/shared/limits';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
-import { Avatar } from '../../components/ui/avatar.tsx';
 import { Button, InlineError } from '../../components/ui/primitives.tsx';
 import type { Member } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
 import { toLocalInputValue } from '../../lib/time.ts';
 import { useLeaving } from '../../lib/use-leaving.ts';
+import { AttendeePicker, DURATIONS, Field, INPUT, toggled } from './meeting-form-parts.tsx';
 import type { NewMeeting } from './types.ts';
 
 /**
@@ -27,8 +27,6 @@ import type { NewMeeting } from './types.ts';
 /** Weekly repeats on offer (B8): a month, a quarter, half a year, a year. */
 const REPEATS = [4, 8, 13, 26, 52] as const;
 
-const DURATIONS = [15, 30, 45, 60, 90, 120] as const;
-
 /** The lengths on offer, with one drawn on the calendar among them in order. */
 function durationsWith(drawn: number | null): number[] {
   const all = new Set<number>(DURATIONS);
@@ -37,9 +35,6 @@ function durationsWith(drawn: number | null): number[] {
     .filter((minutes) => minutes >= MEETING_MIN_MINUTES && minutes <= MEETING_MAX_MINUTES)
     .sort((a, b) => a - b);
 }
-
-const INPUT =
-  'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-content placeholder:text-faint outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60';
 
 /** Round up to the next half hour: nobody schedules a meeting for 2:07. */
 function nextSlot(): Date {
@@ -63,31 +58,6 @@ function generateRoomUrl(): string {
   const slug = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
   return `https://meet.jit.si/robis-${slug}`;
-}
-
-function Field({
-  id,
-  label,
-  optional,
-  children,
-}: {
-  id: string;
-  label: string;
-  optional?: boolean;
-  children: React.ReactNode;
-}) {
-  const { t } = useT();
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-muted">
-        {label}
-        {optional ? (
-          <span className="ml-1 font-normal text-faint">{t('meeting.optional')}</span>
-        ) : null}
-      </label>
-      {children}
-    </div>
-  );
 }
 
 export function ScheduleDialog({
@@ -158,15 +128,9 @@ export function ScheduleDialog({
   }, [open, initialStart, initialMinutes]);
 
   function toggle(userId: string) {
-    setInvited((current) => {
-      // A new Set rather than mutating: React compares by identity, and
-      // `current.add(...)` returns the same object, so nothing would repaint.
-      const next = new Set(current);
-      if (next.has(userId)) next.delete(userId);
-      else next.add(userId);
-
-      return next;
-    });
+    // A new Set rather than mutating: React compares by identity, and
+    // `current.add(...)` returns the same object, so nothing would repaint.
+    setInvited((current) => toggled(current, userId));
   }
 
   function submit(event: FormEvent) {
@@ -192,8 +156,6 @@ export function ScheduleDialog({
       repeatCount,
     });
   }
-
-  const invitable = members.filter((member) => member.userId !== currentUserId);
 
   return (
     <dialog
@@ -315,28 +277,13 @@ export function ScheduleDialog({
           <p className="mt-1 text-[0.625rem] text-faint">{t('meeting.generateNote')}</p>
         </Field>
 
-        {invitable.length > 0 ? (
-          <fieldset className="space-y-1.5">
-            <legend className="text-xs font-medium text-muted">{t('meeting.invite')}</legend>
-
-            <ul className="max-h-36 space-y-px overflow-y-auto rounded-lg border border-line/70 bg-surface p-1">
-              {invitable.map((member) => (
-                <li key={member.userId}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm transition-colors hover:bg-content/5">
-                    <input
-                      type="checkbox"
-                      checked={invited.has(member.userId)}
-                      onChange={() => toggle(member.userId)}
-                      className="accent-accent"
-                    />
-                    <Avatar name={member.name} seed={member.userId} size="sm" />
-                    <span className="truncate text-muted">{member.name}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-        ) : null}
+        <AttendeePicker
+          legend={t('meeting.invite')}
+          members={members}
+          currentUserId={currentUserId}
+          chosen={invited}
+          onToggle={toggle}
+        />
 
         {error ? <InlineError>{error}</InlineError> : null}
 

@@ -10,6 +10,7 @@ import { ROLES } from '../rbac.ts';
 import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursements.ts';
 import { uuid } from '../schemas.ts';
 import { SERVICE_HOURS_STATUSES } from '../service-hours.ts';
+import { TIME_POLL_ANSWERS } from '../time-polls.ts';
 import { contract, timestamp } from './contract.ts';
 import { FAVOURITE_KINDS } from './favourites.ts';
 
@@ -439,6 +440,20 @@ const accountCopy = z.object({
         publishedAt: timestamp,
         takenDownAt: when,
         live: z.boolean(),
+      }),
+    )
+    .default([]),
+  /**
+   * Your answers to "find a time" polls: where, the time offered, what you
+   * said of it and when; never the poll's title or note.
+   */
+  timePollAnswers: z
+    .array(
+      z.object({
+        workspace: z.string(),
+        startsAt: timestamp,
+        answer: z.enum(TIME_POLL_ANSWERS),
+        answeredAt: timestamp,
       }),
     )
     .default([]),

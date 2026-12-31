@@ -164,15 +164,16 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The inbox no longer fails after a reimbursement or sign-up notice.** A
+  notice about a reimbursement request, or a sign-up sheet’s reminder the
+  day before, could stop your notifications list from loading. It now loads
+  with them.
+- **Find a time for a meeting.** Offer a few times for a meeting, let the
+  people you ask say which suit them, and turn the best one into the meeting
+  with one press.
 - **Papers to read on Your day.** Your day now lists the meetings in the
   next week that carry papers you have not read yet, in every workspace,
   soonest first.
-- **A register of interests.** In organization mode, each member keeps a
-  standing register of their interests (jobs, directorships, shares, gifts,
-  close relationships) and confirms when it is up to date.
-- **Print a meeting’s papers.** A meeting with papers now has a pack to
-  print or save as a PDF: the meeting, its agenda and each paper in full, in
-  reading order.
 
 <!-- latest:end -->
 

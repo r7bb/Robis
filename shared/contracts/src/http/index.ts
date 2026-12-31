@@ -118,6 +118,7 @@ import { storyContracts } from './stories.ts';
 import { timeBlockContracts } from './time-blocks.ts';
 import { timeEntryContracts } from './time-entries.ts';
 import { timeOffContracts } from './time-off.ts';
+import { timePollContracts } from './time-polls.ts';
 import { todayContracts } from './today.ts';
 import { trashContracts } from './trash.ts';
 import { triageContracts } from './triage.ts';
@@ -442,6 +443,7 @@ export const contracts = {
   ...issueHistoryContracts,
   ...meetingContracts,
   ...meetingPaperContracts,
+  ...timePollContracts,
   ...minutesContracts,
   ...motionContracts,
   ...orgDateContracts,
