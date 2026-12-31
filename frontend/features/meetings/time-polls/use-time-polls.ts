@@ -17,8 +17,6 @@ export function useTimePolls(workspaceId: string) {
   return useQuery({
     queryKey: pollsKey(workspaceId),
     queryFn: () => call(contracts['timePolls.list'], { params: { workspaceId } }),
-    // Others answer without a live event: a slow poll keeps the tallies near.
-    refetchInterval: 60_000,
   });
 }
 

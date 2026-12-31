@@ -179,6 +179,12 @@ export type ServerEvent =
    */
   | { type: 'service_hours.changed'; workspaceId: string; actorId: null }
   /**
+   * A "Find a time" poll was made, answered, closed or deleted. No ids and
+   * no actor: who was asked and what they said is read again through the
+   * list, which shows each reader only the polls they are on.
+   */
+  | { type: 'time_polls.changed'; workspaceId: string; actorId: null }
+  /**
    * A sign-up sheet was made, changed, closed, reopened or deleted, or
    * someone signed up, left or moved up from a waitlist (organization
    * mode). No ids and no actor: who signed up is read again through the

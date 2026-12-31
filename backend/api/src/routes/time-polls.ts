@@ -40,6 +40,10 @@ export async function timePollRoutes(app: FastifyInstance, opts: { db: Database 
   const reading = [requireAuth, requireMembership(db, 'meeting:read')];
   const writing = [...reading, limited];
 
+  /** Open pages read the polls again: no ids, as each reader sees only theirs. */
+  const told = (workspaceId: string) =>
+    publishEvent(db, { type: 'time_polls.changed', workspaceId, actorId: null });
+
   /** The asker, and whether they may manage a poll: its maker, as for their own meeting, or an admin. */
   function viewerOf(request: FastifyRequest): Viewer {
     const { role } = currentMembership(request);
@@ -92,6 +96,7 @@ export async function timePollRoutes(app: FastifyInstance, opts: { db: Database 
           peopleIds: body.peopleIds,
         }),
       );
+      await told(workspaceId);
       return { poll: await pollView(db, workspaceId, pollId, viewerOf(request)) };
     },
   );
@@ -110,6 +115,7 @@ export async function timePollRoutes(app: FastifyInstance, opts: { db: Database 
         if (!poll.asked) throw ApiError.forbidden('Only the people asked answer a poll');
         await answerPoll(tx, poll, viewer.id, answers);
       });
+      await told(workspaceId);
       return { poll: await pollView(db, workspaceId, pollId, viewer) };
     },
   );
@@ -147,6 +153,7 @@ export async function timePollRoutes(app: FastifyInstance, opts: { db: Database 
       await db.transaction(async (tx) =>
         closePoll(tx, actor, await managed(tx, request, pollId), new Date()),
       );
+      await told(workspaceId);
       return { poll: await pollView(db, workspaceId, pollId, viewerOf(request)) };
     },
   );
@@ -159,6 +166,7 @@ export async function timePollRoutes(app: FastifyInstance, opts: { db: Database 
       assertPerson(request);
       const actor = { ...auditActor(request), id: currentUser(request).id };
       await db.transaction(async (tx) => deletePoll(tx, actor, await managed(tx, request, pollId)));
+      await told(currentMembership(request).workspaceId);
       return undefined;
     },
   );
