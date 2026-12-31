@@ -86,6 +86,8 @@ type Item = {
     /** A risk in the register (`title` its title), for someone made its owner. */
     riskId?: string;
     riskKey?: string;
+    /** A survey (`title` its title) you are asked to answer, or reminded to. */
+    surveyId?: string;
   };
 };
 
@@ -371,6 +373,12 @@ function issueLine(item: Item, actor: string, say: Say) {
   };
 }
 
+/** Asked to answer a survey, or reminded to, by an owner or admin. */
+function surveyNote(payload: Item['payload'], actor: string, say: Say) {
+  const did = payload.change === 'survey_reminder' ? 'note.surveyReminder' : 'note.surveyOpen';
+  return { actor, did: say(did), subject: payload.title ?? say('note.aSurvey'), body: undefined };
+}
+
 /** Someone made you the owner of a risk in the register. */
 function riskNote(payload: Item['payload'], actor: string, say: Say) {
   return {
@@ -470,6 +478,8 @@ export function describeNotification(
       return confirmNote(payload, actor, say);
     case 'risk':
       return riskNote(payload, actor, say);
+    case 'survey':
+      return surveyNote(payload, actor, say);
     case 'charter':
       return {
         actor,
@@ -576,12 +586,13 @@ function triageOutcome(payload: Item['payload'], say: Say) {
 
 /**
  * A record with a page of its own: a decision to look at again (or one
- * replaced, or made from a written resolution), a risk, a reimbursement request, a
+ * replaced, or made from a written resolution), a risk, a survey, a reimbursement request, a
  * sign-up sheet, or a written resolution.
  */
 function recordPlace(ws: string, payload: Item['payload']): string | null {
   if (payload.decisionId) return `${ws}/decisions/${payload.decisionId}`;
   if (payload.riskId) return `${ws}/risks/${payload.riskId}`;
+  if (payload.surveyId) return `${ws}/surveys/${payload.surveyId}`;
   if (payload.reimbursementId) return `${ws}/seats/reimbursements/${payload.reimbursementId}`;
   if (payload.sheetId) return `${ws}/seats/signups#sheet-${payload.sheetId}`;
   if (payload.resolutionId) return `${ws}/seats/resolutions#resolution-${payload.resolutionId}`;

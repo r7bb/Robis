@@ -222,6 +222,34 @@ not on shows only as an issue you cannot open; an issue's own page says
 which risks it reduces. An issue deleted to the Trash takes its links with
 it and brings them back if restored, unless its risk has filled up meanwhile.
 
+**Surveys.** Surveys, beside Decisions and Risks, asks the team questions:
+1 to 20 of them, each a statement to rate from 1 to 5 or a question to
+answer in words. An owner or admin opens one with a title, an introduction,
+who is asked (every member, whoever holds a voting seat today, or chosen
+members; never guests or agents) and the last day to answer, or starts from
+Board self-evaluation, 8 statements and 2 written questions in English or
+Spanish. Who is asked is fixed when it opens; each is told in the inbox and
+by email, and Your day lists Answer the survey until they do. Each person
+answers once. Robis keeps the day they answered, so it knows who has not,
+and writes the answers to a separate table with no name, user id or time,
+in a random order and outside the audit trail; a key across question and
+kind means a rating can only answer a rating question. Owners and admins see
+who has not answered, remind them at most once a day, and may close it
+early; otherwise it closes the day after its last day, the next time anyone
+reads it. Results are totals and averages, with written answers in a new
+order on every read, and say only how many answered until 3 have; a question
+fewer than 3 answered shows only its count. Results wait until the survey
+has closed, so totals never move as people answer; then owners, admins and
+the people asked read them, and the totals download as CSV. While it is
+open, owners and admins see only how many have answered. The workspace
+export holds each survey's questions and counts, and a closed survey's
+results, never who answered what. In a small group totals can still hint
+at an answer, which the form and the privacy page say, so Robis does not
+call the answers anonymous. The answers and the day someone answered are
+written in one transaction, and database backups and server logs may keep
+technical traces, so someone with direct access to the database could still
+work out who answered what; Robis itself never does.
+
 **Search across everything.** Issues, documents, comments, chat messages,
 Spaces threads and replies, and meetings, through Postgres full-text
 search.

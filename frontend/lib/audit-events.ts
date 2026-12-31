@@ -416,6 +416,10 @@ const WORK_PHRASES: Record<string, Phrase> = {
   // The risk register: by its key and title, as decisions.
   'risk.created': deciding('audit.risk.created'),
   'risk.updated': deciding('audit.risk.updated'),
+  // Surveys, by title. Answering is never in the trail.
+  'survey.created': naming('audit.survey.created', 'title'),
+  'survey.reminded': naming('audit.survey.reminded', 'title'),
+  'survey.closed': naming('audit.survey.closed', 'title'),
   // An issue linked to a risk or taken off it: both by their keys, never their words.
   'risk.issue_linked': (p, l) => riskIssue(p, l, 'audit.risk.issueLinked'),
   'risk.issue_unlinked': (p, l) => riskIssue(p, l, 'audit.risk.issueUnlinked'),

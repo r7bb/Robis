@@ -164,14 +164,15 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Surveys, starting with a board self-evaluation.** Surveys, beside
+  Decisions and Risks, asks the team questions to rate from 1 to 5 or answer
+  in words, with a ready-made board self-evaluation, and keeps the answers
+  without names.
 - **A risk register.** Risks, beside Decisions, keeps what could go wrong:
   likelihood and impact from 1 to 5, an owner, what is done about it, a
   review day and the issues that reduce it, with a 5 by 5 heat map.
 - **Apologies and absent in the minutes.** Drafted minutes now list
   Apologies and Absent after Present, as board minutes usually do.
-- **Actions from the last meeting.** A meeting’s agenda now opens with the
-  actions agreed at the meeting before, each with how its issue stands
-  today.
 
 <!-- latest:end -->
 

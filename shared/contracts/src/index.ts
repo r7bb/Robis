@@ -128,6 +128,7 @@ export * from './standup.ts';
 export * from './stats.ts';
 export * from './status.ts';
 export * from './stuck.ts';
+export * from './surveys.ts';
 export * from './text.ts';
 export * from './themes.ts';
 export * from './time-blocks.ts';

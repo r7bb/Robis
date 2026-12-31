@@ -59,6 +59,8 @@ import {
   spaceThreadReactions,
   stories,
   storyReactions,
+  surveyPeople,
+  surveys,
   type Tx,
   timeBlocks,
   timeEntries,
@@ -302,6 +304,11 @@ async function emptyAccount(tx: Tx, userId: string) {
   // Risks they own are owned by nobody now, for someone in the team to take
   // on; the risks stay, as decisions do, and so does who added them.
   await tx.update(risks).set({ ownerId: null }).where(eq(risks.ownerId, userId));
+  // Their places in surveys go: whether they answered and on which day.
+  // What they answered stays, as it never named them; surveys they opened
+  // stay, no longer saying by whom.
+  await tx.delete(surveyPeople).where(eq(surveyPeople.userId, userId));
+  await tx.update(surveys).set({ createdBy: null }).where(eq(surveys.createdBy, userId));
   // The issues they linked to risks stay linked, no longer saying by whom.
   await tx.update(riskIssues).set({ linkedBy: null }).where(eq(riskIssues.linkedBy, userId));
   // So do their +1s on retrospective cards; the cards they wrote stay, as their comments do.

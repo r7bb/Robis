@@ -50,6 +50,7 @@ import { organizationRows } from './organization.ts';
 import { resolutionRows } from './resolutions.ts';
 import { riskRows } from './risks.ts';
 import { type ExportFile, extensionOf, without } from './rows.ts';
+import { surveyRows } from './surveys.ts';
 import { timePollRows } from './time-polls.ts';
 
 /**
@@ -339,6 +340,8 @@ async function collect(db: Executor, workspaceId: string, viewerId: string) {
     ...(await interestRegisterRows(db, workspaceId)),
     // Written resolutions with each seat's answer, as every member reads them.
     ...(await resolutionRows(db, workspaceId, decisionIds)),
+    // Surveys with their totals from three answers, never who answered what.
+    ...(await surveyRows(db, workspaceId)),
     'attachments.jsonl': attachmentRows.map((a) => ({
       ...without(a, 'storageKey'),
       file: fileOf.get(a.storageKey) ?? null,
@@ -491,6 +494,14 @@ confirmed and the sha256 of the text they confirmed (confirmedHash).
 "Find a time" polls are in time-polls.jsonl: each poll, how many people it
 asked, and its candidate times with how many said yes, if need be or no,
 not who said which.
+Surveys are in surveys.jsonl: each survey with its questions, how many
+people it asked and how many answered, and each question's result as
+owners and admins read it in the app: for a rating, how many gave each of
+1 to 5 and the average; for a written question, the answers in a random
+order. A result is null until three people have answered, and shown is
+false on a question fewer than three answered. Who was asked, who answered
+and what any one person said are not included: answers are kept without
+a name.
 
 The organization layer is here too: seats and their terms, handovers and
 their checklists, the yearly dates, the quorum rule and who was present,

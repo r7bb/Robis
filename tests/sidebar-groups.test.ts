@@ -123,6 +123,7 @@ describe('More', () => {
       'customers',
       'decisions',
       'risks',
+      'surveys',
       'seats',
       'signals',
       'plan',

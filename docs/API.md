@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-812 routes.
+819 routes.
 
 ## activity
 
@@ -3265,6 +3265,13 @@ The sign-up shifts you hold a place on (never a waitlist) on your day and the da
 - Answers: 200
 - Name: `signupSheets.mine`
 
+### `GET /me/surveys`
+
+Surveys you are asked and have not answered, still open, in every workspace you are in, the soonest closing first, at most 20. An agent has none.
+
+- Answers: 200
+- Name: `surveys.mine`
+
 ### `GET /me/time-off`
 
 The days you are away, in order.
@@ -5981,6 +5988,52 @@ How often this workspace's people used each kind of hint, beside the offline eva
 
 - Answers: 200
 - Name: `suggestions.stats`
+
+## surveys
+
+### `GET /workspaces/{workspaceId}/surveys`
+
+A workspace’s surveys, open ones first by closing day, then the latest closed, at most 100. Owners and admins see every survey; a member sees those they are asked. Not for guests or agents.
+
+- Answers: 200
+- Name: `surveys.list`
+
+### `POST /workspaces/{workspaceId}/surveys`
+
+Open a survey: a title, an optional introduction, 1 to 20 questions (each a rating from 1 to 5 or a written answer), who is asked (every member, the holders of voting seats today, or members named) and its closing day, today or later (400 closing_day). Who is asked is fixed now, and each is told. For owners and admins.
+
+- Body: `title` (required), `intro`, `audience` (required), `userIds`, `closesOn` (required), `questions` (required)
+- Answers: 201
+- Name: `surveys.create`
+
+### `GET /workspaces/{workspaceId}/surveys/{surveyId}`
+
+One survey, with its questions and whether you have answered. Owners and admins also see how many have answered and who has not; they read the results at any time, and the people asked once it has closed. Results are totals only, and say nothing but how many answered until 3 have. A survey you are not asked and may not manage is not found.
+
+- Answers: 200
+- Name: `surveys.get`
+
+### `POST /workspaces/{workspaceId}/surveys/{surveyId}/answers`
+
+Send your answers, once (409 already_answered): one per question at most, every required one answered, a rating for a rating question and words for a written one (400 bad_answers). Only for someone asked (an owner or admin not asked gets 403 not_asked; anyone else, not found) while it is open (409 closed). Your answers are kept without your name.
+
+- Body: `answers` (required)
+- Answers: 200
+- Name: `surveys.answer`
+
+### `POST /workspaces/{workspaceId}/surveys/{surveyId}/close`
+
+Close the survey before its closing day: nobody more may answer, and the people asked may read the results. For owners and admins.
+
+- Answers: 200
+- Name: `surveys.close`
+
+### `POST /workspaces/{workspaceId}/surveys/{surveyId}/remind`
+
+Remind everyone asked who has not answered, by a notification. At most once a day (409 reminded_recently). For owners and admins.
+
+- Answers: 200
+- Name: `surveys.remind`
 
 ## time
 

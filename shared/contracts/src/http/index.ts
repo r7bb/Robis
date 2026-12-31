@@ -120,6 +120,7 @@ import { spaceContracts } from './spaces.ts';
 import { starContracts } from './stars.ts';
 import { statusContracts } from './status.ts';
 import { storyContracts } from './stories.ts';
+import { surveyContracts } from './surveys.ts';
 import { timeBlockContracts } from './time-blocks.ts';
 import { timeEntryContracts } from './time-entries.ts';
 import { timeOffContracts } from './time-off.ts';
@@ -420,6 +421,7 @@ export const contracts = {
   ...initiativeContracts,
   ...decisionContracts,
   ...riskContracts,
+  ...surveyContracts,
   ...boardDependencyContracts,
   ...hillChartContracts,
   ...approvalContracts,

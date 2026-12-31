@@ -56,6 +56,9 @@ import {
   STORY_REACTIONS,
   SUGGESTION_ACTIONS,
   SUGGESTION_KINDS,
+  SURVEY_AUDIENCES,
+  SURVEY_QUESTION_KINDS,
+  SURVEY_STATES,
   TIME_POLL_ANSWERS,
   UPDATE_DRAFT_STATUSES,
   type UpdateDraftCounts,
@@ -83,6 +86,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -4797,7 +4801,7 @@ export const notificationSettings = pgTable(
     primaryKey({ columns: [t.userId, t.kind, t.channel] }),
     check(
       'notification_settings_kind',
-      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet', 'document_confirm', 'risk')`,
+      sql`${t.kind} in ('mention', 'assignment', 'issue_comment', 'meeting', 'meeting_soon', 'nudge', 'space_reply', 'space_answer', 'space_duplicate', 'cycle_ending', 'release_due', 'triage_outcome', 'triage_arrival', 'story_reply', 'issue_due', 'issue_target', 'issue_unblocked', 'issue_blocked', 'board_issue', 'document_comment', 'ask', 'direct_message', 'proposal', 'review_chase', 'update_draft', 'approval_asked', 'decision_revisit', 'decision_replaced', 'checkin_open', 'charter', 'reimbursement', 'signup_sheet', 'document_confirm', 'risk', 'survey')`,
     ),
     check('notification_settings_channel', sql`${t.channel} in ('in_app', 'email', 'push')`),
   ],
@@ -8674,5 +8678,140 @@ export const riskIssues = pgTable(
     primaryKey({ columns: [t.riskId, t.issueId] }),
     // The risks an issue reduces, read from its page.
     index('risk_issues_issue_idx').on(t.issueId),
+  ],
+);
+
+/**
+ * A survey, such as a board's yearly self-evaluation: its questions, who
+ * it asks (fixed when it opens, in `survey_people`) and its closing day. It
+ * is open through `closes_on`, a UTC calendar day, and closes the day after
+ * when next read, or sooner by hand. `answered` counts the people who have
+ * sent answers, and is kept when one leaves or their account goes, as
+ * their answers are. Who made it is emptied when their account goes.
+ */
+export const surveys = pgTable(
+  'surveys',
+  {
+    id: id(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    intro: text('intro'),
+    audience: text('audience', { enum: SURVEY_AUDIENCES }).notNull(),
+    closesOn: date('closes_on', { mode: 'string' }).notNull(),
+    state: text('state', { enum: SURVEY_STATES }).notNull().default('open'),
+    answered: integer('answered').notNull().default(0),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    lastRemindedAt: timestamp('last_reminded_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('surveys_workspace_state_idx').on(t.workspaceId, t.state, t.closesOn),
+    index('surveys_created_by_idx').on(t.createdBy),
+    check('surveys_title_length', sql`char_length(${t.title}) between 1 and 200`),
+    check(
+      'surveys_intro_length',
+      sql`${t.intro} is null or char_length(${t.intro}) between 1 and 2000`,
+    ),
+    check('surveys_audience_known', sql`${t.audience} in ('everyone', 'voting_seats', 'chosen')`),
+    check('surveys_state_known', sql`${t.state} in ('open', 'closed')`),
+    check('surveys_closed_at', sql`(${t.state} = 'closed') = (${t.closedAt} is not null)`),
+    check('surveys_answered_count', sql`${t.answered} >= 0`),
+  ],
+);
+
+/** A survey's questions, in order: a rating from 1 to 5, or a written answer. */
+export const surveyQuestions = pgTable(
+  'survey_questions',
+  {
+    id: id(),
+    surveyId: uuid('survey_id')
+      .notNull()
+      .references(() => surveys.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    position: smallint('position').notNull(),
+    kind: text('kind', { enum: SURVEY_QUESTION_KINDS }).notNull(),
+    prompt: text('prompt').notNull(),
+    required: boolean('required').notNull().default(true),
+  },
+  (t) => [
+    uniqueIndex('survey_questions_position_key').on(t.surveyId, t.position),
+    index('survey_questions_workspace_idx').on(t.workspaceId),
+    // What an answer's key points at: the question, of this survey, of this kind.
+    unique('survey_questions_survey_id_kind_key').on(t.surveyId, t.id, t.kind),
+    check('survey_questions_position_range', sql`${t.position} between 0 and 19`),
+    check('survey_questions_kind_known', sql`${t.kind} in ('rating', 'text')`),
+    check('survey_questions_prompt_length', sql`char_length(${t.prompt}) between 1 and 300`),
+  ],
+);
+
+/**
+ * Who a survey asks, and whether they have answered: the day only, never
+ * a time, and never what they said. Their account going takes the row.
+ */
+export const surveyPeople = pgTable(
+  'survey_people',
+  {
+    surveyId: uuid('survey_id')
+      .notNull()
+      .references(() => surveys.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    answeredOn: date('answered_on', { mode: 'string' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.surveyId, t.userId] }),
+    index('survey_people_workspace_idx').on(t.workspaceId),
+    // Your day reads one person's surveys; deleting an account empties them.
+    index('survey_people_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * The answers to a survey, kept apart from the people who gave them: no
+ * person, no time and nothing else to tie a row to whoever sent it. The id
+ * is random, and a person's answers are written in one statement in a
+ * random order, in the transaction that marks them answered. `kind` is the
+ * question's, held to it by the key on (survey, question, kind), so a
+ * rating answers a rating question and words a written one. The workspace
+ * names no person: it holds each row to its survey's workspace.
+ */
+export const surveyAnswers = pgTable(
+  'survey_answers',
+  {
+    id: id(),
+    surveyId: uuid('survey_id')
+      .notNull()
+      .references(() => surveys.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    questionId: uuid('question_id')
+      .notNull()
+      .references(() => surveyQuestions.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: SURVEY_QUESTION_KINDS }).notNull(),
+    rating: smallint('rating'),
+    text: text('text'),
+  },
+  (t) => [
+    foreignKey({
+      name: 'survey_answers_question_kind_fk',
+      columns: [t.surveyId, t.questionId, t.kind],
+      foreignColumns: [surveyQuestions.surveyId, surveyQuestions.id, surveyQuestions.kind],
+    }).onDelete('cascade'),
+    index('survey_answers_question_idx').on(t.surveyId, t.questionId),
+    index('survey_answers_workspace_idx').on(t.workspaceId),
+    check(
+      'survey_answers_matches_kind',
+      sql`(${t.kind} = 'rating' and ${t.rating} between 1 and 5 and ${t.text} is null) or (${t.kind} = 'text' and ${t.rating} is null and char_length(${t.text}) between 1 and 2000)`,
+    ),
   ],
 );

@@ -138,6 +138,9 @@ export function staleKeys(event: ServerEvent): unknown[][] {
     case 'risks.changed':
       // A risk added or changed: the register, each risk's page, and Your day's reviews.
       return [['risks', event.workspaceId], ['my-risk-reviews']];
+    case 'surveys.changed':
+      // A survey opened, answered, reminded or closed: the list, each page, and Your day's list.
+      return [['surveys', event.workspaceId], ['my-surveys']];
     case 'document_confirmations.changed':
       // A round asked, confirmed, reminded or closed: each document's round, and Your day's list.
       return [['document-confirmations', event.workspaceId], ['my-document-confirmations']];

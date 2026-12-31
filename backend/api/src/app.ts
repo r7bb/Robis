@@ -197,6 +197,7 @@ import { starRoutes } from './routes/stars.ts';
 import { statusRoutes } from './routes/status.ts';
 import { storyRoutes } from './routes/stories.ts';
 import { subIssuesFromListRoutes } from './routes/sub-issues-from-list.ts';
+import { surveyRoutes } from './routes/surveys.ts';
 import { timeBlockRoutes } from './routes/time-blocks.ts';
 import { timeEntryRoutes } from './routes/time-entries.ts';
 import { timeOffRoutes } from './routes/time-off.ts';
@@ -647,6 +648,7 @@ export function buildApp({
   app.register(initiativeRoutes, { db });
   app.register(decisionRoutes, { db });
   app.register(riskRoutes, { db });
+  app.register(surveyRoutes, { db });
   app.register(charterRoutes, { db });
   app.register(seatRoutes, { db });
   app.register(seatHandoverRoutes, { db });

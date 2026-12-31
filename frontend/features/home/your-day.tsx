@@ -16,6 +16,7 @@ import { DayRisks } from '../risks/day-risks.tsx';
 import { shiftsForPlan } from '../signup-sheets/day-shift-plan.ts';
 import { DayShifts } from '../signup-sheets/day-shifts.tsx';
 import { useMyShifts } from '../signup-sheets/use-signup-sheets.ts';
+import { DaySurveys } from '../surveys/day-surveys.tsx';
 import { type DaySlot, earlyNote, planDay, todayAt } from './day-plan.ts';
 import { CardLoading, HOME_TIME, HomeCard, MoreToggle } from './home-card.tsx';
 import { WIDGET_TINTS } from './home-widgets.ts';
@@ -40,7 +41,8 @@ type Slot = DaySlot<AssignedIssue>;
  * Above it all, the organization calendar's yearly dates on your day (O7),
  * the sign-up shifts you hold a place on today and tomorrow, the
  * documents yours to review that are due or coming up, the documents you
- * are asked to confirm you have read, the risks you own that are due for
+ * are asked to confirm you have read, the surveys waiting for your
+ * answers, the risks you own that are due for
  * review, the papers to read
  * before meetings, and the written resolutions waiting on your seat.
  */
@@ -88,6 +90,7 @@ export function YourDay({
       <DayShifts now={now} />
       <DayReviews now={now} />
       <DayConfirms now={now} />
+      <DaySurveys now={now} />
       <DayRisks now={now} />
       <DayPapers now={now} />
       <DayResolutions now={now} />

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-31",
     "area": "Product",
+    "title": "Surveys, starting with a board self-evaluation",
+    "brief": "Surveys, beside Decisions and Risks, asks the team questions to rate from 1 to 5 or answer in words, with a ready-made board self-evaluation, and keeps the answers without names.",
+    "slug": "surveys-starting-with-a-board-self-evaluation"
+  },
+  {
+    "date": "2026-12-31",
+    "area": "Product",
     "title": "A risk register",
     "brief": "Risks, beside Decisions, keeps what could go wrong: likelihood and impact from 1 to 5, an owner, what is done about it, a review day and the issues that reduce it, with a 5 by 5 heat map.",
     "slug": "a-risk-register"
@@ -12,12 +19,5 @@
     "title": "Apologies and absent in the minutes",
     "brief": "Drafted minutes now list Apologies and Absent after Present, as board minutes usually do.",
     "slug": "apologies-and-absent-in-the-minutes"
-  },
-  {
-    "date": "2026-12-31",
-    "area": "Product",
-    "title": "Actions from the last meeting",
-    "brief": "A meeting’s agenda now opens with the actions agreed at the meeting before, each with how its issue stands today.",
-    "slug": "actions-from-the-last-meeting"
   }
 ]

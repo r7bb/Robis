@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Surveys, starting with a board self-evaluation** (2026-12-31). Surveys,
+  beside Decisions and Risks, asks the team questions to rate from 1 to 5 or
+  answer in words, with a ready-made board self-evaluation, and keeps the
+  answers without names.
 - **A risk register** (2026-12-31). Risks, beside Decisions, keeps what
   could go wrong: likelihood and impact from 1 to 5, an owner, what is done
   about it, a review day and the issues that reduce it, with a 5 by 5 heat

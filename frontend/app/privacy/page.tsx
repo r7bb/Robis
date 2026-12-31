@@ -463,6 +463,25 @@ export default function PrivacyPage() {
         own in workspaces you are still in. When your account is deleted, the risks stay and no
         longer name an owner. This paragraph is a draft for lawyer review.
       </p>
+      {/* Draft for lawyer review: surveys. */}
+      <p>
+        An owner or admin may ask you to answer a survey, such as a board self-evaluation. Robis
+        records that you were asked and, once you answer, the day you answered (not the time). Your
+        answers are stored in a separate table with no name, user id or time beside them, written in
+        a random order. Robis does not look for which answers are yours, and they are not recorded
+        in the audit trail, though database backups and server logs may still hold technical traces
+        that someone with direct access to them could use. Results show totals only, and only once
+        the survey has closed and at least three people have answered; written answers are shown
+        word for word, so anything you write that names you, or that others would recognise, may
+        still say it was you. While a survey is open, owners and admins can see how many have
+        answered and who has not yet, but no results; in a small group, totals may still hint at how
+        someone answered, so this is not a guarantee of anonymity. The workspace’s export holds each
+        closed survey’s totals, its written answers once three people have answered, and how many
+        people it asked, never who answered what; your own account copy lists the surveys you were
+        asked and the day you answered. When your account is deleted, the record that you were asked
+        goes and your answers stay, still without your name. This paragraph is a draft for lawyer
+        review.
+      </p>
       <h2>Sent elsewhere</h2>
       <p>
         Issue titles and descriptions are sent to the project's own ML service for duplicate and

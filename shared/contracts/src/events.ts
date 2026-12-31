@@ -198,6 +198,13 @@ export type ServerEvent =
    */
   | { type: 'risks.changed'; workspaceId: string; actorId: null }
   /**
+   * A survey was opened, answered, reminded or closed. No ids and no actor,
+   * on purpose: who answered when is never sent to anyone's screen, and the
+   * survey is read again through the API, which keeps results to those who
+   * may read them.
+   */
+  | { type: 'surveys.changed'; workspaceId: string; actorId: null }
+  /**
    * A written resolution was proposed, answered, settled or withdrawn
    * (organization mode). No ids and no actor: the list is read again
    * through the API, which settles any whose closing time has passed.

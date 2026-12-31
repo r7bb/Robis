@@ -226,6 +226,17 @@ export const PERMISSIONS = [
    * how bad it is, what is done about it. A member's; agents never hold it.
    */
   'risk:manage',
+
+  /**
+   * Take part in surveys: read those you are asked, answer them, and read
+   * their results once closed. A member's; never a guest's or an agent's.
+   */
+  'survey:answer',
+  /**
+   * Open surveys, remind those who have not answered, close them and read
+   * their results while open. An owner's or admin's; agents never hold it.
+   */
+  'survey:manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -310,6 +321,8 @@ const MEMBER: readonly Permission[] = [
   'reimbursement:file',
   // The team keeps its own risk register; a guest reads it, as decisions.
   'risk:manage',
+  // A survey asks the team about itself; a guest is outside it, never asked.
+  'survey:answer',
 ];
 
 const ADMIN: readonly Permission[] = [
@@ -354,6 +367,9 @@ const ADMIN: readonly Permission[] = [
   'org_date:manage',
   // And which seats approve the group's spending.
   'reimbursement:manage',
+  // A survey lands on everyone's day, with reminders, and its results speak
+  // about the whole group: opening one is a call for those who run the place.
+  'survey:manage',
 ];
 
 /**
@@ -394,6 +410,8 @@ export type AgentRole = (typeof AGENT_ROLES)[number];
  * a person's word, and so is a vote in a meeting, and setting the dates that land on people's days.
  * Nor does an agent ask for money, approve it, or say who approves it,
  * nor add or change a risk: an agent reads the register, and that is all.
+ * Nor does an agent take any part in a survey: it asks people what they
+ * think, and a token has no view of its own.
  */
 export const AGENT_WITHHELD: readonly Permission[] = [
   'decision:decide',
@@ -408,6 +426,8 @@ export const AGENT_WITHHELD: readonly Permission[] = [
   'reimbursement:file',
   'reimbursement:manage',
   'risk:manage',
+  'survey:answer',
+  'survey:manage',
 ];
 
 export function can(role: Role, permission: Permission): boolean {

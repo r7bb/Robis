@@ -60,6 +60,7 @@ const KINDS = [
   'signup_sheet',
   'document_confirm',
   'risk',
+  'survey',
 ];
 
 async function settingsOf(actor: Actor) {

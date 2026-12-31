@@ -39,6 +39,9 @@ export const NOTIFICATION_CHANGES = [
   'confirm_reminder',
   // The risk register: someone made you the owner of a risk.
   'risk_owner',
+  // Surveys: asked to answer one, and reminded.
+  'survey_open',
+  'survey_reminder',
 ] as const;
 
 export type NotificationChange = (typeof NOTIFICATION_CHANGES)[number];

@@ -84,6 +84,7 @@ export const NOTIFICATION_KINDS = [
   'signup_sheet',
   'document_confirm',
   'risk',
+  'survey',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

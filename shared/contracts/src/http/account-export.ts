@@ -11,6 +11,7 @@ import { REIMBURSEMENT_CURRENCIES, REIMBURSEMENT_STATES } from '../reimbursement
 import { RISK_STATUSES } from '../risks.ts';
 import { uuid } from '../schemas.ts';
 import { SERVICE_HOURS_STATUSES } from '../service-hours.ts';
+import { SURVEY_COPY_NOTE, SURVEY_STATES } from '../surveys.ts';
 import { TIME_POLL_ANSWERS } from '../time-polls.ts';
 import { contract, timestamp } from './contract.ts';
 import { FAVOURITE_KINDS } from './favourites.ts';
@@ -296,6 +297,27 @@ const accountCopy = z.object({
       }),
     )
     .default([]),
+  /**
+   * Each survey you were asked to answer: the workspace, the survey's title
+   * (while you are in that workspace), its closing day, whether it is open,
+   * and the day you answered, if you did. What you answered is not here:
+   * answers are kept without a name, so nothing ties them to you, this copy
+   * included. `note` says so in the copy itself.
+   */
+  surveysAsked: z
+    .object({
+      note: z.string(),
+      surveys: z.array(
+        z.object({
+          workspace: z.string(),
+          title: z.string().nullable(),
+          closesOn: z.string(),
+          state: z.enum(SURVEY_STATES),
+          answeredOn: z.string().nullable(),
+        }),
+      ),
+    })
+    .default({ note: SURVEY_COPY_NOTE, surveys: [] }),
   /**
    * Your drafts ("Only me" documents not yet published): yours alone, so
    * here and never in a workspace's export. Published documents belong to

@@ -713,6 +713,11 @@ const LINES: Readonly<Record<string, (p: LineParts) => string>> = {
     }),
   // Made the owner of a risk in the register by someone else.
   risk: (p) => say(p, 'line.riskOwner', { title: titled(p, 'line.aRisk') }),
+  // Asked to answer a survey, or reminded by an owner or admin.
+  survey: (p) =>
+    say(p, p.c.change === 'survey_reminder' ? 'line.surveyReminder' : 'line.surveyOpen', {
+      title: titled(p, 'line.aSurvey'),
+    }),
 };
 
 export function notificationLine(item: NotificationLine, locale: MailLocale = 'en'): string {
