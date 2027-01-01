@@ -90,6 +90,7 @@ describe('a workspace export', () => {
       { meetingId: meeting, documentId: plan, position: 0, readCount: 1 },
       { meetingId: meeting, documentId: accounts, position: 1, readCount: 0 },
     ]);
+    for (const row of rows) expect(row).not.toHaveProperty('sentTextHash');
     expect(zip.text.get('meeting-papers.jsonl')).not.toContain(ana.id);
     expect(zip.text.get('README.txt')).toContain('meeting-papers.jsonl');
   });

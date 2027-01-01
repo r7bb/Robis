@@ -570,13 +570,21 @@ const say = ({ c, w, issue }: LineParts, key: WordKey, values: Record<string, st
 /** The place a line names, or the words for one when it has no name. */
 const titled = ({ c, w }: LineParts, fallback: WordKey) => c.title || w.t(fallback);
 
+/** A meeting's notice about one paper, by its change: the body names the item or the paper. */
+const PAPER_LINES: Readonly<Record<string, WordKey>> = {
+  paper_due: 'line.meeting.paperDue',
+  paper_added: 'line.meeting.paperAdded',
+  paper_changed: 'line.meeting.paperChanged',
+};
+
 /** What was done to a meeting, said as the line says it; anything else is a change. */
 function meetingLine(p: LineParts): string {
-  // A presenter's paper due tomorrow, or one added for the organiser to
-  // know: the meeting, then the item (the body), none for a closed item.
-  if (p.c.change === 'paper_due' || p.c.change === 'paper_added') {
-    const key = p.c.change === 'paper_due' ? 'line.meeting.paperDue' : 'line.meeting.paperAdded';
-    return say(p, key, { title: titled(p, 'line.aMeeting'), said: said(p.c.body) });
+  // A presenter's paper due tomorrow, one added for the organiser to know,
+  // or one changed since the papers were sent: the meeting, then the item
+  // or the paper (the body), none for a closed item.
+  const paperKey = PAPER_LINES[p.c.change];
+  if (paperKey) {
+    return say(p, paperKey, { title: titled(p, 'line.aMeeting'), said: said(p.c.body) });
   }
   if (p.c.change === 'papers_sent') {
     const title = titled(p, 'line.aMeeting');

@@ -20,6 +20,7 @@ import {
 } from '@robis/shared';
 import { and, count, eq } from 'drizzle-orm';
 import { ApiError } from '../errors.ts';
+import { recordSentVersions } from './paper-sent-versions.ts';
 import { type PaperMeeting, visiblePapers } from './papers.ts';
 
 /**
@@ -28,7 +29,9 @@ import { type PaperMeeting, visiblePapers } from './papers.ts';
  * and, as their settings for meeting notices say, by email, each with how
  * many of the papers they may open. Someone who may open none of them is
  * not told. Once a day at most, and never for a meeting called off or
- * already started (for a weekly meeting, its last week). Runs in the caller's transaction, the meeting locked.
+ * already started (for a weekly meeting, its last week). Each paper's
+ * words are kept as sent, so one changed after shows so to whoever may
+ * send them. Runs in the caller's transaction, the meeting locked.
  */
 
 /** When the papers were last sent, and whether the meeting may have them sent now. */
@@ -48,18 +51,30 @@ async function sendState(tx: Tx, workspaceId: string, meetingId: string) {
   return row;
 }
 
+/**
+ * When the papers were last sent, refusing a meeting called off or
+ * started: nobody hears of its papers then.
+ */
+export async function assertMeetingAhead(
+  tx: Tx,
+  at: { workspaceId: string; meetingId: string; now: Date },
+): Promise<{ papersSentAt: Date | null }> {
+  const state = await sendState(tx, at.workspaceId, at.meetingId);
+  if (state.canceledAt) throw ApiError.conflict('That meeting was cancelled', 'meeting_canceled');
+  // A weekly meeting's papers go out until its last week has started.
+  if (lastMeetingStart(state).getTime() <= at.now.getTime()) {
+    throw ApiError.conflict('That meeting has started', 'meeting_started');
+  }
+  return { papersSentAt: state.papersSentAt };
+}
+
 /** Refuse a meeting called off, started, sent within the day, or with no papers. */
 async function assertSendable(
   tx: Tx,
   at: { workspaceId: string; meetingId: string; now: Date },
 ): Promise<void> {
   const { workspaceId, meetingId, now } = at;
-  const state = await sendState(tx, workspaceId, meetingId);
-  if (state.canceledAt) throw ApiError.conflict('That meeting was cancelled', 'meeting_canceled');
-  // A weekly meeting's papers go out until its last week has started.
-  if (lastMeetingStart(state).getTime() <= now.getTime()) {
-    throw ApiError.conflict('That meeting has started', 'meeting_started');
-  }
+  const state = await assertMeetingAhead(tx, at);
   if (!mayResendPapers(state.papersSentAt, now)) {
     throw ApiError.conflict('The papers were sent less than a day ago', 'papers_sent_recently');
   }
@@ -72,12 +87,9 @@ async function assertSendable(
   }
 }
 
-/**
- * The people (not agents) asked to the meeting who are in the workspace
- * today, with their answer and how many of its papers each may open.
- */
-async function readersOf(db: Executor, workspaceId: string, meetingId: string) {
-  const asked = await db
+/** The people (not agents) asked to the meeting who are in the workspace today, with their answer. */
+export async function askedPeople(db: Executor, workspaceId: string, meetingId: string) {
+  return db
     .select({ userId: meetingAttendees.userId, response: meetingAttendees.response })
     .from(meetingAttendees)
     .innerJoin(
@@ -90,6 +102,11 @@ async function readersOf(db: Executor, workspaceId: string, meetingId: string) {
     )
     .innerJoin(users, eq(users.id, meetingAttendees.userId))
     .where(and(eq(meetingAttendees.meetingId, meetingId), eq(users.kind, 'human')));
+}
+
+/** The people asked, as `askedPeople`, with how many of its papers each may open. */
+async function readersOf(db: Executor, workspaceId: string, meetingId: string) {
+  const asked = await askedPeople(db, workspaceId, meetingId);
   const readers: PaperReader[] = [];
   for (const one of asked) {
     const papers = await visiblePapers(db, workspaceId, meetingId, one.userId);
@@ -116,6 +133,8 @@ export async function sendPapers(
     .update(meetings)
     .set({ papersSentAt: now })
     .where(and(eq(meetings.id, meeting.id), eq(meetings.workspaceId, workspaceId)));
+  // The words as sent, so a paper changed after shows so to whoever may send them.
+  await recordSentVersions(tx, { workspaceId, meetingId: meeting.id });
   // Counts only: which papers, and who may open which, stay off the trail.
   await recordAudit(tx, actor, {
     workspaceId,

@@ -12,6 +12,7 @@ import { readLine } from './papers-model.ts';
 import { papersAnchor, papersOpensAt } from './papers-to-send-model.ts';
 import { SendPapers } from './send-papers.tsx';
 import { SharedNotesList, SharedNotesToggle } from './shared-notes.tsx';
+import { TellChanged } from './tell-changed.tsx';
 import { type MeetingPaper, useMarkPaperRead, useMeetingPapers } from './use-papers.ts';
 
 const TOGGLE =
@@ -128,6 +129,7 @@ function PapersPanel({
               meetingId={meetingId}
               paper={paper}
               attendeeCount={answer.data.attendeeCount}
+              tellable={answer.data.canSend && answer.data.papersSentAt !== null}
               busy={mark.isPending && mark.variables?.documentId === paper.documentId}
               onMark={(read) => mark.mutate({ documentId: paper.documentId, read })}
             />
@@ -158,13 +160,15 @@ function PapersPanel({
 /**
  * One paper: its link, how many have read it, your own mark (with a quiet
  * note when its words changed since you marked it, so you can read it and
- * mark it again), your own notes, and notes others shared.
+ * mark it again), your own notes, and notes others shared. For whoever
+ * may send the papers, once sent, whether it changed since, to tell them.
  */
 function PaperRow({
   workspaceId,
   meetingId,
   paper,
   attendeeCount,
+  tellable,
   busy,
   onMark,
 }: {
@@ -172,6 +176,8 @@ function PaperRow({
   meetingId: string;
   paper: MeetingPaper;
   attendeeCount: number;
+  /** Whether the viewer may send the papers, and they were sent. */
+  tellable: boolean;
   busy: boolean;
   onMark: (read: boolean) => void;
 }) {
@@ -235,6 +241,9 @@ function PaperRow({
           controls={sharedId}
           onToggle={() => setReading((was) => !was)}
         />
+      ) : null}
+      {tellable ? (
+        <TellChanged workspaceId={workspaceId} meetingId={meetingId} paper={paper} />
       ) : null}
       {noting ? (
         <PaperNoteEditor

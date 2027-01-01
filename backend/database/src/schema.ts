@@ -7512,6 +7512,12 @@ export const meetingPapers = pgTable(
     /** Who put it on the meeting; emptied when their account goes. */
     addedBy: uuid('added_by').references(() => users.id, { onDelete: 'set null' }),
     addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * The version of its words (a sha256 of the text) when the papers were
+     * last sent, or when the people asked were last told it changed; null
+     * for a paper added after sending, or before versions were kept.
+     */
+    sentTextHash: text('sent_text_hash'),
   },
   (t) => [
     primaryKey({ columns: [t.meetingId, t.documentId] }),

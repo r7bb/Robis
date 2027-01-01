@@ -113,6 +113,7 @@ const MEETING_DID: Record<string, MessageKey> = {
   resolution_open: 'note.meeting.resolutionOpen',
   papers_sent: 'note.meeting.papersSent',
   paper_added: 'note.meeting.paperAdded',
+  paper_changed: 'note.meeting.paperChanged',
 };
 
 /** A written resolution closing soon, or how one ended: Robis says so itself, nobody to name. */
@@ -132,13 +133,15 @@ function confirmNote(payload: Item['payload'], actor: string, say: Say) {
 /**
  * What a meeting's note says under it: for papers sent, how many the
  * reader may open, as they were when sent; for a paper added, the item
- * (none for a closed session item).
+ * (none for a closed session item); for a paper changed, its title.
  */
 function meetingBody(payload: Item['payload'], say: Say): string | undefined {
   if (payload.change === 'papers_sent' && typeof payload.papers === 'number') {
     return say('note.meeting.papersToRead', { count: payload.papers });
   }
-  return payload.change === 'paper_added' ? payload.body : undefined;
+  return payload.change === 'paper_added' || payload.change === 'paper_changed'
+    ? payload.body
+    : undefined;
 }
 
 /**

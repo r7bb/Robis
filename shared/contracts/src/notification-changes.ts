@@ -51,6 +51,8 @@ export const NOTIFICATION_CHANGES = [
   'paper_due',
   // A meeting's organiser told that a presenter added the paper for their item.
   'paper_added',
+  // The people asked told that a paper changed since the papers were sent.
+  'paper_changed',
 ] as const;
 
 export type NotificationChange = (typeof NOTIFICATION_CHANGES)[number];

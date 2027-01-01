@@ -63,6 +63,21 @@ export function useSendPapers(workspaceId: string, meetingId: string) {
 }
 
 /**
+ * Tell the people asked that a sent paper changed, then read the papers
+ * again, so its mark clears.
+ */
+export function useTellPaperChanged(workspaceId: string, meetingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (documentId: string) =>
+      call(contracts['meetingPapers.tellChanged'], {
+        params: { workspaceId, meetingId, documentId },
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: papersKey(workspaceId, meetingId) }),
+  });
+}
+
+/**
  * Mark a paper as read by you, or take the mark back, then read the counts
  * again, and Your day's papers to read with them.
  */

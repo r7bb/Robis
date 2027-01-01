@@ -170,7 +170,19 @@ inbox and, as their settings for meetings say, by email, with how many of
 them they may open; someone who may open none is not told, and if that
 leaves nobody, nothing is sent and the wait does not start. The panel then
 shows when they were sent, and Send them again waits a day from then. A
-meeting called off cannot have them sent. The sending is on the audit
+meeting called off cannot have them sent. Sending keeps each paper's words
+as sent. If a paper's words change after that, whoever may send the papers
+(and nobody else) sees Changed since sent on it, with Tell people it
+changed: after a confirm, everyone asked who has not declined, is still in
+the workspace and may open that paper hears, in the inbox and by email as
+their settings say, that the paper changed, with the meeting and the
+paper's title; nobody who cannot open the paper is told or learns its
+title. Each version of the words is told once, then the mark clears until
+the words change again. A paper added after sending has no mark. If
+nobody could be told, nothing is kept and the mark stays. It is refused
+before the papers are sent, and once the meeting is called off or has
+started. The audit trail records it with the meeting and how many were
+told, never the paper's title or words. The sending is on the audit
 trail with how many were told, and the export keeps papersSentAt with the
 meeting. Whoever may send a meeting's papers, as a person, finds it on
 their Your day from a week before it starts while its papers have not

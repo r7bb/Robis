@@ -8,6 +8,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { serve } from '../contract.ts';
 import { ApiError } from '../errors.ts';
 import { committeesShownTo } from '../meetings/committee.ts';
+import { tellPaperChanged } from '../meetings/paper-change-told.ts';
 import { saveNote } from '../meetings/paper-notes.ts';
 import {
   assertPaperShown,
@@ -40,7 +41,8 @@ const MY_PAPER_READS_PER_MINUTE = 30;
  * themselves, and keep their own notes on them, which nobody else reads
  * unless the writer shares them with the others who may open the paper;
  * whoever may manage the meeting (its organiser, or an admin) sets them,
- * and, as a person, sends them to the people asked once they are ready.
+ * and, as a person, sends them to the people asked once they are ready,
+ * and tells them when one changed since.
  * A called-off meeting keeps its papers, read and set as ever.
  * A stranger finds no workspace (404). Your day lists, across every
  * workspace, the meetings coming up with papers still to read, and, for
@@ -209,6 +211,32 @@ export async function meetingPaperRoutes(app: FastifyInstance, opts: { db: Datab
       });
       await publishEvent(db, { type: 'meeting.changed', workspaceId, meetingId, actorId: user.id });
       return sent;
+    },
+  );
+
+  serve(
+    app,
+    contracts['meetingPapers.tellChanged'],
+    { preHandler: writing },
+    async (request, { params: { meetingId, documentId } }) => {
+      const { workspaceId, role } = currentMembership(request);
+      const user = currentUser(request);
+      // As sending: a person, never an agent, whatever its role.
+      if (user.kind === 'agent') throw ApiError.forbidden('People tell of papers, not agents');
+      const told = await db.transaction(async (tx) => {
+        // Locked, so two tells queue and the second finds the words already told.
+        const meeting = await paperMeeting(tx, workspaceId, meetingId, { lock: true });
+        if (!canManageMeeting(meeting, user.id, role)) {
+          throw ApiError.forbidden('Only the meeting’s organiser or an admin tells of its papers');
+        }
+        return tellPaperChanged(
+          tx,
+          { ...auditActor(request), id: user.id },
+          { workspaceId, meeting, documentId, now: new Date() },
+        );
+      });
+      await publishEvent(db, { type: 'meeting.changed', workspaceId, meetingId, actorId: user.id });
+      return told;
     },
   );
 

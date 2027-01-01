@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Tell people a sent paper changed** (2027-01-01). Once a meeting’s papers
+  are sent, whoever sent them sees Changed since sent on a paper whose words
+  changed after, and can tell everyone asked who may open it, once for each
+  change.
 - **A meeting paper says when it changed since you read it** (2027-01-01).
   When a meeting paper’s words change after you marked it as read, it now
   says Changed since you read it and shows as not read, so you can read it

@@ -966,6 +966,8 @@ const PHRASES: Record<string, Phrase> = {
   'meeting.responded': meetingResponded,
   'meeting.papers_set': naming('audit.meeting.papersSet', 'title'),
   'meeting.papers_sent': naming('audit.meeting.papersSent', 'title'),
+  // The meeting only: never the paper's title nor its words.
+  'meeting.paper_change_told': naming('audit.meeting.paperChangeTold', 'title'),
   'meeting.agenda_set': naming('audit.meeting.agendaSet', 'title'),
   // A papers deadline set (`on` a day) or cleared (`on` null).
   'meeting.papers_due_set': (p, l) =>

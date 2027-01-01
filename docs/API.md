@@ -19,7 +19,7 @@ way.
 `{ "error": "<code>", "message": "<words for people>" }`. A stranger to a
 workspace gets 404, never 403, so its existence is not given away.
 
-848 routes.
+849 routes.
 
 ## activity
 
@@ -3627,6 +3627,13 @@ Mark a paper as read by you, for its words as they are now. Already marked for t
 
 - Answers: 204
 - Name: `meetingPapers.read`
+
+### `POST /workspaces/{workspaceId}/meetings/{meetingId}/papers/{documentId}/tell-changed`
+
+Tell the people asked to a meeting that one of its papers changed since the papers were sent, in the inbox and by email, naming the meeting and the paper: the people sending tells (not declined, still in the workspace, not you), but only those who may open that paper. For whoever may send the papers, never an agent, while the meeting stands and has not started. Once for each version of the words; then the paper no longer shows as changed since sent. 404 for a paper not on the meeting or one you may not open; 409 papers_not_sent before the papers were sent, paper_not_changed when its words are as sent (or it was added after sending), no_recipients when nobody would be told, and then it still shows as changed.
+
+- Answers: 200
+- Name: `meetingPapers.tellChanged`
 
 ### `POST /workspaces/{workspaceId}/meetings/{meetingId}/papers/send`
 

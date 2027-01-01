@@ -46,6 +46,13 @@ const paper = z.object({
    */
   changedSinceRead: z.boolean(),
   /**
+   * Whether its words changed since the papers were sent, or since the
+   * people asked were last told it changed. Only for whoever may send the
+   * papers, once they are sent; false for everyone else, and for a paper
+   * added after sending.
+   */
+  changedSinceSent: z.boolean(),
+  /**
    * How many people in the workspace today have marked it as read, for its
    * words as they are now (or before versions were kept).
    */
@@ -173,6 +180,17 @@ export const meetingPaperContracts = {
     params: meetingParams,
     response: z.object({
       papersSentAt: timestamp,
+      /** How many people were told. */
+      told: z.number().int(),
+    }),
+  }),
+  'meetingPapers.tellChanged': contract({
+    method: 'POST',
+    path: '/workspaces/:workspaceId/meetings/:meetingId/papers/:documentId/tell-changed',
+    summary:
+      'Tell the people asked to a meeting that one of its papers changed since the papers were sent, in the inbox and by email, naming the meeting and the paper: the people sending tells (not declined, still in the workspace, not you), but only those who may open that paper. For whoever may send the papers, never an agent, while the meeting stands and has not started. Once for each version of the words; then the paper no longer shows as changed since sent. 404 for a paper not on the meeting or one you may not open; 409 papers_not_sent before the papers were sent, paper_not_changed when its words are as sent (or it was added after sending), no_recipients when nobody would be told, and then it still shows as changed.',
+    params: paperParams,
+    response: z.object({
       /** How many people were told. */
       told: z.number().int(),
     }),

@@ -22,7 +22,8 @@ import { ApiError } from '../errors.ts';
 import { noticeColumns, shortNoticeOf } from './notice-period.ts';
 import { notesOfViewer } from './paper-notes.ts';
 import { type SharedPaperNote, sharedNotesFor } from './paper-notes-shared.ts';
-import { type PaperReads, paperReadState } from './paper-read-state.ts';
+import { changedSinceSent, type PaperReads, paperReadState } from './paper-read-state.ts';
+import { sentVersions } from './paper-sent-versions.ts';
 
 /**
  * A meeting's papers (a board pack): the workspace documents to read
@@ -33,6 +34,8 @@ import { type PaperReads, paperReadState } from './paper-read-state.ts';
  * people in the workspace today count, and only for the words as they are
  * now: a read marked before the words changed is shown to its reader as
  * changed since they read it, and counts again once they mark it again.
+ * Whoever may send the papers sees, once they are sent, which changed
+ * since, and may tell the people asked (paper-change-told.ts).
  */
 
 export type PaperMeeting = { id: string; title: string; organizerId: string | null };
@@ -179,18 +182,33 @@ const NO_VERSIONS = new Map<string, string>();
 
 /**
  * The version of the words now of each of the viewer's papers that some
- * read was marked for a version of: reads with no version stand whatever
- * the words, so a paper with only those needs none.
+ * read was marked for a version of, or that was sent: reads with no
+ * version stand whatever the words, so a paper with only those, and never
+ * sent, needs none. Each document is loaded once.
  */
 async function versionsToCheck(
   db: Executor,
   documentIds: readonly string[],
   counts: ReadonlyMap<string, readonly PaperReads[]>,
+  sent: ReadonlyMap<string, string>,
 ) {
-  const versioned = documentIds.filter((id) =>
-    counts.get(id)?.some((read) => read.textHash !== null),
+  const versioned = documentIds.filter(
+    (id) => sent.has(id) || counts.get(id)?.some((read) => read.textHash !== null),
   );
   return versioned.length > 0 ? currentVersions(db, versioned) : NO_VERSIONS;
+}
+
+/**
+ * The version each paper was sent with, only for whoever may send them
+ * and once they have been: nobody else is shown a paper changed since.
+ */
+async function sentToCheck(
+  db: Executor,
+  at: { workspaceId: string; meetingId: string },
+  viewer: { canSend: boolean },
+  papersSentAt: Date | null,
+) {
+  return viewer.canSend && papersSentAt ? sentVersions(db, at) : NO_VERSIONS;
 }
 
 /** The people asked to the meeting who are in the workspace today. */
@@ -240,11 +258,13 @@ export async function papersOf(
         : NO_SHARED_NOTES,
       attendeeCount(db, workspaceId, meetingId),
     ]);
+  const sent = await sentToCheck(db, { workspaceId, meetingId }, viewer, papersSentAt);
   // Only the papers the viewer may open are read, so their words tell nothing of the others.
   const versions = await versionsToCheck(
     db,
     papers.map((paper) => paper.documentId),
     counts,
+    sent,
   );
   // Guests and agents never learn which committee a meeting is for.
   const meeting = viewer.seesCommittee ? summary : { ...summary, committeeName: null };
@@ -255,6 +275,10 @@ export async function papersOf(
       ...paperReadState(
         mine.get(paper.documentId),
         counts.get(paper.documentId) ?? [],
+        versions.get(paper.documentId),
+      ),
+      changedSinceSent: changedSinceSent(
+        sent.get(paper.documentId),
         versions.get(paper.documentId),
       ),
       // Only the viewer's own, and only on a paper they may still open.

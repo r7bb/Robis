@@ -29,7 +29,8 @@ export async function meetingPaperRows(
     .from(meetingPapers)
     .where(eq(meetingPapers.workspaceId, workspaceId));
   return {
-    'meeting-papers.jsonl': papers.filter(keptDoc).map((row) => ({
+    // The version the words were sent with is a hash of them: of no use to a reader, so left out.
+    'meeting-papers.jsonl': papers.filter(keptDoc).map(({ sentTextHash: _, ...row }) => ({
       ...row,
       readCount: readCount.get(`${row.meetingId}:${row.documentId}`) ?? 0,
     })),
