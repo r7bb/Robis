@@ -9,7 +9,13 @@ import {
 import { API_URL } from './endpoints.ts';
 import { formatLocale } from './i18n/format.ts';
 import { noteRequest } from './own-writes.ts';
-import { genericRefusalWords, rateLimitedWords, retryAfterSeconds } from './refusal-words.ts';
+import {
+  genericRefusalWords,
+  rateLimitedWords,
+  retryAfterSeconds,
+  unreachableWords,
+  wordlessWords,
+} from './refusal-words.ts';
 
 export const BASE_URL = API_URL;
 
@@ -55,7 +61,13 @@ export async function api<T>(
       ...options.headers,
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
-  }).finally(() => noteRequest(method));
+  })
+    // Not a refusal (retries and offline handling still see a failure to
+    // connect), but in words a reader can use instead of "Failed to fetch".
+    .catch((cause: unknown) => {
+      throw new Error(unreachableWords(), { cause });
+    })
+    .finally(() => noteRequest(method));
 
   if (response.status === 204) return undefined as T;
 
@@ -66,7 +78,9 @@ export async function api<T>(
     throw new ApiError(
       response.status,
       code,
-      refusalWords(response, code) ?? payload?.message ?? `Request failed with ${response.status}`,
+      refusalWords(response, code, payload?.message) ??
+        payload?.message ??
+        wordlessWords(response.status),
     );
   }
 
@@ -77,16 +91,16 @@ export async function api<T>(
  * Words the client gives a refusal itself (refusal-words.ts): a plain
  * too-many-requests (the shared rate limit, which always sends Retry-After)
  * says how long to wait, and a generic refusal is put in a reader's own
- * language when that is not English. A route's own refusal keeps the
- * server's words.
+ * language when that is not English, as is a route's own refusal the app
+ * keeps words for.
  */
-function refusalWords(response: Response, code: string): string | null {
+function refusalWords(response: Response, code: string, message: unknown): string | null {
   const locale = formatLocale();
   if (response.status === 429 && code === 'rate_limited') {
     const seconds = retryAfterSeconds(response.headers.get('retry-after'));
     if (seconds !== null) return rateLimitedWords(locale, seconds);
   }
-  return genericRefusalWords(locale, code);
+  return genericRefusalWords(locale, code, message);
 }
 
 /** A call's input, plus any headers it needs (an idempotency key, say). */

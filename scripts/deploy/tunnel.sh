@@ -275,6 +275,16 @@ answers() {
   return 1
 }
 
+# The edge proxy reads its Caddyfile and routes once, as it starts, from
+# files mounted in, and has no admin API to reload them; compose leaves it
+# running when only those files changed (its image did not). True when what
+# it runs is what is on disk now.
+edge_current() {
+  for pair in deploy/Caddyfile.tunnel:/etc/caddy/Caddyfile deploy/caddy-routes:/etc/caddy/routes; do
+    compose exec -T edge cat "${pair#*:}" 2>/dev/null | cmp -s - "${pair%%:*}" || return 1
+  done
+}
+
 start() {
   if [ -f "$ENV_FILE" ]; then warn_if_lock_changed; else first_start; fi
   add_missing_secrets "$ENV_FILE"
@@ -287,6 +297,9 @@ start() {
   esac
   export ROBIS_BUILD_ID
   compose up -d --build --wait
+  # A new container mounts the files afresh; only then, so a deploy that
+  # left them alone does not drop a connection.
+  if ! edge_current; then compose up -d --force-recreate --no-deps --wait edge; fi
   echo
   if answers "$host"; then
     echo "Robis is online at https://$host"

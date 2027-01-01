@@ -76,3 +76,84 @@ describe('the refusal catalogue', () => {
     expect(genericRefusalWords('es', 'no_such_code')).toBeNull();
   });
 });
+
+/**
+ * A refusal whose words change with what was refused is kept as a pattern
+ * (`refusal.said.<code>.<which>`), `{name}` standing for the part that
+ * changes. Each pattern must fit words the server sends with its code,
+ * where the server's `${…}` may stand for anything.
+ */
+const SAID = 'refusal.said.';
+const said = Object.entries(en).filter(([key]) => key.startsWith(SAID));
+const codeOf = (key: string) => key.slice(SAID.length).split('.')[0] ?? '';
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const serverPattern = (words: string) =>
+  new RegExp(
+    `^${words
+      .split(/\$\{[^}]*\}/)
+      .map(literal)
+      .join('[\\s\\S]+')}$`,
+  );
+const changing = (words: string) => [...words.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+describe('the refusals whose words change', () => {
+  test('are kept as patterns', () => {
+    expect(said.length).toBeGreaterThan(40);
+  });
+
+  test('each fits words the server sends with its code', () => {
+    const unsent = said.flatMap(([key, words]) =>
+      (server.get(codeOf(key)) ?? []).some((sent) => serverPattern(sent).test(words)) ? [] : [key],
+    );
+    expect(unsent).toEqual([]);
+  });
+
+  test('never share a code kept whole', () => {
+    const both = said.filter(([key]) => Object.hasOwn(en, `${PREFIX}${codeOf(key)}`));
+    expect(both.map(([key]) => key)).toEqual([]);
+  });
+
+  test('have Spanish of their own with the same changing parts', () => {
+    const wrong = said.flatMap(([key, words]) => {
+      const spanish = es[key as keyof typeof es];
+      const same = JSON.stringify(changing(spanish)) === JSON.stringify(changing(words));
+      return same && spanish !== words ? [] : [key];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  test.each([
+    [
+      'too_many_stars',
+      'You can star up to 20 issues here. Unstar one to make room.',
+      'Puedes marcar con estrella hasta 20 tareas aquí. Quita la estrella a una para hacer sitio.',
+    ],
+    [
+      'bad_code',
+      'That code did not work; 1 try left',
+      'Ese código no funcionó; te queda 1 intento',
+    ],
+    [
+      'bad_code',
+      'That code did not work; 3 tries left',
+      'Ese código no funcionó; te quedan 3 intentos',
+    ],
+    ['channel_exists', 'There is already a #design channel', 'Ya hay un canal #design'],
+    [
+      'rate_limited',
+      'Too much mail for now. Try again later.',
+      'Demasiado correo por ahora. Inténtalo más tarde.',
+    ],
+  ])('gives a Spanish reader %s as %p in Spanish', (code, words, spanish) => {
+    expect(genericRefusalWords('es', code, words)).toBe(spanish);
+  });
+
+  test('keeps the server’s words for English and for words no pattern fits', () => {
+    const words = 'You can star up to 20 issues here. Unstar one to make room.';
+    expect(genericRefusalWords('en', 'too_many_stars', words)).toBeNull();
+    expect(genericRefusalWords('es', 'too_many_stars', 'Something new')).toBeNull();
+    expect(genericRefusalWords('es', 'rate_limited', 'Something new')).toBe(
+      es['rateLimit.shortly'],
+    );
+  });
+});

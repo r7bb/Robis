@@ -1130,12 +1130,70 @@ export const es: Record<MessageKey, string> = {
   'refusal.code.voter_pass_new': 'Espera unos segundos y vuelve a votar.',
   'refusal.code.which_seat': 'Di con cuál de tus cargos actúas',
   'refusal.code.wrong_code': 'Ese no es el código de asistencia de esta reunión',
+  'refusal.said.bad_code.wrong': 'Ese código no funcionó',
+  'refusal.said.bad_code.triesOne': 'Ese código no funcionó; te queda {left} intento',
+  'refusal.said.bad_code.triesOther': 'Ese código no funcionó; te quedan {left} intentos',
+  'refusal.said.channel_exists.name': 'Ya hay un canal #{name}',
+  'refusal.said.delegations_full.most': 'El registro admite como máximo {most} delegaciones',
+  'refusal.said.direct_starts.perDay':
+    'Puedes empezar {count} conversaciones nuevas al día; sigue en una que ya tengas',
+  'refusal.said.field_required.field': 'Rellena {field} antes de moverla a Hecho',
+  'refusal.said.key_taken.key': 'La clave de proyecto "{key}" ya se usa aquí',
+  'refusal.said.parent_too_deep.depth': 'Las subtareas llegan como máximo a {depth} niveles',
+  'refusal.said.payload_too_large.fileMb': 'Ese archivo ocupa más de {size} MB',
+  'refusal.said.payload_too_large.fileKb': 'Ese archivo ocupa más de 256 KB',
+  'refusal.said.payload_too_large.picture': 'Esa imagen ocupa más de 8 MB',
+  'refusal.said.plan_loop.keys': 'Estas tareas se esperan entre sí en un bucle: {keys}',
+  'refusal.said.plan_repeat.person': 'Cada persona aparece una sola vez en un plan',
+  'refusal.said.plan_repeat.keys': 'Dos tareas comparten clave: {keys}',
+  'refusal.said.plan_unknown.keys': 'Estas tareas esperan a una que no está en el plan: {keys}',
+  'refusal.said.provider_unreachable.provider':
+    'No se pudo contactar con {provider}. Inténtalo de nuevo en un minuto.',
+  'refusal.said.rate_limited.ideaVotes':
+    'Esta idea ha recibido muchos votos en la última hora. Inténtalo más tarde.',
+  'refusal.said.rate_limited.pageVotes':
+    'Esta página ha recibido muchos votos en la última hora. Inténtalo más tarde.',
+  'refusal.said.rate_limited.form':
+    'Este formulario ha recibido muchas solicitudes en la última hora. Inténtalo más tarde.',
+  'refusal.said.rate_limited.ideas':
+    'Esta página ha recibido muchas ideas en la última hora. Inténtalo más tarde.',
+  'refusal.said.rate_limited.mail': 'Demasiado correo por ahora. Inténtalo más tarde.',
+  'refusal.said.sapha_daily_limit.count':
+    'Sapha ya ha respondido {count} preguntas tuyas hoy. Inténtalo de nuevo mañana.',
+  'refusal.said.sign_in_wait.seconds':
+    'Demasiadas contraseñas incorrectas para esta dirección. Inténtalo de nuevo dentro de {count} segundos o restablece tu contraseña.',
+  'refusal.said.sign_in_wait.minutes':
+    'Demasiadas contraseñas incorrectas para esta dirección. Inténtalo de nuevo dentro de {count} minutos o restablece tu contraseña.',
+  'refusal.said.skills_full.most': 'La lista admite como máximo {most} competencias',
+  'refusal.said.too_long.cycleDays': 'Un ciclo dura como máximo {days} días',
+  'refusal.said.too_many.repeats': 'Un tablero tiene como máximo {most} repeticiones',
+  'refusal.said.too_many.fields': 'Un tablero guarda como máximo {most} campos',
+  'refusal.said.too_many.motions': 'Una reunión admite como máximo {most} mociones',
+  'refusal.said.too_many.customers': 'Un espacio de trabajo guarda como máximo {most} clientes',
+  'refusal.said.too_many.seats': 'Un espacio de trabajo guarda como máximo {most} cargos',
+  'refusal.said.too_many.blockers': 'Una tarea espera como máximo a otras {most}',
+  'refusal.said.too_many.reminders': 'Son muchos recordatorios. Quita algunos primero.',
+  'refusal.said.too_many_codes.minuteOne':
+    'Demasiados códigos incorrectos para esta cuenta. Inténtalo de nuevo dentro de {minutes} minuto.',
+  'refusal.said.too_many_codes.minuteOther':
+    'Demasiados códigos incorrectos para esta cuenta. Inténtalo de nuevo dentro de {minutes} minutos.',
+  'refusal.said.too_many_codes.meeting':
+    'Demasiados códigos incorrectos para esta reunión. Pide a quien preside que te marque como presente.',
+  'refusal.said.too_many_codes.wait':
+    'Demasiados códigos incorrectos. Espera un rato e inténtalo de nuevo.',
+  'refusal.said.too_many_stars.most':
+    'Puedes marcar con estrella hasta {most} tareas aquí. Quita la estrella a una para hacer sitio.',
+  'refusal.said.week_full.most': 'Una semana admite como máximo {most} bloques',
+  'refusal.said.workflow_cap.count':
+    'Los agentes de este espacio de trabajo ya han hecho sus {count} sugerencias de hoy',
   'refusal.unauthorized': 'Inicia sesión para continuar.',
   'refusal.forbidden': 'No tienes permiso para hacer eso.',
   'refusal.notFound': 'No se encontró lo que buscabas.',
   'refusal.tryAgain':
     'Otra persona estaba cambiando esto en el mismo momento. Vuelve a intentarlo.',
   'refusal.internal': 'Robis no pudo terminar eso. Vuelve a intentarlo.',
+  'refusal.unreachable': 'No se pudo conectar con Robis. Revisa tu conexión e inténtalo de nuevo.',
+  'refusal.noAnswer': 'Robis no responde ahora mismo. Inténtalo de nuevo en un momento.',
   'rateLimit.shortly': 'Demasiadas solicitudes. Vuelve a intentarlo en breve.',
   'rateLimit.moment': 'Demasiadas solicitudes. Vuelve a intentarlo en un momento.',
   'rateLimit.seconds.one': 'Demasiadas solicitudes. Vuelve a intentarlo en 1 segundo.',

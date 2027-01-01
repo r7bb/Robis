@@ -215,3 +215,24 @@ describe('the backups', () => {
     expect(read('scripts/deploy/tunnel.sh')).toContain('scripts/deploy/backup.sh due');
   });
 });
+
+describe('a deploy that changes only the edge’s files', () => {
+  test('starts the edge afresh, comparing what it runs with the files it mounts', () => {
+    const script = read('scripts/deploy/tunnel.sh');
+    // The pairs compared are the edge's own mounts in the tunnel layer.
+    const mounts = [...(tunnel.edge?.volumes ?? []), ...(base.edge?.volumes ?? [])];
+    expect(mounts).toContain('./Caddyfile.tunnel:/etc/caddy/Caddyfile:ro');
+    expect(mounts).toContain('./caddy-routes:/etc/caddy/routes:ro');
+    expect(script).toContain(
+      'for pair in deploy/Caddyfile.tunnel:/etc/caddy/Caddyfile deploy/caddy-routes:/etc/caddy/routes; do',
+    );
+    const start = script.slice(script.indexOf('\nstart() {'));
+    const up = start.indexOf('compose up -d --build --wait');
+    const fresh = start.indexOf(
+      'if ! edge_current; then compose up -d --force-recreate --no-deps --wait edge; fi',
+    );
+    expect(up).toBeGreaterThan(-1);
+    expect(fresh).toBeGreaterThan(up);
+    expect(fresh).toBeLessThan(start.indexOf('answers "$host"'));
+  });
+});

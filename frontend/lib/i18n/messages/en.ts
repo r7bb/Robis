@@ -1119,11 +1119,69 @@ export const en = {
   'refusal.code.voter_pass_new': 'Wait a few seconds, then vote again.',
   'refusal.code.which_seat': 'Say which of your seats acts',
   'refusal.code.wrong_code': 'That is not this meeting’s check-in code',
+  // A refusal whose words change with what was refused, by code: the server's words with {name} for the part that changes, checked by tests/refusal-catalogue.test.ts.
+  'refusal.said.bad_code.wrong': 'That code did not work',
+  'refusal.said.bad_code.triesOne': 'That code did not work; {left} try left',
+  'refusal.said.bad_code.triesOther': 'That code did not work; {left} tries left',
+  'refusal.said.channel_exists.name': 'There is already a #{name} channel',
+  'refusal.said.delegations_full.most': 'The register holds at most {most} delegations',
+  'refusal.said.direct_starts.perDay':
+    'You can start {count} new conversations a day; carry on in one you have',
+  'refusal.said.field_required.field': 'Fill in {field} before moving it to Done',
+  'refusal.said.key_taken.key': 'Project key "{key}" is already used here',
+  'refusal.said.parent_too_deep.depth': 'Sub-issues go at most {depth} deep',
+  'refusal.said.payload_too_large.fileMb': 'That file is larger than {size} MB',
+  'refusal.said.payload_too_large.fileKb': 'That file is larger than 256 KB',
+  'refusal.said.payload_too_large.picture': 'That picture is larger than 8 MB',
+  'refusal.said.plan_loop.keys': 'These tasks wait for each other in a loop: {keys}',
+  'refusal.said.plan_repeat.person': 'Each person is on a plan once',
+  'refusal.said.plan_repeat.keys': 'Two tasks share a key: {keys}',
+  'refusal.said.plan_unknown.keys': 'These tasks wait for one not in the plan: {keys}',
+  'refusal.said.provider_unreachable.provider':
+    '{provider} could not be reached. Try again in a minute.',
+  'refusal.said.rate_limited.ideaVotes':
+    'This idea has had a lot of votes in the last hour. Try again later.',
+  'refusal.said.rate_limited.pageVotes':
+    'This page has had a lot of votes in the last hour. Try again later.',
+  'refusal.said.rate_limited.form':
+    'This form has had a lot of requests in the last hour. Try again later.',
+  'refusal.said.rate_limited.ideas':
+    'This page has had a lot of ideas in the last hour. Try again later.',
+  'refusal.said.rate_limited.mail': 'Too much mail for now. Try again later.',
+  'refusal.said.sapha_daily_limit.count':
+    'Sapha has answered {count} questions for you today. Try again tomorrow.',
+  'refusal.said.sign_in_wait.seconds':
+    'Too many wrong passwords for this address. Try again in {count} seconds, or reset your password.',
+  'refusal.said.sign_in_wait.minutes':
+    'Too many wrong passwords for this address. Try again in {count} minutes, or reset your password.',
+  'refusal.said.skills_full.most': 'The list holds at most {most} skills',
+  'refusal.said.too_long.cycleDays': 'A cycle is at most {days} days',
+  'refusal.said.too_many.repeats': 'A board has at most {most} repeats',
+  'refusal.said.too_many.fields': 'A board keeps at most {most} fields',
+  'refusal.said.too_many.motions': 'A meeting holds at most {most} motions',
+  'refusal.said.too_many.customers': 'A workspace keeps at most {most} customers',
+  'refusal.said.too_many.seats': 'A workspace keeps at most {most} seats',
+  'refusal.said.too_many.blockers': 'An issue waits on at most {most} others',
+  'refusal.said.too_many.reminders': 'That is a lot of reminders. Clear some first.',
+  'refusal.said.too_many_codes.minuteOne':
+    'Too many wrong codes for this account. Try again in {minutes} minute.',
+  'refusal.said.too_many_codes.minuteOther':
+    'Too many wrong codes for this account. Try again in {minutes} minutes.',
+  'refusal.said.too_many_codes.meeting':
+    'Too many wrong codes for this meeting. Ask the chair to mark you present.',
+  'refusal.said.too_many_codes.wait': 'Too many wrong codes. Wait a while and try again.',
+  'refusal.said.too_many_stars.most':
+    'You can star up to {most} issues here. Unstar one to make room.',
+  'refusal.said.week_full.most': 'A week holds {most} blocks at most',
+  'refusal.said.workflow_cap.count':
+    'This workspace’s agents have made their {count} proposals for today',
   'refusal.unauthorized': 'Sign in to carry on.',
   'refusal.forbidden': 'You do not have permission to do that.',
   'refusal.notFound': 'That could not be found.',
   'refusal.tryAgain': 'Someone else was changing this at the same moment. Try again.',
   'refusal.internal': 'Robis could not finish that. Try again.',
+  'refusal.unreachable': 'Could not reach Robis. Check your connection and try again.',
+  'refusal.noAnswer': 'Robis is not answering just now. Try again in a moment.',
   'rateLimit.shortly': 'Too many requests. Try again shortly.',
   'rateLimit.moment': 'Too many requests. Try again in a moment.',
   'rateLimit.seconds.one': 'Too many requests. Try again in 1 second.',

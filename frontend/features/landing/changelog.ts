@@ -46,6 +46,39 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Losing the connection says so in plain words',
+    brief:
+      'When Robis cannot be reached, screens that showed Failed to fetch now say so and ask you to check your connection, and a moment while Robis restarts reads Robis is not answering just now instead of Request failed with 502.',
+    summary:
+      'About twenty screens show an error’s own text when something does not save, which is right for the server’s reasons but meant the browser’s own words when the connection dropped: Failed to fetch, or Load failed on an iPhone. An answer with none of the server’s words, such as the page a proxy sends while Robis restarts, read Request failed with 502. Both now come in plain words in the reader’s language. A lost connection is still not treated as a refusal, so the app retries and offline handling works as before.',
+    checked:
+      'Tests make the connection fail and check the words in English and Spanish, that the failure is still not a refusal and keeps the browser’s error as its cause; and that a bare 502, 503 or 504 says Robis is not answering while a bare 500 or 413 says Robis could not finish that, in Spanish too. The existing tests for refusals, retries and reply errors still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
+    title: 'Refusals that name a limit speak Spanish too',
+    brief:
+      'With Spanish chosen, 41 more refusals whose words change with what was refused, such as You can star up to 20 issues here or There is already a #design channel, now read in Spanish with the number or name kept.',
+    summary:
+      'The refusals kept by their code all say one fixed sentence. The rest name a limit, a count or a name, so the app now keeps each one as a pattern, the server’s words with a gap for the part that changes, and fills the Spanish with what the server put there. A test reads the server’s code and checks that every pattern fits words the server sends with that code, and that the Spanish keeps the same gaps. A refusal whose changing part is itself an English phrase, such as a reason from a form check, still comes in English. The Spanish is a draft for a native speaker to read, like the rest.',
+    checked:
+      'A test reads every refusal in the API’s source and checks the 41 patterns against it: each fits words the server sends with its code, none shares a code kept whole, and each has Spanish of its own with the same gaps. It checks five refusals come out in Spanish with their numbers and names, that one try and three tries read differently, and that English and words no pattern fits keep the server’s. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
+    title: 'A deploy that changes the edge’s rules starts it afresh',
+    brief:
+      'When a deploy changes only the rules of the proxy in front of Robis, the deploy script now restarts that proxy, so the new rules take effect instead of waiting for the next time it happens to restart.',
+    summary:
+      'The edge proxy reads its rules once, as it starts, from files mounted in, and Docker Compose leaves it running when only those files change, because its image did not. A deploy that changed only the rules therefore left the old ones serving. The deploy script now compares what the running proxy reads with the files on disk after the rest is up, and only when they differ starts it afresh, so a deploy that leaves the rules alone does not drop a connection.',
+    checked:
+      'A test checks that the script compares the two files the proxy actually mounts, and that it starts the proxy afresh after the rest of the stack is up and before it checks the site answers. The script passes sh -n and shellcheck reports nothing new. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Pages are no longer changed on the way to you',
     brief:
       'Robis now asks the network in front of it not to change its pages, which stops Cloudflare adding its Web Analytics script to every page of robis.me.',

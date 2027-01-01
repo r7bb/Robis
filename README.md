@@ -164,15 +164,18 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
-- **Pages are no longer changed on the way to you.** Robis now asks the
-  network in front of it not to change its pages, which stops Cloudflare
-  adding its Web Analytics script to every page of robis.me.
-- **Two hundred more refusals speak Spanish.** With Spanish chosen, 209 more
-  of the reasons Robis gives for not doing something, such as That user is
-  already a member or Settle the open amendment first, now read in Spanish.
-- **A page that could not open says why in its browser tab.** When an issue,
-  document, board or profile cannot be opened, the browser tab now says why,
-  such as Issue not found · Robis, instead of Robis alone.
+- **Losing the connection says so in plain words.** When Robis cannot be
+  reached, screens that showed Failed to fetch now say so and ask you to
+  check your connection, and a moment while Robis restarts reads Robis is
+  not answering just now instead of Request failed with 502.
+- **Refusals that name a limit speak Spanish too.** With Spanish chosen, 41
+  more refusals whose words change with what was refused, such as You can
+  star up to 20 issues here or There is already a #design channel, now read
+  in Spanish with the number or name kept.
+- **A deploy that changes the edge’s rules starts it afresh.** When a deploy
+  changes only the rules of the proxy in front of Robis, the deploy script
+  now restarts that proxy, so the new rules take effect instead of waiting
+  for the next time it happens to restart.
 
 <!-- latest:end -->
 

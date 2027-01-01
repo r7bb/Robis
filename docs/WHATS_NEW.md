@@ -6,6 +6,18 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Losing the connection says so in plain words** (2027-01-01). When Robis
+  cannot be reached, screens that showed Failed to fetch now say so and ask
+  you to check your connection, and a moment while Robis restarts reads
+  Robis is not answering just now instead of Request failed with 502.
+- **Refusals that name a limit speak Spanish too** (2027-01-01). With
+  Spanish chosen, 41 more refusals whose words change with what was refused,
+  such as You can star up to 20 issues here or There is already a #design
+  channel, now read in Spanish with the number or name kept.
+- **A deploy that changes the edge’s rules starts it afresh** (2027-01-01).
+  When a deploy changes only the rules of the proxy in front of Robis, the
+  deploy script now restarts that proxy, so the new rules take effect
+  instead of waiting for the next time it happens to restart.
 - **Pages are no longer changed on the way to you** (2027-01-01). Robis now
   asks the network in front of it not to change its pages, which stops
   Cloudflare adding its Web Analytics script to every page of robis.me.

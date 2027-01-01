@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { type ApiError, api } from '@robis/web/lib/api.ts';
+import { type ApiError, api, isRefusal } from '@robis/web/lib/api.ts';
 import { setFormatLocale } from '@robis/web/lib/i18n/format.ts';
 import {
   genericRefusalWords,
@@ -200,5 +200,82 @@ describe('api() for a Spanish reader', () => {
   test('an English reader keeps the server’s words', async () => {
     answer(404, { error: 'not_found', message: 'Meeting not found' });
     expect(await words()).toBe('Meeting not found');
+  });
+});
+
+/**
+ * When Robis cannot be reached, or an answer comes back with no words of
+ * the server's (a proxy's error page while it restarts), the screens that
+ * show an error's own text showed the browser's "Failed to fetch" or
+ * "Request failed with 502". Both now read as plain words in the reader's
+ * language, and neither becomes a refusal, so retries and offline handling
+ * see them as before.
+ */
+describe('an answer with no words of the server’s', () => {
+  const realFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+    setFormatLocale('en', []);
+  });
+
+  async function failure(): Promise<unknown> {
+    try {
+      await api('/anything');
+    } catch (error) {
+      return error;
+    }
+    throw new Error('expected the call to fail');
+  }
+
+  function bare(status: number) {
+    globalThis.fetch = (async () =>
+      new Response('<html>Bad gateway</html>', {
+        status,
+        headers: { 'content-type': 'text/html' },
+      })) as unknown as typeof fetch;
+  }
+
+  test('a network failure says Robis could not be reached, and is no refusal', async () => {
+    globalThis.fetch = (async () => {
+      throw new TypeError('Failed to fetch');
+    }) as unknown as typeof fetch;
+    const error = await failure();
+    expect(error).toBeInstanceOf(Error);
+    expect(isRefusal(error)).toBe(false);
+    expect((error as Error).message).toBe(
+      'Could not reach Robis. Check your connection and try again.',
+    );
+    expect((error as Error).cause).toBeInstanceOf(TypeError);
+  });
+
+  test('a network failure speaks Spanish', async () => {
+    setFormatLocale('es', []);
+    globalThis.fetch = (async () => {
+      throw new TypeError('Load failed');
+    }) as unknown as typeof fetch;
+    expect(((await failure()) as Error).message).toBe(
+      'No se pudo conectar con Robis. Revisa tu conexión e inténtalo de nuevo.',
+    );
+  });
+
+  test.each([
+    [502, 'Robis is not answering just now. Try again in a moment.'],
+    [503, 'Robis is not answering just now. Try again in a moment.'],
+    [504, 'Robis is not answering just now. Try again in a moment.'],
+    [500, 'Robis could not finish that. Try again.'],
+    [413, 'Robis could not finish that. Try again.'],
+  ])('a bare %i says %p', async (status, words) => {
+    bare(status);
+    const error = (await failure()) as ApiError;
+    expect(error.status).toBe(status);
+    expect(error.message).toBe(words);
+  });
+
+  test('a bare 502 speaks Spanish', async () => {
+    setFormatLocale('es', []);
+    bare(502);
+    expect(((await failure()) as Error).message).toBe(
+      'Robis no responde ahora mismo. Inténtalo de nuevo en un momento.',
+    );
   });
 });
