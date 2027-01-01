@@ -164,6 +164,10 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **Why a request was turned away, in Spanish too.** With Spanish chosen,
+  the plain reasons Robis gives when something sent does not pass its
+  checks, such as Title is too long: at most 200 characters, now read in
+  Spanish with the field’s name kept.
 - **A request Robis turns away says why in plain words.** When something
   sent to Robis does not pass its checks, the reason now reads Title is too
   long: at most 200 characters. instead of title: Too big: expected string
@@ -172,10 +176,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   reached, screens that showed Failed to fetch now say so and ask you to
   check your connection, and a moment while Robis restarts reads Robis is
   not answering just now instead of Request failed with 502.
-- **Refusals that name a limit speak Spanish too.** With Spanish chosen, 41
-  more refusals whose words change with what was refused, such as You can
-  star up to 20 issues here or There is already a #design channel, now read
-  in Spanish with the number or name kept.
 
 <!-- latest:end -->
 

@@ -6,6 +6,7 @@
  * the app keeps words for. No React here.
  */
 
+import { checkWords } from './check-words.ts';
 import { formatLocale } from './i18n/format.ts';
 import { DEFAULT_LOCALE, type Locale } from './i18n/locales.ts';
 import { en, type MessageKey } from './i18n/messages/en.ts';
@@ -106,6 +107,9 @@ export function genericRefusalWords(
   message: unknown = null,
 ): string | null {
   if (locale === DEFAULT_LOCALE) return null;
+  if (code === 'validation_failed') {
+    return typeof message === 'string' ? checkWords(locale, message) : null;
+  }
   const said = typeof message === 'string' ? saidWords(locale, code, message) : null;
   if (said) return said;
   const key = (Object.hasOwn(GENERIC, code) ? GENERIC[code] : undefined) ?? ownCodeKey(code);

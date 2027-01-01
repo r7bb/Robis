@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **Why a request was turned away, in Spanish too** (2027-01-01). With
+  Spanish chosen, the plain reasons Robis gives when something sent does not
+  pass its checks, such as Title is too long: at most 200 characters, now
+  read in Spanish with the field’s name kept.
 - **A request Robis turns away says why in plain words** (2027-01-01). When
   something sent to Robis does not pass its checks, the reason now reads
   Title is too long: at most 200 characters. instead of title: Too big:

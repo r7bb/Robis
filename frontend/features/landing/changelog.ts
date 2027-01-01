@@ -46,6 +46,17 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'Why a request was turned away, in Spanish too',
+    brief:
+      'With Spanish chosen, the plain reasons Robis gives when something sent does not pass its checks, such as Title is too long: at most 200 characters, now read in Spanish with the field’s name kept.',
+    summary:
+      'The API’s checks now answer in one plain sentence per problem. The app keeps each kind of problem with its Spanish, reads the server’s sentences back one by one, and says each again in Spanish after the field’s name, with the numbers and names carried across. If any part is a check’s own message, which the app has no Spanish for, the whole reason stays in English rather than half in each. The field’s name itself stays as the server writes it. The Spanish is a draft for a native speaker to read, like the rest.',
+    checked:
+      'A test makes every kind of problem the server can name by putting bad input through its real checks, and checks that each reads back in Spanish and that no kind is missing from either side. It checks two problems in one answer, a field inside a list, the request as a whole, a check’s own message keeping the English whole, and that an English reader is untouched. The existing refusal tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'A request Robis turns away says why in plain words',
     brief:
       'When something sent to Robis does not pass its checks, the reason now reads Title is too long: at most 200 characters. instead of title: Too big: expected string to have <=200 characters.',

@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "Why a request was turned away, in Spanish too",
+    "brief": "With Spanish chosen, the plain reasons Robis gives when something sent does not pass its checks, such as Title is too long: at most 200 characters, now read in Spanish with the field’s name kept.",
+    "slug": "why-a-request-was-turned-away-in-spanish-too"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "A request Robis turns away says why in plain words",
     "brief": "When something sent to Robis does not pass its checks, the reason now reads Title is too long: at most 200 characters. instead of title: Too big: expected string to have <=200 characters.",
     "slug": "a-request-robis-turns-away-says-why-in-plain-words"
@@ -12,12 +19,5 @@
     "title": "Losing the connection says so in plain words",
     "brief": "When Robis cannot be reached, screens that showed Failed to fetch now say so and ask you to check your connection, and a moment while Robis restarts reads Robis is not answering just now instead of Request failed with 502.",
     "slug": "losing-the-connection-says-so-in-plain-words"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "Refusals that name a limit speak Spanish too",
-    "brief": "With Spanish chosen, 41 more refusals whose words change with what was refused, such as You can star up to 20 issues here or There is already a #design channel, now read in Spanish with the number or name kept.",
-    "slug": "refusals-that-name-a-limit-speak-spanish-too"
   }
 ]
