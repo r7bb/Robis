@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A printed meeting pack names who it is for.** Every printed sheet of a
+  meeting’s pack now names who it was printed for and the day, in its bottom
+  margin, so a copy left behind says whose it was.
 - **Share a note on a meeting paper.** A note of yours on a meeting paper
   can now be shared with the others reading the same paper: tick Share with
   the others reading this paper and Save, and it shows under Shared notes
@@ -171,10 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **Send the papers.** A meeting’s organiser or an admin can Send the papers
   from its Papers panel: everyone asked who has not declined hears they are
   ready, in the inbox and by email, with how many of them they may open.
-- **Ask how a meeting went.** Owners and admins can ask how a meeting went
-  from its card once it has started: the new survey form opens filled in as
-  a short review of that meeting, for those invited, to change before it
-  opens.
 
 <!-- latest:end -->
 

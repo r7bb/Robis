@@ -9602,6 +9602,7 @@ export const es: Record<MessageKey, string> = {
   'meetingPack.whiteboard': 'Una pizarra: ábrela en Robis para verla.',
   'meetingPack.paperFailed': 'No se pudo cargar este documento.',
   'meetingPack.open': 'Imprimir la documentación',
+  'meetingPack.printedFor': 'Impreso para {name} el {day}. Por favor, no lo compartas.',
   'paperNotes.toggle': 'Mis notas',
   'paperNotes.written': ', escritas',
   'paperNotes.heading': 'Mis notas',

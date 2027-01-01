@@ -6,6 +6,9 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **A printed meeting pack names who it is for** (2027-01-01). Every printed
+  sheet of a meeting’s pack now names who it was printed for and the day, in
+  its bottom margin, so a copy left behind says whose it was.
 - **Share a note on a meeting paper** (2026-12-31). A note of yours on a
   meeting paper can now be shared with the others reading the same paper:
   tick Share with the others reading this paper and Save, and it shows under

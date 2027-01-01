@@ -19,6 +19,7 @@ import { PackAgenda } from '../agenda/pack-agenda.tsx';
 import { useActionsArising, useMeetingAgenda } from '../agenda/use-agenda.ts';
 import { ShortNoticeMark } from '../short-notice.tsx';
 import { PaperNoteEditor } from './paper-note.tsx';
+import { PrintedFor } from './printed-for.tsx';
 import { SharedNotesList } from './shared-notes.tsx';
 import { type MeetingPaper, useMeetingPapers } from './use-papers.ts';
 
@@ -31,7 +32,8 @@ const BUTTON =
  * sheet, to print or save as a PDF.
  * Only the papers the reader may open are in it, as on the meeting. Under
  * each, the reader's own notes on it and the notes others shared on it,
- * kept off the printed sheets.
+ * kept off the printed sheets. Each printed sheet names who it was printed
+ * for and on what day.
  */
 export function MeetingPack({
   workspaceId,
@@ -69,6 +71,7 @@ export function MeetingPack({
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
+      <PrintedFor />
       <div data-print-hide="" className="mb-6 flex flex-wrap items-center gap-2">
         <Link href={`/workspaces/${workspaceId}/meetings#meeting-${meetingId}`} className={BUTTON}>
           {t('meetingPack.back')}

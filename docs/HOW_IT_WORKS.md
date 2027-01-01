@@ -151,7 +151,12 @@ people, and an editor who cannot see it does not remove it by saving. Taking
 a paper off clears its reads. The workspace export keeps the papers with
 their counts. Print the papers opens the meeting's pack: its time,
 agenda and list of papers, then each paper in full on a sheet of its own, to
-print or save as a PDF. Your day lists the meetings in the next week, in every
+print or save as a PDF. In browsers that print page margin boxes, such as
+Chrome and Edge, each printed sheet has a small line in its bottom margin
+naming who it was printed for and the day, such as Printed for Ana Lopez on
+Fri, Jan 1. Please do not pass it on. In the margin it never covers a line
+of a paper. The name is yours, or your @username if you have set none; the
+line is not shown on screen, and no other page prints it. Your day lists the meetings in the next week, in every
 workspace, that you are asked to and have not declined, with the papers you
 may open and have not marked as read; marking the last one read takes the
 meeting off. Until the meeting starts (for a weekly meeting, its last

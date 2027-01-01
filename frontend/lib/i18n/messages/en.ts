@@ -9466,6 +9466,7 @@ export const en = {
   'meetingPack.whiteboard': 'A whiteboard: open it in Robis to see it.',
   'meetingPack.paperFailed': 'This paper could not be loaded.',
   'meetingPack.open': 'Print the papers',
+  'meetingPack.printedFor': 'Printed for {name} on {day}. Please do not pass it on.',
   'paperNotes.toggle': 'My notes',
   'paperNotes.written': ', written',
   'paperNotes.heading': 'My notes',

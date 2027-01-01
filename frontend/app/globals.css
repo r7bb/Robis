@@ -1962,6 +1962,21 @@ select:not([multiple]):not([size]):disabled {
 }
 
 /*
+ * Who a meeting's pack was printed for, in the bottom margin of every
+ * sheet, set by the pack while it is open (features/meetings/papers/
+ * printed-for.tsx). In the margin it never covers a line of a paper; a
+ * browser without page margin boxes prints none, and any other page,
+ * with no value set, prints nothing there.
+ */
+@page {
+  @bottom-center {
+    content: var(--pack-stamp, none);
+    font: 8pt sans-serif;
+    color: #444;
+  }
+}
+
+/*
  * A board's report on paper (features/report): A4 sheets, black on white
  * whatever the theme, a section to a sheet after the first, and no card
  * shadows or fills. A section longer than a sheet runs on; a row of a
