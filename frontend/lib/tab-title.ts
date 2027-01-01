@@ -23,6 +23,14 @@ export function pageTitle(...parts: readonly (string | null | undefined)[]): str
   return [...named, APP_TITLE].join(' · ');
 }
 
+/**
+ * Why a page could not open its thing, as a tab's part: the words the page
+ * shows, without the full stop that ends them ("Meeting not found").
+ */
+export function errorReason(message: string): string {
+  return message.trim().replace(/\.$/, '');
+}
+
 /** Public pages that run in the browser, named from their layout. "Robis" alone is the landing's. */
 export const HOW_IT_WORKS_TITLE = pageTitle('How it works');
 export const ACCESSIBILITY_TITLE = pageTitle('Accessibility');

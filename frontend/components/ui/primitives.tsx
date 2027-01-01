@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import type { Locale } from '../../lib/i18n/locales.ts';
 import { translate } from '../../lib/i18n/translate.ts';
 import { roleLabel } from '../../lib/role-label.ts';
+import { ErrorTabTitle } from './error-tab-title.tsx';
 
 /**
  * The small shared vocabulary every screen is built from.
@@ -148,10 +149,11 @@ export function RuleBadge({ locale = 'en' }: { locale?: Locale }) {
   );
 }
 
-/** `locale` as for RoleBadge. */
+/** `locale` as for RoleBadge. It names the browser tab with the message, too. */
 export function ErrorState({ message, locale = 'en' }: { message: string; locale?: Locale }) {
   return (
     <main className="mx-auto max-w-md px-6 py-24 text-center">
+      <ErrorTabTitle message={message} />
       <p className="text-sm text-muted">{message}</p>
       <Link
         href="/workspaces"

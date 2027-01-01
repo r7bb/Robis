@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'A page that could not open says why in its browser tab',
+    brief:
+      'When an issue, document, board or profile cannot be opened, the browser tab now says why, such as Issue not found · Robis, instead of Robis alone.',
+    summary:
+      'A page that could not open its thing, because it does not exist or you may not see it, said so on the page but left the browser tab at plain Robis, so in a row of tabs or in the browser’s history it could not be told from any other. The shared message such pages show now names the tab too, with the same words in the chosen language and without the closing full stop.',
+    checked:
+      'Seen on robis.me before the change, in the sandbox on a phone with Spanish chosen: an issue that does not exist said No se encontró lo que buscabas. on the page and Robis in the tab. Unit tests check the words put in the tab, a long reason cut as any part of a tab is, and that the shared primitives stay usable from the server while a small browser part names the tab. The existing tab title tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Everyday refusals speak Spanish',
     brief:
       'With Spanish chosen, being asked to sign in, not being allowed, something not found, a clash with someone else’s change, a failure on the server and too many requests now read in Spanish instead of the server’s English.',
     summary:
       'The server writes its refusals in English, and most screens show them as they come, so a reader using Spanish met lines such as Meeting not found or You do not have permission to do that in English. The app now puts the refusals anyone may meet in the reader’s language when that is not English: Inicia sesión para continuar, No tienes permiso para hacer eso, No se encontró lo que buscabas, the clash and the failure, and too many requests with or without how long to wait. English readers keep the server’s words, which name the thing that was not found. A refusal with its own code, such as nobody to send the papers to, still comes in the server’s words; those are for a later pass.',
     checked:
-      'Unit tests check each refusal’s Spanish words, none for English and none for a refusal with its own code; and, through the app’s request helper, that a Spanish reader gets a meeting not found and a wait in Spanish while a refusal with its own code and an English reader keep the server’s words. The existing refusal and Spanish message tests still pass. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+      'Unit tests check each refusal’s Spanish words, none for English and none for a refusal with its own code; and, through the app’s request helper, that a Spanish reader gets a meeting not found and a wait in Spanish while a refusal with its own code and an English reader keep the server’s words. The existing refusal and Spanish message tests still pass. Lint, typecheck, knip and the docs link check pass. Seen on robis.me after the change, in the sandbox on a phone with Spanish chosen: an issue that does not exist said No se encontró lo que buscabas., and with the minute’s time zone changes used, Mostrar mi hora local said Demasiadas solicitudes. Vuelve a intentarlo en 54 segundos.',
   },
   {
     date: '2027-01-01',

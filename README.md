@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **A page that could not open says why in its browser tab.** When an issue,
+  document, board or profile cannot be opened, the browser tab now says why,
+  such as Issue not found · Robis, instead of Robis alone.
 - **Everyday refusals speak Spanish.** With Spanish chosen, being asked to
   sign in, not being allowed, something not found, a clash with someone
   else’s change, a failure on the server and too many requests now read in
@@ -171,10 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 - **Too many requests says how long to wait.** When Robis turns a request
   away for coming too often, it now says how long to wait, such as Try again
   in 9 minutes, in English or Spanish, instead of Try again shortly.
-- **Calendar and Activity name their own browser tab.** The Calendar tab of
-  Meetings now names the browser tab Calendar · Meetings, and the Activity
-  tab of Insights names it Activity · Insights, so each can be told from the
-  page beside it.
 
 <!-- latest:end -->
 

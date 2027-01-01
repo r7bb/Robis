@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "A page that could not open says why in its browser tab",
+    "brief": "When an issue, document, board or profile cannot be opened, the browser tab now says why, such as Issue not found · Robis, instead of Robis alone.",
+    "slug": "a-page-that-could-not-open-says-why-in-its-browser-tab"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "Everyday refusals speak Spanish",
     "brief": "With Spanish chosen, being asked to sign in, not being allowed, something not found, a clash with someone else’s change, a failure on the server and too many requests now read in Spanish instead of the server’s English.",
     "slug": "everyday-refusals-speak-spanish"
@@ -12,12 +19,5 @@
     "title": "Too many requests says how long to wait",
     "brief": "When Robis turns a request away for coming too often, it now says how long to wait, such as Try again in 9 minutes, in English or Spanish, instead of Try again shortly.",
     "slug": "too-many-requests-says-how-long-to-wait"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "Calendar and Activity name their own browser tab",
-    "brief": "The Calendar tab of Meetings now names the browser tab Calendar · Meetings, and the Activity tab of Insights names it Activity · Insights, so each can be told from the page beside it.",
-    "slug": "calendar-and-activity-name-their-own-browser-tab"
   }
 ]
