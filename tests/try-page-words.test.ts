@@ -7,6 +7,7 @@ import { SANDBOX_HOLDS } from '@robis/web/features/sandbox/sandbox-model.ts';
 import { agreeWords } from '@robis/web/lib/agree-words.ts';
 import { en } from '@robis/web/lib/i18n/messages/en.ts';
 import { es } from '@robis/web/lib/i18n/messages/es.ts';
+import { doorTitle, pageTitle } from '@robis/web/lib/tab-title.ts';
 
 /**
  * The try page, where the Spanish sign-in page's "Prueba Robis primero"
@@ -62,5 +63,26 @@ describe('what a visitor brought from the landing', () => {
     expect(carriedNote({ kind: 'issue', title: 'Login page' }).heading).toBe(
       'Your issue comes with you',
     );
+  });
+});
+
+describe('the tab of signing in and trying', () => {
+  const login = readFileSync(
+    join(import.meta.dir, '..', 'frontend/app/login/login-form.tsx'),
+    'utf8',
+  );
+
+  test('is named in Spanish by both pages once they run', () => {
+    expect(FORM).toContain("useTranslatedTitle(locale, t('tab.try'))");
+    expect(login).toContain(
+      "useTranslatedTitle(locale, t(mode === 'login' ? 'tab.signIn' : 'tab.createAccount'))",
+    );
+    expect(pageTitle(es['tab.signIn'])).toBe('Iniciar sesión · Robis');
+    expect(pageTitle(es['tab.try'])).toBe('Probar · Robis');
+  });
+
+  test('keeps the server’s English words, so an English tab reads as before', () => {
+    expect(pageTitle(en['tab.signIn'])).toBe(doorTitle('login'));
+    expect(pageTitle(en['tab.createAccount'])).toBe(doorTitle('register'));
   });
 });

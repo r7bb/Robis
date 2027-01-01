@@ -2,6 +2,13 @@
   {
     "date": "2027-01-01",
     "area": "Product",
+    "title": "The sign-in and try tabs say so in Spanish",
+    "brief": "With Spanish chosen, the browser tab of the sign-in page now reads Iniciar sesión · Robis, and the tab for trying Robis reads Probar · Robis, instead of their English names.",
+    "slug": "the-sign-in-and-try-tabs-say-so-in-spanish"
+  },
+  {
+    "date": "2027-01-01",
+    "area": "Product",
     "title": "Trying Robis reads in Spanish",
     "brief": "With Spanish chosen, the page for trying Robis without an account is now in Spanish too, from what a sandbox holds to the age and terms question and the start button.",
     "slug": "trying-robis-reads-in-spanish"
@@ -12,12 +19,5 @@
     "title": "Erasing a deleted account no longer fails at random",
     "brief": "Clearing a deleted account’s details from the audit trail could sometimes fail with a permission error. The check that keeps the trail unchanged now only looks where it needs to, so the clearing goes through.",
     "slug": "erasing-a-deleted-account-no-longer-fails-at-random"
-  },
-  {
-    "date": "2027-01-01",
-    "area": "Product",
-    "title": "Thirty more fields named in Spanish",
-    "brief": "With Spanish chosen, 30 more fields a form can send back, such as Agenda, Summary, Website and Duration minutes, are now named in Spanish in the reason, which makes 57.",
-    "slug": "thirty-more-fields-named-in-spanish"
   }
 ]

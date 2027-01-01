@@ -6,6 +6,10 @@ what each layer does. Back to the [README](../README.md).
 
 <!-- whats-new:start -->
 
+- **The sign-in and try tabs say so in Spanish** (2027-01-01). With Spanish
+  chosen, the browser tab of the sign-in page now reads Iniciar sesión ·
+  Robis, and the tab for trying Robis reads Probar · Robis, instead of their
+  English names.
 - **Trying Robis reads in Spanish** (2027-01-01). With Spanish chosen, the
   page for trying Robis without an account is now in Spanish too, from what
   a sandbox holds to the age and terms question and the start button.

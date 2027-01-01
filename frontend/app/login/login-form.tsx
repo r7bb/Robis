@@ -14,6 +14,7 @@ import {
 import { FrontDoor } from '../../components/front-door/front-door.tsx';
 import { ApiError, call } from '../../lib/api.ts';
 import { useT } from '../../lib/i18n/locale-context.tsx';
+import { useTranslatedTitle } from '../../lib/page-title.ts';
 import {
   type ReturnedProblem,
   returnedProblem,
@@ -43,9 +44,10 @@ export type Mode = 'login' | 'register';
 export function LoginForm({ initialMode }: { initialMode: Mode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { t } = useT();
+  const { t, locale } = useT();
 
   const [mode, setMode] = useState<Mode>(initialMode);
+  useTranslatedTitle(locale, t(mode === 'login' ? 'tab.signIn' : 'tab.createAccount'));
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const { inviteOnly, sandbox, providers } = useSignupMode(mode === 'register');

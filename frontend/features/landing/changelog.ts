@@ -46,13 +46,24 @@ export const CHANGELOG: readonly Entry[] = [
   {
     date: '2027-01-01',
     area: 'Product',
+    title: 'The sign-in and try tabs say so in Spanish',
+    brief:
+      'With Spanish chosen, the browser tab of the sign-in page now reads Iniciar sesión · Robis, and the tab for trying Robis reads Probar · Robis, instead of their English names.',
+    summary:
+      'These two pages are named by the server, which does not know the language chosen in the browser, so their tabs stayed in English under Spanish pages. Once the page runs, it now names its tab again in the chosen language, and switching to creating an account names it Crear una cuenta · Robis. In English nothing changes: the server’s own title stays. The Spanish is a draft for a native speaker to read.',
+    checked:
+      'A test checks that both pages name their tab from the message files, what the Spanish tabs read, and that the English words are the same as the server’s titles. Lint, typecheck, knip and the docs link check pass. Not yet seen on robis.me.',
+  },
+  {
+    date: '2027-01-01',
+    area: 'Product',
     title: 'Trying Robis reads in Spanish',
     brief:
       'With Spanish chosen, the page for trying Robis without an account is now in Spanish too, from what a sandbox holds to the age and terms question and the start button.',
     summary:
       'The Spanish sign-in page offers Prueba Robis primero, but the page it led to was still all in English. Its 19 pieces of text, including what a sandbox holds, when it is removed, the note for someone already signed in and what a visitor brought from the landing’s demos, now come from the message files with Spanish of their own. The age and terms question uses the same words as signing up, so its two links sit where Spanish grammar puts them. The English reads as before. The Spanish is a draft for a native speaker to read, and the terms wording stays a draft for lawyer review.',
     checked:
-      'A new test checks that each of the page’s 19 texts has Spanish of its own, that none of its English is left written into the form, that the age and terms question reads in Spanish with both links, and that a carried plan or issue is told in Spanish while keeping what the visitor wrote. The signed-in note’s test now reads the message files. Not yet seen on robis.me.',
+      'A new test checks that each of the page’s 19 texts has Spanish of its own, that none of its English is left written into the form, that the age and terms question reads in Spanish with both links, and that a carried plan or issue is told in Spanish while keeping what the visitor wrote. The signed-in note’s test now reads the message files. Seen on robis.me after the change, with Spanish chosen: the try page reads Prueba Robis sin una cuenta., the three things a sandbox holds, Tengo al menos 16 años y acepto los términos y el aviso de privacidad. and Empezar a probar.',
   },
   {
     date: '2027-01-01',

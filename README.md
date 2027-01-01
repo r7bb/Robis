@@ -164,6 +164,9 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
 
 <!-- latest:start -->
 
+- **The sign-in and try tabs say so in Spanish.** With Spanish chosen, the
+  browser tab of the sign-in page now reads Iniciar sesión · Robis, and the
+  tab for trying Robis reads Probar · Robis, instead of their English names.
 - **Trying Robis reads in Spanish.** With Spanish chosen, the page for
   trying Robis without an account is now in Spanish too, from what a sandbox
   holds to the age and terms question and the start button.
@@ -171,9 +174,6 @@ in CI on every push, with browser checks in Chrome and in Safari’s engine.
   deleted account’s details from the audit trail could sometimes fail with a
   permission error. The check that keeps the trail unchanged now only looks
   where it needs to, so the clearing goes through.
-- **Thirty more fields named in Spanish.** With Spanish chosen, 30 more
-  fields a form can send back, such as Agenda, Summary, Website and Duration
-  minutes, are now named in Spanish in the reason, which makes 57.
 
 <!-- latest:end -->
 
